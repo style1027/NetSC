@@ -17,7 +17,7 @@ namespace Game
 			public string Text;
 		}
 
-		private FontBatch3D m_batch;
+		public FontBatch3D m_batch;
 
 		public HitValueParticleSystem(Vector3 position, Vector3 velocity, Color color, string text)
 			: base(1)

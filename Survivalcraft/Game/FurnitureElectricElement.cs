@@ -5,12 +5,12 @@ namespace Game
 {
 	public abstract class FurnitureElectricElement : ElectricElement
 	{
-		protected FurnitureElectricElement(SubsystemElectricity subsystemElectricity, Point3 point)
+		public FurnitureElectricElement(SubsystemElectricity subsystemElectricity, Point3 point)
 			: base(subsystemElectricity, GetMountingCellFaces(subsystemElectricity, point))
 		{
 		}
 
-		private static IEnumerable<CellFace> GetMountingCellFaces(SubsystemElectricity subsystemElectricity, Point3 point)
+		public static IEnumerable<CellFace> GetMountingCellFaces(SubsystemElectricity subsystemElectricity, Point3 point)
 		{
 			int data = Terrain.ExtractData(subsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z));
 			int rotation = FurnitureBlock.GetRotation(data);

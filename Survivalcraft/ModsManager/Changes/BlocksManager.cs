@@ -24,6 +24,7 @@ namespace Game
 		public static Block[] Blocks => m_blocks;
 
 		public static FluidBlock[] FluidBlocks => m_fluidBlocks;
+		public static Action Initialized;
 		public static Action Initialize1;
 		public static ReadOnlyList<string> Categories => new ReadOnlyList<string>(m_categories);
 		public static Func<IEnumerable<TypeInfo>> GetBlockTypes1;
@@ -135,6 +136,7 @@ namespace Game
 			m_categories.Add(LanguageControl.Get("BlocksManager", "Dyed"));
 			m_categories.Add(LanguageControl.Get("BlocksManager", "Fireworks"));
 			blocks = Blocks;
+			Initialized?.Invoke();
 			foreach (Block block2 in blocks)
 			{
 				foreach (int creativeValue in block2.GetCreativeValues())

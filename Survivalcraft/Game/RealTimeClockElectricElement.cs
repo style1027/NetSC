@@ -4,11 +4,11 @@ namespace Game
 {
 	public class RealTimeClockElectricElement : RotateableElectricElement
 	{
-		private SubsystemTimeOfDay m_subsystemTimeOfDay;
+		public SubsystemTimeOfDay m_subsystemTimeOfDay;
 
-		private int m_lastClockValue = -1;
+		public int m_lastClockValue = -1;
 
-		private const int m_periodsPerDay = 4096;
+		public const int m_periodsPerDay = 4096;
 
 		public RealTimeClockElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)
@@ -60,7 +60,7 @@ namespace Game
 			return false;
 		}
 
-		private int GetClockValue()
+		public int GetClockValue()
 		{
 			return (int)(m_subsystemTimeOfDay.Day * 4096.0);
 		}

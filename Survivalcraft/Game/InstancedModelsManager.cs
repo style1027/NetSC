@@ -7,7 +7,7 @@ namespace Game
 {
 	public static class InstancedModelsManager
 	{
-		private struct SourceModelVertex
+		public struct SourceModelVertex
 		{
 			public float X;
 
@@ -26,7 +26,7 @@ namespace Game
 			public float Ty;
 		}
 
-		private struct InstancedVertex
+		public struct InstancedVertex
 		{
 			public float X;
 
@@ -47,7 +47,7 @@ namespace Game
 			public float Instance;
 		}
 
-		private static Dictionary<Model, InstancedModelData> m_cache;
+		public static Dictionary<Model, InstancedModelData> m_cache;
 
 		static InstancedModelsManager()
 		{
@@ -73,7 +73,7 @@ namespace Game
 			return value;
 		}
 
-		private static InstancedModelData CreateInstancedModelData(Model model, int[] meshDrawOrders)
+		public static InstancedModelData CreateInstancedModelData(Model model, int[] meshDrawOrders)
 		{
 			DynamicArray<InstancedVertex> dynamicArray = new DynamicArray<InstancedVertex>();
 			DynamicArray<ushort> dynamicArray2 = new DynamicArray<ushort>();

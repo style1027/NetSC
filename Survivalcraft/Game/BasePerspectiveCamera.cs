@@ -5,33 +5,33 @@ namespace Game
 {
 	public abstract class BasePerspectiveCamera : Camera
 	{
-		private Vector3 m_viewPosition;
+		public Vector3 m_viewPosition;
 
-		private Vector3 m_viewDirection;
+		public Vector3 m_viewDirection;
 
-		private Vector3 m_viewUp;
+		public Vector3 m_viewUp;
 
-		private Vector3 m_viewRight;
+		public Vector3 m_viewRight;
 
-		private Matrix? m_viewMatrix;
+		public Matrix? m_viewMatrix;
 
-		private Matrix? m_invertedViewMatrix;
+		public Matrix? m_invertedViewMatrix;
 
-		private Matrix? m_projectionMatrix;
+		public Matrix? m_projectionMatrix;
 
-		private Matrix? m_invertedProjectionMatrix;
+		public Matrix? m_invertedProjectionMatrix;
 
-		private Matrix? m_screenProjectionMatrix;
+		public Matrix? m_screenProjectionMatrix;
 
-		private Matrix? m_viewProjectionMatrix;
+		public Matrix? m_viewProjectionMatrix;
 
-		private Vector2? m_viewportSize;
+		public Vector2? m_viewportSize;
 
-		private Matrix? m_viewportMatrix;
+		public Matrix? m_viewportMatrix;
 
-		private BoundingFrustum m_viewFrustum;
+		public BoundingFrustum m_viewFrustum;
 
-		private bool m_viewFrustumValid;
+		public bool m_viewFrustumValid;
 
 		public override Vector3 ViewPosition => m_viewPosition;
 
@@ -225,12 +225,12 @@ namespace Game
 			m_viewFrustumValid = false;
 		}
 
-		protected BasePerspectiveCamera(GameWidget gameWidget)
+		public BasePerspectiveCamera(GameWidget gameWidget)
 			: base(gameWidget)
 		{
 		}
 
-		protected void SetupPerspectiveCamera(Vector3 position, Vector3 direction, Vector3 up)
+		public void SetupPerspectiveCamera(Vector3 position, Vector3 direction, Vector3 up)
 		{
 			m_viewPosition = position;
 			m_viewDirection = Vector3.Normalize(direction);
@@ -238,7 +238,7 @@ namespace Game
 			m_viewRight = Vector3.Normalize(Vector3.Cross(m_viewDirection, m_viewUp));
 		}
 
-		private Matrix CalculateBaseProjectionMatrix()
+		public Matrix CalculateBaseProjectionMatrix()
 		{
 			if (!base.Eye.HasValue)
 			{

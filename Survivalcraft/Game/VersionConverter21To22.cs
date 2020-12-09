@@ -191,7 +191,7 @@ namespace Game
 			}
 		}
 
-		private void ConvertProject(string directoryName)
+		public void ConvertProject(string directoryName)
 		{
 			string path = Storage.CombinePaths(directoryName, "Project.xml");
 			string path2 = Storage.CombinePaths(directoryName, "Project.xml.new");
@@ -207,7 +207,7 @@ namespace Game
 			}
 		}
 
-		private void ConvertChunks(string directoryName)
+		public void ConvertChunks(string directoryName)
 		{
 			string path = Storage.CombinePaths(directoryName, "Chunks32.dat");
 			string path2 = Storage.CombinePaths(directoryName, "Chunks32h.dat.new");
@@ -278,7 +278,7 @@ namespace Game
 			Storage.MoveFile(Storage.CombinePaths(directoryName, "Chunks32.dat"), Storage.CombinePaths(directoryName, "Chunks32.dat.old"));
 		}
 
-		private static int ConvertValue(int value)
+		public static int ConvertValue(int value)
 		{
 			int contents = value & 0x3FF;
 			int light = (value >> 10) & 0xF;
@@ -287,7 +287,7 @@ namespace Game
 			return contents | (light << 10) | (data << 14);
 		}
 
-		private static void ConvertContentsLightData(ref int contents, ref int light, ref int data)
+		public static void ConvertContentsLightData(ref int contents, ref int light, ref int data)
 		{
 			if (contents == 30)
 			{

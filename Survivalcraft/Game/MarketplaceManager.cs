@@ -4,9 +4,9 @@ namespace Game
 {
 	public static class MarketplaceManager
 	{
-		private static bool m_isInitialized;
+		public static bool m_isInitialized;
 
-		private static bool m_isTrialMode;
+		public static bool m_isTrialMode;
 
 		public static bool IsTrialMode
 		{
@@ -18,7 +18,7 @@ namespace Game
 				}
 				return m_isTrialMode;
 			}
-			private set
+			set
 			{
 				m_isTrialMode = value;
 			}

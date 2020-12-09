@@ -7,19 +7,19 @@ namespace Game
 {
 	public class CreativeInventoryPanel : CanvasWidget
 	{
-		private CreativeInventoryWidget m_creativeInventoryWidget;
+		public CreativeInventoryWidget m_creativeInventoryWidget;
 
-		private ComponentCreativeInventory m_componentCreativeInventory;
+		public ComponentCreativeInventory m_componentCreativeInventory;
 
-		private List<int> m_slotIndices = new List<int>();
+		public List<int> m_slotIndices = new List<int>();
 
-		private GridPanelWidget m_inventoryGrid;
+		public GridPanelWidget m_inventoryGrid;
 
-		private int m_pagesCount;
+		public int m_pagesCount;
 
-		private int m_assignedCategoryIndex = -1;
+		public int m_assignedCategoryIndex = -1;
 
-		private int m_assignedPageIndex = -1;
+		public int m_assignedPageIndex = -1;
 
 		public CreativeInventoryPanel(CreativeInventoryWidget creativeInventoryWidget)
 		{

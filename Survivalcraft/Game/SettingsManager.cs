@@ -11,21 +11,21 @@ namespace Game
 {
 	public static class SettingsManager
 	{
-		private const string m_settingsFileName = "app:/Settings.xml";
+		public const string m_settingsFileName = "app:/Settings.xml";
 
-		private static float m_soundsVolume;
+		public static float m_soundsVolume;
 
-		private static float m_musicVolume;
+		public static float m_musicVolume;
 
-		private static float m_brightness;
+		public static float m_brightness;
 
-		private static ResolutionMode m_resolutionMode;
+		public static ResolutionMode m_resolutionMode;
 
-		private static WindowMode m_windowMode;
+		public static Engine.WindowMode m_windowMode;
 
-		private static Point2 m_resizableWindowPosition;
+		public static Point2 m_resizableWindowPosition;
 
-		private static Point2 m_resizableWindowSize;
+		public static Point2 m_resizableWindowSize;
 
 		public static float SoundsVolume
 		{
@@ -118,10 +118,7 @@ namespace Game
 				if (value != m_brightness)
 				{
 					m_brightness = value;
-					if (SettingsManager.SettingChanged != null)
-					{
-						SettingsManager.SettingChanged("Brightness");
-					}
+					SettingChanged?.Invoke("Brightness");
 				}
 			}
 		}
@@ -150,7 +147,7 @@ namespace Game
 			set;
 		}
 
-		public static WindowMode WindowMode
+		public static Engine.WindowMode WindowMode
 		{
 			get
 			{
@@ -160,20 +157,17 @@ namespace Game
 			{
 				if (value != m_windowMode)
 				{
-					if (value == WindowMode.Borderless)
+					if (value == Engine.WindowMode.Borderless)
 					{
-						m_resizableWindowPosition = Window.Position;
 						m_resizableWindowSize = Window.Size;
-						Window.WindowMode = Engine.WindowMode.Borderless;
 						Window.Position = Point2.Zero;
 						Window.Size = Window.ScreenSize;
-					}
-					else
+					}else if(value== Engine.WindowMode.Resizable)
 					{
-						Window.WindowMode = Engine.WindowMode.Resizable;
 						Window.Position = m_resizableWindowPosition;
 						Window.Size = m_resizableWindowSize;
 					}
+					Engine.Window.WindowMode = value;
 					m_windowMode = value;
 				}
 			}

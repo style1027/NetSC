@@ -9,13 +9,13 @@ namespace Game
 {
 	public static class ScreenCaptureManager
 	{
-		private static readonly string ScreenshotDir = "app:/ScreenCapture";
+		public static readonly string ScreenshotDir = "app:/ScreenCapture";
 
-		private static bool m_captureRequested;
+		public static bool m_captureRequested;
 
-		private static Action m_successHandler;
+		public static Action m_successHandler;
 
-		private static Action<Exception> m_failureHandler;
+		public static Action<Exception> m_failureHandler;
 
 		public static void Run()
 		{
@@ -74,7 +74,7 @@ namespace Game
 			}
 		}
 
-		private static void Capture(int width, int height, string filename)
+		public static void Capture(int width, int height, string filename)
 		{
 			if (GameManager.Project != null)
 			{

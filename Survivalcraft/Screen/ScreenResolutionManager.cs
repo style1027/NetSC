@@ -8,7 +8,7 @@ namespace Game
 		public static float ApproximateScreenDpi
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public static float ApproximateScreenInches => MathUtils.Sqrt(Window.ScreenSize.X * Window.ScreenSize.X + Window.ScreenSize.Y * Window.ScreenSize.Y) / ApproximateScreenDpi;

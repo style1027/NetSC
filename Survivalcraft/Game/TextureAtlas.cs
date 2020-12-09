@@ -8,9 +8,9 @@ namespace Game
 {
 	public class TextureAtlas
 	{
-		private Texture2D m_texture;
+		public Texture2D m_texture;
 
-		private Dictionary<string, Rectangle> m_rectangles = new Dictionary<string, Rectangle>();
+		public Dictionary<string, Rectangle> m_rectangles = new Dictionary<string, Rectangle>();
 
 		public Texture2D Texture => m_texture;
 

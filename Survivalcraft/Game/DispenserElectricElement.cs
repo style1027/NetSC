@@ -5,11 +5,11 @@ namespace Game
 {
 	public class DispenserElectricElement : ElectricElement
 	{
-		private bool m_isDispenseAllowed = true;
+		public bool m_isDispenseAllowed = true;
 
-		private double? m_lastDispenseTime;
+		public double? m_lastDispenseTime;
 
-		private SubsystemBlockEntities m_subsystemBlockEntities;
+		public SubsystemBlockEntities m_subsystemBlockEntities;
 
 		public DispenserElectricElement(SubsystemElectricity subsystemElectricity, Point3 point)
 			: base(subsystemElectricity, new List<CellFace>

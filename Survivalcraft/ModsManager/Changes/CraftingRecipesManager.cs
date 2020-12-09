@@ -14,6 +14,7 @@ namespace Game
 
 		public static ReadOnlyList<CraftingRecipe> Recipes => new ReadOnlyList<CraftingRecipe>(m_recipes);
 		public static Action Initialize1;
+		public static Action Initialized;
 
 		public static void Initialize()
 		{
@@ -27,11 +28,10 @@ namespace Game
 			foreach (XElement item in source2)
 			{
 				CraftingRecipe craftingRecipe = new CraftingRecipe();
-				string attributeValue = XmlUtils.GetAttributeValue<string>(item, "Result");
-				string desc = LanguageControl.GetBlock(attributeValue, "CRDescription");
-				if (item.Attribute("Description") != null)
-				{
-					desc = XmlUtils.GetAttributeValue<string>(item, "Description");
+				string attributeValue = XmlUtils.GetAttributeValue<string>(item, "Result");				
+				string desc = XmlUtils.GetAttributeValue<string>(item, "Description");
+				if (desc.StartsWith("[") && desc.EndsWith("]")) {
+					desc = LanguageControl.GetBlock(attributeValue, "CRDescription:"+ desc.Substring(1, desc.Length - 2));
 				}
 				craftingRecipe.ResultValue = DecodeResult(attributeValue);
 				craftingRecipe.ResultCount = XmlUtils.GetAttributeValue<int>(item, "ResultCount");
@@ -96,6 +96,7 @@ namespace Game
 			{
 				m_recipes.AddRange(block.GetProceduralCraftingRecipes());
 			}
+			Initialized?.Invoke();
 			m_recipes.Sort(delegate (CraftingRecipe r1, CraftingRecipe r2)
 			{
 				int y = r1.Ingredients.Count((string s) => !string.IsNullOrEmpty(s));

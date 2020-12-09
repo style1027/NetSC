@@ -4,9 +4,9 @@ namespace Game
 {
 	public class SignElectricElement : ElectricElement
 	{
-		private bool m_isMessageAllowed = true;
+		public bool m_isMessageAllowed = true;
 
-		private double? m_lastMessageTime;
+		public double? m_lastMessageTime;
 
 		public SignElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

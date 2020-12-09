@@ -86,6 +86,7 @@ public static class ModsManager
 	}
 	public static void SaveSettings()
 	{
+		if (modSettings == null) modSettings = new ModSettings();
 		XElement xElement = new XElement("Settings");
 		XElement la = XmlUtils.AddElement(xElement, "Set");
 		la.SetAttributeValue("Name", "Language");

@@ -2,9 +2,9 @@ namespace Game
 {
 	public class TruthTableCircuitElectricElement : RotateableElectricElement
 	{
-		private SubsystemTruthTableCircuitBlockBehavior m_subsystemTruthTableCircuitBlockBehavior;
+		public SubsystemTruthTableCircuitBlockBehavior m_subsystemTruthTableCircuitBlockBehavior;
 
-		private float m_voltage;
+		public float m_voltage;
 
 		public TruthTableCircuitElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

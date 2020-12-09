@@ -5,7 +5,7 @@ namespace Game
 {
 	public static class SimplexNoise
 	{
-		private static int[][] m_grad3 = new int[12][]
+		public static int[][] m_grad3 = new int[12][]
 		{
 			new int[3]
 			{
@@ -81,7 +81,7 @@ namespace Game
 			}
 		};
 
-		private static int[] m_permutations = new int[512]
+		public static int[] m_permutations = new int[512]
 		{
 			151,
 			160,
@@ -597,17 +597,17 @@ namespace Game
 			180
 		};
 
-		private static float Dot(int[] g, float x, float y)
+		public static float Dot(int[] g, float x, float y)
 		{
 			return (float)g[0] * x + (float)g[1] * y;
 		}
 
-		private static float Dot(int[] g, float x, float y, float z)
+		public static float Dot(int[] g, float x, float y, float z)
 		{
 			return (float)g[0] * x + (float)g[1] * y + (float)g[2] * z;
 		}
 
-		private static float Hash(int x)
+		public static float Hash(int x)
 		{
 			x = ((x << 13) ^ x);
 			return (float)((x * (x * x * 15731 + 789221) + 1376312589) & 0x7FFFFFFF) / 2.14748365E+09f;

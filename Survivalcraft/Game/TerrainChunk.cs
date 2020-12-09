@@ -61,9 +61,9 @@ namespace Game
 
 		public TerrainChunkGeometry Geometry = new TerrainChunkGeometry();
 
-		private int[] Cells = new int[65536];
+		public int[] Cells = new int[65536];
 
-		private int[] Shafts = new int[256];
+		public int[] Shafts = new int[256];
 
 		public TerrainChunk(Terrain terrain, int x, int z)
 		{

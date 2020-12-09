@@ -140,7 +140,7 @@ namespace Game
 			ConvertChunks(directoryName);
 		}
 
-		private void ConvertProject(string directoryName)
+		public void ConvertProject(string directoryName)
 		{
 			string path = Storage.CombinePaths(directoryName, "Project.xml");
 			XElement xElement;
@@ -155,7 +155,7 @@ namespace Game
 			}
 		}
 
-		private void ConvertChunks(string directoryName)
+		public void ConvertChunks(string directoryName)
 		{
 			string path = Storage.CombinePaths(directoryName, "Chunks.dat");
 			string path2 = Storage.CombinePaths(directoryName, "Chunks32.dat");
@@ -224,7 +224,7 @@ namespace Game
 			Storage.DeleteFile(path);
 		}
 
-		private static int ConvertValue(int value)
+		public static int ConvertValue(int value)
 		{
 			int contents = value & 0xFF;
 			int light = (value >> 8) & 0xF;
@@ -233,7 +233,7 @@ namespace Game
 			return contents | (light << 10) | (data << 14);
 		}
 
-		private static void ConvertContentsLightData(ref int contents, ref int light, ref int data)
+		public static void ConvertContentsLightData(ref int contents, ref int light, ref int data)
 		{
 			if (contents >= 133 && contents <= 136)
 			{

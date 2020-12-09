@@ -21,7 +21,7 @@ namespace Game
 			}
 		}
 
-		protected RotateableElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
+		public RotateableElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)
 		{
 		}

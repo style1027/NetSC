@@ -4,18 +4,18 @@ namespace Game
 {
 	public abstract class BaseDelayGateElectricElement : RotateableElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
-		private float m_lastStoredVoltage;
+		public float m_lastStoredVoltage;
 
-		private Dictionary<int, float> m_voltagesHistory = new Dictionary<int, float>();
+		public Dictionary<int, float> m_voltagesHistory = new Dictionary<int, float>();
 
 		public abstract int DelaySteps
 		{
 			get;
 		}
 
-		protected BaseDelayGateElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
+		public BaseDelayGateElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)
 		{
 		}

@@ -5,9 +5,9 @@ namespace Game
 {
 	public class GamepadHelpDialog : Dialog
 	{
-		private ButtonWidget m_okButton;
+		public ButtonWidget m_okButton;
 
-		private ButtonWidget m_helpButton;
+		public ButtonWidget m_helpButton;
 
 		public GamepadHelpDialog()
 		{

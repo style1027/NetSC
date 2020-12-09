@@ -11,7 +11,7 @@ namespace Game
 {
 	public class PlayerStats
 	{
-		private class StatAttribute : Attribute
+		public class StatAttribute : Attribute
 		{
 		}
 
@@ -56,7 +56,7 @@ namespace Game
 			}
 		}
 
-		private List<DeathRecord> m_deathRecords = new List<DeathRecord>();
+		public List<DeathRecord> m_deathRecords = new List<DeathRecord>();
 
 		[Stat]
 		public double DistanceTravelled;

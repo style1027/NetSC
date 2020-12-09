@@ -8,15 +8,15 @@ namespace Game
 {
 	public class Terrain : IDisposable
 	{
-		private class ChunksStorage
+		public class ChunksStorage
 		{
-			private const int Shift = 8;
+			public const int Shift = 8;
 
-			private const int Capacity = 65536;
+			public const int Capacity = 65536;
 
-			private const int CapacityMinusOne = 65535;
+			public const int CapacityMinusOne = 65535;
 
-			private TerrainChunk[] m_array = new TerrainChunk[65536];
+			public TerrainChunk[] m_array = new TerrainChunk[65536];
 
 			[MethodImpl(MethodImplOptions.AggressiveInlining)]
 			public TerrainChunk Get(int x, int y)
@@ -69,41 +69,41 @@ namespace Game
 			}
 		}
 
-		private const int ContentsMask = 1023;
+		public const int ContentsMask = 1023;
 
-		private const int LightMask = 15360;
+		public const int LightMask = 15360;
 
-		private const int LightShift = 10;
+		public const int LightShift = 10;
 
-		private const int DataMask = -16384;
+		public const int DataMask = -16384;
 
-		private const int DataShift = 14;
+		public const int DataShift = 14;
 
-		private const int TopHeightMask = 255;
+		public const int TopHeightMask = 255;
 
-		private const int TopHeightShift = 0;
+		public const int TopHeightShift = 0;
 
-		private const int TemperatureMask = 3840;
+		public const int TemperatureMask = 3840;
 
-		private const int TemperatureShift = 8;
+		public const int TemperatureShift = 8;
 
-		private const int HumidityMask = 61440;
+		public const int HumidityMask = 61440;
 
-		private const int HumidityShift = 12;
+		public const int HumidityShift = 12;
 
-		private const int BottomHeightMask = 16711680;
+		public const int BottomHeightMask = 16711680;
 
-		private const int BottomHeightShift = 16;
+		public const int BottomHeightShift = 16;
 
-		private const int SunlightHeightMask = -16777216;
+		public const int SunlightHeightMask = -16777216;
 
-		private const int SunlightHeightShift = 24;
+		public const int SunlightHeightShift = 24;
 
-		private ChunksStorage m_allChunks;
+		public ChunksStorage m_allChunks;
 
-		private HashSet<TerrainChunk> m_allocatedChunks;
+		public HashSet<TerrainChunk> m_allocatedChunks;
 
-		private TerrainChunk[] m_allocatedChunksArray;
+		public TerrainChunk[] m_allocatedChunksArray;
 
 		public int SeasonTemperature;
 

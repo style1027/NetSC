@@ -4,9 +4,9 @@ namespace Game
 {
 	public class ButtonElectricElement : MountedElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
-		private bool m_wasPressed;
+		public bool m_wasPressed;
 
 		public ButtonElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

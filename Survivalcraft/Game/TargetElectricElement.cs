@@ -4,9 +4,9 @@ namespace Game
 {
 	public class TargetElectricElement : MountedElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
-		private int m_score;
+		public int m_score;
 
 		public TargetElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

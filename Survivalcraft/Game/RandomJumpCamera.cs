@@ -4,11 +4,11 @@ namespace Game
 {
 	public class RandomJumpCamera : BasePerspectiveCamera
 	{
-		private const float frequencyFactor = 0.5f;
+		public const float frequencyFactor = 0.5f;
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private float m_frequency = 0.5f;
+		public float m_frequency = 0.5f;
 
 		public override bool UsesMovementControls => false;
 

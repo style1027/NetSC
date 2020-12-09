@@ -10,7 +10,7 @@ namespace Game
 {
 	public class DropboxExternalContentProvider : IExternalContentProvider, IDisposable
 	{
-		private class LoginProcessData
+		public class LoginProcessData
 		{
 			public bool IsTokenFlow;
 
@@ -33,13 +33,13 @@ namespace Game
 			}
 		}
 
-		private const string m_appKey = "1unnzwkb8igx70k";
+		public const string m_appKey = "1unnzwkb8igx70k";
 
-		private const string m_appSecret = "3i5u3j3141php7u";
+		public const string m_appSecret = "3i5u3j3141php7u";
 
-		private const string m_redirectUri = "com.candyrufusgames.survivalcraft2://redirect";
+		public const string m_redirectUri = "com.candyrufusgames.survivalcraft2://redirect";
 
-		private LoginProcessData m_loginProcessData;
+		public LoginProcessData m_loginProcessData;
 
 		public string DisplayName => "Dropbox";
 
@@ -237,7 +237,7 @@ namespace Game
 			}
 		}
 
-		private void LoginLaunchBrowser()
+		public void LoginLaunchBrowser()
 		{
 			try
 			{
@@ -254,7 +254,7 @@ namespace Game
 			}
 		}
 
-		private void WindowActivated()
+		public void WindowActivated()
 		{
 			if (m_loginProcessData != null && !m_loginProcessData.IsTokenFlow)
 			{
@@ -307,7 +307,7 @@ namespace Game
 			}
 		}
 
-		private void HandleUri(Uri uri)
+		public void HandleUri(Uri uri)
 		{
 			if (m_loginProcessData == null)
 			{
@@ -347,7 +347,7 @@ namespace Game
 			}
 		}
 
-		private void VerifyLoggedIn()
+		public void VerifyLoggedIn()
 		{
 			if (!IsLoggedIn)
 			{
@@ -355,7 +355,7 @@ namespace Game
 			}
 		}
 
-		private static ExternalContentEntry JsonObjectToEntry(JsonObject jsonObject)
+		public static ExternalContentEntry JsonObjectToEntry(JsonObject jsonObject)
 		{
 			ExternalContentEntry externalContentEntry = new ExternalContentEntry();
 			if (jsonObject.ContainsKey("entries"))
@@ -377,7 +377,7 @@ namespace Game
 			return externalContentEntry;
 		}
 
-		private static string JsonObjectToLinkAddress(JsonObject jsonObject)
+		public static string JsonObjectToLinkAddress(JsonObject jsonObject)
 		{
 			if (jsonObject.ContainsKey("url"))
 			{
@@ -386,7 +386,7 @@ namespace Game
 			throw new InvalidOperationException("Share information not found.");
 		}
 
-		private static string NormalizePath(string path)
+		public static string NormalizePath(string path)
 		{
 			if (path == "/")
 			{

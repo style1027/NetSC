@@ -4,11 +4,11 @@ namespace Game
 {
 	public class OrbitCamera : BasePerspectiveCamera
 	{
-		private Vector3 m_position;
+		public Vector3 m_position;
 
-		private Vector2 m_angles = new Vector2(0f, MathUtils.DegToRad(30f));
+		public Vector2 m_angles = new Vector2(0f, MathUtils.DegToRad(30f));
 
-		private float m_distance = 6f;
+		public float m_distance = 6f;
 
 		public override bool UsesMovementControls => true;
 

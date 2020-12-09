@@ -24,9 +24,9 @@ namespace Game
 			public float FadeFactor;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private bool m_isActive;
+		public bool m_isActive;
 
 		public RainSplashParticleSystem()
 			: base(150)

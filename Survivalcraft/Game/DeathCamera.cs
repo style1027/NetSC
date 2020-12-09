@@ -5,11 +5,11 @@ namespace Game
 {
 	public class DeathCamera : BasePerspectiveCamera
 	{
-		private Vector3 m_position;
+		public Vector3 m_position;
 
-		private Vector3? m_bestPosition;
+		public Vector3? m_bestPosition;
 
-		private float m_vrDeltaYaw;
+		public float m_vrDeltaYaw;
 
 		public override bool UsesMovementControls => false;
 
@@ -56,7 +56,7 @@ namespace Game
 			SetupPerspectiveCamera(identity.Translation, identity.Forward, identity.Up);
 		}
 
-		private Vector3 FindBestCameraPosition(Vector3 targetPosition, float distance)
+		public Vector3 FindBestCameraPosition(Vector3 targetPosition, float distance)
 		{
 			Vector3? vector = null;
 			for (int i = 0; i < 36; i++)

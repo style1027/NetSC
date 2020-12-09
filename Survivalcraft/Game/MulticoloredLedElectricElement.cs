@@ -4,11 +4,11 @@ namespace Game
 {
 	public class MulticoloredLedElectricElement : MountedElectricElement
 	{
-		private SubsystemGlow m_subsystemGlow;
+		public SubsystemGlow m_subsystemGlow;
 
-		private float m_voltage;
+		public float m_voltage;
 
-		private GlowPoint m_glowPoint;
+		public GlowPoint m_glowPoint;
 
 		public MulticoloredLedElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

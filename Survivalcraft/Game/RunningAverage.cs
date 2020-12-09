@@ -4,15 +4,15 @@ namespace Game
 {
 	public class RunningAverage
 	{
-		private long m_startTicks;
+		public long m_startTicks;
 
-		private long m_period;
+		public long m_period;
 
-		private float m_sumValues;
+		public float m_sumValues;
 
-		private int m_countValues;
+		public int m_countValues;
 
-		private float m_value;
+		public float m_value;
 
 		public float Value => m_value;
 

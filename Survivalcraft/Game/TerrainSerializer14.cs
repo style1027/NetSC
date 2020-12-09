@@ -11,13 +11,13 @@ namespace Game
 
 		public const string ChunksFileName = "Chunks.dat";
 
-		private SubsystemTerrain m_subsystemTerrain;
+		public SubsystemTerrain m_subsystemTerrain;
 
-		private byte[] m_buffer = new byte[131072];
+		public byte[] m_buffer = new byte[131072];
 
-		private Dictionary<Point2, int> m_chunkOffsets = new Dictionary<Point2, int>();
+		public Dictionary<Point2, int> m_chunkOffsets = new Dictionary<Point2, int>();
 
-		private Stream m_stream;
+		public Stream m_stream;
 
 		public TerrainSerializer14(SubsystemTerrain subsystemTerrain, string directoryName)
 		{
@@ -99,7 +99,7 @@ namespace Game
 			WriteInt(stream, offset);
 		}
 
-		private bool LoadChunkBlocks(TerrainChunk chunk)
+		public bool LoadChunkBlocks(TerrainChunk chunk)
 		{
 			_ = Time.RealTime;
 			bool result = false;
@@ -151,7 +151,7 @@ namespace Game
 			return result;
 		}
 
-		private void SaveChunkBlocks(TerrainChunk chunk)
+		public void SaveChunkBlocks(TerrainChunk chunk)
 		{
 			_ = Time.RealTime;
 			Terrain terrain = m_subsystemTerrain.Terrain;
@@ -217,12 +217,12 @@ namespace Game
 			_ = Time.RealTime;
 		}
 
-		private static int ReadInt(Stream stream)
+		public static int ReadInt(Stream stream)
 		{
 			return stream.ReadByte() + (stream.ReadByte() << 8) + (stream.ReadByte() << 16) + (stream.ReadByte() << 24);
 		}
 
-		private static void WriteInt(Stream stream, int value)
+		public static void WriteInt(Stream stream, int value)
 		{
 			stream.WriteByte((byte)(value & 0xFF));
 			stream.WriteByte((byte)((value >> 8) & 0xFF));

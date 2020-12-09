@@ -6,7 +6,7 @@ namespace Game
 {
 	public static class ExceptionManager
 	{
-		private static Exception m_error;
+		public static Exception m_error;
 
 		public static Exception Error => m_error;
 
@@ -44,7 +44,7 @@ namespace Game
 			return text;
 		}
 
-		private static bool CheckContinueKey()
+		public static bool CheckContinueKey()
 		{
 			if (Keyboard.IsKeyDown(Key.F12) || Keyboard.IsKeyDown(Key.Back))
 			{

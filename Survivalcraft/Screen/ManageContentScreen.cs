@@ -8,7 +8,7 @@ using System.Xml.Linq;
 
 public class ManageContentScreen : Screen
 {
-	private class ListItem
+	public class ListItem
 	{
 		public ExternalContentType Type;
 
@@ -22,22 +22,23 @@ public class ManageContentScreen : Screen
 
 		public int UseCount;
 	}
+	public static string fName = "ManageContentScreen";
 
-	private ListPanelWidget m_contentList;
+	public ListPanelWidget m_contentList;
 
-	private ButtonWidget m_deleteButton;
+	public ButtonWidget m_deleteButton;
 
-	private ButtonWidget m_uploadButton;
+	public ButtonWidget m_uploadButton;
 
-	private LabelWidget m_filterLabel;
+	public LabelWidget m_filterLabel;
 
-	private ButtonWidget m_changeFilterButton;
+	public ButtonWidget m_changeFilterButton;
 
-	private BlocksTexturesCache m_blocksTexturesCache = new BlocksTexturesCache();
+	public BlocksTexturesCache m_blocksTexturesCache = new BlocksTexturesCache();
 
-	private CharacterSkinsCache m_characterSkinsCache = new CharacterSkinsCache();
+	public CharacterSkinsCache m_characterSkinsCache = new CharacterSkinsCache();
 
-	private ExternalContentType m_filter;
+	public ExternalContentType m_filter;
 
 	public ManageContentScreen()
 	{
@@ -63,13 +64,13 @@ public class ManageContentScreen : Screen
 				BlocksTexturesManager.GetCreationDate(listItem.Name);
 				rectangleWidget.Subtexture = new Subtexture(texture, Vector2.Zero, Vector2.One);
 				labelWidget.Text = listItem.DisplayName;
-				labelWidget2.Text = $"Blocks Texture | {texture.Width}x{texture.Height}";
+				labelWidget2.Text = string.Format(LanguageControl.Get(fName, 1), texture.Width, texture.Height);
 				if (!listItem.IsBuiltIn)
 				{
 					labelWidget2.Text += $" | {listItem.CreationTime.ToLocalTime():dd MMM yyyy HH:mm}";
 					if (listItem.UseCount > 0)
 					{
-						labelWidget2.Text += $" | in {listItem.UseCount} 个世界";
+						labelWidget2.Text += string.Format(LanguageControl.Get(fName, 2), listItem.UseCount);
 					}
 				}
 			}
@@ -87,7 +88,7 @@ public class ManageContentScreen : Screen
 						try
 						{
 							List<FurnitureDesign> designs = FurniturePacksManager.LoadFurniturePack(null, listItem.Name);
-							labelWidget4.Text = $"家具包 | {FurnitureDesign.ListChains(designs).Count} 个家具";
+							labelWidget4.Text = string.Format(LanguageControl.Get(fName, 3), FurnitureDesign.ListChains(designs).Count);
 							if (string.IsNullOrEmpty(listItem.Name))
 							{
 								return containerWidget;
@@ -97,11 +98,11 @@ public class ManageContentScreen : Screen
 						}
 						catch (Exception ex)
 						{
-							labelWidget4.Text = labelWidget4.Text + "Error: " + ex.Message;
+							labelWidget4.Text = labelWidget4.Text + LanguageControl.Get("Usual", "error") + ex.Message;
 							return containerWidget;
 						}
 					}
-					throw new InvalidOperationException("Invalid item type.");
+					throw new InvalidOperationException(LanguageControl.Get(fName, 10));
 				}
 				XElement node4 = ContentManager.Get<XElement>("Widgets/CharacterSkinItem");
 				containerWidget = (ContainerWidget)Widget.LoadWidget(this, node4, null);
@@ -112,13 +113,13 @@ public class ManageContentScreen : Screen
 				playerModelWidget.PlayerClass = PlayerClass.Male;
 				playerModelWidget.CharacterSkinTexture = texture2;
 				labelWidget5.Text = listItem.DisplayName;
-				labelWidget6.Text = $"皮肤 | {texture2.Width}x{texture2.Height}";
+				labelWidget6.Text = string.Format(LanguageControl.Get(fName, 4), texture2.Width, texture2.Height);
 				if (!listItem.IsBuiltIn)
 				{
 					labelWidget6.Text += $" | {listItem.CreationTime.ToLocalTime():dd MMM yyyy HH:mm}";
 					if (listItem.UseCount > 0)
 					{
-						labelWidget6.Text += $" | in {listItem.UseCount} world(s)";
+						labelWidget6.Text += string.Format(LanguageControl.Get(fName, 2), listItem.UseCount);
 					}
 				}
 			}
@@ -145,8 +146,8 @@ public class ManageContentScreen : Screen
 		m_filterLabel.Text = GetFilterDisplayName(m_filter);
 		if (m_deleteButton.IsClicked)
 		{
-			string smallMessage = (selectedItem.UseCount <= 0) ? $"\"{selectedItem.DisplayName}\" 删除后不可恢复" : $"\"{selectedItem.DisplayName}\" 删除后不可恢复\n({selectedItem.UseCount} 世界使用, 他们将会变为默认值)";
-			DialogsManager.ShowDialog(null, new MessageDialog("你确定吗?", smallMessage, "是", "否", delegate (MessageDialogButton button)
+			string smallMessage = (selectedItem.UseCount <= 0) ? string.Format(LanguageControl.Get(fName, 5), selectedItem.DisplayName) : string.Format(LanguageControl.Get(fName, 6), selectedItem.DisplayName, selectedItem.UseCount);
+			DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 9), smallMessage, LanguageControl.Get("Usual", "yes"), LanguageControl.Get("Usual", "no"), delegate (MessageDialogButton button)
 			{
 				if (button == MessageDialogButton.Button1)
 				{
@@ -166,7 +167,7 @@ public class ManageContentScreen : Screen
 			list.Add(ExternalContentType.BlocksTexture);
 			list.Add(ExternalContentType.CharacterSkin);
 			list.Add(ExternalContentType.FurniturePack);
-			DialogsManager.ShowDialog(null, new ListSelectionDialog("筛选", list, 60f, (object item) => GetFilterDisplayName((ExternalContentType)item), delegate (object item)
+			DialogsManager.ShowDialog(null, new ListSelectionDialog(LanguageControl.Get(fName, 7), list, 60f, (object item) => GetFilterDisplayName((ExternalContentType)item), delegate (object item)
 			{
 				if ((ExternalContentType)item != m_filter)
 				{
@@ -181,7 +182,7 @@ public class ManageContentScreen : Screen
 		}
 	}
 
-	private void UpdateList()
+	public void UpdateList()
 	{
 		WorldsManager.UpdateWorldsList();
 		List<ListItem> list = new List<ListItem>();
@@ -255,11 +256,11 @@ public class ManageContentScreen : Screen
 		}
 	}
 
-	private static string GetFilterDisplayName(ExternalContentType filter)
+	public static string GetFilterDisplayName(ExternalContentType filter)
 	{
 		if (filter == ExternalContentType.Unknown)
 		{
-			return "全部";
+			return LanguageControl.Get(fName, 8);
 		}
 		return ExternalContentManager.GetEntryTypeDescription(filter);
 	}

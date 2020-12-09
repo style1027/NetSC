@@ -14,17 +14,17 @@ namespace Game
 			public float Duration;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private float m_time;
+		public float m_time;
 
-		private float m_toGenerate;
+		public float m_toGenerate;
 
-		private Vector3 m_position;
+		public Vector3 m_position;
 
-		private Vector3 m_direction;
+		public Vector3 m_direction;
 
-		private Color m_color;
+		public Color m_color;
 
 		public GunSmokeParticleSystem(SubsystemTerrain terrain, Vector3 position, Vector3 direction)
 			: base(50)

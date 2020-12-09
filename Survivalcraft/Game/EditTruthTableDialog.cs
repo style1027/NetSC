@@ -5,27 +5,27 @@ namespace Game
 {
 	public class EditTruthTableDialog : Dialog
 	{
-		private Action<bool> m_handler;
+		public Action<bool> m_handler;
 
-		private Widget m_linearPanel;
+		public Widget m_linearPanel;
 
-		private Widget m_gridPanel;
+		public Widget m_gridPanel;
 
-		private ButtonWidget m_okButton;
+		public ButtonWidget m_okButton;
 
-		private ButtonWidget m_cancelButton;
+		public ButtonWidget m_cancelButton;
 
-		private ButtonWidget m_switchViewButton;
+		public ButtonWidget m_switchViewButton;
 
-		private CheckboxWidget[] m_lineCheckboxes = new CheckboxWidget[16];
+		public CheckboxWidget[] m_lineCheckboxes = new CheckboxWidget[16];
 
-		private TextBoxWidget m_linearTextBox;
+		public TextBoxWidget m_linearTextBox;
 
-		private TruthTableData m_truthTableData;
+		public TruthTableData m_truthTableData;
 
-		private TruthTableData m_tmpTruthTableData;
+		public TruthTableData m_tmpTruthTableData;
 
-		private bool m_ignoreTextChanges;
+		public bool m_ignoreTextChanges;
 
 		public EditTruthTableDialog(TruthTableData truthTableData, Action<bool> handler)
 		{
@@ -103,7 +103,7 @@ namespace Game
 			}
 		}
 
-		private void Dismiss(bool result)
+		public void Dismiss(bool result)
 		{
 			DialogsManager.HideDialog(this);
 			if (m_handler != null)

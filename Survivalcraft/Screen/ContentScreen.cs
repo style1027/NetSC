@@ -4,13 +4,13 @@ namespace Game
 {
 	public class ContentScreen : Screen
 	{
-		private ButtonWidget m_externalContentButton;
+		public ButtonWidget m_externalContentButton;
 
-		private ButtonWidget m_communityContentButton;
+		public ButtonWidget m_communityContentButton;
 
-		private ButtonWidget m_linkButton;
+		public ButtonWidget m_linkButton;
 
-		private ButtonWidget m_manageButton;
+		public ButtonWidget m_manageButton;
 
 		public ContentScreen()
 		{

@@ -5,43 +5,43 @@ namespace Game
 {
 	public class EditSignDialog : Dialog
 	{
-		private SubsystemSignBlockBehavior m_subsystemSignBlockBehavior;
+		public SubsystemSignBlockBehavior m_subsystemSignBlockBehavior;
 
-		private Point3 m_signPoint;
+		public Point3 m_signPoint;
 
-		private ContainerWidget m_linesPage;
+		public ContainerWidget m_linesPage;
 
-		private ContainerWidget m_urlPage;
+		public ContainerWidget m_urlPage;
 
-		private TextBoxWidget m_textBox1;
+		public TextBoxWidget m_textBox1;
 
-		private TextBoxWidget m_textBox2;
+		public TextBoxWidget m_textBox2;
 
-		private TextBoxWidget m_textBox3;
+		public TextBoxWidget m_textBox3;
 
-		private TextBoxWidget m_textBox4;
+		public TextBoxWidget m_textBox4;
 
-		private ButtonWidget m_colorButton1;
+		public ButtonWidget m_colorButton1;
 
-		private ButtonWidget m_colorButton2;
+		public ButtonWidget m_colorButton2;
 
-		private ButtonWidget m_colorButton3;
+		public ButtonWidget m_colorButton3;
 
-		private ButtonWidget m_colorButton4;
+		public ButtonWidget m_colorButton4;
 
-		private TextBoxWidget m_urlTextBox;
+		public TextBoxWidget m_urlTextBox;
 
-		private ButtonWidget m_urlTestButton;
+		public ButtonWidget m_urlTestButton;
 
-		private ButtonWidget m_okButton;
+		public ButtonWidget m_okButton;
 
-		private ButtonWidget m_cancelButton;
+		public ButtonWidget m_cancelButton;
 
-		private ButtonWidget m_urlButton;
+		public ButtonWidget m_urlButton;
 
-		private ButtonWidget m_linesButton;
+		public ButtonWidget m_linesButton;
 
-		private Color[] m_colors = new Color[8]
+		public Color[] m_colors = new Color[8]
 		{
 			new Color(0, 0, 0),
 			new Color(140, 0, 0),
@@ -163,7 +163,7 @@ namespace Game
 			}
 		}
 
-		private void UpdateControls()
+		public void UpdateControls()
 		{
 			bool flag = !string.IsNullOrEmpty(m_urlTextBox.Text);
 			m_urlButton.IsVisible = m_linesPage.IsVisible;
@@ -175,7 +175,7 @@ namespace Game
 			m_urlTestButton.IsEnabled = flag;
 		}
 
-		private void Dismiss()
+		public void Dismiss()
 		{
 			DialogsManager.HideDialog(this);
 		}

@@ -4,21 +4,21 @@ namespace Game
 {
 	public class TerrainContentsGeneratorFlat : ITerrainContentsGenerator
 	{
-		private SubsystemTerrain m_subsystemTerrain;
+		public SubsystemTerrain m_subsystemTerrain;
 
-		private WorldSettings m_worldSettings;
+		public WorldSettings m_worldSettings;
 
-		private Vector2 m_oceanCorner;
+		public Vector2 m_oceanCorner;
 
-		private Vector2? m_islandSize;
+		public Vector2? m_islandSize;
 
-		private Vector2 m_shoreRoughnessFrequency;
+		public Vector2 m_shoreRoughnessFrequency;
 
-		private Vector2 m_shoreRoughnessAmplitude;
+		public Vector2 m_shoreRoughnessAmplitude;
 
-		private Vector2 m_shoreRoughnessOctaves;
+		public Vector2 m_shoreRoughnessOctaves;
 
-		private float[] m_shoreRoughnessOffset = new float[4];
+		public float[] m_shoreRoughnessOffset = new float[4];
 
 		public int OceanLevel => m_worldSettings.TerrainLevel + m_worldSettings.SeaLevelOffset;
 
@@ -160,7 +160,7 @@ namespace Game
 			return 0f;
 		}
 
-		private void UpdateFluidIsTop(TerrainChunk chunk)
+		public void UpdateFluidIsTop(TerrainChunk chunk)
 		{
 			_ = m_subsystemTerrain.Terrain;
 			for (int i = 0; i < 16; i++)

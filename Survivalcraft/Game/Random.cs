@@ -6,11 +6,11 @@ namespace Game
 {
 	public class Random
 	{
-		private static int m_counter = (int)(Stopwatch.GetTimestamp() + DateTime.Now.Ticks);
+		public static int m_counter = (int)(Stopwatch.GetTimestamp() + DateTime.Now.Ticks);
 
-		private uint m_s0;
+		public uint m_s0;
 
-		private uint m_s1;
+		public uint m_s1;
 
 		public ulong State
 		{
@@ -168,7 +168,7 @@ namespace Game
 			return Engine.Vector3.Normalize(Vector3()) * Float(minLength, maxLength);
 		}
 
-		private static uint RotateLeft(uint x, int k)
+		public static uint RotateLeft(uint x, int k)
 		{
 			return (x << k) | (x >> 32 - k);
 		}

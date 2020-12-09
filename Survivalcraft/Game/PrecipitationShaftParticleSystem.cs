@@ -29,54 +29,54 @@ namespace Game
 			public float YLimit;
 		}
 
-		private const float m_viewHeight = 10f;
+		public const float m_viewHeight = 10f;
 
-		private const int m_particlesCount = 4;
+		public const int m_particlesCount = 4;
 
-		private SubsystemWeather m_subsystemWeather;
+		public SubsystemWeather m_subsystemWeather;
 
-		private GameWidget m_gameWidget;
+		public GameWidget m_gameWidget;
 
-		private Random m_random;
+		public Random m_random;
 
-		private TexturedBatch3D m_batch;
+		public TexturedBatch3D m_batch;
 
-		private Particle[] m_particles = new Particle[4];
+		public Particle[] m_particles = new Particle[4];
 
-		private PrecipitationType m_precipitationType;
+		public PrecipitationType m_precipitationType;
 
-		private bool m_isVisible;
+		public bool m_isVisible;
 
-		private bool m_isEmpty;
+		public bool m_isEmpty;
 
-		private float? m_lastViewY;
+		public float? m_lastViewY;
 
-		private float m_toCreate;
+		public float m_toCreate;
 
-		private float m_averageSpeed;
+		public float m_averageSpeed;
 
-		private Texture2D m_texture;
+		public Texture2D m_texture;
 
-		private Vector2 m_size;
+		public Vector2 m_size;
 
-		private float m_intensity;
+		public float m_intensity;
 
-		private int m_yLimit;
+		public int m_yLimit;
 
-		private int m_topmostValue;
+		public int m_topmostValue;
 
-		private int m_topmostBelowValue;
+		public int m_topmostBelowValue;
 
-		private double m_lastUpdateTime = -1.7976931348623157E+308;
+		public double m_lastUpdateTime = -1.7976931348623157E+308;
 
-		private float m_lastSkylightIntensity = -3.40282347E+38f;
+		public float m_lastSkylightIntensity = -3.40282347E+38f;
 
-		private bool m_needsInitialize;
+		public bool m_needsInitialize;
 
 		public Point2 Point
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public PrecipitationShaftParticleSystem(GameWidget gameWidget, SubsystemWeather subsystemWeather, Random random, Point2 point, PrecipitationType precipitationType)
@@ -260,7 +260,7 @@ namespace Game
 			}
 		}
 
-		private void RaycastParticle(Particle particle)
+		public void RaycastParticle(Particle particle)
 		{
 			particle.YLimit = m_yLimit;
 			particle.GenerateSplash = true;
@@ -285,7 +285,7 @@ namespace Game
 			}
 		}
 
-		private void Initialize()
+		public void Initialize()
 		{
 			m_lastViewY = null;
 			m_toCreate = m_random.Float(0f, 0.9f);

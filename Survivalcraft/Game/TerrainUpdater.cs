@@ -9,9 +9,9 @@ namespace Game
 {
 	public class TerrainUpdater
 	{
-		private class UpdateStatistics
+		public class UpdateStatistics
 		{
-			private static int m_counter;
+			public static int m_counter;
 
 			public double FindBestChunkTime;
 
@@ -129,7 +129,7 @@ namespace Game
 			}
 		}
 
-		private struct UpdateLocation
+		public struct UpdateLocation
 		{
 			public Vector2 Center;
 
@@ -140,14 +140,14 @@ namespace Game
 			public float ContentDistance;
 		}
 
-		private struct UpdateParameters
+		public struct UpdateParameters
 		{
 			public TerrainChunk[] Chunks;
 
 			public Dictionary<int, UpdateLocation> Locations;
 		}
 
-		private struct LightSource
+		public struct LightSource
 		{
 			public int X;
 
@@ -158,45 +158,45 @@ namespace Game
 			public int Light;
 		}
 
-		private const int m_lightAttenuationWithDistance = 1;
+		public const int m_lightAttenuationWithDistance = 1;
 
-		private const float m_updateHysteresis = 8f;
+		public const float m_updateHysteresis = 8f;
 
-		private SubsystemTerrain m_subsystemTerrain;
+		public SubsystemTerrain m_subsystemTerrain;
 
-		private SubsystemSky m_subsystemSky;
+		public SubsystemSky m_subsystemSky;
 
-		private SubsystemBlockBehaviors m_subsystemBlockBehaviors;
+		public SubsystemBlockBehaviors m_subsystemBlockBehaviors;
 
-		private Terrain m_terrain;
+		public Terrain m_terrain;
 
-		private DynamicArray<LightSource> m_lightSources = new DynamicArray<LightSource>();
+		public DynamicArray<LightSource> m_lightSources = new DynamicArray<LightSource>();
 
-		private UpdateStatistics m_statistics = new UpdateStatistics();
+		public UpdateStatistics m_statistics = new UpdateStatistics();
 
-		private Task m_task;
+		public Task m_task;
 
-		private AutoResetEvent m_updateEvent = new AutoResetEvent(initialState: true);
+		public AutoResetEvent m_updateEvent = new AutoResetEvent(initialState: true);
 
-		private ManualResetEvent m_pauseEvent = new ManualResetEvent(initialState: true);
+		public ManualResetEvent m_pauseEvent = new ManualResetEvent(initialState: true);
 
-		private volatile bool m_quitUpdateThread;
+		public volatile bool m_quitUpdateThread;
 
-		private bool m_unpauseUpdateThread;
+		public bool m_unpauseUpdateThread;
 
-		private object m_updateParametersLock = new object();
+		public object m_updateParametersLock = new object();
 
-		private object m_unpauseLock = new object();
+		public object m_unpauseLock = new object();
 
-		private UpdateParameters m_updateParameters;
+		public UpdateParameters m_updateParameters;
 
-		private UpdateParameters m_threadUpdateParameters;
+		public UpdateParameters m_threadUpdateParameters;
 
-		private int m_lastSkylightValue;
+		public int m_lastSkylightValue;
 
-		private int m_synchronousUpdateFrame;
+		public int m_synchronousUpdateFrame;
 
-		private Dictionary<int, UpdateLocation?> m_pendingLocations = new Dictionary<int, UpdateLocation?>();
+		public Dictionary<int, UpdateLocation?> m_pendingLocations = new Dictionary<int, UpdateLocation?>();
 
 		public static int SlowTerrainUpdate;
 
@@ -461,7 +461,7 @@ namespace Game
 			}
 		}
 
-		private static bool IsChunkInRange(Vector2 chunkCenter, UpdateLocation[] locations)
+		public static bool IsChunkInRange(Vector2 chunkCenter, UpdateLocation[] locations)
 		{
 			for (int i = 0; i < locations.Length; i++)
 			{
@@ -473,7 +473,7 @@ namespace Game
 			return false;
 		}
 
-		private bool AllocateAndFreeChunks(UpdateLocation[] locations)
+		public bool AllocateAndFreeChunks(UpdateLocation[] locations)
 		{
 			bool result = false;
 			TerrainChunk[] allocatedChunks = m_terrain.AllocatedChunks;
@@ -521,7 +521,7 @@ namespace Game
 			return result;
 		}
 
-		private bool SendReceiveChunkStates()
+		public bool SendReceiveChunkStates()
 		{
 			bool result = false;
 			TerrainChunk[] chunks = m_updateParameters.Chunks;
@@ -542,7 +542,7 @@ namespace Game
 			return result;
 		}
 
-		private void SendReceiveChunkStatesThread()
+		public void SendReceiveChunkStatesThread()
 		{
 			TerrainChunk[] chunks = m_threadUpdateParameters.Chunks;
 			foreach (TerrainChunk terrainChunk in chunks)
@@ -560,7 +560,7 @@ namespace Game
 			}
 		}
 
-		private void ThreadUpdateFunction()
+		public void ThreadUpdateFunction()
 		{
 			while (!m_quitUpdateThread)
 			{
@@ -590,7 +590,7 @@ namespace Game
 			}
 		}
 
-		private bool SynchronousUpdateFunction()
+		public bool SynchronousUpdateFunction()
 		{
 			lock (m_updateParametersLock)
 			{
@@ -617,7 +617,7 @@ namespace Game
 			return true;
 		}
 
-		private TerrainChunk FindBestChunkToUpdate(out TerrainChunkState desiredState)
+		public TerrainChunk FindBestChunkToUpdate(out TerrainChunkState desiredState)
 		{
 			double realTime = Time.RealTime;
 			TerrainChunk[] chunks = m_threadUpdateParameters.Chunks;
@@ -657,7 +657,7 @@ namespace Game
 			return result;
 		}
 
-		private List<TerrainChunk> DetermineSynchronousUpdateChunks(Vector3 viewPosition, Vector3 viewDirection)
+		public List<TerrainChunk> DetermineSynchronousUpdateChunks(Vector3 viewPosition, Vector3 viewDirection)
 		{
 			Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
 			Vector3 v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
@@ -684,7 +684,7 @@ namespace Game
 			return list;
 		}
 
-		private void UpdateChunkSingleStep(TerrainChunk chunk, int skylightValue)
+		public void UpdateChunkSingleStep(TerrainChunk chunk, int skylightValue)
 		{
 			switch (chunk.ThreadState)
 			{
@@ -841,7 +841,7 @@ namespace Game
 			}
 		}
 
-		private void GenerateChunkSunLightAndHeight(TerrainChunk chunk, int skylightValue)
+		public void GenerateChunkSunLightAndHeight(TerrainChunk chunk, int skylightValue)
 		{
 			for (int i = 0; i < 16; i++)
 			{
@@ -921,7 +921,7 @@ namespace Game
 			}
 		}
 
-		private void GenerateChunkLightSources(TerrainChunk chunk)
+		public void GenerateChunkLightSources(TerrainChunk chunk)
 		{
 			Block[] blocks = BlocksManager.Blocks;
 			for (int i = 0; i < 16; i++)
@@ -994,7 +994,7 @@ namespace Game
 			}
 		}
 
-		private void PropagateLightSource(int x, int y, int z, int light)
+		public void PropagateLightSource(int x, int y, int z, int light)
 		{
 			TerrainChunk chunkAtCell = m_terrain.GetChunkAtCell(x, z);
 			if (chunkAtCell == null)
@@ -1022,7 +1022,7 @@ namespace Game
 			}
 		}
 
-		private void PropagateLight()
+		public void PropagateLight()
 		{
 			for (int i = 0; i < m_lightSources.Count && i < 120000; i++)
 			{
@@ -1046,7 +1046,7 @@ namespace Game
 			}
 		}
 
-		private void GenerateChunkVertices(TerrainChunk chunk, bool even)
+		public void GenerateChunkVertices(TerrainChunk chunk, bool even)
 		{
 			m_subsystemTerrain.BlockGeometryGenerator.ResetCache();
 			TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(chunk.Coords.X - 1, chunk.Coords.Y - 1);
@@ -1142,12 +1142,12 @@ namespace Game
 			}
 		}
 
-		private static int CalculateLightPropagationBitIndex(int x, int z)
+		public static int CalculateLightPropagationBitIndex(int x, int z)
 		{
 			return x + 1 + 3 * (z + 1);
 		}
 
-		private void UpdateNeighborsLightPropagationBitmasks(TerrainChunk chunk)
+		public void UpdateNeighborsLightPropagationBitmasks(TerrainChunk chunk)
 		{
 			for (int i = -1; i <= 1; i++)
 			{
@@ -1163,7 +1163,7 @@ namespace Game
 			}
 		}
 
-		private int CalculateChunkSliceContentsHash(TerrainChunk chunk, int sliceIndex)
+		public int CalculateChunkSliceContentsHash(TerrainChunk chunk, int sliceIndex)
 		{
 			double realTime = Time.RealTime;
 			int num = 1;
@@ -1213,7 +1213,7 @@ namespace Game
 			return num;
 		}
 
-		private void NotifyBlockBehaviors(TerrainChunk chunk)
+		public void NotifyBlockBehaviors(TerrainChunk chunk)
 		{
 			foreach (SubsystemBlockBehavior blockBehavior in m_subsystemBlockBehaviors.BlockBehaviors)
 			{
@@ -1247,7 +1247,7 @@ namespace Game
 			}
 		}
 
-		private void UnpauseUpdateThread()
+		public void UnpauseUpdateThread()
 		{
 			lock (m_unpauseLock)
 			{
@@ -1256,7 +1256,7 @@ namespace Game
 			}
 		}
 
-		private void SettingsManager_SettingChanged(string name)
+		public void SettingsManager_SettingChanged(string name)
 		{
 			if (name == "Brightness")
 			{

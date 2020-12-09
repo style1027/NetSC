@@ -9,11 +9,11 @@ namespace Game
 {
 	public static class FurniturePacksManager
 	{
-		private static List<string> m_furniturePackNames;
+		public static List<string> m_furniturePackNames;
 
 		public static ReadOnlyList<string> FurniturePackNames => new ReadOnlyList<string>(m_furniturePackNames);
 
-		private static string FurniturePacksDirectoryName => "app:/FurniturePacks";
+		public static string FurniturePacksDirectoryName => "app:/FurniturePacks";
 
 		public static event Action<string> FurniturePackDeleted;
 
@@ -137,12 +137,12 @@ namespace Game
 			}
 		}
 
-		private static void ValidateFurniturePack(Stream stream)
+		public static void ValidateFurniturePack(Stream stream)
 		{
 			LoadFurniturePack(null, stream);
 		}
 
-		private static List<FurnitureDesign> LoadFurniturePack(SubsystemTerrain subsystemTerrain, Stream stream)
+		public static List<FurnitureDesign> LoadFurniturePack(SubsystemTerrain subsystemTerrain, Stream stream)
 		{
 			using (ZipArchive zipArchive = ZipArchive.Open(stream, keepStreamOpen: true))
 			{

@@ -4,9 +4,9 @@ namespace Game
 {
 	public class MultistateFurnitureElectricElement : FurnitureElectricElement
 	{
-		private bool m_isActionAllowed;
+		public bool m_isActionAllowed;
 
-		private double? m_lastActionTime;
+		public double? m_lastActionTime;
 
 		public MultistateFurnitureElectricElement(SubsystemElectricity subsystemElectricity, Point3 point)
 			: base(subsystemElectricity, point)

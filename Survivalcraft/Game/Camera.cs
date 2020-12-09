@@ -8,13 +8,13 @@ namespace Game
 		public GameWidget GameWidget
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public VrEye? Eye
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public abstract Vector3 ViewPosition
@@ -92,7 +92,7 @@ namespace Game
 			get;
 		}
 
-		protected Camera(GameWidget gameWidget)
+		public Camera(GameWidget gameWidget)
 		{
 			GameWidget = gameWidget;
 		}

@@ -7,23 +7,23 @@ namespace Game
 {
 	public class EditColorDialog : Dialog
 	{
-		private BevelledButtonWidget m_rectangle;
+		public BevelledButtonWidget m_rectangle;
 
-		private SliderWidget m_sliderR;
+		public SliderWidget m_sliderR;
 
-		private SliderWidget m_sliderG;
+		public SliderWidget m_sliderG;
 
-		private SliderWidget m_sliderB;
+		public SliderWidget m_sliderB;
 
-		private LabelWidget m_label;
+		public LabelWidget m_label;
 
-		private ButtonWidget m_okButton;
+		public ButtonWidget m_okButton;
 
-		private ButtonWidget m_cancelButton;
+		public ButtonWidget m_cancelButton;
 
-		private Action<Color?> m_handler;
+		public Action<Color?> m_handler;
 
-		private Color m_color;
+		public Color m_color;
 
 		public EditColorDialog(Color color, Action<Color?> handler)
 		{
@@ -290,7 +290,7 @@ namespace Game
 			UpdateControls();
 		}
 
-		private void UpdateControls()
+		public void UpdateControls()
 		{
 			m_rectangle.CenterColor = m_color;
 			m_sliderR.Value = (int)m_color.R;
@@ -299,12 +299,12 @@ namespace Game
 			m_label.Text = GetColorString();
 		}
 
-		private string GetColorString()
+		public string GetColorString()
 		{
 			return $"#{m_color.R:X2}{m_color.G:X2}{m_color.B:X2}";
 		}
 
-		private void Dismiss(Color? result)
+		public void Dismiss(Color? result)
 		{
 			DialogsManager.HideDialog(this);
 			m_handler?.Invoke(result);

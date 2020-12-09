@@ -10,15 +10,15 @@ namespace Game
 {
 	public static class CharacterSkinsManager
 	{
-		private static List<string> m_characterSkinNames = new List<string>();
+		public static List<string> m_characterSkinNames = new List<string>();
 
-		private static Dictionary<PlayerClass, Model> m_playerModels = new Dictionary<PlayerClass, Model>();
+		public static Dictionary<PlayerClass, Model> m_playerModels = new Dictionary<PlayerClass, Model>();
 
-		private static Dictionary<PlayerClass, Model> m_outerClothingModels = new Dictionary<PlayerClass, Model>();
+		public static Dictionary<PlayerClass, Model> m_outerClothingModels = new Dictionary<PlayerClass, Model>();
 
 		public static ReadOnlyList<string> CharacterSkinsNames => new ReadOnlyList<string>(m_characterSkinNames);
 
-		private static string CharacterSkinsDirectoryName => "app:/CharacterSkins";
+		public static string CharacterSkinsDirectoryName => "app:/CharacterSkins";
 
 		public static event Action<string> CharacterSkinDeleted;
 
@@ -240,7 +240,7 @@ namespace Game
 			return value;
 		}
 
-		private static void ValidateCharacterSkin(Stream stream)
+		public static void ValidateCharacterSkin(Stream stream)
 		{
 			Image image = Image.Load(stream);
 			if (image.Width > 256 || image.Height > 256)

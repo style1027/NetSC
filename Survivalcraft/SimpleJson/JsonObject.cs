@@ -8,9 +8,9 @@ namespace SimpleJson
 {
 	[GeneratedCode("simple-json", "1.0.0")]
 	[EditorBrowsable(EditorBrowsableState.Never)]
-	internal class JsonObject : IDictionary<string, object>, ICollection<KeyValuePair<string, object>>, IEnumerable<KeyValuePair<string, object>>, IEnumerable
+	public class JsonObject : IDictionary<string, object>, ICollection<KeyValuePair<string, object>>, IEnumerable<KeyValuePair<string, object>>, IEnumerable
 	{
-		private readonly Dictionary<string, object> _members;
+		public readonly Dictionary<string, object> _members;
 
 		public object this[int index] => GetAtIndex(_members, index);
 

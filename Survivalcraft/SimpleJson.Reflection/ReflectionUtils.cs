@@ -20,11 +20,11 @@ namespace SimpleJson.Reflection
 
 		public sealed class ThreadSafeDictionary<TKey, TValue> : IDictionary<TKey, TValue>, ICollection<KeyValuePair<TKey, TValue>>, IEnumerable<KeyValuePair<TKey, TValue>>, IEnumerable
 		{
-			private readonly object _lock = new object();
+			public readonly object _lock = new object();
 
-			private readonly ThreadSafeDictionaryValueFactory<TKey, TValue> _valueFactory;
+			public readonly ThreadSafeDictionaryValueFactory<TKey, TValue> _valueFactory;
 
-			private Dictionary<TKey, TValue> _dictionary;
+			public Dictionary<TKey, TValue> _dictionary;
 
 			public ICollection<TKey> Keys => _dictionary.Keys;
 
@@ -57,7 +57,7 @@ namespace SimpleJson.Reflection
 				_valueFactory = valueFactory;
 			}
 
-			private TValue Get(TKey key)
+			public TValue Get(TKey key)
 			{
 				if (_dictionary == null)
 				{
@@ -70,7 +70,7 @@ namespace SimpleJson.Reflection
 				return value;
 			}
 
-			private TValue AddValue(TKey key)
+			public TValue AddValue(TKey key)
 			{
 				TValue val = _valueFactory(key);
 				lock (_lock)
@@ -149,7 +149,7 @@ namespace SimpleJson.Reflection
 			}
 		}
 
-		private static readonly object[] EmptyObjects = new object[0];
+		public static readonly object[] EmptyObjects = new object[0];
 
 		public static TypeInfo GetTypeInfo(Type type)
 		{

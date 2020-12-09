@@ -12,13 +12,13 @@ namespace Game
 {
 	public static class GameManager
 	{
-		private static WorldInfo m_worldInfo;
+		public static WorldInfo m_worldInfo;
 
-		private static Project m_project;
+		public static Project m_project;
 
-		private static SubsystemUpdate m_subsystemUpdate;
+		public static SubsystemUpdate m_subsystemUpdate;
 
-		private static ManualResetEvent m_saveCompleted = new ManualResetEvent(initialState: true);
+		public static ManualResetEvent m_saveCompleted = new ManualResetEvent(initialState: true);
 
 		public static Project Project => m_project;
 

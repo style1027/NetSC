@@ -14,11 +14,11 @@ namespace Game
 			ByEntityName
 		}
 
-		private ReferenceType m_referenceType;
+		public ReferenceType m_referenceType;
 
-		private string m_entityReference;
+		public string m_entityReference;
 
-		private string m_componentReference;
+		public string m_componentReference;
 
 		public string ReferenceString
 		{

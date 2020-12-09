@@ -4,17 +4,17 @@ namespace Game
 {
 	public class MoreCommunityLinkDialog : Dialog
 	{
-		private LabelWidget m_userLabel;
+		public LabelWidget m_userLabel;
 
-		private ButtonWidget m_changeUserButton;
+		public ButtonWidget m_changeUserButton;
 
-		private LabelWidget m_userIdLabel;
+		public LabelWidget m_userIdLabel;
 
-		private ButtonWidget m_copyUserIdButton;
+		public ButtonWidget m_copyUserIdButton;
 
-		private ButtonWidget m_publishButton;
+		public ButtonWidget m_publishButton;
 
-		private ButtonWidget m_closeButton;
+		public ButtonWidget m_closeButton;
 
 		public MoreCommunityLinkDialog()
 		{

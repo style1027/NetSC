@@ -7,17 +7,17 @@ namespace Game
 {
 	public class ListSelectionDialog : Dialog
 	{
-		private Action<object> m_selectionHandler;
+		public Action<object> m_selectionHandler;
 
-		private LabelWidget m_titleLabelWidget;
+		public LabelWidget m_titleLabelWidget;
 
-		private ListPanelWidget m_listWidget;
+		public ListPanelWidget m_listWidget;
 
-		private CanvasWidget m_contentWidget;
+		public CanvasWidget m_contentWidget;
 
-		private double? m_dismissTime;
+		public double? m_dismissTime;
 
-		private bool m_isDismissed;
+		public bool m_isDismissed;
 
 		public Vector2 ContentSize
 		{
@@ -99,7 +99,7 @@ namespace Game
 			}
 		}
 
-		private void Dismiss(object result)
+		public void Dismiss(object result)
 		{
 			if (!m_isDismissed)
 			{

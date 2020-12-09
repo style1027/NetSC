@@ -13,7 +13,7 @@ namespace Game
 
 		public int Face;
 
-		private static readonly int[] m_oppositeFaces = new int[6]
+		public static readonly int[] m_oppositeFaces = new int[6]
 		{
 			2,
 			3,
@@ -23,7 +23,7 @@ namespace Game
 			4
 		};
 
-		private static readonly Point3[] m_faceToPoint3 = new Point3[6]
+		public static readonly Point3[] m_faceToPoint3 = new Point3[6]
 		{
 			new Point3(0, 0, 1),
 			new Point3(1, 0, 0),
@@ -33,7 +33,7 @@ namespace Game
 			new Point3(0, -1, 0)
 		};
 
-		private static readonly Vector3[] m_faceToVector3 = new Vector3[6]
+		public static readonly Vector3[] m_faceToVector3 = new Vector3[6]
 		{
 			new Vector3(0f, 0f, 1f),
 			new Vector3(1f, 0f, 0f),

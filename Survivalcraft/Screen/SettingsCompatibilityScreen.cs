@@ -4,21 +4,21 @@ namespace Game
 {
 	public class SettingsCompatibilityScreen : Screen
 	{
-		private ButtonWidget m_singlethreadedTerrainUpdateButton;
+		public ButtonWidget m_singlethreadedTerrainUpdateButton;
 
-		private ButtonWidget m_useAudioTrackCachingButton;
+		public ButtonWidget m_useAudioTrackCachingButton;
 
-		private ContainerWidget m_disableAudioTrackCachingContainer;
+		public ContainerWidget m_disableAudioTrackCachingContainer;
 
-		private ButtonWidget m_useReducedZRangeButton;
+		public ButtonWidget m_useReducedZRangeButton;
 
-		private ContainerWidget m_useReducedZRangeContainer;
+		public ContainerWidget m_useReducedZRangeContainer;
 
-		private ButtonWidget m_viewGameLogButton;
+		public ButtonWidget m_viewGameLogButton;
 
-		private ButtonWidget m_resetDefaultsButton;
+		public ButtonWidget m_resetDefaultsButton;
 
-		private LabelWidget m_descriptionLabel;
+		public LabelWidget m_descriptionLabel;
 
 		public SettingsCompatibilityScreen()
 		{

@@ -8,39 +8,39 @@ namespace Game
 {
 	public class ModelShader : Shader
 	{
-		private ShaderParameter m_worldMatrixParameter;
+		public ShaderParameter m_worldMatrixParameter;
 
-		private ShaderParameter m_worldViewProjectionMatrixParameter;
+		public ShaderParameter m_worldViewProjectionMatrixParameter;
 
-		private ShaderParameter m_textureParameter;
+		public ShaderParameter m_textureParameter;
 
-		private ShaderParameter m_samplerStateParameter;
+		public ShaderParameter m_samplerStateParameter;
 
-		private ShaderParameter m_materialColorParameter;
+		public ShaderParameter m_materialColorParameter;
 
-		private ShaderParameter m_emissionColorParameter;
+		public ShaderParameter m_emissionColorParameter;
 
-		private ShaderParameter m_alphaThresholdParameter;
+		public ShaderParameter m_alphaThresholdParameter;
 
-		private ShaderParameter m_ambientLightColorParameter;
+		public ShaderParameter m_ambientLightColorParameter;
 
-		private ShaderParameter m_diffuseLightColor1Parameter;
+		public ShaderParameter m_diffuseLightColor1Parameter;
 
-		private ShaderParameter m_directionToLight1Parameter;
+		public ShaderParameter m_directionToLight1Parameter;
 
-		private ShaderParameter m_diffuseLightColor2Parameter;
+		public ShaderParameter m_diffuseLightColor2Parameter;
 
-		private ShaderParameter m_directionToLight2Parameter;
+		public ShaderParameter m_directionToLight2Parameter;
 
-		private ShaderParameter m_fogColorParameter;
+		public ShaderParameter m_fogColorParameter;
 
-		private ShaderParameter m_fogStartInvLengthParameter;
+		public ShaderParameter m_fogStartInvLengthParameter;
 
-		private ShaderParameter m_fogYMultiplierParameter;
+		public ShaderParameter m_fogYMultiplierParameter;
 
-		private ShaderParameter m_worldUpParameter;
+		public ShaderParameter m_worldUpParameter;
 
-		private int m_instancesCount;
+		public int m_instancesCount;
 
 		public readonly ShaderTransforms Transforms;
 

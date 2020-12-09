@@ -4,9 +4,9 @@ namespace Game
 {
 	public class BusyDialog : Dialog
 	{
-		private LabelWidget m_largeLabelWidget;
+		public LabelWidget m_largeLabelWidget;
 
-		private LabelWidget m_smallLabelWidget;
+		public LabelWidget m_smallLabelWidget;
 
 		public string LargeMessage
 		{

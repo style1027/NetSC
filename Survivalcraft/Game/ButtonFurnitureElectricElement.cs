@@ -4,9 +4,9 @@ namespace Game
 {
 	public class ButtonFurnitureElectricElement : FurnitureElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
-		private bool m_wasPressed;
+		public bool m_wasPressed;
 
 		public ButtonFurnitureElectricElement(SubsystemElectricity subsystemElectricity, Point3 point)
 			: base(subsystemElectricity, point)

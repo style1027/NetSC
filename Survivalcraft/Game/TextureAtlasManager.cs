@@ -8,7 +8,7 @@ namespace Game
 {
 	public static class TextureAtlasManager
 	{
-		private static Dictionary<string, Subtexture> m_subtextures = new Dictionary<string, Subtexture>();
+		public static Dictionary<string, Subtexture> m_subtextures = new Dictionary<string, Subtexture>();
 
 		public static void LoadAtlases()
 		{
@@ -33,7 +33,7 @@ namespace Game
 			return value;
 		}
 
-		private static void LoadTextureAtlas(Texture2D texture, string atlasDefinition, string prefix)
+		public static void LoadTextureAtlas(Texture2D texture, string atlasDefinition, string prefix)
 		{
 			string[] array = atlasDefinition.Split(new char[2]
 			{

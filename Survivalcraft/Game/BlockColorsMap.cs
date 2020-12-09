@@ -4,7 +4,7 @@ namespace Game
 {
 	public class BlockColorsMap
 	{
-		private Color[] m_map = new Color[256];
+		public Color[] m_map = new Color[256];
 
 		public static BlockColorsMap WaterColorsMap = new BlockColorsMap(new Color(0, 0, 128), new Color(0, 80, 100), new Color(0, 45, 85), new Color(0, 113, 97));
 
@@ -26,7 +26,7 @@ namespace Game
 
 		public static BlockColorsMap SeagrassColorsMap = new BlockColorsMap(new Color(50, 120, 110), new Color(80, 120, 70), new Color(50, 120, 110), new Color(80, 120, 70));
 
-		private BlockColorsMap(Color th11, Color th21, Color th12, Color th22)
+		public BlockColorsMap(Color th11, Color th21, Color th12, Color th22)
 		{
 			for (int i = 0; i < 16; i++)
 			{

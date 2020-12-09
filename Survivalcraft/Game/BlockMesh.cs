@@ -10,7 +10,7 @@ namespace Game
 {
 	public class BlockMesh
 	{
-		private struct InternalVertex
+		public struct InternalVertex
 		{
 			public Vector3 Position;
 
@@ -559,7 +559,7 @@ namespace Game
 			}
 		}
 
-		private static bool IsNear(float v1, float v2, float v3, float t)
+		public static bool IsNear(float v1, float v2, float v3, float t)
 		{
 			if (v1 - t >= -0.001f && v1 - t <= 0.001f && v2 - t >= -0.001f && v2 - t <= 0.001f && v3 - t >= -0.001f)
 			{

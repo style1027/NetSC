@@ -23,17 +23,17 @@ namespace Game
 			public readonly RunningAverage AverageTime = new RunningAverage(5f);
 		}
 
-		private static Dictionary<string, Metric> m_metrics = new Dictionary<string, Metric>();
+		public static Dictionary<string, Metric> m_metrics = new Dictionary<string, Metric>();
 
-		private static List<Metric> m_sortedMetrics = new List<Metric>();
+		public static List<Metric> m_sortedMetrics = new List<Metric>();
 
-		private static int m_maxNameLength;
+		public static int m_maxNameLength;
 
-		private static bool m_sortNeeded;
+		public static bool m_sortNeeded;
 
-		private long m_startTicks;
+		public long m_startTicks;
 
-		private Metric m_metric;
+		public Metric m_metric;
 
 		public static bool Enabled = true;
 

@@ -4,19 +4,19 @@ namespace Game
 {
 	public class SoundGeneratorElectricElement : RotateableElectricElement
 	{
-		private SubsystemNoise m_subsystemNoise;
+		public SubsystemNoise m_subsystemNoise;
 
-		private SubsystemParticles m_subsystemParticles;
+		public SubsystemParticles m_subsystemParticles;
 
-		private SoundParticleSystem m_particleSystem;
+		public SoundParticleSystem m_particleSystem;
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private int m_lastToneInput;
+		public int m_lastToneInput;
 
-		private double m_playAllowedTime;
+		public double m_playAllowedTime;
 
-		private string[] m_tones = new string[16]
+		public string[] m_tones = new string[16]
 		{
 			"",
 			"Bell",
@@ -36,7 +36,7 @@ namespace Game
 			"Piano"
 		};
 
-		private int[] m_maxOctaves = new int[16]
+		public int[] m_maxOctaves = new int[16]
 		{
 			0,
 			5,
@@ -56,7 +56,7 @@ namespace Game
 			6
 		};
 
-		private string[] m_drums = new string[10]
+		public string[] m_drums = new string[10]
 		{
 			"Snare",
 			"BassDrum",

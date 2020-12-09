@@ -8,13 +8,13 @@ namespace Game
 	{
 		public struct Enumerator : IEnumerator<KeyValuePair<TKey, TValue>>, IEnumerator, IDisposable
 		{
-			private SortedMultiCollection<TKey, TValue> m_collection;
+			public SortedMultiCollection<TKey, TValue> m_collection;
 
-			private KeyValuePair<TKey, TValue> m_current;
+			public KeyValuePair<TKey, TValue> m_current;
 
-			private int m_index;
+			public int m_index;
 
-			private int m_version;
+			public int m_version;
 
 			public KeyValuePair<TKey, TValue> Current => m_current;
 
@@ -59,15 +59,15 @@ namespace Game
 			}
 		}
 
-		private const int MinCapacity = 4;
+		public const int MinCapacity = 4;
 
-		private KeyValuePair<TKey, TValue>[] m_array;
+		public KeyValuePair<TKey, TValue>[] m_array;
 
-		private int m_count;
+		public int m_count;
 
-		private int m_version;
+		public int m_version;
 
-		private IComparer<TKey> m_comparer;
+		public IComparer<TKey> m_comparer;
 
 		public int Count => m_count;
 
@@ -206,7 +206,7 @@ namespace Game
 			return new Enumerator(this);
 		}
 
-		private void EnsureCapacity(int capacity)
+		public void EnsureCapacity(int capacity)
 		{
 			if (capacity > Capacity)
 			{
@@ -214,7 +214,7 @@ namespace Game
 			}
 		}
 
-		private int Find(TKey key)
+		public int Find(TKey key)
 		{
 			if (m_count > 0)
 			{

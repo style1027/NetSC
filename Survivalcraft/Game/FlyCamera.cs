@@ -5,17 +5,17 @@ namespace Game
 {
 	public class FlyCamera : BasePerspectiveCamera
 	{
-		private Vector3 m_position;
+		public Vector3 m_position;
 
-		private Vector3 m_direction;
+		public Vector3 m_direction;
 
-		private Vector3 m_velocity;
+		public Vector3 m_velocity;
 
-		private float m_rollSpeed;
+		public float m_rollSpeed;
 
-		private float m_pitchSpeed;
+		public float m_pitchSpeed;
 
-		private float m_rollAngle;
+		public float m_rollAngle;
 
 		public override bool UsesMovementControls => true;
 

@@ -4,7 +4,7 @@ namespace Game
 {
 	public class NandGateElectricElement : RotateableElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
 		public NandGateElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

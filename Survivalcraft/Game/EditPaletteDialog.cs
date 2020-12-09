@@ -6,21 +6,21 @@ namespace Game
 {
 	public class EditPaletteDialog : Dialog
 	{
-		private ContainerWidget m_listPanel;
+		public ContainerWidget m_listPanel;
 
-		private ButtonWidget m_okButton;
+		public ButtonWidget m_okButton;
 
-		private ButtonWidget m_cancelButton;
+		public ButtonWidget m_cancelButton;
 
-		private LinkWidget[] m_labels = new LinkWidget[16];
+		public LinkWidget[] m_labels = new LinkWidget[16];
 
-		private BevelledButtonWidget[] m_rectangles = new BevelledButtonWidget[16];
+		public BevelledButtonWidget[] m_rectangles = new BevelledButtonWidget[16];
 
-		private ButtonWidget[] m_resetButtons = new ButtonWidget[16];
+		public ButtonWidget[] m_resetButtons = new ButtonWidget[16];
 
-		private WorldPalette m_palette;
+		public WorldPalette m_palette;
 
-		private WorldPalette m_tmpPalette;
+		public WorldPalette m_tmpPalette;
 
 		public EditPaletteDialog(WorldPalette palette)
 		{
@@ -152,7 +152,7 @@ namespace Game
 			}
 		}
 
-		private void Dismiss()
+		public void Dismiss()
 		{
 			DialogsManager.HideDialog(this);
 		}

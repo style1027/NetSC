@@ -2,7 +2,7 @@ namespace Game
 {
 	public class AdjustableDelayGateElectricElement : BaseDelayGateElectricElement
 	{
-		private int m_delaySteps;
+		public int m_delaySteps;
 
 		public override int DelaySteps => m_delaySteps;
 

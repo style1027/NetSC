@@ -7,16 +7,16 @@ namespace Game
 {
 	public static class EnumUtils
 	{
-		private struct NamesValues
+		public struct NamesValues
 		{
 			public ReadOnlyList<string> Names;
 
 			public ReadOnlyList<int> Values;
 		}
 
-		private static class Cache
+		public static class Cache
 		{
-			private static Dictionary<Type, NamesValues> m_namesValuesByType = new Dictionary<Type, NamesValues>();
+			public static Dictionary<Type, NamesValues> m_namesValuesByType = new Dictionary<Type, NamesValues>();
 
 			public static NamesValues Query(Type type)
 			{

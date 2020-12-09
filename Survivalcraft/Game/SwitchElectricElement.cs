@@ -4,7 +4,7 @@ namespace Game
 {
 	public class SwitchElectricElement : MountedElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
 		public SwitchElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace, int value)
 			: base(subsystemElectricity, cellFace)

@@ -11,9 +11,9 @@ namespace Game
 			public float TimeToLive;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private SubsystemTerrain m_subsystemTerrain;
+		public SubsystemTerrain m_subsystemTerrain;
 
 		public BlockDebrisParticleSystem(SubsystemTerrain terrain, Vector3 position, float strength, float scale, Color color, int textureSlot)
 			: base((int)(50f * strength))

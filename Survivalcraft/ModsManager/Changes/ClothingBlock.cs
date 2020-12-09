@@ -119,8 +119,7 @@ namespace Game
 			int data = Terrain.ExtractData(value);
 			ClothingData clothingData = GetClothingData(data);
 			int clothingColor = GetClothingColor(data);
-			string displayName = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, data), "DisplayName");
-			if (string.IsNullOrEmpty(displayName)) displayName = clothingData.DisplayName;
+			string displayName = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, clothingData.Index), "DisplayName");
 			if (clothingColor != 0)
 			{
 				return SubsystemPalette.GetName(subsystemTerrain, clothingColor, displayName);
@@ -132,7 +131,7 @@ namespace Game
 		{
 			int data = Terrain.ExtractData(value);
 			ClothingData clothingData = GetClothingData(data);
-			string desc = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, data), "Description");
+			string desc = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, clothingData.Index), "Description");
 			if (string.IsNullOrEmpty(desc)) desc = clothingData.Description;
 			return desc;
 		}

@@ -2,13 +2,13 @@ namespace Game
 {
 	public class SRLatchElectricElement : RotateableElectricElement
 	{
-		private bool m_setAllowed = true;
+		public bool m_setAllowed = true;
 
-		private bool m_resetAllowed = true;
+		public bool m_resetAllowed = true;
 
-		private bool m_clockAllowed = true;
+		public bool m_clockAllowed = true;
 
-		private float m_voltage;
+		public float m_voltage;
 
 		public SRLatchElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

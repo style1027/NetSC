@@ -5,7 +5,7 @@ namespace Game
 {
 	public class StateMachine
 	{
-		private class State
+		public class State
 		{
 			public string Name;
 
@@ -16,11 +16,11 @@ namespace Game
 			public Action Leave;
 		}
 
-		private Dictionary<string, State> m_states = new Dictionary<string, State>();
+		public Dictionary<string, State> m_states = new Dictionary<string, State>();
 
-		private State m_currentState;
+		public State m_currentState;
 
-		private State m_previousState;
+		public State m_previousState;
 
 		public string PreviousState
 		{
@@ -87,7 +87,7 @@ namespace Game
 			}
 		}
 
-		private State FindState(string name)
+		public State FindState(string name)
 		{
 			if (!string.IsNullOrEmpty(name))
 			{

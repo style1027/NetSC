@@ -77,7 +77,7 @@ namespace Game
 			}
 		}
 
-		private void ConvertTypesToEngine(XElement node)
+		public void ConvertTypesToEngine(XElement node)
 		{
 			foreach (XElement item in node.DescendantsAndSelf("Value"))
 			{
@@ -120,7 +120,7 @@ namespace Game
 			}
 		}
 
-		private static int MigrateFolder(string sourceFolderName, string targetFolderName)
+		public static int MigrateFolder(string sourceFolderName, string targetFolderName)
 		{
 			int num = 0;
 			Storage.CreateDirectory(targetFolderName);
@@ -138,7 +138,7 @@ namespace Game
 			return num;
 		}
 
-		private static void MigrateFile(string sourceFileName, string targetFolderName)
+		public static void MigrateFile(string sourceFileName, string targetFolderName)
 		{
 			Storage.CopyFile(sourceFileName, Storage.CombinePaths(targetFolderName, Storage.GetFileName(sourceFileName)));
 			Storage.DeleteFile(sourceFileName);

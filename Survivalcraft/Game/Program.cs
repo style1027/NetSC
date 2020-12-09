@@ -9,11 +9,11 @@ namespace Game
 {
 	public static class Program
 	{
-		private static double m_frameBeginTime;
+		public static double m_frameBeginTime;
 
-		private static double m_cpuEndTime;
+		public static double m_cpuEndTime;
 
-		private static List<Uri> m_urisToHandle = new List<Uri>();
+		public static List<Uri> m_urisToHandle = new List<Uri>();
 
 		public static float LastFrameTime
 		{
@@ -44,21 +44,21 @@ namespace Game
 				ExceptionManager.ReportExceptionToUser("Unhandled exception.", e.Exception);
 				e.IsHandled = true;
 			};
-			Window.Run(1920, 1080, Engine.WindowMode.Resizable, "生存战争2.2插件版V1.13b4");
+			Window.Run(1920, 1080, Engine.WindowMode.Resizable, "生存战争2.2插件版V1.13b9");
 		}
 
-		private static void HandleUriHandler(Uri uri)
+		public static void HandleUriHandler(Uri uri)
 		{
 			m_urisToHandle.Add(uri);
 		}
 
-		private static void DeactivatedHandler()
+		public static void DeactivatedHandler()
 		{
 			GC.Collect();
 			ModsManager.SaveSettings();
 		}
 
-		private static void FrameHandler()
+		public static void FrameHandler()
 		{
 			if (Time.FrameIndex < 0)
 			{
@@ -74,7 +74,7 @@ namespace Game
 			}
 		}
 
-		private static void Initialize()
+		public static void Initialize()
 		{
 			Log.Information($"Survivalcraft starting up at {DateTime.Now}, Version={VersionsManager.Version}, BuildConfiguration={VersionsManager.BuildConfiguration}, Platform={VersionsManager.Platform}, Storage.AvailableFreeSpace={Storage.FreeSpace / 1024 / 1024}MB, ApproximateScreenDpi={ScreenResolutionManager.ApproximateScreenDpi:0.0}, ApproxScreenInches={ScreenResolutionManager.ApproximateScreenInches:0.0}, ScreenResolution={Window.Size}, ProcessorsCount={Environment.ProcessorCount}, RAM={Utilities.GetTotalAvailableMemory() / 1024 / 1024}MB, 64bit={Marshal.SizeOf<IntPtr>() == 8}");
 			MarketplaceManager.Initialize();
@@ -86,13 +86,25 @@ namespace Game
 			ScreensManager.Initialize();
 		}
 
-		private static void Run()
+		public static void Run()
 		{
 			VrManager.WaitGetPoses();
 			double realTime = Time.RealTime;
 			LastFrameTime = (float)(realTime - m_frameBeginTime);
 			LastCpuFrameTime = (float)(m_cpuEndTime - m_frameBeginTime);
 			m_frameBeginTime = realTime;
+			if (Engine.Input.Keyboard.IsKeyDown(Engine.Input.Key.F11))
+			{
+				if (SettingsManager.WindowMode == Engine.WindowMode.Fullscreen)
+				{
+					SettingsManager.WindowMode = Engine.WindowMode.Resizable;
+				}
+				else
+				{
+					SettingsManager.WindowMode = Engine.WindowMode.Fullscreen;
+				}
+			}
+
 			Window.PresentationInterval = ((!VrManager.IsVrStarted) ? SettingsManager.PresentationInterval : 0);
 			try
 			{

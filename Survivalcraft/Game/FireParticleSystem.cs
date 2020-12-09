@@ -14,19 +14,19 @@ namespace Game
 			public float Speed;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private Vector3 m_position;
+		public Vector3 m_position;
 
-		private float m_size;
+		public float m_size;
 
-		private float m_toGenerate;
+		public float m_toGenerate;
 
-		private bool m_visible;
+		public bool m_visible;
 
-		private float m_maxVisibilityDistance;
+		public float m_maxVisibilityDistance;
 
-		private float m_age;
+		public float m_age;
 
 		public bool IsStopped
 		{

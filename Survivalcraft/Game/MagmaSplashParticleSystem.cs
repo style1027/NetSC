@@ -14,13 +14,13 @@ namespace Game
 			public float Duration;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private SubsystemTerrain m_subsystemTerrain;
+		public SubsystemTerrain m_subsystemTerrain;
 
-		private Vector3 m_position;
+		public Vector3 m_position;
 
-		private float m_time;
+		public float m_time;
 
 		public MagmaSplashParticleSystem(SubsystemTerrain terrain, Vector3 position, bool large)
 			: base(40)

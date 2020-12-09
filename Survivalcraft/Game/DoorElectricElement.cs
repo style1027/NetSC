@@ -2,11 +2,11 @@ namespace Game
 {
 	public class DoorElectricElement : ElectricElement
 	{
-		private int m_lastChangeCircuitStep;
+		public int m_lastChangeCircuitStep;
 
-		private bool m_needsReset;
+		public bool m_needsReset;
 
-		private float m_voltage;
+		public float m_voltage;
 
 		public DoorElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

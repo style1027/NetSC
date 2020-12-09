@@ -12,11 +12,11 @@ namespace Game
 			public float Duration;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private float m_toGenerate;
+		public float m_toGenerate;
 
-		private Vector3? m_lastPosition;
+		public Vector3? m_lastPosition;
 
 		public Vector3 Position
 		{

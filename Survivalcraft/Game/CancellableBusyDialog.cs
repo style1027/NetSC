@@ -4,18 +4,18 @@ namespace Game
 {
 	public class CancellableBusyDialog : Dialog
 	{
-		private LabelWidget m_largeLabelWidget;
+		public LabelWidget m_largeLabelWidget;
 
-		private LabelWidget m_smallLabelWidget;
+		public LabelWidget m_smallLabelWidget;
 
-		private ButtonWidget m_cancelButtonWidget;
+		public ButtonWidget m_cancelButtonWidget;
 
-		private bool m_autoHideOnCancel;
+		public bool m_autoHideOnCancel;
 
 		public CancellableProgress Progress
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public string LargeMessage
@@ -31,7 +31,7 @@ namespace Game
 			}
 		}
 
-		private string SmallMessage
+		public string SmallMessage
 		{
 			get
 			{
@@ -43,7 +43,7 @@ namespace Game
 			}
 		}
 
-		private bool IsCancelButtonEnabled
+		public bool IsCancelButtonEnabled
 		{
 			get
 			{

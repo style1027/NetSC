@@ -7,25 +7,25 @@ namespace Game
 {
 	public class DownloadContentFromLinkDialog : Dialog
 	{
-		private TextBoxWidget m_linkTextBoxWidget;
+		public TextBoxWidget m_linkTextBoxWidget;
 
-		private TextBoxWidget m_nameTextBoxWidget;
+		public TextBoxWidget m_nameTextBoxWidget;
 
-		private RectangleWidget m_typeIconWidget;
+		public RectangleWidget m_typeIconWidget;
 
-		private LabelWidget m_typeLabelWidget;
+		public LabelWidget m_typeLabelWidget;
 
-		private ButtonWidget m_changeTypeButtonWidget;
+		public ButtonWidget m_changeTypeButtonWidget;
 
-		private ButtonWidget m_downloadButtonWidget;
+		public ButtonWidget m_downloadButtonWidget;
 
-		private ButtonWidget m_cancelButtonWidget;
+		public ButtonWidget m_cancelButtonWidget;
 
-		private bool m_updateContentName;
+		public bool m_updateContentName;
 
-		private bool m_updateContentType;
+		public bool m_updateContentType;
 
-		private ExternalContentType m_type;
+		public ExternalContentType m_type;
 
 		public DownloadContentFromLinkDialog()
 		{
@@ -107,7 +107,7 @@ namespace Game
 			}
 		}
 
-		private static string UnclutterLink(string address)
+		public static string UnclutterLink(string address)
 		{
 			try
 			{
@@ -130,7 +130,7 @@ namespace Game
 			}
 		}
 
-		private static string GetNameFromLink(string address)
+		public static string GetNameFromLink(string address)
 		{
 			try
 			{
@@ -142,7 +142,7 @@ namespace Game
 			}
 		}
 
-		private static ExternalContentType GetTypeFromLink(string address)
+		public static ExternalContentType GetTypeFromLink(string address)
 		{
 			try
 			{

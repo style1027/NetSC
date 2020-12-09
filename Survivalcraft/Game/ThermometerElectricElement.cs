@@ -4,11 +4,11 @@ namespace Game
 {
 	public class ThermometerElectricElement : ElectricElement
 	{
-		private SubsystemMetersBlockBehavior m_subsystemMetersBlockBehavior;
+		public SubsystemMetersBlockBehavior m_subsystemMetersBlockBehavior;
 
-		private float m_voltage;
+		public float m_voltage;
 
-		private const float m_pollingPeriod = 0.5f;
+		public const float m_pollingPeriod = 0.5f;
 
 		public ThermometerElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

@@ -6,7 +6,7 @@ namespace Game
 {
 	public static class StringUtils
 	{
-		private static char[] m_digits = new char[16]
+		public static char[] m_digits = new char[16]
 		{
 			'0',
 			'1',

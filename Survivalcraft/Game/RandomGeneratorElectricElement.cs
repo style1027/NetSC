@@ -4,11 +4,11 @@ namespace Game
 {
 	public class RandomGeneratorElectricElement : RotateableElectricElement
 	{
-		private bool m_clockAllowed = true;
+		public bool m_clockAllowed = true;
 
-		private float m_voltage;
+		public float m_voltage;
 
-		private static Random s_random = new Random();
+		public static Random s_random = new Random();
 
 		public RandomGeneratorElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)
@@ -74,7 +74,7 @@ namespace Game
 			return false;
 		}
 
-		private static float GetRandomVoltage()
+		public static float GetRandomVoltage()
 		{
 			return (float)s_random.Int(0, 15) / 15f;
 		}

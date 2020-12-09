@@ -4,7 +4,7 @@ namespace Game
 {
 	public class TppCamera : BasePerspectiveCamera
 	{
-		private Vector3 m_position;
+		public Vector3 m_position;
 
 		public override bool UsesMovementControls => false;
 

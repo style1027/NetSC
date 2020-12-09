@@ -11,15 +11,15 @@ namespace Game
 			public float Strength;
 		}
 
-		private Dictionary<Point3, Particle> m_particlesByPoint = new Dictionary<Point3, Particle>();
+		public Dictionary<Point3, Particle> m_particlesByPoint = new Dictionary<Point3, Particle>();
 
-		private List<Particle> m_inactiveParticles = new List<Particle>();
+		public List<Particle> m_inactiveParticles = new List<Particle>();
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private const float m_duration = 1.5f;
+		public const float m_duration = 1.5f;
 
-		private bool m_isEmpty;
+		public bool m_isEmpty;
 
 		public ExplosionParticleSystem()
 			: base(1000)

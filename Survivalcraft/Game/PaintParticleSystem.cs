@@ -17,11 +17,11 @@ namespace Game
 			public float Alpha;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private SubsystemTerrain m_subsystemTerrain;
+		public SubsystemTerrain m_subsystemTerrain;
 
-		private Color m_color;
+		public Color m_color;
 
 		public PaintParticleSystem(SubsystemTerrain terrain, Vector3 position, Vector3 normal, Color color)
 			: base(20)

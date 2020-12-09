@@ -5,15 +5,15 @@ namespace Game
 {
 	public class EditBatteryDialog : Dialog
 	{
-		private Action<int> m_handler;
+		public Action<int> m_handler;
 
-		private ButtonWidget m_okButton;
+		public ButtonWidget m_okButton;
 
-		private ButtonWidget m_cancelButton;
+		public ButtonWidget m_cancelButton;
 
-		private SliderWidget m_voltageSlider;
+		public SliderWidget m_voltageSlider;
 
-		private int m_voltageLevel;
+		public int m_voltageLevel;
 
 		public EditBatteryDialog(int voltageLevel, Action<int> handler)
 		{
@@ -44,13 +44,13 @@ namespace Game
 			UpdateControls();
 		}
 
-		private void UpdateControls()
+		public void UpdateControls()
 		{
 			m_voltageSlider.Text = string.Format("{0:0.0}V ({1})", 1.5f * (float)m_voltageLevel / 15f, (m_voltageLevel < 8) ? "Low" : "High");
 			m_voltageSlider.Value = m_voltageLevel;
 		}
 
-		private void Dismiss(int? result)
+		public void Dismiss(int? result)
 		{
 			DialogsManager.HideDialog(this);
 			if (m_handler != null && result.HasValue)

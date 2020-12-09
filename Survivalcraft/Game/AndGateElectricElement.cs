@@ -4,7 +4,7 @@ namespace Game
 {
 	public class AndGateElectricElement : RotateableElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
 		public AndGateElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

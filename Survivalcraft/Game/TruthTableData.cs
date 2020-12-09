@@ -6,7 +6,7 @@ namespace Game
 {
 	public class TruthTableData : IEditableItemData
 	{
-		private static List<char> m_hexChars = new List<char>
+		public static List<char> m_hexChars = new List<char>
 		{
 			'0',
 			'1',

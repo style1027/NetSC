@@ -7,13 +7,13 @@ namespace Game
 		public static string OperationName
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public static float Progress
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public static void UpdateProgress(string operationName, float progress)

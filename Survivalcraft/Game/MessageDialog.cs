@@ -6,15 +6,15 @@ namespace Game
 {
 	public class MessageDialog : Dialog
 	{
-		private Action<MessageDialogButton> m_handler;
+		public Action<MessageDialogButton> m_handler;
 
-		private LabelWidget m_largeLabelWidget;
+		public LabelWidget m_largeLabelWidget;
 
-		private LabelWidget m_smallLabelWidget;
+		public LabelWidget m_smallLabelWidget;
 
-		private ButtonWidget m_button1Widget;
+		public ButtonWidget m_button1Widget;
 
-		private ButtonWidget m_button2Widget;
+		public ButtonWidget m_button2Widget;
 
 		public bool AutoHide
 		{
@@ -75,7 +75,7 @@ namespace Game
 			}
 		}
 
-		private void Dismiss(MessageDialogButton button)
+		public void Dismiss(MessageDialogButton button)
 		{
 			if (AutoHide)
 			{

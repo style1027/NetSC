@@ -5,7 +5,7 @@ namespace Game
 {
 	public class AStar<T>
 	{
-		private class Node
+		public class Node
 		{
 			public T Position;
 
@@ -18,18 +18,18 @@ namespace Game
 			public float H;
 		}
 
-		private int m_nodesCacheIndex;
+		public int m_nodesCacheIndex;
 
-		private DynamicArray<Node> m_nodesCache = new DynamicArray<Node>();
+		public DynamicArray<Node> m_nodesCache = new DynamicArray<Node>();
 
-		private DynamicArray<Node> m_openHeap = new DynamicArray<Node>();
+		public DynamicArray<Node> m_openHeap = new DynamicArray<Node>();
 
-		private DynamicArray<T> m_neighbors = new DynamicArray<T>();
+		public DynamicArray<T> m_neighbors = new DynamicArray<T>();
 
 		public float PathCost
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public DynamicArray<T> Path
@@ -56,7 +56,7 @@ namespace Game
 			set;
 		}
 
-		private void BuildPathFromEndNode(Node startNode, Node endNode)
+		public void BuildPathFromEndNode(Node startNode, Node endNode)
 		{
 			PathCost = endNode.G;
 			Path.Clear();
@@ -157,13 +157,13 @@ namespace Game
 			BuildPathFromEndNode(node, node3);
 		}
 
-		private void HeapEnqueue(Node node)
+		public void HeapEnqueue(Node node)
 		{
 			m_openHeap.Add(node);
 			HeapifyFromPosToStart(m_openHeap.Count - 1);
 		}
 
-		private Node HeapDequeue()
+		public Node HeapDequeue()
 		{
 			Node result = m_openHeap.Array[0];
 			if (m_openHeap.Count <= 1)
@@ -177,7 +177,7 @@ namespace Game
 			return result;
 		}
 
-		private void HeapUpdate(Node node)
+		public void HeapUpdate(Node node)
 		{
 			int pos = -1;
 			for (int i = 0; i < m_openHeap.Count; i++)
@@ -191,7 +191,7 @@ namespace Game
 			HeapifyFromPosToStart(pos);
 		}
 
-		private void HeapifyFromPosToEnd(int pos)
+		public void HeapifyFromPosToEnd(int pos)
 		{
 			while (true)
 			{
@@ -218,7 +218,7 @@ namespace Game
 			}
 		}
 
-		private void HeapifyFromPosToStart(int pos)
+		public void HeapifyFromPosToStart(int pos)
 		{
 			int num = pos;
 			while (num > 0)
@@ -237,7 +237,7 @@ namespace Game
 			}
 		}
 
-		private Node NewNode(T position, T previousPosition, float g, float h)
+		public Node NewNode(T position, T previousPosition, float g, float h)
 		{
 			while (m_nodesCacheIndex >= m_nodesCache.Count)
 			{

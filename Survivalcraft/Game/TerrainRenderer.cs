@@ -6,19 +6,19 @@ namespace Game
 {
 	public class TerrainRenderer : IDisposable
 	{
-		private SubsystemTerrain m_subsystemTerrain;
+		public SubsystemTerrain m_subsystemTerrain;
 
-		private SubsystemSky m_subsystemSky;
+		public SubsystemSky m_subsystemSky;
 
-		private SubsystemAnimatedTextures m_subsystemAnimatedTextures;
+		public SubsystemAnimatedTextures m_subsystemAnimatedTextures;
 
-		private Shader m_opaqueShader;
+		public Shader m_opaqueShader;
 
-		private Shader m_alphaTestedShader;
+		public Shader m_alphaTestedShader;
 
-		private Shader m_transparentShader;
+		public Shader m_transparentShader;
 
-		private SamplerState m_samplerState = new SamplerState
+		public SamplerState m_samplerState = new SamplerState
 		{
 			AddressModeU = TextureAddressMode.Clamp,
 			AddressModeV = TextureAddressMode.Clamp,
@@ -26,7 +26,7 @@ namespace Game
 			MaxLod = 0f
 		};
 
-		private SamplerState m_samplerStateMips = new SamplerState
+		public SamplerState m_samplerStateMips = new SamplerState
 		{
 			AddressModeU = TextureAddressMode.Clamp,
 			AddressModeV = TextureAddressMode.Clamp,
@@ -34,9 +34,9 @@ namespace Game
 			MaxLod = 4f
 		};
 
-		private DynamicArray<TerrainChunk> m_chunksToDraw = new DynamicArray<TerrainChunk>();
+		public DynamicArray<TerrainChunk> m_chunksToDraw = new DynamicArray<TerrainChunk>();
 
-		private static DynamicArray<ushort> m_tmpIndices = new DynamicArray<ushort>();
+		public static DynamicArray<ushort> m_tmpIndices = new DynamicArray<ushort>();
 
 		public static bool DrawChunksMap;
 
@@ -249,7 +249,7 @@ namespace Game
 			Display.DeviceReset -= Display_DeviceReset;
 		}
 
-		private void Display_DeviceReset()
+		public void Display_DeviceReset()
 		{
 			m_subsystemTerrain.TerrainUpdater.DowngradeAllChunksState(TerrainChunkState.InvalidVertices1, forceGeometryRegeneration: false);
 			TerrainChunk[] allocatedChunks = m_subsystemTerrain.Terrain.AllocatedChunks;
@@ -259,7 +259,7 @@ namespace Game
 			}
 		}
 
-		private void SetupTerrainChunkGeometryVertexIndexBuffers(TerrainChunk chunk)
+		public void SetupTerrainChunkGeometryVertexIndexBuffers(TerrainChunk chunk)
 		{
 			TerrainChunkGeometry geometry = chunk.Geometry;
 			DisposeTerrainChunkGeometryVertexIndexBuffers(geometry);
@@ -325,7 +325,7 @@ namespace Game
 			geometry.CopySliceContentsHashes(chunk);
 		}
 
-		private void DrawTerrainChunkGeometrySubsets(Shader shader, TerrainChunkGeometry geometry, int subsetsMask)
+		public void DrawTerrainChunkGeometrySubsets(Shader shader, TerrainChunkGeometry geometry, int subsetsMask)
 		{
 			foreach (TerrainChunkGeometry.Buffer buffer in geometry.Buffers)
 			{
@@ -358,7 +358,7 @@ namespace Game
 			}
 		}
 
-		private void StartChunkFadeIn(Camera camera, TerrainChunk chunk)
+		public void StartChunkFadeIn(Camera camera, TerrainChunk chunk)
 		{
 			Vector3 viewPosition = camera.ViewPosition;
 			Vector2 v = new Vector2(chunk.Origin.X, chunk.Origin.Y);
@@ -372,7 +372,7 @@ namespace Game
 			chunk.FogEnds[camera.GameWidget.GameWidgetIndex] = MathUtils.Max(MathUtils.Min(x, x2, x3, x4), 0.001f);
 		}
 
-		private void RunChunkFadeIn(Camera camera, TerrainChunk chunk)
+		public void RunChunkFadeIn(Camera camera, TerrainChunk chunk)
 		{
 			chunk.FogEnds[camera.GameWidget.GameWidgetIndex] += 32f * Time.FrameDuration;
 			if (chunk.FogEnds[camera.GameWidget.GameWidgetIndex] >= m_subsystemSky.ViewFogRange.Y)
@@ -381,7 +381,7 @@ namespace Game
 			}
 		}
 
-		private static void ShiftIndices(ushort[] source, ushort[] destination, int shift, int count)
+		public static void ShiftIndices(ushort[] source, ushort[] destination, int shift, int count)
 		{
 			for (int i = 0; i < count; i++)
 			{

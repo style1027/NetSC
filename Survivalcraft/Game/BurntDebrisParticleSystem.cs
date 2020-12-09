@@ -12,9 +12,9 @@ namespace Game
 			public float TimeToLive;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private SubsystemTerrain m_subsystemTerrain;
+		public SubsystemTerrain m_subsystemTerrain;
 
 		public BurntDebrisParticleSystem(SubsystemTerrain terrain, int x, int y, int z)
 			: this(terrain, new Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f))

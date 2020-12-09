@@ -14,15 +14,15 @@ namespace Game
 			public float Duration;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private float m_time;
+		public float m_time;
 
-		private float m_duration;
+		public float m_duration;
 
-		private float m_size;
+		public float m_size;
 
-		private float m_toGenerate;
+		public float m_toGenerate;
 
 		public bool IsStopped
 		{

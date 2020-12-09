@@ -7,9 +7,9 @@ namespace Game
 {
 	public class GameLogSink : ILogSink
 	{
-		private static Stream m_stream;
+		public static Stream m_stream;
 
-		private static StreamWriter m_writer;
+		public static StreamWriter m_writer;
 
 		public GameLogSink()
 		{

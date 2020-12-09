@@ -6,19 +6,19 @@ namespace Game
 {
 	public class LevelFactorDialog : Dialog
 	{
-		private LabelWidget m_titleWidget;
+		public LabelWidget m_titleWidget;
 
-		private LabelWidget m_descriptionWidget;
+		public LabelWidget m_descriptionWidget;
 
-		private LabelWidget m_namesWidget;
+		public LabelWidget m_namesWidget;
 
-		private LabelWidget m_valuesWidget;
+		public LabelWidget m_valuesWidget;
 
-		private LabelWidget m_totalNameWidget;
+		public LabelWidget m_totalNameWidget;
 
-		private LabelWidget m_totalValueWidget;
+		public LabelWidget m_totalValueWidget;
 
-		private ButtonWidget m_okWidget;
+		public ButtonWidget m_okWidget;
 
 		public LevelFactorDialog(string title, string description, IEnumerable<ComponentLevel.Factor> factors, float total)
 		{

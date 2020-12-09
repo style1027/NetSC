@@ -4,9 +4,9 @@ namespace Game
 {
 	public class LightBulbElectricElement : MountedElectricElement
 	{
-		private int m_intensity;
+		public int m_intensity;
 
-		private int m_lastChangeCircuitStep;
+		public int m_lastChangeCircuitStep;
 
 		public LightBulbElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace, int value)
 			: base(subsystemElectricity, cellFace)

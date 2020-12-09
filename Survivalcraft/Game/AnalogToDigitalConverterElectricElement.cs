@@ -4,7 +4,7 @@ namespace Game
 {
 	public class AnalogToDigitalConverterElectricElement : RotateableElectricElement
 	{
-		private int m_bits;
+		public int m_bits;
 
 		public AnalogToDigitalConverterElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

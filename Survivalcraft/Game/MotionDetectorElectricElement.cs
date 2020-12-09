@@ -4,25 +4,25 @@ namespace Game
 {
 	public class MotionDetectorElectricElement : MountedElectricElement
 	{
-		private const float m_range = 8f;
+		public const float m_range = 8f;
 
-		private const float m_speedThreshold = 0.25f;
+		public const float m_speedThreshold = 0.25f;
 
-		private const float m_pollingPeriod = 0.5f;
+		public const float m_pollingPeriod = 0.5f;
 
-		private SubsystemBodies m_subsystemBodies;
+		public SubsystemBodies m_subsystemBodies;
 
-		private float m_voltage;
+		public float m_voltage;
 
-		private Vector3 m_center;
+		public Vector3 m_center;
 
-		private Vector3 m_direction;
+		public Vector3 m_direction;
 
-		private Vector2 m_corner1;
+		public Vector2 m_corner1;
 
-		private Vector2 m_corner2;
+		public Vector2 m_corner2;
 
-		private DynamicArray<ComponentBody> m_bodies = new DynamicArray<ComponentBody>();
+		public DynamicArray<ComponentBody> m_bodies = new DynamicArray<ComponentBody>();
 
 		public MotionDetectorElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)
@@ -55,7 +55,7 @@ namespace Game
 			return m_voltage != voltage;
 		}
 
-		private float CalculateMotionVoltage()
+		public float CalculateMotionVoltage()
 		{
 			float num = 0f;
 			m_bodies.Clear();

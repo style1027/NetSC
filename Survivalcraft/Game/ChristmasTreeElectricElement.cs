@@ -2,9 +2,9 @@ namespace Game
 {
 	public class ChristmasTreeElectricElement : ElectricElement
 	{
-		private int m_lastChangeCircuitStep;
+		public int m_lastChangeCircuitStep;
 
-		private float m_voltage;
+		public float m_voltage;
 
 		public ChristmasTreeElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace, int value)
 			: base(subsystemElectricity, cellFace)

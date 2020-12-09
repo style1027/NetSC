@@ -4,13 +4,13 @@ namespace Game
 {
 	public class LedElectricElement : MountedElectricElement
 	{
-		private SubsystemGlow m_subsystemGlow;
+		public SubsystemGlow m_subsystemGlow;
 
-		private float m_voltage;
+		public float m_voltage;
 
-		private GlowPoint m_glowPoint;
+		public GlowPoint m_glowPoint;
 
-		private Color m_color;
+		public Color m_color;
 
 		public LedElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)
@@ -60,7 +60,7 @@ namespace Game
 			return false;
 		}
 
-		private float CalculateVoltage()
+		public float CalculateVoltage()
 		{
 			return (CalculateHighInputsCount() > 0) ? 1 : 0;
 		}

@@ -5,27 +5,27 @@ namespace Game
 {
 	public class EditMemoryBankDialog : Dialog
 	{
-		private Action m_handler;
+		public Action m_handler;
 
-		private Widget m_linearPanel;
+		public Widget m_linearPanel;
 
-		private Widget m_gridPanel;
+		public Widget m_gridPanel;
 
-		private ButtonWidget m_okButton;
+		public ButtonWidget m_okButton;
 
-		private ButtonWidget m_cancelButton;
+		public ButtonWidget m_cancelButton;
 
-		private ButtonWidget m_switchViewButton;
+		public ButtonWidget m_switchViewButton;
 
-		private TextBoxWidget[] m_lineTextBoxes = new TextBoxWidget[16];
+		public TextBoxWidget[] m_lineTextBoxes = new TextBoxWidget[16];
 
-		private TextBoxWidget m_linearTextBox;
+		public TextBoxWidget m_linearTextBox;
 
-		private MemoryBankData m_memoryBankData;
+		public MemoryBankData m_memoryBankData;
 
-		private MemoryBankData m_tmpMemoryBankData;
+		public MemoryBankData m_tmpMemoryBankData;
 
-		private bool m_ignoreTextChanges;
+		public bool m_ignoreTextChanges;
 
 		public EditMemoryBankDialog(MemoryBankData memoryBankData, Action handler)
 		{
@@ -52,7 +52,7 @@ namespace Game
 			m_linearTextBox.TextChanged += TextBox_TextChanged;
 		}
 
-		private void TextBox_TextChanged(TextBoxWidget textBox)
+		public void TextBox_TextChanged(TextBoxWidget textBox)
 		{
 			if (m_ignoreTextChanges)
 			{
@@ -122,7 +122,7 @@ namespace Game
 			}
 		}
 
-		private void Dismiss(bool result)
+		public void Dismiss(bool result)
 		{
 			DialogsManager.HideDialog(this);
 			if (m_handler != null && result)

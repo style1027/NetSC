@@ -8,29 +8,29 @@ namespace Game
 		public SubsystemElectricity SubsystemElectricity
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public ReadOnlyList<CellFace> CellFaces
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public List<ElectricConnection> Connections
 		{
 			get;
-			private set;
+			set;
 		}
 
-		protected ElectricElement(SubsystemElectricity subsystemElectricity, IEnumerable<CellFace> cellFaces)
+		public ElectricElement(SubsystemElectricity subsystemElectricity, IEnumerable<CellFace> cellFaces)
 		{
 			SubsystemElectricity = subsystemElectricity;
 			CellFaces = new ReadOnlyList<CellFace>(new List<CellFace>(cellFaces));
 			Connections = new List<ElectricConnection>();
 		}
 
-		protected ElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
+		public ElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: this(subsystemElectricity, new List<CellFace>
 			{
 				cellFace
@@ -82,7 +82,7 @@ namespace Game
 			return voltage >= 0.5f;
 		}
 
-		protected int CalculateHighInputsCount()
+		public int CalculateHighInputsCount()
 		{
 			int num = 0;
 			foreach (ElectricConnection connection in Connections)

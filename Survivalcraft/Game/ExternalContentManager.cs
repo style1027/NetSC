@@ -9,8 +9,8 @@ namespace Game
 {
 	public static class ExternalContentManager
 	{
-		private static List<IExternalContentProvider> m_providers;
-
+		public static List<IExternalContentProvider> m_providers;
+		public static string fName = "ExternalContentManager";
 		public static IExternalContentProvider DefaultProvider
 		{
 			get
@@ -28,11 +28,10 @@ namespace Game
 		public static void Initialize()
 		{
 			m_providers = new List<IExternalContentProvider>();
-
 			m_providers.Add(new SPMBoxExternalContentProvider());
+			m_providers.Add(new DiskExternalContentProvider());
 			m_providers.Add(new DropboxExternalContentProvider());
 			m_providers.Add(new TransferShExternalContentProvider());
-			m_providers.Add(new DiskExternalContentProvider());
 		}
 
 		public static ExternalContentType ExtensionToType(string extension)
@@ -52,19 +51,19 @@ namespace Game
 		{
 			switch (type)
 			{
-			case ExternalContentType.World:
-				yield return ".scworld";
-				break;
-			case ExternalContentType.BlocksTexture:
-				yield return ".scbtex";
-				yield return ".png";
-				break;
-			case ExternalContentType.CharacterSkin:
-				yield return ".scskin";
-				break;
-			case ExternalContentType.FurniturePack:
-				yield return ".scfpack";
-				break;
+				case ExternalContentType.World:
+					yield return ".scworld";
+					break;
+				case ExternalContentType.BlocksTexture:
+					yield return ".scbtex";
+					yield return ".png";
+					break;
+				case ExternalContentType.CharacterSkin:
+					yield return ".scskin";
+					break;
+				case ExternalContentType.FurniturePack:
+					yield return ".scfpack";
+					break;
 			}
 		}
 
@@ -72,18 +71,18 @@ namespace Game
 		{
 			switch (type)
 			{
-			case ExternalContentType.Directory:
-				return ContentManager.Get<Subtexture>("Textures/Atlas/FolderIcon");
-			case ExternalContentType.World:
-				return ContentManager.Get<Subtexture>("Textures/Atlas/WorldIcon");
-			case ExternalContentType.BlocksTexture:
-				return ContentManager.Get<Subtexture>("Textures/Atlas/TexturePackIcon");
-			case ExternalContentType.CharacterSkin:
-				return ContentManager.Get<Subtexture>("Textures/Atlas/CharacterSkinIcon");
-			case ExternalContentType.FurniturePack:
-				return ContentManager.Get<Subtexture>("Textures/Atlas/FurnitureIcon");
-			default:
-				return ContentManager.Get<Subtexture>("Textures/Atlas/QuestionMarkIcon");
+				case ExternalContentType.Directory:
+					return ContentManager.Get<Subtexture>("Textures/Atlas/FolderIcon");
+				case ExternalContentType.World:
+					return ContentManager.Get<Subtexture>("Textures/Atlas/WorldIcon");
+				case ExternalContentType.BlocksTexture:
+					return ContentManager.Get<Subtexture>("Textures/Atlas/TexturePackIcon");
+				case ExternalContentType.CharacterSkin:
+					return ContentManager.Get<Subtexture>("Textures/Atlas/CharacterSkinIcon");
+				case ExternalContentType.FurniturePack:
+					return ContentManager.Get<Subtexture>("Textures/Atlas/FurnitureIcon");
+				default:
+					return ContentManager.Get<Subtexture>("Textures/Atlas/QuestionMarkIcon");
 			}
 		}
 
@@ -91,18 +90,18 @@ namespace Game
 		{
 			switch (type)
 			{
-			case ExternalContentType.Directory:
-				return "Directory";
-			case ExternalContentType.World:
-				return "World";
-			case ExternalContentType.BlocksTexture:
-				return "Blocks Texture";
-			case ExternalContentType.CharacterSkin:
-				return "Character Skin";
-			case ExternalContentType.FurniturePack:
-				return "Furniture Pack";
-			default:
-				return string.Empty;
+				case ExternalContentType.Directory:
+					return LanguageControl.Get(fName, "Directory");
+				case ExternalContentType.World:
+					return LanguageControl.Get(fName, "World");
+				case ExternalContentType.BlocksTexture:
+					return LanguageControl.Get(fName, "Blocks Texture");
+				case ExternalContentType.CharacterSkin:
+					return LanguageControl.Get(fName, "Character Skin");
+				case ExternalContentType.FurniturePack:
+					return LanguageControl.Get(fName, "Furniture Pack");
+				default:
+					return string.Empty;
 			}
 		}
 
@@ -110,16 +109,16 @@ namespace Game
 		{
 			switch (type)
 			{
-			case ExternalContentType.World:
-				return true;
-			case ExternalContentType.BlocksTexture:
-				return true;
-			case ExternalContentType.CharacterSkin:
-				return true;
-			case ExternalContentType.FurniturePack:
-				return true;
-			default:
-				return false;
+				case ExternalContentType.World:
+					return true;
+				case ExternalContentType.BlocksTexture:
+					return true;
+				case ExternalContentType.CharacterSkin:
+					return true;
+				case ExternalContentType.FurniturePack:
+					return true;
+				default:
+					return false;
 			}
 		}
 
@@ -127,14 +126,14 @@ namespace Game
 		{
 			switch (type)
 			{
-			case ExternalContentType.BlocksTexture:
-				return true;
-			case ExternalContentType.CharacterSkin:
-				return true;
-			case ExternalContentType.FurniturePack:
-				return true;
-			default:
-				return false;
+				case ExternalContentType.BlocksTexture:
+					return true;
+				case ExternalContentType.CharacterSkin:
+					return true;
+				case ExternalContentType.FurniturePack:
+					return true;
+				default:
+					return false;
 			}
 		}
 
@@ -142,22 +141,15 @@ namespace Game
 		{
 			if (string.IsNullOrEmpty(name))
 			{
-				return new InvalidOperationException("Name empty.");
+				return new InvalidOperationException(LanguageControl.Get(fName, 1));
 			}
 			if (name.Length > 50)
 			{
-				return new InvalidOperationException("Name too long. Maximum 50 characters allowed.");
+				return new InvalidOperationException(LanguageControl.Get(fName, 2));
 			}
 			if (name[0] == ' ' || name[name.Length - 1] == ' ')
 			{
-				return new InvalidOperationException("Name cannot start or end with a space.");
-			}
-			foreach (char c in name)
-			{
-				if ((c < 'A' || c > 'Z') && (c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '-' && c != '.' && c != '_' && c != ' ')
-				{
-					return new InvalidOperationException("Name contains invalid characters. Only latin letters, digits, dashes, dots, underscores and spaces are allowed.");
-				}
+				return new InvalidOperationException(LanguageControl.Get(fName, 3));
 			}
 			return null;
 		}
@@ -166,20 +158,20 @@ namespace Game
 		{
 			switch (type)
 			{
-			case ExternalContentType.World:
-				WorldsManager.DeleteWorld(name);
-				break;
-			case ExternalContentType.BlocksTexture:
-				BlocksTexturesManager.DeleteBlocksTexture(name);
-				break;
-			case ExternalContentType.CharacterSkin:
-				CharacterSkinsManager.DeleteCharacterSkin(name);
-				break;
-			case ExternalContentType.FurniturePack:
-				FurniturePacksManager.DeleteFurniturePack(name);
-				break;
-			default:
-				throw new InvalidOperationException("Unsupported external content type.");
+				case ExternalContentType.World:
+					WorldsManager.DeleteWorld(name);
+					break;
+				case ExternalContentType.BlocksTexture:
+					BlocksTexturesManager.DeleteBlocksTexture(name);
+					break;
+				case ExternalContentType.CharacterSkin:
+					CharacterSkinsManager.DeleteCharacterSkin(name);
+					break;
+				case ExternalContentType.FurniturePack:
+					FurniturePacksManager.DeleteFurniturePack(name);
+					break;
+				default:
+					throw new InvalidOperationException(LanguageControl.Get(fName, 4));
 			}
 		}
 
@@ -202,16 +194,16 @@ namespace Game
 		{
 			switch (type)
 			{
-			case ExternalContentType.World:
-				return WorldsManager.ImportWorld(stream);
-			case ExternalContentType.BlocksTexture:
-				return BlocksTexturesManager.ImportBlocksTexture(name, stream);
-			case ExternalContentType.CharacterSkin:
-				return CharacterSkinsManager.ImportCharacterSkin(name, stream);
-			case ExternalContentType.FurniturePack:
-				return FurniturePacksManager.ImportFurniturePack(name, stream);
-			default:
-				throw new InvalidOperationException("Unsupported external content type.");
+				case ExternalContentType.World:
+					return WorldsManager.ImportWorld(stream);
+				case ExternalContentType.BlocksTexture:
+					return BlocksTexturesManager.ImportBlocksTexture(name, stream);
+				case ExternalContentType.CharacterSkin:
+					return CharacterSkinsManager.ImportCharacterSkin(name, stream);
+				case ExternalContentType.FurniturePack:
+					return FurniturePacksManager.ImportFurniturePack(name, stream);
+				default:
+					throw new InvalidOperationException(LanguageControl.Get(fName, 4));
 			}
 		}
 
@@ -221,24 +213,24 @@ namespace Game
 			{
 				Action loginAction = delegate
 				{
-					CancellableBusyDialog busyDialog = new CancellableBusyDialog("Logging in", autoHideOnCancel: true);
+					CancellableBusyDialog busyDialog = new CancellableBusyDialog(LanguageControl.Get(fName, 5), autoHideOnCancel: true);
 					DialogsManager.ShowDialog(null, busyDialog);
 					provider.Login(busyDialog.Progress, delegate
 					{
 						DialogsManager.HideDialog(busyDialog);
 						handler?.Invoke();
-					}, delegate(Exception error)
+					}, delegate (Exception error)
 					{
 						DialogsManager.HideDialog(busyDialog);
 						if (error != null)
 						{
-							DialogsManager.ShowDialog(null, new MessageDialog("Error", error.Message, "OK", null, null));
+							DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("Usual", "error"), error.Message, LanguageControl.Get("Usual", "ok"), null, null));
 						}
 					});
 				};
 				if (showWarningDialog)
 				{
-					DialogsManager.ShowDialog(null, new MessageDialog("Login Required", $"Do you want to login to {provider.DisplayName}?", "Login", "Cancel", delegate(MessageDialogButton b)
+					DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 6), string.Format(LanguageControl.Get(fName, 7), provider.DisplayName), LanguageControl.Get(fName, 8), LanguageControl.Get("Usual", "cancel"), delegate (MessageDialogButton b)
 					{
 						if (b == MessageDialogButton.Button1)
 						{
@@ -259,7 +251,7 @@ namespace Game
 
 		public static void ShowUploadUi(ExternalContentType type, string name)
 		{
-			DialogsManager.ShowDialog(null, new SelectExternalContentProviderDialog("Select Upload Destination", listingSupportRequired: false, delegate(IExternalContentProvider provider)
+			DialogsManager.ShowDialog(null, new SelectExternalContentProviderDialog(LanguageControl.Get(fName, 9), listingSupportRequired: false, delegate (IExternalContentProvider provider)
 			{
 				try
 				{
@@ -267,7 +259,7 @@ namespace Game
 					{
 						ShowLoginUiIfNeeded(provider, showWarningDialog: true, delegate
 						{
-							CancellableBusyDialog busyDialog = new CancellableBusyDialog("Uploading", autoHideOnCancel: false);
+							CancellableBusyDialog busyDialog = new CancellableBusyDialog(LanguageControl.Get(fName, 10), autoHideOnCancel: false);
 							DialogsManager.ShowDialog(null, busyDialog);
 							Task.Run(delegate
 							{
@@ -296,7 +288,7 @@ namespace Game
 										sourcePath = BlocksTexturesManager.GetFileName(name);
 										if (sourcePath == null)
 										{
-											throw new InvalidOperationException("Cannot upload this item.");
+											throw new InvalidOperationException(LanguageControl.Get(fName, 11));
 										}
 										path = Storage.GetFileName(sourcePath);
 									}
@@ -305,7 +297,7 @@ namespace Game
 										sourcePath = CharacterSkinsManager.GetFileName(name);
 										if (sourcePath == null)
 										{
-											throw new InvalidOperationException("Cannot upload this item.");
+											throw new InvalidOperationException(LanguageControl.Get(fName, 11));
 										}
 										path = Storage.GetFileName(sourcePath);
 									}
@@ -314,7 +306,7 @@ namespace Game
 										sourcePath = FurniturePacksManager.GetFileName(name);
 										if (sourcePath == null)
 										{
-											throw new InvalidOperationException("Cannot upload this item.");
+											throw new InvalidOperationException(LanguageControl.Get(fName, 11));
 										}
 										path = Storage.GetFileName(sourcePath);
 									}
@@ -322,10 +314,10 @@ namespace Game
 									{
 										if (type != ExternalContentType.World)
 										{
-											throw new InvalidOperationException("Unsupported content type.");
+											throw new InvalidOperationException(LanguageControl.Get(fName, 12));
 										}
-										busyDialog.LargeMessage = "Compressing world";
-										sourcePath = "app:/WorldUpload.tmp";
+										busyDialog.LargeMessage = LanguageControl.Get(fName, 13);
+										sourcePath = "android:SurvivalCraft2.2/WorldUpload.tmp";
 										needsDelete = true;
 										string name2 = WorldsManager.GetWorldInfo(name).WorldSettings.Name;
 										path = $"{name2}.scworld";
@@ -334,33 +326,33 @@ namespace Game
 											WorldsManager.ExportWorld(name, targetStream);
 										}
 									}
-									busyDialog.LargeMessage = "Uploading";
+									busyDialog.LargeMessage = LanguageControl.Get(fName, 14);
 									stream = Storage.OpenFile(sourcePath, OpenFileMode.Read);
-									provider.Upload(path, stream, busyDialog.Progress, delegate(string link)
+									provider.Upload(path, stream, busyDialog.Progress, delegate (string link)
 									{
 										long length = stream.Length;
 										cleanup();
 										DialogsManager.HideDialog(busyDialog);
 										if (string.IsNullOrEmpty(link))
 										{
-											DialogsManager.ShowDialog(null, new MessageDialog("Success", $"{DataSizeFormatter.Format(length)} uploaded.", "OK", null, null));
+											DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("Usual", "success"), string.Format(LanguageControl.Get(fName, 15), DataSizeFormatter.Format(length)), LanguageControl.Get("Usual", "ok"), null, null));
 										}
 										else
 										{
 											DialogsManager.ShowDialog(null, new ExternalContentLinkDialog(link));
 										}
-									}, delegate(Exception error)
+									}, delegate (Exception error)
 									{
 										cleanup();
 										DialogsManager.HideDialog(busyDialog);
-										DialogsManager.ShowDialog(null, new MessageDialog("Error", error.Message, "OK", null, null));
+										DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("Usual", "error"), error.Message, LanguageControl.Get("Usual", "ok"), null, null));
 									});
 								}
 								catch (Exception ex2)
 								{
 									cleanup();
 									DialogsManager.HideDialog(busyDialog);
-									DialogsManager.ShowDialog(null, new MessageDialog("Error", ex2.Message, "OK", null, null));
+									DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("Usual", "error"), ex2.Message, LanguageControl.Get("Usual", "ok"), null, null));
 								}
 							});
 						});
@@ -368,7 +360,7 @@ namespace Game
 				}
 				catch (Exception ex)
 				{
-					DialogsManager.ShowDialog(null, new MessageDialog("Error", ex.Message, "OK", null, null));
+					DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("Usual", "error"), ex.Message, LanguageControl.Get("Usual", "ok"), null, null));
 				}
 			}));
 		}

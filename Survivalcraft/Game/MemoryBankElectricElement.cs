@@ -4,13 +4,13 @@ namespace Game
 {
 	public class MemoryBankElectricElement : RotateableElectricElement
 	{
-		private SubsystemMemoryBankBlockBehavior m_subsystemMemoryBankBlockBehavior;
+		public SubsystemMemoryBankBlockBehavior m_subsystemMemoryBankBlockBehavior;
 
-		private float m_voltage;
+		public float m_voltage;
 
-		private bool m_writeAllowed;
+		public bool m_writeAllowed;
 
-		private bool m_clockAllowed;
+		public bool m_clockAllowed;
 
 		public MemoryBankElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

@@ -12,11 +12,11 @@ namespace Game
 {
 	public static class WorldsManager
 	{
-		private static List<WorldInfo> m_worldInfos = new List<WorldInfo>();
+		public static List<WorldInfo> m_worldInfos = new List<WorldInfo>();
 
-		private static ReadOnlyList<string> m_newWorldNames;
+		public static ReadOnlyList<string> m_newWorldNames;
 
-		private static string WorldsDirectoryName = "app:/Worlds";
+		public static string WorldsDirectoryName = "app:/Worlds";
 
 		public const int MaxAllowedWorlds = 30;
 
@@ -361,7 +361,7 @@ namespace Game
 			}
 		}
 
-		private static string GetUnusedWorldDirectoryName()
+		public static string GetUnusedWorldDirectoryName()
 		{
 			string text = Storage.CombinePaths(WorldsDirectoryName, "World");
 			for (int i = 0; i < 1000; i++)
@@ -377,7 +377,7 @@ namespace Game
 			throw new InvalidOperationException($"Out of filenames for root \"{text}\".");
 		}
 
-		private static void RecursiveEnumerateDirectory(string directoryName, List<string> files, List<string> directories, Func<string, bool> filesFilter)
+		public static void RecursiveEnumerateDirectory(string directoryName, List<string> files, List<string> directories, Func<string, bool> filesFilter)
 		{
 			try
 			{
@@ -405,7 +405,7 @@ namespace Game
 			}
 		}
 
-		private static XElement GetGameInfoNode(XElement projectNode)
+		public static XElement GetGameInfoNode(XElement projectNode)
 		{
 			XElement xElement = (from n in projectNode.Element("Subsystems").Elements("Values")
 				where XmlUtils.GetAttributeValue(n, "Name", string.Empty) == "GameInfo"
@@ -417,7 +417,7 @@ namespace Game
 			throw new InvalidOperationException("GameInfo node not found in project.");
 		}
 
-		private static XElement GetPlayersNode(XElement projectNode)
+		public static XElement GetPlayersNode(XElement projectNode)
 		{
 			XElement xElement = (from n in projectNode.Element("Subsystems").Elements("Values")
 				where XmlUtils.GetAttributeValue(n, "Name", string.Empty) == "Players"
@@ -429,7 +429,7 @@ namespace Game
 			throw new InvalidOperationException("Players node not found in project.");
 		}
 
-		private static void PackWorld(string directoryName, Stream targetStream, Func<string, bool> filter, bool embedExternalContent)
+		public static void PackWorld(string directoryName, Stream targetStream, Func<string, bool> filter, bool embedExternalContent)
 		{
 			WorldInfo worldInfo = GetWorldInfo(directoryName);
 			if (worldInfo == null)
@@ -487,7 +487,7 @@ namespace Game
 			}
 		}
 
-		private static void UnpackWorld(string directoryName, Stream sourceStream, bool importEmbeddedExternalContent)
+		public static void UnpackWorld(string directoryName, Stream sourceStream, bool importEmbeddedExternalContent)
 		{
 			if (!Storage.DirectoryExists(directoryName))
 			{
@@ -528,7 +528,7 @@ namespace Game
 			}
 		}
 
-		private static void DeleteWorldContents(string directoryName, Func<string, bool> filter)
+		public static void DeleteWorldContents(string directoryName, Func<string, bool> filter)
 		{
 			List<string> list = new List<string>();
 			List<string> list2 = new List<string>();
@@ -543,12 +543,12 @@ namespace Game
 			}
 		}
 
-		private static string MakeSnapshotFilename(string directoryName, string snapshotName)
+		public static string MakeSnapshotFilename(string directoryName, string snapshotName)
 		{
 			return Storage.CombinePaths(directoryName, $"{snapshotName}.snapshot");
 		}
 
-		private static bool TestXmlFile(string fileName, string rootNodeName)
+		public static bool TestXmlFile(string fileName, string rootNodeName)
 		{
 			try
 			{

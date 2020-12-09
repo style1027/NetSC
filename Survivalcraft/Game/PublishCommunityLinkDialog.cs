@@ -6,23 +6,23 @@ namespace Game
 {
 	public class PublishCommunityLinkDialog : Dialog
 	{
-		private TextBoxWidget m_linkTextBoxWidget;
+		public TextBoxWidget m_linkTextBoxWidget;
 
-		private TextBoxWidget m_nameTextBoxWidget;
+		public TextBoxWidget m_nameTextBoxWidget;
 
-		private RectangleWidget m_typeIconWidget;
+		public RectangleWidget m_typeIconWidget;
 
-		private LabelWidget m_typeLabelWidget;
+		public LabelWidget m_typeLabelWidget;
 
-		private ButtonWidget m_changeTypeButtonWidget;
+		public ButtonWidget m_changeTypeButtonWidget;
 
-		private ButtonWidget m_publishButtonWidget;
+		public ButtonWidget m_publishButtonWidget;
 
-		private ButtonWidget m_cancelButtonWidget;
+		public ButtonWidget m_cancelButtonWidget;
 
-		private string m_user;
+		public string m_user;
 
-		private ExternalContentType m_type = ExternalContentType.BlocksTexture;
+		public ExternalContentType m_type = ExternalContentType.BlocksTexture;
 
 		public PublishCommunityLinkDialog(string user, string address, string name)
 		{
@@ -87,7 +87,7 @@ namespace Game
 			}
 		}
 
-		private static string GetFilenameFromLink(string address)
+		public static string GetFilenameFromLink(string address)
 		{
 			try
 			{

@@ -14,11 +14,11 @@ namespace Game
 			public Vector3 Velocity;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private float m_toGenerate;
+		public float m_toGenerate;
 
-		private bool m_visible;
+		public bool m_visible;
 
 		public bool IsStopped
 		{

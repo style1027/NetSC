@@ -32,7 +32,7 @@ namespace Game
 			}
 		}
 
-		private void ProcessNode(XElement node)
+		public void ProcessNode(XElement node)
 		{
 			foreach (XAttribute item in node.Attributes())
 			{
@@ -44,7 +44,7 @@ namespace Game
 			}
 		}
 
-		private void ProcessAttribute(XAttribute attribute)
+		public void ProcessAttribute(XAttribute attribute)
 		{
 			if (attribute.Name == "Value" && attribute.Value == "Dangerous")
 			{

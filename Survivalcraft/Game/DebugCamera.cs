@@ -10,11 +10,11 @@ namespace Game
 
 		public static string PlantParameters = string.Empty;
 
-		private Vector3 m_position;
+		public Vector3 m_position;
 
-		private Vector3 m_direction;
+		public Vector3 m_direction;
 
-		private PrimitivesRenderer2D PrimitivesRenderer2D = new PrimitivesRenderer2D();
+		public PrimitivesRenderer2D PrimitivesRenderer2D = new PrimitivesRenderer2D();
 
 		public override bool UsesMovementControls => true;
 

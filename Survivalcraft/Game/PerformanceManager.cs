@@ -7,40 +7,40 @@ namespace Game
 {
 	public static class PerformanceManager
 	{
-		private struct FrameData
+		public struct FrameData
 		{
 			public float CpuTime;
 
 			public float TotalTime;
 		}
 
-		private static PrimitivesRenderer2D m_primitivesRenderer;
+		public static PrimitivesRenderer2D m_primitivesRenderer;
 
-		private static RunningAverage m_averageFrameTime;
+		public static RunningAverage m_averageFrameTime;
 
-		private static RunningAverage m_averageCpuFrameTime;
+		public static RunningAverage m_averageCpuFrameTime;
 
-		private static float? m_longTermAverageFrameTime;
+		public static float? m_longTermAverageFrameTime;
 
-		private static long m_totalMemoryUsed;
+		public static long m_totalMemoryUsed;
 
-		private static long m_totalGpuMemoryUsed;
+		public static long m_totalGpuMemoryUsed;
 
-		private static StateMachine m_stateMachine;
+		public static StateMachine m_stateMachine;
 
-		private static double m_totalGameTime;
+		public static double m_totalGameTime;
 
-		private static double m_totalFrameTime;
+		public static double m_totalFrameTime;
 
-		private static double m_totalCpuFrameTime;
+		public static double m_totalCpuFrameTime;
 
-		private static int m_frameCount;
+		public static int m_frameCount;
 
-		private static string m_statsString;
+		public static string m_statsString;
 
-		private static FrameData[] m_frameData;
+		public static FrameData[] m_frameData;
 
-		private static int m_frameDataIndex;
+		public static int m_frameDataIndex;
 
 		public static float? LongTermAverageFrameTime => m_longTermAverageFrameTime;
 

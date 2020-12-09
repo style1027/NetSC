@@ -14,11 +14,11 @@ namespace Game
 			public Color BaseColor;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private Vector3 m_position;
+		public Vector3 m_position;
 
-		private Vector3 m_direction;
+		public Vector3 m_direction;
 
 		public SoundParticleSystem(SubsystemTerrain terrain, Vector3 position, Vector3 direction)
 			: base(15)

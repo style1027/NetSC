@@ -4,7 +4,7 @@ namespace Game
 {
 	public class PhotodiodeElectricElement : MountedElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
 		public PhotodiodeElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)
@@ -25,7 +25,7 @@ namespace Game
 			return m_voltage != voltage;
 		}
 
-		private float CalculateVoltage()
+		public float CalculateVoltage()
 		{
 			CellFace cellFace = base.CellFaces[0];
 			Point3 point = CellFace.FaceToPoint3(cellFace.Face);

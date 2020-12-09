@@ -18,19 +18,19 @@ namespace Game
 
 		public bool KeepStreamOpen;
 
-		private List<ZipArchiveEntry> Files = new List<ZipArchiveEntry>();
+		public List<ZipArchiveEntry> Files = new List<ZipArchiveEntry>();
 
-		private Stream ZipFileStream;
+		public Stream ZipFileStream;
 
-		private string Comment = "";
+		public string Comment = "";
 
-		private byte[] CentralDirImage;
+		public byte[] CentralDirImage;
 
-		private ushort ExistingFiles;
+		public ushort ExistingFiles;
 
-		private bool ReadOnly;
+		public bool ReadOnly;
 
-		private static uint[] CrcTable;
+		public static uint[] CrcTable;
 
 		static ZipArchive()
 		{
@@ -46,7 +46,7 @@ namespace Game
 			}
 		}
 
-		private ZipArchive()
+		public ZipArchive()
 		{
 		}
 
@@ -94,7 +94,7 @@ namespace Game
 			Files.Add(zipArchiveEntry);
 		}
 
-		private void Close()
+		public void Close()
 		{
 			if (!ReadOnly)
 			{
@@ -211,7 +211,7 @@ namespace Game
 			}
 		}
 
-		private uint GetFileOffset(uint _headerOffset)
+		public uint GetFileOffset(uint _headerOffset)
 		{
 			byte[] array = new byte[2];
 			ZipFileStream.Seek(_headerOffset + 26, SeekOrigin.Begin);
@@ -222,7 +222,7 @@ namespace Game
 			return (uint)(30 + num + num2 + _headerOffset);
 		}
 
-		private void WriteLocalHeader(ZipArchiveEntry _zfe)
+		public void WriteLocalHeader(ZipArchiveEntry _zfe)
 		{
 			long position = ZipFileStream.Position;
 			byte[] bytes = Encoding.UTF8.GetBytes(_zfe.FilenameInZip);
@@ -245,7 +245,7 @@ namespace Game
 			_zfe.HeaderSize = (uint)(ZipFileStream.Position - position);
 		}
 
-		private void WriteCentralDirRecord(ZipArchiveEntry _zfe)
+		public void WriteCentralDirRecord(ZipArchiveEntry _zfe)
 		{
 			Encoding uTF = Encoding.UTF8;
 			byte[] bytes = uTF.GetBytes(_zfe.FilenameInZip);
@@ -279,7 +279,7 @@ namespace Game
 			ZipFileStream.Write(bytes2, 0, bytes2.Length);
 		}
 
-		private void WriteEndRecord(uint _size, uint _offset)
+		public void WriteEndRecord(uint _size, uint _offset)
 		{
 			byte[] bytes = Encoding.UTF8.GetBytes(Comment);
 			ZipFileStream.Write(new byte[8]
@@ -301,7 +301,7 @@ namespace Game
 			ZipFileStream.Write(bytes, 0, bytes.Length);
 		}
 
-		private void Store(ZipArchiveEntry _zfe, Stream _source)
+		public void Store(ZipArchiveEntry _zfe, Stream _source)
 		{
 			byte[] array = new byte[16384];
 			uint num = 0u;
@@ -342,17 +342,17 @@ namespace Game
 			}
 		}
 
-		private uint DateTimeToDosTime(DateTime _dt)
+		public uint DateTimeToDosTime(DateTime _dt)
 		{
 			return (uint)((_dt.Second / 2) | (_dt.Minute << 5) | (_dt.Hour << 11) | (_dt.Day << 16) | (_dt.Month << 21) | (_dt.Year - 1980 << 25));
 		}
 
-		private DateTime DosTimeToDateTime(uint _dt)
+		public DateTime DosTimeToDateTime(uint _dt)
 		{
 			return new DateTime((int)((_dt >> 25) + 1980), (int)((_dt >> 21) & 0xF), (int)((_dt >> 16) & 0x1F), (int)((_dt >> 11) & 0x1F), (int)((_dt >> 5) & 0x3F), (int)((_dt & 0x1F) * 2));
 		}
 
-		private void UpdateCrcAndSizes(ZipArchiveEntry _zfe)
+		public void UpdateCrcAndSizes(ZipArchiveEntry _zfe)
 		{
 			long position = ZipFileStream.Position;
 			ZipFileStream.Position = _zfe.HeaderOffset + 8;
@@ -364,7 +364,7 @@ namespace Game
 			ZipFileStream.Position = position;
 		}
 
-		private string NormalizedFilename(string _filename)
+		public string NormalizedFilename(string _filename)
 		{
 			string text = _filename.Replace('\\', '/');
 			int num = text.IndexOf(':');
@@ -375,7 +375,7 @@ namespace Game
 			return text.Trim('/');
 		}
 
-		private bool ReadFileInfo()
+		public bool ReadFileInfo()
 		{
 			if (ZipFileStream.Length < 22)
 			{

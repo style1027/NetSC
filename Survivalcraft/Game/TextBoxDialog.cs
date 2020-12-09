@@ -5,15 +5,15 @@ namespace Game
 {
 	public class TextBoxDialog : Dialog
 	{
-		private Action<string> m_handler;
+		public Action<string> m_handler;
 
-		private LabelWidget m_titleWidget;
+		public LabelWidget m_titleWidget;
 
-		private TextBoxWidget m_textBoxWidget;
+		public TextBoxWidget m_textBoxWidget;
 
-		private ButtonWidget m_okButtonWidget;
+		public ButtonWidget m_okButtonWidget;
 
-		private ButtonWidget m_cancelButtonWidget;
+		public ButtonWidget m_cancelButtonWidget;
 
 		public bool AutoHide
 		{
@@ -62,7 +62,7 @@ namespace Game
 			}
 		}
 
-		private void Dismiss(string result)
+		public void Dismiss(string result)
 		{
 			if (AutoHide)
 			{

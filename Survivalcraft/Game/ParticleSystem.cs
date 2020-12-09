@@ -5,23 +5,23 @@ namespace Game
 {
 	public class ParticleSystem<T> : ParticleSystemBase where T : Particle, new()
 	{
-		private T[] m_particles;
+		public T[] m_particles;
 
-		private Texture2D m_texture;
+		public Texture2D m_texture;
 
-		private Vector3[] m_front = new Vector3[3];
+		public Vector3[] m_front = new Vector3[3];
 
-		private Vector3[] m_right = new Vector3[3];
+		public Vector3[] m_right = new Vector3[3];
 
-		private Vector3[] m_up = new Vector3[3];
+		public Vector3[] m_up = new Vector3[3];
 
-		private TexturedBatch3D AdditiveBatch;
+		public TexturedBatch3D AdditiveBatch;
 
-		private TexturedBatch3D AlphaBlendedBatch;
+		public TexturedBatch3D AlphaBlendedBatch;
 
-		protected T[] Particles => m_particles;
+		public T[] Particles => m_particles;
 
-		protected Texture2D Texture
+		public Texture2D Texture
 		{
 			get
 			{
@@ -38,13 +38,13 @@ namespace Game
 			}
 		}
 
-		protected int TextureSlotsCount
+		public int TextureSlotsCount
 		{
 			get;
 			set;
 		}
 
-		protected ParticleSystem(int particlesCount)
+		public ParticleSystem(int particlesCount)
 		{
 			m_particles = new T[particlesCount];
 			for (int i = 0; i < m_particles.Length; i++)

@@ -76,7 +76,7 @@ namespace Game
 			return null;
 		}
 
-		private static void CalculateLightingTables()
+		public static void CalculateLightingTables()
 		{
 			float x = MathUtils.Lerp(0f, 0.1f, SettingsManager.Brightness);
 			for (int i = 0; i < 16; i++)

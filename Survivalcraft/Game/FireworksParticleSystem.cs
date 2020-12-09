@@ -25,13 +25,13 @@ namespace Game
 			public bool HighDamping;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private Color m_color;
+		public Color m_color;
 
-		private float m_flickering;
+		public float m_flickering;
 
-		private int m_nextParticle;
+		public int m_nextParticle;
 
 		public FireworksParticleSystem(Vector3 position, Color color, FireworksBlock.Shape shape, float flickering, float particleSize)
 			: base(300)

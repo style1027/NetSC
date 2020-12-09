@@ -4,7 +4,7 @@ namespace Game
 {
 	public abstract class MountedElectricElement : ElectricElement
 	{
-		protected MountedElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
+		public MountedElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)
 		{
 		}

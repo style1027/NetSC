@@ -2,7 +2,7 @@ namespace Game
 {
 	public class HygrometerElectricElement : ElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
 		public HygrometerElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

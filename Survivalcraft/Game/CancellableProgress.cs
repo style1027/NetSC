@@ -7,7 +7,7 @@ namespace Game
 	{
 		public readonly CancellationToken CancellationToken;
 
-		private readonly CancellationTokenSource CancellationTokenSource = new CancellationTokenSource();
+		public readonly CancellationTokenSource CancellationTokenSource = new CancellationTokenSource();
 
 		public event Action Cancelled;
 

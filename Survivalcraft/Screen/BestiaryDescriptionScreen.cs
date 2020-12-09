@@ -26,7 +26,7 @@ namespace Game
 		public LabelWidget m_propertyValues2Widget;
 
 		public ContainerWidget m_dropsPanel;
-
+		public static string fName = "BestiaryDescriptionScreen";
 		public int m_index;
 
 		public IList<BestiaryCreatureInfo> m_infoList;
@@ -86,31 +86,31 @@ namespace Game
 				m_descriptionWidget.Text = bestiaryCreatureInfo.Description;
 				m_propertyNames1Widget.Text = string.Empty;
 				m_propertyValues1Widget.Text = string.Empty;
-				m_propertyNames1Widget.Text += LanguageControl.Get("BestiaryDescriptionScreen", "resilience");
+				m_propertyNames1Widget.Text += LanguageControl.Get(fName, "resilience");
 				LabelWidget propertyValues1Widget = m_propertyValues1Widget;
 				propertyValues1Widget.Text = propertyValues1Widget.Text + bestiaryCreatureInfo.AttackResilience.ToString() + "\n";
-				m_propertyNames1Widget.Text += LanguageControl.Get("BestiaryDescriptionScreen", "attack");
+				m_propertyNames1Widget.Text += LanguageControl.Get(fName, "attack");
 				LabelWidget propertyValues1Widget2 = m_propertyValues1Widget;
-				propertyValues1Widget2.Text = propertyValues1Widget2.Text + ((bestiaryCreatureInfo.AttackPower > 0f) ? bestiaryCreatureInfo.AttackPower.ToString("0.0") : LanguageControl.Get("Usual","None")) + "\n";
-				m_propertyNames1Widget.Text += LanguageControl.Get("BestiaryDescriptionScreen", "herding");
+				propertyValues1Widget2.Text = propertyValues1Widget2.Text + ((bestiaryCreatureInfo.AttackPower > 0f) ? bestiaryCreatureInfo.AttackPower.ToString("0.0") : LanguageControl.Get("Usual", "none")) + "\n";
+				m_propertyNames1Widget.Text += LanguageControl.Get(fName, "herding");
 				LabelWidget propertyValues1Widget3 = m_propertyValues1Widget;
-				propertyValues1Widget3.Text = propertyValues1Widget3.Text + (bestiaryCreatureInfo.IsHerding ? LanguageControl.Get("Usual","yes") : LanguageControl.Get("Usual","no")) + "\n";
-				m_propertyNames1Widget.Text += LanguageControl.Get("BestiaryDescriptionScreen", "1");
+				propertyValues1Widget3.Text = propertyValues1Widget3.Text + (bestiaryCreatureInfo.IsHerding ? LanguageControl.Get("Usual", "yes") : LanguageControl.Get("Usual", "no")) + "\n";
+				m_propertyNames1Widget.Text += LanguageControl.Get(fName, 1);
 				LabelWidget propertyValues1Widget4 = m_propertyValues1Widget;
-				propertyValues1Widget4.Text = propertyValues1Widget4.Text + (bestiaryCreatureInfo.CanBeRidden ? LanguageControl.Get("Usual","yes") : LanguageControl.Get("Usual", "no")) + "\n";
+				propertyValues1Widget4.Text = propertyValues1Widget4.Text + (bestiaryCreatureInfo.CanBeRidden ? LanguageControl.Get("Usual", "yes") : LanguageControl.Get("Usual", "no")) + "\n";
 				m_propertyNames1Widget.Text = m_propertyNames1Widget.Text.TrimEnd();
 				m_propertyValues1Widget.Text = m_propertyValues1Widget.Text.TrimEnd();
 				m_propertyNames2Widget.Text = string.Empty;
 				m_propertyValues2Widget.Text = string.Empty;
-				m_propertyNames2Widget.Text += LanguageControl.Get("BestiaryDescriptionScreen", "speed");
+				m_propertyNames2Widget.Text += LanguageControl.Get(fName, "speed");
 				LabelWidget propertyValues2Widget = m_propertyValues2Widget;
-				propertyValues2Widget.Text = propertyValues2Widget.Text + ((double)bestiaryCreatureInfo.MovementSpeed * 3.6).ToString("0") + LanguageControl.Get("BestiaryDescriptionScreen", "speed unit");
-				m_propertyNames2Widget.Text += LanguageControl.Get("BestiaryDescriptionScreen", "jump height");
+				propertyValues2Widget.Text = propertyValues2Widget.Text + ((double)bestiaryCreatureInfo.MovementSpeed * 3.6).ToString("0") + LanguageControl.Get(fName, "speed unit");
+				m_propertyNames2Widget.Text += LanguageControl.Get(fName, "jump height");
 				LabelWidget propertyValues2Widget2 = m_propertyValues2Widget;
-				propertyValues2Widget2.Text = propertyValues2Widget2.Text + bestiaryCreatureInfo.JumpHeight.ToString("0.0") + LanguageControl.Get("BestiaryDescriptionScreen", "length unit");
-				m_propertyNames2Widget.Text += LanguageControl.Get("BestiaryDescriptionScreen", "weight");
+				propertyValues2Widget2.Text = propertyValues2Widget2.Text + bestiaryCreatureInfo.JumpHeight.ToString("0.0") + LanguageControl.Get(fName, "length unit");
+				m_propertyNames2Widget.Text += LanguageControl.Get(fName, "weight");
 				LabelWidget propertyValues2Widget3 = m_propertyValues2Widget;
-				propertyValues2Widget3.Text = propertyValues2Widget3.Text + bestiaryCreatureInfo.Mass.ToString() + LanguageControl.Get("BestiaryDescriptionScreen", "weight unit");
+				propertyValues2Widget3.Text = propertyValues2Widget3.Text + bestiaryCreatureInfo.Mass.ToString() + LanguageControl.Get(fName, "weight unit");
 				m_propertyNames2Widget.Text += LanguageControl.Get("BlocksManager", "Spawner Eggs");
 				LabelWidget propertyValues2Widget4 = m_propertyValues2Widget;
 				propertyValues2Widget4.Text = propertyValues2Widget4.Text + (bestiaryCreatureInfo.HasSpawnerEgg ? LanguageControl.Get("Usual", "yes") : LanguageControl.Get("Usual", "no")) + "\n";
@@ -121,15 +121,15 @@ namespace Game
 				{
 					foreach (ComponentLoot.Loot item in bestiaryCreatureInfo.Loot)
 					{
-						string text = (item.MinCount >= item.MaxCount) ? $"{item.MinCount}" :string.Format( LanguageControl.Get("BestiaryDescriptionScreen", "range"),item.MinCount,item.MaxCount);
+						string text = (item.MinCount >= item.MaxCount) ? $"{item.MinCount}" : string.Format(LanguageControl.Get(fName, "range"), item.MinCount, item.MaxCount);
 						if (item.Probability < 1f)
 						{
-							text +=string.Format(LanguageControl.Get("BlocksManager", 2) , $"{item.Probability * 100f:0}");
+							text += string.Format(LanguageControl.Get(fName, 2), $"{item.Probability * 100f:0}");
 						}
 						m_dropsPanel.Children.Add(new StackPanelWidget
 						{
 							Margin = new Vector2(20f, 0f),
-							Children = 
+							Children =
 							{
 								(Widget)new BlockIconWidget
 								{
@@ -144,7 +144,6 @@ namespace Game
 								},
 								(Widget)new LabelWidget
 								{
-									Font = ContentManager.Get<BitmapFont>("Fonts/Pericles"),
 									VerticalAlignment = WidgetAlignment.Center,
 									Text = text
 								}
@@ -158,7 +157,7 @@ namespace Game
 					{
 						Margin = new Vector2(20f, 0f),
 						Font = ContentManager.Get<BitmapFont>("Fonts/Pericles"),
-						Text = LanguageControl.Get("Usual","nothing")
+						Text = LanguageControl.Get("Usual", "nothing")
 					});
 				}
 			}

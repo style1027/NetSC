@@ -5,33 +5,33 @@ namespace Game
 {
 	public class EditPistonDialog : Dialog
 	{
-		private LabelWidget m_title;
+		public LabelWidget m_title;
 
-		private SliderWidget m_slider1;
+		public SliderWidget m_slider1;
 
-		private SliderWidget m_slider2;
+		public SliderWidget m_slider2;
 
-		private ContainerWidget m_panel2;
+		public ContainerWidget m_panel2;
 
-		private SliderWidget m_slider3;
+		public SliderWidget m_slider3;
 
-		private ButtonWidget m_okButton;
+		public ButtonWidget m_okButton;
 
-		private ButtonWidget m_cancelButton;
+		public ButtonWidget m_cancelButton;
 
-		private Action<int> m_handler;
+		public Action<int> m_handler;
 
-		private int m_data;
+		public int m_data;
 
-		private PistonMode m_mode;
+		public PistonMode m_mode;
 
-		private int m_maxExtension;
+		public int m_maxExtension;
 
-		private int m_pullCount;
+		public int m_pullCount;
 
-		private int m_speed;
+		public int m_speed;
 
-		private static string[] m_speedNames = new string[4]
+		public static string[] m_speedNames = new string[4]
 		{
 			"Fast",
 			"Medium",
@@ -96,7 +96,7 @@ namespace Game
 			UpdateControls();
 		}
 
-		private void UpdateControls()
+		public void UpdateControls()
 		{
 			m_slider1.Value = m_maxExtension + 1;
 			m_slider1.Text = $"{m_maxExtension + 1} blocks";
@@ -106,7 +106,7 @@ namespace Game
 			m_slider3.Text = m_speedNames[m_speed];
 		}
 
-		private void Dismiss(int? result)
+		public void Dismiss(int? result)
 		{
 			DialogsManager.HideDialog(this);
 			if (m_handler != null && result.HasValue)

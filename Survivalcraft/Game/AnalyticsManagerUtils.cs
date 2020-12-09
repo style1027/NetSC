@@ -6,7 +6,7 @@ namespace Game
 {
 	public static class AnalyticsManagerUtils
 	{
-		private static string AbbreviateStackTrace(string stackTrace)
+		public static string AbbreviateStackTrace(string stackTrace)
 		{
 			stackTrace = stackTrace.Replace("System.Collections.Generic.", "");
 			stackTrace = stackTrace.Replace("System.Collections.", "");
@@ -30,7 +30,7 @@ namespace Game
 			return stackTrace;
 		}
 
-		private static string[] SplitStackTrace(string stackTrace)
+		public static string[] SplitStackTrace(string stackTrace)
 		{
 			List<string> list = new List<string>();
 			do

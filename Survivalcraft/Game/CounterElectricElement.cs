@@ -4,15 +4,15 @@ namespace Game
 {
 	public class CounterElectricElement : RotateableElectricElement
 	{
-		private bool m_plusAllowed = true;
+		public bool m_plusAllowed = true;
 
-		private bool m_minusAllowed = true;
+		public bool m_minusAllowed = true;
 
-		private bool m_resetAllowed = true;
+		public bool m_resetAllowed = true;
 
-		private int m_counter;
+		public int m_counter;
 
-		private bool m_overflow;
+		public bool m_overflow;
 
 		public CounterElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)

@@ -4,7 +4,7 @@ namespace Game
 {
 	public class SwitchFurnitureElectricElement : FurnitureElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
 		public SwitchFurnitureElectricElement(SubsystemElectricity subsystemElectricity, Point3 point, int value)
 			: base(subsystemElectricity, point)

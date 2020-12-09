@@ -4,9 +4,9 @@ namespace Game
 {
 	public class ExternalContentLinkDialog : Dialog
 	{
-		private TextBoxWidget m_textBoxWidget;
+		public TextBoxWidget m_textBoxWidget;
 
-		private ButtonWidget m_okButtonWidget;
+		public ButtonWidget m_okButtonWidget;
 
 		public ExternalContentLinkDialog(string link)
 		{

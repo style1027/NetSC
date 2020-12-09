@@ -24,7 +24,7 @@ namespace Game
 			return string.Format(PrepareFormatString(num3, "GB"), num3);
 		}
 
-		private static string PrepareFormatString(float value, string unit)
+		public static string PrepareFormatString(float value, string unit)
 		{
 			int num = (int)(MathUtils.Log10(value) + 1f);
 			return "{0:F" + MathUtils.Max(3 - num, 0).ToString() + "}" + unit;

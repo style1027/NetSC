@@ -15,24 +15,42 @@ namespace Game
         public enum LanguageType
         {
             zh_CN,
-            en_US
+            en_US,
+            ot_OT
         }
         public static void init(LanguageType languageType)
         {
             items = new Dictionary<string, Dictionary<string, string>>();
             items2 = new Dictionary<string, Dictionary<string, Dictionary<string, string>>>();
-            Stream ssa = Storage.OpenFile("app:lang/" + languageType.ToString() + ".json", OpenFileMode.Read);
-            loadJson(ssa);
+            string name = "app:lang/" + languageType.ToString() + ".json";
             List<FileEntry> langs = ModsManager.GetEntries(".json");
-            foreach (FileEntry entry in langs)
-            {
-                string filename = Storage.GetFileName(entry.Filename);
-                if (filename.StartsWith(languageType.ToString()))
-                { //加载该语言包
-                    loadJson(entry.Stream); break;
+
+            try
+            {//没有找到文件,加载默认
+                Stream ssa = Storage.OpenFile(name, OpenFileMode.Read);
+                loadJson(ssa);
+                foreach (FileEntry entry in langs)
+                {
+                    string filename = Storage.GetFileName(entry.Filename);
+                    if (filename.StartsWith(languageType.ToString())) 
+                    { //加载该语言包
+                        loadJson(entry.Stream); break;
+                    }
                 }
             }
+            catch
+            {
+                loadJson(Storage.OpenFile("app:lang/" + LanguageType.zh_CN.ToString() + ".json", OpenFileMode.Read));
+                foreach (FileEntry entry in langs)
+                {
+                    string filename = Storage.GetFileName(entry.Filename);
+                    if (filename.StartsWith(LanguageType.zh_CN.ToString()))
+                    { //加载该语言包
+                        loadJson(entry.Stream); break;
+                    }
+                }
 
+            }
         }
         public static void loadJson(Stream stream)
         {
@@ -98,11 +116,9 @@ namespace Game
                 }
             }
         }
-        public static string getShow(LanguageType language)
+        public static string LName()
         {
-            int d = (int)language;
-            string[] list = new string[] { "中文", "English" };
-            return list[d];
+            return ModsManager.modSettings.languageType.ToString();
         }
         public static string Get(string className, int key)
         {//获得键值

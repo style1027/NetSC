@@ -4,21 +4,21 @@ namespace Game
 {
 	public class RateCommunityContentDialog : Dialog
 	{
-		private string m_address;
+		public string m_address;
 
-		private string m_displayName;
+		public string m_displayName;
 
-		private string m_userId;
+		public string m_userId;
 
-		private LabelWidget m_nameLabel;
+		public LabelWidget m_nameLabel;
 
-		private StarRatingWidget m_starRating;
+		public StarRatingWidget m_starRating;
 
-		private ButtonWidget m_rateButton;
+		public ButtonWidget m_rateButton;
 
-		private LinkWidget m_reportLink;
+		public LinkWidget m_reportLink;
 
-		private ButtonWidget m_cancelButton;
+		public ButtonWidget m_cancelButton;
 
 		public RateCommunityContentDialog(string address, string displayName, string userId)
 		{

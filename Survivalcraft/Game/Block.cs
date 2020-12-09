@@ -163,9 +163,9 @@ namespace Game
 
 		public float DefaultSicknessProbability;
 		public static string fName = "Block";
-		protected Random Random = new Random();
+		public Random Random = new Random();
 
-		private static BoundingBox[] m_defaultCollisionBoxes = new BoundingBox[1]
+		public static BoundingBox[] m_defaultCollisionBoxes = new BoundingBox[1]
 		{
 			new BoundingBox(Vector3.Zero, Vector3.One)
 		};

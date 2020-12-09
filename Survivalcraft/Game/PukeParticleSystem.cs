@@ -12,13 +12,13 @@ namespace Game
 			public float TimeToLive;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private SubsystemTerrain m_subsystemTerrain;
+		public SubsystemTerrain m_subsystemTerrain;
 
-		private float m_duration;
+		public float m_duration;
 
-		private float m_toGenerate;
+		public float m_toGenerate;
 
 		public Vector3 Position
 		{

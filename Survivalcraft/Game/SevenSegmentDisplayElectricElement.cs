@@ -4,15 +4,15 @@ namespace Game
 {
 	public class SevenSegmentDisplayElectricElement : MountedElectricElement
 	{
-		private SubsystemGlow m_subsystemGlow;
+		public SubsystemGlow m_subsystemGlow;
 
-		private float m_voltage = 1f / 0f;
+		public float m_voltage = 1f / 0f;
 
-		private GlowPoint[] m_glowPoints = new GlowPoint[7];
+		public GlowPoint[] m_glowPoints = new GlowPoint[7];
 
-		private Color m_color;
+		public Color m_color;
 
-		private Vector2[] m_centers = new Vector2[7]
+		public Vector2[] m_centers = new Vector2[7]
 		{
 			new Vector2(0f, 6f),
 			new Vector2(-4f, 3f),
@@ -23,7 +23,7 @@ namespace Game
 			new Vector2(0f, 0f)
 		};
 
-		private Vector2[] m_sizes = new Vector2[7]
+		public Vector2[] m_sizes = new Vector2[7]
 		{
 			new Vector2(3.2f, 1f),
 			new Vector2(1f, 2.3f),
@@ -34,7 +34,7 @@ namespace Game
 			new Vector2(3.2f, 1f)
 		};
 
-		private int[] m_patterns = new int[16]
+		public int[] m_patterns = new int[16]
 		{
 			63,
 			6,

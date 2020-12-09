@@ -6,7 +6,7 @@ namespace Game
 {
 	public class BlockGeometryGenerator
 	{
-		private struct CornerLights
+		public struct CornerLights
 		{
 			public float L000;
 
@@ -25,7 +25,7 @@ namespace Game
 			public float L111;
 		}
 
-		private static Vector2[] m_textureCoordinates = new Vector2[8]
+		public static Vector2[] m_textureCoordinates = new Vector2[8]
 		{
 			new Vector2(0.001f, 0.999f),
 			new Vector2(0.999f, 0.999f),
@@ -49,13 +49,13 @@ namespace Game
 
 		public readonly SubsystemPalette SubsystemPalette;
 
-		private DynamicArray<ElectricConnectionPath> m_tmpConnectionPaths = new DynamicArray<ElectricConnectionPath>();
+		public DynamicArray<ElectricConnectionPath> m_tmpConnectionPaths = new DynamicArray<ElectricConnectionPath>();
 
-		private Point3 m_cornerLightsPosition;
+		public Point3 m_cornerLightsPosition;
 
-		private CornerLights[] m_cornerLightsByFace = new CornerLights[6];
+		public CornerLights[] m_cornerLightsByFace = new CornerLights[6];
 
-		private bool[] m_visibleSides = new bool[6];
+		public bool[] m_visibleSides = new bool[6];
 
 		public BlockGeometryGenerator(Terrain terrain, SubsystemTerrain subsystemTerrain, SubsystemElectricity subsystemElectricity, SubsystemFurnitureBlockBehavior subsystemFurnitureBlockBehavior, SubsystemMetersBlockBehavior subsystemMetersBlockBehavior, SubsystemPalette subsystemPalette)
 		{
@@ -857,7 +857,7 @@ namespace Game
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		private static void CalculateCubeVertexLight(int value, ref int light, ref int shadow)
+		public static void CalculateCubeVertexLight(int value, ref int light, ref int shadow)
 		{
 			int num = Terrain.ExtractContents(value);
 			if (num == 0)
@@ -870,12 +870,12 @@ namespace Game
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		private static int CombineLightAndShadow(int light, int shadow)
+		public static int CombineLightAndShadow(int light, int shadow)
 		{
 			return MathUtils.Max(light - MathUtils.Max(shadow / 7, 0), 0);
 		}
 
-		private int CalculateVertexLightFace0(int x, int y, int z)
+		public int CalculateVertexLightFace0(int x, int y, int z)
 		{
 			int light = 0;
 			int shadow = 0;
@@ -894,7 +894,7 @@ namespace Game
 			return CombineLightAndShadow(light, shadow);
 		}
 
-		private int CalculateVertexLightFace1(int x, int y, int z)
+		public int CalculateVertexLightFace1(int x, int y, int z)
 		{
 			int light = 0;
 			int shadow = 0;
@@ -913,7 +913,7 @@ namespace Game
 			return CombineLightAndShadow(light, shadow);
 		}
 
-		private int CalculateVertexLightFace2(int x, int y, int z)
+		public int CalculateVertexLightFace2(int x, int y, int z)
 		{
 			int light = 0;
 			int shadow = 0;
@@ -932,7 +932,7 @@ namespace Game
 			return CombineLightAndShadow(light, shadow);
 		}
 
-		private int CalculateVertexLightFace3(int x, int y, int z)
+		public int CalculateVertexLightFace3(int x, int y, int z)
 		{
 			int light = 0;
 			int shadow = 0;
@@ -951,7 +951,7 @@ namespace Game
 			return CombineLightAndShadow(light, shadow);
 		}
 
-		private int CalculateVertexLightFace4(int x, int y, int z)
+		public int CalculateVertexLightFace4(int x, int y, int z)
 		{
 			int light = 0;
 			int shadow = 0;
@@ -962,7 +962,7 @@ namespace Game
 			return CombineLightAndShadow(light, shadow);
 		}
 
-		private int CalculateVertexLightFace5(int x, int y, int z)
+		public int CalculateVertexLightFace5(int x, int y, int z)
 		{
 			int light = 0;
 			int shadow = 0;
@@ -973,49 +973,49 @@ namespace Game
 			return CombineLightAndShadow(light, shadow);
 		}
 
-		private void SetupCubeVertexFace0(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
+		public void SetupCubeVertexFace0(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
 		{
 			float y2 = (float)y + height - 1f;
 			int light = CalculateVertexLightFace0(x, y, z);
 			SetupCornerVertex(x, y2, z, color, light, 0, textureSlot, corner, ref vertex);
 		}
 
-		private void SetupCubeVertexFace1(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
+		public void SetupCubeVertexFace1(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
 		{
 			float y2 = (float)y + height - 1f;
 			int light = CalculateVertexLightFace1(x, y, z);
 			SetupCornerVertex(x, y2, z, color, light, 1, textureSlot, corner, ref vertex);
 		}
 
-		private void SetupCubeVertexFace2(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
+		public void SetupCubeVertexFace2(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
 		{
 			float y2 = (float)y + height - 1f;
 			int light = CalculateVertexLightFace2(x, y, z);
 			SetupCornerVertex(x, y2, z, color, light, 2, textureSlot, corner, ref vertex);
 		}
 
-		private void SetupCubeVertexFace3(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
+		public void SetupCubeVertexFace3(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
 		{
 			float y2 = (float)y + height - 1f;
 			int light = CalculateVertexLightFace3(x, y, z);
 			SetupCornerVertex(x, y2, z, color, light, 3, textureSlot, corner, ref vertex);
 		}
 
-		private void SetupCubeVertexFace4(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
+		public void SetupCubeVertexFace4(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
 		{
 			float y2 = (float)y + height - 1f;
 			int light = CalculateVertexLightFace4(x, y, z);
 			SetupCornerVertex(x, y2, z, color, light, 4, textureSlot, corner, ref vertex);
 		}
 
-		private void SetupCubeVertexFace5(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
+		public void SetupCubeVertexFace5(int x, int y, int z, float height, int corner, int textureSlot, Color color, ref TerrainVertex vertex)
 		{
 			float y2 = (float)y + height - 1f;
 			int light = CalculateVertexLightFace5(x, y, z);
 			SetupCornerVertex(x, y2, z, color, light, 5, textureSlot, corner, ref vertex);
 		}
 
-		private static Vector3 GetRandomWireOffset(Vector3 position, Vector3 normal)
+		public static Vector3 GetRandomWireOffset(Vector3 position, Vector3 normal)
 		{
 			int hashCode = Vector3.Round(2f * position).GetHashCode();
 			Vector3 result = default(Vector3);
@@ -1025,7 +1025,7 @@ namespace Game
 			return result;
 		}
 
-		private void CalculateCornerLights(int x, int y, int z)
+		public void CalculateCornerLights(int x, int y, int z)
 		{
 			if (!(m_cornerLightsPosition == new Point3(x, y, z)))
 			{
@@ -1081,7 +1081,7 @@ namespace Game
 			}
 		}
 
-		private float InterpolateCornerLights(int face, Vector3 position)
+		public float InterpolateCornerLights(int face, Vector3 position)
 		{
 			float x = position.X;
 			float y = position.Y;

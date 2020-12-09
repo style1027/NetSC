@@ -24,13 +24,13 @@ namespace Game
 
 		public class Brush
 		{
-			private int m_value;
+			public int m_value;
 
-			private Func<int?, int?> m_handler1;
+			public Func<int?, int?> m_handler1;
 
-			private Func<Point3, int?> m_handler2;
+			public Func<Point3, int?> m_handler2;
 
-			private Brush()
+			public Brush()
 			{
 			}
 
@@ -74,13 +74,13 @@ namespace Game
 
 		public class Counter
 		{
-			private int m_value;
+			public int m_value;
 
-			private Func<int?, int> m_handler1;
+			public Func<int?, int> m_handler1;
 
-			private Func<Point3, int> m_handler2;
+			public Func<Point3, int> m_handler2;
 
-			private Counter()
+			public Counter()
 			{
 			}
 
@@ -126,13 +126,13 @@ namespace Game
 			}
 		}
 
-		private Dictionary<int, Cell> m_cellsDictionary = new Dictionary<int, Cell>();
+		public Dictionary<int, Cell> m_cellsDictionary = new Dictionary<int, Cell>();
 
-		private Cell[] m_cells;
+		public Cell[] m_cells;
 
 		public Cell[] Cells => m_cells;
 
-		private static int Key(int x, int y, int z)
+		public static int Key(int x, int y, int z)
 		{
 			return y + 128 + (x + 128 << 8) + (z + 128 << 16);
 		}

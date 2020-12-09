@@ -2,11 +2,11 @@ namespace Game
 {
 	public class DelayGateElectricElement : BaseDelayGateElectricElement
 	{
-		private int? m_delaySteps;
+		public int? m_delaySteps;
 
-		private int m_lastDelayCalculationStep;
+		public int m_lastDelayCalculationStep;
 
-		private static int[] m_delaysByPredecessorsCount = new int[3]
+		public static int[] m_delaysByPredecessorsCount = new int[3]
 		{
 			20,
 			80,
@@ -37,7 +37,7 @@ namespace Game
 		{
 		}
 
-		private static void CountDelayPredecessors(DelayGateElectricElement delayGate, ref int count)
+		public static void CountDelayPredecessors(DelayGateElectricElement delayGate, ref int count)
 		{
 			if (count < 2)
 			{

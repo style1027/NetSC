@@ -5,7 +5,7 @@ namespace Game
 {
 	public class WireDomainElectricElement : ElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
 		public WireDomainElectricElement(SubsystemElectricity subsystemElectricity, IEnumerable<CellFace> cellFaces)
 			: base(subsystemElectricity, cellFaces)

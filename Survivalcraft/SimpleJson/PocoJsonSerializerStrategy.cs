@@ -24,7 +24,7 @@ namespace SimpleJson
 			typeof(int)
 		};
 
-		private static readonly string[] Iso8601Format = new string[3]
+		public static readonly string[] Iso8601Format = new string[3]
 		{
 			"yyyy-MM-dd\\THH:mm:ss.FFFFFFF\\Z",
 			"yyyy-MM-dd\\THH:mm:ss\\Z",
@@ -38,7 +38,7 @@ namespace SimpleJson
 			SetCache = new ReflectionUtils.ThreadSafeDictionary<Type, IDictionary<string, KeyValuePair<Type, ReflectionUtils.SetDelegate>>>(SetterValueFactory);
 		}
 
-		protected virtual string MapClrMemberNameToJsonFieldName(string clrPropertyName)
+		public virtual string MapClrMemberNameToJsonFieldName(string clrPropertyName)
 		{
 			return clrPropertyName;
 		}
@@ -244,12 +244,12 @@ namespace SimpleJson
 			return result;
 		}
 
-		protected virtual object SerializeEnum(Enum p)
+		public virtual object SerializeEnum(Enum p)
 		{
 			return Convert.ToDouble(p, CultureInfo.InvariantCulture);
 		}
 
-		protected virtual bool TrySerializeKnownTypes(object input, out object output)
+		public virtual bool TrySerializeKnownTypes(object input, out object output)
 		{
 			bool result = true;
 			if (input is DateTime)
@@ -284,7 +284,7 @@ namespace SimpleJson
 			return result;
 		}
 
-		protected virtual bool TrySerializeUnknownTypes(object input, out object output)
+		public virtual bool TrySerializeUnknownTypes(object input, out object output)
 		{
 			if (input == null)
 			{

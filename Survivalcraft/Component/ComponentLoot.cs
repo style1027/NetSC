@@ -88,9 +88,9 @@ namespace Game
 			string[] array = lootString.Split(new string[] { ";"}, StringSplitOptions.None);
 			if (array.Length >= 3)
 			{
-				Block block = BlocksManager.FindBlockByTypeName(array[0], throwIfNotFound: true);
+				int v = CraftingRecipesManager.DecodeResult(array[0]);
 				Loot result = default(Loot);
-				result.Value = block.BlockIndex;
+				result.Value = v; 
 				result.MinCount = int.Parse(array[1], CultureInfo.InvariantCulture);
 				result.MaxCount = int.Parse(array[2], CultureInfo.InvariantCulture);
 				result.Probability = ((array.Length >= 4) ? float.Parse(array[3], CultureInfo.InvariantCulture) : 1f);

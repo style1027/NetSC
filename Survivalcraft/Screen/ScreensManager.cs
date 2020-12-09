@@ -58,6 +58,8 @@ namespace Game
 			get;
 			set;
 		}
+		public static Action Initialize1;
+		public static Action Initialized;
 
 		public static T FindScreen<T>(string name) where T : Screen
 		{
@@ -105,6 +107,7 @@ namespace Game
 
 		public static void Initialize()
 		{
+			if (Initialize1 != null) { Initialize1.Invoke();return; }
 			RootWidget = new CanvasWidget();
 			RootWidget.WidgetsHierarchyInput = new WidgetInput();
 			LoadingScreen loadingScreen = new LoadingScreen();
@@ -225,8 +228,8 @@ namespace Game
 			{
 				AddScreen("Player", new PlayerScreen());
 			});
-
 			SwitchScreen("Loading");
+			Initialized?.Invoke();
 		}
 
 		public static void Update()

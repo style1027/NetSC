@@ -7,11 +7,11 @@ namespace Game
 {
 	public static class PlantsManager
 	{
-		private static List<TerrainBrush>[] m_treeBrushesByType;
+		public static List<TerrainBrush>[] m_treeBrushesByType;
 
-		private static int[] m_treeTrunksByType;
+		public static int[] m_treeTrunksByType;
 
-		private static int[] m_treeLeavesByType;
+		public static int[] m_treeLeavesByType;
 
 		static PlantsManager()
 		{
@@ -377,7 +377,7 @@ namespace Game
 			}
 		}
 
-		private static float RangeProbability(float v, float a, float b, float c, float d)
+		public static float RangeProbability(float v, float a, float b, float c, float d)
 		{
 			if (v < a)
 			{
@@ -398,7 +398,7 @@ namespace Game
 			return 0f;
 		}
 
-		private static TerrainBrush CreateTreeBrush(Random random, int woodIndex, int leavesIndex, int height, int branchesCount, Func<int, float> leavesProbabilityByHeight, Func<int, float> branchesLengthByHeight)
+		public static TerrainBrush CreateTreeBrush(Random random, int woodIndex, int leavesIndex, int height, int branchesCount, Func<int, float> leavesProbabilityByHeight, Func<int, float> branchesLengthByHeight)
 		{
 			TerrainBrush terrainBrush = new TerrainBrush();
 			terrainBrush.AddRay(0, -1, 0, 0, height, 0, 1, 1, 1, woodIndex);
@@ -447,7 +447,7 @@ namespace Game
 			return terrainBrush;
 		}
 
-		private static TerrainBrush CreateMimosaBrush(Random random, float size)
+		public static TerrainBrush CreateMimosaBrush(Random random, float size)
 		{
 			TerrainBrush terrainBrush = new TerrainBrush();
 			int value = m_treeTrunksByType[4];

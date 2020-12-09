@@ -5,7 +5,7 @@ namespace Game
 {
 	public static class DialogsManager
 	{
-		private class AnimationData
+		public class AnimationData
 		{
 			public float Factor;
 
@@ -19,11 +19,11 @@ namespace Game
 			};
 		}
 
-		private static Dictionary<Dialog, AnimationData> m_animationData = new Dictionary<Dialog, AnimationData>();
+		public static Dictionary<Dialog, AnimationData> m_animationData = new Dictionary<Dialog, AnimationData>();
 
-		private static List<Dialog> m_dialogs = new List<Dialog>();
+		public static List<Dialog> m_dialogs = new List<Dialog>();
 
-		private static List<Dialog> m_toRemove = new List<Dialog>();
+		public static List<Dialog> m_toRemove = new List<Dialog>();
 
 		public static ReadOnlyList<Dialog> Dialogs => new ReadOnlyList<Dialog>(m_dialogs);
 
@@ -125,7 +125,7 @@ namespace Game
 			m_toRemove.Clear();
 		}
 
-		private static void UpdateDialog(Dialog dialog, AnimationData animationData)
+		public static void UpdateDialog(Dialog dialog, AnimationData animationData)
 		{
 			if (animationData.Factor < 1f)
 			{

@@ -4,11 +4,11 @@ namespace Game
 {
 	public class SpawnDialog : Dialog
 	{
-		private LabelWidget m_largeLabelWidget;
+		public LabelWidget m_largeLabelWidget;
 
-		private LabelWidget m_smallLabelWidget;
+		public LabelWidget m_smallLabelWidget;
 
-		private ValueBarWidget m_progressWidget;
+		public ValueBarWidget m_progressWidget;
 
 		public string LargeMessage
 		{

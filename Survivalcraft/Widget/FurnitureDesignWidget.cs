@@ -102,7 +102,7 @@ namespace Game
 				}
 				else if (Mode != ViewMode.Top)
 				{
-					position = new Vector3(0f, 0f, -1f);
+					position = new Vector3(0f, 0f, -10f);
 					up = new Vector3(0f, 1f, 0f);
 				}
 				else

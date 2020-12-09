@@ -16,13 +16,13 @@ namespace Game
 			public float TargetSpeed;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private Vector3 m_position;
+		public Vector3 m_position;
 
-		private float m_toGenerate;
+		public float m_toGenerate;
 
-		private bool m_visible;
+		public bool m_visible;
 
 		public FuseParticleSystem(Vector3 position)
 			: base(15)

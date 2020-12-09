@@ -6,21 +6,21 @@ namespace Game
 {
 	public class EditAdjustableDelayGateDialog : Dialog
 	{
-		private Action<int> m_handler;
+		public Action<int> m_handler;
 
-		private SliderWidget m_delaySlider;
+		public SliderWidget m_delaySlider;
 
-		private ButtonWidget m_plusButton;
+		public ButtonWidget m_plusButton;
 
-		private ButtonWidget m_minusButton;
+		public ButtonWidget m_minusButton;
 
-		private LabelWidget m_delayLabel;
+		public LabelWidget m_delayLabel;
 
-		private ButtonWidget m_okButton;
+		public ButtonWidget m_okButton;
 
-		private ButtonWidget m_cancelButton;
+		public ButtonWidget m_cancelButton;
 
-		private int m_delay;
+		public int m_delay;
 
 		public EditAdjustableDelayGateDialog(int delay, Action<int> handler)
 		{
@@ -62,7 +62,7 @@ namespace Game
 			UpdateControls();
 		}
 
-		private void UpdateControls()
+		public void UpdateControls()
 		{
 			m_delaySlider.Value = m_delay;
 			m_minusButton.IsEnabled = ((float)m_delay > m_delaySlider.MinValue);
@@ -70,7 +70,7 @@ namespace Game
 			m_delayLabel.Text = $"{(float)(m_delay + 1) * 0.01f:0.00} seconds";
 		}
 
-		private void Dismiss(int? result)
+		public void Dismiss(int? result)
 		{
 			DialogsManager.HideDialog(this);
 			if (m_handler != null && result.HasValue)

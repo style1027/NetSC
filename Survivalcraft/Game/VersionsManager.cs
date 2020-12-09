@@ -11,7 +11,7 @@ namespace Game
 {
 	public static class VersionsManager
 	{
-		private static List<VersionConverter> m_versionConverters;
+		public static List<VersionConverter> m_versionConverters;
 
 		public static Platform Platform => Platform.Android;
 
@@ -20,19 +20,19 @@ namespace Game
 		public static string Version
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public static string SerializationVersion
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public static string LastLaunchedVersion
 		{
 			get;
-			private set;
+			set;
 		}
 
 		static VersionsManager()
@@ -124,7 +124,7 @@ namespace Game
 			return array.Length - array2.Length;
 		}
 
-		private static List<VersionConverter> FindTransform(string sourceVersion, string targetVersion, IEnumerable<VersionConverter> converters, int depth)
+		public static List<VersionConverter> FindTransform(string sourceVersion, string targetVersion, IEnumerable<VersionConverter> converters, int depth)
 		{
 			if (depth > 100)
 			{

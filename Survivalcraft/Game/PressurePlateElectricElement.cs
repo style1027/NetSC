@@ -4,11 +4,11 @@ namespace Game
 {
 	public class PressurePlateElectricElement : MountedElectricElement
 	{
-		private float m_voltage;
+		public float m_voltage;
 
-		private int m_lastPressFrameIndex;
+		public int m_lastPressFrameIndex;
 
-		private float m_pressure;
+		public float m_pressure;
 
 		public PressurePlateElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)
@@ -66,7 +66,7 @@ namespace Game
 			Press(1f * block.Density);
 		}
 
-		private static float PressureToVoltage(float pressure)
+		public static float PressureToVoltage(float pressure)
 		{
 			if (pressure <= 0f)
 			{

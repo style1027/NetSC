@@ -12,21 +12,21 @@ namespace Game
 			Menu
 		}
 
-		private const float m_fadeSpeed = 0.33f;
+		public const float m_fadeSpeed = 0.33f;
 
-		private const float m_fadeWait = 2f;
+		public const float m_fadeWait = 2f;
 
-		private static StreamingSound m_fadeSound;
+		public static StreamingSound m_fadeSound;
 
-		private static StreamingSound m_sound;
+		public static StreamingSound m_sound;
 
-		private static double m_fadeStartTime;
+		public static double m_fadeStartTime;
 
-		private static Mix m_currentMix;
+		public static Mix m_currentMix;
 
-		private static double m_nextSongTime;
+		public static double m_nextSongTime;
 
-		private static Random m_random = new Random();
+		public static Random m_random = new Random();
 
 		public static Mix CurrentMix
 		{
@@ -44,7 +44,7 @@ namespace Game
 			}
 		}
 
-		private static bool IsPlaying
+		public static bool IsPlaying
 		{
 			get
 			{
@@ -56,7 +56,7 @@ namespace Game
 			}
 		}
 
-		private static float Volume => SettingsManager.MusicVolume * 0.6f;
+		public static float Volume => SettingsManager.MusicVolume * 0.6f;
 
 		public static void Update()
 		{
@@ -105,7 +105,7 @@ namespace Game
 			}
 		}
 
-		private static void PlayMusic(string name, float startPercentage)
+		public static void PlayMusic(string name, float startPercentage)
 		{
 			if (string.IsNullOrEmpty(name))
 			{
@@ -130,7 +130,7 @@ namespace Game
 			}
 		}
 
-		private static void StopMusic()
+		public static void StopMusic()
 		{
 			if (m_sound != null)
 			{

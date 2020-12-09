@@ -13,39 +13,39 @@ namespace SimpleJson
 	[GeneratedCode("simple-json", "1.0.0")]
 	internal static class SimpleJson
 	{
-		private const int TOKEN_NONE = 0;
+		public const int TOKEN_NONE = 0;
 
-		private const int TOKEN_CURLY_OPEN = 1;
+		public const int TOKEN_CURLY_OPEN = 1;
 
-		private const int TOKEN_CURLY_CLOSE = 2;
+		public const int TOKEN_CURLY_CLOSE = 2;
 
-		private const int TOKEN_SQUARED_OPEN = 3;
+		public const int TOKEN_SQUARED_OPEN = 3;
 
-		private const int TOKEN_SQUARED_CLOSE = 4;
+		public const int TOKEN_SQUARED_CLOSE = 4;
 
-		private const int TOKEN_COLON = 5;
+		public const int TOKEN_COLON = 5;
 
-		private const int TOKEN_COMMA = 6;
+		public const int TOKEN_COMMA = 6;
 
-		private const int TOKEN_STRING = 7;
+		public const int TOKEN_STRING = 7;
 
-		private const int TOKEN_NUMBER = 8;
+		public const int TOKEN_NUMBER = 8;
 
-		private const int TOKEN_TRUE = 9;
+		public const int TOKEN_TRUE = 9;
 
-		private const int TOKEN_FALSE = 10;
+		public const int TOKEN_FALSE = 10;
 
-		private const int TOKEN_NULL = 11;
+		public const int TOKEN_NULL = 11;
 
-		private const int BUILDER_CAPACITY = 2000;
+		public const int BUILDER_CAPACITY = 2000;
 
-		private static readonly char[] EscapeTable;
+		public static readonly char[] EscapeTable;
 
-		private static readonly char[] EscapeCharacters;
+		public static readonly char[] EscapeCharacters;
 
-		private static IJsonSerializerStrategy _currentJsonSerializerStrategy;
+		public static IJsonSerializerStrategy _currentJsonSerializerStrategy;
 
-		private static PocoJsonSerializerStrategy _pocoJsonSerializerStrategy;
+		public static PocoJsonSerializerStrategy _pocoJsonSerializerStrategy;
 
 		public static IJsonSerializerStrategy CurrentJsonSerializerStrategy
 		{
@@ -201,7 +201,7 @@ namespace SimpleJson
 			return stringBuilder.ToString();
 		}
 
-		private static IDictionary<string, object> ParseObject(char[] json, ref int index, ref bool success)
+		public static IDictionary<string, object> ParseObject(char[] json, ref int index, ref bool success)
 		{
 			IDictionary<string, object> dictionary = new JsonObject();
 			NextToken(json, ref index);
@@ -243,7 +243,7 @@ namespace SimpleJson
 			return dictionary;
 		}
 
-		private static JsonArray ParseArray(char[] json, ref int index, ref bool success)
+		public static JsonArray ParseArray(char[] json, ref int index, ref bool success)
 		{
 			JsonArray jsonArray = new JsonArray();
 			NextToken(json, ref index);
@@ -277,7 +277,7 @@ namespace SimpleJson
 			return jsonArray;
 		}
 
-		private static object ParseValue(char[] json, ref int index, ref bool success)
+		public static object ParseValue(char[] json, ref int index, ref bool success)
 		{
 			switch (LookAhead(json, index))
 			{
@@ -304,7 +304,7 @@ namespace SimpleJson
 			}
 		}
 
-		private static string ParseString(char[] json, ref int index, ref bool success)
+		public static string ParseString(char[] json, ref int index, ref bool success)
 		{
 			StringBuilder stringBuilder = new StringBuilder(2000);
 			EatWhitespace(json, ref index);
@@ -396,7 +396,7 @@ namespace SimpleJson
 			return stringBuilder.ToString();
 		}
 
-		private static string ConvertFromUtf32(int utf32)
+		public static string ConvertFromUtf32(int utf32)
 		{
 			if (utf32 < 0 || utf32 > 1114111)
 			{
@@ -418,7 +418,7 @@ namespace SimpleJson
 			});
 		}
 
-		private static object ParseNumber(char[] json, ref int index, ref bool success)
+		public static object ParseNumber(char[] json, ref int index, ref bool success)
 		{
 			EatWhitespace(json, ref index);
 			int lastIndexOfNumber = GetLastIndexOfNumber(json, index);
@@ -439,7 +439,7 @@ namespace SimpleJson
 			return result2;
 		}
 
-		private static int GetLastIndexOfNumber(char[] json, int index)
+		public static int GetLastIndexOfNumber(char[] json, int index)
 		{
 			int i;
 			for (i = index; i < json.Length && "0123456789+-.eE".IndexOf(json[i]) != -1; i++)
@@ -448,7 +448,7 @@ namespace SimpleJson
 			return i - 1;
 		}
 
-		private static void EatWhitespace(char[] json, ref int index)
+		public static void EatWhitespace(char[] json, ref int index)
 		{
 			while (index < json.Length && " \t\n\r\b\f".IndexOf(json[index]) != -1)
 			{
@@ -456,13 +456,13 @@ namespace SimpleJson
 			}
 		}
 
-		private static int LookAhead(char[] json, int index)
+		public static int LookAhead(char[] json, int index)
 		{
 			int index2 = index;
 			return NextToken(json, ref index2);
 		}
 
-		private static int NextToken(char[] json, ref int index)
+		public static int NextToken(char[] json, ref int index)
 		{
 			EatWhitespace(json, ref index);
 			if (index == json.Length)
@@ -523,7 +523,7 @@ namespace SimpleJson
 			}
 		}
 
-		private static bool SerializeValue(IJsonSerializerStrategy jsonSerializerStrategy, object value, StringBuilder builder)
+		public static bool SerializeValue(IJsonSerializerStrategy jsonSerializerStrategy, object value, StringBuilder builder)
 		{
 			bool flag = true;
 			string text = value as string;
@@ -578,7 +578,7 @@ namespace SimpleJson
 			return flag;
 		}
 
-		private static bool SerializeObject(IJsonSerializerStrategy jsonSerializerStrategy, IEnumerable keys, IEnumerable values, StringBuilder builder)
+		public static bool SerializeObject(IJsonSerializerStrategy jsonSerializerStrategy, IEnumerable keys, IEnumerable values, StringBuilder builder)
 		{
 			builder.Append("{");
 			IEnumerator enumerator = keys.GetEnumerator();
@@ -612,7 +612,7 @@ namespace SimpleJson
 			return true;
 		}
 
-		private static bool SerializeArray(IJsonSerializerStrategy jsonSerializerStrategy, IEnumerable anArray, StringBuilder builder)
+		public static bool SerializeArray(IJsonSerializerStrategy jsonSerializerStrategy, IEnumerable anArray, StringBuilder builder)
 		{
 			builder.Append("[");
 			bool flag = true;
@@ -632,7 +632,7 @@ namespace SimpleJson
 			return true;
 		}
 
-		private static bool SerializeString(string aString, StringBuilder builder)
+		public static bool SerializeString(string aString, StringBuilder builder)
 		{
 			if (aString.IndexOfAny(EscapeCharacters) == -1)
 			{
@@ -668,7 +668,7 @@ namespace SimpleJson
 			return true;
 		}
 
-		private static bool SerializeNumber(object number, StringBuilder builder)
+		public static bool SerializeNumber(object number, StringBuilder builder)
 		{
 			if (number is long)
 			{
@@ -701,7 +701,7 @@ namespace SimpleJson
 			return true;
 		}
 
-		private static bool IsNumeric(object value)
+		public static bool IsNumeric(object value)
 		{
 			if (value is sbyte)
 			{

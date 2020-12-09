@@ -7,15 +7,15 @@ namespace Game
 {
 	public class ViewGameLogDialog : Dialog
 	{
-		private ListPanelWidget m_listPanel;
+		public ListPanelWidget m_listPanel;
 
-		private ButtonWidget m_copyButton;
+		public ButtonWidget m_copyButton;
 
-		private ButtonWidget m_filterButton;
+		public ButtonWidget m_filterButton;
 
-		private ButtonWidget m_closeButton;
+		public ButtonWidget m_closeButton;
 
-		private LogType m_filter;
+		public LogType m_filter;
 
 		public ViewGameLogDialog()
 		{
@@ -75,7 +75,7 @@ namespace Game
 			}
 		}
 
-		private void PopulateList()
+		public void PopulateList()
 		{
 			m_listPanel.ItemWidgetFactory = delegate(object item)
 			{

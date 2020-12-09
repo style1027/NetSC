@@ -7,7 +7,7 @@ namespace Game
 {
 	public static class UserManager
 	{
-		private static List<UserInfo> m_users;
+		public static List<UserInfo> m_users;
 
 		public static UserInfo ActiveUser
 		{

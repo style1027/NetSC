@@ -6,19 +6,19 @@ namespace Game
 {
 	public class ReportCommunityContentDialog : Dialog
 	{
-		private string m_address;
+		public string m_address;
 
-		private string m_userId;
+		public string m_userId;
 
-		private LabelWidget m_nameLabel;
+		public LabelWidget m_nameLabel;
 
-		private ContainerWidget m_container;
+		public ContainerWidget m_container;
 
-		private ButtonWidget m_reportButton;
+		public ButtonWidget m_reportButton;
 
-		private ButtonWidget m_cancelButton;
+		public ButtonWidget m_cancelButton;
 
-		private List<CheckboxWidget> m_reasonWidgetsList = new List<CheckboxWidget>();
+		public List<CheckboxWidget> m_reasonWidgetsList = new List<CheckboxWidget>();
 
 		public ReportCommunityContentDialog(string address, string displayName, string userId)
 		{

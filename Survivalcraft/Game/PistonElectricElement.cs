@@ -5,7 +5,7 @@ namespace Game
 {
 	public class PistonElectricElement : ElectricElement
 	{
-		private int m_lastLength = -1;
+		public int m_lastLength = -1;
 
 		public PistonElectricElement(SubsystemElectricity subsystemElectricity, Point3 point)
 			: base(subsystemElectricity, new List<CellFace>

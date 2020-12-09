@@ -13,11 +13,11 @@ namespace Game
 {
 	public static class WebManager
 	{
-		private class ProgressHttpContent : HttpContent
+		public class ProgressHttpContent : HttpContent
 		{
-			private Stream m_sourceStream;
+			public Stream m_sourceStream;
 
-			private CancellableProgress m_progress;
+			public CancellableProgress m_progress;
 
 			public ProgressHttpContent(Stream sourceStream, CancellableProgress progress)
 			{
@@ -59,7 +59,7 @@ namespace Game
 		}
 
 		[DllImport("wininet.dll")]
-		private extern static bool InternetGetConnectedState(out int Description, int ReservedValue);
+		public extern static bool InternetGetConnectedState(out int Description, int ReservedValue);
 		public static bool IsInternetConnectionAvailable()
 		{
 			try
@@ -223,7 +223,7 @@ namespace Game
 			return JsonFromString(Encoding.UTF8.GetString(bytes, 0, bytes.Length));
 		}
 
-		private static void PutOrPost(bool isPost, string address, Dictionary<string, string> parameters, Dictionary<string, string> headers, Stream data, CancellableProgress progress, Action<byte[]> success, Action<Exception> failure)
+		public static void PutOrPost(bool isPost, string address, Dictionary<string, string> parameters, Dictionary<string, string> headers, Stream data, CancellableProgress progress, Action<byte[]> success, Action<Exception> failure)
 		{
 			byte[] responseData = default(byte[]);
 			Exception e = default(Exception);
@@ -280,7 +280,7 @@ namespace Game
 			});
 		}
 
-		private static async Task VerifyResponse(HttpResponseMessage message)
+		public static async Task VerifyResponse(HttpResponseMessage message)
 		{
 			if (!message.IsSuccessStatusCode)
 			{

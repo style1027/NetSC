@@ -14,21 +14,21 @@ namespace Game
 			public Vector3 Velocity;
 		}
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private float m_toGenerate;
+		public float m_toGenerate;
 
-		private float m_textureSlotMultiplier;
+		public float m_textureSlotMultiplier;
 
-		private float m_textureSlotOffset;
+		public float m_textureSlotOffset;
 
-		private float m_duration;
+		public float m_duration;
 
-		private float m_size;
+		public float m_size;
 
-		private float m_maxDuration;
+		public float m_maxDuration;
 
-		private Color m_color;
+		public Color m_color;
 
 		public Vector3 Position
 		{
