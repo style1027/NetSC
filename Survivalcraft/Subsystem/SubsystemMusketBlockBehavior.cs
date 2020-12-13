@@ -17,7 +17,7 @@ namespace Game
 		public SubsystemAudio m_subsystemAudio;
 
 		public SubsystemNoise m_subsystemNoise;
-
+		public static string fName = "SubsystemMusketBlockBehavior";
 		public Random m_random = new Random();
 
 		public Dictionary<ComponentMiner, double> m_aimStartTimes = new Dictionary<ComponentMiner, double>();
@@ -62,121 +62,121 @@ namespace Game
 						aim.Direction = Vector3.Normalize(aim.Direction + v);
 						switch (state)
 						{
-						case AimState.InProgress:
-						{
-							if (num4 >= 10f)
-							{
-								componentMiner.ComponentCreature.ComponentCreatureSounds.PlayMoanSound();
-								return true;
-							}
-							if (num4 > 0.5f && !MusketBlock.GetHammerState(Terrain.ExtractData(num2)))
-							{
-								num2 = Terrain.MakeBlockValue(num, 0, MusketBlock.SetHammerState(Terrain.ExtractData(num2), state: true));
-								m_subsystemAudio.PlaySound("Audio/HammerCock", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
-							}
-							ComponentFirstPersonModel componentFirstPersonModel = componentMiner.Entity.FindComponent<ComponentFirstPersonModel>();
-							if (componentFirstPersonModel != null)
-							{
-								componentMiner.ComponentPlayer?.ComponentAimingSights.ShowAimingSights(aim.Position, aim.Direction);
-								componentFirstPersonModel.ItemOffsetOrder = new Vector3(-0.21f, 0.15f, 0.08f);
-								componentFirstPersonModel.ItemRotationOrder = new Vector3(-0.7f, 0f, 0f);
-							}
-							componentMiner.ComponentCreature.ComponentCreatureModel.AimHandAngleOrder = 1.4f;
-							componentMiner.ComponentCreature.ComponentCreatureModel.InHandItemOffsetOrder = new Vector3(-0.08f, -0.08f, 0.07f);
-							componentMiner.ComponentCreature.ComponentCreatureModel.InHandItemRotationOrder = new Vector3(-1.7f, 0f, 0f);
-							break;
-						}
-						case AimState.Cancelled:
-							if (MusketBlock.GetHammerState(Terrain.ExtractData(num2)))
-							{
-								num2 = Terrain.MakeBlockValue(num, 0, MusketBlock.SetHammerState(Terrain.ExtractData(num2), state: false));
-								m_subsystemAudio.PlaySound("Audio/HammerUncock", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
-							}
-							m_aimStartTimes.Remove(componentMiner);
-							break;
-						case AimState.Completed:
-						{
-							bool flag = false;
-							int value2 = 0;
-							int num6 = 0;
-							float s = 0f;
-							Vector3 vector = Vector3.Zero;
-							MusketBlock.LoadState loadState = MusketBlock.GetLoadState(data);
-							BulletBlock.BulletType? bulletType = MusketBlock.GetBulletType(data);
-							if (MusketBlock.GetHammerState(Terrain.ExtractData(num2)))
-							{
-								switch (loadState)
+							case AimState.InProgress:
 								{
-								case MusketBlock.LoadState.Empty:
-									componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage("Load gunpowder first", Color.White, blinking: true, playNotificationSound: false);
-									break;
-								case MusketBlock.LoadState.Gunpowder:
-								case MusketBlock.LoadState.Wad:
-									flag = true;
-									componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage("No bullet, blind shot fired", Color.White, blinking: true, playNotificationSound: false);
-									break;
-								case MusketBlock.LoadState.Loaded:
-									flag = true;
-									if (bulletType == BulletBlock.BulletType.Buckshot)
+									if (num4 >= 10f)
 									{
-										value2 = Terrain.MakeBlockValue(214, 0, BulletBlock.SetBulletType(0, BulletBlock.BulletType.BuckshotBall));
-										num6 = 8;
-										vector = new Vector3(0.04f, 0.04f, 0.25f);
-										s = 80f;
+										componentMiner.ComponentCreature.ComponentCreatureSounds.PlayMoanSound();
+										return true;
 									}
-									else if (bulletType == BulletBlock.BulletType.BuckshotBall)
+									if (num4 > 0.5f && !MusketBlock.GetHammerState(Terrain.ExtractData(num2)))
 									{
-										value2 = Terrain.MakeBlockValue(214, 0, BulletBlock.SetBulletType(0, BulletBlock.BulletType.BuckshotBall));
-										num6 = 1;
-										vector = new Vector3(0.06f, 0.06f, 0f);
-										s = 60f;
+										num2 = Terrain.MakeBlockValue(num, 0, MusketBlock.SetHammerState(Terrain.ExtractData(num2), state: true));
+										m_subsystemAudio.PlaySound("Audio/HammerCock", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
 									}
-									else if (bulletType.HasValue)
+									ComponentFirstPersonModel componentFirstPersonModel = componentMiner.Entity.FindComponent<ComponentFirstPersonModel>();
+									if (componentFirstPersonModel != null)
 									{
-										value2 = Terrain.MakeBlockValue(214, 0, BulletBlock.SetBulletType(0, bulletType.Value));
-										num6 = 1;
-										s = 120f;
+										componentMiner.ComponentPlayer?.ComponentAimingSights.ShowAimingSights(aim.Position, aim.Direction);
+										componentFirstPersonModel.ItemOffsetOrder = new Vector3(-0.21f, 0.15f, 0.08f);
+										componentFirstPersonModel.ItemRotationOrder = new Vector3(-0.7f, 0f, 0f);
 									}
+									componentMiner.ComponentCreature.ComponentCreatureModel.AimHandAngleOrder = 1.4f;
+									componentMiner.ComponentCreature.ComponentCreatureModel.InHandItemOffsetOrder = new Vector3(-0.08f, -0.08f, 0.07f);
+									componentMiner.ComponentCreature.ComponentCreatureModel.InHandItemRotationOrder = new Vector3(-1.7f, 0f, 0f);
 									break;
 								}
-							}
-							if (flag)
-							{
-								if (componentMiner.ComponentCreature.ComponentBody.ImmersionFactor > 0.4f)
+							case AimState.Cancelled:
+								if (MusketBlock.GetHammerState(Terrain.ExtractData(num2)))
 								{
-									m_subsystemAudio.PlaySound("Audio/MusketMisfire", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 3f, autoDelay: true);
+									num2 = Terrain.MakeBlockValue(num, 0, MusketBlock.SetHammerState(Terrain.ExtractData(num2), state: false));
+									m_subsystemAudio.PlaySound("Audio/HammerUncock", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
 								}
-								else
+								m_aimStartTimes.Remove(componentMiner);
+								break;
+							case AimState.Completed:
 								{
-									Vector3 vector2 = componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition + componentMiner.ComponentCreature.ComponentBody.Matrix.Right * 0.3f - componentMiner.ComponentCreature.ComponentBody.Matrix.Up * 0.2f;
-									Vector3 vector3 = Vector3.Normalize(vector2 + aim.Direction * 10f - vector2);
-									Vector3 vector4 = Vector3.Normalize(Vector3.Cross(vector3, Vector3.UnitY));
-									Vector3 v2 = Vector3.Normalize(Vector3.Cross(vector3, vector4));
-									for (int i = 0; i < num6; i++)
+									bool flag = false;
+									int value2 = 0;
+									int num6 = 0;
+									float s = 0f;
+									Vector3 vector = Vector3.Zero;
+									MusketBlock.LoadState loadState = MusketBlock.GetLoadState(data);
+									BulletBlock.BulletType? bulletType = MusketBlock.GetBulletType(data);
+									if (MusketBlock.GetHammerState(Terrain.ExtractData(num2)))
 									{
-										Vector3 v3 = m_random.Float(0f - vector.X, vector.X) * vector4 + m_random.Float(0f - vector.Y, vector.Y) * v2 + m_random.Float(0f - vector.Z, vector.Z) * vector3;
-										Projectile projectile = m_subsystemProjectiles.FireProjectile(value2, vector2, s * (vector3 + v3), Vector3.Zero, componentMiner.ComponentCreature);
-										if (projectile != null)
+										switch (loadState)
 										{
-											projectile.ProjectileStoppedAction = ProjectileStoppedAction.Disappear;
+											case MusketBlock.LoadState.Empty:
+												componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 0), Color.White, blinking: true, playNotificationSound: false);
+												break;
+											case MusketBlock.LoadState.Gunpowder:
+											case MusketBlock.LoadState.Wad:
+												flag = true;
+												componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 1), Color.White, blinking: true, playNotificationSound: false);
+												break;
+											case MusketBlock.LoadState.Loaded:
+												flag = true;
+												if (bulletType == BulletBlock.BulletType.Buckshot)
+												{
+													value2 = Terrain.MakeBlockValue(214, 0, BulletBlock.SetBulletType(0, BulletBlock.BulletType.BuckshotBall));
+													num6 = 8;
+													vector = new Vector3(0.04f, 0.04f, 0.25f);
+													s = 80f;
+												}
+												else if (bulletType == BulletBlock.BulletType.BuckshotBall)
+												{
+													value2 = Terrain.MakeBlockValue(214, 0, BulletBlock.SetBulletType(0, BulletBlock.BulletType.BuckshotBall));
+													num6 = 1;
+													vector = new Vector3(0.06f, 0.06f, 0f);
+													s = 60f;
+												}
+												else if (bulletType.HasValue)
+												{
+													value2 = Terrain.MakeBlockValue(214, 0, BulletBlock.SetBulletType(0, bulletType.Value));
+													num6 = 1;
+													s = 120f;
+												}
+												break;
 										}
 									}
-									m_subsystemAudio.PlaySound("Audio/MusketFire", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 10f, autoDelay: true);
-									m_subsystemParticles.AddParticleSystem(new GunSmokeParticleSystem(m_subsystemTerrain, vector2 + 0.3f * vector3, vector3));
-									m_subsystemNoise.MakeNoise(vector2, 1f, 40f);
-									componentMiner.ComponentCreature.ComponentBody.ApplyImpulse(-4f * vector3);
+									if (flag)
+									{
+										if (componentMiner.ComponentCreature.ComponentBody.ImmersionFactor > 0.4f)
+										{
+											m_subsystemAudio.PlaySound("Audio/MusketMisfire", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 3f, autoDelay: true);
+										}
+										else
+										{
+											Vector3 vector2 = componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition + componentMiner.ComponentCreature.ComponentBody.Matrix.Right * 0.3f - componentMiner.ComponentCreature.ComponentBody.Matrix.Up * 0.2f;
+											Vector3 vector3 = Vector3.Normalize(vector2 + aim.Direction * 10f - vector2);
+											Vector3 vector4 = Vector3.Normalize(Vector3.Cross(vector3, Vector3.UnitY));
+											Vector3 v2 = Vector3.Normalize(Vector3.Cross(vector3, vector4));
+											for (int i = 0; i < num6; i++)
+											{
+												Vector3 v3 = m_random.Float(0f - vector.X, vector.X) * vector4 + m_random.Float(0f - vector.Y, vector.Y) * v2 + m_random.Float(0f - vector.Z, vector.Z) * vector3;
+												Projectile projectile = m_subsystemProjectiles.FireProjectile(value2, vector2, s * (vector3 + v3), Vector3.Zero, componentMiner.ComponentCreature);
+												if (projectile != null)
+												{
+													projectile.ProjectileStoppedAction = ProjectileStoppedAction.Disappear;
+												}
+											}
+											m_subsystemAudio.PlaySound("Audio/MusketFire", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 10f, autoDelay: true);
+											m_subsystemParticles.AddParticleSystem(new GunSmokeParticleSystem(m_subsystemTerrain, vector2 + 0.3f * vector3, vector3));
+											m_subsystemNoise.MakeNoise(vector2, 1f, 40f);
+											componentMiner.ComponentCreature.ComponentBody.ApplyImpulse(-4f * vector3);
+										}
+										num2 = Terrain.MakeBlockValue(Terrain.ExtractContents(num2), 0, MusketBlock.SetLoadState(Terrain.ExtractData(num2), MusketBlock.LoadState.Empty));
+										num3 = 1;
+									}
+									if (MusketBlock.GetHammerState(Terrain.ExtractData(num2)))
+									{
+										num2 = Terrain.MakeBlockValue(Terrain.ExtractContents(num2), 0, MusketBlock.SetHammerState(Terrain.ExtractData(num2), state: false));
+										m_subsystemAudio.PlaySound("Audio/HammerRelease", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
+									}
+									m_aimStartTimes.Remove(componentMiner);
+									break;
 								}
-								num2 = Terrain.MakeBlockValue(Terrain.ExtractContents(num2), 0, MusketBlock.SetLoadState(Terrain.ExtractData(num2), MusketBlock.LoadState.Empty));
-								num3 = 1;
-							}
-							if (MusketBlock.GetHammerState(Terrain.ExtractData(num2)))
-							{
-								num2 = Terrain.MakeBlockValue(Terrain.ExtractContents(num2), 0, MusketBlock.SetHammerState(Terrain.ExtractData(num2), state: false));
-								m_subsystemAudio.PlaySound("Audio/HammerRelease", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
-							}
-							m_aimStartTimes.Remove(componentMiner);
-							break;
-						}
 						}
 					}
 					if (num2 != slotValue)
@@ -223,21 +223,21 @@ namespace Game
 				BulletBlock.BulletType? bulletType = MusketBlock.GetBulletType(data);
 				switch (loadState)
 				{
-				case MusketBlock.LoadState.Empty:
-					loadState = MusketBlock.LoadState.Gunpowder;
-					bulletType = null;
-					break;
-				case MusketBlock.LoadState.Gunpowder:
-					loadState = MusketBlock.LoadState.Wad;
-					bulletType = null;
-					break;
-				case MusketBlock.LoadState.Wad:
-				{
-					loadState = MusketBlock.LoadState.Loaded;
-					int data2 = Terrain.ExtractData(value);
-					bulletType = BulletBlock.GetBulletType(data2);
-					break;
-				}
+					case MusketBlock.LoadState.Empty:
+						loadState = MusketBlock.LoadState.Gunpowder;
+						bulletType = null;
+						break;
+					case MusketBlock.LoadState.Gunpowder:
+						loadState = MusketBlock.LoadState.Wad;
+						bulletType = null;
+						break;
+					case MusketBlock.LoadState.Wad:
+						{
+							loadState = MusketBlock.LoadState.Loaded;
+							int data2 = Terrain.ExtractData(value);
+							bulletType = BulletBlock.GetBulletType(data2);
+							break;
+						}
 				}
 				processedValue = 0;
 				processedCount = 0;

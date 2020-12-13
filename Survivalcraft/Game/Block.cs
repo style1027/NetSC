@@ -163,9 +163,9 @@ namespace Game
 
 		public float DefaultSicknessProbability;
 		public static string fName = "Block";
-		public Random Random = new Random();
+		protected Random Random = new Random();
 
-		public static BoundingBox[] m_defaultCollisionBoxes = new BoundingBox[1]
+		private static BoundingBox[] m_defaultCollisionBoxes = new BoundingBox[1]
 		{
 			new BoundingBox(Vector3.Zero, Vector3.One)
 		};
@@ -174,7 +174,7 @@ namespace Game
 		{
 			if (Durability < -1 || Durability > 65535)
 			{
-				throw new InvalidOperationException(string.Format(LanguageControl.Get(fName,1), DefaultDisplayName));
+				throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 1), DefaultDisplayName));
 			}
 		}
 
@@ -182,19 +182,23 @@ namespace Game
 		{
 			int data = Terrain.ExtractData(value);
 			string bn = string.Format("{0}:{1}", GetType().Name, data);
-			return LanguageControl.GetBlock(bn, "DisplayName");
+			string nm = LanguageControl.GetBlock(bn, "DisplayName");
+			if (string.IsNullOrEmpty(nm)) return DefaultDisplayName;
+			else return nm;
 		}
 
 		public virtual string GetDescription(int value)
 		{
 			int data = Terrain.ExtractData(value);
-			string bn = string.Format("{0}:{1}",GetType().Name,data);
-			return LanguageControl.GetBlock(bn,"Description");
+			string bn = string.Format("{0}:{1}", GetType().Name, data);
+			string nm = LanguageControl.GetBlock(bn, "Description");
+			if (string.IsNullOrEmpty(nm)) return DefaultDescription;
+			else return nm;
 		}
 
 		public virtual string GetCategory(int value)
 		{
-			return LanguageControl.Get("BlocksManager" , DefaultCategory);
+			return LanguageControl.Get("BlocksManager", DefaultCategory);
 		}
 
 		public virtual IEnumerable<int> GetCreativeValues()

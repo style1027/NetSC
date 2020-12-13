@@ -24,7 +24,6 @@ namespace Game
 			public readonly PrimitivesRenderer3D PrimitivesRenderer3D = new PrimitivesRenderer3D();
 
 			public readonly PrimitivesRenderer2D CursorPrimitivesRenderer2D = new PrimitivesRenderer2D();
-
 			public void DrawWidgetsHierarchy(Widget rootWidget)
 			{
 				m_drawItems.Clear();
@@ -169,6 +168,8 @@ namespace Game
 				}
 			}
 		}
+		public Action<Vector2> MeasureOverride1;
+		public Action Update1;
 
 		public class DrawItem : IComparable<DrawItem>
 		{
@@ -666,7 +667,7 @@ namespace Game
 
 		public void Measure(Vector2 parentAvailableSize)
 		{
-			MeasureOverride(parentAvailableSize);
+			if (MeasureOverride1 == null) MeasureOverride(parentAvailableSize); else { MeasureOverride1(parentAvailableSize);return; }
 			if (DesiredSize.X != 1f / 0f && DesiredSize.Y != 1f / 0f)
 			{
 				BoundingRectangle boundingRectangle = TransformBoundsToParent(DesiredSize);
@@ -940,7 +941,7 @@ namespace Game
 					}
 				}
 			}
-			widget.Update();
+			if (widget.Update1 == null) widget.Update(); else widget.Update1();
 		}
 	}
 }

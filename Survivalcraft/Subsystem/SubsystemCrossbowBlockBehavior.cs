@@ -14,6 +14,7 @@ namespace Game
 		public SubsystemAudio m_subsystemAudio;
 
 		public Random m_random = new Random();
+		public static string fName = "SubsystemCrossbowBlockBehavior";
 
 		public Dictionary<ComponentMiner, double> m_aimStartTimes = new Dictionary<ComponentMiner, double>();
 
@@ -90,11 +91,11 @@ namespace Game
 							ArrowBlock.ArrowType? arrowType = CrossbowBlock.GetArrowType(data);
 							if (draw != 15)
 							{
-								componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage("Draw the crossbow first", Color.White, blinking: true, playNotificationSound: false);
+								componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,0), Color.White, blinking: true, playNotificationSound: false);
 							}
 							else if (!arrowType.HasValue)
 							{
-								componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage("Load a bolt first", Color.White, blinking: true, playNotificationSound: false);
+								componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,1), Color.White, blinking: true, playNotificationSound: false);
 							}
 							else
 							{

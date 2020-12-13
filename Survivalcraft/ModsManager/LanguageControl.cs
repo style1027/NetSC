@@ -131,7 +131,7 @@ namespace Game
             {
                 if (item.TryGetValue(key, out string value))
                 {
-                    if (string.IsNullOrEmpty(value)) return key.ToString();
+                    if (string.IsNullOrEmpty(value)) return key;
                     else return value;
                 }
             }

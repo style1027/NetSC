@@ -39,12 +39,14 @@ namespace Game
 			Window.HandleUri += HandleUriHandler;
 			Window.Deactivated += DeactivatedHandler;
 			Window.Frame += FrameHandler;
+			Window.Closed += ModsManager.SaveSettings;
+
 			Window.UnhandledException += delegate(UnhandledExceptionInfo e)
 			{
 				ExceptionManager.ReportExceptionToUser("Unhandled exception.", e.Exception);
 				e.IsHandled = true;
 			};
-			Window.Run(1920, 1080, Engine.WindowMode.Resizable, "生存战争2.2插件版V1.13b9");
+			Window.Run(1920, 1080, Engine.WindowMode.Resizable, "生存战争2.2插件版V1.32正式版");
 		}
 
 		public static void HandleUriHandler(Uri uri)
@@ -55,7 +57,6 @@ namespace Game
 		public static void DeactivatedHandler()
 		{
 			GC.Collect();
-			ModsManager.SaveSettings();
 		}
 
 		public static void FrameHandler()

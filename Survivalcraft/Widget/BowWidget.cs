@@ -14,7 +14,7 @@ namespace Game
 		public InventorySlotWidget m_inventorySlotWidget;
 
 		public LabelWidget m_instructionsLabel;
-
+		public static string fName = "BowWidget";
 		public BowWidget(IInventory inventory, int slotIndex)
 		{
 			m_inventory = inventory;
@@ -49,11 +49,11 @@ namespace Game
 			int num = Terrain.ExtractContents(slotValue);
 			if (!BowBlock.GetArrowType(Terrain.ExtractData(slotValue)).HasValue)
 			{
-				m_instructionsLabel.Text = "Load arrow";
+				m_instructionsLabel.Text = LanguageControl.Get(fName, 0);
 			}
 			else
 			{
-				m_instructionsLabel.Text = "Ready to fire";
+				m_instructionsLabel.Text = LanguageControl.Get(fName, 1);
 			}
 			if (num != 191 || slotCount == 0)
 			{

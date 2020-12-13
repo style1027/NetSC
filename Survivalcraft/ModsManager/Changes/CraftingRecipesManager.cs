@@ -15,7 +15,7 @@ namespace Game
 		public static ReadOnlyList<CraftingRecipe> Recipes => new ReadOnlyList<CraftingRecipe>(m_recipes);
 		public static Action Initialize1;
 		public static Action Initialized;
-
+		public static string fName = "CraftingRecipesManager";
 		public static void Initialize()
 		{
 			if (Initialize1 != null)
@@ -135,20 +135,20 @@ namespace Game
 				{
 					craftingRecipe = ((!(heatLevel > 0f)) ? new CraftingRecipe
 					{
-						Message = "Use a furnace to smelt this item"
+						Message = LanguageControl.Get(fName,0)
 					} : new CraftingRecipe
 					{
-						Message = "Need more heat to smelt this item, use better fuel"
+						Message = LanguageControl.Get(fName,1)
 					});
 				}
 				else if (playerLevel < craftingRecipe.RequiredPlayerLevel)
 				{
 					craftingRecipe = ((!(craftingRecipe.RequiredHeatLevel > 0f)) ? new CraftingRecipe
 					{
-						Message = $"You must be level {craftingRecipe.RequiredPlayerLevel} to craft this item"
+						Message = String.Format(LanguageControl.Get(fName,2), craftingRecipe.RequiredPlayerLevel)
 					} : new CraftingRecipe
 					{
-						Message = $"You must be level {craftingRecipe.RequiredPlayerLevel} to smelt this item"
+						Message = String.Format(LanguageControl.Get(fName,3), craftingRecipe.RequiredPlayerLevel)
 					});
 				}
 			}

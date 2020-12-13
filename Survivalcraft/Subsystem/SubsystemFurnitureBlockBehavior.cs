@@ -23,6 +23,7 @@ namespace Game
 		public SubsystemPickables m_subsystemPickables;
 
 		public SubsystemParticles m_subsystemParticles;
+		public static string fName = "SubsystemFurnitureBlockBehavior";
 
 		public List<FurnitureSet> m_furnitureSets = new List<FurnitureSet>();
 
@@ -145,7 +146,7 @@ namespace Game
 				furnitureDesign = GetDesign(designIndex);
 				if (furnitureDesign == null)
 				{
-					componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage("Unsuitable block found", Color.White, blinking: true, playNotificationSound: false);
+					componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,0), Color.White, blinking: true, playNotificationSound: false);
 					return;
 				}
 				design = furnitureDesign.Clone();
@@ -167,7 +168,7 @@ namespace Game
 					int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
 					if (IsValueDisallowed(cellValue))
 					{
-						componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage("Unsuitable block found", Color.White, blinking: true, playNotificationSound: false);
+						componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,1), Color.White, blinking: true, playNotificationSound: false);
 						return;
 					}
 					if (IsValueAllowed(cellValue))
@@ -198,7 +199,7 @@ namespace Game
 						}
 						if (MathUtils.Abs(point.X - point2.X) >= 16 || MathUtils.Abs(point.Y - point2.Y) >= 16 || MathUtils.Abs(point.Z - point2.Z) >= 16)
 						{
-							componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage("Furniture design is too large", Color.White, blinking: true, playNotificationSound: false);
+							componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,2), Color.White, blinking: true, playNotificationSound: false);
 							return;
 						}
 						valuesDictionary[key] = cellValue;
@@ -212,7 +213,7 @@ namespace Game
 				}
 				if (valuesDictionary.Count == 0)
 				{
-					componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage("No suitable blocks found", Color.White, blinking: true, playNotificationSound: false);
+					componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,0), Color.White, blinking: true, playNotificationSound: false);
 					return;
 				}
 				design = new FurnitureDesign(base.SubsystemTerrain);
@@ -239,7 +240,7 @@ namespace Game
 					design = TryAddDesign(design);
 					if (design == null)
 					{
-						componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage("Too many different furniture designs", Color.White, blinking: true, playNotificationSound: false);
+						componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,3), Color.White, blinking: true, playNotificationSound: false);
 					}
 					else
 					{

@@ -60,7 +60,7 @@ namespace Game
 		public LinkWidget m_insulationLink;
 
 		public LabelWidget m_insulationLabel;
-
+		public static string fName = "VitalStatsWidget";
 		public VitalStatsWidget(ComponentPlayer componentPlayer)
 		{
 			m_componentPlayer = componentPlayer;
@@ -112,7 +112,7 @@ namespace Game
 			if (m_healthLink.IsClicked)
 			{
 				HelpTopic topic = ScreensManager.FindScreen<HelpScreen>("Help").GetTopic("Health");
-				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new MessageDialog(topic.Title, topic.Text, LanguageControl.Get("Usual","ok"), null, new Vector2(700f, 360f), null));
+				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new MessageDialog(topic.Title, topic.Text, LanguageControl.Get("Usual", "ok"), null, new Vector2(700f, 360f), null));
 			}
 			if (m_staminaLink.IsClicked)
 			{
@@ -143,25 +143,25 @@ namespace Game
 			{
 				List<ComponentLevel.Factor> factors = new List<ComponentLevel.Factor>();
 				float total = m_componentPlayer.ComponentLevel.CalculateStrengthFactor(factors);
-				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new LevelFactorDialog("Strength", "Affects melee attack power, digging speed, throwing range, and bow range.", factors, total));
+				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new LevelFactorDialog(LanguageControl.GetContentWidgets(fName, "Strength"), LanguageControl.GetContentWidgets(fName, 16), factors, total));
 			}
 			if (m_resilienceLink.IsClicked)
 			{
 				List<ComponentLevel.Factor> factors2 = new List<ComponentLevel.Factor>();
 				float total2 = m_componentPlayer.ComponentLevel.CalculateResilienceFactor(factors2);
-				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new LevelFactorDialog("Resilience", "Affects damage received from attacks, falls, fire, and asphyxiation.", factors2, total2));
+				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new LevelFactorDialog(LanguageControl.GetContentWidgets(fName, "Resilience"), LanguageControl.GetContentWidgets(fName, 17), factors2, total2));
 			}
 			if (m_speedLink.IsClicked)
 			{
 				List<ComponentLevel.Factor> factors3 = new List<ComponentLevel.Factor>();
 				float total3 = m_componentPlayer.ComponentLevel.CalculateSpeedFactor(factors3);
-				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new LevelFactorDialog("Speed", "Affects movement speed on foot, swimming speed, jump height and stamina regeneration.", factors3, total3));
+				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new LevelFactorDialog(LanguageControl.GetContentWidgets(fName, "Speed"), LanguageControl.GetContentWidgets(fName, 18), factors3, total3));
 			}
 			if (m_hungerLink.IsClicked)
 			{
 				List<ComponentLevel.Factor> factors4 = new List<ComponentLevel.Factor>();
 				float total4 = m_componentPlayer.ComponentLevel.CalculateHungerFactor(factors4);
-				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new LevelFactorDialog("Hunger", "Affects how quickly eaten food is depleted.", factors4, total4));
+				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new LevelFactorDialog(LanguageControl.GetContentWidgets(fName, "Hunger"), LanguageControl.GetContentWidgets(fName, 19), factors4, total4));
 			}
 			if (m_experienceLink.IsClicked)
 			{
@@ -175,7 +175,7 @@ namespace Game
 			}
 			if (m_chokeButton.IsClicked)
 			{
-				m_componentPlayer.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: true, "Choked");
+				m_componentPlayer.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, "Choked"));
 			}
 		}
 	}

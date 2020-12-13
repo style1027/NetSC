@@ -387,10 +387,6 @@ namespace Game
 				{
 					throw new InvalidOperationException(string.Format( LanguageControl.Get("BlocksManager", 3), typeName));
 				}
-				if (dictionary.ContainsKey(block))
-				{
-					throw new InvalidOperationException(string.Format(LanguageControl.Get("BlocksManager",4), typeName));
-				}
 				dictionary.Add(block, value: true);
 				Dictionary<string, FieldInfo> dictionary2 = new Dictionary<string, FieldInfo>();
 				foreach (FieldInfo runtimeField in block.GetType().GetRuntimeFields())

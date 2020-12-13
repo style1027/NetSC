@@ -14,6 +14,7 @@ namespace Game
 		public InventorySlotWidget m_inventorySlotWidget;
 
 		public LabelWidget m_instructionsLabel;
+		public static string fName = "MusketWidget";
 
 		public MusketWidget(IInventory inventory, int slotIndex)
 		{
@@ -51,16 +52,16 @@ namespace Game
 				switch (MusketBlock.GetLoadState(Terrain.ExtractData(slotValue)))
 				{
 				case MusketBlock.LoadState.Empty:
-					m_instructionsLabel.Text = "Load gunpowder";
+					m_instructionsLabel.Text = LanguageControl.Get(fName, 0);
 					break;
 				case MusketBlock.LoadState.Gunpowder:
-					m_instructionsLabel.Text = "Load cotton wad";
+					m_instructionsLabel.Text = LanguageControl.Get(fName,1);
 					break;
 				case MusketBlock.LoadState.Wad:
-					m_instructionsLabel.Text = "Load bullet";
+					m_instructionsLabel.Text =LanguageControl.Get(fName,2);
 					break;
 				case MusketBlock.LoadState.Loaded:
-					m_instructionsLabel.Text = "Ready to fire";
+					m_instructionsLabel.Text = LanguageControl.Get(fName,3);
 					break;
 				default:
 					m_instructionsLabel.Text = string.Empty;

@@ -86,7 +86,6 @@ public static class ModsManager
 	}
 	public static void SaveSettings()
 	{
-		if (modSettings == null) modSettings = new ModSettings();
 		XElement xElement = new XElement("Settings");
 		XElement la = XmlUtils.AddElement(xElement, "Set");
 		la.SetAttributeValue("Name", "Language");
@@ -103,13 +102,18 @@ public static class ModsManager
 		{
 			using (Stream stream = Storage.OpenFile(ModsSetPath, OpenFileMode.Read))
 			{
-				foreach (XElement item in XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true).Elements())
+				try
 				{
-					if (item.Attribute("Name").Value == "Language")
+					foreach (XElement item in XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true).Elements())
 					{
-						mmodSettings.languageType = (LanguageControl.LanguageType)int.Parse(item.Attribute("Value").Value);
+						if (item.Attribute("Name").Value == "Language")
+						{
+							mmodSettings.languageType = (LanguageControl.LanguageType)int.Parse(item.Attribute("Value").Value);
+						}
 					}
+
 				}
+				catch { }
 			}
 		}
 		else
@@ -200,7 +204,7 @@ public static class ModsManager
 		ErrorHandler = LogException;
 		zip_filelist = new Dictionary<string, ZipArchive>();
 		if (!Storage.DirectoryExists(ModsPath)) Storage.CreateDirectory(ModsPath);
-		getFiles();//获取zip列表
+		GetAllFiles(ModsPath);//获取zip列表
 		GetSetting();//初始化设置
 		List<FileEntry> dlls = GetEntries(".dll");
         foreach(FileEntry item in dlls){
@@ -208,11 +212,10 @@ public static class ModsManager
 		}
 		Log.Information("mods manager initialize success");
 	}
-	public static void getFiles() {//获取zip包列表，变成ZipArchive
-		foreach (string item in Storage.ListFileNames(ModsPath)) {
+	public static void GetAllFiles(string path) {//获取zip包列表，变成ZipArchive
+		foreach (string item in Storage.ListFileNames(path)) {
 			string ms = Storage.GetExtension(item);
-			string ks = Storage.CombinePaths(ModsPath, item);
-//			string lk = Storage.GetSystemPath(ks);
+			string ks = Storage.CombinePaths(path, item);
 			Stream stream = Storage.OpenFile(ks,OpenFileMode.Read);
 			if (acceptTypes.Contains(ms))
 			{
@@ -231,6 +234,9 @@ public static class ModsManager
 			catch (Exception e) {
 				Log.Error("load file ["+ks+"] error."+e.ToString());
 			}
+		}
+		foreach (string dir in Storage.ListDirectoryNames(path)) {
+			GetAllFiles(Storage.CombinePaths(path,dir));
 		}
 	}
 	public static List<FileEntry> GetEntries(string ext) {//获取制定后缀的文件集

@@ -12,7 +12,7 @@ namespace Game
 		public SubsystemProjectiles m_subsystemProjectiles;
 
 		public SubsystemAudio m_subsystemAudio;
-
+		public static string fName = "SubsystemBowBlockBehavior";
 		public Random m_random = new Random();
 
 		public Dictionary<ComponentMiner, double> m_aimStartTimes = new Dictionary<ComponentMiner, double>();
@@ -129,7 +129,7 @@ namespace Game
 							}
 							else
 							{
-								componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage("Load an arrow first", Color.White, blinking: true, playNotificationSound: false);
+								componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,0), Color.White, blinking: true, playNotificationSound: false);
 							}
 							inventory.RemoveSlotItems(activeSlotIndex, 1);
 							int value3 = Terrain.MakeBlockValue(num, 0, BowBlock.SetDraw(data, 0));

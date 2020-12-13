@@ -18,7 +18,7 @@ namespace Game
 		public LabelWidget m_instructionsLabel;
 
 		public Random m_random = new Random();
-
+		public static string fName = "CrossbowWidget";
 		public CrossbowWidget(IInventory inventory, int slotIndex)
 		{
 			m_inventory = inventory;
@@ -58,15 +58,15 @@ namespace Game
 			{
 				if (draw < 15)
 				{
-					m_instructionsLabel.Text = "Pull";
+					m_instructionsLabel.Text = LanguageControl.Get(fName, 0);
 				}
 				else if (!arrowType.HasValue)
 				{
-					m_instructionsLabel.Text = "Load bolt";
+					m_instructionsLabel.Text = LanguageControl.Get(fName, 1);
 				}
 				else
 				{
-					m_instructionsLabel.Text = "Ready to fire";
+					m_instructionsLabel.Text = LanguageControl.Get(fName, 2);
 				}
 				if ((draw < 15 || !arrowType.HasValue) && base.Input.Tap.HasValue && HitTestGlobal(base.Input.Tap.Value) == m_inventorySlotWidget)
 				{
