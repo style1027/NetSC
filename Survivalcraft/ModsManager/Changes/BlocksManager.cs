@@ -142,10 +142,9 @@ namespace Game
 				foreach (int creativeValue in block2.GetCreativeValues())
 				{
 					string category = block2.GetCategory(creativeValue);
-					if (!m_categories.Contains(category))
-					{
-						m_categories.Add(category);
-					}
+					string mp = LanguageControl.Get("BlocksManager", category);
+					if (string.IsNullOrEmpty(mp)) m_categories.Add(category);
+					else m_categories.Add(mp);
 				}
 			}
 		}

@@ -1,6 +1,7 @@
 using Engine;
 using Engine.Audio;
 using GameEntitySystem;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using TemplatesDatabase;
@@ -30,6 +31,8 @@ namespace Game
 		public float m_stamina;
 
 		public float m_sleep;
+		public static Func<int, bool> Eat1;
+		public static Func<int, bool> Eat2;
 
 		public float m_temperature;
 
@@ -129,6 +132,10 @@ namespace Game
 
 		public bool Eat(int value)
 		{
+			if (Eat1 != null)
+			{
+				return Eat1(value);
+			}
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
 			float num2 = obj.GetNutritionalValue(value);
@@ -137,7 +144,7 @@ namespace Game
 			{
 				if (m_componentPlayer.ComponentSickness.IsSick && sicknessProbability > 0f)
 				{
-					m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName ,1), Color.White, blinking: true, playNotificationSound: true);
+					m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 1), Color.White, blinking: true, playNotificationSound: true);
 					return false;
 				}
 				if (Food >= 0.98f)
@@ -188,6 +195,10 @@ namespace Game
 				}
 				m_componentPlayer.PlayerStats.FoodItemsEaten++;
 				return true;
+			}
+			if (Eat2 != null)
+			{
+				return Eat2(value);
 			}
 			return false;
 		}
@@ -500,18 +511,18 @@ namespace Game
 			string arg;
 			switch (m_componentPlayer.ComponentClothing.LeastInsulatedSlot)
 			{
-			case ClothingSlot.Head:
-				arg = LanguageControl.Get(fName, 40);
-				break;
-			case ClothingSlot.Torso:
-				arg = LanguageControl.Get(fName, 41);
-				break;
-			case ClothingSlot.Legs:
-				arg = LanguageControl.Get(fName, 42);
-				break;
-			default:
-				arg = LanguageControl.Get(fName, 43);
-				break;
+				case ClothingSlot.Head:
+					arg = LanguageControl.Get(fName, 40);
+					break;
+				case ClothingSlot.Torso:
+					arg = LanguageControl.Get(fName, 41);
+					break;
+				case ClothingSlot.Legs:
+					arg = LanguageControl.Get(fName, 42);
+					break;
+				default:
+					arg = LanguageControl.Get(fName, 43);
+					break;
 			}
 			if (m_subsystemTime.PeriodicGameTimeEvent(2.0, 2.0 * (double)GetHashCode() % 1000.0 / 1000.0))
 			{
@@ -532,14 +543,14 @@ namespace Game
 			}
 			if (Temperature <= 0f)
 			{
-				m_componentPlayer.ComponentHealth.Injure(1f, null, ignoreInvulnerability: false, LanguageControl.Get(fName,25));
+				m_componentPlayer.ComponentHealth.Injure(1f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 25));
 			}
 			else if (Temperature < 3f)
 			{
 				if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))
 				{
 					m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 26));
-					string text = (Wetness > 0f) ? string.Format(LanguageControl.Get(fName, 27), arg) : ((!(num < 1f)) ? string.Format(LanguageControl.Get(fName, 28), arg) : string.Format(LanguageControl.Get(fName,29), arg));
+					string text = (Wetness > 0f) ? string.Format(LanguageControl.Get(fName, 27), arg) : ((!(num < 1f)) ? string.Format(LanguageControl.Get(fName, 28), arg) : string.Format(LanguageControl.Get(fName, 29), arg));
 					m_componentPlayer.ComponentGui.DisplaySmallMessage(text, Color.White, blinking: true, playNotificationSound: false);
 					m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 				}

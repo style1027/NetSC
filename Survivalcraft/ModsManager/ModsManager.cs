@@ -61,7 +61,6 @@ public static class ModsManager
 	public static ModSettings modSettings;
 	public static Dictionary<string, ZipArchive> zip_filelist;
 	public static List<FileEntry> quickAddModsFileList = new List<FileEntry>();
-	public static string[] acceptTypes = new string[] {".dll",".csv",".xdb",".clo",".cr" ,".json"};
 	public static XElement CombineXml(XElement node, IEnumerable<FileEntry> files, string attr1 = null, string attr2 = null, string type = null)
 	{
 		Func<XElement, IEnumerable<FileEntry>, string, string, string, XElement> combineXml = CombineXml1;
@@ -207,22 +206,24 @@ public static class ModsManager
 		GetAllFiles(ModsPath);//获取zip列表
 		GetSetting();//初始化设置
 		List<FileEntry> dlls = GetEntries(".dll");
+		int cnt = 0;
         foreach(FileEntry item in dlls){
-			LoadMod(Assembly.Load(StreamToBytes(item.Stream)));
+			try {
+				LoadMod(Assembly.Load(StreamToBytes(item.Stream)));
+			}catch {
+				Log.Error("未能成功加载["+item.Filename+"]");
+				cnt++;
+			}
 		}
 		Log.Information("mods manager initialize success");
+		Log.Information($"loaded {cnt} dlls");
 	}
 	public static void GetAllFiles(string path) {//获取zip包列表，变成ZipArchive
 		foreach (string item in Storage.ListFileNames(path)) {
 			string ms = Storage.GetExtension(item);
 			string ks = Storage.CombinePaths(path, item);
 			Stream stream = Storage.OpenFile(ks,OpenFileMode.Read);
-			if (acceptTypes.Contains(ms))
-			{
-				quickAddModsFileList.Add(new FileEntry() { Stream=stream , Filename=item });
-				continue;
-			}
-
+			quickAddModsFileList.Add(new FileEntry() { Stream=stream , Filename=item });
 			try
 			{
 				if (ms == ".zip" || ms == ".scmod")
@@ -325,6 +326,7 @@ public static class ModsManager
 
 	public static void LoadMod(Assembly asm)
 	{
+		if (asm == null) return;
 		Type typeFromHandle = typeof(PluginLoaderAttribute);
 		Type[] types = asm.GetTypes();
 		for (int i = 0; i < types.Length; i++)

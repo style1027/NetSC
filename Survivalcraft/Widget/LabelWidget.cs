@@ -48,13 +48,17 @@ namespace Game
 			}
 			set
 			{
-				if (m_text != value&&value!=null) {
+				if (m_text != value && value != null) {
 					if (value.StartsWith("[") && value.EndsWith("]"))
 					{
-						string[] xp = value.Substring(1,value.Length-2).Split(new char[] {':' });
-						m_text = LanguageControl.GetContentWidgets(xp[0],xp[1]);
+						string[] xp = value.Substring(1, value.Length - 2).Split(new char[] { ':' });
+						m_text = LanguageControl.GetContentWidgets(xp[0], xp[1]);
 					}
-					else m_text = value;
+					else {
+						string ma = LanguageControl.Get("Usual", value);
+						if (string.IsNullOrEmpty(ma))m_text = value;
+						else m_text = value;
+					} 
 					m_linesSize = null;
 				}
 			}

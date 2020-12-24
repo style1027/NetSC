@@ -44,27 +44,24 @@ namespace Game
 
 		public override void Initialize()
 		{
-			Dictionary<int, EggType> dictionary = new Dictionary<int, EggType>();
+			List<EggType> eggTypes = new List<EggType>();
 			DatabaseObjectType parameterSetType = DatabaseManager.GameDatabase.ParameterSetType;
 			Guid eggParameterSetGuid = new Guid("300ff557-775f-4c7c-a88a-26655369f00b");
+			int num = 0;
 			foreach (DatabaseObject item in from o in DatabaseManager.GameDatabase.Database.Root.GetExplicitNestingChildren(parameterSetType, directChildrenOnly: false)
 				where o.EffectiveInheritanceRoot.Guid == eggParameterSetGuid
 				select o)
 			{
-				int nestedValue = item.GetNestedValue<int>("EggTypeIndex");
+				int nestedValue = num++;
 				if (nestedValue >= 0)
 				{
-					if (dictionary.ContainsKey(nestedValue))
-					{
-						throw new InvalidOperationException($"Duplicate creature egg data EggTypeIndex ({nestedValue}).");
-					}
 					string value = item.GetNestedValue<string>("DisplayName");
 					if (value.StartsWith("[") && value.EndsWith("]"))
 					{
 						string[] lp = value.Substring(1, value.Length - 2).Split(new string[] { ":" }, StringSplitOptions.RemoveEmptyEntries);
 						value = LanguageControl.GetDatabase("DisplayName", lp[1]);
 					}
-					dictionary.Add(nestedValue, new EggType
+					eggTypes.Add(new EggType
 					{
 						EggTypeIndex = nestedValue,
 						ShowEgg = item.GetNestedValue<bool>("ShowEgg"),
@@ -79,15 +76,7 @@ namespace Game
 					});
 				}
 			}
-			for (int i = 0; i < dictionary.Count; i++)
-			{
-				if (dictionary.TryGetValue(i, out EggType value))
-				{
-					m_eggTypes.Add(value);
-					continue;
-				}
-				throw new InvalidOperationException($"Missing creature egg data EggTypeIndex value {i}.");
-			}
+			m_eggTypes=eggTypes;
 			Model model = ContentManager.Get<Model>("Models/Egg");
 			Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Egg").ParentBone);
 			foreach (EggType eggType in m_eggTypes)

@@ -34,22 +34,27 @@ namespace Game
 				return;
 			}
 			int num = 0;
-			Dictionary<int, ClothingData> dictionary = new Dictionary<int, ClothingData>();
+			List<ClothingData> clothingDatas = new List<ClothingData>();
 			IEnumerator<XElement> enumerator = ModsManager.CombineXml(ContentManager.Get<XElement>("Clothes"), ModsManager.GetEntries(".clo"), "Index", "Clothes").Elements().GetEnumerator();
 			while (enumerator.MoveNext())
 			{
 				XElement item = enumerator.Current;
-				string newDescription = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, Index), "Description");
-				string newDisplayName = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, Index), "DisplayName");
-				if (item.Attribute("DisplayName") != null && item.Attribute("Description") != null)
+				int ClothIndex = XmlUtils.GetAttributeValue<int>(item, "Index");
+				string newDescription = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, ClothIndex), "Description");
+				string newDisplayName = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, ClothIndex), "DisplayName");
+				if (string.IsNullOrEmpty(newDescription))
+				{
+					newDescription = XmlUtils.GetAttributeValue<string>(item, "Description");
+				}
+				if (string.IsNullOrEmpty(newDisplayName))
 				{
 					newDisplayName = XmlUtils.GetAttributeValue<string>(item, "DisplayName");
-					newDescription = XmlUtils.GetAttributeValue<string>(item, "Description");
+
 				}
 				ClothingData clothingData = new ClothingData
 				{
-					Index = XmlUtils.GetAttributeValue<int>(item, "Index"),
-					DisplayIndex = num++,
+					Index = num,
+					DisplayIndex = num,
 					DisplayName = newDisplayName,
 					Slot = XmlUtils.GetAttributeValue<ClothingSlot>(item, "Slot"),
 					ArmorProtection = XmlUtils.GetAttributeValue<float>(item, "ArmorProtection"),
@@ -66,13 +71,10 @@ namespace Game
 					ImpactSoundsFolder = XmlUtils.GetAttributeValue<string>(item, "ImpactSoundsFolder"),
 					Description = newDescription
 				};
-				dictionary.Add(clothingData.Index, clothingData);
+				num++;
+				clothingDatas.Add(clothingData);
 			}
-			m_clothingData = new ClothingData[dictionary.Count];
-			for (int i = 0; i < dictionary.Count; i++)
-			{
-				m_clothingData[i] = dictionary[i];
-			}
+			m_clothingData = clothingDatas.ToArray();
 			Model playerModel = CharacterSkinsManager.GetPlayerModel(PlayerClass.Male);
 			Matrix[] array = new Matrix[playerModel.Bones.Count];
 			playerModel.CopyAbsoluteBoneTransformsTo(array);
@@ -119,7 +121,7 @@ namespace Game
 			int data = Terrain.ExtractData(value);
 			ClothingData clothingData = GetClothingData(data);
 			int clothingColor = GetClothingColor(data);
-			string displayName = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, clothingData.Index), "DisplayName");
+			string displayName = clothingData.DisplayName;
 			if (clothingColor != 0)
 			{
 				return SubsystemPalette.GetName(subsystemTerrain, clothingColor, displayName);
