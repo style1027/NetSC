@@ -135,7 +135,7 @@ namespace Game
                     else return value;
                 }
             }
-            return string.Format("NF[Get][{0}][{1}]", className, key);
+            return "";
         }
         public static string GetBlock(string name, string prop)
         {
@@ -162,7 +162,7 @@ namespace Game
                 if (ma.TryGetValue(name, out Dictionary<string, string> mb))
                     if (mb.TryGetValue(prop, out string mc)) return mc;
             }
-            return string.Format("NF[CW][{0}][{1}]", name, prop);
+            return "";
         }
         public static string GetContentWidgets(string name, int pos)
         {
@@ -178,7 +178,7 @@ namespace Game
                     if (mb.TryGetValue(prop, out string mc)) return mc;
                 }
             }
-            return string.Format("NF[DB][{0}][{1}]", name, prop);
+            return "";
         }
         public static string GetFireworks(string name, string prop)
         {
@@ -187,7 +187,7 @@ namespace Game
                 if (ma.TryGetValue(name, out Dictionary<string, string> mb))
                     if (mb.TryGetValue(prop, out string mc)) return mc;
             }
-            return string.Format("NF[FW][{0}][{1}]", name, prop);
+            return "";
         }
 
     }

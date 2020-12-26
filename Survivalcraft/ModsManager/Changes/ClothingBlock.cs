@@ -53,7 +53,7 @@ namespace Game
 				}
 				ClothingData clothingData = new ClothingData
 				{
-					Index = num,
+					Index = ClothIndex,
 					DisplayIndex = num,
 					DisplayName = newDisplayName,
 					Slot = XmlUtils.GetAttributeValue<ClothingSlot>(item, "Slot"),
@@ -74,7 +74,15 @@ namespace Game
 				num++;
 				clothingDatas.Add(clothingData);
 			}
-			m_clothingData = clothingDatas.ToArray();
+
+			m_clothingData = new ClothingData[clothingDatas.Count];
+			num = 0;
+			foreach (ClothingData data in clothingDatas.OrderBy(p=>p.Index)) {
+				data.Index = num;
+				m_clothingData[num] = data;
+				num++;
+			}
+
 			Model playerModel = CharacterSkinsManager.GetPlayerModel(PlayerClass.Male);
 			Matrix[] array = new Matrix[playerModel.Bones.Count];
 			playerModel.CopyAbsoluteBoneTransformsTo(array);

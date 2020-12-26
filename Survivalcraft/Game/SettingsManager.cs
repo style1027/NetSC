@@ -463,8 +463,8 @@ namespace Game
 			HorizontalCreativeFlight = false;
 			DropboxAccessToken = string.Empty;
 			ScpboxAccessToken = string.Empty;
-			MotdUpdateUrl = "https://scmod.aijiajia.xyz/com/motd?v={0}&l={1}";
-			MotdBackupUpdateUrl = "https://scmod.aijiajia.xyz/com/motd?v={0}&l={1}";
+			MotdUpdateUrl = "https://m.schub.top/com/motd?v={0}&l={1}";
+			MotdBackupUpdateUrl = "https://m.schub.top/com/motd?v={0}&l={1}";
 			MotdUpdatePeriodHours = 12.0;
 			MotdLastUpdateTime = DateTime.MinValue;
 			MotdLastDownloadedData = string.Empty;

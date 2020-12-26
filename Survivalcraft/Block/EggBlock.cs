@@ -47,12 +47,12 @@ namespace Game
 			List<EggType> eggTypes = new List<EggType>();
 			DatabaseObjectType parameterSetType = DatabaseManager.GameDatabase.ParameterSetType;
 			Guid eggParameterSetGuid = new Guid("300ff557-775f-4c7c-a88a-26655369f00b");
-			int num = 0;
 			foreach (DatabaseObject item in from o in DatabaseManager.GameDatabase.Database.Root.GetExplicitNestingChildren(parameterSetType, directChildrenOnly: false)
 				where o.EffectiveInheritanceRoot.Guid == eggParameterSetGuid
 				select o)
 			{
-				int nestedValue = num++;
+				int nestedValue = item.GetNestedValue<int>("EggTypeIndex");
+
 				if (nestedValue >= 0)
 				{
 					string value = item.GetNestedValue<string>("DisplayName");
@@ -76,7 +76,7 @@ namespace Game
 					});
 				}
 			}
-			m_eggTypes=eggTypes;
+			m_eggTypes.AddRange(eggTypes.OrderBy(p => p.EggTypeIndex).ToArray());
 			Model model = ContentManager.Get<Model>("Models/Egg");
 			Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Egg").ParentBone);
 			foreach (EggType eggType in m_eggTypes)

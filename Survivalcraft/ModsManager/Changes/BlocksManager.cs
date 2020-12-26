@@ -143,8 +143,11 @@ namespace Game
 				{
 					string category = block2.GetCategory(creativeValue);
 					string mp = LanguageControl.Get("BlocksManager", category);
-					if (string.IsNullOrEmpty(mp)) m_categories.Add(category);
-					else m_categories.Add(mp);
+					if (string.IsNullOrEmpty(mp))
+					{
+						if (!m_categories.Contains(category)) m_categories.Add(category);
+					}
+					else if (!m_categories.Contains(mp)) m_categories.Add(mp);
 				}
 			}
 		}
