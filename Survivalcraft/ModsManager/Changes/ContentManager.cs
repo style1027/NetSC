@@ -19,13 +19,13 @@ namespace Game
 				63
 			});
 			LanguageControl.init(ModsManager.modSettings.languageType);
-			List<FileEntry>.Enumerator enumerator = ModsManager.GetEntries(".pak").GetEnumerator();
-			while (enumerator.MoveNext())
-			{
-				ContentCache.AddPackage(()=>enumerator.Current.Stream,Encoding.UTF8.GetBytes(Pad()), new byte[1]
+			List<FileEntry> list = ModsManager.GetEntries(".pak");
+			foreach (FileEntry fileEntry in list) {
+				ContentCache.AddPackage(() => fileEntry.Stream, Encoding.UTF8.GetBytes(Pad()), new byte[1]
 			{
 				63
 			});
+
 			}
 		}
 

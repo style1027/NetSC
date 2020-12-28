@@ -128,7 +128,7 @@ namespace Game
 				}
 			}
 		}
-
+		public static Action<TerrainChunk,bool> GenerateChunkVertices1;
 		public struct UpdateLocation
 		{
 			public Vector2 Center;
@@ -1048,6 +1048,10 @@ namespace Game
 
 		public void GenerateChunkVertices(TerrainChunk chunk, bool even)
 		{
+			if (GenerateChunkVertices1 != null) {
+				GenerateChunkVertices1(chunk,even);
+				return;
+			}
 			m_subsystemTerrain.BlockGeometryGenerator.ResetCache();
 			TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(chunk.Coords.X - 1, chunk.Coords.Y - 1);
 			TerrainChunk chunkAtCoords2 = m_terrain.GetChunkAtCoords(chunk.Coords.X, chunk.Coords.Y - 1);

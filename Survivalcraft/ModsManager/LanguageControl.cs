@@ -135,7 +135,7 @@ namespace Game
                     else return value;
                 }
             }
-            return "";
+            return key;
         }
         public static string GetBlock(string name, string prop)
         {

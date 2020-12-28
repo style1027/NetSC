@@ -55,9 +55,7 @@ namespace Game
 						m_text = LanguageControl.GetContentWidgets(xp[0], xp[1]);
 					}
 					else {
-						string ma = LanguageControl.Get("Usual", value);
-						if (string.IsNullOrEmpty(ma))m_text = value;
-						else m_text = value;
+						m_text = LanguageControl.Get("Usual", value);
 					} 
 					m_linesSize = null;
 				}
