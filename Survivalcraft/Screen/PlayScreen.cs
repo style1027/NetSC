@@ -1,6 +1,7 @@
 using Engine;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -9,6 +10,8 @@ namespace Game
 {
 	public class PlayScreen : Screen
 	{
+
+		public static int ModChunkVer = 1;
 		public ListPanelWidget m_worldsListWidget;
 		public static int MaxWorlds = 300;
 		public static string fName = "PlayScreen";
@@ -74,7 +77,21 @@ namespace Game
 				});
 			});
 		}
-
+		public static void SaveLoadedModInfo(Stream stream)
+		{
+			BinaryWriter binaryWriter = new BinaryWriter(stream);
+			binaryWriter.Write(1);//版本标识
+			binaryWriter.Write(ModsManager.LoadedMods.Count);//加载的mod数量
+			foreach (ModInfo modInfo in ModsManager.LoadedMods)
+			{
+				binaryWriter.Write(modInfo.Name);//名字
+				binaryWriter.Write(modInfo.Version);//版本
+				if (string.IsNullOrEmpty(modInfo.ScVersion)) binaryWriter.Write("0");
+				else
+					binaryWriter.Write(modInfo.ScVersion);//程序版本
+			}
+			binaryWriter.Close();
+		}
 		public override void Update()
 		{
 			if (m_worldsListWidget.SelectedItem != null && WorldsManager.WorldInfos.IndexOf((WorldInfo)m_worldsListWidget.SelectedItem) < 0)
@@ -114,7 +131,67 @@ namespace Game
 
 		public void Play(object item)
 		{
-			ScreensManager.SwitchScreen("GameLoading", item, null);
+			WorldInfo worldInfo = (WorldInfo)item;
+			List<ModInfo> modInfos = new List<ModInfo>();
+			string moddatapath = Storage.CombinePaths(worldInfo.DirectoryName, "mod.dat");
+			Stream stream1;
+			if(!Storage.FileExists(moddatapath))stream1 = Storage.OpenFile(moddatapath, OpenFileMode.CreateOrOpen);
+			else stream1= Storage.OpenFile(moddatapath, OpenFileMode.ReadWrite);
+			if (stream1.Length == 0)
+			{
+				SaveLoadedModInfo(stream1);
+			}
+			else
+			{
+				BinaryReader binaryReader = new BinaryReader(stream1);
+				if (binaryReader.BaseStream.Length > 0 && binaryReader.ReadInt32() != ModChunkVer)
+				{
+					SaveLoadedModInfo(stream1);
+				}
+				else
+				{
+					int count = binaryReader.ReadInt32();
+					for (int i = 0; i < count; i++)
+					{
+						ModInfo modInfo = new ModInfo();
+						modInfo.Name = binaryReader.ReadString();
+						modInfo.Version = binaryReader.ReadUInt32();
+						modInfo.ScVersion = binaryReader.ReadString();
+						bool found = false;
+						foreach (ModInfo info in ModsManager.LoadedMods)
+						{
+							if (info.Name == modInfo.Name)
+							{
+								found = true;
+								break;
+							}
+						}
+						if (!found) modInfos.Add(modInfo);
+					}
+				}
+			}
+			string text = "";
+			foreach (ModInfo mod in modInfos)
+			{
+				text += $"{mod.Name}  版本:{mod.Version}\n";
+			}
+			if (modInfos.Count > 0)
+			{
+				AlertDialog messageDialog = new AlertDialog("该存档缺少下列Mod，是否继续?", text, "继续", "取消", (a) => {
+					DialogsManager.HideAllDialogs();
+				}, (b) => {
+					stream1 = Storage.OpenFile(moddatapath, OpenFileMode.ReadWrite);
+					SaveLoadedModInfo(stream1);
+					ScreensManager.SwitchScreen("GameLoading", item, null);
+					DialogsManager.HideAllDialogs();
+				});
+				DialogsManager.ShowDialog(null, messageDialog);
+			}
+			else
+			{
+				ScreensManager.SwitchScreen("GameLoading", item, null);
+			}
+			stream1.Close();
 			m_worldsListWidget.SelectedItem = null;
 		}
 	}

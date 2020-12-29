@@ -9,8 +9,8 @@ namespace Game
 {
     public static class LanguageControl
     {
-        public static Dictionary<string, Dictionary<string, string>> items;
-        public static Dictionary<string, Dictionary<string, Dictionary<string, string>>> items2;
+        public static Dictionary<string, Dictionary<string, string>> items = new Dictionary<string, Dictionary<string, string>>();
+        public static Dictionary<string, Dictionary<string, Dictionary<string, string>>> items2 = new Dictionary<string, Dictionary<string, Dictionary<string, string>>>();
 
         public enum LanguageType
         {
@@ -20,8 +20,6 @@ namespace Game
         }
         public static void init(LanguageType languageType)
         {
-            items = new Dictionary<string, Dictionary<string, string>>();
-            items2 = new Dictionary<string, Dictionary<string, Dictionary<string, string>>>();
             string name = "app:lang/" + languageType.ToString() + ".json";
             List<FileEntry> langs = ModsManager.GetEntries(".json");
 

@@ -17,9 +17,7 @@ namespace Game
 		public bool m_loadingFinished;
 
 		public bool m_pauseLoading;
-
 		public bool m_loadingErrorsSuppressed;
-
 		public LoadingScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/LoadingScreen");

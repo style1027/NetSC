@@ -7,7 +7,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-
 namespace Engine.Content
 {
 	public static class ContentCache
@@ -111,6 +110,7 @@ namespace Engine.Content
 						string typeName = binaryReader.ReadString();
 						long position = binaryReader.ReadInt64() + num;
 						long bytesCount = binaryReader.ReadInt64();
+						Log.AddLogMsg(name);
 						SetContentDescription(name, new ContentDescription
 						{
 							TypeName = typeName,

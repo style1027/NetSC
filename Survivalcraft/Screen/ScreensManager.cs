@@ -231,7 +231,6 @@ namespace Game
 			SwitchScreen("Loading");
 			Initialized?.Invoke();
 		}
-
 		public static void Update()
 		{
 			if (m_animationData != null)

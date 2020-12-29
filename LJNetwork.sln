@@ -1,0 +1,44 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.29613.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Pickle", "Pickle\Pickle.csproj", "{23999C84-ABF2-4993-8636-F928BAE85AB4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PickleMain", "PickleMain\PickleMain.csproj", "{5C2A53A7-33D1-47BB-B640-F477BA8AD075}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LJAPI", "LJAPI\LJAPI.csproj", "{A32760C0-A1E6-45DA-8847-A3011F123C19}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		LoopBack|Any CPU = LoopBack|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{23999C84-ABF2-4993-8636-F928BAE85AB4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{23999C84-ABF2-4993-8636-F928BAE85AB4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{23999C84-ABF2-4993-8636-F928BAE85AB4}.LoopBack|Any CPU.ActiveCfg = Release|Any CPU
+		{23999C84-ABF2-4993-8636-F928BAE85AB4}.LoopBack|Any CPU.Build.0 = Release|Any CPU
+		{23999C84-ABF2-4993-8636-F928BAE85AB4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{23999C84-ABF2-4993-8636-F928BAE85AB4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C2A53A7-33D1-47BB-B640-F477BA8AD075}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C2A53A7-33D1-47BB-B640-F477BA8AD075}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C2A53A7-33D1-47BB-B640-F477BA8AD075}.LoopBack|Any CPU.ActiveCfg = Release|Any CPU
+		{5C2A53A7-33D1-47BB-B640-F477BA8AD075}.LoopBack|Any CPU.Build.0 = Release|Any CPU
+		{5C2A53A7-33D1-47BB-B640-F477BA8AD075}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C2A53A7-33D1-47BB-B640-F477BA8AD075}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A32760C0-A1E6-45DA-8847-A3011F123C19}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A32760C0-A1E6-45DA-8847-A3011F123C19}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A32760C0-A1E6-45DA-8847-A3011F123C19}.LoopBack|Any CPU.ActiveCfg = LoopBack|Any CPU
+		{A32760C0-A1E6-45DA-8847-A3011F123C19}.LoopBack|Any CPU.Build.0 = LoopBack|Any CPU
+		{A32760C0-A1E6-45DA-8847-A3011F123C19}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A32760C0-A1E6-45DA-8847-A3011F123C19}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0E39030E-D10E-44BD-BF37-9519F3F38468}
+	EndGlobalSection
+EndGlobal

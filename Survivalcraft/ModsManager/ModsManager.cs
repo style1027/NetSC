@@ -58,7 +58,7 @@ public static class ModsManager
 	{
 		public LanguageControl.LanguageType languageType;
 	}
-	public static ModSettings modSettings;
+	public static ModSettings modSettings=new ModSettings();
 	public static Dictionary<string, ZipArchive> zip_filelist;
 	public static List<FileEntry> quickAddModsFileList = new List<FileEntry>();
 	public static XElement CombineXml(XElement node, IEnumerable<FileEntry> files, string attr1 = null, string attr2 = null, string type = null)
@@ -203,16 +203,21 @@ public static class ModsManager
 		ErrorHandler = LogException;
 		zip_filelist = new Dictionary<string, ZipArchive>();
 		if (!Storage.DirectoryExists(ModsPath)) Storage.CreateDirectory(ModsPath);
+		Log.AddLogMsg("初始化Zip");
 		GetAllFiles(ModsPath);//获取zip列表
 		GetSetting();//初始化设置
+		Log.AddLogMsg("初始化Setting");
+		LanguageControl.init(ModsManager.modSettings.languageType);
 		List<FileEntry> dlls = GetEntries(".dll");
 		int cnt = 0;
         foreach(FileEntry item in dlls){
 			try {
+				Log.AddLogMsg("加载"+item.Filename);
 				LoadMod(Assembly.Load(StreamToBytes(item.Stream)));
-			}catch {
-				Log.Error("未能成功加载["+item.Filename+"]");
 				cnt++;
+			}
+			catch {
+				Log.Error("未能成功加载["+item.Filename+"]");
 			}
 		}
 		Log.Information("mods manager initialize success");
@@ -245,20 +250,25 @@ public static class ModsManager
 		foreach (FileEntry fileEntry1 in quickAddModsFileList) {
 			if(Storage.GetExtension(fileEntry1.Filename)==ext)fileEntries.Add(fileEntry1);
 		}
-		foreach (ZipArchive zipArchive in zip_filelist.Values) {
-			foreach (ZipArchiveEntry zipArchiveEntry in zipArchive.ReadCentralDir()) {
-				string fn = zipArchiveEntry.FilenameInZip;
-				if (Storage.GetExtension(fn) == ext)
-                {
-					MemoryStream stream = new MemoryStream();
-					zipArchive.ExtractFile(zipArchiveEntry, stream);
-					FileEntry fileEntry = new FileEntry();
-					fileEntry.Filename = fn;
-					stream.Position = 0L;
-					fileEntry.Stream = stream;
-					fileEntries.Add(fileEntry);
+		if (zip_filelist.Count > 0) {
+			foreach (ZipArchive zipArchive in zip_filelist.Values)
+			{
+				foreach (ZipArchiveEntry zipArchiveEntry in zipArchive.ReadCentralDir())
+				{
+					string fn = zipArchiveEntry.FilenameInZip;
+					if (Storage.GetExtension(fn) == ext)
+					{
+						MemoryStream stream = new MemoryStream();
+						zipArchive.ExtractFile(zipArchiveEntry, stream);
+						FileEntry fileEntry = new FileEntry();
+						fileEntry.Filename = fn;
+						stream.Position = 0L;
+						fileEntry.Stream = stream;
+						fileEntries.Add(fileEntry);
+					}
 				}
 			}
+
 		}
 		return fileEntries;	
 	}

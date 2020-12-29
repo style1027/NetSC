@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "LJAPI": {
+      "commandName": "Executable",
+      "executablePath": "C:\\Users\\jiuru\\Documents\\Visual Studio 2019\\repos\\LJNetwork\\PickleMain\\bin\\Debug\\PickleMain.exe"
+    }
+  }
+}

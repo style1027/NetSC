@@ -90,8 +90,8 @@ namespace Game
 					}
 				}
 			}
-			m_blocks = new Block[num + 1];
-			m_fluidBlocks = new FluidBlock[num + 1];
+			m_blocks = new Block[1024];
+			m_fluidBlocks = new FluidBlock[num+1];
 
 			foreach (KeyValuePair<int, Block> current2 in dictionary)
 			{
