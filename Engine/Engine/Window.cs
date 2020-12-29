@@ -279,26 +279,22 @@ namespace Engine
 
 		private static void FocusedChangedHandler(object sender, EventArgs args)
 		{
+			/*
 			if (m_gameWindow.Focused)
 			{
 				if (m_state == State.Inactive)
 				{
 					m_state = State.Active;
-					if (Window.Activated != null)
-					{
-						Window.Activated();
-					}
-				}
+                    Window.Activated?.Invoke();
+                }
 				return;
 			}
 			if (m_state == State.Active)
 			{
 				m_state = State.Inactive;
-				if (Window.Deactivated != null)
-				{
-					Window.Deactivated();
-				}
-			}
+                Window.Deactivated?.Invoke();
+            }
+			*/
 			Keyboard.Clear();
 			Mouse.Clear();
 			Touch.Clear();

@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -47,7 +48,15 @@ namespace Game
 			{
 				if (item != null && m_worldsListWidget.SelectedItem == item)
 				{
-					Play(item);
+					AlertDialog alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", () => { DialogsManager.HideAllDialogs(); Play(item); }, () => {
+						CommonLib.NetWorkClient.ConnectServer("127.0.0.1",8080);
+						if (CommonLib.NetWorkClient._connected) Play(item);
+						else
+						{
+							throw new Exception("连接服务器失败");
+						}
+					});
+					DialogsManager.ShowDialog(null,alertDialog);
 				}
 			};
 		}
@@ -103,7 +112,19 @@ namespace Game
 			Children.Find("Properties").IsEnabled = (m_worldsListWidget.SelectedItem != null);
 			if (Children.Find<ButtonWidget>("Play").IsClicked && m_worldsListWidget.SelectedItem != null)
 			{
-				Play(m_worldsListWidget.SelectedItem);
+				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器","是","否",()=> { DialogsManager.HideAllDialogs(); Play(m_worldsListWidget.SelectedItem); },()=> {
+					CommonLib.NetWorkServer.StartServer();
+					if (CommonLib.NetWorkServer.isServer)
+					{
+						Play(m_worldsListWidget.SelectedItem);
+						CommonLib.NetWorkClient.SendStatus();
+					}
+					else
+					{
+						throw new Exception("创建服务器失败");
+					}
+				});
+				DialogsManager.ShowDialog(null, alertDialog);
 			}
 			if (Children.Find<ButtonWidget>("NewWorld").IsClicked)
 			{
@@ -177,9 +198,9 @@ namespace Game
 			}
 			if (modInfos.Count > 0)
 			{
-				AlertDialog messageDialog = new AlertDialog("该存档缺少下列Mod，是否继续?", text, "继续", "取消", (a) => {
+				AlertDialog messageDialog = new AlertDialog("该存档缺少下列Mod，是否继续?", text, "继续", "取消", () => {
 					DialogsManager.HideAllDialogs();
-				}, (b) => {
+				}, () => {
 					stream1 = Storage.OpenFile(moddatapath, OpenFileMode.ReadWrite);
 					SaveLoadedModInfo(stream1);
 					ScreensManager.SwitchScreen("GameLoading", item, null);

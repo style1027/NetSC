@@ -6,8 +6,8 @@ namespace Game
 {
 	public class AlertDialog : Dialog
 	{
-		public Action<MessageDialogButton> dismiss_handler;
-		public Action<MessageDialogButton> ok_handler;
+		public Action dismiss_handler;
+		public Action ok_handler;
 
 		public LabelWidget m_largeLabelWidget;
 
@@ -23,7 +23,7 @@ namespace Game
 			set;
 		}
 
-		public AlertDialog(string largeMessage, string smallMessage, string button1Text, string button2Text, Action<MessageDialogButton> dismiss = null, Action<MessageDialogButton> ok = null)
+		public AlertDialog(string largeMessage, string smallMessage, string button1Text, string button2Text, Action dismiss = null, Action ok = null)
 		{
 			this.dismiss_handler = dismiss;
 			ok_handler = ok;
@@ -78,7 +78,7 @@ namespace Game
 		}
 		public void Ok(MessageDialogButton button)
 		{
-			ok_handler?.Invoke(button);
+			ok_handler?.Invoke();
 		}
 
 		public void Dismiss(MessageDialogButton button)
@@ -87,7 +87,7 @@ namespace Game
 			{
 				DialogsManager.HideDialog(this);
 			}
-			dismiss_handler?.Invoke(button);
+			dismiss_handler?.Invoke();
 		}
 	}
 }

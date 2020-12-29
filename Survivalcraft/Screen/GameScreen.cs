@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Game.NetWork;
 using System.Xml.Linq;
 
 namespace Game
@@ -35,6 +36,8 @@ namespace Game
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Mute();
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 			}
+			if (CommonLib.NetWorkClient._connected) CommonLib.NetWorkClient.DisconnectServer();
+			if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.StopServer();
 			ShowHideCursors(show: true);
 			MusicManager.CurrentMix = MusicManager.Mix.Menu;
 		}
