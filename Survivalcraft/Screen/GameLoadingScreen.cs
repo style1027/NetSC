@@ -1,6 +1,6 @@
 using System;
 using System.Xml.Linq;
-
+using Game.NetWork;
 namespace Game
 {
 	public class GameLoadingScreen : Screen
@@ -31,9 +31,17 @@ namespace Game
 			}, null);
 			m_stateMachine.AddState("Loading", null, delegate
 			{
-				ContainerWidget gamesWidget = ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget");
-				GameManager.LoadProject(m_worldInfo, gamesWidget);
-				ScreensManager.SwitchScreen("Game");
+				if (CommonLib.NetWorkClient._connected)
+				{
+					Package package = new Package();
+					package.packageData.flag = CommonLib.PackageFlag.Hello;
+					CommonLib.NetWorkClient.SendPackage(package);
+				}
+				else {
+					ContainerWidget gamesWidget = ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget");
+					GameManager.LoadProject(m_worldInfo, gamesWidget);
+					ScreensManager.SwitchScreen("Game");
+				}
 			}, null);
 			m_stateMachine.AddState("RestoringSnapshot", null, delegate
 			{
@@ -45,6 +53,15 @@ namespace Game
 
 		public override void Update()
 		{
+			if (CommonLib.NetWorkClient._connected)
+			{
+				while (CommonLib.NetWorkClient.NextPackage(out Package p))
+				{
+					string d = p.packageData.msg;
+					GameManager.LoadNetProject(d, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+				}
+			}
+
 			try
 			{
 				m_stateMachine.Update();

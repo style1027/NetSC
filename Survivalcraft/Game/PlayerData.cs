@@ -4,7 +4,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 using TemplatesDatabase;
-
+using Game.NetWork;
 namespace Game
 {
 	public class PlayerData : IDisposable
@@ -17,7 +17,7 @@ namespace Game
 		}
 		public static string fName = "PlayerData";
 		public Project m_project;
-
+		public string PlayerGUID = "";
 		public SubsystemTerrain m_subsystemTerrain;
 
 		public SubsystemGameInfo m_subsystemGameInfo;
@@ -419,6 +419,7 @@ namespace Game
 			LastSpawnTime = valuesDictionary.GetValue("LastSpawnTime", 0.0);
 			SpawnsCount = valuesDictionary.GetValue("SpawnsCount", 0);
 			Name = valuesDictionary.GetValue("Name", "Walter");
+			PlayerGUID = valuesDictionary.GetValue("PlayerGUID",SettingsManager.UserId);
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
@@ -432,6 +433,7 @@ namespace Game
 			valuesDictionary.SetValue("LastSpawnTime", LastSpawnTime);
 			valuesDictionary.SetValue("SpawnsCount", SpawnsCount);
 			valuesDictionary.SetValue("Name", Name);
+			valuesDictionary.SetValue("PlayerGUID",PlayerGUID);
 			valuesDictionary.SetValue("PlayerClass", PlayerClass);
 			valuesDictionary.SetValue("Level", Level);
 			valuesDictionary.SetValue("CharacterSkinName", CharacterSkinName);

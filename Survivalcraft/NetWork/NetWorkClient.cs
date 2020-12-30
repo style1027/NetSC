@@ -8,9 +8,10 @@ namespace Game.NetWork
 {
     public class NetWorkClient
     {
+
+        public static Object syncInstanceObj = new Object();
         public Client _server;
         public bool _connected;// 连接至服务端        
-        public int _packageSize;// 数据包大小
         public List<Package> _packages = new List<Package>();// 数据包
         public void ConnectServer(string _ip,int _port)
         {
@@ -19,7 +20,9 @@ namespace Game.NetWork
                 TcpClient tcpServer = new TcpClient();
                 tcpServer.Connect(_ip, _port);
                 _server = new Client();
+                _server.GUID = SettingsManager.UserId;
                 _server.client = tcpServer;
+                _server._packages = new List<Package>();
                 _server.buffer = new byte[tcpServer.ReceiveBufferSize];
                 _server.pendingData = new List<byte>();
 
@@ -35,6 +38,7 @@ namespace Game.NetWork
             }
             catch (Exception e)
             {
+                _connected = false;
                 Log.Information(e.Message);
             }
         }
@@ -50,9 +54,9 @@ namespace Game.NetWork
                 }
 
                 // 清空数据包
-                lock (_packages)
+                lock (_server._packages)
                 {
-                    _packages.Clear();
+                    _server._packages.Clear();
                 }
                 //删除人物操作
                 _connected = false;
@@ -66,70 +70,86 @@ namespace Game.NetWork
         //读取服务器发送过来的数据
         private void HandleServerDataReceived(IAsyncResult iar)
         {
-            if (_connected)
-            {
-                Client server = (Client)iar.AsyncState;
-                NetworkStream ns = server.client.GetStream();
-                int bytesRead = ns.EndRead(iar);
-
-                // 连接中断
-                if (bytesRead == 0)
-                {
-                    DisconnectServer();
-                    return;
-                }
-
-                // 保存数据
-                for (int i = 0; i < bytesRead; ++i)
-                {
-                    server.pendingData.Add(server.buffer[i]);
-                }
-
-                // 把数据解析成包
-                while (server.pendingData.Count >= _packageSize)
-                {
-                    byte[] bp = server.pendingData.GetRange(0, _packageSize).ToArray();
-                    server.pendingData.RemoveRange(0, _packageSize);
-
-                    // 把数据转换成包然后再储存包列表
-                    object obj;
-                    CommonLib.Deserialize(bp, out obj);
-
-                    lock (_packages)
+            lock (syncInstanceObj) {
+                try {
+                    if (_connected)
                     {
-                        Package package = (Package)obj;
-                        Log.Information("receive package msg:" + package.msg);
-                        _packages.Add(package);
+                        Client server = (Client)iar.AsyncState;
+                        NetworkStream ns = server.client.GetStream();
+                        int bytesRead = ns.EndRead(iar);
+
+                        // 连接中断
+                        if (bytesRead == 0)
+                        {
+                            DisconnectServer();
+                            return;
+                        }
+
+                        // 保存数据
+                        for (int i = 0; i < bytesRead; ++i)
+                        {
+                            server.pendingData.Add(server.buffer[i]);
+                        }
+                        if (server.LastPackage == null) server.packagesize = new PackageHeader().GetSize();
+                        // 把数据解析成包
+                        while (server.pendingData.Count >= server.packagesize)
+                        {
+                            byte[] bp = server.pendingData.GetRange(0, server.packagesize).ToArray();
+                            server.pendingData.RemoveRange(0, server.packagesize);
+                            // 把数据转换成包然后再储存包列表
+                            lock (_server._packages)
+                            {
+                                if (server.LastPackage == null)
+                                {
+                                    server.LastPackage = new Package();
+                                    server.LastPackage.packageHeader = new PackageHeader();
+                                    server.LastPackage.packageHeader.DeCode(bp);
+                                    server.packagesize = server.LastPackage.packageHeader.PackageSize;
+                                }
+                                else
+                                {
+                                    server.LastPackage.packageData = new PackageData();
+                                    server.LastPackage.packageData.DeCode(bp);
+                                    Package package = new Package();
+                                    package.packageHeader = server.LastPackage.packageHeader;
+                                    package.packageData = server.LastPackage.packageData;
+                                    _server._packages.Add(package);
+                                    server.packagesize = new PackageHeader().GetSize();
+                                    server.LastPackage = null;
+                                }
+                            }
+                        }
+                        // 异步接收服务端数据
+                        server.client.GetStream().BeginRead(
+                            server.buffer,
+                            0,
+                            server.client.ReceiveBufferSize,
+                            HandleServerDataReceived,
+                            server);
                     }
+
                 }
-                // 异步接收服务端数据
-                server.client.GetStream().BeginRead(
-                    server.buffer,
-                    0,
-                    server.client.ReceiveBufferSize,
-                    HandleServerDataReceived,
-                    server);
+                catch(Exception e) {
+                    Log.Information(e.Message);
+                }
             }
         }
 
         //发送自己的当前的状态包给服务端
         //每一帧发送一次心跳包
-        public void SendStatus()
+        public void SendPackage(Package p)
         {
             try
             {
                 if (_connected)
                 {
-                    //发送状态包
-                    Package p = new Package();
-                    p.msg = "hello";
-                    // 发送包到服务端
                     byte[] bp;
-                    CommonLib.Serialize(p, out bp);
-
+                    //发送hello包
+                    p.packageData.GUID = SettingsManager.UserId;
+                    bp = CommonLib.Serialize(p);
                     lock (_server.client)
                     {
-                        _server.client.GetStream().Write(bp, 0, _packageSize);
+                        _server.client.GetStream().Write(bp, 0, bp.Length);
                         _server.client.GetStream().Flush();
                     }
                 }
@@ -145,16 +165,16 @@ namespace Game.NetWork
         // 获取包
         public bool NextPackage(out Package p)
         {
-            lock (_packages)
+            lock (_server._packages)
             {
-                if (_packages.Count == 0)
+                if (_server._packages.Count == 0)
                 {
                     p = new Package();
                     return false;
                 }
 
-                p = _packages[0];
-                _packages.RemoveAt(0);
+                p = _server._packages[0];
+                _server._packages.RemoveAt(0);
             }
 
             return true;

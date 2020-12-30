@@ -49,8 +49,11 @@ namespace Game
 				if (item != null && m_worldsListWidget.SelectedItem == item)
 				{
 					AlertDialog alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", () => { DialogsManager.HideAllDialogs(); Play(item); }, () => {
-						CommonLib.NetWorkClient.ConnectServer("127.0.0.1",8080);
-						if (CommonLib.NetWorkClient._connected) Play(item);
+						CommonLib.NetWorkClient.ConnectServer(CommonLib.IP,8080);
+						if (CommonLib.NetWorkClient._connected)
+						{
+							Play(item);
+						}
 						else
 						{
 							throw new Exception("连接服务器失败");
@@ -117,7 +120,6 @@ namespace Game
 					if (CommonLib.NetWorkServer.isServer)
 					{
 						Play(m_worldsListWidget.SelectedItem);
-						CommonLib.NetWorkClient.SendStatus();
 					}
 					else
 					{

@@ -4,9 +4,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+
 using System.Threading;
 using TemplatesDatabase;
-
+using Game.NetWork;
 namespace Game
 {
 	public class SubsystemPlayers : Subsystem, IUpdateable
@@ -97,9 +98,29 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (m_playersData.Count == 0)
-			{
-				ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, base.Project);
+
+			if (CommonLib.NetWorkClient._connected)
+			{//客户端处理服务器发过来的包
+				CommonLib.NetWorkClient.NextPackage(out Package p);
+			}
+			else if (CommonLib.NetWorkServer.isServer)
+			{//服务端处理客户端发过来的包
+				while (CommonLib.NetWorkServer.NextPackage(out Package p, out Client con)) {
+					if (p.packageData.flag == CommonLib.PackageFlag.Hello)
+					{ //发送ProjectXML
+						Package package1 = new Package();
+						package1.packageData.flag = CommonLib.PackageFlag.Hello;
+						package1.packageData.msg = CommonLib.GetNowProject(Project);
+						CommonLib.NetWorkServer.SendPackage(package1, con);
+					}
+				}
+			}
+			else {
+				if (m_playersData.Count == 0)
+				{
+					ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, base.Project);
+				}
+
 			}
 			foreach (PlayerData playersDatum in m_playersData)
 			{
