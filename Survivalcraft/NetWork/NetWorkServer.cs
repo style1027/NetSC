@@ -13,18 +13,23 @@ namespace Game.NetWork
         public bool isServer;
         public List<Client> _clients = new List<Client>();//客户列表
         public static Object syncInstanceObj = new Object();
+        public static Action<string> ClientRemoved;
         public NetWorkServer() {
         }
         // 加入客户
         private void AddClient(Client c)
         {
             _clients.Add(c);
+            Log.Information("客户端 " + c.client.Client.RemoteEndPoint.ToString() + " 已加入连接");
         }
 
         // 删除客户
         private void RemoveClient(Client c)
         {
-            c.client.Client.Disconnect(false);
+            ClientRemoved?.Invoke(c.GUID);
+            c.client.Client.Close();
+            _clients.Remove(c);
+            Log.Information(c.GUID + "连接断开");
         }
 
 
@@ -72,41 +77,46 @@ namespace Game.NetWork
         {
             if (isServer)
             {
-                TcpClient tcpClient = tcpListener.EndAcceptTcpClient(iar);
-                Client client = new Client();
-                client.client = tcpClient;
-                client.buffer = new byte[tcpClient.ReceiveBufferSize];
-                client._packages = new List<Package>();
-                client.pendingData = new List<byte>();
+                try {
+                    TcpClient tcpClient = tcpListener.EndAcceptTcpClient(iar);
+                    Client client = new Client();
+                    client.client = tcpClient;
+                    client.buffer = new byte[tcpClient.ReceiveBufferSize];
+                    client._packages = new List<Package>();
+                    client.pendingData = new List<byte>();
+                    client.ID = new Game.Random().Int(1, 9999);
+                    // 把客户加入到客户列表
+                    lock (_clients)
+                    {
+                        AddClient(client);
+                    }
 
-                // 把客户加入到客户列表
-                lock (_clients)
-                {
-                    AddClient(client);
-                    Log.Information("客户端 "+client.client.Client.RemoteEndPoint.ToString()+" 已加入连接");
+                    // 开始异步接收从客户端收到的数据
+                    tcpClient.GetStream().BeginRead(
+                            client.buffer,
+                            0,
+                            client.buffer.Length,
+                            HandleClientDataReceived,
+                            client);
+
+                    // 开始异步接收连接
+                    tcpListener.BeginAcceptSocket(HandleAccepted, tcpListener);
+
                 }
-
-                // 开始异步接收从客户端收到的数据
-                tcpClient.GetStream().BeginRead(
-                        client.buffer,
-                        0,
-                        client.buffer.Length,
-                        HandleClientDataReceived,
-                        client);
-
-                // 开始异步接收连接
-                tcpListener.BeginAcceptSocket(HandleAccepted, tcpListener);
+                catch { 
+                
+                }
             }
         }
         //收到来自客户端的数据
         private void HandleClientDataReceived(IAsyncResult iar)
         {
+            Client client = (Client)iar.AsyncState;
             try
             {
                 lock (syncInstanceObj) {
                     if (isServer)
                     {
-                        Client client = (Client)iar.AsyncState;
                         int bytesRead = 0;
                         try {
                             NetworkStream ns = client.client.GetStream();
@@ -118,8 +128,7 @@ namespace Game.NetWork
                         {
                             lock (_clients)
                             {
-                                _clients.Remove(client);
-                                Log.Information(client.client.Client.RemoteEndPoint.ToString()+"连接断开");
+                                RemoveClient(client);
                             }
                             return;
                         }
@@ -144,6 +153,7 @@ namespace Game.NetWork
                                 {
                                     foreach (Client c in _clients)
                                     {
+                                        if (c.ID == client.ID) continue;
                                         c.client.GetStream().Write(bp, 0, client.packagesize);
                                         c.client.GetStream().Flush();
                                     }
@@ -159,19 +169,19 @@ namespace Game.NetWork
                                 package.packageData = client.LastPackage.packageData;
                                 client._packages.Add(package);
                                 client.LastPackage = null;
-                                // 把数据包分发给所有客户
                                 lock (_clients)
                                 {
                                     foreach (Client c in _clients)
                                     {
+                                        if (c.ID == client.ID) continue;
                                         c.client.GetStream().Write(bp, 0, client.packagesize);
                                         c.client.GetStream().Flush();
                                     }
                                 }
+                                // 把数据包分发给所有客户
                                 client.packagesize = new PackageHeader().GetSize();
                             }
                         }
-
                         // 开始异步接收从客户端收到的数据
                         client.client.GetStream().BeginRead(
                                 client.buffer,
@@ -185,7 +195,7 @@ namespace Game.NetWork
             }
             catch (Exception e)
             {
-                
+                RemoveClient(client);
                 Log.Information(e.Message);
             }
         }
@@ -200,24 +210,62 @@ namespace Game.NetWork
             client = new Client();
             return false;
         }
+        public bool GetClientByID(int id, out Client client)
+        {
+            foreach (Client s in _clients)
+            {
+                if (s.ID == id)
+                {
+                    client = s;
+                    return true;
+                }
+            }
+            client = new Client();
+            return false;
+        }
         public void SendPackage(Package p,Client client)
         {
-            try
+            p.packageData.GUID = SettingsManager.UserId;
+            byte[] bp;
+            //发送hello包
+            bp = CommonLib.Serialize(p);
+            lock (_clients)
             {
-                byte[] bp;
-                //发送hello包
-                bp = CommonLib.Serialize(p);
-                lock (_clients)
+                try
                 {
                     client.client.GetStream().Write(bp, 0, bp.Length);
                     client.client.GetStream().Flush();
                 }
+                catch (Exception e)
+                {
+                    RemoveClient(client);
+                    Log.Information(e.Message);
+                }
             }
-            catch (Exception e)
+        }
+        public void SendPackage(Package p)
+        {
+            p.packageData.GUID = SettingsManager.UserId;
+            byte[] bp;
+            //发送hello包
+            bp = CommonLib.Serialize(p);
+            lock (_clients)
             {
-                Log.Information(e.Message);
-                // 断开服务端
-                client.client.Dispose();
+                foreach (Client client in _clients)
+                {
+                    if (!client.isReady) continue;
+                    try
+                    {
+                        client.client.GetStream().Write(bp, 0, bp.Length);
+                        client.client.GetStream().Flush();
+                    }
+                    catch (Exception e)
+                    {
+                        RemoveClient(client);
+                        Log.Information(e.Message);
+                    }
+
+                }
             }
         }
 

@@ -5,7 +5,7 @@ namespace Engine.Input
 {
 	public static class Touch
 	{
-		private static List<TouchLocation> m_touchLocations = new List<TouchLocation>();
+		public static List<TouchLocation> m_touchLocations = new List<TouchLocation>();
 
 		public static ReadOnlyList<TouchLocation> TouchLocations => new ReadOnlyList<TouchLocation>(m_touchLocations);
 

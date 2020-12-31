@@ -42,6 +42,7 @@ namespace Game.NetWork
         public int playerID = 0;
         public Vector3 vector3;
         public string msg;
+        public byte[] data;
         public string GUID;
         public CommonLib.PackageFlag flag = 0;//操作标识
         public void Serialize(ref BinaryWriter binaryWriter,out long Size)
@@ -60,14 +61,22 @@ namespace Game.NetWork
         public virtual void Write(ref BinaryWriter binaryWriter)
         {
             binaryWriter.Write((int)flag);
-            if (GUID != null) binaryWriter.Write(GUID);
-            else binaryWriter.Write("");
+            binaryWriter.Write(GUID);
             binaryWriter.Write(playerID);
             binaryWriter.Write(vector3.X);
             binaryWriter.Write(vector3.Y);
             binaryWriter.Write(vector3.Z);
             if(msg!=null)binaryWriter.Write(msg);
             binaryWriter.Write("");
+            if (data != null)
+            {
+                binaryWriter.Write(data.Length);
+                binaryWriter.Write(data);
+            }
+            else
+            {
+                binaryWriter.Write(0);
+            }
         }
         public virtual void Read(ref BinaryReader binaryReader)
         {
@@ -78,6 +87,8 @@ namespace Game.NetWork
             vector3.Y = binaryReader.ReadSingle();
             vector3.Z = binaryReader.ReadSingle();
             msg = binaryReader.ReadString();
+            int len = binaryReader.ReadInt32();
+            data = binaryReader.ReadBytes(len);
         }
     }
 

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using TemplatesDatabase;
 using XmlUtilities;
-
+using Game.NetWork;
 namespace Game
 {
 	public static class GameManager
@@ -15,13 +15,9 @@ namespace Game
 		public static WorldInfo m_worldInfo;
 
 		public static Project m_project;
-
 		public static SubsystemUpdate m_subsystemUpdate;
-
 		public static ManualResetEvent m_saveCompleted = new ManualResetEvent(initialState: true);
-
 		public static Project Project => m_project;
-
 		public static WorldInfo WorldInfo => m_worldInfo;
 
 		public static void LoadProject(WorldInfo worldInfo, ContainerWidget gamesWidget)
@@ -40,7 +36,7 @@ namespace Game
 				valuesDictionary3.SetValue("GamesWidget", gamesWidget);
 				XElement projectNode = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
 				ProjectData projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
-				m_project = new Project(DatabaseManager.GameDatabase, projectData);
+				m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 				m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
 			}
 			m_worldInfo = worldInfo;
@@ -60,7 +56,7 @@ namespace Game
 			valuesDictionary3.SetValue("GamesWidget", gameWidget);
 			XElement projectNode = XmlUtils.LoadXmlFromString(xml, throwOnError: true);
 			ProjectData projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
-			m_project = new Project(DatabaseManager.GameDatabase, projectData);
+			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
 			Log.Information("loaded net project");
 			GC.Collect();
@@ -68,7 +64,7 @@ namespace Game
 
 		public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
 		{
-			if (m_project != null)
+			if (m_project != null&&!CommonLib.NetWorkClient._connected)
 			{
 				double realTime = Time.RealTime;
 				ProjectData projectData = m_project.Save();
@@ -118,9 +114,31 @@ namespace Game
 
 		public static void UpdateProject()
 		{
-			if (m_project != null)
+			if (CommonLib.NetWorkClient._connected)
 			{
-				m_subsystemUpdate.Update();
+				if (ProjectNet.readyToLoad)
+				{
+					m_subsystemUpdate.Update();
+				}
+				else if (m_project != null)
+				{
+					m_project.Update();
+				}
+			}
+			else if (CommonLib.NetWorkServer.isServer) {
+				if (m_project != null)
+				{
+					m_project.Update();
+					m_subsystemUpdate.Update();
+				}
+			}
+			else
+			{
+				if (m_project != null)
+				{
+					m_subsystemUpdate.Update();
+				}
+
 			}
 		}
 

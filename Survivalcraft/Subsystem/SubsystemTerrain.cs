@@ -3,7 +3,8 @@ using GameEntitySystem;
 using System;
 using System.Collections.Generic;
 using TemplatesDatabase;
-
+using Game.NetWork;
+using System.IO;
 namespace Game
 {
 	public class SubsystemTerrain : Subsystem, IDrawable, IUpdateable
@@ -392,10 +393,17 @@ namespace Game
 			SubsystemAnimatedTextures = base.Project.FindSubsystem<SubsystemAnimatedTextures>(throwOnError: true);
 			SubsystemFurnitureBlockBehavior = base.Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true);
 			SubsystemPalette = base.Project.FindSubsystem<SubsystemPalette>(throwOnError: true);
-			Terrain = new Terrain();
-			TerrainRenderer = new TerrainRenderer(this);
-			TerrainUpdater = new TerrainUpdater(this);
-			TerrainSerializer = new TerrainSerializer22(Terrain, SubsystemGameInfo.DirectoryName);
+			if (!CommonLib.NetWorkClient._connected)
+			{
+				Terrain = new Terrain();
+				TerrainRenderer = new TerrainRenderer(this);
+				TerrainUpdater = new TerrainUpdater(this);
+				TerrainSerializer = new TerrainSerializer22(Terrain, SubsystemGameInfo.DirectoryName);
+			}
+			else {
+				TerrainRenderer = new TerrainRenderer(this);
+				TerrainUpdater = new TerrainUpdater(this);
+			}
 			BlockGeometryGenerator = new BlockGeometryGenerator(Terrain, this, base.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true), SubsystemFurnitureBlockBehavior, base.Project.FindSubsystem<SubsystemMetersBlockBehavior>(throwOnError: true), SubsystemPalette);
 			if (string.CompareOrdinal(SubsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.1") <= 0)
 			{
@@ -442,9 +450,9 @@ namespace Game
 
 		public override void Dispose()
 		{
-			TerrainRenderer.Dispose();
-			TerrainUpdater.Dispose();
-			TerrainSerializer.Dispose();
+			if(TerrainRenderer!=null)TerrainRenderer.Dispose();
+			if(TerrainUpdater!=null)TerrainUpdater.Dispose();
+			if(TerrainSerializer!=null)TerrainSerializer.Dispose();
 			Terrain.Dispose();
 		}
 	}

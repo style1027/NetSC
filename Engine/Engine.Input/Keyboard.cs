@@ -18,7 +18,7 @@ namespace Engine.Input
 
 		private static Key? m_lastKey;
 
-		private static char? m_lastChar;
+		public static char? m_lastChar;
 
 		public static Key? LastKey => m_lastKey;
 

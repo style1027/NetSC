@@ -389,6 +389,8 @@
     <Compile Include="NetWork\NetWorkClient.cs" />
     <Compile Include="NetWork\NetWorkServer.cs" />
     <Compile Include="NetWork\Package.cs" />
+    <Compile Include="NetWork\Project\ProjectNet.cs" />
+    <Compile Include="NetWork\TerrainSerializerNet.cs" />
     <Compile Include="Screen\BestiaryDescriptionScreen.cs" />
     <Compile Include="Screen\BestiaryScreen.cs" />
     <Compile Include="Screen\CommunityContentScreen.cs" />
@@ -1055,7 +1057,9 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Folder Include="NetWork\Subsystem\" />
+  </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
       <Visible>False</Visible>

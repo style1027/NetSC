@@ -38,8 +38,8 @@ namespace GameEntitySystem
 
 		public virtual void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
-		}
 
+		}
 		public virtual void Dispose()
 		{
 		}

@@ -21,6 +21,11 @@ namespace Game
 				{
 					if (string.IsNullOrEmpty(m_worldSnapshotName))
 					{
+						if (CommonLib.NetWorkClient._connected) {
+							Package package = new Package();
+							package.packageData.flag = CommonLib.PackageFlag.Hello;
+							CommonLib.NetWorkClient.SendPackage(package);
+						}
 						m_stateMachine.TransitionTo("Loading");
 					}
 					else
@@ -33,9 +38,6 @@ namespace Game
 			{
 				if (CommonLib.NetWorkClient._connected)
 				{
-					Package package = new Package();
-					package.packageData.flag = CommonLib.PackageFlag.Hello;
-					CommonLib.NetWorkClient.SendPackage(package);
 				}
 				else {
 					ContainerWidget gamesWidget = ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget");
@@ -59,6 +61,7 @@ namespace Game
 				{
 					string d = p.packageData.msg;
 					GameManager.LoadNetProject(d, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+					ScreensManager.SwitchScreen("Game");
 				}
 			}
 

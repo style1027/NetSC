@@ -481,6 +481,7 @@ namespace Game
 			HorizontalCreativeFlight = true;
 			TerrainMipmapsEnabled = true;
 			LoadSettings();
+			if (string.IsNullOrEmpty(UserId)) UserId = Guid.NewGuid().ToString();
 			VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");
 			_ = 0;
 			if (VersionsManager.CompareVersions(LastLaunchedVersion, "2.1") < 0)

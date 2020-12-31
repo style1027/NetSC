@@ -73,7 +73,7 @@ namespace Game
 				{
 					foreach (GameWidget gameWidget in SubsystemGameWidgets.GameWidgets)
 					{
-						if (gameWidget.PlayerData == this)
+						if (gameWidget.PlayerData.PlayerGUID == SettingsManager.UserId)
 						{
 							m_gameWidget = gameWidget;
 							break;

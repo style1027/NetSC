@@ -2,7 +2,7 @@ using Engine;
 using Engine.Input;
 using GameEntitySystem;
 using TemplatesDatabase;
-
+using Game.NetWork;
 namespace Game
 {
 	public class ComponentInput : Component, IUpdateable
@@ -77,19 +77,12 @@ namespace Game
 			}
 			return null;
 		}
-
-		public void Update(float dt)
-		{
-			m_playerInput = default(PlayerInput);
-			UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
-			UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
-			UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
-			UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
-			if (m_playerInput.Jump)
+		public void HandleNetInput(PlayerInput playerInput) {
+			if (playerInput.Jump)
 			{
 				if (Time.RealTime - m_lastJumpTime < 0.3)
 				{
-					m_playerInput.ToggleCreativeFly = true;
+					playerInput.ToggleCreativeFly = true;
 					m_lastJumpTime = 0.0;
 				}
 				else
@@ -97,45 +90,70 @@ namespace Game
 					m_lastJumpTime = Time.RealTime;
 				}
 			}
-			m_playerInput.CameraMove = m_playerInput.Move;
-			m_playerInput.CameraSneakMove = m_playerInput.SneakMove;
-			m_playerInput.CameraLook = m_playerInput.Look;
+			playerInput.CameraMove = playerInput.Move;
+			playerInput.CameraSneakMove = playerInput.SneakMove;
+			playerInput.CameraLook = playerInput.Look;
 			if (!Window.IsActive || !m_componentPlayer.PlayerData.IsReadyForPlaying)
 			{
-				m_playerInput = default(PlayerInput);
+				playerInput = default(PlayerInput);
 			}
 			else if (m_componentPlayer.ComponentHealth.Health <= 0f || m_componentPlayer.ComponentSleep.SleepFactor > 0f || !m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled)
 			{
-				m_playerInput = new PlayerInput
+				playerInput = new PlayerInput
 				{
-					CameraMove = m_playerInput.CameraMove,
-					CameraSneakMove = m_playerInput.CameraSneakMove,
-					CameraLook = m_playerInput.CameraLook,
-					TimeOfDay = m_playerInput.TimeOfDay,
-					TakeScreenshot = m_playerInput.TakeScreenshot,
-					KeyboardHelp = m_playerInput.KeyboardHelp
+					CameraMove = playerInput.CameraMove,
+					CameraSneakMove = playerInput.CameraSneakMove,
+					CameraLook = playerInput.CameraLook,
+					TimeOfDay = playerInput.TimeOfDay,
+					TakeScreenshot = playerInput.TakeScreenshot,
+					KeyboardHelp = playerInput.KeyboardHelp
 				};
 			}
 			else if (m_componentPlayer.GameWidget.ActiveCamera.UsesMovementControls)
 			{
-				m_playerInput.Move = Vector3.Zero;
-				m_playerInput.SneakMove = Vector3.Zero;
-				m_playerInput.Look = Vector2.Zero;
-				m_playerInput.Jump = false;
-				m_playerInput.ToggleSneak = false;
-				m_playerInput.ToggleCreativeFly = false;
+				playerInput.Move = Vector3.Zero;
+				playerInput.SneakMove = Vector3.Zero;
+				playerInput.Look = Vector2.Zero;
+				playerInput.Jump = false;
+				playerInput.ToggleSneak = false;
+				playerInput.ToggleCreativeFly = false;
 			}
-			if (m_playerInput.Move.LengthSquared() > 1f)
+			if (playerInput.Move.LengthSquared() > 1f)
 			{
-				m_playerInput.Move = Vector3.Normalize(m_playerInput.Move);
+				playerInput.Move = Vector3.Normalize(playerInput.Move);
 			}
-			if (m_playerInput.SneakMove.LengthSquared() > 1f)
+			if (playerInput.SneakMove.LengthSquared() > 1f)
 			{
-				m_playerInput.SneakMove = Vector3.Normalize(m_playerInput.SneakMove);
+				playerInput.SneakMove = Vector3.Normalize(playerInput.SneakMove);
 			}
 			if (SplitSourceInventory != null && SplitSourceInventory.GetSlotCount(SplitSourceSlotIndex) == 0)
 			{
 				SetSplitSourceInventoryAndSlot(null, -1);
+			}
+		}
+		public void Update(float dt)
+		{
+			m_playerInput = default(PlayerInput);
+			UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
+			UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
+			UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
+			UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
+			if (m_componentPlayer.PlayerData.PlayerGUID == SettingsManager.UserId)
+			{
+				//发送输入操作包
+				if (CommonLib.NetWorkClient._connected && CommonLib.ReadyToPlay)
+				{
+					Package package = new Package();
+					package.packageData.flag = CommonLib.PackageFlag.PlayerInput;
+					package.packageData.data = CommonLib.SerializePlayerInput(m_playerInput);
+					CommonLib.NetWorkClient.SendPackage(package);
+				}else if (CommonLib.NetWorkServer.isServer) {
+					Package package = new Package();
+					package.packageData.flag = CommonLib.PackageFlag.PlayerInput;
+					package.packageData.data = CommonLib.SerializePlayerInput(m_playerInput);
+					CommonLib.NetWorkServer.SendPackage(package);
+				}
+				HandleNetInput(m_playerInput);
 			}
 		}
 

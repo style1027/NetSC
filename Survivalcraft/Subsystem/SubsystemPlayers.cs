@@ -13,7 +13,6 @@ namespace Game
 	public class SubsystemPlayers : Subsystem, IUpdateable
 	{
 		public SubsystemTime m_subsystemTime;
-
 		public List<PlayerData> m_playersData = new List<PlayerData>();
 
 		public List<ComponentPlayer> m_componentPlayers = new List<ComponentPlayer>();
@@ -76,6 +75,7 @@ namespace Game
 			{
 				throw new InvalidOperationException("Player already added.");
 			}
+			if (m_playersData.Count == 0) playerData.PlayerGUID = SettingsManager.UserId;
 			m_playersData.Add(playerData);
 			playerData.PlayerIndex = m_nextPlayerIndex++;
 			this.PlayerAdded?.Invoke(playerData);
@@ -99,35 +99,16 @@ namespace Game
 		public void Update(float dt)
 		{
 
-			if (CommonLib.NetWorkClient._connected)
-			{//客户端处理服务器发过来的包
-				CommonLib.NetWorkClient.NextPackage(out Package p);
+			if (m_playersData.Count == 0)
+			{
+				ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, base.Project);
 			}
-			else if (CommonLib.NetWorkServer.isServer)
-			{//服务端处理客户端发过来的包
-				while (CommonLib.NetWorkServer.NextPackage(out Package p, out Client con)) {
-					if (p.packageData.flag == CommonLib.PackageFlag.Hello)
-					{ //发送ProjectXML
-						Package package1 = new Package();
-						package1.packageData.flag = CommonLib.PackageFlag.Hello;
-						package1.packageData.msg = CommonLib.GetNowProject(Project);
-						CommonLib.NetWorkServer.SendPackage(package1, con);
-					}
-				}
-			}
-			else {
-				if (m_playersData.Count == 0)
-				{
-					ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, base.Project);
-				}
 
-			}
 			foreach (PlayerData playersDatum in m_playersData)
 			{
 				playersDatum.Update();
 			}
 		}
-
 		public override void Dispose()
 		{
 			foreach (PlayerData playersDatum in m_playersData)

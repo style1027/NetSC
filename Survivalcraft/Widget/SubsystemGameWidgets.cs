@@ -101,11 +101,9 @@ namespace Game
 			{
 				throw new InvalidOperationException("Too many GameWidgets.");
 			}
-			GameWidget gameWidget = new GameWidget(playerData,playerData.PlayerIndex);
+			GameWidget gameWidget = new GameWidget(playerData, playerData.PlayerIndex);
 			m_gameWidgets.Add(gameWidget);
 			GamesWidget.Children.Add(gameWidget);
-
-
 		}
 
 		public void RemoveGameWidget(GameWidget gameWidget)
