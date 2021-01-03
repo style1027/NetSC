@@ -26,6 +26,7 @@ namespace Game
 			public float Duration;
 		}
 		public static string fName = "ComponentGui";
+
 		public SubsystemGameInfo m_subsystemGameInfo;
 
 		public SubsystemAudio m_subsystemAudio;
@@ -247,12 +248,12 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
-			m_subsystemTimeOfDay = base.Project.FindSubsystem<SubsystemTimeOfDay>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemBlockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
-			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			m_subsystemTimeOfDay = Project.FindSubsystem<SubsystemTimeOfDay>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemBlockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
+			m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
 			ContainerWidget guiWidget = m_componentPlayer.GuiWidget;
 			m_backButtonWidget = guiWidget.Children.Find<ButtonWidget>("BackButton");
 			m_inventoryButtonWidget = guiWidget.Children.Find<ButtonWidget>("InventoryButton");

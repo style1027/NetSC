@@ -44,9 +44,10 @@ namespace Game
 			AnalyticsManager.LogEvent("[GameManager] Loaded world", new AnalyticsParameter("GameMode", worldInfo.WorldSettings.GameMode.ToString()), new AnalyticsParameter("EnvironmentBehaviorMode", worldInfo.WorldSettings.EnvironmentBehaviorMode.ToString()), new AnalyticsParameter("TerrainGenerationMode", worldInfo.WorldSettings.TerrainGenerationMode.ToString()), new AnalyticsParameter("WorldDirectory", worldInfo.DirectoryName), new AnalyticsParameter("WorldName", worldInfo.WorldSettings.Name), new AnalyticsParameter("WorldSeedString", worldInfo.WorldSettings.Seed), new AnalyticsParameter("VisibilityRange", SettingsManager.VisibilityRange.ToString()), new AnalyticsParameter("Resolution", SettingsManager.ResolutionMode.ToString()));
 			GC.Collect();
 		}
-		public static void LoadNetProject(string xml, ContainerWidget gameWidget)
+		public static void LoadNetProject(byte[] data, ContainerWidget gameWidget)
 		{
 			DisposeProject();
+			MemoryStream memoryStream = new MemoryStream(data);
 			ValuesDictionary valuesDictionary = new ValuesDictionary();
 			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("GameInfo", valuesDictionary2);
@@ -54,7 +55,7 @@ namespace Game
 			ValuesDictionary valuesDictionary3 = new ValuesDictionary();
 			valuesDictionary.SetValue("Views", valuesDictionary3);
 			valuesDictionary3.SetValue("GamesWidget", gameWidget);
-			XElement projectNode = XmlUtils.LoadXmlFromString(xml, throwOnError: true);
+			XElement projectNode = XmlUtils.LoadXmlFromStream(memoryStream,System.Text.Encoding.UTF8,throwOnError: true);
 			ProjectData projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
 			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);

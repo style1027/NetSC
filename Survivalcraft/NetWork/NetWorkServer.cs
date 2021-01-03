@@ -26,10 +26,11 @@ namespace Game.NetWork
         // 删除客户
         private void RemoveClient(Client c)
         {
-            ClientRemoved?.Invoke(c.GUID);
-            c.client.Client.Close();
-            _clients.Remove(c);
-            Log.Information(c.GUID + "连接断开");
+            if (_clients.Contains(c)) {
+                _clients.Remove(c);
+                ClientRemoved?.Invoke(c.GUID);
+                Log.Information(c.GUID + "连接断开");
+            }
         }
 
 
@@ -41,6 +42,7 @@ namespace Game.NetWork
                 tcpListener.Start();
                 tcpListener.BeginAcceptSocket(HandleAccepted, tcpListener);//绑定监听
                 isServer = true;
+                Log.Information("开启服务器成功");
             }
             catch (Exception e)
             {
@@ -223,9 +225,9 @@ namespace Game.NetWork
             client = new Client();
             return false;
         }
-        public void SendPackage(Package p,Client client)
+        public void SendPackage(Package p,Client client,bool isServer=false)
         {
-            p.packageData.GUID = SettingsManager.UserId;
+            if(isServer||string.IsNullOrEmpty(p.packageData.GUID))p.Guid = SettingsManager.UserId;
             byte[] bp;
             //发送hello包
             bp = CommonLib.Serialize(p);
@@ -245,7 +247,7 @@ namespace Game.NetWork
         }
         public void SendPackage(Package p)
         {
-            p.packageData.GUID = SettingsManager.UserId;
+            p.Guid = SettingsManager.UserId;
             byte[] bp;
             //发送hello包
             bp = CommonLib.Serialize(p);

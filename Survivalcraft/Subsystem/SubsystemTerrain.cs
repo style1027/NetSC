@@ -453,7 +453,7 @@ namespace Game
 			if(TerrainRenderer!=null)TerrainRenderer.Dispose();
 			if(TerrainUpdater!=null)TerrainUpdater.Dispose();
 			if(TerrainSerializer!=null)TerrainSerializer.Dispose();
-			Terrain.Dispose();
+			if(Terrain!=null)Terrain.Dispose();
 		}
 	}
 }

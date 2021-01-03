@@ -102,7 +102,6 @@ namespace Game.NetWork
                                 if (server.LastPackage == null)
                                 {
                                     server.LastPackage = new Package();
-                                    server.LastPackage.packageHeader = new PackageHeader();
                                     server.LastPackage.packageHeader.DeCode(bp);
                                     server.packagesize = server.LastPackage.packageHeader.PackageSize;
                                 }

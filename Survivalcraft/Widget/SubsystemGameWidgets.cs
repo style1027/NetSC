@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -92,15 +93,6 @@ namespace Game
 
 		public void AddGameWidgetForPlayer(PlayerData playerData)
 		{
-			int index = 0;
-			while (index < 4 && m_gameWidgets.FirstOrDefault((GameWidget v) => v.GameWidgetIndex == index) != null)
-			{
-				int num = ++index;
-			}
-			if (index >= 4)
-			{
-				throw new InvalidOperationException("Too many GameWidgets.");
-			}
 			GameWidget gameWidget = new GameWidget(playerData, playerData.PlayerIndex);
 			m_gameWidgets.Add(gameWidget);
 			GamesWidget.Children.Add(gameWidget);

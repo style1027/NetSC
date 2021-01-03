@@ -7,44 +7,49 @@ namespace Game.NetWork
     public class Package {
         public PackageHeader packageHeader=new PackageHeader();
         public PackageData packageData=new PackageData();
+        public string Guid { get { return packageData.GUID; }set { packageData.GUID = value; } }
+        public byte[] Data { get { return packageData.data; } set { packageData.data = value; } }
+        public Package() {
+            packageHeader.Flag = default;
+
+        }
+        public Package(CommonLib.PackageFlag flag) {
+            packageHeader.Flag = flag;
+        }
+        public bool MatchFlag(CommonLib.PackageFlag flag) {
+            if (flag == packageHeader.Flag) return true;
+            return false;
+        }
     }
     public class PackageHeader {//数据包头部
-        public int id=12;//标识
+        public CommonLib.PackageFlag Flag;//标识
         public int PackageSize = 0;//数据包的大小
         public void Serialize(ref BinaryWriter binaryWriter,out long sizepos)
         {
-            binaryWriter.Write(id);
+            binaryWriter.Write((int)Flag);
             sizepos = binaryWriter.BaseStream.Position;
             binaryWriter.Write(PackageSize);//数据包大小
         }
         public int GetSize() {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(id);
+            binaryWriter.Write(0);
             binaryWriter.Write(PackageSize);
             return (int)memoryStream.Length;
         }
         public void DeCode(byte[] bp) {
             MemoryStream memoryStream = new MemoryStream(bp);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            id = binaryReader.ReadInt32();
-            PackageSize = binaryReader.ReadInt32();
-        }
-        public void DeSerialize(ref BinaryReader binaryReader)
-        {
-            id = binaryReader.ReadInt32();
+            Flag = (CommonLib.PackageFlag)binaryReader.ReadInt32();
             PackageSize = binaryReader.ReadInt32();
         }
     }
     public class PackageData//数据包内容
     {
-        //玩家ID
-        public int playerID = 0;
         public Vector3 vector3;
-        public string msg;
         public byte[] data;
+        //玩家ID
         public string GUID;
-        public CommonLib.PackageFlag flag = 0;//操作标识
         public void Serialize(ref BinaryWriter binaryWriter,out long Size)
         {
             //写其余数据
@@ -60,14 +65,10 @@ namespace Game.NetWork
         }
         public virtual void Write(ref BinaryWriter binaryWriter)
         {
-            binaryWriter.Write((int)flag);
             binaryWriter.Write(GUID);
-            binaryWriter.Write(playerID);
             binaryWriter.Write(vector3.X);
             binaryWriter.Write(vector3.Y);
             binaryWriter.Write(vector3.Z);
-            if(msg!=null)binaryWriter.Write(msg);
-            binaryWriter.Write("");
             if (data != null)
             {
                 binaryWriter.Write(data.Length);
@@ -80,13 +81,10 @@ namespace Game.NetWork
         }
         public virtual void Read(ref BinaryReader binaryReader)
         {
-            flag = (CommonLib.PackageFlag)binaryReader.ReadInt32();
             GUID = binaryReader.ReadString();
-            playerID = binaryReader.ReadInt32();
             vector3.X = binaryReader.ReadSingle();
             vector3.Y = binaryReader.ReadSingle();
             vector3.Z = binaryReader.ReadSingle();
-            msg = binaryReader.ReadString();
             int len = binaryReader.ReadInt32();
             data = binaryReader.ReadBytes(len);
         }

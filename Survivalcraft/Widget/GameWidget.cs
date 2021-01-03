@@ -137,7 +137,7 @@ namespace Game
 
 		public WidgetInputDevice DetermineInputDevices()
 		{
-			if (PlayerData.SubsystemPlayers.PlayersData.Count > 0 && PlayerData == PlayerData.SubsystemPlayers.PlayersData[0])
+			if (PlayerData.SubsystemPlayers.PlayersData.Count > 0 && PlayerData.IsMainPlayer)
 			{
 				WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
 				foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)

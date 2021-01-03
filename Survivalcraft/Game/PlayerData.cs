@@ -41,6 +41,8 @@ namespace Game
 		public SpawnDialog m_spawnDialog;
 
 		public float m_progress;
+
+		public bool IsMainPlayer { get; set; }
 		public int PlayerIndex
 		{
 			get;
@@ -73,10 +75,18 @@ namespace Game
 				{
 					foreach (GameWidget gameWidget in SubsystemGameWidgets.GameWidgets)
 					{
-						if (gameWidget.PlayerData.PlayerGUID == SettingsManager.UserId)
+						if (gameWidget.PlayerData.IsMainPlayer && CommonLib.NetWorkClient._connected)
 						{
 							m_gameWidget = gameWidget;
 							break;
+						}
+						else
+						{
+							if (PlayerIndex == gameWidget.PlayerData.PlayerIndex)
+							{
+								m_gameWidget = gameWidget;
+								break;
+							}
 						}
 					}
 					if (m_gameWidget == null)

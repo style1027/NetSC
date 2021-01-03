@@ -134,26 +134,31 @@ namespace Game
 		public void Update(float dt)
 		{
 			m_playerInput = default(PlayerInput);
-			UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
-			UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
-			UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
-			UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
-			if (m_componentPlayer.PlayerData.PlayerGUID == SettingsManager.UserId)
+			if (m_componentPlayer.PlayerData.IsMainPlayer)
 			{
+				UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
+				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
+				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
+				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
 				//发送输入操作包
-				if (CommonLib.NetWorkClient._connected && CommonLib.ReadyToPlay)
+				if ((CommonLib.NetWorkClient._connected||CommonLib.NetWorkServer.isServer) &&m_componentPlayer.PlayerData.IsMainPlayer)
 				{
-					Package package = new Package();
-					package.packageData.flag = CommonLib.PackageFlag.PlayerInput;
-					package.packageData.data = CommonLib.SerializePlayerInput(m_playerInput);
-					CommonLib.NetWorkClient.SendPackage(package);
+					Package package = new Package(CommonLib.PackageFlag.PlayerInput);
+					package.Data = CommonLib.SerializePlayerInput(m_playerInput);
+					if(CommonLib.NetWorkClient._connected)CommonLib.NetWorkClient.SendPackage(package);
+					if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.SendPackage(package);
 				}else if (CommonLib.NetWorkServer.isServer) {
-					Package package = new Package();
-					package.packageData.flag = CommonLib.PackageFlag.PlayerInput;
-					package.packageData.data = CommonLib.SerializePlayerInput(m_playerInput);
+					Package package = new Package(CommonLib.PackageFlag.PlayerInput);
+					package.Data = CommonLib.SerializePlayerInput(m_playerInput);
 					CommonLib.NetWorkServer.SendPackage(package);
 				}
-				HandleNetInput(m_playerInput);
+			}else if (!(CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer))
+			{
+				UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
+				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
+				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
+				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
+				HandleNetInput(m_playerInput); 
 			}
 		}
 

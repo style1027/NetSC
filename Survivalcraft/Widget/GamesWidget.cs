@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Game.NetWork;
 using System;
 
 namespace Game
@@ -18,6 +19,19 @@ namespace Game
 
 		public override void ArrangeOverride()
 		{
+            if ((CommonLib.NetWorkClient._connected||CommonLib.NetWorkServer.isServer)&&Children.Count>0)
+            {				
+				for (int i=0;i<Children.Count;i++) {
+					GameWidget gameWidget = (GameWidget)Children[i];
+					gameWidget.IsVisible = gameWidget.PlayerData.IsMainPlayer;
+					if (gameWidget.IsVisible)
+					{
+						ContainerWidget.ArrangeChildWidgetInCell(Vector2.Zero, base.ActualSize, gameWidget);
+						gameWidget.LayoutTransform = Matrix.Identity;
+					}
+				}
+				return;
+            }
 			if (Children.Count == 1)
 			{
 				ContainerWidget.ArrangeChildWidgetInCell(Vector2.Zero, base.ActualSize, Children[0]);
@@ -207,10 +221,6 @@ namespace Game
 					ContainerWidget.ArrangeChildWidgetInCell(new Vector2(x35, y36), new Vector2(x35, y36) + new Vector2(x36, y37) / num9, Children[3]);
 					Children[3].LayoutTransform = new Matrix(num9, 0f, 0f, 0f, 0f, num9, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f);
 				}
-			}
-			else if (Children.Count > 4)
-			{
-				throw new InvalidOperationException("Too many GameWidgets.");
 			}
 		}
 

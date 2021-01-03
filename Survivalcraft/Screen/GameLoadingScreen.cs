@@ -22,8 +22,7 @@ namespace Game
 					if (string.IsNullOrEmpty(m_worldSnapshotName))
 					{
 						if (CommonLib.NetWorkClient._connected) {
-							Package package = new Package();
-							package.packageData.flag = CommonLib.PackageFlag.Hello;
+							Package package = new Package(CommonLib.PackageFlag.Hello);
 							CommonLib.NetWorkClient.SendPackage(package);
 						}
 						m_stateMachine.TransitionTo("Loading");
@@ -55,15 +54,18 @@ namespace Game
 
 		public override void Update()
 		{
-			if (CommonLib.NetWorkClient._connected)
-			{
-				while (CommonLib.NetWorkClient.NextPackage(out Package p))
-				{
-					string d = p.packageData.msg;
-					GameManager.LoadNetProject(d, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
-					ScreensManager.SwitchScreen("Game");
+			if (CommonLib.NetWorkClient._connected) {
+				while (CommonLib.NetWorkClient.NextPackage(out Package p)) {
+					if (p.MatchFlag(CommonLib.PackageFlag.Hello))
+					{
+						GameManager.LoadNetProject(p.Data, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+						ScreensManager.SwitchScreen("Game");
+					}
 				}
+
 			}
+
+
 
 			try
 			{

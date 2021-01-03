@@ -67,17 +67,23 @@ namespace Game
 
 		public void AddPlayerData(PlayerData playerData)
 		{
-			if (m_playersData.Count >= 4)
-			{
-				throw new InvalidOperationException("Too many players.");
-			}
 			if (m_playersData.Contains(playerData))
 			{
 				throw new InvalidOperationException("Player already added.");
 			}
-			if (m_playersData.Count == 0) playerData.PlayerGUID = SettingsManager.UserId;
 			m_playersData.Add(playerData);
-			playerData.PlayerIndex = m_nextPlayerIndex++;
+			int num = 0;
+			foreach (PlayerData data in m_playersData) {
+				if (CommonLib.NetWorkClient._connected)
+				{
+					if (data.PlayerGUID == SettingsManager.UserId) data.IsMainPlayer = true;
+                }
+                else if(num==0&&!CommonLib.NetWorkClient._connected)
+				{
+					data.PlayerGUID = SettingsManager.UserId;
+				}
+				data.PlayerIndex = num++;
+			}
 			this.PlayerAdded?.Invoke(playerData);
 		}
 
@@ -90,7 +96,12 @@ namespace Game
 			m_playersData.Remove(playerData);
 			if (playerData.ComponentPlayer != null)
 			{
-				base.Project.RemoveEntity(playerData.ComponentPlayer.Entity, disposeEntity: true);
+				try
+				{
+					Project.RemoveEntity(playerData.ComponentPlayer.Entity, disposeEntity: true);
+
+				}
+				catch { }
 			}
 			this.PlayerRemoved?.Invoke(playerData);
 			playerData.Dispose();
@@ -122,11 +133,18 @@ namespace Game
 			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_nextPlayerIndex = valuesDictionary.GetValue<int>("NextPlayerIndex");
 			GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
+			int num = 0;
 			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Players"))
 			{
-				PlayerData playerData = new PlayerData(base.Project);
+				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
+				if (!CommonLib.NetWorkClient._connected)
+				{
+					if(playerData.PlayerGUID==SettingsManager.UserId)
+					playerData.IsMainPlayer = true;
+				}
+				++num;
 				m_playersData.Add(playerData);
 			}
 		}
