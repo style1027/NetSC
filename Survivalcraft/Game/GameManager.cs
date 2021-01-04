@@ -121,7 +121,7 @@ namespace Game
 				{
 					m_subsystemUpdate.Update();
 				}
-				else if (m_project != null)
+				if (m_project != null)
 				{
 					m_project.Update();
 				}

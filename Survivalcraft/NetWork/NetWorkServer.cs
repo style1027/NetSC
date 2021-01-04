@@ -245,9 +245,15 @@ namespace Game.NetWork
                 }
             }
         }
-        public void SendPackage(Package p)
+        /// <summary>
+        /// 向客户端发送数据包
+        /// </summary>
+        /// <param name="p">数据包</param>
+        /// <param name="isServer">是否为服务器向客户发送数据</param>
+        /// <param name="toSelf">是否向客户本身发送数据</param>
+        public void SendPackage(Package p,bool isServer=true)
         {
-            p.Guid = SettingsManager.UserId;
+            if(isServer)p.Guid = SettingsManager.UserId;
             byte[] bp;
             //发送hello包
             bp = CommonLib.Serialize(p);

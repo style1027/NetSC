@@ -109,7 +109,10 @@ namespace Game
 			get;
 			set;
 		}
-
+		public bool IsOnline {
+			get;
+			set;
+		}
 		public double LastSpawnTime
 		{
 			get;
@@ -429,6 +432,7 @@ namespace Game
 			LastSpawnTime = valuesDictionary.GetValue("LastSpawnTime", 0.0);
 			SpawnsCount = valuesDictionary.GetValue("SpawnsCount", 0);
 			Name = valuesDictionary.GetValue("Name", "Walter");
+			IsOnline = valuesDictionary.GetValue("IsOnline", true);
 			PlayerGUID = valuesDictionary.GetValue("PlayerGUID",SettingsManager.UserId);
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);
@@ -446,6 +450,7 @@ namespace Game
 			valuesDictionary.SetValue("PlayerGUID",PlayerGUID);
 			valuesDictionary.SetValue("PlayerClass", PlayerClass);
 			valuesDictionary.SetValue("Level", Level);
+			valuesDictionary.SetValue("IsOnline",IsOnline);
 			valuesDictionary.SetValue("CharacterSkinName", CharacterSkinName);
 			valuesDictionary.SetValue("InputDevice", InputDevice);
 		}

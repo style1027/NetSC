@@ -56,10 +56,10 @@ namespace Game
 						}
 						else
 						{
-							throw new Exception("连接服务器失败");
+							DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", "确定",()=> { DialogsManager.HideAllDialogs(); },()=> { DialogsManager.HideAllDialogs(); }));
 						}
 					});
-					DialogsManager.ShowDialog(null,alertDialog);
+					DialogsManager.ShowDialog(null, alertDialog);
 				}
 			};
 		}

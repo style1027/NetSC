@@ -87,7 +87,7 @@ namespace GameEntitySystem
 
 		private List<Component> m_components = new List<Component>();
 
-		internal bool m_isAddedToProject;
+		public bool m_isAddedToProject;
 
 		public Project Project => m_project;
 

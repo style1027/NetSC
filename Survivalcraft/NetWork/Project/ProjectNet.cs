@@ -81,21 +81,22 @@ namespace Game.NetWork
 				while (CommonLib.NetWorkClient.NextPackage(out Package p))
 				{
 					//处理包
-
 					if (p.MatchFlag(CommonLib.PackageFlag.SubsystemTerrain))
 					{
 						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
 						subsystemTerrain.Terrain = new Terrain();
-						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain, p.Data);
+						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain);
 						Package package = new Package(CommonLib.PackageFlag.GetPlayer);
 						CommonLib.NetWorkClient.SendPackage(package);
-					} else if (p.MatchFlag(CommonLib.PackageFlag.GetPlayer)){
+					}
+					else if (p.MatchFlag(CommonLib.PackageFlag.GetPlayer))
+					{
 						PlayNet();
-						if (p.packageData.vector3 != Vector3.One) {
+						if (p.packageData.vector3 != Vector3.One)
+						{
 							PlayerData playerData = new PlayerData(this);
 							playerData.SpawnsCount = 1;
 							playerData.PlayerClass = PlayerClass.Male;
-							playerData.Name = "玩家";
 							playerData.PlayerGUID = p.packageData.GUID;
 							if (p.Guid == SettingsManager.UserId) playerData.IsMainPlayer = true;
 							SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
@@ -105,18 +106,32 @@ namespace Game.NetWork
 						}
 						CommonLib.ReadyToPlay = true;
 					}
-					else if (p.MatchFlag( CommonLib.PackageFlag.PlayerInput))
+					else if (p.MatchFlag(CommonLib.PackageFlag.PlayerInput))
 					{
 						//处理接收到的输入操作
 						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
+						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
-							Log.Information("收到服务端消息");
-							Log.Information("send input " + p.packageData.vector3);
-							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data);
+							componentPlayer.ComponentBody.Position = p.packageData.vector3;
+							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer);
 							componentPlayer.ComponentInput.HandleNetInput(playerInput);
 						}
+					}
+					else if (p.MatchFlag(CommonLib.PackageFlag.PlayerDig))
+					{
+						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
+						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
+						{
+							CommonLib.DeSerializeDig(p.Data, componentPlayer.ComponentMiner);
+						}
+					}
+					else if (p.MatchFlag(CommonLib.PackageFlag.LoadChunkBlocks))
+					{//加载chunk数据
+						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
+						SubsystemSky subsystemSky = FindSubsystem<SubsystemSky>();
+						CommonLib.DeSerializeTerrainChunk(p.Data, subsystemTerrain, subsystemSky);
 					}
 				}
 			}
@@ -128,11 +143,13 @@ namespace Game.NetWork
 					if (p.MatchFlag(CommonLib.PackageFlag.Hello))
 					{ //发送ProjectXML
 						Package package1 = new Package(CommonLib.PackageFlag.Hello);
-						package1.Data=System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this));
+						package1.Data = System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this));
 						NetWorkServer.ClientRemoved = (Guid) => {
-							ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.packageData.GUID).FirstOrDefault();
-							if (componentPlayer != null) {
-								subsystemPlayers.RemovePlayerData(componentPlayer.PlayerData);
+							ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == Guid).FirstOrDefault();
+							if (componentPlayer != null)
+							{
+								componentPlayer.PlayerData.IsOnline = false;
+								componentPlayer.ComponentSpawn.Despawn();
 								Log.Information(componentPlayer.DisplayName + "退出游戏");
 							}
 						};
@@ -142,47 +159,67 @@ namespace Game.NetWork
 					{//发送terrainStream
 						Package package1 = new Package(CommonLib.PackageFlag.SubsystemTerrain);
 						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
-						package1.Data = subsystemTerrain.TerrainSerializer.m_buffer;
 						CommonLib.NetWorkServer.SendPackage(package1, con);
 					}
 					else if (p.MatchFlag(CommonLib.PackageFlag.GetPlayer))
 					{//生成玩家数据并发送到客户端
 						Package package1 = new Package(CommonLib.PackageFlag.GetPlayer);
-						PlayerData playerData =null;bool flag = false;
-						foreach (PlayerData playerData1 in subsystemPlayers.PlayersData) {
-							if (playerData1.PlayerGUID == p.Guid) {
+						PlayerData playerData = null; bool flag = false;
+						foreach (PlayerData playerData1 in subsystemPlayers.PlayersData)
+						{
+							if (playerData1.PlayerGUID == p.Guid)
+							{
 								playerData = playerData1;
-								flag = true;break;
+								flag = true; break;
 							}
 						}
-						if (!flag) {
+						if (!flag)
+						{
 							playerData = new PlayerData(this);
 							playerData.SpawnsCount = 1;
 							playerData.PlayerClass = PlayerClass.Male;
-							playerData.Name = "玩家";
 							playerData.PlayerGUID = p.Guid;
 							playerData.PlayerIndex = subsystemPlayers.PlayersData.Count;
 							playerData.SpawnPosition = subsystemPlayers.PlayersData[0].SpawnPosition + new Vector3(3, 0, 3);
 							subsystemPlayers.AddPlayerData(playerData);
 						}
+						else package1.packageData.vector3 = Vector3.One;
+
 						package1.Guid = p.packageData.GUID;
-						package1.packageData.vector3 = Vector3.One;
-						package1.packageData.vector3 = playerData.SpawnPosition;
-						Log.Information(playerData.Name+ playerData.PlayerGUID + "加入游戏");
+						Log.Information(playerData.Name + playerData.PlayerGUID + "加入游戏");
 						CommonLib.NetWorkServer.SendPackage(package1, con);
 					}
-					else if (p.MatchFlag( CommonLib.PackageFlag.PlayerInput)) {
-						Package package1 = new Package(CommonLib.PackageFlag.PlayerInput);
-						CommonLib.NetWorkServer.SendPackage(p);
+					else if (p.MatchFlag(CommonLib.PackageFlag.PlayerInput))
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
 						//处理接收到的输入操作
 						con.isReady = true;
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa=>pa.PlayerData.PlayerGUID==p.Guid).FirstOrDefault();
-						if (componentPlayer != null) {
-							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data);
+						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+						if (componentPlayer != null)
+						{
+							componentPlayer.ComponentBody.Position = p.packageData.vector3;
+							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer);
 							componentPlayer.ComponentInput.HandleNetInput(playerInput);
 						}
 					}
-
+					else if (p.MatchFlag(CommonLib.PackageFlag.PlayerDig))
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+						if (componentPlayer != null)
+						{
+							CommonLib.DeSerializeDig(p.Data, componentPlayer.ComponentMiner);
+						}
+					}
+					else if (p.MatchFlag(CommonLib.PackageFlag.LoadChunkBlocks))
+					{//更新地形
+						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
+						TerrainChunk terrainChunk = subsystemTerrain.Terrain.GetChunkAtCoords(Terrain.ToCell(p.packageData.vector3.X),Terrain.ToCell(p.packageData.vector3.Y));
+						subsystemTerrain.TerrainSerializer.LoadChunkBlocks(terrainChunk);
+						Package package = new Package(CommonLib.PackageFlag.LoadChunkBlocks);
+						package.Data = CommonLib.SerializeTerrainChunk(terrainChunk);
+						CommonLib.NetWorkServer.SendPackage(package,con);
+					}
 				}
 			}
 		}

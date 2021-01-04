@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -67,6 +68,7 @@ namespace Game
 
 		public bool LoadChunk(TerrainChunk chunk)
 		{
+
 			return LoadChunkBlocks(chunk);
 		}
 
@@ -120,6 +122,7 @@ namespace Game
 
 		public unsafe bool LoadChunkBlocks(TerrainChunk chunk)
 		{
+
 			bool result = false;
 			int num = chunk.Origin.X >> 4;
 			int num2 = chunk.Origin.Y >> 4;
@@ -183,6 +186,7 @@ namespace Game
 			}
 			catch (Exception e)
 			{
+
 				Log.Error(ExceptionManager.MakeFullErrorMessage($"Error loading data for chunk ({num},{num2}).", e));
 				return result;
 			}
@@ -190,6 +194,7 @@ namespace Game
 
 		public unsafe void SaveChunkBlocks(TerrainChunk chunk)
 		{
+			if (CommonLib.NetWorkClient._connected) return;
 			_ = Time.RealTime;
 			int num = chunk.Origin.X >> 4;
 			int num2 = chunk.Origin.Y >> 4;

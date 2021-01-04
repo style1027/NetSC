@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -83,6 +84,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			if (CommonLib.NetWorkClient._connected) return;
 			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
 			{
 				if (m_newSpawnChunks.Count > 0)

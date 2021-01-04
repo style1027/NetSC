@@ -386,6 +386,7 @@
     <Compile Include="Dialog\AlertDialog.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
+    <Compile Include="NetWork\NetInput.cs" />
     <Compile Include="NetWork\NetWorkClient.cs" />
     <Compile Include="NetWork\NetWorkServer.cs" />
     <Compile Include="NetWork\Package.cs" />
@@ -1058,6 +1059,7 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="NetWork\Data\" />
     <Folder Include="NetWork\Subsystem\" />
   </ItemGroup>
   <ItemGroup>

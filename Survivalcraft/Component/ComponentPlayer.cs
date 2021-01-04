@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System.Collections.Generic;
 using System.Linq;
@@ -305,10 +306,29 @@ namespace Game
 			if (playerInput.Dig.HasValue && !flag && !m_isDigBlocked && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 			{
 				TerrainRaycastResult? terrainRaycastResult2 = ComponentMiner.Raycast<TerrainRaycastResult>(playerInput.Dig.Value, RaycastMode.Digging);
-				if (terrainRaycastResult2.HasValue && ComponentMiner.Dig(terrainRaycastResult2.Value))
+				if (terrainRaycastResult2.HasValue)
 				{
-					m_lastActionTime = m_subsystemTime.GameTime;
-					m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
+					Package package = new Package(CommonLib.PackageFlag.PlayerDig);
+					if (ComponentMiner.Dig(terrainRaycastResult2.Value)) {
+						package.Data = CommonLib.SerializeDig(this, terrainRaycastResult2.Value);
+						if (CommonLib.NetWorkClient._connected)
+						{
+							CommonLib.NetWorkClient.SendPackage(package);
+						}
+						else if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.SendPackage(package);
+
+						m_lastActionTime = m_subsystemTime.GameTime;
+						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
+					}
+					else {
+						package.Data = CommonLib.SerializeDig(this, terrainRaycastResult2.Value);
+						if (CommonLib.NetWorkClient._connected)
+						{
+							CommonLib.NetWorkClient.SendPackage(package);
+						}
+						else if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.SendPackage(package);
+
+					}
 				}
 			}
 			if (!playerInput.Dig.HasValue)

@@ -20,13 +20,13 @@ namespace Game
 		public override void ArrangeOverride()
 		{
             if ((CommonLib.NetWorkClient._connected||CommonLib.NetWorkServer.isServer)&&Children.Count>0)
-            {				
+            {
 				for (int i=0;i<Children.Count;i++) {
 					GameWidget gameWidget = (GameWidget)Children[i];
 					gameWidget.IsVisible = gameWidget.PlayerData.IsMainPlayer;
 					if (gameWidget.IsVisible)
 					{
-						ContainerWidget.ArrangeChildWidgetInCell(Vector2.Zero, base.ActualSize, gameWidget);
+						ContainerWidget.ArrangeChildWidgetInCell(Vector2.Zero, base.ActualSize, Children[i]);
 						gameWidget.LayoutTransform = Matrix.Identity;
 					}
 				}

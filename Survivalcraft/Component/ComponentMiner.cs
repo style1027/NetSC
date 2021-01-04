@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Globalization;
@@ -143,7 +144,6 @@ namespace Game
 			{
 				return Dig1(raycastResult);
 			}
-
 			bool result = false;
 			m_lastDigFrameIndex = Time.FrameIndex;
 			CellFace cellFace = raycastResult.CellFace;
@@ -201,6 +201,8 @@ namespace Game
 		public bool Place(TerrainRaycastResult raycastResult)
 		{
 			if (Place1 != null) return Place1(raycastResult);
+
+
 			if (Place(raycastResult, ActiveBlockValue))
 			{
 				if (Inventory != null)

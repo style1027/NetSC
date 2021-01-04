@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -404,6 +405,13 @@ namespace Game
 						SendReceiveChunkStatesThread();
 						foreach (TerrainChunk item in list)
 						{
+							if (CommonLib.NetWorkClient._connected && !item.IsLoaded)
+							{
+								Package package = new Package(CommonLib.PackageFlag.LoadChunkBlocks);
+								package.packageData.vector3 = new Vector3(item.Coords.X, item.Coords.Y, 0f);
+								CommonLib.NetWorkClient.SendPackage(package);
+								continue;
+							}
 							while (item.ThreadState < TerrainChunkState.Valid)
 							{
 								UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);

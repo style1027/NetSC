@@ -38,7 +38,25 @@ namespace Game
 				}
 				return terrainChunk;
 			}
-
+			public void Set(int x, int y,TerrainChunk chunk)
+			{
+				int num = (x + (y << 8)) & 0xFFFF;
+				TerrainChunk terrainChunk;
+				while (true)
+				{
+					terrainChunk = m_array[num];
+					if (terrainChunk == null)
+					{
+						continue;
+					}
+					if (terrainChunk.Coords.X == x && terrainChunk.Coords.Y == y)
+					{
+						m_array[num] = chunk;
+						break;
+					}
+					num = ((num + 1) & 0xFFFF);
+				}
+			}
 			public void Add(int x, int y, TerrainChunk chunk)
 			{
 				int num = (x + (y << 8)) & 0xFFFF;
@@ -167,7 +185,10 @@ namespace Game
 		{
 			return m_allChunks.Get(chunkX, chunkZ);
 		}
-
+		public void SetChunkAtCoords(int chunkX, int chunkZ, TerrainChunk chunk)
+		{
+			m_allChunks.Set(chunkX, chunkZ, chunk);
+		}
 		public TerrainChunk GetChunkAtCell(int x, int z)
 		{
 			return GetChunkAtCoords(x >> 4, z >> 4);

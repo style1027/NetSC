@@ -19,8 +19,6 @@ namespace Game
 
 		public int m_nextPlayerIndex;
 
-		public const int MaxPlayers = 4;
-
 		public ReadOnlyList<PlayerData> PlayersData => new ReadOnlyList<PlayerData>(m_playersData);
 
 		public ReadOnlyList<ComponentPlayer> ComponentPlayers => new ReadOnlyList<ComponentPlayer>(m_componentPlayers);
@@ -139,10 +137,9 @@ namespace Game
 				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-				if (!CommonLib.NetWorkClient._connected)
+				if (CommonLib.NetWorkClient._connected||CommonLib.NetWorkServer.isServer)
 				{
-					if(playerData.PlayerGUID==SettingsManager.UserId)
-					playerData.IsMainPlayer = true;
+					if(playerData.PlayerGUID==SettingsManager.UserId)playerData.IsMainPlayer = true;
 				}
 				++num;
 				m_playersData.Add(playerData);

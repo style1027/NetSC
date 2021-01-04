@@ -141,17 +141,11 @@ namespace Game
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
 				//发送输入操作包
-				if ((CommonLib.NetWorkClient._connected||CommonLib.NetWorkServer.isServer) &&m_componentPlayer.PlayerData.IsMainPlayer)
-				{
-					Package package = new Package(CommonLib.PackageFlag.PlayerInput);
-					package.Data = CommonLib.SerializePlayerInput(m_playerInput);
-					if(CommonLib.NetWorkClient._connected)CommonLib.NetWorkClient.SendPackage(package);
-					if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.SendPackage(package);
-				}else if (CommonLib.NetWorkServer.isServer) {
-					Package package = new Package(CommonLib.PackageFlag.PlayerInput);
-					package.Data = CommonLib.SerializePlayerInput(m_playerInput);
-					CommonLib.NetWorkServer.SendPackage(package);
-				}
+				Package package = new Package(CommonLib.PackageFlag.PlayerInput);
+				package.Data = CommonLib.SerializePlayerInput(m_componentPlayer);
+				package.packageData.vector3 = m_componentPlayer.ComponentBody.Position;
+				if(CommonLib.NetWorkClient._connected)CommonLib.NetWorkClient.SendPackage(package);
+				if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.SendPackage(package);
 			}else if (!(CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer))
 			{
 				UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
