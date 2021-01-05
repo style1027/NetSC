@@ -54,6 +54,26 @@ namespace Game
 
 		public int SlotsCount => m_slots.Count;
 
+
+		public void AddSlotItems(int slotIndex, int value, int count) { 
+		
+		
+		
+		}
+		public void RemoveSlotItems(int slotIndex, int value, int count)
+		{
+
+
+
+		}
+
+		public int RemoveSlotItems(int slotIndex, int count) { 
+		
+		}
+
+		public void DropAllItems(Vector3 position) { 
+		
+		}
 		public int VisibleSlotsCount
 		{
 			get
@@ -81,7 +101,6 @@ namespace Game
 				}
 			}
 		}
-
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_activeSlotIndex = valuesDictionary.GetValue<int>("ActiveSlotIndex");

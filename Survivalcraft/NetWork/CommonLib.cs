@@ -14,7 +14,8 @@ namespace Game.NetWork
         public static bool ReadyToPlay = false;
         public static string IP = "127.0.0.1";
         public enum PackageFlag {
-            Hello, SubsystemTerrain, GetPlayer, PlayerInput,PlayerDig,LoadChunkBlocks,Hit,Place,ActiveSlotIndexChange
+            Hello, SubsystemTerrain, GetPlayer, PlayerInput,PlayerDig,LoadChunkBlocks,Hit,Place,ActiveSlotIndexChange,
+            PlayerInventoryChange,EntityInventoryChange
         }
         public static byte[] Serialize(Package package) {
             MemoryStream memoryStream = new MemoryStream();
@@ -303,8 +304,6 @@ namespace Game.NetWork
             else componentMiner.ComponentPlayer.ComponentInput.m_playerInput.Dig = null;
             componentMiner.NetDig(ReadTerrainRayCast(binaryReader), componentMiner.m_digProgress);
         }
-
-
         public static byte[] SerializePlace(BlockPlacementData blockPlacementData,int blockvalue)
         {
             MemoryStream memoryStream = new MemoryStream();
