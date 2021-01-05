@@ -84,8 +84,9 @@ namespace Game.NetWork
 					if (p.MatchFlag(CommonLib.PackageFlag.SubsystemTerrain))
 					{
 						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
+						SubsystemSky subsystemSky = FindSubsystem<SubsystemSky>();
 						subsystemTerrain.Terrain = new Terrain();
-						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain);
+						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain, p.Data);
 						Package package = new Package(CommonLib.PackageFlag.GetPlayer);
 						CommonLib.NetWorkClient.SendPackage(package);
 					}
@@ -129,9 +130,29 @@ namespace Game.NetWork
 					}
 					else if (p.MatchFlag(CommonLib.PackageFlag.LoadChunkBlocks))
 					{//加载chunk数据
+
 						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
 						SubsystemSky subsystemSky = FindSubsystem<SubsystemSky>();
-						CommonLib.DeSerializeTerrainChunk(p.Data, subsystemTerrain, subsystemSky);
+						CommonLib.DeSerializeTerrainChunks(p.Data, subsystemTerrain, subsystemSky);
+					} else if (p.MatchFlag(CommonLib.PackageFlag.Place)) {
+						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
+						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
+						SubsystemAudio subsystemAudio = FindSubsystem<SubsystemAudio>();
+						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
+						{
+							CommonLib.DeSerializePlace(p.Data, subsystemTerrain,subsystemAudio);
+						}
+
+					}
+					else if (p.MatchFlag(CommonLib.PackageFlag.ActiveSlotIndexChange))
+					{
+						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
+						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
+						{
+							componentPlayer.ComponentMiner.Inventory.ActiveSlotIndex = p.point.X;
+						}
 					}
 				}
 			}
@@ -159,6 +180,10 @@ namespace Game.NetWork
 					{//发送terrainStream
 						Package package1 = new Package(CommonLib.PackageFlag.SubsystemTerrain);
 						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
+						MemoryStream memoryStream = new MemoryStream();
+						subsystemTerrain.TerrainSerializer.m_stream.Position = 0L;
+						subsystemTerrain.TerrainSerializer.m_stream.CopyTo(memoryStream);
+						package1.Data = memoryStream.ToArray();
 						CommonLib.NetWorkServer.SendPackage(package1, con);
 					}
 					else if (p.MatchFlag(CommonLib.PackageFlag.GetPlayer))
@@ -184,10 +209,9 @@ namespace Game.NetWork
 							subsystemPlayers.AddPlayerData(playerData);
 						}
 						else package1.packageData.vector3 = Vector3.One;
-
 						package1.Guid = p.packageData.GUID;
 						Log.Information(playerData.Name + playerData.PlayerGUID + "加入游戏");
-						CommonLib.NetWorkServer.SendPackage(package1, con);
+						CommonLib.NetWorkServer.SendPackage(package1, con, true);
 					}
 					else if (p.MatchFlag(CommonLib.PackageFlag.PlayerInput))
 					{
@@ -214,12 +238,37 @@ namespace Game.NetWork
 					else if (p.MatchFlag(CommonLib.PackageFlag.LoadChunkBlocks))
 					{//更新地形
 						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
-						TerrainChunk terrainChunk = subsystemTerrain.Terrain.GetChunkAtCoords(Terrain.ToCell(p.packageData.vector3.X),Terrain.ToCell(p.packageData.vector3.Y));
-						subsystemTerrain.TerrainSerializer.LoadChunkBlocks(terrainChunk);
+						List<Point2> points = CommonLib.DeSerialiszePoint2List(p.Data);
+						List<TerrainChunk> terrainChunks = new List<TerrainChunk>();
+						foreach (Point2 point in points) {
+							TerrainChunk terrainChunk = subsystemTerrain.Terrain.GetChunkAtCoords(point.X,point.Y);
+							terrainChunks.Add(terrainChunk);						
+						}
 						Package package = new Package(CommonLib.PackageFlag.LoadChunkBlocks);
-						package.Data = CommonLib.SerializeTerrainChunk(terrainChunk);
+						package.Data = CommonLib.SerializeTerrainChunks(terrainChunks.ToArray());
 						CommonLib.NetWorkServer.SendPackage(package,con);
 					}
+					else if (p.MatchFlag(CommonLib.PackageFlag.Place))
+					{
+						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
+						SubsystemAudio subsystemAudio = FindSubsystem<SubsystemAudio>();
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+						if (componentPlayer != null)
+						{
+							CommonLib.DeSerializePlace(p.Data, subsystemTerrain, subsystemAudio);
+						}
+					}
+					else if (p.MatchFlag(CommonLib.PackageFlag.ActiveSlotIndexChange))
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+						if (componentPlayer != null)
+						{
+							componentPlayer.ComponentMiner.Inventory.ActiveSlotIndex = p.point.X;
+						}
+					}
+
 				}
 			}
 		}

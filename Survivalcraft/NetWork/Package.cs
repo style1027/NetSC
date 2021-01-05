@@ -7,7 +7,9 @@ namespace Game.NetWork
     public class Package {
         public PackageHeader packageHeader=new PackageHeader();
         public PackageData packageData=new PackageData();
+        public Vector3 vector { get {return packageData.vector3; }set { packageData.vector3 = value; } }
         public string Guid { get { return packageData.GUID; }set { packageData.GUID = value; } }
+        public Point3 point { get { return packageData.point3; }set { packageData.point3 = value; } }
         public byte[] Data { get { return packageData.data; } set { packageData.data = value; } }
         public Package() {
             packageHeader.Flag = default;
@@ -48,6 +50,7 @@ namespace Game.NetWork
     {
         public Vector3 vector3;
         public byte[] data;
+        public Point3 point3;
         //玩家ID
         public string GUID;
         public void Serialize(ref BinaryWriter binaryWriter,out long Size)
@@ -69,6 +72,9 @@ namespace Game.NetWork
             binaryWriter.Write(vector3.X);
             binaryWriter.Write(vector3.Y);
             binaryWriter.Write(vector3.Z);
+            binaryWriter.Write(point3.X);
+            binaryWriter.Write(point3.Y);
+            binaryWriter.Write(point3.Z);
             if (data != null)
             {
                 binaryWriter.Write(data.Length);
@@ -85,6 +91,9 @@ namespace Game.NetWork
             vector3.X = binaryReader.ReadSingle();
             vector3.Y = binaryReader.ReadSingle();
             vector3.Z = binaryReader.ReadSingle();
+            point3.X = binaryReader.ReadInt32();
+            point3.Y = binaryReader.ReadInt32();
+            point3.Z = binaryReader.ReadInt32();
             int len = binaryReader.ReadInt32();
             data = binaryReader.ReadBytes(len);
         }

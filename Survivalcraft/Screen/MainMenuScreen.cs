@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Input;
+using Game.NetWork;
 using System.Xml.Linq;
 
 namespace Game
@@ -19,6 +20,8 @@ namespace Game
 		public override void Enter(object[] parameters)
 		{
 			Children.Find<MotdWidget>().Restart();
+			if (CommonLib.NetWorkClient._connected) CommonLib.NetWorkClient.DisconnectServer();
+			if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.StopServer();
 			if (SettingsManager.IsolatedStorageMigrationCounter < 3)
 			{
 				SettingsManager.IsolatedStorageMigrationCounter++;

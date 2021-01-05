@@ -68,7 +68,6 @@ namespace Game
 
 		public bool LoadChunk(TerrainChunk chunk)
 		{
-
 			return LoadChunkBlocks(chunk);
 		}
 

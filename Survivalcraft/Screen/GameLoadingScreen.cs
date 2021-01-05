@@ -64,9 +64,6 @@ namespace Game
 				}
 
 			}
-
-
-
 			try
 			{
 				m_stateMachine.Update();

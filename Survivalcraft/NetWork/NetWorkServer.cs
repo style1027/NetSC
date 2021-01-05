@@ -29,7 +29,7 @@ namespace Game.NetWork
             if (_clients.Contains(c)) {
                 _clients.Remove(c);
                 ClientRemoved?.Invoke(c.GUID);
-                Log.Information(c.GUID + "连接断开");
+                Log.Information("连接断开");
             }
         }
 

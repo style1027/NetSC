@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using TemplatesDatabase;
-
+using Game.NetWork;
 namespace Game
 {
 	public abstract class ComponentInventoryBase : Component, IInventory
@@ -22,6 +22,9 @@ namespace Game
 
 		Project IInventory.Project => base.Project;
 
+		public int m_inventory_id = new Random().Int(100000, 999999);
+
+		public int InventoryId { get { return m_inventory_id; } }
 		public virtual int SlotsCount => m_slots.Count;
 
 		public virtual int VisibleSlotsCount

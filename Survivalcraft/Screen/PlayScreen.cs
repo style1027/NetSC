@@ -66,9 +66,6 @@ namespace Game
 
 		public override void Enter(object[] parameters)
 		{
-			if (CommonLib.NetWorkClient._connected) CommonLib.NetWorkClient.DisconnectServer();
-			if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.StopServer();
-
 			BusyDialog dialog = new BusyDialog(LanguageControl.GetContentWidgets(fName, 5), null);
 			DialogsManager.ShowDialog(null, dialog);
 			Task.Run(delegate

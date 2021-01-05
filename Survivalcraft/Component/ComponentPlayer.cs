@@ -310,17 +310,15 @@ namespace Game
 				{
 					Package package = new Package(CommonLib.PackageFlag.PlayerDig);
 					if (ComponentMiner.Dig(terrainRaycastResult2.Value)) {
-						package.Data = CommonLib.SerializeDig(this, terrainRaycastResult2.Value);
+						package.Data = CommonLib.SerializeDig(this, terrainRaycastResult2.Value,true);
 						if (CommonLib.NetWorkClient._connected)
 						{
 							CommonLib.NetWorkClient.SendPackage(package);
 						}
 						else if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.SendPackage(package);
-
 						m_lastActionTime = m_subsystemTime.GameTime;
 						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
-					}
-					else {
+					}else {
 						package.Data = CommonLib.SerializeDig(this, terrainRaycastResult2.Value);
 						if (CommonLib.NetWorkClient._connected)
 						{

@@ -380,10 +380,12 @@ namespace Game
 				}
 			}
 			TerrainChunk[] allocatedChunks = m_terrain.AllocatedChunks;
+			
 			foreach (TerrainChunk terrainChunk in allocatedChunks)
 			{
 				if (terrainChunk.State >= TerrainChunkState.InvalidVertices1 && !terrainChunk.AreBehaviorsNotified)
 				{
+
 					terrainChunk.AreBehaviorsNotified = true;
 					NotifyBlockBehaviors(terrainChunk);
 				}
@@ -405,13 +407,6 @@ namespace Game
 						SendReceiveChunkStatesThread();
 						foreach (TerrainChunk item in list)
 						{
-							if (CommonLib.NetWorkClient._connected && !item.IsLoaded)
-							{
-								Package package = new Package(CommonLib.PackageFlag.LoadChunkBlocks);
-								package.packageData.vector3 = new Vector3(item.Coords.X, item.Coords.Y, 0f);
-								CommonLib.NetWorkClient.SendPackage(package);
-								continue;
-							}
 							while (item.ThreadState < TerrainChunkState.Valid)
 							{
 								UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
@@ -664,7 +659,6 @@ namespace Game
 			m_statistics.FindBestChunkCount++;
 			return result;
 		}
-
 		public List<TerrainChunk> DetermineSynchronousUpdateChunks(Vector3 viewPosition, Vector3 viewDirection)
 		{
 			Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
@@ -831,7 +825,7 @@ namespace Game
 				m_statistics.VerticesTime1 += realTime6 - realTime5;
 				break;
 			}
-			case TerrainChunkState.InvalidVertices2:
+				case TerrainChunkState.InvalidVertices2:
 			{
 				double realTime = Time.RealTime;
 				lock (chunk.Geometry)

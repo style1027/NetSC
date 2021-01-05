@@ -56,6 +56,10 @@ namespace Game
 
 		public static string fName = "ComponentClothing";
 
+		public int m_inventory_id = new Random().Int(100000, 999999);
+
+		public int InventoryId { get { return m_inventory_id; } }
+
 		public List<int> m_clothesList = new List<int>();
 
 		public Dictionary<ClothingSlot, List<int>> m_clothes = new Dictionary<ClothingSlot, List<int>>();

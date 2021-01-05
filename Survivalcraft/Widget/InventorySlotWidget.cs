@@ -1,6 +1,7 @@
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
+using Game.NetWork;
 using GameEntitySystem;
 using System.Linq;
 using System.Xml.Linq;

@@ -137,7 +137,33 @@ namespace Game
 				PokingPhase = MathUtils.Max(0.0001f, PokingPhase);
 			}
 		}
-
+		public void NetDig(TerrainRaycastResult raycastResult,float DigProgress) {
+			m_digProgress = DigProgress;
+			CellFace cellFace = raycastResult.CellFace;
+			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+			int num = Terrain.ExtractContents(cellValue);
+			Block block = BlocksManager.Blocks[num];
+			int activeBlockValue = ActiveBlockValue;
+			int num2 = Terrain.ExtractContents(activeBlockValue);
+			Block block2 = BlocksManager.Blocks[num2];
+			if (DigProgress >= 1f)
+			{
+				BlockPlacementData digValue = block.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
+				m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, noDrop: false, noParticleSystem: false);
+				m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
+				DamageActiveTool(1);
+				if (ComponentCreature.PlayerStats != null)
+				{
+					ComponentCreature.PlayerStats.BlocksDug++;
+				}
+			}
+			else
+			{
+				m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 1f);
+				BlockDebrisParticleSystem particleSystem = block.CreateDebrisParticleSystem(m_subsystemTerrain, raycastResult.HitPoint(0.1f), cellValue, 0.35f);
+				base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
+			}
+		}
 		public bool Dig(TerrainRaycastResult raycastResult)
 		{
 			if (Dig1 != null)
@@ -252,6 +278,11 @@ namespace Game
 						}
 						if (!flag)
 						{
+							Package package = new Package(CommonLib.PackageFlag.Place);
+							package.Data = CommonLib.SerializePlace(placementData, ActiveBlockValue);
+							if (CommonLib.NetWorkClient._connected) CommonLib.NetWorkClient.SendPackage(package);
+							else if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.SendPackage(package, true);
+
 							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value));
 							for (int i = 0; i < blockBehaviors.Length; i++)
 							{

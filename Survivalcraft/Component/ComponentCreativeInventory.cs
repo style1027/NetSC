@@ -17,6 +17,9 @@ namespace Game
 
 		public const int m_largeNumber = 9999;
 
+		public int m_inventory_id = new Random().Int(100000, 999999);
+
+		public int InventoryId { get { return m_inventory_id; } }
 		public int OpenSlotsCount
 		{
 			get;
