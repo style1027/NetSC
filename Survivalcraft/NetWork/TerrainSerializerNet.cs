@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-
+using System.IO.Compression;
 namespace Game.NetWork
 {
 	public class TerrainSerializerNet : TerrainSerializer22
@@ -11,8 +11,10 @@ namespace Game.NetWork
 		public TerrainSerializerNet(Terrain terrain,byte[] data)
 		{
 			m_terrain = terrain;
-			//仿造一个stream
-			m_stream = new MemoryStream(data);
+			MemoryStream memoryStream = new MemoryStream(data);
+			m_stream = memoryStream;
+
+
 			while (true)
 			{
 				ReadTOCEntry(m_stream, out int cx, out int cz, out int index);

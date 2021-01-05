@@ -63,6 +63,10 @@ namespace Game
 			{
 				ScreensManager.SwitchScreen("Settings");
 			}
+			if (Children.Find<ButtonWidget>("Online").IsClicked)
+			{
+				ScreensManager.SwitchScreen("NetPlay");
+			}
 			if (Children.Find<ButtonWidget>("Buy").IsClicked)
 			{
 				AnalyticsManager.LogEvent("[MainMenuScreen] Clicked buy button");

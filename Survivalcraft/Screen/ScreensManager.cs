@@ -228,6 +228,10 @@ namespace Game
 			{
 				AddScreen("Player", new PlayerScreen());
 			});
+			loadingScreen.AddLoadAction(delegate
+			{
+				AddScreen("NetPlay", new NetPlayScreen());
+			});
 			SwitchScreen("Loading");
 			Initialized?.Invoke();
 		}

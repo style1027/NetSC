@@ -406,6 +406,7 @@
     <Compile Include="Screen\ManageContentScreen.cs" />
     <Compile Include="Screen\ModifyWorldScreen.cs" />
     <Compile Include="Screen\NagScreen.cs" />
+    <Compile Include="Screen\NetPlayScreen.cs" />
     <Compile Include="Screen\NewWorldScreen.cs" />
     <Compile Include="Screen\PlayerScreen.cs" />
     <Compile Include="Screen\PlayersScreen.cs" />

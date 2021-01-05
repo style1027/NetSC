@@ -5,6 +5,8 @@ using Engine;
 using System.Collections.Generic;
 using GameEntitySystem;
 using System.Xml.Linq;
+using System.IO.Compression;
+
 namespace Game.NetWork
 {
     public static class CommonLib
@@ -12,6 +14,7 @@ namespace Game.NetWork
         public static NetWorkServer NetWorkServer = new NetWorkServer();
         public static NetWorkClient NetWorkClient = new NetWorkClient();
         public static bool ReadyToPlay = false;
+        //public static string IP = "47.95.244.222
         public static string IP = "127.0.0.1";
         public enum PackageFlag {
             Hello, SubsystemTerrain, GetPlayer, PlayerInput,PlayerDig,LoadChunkBlocks,Hit,Place,ActiveSlotIndexChange,
@@ -43,6 +46,39 @@ namespace Game.NetWork
             vector.Z = binaryReader.ReadSingle();
             return vector;
         }
+        public static byte[] Compress(Stream stream)
+        {
+            using (MemoryStream outStream = new MemoryStream())
+            {
+                using (GZipStream zipStream = new GZipStream(outStream, CompressionMode.Compress, true))
+                {
+                    stream.Position = 0L;
+                    byte[] data=new byte[stream.Length];
+                    stream.Read(data,0,(int)stream.Length);
+                    zipStream.Write(data,0,(int)stream.Length);
+                    zipStream.Close(); //很重要，必须关闭，否则无法正确解压
+                    return outStream.ToArray();
+                }
+            }
+        }
+        public static byte[] Decompress(byte[] inputBytes)
+        {
+
+            using (MemoryStream inputStream = new MemoryStream(inputBytes))
+            {
+                using (MemoryStream outStream = new MemoryStream())
+                {
+                    using (GZipStream zipStream = new GZipStream(inputStream, CompressionMode.Decompress))
+                    {
+                        zipStream.CopyTo(outStream);
+                        zipStream.Close();
+                        return outStream.ToArray();
+                    }
+                }
+
+            }
+        }
+
         public static void WriteVector2(BinaryWriter binaryWriter, Vector2 vector)
         {
             binaryWriter.Write(vector.X);

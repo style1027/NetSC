@@ -7,6 +7,8 @@ using System.Reflection;
 using TemplatesDatabase;
 using GameEntitySystem;
 using System.IO;
+using System.IO.Compression;
+
 namespace Game.NetWork
 {
     public class ProjectNet:Project
@@ -86,7 +88,7 @@ namespace Game.NetWork
 						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
 						SubsystemSky subsystemSky = FindSubsystem<SubsystemSky>();
 						subsystemTerrain.Terrain = new Terrain();
-						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain, p.Data);
+						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain, CommonLib.Decompress(p.Data));
 						Package package = new Package(CommonLib.PackageFlag.GetPlayer);
 						CommonLib.NetWorkClient.SendPackage(package);
 					}
@@ -98,7 +100,7 @@ namespace Game.NetWork
 							PlayerData playerData = new PlayerData(this);
 							playerData.SpawnsCount = 1;
 							playerData.PlayerClass = PlayerClass.Male;
-							playerData.PlayerGUID = p.packageData.GUID;
+							playerData.PlayerGUID = SettingsManager.UserId;
 							if (p.Guid == SettingsManager.UserId) playerData.IsMainPlayer = true;
 							SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 							playerData.PlayerIndex = 2;
@@ -180,10 +182,8 @@ namespace Game.NetWork
 					{//发送terrainStream
 						Package package1 = new Package(CommonLib.PackageFlag.SubsystemTerrain);
 						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
-						MemoryStream memoryStream = new MemoryStream();
-						subsystemTerrain.TerrainSerializer.m_stream.Position = 0L;
-						subsystemTerrain.TerrainSerializer.m_stream.CopyTo(memoryStream);
-						package1.Data = memoryStream.ToArray();
+						package1.Data = CommonLib.Compress(subsystemTerrain.TerrainSerializer.m_stream);
+						Log.Information("compress end len:"+package1.Data.Length);
 						CommonLib.NetWorkServer.SendPackage(package1, con);
 					}
 					else if (p.MatchFlag(CommonLib.PackageFlag.GetPlayer))
