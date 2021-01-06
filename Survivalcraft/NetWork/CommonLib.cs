@@ -18,7 +18,8 @@ namespace Game.NetWork
         public static string IP = "127.0.0.1";
         public enum PackageFlag {
             Hello, SubsystemTerrain, GetPlayer, PlayerInput,PlayerDig,LoadChunkBlocks,Hit,Place,ActiveSlotIndexChange,
-            PlayerInventoryChange,EntityInventoryChange
+            PlayerInventoryChange,EntityInventoryChange,InventoryAdd,InventoryRemove,InventoryDropAll,InventoryDropItem,
+            Pickable,PickableRemove,PlayerMsg,PlayerMsgList
         }
         public static byte[] Serialize(Package package) {
             MemoryStream memoryStream = new MemoryStream();
@@ -91,10 +92,29 @@ namespace Game.NetWork
             vector.Y = binaryReader.ReadSingle();
             return vector;
         }
+        public static void WritePoint2(BinaryWriter binaryWriter, Point2 point)
+        {
+            binaryWriter.Write(point.X);
+            binaryWriter.Write(point.Y);
+        }
         public static Point2 ReadPoint2(BinaryReader binaryReader) {
             Point2 point = Point2.Zero;
             point.X = binaryReader.ReadInt32();
             point.Y = binaryReader.ReadInt32();
+            return point;
+        }
+        public static void WritePoint3(BinaryWriter binaryWriter, Point3 point)
+        {
+            binaryWriter.Write(point.X);
+            binaryWriter.Write(point.Y);
+            binaryWriter.Write(point.Z);
+        }
+        public static Point3 ReadPoint3(BinaryReader binaryReader)
+        {
+            Point3 point = Point3.Zero;
+            point.X = binaryReader.ReadInt32();
+            point.Y = binaryReader.ReadInt32();
+            point.Z = binaryReader.ReadInt32();
             return point;
         }
         public static void WriteQuaternion(BinaryWriter binaryWriter, Quaternion quaternion) {
@@ -106,11 +126,7 @@ namespace Game.NetWork
         public static Quaternion ReadQuaternion(BinaryReader binaryReader) {
             return new Quaternion(binaryReader.ReadSingle(), binaryReader.ReadSingle(), binaryReader.ReadSingle(), binaryReader.ReadSingle());
         }
-        public static void WritePoint2(BinaryWriter binaryWriter, Point2 point)
-        {
-            binaryWriter.Write(point.X);
-            binaryWriter.Write(point.Y);
-        }
+
         public static void WriteRay3(BinaryWriter binaryWriter, Ray3 ray3) {
             WriteVector3(binaryWriter, ray3.Position);
             WriteVector3(binaryWriter, ray3.Direction);
@@ -361,6 +377,176 @@ namespace Game.NetWork
 
         }
 
+        //发生操作数据包
+        public static void SendOpratePackage(byte[] data,PackageFlag flag,Vector3 vector3=default) {
+            Package package = new Package(flag);
+            package.vector = vector3;
+            package.Data = data;
+            if (NetWorkClient._connected)NetWorkClient.SendPackage(package);
+            else if (NetWorkServer.isServer) NetWorkServer.SendPackage(package);
+
+        }
+        public static byte[] SerializeInventoryAdd(int slotIndex, int value, int count, bool isPlayer = true, Point3 point = default)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(isPlayer);
+            binaryWriter.Write(slotIndex);
+            binaryWriter.Write(value);
+            binaryWriter.Write(count);
+            WritePoint3(binaryWriter, point);
+            return memoryStream.ToArray();
+        }
+        public static void DeSerializeInventoryAdd(byte[] data, ComponentPlayer componentPlayer)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            bool isPlayer = binaryReader.ReadBoolean();
+            int slotindex = binaryReader.ReadInt32();
+            int value = binaryReader.ReadInt32();
+            int count = binaryReader.ReadInt32();
+            Point3 point = ReadPoint3(binaryReader);
+            if (isPlayer)
+            {
+                componentPlayer.ComponentMiner.Inventory.AddNetSlotItems(slotindex, value, count);
+            }
+            else
+            {
+                ComponentBlockEntity componentBlockEntity = componentPlayer.Project.FindSubsystem<SubsystemBlockEntities>().GetBlockEntity(point.X, point.Y, point.Z);
+                if (componentBlockEntity != null)
+                {
+                    ComponentInventoryBase componentInventory = componentBlockEntity.Entity.FindComponent<ComponentInventoryBase>();
+                    if (componentInventory != null)
+                    {
+                        componentInventory.AddNetSlotItems(slotindex, value, count);
+                    }
+                }
+            }
+        }
+        public static byte[] SerializeInventoryRemove(int slotIndex, int count, bool isPlayer = true, Point3 point = default)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(isPlayer);
+            binaryWriter.Write(slotIndex);
+            binaryWriter.Write(count);
+            WritePoint3(binaryWriter, point);
+            return memoryStream.ToArray();
+        }
+        public static void DeSerializeInventoryRemove(byte[] data, ComponentPlayer componentPlayer)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            bool isPlayer = binaryReader.ReadBoolean();
+            int slotindex = binaryReader.ReadInt32();
+            int count = binaryReader.ReadInt32();
+            Point3 point = ReadPoint3(binaryReader);
+            if (isPlayer)
+            {
+                componentPlayer.ComponentMiner.Inventory.RemoveNetSlotItems(slotindex, count);
+            }
+            else
+            {
+                ComponentBlockEntity componentBlockEntity = componentPlayer.Project.FindSubsystem<SubsystemBlockEntities>().GetBlockEntity(point.X, point.Y, point.Z);
+                if (componentBlockEntity != null)
+                {
+                    ComponentInventoryBase componentInventory = componentBlockEntity.Entity.FindComponent<ComponentInventoryBase>();
+                    if (componentInventory != null)
+                    {
+                        componentInventory.RemoveNetSlotItems(slotindex, count);
+                    }
+                }
+            }
+        }
+
+
+        public static byte[] SerializeInventoryDropItem(int slotIndex, Vector3 position, Vector3 velocity)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(slotIndex);
+            WriteVector3(binaryWriter,position);
+            WriteVector3(binaryWriter,velocity);
+            return memoryStream.ToArray();
+        }
+        public static void DeSerializeInventoryDropItem(byte[] data, IInventory inventory)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            inventory.DropNetSlotItems(binaryReader.ReadInt32(),ReadVector3(binaryReader),ReadVector3(binaryReader));
+        }
+        public static byte[] SerializePickable(int value, int count, Vector3 position, Vector3? velocity)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(value);
+            binaryWriter.Write(count);
+            WriteVector3(binaryWriter, position);
+            binaryWriter.Write(velocity.HasValue);
+            if(velocity.HasValue)WriteVector3(binaryWriter, velocity.Value);
+            return memoryStream.ToArray();
+        }
+        public static void DeSerializePickable(byte[] data, SubsystemPickables subsystemPickables)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            Vector3? velocity=null;
+            int value = binaryReader.ReadInt32();
+            int count = binaryReader.ReadInt32();
+            Vector3 position = ReadVector3(binaryReader);
+            if (binaryReader.ReadBoolean()) {
+                velocity = ReadVector3(binaryReader);
+            }
+            subsystemPickables.AddPickable(value,count,position,velocity,null);
+        }
+
+        public static byte[] SerializePickableRemove(Vector3 position)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            WriteVector3(binaryWriter, position);
+            return memoryStream.ToArray();
+        }
+        public static void DeSerializePickableRemove(byte[] data, SubsystemPickables subsystemPickables)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            Vector3 position = ReadVector3(binaryReader);
+            subsystemPickables.RemoveNetPickables(position);
+        }
+        public static byte[] SerializePlayerMsg(string msg)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(msg);
+            return memoryStream.ToArray();
+        }
+        public static void DeSerializePlayerMsg(byte[] data, GameWidget gameWidget)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            gameWidget.messageWidget.AddNetMsg(binaryReader.ReadString());
+        }
+        public static byte[] SerializePlayerMsgList(List<string> msgs)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(msgs.Count);
+            foreach (string msg in msgs) {
+                binaryWriter.Write(msg);
+            }
+            return memoryStream.ToArray();
+        }
+        public static byte[] DeSerializePlayerMsgList(byte[] data, GameWidget gameWidget)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            int count = binaryReader.ReadInt32();
+            for (int i=0;i<count;i++) {
+                gameWidget.messageWidget.AddNetMsg(binaryReader.ReadString());            
+            }
+            return memoryStream.ToArray();
+        }
 
 
 

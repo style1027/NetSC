@@ -1020,6 +1020,7 @@
     <Compile Include="Widget\MotdWidget.cs" />
     <Compile Include="Widget\MoveRoseWidget.cs" />
     <Compile Include="Widget\MusketWidget.cs" />
+    <Compile Include="Widget\NetMessageWidget.cs" />
     <Compile Include="Widget\PanoramaWidget.cs" />
     <Compile Include="Widget\PlayerModelWidget.cs" />
     <Compile Include="Widget\PlayerWidget.cs" />

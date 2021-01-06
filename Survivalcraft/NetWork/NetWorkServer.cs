@@ -20,16 +20,15 @@ namespace Game.NetWork
         private void AddClient(Client c)
         {
             _clients.Add(c);
-            Log.Information("客户端 " + c.client.Client.RemoteEndPoint.ToString() + " 已加入连接");
         }
 
         // 删除客户
         private void RemoveClient(Client c)
         {
-            if (_clients.Contains(c)) {
+            if (_clients.Contains(c))
+            {
                 _clients.Remove(c);
                 ClientRemoved?.Invoke(c.GUID);
-                Log.Information("连接断开");
             }
         }
 
@@ -55,19 +54,20 @@ namespace Game.NetWork
         {
             try
             {
+                isServer = false;
                 tcpListener.Stop();
                 // 清空客户列表
                 lock (_clients)
                 {
                     foreach (Client c in _clients)
                     {
+                        c.client.Client.Close();
                         // 清空数据包
                         c._packages.Clear();
                         RemoveClient(c);
                     }
                     _clients.Clear();
                 }
-                isServer = false;
             }
             catch (Exception e)
             {
@@ -79,7 +79,8 @@ namespace Game.NetWork
         {
             if (isServer)
             {
-                try {
+                try
+                {
                     TcpClient tcpClient = tcpListener.EndAcceptTcpClient(iar);
                     Client client = new Client();
                     client.client = tcpClient;
@@ -105,8 +106,7 @@ namespace Game.NetWork
                     tcpListener.BeginAcceptSocket(HandleAccepted, tcpListener);
 
                 }
-                catch { 
-                
+                catch {
                 }
             }
         }
@@ -114,9 +114,10 @@ namespace Game.NetWork
         private void HandleClientDataReceived(IAsyncResult iar)
         {
             Client client = (Client)iar.AsyncState;
-            try
+            lock (syncInstanceObj)
             {
-                lock (syncInstanceObj) {
+                try
+                {
                     if (isServer)
                     {
                         int bytesRead = 0;
@@ -128,10 +129,7 @@ namespace Game.NetWork
                         // 连接中断
                         if (bytesRead == 0)
                         {
-                            lock (_clients)
-                            {
-                                RemoveClient(client);
-                            }
+                            RemoveClient(client);
                             return;
                         }
 
@@ -192,13 +190,12 @@ namespace Game.NetWork
                                 HandleClientDataReceived,
                                 client);
                     }
-
                 }
-            }
-            catch (Exception e)
-            {
-                RemoveClient(client);
-                Log.Information(e.Message);
+                catch (Exception e)
+                {
+                    RemoveClient(client);
+                    Log.Information(e.Message);
+                }
             }
         }
         public bool GetClientByGUID(string guid,out Client client) {
@@ -262,6 +259,7 @@ namespace Game.NetWork
                 foreach (Client client in _clients)
                 {
                     if (!client.isReady) continue;
+                    if (!isServer && p.Guid == client.GUID) continue;
                     try
                     {
                         client.client.GetStream().Write(bp, 0, bp.Length);

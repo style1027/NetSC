@@ -46,7 +46,7 @@ namespace Game
 					Vector3 velocity = 1f * componentFrame.Rotation.GetForwardVector();
 					for (int i = m_visibleSlotsCount; i < 10; i++)
 					{
-						ComponentInventoryBase.DropSlotItems(this, i, position, velocity);
+						DropSlotItems(i, position, velocity);
 					}
 				}
 			}

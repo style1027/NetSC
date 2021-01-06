@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Linq;
-
+using Game.NetWork;
 namespace Game
 {
 	public class GameWidget : CanvasWidget
@@ -42,7 +42,6 @@ namespace Game
 			get;
 			set;
 		}
-
 		public ReadOnlyList<Camera> Cameras => new ReadOnlyList<Camera>(m_cameras);
 
 		public Camera ActiveCamera
@@ -75,13 +74,17 @@ namespace Game
 			get;
 			set;
 		}
-
+		public SubsystemTime subsystemTime;
+		public NetMessageWidget messageWidget = new NetMessageWidget() { IsVisible=false};
 		public GameWidget(PlayerData playerData, int gameViewIndex)
 		{
 			PlayerData = playerData;
+			messageWidget.PlayerData = playerData;
 			GameWidgetIndex = gameViewIndex;
 			SubsystemGameWidgets = playerData.SubsystemGameWidgets;
+			subsystemTime = SubsystemGameWidgets.Project.FindSubsystem<SubsystemTime>();
 			LoadContents(this, ContentManager.Get<XElement>("Widgets/GameWidget"));
+			if(CommonLib.NetWorkClient._connected||CommonLib.NetWorkServer.isServer)Children.Add(messageWidget);
 			ViewWidget = Children.Find<ViewWidget>("View");
 			GuiWidget = Children.Find<ContainerWidget>("Gui");
 			m_cameras.Add(new FppCamera(this));
@@ -137,7 +140,7 @@ namespace Game
 
 		public WidgetInputDevice DetermineInputDevices()
 		{
-			if (PlayerData.SubsystemPlayers.PlayersData.Count > 0 && PlayerData.IsMainPlayer)
+			if (PlayerData.SubsystemPlayers.PlayersData.Count > 0 && (PlayerData.IsMainPlayer))
 			{
 				WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
 				foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)
@@ -149,6 +152,20 @@ namespace Game
 				}
 				return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
 			}
+			if(!(CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer)&& PlayerData == PlayerData.SubsystemPlayers.PlayersData[0]){
+				WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
+				foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)
+				{
+					if (playersDatum != PlayerData)
+					{
+						widgetInputDevice |= playersDatum.InputDevice;
+					}
+				}
+				return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
+
+			}
+
+
 			WidgetInputDevice widgetInputDevice2 = WidgetInputDevice.None;
 			foreach (PlayerData playersDatum2 in PlayerData.SubsystemPlayers.PlayersData)
 			{

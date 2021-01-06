@@ -65,7 +65,8 @@ namespace Game.NetWork
             {
                 Log.Information(e.Message);
             }
-            ScreensManager.SwitchScreen("PlayScreen");
+            GameManager.DisposeProject();
+            ScreensManager.SwitchScreen("MainMenu");
         }
         //从服务端读取数据的回调函数
         //读取服务器发送过来的数据

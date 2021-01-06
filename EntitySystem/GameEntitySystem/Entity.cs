@@ -187,7 +187,13 @@ namespace GameEntitySystem
 		{
 			foreach (Component component in m_components)
 			{
-				component.Dispose();
+				try
+				{
+					component.Dispose();
+				}
+				catch (Exception e) { 
+				
+				}
 			}
 		}
 

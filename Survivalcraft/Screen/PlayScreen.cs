@@ -48,18 +48,7 @@ namespace Game
 			{
 				if (item != null && m_worldsListWidget.SelectedItem == item)
 				{
-					AlertDialog alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", () => { DialogsManager.HideAllDialogs(); Play(item); }, () => {
-						CommonLib.NetWorkClient.ConnectServer(CommonLib.IP,8080);
-						if (CommonLib.NetWorkClient._connected)
-						{
-							Play(item);
-						}
-						else
-						{
-							DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", "确定",()=> { DialogsManager.HideAllDialogs(); },()=> { DialogsManager.HideAllDialogs(); }));
-						}
-					});
-					DialogsManager.ShowDialog(null, alertDialog);
+					Play(item);
 				}
 			};
 		}
@@ -115,10 +104,11 @@ namespace Game
 			Children.Find("Properties").IsEnabled = (m_worldsListWidget.SelectedItem != null);
 			if (Children.Find<ButtonWidget>("Play").IsClicked && m_worldsListWidget.SelectedItem != null)
 			{
-				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器","是","否",()=> { DialogsManager.HideAllDialogs(); Play(m_worldsListWidget.SelectedItem); },()=> {
+				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器","是","否",()=> { DialogsManager.HideAllDialogs();},()=> {
 					CommonLib.NetWorkServer.StartServer();
 					if (CommonLib.NetWorkServer.isServer)
 					{
+						CommonLib.NetWorkServer.isServer = true;
 						Play(m_worldsListWidget.SelectedItem);
 					}
 					else

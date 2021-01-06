@@ -98,19 +98,6 @@ namespace Game
 			return componentPlayer;
 		}
 
-		public static void DropSlotItems(IInventory inventory, int slotIndex, Vector3 position, Vector3 velocity)
-		{
-			int slotCount = inventory.GetSlotCount(slotIndex);
-			if (slotCount > 0)
-			{
-				int slotValue = inventory.GetSlotValue(slotIndex);
-				int num = inventory.RemoveSlotItems(slotIndex, slotCount);
-				if (num > 0)
-				{
-					inventory.Project.FindSubsystem<SubsystemPickables>(throwOnError: true).AddPickable(slotValue, num, position, velocity, null);
-				}
-			}
-		}
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
@@ -199,19 +186,6 @@ namespace Game
 			return 0;
 		}
 
-		public virtual void AddSlotItems(int slotIndex, int value, int count)
-		{
-			if (count > 0 && slotIndex >= 0 && slotIndex < m_slots.Count)
-			{
-				Slot slot = m_slots[slotIndex];
-				if ((GetSlotCount(slotIndex) != 0 && GetSlotValue(slotIndex) != value) || GetSlotCount(slotIndex) + count > GetSlotCapacity(slotIndex, value))
-				{
-					throw new InvalidOperationException("Cannot add slot items.");
-				}
-				slot.Value = value;
-				slot.Count += count;
-			}
-		}
 
 		public virtual void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
 		{
@@ -233,9 +207,39 @@ namespace Game
 			processedValue = value;
 			processedCount = count;
 		}
+		public virtual void AddSlotItems(int slotIndex, int value, int count)
+		{
+			ComponentBlockEntity blockEntity = Entity.FindComponent<ComponentBlockEntity>();
+			if (blockEntity == null)
+			{//是玩家
+				CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
+			}
+			else {//是实体
+				CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(slotIndex, value, count, false, blockEntity.Coordinates), CommonLib.PackageFlag.InventoryAdd);
+			}
+			if (count > 0 && slotIndex >= 0 && slotIndex < m_slots.Count)
+			{
+				Slot slot = m_slots[slotIndex];
+				if ((GetSlotCount(slotIndex) != 0 && GetSlotValue(slotIndex) != value) || GetSlotCount(slotIndex) + count > GetSlotCapacity(slotIndex, value))
+				{
+					throw new InvalidOperationException("Cannot add slot items.");
+				}
+				slot.Value = value;
+				slot.Count += count;
+			}
+		}
 
 		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
+			ComponentBlockEntity blockEntity = Entity.FindComponent<ComponentBlockEntity>();
+			if (blockEntity == null)
+			{//是玩家
+				CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
+			}
+			else
+			{//是实体
+				CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(slotIndex, count, false, blockEntity.Coordinates), CommonLib.PackageFlag.InventoryRemove);
+			}
 			if (slotIndex >= 0 && slotIndex < m_slots.Count)
 			{
 				Slot slot = m_slots[slotIndex];
@@ -246,11 +250,75 @@ namespace Game
 			return 0;
 		}
 
-		public void DropAllItems(Vector3 position)
+
+		public virtual void AddNetSlotItems(int slotIndex, int value, int count)
 		{
+			if (count > 0 && slotIndex >= 0 && slotIndex < m_slots.Count)
+			{
+				Slot slot = m_slots[slotIndex];
+				if ((GetSlotCount(slotIndex) != 0 && GetSlotValue(slotIndex) != value) || GetSlotCount(slotIndex) + count > GetSlotCapacity(slotIndex, value))
+				{
+					throw new InvalidOperationException("Cannot add slot items.");
+				}
+				slot.Value = value;
+				slot.Count += count;
+			}
+
+		}
+
+		public virtual int RemoveNetSlotItems(int slotIndex, int count)
+		{
+
+			if (slotIndex >= 0 && slotIndex < m_slots.Count)
+			{
+				Slot slot = m_slots[slotIndex];
+				count = MathUtils.Min(count, GetSlotCount(slotIndex));
+				slot.Count -= count;
+				return count;
+			}
+			return 0;
+		}
+		public virtual void DropAllItems(Vector3 position)
+		{
+			CommonLib.SendOpratePackage(null, CommonLib.PackageFlag.InventoryDropAll, position);
 			for (int i = 0; i < SlotsCount; i++)
 			{
-				DropSlotItems(this, i, position, m_random.Float(5f, 10f) * Vector3.Normalize(new Vector3(m_random.Float(-1f, 1f), m_random.Float(1f, 2f), m_random.Float(-1f, 1f))));
+				DropNetSlotItems(i, position, m_random.Float(5f, 10f) * Vector3.Normalize(new Vector3(m_random.Float(-1f, 1f), m_random.Float(1f, 2f), m_random.Float(-1f, 1f))));
+			}
+		}
+		public virtual void DropNetAllItems(Vector3 position)
+        {
+			for (int i = 0; i < SlotsCount; i++)
+			{
+				DropNetSlotItems(i, position, m_random.Float(5f, 10f) * Vector3.Normalize(new Vector3(m_random.Float(-1f, 1f), m_random.Float(1f, 2f), m_random.Float(-1f, 1f))));
+			}
+
+		}
+		public virtual void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
+		{
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryDropItem(slotIndex, position, velocity), CommonLib.PackageFlag.InventoryDropItem);
+			int slotCount = GetSlotCount(slotIndex);
+			if (slotCount > 0)
+			{
+				int slotValue = GetSlotValue(slotIndex);
+				int num = RemoveSlotItems(slotIndex, slotCount);
+				if (num > 0)
+				{
+					Project.FindSubsystem<SubsystemPickables>(throwOnError: true).AddPickable(slotValue, num, position, velocity, null);
+				}
+			}
+		}
+		public virtual void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
+		{
+			int slotCount = GetSlotCount(slotIndex);
+			if (slotCount > 0)
+			{
+				int slotValue = GetSlotValue(slotIndex);
+				int num = RemoveSlotItems(slotIndex, slotCount);
+				if (num > 0)
+				{
+					Project.FindSubsystem<SubsystemPickables>(throwOnError: true).AddPickable(slotValue, num, position, velocity, null);
+				}
 			}
 		}
 	}

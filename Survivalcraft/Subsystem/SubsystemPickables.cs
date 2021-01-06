@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -62,6 +63,8 @@ namespace Game
 
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
+
+			CommonLib.SendOpratePackage(CommonLib.SerializePickable(value,count,position,velocity),CommonLib.PackageFlag.Pickable);
 			Pickable pickable = new Pickable();
 			pickable.Value = value;
 			pickable.Count = count;
@@ -365,6 +368,7 @@ namespace Game
 			}
 			foreach (Pickable item in m_pickablesToRemove)
 			{
+				CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(item.Position),CommonLib.PackageFlag.PickableRemove);
 				m_pickables.Remove(item);
 				if (this.PickableRemoved != null)
 				{
@@ -372,6 +376,13 @@ namespace Game
 				}
 			}
 			m_pickablesToRemove.Clear();
+		}
+		public void RemoveNetPickables(Vector3 vector3) {
+			Pickable pickable = m_pickablesToRemove.Where(p => p.Position == vector3).FirstOrDefault();
+			if (pickable != null) {
+				m_pickables.Remove(pickable);
+				PickableRemoved?.Invoke(pickable);
+			}
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

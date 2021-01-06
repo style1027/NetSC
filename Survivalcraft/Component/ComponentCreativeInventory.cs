@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System.Collections.Generic;
 using System.Globalization;
@@ -79,7 +80,7 @@ namespace Game
 					Vector3 velocity = 1f * componentFrame.Rotation.GetForwardVector();
 					for (int i = m_visibleSlotsCount; i < 10; i++)
 					{
-						ComponentInventoryBase.DropSlotItems(this, i, position, velocity);
+						DropSlotItems(i, position, velocity);
 					}
 				}
 			}
@@ -199,6 +200,14 @@ namespace Game
 
 		public void AddSlotItems(int slotIndex, int value, int count)
 		{
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
+			if (slotIndex >= 0 && slotIndex < OpenSlotsCount)
+			{
+				m_slots[slotIndex] = value;
+			}
+		}
+		public void AddNetSlotItems(int slotIndex, int value, int count)
+		{
 			if (slotIndex >= 0 && slotIndex < OpenSlotsCount)
 			{
 				m_slots[slotIndex] = value;
@@ -236,6 +245,25 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(slotIndex, count),CommonLib.PackageFlag.InventoryRemove);
+			if (slotIndex >= 0 && slotIndex < OpenSlotsCount)
+			{
+				int num = Terrain.ExtractContents(m_slots[slotIndex]);
+				if (BlocksManager.Blocks[num].IsNonDuplicable)
+				{
+					m_slots[slotIndex] = 0;
+					return 1;
+				}
+				if (count >= 9999)
+				{
+					m_slots[slotIndex] = 0;
+					return 1;
+				}
+			}
+			return 1;
+		}
+		public int RemoveNetSlotItems(int slotIndex, int count)
+		{
 			if (slotIndex >= 0 && slotIndex < OpenSlotsCount)
 			{
 				int num = Terrain.ExtractContents(m_slots[slotIndex]);
@@ -253,5 +281,17 @@ namespace Game
 			return 1;
 		}
 
-	}
+        public void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
+        {
+        }
+
+        public void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
+        {
+        }
+
+        public void DropNetAllItems(Vector3 position)
+        {
+
+        }
+    }
 }

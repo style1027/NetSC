@@ -172,5 +172,26 @@ namespace Game
 		public void DropAllItems(Vector3 position)
 		{
 		}
-	}
+		public void AddNetSlotItems(int slotIndex, int value, int count)
+		{
+		}
+
+		public int RemoveNetSlotItems(int slotIndex, int count)
+		{
+			return 0;
+		}
+
+        public void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
+        {
+            throw new System.NotImplementedException();
+        }
+
+        public void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
+        {
+        }
+
+        public void DropNetAllItems(Vector3 position)
+        {
+        }
+    }
 }

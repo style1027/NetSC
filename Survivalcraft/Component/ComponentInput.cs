@@ -77,7 +77,7 @@ namespace Game
 			}
 			return null;
 		}
-		public void HandleNetInput(PlayerInput playerInput) {
+		public void HandleNetInput(ref PlayerInput playerInput) {
 			if (playerInput.Jump)
 			{
 				if (Time.RealTime - m_lastJumpTime < 0.3)
@@ -140,19 +140,14 @@ namespace Game
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
-				//发送输入操作包
-				Package package = new Package(CommonLib.PackageFlag.PlayerInput);
-				package.Data = CommonLib.SerializePlayerInput(m_componentPlayer);
-				package.packageData.vector3 = m_componentPlayer.ComponentBody.Position;
-				if(CommonLib.NetWorkClient._connected)CommonLib.NetWorkClient.SendPackage(package);
-				if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.SendPackage(package);
+				CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer),CommonLib.PackageFlag.PlayerInput, m_componentPlayer.ComponentBody.Position);
 			}else if (!(CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer))
 			{
 				UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
-				HandleNetInput(m_playerInput); 
+				HandleNetInput(ref m_playerInput); 
 			}
 		}
 

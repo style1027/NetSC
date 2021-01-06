@@ -1,6 +1,7 @@
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -291,6 +292,7 @@ namespace Game
 				DialogsManager.HideDialog(this);
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 				GameManager.DisposeProject();
+				if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.StopServer();
 				ScreensManager.SwitchScreen("MainMenu");
 			}
 		}

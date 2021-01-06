@@ -41,10 +41,17 @@ namespace Game
 
 		void AddSlotItems(int slotIndex, int value, int count);
 
+		void AddNetSlotItems(int slotIndex, int value, int count);
 		void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount);
 
 		int RemoveSlotItems(int slotIndex, int count);
+		int RemoveNetSlotItems(int slotIndex, int count);
 
 		void DropAllItems(Vector3 position);
+		void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity);
+
+		void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity);
+
+		void DropNetAllItems(Vector3 position);
 	}
 }

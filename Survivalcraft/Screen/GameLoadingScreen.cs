@@ -11,6 +11,7 @@ namespace Game
 
 		public StateMachine m_stateMachine = new StateMachine();
 		public static string fName = "GameLoadingScreen";
+		public SpawnDialog spawnDialog = new SpawnDialog();
 		public GameLoadingScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/GameLoadingScreen");
@@ -22,6 +23,9 @@ namespace Game
 					if (string.IsNullOrEmpty(m_worldSnapshotName))
 					{
 						if (CommonLib.NetWorkClient._connected) {
+							spawnDialog.LargeMessage = "ªÒ»°Project";
+							spawnDialog.Progress = 0.2f;
+							DialogsManager.ShowDialog(this, spawnDialog);
 							Package package = new Package(CommonLib.PackageFlag.Hello);
 							CommonLib.NetWorkClient.SendPackage(package);
 						}
@@ -58,6 +62,7 @@ namespace Game
 				while (CommonLib.NetWorkClient.NextPackage(out Package p)) {
 					if (p.MatchFlag(CommonLib.PackageFlag.Hello))
 					{
+						spawnDialog.LargeMessage = "º”‘ÿProject";
 						GameManager.LoadNetProject(p.Data, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
 						ScreensManager.SwitchScreen("Game");
 					}
@@ -74,8 +79,13 @@ namespace Game
 				DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 1), ExceptionManager.MakeFullErrorMessage(e), LanguageControl.Get("Usual", "ok"), null, null));
 			}
 		}
+        public override void Leave()
+        {
+			DialogsManager.HideDialog(spawnDialog);
+            base.Leave();
+        }
 
-		public override void Enter(object[] parameters)
+        public override void Enter(object[] parameters)
 		{
 			m_worldInfo = (WorldInfo)parameters[0];
 			m_worldSnapshotName = (string)parameters[1];

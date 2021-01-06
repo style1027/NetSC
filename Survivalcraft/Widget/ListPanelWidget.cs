@@ -184,7 +184,21 @@ namespace Game
 		{
 			return (float)Items.Count * ItemSize;
 		}
+		public void ScrollToPosition(int num) {
+			if (num > 0) {
+				float num2 = (float)num * ItemSize;
+				float num3 = (Direction == LayoutDirection.Horizontal) ? base.ActualSize.X : base.ActualSize.Y;
+				if (num2 < ScrollPosition)
+				{
+					ScrollPosition = num2;
+				}
+				else if (num2 > ScrollPosition + num3 - ItemSize)
+				{
+					ScrollPosition = num2 - num3 + ItemSize;
+				}
 
+			}
+		}
 		public void ScrollToItem(object item)
 		{
 			int num = m_items.IndexOf(item);

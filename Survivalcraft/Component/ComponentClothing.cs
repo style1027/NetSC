@@ -1,6 +1,7 @@
 using Engine;
 using Engine.Graphics;
 using Engine.Serialization;
+using Game.NetWork;
 using GameEntitySystem;
 using System.Collections.Generic;
 using System.Linq;
@@ -590,5 +591,26 @@ namespace Game
 				}
 			}
 		}
-	}
+
+        public void AddNetSlotItems(int slotIndex, int value, int count)
+        {
+        }
+
+        public int RemoveNetSlotItems(int slotIndex, int count)
+        {
+			return 0;
+        }
+
+        public void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
+        {
+        }
+
+        public void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
+        {
+        }
+
+        public void DropNetAllItems(Vector3 position)
+        {
+        }
+    }
 }
