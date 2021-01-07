@@ -113,7 +113,8 @@ namespace Game
 			get;
 			set;
 		}
-		public class NetItem {
+		public class NetItem
+		{
 			public int action;
 			public int cid;
 			public float amount;
@@ -129,16 +130,24 @@ namespace Game
 		public void Heal(float amount)
 		{
 			netItems.Add(new NetItem() { amount = amount, action = 1 });
-
+			NetHeal(amount);
+		}
+		public void NetHeal(float amount) {
 			if (amount > 0f)
 			{
 				Health = MathUtils.Min(Health + amount, 1f);
 			}
-		}
 
+		}
 		public void Injure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
 		{
-			netItems.Add(new NetItem() {action=2, amount=amount,cid=attacker.ComponentBody.CreatetureID,a=ignoreInvulnerability,msg=cause});
+			int cid = 0;
+			if (attacker != null) cid = attacker.ComponentBody.CreatetureID;
+			netItems.Add(new NetItem() { action = 2, amount = amount, cid = cid, a = ignoreInvulnerability, msg = cause });
+			NetInjure(amount,attacker,ignoreInvulnerability,cause);
+		}
+		public void NetInjure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
+		{
 			if (!(amount > 0f) || (!ignoreInvulnerability && IsInvulnerable))
 			{
 				return;
@@ -201,6 +210,7 @@ namespace Game
 			{
 				this.Attacked(attacker);
 			}
+
 		}
 
 		public void Update(float dt)
@@ -255,7 +265,7 @@ namespace Game
 			}
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
 			{
-				Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth","1"));
+				Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "1"));
 				float num2 = 1.1f + 0.1f * (float)MathUtils.Sin(12.0 * m_subsystemTime.GameTime);
 				m_redScreenFactor = MathUtils.Max(m_redScreenFactor, num2 * 1.5f * m_componentCreature.ComponentBody.ImmersionFactor);
 			}

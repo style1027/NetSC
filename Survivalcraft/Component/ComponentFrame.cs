@@ -13,7 +13,7 @@ namespace Game
 
 		public Quaternion m_rotation;
 
-		public int CreatetureID ;
+		public int CreatetureID;
 
 		public bool IsPlayer = false;
 
@@ -75,7 +75,7 @@ namespace Game
 		{
 			Position = valuesDictionary.GetValue<Vector3>("Position");
 			Rotation = valuesDictionary.GetValue<Quaternion>("Rotation");
-			CreatetureID = valuesDictionary.GetValue<int>("CreatetureID",CreatetureID);
+			CreatetureID = valuesDictionary.GetValue<int>("CreatetureID", CreatetureID);
 			if (CreatetureID == 0) CreatetureID = new Game.Random().Int(0, int.MaxValue);
 		}
 
@@ -83,7 +83,7 @@ namespace Game
 		{
 			valuesDictionary.SetValue("Position", Position);
 			valuesDictionary.SetValue("Rotation", Rotation);
-			valuesDictionary.SetValue("CreatetureID",CreatetureID);
+			valuesDictionary.SetValue("CreatetureID", CreatetureID);
 		}
 	}
 }

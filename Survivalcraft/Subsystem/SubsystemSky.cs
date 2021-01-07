@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -216,6 +217,10 @@ namespace Game
 
 		public void MakeLightningStrike(Vector3 targetPosition)
 		{
+			CommonLib.SendOpratePackage(CommonLib.SerializeMakeLightningStrike(targetPosition),CommonLib.PackageFlag.MakeLightningStrike);
+			NetMakeLightingStrike(targetPosition);
+		}
+		public void NetMakeLightingStrike(Vector3 targetPosition) {
 			if (m_lightningStrikePosition.HasValue || !(m_subsystemTime.GameTime - m_lastLightningStrikeTime > 1.0))
 			{
 				return;
@@ -265,6 +270,7 @@ namespace Game
 			int z = Terrain.ToCell(targetPosition.Z);
 			float pressure = (m_random.Float(0f, 1f) < 0.2f) ? 39 : 19;
 			base.Project.FindSubsystem<SubsystemExplosions>(throwOnError: true).AddExplosion(x, num3 + 1, z, pressure, isIncendiary: false, noExplosionSound: true);
+
 		}
 
 		public void Update(float dt)

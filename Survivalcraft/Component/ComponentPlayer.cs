@@ -128,12 +128,12 @@ namespace Game
 			get;
 			set;
 		}
-        public override void OnEntityAdded()
-        {
+		public override void OnEntityAdded()
+		{
 			ComponentBody.IsPlayer = true;
-        }
+		}
 
-        public UpdateOrder UpdateOrder => UpdateOrder.Default;
+		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public void Update(float dt)
 		{
@@ -270,7 +270,7 @@ namespace Game
 								if (!m_aimHintIssued && m_aim.HasValue && !base.ComponentBody.IsSneaking)
 								{
 									m_aimHintIssued = true;
-									ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,1), Color.White, blinking: true, playNotificationSound: true);
+									ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 1), Color.White, blinking: true, playNotificationSound: true);
 								}
 							});
 						}
@@ -313,8 +313,9 @@ namespace Game
 				if (terrainRaycastResult2.HasValue)
 				{
 					Package package = new Package(CommonLib.PackageFlag.PlayerDig);
-					if (ComponentMiner.Dig(terrainRaycastResult2.Value)) {
-						package.Data = CommonLib.SerializeDig(this, terrainRaycastResult2.Value,true);
+					if (ComponentMiner.Dig(terrainRaycastResult2.Value))
+					{
+						package.Data = CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true);
 						if (CommonLib.NetWorkClient._connected)
 						{
 							CommonLib.NetWorkClient.SendPackage(package);
@@ -322,7 +323,9 @@ namespace Game
 						else if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.SendPackage(package);
 						m_lastActionTime = m_subsystemTime.GameTime;
 						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
-					}else {
+					}
+					else
+					{
 						package.Data = CommonLib.SerializeDig(this, terrainRaycastResult2.Value);
 						if (CommonLib.NetWorkClient._connected)
 						{

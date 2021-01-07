@@ -137,7 +137,8 @@ namespace Game
 				PokingPhase = MathUtils.Max(0.0001f, PokingPhase);
 			}
 		}
-		public void NetDig(TerrainRaycastResult raycastResult,float DigProgress) {
+		public void NetDig(TerrainRaycastResult raycastResult, float DigProgress)
+		{
 			m_digProgress = DigProgress;
 			CellFace cellFace = raycastResult.CellFace;
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
@@ -277,7 +278,7 @@ namespace Game
 						}
 						if (!flag)
 						{
-							CommonLib.SendOpratePackage(CommonLib.SerializePlace(placementData,ActiveBlockValue),CommonLib.PackageFlag.Place);
+							CommonLib.SendOpratePackage(CommonLib.SerializePlace(placementData, ActiveBlockValue), CommonLib.PackageFlag.Place);
 							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value));
 							for (int i = 0; i < blockBehaviors.Length; i++)
 							{
@@ -300,26 +301,9 @@ namespace Game
 
 		public bool Use(Ray3 ray)
 		{
-			if (Use1 != null) return Use1(ray);
-			if(CommonLib.MType>0)CommonLib.SendOpratePackage(CommonLib.SerializePlayerUse(ray),CommonLib.PackageFlag.PlayerUse);
-			int num = Terrain.ExtractContents(ActiveBlockValue);
-			Block block = BlocksManager.Blocks[num];
-			if (!CanUseTool(ActiveBlockValue))
-			{
-				ComponentPlayer?.ComponentGui.DisplaySmallMessage(string.Format(LanguageControl.Get(fName, 1), block.PlayerLevelRequired, block.GetDisplayName(m_subsystemTerrain, ActiveBlockValue)), Color.White, blinking: true, playNotificationSound: true);
-				Poke(forceRestart: false);
-				return false;
-			}
-			SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(num);
-			for (int i = 0; i < blockBehaviors.Length; i++)
-			{
-				if (blockBehaviors[i].OnUse(ray, this))
-				{
-					Poke(forceRestart: false);
-					return true;
-				}
-			}
-			return false;
+			if (CommonLib.MType > 0) CommonLib.SendOpratePackage(CommonLib.SerializePlayerUse(ray), CommonLib.PackageFlag.PlayerUse);
+			return NetUse(ray);
+
 		}
 		public bool NetUse(Ray3 ray)
 		{
@@ -366,62 +350,8 @@ namespace Game
 
 		public void Hit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection)
 		{
-			if (Hit1 != null) { Hit1(componentBody, hitPoint, hitDirection); return; }
-			if (!(m_subsystemTime.GameTime - m_lastHitTime > 0.6600000262260437))
-			{
-				return;
-			}
-			CommonLib.SendOpratePackage(CommonLib.SerializePlayerHit(componentBody.CreatetureID,hitPoint,hitDirection),CommonLib.PackageFlag.PlayerHit);
-			m_lastHitTime = m_subsystemTime.GameTime;
-			Block block = BlocksManager.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
-			if (!CanUseTool(ActiveBlockValue))
-			{
-				ComponentPlayer?.ComponentGui.DisplaySmallMessage(string.Format(LanguageControl.Get(fName, 1), block.PlayerLevelRequired, block.GetDisplayName(m_subsystemTerrain, ActiveBlockValue)), Color.White, blinking: true, playNotificationSound: true);
-				Poke(forceRestart: false);
-				return;
-			}
-			float num = 0f;
-			float num2 = 1f;
-			if (ActiveBlockValue != 0)
-			{
-				num = block.GetMeleePower(ActiveBlockValue) * AttackPower * m_random.Float(0.8f, 1.2f);
-				num2 = block.GetMeleeHitProbability(ActiveBlockValue);
-			}
-			else
-			{
-				num = AttackPower * m_random.Float(0.8f, 1.2f);
-				num2 = 0.66f;
-			}
-			bool flag;
-			if (ComponentPlayer != null)
-			{
-				m_subsystemAudio.PlaySound("Audio/Swoosh", 1f, m_random.Float(-0.2f, 0.2f), componentBody.Position, 3f, autoDelay: false);
-				flag = m_random.Bool(num2);
-				num *= ComponentPlayer.ComponentLevel.StrengthFactor;
-			}
-			else
-			{
-				flag = true;
-			}
-			if (flag)
-			{
-				AttackBody(componentBody, ComponentCreature, hitPoint, hitDirection, num, isMeleeAttack: true);
-				DamageActiveTool(1);
-			}
-			else if (ComponentCreature is ComponentPlayer)
-			{
-				HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + ComponentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(fName, 2));
-				base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
-			}
-			if (ComponentCreature.PlayerStats != null)
-			{
-				ComponentCreature.PlayerStats.MeleeAttacks++;
-				if (flag)
-				{
-					ComponentCreature.PlayerStats.MeleeHits++;
-				}
-			}
-			Poke(forceRestart: false);
+			CommonLib.SendOpratePackage(CommonLib.SerializePlayerHit(componentBody.CreatetureID, hitPoint, hitDirection), CommonLib.PackageFlag.PlayerHit);
+			NetHit(componentBody,hitPoint,hitDirection);
 		}
 		public void NetHit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection)
 		{
@@ -481,9 +411,7 @@ namespace Game
 			}
 			Poke(forceRestart: false);
 		}
-
-		public bool Aim(Ray3 aim, AimState state)
-		{
+		public bool NetAim(Ray3 aim, AimState state) {
 			int num = Terrain.ExtractContents(ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 			if (block.IsAimable)
@@ -504,6 +432,12 @@ namespace Game
 				}
 			}
 			return false;
+
+		}
+		public bool Aim(Ray3 aim, AimState state)
+		{
+			CommonLib.SendOpratePackage(CommonLib.SerializePlayerAim(aim,state),CommonLib.PackageFlag.PlayerAim);
+			return NetAim(aim,state);
 		}
 
 		public object Raycast(Ray3 ray, RaycastMode mode, bool raycastTerrain = true, bool raycastBodies = true, bool raycastMovingBlocks = true)

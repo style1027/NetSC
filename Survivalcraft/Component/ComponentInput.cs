@@ -24,7 +24,7 @@ namespace Game
 		public float m_lastRightTrigger;
 
 		public Vector2 m_vrSmoothLook;
-
+		public SubsystemTimeOfDay subsystemTimeOfDay;
 		public PlayerInput PlayerInput => m_playerInput;
 
 		public bool IsControlledByTouch
@@ -77,7 +77,8 @@ namespace Game
 			}
 			return null;
 		}
-		public void HandleNetInput(ref PlayerInput playerInput) {
+		public void HandleNetInput(ref PlayerInput playerInput)
+		{
 			if (playerInput.Jump)
 			{
 				if (Time.RealTime - m_lastJumpTime < 0.3)
@@ -140,14 +141,15 @@ namespace Game
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
-				CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer),CommonLib.PackageFlag.PlayerInput, m_componentPlayer.ComponentBody.Position);
-			}else if (!(CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer))
+				if (m_subsystemTime.PeriodicGameTimeEvent(5.0, 0)) CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer), CommonLib.PackageFlag.PlayerInput, m_componentPlayer.ComponentBody.Position);
+			}
+			else if (!(CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer))
 			{
 				UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
-				HandleNetInput(ref m_playerInput); 
+				HandleNetInput(ref m_playerInput);
 			}
 		}
 
@@ -156,6 +158,7 @@ namespace Game
 			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_componentGui = base.Entity.FindComponent<ComponentGui>(throwOnError: true);
 			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>(throwOnError: true);
+			subsystemTimeOfDay = Project.FindSubsystem<SubsystemTimeOfDay>();
 		}
 
 		public void UpdateInputFromMouseAndKeyboard(WidgetInput input)

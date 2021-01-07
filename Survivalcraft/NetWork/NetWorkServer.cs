@@ -247,6 +247,7 @@ namespace Game.NetWork
                     if (!isServer && p.Guid == client.GUID) continue;
                     try
                     {
+                        client.client.ReceiveTimeout = 3000;
                         client.client.GetStream().Write(bp, 0, bp.Length);
                         client.client.GetStream().Flush();
                     }

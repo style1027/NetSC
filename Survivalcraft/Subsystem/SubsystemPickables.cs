@@ -60,13 +60,12 @@ namespace Game
 
 		public event Action<Pickable> PickableAdded;
 		public event Action<Pickable> PickableRemoved;
+		public Pickable AddNetPickable(int? id,int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix) {
 
-		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
-		{
-			CommonLib.SendOpratePackage(CommonLib.SerializePickable(value,count,position,velocity),CommonLib.PackageFlag.Pickable);
 			Pickable pickable = new Pickable();
 			pickable.Value = value;
 			pickable.Count = count;
+			if(id.HasValue)pickable.Id = id.Value;
 			pickable.Position = position;
 			pickable.StuckMatrix = stuckMatrix;
 			pickable.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
@@ -88,6 +87,14 @@ namespace Game
 			{
 				this.PickableAdded(pickable);
 			}
+			return pickable;
+
+		}
+
+		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
+		{
+			Pickable pickable= AddNetPickable(null,value,count,position,velocity,stuckMatrix);
+			CommonLib.SendOpratePackage(CommonLib.SerializePickable(pickable.Id, value, count, position, velocity), CommonLib.PackageFlag.Pickable);
 			return pickable;
 		}
 
@@ -138,9 +145,7 @@ namespace Game
 			}
 			m_primitivesRenderer.Flush(camera.ViewProjectionMatrix);
 		}
-
-		public void Update(float dt)
-		{
+		public void NetUpdate(float dt) {
 			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			float num = MathUtils.Pow(0.5f, dt);
 			float num2 = MathUtils.Pow(0.001f, dt);
@@ -367,7 +372,8 @@ namespace Game
 			}
 			foreach (Pickable item in m_pickablesToRemove)
 			{
-				CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(item.Position),CommonLib.PackageFlag.PickableRemove);
+				if (CommonLib.MType == 2) continue;
+				CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(item.Id), CommonLib.PackageFlag.PickableRemove);
 				m_pickables.Remove(item);
 				if (this.PickableRemoved != null)
 				{
@@ -375,12 +381,22 @@ namespace Game
 				}
 			}
 			m_pickablesToRemove.Clear();
+
 		}
-		public void RemoveNetPickables(Vector3 vector3) {
-			Pickable pickable = m_pickablesToRemove.Where(p => p.Position == vector3).FirstOrDefault();
+		public void Update(float dt)
+		{
+			NetUpdate(dt);
+		}
+		public void RemoveNetPickables(int Id) {
+			Pickable pickable = m_pickablesToRemove.Where(p => p.Id == Id).FirstOrDefault();
+			Pickable pickable2 = m_pickables.Where(p => p.Id == Id).FirstOrDefault();
 			if (pickable != null) {
-				m_pickables.Remove(pickable);
+				m_pickablesToRemove.Remove(pickable);
 				PickableRemoved?.Invoke(pickable);
+			}
+			if (pickable2 != null) {
+				m_pickables.Remove(pickable2);
+				PickableRemoved?.Invoke(pickable2);
 			}
 		}
 
@@ -401,6 +417,7 @@ namespace Game
 			{
 				Pickable pickable = new Pickable();
 				pickable.Value = item.GetValue<int>("Value");
+				pickable.Id = item.GetValue<int>("Id");
 				pickable.Count = item.GetValue<int>("Count");
 				pickable.Position = item.GetValue<Vector3>("Position");
 				pickable.Velocity = item.GetValue<Vector3>("Velocity");
@@ -423,6 +440,7 @@ namespace Game
 				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary2.SetValue(num.ToString(), valuesDictionary3);
 				valuesDictionary3.SetValue("Value", pickable.Value);
+				valuesDictionary3.SetValue("Id", pickable.Id);
 				valuesDictionary3.SetValue("Count", pickable.Count);
 				valuesDictionary3.SetValue("Position", pickable.Position);
 				valuesDictionary3.SetValue("Velocity", pickable.Velocity);

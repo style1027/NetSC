@@ -104,7 +104,7 @@ namespace Game
 			Children.Find("Properties").IsEnabled = (m_worldsListWidget.SelectedItem != null);
 			if (Children.Find<ButtonWidget>("Play").IsClicked && m_worldsListWidget.SelectedItem != null)
 			{
-				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器","是","否",()=> { DialogsManager.HideAllDialogs();},()=> {
+				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器（默认端口8080）","是","否",()=> { DialogsManager.HideAllDialogs();},()=> {
 					CommonLib.NetWorkServer.StartServer();
 					if (CommonLib.NetWorkServer.isServer)
 					{
