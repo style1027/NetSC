@@ -110,8 +110,26 @@ namespace Game
 					SpawnRandomCreature();
 				}
 			}
-		}
+			foreach (ComponentCreature componentCreature in m_creatures.Keys) {
+				if (CommonLib.NetWorkServer.isServer && !componentCreature.ComponentBody.IsPlayer)
+				{
+					Package package = new Package(CommonLib.PackageFlag.ComponentBody);
+					package.Data = CommonLib.SerializeComponentbody(componentCreature);
+					CommonLib.NetWorkServer.SendPackage(package, true);
+				}
 
+			}
+
+
+		}
+		public ComponentCreature FindBodyByCreatureID(int id)
+		{
+			foreach (ComponentCreature componentBody in m_creatures.Keys)
+			{
+				if (componentBody.ComponentBody.CreatetureID == id) return componentBody;
+			}
+			return null;
+		}
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);

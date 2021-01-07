@@ -21,7 +21,6 @@ namespace Game
 
 			public BoundingBox Box;
 		}
-
 		public SubsystemTime m_subsystemTime;
 
 		public SubsystemTerrain m_subsystemTerrain;
@@ -382,6 +381,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
+
 			CollisionVelocityChange = Vector3.Zero;
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;

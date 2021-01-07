@@ -128,8 +128,12 @@ namespace Game
 			get;
 			set;
 		}
+        public override void OnEntityAdded()
+        {
+			ComponentBody.IsPlayer = true;
+        }
 
-		public UpdateOrder UpdateOrder => UpdateOrder.Default;
+        public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public void Update(float dt)
 		{

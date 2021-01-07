@@ -109,14 +109,6 @@ namespace Game.NetWork
 
 			switch (p.packageHeader.Flag)
 			{
-				case CommonLib.PackageFlag.PlayerQuit: {
-						SubsystemGameWidgets subsystemGameWidgets = FindSubsystem<SubsystemGameWidgets>();
-						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault();
-						subsystemGameWidgets.m_gameWidgets.Remove(playerData2.GameWidget);
-						playerData2.ComponentPlayer.ComponentSpawn.Despawn();
-						subsystemPlayers.m_playersData.Remove(playerData2.ComponentPlayer.PlayerData);
-						break;
-					}
 				case CommonLib.PackageFlag.SubsystemTerrain:
 					{
 						spawnDialog.LargeMessage = "解包服务器存档数据";
@@ -133,38 +125,12 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.GetPlayer:
 					{
-						if (!CommonLib.ReadyToPlay)
-						{
-							spawnDialog.LargeMessage = "加载Subsystem";
-							spawnDialog.Progress = 0.4f;
-							PlayNet();
-							if (p.packageData.vector3 != Vector3.One)
-							{
-								PlayerData playerData = new PlayerData(this);
-								playerData.SpawnsCount = 1;
-								playerData.PlayerClass = PlayerClass.Male;
-								playerData.PlayerGUID = p.Guid;
-								if (p.Guid == SettingsManager.UserId) playerData.IsMainPlayer = true;
-								playerData.PlayerIndex = subsystemPlayers.m_nextPlayerIndex;
-								playerData.SpawnPosition = p.packageData.vector3;
-								subsystemPlayers.AddPlayerData(playerData);
-							}
-							CommonLib.ReadyToPlay = true;
-							DialogsManager.HideAllDialogs();
-							//请求消息列表
-							Package package = new Package(CommonLib.PackageFlag.PlayerMsgList);
-							CommonLib.NetWorkClient.SendPackage(package);
-						}else {//创建玩家数据
-							SubsystemGameWidgets subsystemGameWidgets = FindSubsystem<SubsystemGameWidgets>();
-							PlayerData playerData = new PlayerData(this);
-							playerData.SpawnsCount = 1;
-							playerData.PlayerClass = PlayerClass.Male;
-							playerData.PlayerGUID = p.Guid;
-							playerData.PlayerIndex = subsystemPlayers.m_nextPlayerIndex;
-							playerData.SpawnPosition = p.packageData.vector3;
-							subsystemGameWidgets.AddGameWidgetForPlayer(playerData);
-							subsystemPlayers.AddPlayerData(playerData);
-						}
+						spawnDialog.LargeMessage = "加载Subsystem";
+						spawnDialog.Progress = 0.4f;
+						PlayNet();
+						CommonLib.DeSerializePlayerData(p.Data,this,p.vector==Vector3.One,p.Guid==SettingsManager.UserId);
+						Package package = new Package(CommonLib.PackageFlag.PlayerMsgList);
+						CommonLib.NetWorkClient.SendPackage(package);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerInput:
@@ -269,6 +235,53 @@ namespace Game.NetWork
 						CommonLib.DeSerializePlayerMsgList(p.Data, gameWidget);
 						break;
 					}
+				case CommonLib.PackageFlag.ComponentBody:
+					{
+						SubsystemBodies subsystemBodies = FindSubsystem<SubsystemBodies>();
+						CommonLib.DeSerializeComponentbody(p.Data,subsystemBodies);
+						break;
+					}				
+				case CommonLib.PackageFlag.PlayerHit: {
+						SubsystemBodies subsystemBodies = FindSubsystem<SubsystemBodies>();
+						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
+						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
+						CommonLib.DeSerializePlayerHit(p.Data,player, subsystemBodies);
+						break;
+					}
+				case CommonLib.PackageFlag.PlayerUse:
+					{
+						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
+						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
+						CommonLib.DeSerializePlayerUse(p.Data, player);
+						break;
+					}
+				case CommonLib.PackageFlag.SpawnEntity: {
+						SubsystemSpawn subsystemSpawn = FindSubsystem<SubsystemSpawn>();
+						CommonLib.DeSerializeSpawnEntity(p.Data,subsystemSpawn);
+						break;
+					}
+				case CommonLib.PackageFlag.DeSpawnEntity: {
+						SubsystemSpawn subsystemSpawn = FindSubsystem<SubsystemSpawn>();
+						CommonLib.DeSerializeDeSpawnEntity(p.Data, subsystemSpawn);
+						break; }
+				case CommonLib.PackageFlag.SubsystemGrass:
+					{
+						SubsystemGrassBlockBehavior subsystemSpawn = FindSubsystem<SubsystemGrassBlockBehavior>();
+						subsystemSpawn.NetUpdate();
+						break;
+					}
+				case CommonLib.PackageFlag.SubsystemPlantOnPoll:
+					{
+						SubsystemPlantBlockBehavior subsystemSpawn = FindSubsystem<SubsystemPlantBlockBehavior>();
+						CommonLib.DeSerializeSubssytemPlantOnPoll(p.Data,subsystemSpawn);
+						break;
+					}
+				case CommonLib.PackageFlag.SubsystemPlantUpdate:
+					{
+						SubsystemPlantBlockBehavior subsystemSpawn = FindSubsystem<SubsystemPlantBlockBehavior>();
+						subsystemSpawn.NetUpdate();
+						break;
+					}
 				default: break;
 			}
 		}
@@ -284,7 +297,6 @@ namespace Game.NetWork
 						Package package1 = new Package(CommonLib.PackageFlag.Hello);
 						con.GUID = p.Guid;
 						package1.Data = System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this));
-						SubsystemGameWidgets subsystemGameWidgets = FindSubsystem<SubsystemGameWidgets>();
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
 						NetWorkServer.ClientRemoved = (Guid) => {
 							ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == Guid).FirstOrDefault();
@@ -292,12 +304,8 @@ namespace Game.NetWork
 							{
 								componentPlayer.PlayerData.IsOnline = false;
 								playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
-								subsystemGameWidgets.m_gameWidgets.Remove(playerData2.GameWidget);
 								componentPlayer.ComponentSpawn.Despawn();
 								subsystemPlayers.m_playersData.Remove(componentPlayer.PlayerData);
-								Package package = new Package();
-								package.Guid = playerData2.PlayerGUID;
-								CommonLib.NetWorkServer.SendPackage(package,false);
 							}
 						};
 						CommonLib.NetWorkServer.SendPackage(package1, con);
@@ -336,10 +344,11 @@ namespace Game.NetWork
 							subsystemPlayers.AddPlayerData(playerData);
 						}
 						else package1.packageData.vector3 = Vector3.One;
-						package1.Guid = p.Guid;
+						package1.Guid = p.packageData.GUID;
+						package1.Data = CommonLib.SerializePlayerData(playerData);
 						PlayerData playerData2= subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
+						CommonLib.NetWorkServer.SendPackage(package1, con, true);
 						playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
-						CommonLib.NetWorkServer.SendPackage(package1, true, false);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerInput:
@@ -457,6 +466,24 @@ namespace Game.NetWork
 						CommonLib.NetWorkServer.SendPackage(package,con);
 						break;
 					}
+				case CommonLib.PackageFlag.PlayerHit:
+					{
+						CommonLib.NetWorkServer.SendPackage(p,false);
+						SubsystemBodies subsystemBodies = FindSubsystem<SubsystemBodies>();
+						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
+						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
+						CommonLib.DeSerializePlayerHit(p.Data,player,subsystemBodies);
+						break;
+					}
+				case CommonLib.PackageFlag.PlayerUse:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
+						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
+						CommonLib.DeSerializePlayerUse(p.Data, player);
+						break;
+					}
+
 				default: break;
 			}
 

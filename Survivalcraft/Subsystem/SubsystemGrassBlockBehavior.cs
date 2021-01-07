@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using System.Collections.Generic;
 using TemplatesDatabase;
 
@@ -104,31 +105,41 @@ namespace Game
 			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			base.Load(valuesDictionary);
 		}
+		public void NetUpdate() {
+			foreach (KeyValuePair<Point3, int> item in m_toUpdate)
+			{
+				if (Terrain.ExtractContents(item.Value) == 8)
+				{
+					if (base.SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) != 2)
+					{
+						continue;
+					}
+				}
+				else
+				{
+					int cellContents = base.SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y - 1, item.Key.Z);
+					if ((cellContents != 8 && cellContents != 2) || base.SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) != 0)
+					{
+						continue;
+					}
+				}
+				base.SubsystemTerrain.ChangeCell(item.Key.X, item.Key.Y, item.Key.Z, item.Value);
+			}
+			m_toUpdate.Clear();
 
+		}
 		public void Update(float dt)
 		{
+			if (CommonLib.MType == 2) {
+				return;
+			}
 			if (m_subsystemTime.PeriodicGameTimeEvent(60.0, 0.0))
 			{
-				foreach (KeyValuePair<Point3, int> item in m_toUpdate)
+				if (CommonLib.MType == 1)
 				{
-					if (Terrain.ExtractContents(item.Value) == 8)
-					{
-						if (base.SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) != 2)
-						{
-							continue;
-						}
-					}
-					else
-					{
-						int cellContents = base.SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y - 1, item.Key.Z);
-						if ((cellContents != 8 && cellContents != 2) || base.SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) != 0)
-						{
-							continue;
-						}
-					}
-					base.SubsystemTerrain.ChangeCell(item.Key.X, item.Key.Y, item.Key.Z, item.Value);
+					CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.SubsystemGrass);
+					NetUpdate();
 				}
-				m_toUpdate.Clear();
 			}
 		}
 

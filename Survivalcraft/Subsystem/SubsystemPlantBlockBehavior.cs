@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using System.Collections.Generic;
 using TemplatesDatabase;
 
@@ -72,10 +73,11 @@ namespace Game
 
 		public override void OnPoll(int value, int x, int y, int z, int pollPass)
 		{
-			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0 || y <= 0 || y >= 255)
+			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0 || y <= 0 || y >= 255||CommonLib.MType==2)
 			{
 				return;
 			}
+			CommonLib.SendOpratePackage(CommonLib.SerializeSubssytemPlantOnPoll(value,x,y,z,pollPass),CommonLib.PackageFlag.SubsystemPlantOnPoll);
 			int num = Terrain.ExtractContents(value);
 			Block block = BlocksManager.Blocks[num];
 			if (num == 19)
@@ -108,20 +110,26 @@ namespace Game
 			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 		}
+		public void NetUpdate() {
 
+			foreach (KeyValuePair<Point3, Replacement> item in m_toReplace)
+			{
+				Point3 key = item.Key;
+				if (Terrain.ReplaceLight(base.SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z), 0) == Terrain.ReplaceLight(item.Value.RequiredValue, 0))
+				{
+					base.SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, item.Value.Value);
+				}
+			}
+			m_toReplace.Clear();
+
+		}
 		public void Update(float dt)
 		{
+			if (CommonLib.MType == 2) return;
 			if (m_subsystemTime.PeriodicGameTimeEvent(30.0, 0.0))
 			{
-				foreach (KeyValuePair<Point3, Replacement> item in m_toReplace)
-				{
-					Point3 key = item.Key;
-					if (Terrain.ReplaceLight(base.SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z), 0) == Terrain.ReplaceLight(item.Value.RequiredValue, 0))
-					{
-						base.SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, item.Value.Value);
-					}
-				}
-				m_toReplace.Clear();
+				NetUpdate();
+				CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.SubsystemPlantUpdate);
 			}
 		}
 

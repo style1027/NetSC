@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Game.NetWork;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -86,9 +87,15 @@ namespace Game
 
 		public void Draw(Camera camera, int drawOrder)
 		{
-			if (!m_componentMiner.DigCellFace.HasValue || !(m_componentMiner.DigProgress > 0f) || !(m_componentMiner.DigTime > 0.2f))
+			if (CommonLib.MType > 0)
 			{
-				return;
+				if (m_componentMiner.DigProgress <= 0f) return;
+			}
+			else {
+				if (!m_componentMiner.DigCellFace.HasValue || !(m_componentMiner.DigProgress > 0f) || !(m_componentMiner.DigTime > 0.2f))
+				{
+					return;
+				}
 			}
 			Point3 point = m_componentMiner.DigCellFace.Value.Point;
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);

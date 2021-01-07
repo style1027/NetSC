@@ -14,12 +14,21 @@ namespace Game.NetWork
         public static NetWorkServer NetWorkServer = new NetWorkServer();
         public static NetWorkClient NetWorkClient = new NetWorkClient();
         public static bool ReadyToPlay = false;
-        public static string IP = "47.95.244.222";
-        //public static string IP = "127.0.0.1";
+        //public static string IP = "47.95.244.222
+        public static string IP = "127.0.0.1";
+        public static int MType {
+            get {
+                if (NetWorkServer.isServer) return 1;
+                else if (NetWorkClient._connected) return 2;
+                else return 0;
+            }
+        
+        }
         public enum PackageFlag {
-            None,Hello, SubsystemTerrain, GetPlayer, PlayerInput,PlayerDig,LoadChunkBlocks,Hit,Place,ActiveSlotIndexChange,
+            Hello, SubsystemTerrain, GetPlayer, PlayerInput,PlayerDig,LoadChunkBlocks,Place,ActiveSlotIndexChange,
             PlayerInventoryChange,EntityInventoryChange,InventoryAdd,InventoryRemove,InventoryDropAll,InventoryDropItem,
-            Pickable,PickableRemove,PlayerMsg,PlayerMsgList,PlayerQuit
+            Pickable,PickableRemove,PlayerMsg,PlayerMsgList,ComponentBody,AddBody,RemoveBody,PlayerUse,PlayerHit, SpawnEntity,DeSpawnEntity,
+            SubsystemGrass, SubsystemPlantUpdate,SubsystemPlantOnPoll,
         }
         public static byte[] Serialize(Package package) {
             MemoryStream memoryStream = new MemoryStream();
@@ -547,8 +556,182 @@ namespace Game.NetWork
             }
             return memoryStream.ToArray();
         }
+        public static byte[] SerializeComponentbody(ComponentCreature componentCreature)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(componentCreature.ComponentBody.CreatetureID);
+            WriteVector3(binaryWriter, componentCreature.ComponentBody.Position);
+            WriteVector3(binaryWriter, componentCreature.ComponentBody.Velocity);
+            WriteQuaternion(binaryWriter, componentCreature.ComponentBody.Rotation);
+            binaryWriter.Write(componentCreature.ComponentHealth.Health);
+            binaryWriter.Write(componentCreature.ComponentHealth.netItems.Count);
+            foreach (ComponentHealth.NetItem netItem in componentCreature.ComponentHealth.netItems) {
+                binaryWriter.Write(netItem.action);
+                binaryWriter.Write(netItem.a);
+                binaryWriter.Write(netItem.amount);
+                binaryWriter.Write(netItem.cid);
+                binaryWriter.Write(netItem.msg);
+            }
+            componentCreature.ComponentHealth.netItems.Clear();
+            return memoryStream.ToArray();
+        }
+        public static byte[] DeSerializeComponentbody(byte[] data,SubsystemCreatureSpawn subsystemCreatureSpawn,SubsystemBodies subsystemBodies)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            int CreatureID = binaryReader.ReadInt32();
+            ComponentCreature componentCreature = subsystemCreatureSpawn.FindBodyByCreatureID(CreatureID);
+            ComponentBody componentBody = componentCreature.ComponentBody;
+            if (componentBody != null) {
+                componentBody.Position = ReadVector3(binaryReader);
+                componentBody.Velocity = ReadVector3(binaryReader);
+                componentBody.Rotation = ReadQuaternion(binaryReader);
+                componentCreature.ComponentHealth.Health = binaryReader.ReadSingle();
+            }
 
+            return memoryStream.ToArray();
+        }
+        public static byte[] SerializePlayerUse(Ray3 ray)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            WriteRay3(binaryWriter,ray);
+            return memoryStream.ToArray();
+        }
 
+        public static byte[] DeSerializePlayerUse(byte[] data,ComponentPlayer componentPlayer)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            Ray3 ray = ReadRay3(binaryReader);
+            componentPlayer.ComponentMiner.NetUse(ray);
+            return memoryStream.ToArray();
+        }
+        public static byte[] SerializePlayerHit(int CreatureID, Vector3 hitPoint, Vector3 hitDirection)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(CreatureID);
+            WriteVector3(binaryWriter,hitPoint);
+            WriteVector3(binaryWriter,hitDirection);
+            return memoryStream.ToArray();
+        }
+
+        public static byte[] DeSerializePlayerHit(byte[] data, ComponentPlayer componentPlayer,SubsystemBodies subsystemBodies)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            int cid = binaryReader.ReadInt32();
+            ComponentBody componentBody = subsystemBodies.FindBodyByCreatureID(cid);
+            if (componentBody != null)
+            {
+                componentPlayer.ComponentMiner.Hit(componentBody,ReadVector3(binaryReader),ReadVector3(binaryReader));
+
+            }
+            return memoryStream.ToArray();
+        }
+        
+        public static byte[] SerializeSpawnEntity(int CreatureID, SpawnEntityData data,Quaternion rotation)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(CreatureID);
+            binaryWriter.Write(data.ConstantSpawn);
+            binaryWriter.Write(data.TemplateName);
+            WriteVector3(binaryWriter,data.Position);
+            WriteQuaternion(binaryWriter,rotation);
+            return memoryStream.ToArray();
+        }
+
+        public static byte[] DeSerializeSpawnEntity(byte[] data,SubsystemSpawn subsystemSpawn)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            int cid = binaryReader.ReadInt32();
+            SpawnEntityData spawnEntityData = new SpawnEntityData() { ConstantSpawn=binaryReader.ReadBoolean(),TemplateName=binaryReader.ReadString(),Position=ReadVector3(binaryReader)};
+            subsystemSpawn.NetSpawnEntity(spawnEntityData,cid,ReadQuaternion(binaryReader));
+            return memoryStream.ToArray();
+        }
+        public static byte[] SerializeDeSpawnEntity(int CreatureID, SpawnEntityData data, Quaternion rotation)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(CreatureID);
+            return memoryStream.ToArray();
+        }
+
+        public static byte[] DeSerializeDeSpawnEntity(byte[] data, SubsystemSpawn subsystemSpawn)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            int cid = binaryReader.ReadInt32();
+            subsystemSpawn.NetDespawn(cid);
+            return memoryStream.ToArray();
+        }
+        public static byte[] SerializeSubssytemPlantOnPoll(int value, int x, int y, int z, int pollPass)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(value);
+            binaryWriter.Write(x);
+            binaryWriter.Write(y);
+            binaryWriter.Write(z);
+            binaryWriter.Write(pollPass);
+
+            return memoryStream.ToArray();
+        }
+
+        public static byte[] DeSerializeSubssytemPlantOnPoll(byte[] data, SubsystemPlantBlockBehavior subsystemPlant)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            subsystemPlant.OnPoll(binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32());
+            return memoryStream.ToArray();
+        }
+
+        public static byte[] SerializePlayerData(PlayerData playerData)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(playerData.PlayerGUID);
+            binaryWriter.Write(playerData.Name);
+            binaryWriter.Write((int)playerData.PlayerClass);
+            binaryWriter.Write(playerData.PlayerIndex);
+            binaryWriter.Write(playerData.CharacterSkinName);
+            binaryWriter.Write(playerData.FirstSpawnTime);
+            binaryWriter.Write(playerData.LastSpawnTime);
+            binaryWriter.Write(playerData.Level);
+            WriteVector3(binaryWriter,playerData.SpawnPosition);
+            return memoryStream.ToArray();
+        }
+
+        public static void DeSerializePlayerData(byte[] data, Project project,bool exists,bool isMainPlayer)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            PlayerData playerData = new PlayerData(project);
+            playerData.PlayerGUID = binaryReader.ReadString();
+            playerData.Name = binaryReader.ReadString();
+            playerData.PlayerClass = (PlayerClass)binaryReader.ReadInt32();
+            playerData.PlayerIndex = binaryReader.ReadInt32();
+            playerData.CharacterSkinName = binaryReader.ReadString();
+            playerData.FirstSpawnTime = binaryReader.ReadDouble();
+            playerData.LastSpawnTime = binaryReader.ReadDouble();
+            playerData.Level = binaryReader.ReadSingle();
+            playerData.SpawnPosition = ReadVector3(binaryReader);
+            playerData.IsMainPlayer = playerData.PlayerGUID==SettingsManager.UserId;
+            if (MType == 2) {
+                SubsystemPlayers subsystemPlayers = project.FindSubsystem<SubsystemPlayers>();
+                if (!exists)
+                {
+                    subsystemPlayers.AddPlayerData(playerData);
+                }
+                CommonLib.ReadyToPlay = true;
+                DialogsManager.HideAllDialogs();
+
+            }
+        }
 
     }
 }

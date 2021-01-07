@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -39,7 +40,12 @@ namespace Game
 				}
 			}
 		}
-
+		public ComponentBody FindBodyByCreatureID(int id) {
+			foreach (ComponentBody componentBody in m_componentBodies) {
+				if (componentBody.CreatetureID == id) return componentBody;
+			}
+			return null;
+		}
 		public void FindBodiesInArea(Vector2 corner1, Vector2 corner2, DynamicArray<ComponentBody> result)
 		{
 			Point2 point = new Point2((int)MathUtils.Floor(corner1.X / 8f), (int)MathUtils.Floor(corner1.Y / 8f));
