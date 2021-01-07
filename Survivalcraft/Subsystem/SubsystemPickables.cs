@@ -63,7 +63,6 @@ namespace Game
 
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
-
 			CommonLib.SendOpratePackage(CommonLib.SerializePickable(value,count,position,velocity),CommonLib.PackageFlag.Pickable);
 			Pickable pickable = new Pickable();
 			pickable.Value = value;

@@ -1,5 +1,6 @@
 using Engine.Graphics;
 using Engine.Input;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -209,14 +210,32 @@ namespace Game
 			}
 			if (m_deleteButton.IsClicked)
 			{
-				DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("Usual", "warning"), LanguageControl.Get(fName,3), LanguageControl.Get("Usual","ok"), LanguageControl.Get("Usual","cancel"), delegate(MessageDialogButton b)
+				if (CommonLib.NetWorkServer.isServer)
 				{
-					if (b == MessageDialogButton.Button1)
+					DialogsManager.ShowDialog(null,new MessageDialog("确定操作","你确定要踢出这个玩家吗?","确定","取消",(a)=> {
+						CommonLib.NetWorkServer.GetClientByGUID(m_playerData.PlayerGUID, out Client client);
+						if(a==MessageDialogButton.Button1)CommonLib.NetWorkServer.RemoveClient(client);
+						else DialogsManager.HideAllDialogs();
+					}));
+				}
+				else if (CommonLib.NetWorkClient._connected)
+				{
+					DialogsManager.ShowDialog(null, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) => {
+						DialogsManager.HideAllDialogs();
+					}));
+				}
+				else {
+
+					DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("Usual", "warning"), LanguageControl.Get(fName, 3), LanguageControl.Get("Usual", "ok"), LanguageControl.Get("Usual", "cancel"), delegate (MessageDialogButton b)
 					{
-						m_playerData.SubsystemPlayers.RemovePlayerData(m_playerData);
-						ScreensManager.SwitchScreen("Players", m_playerData.SubsystemPlayers);
-					}
-				}));
+						if (b == MessageDialogButton.Button1)
+						{
+							m_playerData.SubsystemPlayers.RemovePlayerData(m_playerData);
+							ScreensManager.SwitchScreen("Players", m_playerData.SubsystemPlayers);
+						}
+					}));
+
+				}
 			}
 			if (m_playButton.IsClicked && VerifyName())
 			{

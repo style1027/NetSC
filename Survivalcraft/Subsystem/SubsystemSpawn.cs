@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Serialization;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -59,6 +60,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			if (CommonLib.MType > 0) return;
 			if (m_subsystemTime.GameTime >= m_nextDiscardOldChunksTime)
 			{
 				m_nextDiscardOldChunksTime = m_subsystemTime.GameTime + 60.0;
@@ -274,16 +276,53 @@ namespace Game
 					ConstantSpawn = (item.ComponentCreature?.ConstantSpawn ?? false)
 				});
 				item.Despawn();
+				if (CommonLib.MType == 1) {
+					CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.DeSpawnEntity);
+				}
+			}
+		}
+		public void NetDespawn(int CreatureID) {
+			foreach (ComponentSpawn item in m_spawns.Keys)
+			{
+				if (item.ComponentCreature.ComponentBody.CreatetureID == CreatureID) item.Despawn();
 			}
 		}
 
-		public Entity SpawnEntity(SpawnEntityData data)
+			public Entity SpawnEntity(SpawnEntityData data)
 		{
 			try
 			{
+
 				Entity entity = DatabaseManager.CreateEntity(base.Project, data.TemplateName, throwIfNotFound: true);
-				entity.FindComponent<ComponentBody>(throwOnError: true).Position = data.Position;
-				entity.FindComponent<ComponentBody>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
+				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
+				componentBody.Position = data.Position;
+				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
+				componentBody.CreatetureID = new Game.Random().Int(1,int.MaxValue);
+				ComponentCreature componentCreature = entity.FindComponent<ComponentCreature>();
+				if (componentCreature != null)
+				{
+					componentCreature.ConstantSpawn = data.ConstantSpawn;
+				}
+				base.Project.AddEntity(entity);
+				if(CommonLib.NetWorkServer.isServer)CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID,data,componentBody.Rotation),CommonLib.PackageFlag.SpawnEntity);
+				return entity;
+			}
+			catch (Exception ex)
+			{
+				Log.Error($"Unable to spawn entity with template \"{data.TemplateName}\". Reason: {ex.Message}");
+				return null;
+			}
+		}
+		public Entity NetSpawnEntity(SpawnEntityData data,int CreatureID,Quaternion rotaion)
+		{
+			try
+			{
+
+				Entity entity = DatabaseManager.CreateEntity(base.Project, data.TemplateName, throwIfNotFound: true);
+				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
+				componentBody.Position = data.Position;
+				componentBody.Rotation = rotaion;
+				componentBody.CreatetureID =CreatureID;
 				ComponentCreature componentCreature = entity.FindComponent<ComponentCreature>();
 				if (componentCreature != null)
 				{
@@ -298,7 +337,6 @@ namespace Game
 				return null;
 			}
 		}
-
 		public void LoadSpawnsData(string data, List<SpawnEntityData> creaturesData)
 		{
 			string[] array = data.Split(new char[1]

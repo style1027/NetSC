@@ -23,7 +23,7 @@ namespace Game.NetWork
         }
 
         // 删除客户
-        private void RemoveClient(Client c)
+        public void RemoveClient(Client c)
         {
             if (_clients.Contains(c))
             {

@@ -13,6 +13,10 @@ namespace Game
 
 		public Quaternion m_rotation;
 
+		public int CreatetureID ;
+
+		public bool IsPlayer = false;
+
 		public bool m_cachedMatrixValid;
 
 		public Matrix m_cachedMatrix;
@@ -71,12 +75,15 @@ namespace Game
 		{
 			Position = valuesDictionary.GetValue<Vector3>("Position");
 			Rotation = valuesDictionary.GetValue<Quaternion>("Rotation");
+			CreatetureID = valuesDictionary.GetValue<int>("CreatetureID",CreatetureID);
+			if (CreatetureID == 0) CreatetureID = new Game.Random().Int(0, int.MaxValue);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			valuesDictionary.SetValue("Position", Position);
 			valuesDictionary.SetValue("Rotation", Rotation);
+			valuesDictionary.SetValue("CreatetureID",CreatetureID);
 		}
 	}
 }
