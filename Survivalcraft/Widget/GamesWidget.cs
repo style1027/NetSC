@@ -322,10 +322,6 @@ namespace Game
 				flatBatch2D.QueueQuad(new Vector2(x16, y13), new Vector2(x17, y16), 0f, color5);
 				flatBatch2D.QueueQuad(new Vector2(x15, y14), new Vector2(x18, y15), 0f, color5);
 			}
-			else if (Children.Count > 4)
-			{
-				throw new InvalidOperationException("Too many GameWidgets.");
-			}
 			flatBatch2D.TransformTriangles(base.GlobalTransform, count);
 		}
 	}

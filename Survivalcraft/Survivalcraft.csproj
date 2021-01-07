@@ -1031,7 +1031,7 @@
     <Compile Include="Widget\SmeltingRecipeWidget.cs" />
     <Compile Include="Widget\StackPanelWidget.cs" />
     <Compile Include="Widget\StarRatingWidget.cs" />
-    <Compile Include="Widget\SubsystemGameWidgets.cs" />
+    <Compile Include="Subsystem\SubsystemGameWidgets.cs" />
     <Compile Include="Widget\TextBoxWidget.cs" />
     <Compile Include="Widget\TouchInputWidget.cs" />
     <Compile Include="Widget\UniformSpacingPanelWidget.cs" />

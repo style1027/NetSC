@@ -99,7 +99,7 @@ namespace Game.NetWork
                             client.buffer,
                             0,
                             client.buffer.Length,
-                            HandleClientDataReceived,
+                            new AsyncCallback(HandleClientDataReceived),
                             client);
 
                     // 开始异步接收连接
@@ -114,17 +114,20 @@ namespace Game.NetWork
         private void HandleClientDataReceived(IAsyncResult iar)
         {
             Client client = (Client)iar.AsyncState;
-            lock (syncInstanceObj)
+            try
             {
-                try
+                lock (_clients)
                 {
                     if (isServer)
                     {
                         int bytesRead = 0;
-                        try {
+                        try
+                        {
                             NetworkStream ns = client.client.GetStream();
                             bytesRead = ns.EndRead(iar);
-                        }catch {
+                        }
+                        catch
+                        {
                         }
                         // 连接中断
                         if (bytesRead == 0)
@@ -149,15 +152,6 @@ namespace Game.NetWork
                                 client.LastPackage = new Package();
                                 client.LastPackage.packageHeader = new PackageHeader();
                                 client.LastPackage.packageHeader.DeCode(bp);
-                                lock (_clients)
-                                {
-                                    foreach (Client c in _clients)
-                                    {
-                                        if (c.ID == client.ID) continue;
-                                        c.client.GetStream().Write(bp, 0, client.packagesize);
-                                        c.client.GetStream().Flush();
-                                    }
-                                }
                                 client.packagesize = client.LastPackage.packageHeader.PackageSize;
                             }
                             else
@@ -169,15 +163,6 @@ namespace Game.NetWork
                                 package.packageData = client.LastPackage.packageData;
                                 client._packages.Add(package);
                                 client.LastPackage = null;
-                                lock (_clients)
-                                {
-                                    foreach (Client c in _clients)
-                                    {
-                                        if (c.ID == client.ID) continue;
-                                        c.client.GetStream().Write(bp, 0, client.packagesize);
-                                        c.client.GetStream().Flush();
-                                    }
-                                }
                                 // 把数据包分发给所有客户
                                 client.packagesize = new PackageHeader().GetSize();
                             }
@@ -190,12 +175,12 @@ namespace Game.NetWork
                                 HandleClientDataReceived,
                                 client);
                     }
+
                 }
-                catch (Exception e)
-                {
-                    RemoveClient(client);
-                    Log.Information(e.Message);
-                }
+            }
+            catch (Exception e)
+            {
+                RemoveClient(client);
             }
         }
         public bool GetClientByGUID(string guid,out Client client) {
@@ -247,10 +232,10 @@ namespace Game.NetWork
         /// </summary>
         /// <param name="p">数据包</param>
         /// <param name="isServer">是否为服务器向客户发送数据</param>
-        /// <param name="toSelf">是否向客户本身发送数据</param>
-        public void SendPackage(Package p,bool isServer=true)
+        /// <param name="isServer2">是否覆盖GUID</param>
+        public void SendPackage(Package p,bool isServer=true,bool isServer2=true)
         {
-            if(isServer)p.Guid = SettingsManager.UserId;
+            if(isServer&&isServer2)p.Guid = SettingsManager.UserId;
             byte[] bp;
             //发送hello包
             bp = CommonLib.Serialize(p);
@@ -258,7 +243,7 @@ namespace Game.NetWork
             {
                 foreach (Client client in _clients)
                 {
-                    if (!client.isReady) continue;
+                    if (!client.isReady&&isServer2) continue;
                     if (!isServer && p.Guid == client.GUID) continue;
                     try
                     {
@@ -278,15 +263,12 @@ namespace Game.NetWork
         public bool NextPackage(out Package p,out Client connection)
         {
             lock (_clients) {
+
                 foreach (Client client in _clients) {
-                    if (client._packages.Count == 0)
-                    {
-                        p = new Package();
-                        connection = new Client();
-                        return false;
-                    }
+                    if (client._packages.Count == 0) continue;
                     connection = client;
                     p = client._packages[0];
+                    if (p == null) return false;
                     client._packages.RemoveAt(0);
                     return true;
                 }

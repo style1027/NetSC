@@ -73,14 +73,19 @@ namespace Game
 			{
 				if (m_gameWidget == null)
 				{
-					foreach (GameWidget gameWidget in SubsystemGameWidgets.GameWidgets)
+					if (CommonLib.NetWorkClient._connected)
 					{
-						if (gameWidget.PlayerData.IsMainPlayer && CommonLib.NetWorkClient._connected)
+						foreach (GameWidget gameWidget in SubsystemGameWidgets.GameWidgets)
 						{
-							m_gameWidget = gameWidget;
-							break;
+							if (gameWidget.PlayerData.PlayerGUID == PlayerGUID)
+							{
+								m_gameWidget = gameWidget;
+								break;
+							}
 						}
-						else
+					}
+					else {
+						foreach (GameWidget gameWidget in SubsystemGameWidgets.GameWidgets)
 						{
 							if (PlayerIndex == gameWidget.PlayerData.PlayerIndex)
 							{
@@ -88,10 +93,7 @@ namespace Game
 								break;
 							}
 						}
-					}
-					if (m_gameWidget == null)
-					{
-						throw new InvalidOperationException(LanguageControl.Get(fName, 11));
+
 					}
 				}
 				return m_gameWidget;

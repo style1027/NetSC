@@ -109,7 +109,14 @@ namespace Game.NetWork
 
 			switch (p.packageHeader.Flag)
 			{
-
+				case CommonLib.PackageFlag.PlayerQuit: {
+						SubsystemGameWidgets subsystemGameWidgets = FindSubsystem<SubsystemGameWidgets>();
+						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault();
+						subsystemGameWidgets.m_gameWidgets.Remove(playerData2.GameWidget);
+						playerData2.ComponentPlayer.ComponentSpawn.Despawn();
+						subsystemPlayers.m_playersData.Remove(playerData2.ComponentPlayer.PlayerData);
+						break;
+					}
 				case CommonLib.PackageFlag.SubsystemTerrain:
 					{
 						spawnDialog.LargeMessage = "解包服务器存档数据";
@@ -126,26 +133,38 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.GetPlayer:
 					{
-						spawnDialog.LargeMessage = "加载Subsystem";
-						spawnDialog.Progress = 0.4f;
-						PlayNet();
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
-						if (p.packageData.vector3 != Vector3.One)
+						if (!CommonLib.ReadyToPlay)
 						{
+							spawnDialog.LargeMessage = "加载Subsystem";
+							spawnDialog.Progress = 0.4f;
+							PlayNet();
+							if (p.packageData.vector3 != Vector3.One)
+							{
+								PlayerData playerData = new PlayerData(this);
+								playerData.SpawnsCount = 1;
+								playerData.PlayerClass = PlayerClass.Male;
+								playerData.PlayerGUID = p.Guid;
+								if (p.Guid == SettingsManager.UserId) playerData.IsMainPlayer = true;
+								playerData.PlayerIndex = subsystemPlayers.m_nextPlayerIndex;
+								playerData.SpawnPosition = p.packageData.vector3;
+								subsystemPlayers.AddPlayerData(playerData);
+							}
+							CommonLib.ReadyToPlay = true;
+							DialogsManager.HideAllDialogs();
+							//请求消息列表
+							Package package = new Package(CommonLib.PackageFlag.PlayerMsgList);
+							CommonLib.NetWorkClient.SendPackage(package);
+						}else {//创建玩家数据
+							SubsystemGameWidgets subsystemGameWidgets = FindSubsystem<SubsystemGameWidgets>();
 							PlayerData playerData = new PlayerData(this);
 							playerData.SpawnsCount = 1;
 							playerData.PlayerClass = PlayerClass.Male;
-							playerData.PlayerGUID = SettingsManager.UserId;
-							if (p.Guid == SettingsManager.UserId) playerData.IsMainPlayer = true;
-							playerData.PlayerIndex = 2;
+							playerData.PlayerGUID = p.Guid;
+							playerData.PlayerIndex = subsystemPlayers.m_nextPlayerIndex;
 							playerData.SpawnPosition = p.packageData.vector3;
+							subsystemGameWidgets.AddGameWidgetForPlayer(playerData);
 							subsystemPlayers.AddPlayerData(playerData);
 						}
-						CommonLib.ReadyToPlay = true;
-						DialogsManager.HideAllDialogs();
-						//请求消息列表
-						Package package = new Package(CommonLib.PackageFlag.PlayerMsgList);
-						CommonLib.NetWorkClient.SendPackage(package);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerInput:
@@ -265,6 +284,7 @@ namespace Game.NetWork
 						Package package1 = new Package(CommonLib.PackageFlag.Hello);
 						con.GUID = p.Guid;
 						package1.Data = System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this));
+						SubsystemGameWidgets subsystemGameWidgets = FindSubsystem<SubsystemGameWidgets>();
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
 						NetWorkServer.ClientRemoved = (Guid) => {
 							ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == Guid).FirstOrDefault();
@@ -272,8 +292,12 @@ namespace Game.NetWork
 							{
 								componentPlayer.PlayerData.IsOnline = false;
 								playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
+								subsystemGameWidgets.m_gameWidgets.Remove(playerData2.GameWidget);
 								componentPlayer.ComponentSpawn.Despawn();
 								subsystemPlayers.m_playersData.Remove(componentPlayer.PlayerData);
+								Package package = new Package();
+								package.Guid = playerData2.PlayerGUID;
+								CommonLib.NetWorkServer.SendPackage(package,false);
 							}
 						};
 						CommonLib.NetWorkServer.SendPackage(package1, con);
@@ -312,10 +336,10 @@ namespace Game.NetWork
 							subsystemPlayers.AddPlayerData(playerData);
 						}
 						else package1.packageData.vector3 = Vector3.One;
-						package1.Guid = p.packageData.GUID;
+						package1.Guid = p.Guid;
 						PlayerData playerData2= subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
-						CommonLib.NetWorkServer.SendPackage(package1, con, true);
 						playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
+						CommonLib.NetWorkServer.SendPackage(package1, true, false);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerInput:

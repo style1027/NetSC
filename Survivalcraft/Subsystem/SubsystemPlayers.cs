@@ -71,16 +71,13 @@ namespace Game
 			}
 			m_playersData.Add(playerData);
 			int num = 0;
+			bool hasGuid=false;
 			foreach (PlayerData data in m_playersData) {
-				if (CommonLib.NetWorkClient._connected)
-				{
-					if (data.PlayerGUID == SettingsManager.UserId) data.IsMainPlayer = true;
-                }
-                else if(num==0&&!CommonLib.NetWorkClient._connected)
-				{
-					data.PlayerGUID = SettingsManager.UserId;
-				}
+				if (!string.IsNullOrEmpty(data.PlayerGUID)) hasGuid = true;
 				data.PlayerIndex = num++;
+			}
+			if (hasGuid == false&&m_playersData.Count==1) {
+				m_playersData[0].PlayerGUID = SettingsManager.UserId;
 			}
 			this.PlayerAdded?.Invoke(playerData);
 		}
@@ -137,9 +134,9 @@ namespace Game
 				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-				if (CommonLib.NetWorkClient._connected||CommonLib.NetWorkServer.isServer)
+				if (CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer)
 				{
-					if(playerData.PlayerGUID==SettingsManager.UserId)playerData.IsMainPlayer = true;
+					if (playerData.PlayerGUID == SettingsManager.UserId) playerData.IsMainPlayer = true;
 				}
 				++num;
 				m_playersData.Add(playerData);

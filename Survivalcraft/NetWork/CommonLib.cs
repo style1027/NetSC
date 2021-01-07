@@ -14,12 +14,12 @@ namespace Game.NetWork
         public static NetWorkServer NetWorkServer = new NetWorkServer();
         public static NetWorkClient NetWorkClient = new NetWorkClient();
         public static bool ReadyToPlay = false;
-        //public static string IP = "47.95.244.222
-        public static string IP = "127.0.0.1";
+        public static string IP = "47.95.244.222";
+        //public static string IP = "127.0.0.1";
         public enum PackageFlag {
-            Hello, SubsystemTerrain, GetPlayer, PlayerInput,PlayerDig,LoadChunkBlocks,Hit,Place,ActiveSlotIndexChange,
+            None,Hello, SubsystemTerrain, GetPlayer, PlayerInput,PlayerDig,LoadChunkBlocks,Hit,Place,ActiveSlotIndexChange,
             PlayerInventoryChange,EntityInventoryChange,InventoryAdd,InventoryRemove,InventoryDropAll,InventoryDropItem,
-            Pickable,PickableRemove,PlayerMsg,PlayerMsgList
+            Pickable,PickableRemove,PlayerMsg,PlayerMsgList,PlayerQuit
         }
         public static byte[] Serialize(Package package) {
             MemoryStream memoryStream = new MemoryStream();
