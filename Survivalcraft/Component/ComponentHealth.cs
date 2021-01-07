@@ -1,6 +1,7 @@
 using Engine;
 using GameEntitySystem;
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using TemplatesDatabase;
@@ -112,13 +113,23 @@ namespace Game
 			get;
 			set;
 		}
+		public class NetItem {
+			public int action;
+			public int cid;
+			public float amount;
+			public bool a;
+			public string msg;
 
+		}
+		public List<NetItem> netItems = new List<NetItem>();
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public event Action<ComponentCreature> Attacked;
 
 		public void Heal(float amount)
 		{
+			netItems.Add(new NetItem() { amount = amount, action = 1 });
+
 			if (amount > 0f)
 			{
 				Health = MathUtils.Min(Health + amount, 1f);
@@ -127,6 +138,7 @@ namespace Game
 
 		public void Injure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
 		{
+			netItems.Add(new NetItem() {action=2, amount=amount,cid=attacker.ComponentBody.CreatetureID,a=ignoreInvulnerability,msg=cause});
 			if (!(amount > 0f) || (!ignoreInvulnerability && IsInvulnerable))
 			{
 				return;

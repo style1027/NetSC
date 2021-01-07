@@ -564,6 +564,16 @@ namespace Game.NetWork
             WriteVector3(binaryWriter, componentCreature.ComponentBody.Position);
             WriteVector3(binaryWriter, componentCreature.ComponentBody.Velocity);
             WriteQuaternion(binaryWriter, componentCreature.ComponentBody.Rotation);
+            binaryWriter.Write(componentCreature.ComponentHealth.Health);
+            binaryWriter.Write(componentCreature.ComponentHealth.netItems.Count);
+            foreach (ComponentHealth.NetItem netItem in componentCreature.ComponentHealth.netItems) {
+                binaryWriter.Write(netItem.action);
+                binaryWriter.Write(netItem.a);
+                binaryWriter.Write(netItem.amount);
+                binaryWriter.Write(netItem.cid);
+                binaryWriter.Write(netItem.msg);
+            }
+            componentCreature.ComponentHealth.netItems.Clear();
             return memoryStream.ToArray();
         }
         public static byte[] DeSerializeComponentbody(byte[] data,SubsystemCreatureSpawn subsystemCreatureSpawn,SubsystemBodies subsystemBodies)
@@ -577,7 +587,7 @@ namespace Game.NetWork
                 componentBody.Position = ReadVector3(binaryReader);
                 componentBody.Velocity = ReadVector3(binaryReader);
                 componentBody.Rotation = ReadQuaternion(binaryReader);
-            
+                componentCreature.ComponentHealth.Health = binaryReader.ReadSingle();
             }
 
             return memoryStream.ToArray();
