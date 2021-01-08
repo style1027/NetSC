@@ -31,7 +31,7 @@ namespace Game.NetWork
             Hello, SubsystemTerrain, GetPlayer, PlayerInput, PlayerDig, LoadChunkBlocks, Place, ActiveSlotIndexChange,
             PlayerInventoryChange, EntityInventoryChange, InventoryAdd, InventoryRemove, InventoryDropAll, InventoryDropItem,
             Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, AddBody, RemoveBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
-            SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike
+            SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike,ServerInfo
         }
         public static byte[] Serialize(Package package)
         {
@@ -43,6 +43,12 @@ namespace Game.NetWork
             binaryWriter.Write((int)Size);
             return memoryStream.ToArray();
         }
+
+
+
+
+
+
         public static string GetNowProject(Project project)
         {
             XElement xElement = new XElement("Project");
@@ -191,7 +197,7 @@ namespace Game.NetWork
             return new BlockPlacementData() { CellFace = ReadCellFace(binaryReader), Value = binaryReader.ReadInt32() };
 
         }
-        public static byte[] SerializePlayerInput(ComponentPlayer player)
+        public static byte[] SerializePlayerInput(ComponentPlayer player,SubsystemTimeOfDay subsystemTimeOfDay)
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
@@ -213,9 +219,11 @@ namespace Game.NetWork
             binaryWriter.Write(player.ComponentInput.PlayerInput.SelectInventorySlot.HasValue);
             if (player.ComponentInput.PlayerInput.SelectInventorySlot.HasValue) binaryWriter.Write(player.ComponentInput.PlayerInput.SelectInventorySlot.Value);
             binaryWriter.Write(player.ComponentMiner.Inventory.ActiveSlotIndex);
+            binaryWriter.Write(CommonLib.MType==1);
+            if (CommonLib.MType == 1) binaryWriter.Write(subsystemTimeOfDay.TimeOfDayOffset);
             return memoryStream.ToArray();
         }
-        public static PlayerInput DeSerializePlayerInput(byte[] data, ComponentPlayer player)
+        public static PlayerInput DeSerializePlayerInput(byte[] data, ComponentPlayer player,SubsystemTimeOfDay subsystemTimeOfDay)
         {
             PlayerInput playerInput = new PlayerInput();
             MemoryStream memoryStream = new MemoryStream(data);
@@ -238,6 +246,7 @@ namespace Game.NetWork
             if (binaryReader.ReadBoolean()) player.ComponentInput.m_playerInput.SelectInventorySlot = binaryReader.ReadInt32();
             else player.ComponentInput.m_playerInput.SelectInventorySlot = null;
             player.ComponentMiner.Inventory.ActiveSlotIndex = binaryReader.ReadInt32();
+            if (binaryReader.ReadBoolean())if (CommonLib.MType == 2) subsystemTimeOfDay.TimeOfDayOffset = binaryReader.ReadDouble();
             return playerInput;
         }
         public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)
@@ -773,6 +782,27 @@ namespace Game.NetWork
             componentPlayer.ComponentMiner.NetAim(ray, state);
             return memoryStream.ToArray();
         }
+
+        public static byte[] SerializeServerInfo(int playerCount,GameMode gameMode)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write((byte)playerCount);
+            binaryWriter.Write((byte)gameMode);
+            return memoryStream.ToArray();
+        }
+
+        public static NetPlayScreen.Connect DeSerializeServerInfo(byte[] data)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            NetPlayScreen.Connect connect = new NetPlayScreen.Connect();
+            connect.playerCount = binaryReader.ReadByte();
+            connect.gameMode = (GameMode)binaryReader.ReadByte();
+            return connect;
+        }
+
+
 
         public static byte[] SerializePlayerData(PlayerData playerData)
         {

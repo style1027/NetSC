@@ -235,7 +235,8 @@ namespace Game.NetWork
         /// <param name="isServer2">是否覆盖GUID</param>
         public void SendPackage(Package p,bool isServer=true,bool isServer2=true)
         {
-            if(isServer&&isServer2)p.Guid = SettingsManager.UserId;
+            System.Diagnostics.Debug.WriteLine("发送包["+p.packageHeader.Flag+"]("+p.packageHeader.PackageSize+" 字节)");
+            if (isServer&&isServer2)p.Guid = SettingsManager.UserId;
             byte[] bp;
             //发送hello包
             bp = CommonLib.Serialize(p);
@@ -247,9 +248,9 @@ namespace Game.NetWork
                     if (!isServer && p.Guid == client.GUID) continue;
                     try
                     {
-                        client.client.ReceiveTimeout = 3000;
-                        client.client.GetStream().Write(bp, 0, bp.Length);
-                        client.client.GetStream().Flush();
+                        NetworkStream ns = client.client.GetStream();
+                        ns.Write(bp, 0, bp.Length);
+                        ns.Flush();
                     }
                     catch (Exception e)
                     {

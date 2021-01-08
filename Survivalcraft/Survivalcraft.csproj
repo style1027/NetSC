@@ -976,6 +976,7 @@
     <Compile Include="SimpleJson\JsonObject.cs" />
     <Compile Include="SimpleJson\PocoJsonSerializerStrategy.cs" />
     <Compile Include="SimpleJson\SimpleJson.cs" />
+    <Compile Include="Widget\AddServerDialog.cs" />
     <Compile Include="Widget\ArrowLineWidget.cs" />
     <Compile Include="Widget\BevelledButtonWidget.cs" />
     <Compile Include="Widget\BevelledRectangleWidget.cs" />

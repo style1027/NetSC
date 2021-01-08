@@ -75,7 +75,8 @@ namespace Game
 			set;
 		}
 		public SubsystemTime subsystemTime;
-		public NetMessageWidget messageWidget = new NetMessageWidget() { IsVisible=false};
+		public NetMessageWidget messageWidget = new NetMessageWidget();
+		public BitmapButtonWidget bitmapButtonWidget;
 		public GameWidget(PlayerData playerData, int gameViewIndex)
 		{
 			PlayerData = playerData;
@@ -84,7 +85,12 @@ namespace Game
 			SubsystemGameWidgets = playerData.SubsystemGameWidgets;
 			subsystemTime = SubsystemGameWidgets.Project.FindSubsystem<SubsystemTime>();
 			LoadContents(this, ContentManager.Get<XElement>("Widgets/GameWidget"));
-			if(CommonLib.NetWorkClient._connected||CommonLib.NetWorkServer.isServer)Children.Add(messageWidget);
+			bitmapButtonWidget=Children.Find<BitmapButtonWidget>("MsgButton");
+			if (CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer)
+			{
+				Children.Add(messageWidget);
+			}
+			messageWidget.IsVisible = false;
 			ViewWidget = Children.Find<ViewWidget>("View");
 			GuiWidget = Children.Find<ContainerWidget>("Gui");
 			m_cameras.Add(new FppCamera(this));
@@ -127,6 +133,9 @@ namespace Game
 
 		public override void Update()
 		{
+			if (bitmapButtonWidget.IsClicked) {
+				messageWidget.IsVisible = !messageWidget.IsVisible;
+			}
 			WidgetInputDevice widgetInputDevice = DetermineInputDevices();
 			if (base.WidgetsHierarchyInput == null || base.WidgetsHierarchyInput.Devices != widgetInputDevice)
 			{

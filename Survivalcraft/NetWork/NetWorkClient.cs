@@ -44,7 +44,7 @@ namespace Game.NetWork
         }
 
         // 从服务端断开
-        public void DisconnectServer()
+        public void DisconnectServer(bool back=true)
         {
             try
             {
@@ -65,8 +65,11 @@ namespace Game.NetWork
             {
                 Log.Information(e.Message);
             }
-            GameManager.DisposeProject();
-            ScreensManager.SwitchScreen("MainMenu");
+            if (back) {
+                GameManager.DisposeProject();
+                ScreensManager.SwitchScreen("MainMenu");
+
+            }
         }
         //从服务端读取数据的回调函数
         //读取服务器发送过来的数据

@@ -89,7 +89,7 @@ namespace Game
 		{
 			if (CommonLib.MType > 0)
 			{
-				if (m_componentMiner.DigProgress <= 0f) return;
+				if (!m_componentMiner.DigCellFace.HasValue && m_componentMiner.DigProgress <= 0f) return;
 			}
 			else {
 				if (!m_componentMiner.DigCellFace.HasValue || !(m_componentMiner.DigProgress > 0f) || !(m_componentMiner.DigTime > 0.2f))

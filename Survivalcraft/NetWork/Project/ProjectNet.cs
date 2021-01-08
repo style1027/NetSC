@@ -17,6 +17,17 @@ namespace Game.NetWork
 		Dictionary<string, Subsystem> dictionary = new Dictionary<string, Subsystem>();
 		ProjectData projectData;
 		public static SubsystemPlayers subsystemPlayers;
+		public static SubsystemTerrain subsystemTerrain;
+		public static SubsystemPlantBlockBehavior subsystemPlantBlockBehavior;
+		public static SubsystemGrassBlockBehavior subsystemGrassBlockBehavior;
+		public static SubsystemPickables subsystemPickables;
+		public static SubsystemTimeOfDay subsystemTimeOfDay;
+		public static SubsystemSky subsystemSky;
+		public static SubsystemAudio subsystemAudio;
+		public static SubsystemCreatureSpawn subsystemCreatureSpawn;
+		public static SubsystemSpawn subsystemSpawn;
+		public static SubsystemGameInfo subsystemGameInfo;
+		public static SubsystemBodies subsystemBodies;
 		public GameScreen gameScreen;
 		public SpawnDialog spawnDialog = new SpawnDialog();
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
@@ -57,6 +68,21 @@ namespace Game.NetWork
 						m_subsystems.Add(subsystem);
 					}
 				}
+
+
+				subsystemPlayers = FindSubsystem<SubsystemPlayers>();
+				subsystemTerrain = FindSubsystem<SubsystemTerrain>();
+				subsystemPlantBlockBehavior = FindSubsystem<SubsystemPlantBlockBehavior>();
+				subsystemGrassBlockBehavior = FindSubsystem<SubsystemGrassBlockBehavior>();
+				subsystemPickables = FindSubsystem<SubsystemPickables>();
+				subsystemTimeOfDay = FindSubsystem<SubsystemTimeOfDay>();
+				subsystemSky = FindSubsystem<SubsystemSky>();
+				subsystemAudio = FindSubsystem<SubsystemAudio>();
+				subsystemCreatureSpawn = FindSubsystem<SubsystemCreatureSpawn>();
+				subsystemSpawn = FindSubsystem<SubsystemSpawn>();
+				subsystemGameInfo = FindSubsystem<SubsystemGameInfo>();
+				subsystemBodies = FindSubsystem<SubsystemBodies>();
+
 				if (!CommonLib.NetWorkClient._connected) Load(dictionary, projectData);
 				else
 				{
@@ -113,8 +139,6 @@ namespace Game.NetWork
 					{
 						spawnDialog.LargeMessage = "解包服务器存档数据";
 						spawnDialog.Progress = 0.25f;
-						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
-						SubsystemSky subsystemSky = FindSubsystem<SubsystemSky>();
 						subsystemTerrain.Terrain = new Terrain();
 						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain, CommonLib.Decompress(p.Data));
 						Package package = new Package(CommonLib.PackageFlag.GetPlayer);
@@ -136,12 +160,11 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.PlayerInput:
 					{
 						//处理接收到的输入操作
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
 							componentPlayer.ComponentBody.Position = p.packageData.vector3;
-							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer);
+							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer,subsystemTimeOfDay);
 							componentPlayer.ComponentInput.HandleNetInput(ref playerInput);
 						}
 
@@ -149,7 +172,6 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.PlayerDig:
 					{
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
@@ -160,18 +182,11 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.LoadChunkBlocks:
 					{
-
-
-						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
-						SubsystemSky subsystemSky = FindSubsystem<SubsystemSky>();
 						CommonLib.DeSerializeTerrainChunks(p.Data, subsystemTerrain, subsystemSky);
 						break;
 					}
 				case CommonLib.PackageFlag.Place:
 					{
-						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
-						SubsystemAudio subsystemAudio = FindSubsystem<SubsystemAudio>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
@@ -190,7 +205,6 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.InventoryAdd:
 					{
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
@@ -201,7 +215,6 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.InventoryRemove:
 					{
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
@@ -212,7 +225,6 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.InventoryDropAll:
 					{
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
@@ -222,7 +234,6 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.InventoryDropItem:
 					{
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
@@ -232,84 +243,70 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.Pickable:
 					{
-						SubsystemPickables subsystemPickables = FindSubsystem<SubsystemPickables>();
 						CommonLib.DeSerializePickable(p.Data, subsystemPickables);
 						break;
 					}
 				case CommonLib.PackageFlag.PickableRemove:
 					{
-						SubsystemPickables subsystemPickables = FindSubsystem<SubsystemPickables>();
 						CommonLib.DeSerializePickableRemove(p.Data, subsystemPickables);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerMsg:
 					{
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						GameWidget gameWidget = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault().GameWidget;
 						CommonLib.DeSerializePlayerMsg(p.Data, gameWidget);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerMsgList:
 					{
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						GameWidget gameWidget = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault().GameWidget;
 						CommonLib.DeSerializePlayerMsgList(p.Data, gameWidget);
 						break;
 					}
 				case CommonLib.PackageFlag.ComponentBody:
 					{
-						SubsystemCreatureSpawn subsystemCreatureSpawn = FindSubsystem<SubsystemCreatureSpawn>();
 						CommonLib.DeSerializeComponentbody(p.Data, subsystemCreatureSpawn);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerHit:
 					{
-						SubsystemBodies subsystemBodies = FindSubsystem<SubsystemBodies>();
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
 						CommonLib.DeSerializePlayerHit(p.Data, player, subsystemBodies);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerUse:
 					{
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
 						CommonLib.DeSerializePlayerUse(p.Data, player);
 						break;
 					}
 				case CommonLib.PackageFlag.SpawnEntity:
 					{
-						SubsystemSpawn subsystemSpawn = FindSubsystem<SubsystemSpawn>();
 						CommonLib.DeSerializeSpawnEntity(p.Data, subsystemSpawn);
 						break;
 					}
 				case CommonLib.PackageFlag.DeSpawnEntity:
 					{
-						SubsystemSpawn subsystemSpawn = FindSubsystem<SubsystemSpawn>();
 						CommonLib.DeSerializeDeSpawnEntity(p.Data, subsystemSpawn);
 						break;
 					}
 				case CommonLib.PackageFlag.SubsystemGrass:
 					{
-						SubsystemGrassBlockBehavior subsystemSpawn = FindSubsystem<SubsystemGrassBlockBehavior>();
-						subsystemSpawn.NetUpdate();
+						subsystemGrassBlockBehavior.NetUpdate();
 						break;
 					}
 				case CommonLib.PackageFlag.SubsystemPlantOnPoll:
 					{
-						SubsystemPlantBlockBehavior subsystemSpawn = FindSubsystem<SubsystemPlantBlockBehavior>();
-						CommonLib.DeSerializeSubssytemPlantOnPoll(p.Data, subsystemSpawn);
+						CommonLib.DeSerializeSubssytemPlantOnPoll(p.Data, subsystemPlantBlockBehavior);
 						break;
 					}
 				case CommonLib.PackageFlag.SubsystemPlantUpdate:
 					{
-						SubsystemPlantBlockBehavior subsystemSpawn = FindSubsystem<SubsystemPlantBlockBehavior>();
-						subsystemSpawn.NetUpdate();
+						subsystemPlantBlockBehavior.NetUpdate();
 						break;
 					}
 				case CommonLib.PackageFlag.MakeLightningStrike:
 					{
-						SubsystemSky subsystemSky = FindSubsystem<SubsystemSky>();
 						CommonLib.DeSerializeMakeLightningStrike(p.Data, subsystemSky);
 						break;
 					}
@@ -323,6 +320,13 @@ namespace Game.NetWork
 		{
 			switch (p.packageHeader.Flag)
 			{
+				case CommonLib.PackageFlag.ServerInfo: {
+						Package package = new Package(CommonLib.PackageFlag.ServerInfo);
+						package.Data = CommonLib.SerializeServerInfo(subsystemPlayers.PlayersData.Count,subsystemGameInfo.WorldSettings.GameMode);
+						CommonLib.NetWorkServer.SendPackage(package,con);
+						break; 
+					}
+
 				case CommonLib.PackageFlag.Hello:
 					{
 						Package package1 = new Package(CommonLib.PackageFlag.Hello);
@@ -346,9 +350,7 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.SubsystemTerrain:
 					{
 						Package package1 = new Package(CommonLib.PackageFlag.SubsystemTerrain);
-						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
 						package1.Data = CommonLib.Compress(subsystemTerrain.TerrainSerializer.m_stream);
-						Log.Information("compress end len:" + package1.Data.Length);
 						CommonLib.NetWorkServer.SendPackage(package1, con);
 						break;
 					}
@@ -391,7 +393,7 @@ namespace Game.NetWork
 						if (componentPlayer != null)
 						{
 							componentPlayer.ComponentBody.Position = p.packageData.vector3;
-							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer);
+							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer,subsystemTimeOfDay);
 							componentPlayer.ComponentInput.HandleNetInput(ref playerInput);
 						}
 						break;
@@ -408,7 +410,6 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.LoadChunkBlocks:
 					{
-						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
 						List<Point2> points = CommonLib.DeSerialiszePoint2List(p.Data);
 						List<TerrainChunk> terrainChunks = new List<TerrainChunk>();
 						foreach (Point2 point in points)
@@ -424,8 +425,6 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.Place:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						SubsystemTerrain subsystemTerrain = FindSubsystem<SubsystemTerrain>();
-						SubsystemAudio subsystemAudio = FindSubsystem<SubsystemAudio>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null)
 						{
@@ -437,7 +436,6 @@ namespace Game.NetWork
 					{
 
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null)
 						{
@@ -448,7 +446,6 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.InventoryRemove:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null)
 						{
@@ -460,7 +457,6 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.InventoryDropAll:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null)
 						{
@@ -471,7 +467,6 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.InventoryDropItem:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null)
 						{
@@ -482,7 +477,6 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.Pickable:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						SubsystemPickables subsystemPickables = FindSubsystem<SubsystemPickables>();
 						CommonLib.DeSerializePickable(p.Data, subsystemPickables);
 						break;
 					}
@@ -499,14 +493,12 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.PlayerMsg:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						GameWidget gameWidget = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault().GameWidget;
 						CommonLib.DeSerializePlayerMsg(p.Data, gameWidget);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerMsgList:
 					{
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer componentPlayer = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault().ComponentPlayer;
 						Package package = new Package(CommonLib.PackageFlag.PlayerMsgList);
 						package.Data = CommonLib.SerializePlayerMsgList(componentPlayer.GameWidget.messageWidget.GetMsgList());
@@ -516,8 +508,6 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.PlayerHit:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						SubsystemBodies subsystemBodies = FindSubsystem<SubsystemBodies>();
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
 						CommonLib.DeSerializePlayerHit(p.Data, player, subsystemBodies);
 						break;
@@ -525,7 +515,6 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.PlayerUse:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						SubsystemPlayers subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
 						CommonLib.DeSerializePlayerUse(p.Data, player);
 						break;
@@ -533,7 +522,6 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.MakeLightningStrike:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						SubsystemSky subsystemSky = FindSubsystem<SubsystemSky>();
 						CommonLib.DeSerializeMakeLightningStrike(p.Data, subsystemSky);
 						break;
 					}
@@ -555,7 +543,8 @@ namespace Game.NetWork
 				List<Entity> entities = LoadEntities(projectData.EntityDataList);
 				AddEntities(entities);
 			}
-			subsystemPlayers = FindSubsystem<SubsystemPlayers>();
+
+
 		}
 	}
 }

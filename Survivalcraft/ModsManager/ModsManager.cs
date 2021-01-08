@@ -57,6 +57,7 @@ public static class ModsManager
 	public class ModSettings
 	{
 		public LanguageControl.LanguageType languageType;
+		public List<NetPlayScreen.Connect> connects = new List<NetPlayScreen.Connect>();
 	}
 	public static ModSettings modSettings=new ModSettings();
 	public static Dictionary<string, ZipArchive> zip_filelist;
@@ -89,6 +90,12 @@ public static class ModsManager
 		XElement la = XmlUtils.AddElement(xElement, "Set");
 		la.SetAttributeValue("Name", "Language");
 		la.SetAttributeValue("Value", (int)modSettings.languageType);
+		int num = 0;
+		foreach (NetPlayScreen.Connect connect in modSettings.connects) {
+			XElement lc = XmlUtils.AddElement(xElement, "Server");
+			lc.SetAttributeValue("IP",connect.ip);
+			lc.SetAttributeValue("NAME", connect.name);
+		}
 		using (Stream stream = Storage.OpenFile("app:/ModSettings.xml", OpenFileMode.Create))
 		{
 			XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
@@ -105,9 +112,13 @@ public static class ModsManager
 				{
 					foreach (XElement item in XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true).Elements())
 					{
-						if (item.Attribute("Name").Value == "Language")
+
+						if (item.Attribute("Name")!=null&&item.Attribute("Name").Value == "Language")
 						{
 							mmodSettings.languageType = (LanguageControl.LanguageType)int.Parse(item.Attribute("Value").Value);
+						}
+						if (item.Attribute("IP") != null) {
+							mmodSettings.connects.Add(new NetPlayScreen.Connect(){ip= item.Attribute("IP").Value,name= item.Attribute("NAME").Value });
 						}
 					}
 

@@ -93,7 +93,7 @@ namespace Game
 								break;
 							}
 						}
-
+						if (m_gameWidget == null) throw new Exception("没有找到玩家数据");
 					}
 				}
 				return m_gameWidget;

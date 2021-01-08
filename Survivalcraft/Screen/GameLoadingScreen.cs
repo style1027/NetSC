@@ -87,8 +87,11 @@ namespace Game
 
         public override void Enter(object[] parameters)
 		{
-			m_worldInfo = (WorldInfo)parameters[0];
-			m_worldSnapshotName = (string)parameters[1];
+			if (CommonLib.MType != 2)
+			{
+				m_worldInfo = (WorldInfo)parameters[0];
+				m_worldSnapshotName = (string)parameters[1];
+			}
 			m_stateMachine.TransitionTo("WaitingForFadeIn");
 			ProgressManager.UpdateProgress("Loading World", 0f);
 		}

@@ -16,10 +16,8 @@ namespace Game
         public CanvasWidget canvasWidget2 = new CanvasWidget() { Size=new Vector2(300,30)};
         public CanvasWidget canvasWidget3 = new CanvasWidget() { Size = new Vector2(220, 30)};
         public PlayerData PlayerData { get; set; }
-        public bool AlwaysShow = false;
         public NetMessageWidget() {
             Size = new Vector2(300,150);
-            IsHitTestVisible = false;
             HorizontalAlignment = WidgetAlignment.Near;
             VerticalAlignment = WidgetAlignment.Center;
             Children.Add(rectangleWidget);
@@ -40,7 +38,6 @@ namespace Game
             };
         }
         public void AddMsg(string name,string msg) {
-            IsVisible = true;
             if (msglist.Items.Count > 2000) msglist.ClearItems();
             string text = $"{name}: {msg}";
             CommonLib.SendOpratePackage(CommonLib.SerializePlayerMsg(text), CommonLib.PackageFlag.PlayerMsg);
@@ -49,7 +46,6 @@ namespace Game
         }
         public void AddMsg(string msg)
         {
-            IsVisible = true;
             if (msglist.Items.Count > 2000) msglist.ClearItems();
             CommonLib.SendOpratePackage(CommonLib.SerializePlayerMsg(msg), CommonLib.PackageFlag.PlayerMsg);
             msglist.AddItem($"{msg}");
@@ -58,7 +54,6 @@ namespace Game
 
         public void AddNetMsg(string name, string msg)
         {
-            IsVisible = true;
             if (msglist.Items.Count > 2000) msglist.ClearItems();
             string text = $"{name}: {msg}";
             msglist.AddItem(text);
@@ -66,12 +61,11 @@ namespace Game
         }
         public void AddNetMsg(string msg)
         {
-            IsVisible = true;
             if (msglist.Items.Count > 2000) msglist.ClearItems();
             msglist.AddItem($"{msg}");
             msglist.ScrollToPosition(msglist.Items.Count - 1);
         }
-        public List<string> GetMsgList(int count=20) {
+        public List<string> GetMsgList(int count=40) {
             List<string> list = new List<string>();
             foreach (string msg in msglist.Items) {
                 list.Add(msg);
