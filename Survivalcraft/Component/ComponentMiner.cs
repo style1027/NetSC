@@ -591,7 +591,8 @@ namespace Game
 						}
 					}
 					float health = componentHealth.Health;
-					componentHealth.Injure(num, attacker, ignoreInvulnerability: false, cause);
+					if (CommonLib.MType == 2) componentHealth.NetInjure(num, attacker, cause);
+					else componentHealth.Injure(num, attacker, ignoreInvulnerability: false, cause);
 					if (num > 0f)
 					{
 						target.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).PlayRandomSound("Audio/Impacts/Body", 1f, s_random.Float(-0.3f, 0.3f), target.Position, 4f, autoDelay: false);

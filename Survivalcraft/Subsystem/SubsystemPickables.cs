@@ -60,15 +60,14 @@ namespace Game
 
 		public event Action<Pickable> PickableAdded;
 		public event Action<Pickable> PickableRemoved;
-		public Pickable AddNetPickable(int? id,int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix) {
-
+		public Pickable AddNetPickable(int? id,int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix,double CreationTime) {
 			Pickable pickable = new Pickable();
 			pickable.Value = value;
 			pickable.Count = count;
-			if(id.HasValue)pickable.Id = id.Value;
+			if (id.HasValue) { pickable.Id = id.Value; }
 			pickable.Position = position;
 			pickable.StuckMatrix = stuckMatrix;
-			pickable.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
+			pickable.CreationTime = CreationTime;
 			if (velocity.HasValue)
 			{
 				pickable.Velocity = velocity.Value;
@@ -93,8 +92,9 @@ namespace Game
 
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
-			Pickable pickable= AddNetPickable(null,value,count,position,velocity,stuckMatrix);
-			CommonLib.SendOpratePackage(CommonLib.SerializePickable(pickable.Id, value, count, position, velocity), CommonLib.PackageFlag.Pickable);
+			if (CommonLib.MType == 2) return new Pickable();
+			Pickable pickable = AddNetPickable(null,value,count,position,velocity,stuckMatrix, m_subsystemGameInfo.TotalElapsedGameTime);
+			CommonLib.SendOpratePackage(CommonLib.SerializePickable(pickable.Id, value, count, position, velocity,pickable.CreationTime), CommonLib.PackageFlag.Pickable);
 			return pickable;
 		}
 
@@ -189,6 +189,7 @@ namespace Game
 									float num6 = (v - pickable.Position).LengthSquared();
 									if (num6 < 3.0625f)
 									{
+										if (CommonLib.MType == 2 && m_pickables.Contains(pickable)) continue;
 										bool flag = Terrain.ExtractContents(pickable.Value) == 248;
 										IInventory inventory = tmpPlayer.ComponentMiner.Inventory;
 										if (flag || ComponentInventoryBase.FindAcquireSlotForItem(inventory, pickable.Value) >= 0)

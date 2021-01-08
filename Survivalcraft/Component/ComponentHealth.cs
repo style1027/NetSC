@@ -129,7 +129,7 @@ namespace Game
 
 		public void Heal(float amount)
 		{
-			netItems.Add(new NetItem() { amount = amount, action = 1 });
+			//netItems.Add(new NetItem() { amount = amount, action = 1 });
 			NetHeal(amount);
 		}
 		public void NetHeal(float amount) {
@@ -141,17 +141,18 @@ namespace Game
 		}
 		public void Injure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
 		{
-			int cid = 0;
-			if (attacker != null) cid = attacker.ComponentBody.CreatetureID;
-			netItems.Add(new NetItem() { action = 2, amount = amount, cid = cid, a = ignoreInvulnerability, msg = cause });
-			NetInjure(amount,attacker,ignoreInvulnerability,cause);
-		}
-		public void NetInjure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
-		{
 			if (!(amount > 0f) || (!ignoreInvulnerability && IsInvulnerable))
 			{
 				return;
 			}
+			int cid = 0;
+			if (attacker != null) cid = attacker.ComponentBody.CreatetureID;
+			netItems.Add(new NetItem() { action = 2, amount = amount, cid = cid, a = ignoreInvulnerability, msg = cause });
+			NetInjure(amount, attacker, cause);
+		}
+		public void NetInjure(float amount, ComponentCreature attacker, string cause)
+		{
+
 			if (Health > 0f)
 			{
 				if (m_componentCreature.PlayerStats != null)

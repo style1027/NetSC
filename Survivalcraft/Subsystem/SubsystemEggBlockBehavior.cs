@@ -2,7 +2,7 @@ using Engine;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
-
+using Game.NetWork;
 namespace Game
 {
 	public class SubsystemEggBlockBehavior : SubsystemBlockBehavior
@@ -22,16 +22,18 @@ namespace Game
 			int data = Terrain.ExtractData(worldItem.Value);
 			bool isCooked = EggBlock.GetIsCooked(data);
 			bool isLaid = EggBlock.GetIsLaid(data);
-			if (!isCooked && (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || m_random.Float(0f, 1f) <= (isLaid ? 0.15f : 1f)))
+			if (!isCooked && (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || m_random.Float(0f, 1f) <= (isLaid ? 0.15f : 1f))&&CommonLib.MType<2)
 			{
 				if (m_subsystemCreatureSpawn.Creatures.Count < 35)
 				{
 					EggBlock.EggType eggType = m_eggBlock.GetEggType(data);
 					Entity entity = DatabaseManager.CreateEntity(base.Project, eggType.TemplateName, throwIfNotFound: true);
-					entity.FindComponent<ComponentBody>(throwOnError: true).Position = worldItem.Position;
-					entity.FindComponent<ComponentBody>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
+					ComponentBody componentBody1 = entity.FindComponent<ComponentBody>(throwOnError: true);
+					componentBody1.Position = worldItem.Position;
+					componentBody1.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
 					entity.FindComponent<ComponentSpawn>(throwOnError: true).SpawnDuration = 0.25f;
 					base.Project.AddEntity(entity);
+					CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody1.CreatetureID,new SpawnEntityData() { TemplateName= eggType.TemplateName ,Position=worldItem.Position,ConstantSpawn=true},componentBody1.Rotation),CommonLib.PackageFlag.SpawnEntity);
 				}
 				else
 				{

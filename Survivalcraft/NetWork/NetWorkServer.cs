@@ -118,7 +118,7 @@ namespace Game.NetWork
             {
                 lock (_clients)
                 {
-                    if (isServer)
+                    if (isServer&& client.client.Connected)
                     {
                         int bytesRead = 0;
                         try
@@ -217,8 +217,16 @@ namespace Game.NetWork
             {
                 try
                 {
-                    client.client.GetStream().Write(bp, 0, bp.Length);
-                    client.client.GetStream().Flush();
+                    NetworkStream ns = client.client.GetStream();
+                    IAsyncResult asyncResult = ns.BeginWrite(bp, 0, bp.Length, null, null);
+                    if (!asyncResult.AsyncWaitHandle.WaitOne())
+                    {
+                        RemoveClient(client);
+                    }
+                    else
+                    {
+                        ns.EndWrite(asyncResult);
+                    }
                 }
                 catch (Exception e)
                 {
@@ -235,7 +243,6 @@ namespace Game.NetWork
         /// <param name="isServer2">是否覆盖GUID</param>
         public void SendPackage(Package p,bool isServer=true,bool isServer2=true)
         {
-            System.Diagnostics.Debug.WriteLine("发送包["+p.packageHeader.Flag+"]("+p.packageHeader.PackageSize+" 字节)");
             if (isServer&&isServer2)p.Guid = SettingsManager.UserId;
             byte[] bp;
             //发送hello包
@@ -249,9 +256,15 @@ namespace Game.NetWork
                     try
                     {
                         NetworkStream ns = client.client.GetStream();
-                        ns.Write(bp, 0, bp.Length);
-                        ns.Flush();
-                    }
+                        IAsyncResult asyncResult= ns.BeginWrite(bp,0,bp.Length,null,null);
+                        if (!asyncResult.AsyncWaitHandle.WaitOne())
+                        {
+                            RemoveClient(client);
+                        }
+                        else {
+                            ns.EndWrite(asyncResult);
+                        }
+                        }
                     catch (Exception e)
                     {
                         RemoveClient(client);

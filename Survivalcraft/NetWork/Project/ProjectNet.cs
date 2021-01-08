@@ -28,6 +28,7 @@ namespace Game.NetWork
 		public static SubsystemSpawn subsystemSpawn;
 		public static SubsystemGameInfo subsystemGameInfo;
 		public static SubsystemBodies subsystemBodies;
+		public static SubsystemTime subsystemTime;
 		public GameScreen gameScreen;
 		public SpawnDialog spawnDialog = new SpawnDialog();
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
@@ -82,7 +83,7 @@ namespace Game.NetWork
 				subsystemSpawn = FindSubsystem<SubsystemSpawn>();
 				subsystemGameInfo = FindSubsystem<SubsystemGameInfo>();
 				subsystemBodies = FindSubsystem<SubsystemBodies>();
-
+				subsystemTime = FindSubsystem<SubsystemTime>();
 				if (!CommonLib.NetWorkClient._connected) Load(dictionary, projectData);
 				else
 				{

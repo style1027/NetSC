@@ -70,14 +70,12 @@ namespace Game
 				break;
 			}
 		}
-
-		public override void OnPoll(int value, int x, int y, int z, int pollPass)
+		public void NetOnPoll(int value, int x, int y, int z, int pollPass)
 		{
-			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0 || y <= 0 || y >= 255||CommonLib.MType==2)
+			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0 || y <= 0 || y >= 255 || CommonLib.MType == 2)
 			{
 				return;
 			}
-			CommonLib.SendOpratePackage(CommonLib.SerializeSubssytemPlantOnPoll(value,x,y,z,pollPass),CommonLib.PackageFlag.SubsystemPlantOnPoll);
 			int num = Terrain.ExtractContents(value);
 			Block block = BlocksManager.Blocks[num];
 			if (num == 19)
@@ -92,16 +90,22 @@ namespace Game
 			}
 			switch (num)
 			{
-			case 174:
-				GrowRye(value, x, y, z, pollPass);
-				break;
-			case 204:
-				GrowCotton(value, x, y, z, pollPass);
-				break;
-			case 131:
-				GrowPumpkin(value, x, y, z, pollPass);
-				break;
+				case 174:
+					GrowRye(value, x, y, z, pollPass);
+					break;
+				case 204:
+					GrowCotton(value, x, y, z, pollPass);
+					break;
+				case 131:
+					GrowPumpkin(value, x, y, z, pollPass);
+					break;
 			}
+
+		}
+		public override void OnPoll(int value, int x, int y, int z, int pollPass)
+		{
+			CommonLib.SendOpratePackage(CommonLib.SerializeSubssytemPlantOnPoll(value, x, y, z, pollPass), CommonLib.PackageFlag.SubsystemPlantOnPoll);
+			NetOnPoll(value,x,y,z,pollPass);
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

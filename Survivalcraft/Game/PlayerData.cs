@@ -297,7 +297,6 @@ namespace Game
 			}, null);
 			m_stateMachine.AddState("WaitForTerrain", delegate
 			{
-				if(CommonLib.NetWorkClient._connected||CommonLib.NetWorkServer.isServer)GameWidget.messageWidget.IsVisible = true;
 				m_terrainWaitStartTime = Time.FrameStartTime;
 				Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
 				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);

@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -381,7 +382,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-
+			if (CommonLib.MType == 2) return;
 			CollisionVelocityChange = Vector3.Zero;
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;

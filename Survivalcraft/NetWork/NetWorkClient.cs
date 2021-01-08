@@ -153,8 +153,16 @@ namespace Game.NetWork
                     bp = CommonLib.Serialize(p);
                     lock (_server.client)
                     {
-                        _server.client.GetStream().Write(bp, 0, bp.Length);
-                        _server.client.GetStream().Flush();
+                        NetworkStream ns = _server.client.GetStream();
+                        IAsyncResult asyncResult = ns.BeginWrite(bp, 0, bp.Length, null, null);
+                        if (!asyncResult.AsyncWaitHandle.WaitOne())
+                        {
+                            DisconnectServer();
+                        }
+                        else
+                        {
+                            ns.EndWrite(asyncResult);
+                        }
                     }
                 }
             }

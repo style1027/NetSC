@@ -111,16 +111,13 @@ namespace Game
 				}
 			}
 			foreach (ComponentCreature componentCreature in m_creatures.Keys) {
-				if (CommonLib.NetWorkServer.isServer && !componentCreature.ComponentBody.IsPlayer)
+				if (CommonLib.NetWorkServer.isServer && !componentCreature.ComponentBody.IsPlayer && ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.1, 0))
 				{
 					Package package = new Package(CommonLib.PackageFlag.ComponentBody);
 					package.Data = CommonLib.SerializeComponentbody(componentCreature);
 					CommonLib.NetWorkServer.SendPackage(package, true);
 				}
-
 			}
-
-
 		}
 		public ComponentCreature FindBodyByCreatureID(int id)
 		{
