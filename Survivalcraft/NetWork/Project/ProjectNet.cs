@@ -153,7 +153,7 @@ namespace Game.NetWork
 						spawnDialog.LargeMessage = "加载Subsystem";
 						spawnDialog.Progress = 0.4f;
 						PlayNet();
-						CommonLib.DeSerializePlayerData(p.Data, this, p.vector == Vector3.One, p.Guid == SettingsManager.UserId);
+						CommonLib.DeSerializePlayerData(p.Data, this,p.Guid == SettingsManager.UserId);
 						Package package = new Package(CommonLib.PackageFlag.PlayerMsgList);
 						CommonLib.NetWorkClient.SendPackage(package);
 						break;
@@ -164,7 +164,6 @@ namespace Game.NetWork
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
-							componentPlayer.ComponentBody.Position = p.packageData.vector3;
 							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer,subsystemTimeOfDay);
 							componentPlayer.ComponentInput.HandleNetInput(ref playerInput);
 						}
@@ -229,7 +228,7 @@ namespace Game.NetWork
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
-							componentPlayer.ComponentMiner.Inventory.DropNetAllItems(p.vector);
+							componentPlayer.ComponentMiner.Inventory.DropNetAllItems(CommonLib.DeSerializeDropAll(p.Data));
 						}
 						break;
 					}
@@ -377,9 +376,8 @@ namespace Game.NetWork
 							playerData.SpawnPosition = subsystemPlayers.PlayersData[0].SpawnPosition + new Vector3(3, 0, 3);
 							subsystemPlayers.AddPlayerData(playerData);
 						}
-						else package1.packageData.vector3 = Vector3.One;
 						package1.Guid = p.packageData.GUID;
-						package1.Data = CommonLib.SerializePlayerData(playerData);
+						package1.Data = CommonLib.SerializePlayerData(playerData,flag);
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
 						CommonLib.NetWorkServer.SendPackage(package1, con, true);
 						playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
@@ -393,7 +391,6 @@ namespace Game.NetWork
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null)
 						{
-							componentPlayer.ComponentBody.Position = p.packageData.vector3;
 							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer,subsystemTimeOfDay);
 							componentPlayer.ComponentInput.HandleNetInput(ref playerInput);
 						}
@@ -461,7 +458,7 @@ namespace Game.NetWork
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null)
 						{
-							componentPlayer.ComponentMiner.Inventory.DropNetAllItems(p.vector);
+							componentPlayer.ComponentMiner.Inventory.DropNetAllItems(CommonLib.DeSerializeDropAll(p.Data));
 						}
 						break;
 					}

@@ -202,12 +202,13 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);
+            WriteVector3(binaryWriter,player.ComponentBody.Position);
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookOrder);
             binaryWriter.Write(player.ComponentLocomotion.LookSpeed);
             binaryWriter.Write(player.ComponentLocomotion.WalkOrder.HasValue);
             if (player.ComponentLocomotion.WalkOrder.HasValue)
-                WriteVector2(binaryWriter, player.ComponentLocomotion.WalkOrder.Value);
+            WriteVector2(binaryWriter, player.ComponentLocomotion.WalkOrder.Value);
             binaryWriter.Write(player.ComponentLocomotion.WalkSpeed);
             binaryWriter.Write(player.ComponentLocomotion.TurnSpeed);
             WriteVector2(binaryWriter, player.ComponentLocomotion.TurnOrder);
@@ -228,6 +229,7 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             player.ComponentBody.Rotation = ReadQuaternion(binaryReader);
+            player.ComponentBody.Position = ReadVector3(binaryReader);
             player.ComponentLocomotion.LookAngles = ReadVector2(binaryReader);
             player.ComponentLocomotion.LookOrder = ReadVector2(binaryReader);
             player.ComponentLocomotion.LookSpeed = binaryReader.ReadSingle();
@@ -420,14 +422,12 @@ namespace Game.NetWork
             int num4 = blockPlacementData.CellFace.Z + point.Z;
             subsystemTerrain.DestroyCell(0, num2, num3, num4, blockPlacementData.Value, noDrop: false, noParticleSystem: false);
             subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(blockPlacementData.CellFace.X, blockPlacementData.CellFace.Y, blockPlacementData.CellFace.Z), 5f, autoDelay: false);
-
         }
 
         //发生操作数据包
-        public static void SendOpratePackage(byte[] data, PackageFlag flag, Vector3 vector3 = default)
+        public static void SendOpratePackage(byte[] data, PackageFlag flag)
         {
             Package package = new Package(flag);
-            package.vector = vector3;
             package.Data = data;
             if (NetWorkClient._connected) NetWorkClient.SendPackage(package);
             else if (NetWorkServer.isServer) NetWorkServer.SendPackage(package);
@@ -641,8 +641,11 @@ namespace Game.NetWork
                     int cid = binaryReader.ReadInt32();
                     string msg = binaryReader.ReadString();
                     ComponentCreature attack = null;
-                    if (cid != 0) attack = subsystemCreatureSpawn.FindBodyByCreatureID(cid);
-                    componentCreature.ComponentHealth.NetInjure(amount, attack, msg);
+                    if (cid != 0)
+                    {
+                        attack = subsystemCreatureSpawn.FindBodyByCreatureID(cid);
+                        componentCreature.ComponentHealth.NetInjure(amount, attack, msg);
+                    }
                 }
             }
         }
@@ -797,12 +800,27 @@ namespace Game.NetWork
             return connect;
         }
 
-
-
-        public static byte[] SerializePlayerData(PlayerData playerData)
+        public static byte[] SerializeDropAll(Vector3 vector)
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            WriteVector3(binaryWriter,vector);
+            return memoryStream.ToArray();
+        }
+
+        public static Vector3 DeSerializeDropAll(byte[] data)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            return ReadVector3(binaryReader);
+        }
+
+
+        public static byte[] SerializePlayerData(PlayerData playerData, bool exists)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(exists);
             binaryWriter.Write(playerData.PlayerGUID);
             binaryWriter.Write(playerData.Name);
             binaryWriter.Write((int)playerData.PlayerClass);
@@ -815,11 +833,12 @@ namespace Game.NetWork
             return memoryStream.ToArray();
         }
 
-        public static void DeSerializePlayerData(byte[] data, Project project, bool exists, bool isMainPlayer)
+        public static void DeSerializePlayerData(byte[] data, Project project, bool isMainPlayer)
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             PlayerData playerData = new PlayerData(project);
+            bool exists = binaryReader.ReadBoolean();
             playerData.PlayerGUID = binaryReader.ReadString();
             playerData.Name = binaryReader.ReadString();
             playerData.PlayerClass = (PlayerClass)binaryReader.ReadInt32();
@@ -837,7 +856,7 @@ namespace Game.NetWork
                 {
                     subsystemPlayers.AddPlayerData(playerData);
                 }
-                CommonLib.ReadyToPlay = true;
+                ReadyToPlay = true;
                 DialogsManager.HideAllDialogs();
 
             }

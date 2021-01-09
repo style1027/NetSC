@@ -132,13 +132,12 @@ namespace Game
 			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Players"))
 			{
 				PlayerData playerData = new PlayerData(Project);
+				playerData.PlayerIndex = num++;
 				playerData.Load((ValuesDictionary)item.Value);
-				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
 				if (CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer)
 				{
 					if (playerData.PlayerGUID == SettingsManager.UserId) playerData.IsMainPlayer = true;
 				}
-				++num;
 				m_playersData.Add(playerData);
 			}
 		}
@@ -149,10 +148,11 @@ namespace Game
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
 			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Players", valuesDictionary2);
+			int num = 0;
 			foreach (PlayerData playersDatum in m_playersData)
 			{
 				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
-				valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
+				valuesDictionary2.SetValue(num++.ToString(), valuesDictionary3);
 				playersDatum.Save(valuesDictionary3);
 			}
 		}

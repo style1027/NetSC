@@ -382,7 +382,6 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.MType == 2) return;
 			CollisionVelocityChange = Vector3.Zero;
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;
@@ -456,11 +455,11 @@ namespace Game
 					{
 						float s = MathUtils.Saturate(MathUtils.Lerp(1f, 0f, m_velocity.Length()));
 						Vector2 vector3 = Vector2.Normalize(vector.Value) * s;
-						base.Rotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitY, WaterTurnSpeed * (-1f * vector3.X + 0.71f * vector3.Y) * dt);
+						Rotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitY, WaterTurnSpeed * (-1f * vector3.X + 0.71f * vector3.Y) * dt);
 					}
 					if (WaterSwayAngle > 0f)
 					{
-						base.Rotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitX, WaterSwayAngle * (float)MathUtils.Sin((double)(200f / Mass) * m_subsystemTime.GameTime));
+						Rotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitX, WaterSwayAngle * (float)MathUtils.Sin((double)(200f / Mass) * m_subsystemTime.GameTime));
 					}
 				}
 			}

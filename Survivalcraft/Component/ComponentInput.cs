@@ -141,7 +141,7 @@ namespace Game
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
-				if(ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.3,0))CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer,ProjectNet.subsystemTimeOfDay), CommonLib.PackageFlag.PlayerInput, m_componentPlayer.ComponentBody.Position);
+				CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer,ProjectNet.subsystemTimeOfDay), CommonLib.PackageFlag.PlayerInput);
 			}
 			else if (!(CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer))
 			{

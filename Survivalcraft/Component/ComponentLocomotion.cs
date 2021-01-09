@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System.Linq;
 using TemplatesDatabase;
@@ -393,7 +394,7 @@ namespace Game
 				{
 					num2 += VrLookOrder.Value.X;
 				}
-				m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
+				if(m_componentCreature.ComponentBody.IsPlayer||CommonLib.MType<2)m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
 				LookAngles += LookSpeed * LookOrder * dt;
 				if (VrLookOrder.HasValue)
 				{

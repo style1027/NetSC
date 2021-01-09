@@ -148,7 +148,64 @@ namespace Game
 			int cid = 0;
 			if (attacker != null) cid = attacker.ComponentBody.CreatetureID;
 			netItems.Add(new NetItem() { action = 2, amount = amount, cid = cid, a = ignoreInvulnerability, msg = cause });
-			NetInjure(amount, attacker, cause);
+			if (Health > 0f)
+			{
+				if (m_componentCreature.PlayerStats != null)
+				{
+					if (attacker != null)
+					{
+						m_componentCreature.PlayerStats.HitsReceived++;
+					}
+					m_componentCreature.PlayerStats.TotalHealthLost += MathUtils.Min(amount, Health);
+				}
+				Health = MathUtils.Max(Health - amount, 0f);
+				if (Health <= 0f)
+				{
+					CauseOfDeath = cause;
+					if (m_componentCreature.PlayerStats != null)
+					{
+						m_componentCreature.PlayerStats.AddDeathRecord(new PlayerStats.DeathRecord
+						{
+							Day = m_subsystemTimeOfDay.Day,
+							Location = m_componentCreature.ComponentBody.Position,
+							Cause = cause
+						});
+					}
+					if (attacker != null)
+					{
+						ComponentPlayer componentPlayer = attacker.Entity.FindComponent<ComponentPlayer>();
+						if (componentPlayer != null)
+						{
+							if (m_componentPlayer != null)
+							{
+								componentPlayer.PlayerStats.PlayerKills++;
+							}
+							else if (m_componentCreature.Category == CreatureCategory.LandPredator || m_componentCreature.Category == CreatureCategory.LandOther)
+							{
+								componentPlayer.PlayerStats.LandCreatureKills++;
+							}
+							else if (m_componentCreature.Category == CreatureCategory.WaterPredator || m_componentCreature.Category == CreatureCategory.WaterOther)
+							{
+								componentPlayer.PlayerStats.WaterCreatureKills++;
+							}
+							else
+							{
+								componentPlayer.PlayerStats.AirCreatureKills++;
+							}
+							int num = (int)MathUtils.Ceiling(m_componentCreature.ComponentHealth.AttackResilience / 12f);
+							for (int i = 0; i < num; i++)
+							{
+								Vector2 vector = m_random.Vector2(2.5f, 3.5f);
+								m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
+							}
+						}
+					}
+				}
+			}
+			if (attacker != null && this.Attacked != null)
+			{
+				this.Attacked(attacker);
+			}
 		}
 		public void NetInjure(float amount, ComponentCreature attacker, string cause)
 		{
