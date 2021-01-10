@@ -822,9 +822,9 @@ namespace Game.NetWork
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write(exists);
             binaryWriter.Write(playerData.PlayerGUID);
+            binaryWriter.Write(playerData.PlayerIndex);
             binaryWriter.Write(playerData.Name);
             binaryWriter.Write((int)playerData.PlayerClass);
-            binaryWriter.Write(playerData.PlayerIndex);
             binaryWriter.Write(playerData.CharacterSkinName);
             binaryWriter.Write(playerData.FirstSpawnTime);
             binaryWriter.Write(playerData.LastSpawnTime);
@@ -833,18 +833,19 @@ namespace Game.NetWork
             return memoryStream.ToArray();
         }
 
-        public static void DeSerializePlayerData(byte[] data, Project project, bool isMainPlayer)
+        public static void DeSerializePlayerData(byte[] data, ProjectNet project, bool isMainPlayer)
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             PlayerData playerData = new PlayerData(project);
             bool exists = binaryReader.ReadBoolean();
             playerData.PlayerGUID = binaryReader.ReadString();
+            playerData.PlayerIndex = binaryReader.ReadInt32();
             playerData.Name = binaryReader.ReadString();
             playerData.PlayerClass = (PlayerClass)binaryReader.ReadInt32();
-            playerData.PlayerIndex = binaryReader.ReadInt32();
             playerData.CharacterSkinName = binaryReader.ReadString();
             playerData.FirstSpawnTime = binaryReader.ReadDouble();
+            playerData.SpawnsCount = 1;
             playerData.LastSpawnTime = binaryReader.ReadDouble();
             playerData.Level = binaryReader.ReadSingle();
             playerData.SpawnPosition = ReadVector3(binaryReader);
@@ -852,13 +853,16 @@ namespace Game.NetWork
             if (MType == 2)
             {
                 SubsystemPlayers subsystemPlayers = project.FindSubsystem<SubsystemPlayers>();
-                if (!exists)
+                if (!ReadyToPlay)
                 {
+                    project.PlayNet();
+                    if (!exists)subsystemPlayers.AddPlayerData(playerData);
+                    DialogsManager.HideAllDialogs();
+                }
+                else {
                     subsystemPlayers.AddPlayerData(playerData);
                 }
                 ReadyToPlay = true;
-                DialogsManager.HideAllDialogs();
-
             }
         }
 

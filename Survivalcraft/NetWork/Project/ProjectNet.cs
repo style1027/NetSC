@@ -152,7 +152,6 @@ namespace Game.NetWork
 					{
 						spawnDialog.LargeMessage = "加载Subsystem";
 						spawnDialog.Progress = 0.4f;
-						PlayNet();
 						CommonLib.DeSerializePlayerData(p.Data, this,p.Guid == SettingsManager.UserId);
 						Package package = new Package(CommonLib.PackageFlag.PlayerMsgList);
 						CommonLib.NetWorkClient.SendPackage(package);
@@ -373,13 +372,12 @@ namespace Game.NetWork
 							playerData.PlayerClass = PlayerClass.Male;
 							playerData.PlayerGUID = p.Guid;
 							playerData.PlayerIndex = subsystemPlayers.PlayersData.Count;
-							playerData.SpawnPosition = subsystemPlayers.PlayersData[0].SpawnPosition + new Vector3(3, 0, 3);
 							subsystemPlayers.AddPlayerData(playerData);
 						}
 						package1.Guid = p.packageData.GUID;
 						package1.Data = CommonLib.SerializePlayerData(playerData,flag);
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
-						CommonLib.NetWorkServer.SendPackage(package1, con, true);
+						CommonLib.NetWorkServer.SendPackage(package1, true,false);
 						playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
 						break;
 					}

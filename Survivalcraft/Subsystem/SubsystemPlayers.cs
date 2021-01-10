@@ -71,12 +71,14 @@ namespace Game
 			}
 			m_playersData.Add(playerData);
 			int num = 0;
-			bool hasGuid=false;
-			foreach (PlayerData data in m_playersData) {
+			bool hasGuid = false;
+			foreach (PlayerData data in m_playersData)
+			{
 				if (!string.IsNullOrEmpty(data.PlayerGUID)) hasGuid = true;
 				data.PlayerIndex = num++;
 			}
-			if (hasGuid == false&&m_playersData.Count==1) {
+			if (hasGuid == false && m_playersData.Count == 1)
+			{
 				m_playersData[0].PlayerGUID = SettingsManager.UserId;
 			}
 			this.PlayerAdded?.Invoke(playerData);
@@ -128,12 +130,11 @@ namespace Game
 			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_nextPlayerIndex = valuesDictionary.GetValue<int>("NextPlayerIndex");
 			GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
-			int num = 0;
 			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Players"))
 			{
 				PlayerData playerData = new PlayerData(Project);
-				playerData.PlayerIndex = num++;
 				playerData.Load((ValuesDictionary)item.Value);
+				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
 				if (CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer)
 				{
 					if (playerData.PlayerGUID == SettingsManager.UserId) playerData.IsMainPlayer = true;
@@ -148,11 +149,10 @@ namespace Game
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
 			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Players", valuesDictionary2);
-			int num = 0;
 			foreach (PlayerData playersDatum in m_playersData)
 			{
 				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
-				valuesDictionary2.SetValue(num++.ToString(), valuesDictionary3);
+				valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				playersDatum.Save(valuesDictionary3);
 			}
 		}

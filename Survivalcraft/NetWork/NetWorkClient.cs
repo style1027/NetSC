@@ -149,7 +149,7 @@ namespace Game.NetWork
                 {
                     byte[] bp;
                     //发送hello包
-                    p.packageData.GUID = SettingsManager.UserId;
+                    p.Guid = SettingsManager.UserId;
                     bp = CommonLib.Serialize(p);
                     lock (_server.client)
                     {
