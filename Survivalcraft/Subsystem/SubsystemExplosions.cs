@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System.Collections.Generic;
 using TemplatesDatabase;
@@ -497,7 +498,8 @@ namespace Game
 				impulse *= m_random.Float(0.5f, 1.5f);
 				damage *= m_random.Float(0.5f, 1.5f);
 				body.ApplyImpulse(impulse);
-				body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, "Blasted by explosion");
+				if(CommonLib.MType==1)body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, "Blasted by explosion");
+				else body.Entity.FindComponent<ComponentHealth>()?.NetInjure(damage, null, "Blasted by explosion");
 				body.Entity.FindComponent<ComponentDamage>()?.Damage(damage);
 				ComponentOnFire componentOnFire = body.Entity.FindComponent<ComponentOnFire>();
 				if (componentOnFire != null && m_random.Float(0f, 1f) < MathUtils.Min(damage - 0.1f, 0.5f))

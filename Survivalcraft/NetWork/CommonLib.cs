@@ -31,7 +31,7 @@ namespace Game.NetWork
             Hello, SubsystemTerrain, GetPlayer, PlayerInput, PlayerDig, LoadChunkBlocks, Place, ActiveSlotIndexChange,
             PlayerInventoryChange, EntityInventoryChange, InventoryAdd, InventoryRemove, InventoryDropAll, InventoryDropItem,
             Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, AddBody, RemoveBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
-            SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo
+            SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo,PlayerQuit
         }
         public static byte[] Serialize(Package package)
         {
@@ -816,11 +816,10 @@ namespace Game.NetWork
         }
 
 
-        public static byte[] SerializePlayerData(PlayerData playerData, bool exists)
+        public static byte[] SerializePlayerData(PlayerData playerData)
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(exists);
             binaryWriter.Write(playerData.PlayerGUID);
             binaryWriter.Write(playerData.PlayerIndex);
             binaryWriter.Write(playerData.Name);
@@ -838,7 +837,6 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             PlayerData playerData = new PlayerData(project);
-            bool exists = binaryReader.ReadBoolean();
             playerData.PlayerGUID = binaryReader.ReadString();
             playerData.PlayerIndex = binaryReader.ReadInt32();
             playerData.Name = binaryReader.ReadString();
@@ -856,7 +854,7 @@ namespace Game.NetWork
                 if (!ReadyToPlay)
                 {
                     project.PlayNet();
-                    if (!exists)subsystemPlayers.AddPlayerData(playerData);
+                    subsystemPlayers.AddPlayerData(playerData);
                     DialogsManager.HideAllDialogs();
                 }
                 else {

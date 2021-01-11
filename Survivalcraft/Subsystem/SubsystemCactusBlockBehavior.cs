@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using System.Collections.Generic;
 using TemplatesDatabase;
 
@@ -50,7 +51,8 @@ namespace Game
 
 		public override void OnCollide(CellFace cellFace, float velocity, ComponentBody componentBody)
 		{
-			componentBody.Entity.FindComponent<ComponentCreature>()?.ComponentHealth.Injure(0.01f * MathUtils.Abs(velocity), null, ignoreInvulnerability: false, "Spiked by cactus");
+			if(CommonLib.MType==1)componentBody.Entity.FindComponent<ComponentCreature>()?.ComponentHealth.Injure(0.01f * MathUtils.Abs(velocity), null, ignoreInvulnerability: false, "Spiked by cactus");
+			else componentBody.Entity.FindComponent<ComponentCreature>()?.ComponentHealth.NetInjure(0.01f * MathUtils.Abs(velocity), null,"Spiked by cactus");
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

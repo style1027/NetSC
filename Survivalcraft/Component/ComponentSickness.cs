@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -54,7 +55,8 @@ namespace Game
 			{
 				m_subsystemTime.QueueGameTimeDelayedExecution(m_subsystemTime.GameTime + 0.75, delegate
 				{
-					m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName,1));
+					if(CommonLib.MType==1)m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName,1));
+					else m_componentPlayer.ComponentHealth.NetInjure(injury, null, LanguageControl.Get(fName, 1));
 				});
 			}
 			if (m_pukeParticleSystem == null && (!m_lastPukeTime.HasValue || m_subsystemTime.GameTime - m_lastPukeTime > 50.0))

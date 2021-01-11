@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -141,71 +142,15 @@ namespace Game
 		}
 		public void Injure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
 		{
-			if (!(amount > 0f) || (!ignoreInvulnerability && IsInvulnerable))
+			//客户端不接受处理
+			//只接受服务器返回来的Injure行为
+			if (!(amount > 0f) || (!ignoreInvulnerability && IsInvulnerable)||CommonLib.MType==2)
 			{
 				return;
 			}
-			int cid = 0;
-			if (attacker != null) cid = attacker.ComponentBody.CreatetureID;
-			netItems.Add(new NetItem() { action = 2, amount = amount, cid = cid, a = ignoreInvulnerability, msg = cause });
-			if (Health > 0f)
-			{
-				if (m_componentCreature.PlayerStats != null)
-				{
-					if (attacker != null)
-					{
-						m_componentCreature.PlayerStats.HitsReceived++;
-					}
-					m_componentCreature.PlayerStats.TotalHealthLost += MathUtils.Min(amount, Health);
-				}
-				Health = MathUtils.Max(Health - amount, 0f);
-				if (Health <= 0f)
-				{
-					CauseOfDeath = cause;
-					if (m_componentCreature.PlayerStats != null)
-					{
-						m_componentCreature.PlayerStats.AddDeathRecord(new PlayerStats.DeathRecord
-						{
-							Day = m_subsystemTimeOfDay.Day,
-							Location = m_componentCreature.ComponentBody.Position,
-							Cause = cause
-						});
-					}
-					if (attacker != null)
-					{
-						ComponentPlayer componentPlayer = attacker.Entity.FindComponent<ComponentPlayer>();
-						if (componentPlayer != null)
-						{
-							if (m_componentPlayer != null)
-							{
-								componentPlayer.PlayerStats.PlayerKills++;
-							}
-							else if (m_componentCreature.Category == CreatureCategory.LandPredator || m_componentCreature.Category == CreatureCategory.LandOther)
-							{
-								componentPlayer.PlayerStats.LandCreatureKills++;
-							}
-							else if (m_componentCreature.Category == CreatureCategory.WaterPredator || m_componentCreature.Category == CreatureCategory.WaterOther)
-							{
-								componentPlayer.PlayerStats.WaterCreatureKills++;
-							}
-							else
-							{
-								componentPlayer.PlayerStats.AirCreatureKills++;
-							}
-							int num = (int)MathUtils.Ceiling(m_componentCreature.ComponentHealth.AttackResilience / 12f);
-							for (int i = 0; i < num; i++)
-							{
-								Vector2 vector = m_random.Vector2(2.5f, 3.5f);
-								m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
-							}
-						}
-					}
-				}
-			}
-			if (attacker != null && this.Attacked != null)
-			{
-				this.Attacked(attacker);
-			}
+			int cid = m_componentCreature.ComponentBody.CreatetureID;
+			netItems.Add(new NetItem() { action = 2, amount = amount, cid = cid, a = false, msg = cause });
+			NetInjure(amount,attacker,cause);
 		}
 		public void NetInjure(float amount, ComponentCreature attacker, string cause)
 		{
@@ -323,7 +268,8 @@ namespace Game
 			}
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
 			{
-				Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "1"));
+				if(CommonLib.MType==1)Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "1"));
+				else NetInjure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null,LanguageControl.Get("ComponentHealth", "1"));
 				float num2 = 1.1f + 0.1f * (float)MathUtils.Sin(12.0 * m_subsystemTime.GameTime);
 				m_redScreenFactor = MathUtils.Max(m_redScreenFactor, num2 * 1.5f * m_componentCreature.ComponentBody.ImmersionFactor);
 			}
@@ -335,12 +281,14 @@ namespace Game
 				{
 					num4 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "2"));
+				if (CommonLib.MType == 1) Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "2"));
+				else NetInjure(num4, null, LanguageControl.Get("ComponentHealth", "2"));
 			}
 			m_wasStanding = (m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null);
 			if ((position.Y < 0f || position.Y > 296f) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))
 			{
-				Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get("ComponentHealth", "3"));
+				if(CommonLib.MType==1)Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get("ComponentHealth", "3"));
+				else NetInjure(0.1f, null,  LanguageControl.Get("ComponentHealth", "3"));
 				m_componentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get("ComponentHealth", "4"), Color.White, blinking: true, playNotificationSound: false);
 			}
 			bool num5 = m_subsystemTime.PeriodicGameTimeEvent(1.0, 0.0);
@@ -351,7 +299,8 @@ namespace Game
 				{
 					num6 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				Injure(num6, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "5"));
+				if (CommonLib.MType == 1) Injure(num6, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "5"));
+				else NetInjure(num6, null, LanguageControl.Get("ComponentHealth", "5"));
 			}
 			if (num5 && (m_componentOnFire.IsOnFire || m_componentOnFire.TouchesFire))
 			{
@@ -360,11 +309,13 @@ namespace Game
 				{
 					num7 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "5"));
+				if(CommonLib.MType==1)Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "5"));
+				else NetInjure(num7, m_componentOnFire.Attacker, LanguageControl.Get("ComponentHealth", "5"));
 			}
 			if (num5 && CanStrand && m_componentCreature.ComponentBody.ImmersionFactor < 0.25f && (m_componentCreature.ComponentBody.StandingOnValue != 0 || m_componentCreature.ComponentBody.StandingOnBody != null))
 			{
-				Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "6"));
+				if(CommonLib.MType==1)Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "6"));
+				else NetInjure(0.05f, null, LanguageControl.Get("ComponentHealth", "6"));
 			}
 			HealthChange = Health - m_lastHealth;
 			m_lastHealth = Health;

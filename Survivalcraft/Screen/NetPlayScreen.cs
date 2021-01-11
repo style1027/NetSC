@@ -38,24 +38,27 @@ namespace Game
 			Children.Find<ButtonWidget>("NewWorld").Text="删除服务器";
 			Children.Find<ButtonWidget>("Play").Text = "添加服务器";
 			Children.Find<ButtonWidget>("Properties").IsVisible = false;
-			ListPanelWidget worldsListWidget = m_worldsListWidget;
-			worldsListWidget.ItemWidgetFactory = (Func<object, Widget>)Delegate.Combine(worldsListWidget.ItemWidgetFactory, (Func<object, Widget>)delegate (object item)
+			m_worldsListWidget.ItemWidgetFactory += (obj)=>
 			{
-				Connect connect = (Connect)item;
-				XElement node2 = ContentManager.Get<XElement>("Widgets/SavedWorldItem");
-				ContainerWidget containerWidget = (ContainerWidget)Widget.LoadWidget(this, node2, null);
-				LabelWidget labelWidget = containerWidget.Children.Find<LabelWidget>("WorldItem.Name");
-				LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("WorldItem.Details");
-				if(connect.ReceiveMsg)labelWidget.Text = connect.name + " | " + connect.ip +$" ({connect.usedTime*1000:0} ms)";
-				else labelWidget.Text = connect.name + " | " + connect.ip + $" (未开服)";
-				labelWidget2.Text = $"{connect.playerCount}个玩家 | 模式: {connect.gameMode}";
-				return containerWidget;
-			});
+				Connect connect = (Connect)obj;
+				StackPanelWidget stackPanelWidget = new StackPanelWidget() { Direction=LayoutDirection.Vertical};
+				LabelWidget labelWidget = new LabelWidget() { };
+				LabelWidget labelWidget2 = new LabelWidget() { };
+				if (connect.ReceiveMsg)
+				{
+					labelWidget.Text = connect.name + " | " + connect.ip + $" ({connect.usedTime * 1000:0} ms)";
+					labelWidget2.Text = $"{connect.playerCount}个玩家 | 模式: {connect.gameMode}";
+				}
+				else labelWidget.Text = connect.name + " | " + connect.ip + $" (失败)";
+				stackPanelWidget.Children.Add(labelWidget);
+				stackPanelWidget.Children.Add(labelWidget2);
+				return stackPanelWidget;
+			};
 			m_worldsListWidget.ScrollPosition = 0f;
 			m_worldsListWidget.ScrollSpeed = 0f;
 			m_worldsListWidget.ItemClicked += delegate (object item)
 			{
-				if (item!=null)
+				if (item is Connect && m_worldsListWidget.SelectedItem != null)
 				{
 					Connect connect = (Connect)item;
 					AlertDialog alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", () => {
@@ -93,25 +96,27 @@ namespace Game
 					CommonLib.NetWorkClient.ConnectServer(connect.ip, 8080);
 					if (CommonLib.NetWorkClient._connected)
 					{
+						connect.usedTime = Time.RealTime - connect.startTime;
 						CommonLib.NetWorkClient.SendPackage(new Package(CommonLib.PackageFlag.ServerInfo));
 						new Thread(new ThreadStart(() => {
 							while (!connect.ReceiveMsg)
 							{
+								if (Time.RealTime - connect.startTime > 3 || CommonLib.NetWorkClient._server._packages == null)
+								{
+									connect.Checked = true;
+									m_worldsListWidget.AddItem(connect);
+									Thread.CurrentThread.Abort();
+								}
 								while (CommonLib.NetWorkClient.NextPackage(out Package p))
 								{
 									connect.ReceiveMsg = true;
 									connect.Checked = true;
 									Connect connect1 = CommonLib.DeSerializeServerInfo(p.Data);
 									connect1.ip = connect.ip;
-									connect1.usedTime = Time.RealTime - connect.startTime;
 									connect1.name = connect.name;
 									connect1.ReceiveMsg = true;
 									m_worldsListWidget.AddItem(connect1);
 									CommonLib.NetWorkClient.DisconnectServer(false);
-								}
-								if (Engine.Time.RealTime - connect.startTime > 5) {
-									connect.Checked = true;
-									Thread.CurrentThread.Abort();
 								}
 							}
 						})).Start();
@@ -145,17 +150,14 @@ namespace Game
 				}
 				if (!flag||ModsManager.modSettings.connects.Count==0) { DialogsManager.HideDialog(dialog); isChecking = false; }
 			}
-			if (m_worldsListWidget.SelectedItem != null && ModsManager.modSettings.connects.IndexOf((Connect)m_worldsListWidget.SelectedItem) < 0)
-			{
-				m_worldsListWidget.SelectedItem = null;
-			}
+
 			if (Children.Find<ButtonWidget>("NewWorld").IsClicked) {
 				if (m_worldsListWidget.SelectedItem != null) {
 					ModsManager.modSettings.connects.Remove((Connect)m_worldsListWidget.SelectedItem);
 					m_worldsListWidget.RemoveItem(m_worldsListWidget.SelectedItem);
 				}
 			}
-			Children.Find<LabelWidget>("TopBar.Label").Text = string.Format(LanguageControl.GetContentWidgets(fName, 6), m_worldsListWidget.Items.Count);
+			Children.Find<LabelWidget>("TopBar.Label").Text = "服务器列表("+ModsManager.modSettings.connects.Count+")";
 			if (Children.Find<ButtonWidget>("Play").IsClicked)
 			{
 				DialogsManager.ShowDialog(null,new AddServerDialog((name,ip)=> {
@@ -171,7 +173,6 @@ namespace Game
 				ScreensManager.SwitchScreen("MainMenu");
 				m_worldsListWidget.SelectedItem = null;
 			}
-			m_worldsListWidget.SelectedItem = null;
 		}
 	}
 }

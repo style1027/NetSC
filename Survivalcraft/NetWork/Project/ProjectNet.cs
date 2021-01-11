@@ -119,7 +119,11 @@ namespace Game.NetWork
 			{//客户端处理服务器发过来的包
 				while (CommonLib.NetWorkClient.NextPackage(out Package p))
 				{
-					DealServerPackage(p);
+					if (CommonLib.MType == 2)
+						DealServerPackage(p);
+					else {
+						CommonLib.NetWorkClient.DisconnectServer(true);
+					}
 				}
 			}
 			else if (CommonLib.NetWorkServer.isServer)
@@ -309,6 +313,17 @@ namespace Game.NetWork
 						CommonLib.DeSerializeMakeLightningStrike(p.Data, subsystemSky);
 						break;
 					}
+				case CommonLib.PackageFlag.PlayerQuit: {
+						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+						if (componentPlayer != null)
+						{
+							componentPlayer.PlayerData.IsOnline = false;
+							componentPlayer.ComponentSpawn.Despawn();
+							subsystemPlayers.m_playersData.Remove(componentPlayer.PlayerData);
+							subsystemPlayers.offline_players.Add(componentPlayer.PlayerData);
+						}
+						break;
+					}
 				default: break;
 			}
 		}
@@ -336,14 +351,17 @@ namespace Game.NetWork
 							ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == Guid).FirstOrDefault();
 							if (componentPlayer != null)
 							{
+								Package package = new Package(CommonLib.PackageFlag.PlayerQuit);
+								package.Guid = Guid;
 								componentPlayer.PlayerData.IsOnline = false;
 								playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
 								componentPlayer.ComponentSpawn.Despawn();
 								subsystemPlayers.m_playersData.Remove(componentPlayer.PlayerData);
+								subsystemPlayers.offline_players.Add(componentPlayer.PlayerData);
+								CommonLib.NetWorkServer.SendPackage(package, true, false);
 							}
 						};
 						CommonLib.NetWorkServer.SendPackage(package1, con);
-
 						break;
 					}
 				case CommonLib.PackageFlag.SubsystemTerrain:
@@ -357,7 +375,8 @@ namespace Game.NetWork
 					{
 						Package package1 = new Package(CommonLib.PackageFlag.GetPlayer);
 						PlayerData playerData = null; bool flag = false;
-						foreach (PlayerData playerData1 in subsystemPlayers.PlayersData)
+						//在离线的玩家中寻找
+						foreach (PlayerData playerData1 in subsystemPlayers.offline_players)
 						{
 							if (playerData1.PlayerGUID == p.Guid)
 							{
@@ -374,8 +393,8 @@ namespace Game.NetWork
 							playerData.PlayerIndex = subsystemPlayers.PlayersData.Count;
 							subsystemPlayers.AddPlayerData(playerData);
 						}
-						package1.Guid = p.packageData.GUID;
-						package1.Data = CommonLib.SerializePlayerData(playerData,flag);
+						package1.Guid = p.Guid;
+						package1.Data = CommonLib.SerializePlayerData(playerData);
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
 						CommonLib.NetWorkServer.SendPackage(package1, true,false);
 						playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");

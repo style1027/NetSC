@@ -14,6 +14,7 @@ namespace Game
 	{
 		public SubsystemTime m_subsystemTime;
 		public List<PlayerData> m_playersData = new List<PlayerData>();
+		public List<PlayerData> offline_players = new List<PlayerData>();
 
 		public List<ComponentPlayer> m_componentPlayers = new List<ComponentPlayer>();
 
@@ -75,6 +76,7 @@ namespace Game
 			foreach (PlayerData data in m_playersData)
 			{
 				if (!string.IsNullOrEmpty(data.PlayerGUID)) hasGuid = true;
+
 				data.PlayerIndex = num++;
 			}
 			if (hasGuid == false && m_playersData.Count == 1)
@@ -135,12 +137,24 @@ namespace Game
 				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-				if (CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer)
+				if (CommonLib.NetWorkServer.isServer)
 				{
+					if (PlayersData.Count > 0) continue;
 					if (playerData.PlayerGUID == SettingsManager.UserId) playerData.IsMainPlayer = true;
 				}
 				m_playersData.Add(playerData);
 			}
+			if (CommonLib.MType == 1) {
+				foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("OfflinePlayers"))
+				{
+					PlayerData playerData = new PlayerData(Project);
+					playerData.Load((ValuesDictionary)item.Value);
+					playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
+					offline_players.Add(playerData);
+				}
+
+			}
+
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary)
@@ -148,11 +162,19 @@ namespace Game
 			valuesDictionary.SetValue("NextPlayerIndex", m_nextPlayerIndex);
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
 			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+			ValuesDictionary valuesDictionary4 = new ValuesDictionary();
 			valuesDictionary.SetValue("Players", valuesDictionary2);
+			valuesDictionary.SetValue("OfflinePlayers", valuesDictionary4);
 			foreach (PlayerData playersDatum in m_playersData)
 			{
 				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
+				playersDatum.Save(valuesDictionary3);
+			}
+			foreach (PlayerData playersDatum in offline_players)
+			{
+				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+				valuesDictionary4.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				playersDatum.Save(valuesDictionary3);
 			}
 		}

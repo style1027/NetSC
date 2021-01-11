@@ -22,11 +22,11 @@ namespace Game
 
             CanvasWidget canvasWidget2 = new CanvasWidget() { Size=new Vector2(1000,50)};
             CanvasWidget canvasWidget3 = new CanvasWidget() { Size = new Vector2(1000, 50) };
-            StackPanelWidget stackPanelWidget = new StackPanelWidget() { Direction=LayoutDirection.Horizontal};
+            StackPanelWidget stackPanelWidget = new StackPanelWidget() { Direction=LayoutDirection.Horizontal,HorizontalAlignment=WidgetAlignment.Center};
             stackPanelWidget.Children.Add(new LabelWidget() {Text="名称",Margin=new Vector2(15,2)});
             stackPanelWidget.Children.Add(EditText(new Vector2(400,40),"name"));
 
-            StackPanelWidget stackPanelWidget2 = new StackPanelWidget() { Direction = LayoutDirection.Horizontal };
+            StackPanelWidget stackPanelWidget2 = new StackPanelWidget() { Direction = LayoutDirection.Horizontal,HorizontalAlignment=WidgetAlignment.Center };
             stackPanelWidget2.Children.Add(new LabelWidget() { Text = "I P ", Margin = new Vector2(15, 2) });
             stackPanelWidget2.Children.Add(EditText(new Vector2(400, 40),"ip"));
 
@@ -49,7 +49,7 @@ namespace Game
             CanvasWidget canvasWidget = new CanvasWidget() { Size=size, HorizontalAlignment = WidgetAlignment.Center };
             RectangleWidget rectangle = new RectangleWidget() { OutlineColor=Color.White};
             canvasWidget.Children.Add(rectangle);
-            TextBoxWidget textBoxWidget = new TextBoxWidget() {Name=name,Size=new Vector2(150,50),HorizontalAlignment = WidgetAlignment.Center };
+            TextBoxWidget textBoxWidget = new TextBoxWidget() {Name=name,Size=size,HorizontalAlignment = WidgetAlignment.Center};
             canvasWidget.Children.Add(textBoxWidget);
             return canvasWidget;
         }

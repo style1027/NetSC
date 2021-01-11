@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Game.NetWork;
 using System;
 
 namespace Game
@@ -78,7 +79,9 @@ namespace Game
 				{
 					Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
 					Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
-					subsystemPickables.AddPickable(slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, null);
+					Pickable pickable = subsystemPickables.AddPickable(slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, null);
+					CommonLib.SendOpratePackage(CommonLib.SerializePickable(pickable.Id, slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
+
 				}
 			}
 		}

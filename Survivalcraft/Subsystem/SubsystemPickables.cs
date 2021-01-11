@@ -82,19 +82,15 @@ namespace Game
 				pickable.Velocity = new Vector3(m_random.Float(-0.5f, 0.5f), m_random.Float(1f, 1.2f), m_random.Float(-0.5f, 0.5f));
 			}
 			m_pickables.Add(pickable);
-			if (this.PickableAdded != null)
-			{
-				this.PickableAdded(pickable);
-			}
+			PickableAdded?.Invoke(pickable);
 			return pickable;
 
 		}
 
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
-			if (CommonLib.MType == 2) return new Pickable();
 			Pickable pickable = AddNetPickable(null,value,count,position,velocity,stuckMatrix, m_subsystemGameInfo.TotalElapsedGameTime);
-			CommonLib.SendOpratePackage(CommonLib.SerializePickable(pickable.Id, value, count, position, velocity,pickable.CreationTime), CommonLib.PackageFlag.Pickable);
+			//不发送通知，只要能确定被谁捡走就OK
 			return pickable;
 		}
 
@@ -189,7 +185,6 @@ namespace Game
 									float num6 = (v - pickable.Position).LengthSquared();
 									if (num6 < 3.0625f)
 									{
-										if (CommonLib.MType == 2 && m_pickables.Contains(pickable)) continue;
 										bool flag = Terrain.ExtractContents(pickable.Value) == 248;
 										IInventory inventory = tmpPlayer.ComponentMiner.Inventory;
 										if (flag || ComponentInventoryBase.FindAcquireSlotForItem(inventory, pickable.Value) >= 0)
@@ -373,8 +368,8 @@ namespace Game
 			}
 			foreach (Pickable item in m_pickablesToRemove)
 			{
-				if (CommonLib.MType == 2) continue;
-				CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(item.Id), CommonLib.PackageFlag.PickableRemove);
+				//if (CommonLib.MType == 2) continue;
+				//CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(item.Id), CommonLib.PackageFlag.PickableRemove);
 				m_pickables.Remove(item);
 				if (this.PickableRemoved != null)
 				{

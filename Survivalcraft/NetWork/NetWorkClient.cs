@@ -184,7 +184,6 @@ namespace Game.NetWork
                     p = new Package();
                     return false;
                 }
-
                 p = _server._packages[0];
                 _server._packages.RemoveAt(0);
             }

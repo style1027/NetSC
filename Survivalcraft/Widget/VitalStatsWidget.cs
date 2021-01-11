@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Xml.Linq;
@@ -175,7 +176,8 @@ namespace Game
 			}
 			if (m_chokeButton.IsClicked)
 			{
-				m_componentPlayer.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, "Choked"));
+				if(CommonLib.MType==1)m_componentPlayer.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, "Choked"));
+				else m_componentPlayer.ComponentHealth.NetInjure(0.1f, null, LanguageControl.Get(fName, "Choked"));
 			}
 		}
 	}
