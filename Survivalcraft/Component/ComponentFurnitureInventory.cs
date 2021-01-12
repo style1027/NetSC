@@ -19,10 +19,7 @@ namespace Game
 			get;
 			set;
 		}
-
-		public int m_inventory_id = new Random().Int(100000, 999999);
-
-		public int InventoryId { get { return m_inventory_id; } }
+		public int InventoryId { get; set; }
 		public FurnitureSet FurnitureSet
 		{
 			get;

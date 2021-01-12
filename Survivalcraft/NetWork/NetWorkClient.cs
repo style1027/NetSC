@@ -44,7 +44,7 @@ namespace Game.NetWork
         }
 
         // 从服务端断开
-        public void DisconnectServer(bool back=true)
+        public void DisconnectServer(bool back = true)
         {
             try
             {
@@ -65,10 +65,10 @@ namespace Game.NetWork
             {
                 Log.Information(e.Message);
             }
-            if (back) {
-                GameManager.DisposeProject();
+            GameManager.DisposeProject();
+            if (back)
+            {
                 ScreensManager.SwitchScreen("MainMenu");
-
             }
         }
         //从服务端读取数据的回调函数
@@ -77,64 +77,66 @@ namespace Game.NetWork
         {
             lock (syncInstanceObj) {
                 try {
-                    if (_connected)
+                    int bytesRead=0;
+                    Client server = (Client)iar.AsyncState;
+
+                    if (server.client.Connected)
                     {
-                        Client server = (Client)iar.AsyncState;
                         NetworkStream ns = server.client.GetStream();
-                        int bytesRead = ns.EndRead(iar);
-
-                        // 连接中断
-                        if (bytesRead == 0)
-                        {
-                            DisconnectServer();
-                            return;
-                        }
-
-                        // 保存数据
-                        for (int i = 0; i < bytesRead; ++i)
-                        {
-                            server.pendingData.Add(server.buffer[i]);
-                        }
-                        if (server.LastPackage == null) server.packagesize = new PackageHeader().GetSize();
-                        // 把数据解析成包
-                        while (server.pendingData.Count >= server.packagesize)
-                        {
-                            byte[] bp = server.pendingData.GetRange(0, server.packagesize).ToArray();
-                            server.pendingData.RemoveRange(0, server.packagesize);
-                            // 把数据转换成包然后再储存包列表
-                            lock (_server._packages)
-                            {
-                                if (server.LastPackage == null)
-                                {
-                                    server.LastPackage = new Package();
-                                    server.LastPackage.packageHeader.DeCode(bp);
-                                    server.packagesize = server.LastPackage.packageHeader.PackageSize;
-                                }
-                                else
-                                {
-                                    server.LastPackage.packageData = new PackageData();
-                                    server.LastPackage.packageData.DeCode(bp);
-                                    Package package = new Package();
-                                    package.packageHeader = server.LastPackage.packageHeader;
-                                    package.packageData = server.LastPackage.packageData;
-                                    _server._packages.Add(package);
-                                    server.packagesize = new PackageHeader().GetSize();
-                                    server.LastPackage = null;
-                                }
-                            }
-                        }
-                        // 异步接收服务端数据
-                        server.client.GetStream().BeginRead(
-                            server.buffer,
-                            0,
-                            server.client.ReceiveBufferSize,
-                            HandleServerDataReceived,
-                            server);
+                        bytesRead = ns.EndRead(iar);
+                    }
+                    else DisconnectServer(false);
+                    // 连接中断
+                    if (bytesRead == 0)
+                    {
+                        DisconnectServer(false);
+                        return;
                     }
 
+                    // 保存数据
+                    for (int i = 0; i < bytesRead; ++i)
+                    {
+                        server.pendingData.Add(server.buffer[i]);
+                    }
+                    if (server.LastPackage == null) server.packagesize = new PackageHeader().GetSize();
+                    // 把数据解析成包
+                    while (server.pendingData.Count >= server.packagesize)
+                    {
+                        byte[] bp = server.pendingData.GetRange(0, server.packagesize).ToArray();
+                        server.pendingData.RemoveRange(0, server.packagesize);
+                        // 把数据转换成包然后再储存包列表
+                        lock (_server._packages)
+                        {
+                            if (server.LastPackage == null)
+                            {
+                                server.LastPackage = new Package();
+                                server.LastPackage.packageHeader.DeCode(bp);
+                                server.packagesize = server.LastPackage.packageHeader.PackageSize;
+                            }
+                            else
+                            {
+                                server.LastPackage.packageData = new PackageData();
+                                server.LastPackage.packageData.DeCode(bp);
+                                Package package = new Package();
+                                package.packageHeader = server.LastPackage.packageHeader;
+                                package.packageData = server.LastPackage.packageData;
+                                _server._packages.Add(package);
+                                server.packagesize = new PackageHeader().GetSize();
+                                server.LastPackage = null;
+                            }
+                        }
+                    }
+                    // 异步接收服务端数据
+                    server.client.GetStream().BeginRead(
+                        server.buffer,
+                        0,
+                        server.client.ReceiveBufferSize,
+                        HandleServerDataReceived,
+                        server);
+
                 }
-                catch(Exception e) {
-                    Log.Information(e.Message);
+                catch (Exception e) {
+                    DisconnectServer(false);
                 }
             }
         }

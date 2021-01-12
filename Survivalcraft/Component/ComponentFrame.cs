@@ -76,7 +76,7 @@ namespace Game
 			Position = valuesDictionary.GetValue<Vector3>("Position");
 			Rotation = valuesDictionary.GetValue<Quaternion>("Rotation");
 			CreatetureID = valuesDictionary.GetValue<int>("CreatetureID", CreatetureID);
-			if (CreatetureID == 0) CreatetureID = new Game.Random().Int(0, int.MaxValue);
+			if (CreatetureID == 0) CreatetureID = new Game.Random().Int(1, int.MaxValue);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

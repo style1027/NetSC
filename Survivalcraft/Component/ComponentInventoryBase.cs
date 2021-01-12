@@ -1,6 +1,7 @@
 using Engine;
 using GameEntitySystem;
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Globalization;
 using TemplatesDatabase;
@@ -22,9 +23,7 @@ namespace Game
 
 		Project IInventory.Project => base.Project;
 
-		public int m_inventory_id = new Random().Int(100000, 999999);
-
-		public int InventoryId { get { return m_inventory_id; } }
+		public int InventoryId { get; set; }
 		public virtual int SlotsCount => m_slots.Count;
 
 		public virtual int VisibleSlotsCount
@@ -67,7 +66,7 @@ namespace Game
 			}
 			return -1;
 		}
-
+		//收集物品，可导致重复发送
 		public static int AcquireItems(IInventory inventory, int value, int count)
 		{
 			while (count > 0)
@@ -77,7 +76,7 @@ namespace Game
 				{
 					break;
 				}
-				inventory.AddSlotItems(num, value, 1);
+				inventory.AddNetSlotItems(num, value, 1);
 				count--;
 			}
 			return count;
@@ -101,7 +100,15 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
+
 			int value = valuesDictionary.GetValue<int>("SlotsCount");
+			InventoryId = valuesDictionary.GetValue<int>("ID" ,0);
+			if (InventoryId == 0) InventoryId = new Random().Int();
+			IInventory inventory = ProjectNet.inventories.Where(p=>p.InventoryId==InventoryId).FirstOrDefault();
+			if (inventory == null) ProjectNet.inventories.Add(this);
+
+
+
 			for (int i = 0; i < value; i++)
 			{
 				m_slots.Add(new Slot());
@@ -123,6 +130,7 @@ namespace Game
 		{
 			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Slots", valuesDictionary2);
+			valuesDictionary.SetValue("ID", InventoryId);
 			for (int i = 0; i < m_slots.Count; i++)
 			{
 				Slot slot = m_slots[i];
@@ -209,45 +217,14 @@ namespace Game
 		}
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{
-			ComponentBlockEntity blockEntity = Entity.FindComponent<ComponentBlockEntity>();
-			if (blockEntity == null)
-			{//是玩家
-				CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
-			}
-			else {//是实体
-				CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(slotIndex, value, count, false, blockEntity.Coordinates), CommonLib.PackageFlag.InventoryAdd);
-			}
-			if (count > 0 && slotIndex >= 0 && slotIndex < m_slots.Count)
-			{
-				Slot slot = m_slots[slotIndex];
-				if ((GetSlotCount(slotIndex) != 0 && GetSlotValue(slotIndex) != value) || GetSlotCount(slotIndex) + count > GetSlotCapacity(slotIndex, value))
-				{
-					throw new InvalidOperationException("Cannot add slot items.");
-				}
-				slot.Value = value;
-				slot.Count += count;
-			}
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(InventoryId, slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
+			AddNetSlotItems(slotIndex, value, count);
 		}
 
 		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
-			ComponentBlockEntity blockEntity = Entity.FindComponent<ComponentBlockEntity>();
-			if (blockEntity == null)
-			{//是玩家
-				CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
-			}
-			else
-			{//是实体
-				CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(slotIndex, count, false, blockEntity.Coordinates), CommonLib.PackageFlag.InventoryRemove);
-			}
-			if (slotIndex >= 0 && slotIndex < m_slots.Count)
-			{
-				Slot slot = m_slots[slotIndex];
-				count = MathUtils.Min(count, GetSlotCount(slotIndex));
-				slot.Count -= count;
-				return count;
-			}
-			return 0;
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(InventoryId, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
+			return RemoveNetSlotItems(slotIndex, count);
 		}
 
 
@@ -274,6 +251,7 @@ namespace Game
 				Slot slot = m_slots[slotIndex];
 				count = MathUtils.Min(count, GetSlotCount(slotIndex));
 				slot.Count -= count;
+				if (slot.Count == 0) slot.Value = 0;
 				return count;
 			}
 			return 0;

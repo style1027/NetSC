@@ -22,6 +22,7 @@ namespace Game.NetWork
 		public static SubsystemGrassBlockBehavior subsystemGrassBlockBehavior;
 		public static SubsystemPickables subsystemPickables;
 		public static SubsystemTimeOfDay subsystemTimeOfDay;
+		public static SubsystemBlockEntities subsystemBlockEntities;
 		public static SubsystemSky subsystemSky;
 		public static SubsystemAudio subsystemAudio;
 		public static SubsystemCreatureSpawn subsystemCreatureSpawn;
@@ -31,8 +32,11 @@ namespace Game.NetWork
 		public static SubsystemTime subsystemTime;
 		public GameScreen gameScreen;
 		public SpawnDialog spawnDialog = new SpawnDialog();
+		public static Project project;
+		public static List<IInventory> inventories = new List<IInventory>();
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
+			project = this;
 			try
 			{
 				gameScreen = ScreensManager.FindScreen<GameScreen>("Game");
@@ -84,6 +88,7 @@ namespace Game.NetWork
 				subsystemGameInfo = FindSubsystem<SubsystemGameInfo>();
 				subsystemBodies = FindSubsystem<SubsystemBodies>();
 				subsystemTime = FindSubsystem<SubsystemTime>();
+				subsystemBlockEntities = FindSubsystem<SubsystemBlockEntities>();
 				if (!CommonLib.NetWorkClient._connected) Load(dictionary, projectData);
 				else
 				{
@@ -156,7 +161,7 @@ namespace Game.NetWork
 					{
 						spawnDialog.LargeMessage = "加载Subsystem";
 						spawnDialog.Progress = 0.4f;
-						CommonLib.DeSerializePlayerData(p.Data, this,p.Guid == SettingsManager.UserId);
+						CommonLib.DeSerializePlayerData(p.Data, this);
 						Package package = new Package(CommonLib.PackageFlag.PlayerMsgList);
 						CommonLib.NetWorkClient.SendPackage(package);
 						break;
@@ -165,7 +170,7 @@ namespace Game.NetWork
 					{
 						//处理接收到的输入操作
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
+						if (componentPlayer != null)
 						{
 							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer,subsystemTimeOfDay);
 							componentPlayer.ComponentInput.HandleNetInput(ref playerInput);
@@ -176,7 +181,7 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.PlayerDig:
 					{
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
+						if (componentPlayer != null)
 						{
 							CommonLib.DeSerializeDig(p.Data, componentPlayer.ComponentMiner);
 						}
@@ -191,7 +196,7 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.Place:
 					{
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
+						if (componentPlayer != null)
 						{
 							CommonLib.DeSerializePlace(p.Data, subsystemTerrain, subsystemAudio);
 						}
@@ -208,22 +213,13 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.InventoryAdd:
 					{
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
-						{
-							CommonLib.DeSerializeInventoryAdd(p.Data, componentPlayer);
-						}
-
+						CommonLib.DeSerializeInventoryAdd(p.Data);
 						break;
 					}
 				case CommonLib.PackageFlag.InventoryRemove:
 					{
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
-						{
-							CommonLib.DeSerializeInventoryRemove(p.Data, componentPlayer);
-						}
-
+						CommonLib.DeSerializeInventoryRemove(p.Data);
 						break;
 					}
 				case CommonLib.PackageFlag.InventoryDropAll:
@@ -324,6 +320,17 @@ namespace Game.NetWork
 						}
 						break;
 					}
+				case CommonLib.PackageFlag.Injure:
+					{
+						CommonLib.DeSerializeInjure(p.Data, subsystemCreatureSpawn);
+						break;
+					}
+				case CommonLib.PackageFlag.MemoryBank:
+					{
+
+						CommonLib.DeSerializeMemoryBank(p.Data);
+						break;
+					}
 				default: break;
 			}
 		}
@@ -391,12 +398,12 @@ namespace Game.NetWork
 							playerData.PlayerClass = PlayerClass.Male;
 							playerData.PlayerGUID = p.Guid;
 							playerData.PlayerIndex = subsystemPlayers.PlayersData.Count;
-							subsystemPlayers.AddPlayerData(playerData);
 						}
 						package1.Guid = p.Guid;
 						package1.Data = CommonLib.SerializePlayerData(playerData);
+						subsystemPlayers.AddPlayerData(playerData);
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
-						CommonLib.NetWorkServer.SendPackage(package1, true,false);
+						CommonLib.NetWorkServer.SendPackage(package1,true,false);
 						playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
 						break;
 					}
@@ -451,22 +458,13 @@ namespace Game.NetWork
 					{
 
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							CommonLib.DeSerializeInventoryAdd(p.Data, componentPlayer);
-						}
+						CommonLib.DeSerializeInventoryAdd(p.Data);
 						break;
 					}
 				case CommonLib.PackageFlag.InventoryRemove:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							CommonLib.DeSerializeInventoryRemove(p.Data, componentPlayer);
-						}
-
+						CommonLib.DeSerializeInventoryRemove(p.Data);
 						break;
 					}
 				case CommonLib.PackageFlag.InventoryDropAll:
@@ -538,6 +536,18 @@ namespace Game.NetWork
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
 						CommonLib.DeSerializeMakeLightningStrike(p.Data, subsystemSky);
+						break;
+					}
+				case CommonLib.PackageFlag.Injure:
+					{
+
+						CommonLib.DeSerializeInjure(p.Data, subsystemCreatureSpawn);
+						break;
+					}
+				case CommonLib.PackageFlag.MemoryBank:
+					{
+
+						CommonLib.DeSerializeMemoryBank(p.Data);
 						break;
 					}
 

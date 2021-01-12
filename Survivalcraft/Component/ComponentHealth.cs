@@ -149,7 +149,8 @@ namespace Game
 				return;
 			}
 			int cid = m_componentCreature.ComponentBody.CreatetureID;
-			netItems.Add(new NetItem() { action = 2, amount = amount, cid = cid, a = false, msg = cause });
+			int fromID = attacker == null ? 0 : attacker.ComponentBody.CreatetureID;
+			CommonLib.SendOpratePackage(CommonLib.SerializeInjure(fromID,cid,amount),CommonLib.PackageFlag.Injure);
 			NetInjure(amount,attacker,cause);
 		}
 		public void NetInjure(float amount, ComponentCreature attacker, string cause)

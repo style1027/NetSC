@@ -27,6 +27,7 @@ namespace Game.NetWork
             if (_clients.Contains(c))
             {
                 _clients.Remove(c);
+                c.client.Close();
                 ClientRemoved?.Invoke(c.GUID);
             }
         }
@@ -117,63 +118,61 @@ namespace Game.NetWork
             {
                 lock (_clients)
                 {
-                    if (isServer&& client.client.Connected)
+                    int bytesRead = 0;
+                    if (client.client.Connected)
                     {
-                        int bytesRead = 0;
-                        try
-                        {
-                            NetworkStream ns = client.client.GetStream();
-                            bytesRead = ns.EndRead(iar);
-                        }
-                        catch
-                        {
-                        }
-                        // 连接中断
-                        if (bytesRead == 0)
-                        {
-                            RemoveClient(client);
-                            return;
-                        }
-
-                        // 保存数据
-                        for (int i = 0; i < bytesRead; ++i)
-                        {
-                            client.pendingData.Add(client.buffer[i]);
-                        }
-                        if (client.LastPackage == null) client.packagesize = new PackageHeader().GetSize();
-                        //把数据解析成包
-                        while (client.pendingData.Count >= client.packagesize)
-                        {
-                            byte[] bp = client.pendingData.GetRange(0, client.packagesize).ToArray();
-                            client.pendingData.RemoveRange(0, client.packagesize);
-                            if (client.LastPackage == null)
-                            {
-                                client.LastPackage = new Package();
-                                client.LastPackage.packageHeader = new PackageHeader();
-                                client.LastPackage.packageHeader.DeCode(bp);
-                                client.packagesize = client.LastPackage.packageHeader.PackageSize;
-                            }
-                            else
-                            {
-                                client.LastPackage.packageData = new PackageData();
-                                client.LastPackage.packageData.DeCode(bp);
-                                Package package = new Package();
-                                package.packageHeader = client.LastPackage.packageHeader;
-                                package.packageData = client.LastPackage.packageData;
-                                client._packages.Add(package);
-                                client.LastPackage = null;
-                                // 把数据包分发给所有客户
-                                client.packagesize = new PackageHeader().GetSize();
-                            }
-                        }
-                        // 开始异步接收从客户端收到的数据
-                        client.client.GetStream().BeginRead(
-                                client.buffer,
-                                0,
-                                client.buffer.Length,
-                                HandleClientDataReceived,
-                                client);
+                        NetworkStream ns = client.client.GetStream();
+                        bytesRead = ns.EndRead(iar);
                     }
+                    else {
+                        RemoveClient(client);
+
+                    }
+                    // 连接中断
+                    if (bytesRead == 0)
+                    {
+                        RemoveClient(client);
+                        return;
+                    }
+
+                    // 保存数据
+                    for (int i = 0; i < bytesRead; ++i)
+                    {
+                        client.pendingData.Add(client.buffer[i]);
+                    }
+                    if (client.LastPackage == null) client.packagesize = new PackageHeader().GetSize();
+                    //把数据解析成包
+                    while (client.pendingData.Count >= client.packagesize)
+                    {
+                        byte[] bp = client.pendingData.GetRange(0, client.packagesize).ToArray();
+                        client.pendingData.RemoveRange(0, client.packagesize);
+                        if (client.LastPackage == null)
+                        {
+                            client.LastPackage = new Package();
+                            client.LastPackage.packageHeader = new PackageHeader();
+                            client.LastPackage.packageHeader.DeCode(bp);
+                            client.packagesize = client.LastPackage.packageHeader.PackageSize;
+                        }
+                        else
+                        {
+                            client.LastPackage.packageData = new PackageData();
+                            client.LastPackage.packageData.DeCode(bp);
+                            Package package = new Package();
+                            package.packageHeader = client.LastPackage.packageHeader;
+                            package.packageData = client.LastPackage.packageData;
+                            client._packages.Add(package);
+                            client.LastPackage = null;
+                            // 把数据包分发给所有客户
+                            client.packagesize = new PackageHeader().GetSize();
+                        }
+                    }
+                    // 开始异步接收从客户端收到的数据
+                    client.client.GetStream().BeginRead(
+                            client.buffer,
+                            0,
+                            client.buffer.Length,
+                            HandleClientDataReceived,
+                            client);
 
                 }
             }

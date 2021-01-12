@@ -18,9 +18,7 @@ namespace Game
 
 		public const int m_largeNumber = 9999;
 
-		public int m_inventory_id = new Random().Int(100000, 999999);
-
-		public int InventoryId { get { return m_inventory_id; } }
+		public int InventoryId { get; set; }
 		public int OpenSlotsCount
 		{
 			get;
@@ -91,6 +89,11 @@ namespace Game
 			OpenSlotsCount = valuesDictionary.GetValue<int>("OpenSlotsCount");
 			CategoryIndex = valuesDictionary.GetValue<int>("CategoryIndex");
 			PageIndex = valuesDictionary.GetValue<int>("PageIndex");
+			InventoryId = valuesDictionary.GetValue<int>("ID", 0);
+			if (InventoryId == 0) InventoryId = new Random().Int();
+			IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == InventoryId).FirstOrDefault();
+			if (inventory == null) ProjectNet.inventories.Add(this);
+
 			for (int i = 0; i < OpenSlotsCount; i++)
 			{
 				m_slots.Add(0);
@@ -119,9 +122,11 @@ namespace Game
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
+
 			valuesDictionary.SetValue("ActiveSlotIndex", m_activeSlotIndex);
 			valuesDictionary.SetValue("CategoryIndex", CategoryIndex);
 			valuesDictionary.SetValue("PageIndex", PageIndex);
+			valuesDictionary.SetValue("ID", InventoryId);
 			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Slots", valuesDictionary2);
 			for (int i = 0; i < OpenSlotsCount; i++)
@@ -200,11 +205,8 @@ namespace Game
 
 		public void AddSlotItems(int slotIndex, int value, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
-			if (slotIndex >= 0 && slotIndex < OpenSlotsCount)
-			{
-				m_slots[slotIndex] = value;
-			}
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(InventoryId, slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
+			AddNetSlotItems(slotIndex, value, count);
 		}
 		public void AddNetSlotItems(int slotIndex, int value, int count)
 		{
@@ -245,22 +247,8 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(slotIndex, count),CommonLib.PackageFlag.InventoryRemove);
-			if (slotIndex >= 0 && slotIndex < OpenSlotsCount)
-			{
-				int num = Terrain.ExtractContents(m_slots[slotIndex]);
-				if (BlocksManager.Blocks[num].IsNonDuplicable)
-				{
-					m_slots[slotIndex] = 0;
-					return 1;
-				}
-				if (count >= 9999)
-				{
-					m_slots[slotIndex] = 0;
-					return 1;
-				}
-			}
-			return 1;
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(InventoryId, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
+			return RemoveNetSlotItems(slotIndex, count);
 		}
 		public int RemoveNetSlotItems(int slotIndex, int count)
 		{

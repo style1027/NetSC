@@ -70,19 +70,11 @@ namespace Game
 			{
 				throw new InvalidOperationException("Player already added.");
 			}
+			if (m_playersData.Count == 0) {
+				playerData.IsMainPlayer = true;
+				playerData.PlayerGUID = SettingsManager.UserId;
+			}
 			m_playersData.Add(playerData);
-			int num = 0;
-			bool hasGuid = false;
-			foreach (PlayerData data in m_playersData)
-			{
-				if (!string.IsNullOrEmpty(data.PlayerGUID)) hasGuid = true;
-
-				data.PlayerIndex = num++;
-			}
-			if (hasGuid == false && m_playersData.Count == 1)
-			{
-				m_playersData[0].PlayerGUID = SettingsManager.UserId;
-			}
 			this.PlayerAdded?.Invoke(playerData);
 		}
 
@@ -137,12 +129,15 @@ namespace Game
 				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-				if (CommonLib.NetWorkServer.isServer)
+				if (CommonLib.MType == 1)
 				{
 					if (PlayersData.Count > 0) continue;
 					if (playerData.PlayerGUID == SettingsManager.UserId) playerData.IsMainPlayer = true;
+					m_playersData.Add(playerData);
 				}
-				m_playersData.Add(playerData);
+				else {
+					m_playersData.Add(playerData);
+				}
 			}
 			if (CommonLib.MType == 1) {
 				foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("OfflinePlayers"))
@@ -152,7 +147,6 @@ namespace Game
 					playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
 					offline_players.Add(playerData);
 				}
-
 			}
 
 		}
@@ -165,11 +159,27 @@ namespace Game
 			ValuesDictionary valuesDictionary4 = new ValuesDictionary();
 			valuesDictionary.SetValue("Players", valuesDictionary2);
 			valuesDictionary.SetValue("OfflinePlayers", valuesDictionary4);
-			foreach (PlayerData playersDatum in m_playersData)
+			if (CommonLib.NetWorkServer.isServer)
 			{
-				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
-				valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
-				playersDatum.Save(valuesDictionary3);
+				foreach (PlayerData playersDatum in m_playersData)
+				{
+					if (playersDatum.IsMainPlayer) {
+						ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+						valuesDictionary2.SetValue("0", valuesDictionary3);
+						playersDatum.Save(valuesDictionary3);
+						break;
+					}
+				}
+
+			}
+			else {
+				foreach (PlayerData playersDatum in m_playersData)
+				{
+					ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+					valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
+					playersDatum.Save(valuesDictionary3);
+				}
+
 			}
 			foreach (PlayerData playersDatum in offline_players)
 			{

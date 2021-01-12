@@ -131,6 +131,8 @@ namespace Game
 		public override void OnEntityAdded()
 		{
 			ComponentBody.IsPlayer = true;
+			ComponentBody.CreatetureID = PlayerData.CreatureID;
+			ComponentMiner.Inventory.InventoryId = PlayerData.InventoryID;
 		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -342,9 +344,10 @@ namespace Game
 			}
 			if (playerInput.Drop && ComponentMiner.Inventory != null)
 			{
+				//不会导致重复发送
 				IInventory inventory = ComponentMiner.Inventory;
 				int slotValue = inventory.GetSlotValue(inventory.ActiveSlotIndex);
-				int num3 = inventory.RemoveSlotItems(count: inventory.GetSlotCount(inventory.ActiveSlotIndex), slotIndex: inventory.ActiveSlotIndex);
+				int num3 = inventory.RemoveSlotItems(inventory.ActiveSlotIndex,inventory.GetSlotCount(inventory.ActiveSlotIndex));
 				if (slotValue != 0 && num3 != 0)
 				{
 					Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
@@ -452,8 +455,14 @@ namespace Game
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
+
 			base.Save(valuesDictionary, entityToIdMap);
-			valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
+
+			if (CommonLib.NetWorkServer.isServer)
+			{
+				valuesDictionary.SetValue("PlayerIndex", 0);
+			}
+			else valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
 		}
 	}
 }

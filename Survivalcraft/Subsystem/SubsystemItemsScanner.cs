@@ -95,9 +95,9 @@ namespace Game
 			if (itemData.Container is IInventory)
 			{
 				IInventory obj = (IInventory)itemData.Container;
-				obj.RemoveSlotItems(itemData.IndexInContainer, itemData.Count);
+				obj.RemoveNetSlotItems(itemData.IndexInContainer, itemData.Count);
 				int slotCapacity = obj.GetSlotCapacity(itemData.IndexInContainer, newValue);
-				obj.AddSlotItems(itemData.IndexInContainer, newValue, MathUtils.Min(itemData.Count, slotCapacity));
+				obj.AddNetSlotItems(itemData.IndexInContainer, newValue, MathUtils.Min(itemData.Count, slotCapacity));
 				return true;
 			}
 			if (itemData.Container is WorldItem)

@@ -16,8 +16,11 @@ namespace Game
 			Respawn
 		}
 		public static string fName = "PlayerData";
+
 		public Project m_project;
+
 		public string PlayerGUID = "";
+
 		public SubsystemTerrain m_subsystemTerrain;
 
 		public SubsystemGameInfo m_subsystemGameInfo;
@@ -27,6 +30,8 @@ namespace Game
 		public GameWidget m_gameWidget;
 
 		public StateMachine m_stateMachine = new StateMachine();
+
+		public int InventoryID;
 
 		public PlayerClass m_playerClass;
 
@@ -41,7 +46,7 @@ namespace Game
 		public SpawnDialog m_spawnDialog;
 
 		public float m_progress;
-
+		public int CreatureID;
 		public bool IsMainPlayer { get; set; }
 		public int PlayerIndex
 		{
@@ -207,6 +212,8 @@ namespace Game
 			Level = 1f;
 			FirstSpawnTime = -1.0;
 			LastSpawnTime = -1.0;
+			CreatureID = new Game.Random().Int();
+			InventoryID = new Random().Int();
 			RandomizeCharacterSkin();
 			ResetName();
 			InputDevice = WidgetInputDevice.None;
@@ -436,6 +443,8 @@ namespace Game
 			Name = valuesDictionary.GetValue("Name", "Walter");
 			IsOnline = valuesDictionary.GetValue("IsOnline", true);
 			PlayerGUID = valuesDictionary.GetValue("PlayerGUID",SettingsManager.UserId);
+			CreatureID = valuesDictionary.GetValue("CreatureID", new Random().Int());
+			InventoryID = valuesDictionary.GetValue("InventoryID",0);
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
@@ -451,6 +460,8 @@ namespace Game
 			valuesDictionary.SetValue("Name", Name);
 			valuesDictionary.SetValue("PlayerGUID",PlayerGUID);
 			valuesDictionary.SetValue("PlayerClass", PlayerClass);
+			valuesDictionary.SetValue("CreatureID", CreatureID);
+			valuesDictionary.SetValue("InventoryID", InventoryID);
 			valuesDictionary.SetValue("Level", Level);
 			valuesDictionary.SetValue("IsOnline",IsOnline);
 			valuesDictionary.SetValue("CharacterSkinName", CharacterSkinName);
