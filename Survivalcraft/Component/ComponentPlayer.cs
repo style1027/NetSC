@@ -32,7 +32,7 @@ namespace Game
 		public bool m_isAimBlocked;
 
 		public bool m_isDigBlocked;
-
+		public string Guid;
 		public PlayerData PlayerData
 		{
 			get;
@@ -409,6 +409,7 @@ namespace Game
 			{
 				num6 = componentCreativeInventory.ActiveSlotIndex;
 			}
+			//手机端扔出物品 不会导致重复发送
 			componentCreativeInventory.RemoveSlotItems(num6, int.MaxValue);
 			componentCreativeInventory.AddSlotItems(num6, num5, 1);
 			componentCreativeInventory.ActiveSlotIndex = num6;
@@ -439,7 +440,9 @@ namespace Game
 			ComponentClothing = base.Entity.FindComponent<ComponentClothing>(throwOnError: true);
 			ComponentOuterClothingModel = base.Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
-			PlayerData = base.Project.FindSubsystem<SubsystemPlayers>(throwOnError: true).PlayersData.First((PlayerData d) => d.PlayerIndex == playerIndex);
+			Guid = valuesDictionary.GetValue<string>("PlayerGuid");
+			if (CommonLib.MType < 2) PlayerData = base.Project.FindSubsystem<SubsystemPlayers>(throwOnError: true).PlayersData.First((PlayerData d) => d.PlayerIndex == playerIndex);
+			else ProjectNet.subsystemPlayers.PlayersData.Where((PlayerData d) => d.PlayerGUID == Guid).FirstOrDefault();
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -450,6 +453,7 @@ namespace Game
 				valuesDictionary.SetValue("PlayerIndex", 0);
 			}
 			else valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
+			valuesDictionary.SetValue("PlayerGuid", PlayerData.PlayerGUID);
 		}
 	}
 }

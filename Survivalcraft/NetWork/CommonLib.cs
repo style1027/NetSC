@@ -443,7 +443,6 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            if (ID == 0||slotIndex>50) throw new Exception("无效的InventoryID");
             binaryWriter.Write(ID);
             binaryWriter.Write(slotIndex);
             binaryWriter.Write(value);
@@ -458,6 +457,7 @@ namespace Game.NetWork
             int slotindex = binaryReader.ReadInt32();
             int value = binaryReader.ReadInt32();
             int count = binaryReader.ReadInt32();
+            if (ID == 0 || slotindex > 50) return;
             IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == ID).FirstOrDefault();
             inventory.AddNetSlotItems(slotindex,value,count);
         }
@@ -832,21 +832,33 @@ namespace Game.NetWork
             return ReadVector3(binaryReader);
         }
 
-        public static byte[] SerializePlayerData(PlayerData playerData)
+        public static byte[] SerializePlayerData()
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(playerData.PlayerGUID);
-            binaryWriter.Write(playerData.PlayerIndex);
-            binaryWriter.Write(playerData.CreatureID);
-            binaryWriter.Write(playerData.InventoryID);
-            binaryWriter.Write(playerData.Name);
-            binaryWriter.Write((int)playerData.PlayerClass);
-            binaryWriter.Write(playerData.CharacterSkinName);
-            binaryWriter.Write(playerData.FirstSpawnTime);
-            binaryWriter.Write(playerData.LastSpawnTime);
-            binaryWriter.Write(playerData.Level);
-            WriteVector3(binaryWriter, playerData.SpawnPosition);
+            List<PlayerData> players = new List<PlayerData>();
+            //序列化除主机的其它玩家
+            foreach (PlayerData data in ProjectNet.subsystemPlayers.PlayersData) {
+                if (!data.IsMainPlayer) {
+                    players.Add(data);
+                }
+            }
+            binaryWriter.Write((byte)players.Count);
+            foreach (PlayerData data in players)
+            {
+                binaryWriter.Write(data.PlayerGUID);
+                binaryWriter.Write(data.PlayerIndex);
+                binaryWriter.Write(data.CreatureID);
+                binaryWriter.Write(data.InventoryID);
+                binaryWriter.Write(data.Name);
+                binaryWriter.Write((int)data.PlayerClass);
+                binaryWriter.Write(data.CharacterSkinName);
+                binaryWriter.Write(data.FirstSpawnTime);
+                binaryWriter.Write(data.LastSpawnTime);
+                binaryWriter.Write(data.Level);
+                WriteVector3(binaryWriter, data.SpawnPosition);
+
+            }
             return memoryStream.ToArray();
         }
 
@@ -854,34 +866,33 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            PlayerData playerData = new PlayerData(ProjectNet.project);
-            playerData.PlayerGUID = binaryReader.ReadString();
-            playerData.PlayerIndex = binaryReader.ReadInt32();
-            playerData.CreatureID = binaryReader.ReadInt32();
-            playerData.InventoryID = binaryReader.ReadInt32();
-            playerData.Name = binaryReader.ReadString();
-            playerData.NeedResetPosition = false;
-            playerData.PlayerClass = (PlayerClass)binaryReader.ReadInt32();
-            playerData.CharacterSkinName = binaryReader.ReadString();
-            playerData.FirstSpawnTime = binaryReader.ReadDouble();
-            playerData.SpawnsCount = 1;
-            playerData.LastSpawnTime = binaryReader.ReadDouble();
-            playerData.Level = binaryReader.ReadSingle();
-            playerData.SpawnPosition = ReadVector3(binaryReader);
-            playerData.IsMainPlayer = playerData.PlayerGUID == SettingsManager.UserId;
-            if (MType == 2)
+            int count = binaryReader.ReadByte();
+            for(int i=0;i<count;i++) {
+                PlayerData playerData = new PlayerData(ProjectNet.project);
+                playerData.PlayerGUID = binaryReader.ReadString();
+                playerData.PlayerIndex = binaryReader.ReadInt32();
+                playerData.CreatureID = binaryReader.ReadInt32();
+                playerData.InventoryID = binaryReader.ReadInt32();
+                playerData.Name = binaryReader.ReadString();
+                playerData.NeedResetPosition = false;
+                playerData.PlayerClass = (PlayerClass)binaryReader.ReadInt32();
+                playerData.CharacterSkinName = binaryReader.ReadString();
+                playerData.FirstSpawnTime = binaryReader.ReadDouble();
+                playerData.SpawnsCount = 1;
+                playerData.LastSpawnTime = binaryReader.ReadDouble();
+                playerData.Level = binaryReader.ReadSingle();
+                playerData.SpawnPosition = ReadVector3(binaryReader);
+                playerData.IsMainPlayer = playerData.PlayerGUID == SettingsManager.UserId;
+                bool exists = ProjectNet.subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == playerData.PlayerGUID).FirstOrDefault() != null;
+                if (!exists) { ProjectNet.subsystemPlayers.AddPlayerData(playerData); }
+            }
+            if (!ReadyToPlay)
             {
-                SubsystemPlayers subsystemPlayers = ProjectNet.project.FindSubsystem<SubsystemPlayers>();
-                if (!ReadyToPlay)
-                {
-                    ProjectNet.project.PlayNet();
-                    subsystemPlayers.AddPlayerData(playerData);
-                    DialogsManager.HideAllDialogs();
-                }
-                else {
-                    subsystemPlayers.AddPlayerData(playerData);
-                }
+                ProjectNet.project.PlayNet();
+                DialogsManager.HideAllDialogs();
                 ReadyToPlay = true;
+                Package package = new Package(PackageFlag.PlayerMsgList);
+                NetWorkClient.SendPackage(package);
             }
         }
         public static void DeSerializeStartFlu(byte[] data,ComponentPlayer componentPlayer)

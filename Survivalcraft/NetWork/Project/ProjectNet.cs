@@ -205,8 +205,6 @@ namespace Game.NetWork
 						spawnDialog.LargeMessage = "加载Subsystem";
 						spawnDialog.Progress = 0.4f;
 						CommonLib.DeSerializePlayerData(p.Data);
-						Package package = new Package(CommonLib.PackageFlag.PlayerMsgList);
-						CommonLib.NetWorkClient.SendPackage(package);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerInput:
@@ -449,9 +447,9 @@ namespace Game.NetWork
 							playerData.NeedResetPosition = false;
 						}
 						playerData.ResetState();
-						package1.Guid = p.Guid;
-						package1.Data = CommonLib.SerializePlayerData(playerData);
 						subsystemPlayers.AddPlayerData(playerData);
+						package1.Guid = p.Guid;
+						package1.Data = CommonLib.SerializePlayerData();
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
 						CommonLib.NetWorkServer.SendPackage(package1,true,false);
 						playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
