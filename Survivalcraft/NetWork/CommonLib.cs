@@ -409,6 +409,7 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             WriteBlockPlaceMentData(binaryWriter, blockPlacementData);
+            binaryWriter.Write(blockvalue);
             return memoryStream.ToArray();
         }
         public static void DeSerializePlace(byte[] data, SubsystemTerrain subsystemTerrain, SubsystemAudio subsystemAudio)
@@ -416,16 +417,17 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             BlockPlacementData blockPlacementData = ReadBlockPlaceMentData(binaryReader);
+            int blockvalue = binaryReader.ReadInt32();
             Point3 point = CellFace.FaceToPoint3(blockPlacementData.CellFace.Face);
             int num2 = blockPlacementData.CellFace.X + point.X;
             int num3 = blockPlacementData.CellFace.Y + point.Y;
             int num4 = blockPlacementData.CellFace.Z + point.Z;
             subsystemTerrain.DestroyCell(0, num2, num3, num4, blockPlacementData.Value, noDrop: false, noParticleSystem: false);
             subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(blockPlacementData.CellFace.X, blockPlacementData.CellFace.Y, blockPlacementData.CellFace.Z), 5f, autoDelay: false);
-            SubsystemBlockBehavior[] blockBehaviors = ProjectNet.subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(blockPlacementData.Value));
+            SubsystemBlockBehavior[] blockBehaviors = ProjectNet.subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(blockvalue));
             for (int i = 0; i < blockBehaviors.Length; i++)
             {
-                blockBehaviors[i].OnItemPlaced(num2, num3, num4, ref blockPlacementData, blockPlacementData.Value);
+                blockBehaviors[i].OnItemPlaced(num2, num3, num4, ref blockPlacementData, blockvalue);
             }
         }
         //发生操作数据包
@@ -616,13 +618,13 @@ namespace Game.NetWork
             float amount = binaryReader.ReadSingle();
             if(toComponentCreature!=null)toComponentCreature.ComponentHealth.NetInjure(amount,fromComponentCreature,"");
         }
-        public static byte[] SerializeMemoryBank(bool isEditAsItem,int slotIndex, int blockValue,CellFace cellFace, MemoryBankData memoryBankData,string guid)
+        public static byte[] SerializeMemoryBank(bool isEditAsItem,int slotIndex, int id,CellFace cellFace, MemoryBankData memoryBankData,string guid)
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write(isEditAsItem);
             binaryWriter.Write(slotIndex);
-            binaryWriter.Write(blockValue);
+            binaryWriter.Write(id);
             binaryWriter.Write(guid);
             WriteCellFace(binaryWriter,cellFace);
             binaryWriter.Write(memoryBankData.Data.Count);
@@ -667,7 +669,7 @@ namespace Game.NetWork
                     inventory.AddSlotItems(slotIndex, value2, 1);
                 }
                 else {
-                    int newID = memoryBankBlockBehavior.StoreItemDataAtUniqueId(memoryBankData);
+                    int newID = memoryBankBlockBehavior.StoreItemDataAtUniqueId(ID, memoryBankData);
                     int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), newID);
                     inventory.RemoveSlotItems(slotIndex, 1);
                     inventory.AddSlotItems(slotIndex, value2, 1);

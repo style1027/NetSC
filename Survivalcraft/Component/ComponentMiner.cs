@@ -286,7 +286,7 @@ namespace Game
 						}
 						if (!flag)
 						{
-							CommonLib.SendOpratePackage(CommonLib.SerializePlace(placementData, ActiveBlockValue), CommonLib.PackageFlag.Place);
+							CommonLib.SendOpratePackage(CommonLib.SerializePlace(placementData, value), CommonLib.PackageFlag.Place);
 							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value));
 							for (int i = 0; i < blockBehaviors.Length; i++)
 							{

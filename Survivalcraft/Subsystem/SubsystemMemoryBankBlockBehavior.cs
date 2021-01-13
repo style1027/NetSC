@@ -32,7 +32,7 @@ namespace Game
 			DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditMemeryDialogB(memoryBankData, delegate () {
 				int data = StoreItemDataAtUniqueId(memoryBankData);
 				int value2 = Terrain.ReplaceData(value, data);
-				CommonLib.SendOpratePackage(CommonLib.SerializeMemoryBank(true, slotIndex, id , new CellFace(), memoryBankData, componentPlayer.PlayerData.PlayerGUID),CommonLib.PackageFlag.MemoryBank);
+				CommonLib.SendOpratePackage(CommonLib.SerializeMemoryBank(true, slotIndex, data, new CellFace(), memoryBankData, componentPlayer.PlayerData.PlayerGUID),CommonLib.PackageFlag.MemoryBank);
 				inventory.RemoveSlotItems(slotIndex, count);
 				inventory.AddSlotItems(slotIndex, value2, 1);
 			}));

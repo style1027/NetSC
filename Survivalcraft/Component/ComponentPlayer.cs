@@ -332,7 +332,7 @@ namespace Game
 			}
 			if (playerInput.Drop && ComponentMiner.Inventory != null)
 			{
-				//不会导致重复发送
+				//电脑按Q键扔出 不会导致重复发送
 				IInventory inventory = ComponentMiner.Inventory;
 				int slotValue = inventory.GetSlotValue(inventory.ActiveSlotIndex);
 				int num3 = inventory.RemoveSlotItems(inventory.ActiveSlotIndex,inventory.GetSlotCount(inventory.ActiveSlotIndex));
@@ -340,7 +340,8 @@ namespace Game
 				{
 					Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
 					Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
-					m_subsystemPickables.AddPickable(slotValue, num3, position, value2, null);
+					Pickable pickable = m_subsystemPickables.AddPickable(slotValue, num3, position, value2, null);
+					CommonLib.SendOpratePackage(CommonLib.SerializePickable(pickable.Id, slotValue, num, GameWidget.ActiveCamera.ViewPosition, value2, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
 				}
 			}
 			if (!playerInput.PickBlockType.HasValue || flag)
