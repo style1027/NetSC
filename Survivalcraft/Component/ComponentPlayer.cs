@@ -314,27 +314,15 @@ namespace Game
 				TerrainRaycastResult? terrainRaycastResult2 = ComponentMiner.Raycast<TerrainRaycastResult>(playerInput.Dig.Value, RaycastMode.Digging);
 				if (terrainRaycastResult2.HasValue)
 				{
-					Package package = new Package(CommonLib.PackageFlag.PlayerDig);
 					if (ComponentMiner.Dig(terrainRaycastResult2.Value))
 					{
-						package.Data = CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true);
-						if (CommonLib.NetWorkClient._connected)
-						{
-							CommonLib.NetWorkClient.SendPackage(package);
-						}
-						else if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.SendPackage(package);
+						CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true),CommonLib.PackageFlag.PlayerDig);
 						m_lastActionTime = m_subsystemTime.GameTime;
 						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
 					}
 					else
 					{
-						package.Data = CommonLib.SerializeDig(this, terrainRaycastResult2.Value);
-						if (CommonLib.NetWorkClient._connected)
-						{
-							CommonLib.NetWorkClient.SendPackage(package);
-						}
-						else if (CommonLib.NetWorkServer.isServer) CommonLib.NetWorkServer.SendPackage(package);
-
+						CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
 					}
 				}
 			}
@@ -455,9 +443,7 @@ namespace Game
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
-
 			base.Save(valuesDictionary, entityToIdMap);
-
 			if (CommonLib.NetWorkServer.isServer)
 			{
 				valuesDictionary.SetValue("PlayerIndex", 0);

@@ -89,7 +89,7 @@ namespace Game
 		{
 			if (CommonLib.MType > 0)
 			{
-				if (!m_componentMiner.DigCellFace.HasValue && m_componentMiner.DigProgress <= 0f) return;
+				if (!m_componentMiner.DigCellFace.HasValue && m_componentMiner.DigProgress <= 0f && (m_componentMiner.NetDigProgress <= 0f || m_componentMiner.NetDigProgress >= 1f)) return;
 			}
 			else {
 				if (!m_componentMiner.DigCellFace.HasValue || !(m_componentMiner.DigProgress > 0f) || !(m_componentMiner.DigTime > 0.2f))
@@ -97,7 +97,11 @@ namespace Game
 					return;
 				}
 			}
-			Point3 point = m_componentMiner.DigCellFace.Value.Point;
+			float progress;
+			Point3 point;
+			if ((progress=m_componentMiner.DigProgress) > 0f) { point = m_componentMiner.DigCellFace.Value.Point;}
+			else if ((progress=m_componentMiner.NetDigProgress) > 0f) point = m_componentMiner.NetDigCellFace.Value.Point;
+			else return;
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
 			int num = Terrain.ExtractContents(cellValue);
 			Block block = BlocksManager.Blocks[num];
@@ -128,7 +132,7 @@ namespace Game
 			DynamicArray<ushort> indices = m_geometry.SubsetOpaque.Indices;
 			float x = m_subsystemSky.ViewFogRange.X;
 			float y = m_subsystemSky.ViewFogRange.Y;
-			int num2 = MathUtils.Clamp((int)(m_componentMiner.DigProgress * 8f), 0, 7);
+			int num2 = MathUtils.Clamp((int)(progress * 8f), 0, 7);
 			Display.BlendState = BlendState.NonPremultiplied;
 			Display.DepthStencilState = DepthStencilState.Default;
 			Display.RasterizerState = RasterizerState.CullCounterClockwiseScissor;

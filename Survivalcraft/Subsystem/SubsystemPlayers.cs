@@ -78,7 +78,7 @@ namespace Game
 			this.PlayerAdded?.Invoke(playerData);
 		}
 
-		public void RemovePlayerData(PlayerData playerData)
+		public void RemovePlayerData(PlayerData playerData,bool disposeEntity=true)
 		{
 			if (!m_playersData.Contains(playerData))
 			{
@@ -89,7 +89,9 @@ namespace Game
 			{
 				try
 				{
-					Project.RemoveEntity(playerData.ComponentPlayer.Entity, disposeEntity: true);
+					if (disposeEntity)
+						Project.RemoveEntity(playerData.ComponentPlayer.Entity, disposeEntity);
+					else ProjectNet.project.RemoveNetEntity(playerData.ComponentPlayer.Entity);
 
 				}
 				catch { }
@@ -148,7 +150,6 @@ namespace Game
 					offline_players.Add(playerData);
 				}
 			}
-
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary)

@@ -32,7 +32,7 @@ namespace Game
 			DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditMemeryDialogB(memoryBankData, delegate () {
 				int data = StoreItemDataAtUniqueId(memoryBankData);
 				int value2 = Terrain.ReplaceData(value, data);
-				CommonLib.SendOpratePackage(CommonLib.SerializeMemoryBank(true, slotIndex, id , Point3.Zero, memoryBankData, componentPlayer.PlayerData.PlayerGUID),CommonLib.PackageFlag.MemoryBank);
+				CommonLib.SendOpratePackage(CommonLib.SerializeMemoryBank(true, slotIndex, id , new CellFace(), memoryBankData, componentPlayer.PlayerData.PlayerGUID),CommonLib.PackageFlag.MemoryBank);
 				inventory.RemoveSlotItems(slotIndex, count);
 				inventory.AddSlotItems(slotIndex, value2, 1);
 			}));
@@ -44,8 +44,8 @@ namespace Game
 			MemoryBankData memoryBankData = GetBlockData(new Point3(x, y, z)) ?? new MemoryBankData();
 			DialogsManager.ShowDialog(componentPlayer.GuiWidget,new EditMemeryDialogB(memoryBankData,delegate() {
 				SetBlockData(new Point3(x, y, z), memoryBankData);
-				CommonLib.SendOpratePackage(CommonLib.SerializeMemoryBank(false, 0, 0, new Point3(x,y,z), memoryBankData, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.MemoryBank);
 				int face = ((MemoryBankBlock)BlocksManager.Blocks[186]).GetFace(value);
+				CommonLib.SendOpratePackage(CommonLib.SerializeMemoryBank(false, 0, 0, new CellFace(x,y,z,face), memoryBankData, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.MemoryBank);
 				SubsystemElectricity subsystemElectricity = base.SubsystemTerrain.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
 				ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
 				if (electricElement != null)

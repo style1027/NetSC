@@ -92,7 +92,7 @@ namespace Game
 					{
 						sortedUpdateable.Update(dt);
 					}
-					catch (Exception)
+					catch (Exception e)
 					{
 					}
 				}

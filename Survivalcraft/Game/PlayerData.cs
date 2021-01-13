@@ -89,7 +89,8 @@ namespace Game
 							}
 						}
 					}
-					else {
+					else
+					{
 						foreach (GameWidget gameWidget in SubsystemGameWidgets.GameWidgets)
 						{
 							if (PlayerIndex == gameWidget.PlayerData.PlayerIndex)
@@ -116,7 +117,8 @@ namespace Game
 			get;
 			set;
 		}
-		public bool IsOnline {
+		public bool IsOnline
+		{
 			get;
 			set;
 		}
@@ -131,7 +133,7 @@ namespace Game
 			get;
 			set;
 		}
-
+		public bool NeedResetPosition = true;
 		public string Name
 		{
 			get
@@ -212,7 +214,7 @@ namespace Game
 			Level = 1f;
 			FirstSpawnTime = -1.0;
 			LastSpawnTime = -1.0;
-			CreatureID = new Game.Random().Int();
+			CreatureID = new Random().Int();
 			InventoryID = new Random().Int();
 			RandomizeCharacterSkin();
 			ResetName();
@@ -268,7 +270,8 @@ namespace Game
 				}
 				if (m_spawnMode == SpawnMode.Respawn)
 				{
-					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 2), Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
+					if (CommonLib.MType != 2) UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 2), Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
+					else UpdateSpawnDialog(string.Format("连接{0}的世界中 (等级 {1})", Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
 				}
 				else
 				{
@@ -293,7 +296,7 @@ namespace Game
 								SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: false);
 								break;
 							case SpawnMode.Respawn:
-								SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: true);
+								if(NeedResetPosition)SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: true);
 								break;
 							default:
 								throw new InvalidOperationException(LanguageControl.Get(fName, 5));
@@ -390,7 +393,12 @@ namespace Game
 			}, null);
 			m_stateMachine.TransitionTo("FirstUpdate");
 		}
+		public void ResetState() {
+			ComponentPlayer = null;
+			m_gameWidget = null;
+			m_stateMachine.TransitionTo("FirstUpdate");
 
+		}
 		public void Dispose()
 		{
 			HideSpawnDialog();
@@ -442,9 +450,9 @@ namespace Game
 			SpawnsCount = valuesDictionary.GetValue("SpawnsCount", 0);
 			Name = valuesDictionary.GetValue("Name", "Walter");
 			IsOnline = valuesDictionary.GetValue("IsOnline", true);
-			PlayerGUID = valuesDictionary.GetValue("PlayerGUID",SettingsManager.UserId);
+			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", SettingsManager.UserId);
 			CreatureID = valuesDictionary.GetValue("CreatureID", new Random().Int());
-			InventoryID = valuesDictionary.GetValue("InventoryID",0);
+			InventoryID = valuesDictionary.GetValue("InventoryID", 0);
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
@@ -458,12 +466,12 @@ namespace Game
 			valuesDictionary.SetValue("LastSpawnTime", LastSpawnTime);
 			valuesDictionary.SetValue("SpawnsCount", SpawnsCount);
 			valuesDictionary.SetValue("Name", Name);
-			valuesDictionary.SetValue("PlayerGUID",PlayerGUID);
+			valuesDictionary.SetValue("PlayerGUID", PlayerGUID);
 			valuesDictionary.SetValue("PlayerClass", PlayerClass);
 			valuesDictionary.SetValue("CreatureID", CreatureID);
 			valuesDictionary.SetValue("InventoryID", InventoryID);
 			valuesDictionary.SetValue("Level", Level);
-			valuesDictionary.SetValue("IsOnline",IsOnline);
+			valuesDictionary.SetValue("IsOnline", IsOnline);
 			valuesDictionary.SetValue("CharacterSkinName", CharacterSkinName);
 			valuesDictionary.SetValue("InputDevice", InputDevice);
 		}

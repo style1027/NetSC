@@ -86,7 +86,11 @@ namespace Game
 			get;
 			set;
 		}
-
+		public CellFace? NetDigCellFace
+		{
+			get;
+			set;
+		}
 		public float DigTime
 		{
 			get
@@ -109,6 +113,10 @@ namespace Game
 				}
 				return m_digProgress;
 			}
+		}
+		public float NetDigProgress
+		{
+			get;set;
 		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -298,7 +306,6 @@ namespace Game
 			}
 			return false;
 		}
-
 		public bool Use(Ray3 ray)
 		{
 			if (CommonLib.MType > 0) CommonLib.SendOpratePackage(CommonLib.SerializePlayerUse(ray), CommonLib.PackageFlag.PlayerUse);
