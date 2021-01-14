@@ -150,8 +150,9 @@ namespace Game
 			}
 			int cid = m_componentCreature.ComponentBody.CreatetureID;
 			int fromID = attacker == null ? 0 : attacker.ComponentBody.CreatetureID;
-			CommonLib.SendOpratePackage(CommonLib.SerializeInjure(fromID,cid,amount),CommonLib.PackageFlag.Injure);
 			NetInjure(amount,attacker,cause);
+			CommonLib.SendOpratePackage(CommonLib.SerializeInjure(fromID, cid, amount,Health<=0f), CommonLib.PackageFlag.Injure);
+
 		}
 		public void NetInjure(float amount, ComponentCreature attacker, string cause)
 		{
