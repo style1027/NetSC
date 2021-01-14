@@ -46,6 +46,14 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            if (package.SendGuid)
+            {
+                if (string.IsNullOrEmpty(package.Guid))
+                {
+                    package.Guid = SettingsManager.UserId;
+                }
+            }
+            else package.Guid = null;
             package.packageHeader.Serialize(ref binaryWriter, out long SizePos);
             package.packageData.Serialize(ref binaryWriter, out long Size);
             binaryWriter.Seek((int)SizePos, SeekOrigin.Begin);
@@ -219,33 +227,31 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);
-            WriteVector3(binaryWriter,player.ComponentBody.Position);
-            WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);
-            WriteVector2(binaryWriter, player.ComponentLocomotion.LookOrder);
-            binaryWriter.Write(player.ComponentLocomotion.LookSpeed);
-            binaryWriter.Write(player.ComponentLocomotion.WalkOrder.HasValue);
+            //数据包头固定37字节
+            WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);//12字节
+            WriteVector3(binaryWriter,player.ComponentBody.Position);//12字节
+            WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//12字节
+            WriteVector2(binaryWriter, player.ComponentLocomotion.LookOrder);//8字节
+            binaryWriter.Write(player.ComponentLocomotion.LookSpeed);//4字节
+            binaryWriter.Write(player.ComponentLocomotion.WalkOrder.HasValue);//1字节
             if (player.ComponentLocomotion.WalkOrder.HasValue)
-            WriteVector2(binaryWriter, player.ComponentLocomotion.WalkOrder.Value);
-            binaryWriter.Write(player.ComponentLocomotion.WalkSpeed);
-            binaryWriter.Write(player.ComponentLocomotion.TurnSpeed);
-            WriteVector2(binaryWriter, player.ComponentLocomotion.TurnOrder);
-            binaryWriter.Write(player.ComponentLocomotion.LadderValue.HasValue);
-            if (player.ComponentLocomotion.LadderValue.HasValue) binaryWriter.Write(player.ComponentLocomotion.LadderValue.Value);
-            binaryWriter.Write(player.ComponentBody.IsSneaking);
-            WriteVector3(binaryWriter, player.ComponentBody.Velocity);
-            binaryWriter.Write(player.ComponentInput.PlayerInput.SelectInventorySlot.HasValue);
-            if (player.ComponentInput.PlayerInput.SelectInventorySlot.HasValue) binaryWriter.Write(player.ComponentInput.PlayerInput.SelectInventorySlot.Value);
-            binaryWriter.Write(player.ComponentMiner.Inventory.ActiveSlotIndex);
+            WriteVector2(binaryWriter, player.ComponentLocomotion.WalkOrder.Value);//8字节
+            binaryWriter.Write(player.ComponentLocomotion.WalkSpeed);//4字节
+            binaryWriter.Write(player.ComponentLocomotion.TurnSpeed);//4字节
+            WriteVector2(binaryWriter, player.ComponentLocomotion.TurnOrder);//8字节
+            binaryWriter.Write(player.ComponentLocomotion.LadderValue.HasValue);//1字节
+            if (player.ComponentLocomotion.LadderValue.HasValue) binaryWriter.Write(player.ComponentLocomotion.LadderValue.Value);//4字节
+            WriteVector3(binaryWriter, player.ComponentBody.Velocity);//12字节
+            binaryWriter.Write(player.ComponentMiner.Inventory.ActiveSlotIndex);//4字节
             bool needUpdateTime = CommonLib.MType == 1 && ProjectNet.subsystemTime.PeriodicGameTimeEvent(3.0, 0);
-            binaryWriter.Write(needUpdateTime);
-            if (needUpdateTime) binaryWriter.Write(subsystemTimeOfDay.TimeOfDayOffset);
-            binaryWriter.Write(player.ComponentInput.PlayerInput.Dig.HasValue);
-            binaryWriter.Write(player.ComponentVitalStats.Temperature);
-            binaryWriter.Write(player.ComponentVitalStats.Stamina);
-            binaryWriter.Write(player.ComponentVitalStats.Sleep);
-            binaryWriter.Write(player.ComponentVitalStats.Wetness);
-            binaryWriter.Write(player.ComponentVitalStats.Food);
+            binaryWriter.Write(needUpdateTime);//1字节
+            if (needUpdateTime) binaryWriter.Write(subsystemTimeOfDay.TimeOfDayOffset);//8字节
+            binaryWriter.Write(player.ComponentInput.PlayerInput.Dig.HasValue);//1字节
+            binaryWriter.Write(player.ComponentVitalStats.Temperature);//4字节
+            binaryWriter.Write(player.ComponentVitalStats.Stamina);//4字节
+            binaryWriter.Write(player.ComponentVitalStats.Sleep);//4字节
+            binaryWriter.Write(player.ComponentVitalStats.Wetness);//4字节
+            binaryWriter.Write(player.ComponentVitalStats.Food);//4字节
             return memoryStream.ToArray();
         }
         public static PlayerInput DeSerializePlayerInput(byte[] data, ComponentPlayer player, SubsystemTimeOfDay subsystemTimeOfDay)
@@ -266,10 +272,7 @@ namespace Game.NetWork
             player.ComponentLocomotion.TurnOrder = ReadVector2(binaryReader);
             flag = binaryReader.ReadBoolean();
             if (flag) player.ComponentLocomotion.LadderValue = binaryReader.ReadInt32();
-            player.ComponentBody.IsSneaking = binaryReader.ReadBoolean();
             player.ComponentBody.Velocity = ReadVector3(binaryReader);
-            if (binaryReader.ReadBoolean()) player.ComponentInput.m_playerInput.SelectInventorySlot = binaryReader.ReadInt32();
-            else player.ComponentInput.m_playerInput.SelectInventorySlot = null;
             player.ComponentMiner.Inventory.ActiveSlotIndex = binaryReader.ReadInt32();
             if (binaryReader.ReadBoolean()) if (CommonLib.MType == 2) subsystemTimeOfDay.TimeOfDayOffset = binaryReader.ReadDouble();
             if (!binaryReader.ReadBoolean())
@@ -477,10 +480,11 @@ namespace Game.NetWork
             }
         }
         //发生操作数据包
-        public static void SendOpratePackage(byte[] data, PackageFlag flag)
+        public static void SendOpratePackage(byte[] data, PackageFlag flag,bool SendGuid=true)
         {
             Package package = new Package(flag);
             package.Data = data;
+            package.SendGuid = SendGuid;
             if (NetWorkClient._connected) NetWorkClient.SendPackage(package);
             else if (NetWorkServer.isServer) NetWorkServer.SendPackage(package);
 
@@ -531,8 +535,6 @@ namespace Game.NetWork
             if (inventory == null) return;
             inventory.ProcessNetSlotItems(slotindex, value, count,processCount);
         }
-
-
         public static byte[] SerializeInventoryRemove(int ID, int slotIndex, int count)
         {
             MemoryStream memoryStream = new MemoryStream();
@@ -649,10 +651,10 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(componentCreature.ComponentBody.CreatetureID);
-            WriteVector3(binaryWriter, componentCreature.ComponentBody.Position);
-            WriteVector3(binaryWriter, componentCreature.ComponentBody.Velocity);
-            WriteQuaternion(binaryWriter, componentCreature.ComponentBody.Rotation);
+            binaryWriter.Write(componentCreature.ComponentBody.CreatetureID);//4字节
+            WriteVector3(binaryWriter, componentCreature.ComponentBody.Position);//12字节
+            WriteVector3(binaryWriter, componentCreature.ComponentBody.Velocity);//12字节
+            WriteQuaternion(binaryWriter, componentCreature.ComponentBody.Rotation);//16字节
             return memoryStream.ToArray();
         }
         public static void DeSerializeComponentbody(byte[] data, SubsystemCreatureSpawn subsystemCreatureSpawn)

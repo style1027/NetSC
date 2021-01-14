@@ -449,7 +449,11 @@ namespace Game
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			base.Save(valuesDictionary, entityToIdMap);
-			valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
+			if (CommonLib.NetWorkServer.isServer)
+			{
+				valuesDictionary.SetValue("PlayerIndex", 0);
+			}
+			else valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
 			valuesDictionary.SetValue("PlayerGuid", PlayerData.PlayerGUID);
 		}
 	}

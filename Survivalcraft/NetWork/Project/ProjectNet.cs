@@ -121,7 +121,7 @@ namespace Game.NetWork
 					}
 				};
 			}
-			catch (Exception e)
+			catch
 			{
 
 				try
@@ -170,10 +170,12 @@ namespace Game.NetWork
 			{//服务端处理客户端发过来的包
 				while (CommonLib.NetWorkServer.NextPackage(out Package p, out Client con))
 				{
+					p.FromClientID = con.ID;
 					DealClientPackage(p, con);
 				}
 			}
 		}
+
 
 		public void DealServerPackage(Package p)
 		{
@@ -183,19 +185,19 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.SubsystemTerrain:
 					{
 						spawnDialog.LargeMessage = "解包服务器存档数据";
-						spawnDialog.Progress = 0.25f;
+						spawnDialog.Progress = 0.5f;
 						subsystemTerrain.Terrain = new Terrain();
 						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain, CommonLib.Decompress(p.Data));
 						Package package = new Package(CommonLib.PackageFlag.GetPlayer);
 						CommonLib.NetWorkClient.SendPackage(package);
 						spawnDialog.LargeMessage = "获取玩家数据";
-						spawnDialog.Progress = 0.3f;
+						spawnDialog.Progress = 0.7f;
 						break;
 					}
 				case CommonLib.PackageFlag.GetPlayer:
 					{
 						spawnDialog.LargeMessage = "加载Subsystem";
-						spawnDialog.Progress = 0.4f;
+						spawnDialog.Progress = 0.9f;
 						CommonLib.DeSerializePlayerData(p.Data);
 						break;
 					}
@@ -407,14 +409,32 @@ namespace Game.NetWork
 					{
 						Package package1 = new Package(CommonLib.PackageFlag.Hello);
 						con.GUID = p.Guid;
+						bool allow = true;
+						foreach (PlayerData playerData in subsystemPlayers.PlayersData) {
+							if (playerData.PlayerGUID == p.Guid) {
+								package1.Data = CommonLib.SerializeString("服务器已存在和你相同ID的玩家，连接失败");
+								allow = false;
+								break;
+							}
+						}
+
+						foreach (PlayerData playerData in subsystemPlayers.offline_players)
+						{
+							if (playerData.PlayerGUID == p.Guid)
+							{
+								package1.Data = CommonLib.SerializeString("服务器已存在和你相同ID的玩家，连接失败");
+								allow = false;
+								break;
+							}
+						}
 						string vercheck = CommonLib.DeSerializeString(p.Data);
 						if (vercheck != Server_Version)
 						{
 							package1.Data = CommonLib.SerializeString("服务器与客户端版本不一致，连接失败");
+							allow = false;
 						}
-						else
-						{
-							package1.Data =CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this)));
+						if (allow) {
+							package1.Data = CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this)));
 						}
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
 						CommonLib.NetWorkServer.SendPackage(package1, con);
@@ -456,7 +476,7 @@ namespace Game.NetWork
 						package1.Guid = p.Guid;
 						package1.Data = CommonLib.SerializePlayerData();
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
-						CommonLib.NetWorkServer.SendPackage(package1,true,false);
+						CommonLib.NetWorkServer.SendPackage(package1,true,true);
 						playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
 						break;
 					}

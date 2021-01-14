@@ -7,11 +7,12 @@ namespace Game.NetWork
     public class Package {
         public PackageHeader packageHeader=new PackageHeader();
         public PackageData packageData=new PackageData();
+        public int FromClientID;
+        public bool SendGuid=true;
         public string Guid { get { return packageData.GUID; }set { packageData.GUID = value; } }
         public byte[] Data { get { return packageData.data; } set { packageData.data = value; } }
         public Package() {
             packageHeader.Flag = default;
-
         }
         public Package(CommonLib.PackageFlag flag) {
             packageHeader.Flag = flag;
@@ -64,7 +65,7 @@ namespace Game.NetWork
         }
         public virtual void Write(ref BinaryWriter binaryWriter)
         {
-            binaryWriter.Write(GUID);
+            if(string.IsNullOrEmpty(GUID)) binaryWriter.Write("");else binaryWriter.Write(GUID);
             if (data != null)
             {
                 binaryWriter.Write(data.Length);

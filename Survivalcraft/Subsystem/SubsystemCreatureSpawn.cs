@@ -111,9 +111,10 @@ namespace Game
 				}
 			}
 			foreach (ComponentCreature componentCreature in m_creatures.Keys) {
-				if (CommonLib.NetWorkServer.isServer && !componentCreature.ComponentBody.IsPlayer && ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.1, 0))
+				if (CommonLib.NetWorkServer.isServer && !componentCreature.ComponentBody.IsPlayer)
 				{
 					Package package = new Package(CommonLib.PackageFlag.ComponentBody);
+					package.SendGuid = false;
 					package.Data = CommonLib.SerializeComponentbody(componentCreature);
 					CommonLib.NetWorkServer.SendPackage(package, true);
 				}

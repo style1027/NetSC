@@ -140,15 +140,13 @@ namespace Game.NetWork
 
         //发送自己的当前的状态包给服务端
         //每一帧发送一次心跳包
-        public void SendPackage(Package p)
+        public void SendPackage(Package p,bool SendGuid=true)
         {
             try
             {
                 if (_connected)
                 {
                     byte[] bp;
-                    //发送hello包
-                    p.Guid = SettingsManager.UserId;
                     bp = CommonLib.Serialize(p);
                     lock (_server.client)
                     {

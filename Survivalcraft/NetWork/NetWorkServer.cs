@@ -88,7 +88,7 @@ namespace Game.NetWork
                     client.buffer = new byte[tcpClient.ReceiveBufferSize];
                     client._packages = new List<Package>();
                     client.pendingData = new List<byte>();
-                    client.ID = new Game.Random().Int(1, 9999);
+                    client.ID = new Random().Int(1, 99999);
                     // 把客户加入到客户列表
                     lock (_clients)
                     {
@@ -207,7 +207,6 @@ namespace Game.NetWork
         }
         public void SendPackage(Package p,Client client,bool isServer=false)
         {
-            if(isServer||string.IsNullOrEmpty(p.packageData.GUID))p.Guid = SettingsManager.UserId;
             byte[] bp;
             //发送hello包
             bp = CommonLib.Serialize(p);
@@ -226,10 +225,9 @@ namespace Game.NetWork
                         ns.EndWrite(asyncResult);
                     }
                 }
-                catch (Exception e)
+                catch
                 {
                     RemoveClient(client);
-                    Log.Information(e.Message);
                 }
             }
         }
@@ -237,11 +235,8 @@ namespace Game.NetWork
         /// 向客户端发送数据包
         /// </summary>
         /// <param name="p">数据包</param>
-        /// <param name="isServer">是否为服务器向客户发送数据</param>
-        /// <param name="isServer2">是否覆盖GUID</param>
-        public void SendPackage(Package p,bool isServer=true,bool isServer2=true)
+        public void SendPackage(Package p,bool sendToSelf=false,bool sendToNoReady=false)
         {
-            if (isServer&&isServer2)p.Guid = SettingsManager.UserId;
             byte[] bp;
             //发送hello包
             bp = CommonLib.Serialize(p);
@@ -249,8 +244,8 @@ namespace Game.NetWork
             {
                 foreach (Client client in _clients)
                 {
-                    if (!client.isReady&&isServer2) continue;
-                    if (!isServer && p.Guid == client.GUID) continue;
+                    if (!client.isReady&&!sendToNoReady) continue;
+                    if (!sendToSelf && p.FromClientID == client.ID) continue;
                     try
                     {
                         NetworkStream ns = client.client.GetStream();
@@ -263,10 +258,9 @@ namespace Game.NetWork
                             ns.EndWrite(asyncResult);
                         }
                         }
-                    catch (Exception e)
+                    catch
                     {
                         RemoveClient(client);
-                        Log.Information(e.Message);
                     }
 
                 }
@@ -286,8 +280,8 @@ namespace Game.NetWork
                     return true;
                 }
             }
-            p = new Package();
-            connection = new Client();
+            p = null;
+            connection = null;
             return false;
         }
     }
