@@ -255,6 +255,10 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
+			InventoryId = valuesDictionary.GetValue<int>("ID", 0);
+			if (InventoryId == 0) InventoryId = new Random().Int();
+			IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == InventoryId).FirstOrDefault();
+			if (inventory == null) ProjectNet.inventories.Add(this);
 			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
 			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
@@ -464,20 +468,38 @@ namespace Game
 				list.Add(value);
 				SetClothes(clothingData.Slot, list);
 			}
+			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(InventoryId, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+		}
+		public void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
+		{
+			if (processCount != 1)
+			{
+				return;
+			}
+			Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+			if (block.GetNutritionalValue(value) > 0f)
+			{
+				if (block is BucketBlock)
+				{
+				}
+				else if (!m_componentVitalStats.Eat(value))
+				{
+				}
+			}
+			if (block is ClothingBlock)
+			{
+				ClothingData clothingData = ClothingBlock.GetClothingData(Terrain.ExtractData(value));
+				List<int> list = new List<int>(GetClothes(clothingData.Slot));
+				list.Add(value);
+				SetClothes(clothingData.Slot, list);
+			}
+
 		}
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			if (count == 1)
-			{
-				List<int> list = new List<int>(GetClothes((ClothingSlot)slotIndex));
-				if (list.Count > 0)
-				{
-					list.RemoveAt(list.Count - 1);
-					SetClothes((ClothingSlot)slotIndex, list);
-					return 1;
-				}
-			}
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(InventoryId, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
+			RemoveNetSlotItems(slotIndex,count);
 			return 0;
 		}
 
@@ -594,10 +616,21 @@ namespace Game
 
         public void AddNetSlotItems(int slotIndex, int value, int count)
         {
-        }
+
+		}
 
         public int RemoveNetSlotItems(int slotIndex, int count)
         {
+			if (count == 1)
+			{
+				List<int> list = new List<int>(GetClothes((ClothingSlot)slotIndex));
+				if (list.Count > 0)
+				{
+					list.RemoveAt(list.Count - 1);
+					SetClothes((ClothingSlot)slotIndex, list);
+					return 1;
+				}
+			}
 			return 0;
         }
 

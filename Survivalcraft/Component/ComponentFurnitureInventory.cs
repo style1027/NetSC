@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System.Collections.Generic;
 using System.Linq;
@@ -80,6 +81,10 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
+			InventoryId = valuesDictionary.GetValue<int>("ID", 0);
+			if (InventoryId == 0) InventoryId = new Random().Int();
+			IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == InventoryId).FirstOrDefault();
+			if (inventory == null) ProjectNet.inventories.Add(this);
 			m_subsystemFurnitureBlockBehavior = base.Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true);
 			string furnitureSetName = valuesDictionary.GetValue<string>("FurnitureSet");
 			FurnitureSet = m_subsystemFurnitureBlockBehavior.FurnitureSets.FirstOrDefault((FurnitureSet f) => f.Name == furnitureSetName);
@@ -159,6 +164,26 @@ namespace Game
 			}
 			processedValue = 0;
 			processedCount = 0;
+			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(InventoryId, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+		}
+		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
+		{
+			int slotCount = GetSlotCount(slotIndex);
+			int slotValue = GetSlotValue(slotIndex);
+			if (slotCount > 0 && slotValue != 0)
+			{
+				SubsystemBlockBehavior[] blockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true).GetBlockBehaviors(Terrain.ExtractContents(slotValue));
+				foreach (SubsystemBlockBehavior subsystemBlockBehavior in blockBehaviors)
+				{
+					int processInventoryItemCapacity = subsystemBlockBehavior.GetProcessInventoryItemCapacity(this, slotIndex, value);
+					if (processInventoryItemCapacity > 0)
+					{
+						int processedValue, processedCount;
+						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out processedValue, out processedCount);
+						return;
+					}
+				}
+			}
 		}
 
 		public int RemoveSlotItems(int slotIndex, int count)
@@ -180,7 +205,6 @@ namespace Game
 
         public void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
         {
-            throw new System.NotImplementedException();
         }
 
         public void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity)

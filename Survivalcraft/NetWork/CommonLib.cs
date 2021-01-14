@@ -27,13 +27,19 @@ namespace Game.NetWork
             }
 
         }
+
+        public enum EditableItemType { 
+        MemoryBank,TruthTable,AdjustableDelayGate,
+            Battery, Piston
+        }
+
         public enum PackageFlag
         {
             Hello, SubsystemTerrain, GetPlayer, PlayerInput, PlayerDig, LoadChunkBlocks, Place, ActiveSlotIndexChange,
-            PlayerInventoryChange, EntityInventoryChange, InventoryAdd, InventoryRemove, InventoryDropAll, InventoryDropItem,
+            PlayerInventoryChange, EntityInventoryChange, InventoryAdd, InventoryRemove, InventoryDropAll, InventoryDropItem, ProcessSlotItems,
             Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, AddBody, RemoveBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
             SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo,PlayerQuit,Injure,
-            MemoryBank,StartFlu, Sneeze, FluEffect
+            EditableItem, StartFlu, Sneeze, FluEffect
 
         }
         public static byte[] Serialize(Package package)
@@ -76,6 +82,22 @@ namespace Game.NetWork
                     byte[] data = new byte[stream.Length];
                     stream.Read(data, 0, (int)stream.Length);
                     zipStream.Write(data, 0, (int)stream.Length);
+                    zipStream.Close(); //很重要，必须关闭，否则无法正确解压
+                    return outStream.ToArray();
+                }
+            }
+        }
+        public static byte[] Compress(byte[] datas)
+        {
+            MemoryStream memoryStream = new MemoryStream(datas);
+            using (MemoryStream outStream = new MemoryStream())
+            {
+                using (GZipStream zipStream = new GZipStream(outStream, CompressionMode.Compress, true))
+                {
+                    memoryStream.Position = 0L;
+                    byte[] data = new byte[memoryStream.Length];
+                    memoryStream.Read(data, 0, (int)memoryStream.Length);
+                    zipStream.Write(data, 0, (int)memoryStream.Length);
                     zipStream.Close(); //很重要，必须关闭，否则无法正确解压
                     return outStream.ToArray();
                 }
@@ -128,6 +150,7 @@ namespace Game.NetWork
             binaryWriter.Write(point.Y);
             binaryWriter.Write(point.Z);
         }
+
         public static Point3 ReadPoint3(BinaryReader binaryReader)
         {
             Point3 point = Point3.Zero;
@@ -381,7 +404,30 @@ namespace Game.NetWork
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             TerrainChunk terrainChunk = ReadTerrainChunk(binaryReader, subsystemTerrain.Terrain);
             subsystemTerrain.TerrainUpdater.UpdateChunkSingleStep(terrainChunk, subsystemSky.SkyLightValue);
-            Log.Information("load chunk:" + terrainChunk.Origin.ToString());
+        }
+
+
+        public static byte[] SerializeString(string msg)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write((byte)98);
+            binaryWriter.Write((byte)76);
+            binaryWriter.Write((byte)54);
+            binaryWriter.Write((byte)32);
+            binaryWriter.Write(msg);
+            return memoryStream.ToArray();
+        }
+        public static string DeSerializeString(byte[] data)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            try {
+                if (binaryReader.ReadByte() == 98 && binaryReader.ReadByte() == 76 && binaryReader.ReadByte() == 54 && binaryReader.ReadByte() == 32) return binaryReader.ReadString();
+                else return "";
+            } catch {
+                return "";
+            }
         }
         public static byte[] SerializeDig(ComponentPlayer player, TerrainRaycastResult terrainRaycastResult, bool finished = false)
         {
@@ -457,10 +503,36 @@ namespace Game.NetWork
             int slotindex = binaryReader.ReadInt32();
             int value = binaryReader.ReadInt32();
             int count = binaryReader.ReadInt32();
-            if (ID == 0 || slotindex > 50) return;
             IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == ID).FirstOrDefault();
+            if (inventory == null) return;
             inventory.AddNetSlotItems(slotindex,value,count);
         }
+        public static byte[] SerializeProcessSlotItems(int ID, int slotIndex, int value, int count, int processCount)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(ID);
+            binaryWriter.Write(slotIndex);
+            binaryWriter.Write(value);
+            binaryWriter.Write(count);
+            binaryWriter.Write(processCount);
+            return memoryStream.ToArray();
+        }
+        public static void DeSerializeProcessSlotItems(byte[] data)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            int ID = binaryReader.ReadInt32();
+            int slotindex = binaryReader.ReadInt32();
+            int value = binaryReader.ReadInt32();
+            int count = binaryReader.ReadInt32();
+            int processCount = binaryReader.ReadInt32();
+            IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == ID).FirstOrDefault();
+            if (inventory == null) return;
+            inventory.ProcessNetSlotItems(slotindex, value, count,processCount);
+        }
+
+
         public static byte[] SerializeInventoryRemove(int ID, int slotIndex, int count)
         {
             MemoryStream memoryStream = new MemoryStream();
@@ -478,6 +550,7 @@ namespace Game.NetWork
             int slotindex = binaryReader.ReadInt32();
             int count = binaryReader.ReadInt32();
             IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == ID).FirstOrDefault();
+            if (inventory == null) return;
             inventory.RemoveNetSlotItems(slotindex, count);
         }
         public static byte[] SerializeInventoryDropItem(int slotIndex, Vector3 position, Vector3 velocity)
@@ -618,23 +691,58 @@ namespace Game.NetWork
             float amount = binaryReader.ReadSingle();
             if(toComponentCreature!=null)toComponentCreature.ComponentHealth.NetInjure(amount,fromComponentCreature,"");
         }
-        public static byte[] SerializeMemoryBank(bool isEditAsItem,int slotIndex, int id,CellFace cellFace, MemoryBankData memoryBankData,string guid)
+        public static byte[] SerializeEditableItem(EditableItemType editableItemType, bool isEditAsItem,int slotIndex, int id,CellFace cellFace, object obj,string guid)
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write((byte)editableItemType);
             binaryWriter.Write(isEditAsItem);
             binaryWriter.Write(slotIndex);
             binaryWriter.Write(id);
             binaryWriter.Write(guid);
             WriteCellFace(binaryWriter,cellFace);
-            binaryWriter.Write(memoryBankData.Data.Count);
-            binaryWriter.Write(memoryBankData.Data.Array);
+            switch (editableItemType) {
+                case EditableItemType.MemoryBank:
+                    {
+                        MemoryBankData memoryBankData = (MemoryBankData)obj;
+                        binaryWriter.Write(memoryBankData.Data.Count);
+                        binaryWriter.Write(memoryBankData.Data.Array);
+                        break;
+                    }
+                case EditableItemType.AdjustableDelayGate:
+                    {
+                        int delay = (int)obj;
+                        binaryWriter.Write(delay);
+                        break;
+                    }
+                case EditableItemType.Battery:
+                    {
+                        int delay = (int)obj;
+                        binaryWriter.Write(delay);
+                        break;
+                    }
+                case EditableItemType.Piston:
+                    {
+                        int delay = (int)obj;
+                        binaryWriter.Write(delay);
+                        break;
+                    }
+                case EditableItemType.TruthTable:
+                    {
+                        TruthTableData truthTableData = (TruthTableData)obj;
+                        binaryWriter.Write(truthTableData.Data.Length);
+                        binaryWriter.Write(truthTableData.Data);
+                        break;
+                    }
+                default:break;
+            }
             return memoryStream.ToArray();
         }
-        public static void DeSerializeMemoryBank(byte[] data)
+        public static void DeSerializeEditableItem(byte[] data)
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
+            EditableItemType editableItemType = (EditableItemType)binaryReader.ReadByte();
             bool isEditAsItem = binaryReader.ReadBoolean();
             int slotIndex = binaryReader.ReadInt32();
             int ID = binaryReader.ReadInt32();
@@ -642,39 +750,144 @@ namespace Game.NetWork
             PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p=>p.PlayerGUID==guid).FirstOrDefault();
             IInventory inventory= playerData.ComponentPlayer.ComponentMiner.Inventory;
             CellFace cellFace = ReadCellFace(binaryReader);
-            int readLen = binaryReader.ReadInt32();
-            byte[] mdata=binaryReader.ReadBytes(readLen);
-            MemoryBankData memoryBankData = new MemoryBankData();
-            for(int i=0;i<readLen;i++)memoryBankData.Write(i,mdata[i]);
-            SubsystemMemoryBankBlockBehavior memoryBankBlockBehavior = ProjectNet.project.FindSubsystem<SubsystemMemoryBankBlockBehavior>();
-            if (!isEditAsItem)
+            switch (editableItemType)
             {
-                if (memoryBankBlockBehavior.m_blocksData.TryGetValue(cellFace.Point, out MemoryBankData bankData))
-                {
-                    memoryBankBlockBehavior.m_blocksData[cellFace.Point] = memoryBankData;
-                }
-                else {
-                    memoryBankBlockBehavior.m_blocksData.Add(cellFace.Point, memoryBankData);
-                }
-                ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
-                ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
-            }
-            else {
-                MemoryBankData memoryBank = memoryBankBlockBehavior.GetItemData(ID);
-                if (memoryBank != null)
-                {
-                    memoryBank = (MemoryBankData)memoryBankData.Copy();
-                    int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), ID);
-                    inventory.RemoveSlotItems(slotIndex, 1);
-                    inventory.AddSlotItems(slotIndex, value2, 1);
-                }
-                else {
-                    int newID = memoryBankBlockBehavior.StoreItemDataAtUniqueId(ID, memoryBankData);
-                    int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), newID);
-                    inventory.RemoveSlotItems(slotIndex, 1);
-                    inventory.AddSlotItems(slotIndex, value2, 1);
+                case EditableItemType.MemoryBank:
+                    {
+                        MemoryBankData memoryBankData = new MemoryBankData();
+                        int readLen = binaryReader.ReadInt32();
+                        byte[] mdata = binaryReader.ReadBytes(readLen);
+                        for (int i = 0; i < readLen; i++) memoryBankData.Write(i, mdata[i]);
+                        SubsystemMemoryBankBlockBehavior memoryBankBlockBehavior = ProjectNet.project.FindSubsystem<SubsystemMemoryBankBlockBehavior>();
+                        if (!isEditAsItem)
+                        {
+                            if (memoryBankBlockBehavior.m_blocksData.TryGetValue(cellFace.Point, out MemoryBankData bankData))
+                            {
+                                memoryBankBlockBehavior.m_blocksData[cellFace.Point] = memoryBankData;
+                            }
+                            else
+                            {
+                                memoryBankBlockBehavior.m_blocksData.Add(cellFace.Point, memoryBankData);
+                            }
+                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
+                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
+                        }
+                        else
+                        {
+                            MemoryBankData memoryBank = memoryBankBlockBehavior.GetItemData(ID);
+                            if (memoryBank != null)
+                            {
+                                memoryBank = (MemoryBankData)memoryBankData.Copy();
+                                int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), ID);
+                                inventory.RemoveSlotItems(slotIndex, 1);
+                                inventory.AddSlotItems(slotIndex, value2, 1);
+                            }
+                            else
+                            {
+                                int newID = memoryBankBlockBehavior.StoreItemDataAtUniqueId(memoryBankData);
+                                int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), newID);
+                                inventory.RemoveSlotItems(slotIndex, 1);
+                                inventory.AddSlotItems(slotIndex, value2, 1);
 
-                }
+                            }
+                        }
+
+
+                        break;
+                    }
+                case EditableItemType.AdjustableDelayGate:
+                    {
+                        if (!isEditAsItem)
+                        {
+                            ProjectNet.subsystemTerrain.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, ID);
+                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
+                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
+                        }
+                        else
+                        {
+                            inventory.RemoveSlotItems(slotIndex, 1);
+                            inventory.AddSlotItems(slotIndex, ID, 1);
+                        }
+
+                        break;
+                    }
+                case EditableItemType.Battery:
+                    {
+                        if (!isEditAsItem)
+                        {
+                            ProjectNet.subsystemTerrain.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, ID);
+                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
+                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
+                        }
+                        else
+                        {
+                            inventory.RemoveSlotItems(slotIndex, 1);
+                            inventory.AddSlotItems(slotIndex, ID, 1);
+                        }
+
+                        break;
+                    }
+                case EditableItemType.Piston:
+                    {
+                        if (!isEditAsItem)
+                        {
+                            ProjectNet.subsystemTerrain.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, ID);
+                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
+                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
+                        }
+                        else
+                        {
+                            inventory.RemoveSlotItems(slotIndex, 1);
+                            inventory.AddSlotItems(slotIndex, ID, 1);
+                        }
+
+                        break;
+                    }
+
+                case EditableItemType.TruthTable:
+                    {
+                        TruthTableData truthTableData = new TruthTableData();
+                        int readLen = binaryReader.ReadInt32();
+                        byte[] mdata = binaryReader.ReadBytes(readLen);
+                        for (int i = 0; i < readLen; i++) truthTableData.Data = mdata;
+                        SubsystemTruthTableCircuitBlockBehavior truthTableCircuitBlockBehavior = ProjectNet.project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>();
+                        if (!isEditAsItem)
+                        {
+                            if (truthTableCircuitBlockBehavior.m_blocksData.TryGetValue(cellFace.Point, out TruthTableData bankData))
+                            {
+                                truthTableCircuitBlockBehavior.m_blocksData[cellFace.Point] = truthTableData;
+                            }
+                            else
+                            {
+                                truthTableCircuitBlockBehavior.m_blocksData.Add(cellFace.Point, truthTableData);
+                            }
+                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
+                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
+                        }
+                        else
+                        {
+                            TruthTableData truth = truthTableCircuitBlockBehavior.GetItemData(ID);
+                            if (truth != null)
+                            {
+                                truth = (TruthTableData)truthTableData.Copy();
+                                int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), ID);
+                                inventory.RemoveSlotItems(slotIndex, 1);
+                                inventory.AddSlotItems(slotIndex, value2, 1);
+                            }
+                            else
+                            {
+                                int newID = truthTableCircuitBlockBehavior.StoreItemDataAtUniqueId(truthTableData);
+                                int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), newID);
+                                inventory.RemoveSlotItems(slotIndex, 1);
+                                inventory.AddSlotItems(slotIndex, value2, 1);
+
+                            }
+                        }
+
+
+                        break;
+                    }
+                default: break;
             }
         }
         public static byte[] SerializePlayerUse(Ray3 ray)
@@ -847,17 +1060,17 @@ namespace Game.NetWork
             foreach (PlayerData data in players)
             {
                 binaryWriter.Write(data.PlayerGUID);
-                binaryWriter.Write(data.PlayerIndex);
+                binaryWriter.Write((byte)data.PlayerIndex);
                 binaryWriter.Write(data.CreatureID);
                 binaryWriter.Write(data.InventoryID);
+                binaryWriter.Write(data.ClothingInventoryID);
                 binaryWriter.Write(data.Name);
-                binaryWriter.Write((int)data.PlayerClass);
+                binaryWriter.Write((byte)data.PlayerClass);
                 binaryWriter.Write(data.CharacterSkinName);
                 binaryWriter.Write(data.FirstSpawnTime);
                 binaryWriter.Write(data.LastSpawnTime);
                 binaryWriter.Write(data.Level);
                 WriteVector3(binaryWriter, data.SpawnPosition);
-
             }
             return memoryStream.ToArray();
         }
@@ -870,12 +1083,13 @@ namespace Game.NetWork
             for(int i=0;i<count;i++) {
                 PlayerData playerData = new PlayerData(ProjectNet.project);
                 playerData.PlayerGUID = binaryReader.ReadString();
-                playerData.PlayerIndex = binaryReader.ReadInt32();
+                playerData.PlayerIndex = binaryReader.ReadByte();
                 playerData.CreatureID = binaryReader.ReadInt32();
                 playerData.InventoryID = binaryReader.ReadInt32();
+                playerData.ClothingInventoryID = binaryReader.ReadInt32();
                 playerData.Name = binaryReader.ReadString();
                 playerData.NeedResetPosition = false;
-                playerData.PlayerClass = (PlayerClass)binaryReader.ReadInt32();
+                playerData.PlayerClass = (PlayerClass)binaryReader.ReadByte();
                 playerData.CharacterSkinName = binaryReader.ReadString();
                 playerData.FirstSpawnTime = binaryReader.ReadDouble();
                 playerData.SpawnsCount = 1;

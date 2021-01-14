@@ -1,3 +1,5 @@
+using Game.NetWork;
+
 namespace Game
 {
 	public class SubsystemAdjustableDelayGateBlockBehavior : SubsystemBlockBehavior
@@ -19,6 +21,7 @@ namespace Game
 				int num = Terrain.ReplaceData(value, data2);
 				if (num != value)
 				{
+					CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.AdjustableDelayGate, true, slotIndex, num, new CellFace(), num, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
 					inventory.RemoveSlotItems(slotIndex, count);
 					inventory.AddSlotItems(slotIndex, num, 1);
 				}
@@ -38,6 +41,7 @@ namespace Game
 					int value2 = Terrain.ReplaceData(value, num);
 					base.SubsystemTerrain.ChangeCell(x, y, z, value2);
 					int face = ((AdjustableDelayGateBlock)BlocksManager.Blocks[224]).GetFace(value);
+					CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.AdjustableDelayGate, false, 0, value2, new CellFace(x,y,z,face), value2, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
 					SubsystemElectricity subsystemElectricity = base.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
 					ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
 					if (electricElement != null)

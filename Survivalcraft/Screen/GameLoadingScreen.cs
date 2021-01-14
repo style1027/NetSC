@@ -8,7 +8,7 @@ namespace Game
 		public WorldInfo m_worldInfo;
 
 		public string m_worldSnapshotName;
-
+		public bool WaitServer;
 		public StateMachine m_stateMachine = new StateMachine();
 		public static string fName = "GameLoadingScreen";
 		public SpawnDialog spawnDialog = new SpawnDialog();
@@ -27,7 +27,9 @@ namespace Game
 							spawnDialog.Progress = 0.2f;
 							DialogsManager.ShowDialog(this, spawnDialog);
 							Package package = new Package(CommonLib.PackageFlag.Hello);
+							package.Data = CommonLib.SerializeString(ProjectNet.Server_Version);
 							CommonLib.NetWorkClient.SendPackage(package);
+							WaitServer = true;
 						}
 						m_stateMachine.TransitionTo("Loading");
 					}
@@ -39,7 +41,7 @@ namespace Game
 			}, null);
 			m_stateMachine.AddState("Loading", null, delegate
 			{
-				if (CommonLib.NetWorkClient._connected)
+				if (WaitServer)
 				{
 				}
 				else {
@@ -63,8 +65,16 @@ namespace Game
 					if (p.MatchFlag(CommonLib.PackageFlag.Hello))
 					{
 						spawnDialog.LargeMessage = "加载Project";
-						GameManager.LoadNetProject(p.Data, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
-						ScreensManager.SwitchScreen("Game");
+						string msg = CommonLib.DeSerializeString(p.Data);
+						if (msg != "")
+						{
+							DialogsManager.ShowDialog(null, new MessageDialog("连接失败", msg, "确定", "取消", (a) => { CommonLib.NetWorkClient.DisconnectServer(false); DialogsManager.HideAllDialogs(); ScreensManager.SwitchScreen("NetPlay"); }));
+						}
+						else
+						{
+							GameManager.LoadNetProject(CommonLib.Decompress(p.Data), ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+							ScreensManager.SwitchScreen("Game");
+						}
 					}
 				}
 

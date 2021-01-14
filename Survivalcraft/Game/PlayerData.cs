@@ -33,6 +33,8 @@ namespace Game
 
 		public int InventoryID;
 
+		public int ClothingInventoryID;
+
 		public PlayerClass m_playerClass;
 
 		public string m_name;
@@ -216,6 +218,7 @@ namespace Game
 			LastSpawnTime = -1.0;
 			CreatureID = new Random().Int();
 			InventoryID = new Random().Int();
+			ClothingInventoryID= new Random().Int();
 			RandomizeCharacterSkin();
 			ResetName();
 			InputDevice = WidgetInputDevice.None;
@@ -453,6 +456,7 @@ namespace Game
 			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", SettingsManager.UserId);
 			CreatureID = valuesDictionary.GetValue("CreatureID", new Random().Int());
 			InventoryID = valuesDictionary.GetValue("InventoryID", 0);
+			ClothingInventoryID = valuesDictionary.GetValue("ClothingInventoryID", 0);
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
@@ -470,6 +474,7 @@ namespace Game
 			valuesDictionary.SetValue("PlayerClass", PlayerClass);
 			valuesDictionary.SetValue("CreatureID", CreatureID);
 			valuesDictionary.SetValue("InventoryID", InventoryID);
+			valuesDictionary.SetValue("ClothingInventoryID", ClothingInventoryID);
 			valuesDictionary.SetValue("Level", Level);
 			valuesDictionary.SetValue("IsOnline", IsOnline);
 			valuesDictionary.SetValue("CharacterSkinName", CharacterSkinName);
@@ -745,6 +750,10 @@ namespace Game
 						{
 							"PlayerIndex",
 							PlayerIndex
+						},
+						{
+						"PlayerGuid",
+							PlayerGUID
 						}
 					}
 				},

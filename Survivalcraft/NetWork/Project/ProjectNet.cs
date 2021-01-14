@@ -36,6 +36,8 @@ namespace Game.NetWork
 		public SpawnDialog spawnDialog = new SpawnDialog();
 		public static ProjectNet project;
 		public static List<IInventory> inventories = new List<IInventory>();
+		public static string Server_Version = "100";
+
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
 			project = this;
@@ -99,6 +101,7 @@ namespace Game.NetWork
 					spawnDialog.LargeMessage = "获取服务器存档数据";
 					spawnDialog.Progress = 0.2f;
 					Package package = new Package(CommonLib.PackageFlag.SubsystemTerrain);
+					package.Data = CommonLib.SerializeString(Server_Version);
 					CommonLib.NetWorkClient.SendPackage(package);
 					DialogsManager.ShowDialog(gameScreen, spawnDialog);
 				}
@@ -143,17 +146,7 @@ namespace Game.NetWork
 				m_entities.Remove(entity);
 				entity.m_isAddedToProject = false;
 				FireEntityRemovedEvents(entity);
-				foreach (Component component in entity.Components)
-				{
-					try
-					{
-						if(!(component is IDrawable)) component.Dispose();
-					}
-					catch (Exception e)
-					{
 
-					}
-				}
 			}
 		}
 		public void PlayNet()
@@ -173,8 +166,7 @@ namespace Game.NetWork
 						CommonLib.NetWorkClient.DisconnectServer(true);
 					}
 				}
-			}
-			else if (CommonLib.NetWorkServer.isServer)
+			} else if (CommonLib.NetWorkServer.isServer)
 			{//服务端处理客户端发过来的包
 				while (CommonLib.NetWorkServer.NextPackage(out Package p, out Client con))
 				{
@@ -254,6 +246,11 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.InventoryAdd:
 					{
 						CommonLib.DeSerializeInventoryAdd(p.Data);
+						break;
+					}
+				case CommonLib.PackageFlag.ProcessSlotItems:
+					{
+						CommonLib.DeSerializeProcessSlotItems(p.Data);
 						break;
 					}
 				case CommonLib.PackageFlag.InventoryRemove:
@@ -364,10 +361,10 @@ namespace Game.NetWork
 						CommonLib.DeSerializeInjure(p.Data, subsystemCreatureSpawn);
 						break;
 					}
-				case CommonLib.PackageFlag.MemoryBank:
+				case CommonLib.PackageFlag.EditableItem:
 					{
 
-						CommonLib.DeSerializeMemoryBank(p.Data);
+						CommonLib.DeSerializeEditableItem(p.Data);
 						break;
 					}
 				case CommonLib.PackageFlag.StartFlu:
@@ -410,7 +407,15 @@ namespace Game.NetWork
 					{
 						Package package1 = new Package(CommonLib.PackageFlag.Hello);
 						con.GUID = p.Guid;
-						package1.Data = System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this));
+						string vercheck = CommonLib.DeSerializeString(p.Data);
+						if (vercheck != Server_Version)
+						{
+							package1.Data = CommonLib.SerializeString("服务器与客户端版本不一致，连接失败");
+						}
+						else
+						{
+							package1.Data =CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this)));
+						}
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
 						CommonLib.NetWorkServer.SendPackage(package1, con);
 						break;
@@ -504,9 +509,14 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.InventoryAdd:
 					{
-
 						CommonLib.NetWorkServer.SendPackage(p, false);
 						CommonLib.DeSerializeInventoryAdd(p.Data);
+						break;
+					}
+				case CommonLib.PackageFlag.ProcessSlotItems:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						CommonLib.DeSerializeProcessSlotItems(p.Data);
 						break;
 					}
 				case CommonLib.PackageFlag.InventoryRemove:
@@ -592,10 +602,10 @@ namespace Game.NetWork
 						CommonLib.DeSerializeInjure(p.Data, subsystemCreatureSpawn);
 						break;
 					}
-				case CommonLib.PackageFlag.MemoryBank:
+				case CommonLib.PackageFlag.EditableItem:
 					{
 
-						CommonLib.DeSerializeMemoryBank(p.Data);
+						CommonLib.DeSerializeEditableItem(p.Data);
 						break;
 					}
 

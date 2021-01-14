@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Globalization;
@@ -149,6 +150,7 @@ namespace Game
 						m_slots[RemainsSlotIndex].Value = m_smeltingRecipe.RemainsValue;
 						m_slots[RemainsSlotIndex].Count += m_smeltingRecipe.RemainsCount;
 					}
+
 					m_smeltingRecipe = null;
 					m_smeltingProgress = 0f;
 					m_updateSmeltingRecipe = true;

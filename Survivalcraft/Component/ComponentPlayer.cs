@@ -133,6 +133,7 @@ namespace Game
 			ComponentBody.IsPlayer = true;
 			ComponentBody.CreatetureID = PlayerData.CreatureID;
 			ComponentMiner.Inventory.InventoryId = PlayerData.InventoryID;
+			ComponentClothing.InventoryId = PlayerData.ClothingInventoryID;
 		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -442,17 +443,13 @@ namespace Game
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
 			Guid = valuesDictionary.GetValue<string>("PlayerGuid");
 			if (CommonLib.MType < 2) PlayerData = base.Project.FindSubsystem<SubsystemPlayers>(throwOnError: true).PlayersData.First((PlayerData d) => d.PlayerIndex == playerIndex);
-			else ProjectNet.subsystemPlayers.PlayersData.Where((PlayerData d) => d.PlayerGUID == Guid).FirstOrDefault();
+			else PlayerData = ProjectNet.subsystemPlayers.PlayersData.Where((PlayerData d) => d.PlayerGUID == Guid).FirstOrDefault();
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			base.Save(valuesDictionary, entityToIdMap);
-			if (CommonLib.NetWorkServer.isServer)
-			{
-				valuesDictionary.SetValue("PlayerIndex", 0);
-			}
-			else valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
+			valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
 			valuesDictionary.SetValue("PlayerGuid", PlayerData.PlayerGUID);
 		}
 	}

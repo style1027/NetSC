@@ -39,7 +39,6 @@ namespace Game.NetWork
             catch (Exception e)
             {
                 _connected = false;
-                Log.Information(e.Message);
             }
         }
 
@@ -63,12 +62,10 @@ namespace Game.NetWork
             }
             catch (Exception e)
             {
-                Log.Information(e.Message);
             }
-            GameManager.DisposeProject();
-            if (back)
-            {
-                ScreensManager.SwitchScreen("MainMenu");
+            if (back) {
+                ScreensManager.SwitchScreen("NetPlay");
+                DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", "取消", (a) => { DialogsManager.HideAllDialogs(); }));
             }
         }
         //从服务端读取数据的回调函数

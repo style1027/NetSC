@@ -139,7 +139,6 @@ namespace Game
 				}
 			}
 		}
-
 		public int GetSlotValue(int slotIndex)
 		{
 			if (slotIndex >= 0 && slotIndex < m_slots.Count)
@@ -243,6 +242,33 @@ namespace Game
 				processedValue = value;
 				processedCount = count;
 			}
+			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(InventoryId, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+		}
+		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
+		{
+			int slotCount = GetSlotCount(slotIndex);
+			int slotValue = GetSlotValue(slotIndex);
+			if (slotCount > 0 && slotValue != 0)
+			{
+				SubsystemBlockBehavior[] blockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true).GetBlockBehaviors(Terrain.ExtractContents(slotValue));
+				foreach (SubsystemBlockBehavior subsystemBlockBehavior in blockBehaviors)
+				{
+					int processInventoryItemCapacity = subsystemBlockBehavior.GetProcessInventoryItemCapacity(this, slotIndex, value);
+					if (processInventoryItemCapacity > 0)
+					{
+						int processedValue, processedCount;
+						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out processedValue, out processedCount);
+						return;
+					}
+				}
+			}
+			if (slotIndex >= OpenSlotsCount)
+			{
+			}
+			else
+			{
+			}
+
 		}
 
 		public int RemoveSlotItems(int slotIndex, int count)
