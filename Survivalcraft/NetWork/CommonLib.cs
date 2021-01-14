@@ -673,13 +673,14 @@ namespace Game.NetWork
             }
 
         }
-        public static byte[] SerializeInjure(int fromCreature,int toCreature,float amount)
+        public static byte[] SerializeInjure(int fromCreature,int toCreature,float amount,bool dead)
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write(fromCreature);
             binaryWriter.Write(toCreature);
             binaryWriter.Write(amount);
+            binaryWriter.Write(dead);
             return memoryStream.ToArray();
         }
         public static void DeSerializeInjure(byte[] data, SubsystemCreatureSpawn subsystemCreatureSpawn)
@@ -691,7 +692,8 @@ namespace Game.NetWork
             ComponentCreature fromComponentCreature = subsystemCreatureSpawn.FindBodyByCreatureID(fromCreature);
             ComponentCreature toComponentCreature = subsystemCreatureSpawn.FindBodyByCreatureID(toCreature);
             float amount = binaryReader.ReadSingle();
-            if(toComponentCreature!=null)toComponentCreature.ComponentHealth.NetInjure(amount,fromComponentCreature,"");
+            bool dead = binaryReader.ReadBoolean();
+            if(toComponentCreature!=null)toComponentCreature.ComponentHealth.NetInjure(amount,fromComponentCreature,"",dead);
         }
         public static byte[] SerializeEditableItem(EditableItemType editableItemType, bool isEditAsItem,int slotIndex, int id,CellFace cellFace, object obj,string guid)
         {

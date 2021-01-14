@@ -154,9 +154,9 @@ namespace Game
 			CommonLib.SendOpratePackage(CommonLib.SerializeInjure(fromID, cid, amount,Health<=0f), CommonLib.PackageFlag.Injure);
 
 		}
-		public void NetInjure(float amount, ComponentCreature attacker, string cause)
+		public void NetInjure(float amount, ComponentCreature attacker, string cause,bool dead=false)
 		{
-
+			if (dead) Health = -1f;
 			if (Health > 0f)
 			{
 				if (m_componentCreature.PlayerStats != null)
