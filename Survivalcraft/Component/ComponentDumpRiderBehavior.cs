@@ -101,13 +101,11 @@ namespace Game
 						if (m_random.Float(0f, 1f) < 0.05f)
 						{
 							m_componentMount.Rider.StartDismounting();
-							if(CommonLib.MType==1)m_componentMount.Rider.ComponentCreature.ComponentHealth.Injure(m_random.Float(0.05f, 0.2f), m_componentCreature, ignoreInvulnerability: false, "Thrown from a mount");
-							else m_componentMount.Rider.ComponentCreature.ComponentHealth.NetInjure(m_random.Float(0.05f, 0.2f), m_componentCreature, "Thrown from a mount");
+							if (CommonLib.MType < 2) m_componentMount.Rider.ComponentCreature.ComponentHealth.Injure(m_random.Float(0.05f, 0.2f), m_componentCreature, ignoreInvulnerability: false, "Thrown from a mount");
 						}
 						if (m_random.Float(0f, 1f) < 0.25f)
 						{
-							if(CommonLib.MType==1)m_componentMount.Rider.ComponentCreature.ComponentHealth.Injure(0.05f, m_componentCreature, ignoreInvulnerability: false, "Thrown from a mount");
-							else m_componentMount.Rider.ComponentCreature.ComponentHealth.NetInjure(0.05f, m_componentCreature, "Thrown from a mount");
+							if (CommonLib.MType < 2) m_componentMount.Rider.ComponentCreature.ComponentHealth.Injure(0.05f, m_componentCreature, ignoreInvulnerability: false, "Thrown from a mount");
 						}
 					}
 				}

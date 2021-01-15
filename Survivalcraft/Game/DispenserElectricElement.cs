@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using System.Collections.Generic;
 
 namespace Game
@@ -33,7 +34,7 @@ namespace Game
 				{
 					m_isDispenseAllowed = false;
 					m_lastDispenseTime = base.SubsystemElectricity.SubsystemTime.GameTime;
-					m_subsystemBlockEntities.GetBlockEntity(base.CellFaces[0].Point.X, base.CellFaces[0].Point.Y, base.CellFaces[0].Point.Z)?.Entity.FindComponent<ComponentDispenser>()?.Dispense();
+					if(CommonLib.MType<2)m_subsystemBlockEntities.GetBlockEntity(base.CellFaces[0].Point.X, base.CellFaces[0].Point.Y, base.CellFaces[0].Point.Z)?.Entity.FindComponent<ComponentDispenser>()?.Dispense();
 				}
 			}
 			else

@@ -38,7 +38,7 @@ namespace Game.NetWork
         {
             try
             {
-                tcpListener = new TcpListener(IPAddress.Parse(CommonLib.IP), 8080);
+                tcpListener = new TcpListener(IPAddress.Parse("127.0.0.1"), 8080);
                 tcpListener.Start();
                 tcpListener.BeginAcceptSocket(HandleAccepted, tcpListener);//绑定监听
                 isServer = true;

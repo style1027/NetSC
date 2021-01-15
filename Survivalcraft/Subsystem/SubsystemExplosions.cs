@@ -487,9 +487,14 @@ namespace Game
 				}
 				float probability = item2.Value.IsIncendiary ? 0.5f : 0.2f;
 				Block block = BlocksManager.Blocks[num6];
-				if (block.FireDuration > 0f && item2.Value.Pressure / block.ExplosionResilience > 0.2f && m_random.Bool(probability))
-				{
-					m_subsystemFireBlockBehavior.SetCellOnFire(item2.Key.X, item2.Key.Y, item2.Key.Z, item2.Value.IsIncendiary ? 1f : 0.3f);
+				//∑ΩøÈ»º…’
+				if (CommonLib.MType < 2) {
+					if (block.FireDuration > 0f && item2.Value.Pressure / block.ExplosionResilience > 0.2f && m_random.Bool(probability))
+					{
+						float f = item2.Value.IsIncendiary ? 1f : 0.3f;
+						CommonLib.SendOpratePackage(CommonLib.SerializeSetOnFire(0,item2.Key, f), CommonLib.PackageFlag.SetOnFire);
+						m_subsystemFireBlockBehavior.SetCellOnFire(item2.Key.X, item2.Key.Y, item2.Key.Z, f);
+					}
 				}
 			}
 			foreach (ComponentBody body in m_subsystemBodies.Bodies)
@@ -498,13 +503,18 @@ namespace Game
 				impulse *= m_random.Float(0.5f, 1.5f);
 				damage *= m_random.Float(0.5f, 1.5f);
 				body.ApplyImpulse(impulse);
-				if(CommonLib.MType==1)body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, "Blasted by explosion");
-				else body.Entity.FindComponent<ComponentHealth>()?.NetInjure(damage, null, "Blasted by explosion");
-				body.Entity.FindComponent<ComponentDamage>()?.Damage(damage);
-				ComponentOnFire componentOnFire = body.Entity.FindComponent<ComponentOnFire>();
-				if (componentOnFire != null && m_random.Float(0f, 1f) < MathUtils.Min(damage - 0.1f, 0.5f))
+				//…˙ŒÔ»º…’
+				if (CommonLib.MType < 2)
 				{
-					componentOnFire.SetOnFire(null, m_random.Float(6f, 8f));
+					body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, "Blasted by explosion");
+					body.Entity.FindComponent<ComponentDamage>()?.Damage(damage);
+					ComponentOnFire componentOnFire = body.Entity.FindComponent<ComponentOnFire>();
+					if (componentOnFire != null && m_random.Float(0f, 1f) < MathUtils.Min(damage - 0.1f, 0.5f))
+					{
+						float duration = m_random.Float(6f, 8f);
+						CommonLib.SendOpratePackage(CommonLib.SerializeSetOnFire(body.CreatetureID,Point3.Zero, duration),CommonLib.PackageFlag.SetOnFire);
+						componentOnFire.SetOnFire(null, duration);
+					}
 				}
 			}
 			foreach (Pickable pickable in m_subsystemPickables.Pickables)

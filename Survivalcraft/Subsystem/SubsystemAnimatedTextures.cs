@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Game.NetWork;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -42,6 +43,7 @@ namespace Game
 		{
 			get
 			{
+				if (CommonLib.MType == 2 && CommonLib.BlockTexture != null) return CommonLib.BlockTexture;
 				if (DisableTextureAnimation || m_animatedBlocksTexture == null)
 				{
 					return m_subsystemBlocksTexture.BlocksTexture;

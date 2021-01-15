@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -53,17 +54,22 @@ namespace Game
 			{
 				bool num = m_componentCreature.Entity.FindComponent<ComponentOnFire>()?.IsOnFire ?? false;
 				m_lootDropped = true;
-				foreach (Loot item in num ? m_lootOnFireList : m_lootList)
-				{
-					if (m_random.Float(0f, 1f) < item.Probability)
+				//动物死亡掉落物品
+				if (CommonLib.MType < 2) {
+					foreach (Loot item in num ? m_lootOnFireList : m_lootList)
 					{
-						int num2 = m_random.Int(item.MinCount, item.MaxCount);
-						for (int i = 0; i < num2; i++)
+						if (m_random.Float(0f, 1f) < item.Probability)
 						{
-							Vector3 position = (m_componentCreature.ComponentBody.BoundingBox.Min + m_componentCreature.ComponentBody.BoundingBox.Max) / 2f;
-							m_subsystemPickables.AddPickable(item.Value, 1, position, null, null);
+							int num2 = m_random.Int(item.MinCount, item.MaxCount);
+							for (int i = 0; i < num2; i++)
+							{
+								Vector3 position = (m_componentCreature.ComponentBody.BoundingBox.Min + m_componentCreature.ComponentBody.BoundingBox.Max) / 2f;
+								Pickable pickable = m_subsystemPickables.AddPickable(item.Value, 1, position, null, null);
+								CommonLib.SendOpratePackage(CommonLib.SerializePickable(pickable.Id, pickable.Value, pickable.Count, m_componentCreature.ComponentBody.Position, Vector3.Zero, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
+							}
 						}
 					}
+
 				}
 			}
 		}

@@ -292,7 +292,7 @@ namespace Game
 				DialogsManager.HideDialog(this);
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 				GameManager.DisposeProject();
-				if (CommonLib.MType==1) CommonLib.NetWorkServer.StopServer();
+				if (CommonLib.MType == 1) CommonLib.NetWorkServer.StopServer();
 				if (CommonLib.MType == 2) CommonLib.NetWorkClient.DisconnectServer(false);
 				ScreensManager.SwitchScreen("MainMenu");
 			}

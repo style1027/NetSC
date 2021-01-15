@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Media;
+using Game.NetWork;
 using System.Xml.Linq;
 
 namespace Game
@@ -46,22 +47,32 @@ namespace Game
 		{
 			if (m_addPlayerButton.IsClicked)
 			{
-				SubsystemGameInfo subsystemGameInfo = m_subsystemPlayers.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-				if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
+				if (CommonLib.MType > 0)
 				{
-					DialogsManager.ShowDialog(null, new MessageDialog("Unavailable", "Cannot add players in cruel mode.", "确定", null, null));
+					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) =>
+					{
+						DialogsManager.HideAllDialogs();
+					}));
 				}
-				else if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
-				{
-					DialogsManager.ShowDialog(null, new MessageDialog("Unavailable", "Cannot add players in adventure mode.", "确定", null, null));
-				}
-				else if (m_subsystemPlayers.PlayersData.Count >= 4)
-				{
-					DialogsManager.ShowDialog(null, new MessageDialog("Unavailable", $"A maximum of {4} players are allowed.", "确定", null, null));
-				}
-				else
-				{
-					ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Add, m_subsystemPlayers.Project);
+				else {
+					SubsystemGameInfo subsystemGameInfo = m_subsystemPlayers.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+					if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
+					{
+						DialogsManager.ShowDialog(null, new MessageDialog("Unavailable", "Cannot add players in cruel mode.", "确定", null, null));
+					}
+					else if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
+					{
+						DialogsManager.ShowDialog(null, new MessageDialog("Unavailable", "Cannot add players in adventure mode.", "确定", null, null));
+					}
+					else if (m_subsystemPlayers.PlayersData.Count >= 4)
+					{
+						DialogsManager.ShowDialog(null, new MessageDialog("Unavailable", $"A maximum of {4} players are allowed.", "确定", null, null));
+					}
+					else
+					{
+						ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Add, m_subsystemPlayers.Project);
+					}
+
 				}
 			}
 			if (m_screenLayoutButton.IsClicked)

@@ -49,13 +49,8 @@ namespace Game.NetWork
             {
                 lock (_server.client)
                 {
-                    _server.client.Client.Close();
-                }
-
-                // 清空数据包
-                lock (_server._packages)
-                {
                     _server._packages.Clear();
+                    _server.client.Client.Close();
                 }
                 //删除人物操作
                 _connected = false;
@@ -63,9 +58,9 @@ namespace Game.NetWork
             catch (Exception e)
             {
             }
-            if (back) {
+            if (back&&CommonLib.ReadyToPlay) {
                 ScreensManager.SwitchScreen("NetPlay");
-                DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", "取消", (a) => { DialogsManager.HideAllDialogs(); }));
+                DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
             }
         }
         //从服务端读取数据的回调函数
@@ -82,11 +77,11 @@ namespace Game.NetWork
                         NetworkStream ns = server.client.GetStream();
                         bytesRead = ns.EndRead(iar);
                     }
-                    else DisconnectServer(false);
+                    else DisconnectServer(true);
                     // 连接中断
                     if (bytesRead == 0)
                     {
-                        DisconnectServer(false);
+                        DisconnectServer(true);
                         return;
                     }
 
@@ -133,7 +128,7 @@ namespace Game.NetWork
 
                 }
                 catch (Exception e) {
-                    DisconnectServer(false);
+                    DisconnectServer(true);
                 }
             }
         }

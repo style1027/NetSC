@@ -1,4 +1,6 @@
+using System;
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -78,6 +80,19 @@ namespace Game
 
 		public void Sleep(bool allowManualWakeup)
 		{
+			byte flag = 0;
+			if (allowManualWakeup) flag = 1;
+			CommonLib.SendOpratePackage(new byte[] { flag }, CommonLib.PackageFlag.Sleep);
+			NetSleep(allowManualWakeup);
+		}
+
+		public void WakeUp()
+		{
+			CommonLib.SendOpratePackage(new byte[] { 10 }, CommonLib.PackageFlag.Sleep);
+			NetWakeUp();
+		}
+		public void NetSleep(bool allowManualWakeup)
+		{
 			if (!IsSleeping)
 			{
 				m_sleepStartTime = m_subsystemGameInfo.TotalElapsedGameTime;
@@ -91,7 +106,7 @@ namespace Game
 			}
 		}
 
-		public void WakeUp()
+		public void NetWakeUp()
 		{
 			if (m_sleepStartTime.HasValue)
 			{

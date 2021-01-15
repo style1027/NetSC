@@ -176,8 +176,7 @@ namespace Game
 			}
 			if (m_chokeButton.IsClicked)
 			{
-				if(CommonLib.MType==1)m_componentPlayer.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, "Choked"));
-				else m_componentPlayer.ComponentHealth.NetInjure(0.1f, null, LanguageControl.Get(fName, "Choked"));
+				if (CommonLib.MType < 2) m_componentPlayer.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, "Choked"));
 			}
 		}
 	}

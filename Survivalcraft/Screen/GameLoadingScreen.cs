@@ -11,6 +11,7 @@ namespace Game
 		public bool WaitServer;
 		public StateMachine m_stateMachine = new StateMachine();
 		public static string fName = "GameLoadingScreen";
+		public byte[] ProjectXmlData = null;
 		public SpawnDialog spawnDialog = new SpawnDialog();
 		public GameLoadingScreen()
 		{
@@ -27,7 +28,7 @@ namespace Game
 							spawnDialog.Progress = 0.2f;
 							DialogsManager.ShowDialog(this, spawnDialog);
 							Package package = new Package(CommonLib.PackageFlag.Hello);
-							package.Data = CommonLib.SerializeString(ProjectNet.Server_Version);
+							package.Data = CommonLib.SerializeHello();
 							CommonLib.NetWorkClient.SendPackage(package);
 							WaitServer = true;
 						}
@@ -68,16 +69,23 @@ namespace Game
 						string msg = CommonLib.DeSerializeString(p.Data);
 						if (msg != "")
 						{
-							DialogsManager.ShowDialog(null, new MessageDialog("连接失败", msg, "确定", "取消", (a) => { CommonLib.NetWorkClient.DisconnectServer(false); DialogsManager.HideAllDialogs(); ScreensManager.SwitchScreen("NetPlay"); }));
+							DialogsManager.ShowDialog(null, new MessageDialog("连接失败", msg, "确定", null, (a) => { CommonLib.NetWorkClient.DisconnectServer(false); DialogsManager.HideAllDialogs(); ScreensManager.SwitchScreen("NetPlay"); }));
 						}
 						else
 						{
-							GameManager.LoadNetProject(CommonLib.Decompress(p.Data), ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
-							ScreensManager.SwitchScreen("Game");
+							spawnDialog.LargeMessage = "获取服务器材质";
+							spawnDialog.Progress = 0.4f;
+							ProjectXmlData = CommonLib.Decompress(p.Data);
+							Package package = new Package(CommonLib.PackageFlag.GetBlockTexture);
+							CommonLib.NetWorkClient.SendPackage(package);
 						}
 					}
-				}
+					else if (p.MatchFlag(CommonLib.PackageFlag.GetBlockTexture)) {
 
+						GameManager.LoadNetProject(ProjectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+						ScreensManager.SwitchScreen("Game");
+					}
+				}
 			}
 			try
 			{

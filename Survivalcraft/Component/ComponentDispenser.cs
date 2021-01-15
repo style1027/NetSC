@@ -16,8 +16,6 @@ namespace Game
 
 		public ComponentBlockEntity m_componentBlockEntity;
 
-		public Random m_random = new Random();
-
 		public void Dispense()
 		{
 			Point3 coordinates = m_componentBlockEntity.Coordinates;

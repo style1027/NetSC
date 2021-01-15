@@ -78,17 +78,19 @@ namespace Game
 				{
 					try
 					{
-						WorldsManager.MakeQuickWorldBackup(subsystemGameInfo.DirectoryName);
-						XElement xElement = new XElement("Project");
-						projectData.Save(xElement);
-						XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
-						Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
-						using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
+						if (!string.IsNullOrEmpty(subsystemGameInfo.DirectoryName))
 						{
-							XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
+							WorldsManager.MakeQuickWorldBackup(subsystemGameInfo.DirectoryName);
+							XElement xElement = new XElement("Project");
+							projectData.Save(xElement);
+							XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
+							Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
+							using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
+							{
+								XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
+							}
 						}
-					}
-					catch (Exception ex)
+					}catch (Exception ex)
 					{
 						e = ex;
 						if (showErrorDialog)

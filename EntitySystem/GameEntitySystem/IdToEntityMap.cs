@@ -6,7 +6,7 @@ namespace GameEntitySystem
 	{
 		private Dictionary<int, Entity> m_map;
 
-		internal IdToEntityMap(Dictionary<int, Entity> map)
+		public IdToEntityMap(Dictionary<int, Entity> map)
 		{
 			m_map = map;
 		}

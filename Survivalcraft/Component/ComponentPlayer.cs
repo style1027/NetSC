@@ -451,10 +451,17 @@ namespace Game
 			base.Save(valuesDictionary, entityToIdMap);
 			if (CommonLib.NetWorkServer.isServer)
 			{
-				valuesDictionary.SetValue("PlayerIndex", 0);
+				if (PlayerData.IsMainPlayer)
+				{
+					valuesDictionary.SetValue("PlayerIndex", 0);
+					valuesDictionary.SetValue("PlayerGuid", PlayerData.PlayerGUID);
+				}
 			}
-			else valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
-			valuesDictionary.SetValue("PlayerGuid", PlayerData.PlayerGUID);
+			else
+			{
+				valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
+				valuesDictionary.SetValue("PlayerGuid", PlayerData.PlayerGUID);
+			}
 		}
 	}
 }

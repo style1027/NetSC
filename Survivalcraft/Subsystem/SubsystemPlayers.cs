@@ -133,9 +133,9 @@ namespace Game
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
 				if (CommonLib.MType == 1)
 				{
-					if (PlayersData.Count > 0) continue;
 					if (playerData.PlayerGUID == SettingsManager.UserId) playerData.IsMainPlayer = true;
-					m_playersData.Add(playerData);
+					if (PlayersData.Count == 0) m_playersData.Add(playerData);
+					else offline_players.Add(playerData);
 				}
 				else {
 					m_playersData.Add(playerData);

@@ -205,22 +205,31 @@ namespace Game
 			}
 			if (m_addButton.IsClicked && VerifyName())
 			{
-				m_playerData.SubsystemPlayers.AddPlayerData(m_playerData);
-				ScreensManager.SwitchScreen("Players", m_playerData.SubsystemPlayers);
+				if (CommonLib.MType >0)
+				{
+					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) =>
+					{
+						DialogsManager.HideAllDialogs();
+					}));
+				}
+				else{
+					m_playerData.SubsystemPlayers.AddPlayerData(m_playerData);
+					ScreensManager.SwitchScreen("Players", m_playerData.SubsystemPlayers);
+				}
 			}
 			if (m_deleteButton.IsClicked)
 			{
-				if (CommonLib.NetWorkServer.isServer)
+				if (CommonLib.MType==1)
 				{
-					DialogsManager.ShowDialog(null,new MessageDialog("确定操作","你确定要踢出这个玩家吗?","确定","取消",(a)=> {
+					DialogsManager.ShowDialog(this,new MessageDialog("确定操作","你确定要踢出这个玩家吗?","确定","取消",(a)=> {
 						CommonLib.NetWorkServer.GetClientByGUID(m_playerData.PlayerGUID, out Client client);
 						if(a==MessageDialogButton.Button1)CommonLib.NetWorkServer.RemoveClient(client);
 						else DialogsManager.HideAllDialogs();
 					}));
 				}
-				else if (CommonLib.NetWorkClient._connected)
+				else if (CommonLib.MType==2)
 				{
-					DialogsManager.ShowDialog(null, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) => {
+					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) => {
 						DialogsManager.HideAllDialogs();
 					}));
 				}
@@ -257,6 +266,9 @@ namespace Game
 				}
 				else if (m_mode == Mode.Add || m_mode == Mode.Edit)
 				{
+					if (CommonLib.MType > 0) {
+						CommonLib.SendOpratePackage(CommonLib.SerializeSetPlayerData(m_playerData.Name,m_playerData.CharacterSkinName,m_playerData.PlayerClass),CommonLib.PackageFlag.SetPlayerData);
+					}
 					ScreensManager.SwitchScreen("Players", m_playerData.SubsystemPlayers);
 				}
 			}

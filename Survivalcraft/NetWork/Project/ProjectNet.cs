@@ -8,6 +8,7 @@ using TemplatesDatabase;
 using GameEntitySystem;
 using System.IO;
 using System.IO.Compression;
+using Engine.Media;
 
 namespace Game.NetWork
 {
@@ -32,8 +33,11 @@ namespace Game.NetWork
 		public static SubsystemTime subsystemTime;
 		public static SubsystemElectricity subsystemElectricity;
 		public static SubsystemBlockBehaviors subsystemBlockBehaviors;
+		public static SubsystemParticles subsystemParticles;
+		public static SubsystemAnimatedTextures subsystemAnimatedTextures;
 		public GameScreen gameScreen;
 		public SpawnDialog spawnDialog = new SpawnDialog();
+
 		public static ProjectNet project;
 		public static List<IInventory> inventories = new List<IInventory>();
 		public static string Server_Version = "100";
@@ -95,6 +99,8 @@ namespace Game.NetWork
 				subsystemBlockEntities = FindSubsystem<SubsystemBlockEntities>();
 				subsystemElectricity = FindSubsystem<SubsystemElectricity>();
 				subsystemBlockBehaviors = FindSubsystem<SubsystemBlockBehaviors>();
+				subsystemParticles = FindSubsystem<SubsystemParticles>();
+				subsystemAnimatedTextures = FindSubsystem<SubsystemAnimatedTextures>();
 				if (!CommonLib.NetWorkClient._connected) Load(dictionary, projectData);
 				else
 				{
@@ -107,15 +113,15 @@ namespace Game.NetWork
 				}
 				NetWorkServer.ClientRemoved = (Guid) => {
 					ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == Guid).FirstOrDefault();
-					ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer==true).FirstOrDefault();
-					if (componentPlayer != null)
+					ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer == true).FirstOrDefault();
+					if (componentPlayer != null&&!componentPlayer.PlayerData.IsMainPlayer)
 					{
 						Package package = new Package(CommonLib.PackageFlag.PlayerQuit);
 						package.Guid = Guid;
 						componentPlayer.PlayerData.IsOnline = false;
 						componentPlayer.PlayerData.SpawnPosition = componentPlayer.ComponentBody.Position;
 						mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
-						subsystemPlayers.RemovePlayerData(componentPlayer.PlayerData,false);
+						subsystemPlayers.RemovePlayerData(componentPlayer.PlayerData, false);
 						subsystemPlayers.offline_players.Add(componentPlayer.PlayerData);
 						CommonLib.NetWorkServer.SendPackage(package, true, false);
 					}
@@ -134,6 +140,21 @@ namespace Game.NetWork
 				throw;
 			}
 
+		}
+		public new Entity CreateEntity(ValuesDictionary valuesDictionary)
+		{
+			try
+			{
+				Entity entity = new Entity(this, valuesDictionary);
+				IdToEntityMap idToEntityMap = new IdToEntityMap(new Dictionary<int, Entity>());
+				entity.InternalLoadEntity(valuesDictionary, idToEntityMap);
+				return entity;
+			}
+			catch (Exception innerException)
+			{
+				if (CommonLib.MType == 1) CommonLib.NetWorkServer.StopServer();
+				throw new Exception($"Error creating entity from template \"{valuesDictionary.DatabaseObject.Name}\".", innerException);
+			}
 		}
 		public void RemoveNetEntity(Entity entity)
 		{
@@ -162,11 +183,13 @@ namespace Game.NetWork
 				{
 					if (CommonLib.MType == 2)
 						DealServerPackage(p);
-					else {
+					else
+					{
 						CommonLib.NetWorkClient.DisconnectServer(true);
 					}
 				}
-			} else if (CommonLib.NetWorkServer.isServer)
+			}
+			else if (CommonLib.NetWorkServer.isServer)
 			{//服务端处理客户端发过来的包
 				while (CommonLib.NetWorkServer.NextPackage(out Package p, out Client con))
 				{
@@ -207,8 +230,11 @@ namespace Game.NetWork
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null)
 						{
-							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer,subsystemTimeOfDay);
-							componentPlayer.ComponentInput.HandleNetInput(ref playerInput);
+							if (!componentPlayer.ComponentSleep.IsSleeping)
+							{
+								PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer, subsystemTimeOfDay);
+								componentPlayer.ComponentInput.HandleNetInput(ref playerInput);
+							}
 						}
 
 						break;
@@ -348,9 +374,10 @@ namespace Game.NetWork
 						CommonLib.DeSerializeMakeLightningStrike(p.Data, subsystemSky);
 						break;
 					}
-				case CommonLib.PackageFlag.PlayerQuit: {
+				case CommonLib.PackageFlag.PlayerQuit:
+					{
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
+						if (componentPlayer != null&&!componentPlayer.PlayerData.IsMainPlayer)
 						{
 							componentPlayer.PlayerData.IsOnline = false;
 							subsystemPlayers.RemovePlayerData(componentPlayer.PlayerData, false);
@@ -371,8 +398,8 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.StartFlu:
 					{
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa=>pa.PlayerData.PlayerGUID==p.Guid).FirstOrDefault();
-						CommonLib.DeSerializeStartFlu(p.Data,componentPlayer);
+						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+						CommonLib.DeSerializeStartFlu(p.Data, componentPlayer);
 						break;
 					}
 				case CommonLib.PackageFlag.FluEffect:
@@ -388,6 +415,38 @@ namespace Game.NetWork
 						CommonLib.DeSerializeSneeze(p.Data, componentPlayer);
 						break;
 					}
+				case CommonLib.PackageFlag.Dispenser:
+					{
+						CommonLib.DeSerializeDispenser(p.Data);
+						break;
+					}
+				case CommonLib.PackageFlag.SetPlayerData:
+					{
+						CommonLib.DeSerializeSetPlayerData(p.Data, p.Guid);
+						break;
+					}
+				case CommonLib.PackageFlag.Sleep:
+					{
+						byte d = p.Data[0];
+						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.Guid == p.Guid).FirstOrDefault();
+						if (componentPlayer != null)
+						{
+							if (d == 0) componentPlayer.ComponentSleep.Sleep(false);
+							else if (d == 1) componentPlayer.ComponentSleep.Sleep(false);
+							else if (d == 10) componentPlayer.ComponentSleep.WakeUp();
+						}
+						break;
+					}
+				case CommonLib.PackageFlag.AttackBody:
+					{
+						CommonLib.DeSerializeAttackBody(p.Data);
+						break;
+					}
+				case CommonLib.PackageFlag.SetOnFire:
+					{
+						CommonLib.DeSerializeSetOnFire(p.Data);
+						break;
+					}
 				default: break;
 			}
 		}
@@ -398,46 +457,25 @@ namespace Game.NetWork
 		{
 			switch (p.packageHeader.Flag)
 			{
-				case CommonLib.PackageFlag.ServerInfo: {
+				case CommonLib.PackageFlag.ServerInfo:
+					{
 						Package package = new Package(CommonLib.PackageFlag.ServerInfo);
-						package.Data = CommonLib.SerializeServerInfo(subsystemPlayers.PlayersData.Count,subsystemGameInfo.WorldSettings.GameMode);
-						CommonLib.NetWorkServer.SendPackage(package,con);
-						break; 
+						package.Data = CommonLib.SerializeServerInfo(subsystemPlayers.PlayersData.Count, subsystemGameInfo.WorldSettings.GameMode);
+						CommonLib.NetWorkServer.SendPackage(package, con);
+						break;
 					}
 
 				case CommonLib.PackageFlag.Hello:
 					{
-						Package package1 = new Package(CommonLib.PackageFlag.Hello);
-						con.GUID = p.Guid;
-						bool allow = true;
-						foreach (PlayerData playerData in subsystemPlayers.PlayersData) {
-							if (playerData.PlayerGUID == p.Guid) {
-								package1.Data = CommonLib.SerializeString("服务器已存在和你相同ID的玩家，连接失败");
-								allow = false;
-								break;
-							}
-						}
+						CommonLib.DeSerializeHello(p,con);
+						break;
+					}
+				case CommonLib.PackageFlag.GetBlockTexture: {
+						Package package = new Package(CommonLib.PackageFlag.GetBlockTexture);
+						if (subsystemAnimatedTextures.AnimatedBlocksTexture != null)
+						{
 
-						foreach (PlayerData playerData in subsystemPlayers.offline_players)
-						{
-							if (playerData.PlayerGUID == p.Guid)
-							{
-								package1.Data = CommonLib.SerializeString("服务器已存在和你相同ID的玩家，连接失败");
-								allow = false;
-								break;
-							}
 						}
-						string vercheck = CommonLib.DeSerializeString(p.Data);
-						if (vercheck != Server_Version)
-						{
-							package1.Data = CommonLib.SerializeString("服务器与客户端版本不一致，连接失败");
-							allow = false;
-						}
-						if (allow) {
-							package1.Data = CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this)));
-						}
-						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
-						CommonLib.NetWorkServer.SendPackage(package1, con);
 						break;
 					}
 				case CommonLib.PackageFlag.SubsystemTerrain:
@@ -468,7 +506,8 @@ namespace Game.NetWork
 							playerData.PlayerGUID = p.Guid;
 							playerData.PlayerIndex = subsystemPlayers.PlayersData.Count;
 						}
-						else {
+						else
+						{
 							playerData.NeedResetPosition = false;
 						}
 						playerData.ResetState();
@@ -476,7 +515,7 @@ namespace Game.NetWork
 						package1.Guid = p.Guid;
 						package1.Data = CommonLib.SerializePlayerData();
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
-						CommonLib.NetWorkServer.SendPackage(package1,true,true);
+						CommonLib.NetWorkServer.SendPackage(package1, true, true);
 						playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
 						break;
 					}
@@ -488,8 +527,10 @@ namespace Game.NetWork
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
 						if (componentPlayer != null)
 						{
-							PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer,subsystemTimeOfDay);
-							componentPlayer.ComponentInput.HandleNetInput(ref playerInput);
+							if (!componentPlayer.ComponentSleep.IsSleeping) {
+								PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer, subsystemTimeOfDay);
+								componentPlayer.ComponentInput.HandleNetInput(ref playerInput);
+							}
 						}
 						break;
 					}
@@ -618,17 +659,53 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.Injure:
 					{
-
+						CommonLib.NetWorkServer.SendPackage(p, false);
 						CommonLib.DeSerializeInjure(p.Data, subsystemCreatureSpawn);
 						break;
 					}
 				case CommonLib.PackageFlag.EditableItem:
 					{
-
+						CommonLib.NetWorkServer.SendPackage(p, false);
 						CommonLib.DeSerializeEditableItem(p.Data);
 						break;
 					}
-
+				case CommonLib.PackageFlag.Dispenser:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						CommonLib.DeSerializeDispenser(p.Data);
+						break;
+					}
+				case CommonLib.PackageFlag.SetPlayerData:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						CommonLib.DeSerializeSetPlayerData(p.Data, p.Guid);
+						break;
+					}
+				case CommonLib.PackageFlag.Sleep:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						byte d = p.Data[0];
+						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.Guid == p.Guid).FirstOrDefault();
+						if (componentPlayer != null)
+						{
+							if (d == 0) componentPlayer.ComponentSleep.Sleep(false);
+							else if (d == 1) componentPlayer.ComponentSleep.Sleep(false);
+							else if (d == 10) componentPlayer.ComponentSleep.WakeUp();
+						}
+						break;
+					}
+				case CommonLib.PackageFlag.AttackBody:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						CommonLib.DeSerializeAttackBody(p.Data);
+						break;
+					}
+				case CommonLib.PackageFlag.SetOnFire:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						CommonLib.DeSerializeSetOnFire(p.Data);
+						break;
+					}
 				default: break;
 			}
 

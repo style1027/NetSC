@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using Game.NetWork;
 
 namespace Game
 {
@@ -14,6 +15,7 @@ namespace Game
 
 		public ButtonWidget m_editButton;
 
+		public static string fName = "PlayerWidget";
 		public PlayerWidget(PlayerData playerData, CharacterSkinsCache characterSkinsCache)
 		{
 			XElement node = ContentManager.Get<XElement>("Widgets/PlayerWidget");
@@ -34,13 +36,26 @@ namespace Game
 			m_nameLabel.Text = m_playerData.Name;
 			m_detailsLabel.Text = m_playerData.PlayerClass.ToString();
 			m_detailsLabel.Text += "\n";
-			LabelWidget detailsLabel = m_detailsLabel;
-			detailsLabel.Text = detailsLabel.Text + "通过" + PlayerScreen.GetDeviceDisplayName(m_playerData.InputDevice)+"控制";
+			m_detailsLabel.Text = string.Format(LanguageControl.Get(fName,1), m_detailsLabel.Text, PlayerScreen.GetDeviceDisplayName(m_playerData.InputDevice));
 			m_detailsLabel.Text += "\n";
-			m_detailsLabel.Text += ((m_playerData.LastSpawnTime >= 0.0) ? $"In game for {(subsystemGameInfo.TotalElapsedGameTime - m_playerData.LastSpawnTime) / 1200.0:N1} days" : "Never spawned yet");
+			m_detailsLabel.Text += ((m_playerData.LastSpawnTime >= 0.0) ? string.Format(LanguageControl.Get(fName,2),$"{ (subsystemGameInfo.TotalElapsedGameTime - m_playerData.LastSpawnTime) / 1200.0:N1}") : LanguageControl.Get(fName,3));
+			if (m_playerData.IsMainPlayer)
+			{
+				m_nameLabel.Color = Engine.Color.Green;
+				m_detailsLabel.Color = Engine.Color.Green;
+			}
 			if (m_editButton.IsClicked)
 			{
-				ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Edit, m_playerData);
+				if (CommonLib.MType > 0 && m_playerData.PlayerGUID!=SettingsManager.UserId)
+				{
+					DialogsManager.ShowDialog(this, new MessageDialog("提示", "只能对自己进行操作", "确定", "取消", (a) =>
+					{
+						DialogsManager.HideAllDialogs();
+					}));
+				}
+				else {
+					ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Edit, m_playerData);
+				}
 			}
 		}
 	}

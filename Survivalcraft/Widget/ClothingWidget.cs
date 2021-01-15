@@ -85,6 +85,7 @@ namespace Game
 				}
 				else
 				{
+
 					m_componentPlayer.ComponentSleep.Sleep(allowManualWakeup: true);
 				}
 			}

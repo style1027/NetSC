@@ -413,8 +413,7 @@ namespace Game
 				ComponentHealth componentHealth = base.Entity.FindComponent<ComponentHealth>();
 				if (componentHealth != null)
 				{
-					if(CommonLib.MType==1)componentHealth.Injure(1f, null, ignoreInvulnerability: true, "Crushed");
-					else componentHealth.NetInjure(1f, null, "Crushed");
+					if (CommonLib.MType < 2) componentHealth.Injure(1f, null, ignoreInvulnerability: true, "Crushed");
 				}
 				else
 				{

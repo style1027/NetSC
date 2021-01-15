@@ -24,8 +24,7 @@ namespace Game
 			if (Terrain.ExtractContents(base.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z)) == 226)
 			{
 
-				if(CommonLib.MType==1)componentBody.Entity.FindComponent<ComponentCreature>()?.ComponentHealth.Injure(0.01f * MathUtils.Abs(velocity), null, ignoreInvulnerability: false, "Spiked by a sea creature");
-				else componentBody.Entity.FindComponent<ComponentCreature>()?.ComponentHealth.NetInjure(0.01f * MathUtils.Abs(velocity), null, "Spiked by a sea creature");
+				if (CommonLib.MType < 2) componentBody.Entity.FindComponent<ComponentCreature>()?.ComponentHealth.Injure(0.01f * MathUtils.Abs(velocity), null, ignoreInvulnerability: false, "Spiked by a sea creature");
 			}
 		}
 

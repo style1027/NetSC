@@ -9,7 +9,7 @@ using TemplatesDatabase;
 
 namespace GameEntitySystem
 {
-	public sealed class Entity : IDisposable
+	public class Entity : IDisposable
 	{
 		public struct FilteredComponentsEnumerable<T> : IEnumerable<T>, IEnumerable where T : class
 		{
@@ -101,7 +101,7 @@ namespace GameEntitySystem
 
 		public event EventHandler EntityRemoved;
 
-		internal Entity(Project project, ValuesDictionary valuesDictionary)
+		public Entity(Project project, ValuesDictionary valuesDictionary)
 		{
 			if (valuesDictionary.DatabaseObject.Type != project.GameDatabase.EntityTemplateType)
 			{
@@ -197,7 +197,7 @@ namespace GameEntitySystem
 			}
 		}
 
-		internal List<Entity> InternalGetOwnedEntities()
+		public List<Entity> InternalGetOwnedEntities()
 		{
 			List<Entity> list = null;
 			foreach (Component component in m_components)
@@ -209,7 +209,7 @@ namespace GameEntitySystem
 			return list;
 		}
 
-		internal void InternalLoadEntity(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+		public void InternalLoadEntity(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			foreach (Component component in m_components)
 			{

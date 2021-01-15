@@ -34,6 +34,7 @@ namespace Game
 		public bool m_wasStanding;
 
 		public float m_redScreenFactor;
+		public static string fName = "ComponentHealth";
 
 		public Random m_random = new Random();
 
@@ -151,12 +152,11 @@ namespace Game
 			int cid = m_componentCreature.ComponentBody.CreatetureID;
 			int fromID = attacker == null ? 0 : attacker.ComponentBody.CreatetureID;
 			NetInjure(amount,attacker,cause);
-			CommonLib.SendOpratePackage(CommonLib.SerializeInjure(fromID, cid, amount,Health<=0f), CommonLib.PackageFlag.Injure);
+			CommonLib.SendOpratePackage(CommonLib.SerializeInjure(fromID, cid, amount, cause,Health <= 0f), CommonLib.PackageFlag.Injure);
 
 		}
 		public void NetInjure(float amount, ComponentCreature attacker, string cause,bool dead=false)
 		{
-			if (dead) Health = -1f;
 			if (Health > 0f)
 			{
 				if (m_componentCreature.PlayerStats != null)
@@ -168,6 +168,7 @@ namespace Game
 					m_componentCreature.PlayerStats.TotalHealthLost += MathUtils.Min(amount, Health);
 				}
 				Health = MathUtils.Max(Health - amount, 0f);
+				if (dead) Health = -1f;
 				if (Health <= 0f)
 				{
 					CauseOfDeath = cause;
@@ -202,10 +203,14 @@ namespace Game
 								componentPlayer.PlayerStats.AirCreatureKills++;
 							}
 							int num = (int)MathUtils.Ceiling(m_componentCreature.ComponentHealth.AttackResilience / 12f);
-							for (int i = 0; i < num; i++)
-							{
-								Vector2 vector = m_random.Vector2(2.5f, 3.5f);
-								m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
+							if (CommonLib.MType <2) {
+								for (int i = 0; i < num; i++)
+								{
+									Vector2 vector = m_random.Vector2(2.5f, 3.5f);
+									Pickable pickable= m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
+									CommonLib.SendOpratePackage(CommonLib.SerializePickable(pickable.Id,pickable.Value,pickable.Count, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y),pickable.CreationTime),CommonLib.PackageFlag.Pickable);
+								}
+
 							}
 						}
 					}
@@ -270,8 +275,7 @@ namespace Game
 			}
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
 			{
-				if(CommonLib.MType==1)Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "1"));
-				else NetInjure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null,LanguageControl.Get("ComponentHealth", "1"));
+				if (CommonLib.MType < 2) Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
 				float num2 = 1.1f + 0.1f * (float)MathUtils.Sin(12.0 * m_subsystemTime.GameTime);
 				m_redScreenFactor = MathUtils.Max(m_redScreenFactor, num2 * 1.5f * m_componentCreature.ComponentBody.ImmersionFactor);
 			}
@@ -283,15 +287,13 @@ namespace Game
 				{
 					num4 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if (CommonLib.MType == 1) Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "2"));
-				else NetInjure(num4, null, LanguageControl.Get("ComponentHealth", "2"));
+				if (CommonLib.MType < 2) Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 2));
 			}
 			m_wasStanding = (m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null);
 			if ((position.Y < 0f || position.Y > 296f) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))
 			{
-				if(CommonLib.MType==1)Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get("ComponentHealth", "3"));
-				else NetInjure(0.1f, null,  LanguageControl.Get("ComponentHealth", "3"));
-				m_componentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get("ComponentHealth", "4"), Color.White, blinking: true, playNotificationSound: false);
+				if (CommonLib.MType < 2) Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, 3));
+				m_componentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, "4"), Color.White, blinking: true, playNotificationSound: false);
 			}
 			bool num5 = m_subsystemTime.PeriodicGameTimeEvent(1.0, 0.0);
 			if (num5 && Air == 0f)
@@ -301,8 +303,7 @@ namespace Game
 				{
 					num6 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if (CommonLib.MType == 1) Injure(num6, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "5"));
-				else NetInjure(num6, null, LanguageControl.Get("ComponentHealth", "5"));
+				if (CommonLib.MType < 2) Injure(num6, null, ignoreInvulnerability: false, LanguageControl.Get(fName, "5"));
 			}
 			if (num5 && (m_componentOnFire.IsOnFire || m_componentOnFire.TouchesFire))
 			{
@@ -311,13 +312,11 @@ namespace Game
 				{
 					num7 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if(CommonLib.MType==1)Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "5"));
-				else NetInjure(num7, m_componentOnFire.Attacker, LanguageControl.Get("ComponentHealth", "5"));
+				if(CommonLib.MType < 2)Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, "5"));
 			}
 			if (num5 && CanStrand && m_componentCreature.ComponentBody.ImmersionFactor < 0.25f && (m_componentCreature.ComponentBody.StandingOnValue != 0 || m_componentCreature.ComponentBody.StandingOnBody != null))
 			{
-				if(CommonLib.MType==1)Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get("ComponentHealth", "6"));
-				else NetInjure(0.05f, null, LanguageControl.Get("ComponentHealth", "6"));
+				if (CommonLib.MType < 2) Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, "6"));
 			}
 			HealthChange = Health - m_lastHealth;
 			m_lastHealth = Health;
@@ -349,9 +348,11 @@ namespace Game
 				float x = m_componentCreature.ComponentBody.BoxSize.X;
 				m_subsystemParticles.AddParticleSystem(new KillParticleSystem(m_subsystemTerrain, position2, x));
 				Vector3 position3 = (m_componentCreature.ComponentBody.BoundingBox.Min + m_componentCreature.ComponentBody.BoundingBox.Max) / 2f;
-				foreach (IInventory item in base.Entity.FindComponents<IInventory>())
-				{
-					item.DropAllItems(position3);
+				if (CommonLib.MType < 2) {
+					foreach (IInventory item in Entity.FindComponents<IInventory>())
+					{
+						item.DropAllItems(position3);
+					}
 				}
 				DeathTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			}
