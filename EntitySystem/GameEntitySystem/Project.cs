@@ -154,7 +154,7 @@ namespace GameEntitySystem
 			{
 				Entity entity = new Entity(this, valuesDictionary);
 				IdToEntityMap idToEntityMap = new IdToEntityMap(new Dictionary<int, Entity>());
-				entity.InternalLoadEntity(valuesDictionary, idToEntityMap);
+				entity.publicLoadEntity(valuesDictionary, idToEntityMap);
 				return entity;
 			}
 			catch (Exception innerException)
@@ -235,7 +235,7 @@ namespace GameEntitySystem
 			int num = 0;
 			foreach (EntityData entitiesDatum2 in entityDataList.EntitiesData)
 			{
-				list[num].InternalLoadEntity(entitiesDatum2.ValuesDictionary, idToEntityMap);
+				list[num].publicLoadEntity(entitiesDatum2.ValuesDictionary, idToEntityMap);
 				num++;
 			}
 			return list;

@@ -2520,8 +2520,11 @@
 			"7": "Too many worlds",
 			"8": "A maximum of {0} worlds is allowed on a device. Delete some to make space for new ones.",
 			"9": "{0} players",
-			"10": "{0} player"
-
+			"10": "{0} player",
+			"11":"The world is missing the following mods. Do you want to continue?",
+			"12":"continue",
+			"13":"cancel",
+			"14":"version"
 		},
 		"PlayerScreen": {
 			"1": "Setup Player",

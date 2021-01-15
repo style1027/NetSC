@@ -1205,13 +1205,13 @@ namespace Game.NetWork
             int AllFileCount = ModsManager.quickAddModsFileList.Count;
             string checkVer = binaryReader.ReadString();
             int AllCount = binaryReader.ReadInt32();
-            string msg = "";
+            string msg = "";string clienmodList = "";
             for (int i = 0; i < AllCount; i++) {
                 string name=binaryReader.ReadString();
                 bool check1 = ModsManager.quickAddModsFileList.Where(pa => pa.Filename == name).FirstOrDefault() != null;
+                clienmodList += name + "\n";
                 if (!check1) {
                     msg = "false";
-                    break;
                 }
             }
             string modlist="";
@@ -1239,7 +1239,9 @@ namespace Game.NetWork
             }
             if (AllFileCount != AllCount || !string.IsNullOrEmpty(msg))
             {
-                package1.Data = CommonLib.SerializeString("服务器安装Mod与客户端安装Mod不一致\n服务器安装Mod列表\n" + modlist);
+                if (string.IsNullOrEmpty(modlist)) modlist = "\n[无]";
+                if (string.IsNullOrEmpty(clienmodList)) clienmodList = "\n[无]";
+                package1.Data = CommonLib.SerializeString("服务器安装Mod与客户端安装Mod不一致\n服务器安装Mod列表\n" + modlist+"客户端安装Mod列表\n"+clienmodList);
                 allow = false;
             }
             if (allow)
@@ -1311,12 +1313,13 @@ namespace Game.NetWork
 
             }
         }
-        public static byte[] SerializeTexture2D(Texture2D texture)
+        public static byte[] SerializeTexture2D()
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(texture==null);
-            if (texture != null)
+            bool needAsync = !string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.BlocksTextureName);
+            binaryWriter.Write(needAsync);
+            if (needAsync)
             {
                 using (Stream stream = Storage.OpenFile(BlocksTexturesManager.GetFileName(ProjectNet.subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
                 {

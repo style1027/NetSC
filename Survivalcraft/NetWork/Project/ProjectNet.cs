@@ -40,7 +40,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 		public static List<IInventory> inventories = new List<IInventory>();
-		public static string Server_Version = "100";
+		public static string Server_Version = "101";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -147,7 +147,7 @@ namespace Game.NetWork
 			{
 				Entity entity = new Entity(this, valuesDictionary);
 				IdToEntityMap idToEntityMap = new IdToEntityMap(new Dictionary<int, Entity>());
-				entity.InternalLoadEntity(valuesDictionary, idToEntityMap);
+				entity.publicLoadEntity(valuesDictionary, idToEntityMap);
 				return entity;
 			}
 			catch (Exception innerException)
@@ -472,10 +472,8 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.GetBlockTexture: {
 						Package package = new Package(CommonLib.PackageFlag.GetBlockTexture);
-						if (subsystemAnimatedTextures.AnimatedBlocksTexture != null)
-						{
-
-						}
+						package.Data = CommonLib.SerializeTexture2D();
+						CommonLib.NetWorkServer.SendPackage(package,con);
 						break;
 					}
 				case CommonLib.PackageFlag.SubsystemTerrain:

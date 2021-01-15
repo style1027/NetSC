@@ -209,7 +209,7 @@ namespace GameEntitySystem
 			return list;
 		}
 
-		public void InternalLoadEntity(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+		public void publicLoadEntity(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			foreach (Component component in m_components)
 			{
