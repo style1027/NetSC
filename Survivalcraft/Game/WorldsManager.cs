@@ -236,6 +236,7 @@ namespace Game
 						{
 							XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
 							worldInfo.SerializationVersion = XmlUtils.GetAttributeValue(xElement, "Version", "1.0");
+							worldInfo.IsNetProject = XmlUtils.GetAttributeValue(xElement,"NetProject",false);
 							VersionsManager.UpgradeProjectXml(xElement);
 							XElement gameInfoNode = GetGameInfoNode(xElement);
 							ValuesDictionary valuesDictionary = new ValuesDictionary();

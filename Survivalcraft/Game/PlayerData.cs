@@ -257,7 +257,13 @@ namespace Game
 						else
 						{
 							SpawnPosition = m_subsystemTerrain.TerrainContentsGenerator.FindCoarseSpawnPosition();
-							m_spawnMode = SpawnMode.InitialIntro;
+							if (CommonLib.MType == 1)
+							{
+								m_spawnMode = SpawnMode.InitialNoIntro;
+							}
+							else {
+								m_spawnMode = SpawnMode.InitialIntro;
+							}
 						}
 						SubsystemPlayers.GlobalSpawnPosition = SpawnPosition;
 					}
@@ -321,7 +327,7 @@ namespace Game
 					UpdateSpawnDialog(null, null, 0.5f + 0.5f * updateProgress, resetProgress: false);
 					if ((updateProgress >= 1f && Time.FrameStartTime - m_terrainWaitStartTime > 2.0) || Time.FrameStartTime - m_terrainWaitStartTime >= 15.0)
 					{
-						if (ComponentPlayer == null)
+						if (ComponentPlayer == null || string.IsNullOrEmpty(ComponentPlayer.Guid))
 						{
 							SpawnPlayer(SpawnPosition, m_spawnMode);
 						}

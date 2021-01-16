@@ -21,6 +21,7 @@ namespace Game
 			XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
 			LoadContents(this, node);
 			m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
+			Children.Find<BevelledButtonWidget>("Play").Text="创建服务器";
 			ListPanelWidget worldsListWidget = m_worldsListWidget;
 			worldsListWidget.ItemWidgetFactory = (Func<object, Widget>)Delegate.Combine(worldsListWidget.ItemWidgetFactory, (Func<object, Widget>)delegate (object item)
 			{
@@ -30,7 +31,8 @@ namespace Game
 				LabelWidget labelWidget = containerWidget.Children.Find<LabelWidget>("WorldItem.Name");
 				LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("WorldItem.Details");
 				containerWidget.Tag = worldInfo;
-				labelWidget.Text = worldInfo.WorldSettings.Name;
+				if(!worldInfo.IsNetProject)labelWidget.Text = worldInfo.WorldSettings.Name;
+				else labelWidget.Text = worldInfo.WorldSettings.Name+"[联机档]";
 				labelWidget2.Text = string.Format("{0} | {1:dd MMM yyyy HH:mm} | {2} | {3} | {4}", DataSizeFormatter.Format(worldInfo.Size),
 					worldInfo.LastSaveTime.ToLocalTime(),
 					(worldInfo.PlayerInfos.Count > 1) ? string.Format(LanguageControl.GetContentWidgets(fName, 9), worldInfo.PlayerInfos.Count) : string.Format(LanguageControl.GetContentWidgets(fName, 10), 1),
@@ -203,7 +205,21 @@ namespace Game
 			}
 			else
 			{
-				ScreensManager.SwitchScreen("GameLoading", item, null);
+				if (worldInfo.IsNetProject)
+				{
+					if(CommonLib.MType!=1)CommonLib.NetWorkServer.StartServer();
+					if (CommonLib.MType == 1)
+					{
+						ScreensManager.SwitchScreen("GameLoading", item, null);
+					}
+					else
+					{
+						DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => { DialogsManager.HideAllDialogs(); }));
+					}
+				}
+				else {
+					ScreensManager.SwitchScreen("GameLoading", item, null);
+				}
 			}
 			stream1.Close();
 			m_worldsListWidget.SelectedItem = null;

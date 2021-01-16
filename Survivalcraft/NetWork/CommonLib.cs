@@ -39,7 +39,7 @@ namespace Game.NetWork
             PlayerInventoryChange, EntityInventoryChange, InventoryAdd, InventoryRemove, InventoryDropAll, InventoryDropItem, ProcessSlotItems,
             Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, AddBody, RemoveBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
             SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo,PlayerQuit,Injure,
-            EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData,Sleep, AttackBody, SetOnFire,GetBlockTexture
+            EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData,Sleep, AttackBody, SetOnFire,GetBlockTexture,SignData,SetOwnChunk
 
         }
 
@@ -1340,6 +1340,72 @@ namespace Game.NetWork
                 BlockTexture = Texture2D.Load(memoryStream1);            
             }
         }
-
+        public static void WriteColor(BinaryWriter binaryWriter,Color color) {
+            binaryWriter.Write(color.R);
+            binaryWriter.Write(color.G);
+            binaryWriter.Write(color.B);
+            binaryWriter.Write(color.A);
+        }
+        public static Color ReadColor(BinaryReader binaryReader)
+        {
+            return new Color(binaryReader.ReadByte(), binaryReader.ReadByte(), binaryReader.ReadByte(), binaryReader.ReadByte());
+        }
+        
+        public static byte[] SerializeSignData(Point3 point3,string[] lines,Color[] colors,string url)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            WritePoint3(binaryWriter,point3);
+            binaryWriter.Write(url);
+            binaryWriter.Write((byte)colors.Length);
+            foreach (Color color in colors) {
+                WriteColor(binaryWriter,color);
+            }
+            binaryWriter.Write((byte)lines.Length);
+            foreach (string s in lines) {
+                binaryWriter.Write(s);
+            }
+            return memoryStream.ToArray();
+        }
+        public static void DeSerializeSignData(byte[] data)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            Point3 point3 = ReadPoint3(binaryReader);
+            string url = binaryReader.ReadString();
+            int clen = binaryReader.ReadByte();
+            Color[] colors = new Color[clen];
+            for (int i = 0; i < clen; i++) {
+                colors[i] = ReadColor(binaryReader);
+            }
+            int llen = binaryReader.ReadByte();
+            string[] lines = new string[llen];
+            for (int i = 0; i < clen; i++)
+            {
+               lines[i] = binaryReader.ReadString();
+            }
+            SubsystemSignBlockBehavior signBlockBehavior = ProjectNet.project.FindSubsystem<SubsystemSignBlockBehavior>();
+            signBlockBehavior.SetSignData(point3,lines,colors,url);
+        }
+        public static byte[] SerializeOwnChunk(Point2 point2,bool DelOrAdd)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            WritePoint2(binaryWriter, point2);
+            binaryWriter.Write(DelOrAdd);
+            return memoryStream.ToArray();
+        }
+        public static void DeSerializeOwnChunk(byte[] data)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            Point2 point = ReadPoint2(binaryReader);
+            bool DelOrAdd = binaryReader.ReadBoolean();
+            if (DelOrAdd) {
+                if (SubsystemTerrain.DisableChunks.Contains(point)) SubsystemTerrain.DisableChunks.Remove(point);            
+            } else {
+                if (!SubsystemTerrain.DisableChunks.Contains(point)) SubsystemTerrain.DisableChunks.Add(point);
+            }
+        }
     }
 }

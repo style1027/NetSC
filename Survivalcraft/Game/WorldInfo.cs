@@ -16,5 +16,7 @@ namespace Game
 		public WorldSettings WorldSettings = new WorldSettings();
 
 		public List<PlayerInfo> PlayerInfos = new List<PlayerInfo>();
+
+		public bool IsNetProject;
 	}
 }

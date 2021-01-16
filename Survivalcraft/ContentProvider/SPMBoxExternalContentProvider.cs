@@ -37,7 +37,7 @@ namespace Game
 
 		public const string m_appSecret = "9aux67wg5z";
 
-		public const string m_redirectUri = "https://m.schub.top";
+		public const string m_redirectUri = "https://m.schub.top/com/";
 
 		public LoginProcessData m_loginProcessData;
 

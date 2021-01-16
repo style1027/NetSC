@@ -15,7 +15,7 @@ namespace Game
 		public SubsystemTime m_subsystemTime;
 		public List<PlayerData> m_playersData = new List<PlayerData>();
 		public List<PlayerData> offline_players = new List<PlayerData>();
-
+		public static int MaxPlayers = 20;
 		public List<ComponentPlayer> m_componentPlayers = new List<ComponentPlayer>();
 
 		public int m_nextPlayerIndex;
@@ -75,7 +75,7 @@ namespace Game
 				playerData.PlayerGUID = SettingsManager.UserId;
 			}
 			m_playersData.Add(playerData);
-			this.PlayerAdded?.Invoke(playerData);
+			PlayerAdded?.Invoke(playerData);
 		}
 
 		public void RemovePlayerData(PlayerData playerData,bool disposeEntity=true)

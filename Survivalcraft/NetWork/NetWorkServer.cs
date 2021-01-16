@@ -12,6 +12,7 @@ namespace Game.NetWork
         public TcpListener tcpListener;
         public bool isServer;
         public List<Client> _clients = new List<Client>();//客户列表
+        public List<Client> clientToRemove = new List<Client>();
         public static Object syncInstanceObj = new Object();
         public static Action<string> ClientRemoved;
         public NetWorkServer() {
@@ -218,7 +219,7 @@ namespace Game.NetWork
                     IAsyncResult asyncResult = ns.BeginWrite(bp, 0, bp.Length, null, null);
                     if (!asyncResult.AsyncWaitHandle.WaitOne())
                     {
-                        RemoveClient(client);
+                        clientToRemove.Add(client);
                     }
                     else
                     {
@@ -227,7 +228,14 @@ namespace Game.NetWork
                 }
                 catch
                 {
-                    RemoveClient(client);
+                    clientToRemove.Add(client);
+                }
+                if (clientToRemove.Count > 0)
+                {
+                    for (int i = 0; i < clientToRemove.Count; i++)
+                    {
+                        RemoveClient(clientToRemove[i]);
+                    }
                 }
             }
         }
@@ -242,27 +250,34 @@ namespace Game.NetWork
             bp = CommonLib.Serialize(p);
             lock (_clients)
             {
-                foreach (Client client in _clients)
-                {
-                    if (!client.isReady&&!sendToNoReady) continue;
+                for (int i=0;i<_clients.Count;i++) {
+                    Client client = _clients[i];
+                    if (!client.isReady && !sendToNoReady) continue;
                     if (!sendToSelf && p.FromClientID == client.ID) continue;
                     try
                     {
                         NetworkStream ns = client.client.GetStream();
-                        IAsyncResult asyncResult= ns.BeginWrite(bp,0,bp.Length,null,null);
+                        IAsyncResult asyncResult = ns.BeginWrite(bp, 0, bp.Length, null, null);
                         if (!asyncResult.AsyncWaitHandle.WaitOne())
                         {
-                            RemoveClient(client);
+                            clientToRemove.Add(client);
                         }
-                        else {
+                        else
+                        {
                             ns.EndWrite(asyncResult);
                         }
-                        }
+                    }
                     catch
                     {
-                        RemoveClient(client);
+                        clientToRemove.Add(client);
                     }
-
+                }
+                if (clientToRemove.Count > 0)
+                {
+                    for (int i = 0; i < clientToRemove.Count; i++)
+                    {
+                        RemoveClient(clientToRemove[i]);
+                    }
                 }
             }
         }

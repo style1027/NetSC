@@ -3,6 +3,7 @@ using Game.NetWork;
 using GameEntitySystem;
 using System.Collections.Generic;
 using System.Linq;
+using System;
 using TemplatesDatabase;
 
 namespace Game
@@ -442,26 +443,19 @@ namespace Game
 			ComponentOuterClothingModel = base.Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
 			Guid = valuesDictionary.GetValue<string>("PlayerGuid");
-			if (CommonLib.MType < 2) PlayerData = base.Project.FindSubsystem<SubsystemPlayers>(throwOnError: true).PlayersData.First((PlayerData d) => d.PlayerIndex == playerIndex);
+			if (CommonLib.MType < 2)
+			{
+				SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
+				PlayerData = subsystemPlayers.PlayersData.Where(d => d.PlayerIndex == playerIndex).FirstOrDefault();
+			}
 			else PlayerData = ProjectNet.subsystemPlayers.PlayersData.Where((PlayerData d) => d.PlayerGUID == Guid).FirstOrDefault();
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			base.Save(valuesDictionary, entityToIdMap);
-			if (CommonLib.NetWorkServer.isServer)
-			{
-				if (PlayerData.IsMainPlayer)
-				{
-					valuesDictionary.SetValue("PlayerIndex", 0);
-					valuesDictionary.SetValue("PlayerGuid", PlayerData.PlayerGUID);
-				}
-			}
-			else
-			{
-				valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
-				valuesDictionary.SetValue("PlayerGuid", PlayerData.PlayerGUID);
-			}
+			valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
+			valuesDictionary.SetValue("PlayerGuid", PlayerData.PlayerGUID);
 		}
 	}
 }

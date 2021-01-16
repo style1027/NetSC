@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Xml.Linq;
+using Game.NetWork;
 
 namespace Game
 {
@@ -28,7 +29,7 @@ namespace Game
 		public Random m_random = new Random();
 
 		public WorldSettings m_worldSettings;
-
+		public CheckboxWidget checkboxWidget = new CheckboxWidget() { Text="创建服务器",HorizontalAlignment=WidgetAlignment.Center,VerticalAlignment=WidgetAlignment.Center,Color=Engine.Color.Red};
 		public NewWorldScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/NewWorldScreen");
@@ -42,6 +43,7 @@ namespace Game
 			m_descriptionLabel = Children.Find<LabelWidget>("Description");
 			m_errorLabel = Children.Find<LabelWidget>("Error");
 			m_playButton = Children.Find<ButtonWidget>("Play");
+			Children.Add(checkboxWidget);
 			m_nameTextBox.TextChanged += delegate
 			{
 				m_worldSettings.Name = m_nameTextBox.Text;
@@ -95,12 +97,26 @@ namespace Game
 			}
 			if (m_playButton.IsClicked && WorldsManager.ValidateWorldName(m_nameTextBox.Text))
 			{
-				if (m_worldSettings.GameMode != 0)
+				WorldInfo worldInfo = WorldsManager.CreateWorld(m_worldSettings);
+				if (m_worldSettings.GameMode != GameMode.Creative)
 				{
 					m_worldSettings.ResetOptionsForNonCreativeMode();
 				}
-				WorldInfo worldInfo = WorldsManager.CreateWorld(m_worldSettings);
-				ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
+				if (checkboxWidget.IsChecked)
+				{
+					CommonLib.NetWorkServer.StartServer();
+					if (CommonLib.MType == 1)
+					{
+						ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
+					}
+					else
+					{
+						DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => { DialogsManager.HideAllDialogs(); }));
+					}
+				}
+				else {
+					ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
+				}
 			}
 			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{

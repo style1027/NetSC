@@ -51,7 +51,10 @@ namespace Game
 		{
 			if (GameWidget.PlayerData.ComponentPlayer != null && GameWidget.PlayerData.IsReadyForPlaying && !GameWidget.PlayerData.ComponentPlayer.ComponentInput.IsControlledByVr)
 			{
-				DrawToScreen(dc);
+				if (CommonLib.MType == 0) DrawToScreen(dc);
+				else {
+					if (GameWidget.PlayerData.IsMainPlayer) DrawToScreen(dc);
+				}
 			}
 		}
 

@@ -1,6 +1,7 @@
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
+using Game.NetWork;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -86,8 +87,9 @@ namespace Game
 			50
 		};
 
-		public override int[] HandledBlocks => new int[4]
+		public override int[] HandledBlocks => new int[5]
 		{
+			23,
 			97,
 			98,
 			210,
@@ -97,8 +99,26 @@ namespace Game
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public int[] DrawOrders => m_drawOrders;
-
-		public SignData GetSignData(Point3 point)
+        public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
+        {
+			//任意人都可圈地
+			if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer) {
+				TerrainChunk terrainChunk = ProjectNet.subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(ray.Position.X), Terrain.ToCell(ray.Position.Z));
+				if (!SubsystemTerrain.DisableChunks.Contains(terrainChunk.Coords))
+				{
+					SubsystemTerrain.DisableChunks.Add(terrainChunk.Coords);
+					CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(terrainChunk.Coords,false),CommonLib.PackageFlag.SetOwnChunk);
+					componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("圈地成功", Color.Red, false, true);
+				}
+				else {
+					CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(terrainChunk.Coords, true), CommonLib.PackageFlag.SetOwnChunk);
+					SubsystemTerrain.DisableChunks.Remove(terrainChunk.Coords);
+					componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("取消圈地成功", Color.Red, false, true);
+				}
+			}
+            return base.OnUse(ray, componentMiner);
+        }
+        public SignData GetSignData(Point3 point)
 		{
 			if (m_textsByPoint.TryGetValue(point, out TextData value))
 			{
@@ -336,36 +356,6 @@ namespace Game
 			}
 			textData.UsedTextureHeight = num2;
 			textData.UsedTextureWidth = num;
-
-
-
-			/*
-			float num3 = 4f;
-			float num4;
-			float num5;
-			if (num / num2 < num3)//宽不是高的4倍
-			{
-				num4 = num2 * num3;//让宽变为高的4倍
-				num5 = num2;//高度
-			}
-			else
-			{
-				num4 = num;//绘制的宽度
-				num5 = num / num3;//行高
-			}
-			bool flag = !string.IsNullOrEmpty(textData.Url);
-			for (int j = 0; j < list.Count; j++)
-			{
-				Vector2 position = new Vector2(num4 / 2f, (j * 32) + textData.TextureLocation.Value * 32 + (num5 - num2) / 2f);
-				fontBatch.QueueText(list[j], position, 0f, flag ? new Color(0, 0, 64) : list2[j], TextAnchor.HorizontalCenter);
-				if (flag)
-				{
-					flatBatch.QueueLine(new Vector2(position.X - (float)(list[j].Length * 8 / 2), position.Y + 8f), new Vector2(position.X + (float)(list[j].Length * 8 / 2), position.Y + 8f), 0f, new Color(0, 0, 64));
-				}
-			}
-			textData.UsedTextureWidth = num4;
-			textData.UsedTextureHeight = num5;
-			*/
 		}
 
 		public void UpdateRenderTarget()

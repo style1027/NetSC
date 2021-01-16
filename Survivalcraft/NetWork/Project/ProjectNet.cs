@@ -101,7 +101,7 @@ namespace Game.NetWork
 				subsystemBlockBehaviors = FindSubsystem<SubsystemBlockBehaviors>();
 				subsystemParticles = FindSubsystem<SubsystemParticles>();
 				subsystemAnimatedTextures = FindSubsystem<SubsystemAnimatedTextures>();
-				if (!CommonLib.NetWorkClient._connected) Load(dictionary, projectData);
+				if (CommonLib.MType<2) Load(dictionary, projectData);
 				else
 				{
 					spawnDialog.LargeMessage = "获取服务器存档数据";
@@ -447,6 +447,14 @@ namespace Game.NetWork
 						CommonLib.DeSerializeSetOnFire(p.Data);
 						break;
 					}
+				case CommonLib.PackageFlag.SignData:
+					{
+						CommonLib.DeSerializeSignData(p.Data);
+						break;
+					}
+				case CommonLib.PackageFlag.SetOwnChunk: {
+						CommonLib.DeSerializeOwnChunk(p.Data);
+						break; }
 				default: break;
 			}
 		}
@@ -502,12 +510,13 @@ namespace Game.NetWork
 							playerData.SpawnsCount = 1;
 							playerData.PlayerClass = PlayerClass.Male;
 							playerData.PlayerGUID = p.Guid;
-							playerData.PlayerIndex = subsystemPlayers.PlayersData.Count;
 						}
 						else
 						{
 							playerData.NeedResetPosition = false;
 						}
+						//重置playerindex
+						playerData.PlayerIndex = subsystemPlayers.PlayersData.Count;
 						playerData.ResetState();
 						subsystemPlayers.AddPlayerData(playerData);
 						package1.Guid = p.Guid;
@@ -704,6 +713,13 @@ namespace Game.NetWork
 						CommonLib.DeSerializeSetOnFire(p.Data);
 						break;
 					}
+				case CommonLib.PackageFlag.SignData:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						CommonLib.DeSerializeSignData(p.Data);
+						break;
+					}
+
 				default: break;
 			}
 
@@ -719,10 +735,47 @@ namespace Game.NetWork
 			if (projectData.EntityDataList != null)
 			{
 				List<Entity> entities = LoadEntities(projectData.EntityDataList);
-				AddEntities(entities);
+				this.AddEntities(entities);
 			}
-
-
 		}
+		public new List<Entity> LoadEntities(EntityDataList entityDataList)
+		{
+			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
+			List<EntityData> tmpList = new List<EntityData>();
+			Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
+			IdToEntityMap idToEntityMap = new IdToEntityMap(dictionary);
+			foreach (EntityData entitiesDatum in entityDataList.EntitiesData)
+			{
+				if (entitiesDatum.ValuesDictionary.Keys.Contains("Player")&&CommonLib.MType==1) {
+					ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
+					//去掉没有Guid的玩家
+					if (valuePairs.GetValue<string>("PlayerGuid")!=SettingsManager.UserId) {
+						continue;
+					}
+				}
+				try
+				{
+					Entity entity = new Entity(this, entitiesDatum.ValuesDictionary);
+					list.Add(entity);
+					if (entitiesDatum.Id != 0)
+					{
+						dictionary.Add(entitiesDatum.Id, entity);
+					}
+					tmpList.Add(entitiesDatum);
+				}
+				catch (Exception innerException)
+				{
+					throw new Exception($"Error creating entity from template \"{entitiesDatum.ValuesDictionary.DatabaseObject.Name}\".", innerException);
+				}
+			}
+			int num = 0;
+			foreach (EntityData entitiesDatum2 in tmpList)
+			{
+				list[num].publicLoadEntity(entitiesDatum2.ValuesDictionary, idToEntityMap);
+				num++;
+			}
+			return list;
+		}
+
 	}
 }

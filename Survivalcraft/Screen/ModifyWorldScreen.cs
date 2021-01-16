@@ -77,7 +77,7 @@ namespace Game
 			}
 			m_currentWorldSettingsData.Clear();
 			m_worldSettings.Save(m_currentWorldSettingsData, liveModifiableParametersOnly: true);
-			bool flag = !CompareValueDictionaries(m_originalWorldSettingsData, m_currentWorldSettingsData);
+			bool flag  = !CompareValueDictionaries(m_originalWorldSettingsData, m_currentWorldSettingsData);
 			bool flag2 = WorldsManager.ValidateWorldName(m_worldSettings.Name);
 			m_nameTextBox.Text = m_worldSettings.Name;
 			m_seedLabel.Text = m_worldSettings.Seed;

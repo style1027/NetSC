@@ -130,8 +130,14 @@ namespace Game
 			}
 			return false;
 		}
-
-		public override void Update()
+        public override void MeasureOverride(Vector2 parentAvailableSize)
+        {
+			if (CommonLib.MType > 0) {
+				IsVisible = PlayerData.IsMainPlayer;
+			}
+            base.MeasureOverride(parentAvailableSize);
+        }
+        public override void Update()
 		{
 			if (bitmapButtonWidget.IsClicked) {
 				messageWidget.IsVisible = !messageWidget.IsVisible;

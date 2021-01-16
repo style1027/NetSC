@@ -169,8 +169,12 @@ namespace Game
 			else
 			{
 				m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 1f);
-				BlockDebrisParticleSystem particleSystem = block.CreateDebrisParticleSystem(m_subsystemTerrain, raycastResult.HitPoint(0.1f), cellValue, 0.35f);
-				base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
+				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))
+				{
+					BlockDebrisParticleSystem particleSystem = block.CreateDebrisParticleSystem(m_subsystemTerrain, raycastResult.HitPoint(0.1f), cellValue, 0.35f);
+					SubsystemParticles subsystemParticles = Project.FindSubsystem<SubsystemParticles>();
+					subsystemParticles.AddParticleSystem(particleSystem);
+				}
 			}
 		}
 		public bool Dig(TerrainRaycastResult raycastResult)

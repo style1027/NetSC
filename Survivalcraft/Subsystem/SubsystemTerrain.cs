@@ -9,7 +9,10 @@ namespace Game
 {
 	public class SubsystemTerrain : Subsystem, IDrawable, IUpdateable
 	{
+
 		public static bool TerrainRenderingEnabled = true;
+
+		public static List<Point2> DisableChunks = new List<Point2>();
 
 		public Dictionary<Point3, bool> m_modifiedCells = new Dictionary<Point3, bool>();
 
@@ -278,6 +281,8 @@ namespace Game
 			{
 				return;
 			}
+			TerrainChunk terrainChunk = Terrain.GetChunkAtCell(x, z);
+			if (DisableChunks.Contains(terrainChunk.Coords)) return;
 			int cellValueFast = Terrain.GetCellValueFast(x, y, z);
 			value = Terrain.ReplaceLight(value, 0);
 			cellValueFast = Terrain.ReplaceLight(cellValueFast, 0);
@@ -323,6 +328,12 @@ namespace Game
 
 		public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)
 		{
+			if (!Terrain.IsCellValid(x, y, z))
+			{
+				return;
+			}
+			TerrainChunk terrainChunk = Terrain.GetChunkAtCell(x, z);
+			if (DisableChunks.Contains(terrainChunk.Coords)) return;
 			int cellValue = Terrain.GetCellValue(x, y, z);
 			int num = Terrain.ExtractContents(cellValue);
 			Block block = BlocksManager.Blocks[num];

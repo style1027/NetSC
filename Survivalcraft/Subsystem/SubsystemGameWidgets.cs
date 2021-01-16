@@ -10,7 +10,6 @@ namespace Game
 {
 	public class SubsystemGameWidgets : Subsystem, IUpdateable
 	{
-		public const int MaxGameWidgets = 4;
 
 		public SubsystemPlayers m_subsystemPlayers;
 
