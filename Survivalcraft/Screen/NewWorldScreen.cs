@@ -29,7 +29,7 @@ namespace Game
 		public Random m_random = new Random();
 
 		public WorldSettings m_worldSettings;
-		public CheckboxWidget checkboxWidget = new CheckboxWidget() { Text="创建服务器",HorizontalAlignment=WidgetAlignment.Center,VerticalAlignment=WidgetAlignment.Center,Color=Engine.Color.Red};
+		public CheckboxWidget checkboxWidget = new CheckboxWidget() { Name="CreateServer",Text="创建服务器",HorizontalAlignment=WidgetAlignment.Center,VerticalAlignment=WidgetAlignment.Center,Color=Engine.Color.Red};
 		public NewWorldScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/NewWorldScreen");
