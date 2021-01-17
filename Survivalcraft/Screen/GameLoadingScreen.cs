@@ -81,7 +81,7 @@ namespace Game
 						}
 					}
 					else if (p.MatchFlag(CommonLib.PackageFlag.GetBlockTexture)) {
-
+						CommonLib.DeSerializeTexture2D(p.Data);
 						GameManager.LoadNetProject(ProjectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
 						ScreensManager.SwitchScreen("Game");
 					}

@@ -4,7 +4,7 @@ using Engine.Media;
 using System;
 using System.Collections.Generic;
 using System.IO;
-
+using Game.NetWork;
 namespace Game
 {
 	public static class BlocksTexturesManager
@@ -69,6 +69,7 @@ namespace Game
 
 		public static Texture2D LoadTexture(string name)
 		{
+			if (CommonLib.MType == 2&&CommonLib.BlockTexture!=null) { return CommonLib.BlockTexture; }
 			Texture2D texture2D = null;
 			if (!IsBuiltIn(name))
 			{

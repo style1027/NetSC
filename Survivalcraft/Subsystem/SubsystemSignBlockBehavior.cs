@@ -102,7 +102,7 @@ namespace Game
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
         {
 			//任意人都可圈地
-			if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer) {
+			if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer&&CommonLib.MType==1) {
 				TerrainChunk terrainChunk = ProjectNet.subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(ray.Position.X), Terrain.ToCell(ray.Position.Z));
 				if (!SubsystemTerrain.DisableChunks.Contains(terrainChunk.Coords))
 				{

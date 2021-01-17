@@ -40,7 +40,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 		public static List<IInventory> inventories = new List<IInventory>();
-		public static string Server_Version = "101";
+		public static string Server_Version = "102";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -452,9 +452,11 @@ namespace Game.NetWork
 						CommonLib.DeSerializeSignData(p.Data);
 						break;
 					}
-				case CommonLib.PackageFlag.SetOwnChunk: {
+				case CommonLib.PackageFlag.SetOwnChunk:
+					{
 						CommonLib.DeSerializeOwnChunk(p.Data);
-						break; }
+						break;
+					}
 				default: break;
 			}
 		}
@@ -719,7 +721,6 @@ namespace Game.NetWork
 						CommonLib.DeSerializeSignData(p.Data);
 						break;
 					}
-
 				default: break;
 			}
 

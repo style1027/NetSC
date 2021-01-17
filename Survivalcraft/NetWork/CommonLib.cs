@@ -1337,7 +1337,7 @@ namespace Game.NetWork
             bool hasText = binaryReader.ReadBoolean();
             if (hasText) {
                 MemoryStream memoryStream1 = new MemoryStream(binaryReader.ReadBytes((int)binaryReader.ReadInt64()));
-                BlockTexture = Texture2D.Load(memoryStream1);            
+                BlockTexture = Texture2D.Load(memoryStream1);
             }
         }
         public static void WriteColor(BinaryWriter binaryWriter,Color color) {
