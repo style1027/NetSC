@@ -54,13 +54,13 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Engine\Engine.csproj">
+      <Project>{1bd2f152-ab0e-4351-bcf7-9acc22d66032}</Project>
+      <Name>Engine</Name>
+    </ProjectReference>
     <ProjectReference Include="..\EntitySystem\EntitySystem.csproj">
       <Project>{4cc1004a-3b04-4129-8ffa-b2fefef6644c}</Project>
       <Name>EntitySystem</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\LinuxEngine\LinuxEngine.csproj">
-      <Project>{df2f05c8-ca05-4639-b044-780c7897d2d6}</Project>
-      <Name>LinuxEngine</Name>
     </ProjectReference>
     <ProjectReference Include="..\Survivalcraft\Survivalcraft.csproj">
       <Project>{8df9dbbc-f471-406e-a247-b07935723e07}</Project>

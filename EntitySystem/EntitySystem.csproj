@@ -61,9 +61,9 @@
     <Compile Include="XmlUtilities\XmlUtils.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\LinuxEngine\LinuxEngine.csproj">
-      <Project>{df2f05c8-ca05-4639-b044-780c7897d2d6}</Project>
-      <Name>LinuxEngine</Name>
+    <ProjectReference Include="..\Engine\Engine.csproj">
+      <Project>{1bd2f152-ab0e-4351-bcf7-9acc22d66032}</Project>
+      <Name>Engine</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

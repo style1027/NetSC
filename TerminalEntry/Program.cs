@@ -6,7 +6,6 @@ using System.Reflection;
 
 using Game;
 using Engine;
-using Engine.Graphics;
 
 namespace TerminalEntry
 {
@@ -16,12 +15,6 @@ namespace TerminalEntry
 
         static void Main(string[] args)
         {
-            Console.WriteLine(string.Join(", ", typeof(Shader).GetTypeInfo().Assembly.GetManifestResourceNames()));
-            var s = typeof(Shader).GetTypeInfo().Assembly.GetManifestResourceStream("Engine.Resources.Embedded.Lit.vsh");
-            if (s == null)
-            {
-                throw new Exception("not found");
-            }
             Window.Frame += ReadLineAsync;
             Window.Frame += Initialize;
             Game.Program.Main();
@@ -111,7 +104,7 @@ namespace TerminalEntry
                         var widget = FindContainerInFocus().Children.Find<Widget>(args[0], false);
                         if (widget == null)
                         {
-                            Console.WriteLine("cannot find button with name: " + args[0]);
+                            Console.WriteLine("cannot find list with name: " + args[0]);
                         }
                         if (widget is ListPanelWidget)
                         {
@@ -133,9 +126,26 @@ namespace TerminalEntry
                         Console.WriteLine("failed");
                     }
                     break;
+                case "text":
+                    args = new string[2];
+                    if (cmd.ReadArgs(args))
+                    {
+                        var widget = FindContainerInFocus().Children.Find<Widget>(args[0], false);
+                        if (widget == null)
+                        {
+                            Console.WriteLine("cannot find text box with name: " + args[0]);
+                        }
+                        if (widget is TextBoxWidget)
+                        {
+                            (widget as TextBoxWidget).Text = args[1];
+                            return;
+                        }
+                        Console.WriteLine("failed");
+                    }
+                    break;
                 case "back":
-                    ScreensManager.RootWidget.Input.Back = true;
-                    ScreensManager.RootWidget.Update();
+                    FindContainerInFocus().Input.Back = true;
+                    FindContainerInFocus().Update();
                     Console.WriteLine("success");
                     break;
                 case "pws":
@@ -228,11 +238,19 @@ namespace TerminalEntry
                 }
                 else if (b is CheckboxWidget)
                 {
-                    Console.WriteLine("{0} ({1}) : Checkbox", b.Name, FindAllText(b));
+                    Console.Write("{0} ({1}) : Checkbox", b.Name, FindAllText(b));
+                    if ((b as CheckboxWidget).IsChecked)
+                    {
+                        Console.WriteLine(" (Selected)");
+                    }
+                    else
+                    {
+                        Console.WriteLine();
+                    }
                 }
                 else if (b is ListPanelWidget)
                 {
-                    Console.WriteLine("{0} ({1}) : ListPanel", b.Name, b.GetType().Name);
+                    Console.WriteLine("{0} : ListPanel", b.Name);
                     var list = b as ListPanelWidget;
                     foreach (var c in list.m_widgetsByIndex)
                     {
@@ -247,6 +265,10 @@ namespace TerminalEntry
                         }
                     }
                 }
+                else if (b is TextBoxWidget)
+                {
+                    Console.WriteLine("{0} ({1}) : TextBox", b.Name, (b as TextBoxWidget).Text);
+                }
             }
         }
 
@@ -258,15 +280,21 @@ namespace TerminalEntry
 
         private static IEnumerable<Widget> AllChildern(WidgetsList widgets)
         {
+            int num = 0;
             foreach (var w in widgets)
             {
-                if (w.Name != null)
-                    yield return w;
+                num++;
+                if (w.Name == null)
+                    w.Name = w.ParentWidget.Name == null ? "" : w.ParentWidget.Name + num;
+                yield return w;
                 var container = w as ContainerWidget;
                 if (container != null)
                 {
                     foreach (var w2 in container.AllChildren)
                     {
+                        num++;
+                        if (w2.Name == null)
+                            w2.Name = w2.ParentWidget.Name == null ? "" : w2.ParentWidget.Name + num;
                         yield return w2;
                     }
                 }
