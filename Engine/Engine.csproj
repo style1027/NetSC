@@ -422,7 +422,7 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Engine\Resources.Embedded.DebugFont.dat" />
+    <Content Include="Engine\Resources.Embedded.DebugFont.dat" />
     <EmbeddedResource Include="Resources\Embedded\DebugFont.dat" />
   </ItemGroup>
   <ItemGroup>

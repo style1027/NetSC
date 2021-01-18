@@ -6,6 +6,7 @@ using System.Reflection;
 
 using Game;
 using Engine;
+using Engine.Graphics;
 
 namespace TerminalEntry
 {
@@ -15,6 +16,12 @@ namespace TerminalEntry
 
         static void Main(string[] args)
         {
+            Console.WriteLine(string.Join(", ", typeof(Shader).GetTypeInfo().Assembly.GetManifestResourceNames()));
+            var s = typeof(Shader).GetTypeInfo().Assembly.GetManifestResourceStream("Engine.Resources.Embedded.Lit.vsh");
+            if (s == null)
+            {
+                throw new Exception("not found");
+            }
             Window.Frame += ReadLineAsync;
             Window.Frame += Initialize;
             Game.Program.Main();
@@ -71,7 +78,7 @@ namespace TerminalEntry
                     args = new string[1];
                     if (cmd.ReadArgs(args))
                     {
-                        var widget = ScreensManager.CurrentScreen.Children.Find<Widget>(args[0], false);
+                        var widget = FindContainerInFocus().Children.Find<Widget>(args[0], false);
                         if (widget == null)
                         {
                             Console.WriteLine("cannot find button with name: " + args[0]);
@@ -92,14 +99,7 @@ namespace TerminalEntry
                                 Console.WriteLine("failed");
                             }
 
-                            if (FindDialog(out d))
-                            {
-                                d.Update();
-                            }
-                            else
-                            {
-                                ScreensManager.CurrentScreen.Update();
-                            }
+                            FindContainerInFocus().Update();
                             Console.WriteLine("success");
                         }
                     }
@@ -108,7 +108,7 @@ namespace TerminalEntry
                     args = new string[1];
                     if (cmd.ReadArgs(args))
                     {
-                        var widget = ScreensManager.CurrentScreen.Children.Find<Widget>(args[0], false);
+                        var widget = FindContainerInFocus().Children.Find<Widget>(args[0], false);
                         if (widget == null)
                         {
                             Console.WriteLine("cannot find button with name: " + args[0]);
@@ -125,7 +125,7 @@ namespace TerminalEntry
                                 }
                                 list.SelectedIndex = num;
 
-                                ScreensManager.CurrentScreen.Update();
+                                FindContainerInFocus().Update();
                                 Console.WriteLine("success");
                                 return;
                             }
@@ -144,13 +144,12 @@ namespace TerminalEntry
                 case "ls":
                     if (FindDialog(out d))
                     {
-                        Console.WriteLine("Dialog ({0})", d.GetType());
                         Console.WriteLine(FindAllText(d));
                         ListInteractive(d.Children);
                     }
                     else
                     {
-                        ListInteractive(ScreensManager.CurrentScreen.Children);
+                        ListInteractive(FindContainerInFocus().Children);
                     }
                     break;
                 case "yes":
@@ -179,10 +178,26 @@ namespace TerminalEntry
                         Console.WriteLine("failed");
                     }
                     break;
+                case "stop":
+                    Window.Close();
+                    break;
                 default:
                     Console.WriteLine("unknown command: " + cmd.Name);
                     break;
             }
+        }
+
+        private static ContainerWidget FindContainerInFocus()
+        {
+            if (FindDialog(out Dialog d))
+            {
+                return d;
+            }
+            if (ScreensManager.CurrentScreen != null)
+            {
+                return ScreensManager.CurrentScreen;
+            }
+            return ScreensManager.RootWidget;
         }
 
         private static bool SetButtonClicked(Widget widget, bool clicked)
