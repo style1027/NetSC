@@ -242,13 +242,20 @@ namespace Engine
 			Console.WriteLine("Initialized");
 			while (true)
             {
-				DispatchUpdateFrame();
+				_watchUpdate.Restart();
+				RenderFrameHandler(null, null);
 				if (m_closing)
                 {
 					ClosedHandler(null, null);
 					break;
+				}
+				var elapsed = _watchUpdate.Elapsed.TotalSeconds;
+				var updatePeriod = UpdateFrequency == 0 ? 0 : 1 / UpdateFrequency;
+				if (elapsed < updatePeriod)
+                {
+					System.Threading.Thread.Sleep((int)((updatePeriod - elapsed) * 1000));
                 }
-            }
+			}
 		}
 
 		public static void Close()
