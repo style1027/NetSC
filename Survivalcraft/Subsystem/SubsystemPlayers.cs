@@ -102,7 +102,6 @@ namespace Game
 
 		public void Update(float dt)
 		{
-
 			if (m_playersData.Count == 0)
 			{
 				ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, base.Project);

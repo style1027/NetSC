@@ -1,6 +1,6 @@
 using Engine;
 using TemplatesDatabase;
-
+using Game.NetWork;
 namespace Game
 {
 	public class SubsystemHammerBlockBehavior : SubsystemBlockBehavior
@@ -14,7 +14,10 @@ namespace Game
 			TerrainRaycastResult? terrainRaycastResult = componentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Digging);
 			if (terrainRaycastResult.HasValue)
 			{
-				m_subsystemFurnitureBlockBehavior.ScanDesign(terrainRaycastResult.Value.CellFace, ray.Direction, componentMiner);
+				if (CommonLib.MType == 0 || componentMiner.ComponentPlayer.PlayerData.IsMainPlayer)
+				{
+					m_subsystemFurnitureBlockBehavior.ScanDesign(terrainRaycastResult.Value.CellFace, ray.Direction, componentMiner);
+				}
 				return true;
 			}
 			return false;

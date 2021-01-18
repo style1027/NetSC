@@ -110,18 +110,6 @@ namespace Game
 					SpawnRandomCreature();
 				}
 			}
-
-			for (int i=0;i< m_creatures.Keys.Count;i++) {
-				ComponentCreature componentCreature = m_creatures.ElementAt(i).Key;
-				if (CommonLib.NetWorkServer.isServer && !componentCreature.ComponentBody.IsPlayer)
-				{
-					Package package = new Package(CommonLib.PackageFlag.ComponentBody);
-					package.SendGuid = false;
-					package.Data = CommonLib.SerializeComponentbody(componentCreature);
-					CommonLib.NetWorkServer.SendPackage(package, true);
-				}
-
-			}
 		}
 		public ComponentCreature FindBodyByCreatureID(int id)
 		{

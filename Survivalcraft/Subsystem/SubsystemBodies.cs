@@ -127,9 +127,14 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			List<ComponentBody> tmp = new List<ComponentBody>();
 			foreach (ComponentBody body in Bodies)
 			{
 				UpdateBody(body);
+				if (!body.IsPlayer || body.ChildBodies.Count > 0) tmp.Add(body);
+			}
+			if (CommonLib.MType == 1) {
+				CommonLib.SendOpratePackage(CommonLib.SerializeComponentbody(tmp.ToArray()), CommonLib.PackageFlag.ComponentBody, false);
 			}
 		}
 
@@ -157,7 +162,7 @@ namespace Game
 
 		public void UpdateBody(ComponentBody componentBody)
 		{
-			Vector3 position = componentBody.Position;
+			 Vector3 position = componentBody.Position;
 			Point2 point = new Point2((int)MathUtils.Floor(position.X / 8f), (int)MathUtils.Floor(position.Z / 8f));
 			Point2 point2 = m_areaByComponentBody[componentBody];
 			if (point != point2)

@@ -2,7 +2,7 @@ using Engine;
 using GameEntitySystem;
 using System.Linq;
 using TemplatesDatabase;
-
+using Game.NetWork;
 namespace Game
 {
 	public class ComponentRider : Component, IUpdateable
@@ -73,6 +73,7 @@ namespace Game
 		{
 			if (!m_isAnimating && Mount == null)
 			{
+				CommonLib.SendOpratePackage(CommonLib.SerializeComponentMount(ComponentCreature.ComponentBody.CreatetureID,componentMount.ComponentBody.CreatetureID,true),CommonLib.PackageFlag.ComponentMount);
 				m_isAnimating = true;
 				m_animationTime = 0f;
 				m_isDismounting = false;
@@ -89,6 +90,7 @@ namespace Game
 		{
 			if (!m_isAnimating && Mount != null)
 			{
+				CommonLib.SendOpratePackage(CommonLib.SerializeComponentMount(ComponentCreature.ComponentBody.CreatetureID, 0, false),CommonLib.PackageFlag.ComponentMount);
 				float x = 0f;
 				if (Mount.DismountOffset.X > 0f)
 				{

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using TemplatesDatabase;
 using Game.NetWork;
 using System.IO;
+using Engine.Graphics;
 namespace Game
 {
 	public class SubsystemTerrain : Subsystem, IDrawable, IUpdateable
@@ -12,7 +13,7 @@ namespace Game
 
 		public static bool TerrainRenderingEnabled = true;
 
-		public static List<Point2> DisableChunks = new List<Point2>();
+		public static List<TerrainChunk> DisableChunks = new List<TerrainChunk>();
 
 		public Dictionary<Point3, bool> m_modifiedCells = new Dictionary<Point3, bool>();
 
@@ -38,6 +39,8 @@ namespace Game
 		public SubsystemBlockBehaviors m_subsystemBlockBehaviors;
 
 		public List<BlockDropValue> m_dropValues = new List<BlockDropValue>();
+
+		public PrimitivesRenderer3D primitivesRenderer = new PrimitivesRenderer3D();
 
 		public static int[] m_drawOrders = new int[2]
 		{
@@ -282,7 +285,7 @@ namespace Game
 				return;
 			}
 			TerrainChunk terrainChunk = Terrain.GetChunkAtCell(x, z);
-			if (DisableChunks.Contains(terrainChunk.Coords)) return;
+			if (DisableChunks.Contains(terrainChunk)) return;
 			int cellValueFast = Terrain.GetCellValueFast(x, y, z);
 			value = Terrain.ReplaceLight(value, 0);
 			cellValueFast = Terrain.ReplaceLight(cellValueFast, 0);
@@ -333,7 +336,7 @@ namespace Game
 				return;
 			}
 			TerrainChunk terrainChunk = Terrain.GetChunkAtCell(x, z);
-			if (DisableChunks.Contains(terrainChunk.Coords)) return;
+			if (DisableChunks.Contains(terrainChunk)) return;
 			int cellValue = Terrain.GetCellValue(x, y, z);
 			int num = Terrain.ExtractContents(cellValue);
 			Block block = BlocksManager.Blocks[num];
@@ -386,6 +389,12 @@ namespace Game
 					TerrainRenderer.DrawTransparent(camera);
 				}
 			}
+			FlatBatch3D flatBatch3D = primitivesRenderer.FlatBatch();
+			for (int i=0;i<DisableChunks.Count;i++) {
+				TerrainChunk chunk = DisableChunks[i];
+				flatBatch3D.QueueBoundingBox(new BoundingBox(new Vector3(chunk.Origin.X,0, chunk.Origin.Y), new Vector3(chunk.Origin.X +16, 256, chunk.Origin.Y + 16)),Color.Green);			
+			}
+			primitivesRenderer.Flush(camera.ViewProjectionMatrix);
 		}
 
 		public void Update(float dt)
