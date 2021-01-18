@@ -63,6 +63,7 @@ namespace TerminalEntry
             Command cmd = new Command(line);
             if (cmd.Name == null) return;
 
+            Dialog d;
             string[] args;
             switch (cmd.Name)
             {
@@ -77,54 +78,167 @@ namespace TerminalEntry
                         }
                         else
                         {
-                            if (widget is BevelledButtonWidget)
+                            if (SetButtonClicked(widget, true))
                             {
-                                var button = widget as BevelledButtonWidget;
-                                button.m_clickableWidget.IsClicked = true;
-                            } 
-                            else if (widget is BitmapButtonWidget)
-                            {
-                                var button = widget as BitmapButtonWidget;
-                                button.m_clickableWidget.IsClicked = true;
                             }
                             else if (widget is CheckboxWidget)
                             {
                                 var checkbox = widget as CheckboxWidget;
                                 checkbox.m_clickableWidget.IsClicked = true;
+                                checkbox.Update();
                             }
                             else
                             {
                                 Console.WriteLine("failed");
                             }
 
+                            if (FindDialog(out d))
+                            {
+                                d.Update();
+                            }
+                            else
+                            {
+                                ScreensManager.CurrentScreen.Update();
+                            }
                             Console.WriteLine("success");
-                            ScreensManager.CurrentScreen.Update();
                         }
                     }
                     break;
-                case "press":
+                case "select":
                     args = new string[1];
                     if (cmd.ReadArgs(args))
                     {
+                        var widget = ScreensManager.CurrentScreen.Children.Find<Widget>(args[0], false);
+                        if (widget == null)
+                        {
+                            Console.WriteLine("cannot find button with name: " + args[0]);
+                        }
+                        if (widget is ListPanelWidget)
+                        {
+                            var list = widget as ListPanelWidget;
+                            int num;
+                            if (cmd.ReadArg(out num))
+                            {
+                                if (num >= 0 && num < list.m_items.Count)
+                                {
+                                    FireEvent(list, "ItemClicked", list.Items[num]);
+                                }
+                                list.SelectedIndex = num;
 
+                                ScreensManager.CurrentScreen.Update();
+                                Console.WriteLine("success");
+                                return;
+                            }
+                        }
+                        Console.WriteLine("failed");
                     }
+                    break;
+                case "back":
+                    ScreensManager.RootWidget.Input.Back = true;
+                    ScreensManager.RootWidget.Update();
+                    Console.WriteLine("success");
                     break;
                 case "pws":
                     Console.WriteLine(ScreensManager.GetScreenName(ScreensManager.CurrentScreen));
                     break;
                 case "ls":
-                    foreach (var b in AllChildern(ScreensManager.CurrentScreen.Children))
+                    if (FindDialog(out d))
                     {
-                        if (b is ButtonWidget || b is CheckboxWidget)
+                        Console.WriteLine("Dialog ({0})", d.GetType());
+                        Console.WriteLine(FindAllText(d));
+                        ListInteractive(d.Children);
+                    }
+                    else
+                    {
+                        ListInteractive(ScreensManager.CurrentScreen.Children);
+                    }
+                    break;
+                case "yes":
+                    if (FindDialog(out d))
+                    {
+                        var alert = d as AlertDialog;
+                        if (alert != null)
                         {
-                            Console.WriteLine(b.Name);
+                            SetButtonClicked(alert.m_button1Widget, true);
+                            alert.Update();
+                            Console.WriteLine("success");
                         }
+                        Console.WriteLine("failed");
+                    }
+                    break;
+                case "no":
+                    if (FindDialog(out d))
+                    {
+                        var alert = d as AlertDialog;
+                        if (alert != null)
+                        {
+                            SetButtonClicked(alert.m_button2Widget, true);
+                            alert.Update();
+                            Console.WriteLine("success");
+                        }
+                        Console.WriteLine("failed");
                     }
                     break;
                 default:
                     Console.WriteLine("unknown command: " + cmd.Name);
                     break;
             }
+        }
+
+        private static bool SetButtonClicked(Widget widget, bool clicked)
+        {
+            if (widget is BevelledButtonWidget)
+            {
+                var button = widget as BevelledButtonWidget;
+                button.m_clickableWidget.IsClicked = clicked;
+                return true;
+            }
+            else if (widget is BitmapButtonWidget)
+            {
+                var button = widget as BitmapButtonWidget;
+                button.m_clickableWidget.IsClicked = clicked;
+                return true;
+            }
+            return false;
+        }
+
+        private static void ListInteractive(WidgetsList children)
+        {
+            foreach (var b in AllChildern(children))
+            {
+                if (!b.IsEnabled || !b.IsVisible) continue;
+                if (b is ButtonWidget)
+                {
+                    Console.WriteLine("{0} ({1}) : Button", b.Name, FindAllText(b));
+                }
+                else if (b is CheckboxWidget)
+                {
+                    Console.WriteLine("{0} ({1}) : Checkbox", b.Name, FindAllText(b));
+                }
+                else if (b is ListPanelWidget)
+                {
+                    Console.WriteLine("{0} ({1}) : ListPanel", b.Name, b.GetType().Name);
+                    var list = b as ListPanelWidget;
+                    foreach (var c in list.m_widgetsByIndex)
+                    {
+                        Console.WriteLine("{0}:\n{1}", c.Key, FindAllText(c.Value));
+                        if (list.SelectedIndex == c.Key)
+                        {
+                            Console.WriteLine(" (Selected)");
+                        }
+                        else
+                        {
+                            Console.WriteLine();
+                        }
+                    }
+                }
+            }
+        }
+
+        private static bool FindDialog(out Dialog dialog)
+        {
+            dialog = DialogsManager.Dialogs.LastOrDefault();
+            return dialog != null;
         }
 
         private static IEnumerable<Widget> AllChildern(WidgetsList widgets)
@@ -136,11 +250,49 @@ namespace TerminalEntry
                 var container = w as ContainerWidget;
                 if (container != null)
                 {
-                    foreach (var w2 in AllChildern(container.Children))
+                    foreach (var w2 in container.AllChildren)
                     {
                         yield return w2;
                     }
                 }
+            }
+        }
+
+        private static string FindAllText(Widget w)
+        {
+            if (w is LabelWidget)
+            {
+                return (w as LabelWidget).Text;
+            }
+            bool flag = false;
+            string res = "";
+            if (w is ContainerWidget)
+            {
+                foreach (var w2 in (w as ContainerWidget).AllChildren)
+                {
+                    if (w2 is LabelWidget)
+                    {
+                        if (flag) res += '\n';
+                        res += (w2 as LabelWidget).Text;
+                        flag = true;
+                    }
+                }
+            }
+            return res;
+        }
+
+        public static void FireEvent(object obj, string eventName, params object[] eventParams)
+        {
+            MulticastDelegate eventDelagate =
+                  (MulticastDelegate)obj.GetType().GetField(eventName,
+                   BindingFlags.Instance | BindingFlags.Public |
+                   BindingFlags.NonPublic).GetValue(obj);
+
+            Delegate[] delegates = eventDelagate.GetInvocationList();
+
+            foreach (Delegate dlg in delegates)
+            {
+                dlg.Method.Invoke(dlg.Target, eventParams);
             }
         }
 
@@ -157,6 +309,24 @@ namespace TerminalEntry
                 string name = null;
                 ReadArg(ref name);
                 Name = name;
+            }
+
+            public bool ReadArg(out int res)
+            {
+                string str = null;
+                if (ReadArg(ref str))
+                {
+                    try
+                    {
+                        res = int.Parse(str);
+                        return true;
+                    }
+                    catch
+                    {
+                    }
+                }
+                res = 0;
+                return false;
             }
 
             public bool ReadArg(ref string res)
