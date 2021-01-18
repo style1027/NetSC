@@ -323,7 +323,7 @@ namespace TerminalEntry
                 args = str.Split(new char[] { ' ', '\t', '\r' }, StringSplitOptions.RemoveEmptyEntries);
                 string name = null;
                 ReadArg(ref name);
-                Name = name;
+                Name = name.Trim();
             }
 
             public bool ReadArg(out int res)
@@ -348,7 +348,7 @@ namespace TerminalEntry
             {
                 if (currentIndex < args.Length)
                 {
-                    res = args[currentIndex];
+                    res = args[currentIndex].Trim();
                     currentIndex++;
                     return true;
                 }
