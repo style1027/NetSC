@@ -351,7 +351,14 @@ namespace TerminalEntry
                 args = str.Split(new char[] { ' ', '\t', '\r' }, StringSplitOptions.RemoveEmptyEntries);
                 string name = null;
                 ReadArg(ref name);
-                Name = name.Trim();
+                if (name == null)
+                {
+                    Name = null;
+                }
+                else
+                {
+                    Name = name.Trim();
+                }
             }
 
             public bool ReadArg(out int res)
