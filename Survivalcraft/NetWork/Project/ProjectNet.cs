@@ -40,7 +40,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 		public static List<IInventory> inventories = new List<IInventory>();
-		public static string Server_Version = "102";
+		public static string Server_Version = "106";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{

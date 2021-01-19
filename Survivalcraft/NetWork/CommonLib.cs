@@ -44,9 +44,15 @@ namespace Game.NetWork
         }
 
         public static string GetInnerIp() {
-            var ipHost = Dns.Resolve(Dns.GetHostName());
-            var ipaddress = ipHost.AddressList[0];
-            return ipaddress.ToString();
+            var ipHost = Dns.GetHostAddresses(Dns.GetHostName());
+            foreach (var ip in ipHost)
+            {
+                if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                {
+                    return ip.ToString();
+                }
+            }
+            return ipHost[0].ToString();
         }
 
         public static byte[] Serialize(Package package)
