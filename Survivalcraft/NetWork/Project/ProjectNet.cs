@@ -181,11 +181,10 @@ namespace Game.NetWork
 			{//客户端处理服务器发过来的包
 				while (CommonLib.NetWorkClient.NextPackage(out Package p))
 				{
-					if (CommonLib.MType == 2)
-						DealServerPackage(p);
+					if (CommonLib.MType == 2)DealServerPackage(p);
 					else
 					{
-						CommonLib.NetWorkClient.DisconnectServer(true);
+						CommonLib.NetWorkClient.DisconnectServer();
 					}
 				}
 			}

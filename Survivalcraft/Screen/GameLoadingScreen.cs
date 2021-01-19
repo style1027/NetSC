@@ -69,7 +69,7 @@ namespace Game
 						string msg = CommonLib.DeSerializeString(p.Data);
 						if (msg != "")
 						{
-							DialogsManager.ShowDialog(null, new MessageDialog("连接失败", msg, "确定", null, (a) => { CommonLib.NetWorkClient.DisconnectServer(false); DialogsManager.HideAllDialogs(); ScreensManager.SwitchScreen("NetPlay"); }));
+							DialogsManager.ShowDialog(null, new MessageDialog("连接失败", msg, "确定", null, (a) => { CommonLib.NetWorkClient.DisconnectServer(); DialogsManager.HideAllDialogs(); ScreensManager.SwitchScreen("NetPlay"); }));
 						}
 						else
 						{

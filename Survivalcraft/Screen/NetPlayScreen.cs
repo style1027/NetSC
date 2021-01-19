@@ -116,7 +116,7 @@ namespace Game
 									connect1.name = connect.name;
 									connect1.ReceiveMsg = true;
 									m_worldsListWidget.AddItem(connect1);
-									CommonLib.NetWorkClient.DisconnectServer(false);
+									CommonLib.NetWorkClient.DisconnectServer();
 								}
 							}
 						})).Start();
@@ -170,8 +170,10 @@ namespace Game
 			}
 			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
-				ScreensManager.SwitchScreen("MainMenu");
-				m_worldsListWidget.SelectedItem = null;
+				if (isChecking) DialogsManager.HideAllDialogs(); else {
+					ScreensManager.SwitchScreen("MainMenu");
+					m_worldsListWidget.SelectedItem = null;
+				}
 			}
 		}
 	}
