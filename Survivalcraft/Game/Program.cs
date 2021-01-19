@@ -34,9 +34,9 @@ namespace Game
 		{
 			CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
-			Log.RemoveAllLogSinks();
-			Log.AddLogSink(new GameLogSink());
-			Window.HandleUri += HandleUriHandler;
+            Log.RemoveAllLogSinks();
+            Log.AddLogSink(new GameLogSink());
+            Window.HandleUri += HandleUriHandler;
 			Window.Deactivated += DeactivatedHandler;
 			Window.Frame += FrameHandler;
 			Window.Closed += ModsManager.SaveSettings;
