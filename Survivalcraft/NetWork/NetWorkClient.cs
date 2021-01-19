@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Net;
 using System.Net.Sockets;
 using Engine;
 
@@ -13,28 +13,36 @@ namespace Game.NetWork
         public Client _server;
         public bool _connected;// 连接至服务端        
         public List<Package> _packages = new List<Package>();// 数据包
-        public void ConnectServer(string _ip,int _port)
+
+        /// <summary>
+        /// 连接到服务器
+        /// </summary>
+        /// <param name="ip">服务器的ip地址加端口（例如127.0.0.1:8080）</param>
+        public void ConnectServer(string ip)
         {
             try
             {
-                TcpClient tcpServer = new TcpClient();
-                tcpServer.Connect(_ip, _port);
-                _server = new Client();
-                _server.GUID = SettingsManager.UserId;
-                _server.client = tcpServer;
-                _server._packages = new List<Package>();
-                _server.buffer = new byte[tcpServer.ReceiveBufferSize];
-                _server.pendingData = new List<byte>();
+                if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
+                {
+                    TcpClient tcpServer = new TcpClient();
+                    tcpServer.Connect(uri.Host, uri.IsDefaultPort ? 8080 : uri.Port);
+                    _server = new Client();
+                    _server.GUID = SettingsManager.UserId;
+                    _server.client = tcpServer;
+                    _server._packages = new List<Package>();
+                    _server.buffer = new byte[tcpServer.ReceiveBufferSize];
+                    _server.pendingData = new List<byte>();
 
-                // 异步接收服务端数据
-                tcpServer.GetStream().BeginRead(
-                    _server.buffer,
-                    0,
-                    tcpServer.ReceiveBufferSize,
-                    HandleServerDataReceived,
-                    _server);
+                    // 异步接收服务端数据
+                    tcpServer.GetStream().BeginRead(
+                        _server.buffer,
+                        0,
+                        tcpServer.ReceiveBufferSize,
+                        HandleServerDataReceived,
+                        _server);
 
-                _connected = true;
+                    _connected = true;
+                }
             }
             catch (Exception e)
             {

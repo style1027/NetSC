@@ -429,6 +429,12 @@ namespace Game
 			}
 		}
 
+		public static int ServerPort
+        {
+			get;
+			set;
+        }
+
 		public static event Action<string> SettingChanged;
 
 		public static void Initialize()
@@ -480,6 +486,7 @@ namespace Game
 			GuiSize = GuiSize.Smallest;
 			HorizontalCreativeFlight = true;
 			TerrainMipmapsEnabled = true;
+			ServerPort = 8080;
 			LoadSettings();
 			if (string.IsNullOrEmpty(UserId)) UserId = Guid.NewGuid().ToString().Substring(0,8);
 			VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");

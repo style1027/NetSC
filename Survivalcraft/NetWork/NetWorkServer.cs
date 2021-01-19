@@ -39,7 +39,7 @@ namespace Game.NetWork
         {
             try
             {
-                tcpListener = new TcpListener(IPAddress.Any, 8080);
+                tcpListener = new TcpListener(IPAddress.Any, SettingsManager.ServerPort);
                 tcpListener.Start();
                 tcpListener.BeginAcceptSocket(HandleAccepted, tcpListener);//绑定监听
                 isServer = true;
@@ -61,12 +61,16 @@ namespace Game.NetWork
                 // 清空客户列表
                 lock (_clients)
                 {
+                    List<Client> toRemove = new List<Client>();
                     foreach (Client c in _clients)
                     {
                         c.client.Client.Close();
                         // 清空数据包
                         c._packages.Clear();
-                        RemoveClient(c);
+                        toRemove.Add(c);
+                    }
+                    for (int i=0;i<toRemove.Count;i++) {
+                        RemoveClient(toRemove[i]);
                     }
                     _clients.Clear();
                 }
@@ -177,7 +181,7 @@ namespace Game.NetWork
 
                 }
             }
-            catch (Exception e)
+            catch
             {
                 RemoveClient(client);
             }

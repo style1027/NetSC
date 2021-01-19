@@ -66,7 +66,7 @@ namespace Game
 						DialogsManager.HideAllDialogs();
 
 					}, () => {
-						CommonLib.NetWorkClient.ConnectServer(connect.ip, 8080);
+						CommonLib.NetWorkClient.ConnectServer(connect.ip);
 						if (CommonLib.NetWorkClient._connected)
 						{
 							DialogsManager.HideAllDialogs();
@@ -74,7 +74,7 @@ namespace Game
 						}
 						else
 						{
-							DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", "确定", () => { DialogsManager.HideAllDialogs(); }, () => { DialogsManager.HideAllDialogs(); }));
+							DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, () => { DialogsManager.HideAllDialogs(); }, () => { DialogsManager.HideAllDialogs(); }));
 						}
 					});
 					DialogsManager.ShowDialog(null, alertDialog);
@@ -93,7 +93,7 @@ namespace Game
 						continue;
 					}
 					connect.startTime = Time.RealTime;
-					CommonLib.NetWorkClient.ConnectServer(connect.ip, 8080);
+					CommonLib.NetWorkClient.ConnectServer(connect.ip);
 					if (CommonLib.NetWorkClient._connected)
 					{
 						connect.usedTime = Time.RealTime - connect.startTime;
