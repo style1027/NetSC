@@ -33,7 +33,7 @@ namespace Engine.Audio
 		internal static void Initialize()
 		{
 			string environmentVariable = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process);
-			string fullPath = Path.GetFullPath(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
+			string fullPath = Path.GetFullPath(Path.GetDirectoryName(AppDomain.CurrentDomain.BaseDirectory));
 			string path = Environment.Is64BitProcess ? "x64" : "x86";
 			string str = Path.Combine(fullPath, "OpenAL", path);
 			Environment.SetEnvironmentVariable("PATH", str + ";" + environmentVariable, EnvironmentVariableTarget.Process);
