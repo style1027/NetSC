@@ -1,6 +1,5 @@
 using Engine;
 using System;
-using System.Windows.Forms;
 
 namespace Game
 {
@@ -10,11 +9,10 @@ namespace Game
 		{
 			get
 			{
-				return Clipboard.GetText();
+				return "";
 			}
 			set
 			{
-				Clipboard.SetText(value);
 			}
 		}
 	}

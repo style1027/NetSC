@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Windows.Forms;
 
 namespace Game
 {
@@ -49,22 +48,23 @@ namespace Game
 
         public void Upload(string path, Stream stream, CancellableProgress progress, Action<string> success, Action<Exception> failure)
         {
-            SaveFileDialog saveFileDialog1 = new SaveFileDialog();
-            saveFileDialog1.Filter = "Survivalcraft World|*.scworld";
-            saveFileDialog1.Title = "Save an Survivalcraft World File";
-            saveFileDialog1.ShowDialog();
-            try
-            {
-                using (Stream s = saveFileDialog1.OpenFile())
-                {
-                    stream.CopyTo(s);
-                }
-                success(null);
-            }
-            catch (Exception e)
-            {
-                failure(e);
-            }
+            //SaveFileDialog saveFileDialog1 = new SaveFileDialog();
+            //saveFileDialog1.Filter = "Survivalcraft World|*.scworld";
+            //saveFileDialog1.Title = "Save an Survivalcraft World File";
+            //saveFileDialog1.ShowDialog();
+            //try
+            //{
+            //    using (Stream s = saveFileDialog1.OpenFile())
+            //    {
+            //        stream.CopyTo(s);
+            //    }
+            //    success(null);
+            //}
+            //catch (Exception e)
+            //{
+            //    failure(e);
+            //}
+            failure(new Exception("not supported on server"));
         }
     }
 }
