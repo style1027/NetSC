@@ -142,9 +142,9 @@ namespace Game
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
 				if (!m_componentPlayer.ComponentSleep.IsSleeping)
-				CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer,ProjectNet.subsystemTimeOfDay), CommonLib.PackageFlag.PlayerInput);
+					CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer), CommonLib.PackageFlag.PlayerInput);
 			}
-			else if (!(CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer))
+			else if (CommonLib.MType==0)
 			{
 				UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);

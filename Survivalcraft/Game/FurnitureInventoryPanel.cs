@@ -101,9 +101,10 @@ namespace Game
 			m_creativeInventoryWidget.PageDownButton.IsEnabled = (ComponentFurnitureInventory.PageIndex < m_pagesCount - 1);
 			m_creativeInventoryWidget.PageLabel.Text = ((m_pagesCount > 0) ? $"{ComponentFurnitureInventory.PageIndex + 1}/{m_pagesCount}" : string.Empty);
 			m_moreButton.IsEnabled = (ComponentFurnitureInventory.FurnitureSet != null);
-			if (base.Input.Scroll.HasValue && HitTestGlobal(base.Input.Scroll.Value.XY).IsChildWidgetOf(m_inventoryGrid))
+			if (base.Input.Scroll.HasValue)
 			{
-				ComponentFurnitureInventory.PageIndex -= (int)base.Input.Scroll.Value.Z;
+				Widget widget = HitTestGlobal(base.Input.Scroll.Value.XY);
+				if(widget!=null&&widget.IsChildWidgetOf(m_inventoryGrid)) ComponentFurnitureInventory.PageIndex -= (int)base.Input.Scroll.Value.Z;
 			}
 			if (m_creativeInventoryWidget.PageUpButton.IsClicked)
 			{

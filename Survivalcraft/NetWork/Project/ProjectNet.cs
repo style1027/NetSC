@@ -40,7 +40,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 		public static List<IInventory> inventories = new List<IInventory>();
-		public static string Server_Version = "102";
+		public static string Server_Version = "106";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -227,16 +227,7 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.PlayerInput:
 					{
 						//处理接收到的输入操作
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							if (!componentPlayer.ComponentSleep.IsSleeping)
-							{
-								PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer, subsystemTimeOfDay);
-								componentPlayer.ComponentInput.HandleNetInput(ref playerInput);
-							}
-						}
-
+						CommonLib.DeSerializePlayerInput(p.Data, subsystemTimeOfDay);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerDig:
@@ -457,6 +448,16 @@ namespace Game.NetWork
 						CommonLib.DeSerializeOwnChunk(p.Data);
 						break;
 					}
+				case CommonLib.PackageFlag.FurnitureDesign:
+					{
+						CommonLib.DeSerializeFurnitureDesign(p.Data);
+						break;
+					}
+				case CommonLib.PackageFlag.ComponentMount:
+					{
+						CommonLib.DeSerializeComponentMount(p.Data);
+						break;
+					}
 				default: break;
 			}
 		}
@@ -533,14 +534,7 @@ namespace Game.NetWork
 						CommonLib.NetWorkServer.SendPackage(p, false);
 						//处理接收到的输入操作
 						con.isReady = true;
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							if (!componentPlayer.ComponentSleep.IsSleeping) {
-								PlayerInput playerInput = CommonLib.DeSerializePlayerInput(p.Data, componentPlayer, subsystemTimeOfDay);
-								componentPlayer.ComponentInput.HandleNetInput(ref playerInput);
-							}
-						}
+						CommonLib.DeSerializePlayerInput(p.Data, subsystemTimeOfDay);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerDig:
@@ -719,6 +713,18 @@ namespace Game.NetWork
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
 						CommonLib.DeSerializeSignData(p.Data);
+						break;
+					}
+				case CommonLib.PackageFlag.FurnitureDesign:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						CommonLib.DeSerializeFurnitureDesign(p.Data);
+						break;
+					}
+				case CommonLib.PackageFlag.ComponentMount:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						CommonLib.DeSerializeComponentMount(p.Data);
 						break;
 					}
 				default: break;

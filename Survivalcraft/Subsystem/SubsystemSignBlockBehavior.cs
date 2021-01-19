@@ -101,22 +101,24 @@ namespace Game
 		public int[] DrawOrders => m_drawOrders;
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
         {
-			//任意人都可圈地
-			if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer&&CommonLib.MType==1) {
+			//只有服主可圈地
+			if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer && CommonLib.MType == 1 &&componentMiner.ActiveBlockValue==23)
+			{
 				TerrainChunk terrainChunk = ProjectNet.subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(ray.Position.X), Terrain.ToCell(ray.Position.Z));
-				if (!SubsystemTerrain.DisableChunks.Contains(terrainChunk.Coords))
+				if (!SubsystemTerrain.DisableChunks.Contains(terrainChunk))
 				{
-					SubsystemTerrain.DisableChunks.Add(terrainChunk.Coords);
-					CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(terrainChunk.Coords,false),CommonLib.PackageFlag.SetOwnChunk);
+					SubsystemTerrain.DisableChunks.Add(terrainChunk);
+					CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(terrainChunk.Coords, false), CommonLib.PackageFlag.SetOwnChunk);
 					componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("圈地成功", Color.Red, false, true);
 				}
-				else {
+				else
+				{
 					CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(terrainChunk.Coords, true), CommonLib.PackageFlag.SetOwnChunk);
-					SubsystemTerrain.DisableChunks.Remove(terrainChunk.Coords);
+					SubsystemTerrain.DisableChunks.Remove(terrainChunk);
 					componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("取消圈地成功", Color.Red, false, true);
 				}
 			}
-            return base.OnUse(ray, componentMiner);
+			return base.OnUse(ray, componentMiner);
         }
         public SignData GetSignData(Point3 point)
 		{

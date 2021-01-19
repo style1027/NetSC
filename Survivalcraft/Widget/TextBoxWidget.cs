@@ -180,29 +180,30 @@ namespace Game
 
 		public TextBoxWidget()
 		{
-			base.ClampToBounds = true;
+			ClampToBounds = true;
 			Color = Color.White;
 			TextureLinearFilter = true;
 			Font = ContentManager.Get<BitmapFont>("Fonts/Pericles");
 			FontScale = 1f;
 			Title = string.Empty;
 			Description = string.Empty;
+
 		}
 
 		public override void Update()
 		{
 			if (m_hasFocus)
 			{
-				if (base.Input.LastChar.HasValue && !base.Input.IsKeyDown(Key.Control) && !char.IsControl(base.Input.LastChar.Value))
+				if (Input.LastChar.HasValue && !Input.IsKeyDown(Key.Control) && !char.IsControl(Input.LastChar.Value))
 				{
-					EnterText(new string(base.Input.LastChar.Value, 1));
-					base.Input.Clear();
+					EnterText(new string(Input.LastChar.Value, 1));
+					Input.Clear();
 				}
-				if (base.Input.LastKey.HasValue)
+				if (Input.LastKey.HasValue)
 				{
 					bool flag = false;
-					Key value = base.Input.LastKey.Value;
-					if (value == Key.V && base.Input.IsKeyDown(Key.Control))
+					Key value = Input.LastKey.Value;
+					if (value == Key.V && Input.IsKeyDown(Key.Control))
 					{
 						EnterText(ClipboardManager.ClipboardString);
 						flag = true;
@@ -254,68 +255,68 @@ namespace Game
 					}
 					if (flag)
 					{
-						base.Input.Clear();
+						Input.Clear();
 					}
 				}
 			}
-			if (base.Input.Click.HasValue)
+			if (Input.Click.HasValue)
 			{
-				HasFocus = (HitTestGlobal(base.Input.Click.Value.Start) == this && HitTestGlobal(base.Input.Click.Value.End) == this);
+				HasFocus = (HitTestGlobal(Input.Click.Value.Start) == this && HitTestGlobal(Input.Click.Value.End) == this);
 			}
 		}
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
-			base.IsDrawRequired = true;
+			IsDrawRequired = true;
 			if (m_size.HasValue)
 			{
-				base.DesiredSize = m_size.Value;
+				DesiredSize = m_size.Value;
 				return;
 			}
 			if (Text.Length == 0)
 			{
-				base.DesiredSize = Font.MeasureText(" ", new Vector2(FontScale), FontSpacing);
+				DesiredSize = Font.MeasureText(" ", new Vector2(FontScale), FontSpacing);
 			}
 			else
 			{
-				base.DesiredSize = Font.MeasureText(Text, new Vector2(FontScale), FontSpacing);
+				DesiredSize = Font.MeasureText(Text, new Vector2(FontScale), FontSpacing);
 			}
-			base.DesiredSize += new Vector2(1f * FontScale * Font.Scale, 0f);
+			DesiredSize += new Vector2(1f * FontScale * Font.Scale, 0f);
 		}
 
 		public override void Draw(DrawContext dc)
 		{
-			Color color = Color * base.GlobalColorTransform;
+			Color color = Color * GlobalColorTransform;
 			if (!string.IsNullOrEmpty(m_text))
 			{
-				Vector2 position = new Vector2(0f - m_scroll, base.ActualSize.Y / 2f);
+				Vector2 position = new Vector2(0f - m_scroll, ActualSize.Y / 2f);
 				SamplerState samplerState = TextureLinearFilter ? SamplerState.LinearClamp : SamplerState.PointClamp;
 				FontBatch2D fontBatch2D = dc.PrimitivesRenderer2D.FontBatch(Font, 1, DepthStencilState.None, null, null, samplerState);
 				int count = fontBatch2D.TriangleVertices.Count;
 				fontBatch2D.QueueText(Text, position, 0f, color, TextAnchor.VerticalCenter, new Vector2(FontScale), FontSpacing);
-				fontBatch2D.TransformTriangles(base.GlobalTransform, count);
+				fontBatch2D.TransformTriangles(GlobalTransform, count);
 			}
 			if (!m_hasFocus || !(MathUtils.Remainder(Time.RealTime - m_focusStartTime, 0.5) < 0.25))
 			{
 				return;
 			}
 			float num = Font.CalculateCharacterPosition(Text, CaretPosition, new Vector2(FontScale), FontSpacing);
-			Vector2 v = new Vector2(0f, base.ActualSize.Y / 2f) + new Vector2(num - m_scroll, 0f);
+			Vector2 v = new Vector2(0f, ActualSize.Y / 2f) + new Vector2(num - m_scroll, 0f);
 			if (m_hasFocus)
 			{
 				if (v.X < 0f)
 				{
 					m_scroll = MathUtils.Max(m_scroll + v.X, 0f);
 				}
-				if (v.X > base.ActualSize.X)
+				if (v.X > ActualSize.X)
 				{
-					m_scroll += v.X - base.ActualSize.X + 1f;
+					m_scroll += v.X - ActualSize.X + 1f;
 				}
 			}
 			FlatBatch2D flatBatch2D = dc.PrimitivesRenderer2D.FlatBatch(1, DepthStencilState.None);
 			int count2 = flatBatch2D.TriangleVertices.Count;
 			flatBatch2D.QueueQuad(v - new Vector2(0f, Font.GlyphHeight / 2f * FontScale * Font.Scale), v + new Vector2(1f, Font.GlyphHeight / 2f * FontScale * Font.Scale), 0f, color);
-			flatBatch2D.TransformTriangles(base.GlobalTransform, count2);
+			flatBatch2D.TransformTriangles(GlobalTransform, count2);
 		}
 
 		public void EnterText(string s)

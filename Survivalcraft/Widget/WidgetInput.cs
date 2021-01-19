@@ -182,7 +182,6 @@ namespace Game
 				return Keyboard.LastChar;
 			}
 		}
-
 		public bool UseSoftMouseCursor
 		{
 			get

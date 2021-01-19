@@ -34,9 +34,9 @@ namespace Game
 		{
 			CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
-			Log.RemoveAllLogSinks();
-			Log.AddLogSink(new GameLogSink());
-			Window.HandleUri += HandleUriHandler;
+            Log.RemoveAllLogSinks();
+            Log.AddLogSink(new GameLogSink());
+            Window.HandleUri += HandleUriHandler;
 			Window.Deactivated += DeactivatedHandler;
 			Window.Frame += FrameHandler;
 			Window.Closed += ModsManager.SaveSettings;
@@ -46,7 +46,7 @@ namespace Game
 				ExceptionManager.ReportExceptionToUser("Unhandled exception.", e.Exception);
 				e.IsHandled = true;
 			};
-			Window.Run(480, 320, Engine.WindowMode.Resizable, "生存战争2.2API联机Beta104");
+			Window.Run(480, 320, Engine.WindowMode.Resizable, "生存战争2.2API联机Beta106");
 		}
 
 		public static void HandleUriHandler(Uri uri)
