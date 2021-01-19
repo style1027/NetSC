@@ -82,7 +82,6 @@ namespace Game
 			};
 		}
 		public void UpdateList() {
-
 			DialogsManager.ShowDialog(this, dialog);
 			isChecking = true;
 			new Thread(new ThreadStart(()=> {
@@ -142,6 +141,11 @@ namespace Game
 				bool flag = false;
 				foreach (Connect connect1 in ModsManager.modSettings.connects)
 				{
+					if (Time.RealTime - connect1.startTime > 3)
+					{
+						connect1.Checked = true;
+						m_worldsListWidget.AddItem(connect1);
+					}
 					if (!connect1.Checked)
 					{
 						flag = true;

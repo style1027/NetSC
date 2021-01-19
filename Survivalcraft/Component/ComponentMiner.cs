@@ -168,9 +168,9 @@ namespace Game
 			}
 			else
 			{
-				m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 1f);
-				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))
+				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.2, 0))
 				{
+					m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 1f);
 					BlockDebrisParticleSystem particleSystem = block.CreateDebrisParticleSystem(m_subsystemTerrain, raycastResult.HitPoint(0.1f), cellValue, 0.35f);
 					SubsystemParticles subsystemParticles = Project.FindSubsystem<SubsystemParticles>();
 					subsystemParticles.AddParticleSystem(particleSystem);

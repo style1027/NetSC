@@ -133,7 +133,7 @@ namespace Game
 				if (!body.IsPlayer && body.ChildBodies.Count == 0) tmp.Add(body);
 				if(CommonLib.MType!=2||body.IsPlayer)UpdateBody(body);
 			}
-			if (CommonLib.MType == 1) {
+			if (CommonLib.MType == 1 && ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.02, 0)) {
 				CommonLib.SendOpratePackage(CommonLib.SerializeComponentbody(tmp.ToArray()), CommonLib.PackageFlag.ComponentBody, false);
 			}
 		}

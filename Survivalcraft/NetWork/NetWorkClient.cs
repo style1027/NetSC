@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using Engine;
@@ -25,6 +26,7 @@ namespace Game.NetWork
                 if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
                 {
                     TcpClient tcpServer = new TcpClient();
+                    tcpServer.ReceiveBufferSize = 8192;
                     tcpServer.Connect(uri.Host, uri.IsDefaultPort ? 8080 : uri.Port);
                     _server = new Client();
                     _server.GUID = SettingsManager.UserId;

@@ -6,10 +6,7 @@ using System.Linq;
 using System.Reflection;
 using TemplatesDatabase;
 using GameEntitySystem;
-using System.IO;
-using System.IO.Compression;
-using Engine.Media;
-
+using System.Diagnostics;
 namespace Game.NetWork
 {
 	public class ProjectNet : Project
