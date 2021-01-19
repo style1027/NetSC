@@ -39,7 +39,7 @@ namespace Game.NetWork
         {
             try
             {
-                tcpListener = new TcpListener(IPAddress.Any, 8080);
+                tcpListener = new TcpListener(IPAddress.Any, SettingsManager.ServerPort);
                 tcpListener.Start();
                 tcpListener.BeginAcceptSocket(HandleAccepted, tcpListener);//绑定监听
                 isServer = true;
