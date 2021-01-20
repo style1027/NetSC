@@ -129,7 +129,7 @@ namespace Engine.Graphics
 		public static event Action DeviceLost;
 
 		public static event Action DeviceReset;
-
+#if WindowsServer
 		public static void DrawUser<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount) where T : struct
 		{
 			VerifyParametersDrawUser(primitiveType, shader, vertexDeclaration, vertexData, startVertex, verticesCount);
@@ -149,7 +149,6 @@ namespace Engine.Graphics
 				gCHandle.Free();
 			}
 		}
-
 		public static void DrawUserIndexed<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount, ushort[] indexData, int startIndex, int indicesCount) where T : struct
 		{
 			VerifyParametersDrawUserIndexed(primitiveType, shader, vertexDeclaration, vertexData, startVertex, verticesCount, indexData, startIndex, indicesCount);
@@ -195,7 +194,6 @@ namespace Engine.Graphics
 			GLWrapper.ApplyBlendState(BlendState);
 			GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), indicesCount, GLWrapper.TranslateIndexFormat(indexBuffer.IndexFormat), new IntPtr(startIndex * indexBuffer.IndexFormat.GetSize()));
 		}
-
 		public static void Clear(Vector4? color, float? depth = null, int? stencil = null)
 		{
 			GLWrapper.Clear(RenderTarget, color, depth, stencil);
@@ -212,6 +210,38 @@ namespace Engine.Graphics
 			GLWrapper.InitializeCache();
 			Resize();
 		}
+
+#endif
+#if LinuxServer
+		public static void DrawUser<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount) where T : struct
+		{
+		}
+		public static void DrawUserIndexed<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount, ushort[] indexData, int startIndex, int indicesCount) where T : struct
+		{
+		}
+
+		public static void Draw(PrimitiveType primitiveType, Shader shader, VertexBuffer vertexBuffer, int startVertex, int verticesCount)
+		{
+		}
+
+		public static void DrawIndexed(PrimitiveType primitiveType, Shader shader, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, int startIndex, int indicesCount)
+		{
+		}
+		public static void Clear(Vector4? color, float? depth = null, int? stencil = null)
+		{
+		}
+
+		public static void ResetGLStateCache()
+		{
+		}
+
+		internal static void Initialize()
+		{
+		}
+
+
+#endif
+
 
 		internal static void Dispose()
 		{

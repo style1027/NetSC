@@ -192,7 +192,83 @@ namespace Engine
 				m_gameWindow.Title = value;
 			}
 		}
+		private static void SubscribeToEvents()
+		{
+			m_gameWindow.FocusedChanged += FocusedChangedHandler;
+			m_gameWindow.Closed += ClosedHandler;
+			m_gameWindow.Resize += ResizeHandler;
+			m_gameWindow.RenderFrame += RenderFrameHandler;
+		}
 
+		private static void UnsubscribeFromEvents()
+		{
+			m_gameWindow.FocusedChanged -= FocusedChangedHandler;
+			m_gameWindow.Closed -= ClosedHandler;
+			m_gameWindow.Resize -= ResizeHandler;
+			m_gameWindow.RenderFrame -= RenderFrameHandler;
+		}
+		private static void RenderFrameHandler(object sender, EventArgs args)
+		{
+			BeforeFrameAll();
+			if (Window.Frame != null)
+			{
+				Window.Frame();
+			}
+			AfterFrameAll();
+			if (!m_closing)
+			{
+				m_gameWindow.Context.SwapBuffers();
+			}
+			else
+			{
+				m_gameWindow.Close();
+			}
+		}
+		public static int PresentationInterval
+		{
+			get
+			{
+				VerifyWindowOpened();
+				if (!m_swapInterval.HasValue)
+				{
+					m_swapInterval = m_gameWindow.Context.SwapInterval;
+				}
+				return m_swapInterval.Value;
+			}
+			set
+			{
+				VerifyWindowOpened();
+				value = MathUtils.Clamp(value, 0, 4);
+				if (value != PresentationInterval)
+				{
+					m_gameWindow.Context.SwapInterval = value;
+					m_swapInterval = value;
+				}
+			}
+		}
+		private static void ClosedHandler(object sender, EventArgs args)
+		{
+			if (m_state == State.Active)
+			{
+				m_state = State.Inactive;
+				if (Window.Deactivated != null)
+				{
+					Window.Deactivated();
+				}
+			}
+			if (m_state == State.Inactive)
+			{
+				m_state = State.Uncreated;
+				if (Window.Closed != null)
+				{
+					Window.Closed();
+				}
+			}
+			UnsubscribeFromEvents();
+			DisposeAll();
+			m_gameWindow.Dispose();
+			m_gameWindow = null;
+		}
 #endif
 
 #if LinuxServer
@@ -207,6 +283,39 @@ namespace Engine
 			{
 				VerifyWindowOpened();
 			}
+		}
+		private static void ClosedHandler(object sender, EventArgs args)
+		{
+			if (m_state == State.Active)
+			{
+				m_state = State.Inactive;
+				Deactivated?.Invoke();
+			}
+			if (m_state == State.Inactive)
+			{
+				m_state = State.Uncreated;
+				Closed?.Invoke();
+			}
+			UnsubscribeFromEvents();
+			DisposeAll();
+		}
+		public static int PresentationInterval
+		{
+			get
+			{
+				return m_swapInterval.Value;
+			}
+			set
+			{
+				value = MathUtils.Clamp(value, 0, 4);
+			}
+		}
+
+		private static void RenderFrameHandler(object sender, EventArgs args)
+		{
+			BeforeFrameAll();
+			Frame?.Invoke();
+			AfterFrameAll();
 		}
 		private static readonly Stopwatch _watchUpdate = new Stopwatch();
 		private const double MaxFrequency = 500.0;
@@ -296,18 +405,9 @@ namespace Engine
 					Environment.Exit(1);
 				}
 			};
-			//m_gameWindow = new GameWindow(400, 300, mode, title, GameWindowFlags.Default, DisplayDevice.Default, 2, 0, GraphicsContextFlags.Default);
 			m_dpiScale = Size.X / 400f;
 			width = ((width == 0) ? (ScreenSize.X * 3 / 4) : width);
 			height = ((height == 0) ? (ScreenSize.Y * 3 / 4) : height);
-			//GL.GetInteger(GetPName.RedBits, out int data);
-			//GL.GetInteger(GetPName.RedBits, out data);
-			//GL.GetInteger(GetPName.GreenBits, out int data2);
-			//GL.GetInteger(GetPName.BlueBits, out int data3);
-			//GL.GetInteger(GetPName.AlphaBits, out int data4);
-			//GL.GetInteger(GetPName.DepthBits, out int data5);
-			//GL.GetInteger(GetPName.StencilBits, out int data6);
-			//Log.Information("OpenGL framebuffer created, R={0} G={1} B={2} A={3}, D={4} S={5}", data, data2, data3, data4, data5, data6);
 			_watchUpdate.Start();
 			LoadHandler(null, null);
 			Console.WriteLine("Initialized");
@@ -331,6 +431,14 @@ namespace Engine
 		private static void VerifyWindowOpened()
 		{
 		}
+		private static void SubscribeToEvents()
+		{
+		}
+
+		private static void UnsubscribeFromEvents()
+		{
+		}
+
 		public static Point2 ScreenSize
 		{
 			get
@@ -378,44 +486,6 @@ namespace Engine
 #endif
 
 
-
-		public static Icon Icon
-		{
-			get
-			{
-				VerifyWindowOpened();
-				return m_gameWindow.Icon;
-			}
-			set
-			{
-				VerifyWindowOpened();
-				m_gameWindow.Icon = value;
-			}
-		}
-
-		public static int PresentationInterval
-		{
-			get
-			{
-				VerifyWindowOpened();
-				if (!m_swapInterval.HasValue)
-				{
-					m_swapInterval = m_gameWindow.Context.SwapInterval;
-				}
-				return m_swapInterval.Value;
-			}
-			set
-			{
-				VerifyWindowOpened();
-				value = MathUtils.Clamp(value, 0, 4);
-				if (value != PresentationInterval)
-				{
-					m_gameWindow.Context.SwapInterval = value;
-					m_swapInterval = value;
-				}
-			}
-		}
-
 		public static bool IsCreated => m_state != State.Uncreated;
 
 		public static bool IsActive => m_state == State.Active;
@@ -453,17 +523,11 @@ namespace Engine
 			InitializeAll();
 			SubscribeToEvents();
 			m_state = State.Inactive;
-			if (Window.Created != null)
-			{
-				Window.Created();
-			}
+			Created?.Invoke();
 			if (m_state == State.Inactive)
 			{
 				m_state = State.Active;
-				if (Window.Activated != null)
-				{
-					Window.Activated();
-				}
+				Activated?.Invoke();
 			}
 		}
 
@@ -490,29 +554,7 @@ namespace Engine
 			Touch.Clear();
 		}
 
-		private static void ClosedHandler(object sender, EventArgs args)
-		{
-			if (m_state == State.Active)
-			{
-				m_state = State.Inactive;
-				if (Window.Deactivated != null)
-				{
-					Window.Deactivated();
-				}
-			}
-			if (m_state == State.Inactive)
-			{
-				m_state = State.Uncreated;
-				if (Window.Closed != null)
-				{
-					Window.Closed();
-				}
-			}
-			UnsubscribeFromEvents();
-			DisposeAll();
-			m_gameWindow.Dispose();
-			m_gameWindow = null;
-		}
+
 
 		private static void ResizeHandler(object sender, EventArgs args)
 		{
@@ -523,40 +565,9 @@ namespace Engine
 			}
 		}
 
-		private static void RenderFrameHandler(object sender, EventArgs args)
-		{
-			BeforeFrameAll();
-			if (Window.Frame != null)
-			{
-				Window.Frame();
-			}
-			AfterFrameAll();
-			if (!m_closing)
-			{
-				m_gameWindow.Context.SwapBuffers();
-			}
-			else
-			{
-				m_gameWindow.Close();
-			}
-		}
 
 
-		private static void SubscribeToEvents()
-		{
-			m_gameWindow.FocusedChanged += FocusedChangedHandler;
-			m_gameWindow.Closed += ClosedHandler;
-			m_gameWindow.Resize += ResizeHandler;
-			m_gameWindow.RenderFrame += RenderFrameHandler;
-		}
 
-		private static void UnsubscribeFromEvents()
-		{
-			m_gameWindow.FocusedChanged -= FocusedChangedHandler;
-			m_gameWindow.Closed -= ClosedHandler;
-			m_gameWindow.Resize -= ResizeHandler;
-			m_gameWindow.RenderFrame -= RenderFrameHandler;
-		}
 
 		private static void InitializeAll()
 		{

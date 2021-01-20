@@ -1,8 +1,0 @@
-{
-  "profiles": {
-    "TerminalEntity": {
-      "commandName": "Project",
-      "nativeDebugging": true
-    }
-  }
-}
