@@ -68,43 +68,49 @@ namespace Game
 			}
 			return result;
 		}
+		public void StartNetMounting(ComponentMount componentMount)
+		{
+			m_isAnimating = true;
+			m_animationTime = 0f;
+			m_isDismounting = false;
+			ComponentCreature.ComponentBody.ParentBody = componentMount.ComponentBody;
+			ComponentCreature.ComponentBody.ParentBodyPositionOffset = Vector3.Transform(ComponentCreature.ComponentBody.Position - componentMount.ComponentBody.Position, Quaternion.Conjugate(componentMount.ComponentBody.Rotation));
+			ComponentCreature.ComponentBody.ParentBodyRotationOffset = Quaternion.Conjugate(componentMount.ComponentBody.Rotation) * ComponentCreature.ComponentBody.Rotation;
+			m_targetPositionOffset = componentMount.MountOffset + m_riderOffset;
+			m_targetRotationOffset = Quaternion.Identity;
+			ComponentCreature.ComponentLocomotion.IsCreativeFlyEnabled = false;
+		}
 
 		public void StartMounting(ComponentMount componentMount)
 		{
 			if (!m_isAnimating && Mount == null)
 			{
 				CommonLib.SendOpratePackage(CommonLib.SerializeComponentMount(ComponentCreature.ComponentBody.CreatetureID,componentMount.ComponentBody.CreatetureID,true),CommonLib.PackageFlag.ComponentMount);
-				m_isAnimating = true;
-				m_animationTime = 0f;
-				m_isDismounting = false;
-				ComponentCreature.ComponentBody.ParentBody = componentMount.ComponentBody;
-				ComponentCreature.ComponentBody.ParentBodyPositionOffset = Vector3.Transform(ComponentCreature.ComponentBody.Position - componentMount.ComponentBody.Position, Quaternion.Conjugate(componentMount.ComponentBody.Rotation));
-				ComponentCreature.ComponentBody.ParentBodyRotationOffset = Quaternion.Conjugate(componentMount.ComponentBody.Rotation) * ComponentCreature.ComponentBody.Rotation;
-				m_targetPositionOffset = componentMount.MountOffset + m_riderOffset;
-				m_targetRotationOffset = Quaternion.Identity;
-				ComponentCreature.ComponentLocomotion.IsCreativeFlyEnabled = false;
+				StartNetMounting(componentMount);//只能服务器执行操作
 			}
 		}
-
+		public void StartNetDismounting() {
+			float x = 0f;
+			if (Mount.DismountOffset.X > 0f)
+			{
+				float s = Mount.DismountOffset.X + 0.5f;
+				Vector3 vector = 0.5f * (ComponentCreature.ComponentBody.BoundingBox.Min + ComponentCreature.ComponentBody.BoundingBox.Max);
+				TerrainRaycastResult? terrainRaycastResult = m_subsystemTerrain.Raycast(vector, vector - s * ComponentCreature.ComponentBody.Matrix.Right, useInteractionBoxes: false, skipAirBlocks: true, null);
+				TerrainRaycastResult? terrainRaycastResult2 = m_subsystemTerrain.Raycast(vector, vector + s * ComponentCreature.ComponentBody.Matrix.Right, useInteractionBoxes: false, skipAirBlocks: true, null);
+				x = ((!terrainRaycastResult.HasValue) ? (0f - Mount.DismountOffset.X) : ((!terrainRaycastResult2.HasValue) ? Mount.DismountOffset.X : ((!(terrainRaycastResult.Value.Distance > terrainRaycastResult2.Value.Distance)) ? MathUtils.Min(terrainRaycastResult2.Value.Distance, Mount.DismountOffset.X) : (0f - MathUtils.Min(terrainRaycastResult.Value.Distance, Mount.DismountOffset.X)))));
+			}
+			m_isAnimating = true;
+			m_animationTime = 0f;
+			m_isDismounting = true;
+			m_targetPositionOffset = Mount.MountOffset + m_riderOffset + new Vector3(x, Mount.DismountOffset.Y, Mount.DismountOffset.Z);
+			m_targetRotationOffset = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathUtils.Sign(x) * MathUtils.DegToRad(60f));
+		}
 		public void StartDismounting()
 		{
 			if (!m_isAnimating && Mount != null)
 			{
 				CommonLib.SendOpratePackage(CommonLib.SerializeComponentMount(ComponentCreature.ComponentBody.CreatetureID, 0, false),CommonLib.PackageFlag.ComponentMount);
-				float x = 0f;
-				if (Mount.DismountOffset.X > 0f)
-				{
-					float s = Mount.DismountOffset.X + 0.5f;
-					Vector3 vector = 0.5f * (ComponentCreature.ComponentBody.BoundingBox.Min + ComponentCreature.ComponentBody.BoundingBox.Max);
-					TerrainRaycastResult? terrainRaycastResult = m_subsystemTerrain.Raycast(vector, vector - s * ComponentCreature.ComponentBody.Matrix.Right, useInteractionBoxes: false, skipAirBlocks: true, null);
-					TerrainRaycastResult? terrainRaycastResult2 = m_subsystemTerrain.Raycast(vector, vector + s * ComponentCreature.ComponentBody.Matrix.Right, useInteractionBoxes: false, skipAirBlocks: true, null);
-					x = ((!terrainRaycastResult.HasValue) ? (0f - Mount.DismountOffset.X) : ((!terrainRaycastResult2.HasValue) ? Mount.DismountOffset.X : ((!(terrainRaycastResult.Value.Distance > terrainRaycastResult2.Value.Distance)) ? MathUtils.Min(terrainRaycastResult2.Value.Distance, Mount.DismountOffset.X) : (0f - MathUtils.Min(terrainRaycastResult.Value.Distance, Mount.DismountOffset.X)))));
-				}
-				m_isAnimating = true;
-				m_animationTime = 0f;
-				m_isDismounting = true;
-				m_targetPositionOffset = Mount.MountOffset + m_riderOffset + new Vector3(x, Mount.DismountOffset.Y, Mount.DismountOffset.Z);
-				m_targetRotationOffset = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathUtils.Sign(x) * MathUtils.DegToRad(60f));
+				StartNetDismounting();
 			}
 		}
 

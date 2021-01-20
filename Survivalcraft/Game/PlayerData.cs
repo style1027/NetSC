@@ -810,6 +810,7 @@ namespace Game
 			m_project.AddEntity(entity2);
 			if (componentMount != null)
 			{
+				//如果出生点有船，让人坐在船上 这里客户端还未和服务器同步，不考虑轮询
 				entity2.FindComponent<ComponentRider>(throwOnError: true).StartMounting(componentMount);
 			}
 			LastSpawnTime = m_subsystemGameInfo.TotalElapsedGameTime;

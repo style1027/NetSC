@@ -150,7 +150,7 @@ namespace Game.NetWork
                 {
                     byte[] bp;
                     bp = CommonLib.Serialize(p);
-                    lock (_server.client)
+                    if(_server.client.Connected)
                     {
                         NetworkStream ns = _server.client.GetStream();
                         IAsyncResult asyncResult = ns.BeginWrite(bp, 0, bp.Length, null, null);

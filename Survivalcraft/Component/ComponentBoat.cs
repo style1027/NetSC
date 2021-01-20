@@ -1,7 +1,7 @@
 using Engine;
 using GameEntitySystem;
 using TemplatesDatabase;
-
+using Game.NetWork;
 namespace Game
 {
 	public class ComponentBoat : Component, IUpdateable

@@ -26,7 +26,17 @@ namespace Game
 			public bool Checked;
 			public double usedTime;
 			public GameMode gameMode;
-		}
+            public override int GetHashCode()
+            {
+                return ip.GetHashCode();
+            }
+            public override bool Equals(object obj)
+            {
+				Connect connect = (Connect)obj;
+				if (connect == null) return false;
+                return connect.ip==ip;
+            }
+        }
 		BusyDialog dialog = new BusyDialog("获取服务器列表中...", null);
 
 		public bool isChecking = false;
@@ -47,7 +57,7 @@ namespace Game
 				if (connect.ReceiveMsg)
 				{
 					labelWidget.Text = connect.name + " | " + connect.ip + $" ({connect.usedTime * 1000:0} ms)";
-					labelWidget2.Text = $"{connect.playerCount}个玩家 | 模式: {connect.gameMode}";
+					labelWidget2.Text = $"{connect.playerCount}个玩家 | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}";
 				}
 				else labelWidget.Text = connect.name + " | " + connect.ip + $" (失败)";
 				stackPanelWidget.Children.Add(labelWidget);
@@ -114,7 +124,7 @@ namespace Game
 									connect1.ip = connect.ip;
 									connect1.name = connect.name;
 									connect1.ReceiveMsg = true;
-									m_worldsListWidget.AddItem(connect1);
+									if(!m_worldsListWidget.Items.Contains(connect1)) m_worldsListWidget.AddItem(connect1);
 									CommonLib.NetWorkClient.DisconnectServer();
 								}
 							}
@@ -122,7 +132,7 @@ namespace Game
 					}
 					else
 					{
-						m_worldsListWidget.AddItem(connect);
+						if (!m_worldsListWidget.Items.Contains(connect)) m_worldsListWidget.AddItem(connect);
 						connect.Checked = true;
 					}
 				}
@@ -144,7 +154,7 @@ namespace Game
 					if (Time.RealTime - connect1.startTime > 3)
 					{
 						connect1.Checked = true;
-						m_worldsListWidget.AddItem(connect1);
+						if(!m_worldsListWidget.Items.Contains(connect1)) m_worldsListWidget.AddItem(connect1);
 					}
 					if (!connect1.Checked)
 					{

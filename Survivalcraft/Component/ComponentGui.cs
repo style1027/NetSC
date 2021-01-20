@@ -605,6 +605,7 @@ namespace Game
 				bool flag = componentRider.Mount != null;
 				if (flag)
 				{
+					//需要人工操作的不需要判断是否服务器
 					componentRider.StartDismounting();
 				}
 				else

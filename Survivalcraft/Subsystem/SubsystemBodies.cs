@@ -129,11 +129,14 @@ namespace Game
 		{
 			List<ComponentBody> tmp = new List<ComponentBody>();
 			foreach (ComponentBody body in Bodies)
-			{				
-				if (!body.IsPlayer && body.ChildBodies.Count == 0) tmp.Add(body);
-				if(CommonLib.MType!=2||body.IsPlayer)UpdateBody(body);
+			{
+				//发送非玩家生物的非骑乘Body
+				if (!body.IsPlayer &&body.ChildBodies.Count==0) tmp.Add(body);
+				//服务器更新所有Body，客户端只更新玩家的Body
+				if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer) ) UpdateBody(body);
 			}
-			if (CommonLib.MType == 1 && ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.02, 0)) {
+			if (CommonLib.MType == 1 && ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.03, 0))
+			{
 				CommonLib.SendOpratePackage(CommonLib.SerializeComponentbody(tmp.ToArray()), CommonLib.PackageFlag.ComponentBody, false);
 			}
 		}

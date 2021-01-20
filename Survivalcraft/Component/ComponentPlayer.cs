@@ -318,13 +318,13 @@ namespace Game
 				{
 					if (ComponentMiner.Dig(terrainRaycastResult2.Value))
 					{
-						if(ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.02,0))CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true),CommonLib.PackageFlag.PlayerDig);
+						CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true),CommonLib.PackageFlag.PlayerDig);
 						m_lastActionTime = m_subsystemTime.GameTime;
 						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
 					}
 					else
 					{
-						CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
+						if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.02, 0)) CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
 					}
 				}
 			}
