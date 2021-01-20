@@ -5,9 +5,9 @@ using OpenTK;
 using OpenTK.Graphics;
 using OpenTK.Graphics.ES20;
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Reflection;
-
 namespace Engine
 {
 	public static class Window
@@ -29,19 +29,7 @@ namespace Engine
 
 		private static State m_state;
 
-		public static Point2 ScreenSize
-		{
-			get
-			{
-				DisplayDevice @default = DisplayDevice.Default;
-				if (Configuration.RunningOnMacOS)
-				{
-					return new Point2((int)MathUtils.Round((float)@default.Width * m_dpiScale), (int)MathUtils.Round((float)@default.Height * m_dpiScale));
-				}
-				return new Point2(@default.Width, @default.Height);
-			}
-		}
-
+#if WindowsServer
 		public static WindowMode WindowMode
 		{
 			get
@@ -62,34 +50,109 @@ namespace Engine
 				VerifyWindowOpened();
 				switch (value)
 				{
-				case WindowMode.Fixed:
-					m_gameWindow.WindowBorder = WindowBorder.Fixed;
-					if (m_gameWindow.WindowState == WindowState.Fullscreen)
-					{
-						m_gameWindow.WindowState = WindowState.Normal;
-					}
-					break;
-				case WindowMode.Resizable:
-					m_gameWindow.WindowBorder = WindowBorder.Resizable;
-					if (m_gameWindow.WindowState == WindowState.Fullscreen)
-					{
-						m_gameWindow.WindowState = WindowState.Normal;
-					}
-					break;
-				case WindowMode.Borderless:
-					m_gameWindow.WindowBorder = WindowBorder.Hidden;
-					if (m_gameWindow.WindowState == WindowState.Fullscreen)
-					{
-						m_gameWindow.WindowState = WindowState.Normal;
-					}
-					break;
-				case WindowMode.Fullscreen:
-					m_gameWindow.WindowState = WindowState.Fullscreen;
-					break;
+					case WindowMode.Fixed:
+						m_gameWindow.WindowBorder = WindowBorder.Fixed;
+						if (m_gameWindow.WindowState == WindowState.Fullscreen)
+						{
+							m_gameWindow.WindowState = WindowState.Normal;
+						}
+						break;
+					case WindowMode.Resizable:
+						m_gameWindow.WindowBorder = WindowBorder.Resizable;
+						if (m_gameWindow.WindowState == WindowState.Fullscreen)
+						{
+							m_gameWindow.WindowState = WindowState.Normal;
+						}
+						break;
+					case WindowMode.Borderless:
+						m_gameWindow.WindowBorder = WindowBorder.Hidden;
+						if (m_gameWindow.WindowState == WindowState.Fullscreen)
+						{
+							m_gameWindow.WindowState = WindowState.Normal;
+						}
+						break;
+					case WindowMode.Fullscreen:
+						m_gameWindow.WindowState = WindowState.Fullscreen;
+						break;
 				}
 			}
 		}
 
+		public static Point2 ScreenSize
+		{
+			get
+			{
+				DisplayDevice @default = DisplayDevice.Default;
+				if (Configuration.RunningOnMacOS)
+				{
+					return new Point2((int)MathUtils.Round((float)@default.Width * m_dpiScale), (int)MathUtils.Round((float)@default.Height * m_dpiScale));
+				}
+				return new Point2(@default.Width, @default.Height);
+			}
+		}
+		public static void Run(int width = 0, int height = 0, WindowMode windowMode = WindowMode.Fixed, string title = "")
+		{
+			if (m_gameWindow != null)
+			{
+				throw new InvalidOperationException("Window is already opened.");
+			}
+			if ((width != 0 || height != 0) && (width <= 0 || height <= 0))
+			{
+				throw new ArgumentOutOfRangeException("size");
+			}
+			AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs args)
+			{
+				Exception ex = args.ExceptionObject as Exception;
+				if (ex == null)
+				{
+					ex = new Exception($"Unknown exception. Additional information: {args.ExceptionObject}");
+				}
+				UnhandledExceptionInfo unhandledExceptionInfo = new UnhandledExceptionInfo(ex);
+				if (Window.UnhandledException != null)
+				{
+					Window.UnhandledException(unhandledExceptionInfo);
+				}
+				if (!unhandledExceptionInfo.IsHandled)
+				{
+					Log.Error("Application terminating due to unhandled exception {0}", unhandledExceptionInfo.Exception);
+					Environment.Exit(1);
+				}
+			};
+			GraphicsMode mode = new GraphicsMode(new OpenTK.Graphics.ColorFormat(24), 16, 0, 0, OpenTK.Graphics.ColorFormat.Empty, 2);
+			m_gameWindow = new GameWindow(400, 300, mode, title, GameWindowFlags.Default, DisplayDevice.Default, 2, 0, GraphicsContextFlags.Default);
+			m_gameWindow.Icon = new Icon(typeof(Window).GetTypeInfo().Assembly.GetManifestResourceStream("Engine.Resources.icon.ico"),new Size(32,32));
+			m_dpiScale = (float)m_gameWindow.ClientSize.Width / 400f;
+			width = ((width == 0) ? (ScreenSize.X * 3 / 4) : width);
+			height = ((height == 0) ? (ScreenSize.Y * 3 / 4) : height);
+			m_gameWindow.ClientSize = new Size(width, height);
+			if (Configuration.RunningOnMacOS)
+			{
+				Point2 point = new Point2((int)MathUtils.Round((float)ScreenSize.X / m_dpiScale), (int)MathUtils.Round((float)ScreenSize.Y / m_dpiScale));
+				m_gameWindow.Location = new Point(MathUtils.Max((point.X - m_gameWindow.Size.Width) / 2, 0), MathUtils.Max((point.Y - m_gameWindow.Size.Height) / 2, 0));
+			}
+			else
+			{
+				m_gameWindow.Location = new Point(MathUtils.Max((ScreenSize.X - m_gameWindow.Size.Width) / 2, 0), MathUtils.Max((ScreenSize.Y - m_gameWindow.Size.Height) / 2, 0));
+			}
+			WindowMode = windowMode;
+			m_gameWindow.Load += LoadHandler;
+			GL.GetInteger(GetPName.RedBits, out int data);
+			GL.GetInteger(GetPName.RedBits, out data);
+			GL.GetInteger(GetPName.GreenBits, out int data2);
+			GL.GetInteger(GetPName.BlueBits, out int data3);
+			GL.GetInteger(GetPName.AlphaBits, out int data4);
+			GL.GetInteger(GetPName.DepthBits, out int data5);
+			GL.GetInteger(GetPName.StencilBits, out int data6);
+			Log.Information("OpenGL framebuffer created, R={0} G={1} B={2} A={3}, D={4} S={5}", data, data2, data3, data4, data5, data6);
+			m_gameWindow.Run();
+		}
+		private static void VerifyWindowOpened()
+		{
+			if (m_gameWindow == null)
+			{
+				throw new InvalidOperationException("Window is not opened.");
+			}
+		}
 		public static Point2 Position
 		{
 			get
@@ -103,7 +166,6 @@ namespace Engine
 				m_gameWindow.Location = new Point(value.X, value.Y);
 			}
 		}
-
 		public static Point2 Size
 		{
 			get
@@ -117,7 +179,6 @@ namespace Engine
 				m_gameWindow.ClientSize = new Size(value.X, value.Y);
 			}
 		}
-
 		public static string Title
 		{
 			get
@@ -131,6 +192,192 @@ namespace Engine
 				m_gameWindow.Title = value;
 			}
 		}
+
+#endif
+
+#if LinuxServer
+		public static WindowMode WindowMode
+		{
+			get
+			{
+				VerifyWindowOpened();
+				return WindowMode.Fullscreen;
+			}
+			set
+			{
+				VerifyWindowOpened();
+			}
+		}
+		private static readonly Stopwatch _watchUpdate = new Stopwatch();
+		private const double MaxFrequency = 500.0;
+
+		private static double _updateEpsilon; // quantization error for UpdateFrame events
+		private static double _updateFrequency = 60; // 60 frames per sec
+		public static double UpdateFrequency
+		{
+			get => _updateFrequency;
+
+			set
+			{
+				if (value < 1.0)
+				{
+					_updateFrequency = 0.0;
+				}
+				else if (value <= MaxFrequency)
+				{
+					_updateFrequency = value;
+				}
+				else
+				{
+					Debug.Print("Target render frequency clamped to {0}Hz.", MaxFrequency);
+					_updateFrequency = MaxFrequency;
+				}
+			}
+		}
+		public static bool IsRunningSlowly { get; private set; }
+		private static void DispatchUpdateFrame()
+		{
+			var isRunningSlowlyRetries = 4;
+			var elapsed = _watchUpdate.Elapsed.TotalSeconds;
+
+			var updatePeriod = UpdateFrequency == 0 ? 0 : 1 / UpdateFrequency;
+
+			while (elapsed > 0 && elapsed + _updateEpsilon >= updatePeriod)
+			{
+				_watchUpdate.Restart();
+				//OnUpdateFrame(new FrameEventArgs(elapsed));
+				RenderFrameHandler(null, null);
+				// Calculate difference (positive or negative) between
+				// actual elapsed time and target elapsed time. We must
+				// compensate for this difference.
+				_updateEpsilon += elapsed - updatePeriod;
+
+				if (UpdateFrequency <= double.Epsilon)
+				{
+					// An UpdateFrequency of zero means we will raise
+					// UpdateFrame events as fast as possible (one event
+					// per ProcessEvents() call)
+					break;
+				}
+
+				IsRunningSlowly = _updateEpsilon >= updatePeriod;
+
+				if (IsRunningSlowly && --isRunningSlowlyRetries == 0)
+				{
+					// If UpdateFrame consistently takes longer than TargetUpdateFrame
+					// stop raising events to avoid hanging inside the UpdateFrame loop.
+					break;
+				}
+
+				elapsed = _watchUpdate.Elapsed.TotalSeconds;
+			}
+		}
+        public static void Run(int width = 0, int height = 0, WindowMode windowMode = WindowMode.Fixed, string title = "")
+		{
+			if ((width != 0 || height != 0) && (width <= 0 || height <= 0))
+			{
+				throw new ArgumentOutOfRangeException("size");
+			}
+			AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs args)
+			{
+				Exception ex = args.ExceptionObject as Exception;
+				if (ex == null)
+				{
+					ex = new Exception($"Unknown exception. Additional information: {args.ExceptionObject}");
+				}
+				UnhandledExceptionInfo unhandledExceptionInfo = new UnhandledExceptionInfo(ex);
+				if (Window.UnhandledException != null)
+				{
+					Window.UnhandledException(unhandledExceptionInfo);
+				}
+				if (!unhandledExceptionInfo.IsHandled)
+				{
+					Log.Error("Application terminating due to unhandled exception {0}", unhandledExceptionInfo.Exception);
+					Environment.Exit(1);
+				}
+			};
+			//m_gameWindow = new GameWindow(400, 300, mode, title, GameWindowFlags.Default, DisplayDevice.Default, 2, 0, GraphicsContextFlags.Default);
+			m_dpiScale = Size.X / 400f;
+			width = ((width == 0) ? (ScreenSize.X * 3 / 4) : width);
+			height = ((height == 0) ? (ScreenSize.Y * 3 / 4) : height);
+			//GL.GetInteger(GetPName.RedBits, out int data);
+			//GL.GetInteger(GetPName.RedBits, out data);
+			//GL.GetInteger(GetPName.GreenBits, out int data2);
+			//GL.GetInteger(GetPName.BlueBits, out int data3);
+			//GL.GetInteger(GetPName.AlphaBits, out int data4);
+			//GL.GetInteger(GetPName.DepthBits, out int data5);
+			//GL.GetInteger(GetPName.StencilBits, out int data6);
+			//Log.Information("OpenGL framebuffer created, R={0} G={1} B={2} A={3}, D={4} S={5}", data, data2, data3, data4, data5, data6);
+			_watchUpdate.Start();
+			LoadHandler(null, null);
+			Console.WriteLine("Initialized");
+			while (true)
+            {
+				_watchUpdate.Restart();
+				RenderFrameHandler(null, null);
+				if (m_closing)
+                {
+					ClosedHandler(null, null);
+					break;
+				}
+				var elapsed = _watchUpdate.Elapsed.TotalSeconds;
+				var updatePeriod = UpdateFrequency == 0 ? 0 : 1 / UpdateFrequency;
+				if (elapsed < updatePeriod)
+                {
+					System.Threading.Thread.Sleep((int)((updatePeriod - elapsed) * 1000));
+                }
+			}
+		}
+		private static void VerifyWindowOpened()
+		{
+		}
+		public static Point2 ScreenSize
+		{
+			get
+			{
+				return new Point2(800, 600);
+			}
+		}
+		public static Point2 Position
+		{
+			get
+			{
+				VerifyWindowOpened();
+				return Point2.Zero;
+			}
+			set
+			{
+				VerifyWindowOpened();
+			}
+		}
+		public static Point2 Size
+		{
+			get
+			{
+				VerifyWindowOpened();
+				return new Point2(800, 600);
+			}
+			set
+			{
+				VerifyWindowOpened();
+			}
+		}
+		public static string Title
+		{
+			get
+			{
+				VerifyWindowOpened();
+				return "Survivalcraft";
+			}
+			set
+			{
+				VerifyWindowOpened();
+			}
+		}
+
+#endif
+
+
 
 		public static Icon Icon
 		{
@@ -193,63 +440,6 @@ namespace Engine
 		{
 			m_dpiScale = 1f;
 			Toolkit.Init();
-		}
-
-		public static void Run(int width = 0, int height = 0, WindowMode windowMode = WindowMode.Fixed, string title = "")
-		{
-			if (m_gameWindow != null)
-			{
-				throw new InvalidOperationException("Window is already opened.");
-			}
-			if ((width != 0 || height != 0) && (width <= 0 || height <= 0))
-			{
-				throw new ArgumentOutOfRangeException("size");
-			}
-			AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs args)
-			{
-				Exception ex = args.ExceptionObject as Exception;
-				if (ex == null)
-				{
-					ex = new Exception($"Unknown exception. Additional information: {args.ExceptionObject}");
-				}
-				UnhandledExceptionInfo unhandledExceptionInfo = new UnhandledExceptionInfo(ex);
-				if (Window.UnhandledException != null)
-				{
-					Window.UnhandledException(unhandledExceptionInfo);
-				}
-				if (!unhandledExceptionInfo.IsHandled)
-				{
-					Log.Error("Application terminating due to unhandled exception {0}", unhandledExceptionInfo.Exception);
-					Environment.Exit(1);
-				}
-			};
-			GraphicsMode mode = new GraphicsMode(new OpenTK.Graphics.ColorFormat(24), 16, 0, 0, OpenTK.Graphics.ColorFormat.Empty, 2);
-			m_gameWindow = new GameWindow(400, 300, mode, title, GameWindowFlags.Default, DisplayDevice.Default, 2, 0, GraphicsContextFlags.Default);
-			m_gameWindow.Icon = new Icon(typeof(Window).GetTypeInfo().Assembly.GetManifestResourceStream("Engine.Resources.icon.ico"),new Size(32,32));
-			m_dpiScale = (float)m_gameWindow.ClientSize.Width / 400f;
-			width = ((width == 0) ? (ScreenSize.X * 3 / 4) : width);
-			height = ((height == 0) ? (ScreenSize.Y * 3 / 4) : height);
-			m_gameWindow.ClientSize = new Size(width, height);
-			if (Configuration.RunningOnMacOS)
-			{
-				Point2 point = new Point2((int)MathUtils.Round((float)ScreenSize.X / m_dpiScale), (int)MathUtils.Round((float)ScreenSize.Y / m_dpiScale));
-				m_gameWindow.Location = new Point(MathUtils.Max((point.X - m_gameWindow.Size.Width) / 2, 0), MathUtils.Max((point.Y - m_gameWindow.Size.Height) / 2, 0));
-			}
-			else
-			{
-				m_gameWindow.Location = new Point(MathUtils.Max((ScreenSize.X - m_gameWindow.Size.Width) / 2, 0), MathUtils.Max((ScreenSize.Y - m_gameWindow.Size.Height) / 2, 0));
-			}
-			WindowMode = windowMode;
-			m_gameWindow.Load += LoadHandler;
-			GL.GetInteger(GetPName.RedBits, out int data);
-			GL.GetInteger(GetPName.RedBits, out data);
-			GL.GetInteger(GetPName.GreenBits, out int data2);
-			GL.GetInteger(GetPName.BlueBits, out int data3);
-			GL.GetInteger(GetPName.AlphaBits, out int data4);
-			GL.GetInteger(GetPName.DepthBits, out int data5);
-			GL.GetInteger(GetPName.StencilBits, out int data6);
-			Log.Information("OpenGL framebuffer created, R={0} G={1} B={2} A={3}, D={4} S={5}", data, data2, data3, data4, data5, data6);
-			m_gameWindow.Run();
 		}
 
 		public static void Close()
@@ -351,13 +541,6 @@ namespace Engine
 			}
 		}
 
-		private static void VerifyWindowOpened()
-		{
-			if (m_gameWindow == null)
-			{
-				throw new InvalidOperationException("Window is not opened.");
-			}
-		}
 
 		private static void SubscribeToEvents()
 		{

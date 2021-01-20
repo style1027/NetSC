@@ -207,14 +207,20 @@ namespace Engine.Input
 			Keyboard.CharacterEntered?.Invoke(ch);
 			return true;
 		}
-
+#if WindowsServer
 		internal static void Initialize()
 		{
 			Window.m_gameWindow.KeyDown += KeyDownHandler;
 			Window.m_gameWindow.KeyUp += KeyUpHandler;
 			Window.m_gameWindow.KeyPress += KeyPressHandler;
 		}
+#endif
+#if LinuxServer
+		internal static void Initialize()
+		{
+		}
 
+#endif
 		internal static void Dispose()
 		{
 		}
