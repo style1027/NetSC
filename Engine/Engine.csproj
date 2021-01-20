@@ -33,6 +33,8 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'LinuxServer|AnyCPU'">
     <OutputPath>bin\LinuxServer\</OutputPath>
     <DefineConstants>DEBUG;LinuxServer</DefineConstants>
+    <Optimize>false</Optimize>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />
