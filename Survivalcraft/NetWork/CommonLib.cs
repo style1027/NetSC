@@ -241,35 +241,50 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             //数据包头固定37字节
-            if (CommonLib.MType == 1)
+            if (MType == 1)
             {
                 binaryWriter.Write(true);
                 binaryWriter.Write(ProjectNet.subsystemTimeOfDay.TimeOfDayOffset);
             }
             else binaryWriter.Write(false);
             binaryWriter.Write(player.ComponentBody.CreatetureID);
-            WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);//12字节
-            WriteVector3(binaryWriter, player.ComponentBody.Position);//12字节
+
+            binaryWriter.Write(player.ComponentBody.ParentBody != null);
+            if (player.ComponentBody.ParentBody != null)
+            {
+                WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Position);
+                WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);
+                WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Velocity);
+            }
+            else {
+                WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);//12字节
+                WriteVector3(binaryWriter, player.ComponentBody.Position);//12字节
+                WriteVector3(binaryWriter, player.ComponentBody.Velocity);//12字节
+            }
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//12字节
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookOrder);//8字节
             binaryWriter.Write(player.ComponentLocomotion.LookSpeed);//4字节
+
             binaryWriter.Write(player.ComponentLocomotion.WalkOrder.HasValue);//1字节
             if (player.ComponentLocomotion.WalkOrder.HasValue)
                 WriteVector2(binaryWriter, player.ComponentLocomotion.WalkOrder.Value);//8字节
+
             binaryWriter.Write(player.ComponentLocomotion.WalkSpeed);//4字节
             binaryWriter.Write(player.ComponentLocomotion.TurnSpeed);//4字节
+
             WriteVector2(binaryWriter, player.ComponentLocomotion.TurnOrder);//8字节
-            binaryWriter.Write(player.ComponentLocomotion.LadderValue.HasValue);//1字节
-            if (player.ComponentLocomotion.LadderValue.HasValue) binaryWriter.Write(player.ComponentLocomotion.LadderValue.Value);//4字节
-            WriteVector3(binaryWriter, player.ComponentBody.Velocity);//12字节
+
             binaryWriter.Write(player.ComponentHealth.Health);
             binaryWriter.Write((byte)player.ComponentMiner.Inventory.ActiveSlotIndex);//1字节
+
             binaryWriter.Write(player.ComponentInput.PlayerInput.Dig.HasValue);//1字节
+
             binaryWriter.Write(player.ComponentVitalStats.Temperature);//4字节
             binaryWriter.Write(player.ComponentVitalStats.Stamina);//4字节
             binaryWriter.Write(player.ComponentVitalStats.Sleep);//4字节
             binaryWriter.Write(player.ComponentVitalStats.Wetness);//4字节
             binaryWriter.Write(player.ComponentVitalStats.Food);//4字节
+
             return memoryStream.ToArray();
         }
         public static void DeSerializePlayerInput(byte[] data, SubsystemTimeOfDay subsystemTimeOfDay)
@@ -281,23 +296,39 @@ namespace Game.NetWork
             }
             int CreatureID = binaryReader.ReadInt32();
             ComponentPlayer player = ProjectNet.subsystemPlayers.ComponentPlayers.Where(p=>p.ComponentBody.CreatetureID==CreatureID).FirstOrDefault();
-            player.ComponentBody.Rotation = ReadQuaternion(binaryReader);
-            player.ComponentBody.Position = ReadVector3(binaryReader);
+            if (player == null) return;//防止主机死亡报错
+            if (binaryReader.ReadBoolean())
+            {//骑乘状态
+
+                if (player.ComponentBody.ParentBody != null)
+                {
+                    player.ComponentBody.ParentBody.Position = ReadVector3(binaryReader);
+                    player.ComponentBody.ParentBody.Rotation = ReadQuaternion(binaryReader);
+                    player.ComponentBody.ParentBody.Velocity = ReadVector3(binaryReader);
+                }
+            }
+            else {
+                player.ComponentBody.Rotation = ReadQuaternion(binaryReader);
+                player.ComponentBody.Position = ReadVector3(binaryReader);
+                player.ComponentBody.Velocity = ReadVector3(binaryReader);
+
+            }
+
+
             player.ComponentLocomotion.LookAngles = ReadVector2(binaryReader);
             player.ComponentLocomotion.LookOrder = ReadVector2(binaryReader);
             player.ComponentLocomotion.LookSpeed = binaryReader.ReadSingle();
+
             bool flag = false;
             flag = binaryReader.ReadBoolean();
             if (flag) player.ComponentLocomotion.WalkOrder = ReadVector2(binaryReader);
             player.ComponentLocomotion.WalkSpeed = binaryReader.ReadSingle();
             player.ComponentLocomotion.TurnSpeed = binaryReader.ReadSingle();
             player.ComponentLocomotion.TurnOrder = ReadVector2(binaryReader);
-            flag = binaryReader.ReadBoolean();
-            if (flag) player.ComponentLocomotion.LadderValue = binaryReader.ReadInt32();
-            player.ComponentBody.Velocity = ReadVector3(binaryReader);
+
             player.ComponentHealth.Health = binaryReader.ReadSingle();
             player.ComponentMiner.Inventory.ActiveSlotIndex = binaryReader.ReadByte();
-            if (!binaryReader.ReadBoolean())
+            if (!binaryReader.ReadBoolean()&& player.ComponentMiner.NetDigCellFace!=null)
             {
                 player.m_isDigBlocked = false;
                 player.ComponentMiner.m_digProgress = 0f;
@@ -462,6 +493,8 @@ namespace Game.NetWork
             if (!finished && player.ComponentMiner.DigProgress<1f) binaryWriter.Write(player.ComponentMiner.DigProgress);
             else if (!finished && player.ComponentMiner.DigProgress >= 1f) binaryWriter.Write(0.99f);
             else if(finished)binaryWriter.Write(1.1f);
+            binaryWriter.Write(player.ComponentMiner.m_lastPokingPhase);
+            binaryWriter.Write(player.ComponentMiner.PokingPhase);
             WriteTerrainRayCast(binaryWriter, terrainRaycastResult);
             return memoryStream.ToArray();
         }
@@ -472,6 +505,8 @@ namespace Game.NetWork
             if (binaryReader.ReadBoolean()) componentMiner.NetDigCellFace = ReadCellFace(binaryReader);
             else componentMiner.NetDigCellFace = null;
             componentMiner.NetDigProgress = binaryReader.ReadSingle();
+            componentMiner.m_netlastPokingPhase = binaryReader.ReadSingle();
+            componentMiner.NetPokingPhase = binaryReader.ReadSingle();
             componentMiner.NetDig(ReadTerrainRayCast(binaryReader), componentMiner.NetDigProgress);
         }
         public static byte[] SerializePlace(BlockPlacementData blockPlacementData, int blockvalue)
@@ -716,6 +751,7 @@ namespace Game.NetWork
             int fromCreature = binaryReader.ReadInt32();
             int toCreature = binaryReader.ReadInt32();
             ComponentCreature fromComponentCreature = subsystemCreatureSpawn.FindBodyByCreatureID(fromCreature);
+            if (fromComponentCreature == null) return;//防止null报错
             ComponentCreature toComponentCreature = subsystemCreatureSpawn.FindBodyByCreatureID(toCreature);
             float amount = binaryReader.ReadSingle();
             string cuase = binaryReader.ReadString();
@@ -964,7 +1000,7 @@ namespace Game.NetWork
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             int cid = binaryReader.ReadInt32();
             ComponentCreature componentCreature = ProjectNet.subsystemCreatureSpawn.FindBodyByCreatureID(cid);
-            if (componentCreature != null) {
+            if (componentCreature != null) {//防止null报错
                 componentPlayer.ComponentMiner.NetHit(componentCreature.ComponentBody, ReadVector3(binaryReader), ReadVector3(binaryReader));
             }
             return memoryStream.ToArray();
@@ -1303,6 +1339,7 @@ namespace Game.NetWork
             }
             else {
                 ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(toID);
+                if (componentBody == null) return;
                 ComponentMiner.AttackBody(componentBody, componentCreature, hitPoint, hitDirection, attackPower, isMeleeAttack);
             }
         }
@@ -1470,16 +1507,17 @@ namespace Game.NetWork
             int fromID = binaryReader.ReadInt32();
             int toID = binaryReader.ReadInt32();
             ComponentCreature fromCreature = ProjectNet.subsystemCreatureSpawn.FindBodyByCreatureID(fromID);
+            if (fromCreature == null) return;
             ComponentRider fromRider = fromCreature.Entity.FindComponent<ComponentRider>();
             if (IsMount)
             {
-                ComponentBody toCreature = ProjectNet.subsystemBodies.FindBodyByCreatureID(toID);
-                if (toCreature != null) {
-                    ComponentMount toMount = toCreature.Entity.FindComponent<ComponentMount>();
-                    fromRider.StartMounting(toMount);
+                ComponentBody toBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(toID);
+                if (toBody != null) {
+                    ComponentMount toMount = toBody.Entity.FindComponent<ComponentMount>();
+                    if(fromRider.Mount==null)fromRider.StartNetMounting(toMount);
                 }
             }
-            else fromRider.StartDismounting();
+            else if(fromRider.Mount!=null)fromRider.StartNetDismounting();
         }
     }
 }

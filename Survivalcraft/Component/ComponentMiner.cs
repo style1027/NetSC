@@ -39,6 +39,7 @@ namespace Game
 		public int m_lastDigFrameIndex;
 
 		public float m_lastPokingPhase;
+		public float m_netlastPokingPhase;
 		public ComponentCreature ComponentCreature
 		{
 			get;
@@ -80,7 +81,11 @@ namespace Game
 			get;
 			set;
 		}
-
+		public float NetPokingPhase
+		{
+			get;
+			set;
+		}
 		public CellFace? DigCellFace
 		{
 			get;
@@ -168,9 +173,10 @@ namespace Game
 			}
 			else
 			{
-				m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 1f);
-				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))
+				bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
+				if (flag || (m_netlastPokingPhase <= 0.5f && NetPokingPhase > 0.5f))
 				{
+					m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 1f);
 					BlockDebrisParticleSystem particleSystem = block.CreateDebrisParticleSystem(m_subsystemTerrain, raycastResult.HitPoint(0.1f), cellValue, 0.35f);
 					SubsystemParticles subsystemParticles = Project.FindSubsystem<SubsystemParticles>();
 					subsystemParticles.AddParticleSystem(particleSystem);

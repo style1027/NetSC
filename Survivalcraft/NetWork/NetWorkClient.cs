@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using Engine;
@@ -25,6 +26,7 @@ namespace Game.NetWork
                 if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
                 {
                     TcpClient tcpServer = new TcpClient();
+                    tcpServer.ReceiveBufferSize = 8192;
                     tcpServer.Connect(uri.Host, uri.IsDefaultPort ? 8080 : uri.Port);
                     _server = new Client();
                     _server.GUID = SettingsManager.UserId;
@@ -51,7 +53,7 @@ namespace Game.NetWork
         }
 
         // 从服务端断开
-        public void DisconnectServer(bool back = true)
+        public void DisconnectServer()
         {
             try
             {
@@ -60,13 +62,11 @@ namespace Game.NetWork
                     _server._packages.Clear();
                     _server.client.Client.Close();
                 }
-                //删除人物操作
-                _connected = false;
-            }
-            catch (Exception e)
+            }catch
             {
             }
-            if (back&&CommonLib.ReadyToPlay) {
+            _connected = false;
+            if (CommonLib.ReadyToPlay) {
                 ScreensManager.SwitchScreen("NetPlay");
                 DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
             }
@@ -85,11 +85,10 @@ namespace Game.NetWork
                         NetworkStream ns = server.client.GetStream();
                         bytesRead = ns.EndRead(iar);
                     }
-                    else DisconnectServer(true);
                     // 连接中断
                     if (bytesRead == 0)
                     {
-                        DisconnectServer(true);
+                        DisconnectServer();
                         return;
                     }
 
@@ -135,8 +134,8 @@ namespace Game.NetWork
                         server);
 
                 }
-                catch (Exception e) {
-                    DisconnectServer(true);
+                catch{
+                    DisconnectServer();
                 }
             }
         }
@@ -151,7 +150,7 @@ namespace Game.NetWork
                 {
                     byte[] bp;
                     bp = CommonLib.Serialize(p);
-                    lock (_server.client)
+                    if(_server.client.Connected)
                     {
                         NetworkStream ns = _server.client.GetStream();
                         IAsyncResult asyncResult = ns.BeginWrite(bp, 0, bp.Length, null, null);
