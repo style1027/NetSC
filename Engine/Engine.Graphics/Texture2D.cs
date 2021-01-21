@@ -90,26 +90,7 @@ namespace Engine.Graphics
 			base.Dispose();
 			DeleteTexture();
 		}
-#if LinuxServer
-		public void SetData<T>(int mipLevel, T[] source, int sourceStartIndex = 0) where T : struct
-		{
 
-		}
-		private void AllocateTexture()
-		{
-		}
-		internal override void HandleDeviceLost()
-		{
-		}
-
-		internal override void HandleDeviceReset()
-		{
-		}
-		private void DeleteTexture()
-		{
-		}
-#endif
-#if WindowsServer
 		public void SetData<T>(int mipLevel, T[] source, int sourceStartIndex = 0) where T : struct
 		{
 			VerifyParametersSetData(mipLevel, source, sourceStartIndex);
@@ -127,6 +108,17 @@ namespace Engine.Graphics
 				gCHandle.Free();
 			}
 		}
+
+		internal override void HandleDeviceLost()
+		{
+			DeleteTexture();
+		}
+
+		internal override void HandleDeviceReset()
+		{
+			AllocateTexture();
+		}
+
 		private void AllocateTexture()
 		{
 			GL.GenTextures(1, out m_texture);
@@ -138,15 +130,7 @@ namespace Engine.Graphics
 				GL.TexImage2D(All.Texture2D, i, m_pixelFormat, width, height, 0, m_pixelFormat, m_pixelType, IntPtr.Zero);
 			}
 		}
-		internal override void HandleDeviceLost()
-		{
-			DeleteTexture();
-		}
 
-		internal override void HandleDeviceReset()
-		{
-			AllocateTexture();
-		}
 		private void DeleteTexture()
 		{
 			if (m_texture != 0)
@@ -155,11 +139,6 @@ namespace Engine.Graphics
 				m_texture = 0;
 			}
 		}
-#endif
-
-
-
-
 
 		public override int GetGpuMemoryUsage()
 		{

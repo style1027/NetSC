@@ -39,9 +39,7 @@ namespace Engine.Audio
 			string path = Environment.Is64BitProcess ? "x64" : "x86";
 			string str = Path.Combine(fullPath, "OpenAL", path);
 			Environment.SetEnvironmentVariable("PATH", str + ";" + environmentVariable, EnvironmentVariableTarget.Process);
-#if WindowsServer
 			new AudioContext();
-#endif
 		}
 
 		internal static void Dispose()

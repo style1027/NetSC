@@ -9,7 +9,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EntitySystem", "EntitySyste
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine", "Engine\Engine.csproj", "{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TerminalServer", "TerminalServer\TerminalServer.csproj", "{0A080303-FBCD-4239-8350-6FA6A61E7CAB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TerminalEntity", "TerminalEntity\TerminalEntity.csproj", "{E56773EA-0623-4AA3-8846-B9AEAE418F6E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -43,14 +43,14 @@ Global
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.LoopBack|Any CPU.Build.0 = Release|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Release|Any CPU.Build.0 = Release|Any CPU
-		{0A080303-FBCD-4239-8350-6FA6A61E7CAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{0A080303-FBCD-4239-8350-6FA6A61E7CAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{0A080303-FBCD-4239-8350-6FA6A61E7CAB}.LinuxServer|Any CPU.ActiveCfg = Debug|Any CPU
-		{0A080303-FBCD-4239-8350-6FA6A61E7CAB}.LinuxServer|Any CPU.Build.0 = Debug|Any CPU
-		{0A080303-FBCD-4239-8350-6FA6A61E7CAB}.LoopBack|Any CPU.ActiveCfg = Debug|Any CPU
-		{0A080303-FBCD-4239-8350-6FA6A61E7CAB}.LoopBack|Any CPU.Build.0 = Debug|Any CPU
-		{0A080303-FBCD-4239-8350-6FA6A61E7CAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{0A080303-FBCD-4239-8350-6FA6A61E7CAB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.LinuxServer|Any CPU.ActiveCfg = LinuxServer|Any CPU
+		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.LinuxServer|Any CPU.Build.0 = LinuxServer|Any CPU
+		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.LoopBack|Any CPU.ActiveCfg = Release|Any CPU
+		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.LoopBack|Any CPU.Build.0 = Release|Any CPU
+		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
