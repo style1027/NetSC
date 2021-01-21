@@ -92,7 +92,7 @@ namespace Engine.Graphics
 		private static bool GL_EXT_texture_filter_anisotropic;
 
 		private static bool GL_OES_packed_depth_stencil;
-#if WindowsServer
+
 		public static void Initialize()
 		{
 			Log.Information("GLES Vendor: " + GL.GetString(All.Vendor));
@@ -102,12 +102,7 @@ namespace Engine.Graphics
 			GL_EXT_texture_filter_anisotropic = @string.Contains("GL_EXT_texture_filter_anisotropic");
 			GL_OES_packed_depth_stencil = @string.Contains("GL_OES_packed_depth_stencil");
 		}
-#endif
-#if LinuxServer
-		public static void Initialize()
-		{
-		}
-#endif
+
 		public static void InitializeCache()
 		{
 			m_arrayBuffer = -1;

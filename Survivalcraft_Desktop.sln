@@ -9,48 +9,31 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EntitySystem", "EntitySyste
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine", "Engine\Engine.csproj", "{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TerminalEntity", "TerminalEntity\TerminalEntity.csproj", "{E56773EA-0623-4AA3-8846-B9AEAE418F6E}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
-		LinuxServer|Any CPU = LinuxServer|Any CPU
 		LoopBack|Any CPU = LoopBack|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{8DF9DBBC-F471-406E-A247-B07935723E07}.LinuxServer|Any CPU.ActiveCfg = LinuxServer|Any CPU
-		{8DF9DBBC-F471-406E-A247-B07935723E07}.LinuxServer|Any CPU.Build.0 = LinuxServer|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.LoopBack|Any CPU.ActiveCfg = Release|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.LoopBack|Any CPU.Build.0 = Release|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.Release|Any CPU.Build.0 = Release|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.LinuxServer|Any CPU.ActiveCfg = LinuxServer|Any CPU
-		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.LinuxServer|Any CPU.Build.0 = LinuxServer|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.LoopBack|Any CPU.ActiveCfg = Release|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.LoopBack|Any CPU.Build.0 = Release|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Release|Any CPU.Build.0 = Release|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.LinuxServer|Any CPU.ActiveCfg = LinuxServer|Any CPU
-		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.LinuxServer|Any CPU.Build.0 = LinuxServer|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.LoopBack|Any CPU.ActiveCfg = Release|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.LoopBack|Any CPU.Build.0 = Release|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Release|Any CPU.Build.0 = Release|Any CPU
-		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.LinuxServer|Any CPU.ActiveCfg = LinuxServer|Any CPU
-		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.LinuxServer|Any CPU.Build.0 = LinuxServer|Any CPU
-		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.LoopBack|Any CPU.ActiveCfg = Release|Any CPU
-		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.LoopBack|Any CPU.Build.0 = Release|Any CPU
-		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{E56773EA-0623-4AA3-8846-B9AEAE418F6E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
