@@ -289,13 +289,23 @@ namespace Game
 			}
 			if (Children.Find<ButtonWidget>("Quit").IsClicked)
 			{
-				DialogsManager.HideDialog(this);
+                DialogsManager.HideDialog(this);
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 				GameManager.DisposeProject();
-				if (CommonLib.MType == 2) { CommonLib.NetWorkClient.DisconnectServer(); return; }
-				if (CommonLib.MType == 1) CommonLib.NetWorkServer.StopServer();
-				ScreensManager.SwitchScreen("MainMenu");
-			}
+				if (CommonLib.MType == 2)
+                {
+                    Log.Debug("尝试与服务器断开连接");
+                    CommonLib.NetWorkClient.DisconnectServer();
+                    Log.Debug("成功");
+                }
+                else if (CommonLib.MType == 1)
+                {
+                    Log.Debug("尝试停止服务器");
+                    CommonLib.NetWorkServer.StopServer();
+                    Log.Debug("成功");
+                }
+                ScreensManager.SwitchScreen("MainMenu");
+            }
 		}
 
 		public IEnumerable<ActiveExternalContentInfo> GetRateableItems()

@@ -31,6 +31,8 @@ namespace Engine
 			}
 		}
 
+		public static bool IsMainThread => Thread.CurrentThread.ManagedThreadId == MainThreadId;
+
 		public static void Dispatch(Action action, bool waitUntilCompleted = false)
 		{
 			if (!m_mainThreadId.HasValue)

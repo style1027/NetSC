@@ -84,7 +84,7 @@ namespace Game
 						}
 						else
 						{
-							DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, () => { DialogsManager.HideAllDialogs(); }, () => { DialogsManager.HideAllDialogs(); }));
+							DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, DialogsManager.HideAllDialogs));
 						}
 					});
 					DialogsManager.ShowDialog(null, alertDialog);

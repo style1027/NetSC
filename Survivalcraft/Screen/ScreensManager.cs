@@ -79,6 +79,10 @@ namespace Game
 
 		public static void SwitchScreen(Screen screen, params object[] parameters)
 		{
+			if (!Dispatcher.IsMainThread)
+            {
+				throw new Exception("switch screen not from main thread: " + GetScreenName(screen));
+            }
 			if (m_animationData != null)
 			{
 				EndAnimation();

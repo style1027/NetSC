@@ -31,6 +31,7 @@ namespace Game
 							package.Data = CommonLib.SerializeHello();
 							CommonLib.NetWorkClient.SendPackage(package);
 							WaitServer = true;
+							Engine.Log.Debug("sending hello packege, waiting for reply");
 						}
 						m_stateMachine.TransitionTo("Loading");
 					}
@@ -44,11 +45,18 @@ namespace Game
 			{
 				if (WaitServer)
 				{
+					CommonLib.NetWorkClient.CheckConnection();
+					if (!CommonLib.NetWorkClient._connected)
+                    {
+						throw new Exception("与服务器连接断开");
+                    }
 				}
 				else {
+					Engine.Log.Debug("recived reply, loading project");
 					ContainerWidget gamesWidget = ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget");
 					GameManager.LoadProject(m_worldInfo, gamesWidget);
 					ScreensManager.SwitchScreen("Game");
+					Engine.Log.Debug("project loaded");
 				}
 			}, null);
 			m_stateMachine.AddState("RestoringSnapshot", null, delegate

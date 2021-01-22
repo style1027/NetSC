@@ -52,6 +52,11 @@ namespace Game.NetWork
             }
         }
 
+        public void CheckConnection()
+        {
+            _connected = _server.client.Connected;
+        }
+
         // 从服务端断开
         public void DisconnectServer()
         {
@@ -66,10 +71,13 @@ namespace Game.NetWork
             {
             }
             _connected = false;
-            if (CommonLib.ReadyToPlay) {
-                ScreensManager.SwitchScreen("NetPlay");
-                DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
-            }
+            //if (CommonLib.ReadyToPlay) {
+            //    Log.Information("switching to net play");
+            //    ScreensManager.SwitchScreen("NetPlay");
+            //    DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
+            //    CommonLib.ReadyToPlay = false;
+            //}
+            CommonLib.ReadyToPlay = false;
         }
         //从服务端读取数据的回调函数
         //读取服务器发送过来的数据
@@ -136,6 +144,8 @@ namespace Game.NetWork
                 }
                 catch{
                     DisconnectServer();
+                    ScreensManager.SwitchScreen("MainMenu");
+                    DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
                 }
             }
         }
@@ -170,6 +180,8 @@ namespace Game.NetWork
                 Log.Information(e.Message);
                 // 断开服务端
                 DisconnectServer();
+                ScreensManager.SwitchScreen("MainMenu");
+                DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
             }
         }
 

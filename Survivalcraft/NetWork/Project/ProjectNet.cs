@@ -174,7 +174,7 @@ namespace Game.NetWork
 		}
 		public override void Update()
 		{
-			if (CommonLib.NetWorkClient._connected)
+			if (CommonLib.NetWorkClient != null && CommonLib.NetWorkClient._connected)
 			{//客户端处理服务器发过来的包
 				while (CommonLib.NetWorkClient.NextPackage(out Package p))
 				{
