@@ -81,7 +81,8 @@ namespace Game
 		{
 			if (!Dispatcher.IsMainThread)
             {
-				throw new Exception("switch screen not from main thread: " + GetScreenName(screen));
+				Log.Error("switch screen not from main thread: " + GetScreenName(screen));
+				return;
             }
 			if (m_animationData != null)
 			{

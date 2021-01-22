@@ -32,14 +32,12 @@ namespace Game
                 return canvas;
             };
         }
+
         public void AddMsg(string name,string msg) {
-            NeedShow = true;
-            if (msglist.Items.Count > 2000) msglist.ClearItems();
             string text = $"{name}: {msg}";
-            CommonLib.SendOpratePackage(CommonLib.SerializePlayerMsg(text), CommonLib.PackageFlag.PlayerMsg);
-            msglist.AddItem(text);
-            msglist.ScrollToPosition(msglist.Items.Count-1);
+            AddMsg(text);
         }
+
         public void AddMsg(string msg)
         {
             NeedShow = true;
@@ -47,6 +45,7 @@ namespace Game
             CommonLib.SendOpratePackage(CommonLib.SerializePlayerMsg(msg), CommonLib.PackageFlag.PlayerMsg);
             msglist.AddItem($"{msg}");
             msglist.ScrollToPosition(msglist.Items.Count - 1);
+            PlayerData.ComponentPlayer.ComponentGui.DisplaySmallMessage(msg, Color.White, true, false);
         }
 
         public void AddNetMsg(string name, string msg)
