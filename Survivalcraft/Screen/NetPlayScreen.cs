@@ -47,7 +47,7 @@ namespace Game
 			m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
 			Children.Find<ButtonWidget>("NewWorld").Text="删除服务器";
 			Children.Find<ButtonWidget>("Play").Text = "添加服务器";
-			Children.Find<ButtonWidget>("Properties").IsVisible = false;
+			Children.Find<ButtonWidget>("Properties").Text = "刷新列表";
 			m_worldsListWidget.ItemWidgetFactory += (obj)=>
 			{
 				Connect connect = (Connect)obj;
@@ -165,12 +165,24 @@ namespace Game
 				if (!flag||ModsManager.modSettings.connects.Count==0) { DialogsManager.HideDialog(dialog); isChecking = false; }
 			}
 
-			if (Children.Find<ButtonWidget>("NewWorld").IsClicked) {
-				if (m_worldsListWidget.SelectedItem != null) {
+			Children.Find<ButtonWidget>("NewWorld").IsEnabled = m_worldsListWidget.SelectedItem != null;
+			if (Children.Find<ButtonWidget>("NewWorld").IsClicked)
+			{
+				if (m_worldsListWidget.SelectedItem != null)
+				{
 					ModsManager.modSettings.connects.Remove((Connect)m_worldsListWidget.SelectedItem);
 					m_worldsListWidget.RemoveItem(m_worldsListWidget.SelectedItem);
 				}
 			}
+			if (Children.Find<ButtonWidget>("Properties").IsClicked)
+            {
+				foreach (Connect c in ModsManager.modSettings.connects)
+                {
+					c.Checked = false;
+                }
+				m_worldsListWidget.ClearItems();
+				UpdateList();
+            }
 			Children.Find<LabelWidget>("TopBar.Label").Text = "服务器列表("+ModsManager.modSettings.connects.Count+")";
 			if (Children.Find<ButtonWidget>("Play").IsClicked)
 			{
