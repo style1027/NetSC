@@ -94,29 +94,30 @@ namespace Game
 		public void UpdateList() {
 			DialogsManager.ShowDialog(this, dialog);
 			isChecking = true;
-			new Thread(new ThreadStart(()=> {
-				foreach (Connect connect in ModsManager.modSettings.connects)
+			foreach (Connect connect in ModsManager.modSettings.connects)
+			{
+				if (connect.Checked)
 				{
-					if (connect.Checked)
-					{
-						continue;
-					}
+					continue;
+				}
+				new Thread(new ThreadStart(() => {
 					connect.startTime = Time.RealTime;
-					CommonLib.NetWorkClient.ConnectServer(connect.ip);
-					if (CommonLib.NetWorkClient._connected)
+					NetWorkClient client = new NetWorkClient();
+					client.ConnectServer(connect.ip);
+					if (client._connected)
 					{
 						connect.usedTime = Time.RealTime - connect.startTime;
-						CommonLib.NetWorkClient.SendPackage(new Package(CommonLib.PackageFlag.ServerInfo));
+						client.SendPackage(new Package(CommonLib.PackageFlag.ServerInfo));
 						new Thread(new ThreadStart(() => {
 							while (!connect.ReceiveMsg)
 							{
-								if (Time.RealTime - connect.startTime > 3 || CommonLib.NetWorkClient._server._packages == null)
+								if (Time.RealTime - connect.startTime > 3 || client._server._packages == null)
 								{
 									connect.Checked = true;
 									m_worldsListWidget.AddItem(connect);
 									Thread.CurrentThread.Abort();
 								}
-								while (CommonLib.NetWorkClient.NextPackage(out Package p))
+								while (client.NextPackage(out Package p))
 								{
 									connect.ReceiveMsg = true;
 									connect.Checked = true;
@@ -125,7 +126,7 @@ namespace Game
 									connect1.name = connect.name;
 									connect1.ReceiveMsg = true;
 									if(!m_worldsListWidget.Items.Contains(connect1)) m_worldsListWidget.AddItem(connect1);
-									CommonLib.NetWorkClient.DisconnectServer();
+									client.DisconnectServer();
 								}
 							}
 						})).Start();
@@ -135,9 +136,8 @@ namespace Game
 						if (!m_worldsListWidget.Items.Contains(connect)) m_worldsListWidget.AddItem(connect);
 						connect.Checked = true;
 					}
-				}
-
-			})).Start();
+				})).Start();
+			}
 		}
 
 		public override void Enter(object[] parameters)
@@ -179,6 +179,7 @@ namespace Game
 				foreach (Connect c in ModsManager.modSettings.connects)
                 {
 					c.Checked = false;
+					c.ReceiveMsg = false;
                 }
 				m_worldsListWidget.ClearItems();
 				UpdateList();
