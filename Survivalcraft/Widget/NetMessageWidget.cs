@@ -10,7 +10,7 @@ namespace Game
         public ListPanelWidget msglist = new ListPanelWidget() { Direction=LayoutDirection.Vertical};
         public StackPanelWidget panelWidget = new StackPanelWidget() { Direction=LayoutDirection.Horizontal};
         public CanvasWidget canvasWidget = new CanvasWidget();
-        public BevelledButtonWidget buttonWidget = new BevelledButtonWidget() { Size=new Vector2(40,30),FontScale=0.5f,Text="发送",BevelSize=1f,BevelColor=Color.White};
+        public BevelledButtonWidget buttonWidget = new BevelledButtonWidget() { Size=new Vector2(60,30),FontScale=0.5f,Text="发送",BevelSize=1f,BevelColor=Color.White};
         public bool NeedShow = false;
         public PlayerData PlayerData { get; set; }
         public NetMessageWidget() {
@@ -34,8 +34,7 @@ namespace Game
         }
 
         public void AddMsg(string name,string msg) {
-            string text = $"{name}: {msg}";
-            AddMsg(text);
+            AddMsg($"{name}: {msg}");
         }
 
         public void AddMsg(string msg)
@@ -50,11 +49,7 @@ namespace Game
 
         public void AddNetMsg(string name, string msg)
         {
-            NeedShow = true;
-            if (msglist.Items.Count > 2000) msglist.ClearItems();
-            string text = $"{name}: {msg}";
-            msglist.AddItem(text);
-            msglist.ScrollToPosition(msglist.Items.Count - 1);
+            AddNetMsg($"{name}: {msg}");
         }
         public void AddNetMsg(string msg)
         {
