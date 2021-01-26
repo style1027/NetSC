@@ -14,7 +14,7 @@ namespace Game.NetWork
         public Client _server;
         public bool _connected;// 连接至服务端        
         public List<Package> _packages = new List<Package>();// 数据包
-
+        public bool DoDisconnect = false;
         /// <summary>
         /// 连接到服务器
         /// </summary>
@@ -34,7 +34,6 @@ namespace Game.NetWork
                     _server._packages = new List<Package>();
                     _server.buffer = new byte[tcpServer.ReceiveBufferSize];
                     _server.pendingData = new List<byte>();
-
                     // 异步接收服务端数据
                     tcpServer.GetStream().BeginRead(
                         _server.buffer,
@@ -42,7 +41,6 @@ namespace Game.NetWork
                         tcpServer.ReceiveBufferSize,
                         HandleServerDataReceived,
                         _server);
-
                     _connected = true;
                 }
             }
@@ -70,13 +68,17 @@ namespace Game.NetWork
             }catch
             {
             }
-            _connected = false;
-            //if (CommonLib.ReadyToPlay) {
-            //    Log.Information("switching to net play");
-            //    ScreensManager.SwitchScreen("NetPlay");
-            //    DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
-            //    CommonLib.ReadyToPlay = false;
-            //}
+            if (CommonLib.ReadyToPlay) {
+                ProjectNet.QueQueList.Add(()=> {
+                    _connected = false;
+                    Log.Information("switching to net play");
+                    ScreensManager.SwitchScreen("NetPlay");
+                    DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开" + CommonLib.ReadyToPlay, "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
+                    CommonLib.ReadyToPlay = false;
+                    return true;
+                });
+            }
+
             CommonLib.ReadyToPlay = false;
         }
         //从服务端读取数据的回调函数
@@ -144,8 +146,13 @@ namespace Game.NetWork
                 }
                 catch{
                     DisconnectServer();
-                    ScreensManager.SwitchScreen("MainMenu");
-                    DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
+                    if (CommonLib.ReadyToPlay) {
+                        ProjectNet.QueQueList.Add(()=> {
+                            ScreensManager.SwitchScreen("MainMenu");
+                            DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
+                            return true;
+                        });
+                    }
                 }
             }
         }
@@ -177,11 +184,7 @@ namespace Game.NetWork
             }
             catch (Exception e)
             {
-                Log.Information(e.Message);
-                // 断开服务端
                 DisconnectServer();
-                ScreensManager.SwitchScreen("MainMenu");
-                DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
             }
         }
 

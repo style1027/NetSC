@@ -10,6 +10,7 @@ namespace Game.NetWork
 
 		public TerrainSerializerNet(Terrain terrain,byte[] data)
 		{
+			/*
 			m_terrain = terrain;
 			MemoryStream memoryStream = new MemoryStream(data);
 			m_stream = memoryStream;
@@ -25,7 +26,31 @@ namespace Game.NetWork
 				}
 				break;
 			}
+			*/
+			m_terrain = terrain;
+			string path = Storage.CombinePaths("app:/", "NetChunks.tmp");
+			if (!Storage.FileExists(path))
+			{
+				using (Stream stream = Storage.OpenFile(path, OpenFileMode.Create))
+				{
+					for (int i = 0; i < 65537; i++)
+					{
+						WriteTOCEntry(stream, 0, 0, -1);
+					}
+				}
+			}
+			else {				
+				using (Stream stream = Storage.OpenFile(path, OpenFileMode.ReadWrite))
+				{
+					stream.SetLength(0);
+					for (int i = 0; i < 65537; i++)
+					{
+						WriteTOCEntry(stream, 0, 0, -1);
+					}
+				}
+			}
 		}
+
 
 	}
 }

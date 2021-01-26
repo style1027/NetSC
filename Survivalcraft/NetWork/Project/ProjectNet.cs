@@ -13,6 +13,8 @@ namespace Game.NetWork
 	{
 		public static bool readyToLoad = false;
 		Dictionary<string, Subsystem> dictionary = new Dictionary<string, Subsystem>();
+		//任务队列
+		public static List<Func<bool>> QueQueList = new List<Func<bool>>();
 		ProjectData projectData;
 		public static SubsystemPlayers subsystemPlayers;
 		public static SubsystemTerrain subsystemTerrain;
@@ -32,6 +34,7 @@ namespace Game.NetWork
 		public static SubsystemBlockBehaviors subsystemBlockBehaviors;
 		public static SubsystemParticles subsystemParticles;
 		public static SubsystemAnimatedTextures subsystemAnimatedTextures;
+		public static SubsystemExplosions subsystemExplosions;
 		public GameScreen gameScreen;
 		public SpawnDialog spawnDialog = new SpawnDialog();
 
@@ -97,6 +100,7 @@ namespace Game.NetWork
 				subsystemElectricity = FindSubsystem<SubsystemElectricity>();
 				subsystemBlockBehaviors = FindSubsystem<SubsystemBlockBehaviors>();
 				subsystemParticles = FindSubsystem<SubsystemParticles>();
+				subsystemExplosions = FindSubsystem<SubsystemExplosions>();
 				subsystemAnimatedTextures = FindSubsystem<SubsystemAnimatedTextures>();
 				if (CommonLib.MType<2) Load(dictionary, projectData);
 				else
@@ -174,6 +178,18 @@ namespace Game.NetWork
 		}
 		public override void Update()
 		{
+			//处理待办事件队列
+			if (QueQueList.Count > 0)
+			{
+				for (int i = 0; i < QueQueList.Count; i++)
+				{
+					if (QueQueList[i]())
+					{
+						QueQueList.RemoveAt(i);
+					}
+				}
+			}
+
 			if (CommonLib.NetWorkClient != null && CommonLib.NetWorkClient._connected)
 			{//客户端处理服务器发过来的包
 				while (CommonLib.NetWorkClient.NextPackage(out Package p))
@@ -211,6 +227,11 @@ namespace Game.NetWork
 						CommonLib.NetWorkClient.SendPackage(package);
 						spawnDialog.LargeMessage = "获取玩家数据";
 						spawnDialog.Progress = 0.7f;
+						break;
+					}
+				case CommonLib.PackageFlag.TerrainChunk:
+					{
+						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress( p.Data));
 						break;
 					}
 				case CommonLib.PackageFlag.GetPlayer:
@@ -316,7 +337,7 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.ComponentBody:
 					{
-						CommonLib.DeSerializeComponentbody(p.Data, subsystemCreatureSpawn);
+						CommonLib.DeSerializeComponentbody(CommonLib.Decompress(p.Data), subsystemCreatureSpawn);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerHit:
@@ -338,7 +359,7 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.DeSpawnEntity:
 					{
-						CommonLib.DeSerializeDeSpawnEntity(p.Data, subsystemSpawn);
+						CommonLib.DeSerializeDeSpawnEntity(p.Data);
 						break;
 					}
 				case CommonLib.PackageFlag.SubsystemGrass:
@@ -434,6 +455,11 @@ namespace Game.NetWork
 						CommonLib.DeSerializeSetOnFire(p.Data);
 						break;
 					}
+				case CommonLib.PackageFlag.Explode:
+					{
+						CommonLib.DeSerializeExplode(p.Data);
+						break;
+					}
 				case CommonLib.PackageFlag.SignData:
 					{
 						CommonLib.DeSerializeSignData(p.Data);
@@ -488,6 +514,11 @@ namespace Game.NetWork
 						Package package1 = new Package(CommonLib.PackageFlag.SubsystemTerrain);
 						package1.Data = CommonLib.Compress(subsystemTerrain.TerrainSerializer.m_stream);
 						CommonLib.NetWorkServer.SendPackage(package1, con);
+						break;
+					}
+				case CommonLib.PackageFlag.TerrainChunk:
+					{
+						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress(p.Data),con);
 						break;
 					}
 				case CommonLib.PackageFlag.GetPlayer:

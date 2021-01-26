@@ -1,4 +1,5 @@
 using Engine.Graphics;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -31,6 +32,11 @@ namespace Game
 
 		public void AddParticleSystem(ParticleSystemBase particleSystem)
 		{
+			AddNetParticleSystem(particleSystem);
+		}
+
+		public void AddNetParticleSystem(ParticleSystemBase particleSystem)
+		{
 			if (particleSystem.SubsystemParticles == null)
 			{
 				m_particleSystems.Add(particleSystem, value: true);
@@ -43,6 +49,10 @@ namespace Game
 
 		public void RemoveParticleSystem(ParticleSystemBase particleSystem)
 		{
+			RemoveNetParticleSystem(particleSystem);
+		}
+		public void RemoveNetParticleSystem(ParticleSystemBase particleSystem)
+		{
 			if (particleSystem.SubsystemParticles == this)
 			{
 				particleSystem.OnRemoved();
@@ -52,7 +62,6 @@ namespace Game
 			}
 			throw new InvalidOperationException("Particle system is not added.");
 		}
-
 		public bool ContainsParticleSystem(ParticleSystemBase particleSystem)
 		{
 			return particleSystem.SubsystemParticles == this;

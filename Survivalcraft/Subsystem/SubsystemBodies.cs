@@ -41,8 +41,9 @@ namespace Game
 			}
 		}
 		public ComponentBody FindBodyByCreatureID(int id) {
-			foreach (ComponentBody componentBody in m_componentBodies) {
-				if (componentBody.CreatetureID == id) return componentBody;
+			foreach (ComponentBody body in Bodies)
+			{
+				if (body.CreatetureID == id) return body;
 			}
 			return null;
 		}
@@ -135,9 +136,9 @@ namespace Game
 				//服务器更新所有Body，客户端只更新玩家的Body
 				if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer) ) UpdateBody(body);
 			}
-			if (CommonLib.MType == 1 && ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.03, 0))
+			if (CommonLib.MType == 1)
 			{
-				CommonLib.SendOpratePackage(CommonLib.SerializeComponentbody(tmp.ToArray()), CommonLib.PackageFlag.ComponentBody, false);
+				if(ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.02, 0))CommonLib.SendOpratePackage(CommonLib.Compress(CommonLib.SerializeComponentbody(tmp.ToArray())), CommonLib.PackageFlag.ComponentBody, false);
 			}
 		}
 

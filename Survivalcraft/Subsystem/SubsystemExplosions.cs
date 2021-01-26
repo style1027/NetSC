@@ -188,6 +188,9 @@ namespace Game
 
 		public Random m_random = new Random();
 
+		public List<CellFace> desctroyCells = new List<CellFace>();
+		public List<Projectile> generatedProjectiles = new List<Projectile>();
+
 		public ExplosionParticleSystem m_explosionParticleSystem;
 
 		public bool ShowExplosionPressure;
@@ -226,6 +229,8 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			desctroyCells.Clear();
+			generatedProjectiles.Clear();
 			if (m_queuedExplosions.Count <= 0)
 			{
 				return;
@@ -263,6 +268,8 @@ namespace Game
 				m_pressureByPoint = null;
 				m_surroundingPressureByPoint = null;
 			}
+            if(CommonLib.MType<2)CommonLib.SendOpratePackage(CommonLib.SerializeExplode(desctroyCells, generatedProjectiles), CommonLib.PackageFlag.Explode);
+
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
@@ -283,7 +290,10 @@ namespace Game
 		public void SimulateExplosion(int x, int y, int z, float pressure, bool isIncendiary)
 		{
 			float num = MathUtils.Max(0.13f * MathUtils.Pow(pressure, 0.5f), 1f);
-			m_subsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(0));
+			if (CommonLib.MType < 2) {
+				m_subsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(0));
+				desctroyCells.Add(new CellFace(x, y, z, 0));
+			}
 			SparseSpatialArray<bool> processed = new SparseSpatialArray<bool>(x, y, z, outside: true);
 			List<ProcessPoint> list = new List<ProcessPoint>();
 			List<ProcessPoint> list2 = new List<ProcessPoint>();
@@ -348,6 +358,8 @@ namespace Game
 				list2 = list3;
 				list3 = list4;
 			}
+
+
 		}
 
 		public void TryAddPoint(int x, int y, int z, int axis, float currentPressure, bool isIncendiary, List<ProcessPoint> toProcess, SparseSpatialArray<bool> processed)
@@ -373,11 +385,16 @@ namespace Game
 				if (num6 > 1f)
 				{
 					int newValue = Terrain.MakeBlockValue(0);
-					m_subsystemTerrain.DestroyCell(0, x, y, z, newValue, noDrop: true, noParticleSystem: true);
+					if (CommonLib.MType < 2) {
+						m_subsystemTerrain.DestroyCell(0, x, y, z, newValue, noDrop: true, noParticleSystem: true);
+						desctroyCells.Add(new CellFace(x, y, z, newValue));
+
+					}
 					bool flag = false;
 					float probability = (num6 > 5f) ? 0.95f : 0.75f;
 					if (m_random.Bool(probability))
 					{
+						//±¨’®∑ΩøÈ
 						flag = TryExplodeBlock(x, y, z, cellValue);
 					}
 					if (!flag)
@@ -410,7 +427,9 @@ namespace Game
 										velocity += m_random.Vector3(0.2f * velocity.Length());
 									}
 									float num9 = flag2 ? 0f : MathUtils.Lerp(1f, 0f, (float)m_projectilesCount / 20f);
+									//ÃÌº”≈Á…‰ŒÔ
 									Projectile projectile = m_subsystemProjectiles.AddProjectile(item.Value, new Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f), velocity, m_random.Vector3(0f, 20f), null);
+
 									projectile.ProjectileStoppedAction = ((!(m_random.Float(0f, 1f) < num9)) ? ProjectileStoppedAction.Disappear : ProjectileStoppedAction.TurnIntoPickable);
 									if (m_random.Float(0f, 1f) < 0.5f && m_projectilesCount < 35)
 									{
@@ -422,7 +441,11 @@ namespace Game
 										m_subsystemProjectiles.AddTrail(projectile, Vector3.Zero, new SmokeTrailParticleSystem(15, m_random.Float(0.75f, 1.5f), num10, isIncendiary ? new Color(255, 140, 192) : Color.White));
 										projectile.IsIncendiary = isIncendiary;
 									}
-									m_generatedProjectiles.Add(projectile, value: true);
+									if (CommonLib.MType < 2) {
+
+										m_generatedProjectiles.Add(projectile, value: true);
+										generatedProjectiles.Add(projectile);
+									}
 									m_projectilesCount++;
 								}
 							}
@@ -488,13 +511,10 @@ namespace Game
 				float probability = item2.Value.IsIncendiary ? 0.5f : 0.2f;
 				Block block = BlocksManager.Blocks[num6];
 				//∑ΩøÈ»º…’
-				if (CommonLib.MType < 2) {
-					if (block.FireDuration > 0f && item2.Value.Pressure / block.ExplosionResilience > 0.2f && m_random.Bool(probability))
-					{
-						float f = item2.Value.IsIncendiary ? 1f : 0.3f;
-						CommonLib.SendOpratePackage(CommonLib.SerializeSetOnFire(0,item2.Key, f), CommonLib.PackageFlag.SetOnFire);
-						m_subsystemFireBlockBehavior.SetCellOnFire(item2.Key.X, item2.Key.Y, item2.Key.Z, f);
-					}
+				if (block.FireDuration > 0f && item2.Value.Pressure / block.ExplosionResilience > 0.2f && m_random.Bool(probability))
+				{
+					float f = item2.Value.IsIncendiary ? 1f : 0.3f;
+					m_subsystemFireBlockBehavior.SetCellOnFire(item2.Key.X, item2.Key.Y, item2.Key.Z, f);
 				}
 			}
 			foreach (ComponentBody body in m_subsystemBodies.Bodies)
@@ -504,17 +524,13 @@ namespace Game
 				damage *= m_random.Float(0.5f, 1.5f);
 				body.ApplyImpulse(impulse);
 				//…˙ŒÔ»º…’
-				if (CommonLib.MType < 2)
+				body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, "Blasted by explosion");
+				body.Entity.FindComponent<ComponentDamage>()?.Damage(damage);
+				ComponentOnFire componentOnFire = body.Entity.FindComponent<ComponentOnFire>();
+				if (componentOnFire != null && m_random.Float(0f, 1f) < MathUtils.Min(damage - 0.1f, 0.5f))
 				{
-					body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, "Blasted by explosion");
-					body.Entity.FindComponent<ComponentDamage>()?.Damage(damage);
-					ComponentOnFire componentOnFire = body.Entity.FindComponent<ComponentOnFire>();
-					if (componentOnFire != null && m_random.Float(0f, 1f) < MathUtils.Min(damage - 0.1f, 0.5f))
-					{
-						float duration = m_random.Float(6f, 8f);
-						CommonLib.SendOpratePackage(CommonLib.SerializeSetOnFire(body.CreatetureID,Point3.Zero, duration),CommonLib.PackageFlag.SetOnFire);
-						componentOnFire.SetOnFire(null, duration);
-					}
+					float duration = m_random.Float(6f, 8f);
+					componentOnFire.SetOnFire(null, duration);
 				}
 			}
 			foreach (Pickable pickable in m_subsystemPickables.Pickables)
