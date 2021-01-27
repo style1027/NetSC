@@ -411,11 +411,13 @@ namespace Game
 						SendReceiveChunkStates();
 						SendReceiveChunkStatesThread();
 						foreach (TerrainChunk item in list)
-						{
-							while (item.ThreadState < TerrainChunkState.Valid)
+						{					
+							
+							if (item.ThreadState < TerrainChunkState.Valid )
 							{
 								UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
 							}
+
 						}
 						SendReceiveChunkStatesThread();
 						SendReceiveChunkStates();

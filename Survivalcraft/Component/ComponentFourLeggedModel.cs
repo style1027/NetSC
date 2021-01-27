@@ -33,8 +33,6 @@ namespace Game
 
 		public ModelBone m_leg4Bone;
 
-		public Random m_random = new Random();
-
 		public float m_walkAnimationSpeed;
 
 		public float m_canterLegsAngleFactor;

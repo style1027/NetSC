@@ -22,9 +22,9 @@ namespace Game
 			public string ip;
 			public bool ReceiveMsg;
 			public byte playerCount;
-			public double startTime;
+			public long startTime;
 			public bool Checked;
-			public double usedTime;
+			public long usedTime;
 			public GameMode gameMode;
             public override int GetHashCode()
             {
@@ -56,7 +56,7 @@ namespace Game
 				LabelWidget labelWidget2 = new LabelWidget() { };
 				if (connect.ReceiveMsg)
 				{
-					labelWidget.Text = connect.name + " | " + connect.ip + $" ({connect.usedTime * 1000:0} ms)";
+					labelWidget.Text = connect.name + " | " + connect.ip + $" ({connect.usedTime:0} ms)";
 					labelWidget2.Text = $"{connect.playerCount}个玩家 | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}";
 				}
 				else labelWidget.Text = connect.name + " | " + connect.ip + $" (失败)";
@@ -101,17 +101,16 @@ namespace Game
 					continue;
 				}
 				new Thread(new ThreadStart(() => {
-					connect.startTime = Time.RealTime;
+					connect.startTime = DateTime.Now.Ticks;
 					NetWorkClient client = new NetWorkClient();
 					client.ConnectServer(connect.ip);
 					if (client._connected)
 					{
-						connect.usedTime = Time.RealTime - connect.startTime;
 						client.SendPackage(new Package(CommonLib.PackageFlag.ServerInfo));
 						new Thread(new ThreadStart(() => {
 							while (!connect.ReceiveMsg)
 							{
-								if (Time.RealTime - connect.startTime > 3 || client._server._packages == null)
+								if (DateTime.Now.Ticks - connect.startTime > 30000000 || client._server._packages == null)
 								{
 									connect.Checked = true;
 									m_worldsListWidget.AddItem(connect);
@@ -119,6 +118,7 @@ namespace Game
 								}
 								while (client.NextPackage(out Package p))
 								{
+									connect.usedTime = DateTime.Now.Ticks - connect.startTime;
 									connect.ReceiveMsg = true;
 									connect.Checked = true;
 									Connect connect1 = CommonLib.DeSerializeServerInfo(p.Data);

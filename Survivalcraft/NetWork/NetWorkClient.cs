@@ -26,7 +26,7 @@ namespace Game.NetWork
                 if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
                 {
                     TcpClient tcpServer = new TcpClient();
-                    tcpServer.ReceiveBufferSize = 8192;
+                    tcpServer.ReceiveBufferSize = 81920;//80kb
                     tcpServer.Connect(uri.Host, uri.IsDefaultPort ? 8080 : uri.Port);
                     _server = new Client();
                     _server.GUID = SettingsManager.UserId;
@@ -71,9 +71,10 @@ namespace Game.NetWork
             if (CommonLib.ReadyToPlay) {
                 ProjectNet.QueQueList.Add(()=> {
                     _connected = false;
+                    ProjectNet.readyToLoad = false;
                     Log.Information("switching to net play");
                     ScreensManager.SwitchScreen("NetPlay");
-                    DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开" + CommonLib.ReadyToPlay, "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
+                    DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
                     CommonLib.ReadyToPlay = false;
                     return true;
                 });
@@ -199,6 +200,10 @@ namespace Game.NetWork
                     return false;
                 }
                 p = _server._packages[0];
+                if (!CommonLib.ReadyToPlay) {
+                    Log.Debug($"处理包:[{p.packageHeader.Flag}]");
+                    Log.Debug(CommonLib.GetStackTraceModelName());
+                }
                 _server._packages.RemoveAt(0);
             }
 

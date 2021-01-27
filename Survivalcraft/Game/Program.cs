@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Game.NetWork;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -46,7 +47,7 @@ namespace Game
 				ExceptionManager.ReportExceptionToUser("Unhandled exception.", e.Exception);
 				e.IsHandled = true;
 			};
-			Window.Run(480, 320, Engine.WindowMode.Resizable, "生存战争2.2API联机Beta106");
+			Window.Run(480, 320, Engine.WindowMode.Resizable, "生存战争2.2API联机 Beta"+ProjectNet.Server_Version);
 		}
 
 		public static void HandleUriHandler(Uri uri)
