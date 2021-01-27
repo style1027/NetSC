@@ -42,7 +42,28 @@ namespace Game.NetWork
             EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData,Sleep, AttackBody, SetOnFire,GetBlockTexture,SignData,SetOwnChunk,
             FurnitureDesign,ComponentMount,TerrainChunk,Explode
         }
-
+        public static string GetStackTraceModelName()
+        {
+            //当前堆栈信息
+            System.Diagnostics.StackTrace st = new System.Diagnostics.StackTrace();
+            System.Diagnostics.StackFrame[] sfs = st.GetFrames();
+            //过虑的方法名称,以下方法将不会出现在返回的方法调用列表中
+            string _filterdName = "ResponseWrite,ResponseWriteError,";
+            string _fullName = string.Empty, _methodName = string.Empty;
+            for (int i = 1; i < sfs.Length; ++i)
+            {
+                //非用户代码,系统方法及后面的都是系统调用，不获取用户代码调用结束
+                if (System.Diagnostics.StackFrame.OFFSET_UNKNOWN == sfs[i].GetILOffset()) break;
+                _methodName = sfs[i].GetMethod().Name;//方法名称
+                                                      //sfs[i].GetFileLineNumber();//没有PDB文件的情况下将始终返回0
+                if (_filterdName.Contains(_methodName)) continue;
+                _fullName = sfs[i].GetMethod().DeclaringType.Name +"."+ _methodName + "()->" + _fullName;
+            }
+            st = null;
+            sfs = null;
+            _filterdName = _methodName = null;
+            return _fullName.TrimEnd('-', '>');
+        }
         public static string GetInnerIp() {
             var ipHost = Dns.GetHostAddresses(Dns.GetHostName());
             foreach (var ip in ipHost)
@@ -407,11 +428,14 @@ namespace Game.NetWork
         }
         public static byte[] SerializeTerrainChunk(TerrainChunk chunk,bool IsRequest=true)
         {
+            long startT = DateTime.Now.Ticks;
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             WritePoint2(binaryWriter,chunk.Coords);
             binaryWriter.Write(IsRequest);
             if(!IsRequest)WriteTerrainChunk(binaryWriter, chunk);
+            long endT = DateTime.Now.Ticks - startT;
+            Log.Debug($"write one chunk use time {endT/10000 : 0}ms");
             return memoryStream.ToArray();
         }
 
@@ -1153,6 +1177,13 @@ namespace Game.NetWork
                 binaryWriter.Write(data.LastSpawnTime);
                 binaryWriter.Write(data.Level);
                 WriteVector3(binaryWriter, data.SpawnPosition);
+                binaryWriter.Write(data.slots.Count);
+                for (int i = 0; i < data.slots.Count; i++)
+                {
+                    ComponentInventoryBase.Slot slot = data.slots[i];
+                    binaryWriter.Write(slot.Count);
+                    binaryWriter.Write(slot.Value);
+                }
             }
             return memoryStream.ToArray();
         }
@@ -1179,6 +1210,10 @@ namespace Game.NetWork
                 playerData.Level = binaryReader.ReadSingle();
                 playerData.SpawnPosition = ReadVector3(binaryReader);
                 playerData.IsMainPlayer = playerData.PlayerGUID == SettingsManager.UserId;
+                int len = binaryReader.ReadInt32();
+                for (int j=0;j<len;j++) {
+                    playerData.slots.Add(new ComponentInventoryBase.Slot() { Count=binaryReader.ReadInt32(),Value=binaryReader.ReadInt32()});
+                }
                 bool exists = ProjectNet.subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == playerData.PlayerGUID).FirstOrDefault() != null;
                 if (!exists) { ProjectNet.subsystemPlayers.AddPlayerData(playerData); }
             }
@@ -1538,42 +1573,26 @@ namespace Game.NetWork
             return projectile;
         }
 
-        public static byte[] SerializeExplode(List<CellFace> desctroyCells, List<Projectile> generatedProjectiles)
+        public static byte[] SerializeExplode(BlockPlacementData data,uint s1,uint s2)
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write((byte)desctroyCells.Count);
-            for (int i = 0; i < desctroyCells.Count; i++) {
-                WriteCellFace(binaryWriter, desctroyCells[i]);
-            }
-            binaryWriter.Write((byte)generatedProjectiles.Count);
-            for (int i = 0; i < generatedProjectiles.Count; i++)
-            {
-                Projectile projectile = generatedProjectiles[i];
-                WriteProjectile(binaryWriter,projectile);
-            }
-
+            WriteBlockPlaceMentData(binaryWriter, data);
+            binaryWriter.Write(s1);
+            binaryWriter.Write(s2);
             return memoryStream.ToArray();
         }
         public static void DeSerializeExplode(byte[] data)
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            int len1 = binaryReader.ReadByte();
-            for (int i = 0; i < len1; i++)
-            {
-                CellFace cellFace = ReadCellFace(binaryReader);
-                ProjectNet.subsystemTerrain.ChangeCell(cellFace.X,cellFace.Y,cellFace.Z,0);
-                Log.Debug($"爆炸[{cellFace.ToString()}]");
-            }
-            int len2 = binaryReader.ReadByte();
-
-            for (int i = 0; i < len2; i++)
-            {
-                Projectile projectile = ReadProjectile(binaryReader);
-                Log.Debug($"添加喷射物[{projectile}]");
-                ProjectNet.subsystemExplosions.m_generatedProjectiles.Add(projectile,true);
-            }
+            BlockPlacementData place = ReadBlockPlaceMentData(binaryReader);
+            uint s1 = binaryReader.ReadUInt32();
+            uint s2 = binaryReader.ReadUInt32();
+            SubsystemExplosions.m_random.m_s0 = s1;
+            SubsystemExplosions.m_random.m_s1 = s2;
+            Log.Debug($"爆炸种子:[{s1},{s2}]");
+            ProjectNet.subsystemExplosions.TryNetExplodeBlock(place.CellFace.X,place.CellFace.Y,place.CellFace.Z,place.Value);
         }
 
 

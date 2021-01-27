@@ -25,8 +25,6 @@ namespace Game
 
 		public ComponentPlayer m_componentPlayer;
 
-		public Random m_random = new Random();
-
 		public DrawBlockEnvironmentData m_drawBlockEnvironmentData = new DrawBlockEnvironmentData();
 
 		public ModelBone m_bodyBone;

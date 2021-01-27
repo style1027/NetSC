@@ -1,3 +1,5 @@
+using Game.NetWork;
+
 namespace Game
 {
 	public class DetonatorElectricElement : MountedElectricElement
@@ -11,7 +13,7 @@ namespace Game
 		{
 			CellFace cellFace = base.CellFaces[0];
 			int value = Terrain.MakeBlockValue(147);
-			base.SubsystemElectricity.Project.FindSubsystem<SubsystemExplosions>(throwOnError: true).TryExplodeBlock(cellFace.X, cellFace.Y, cellFace.Z, value);
+			SubsystemElectricity.Project.FindSubsystem<SubsystemExplosions>().TryExplodeBlock(cellFace.X, cellFace.Y, cellFace.Z, value);
 		}
 
 		public override bool Simulate()

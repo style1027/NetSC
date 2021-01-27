@@ -186,10 +186,23 @@ namespace Game
 
 		public Dictionary<Projectile, bool> m_generatedProjectiles = new Dictionary<Projectile, bool>();
 
-		public Random m_random = new Random();
-
-		public List<CellFace> desctroyCells = new List<CellFace>();
-		public List<Projectile> generatedProjectiles = new List<Projectile>();
+		public static Random m_random = new Random();
+		public class notifyItem {
+			public int x;
+			public int y;
+			public int z;
+			public int value;
+			public float damage;
+			public notifyItem(int value, int x, int y, int z, float damage) {
+				this.value = value;
+				this.x = x;
+				this.y = y;
+				this.z = z;
+				this.damage = damage;
+			
+			}
+		
+		}
 
 		public ExplosionParticleSystem m_explosionParticleSystem;
 
@@ -198,6 +211,16 @@ namespace Game
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public bool TryExplodeBlock(int x, int y, int z, int value)
+		{
+			if (CommonLib.MType < 2)
+			{
+				CommonLib.SendOpratePackage(CommonLib.SerializeExplode(new BlockPlacementData() { CellFace = new CellFace(x, y, z, 0), Value = value }, m_random.m_s0, m_random.m_s1), CommonLib.PackageFlag.Explode);
+				return TryNetExplodeBlock(x, y, z, value);
+			}else {
+				return false;
+			}
+		}
+		public bool TryNetExplodeBlock(int x, int y, int z, int value)
 		{
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
@@ -229,8 +252,6 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			desctroyCells.Clear();
-			generatedProjectiles.Clear();
 			if (m_queuedExplosions.Count <= 0)
 			{
 				return;
@@ -268,7 +289,6 @@ namespace Game
 				m_pressureByPoint = null;
 				m_surroundingPressureByPoint = null;
 			}
-            if(CommonLib.MType<2)CommonLib.SendOpratePackage(CommonLib.SerializeExplode(desctroyCells, generatedProjectiles), CommonLib.PackageFlag.Explode);
 
 		}
 
@@ -290,10 +310,7 @@ namespace Game
 		public void SimulateExplosion(int x, int y, int z, float pressure, bool isIncendiary)
 		{
 			float num = MathUtils.Max(0.13f * MathUtils.Pow(pressure, 0.5f), 1f);
-			if (CommonLib.MType < 2) {
-				m_subsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(0));
-				desctroyCells.Add(new CellFace(x, y, z, 0));
-			}
+			m_subsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(0));
 			SparseSpatialArray<bool> processed = new SparseSpatialArray<bool>(x, y, z, outside: true);
 			List<ProcessPoint> list = new List<ProcessPoint>();
 			List<ProcessPoint> list2 = new List<ProcessPoint>();
@@ -385,18 +402,16 @@ namespace Game
 				if (num6 > 1f)
 				{
 					int newValue = Terrain.MakeBlockValue(0);
-					if (CommonLib.MType < 2) {
-						m_subsystemTerrain.DestroyCell(0, x, y, z, newValue, noDrop: true, noParticleSystem: true);
-						desctroyCells.Add(new CellFace(x, y, z, newValue));
-
-					}
+					m_subsystemTerrain.DestroyCell(0, x, y, z, newValue, noDrop: true, noParticleSystem: true);
 					bool flag = false;
 					float probability = (num6 > 5f) ? 0.95f : 0.75f;
 					if (m_random.Bool(probability))
 					{
 						//爆炸方块
-						flag = TryExplodeBlock(x, y, z, cellValue);
+						flag = TryNetExplodeBlock(x, y, z, cellValue);
 					}
+					Log.Debug($"当前种子:[{m_random.m_s0},{m_random.m_s1}]");
+
 					if (!flag)
 					{
 						CalculateImpulseAndDamage(new Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f), 60f, 2f * num4, out Vector3 impulse, out float _);
@@ -441,11 +456,7 @@ namespace Game
 										m_subsystemProjectiles.AddTrail(projectile, Vector3.Zero, new SmokeTrailParticleSystem(15, m_random.Float(0.75f, 1.5f), num10, isIncendiary ? new Color(255, 140, 192) : Color.White));
 										projectile.IsIncendiary = isIncendiary;
 									}
-									if (CommonLib.MType < 2) {
-
-										m_generatedProjectiles.Add(projectile, value: true);
-										generatedProjectiles.Add(projectile);
-									}
+									m_generatedProjectiles.Add(projectile, value: true);
 									m_projectilesCount++;
 								}
 							}
@@ -539,7 +550,7 @@ namespace Game
 				CalculateImpulseAndDamage(pickable.Position + new Vector3(0f, 0.5f, 0f), 20f, null, out Vector3 impulse2, out float damage2);
 				if (damage2 / block2.ExplosionResilience > 0.1f)
 				{
-					TryExplodeBlock(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y), Terrain.ToCell(pickable.Position.Z), pickable.Value);
+					TryNetExplodeBlock(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y), Terrain.ToCell(pickable.Position.Z), pickable.Value);
 					pickable.ToRemove = true;
 				}
 				else

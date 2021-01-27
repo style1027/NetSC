@@ -90,6 +90,7 @@ namespace Game.NetWork
                     TcpClient tcpClient = tcpListener.EndAcceptTcpClient(iar);
                     Client client = new Client();
                     client.client = tcpClient;
+                    client.client.ReceiveBufferSize = 81920;
                     client.buffer = new byte[tcpClient.ReceiveBufferSize];
                     client._packages = new List<Package>();
                     client.pendingData = new List<byte>();
@@ -167,7 +168,6 @@ namespace Game.NetWork
                             package.packageData = client.LastPackage.packageData;
                             client._packages.Add(package);
                             client.LastPackage = null;
-                            // 把数据包分发给所有客户
                             client.packagesize = new PackageHeader().GetSize();
                         }
                     }

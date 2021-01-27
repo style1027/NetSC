@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Audio;
+using Game.NetWork;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -43,11 +44,13 @@ namespace Game
 			int cellContents = m_subsystemTerrain.Terrain.GetCellContents(x, y, z);
 			if (BlocksManager.Blocks[cellContents] is GunpowderKegBlock)
 			{
+				//ÑÓÊ±±¬Õ¨
 				AddExplosive(new Point3(x, y, z), m_random.Float(4f, 5f));
 				return true;
 			}
 			if (BlocksManager.Blocks[cellContents] is DetonatorBlock)
 			{
+				//ÑÓÊ±±¬Õ¨
 				AddExplosive(new Point3(x, y, z), m_random.Float(0.8f, 1.2f));
 				return true;
 			}
@@ -129,7 +132,7 @@ namespace Game
 		{
 			int num = Terrain.ExtractContents(value);
 			Block block = BlocksManager.Blocks[num];
-			if (block.GetExplosionPressure(value) > 0f && MathUtils.Saturate(damage / block.ExplosionResilience) > 0.01f && m_random.Float(0f, 1f) < 0.5f)
+			if (block.GetExplosionPressure(value) > 0f && MathUtils.Saturate(damage / block.ExplosionResilience) > 0.01f && SubsystemExplosions.m_random.Float(0f, 1f) < 0.5f)
 			{
 				IgniteFuse(x, y, z);
 			}

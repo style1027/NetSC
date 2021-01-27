@@ -8,15 +8,15 @@ namespace Game
 		public WorldInfo m_worldInfo;
 
 		public string m_worldSnapshotName;
-		public bool WaitServer;
+		public static bool WaitServer;
 		public StateMachine m_stateMachine = new StateMachine();
 		public static string fName = "GameLoadingScreen";
-		public byte[] ProjectXmlData = null;
-		public SpawnDialog spawnDialog = new SpawnDialog();
+		public static SpawnDialog spawnDialog;
 		public GameLoadingScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/GameLoadingScreen");
 			LoadContents(this, node);
+			spawnDialog = new SpawnDialog();
 			m_stateMachine.AddState("WaitingForFadeIn", null, delegate
 			{
 				if (!ScreensManager.IsAnimating)
@@ -52,11 +52,9 @@ namespace Game
                     }
 				}
 				else {
-					Engine.Log.Debug("recived reply, loading project");
 					ContainerWidget gamesWidget = ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget");
 					GameManager.LoadProject(m_worldInfo, gamesWidget);
 					ScreensManager.SwitchScreen("Game");
-					Engine.Log.Debug("project loaded");
 				}
 			}, null);
 			m_stateMachine.AddState("RestoringSnapshot", null, delegate
@@ -69,34 +67,10 @@ namespace Game
 
 		public override void Update()
 		{
-			if (CommonLib.NetWorkClient._connected) {
-				while (CommonLib.NetWorkClient.NextPackage(out Package p)) {
-					if (p.MatchFlag(CommonLib.PackageFlag.Hello))
-					{
-						spawnDialog.LargeMessage = "加载Project";
-						string msg = CommonLib.DeSerializeString(p.Data);
-						if (msg != "")
-						{
-							DialogsManager.ShowDialog(null, new MessageDialog("连接失败", msg, "确定", null, (a) => { CommonLib.NetWorkClient.DisconnectServer(); DialogsManager.HideAllDialogs(); ScreensManager.SwitchScreen("NetPlay"); }));
-						}
-						else
-						{
-							spawnDialog.LargeMessage = "获取服务器材质";
-							spawnDialog.Progress = 0.4f;
-							ProjectXmlData = CommonLib.Decompress(p.Data);
-							Package package = new Package(CommonLib.PackageFlag.GetBlockTexture);
-							CommonLib.NetWorkClient.SendPackage(package);
-						}
-					}
-					else if (p.MatchFlag(CommonLib.PackageFlag.GetBlockTexture)) {
-						CommonLib.DeSerializeTexture2D(p.Data);
-						GameManager.LoadNetProject(ProjectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
-						ScreensManager.SwitchScreen("Game");
-					}
-				}
-			}
+			if (Input.Back || Input.Cancel) ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
 			try
 			{
+				GameManager.UpdateProject();
 				m_stateMachine.Update();
 			}
 			catch (Exception e)
