@@ -66,6 +66,10 @@ namespace Game
 
 		public float m_stoppedTime;
 
+		public NetItem netData = new NetItem(typeof(Vector3), typeof(Vector3), typeof(Quaternion))
+			.SetPredictor(0, new Vector3LinearPredictor())
+			.SetPredictor(2, new QuaternionLinearPredictor());
+
 		public static Vector3[] m_freeSpaceOffsets;
 
 		public static bool DrawBodiesBounds;

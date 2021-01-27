@@ -691,13 +691,24 @@ namespace Game
 			return list;
 		}
 
+#if CHUNK_TIMER
+		System.Diagnostics.Stopwatch chunkStopwatch = new System.Diagnostics.Stopwatch();
+#endif
+
 		public void UpdateChunkSingleFromNet(TerrainChunk chunk,int skylightValue) {
 			switch (chunk.ThreadState)
 			{
 				case TerrainChunkState.NotLoaded:
 					{
+#if CHUNK_TIMER
+						chunkStopwatch.Restart();
+#endif
 						CommonLib.SendOpratePackage(CommonLib.Compress(CommonLib.SerializeTerrainChunk(chunk)), CommonLib.PackageFlag.TerrainChunk);
-						if(!waitUpdateFromNetChunks.ContainsKey(chunk.Coords))waitUpdateFromNetChunks.Add(chunk.Coords, chunk);
+#if CHUNK_TIMER
+						chunkStopwatch.Stop();
+						Log.Information($"Serialize chunk time: {chunkStopwatch.ElapsedMilliseconds} ms");
+#endif
+						if (!waitUpdateFromNetChunks.ContainsKey(chunk.Coords))waitUpdateFromNetChunks.Add(chunk.Coords, chunk);
 						chunk.ThreadState = TerrainChunkState.InvalidContents1;
 						break;
 					}

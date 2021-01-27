@@ -26,7 +26,7 @@ namespace Engine
 //#if DEBUG
 			MinimumLogType = LogType.Debug;
 //#else
-//			MinimumLogType = LogType.Information;
+//			MinimumLogType = LogType.Debug;
 //#endif
 		}
 

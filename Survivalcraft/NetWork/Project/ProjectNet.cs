@@ -194,12 +194,37 @@ namespace Game.NetWork
 			{//客户端处理服务器发过来的包
 				while (CommonLib.NetWorkClient.NextPackage(out Package p))
 				{
-					if (CommonLib.MType == 2)DealServerPackage(p);
+					if (CommonLib.MType == 2) DealServerPackage(p);
 					else
 					{
 						CommonLib.NetWorkClient.DisconnectServer();
 					}
 				}
+				
+                try
+				{
+					int mainPlayerCreatureId = -1;
+					foreach (PlayerData data in FindSubsystem<SubsystemPlayers>().PlayersData)
+					{
+						if (data.IsMainPlayer)
+						{
+							mainPlayerCreatureId = data.CreatureID;
+						}
+					}
+
+					foreach (ComponentBody cb in FindSubsystem<SubsystemBodies>().Bodies)
+					{
+						if (cb.CreatetureID != mainPlayerCreatureId)
+						{
+							cb.netData.UpdatePredictors();
+							cb.Position = cb.netData.Get<Vector3>(0);
+							cb.Rotation = cb.netData.Get<Quaternion>(2);
+						}
+					}
+				}
+				catch
+                {// FIXME：客户端初始化的时候不能访问Bodies，为什么？应该是单线程的才对
+                }
 			}
 			else if (CommonLib.NetWorkServer.isServer)
 			{//服务端处理客户端发过来的包
@@ -207,6 +232,17 @@ namespace Game.NetWork
 				{
 					p.FromClientID = con.ID;
 					DealClientPackage(p, con);
+				}
+
+				foreach (PlayerData data in FindSubsystem<SubsystemPlayers>().PlayersData)
+				{
+					if (!data.IsMainPlayer && data.ComponentPlayer != null)
+					{
+						var cb = data.ComponentPlayer.ComponentBody;
+						cb.netData.UpdatePredictors();
+						cb.Position = cb.netData.Get<Vector3>(0);
+						cb.Rotation = cb.netData.Get<Quaternion>(2);
+					}
 				}
 			}
 		}
@@ -231,7 +267,14 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.TerrainChunk:
 					{
+#if CHUNK_TIMER
+						chunkStopwatch.Restart();
 						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress( p.Data));
+						chunkStopwatch.Stop();
+						Log.Information($"Deserialize chunk time: {chunkStopwatch.ElapsedMilliseconds}");
+#else
+						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress( p.Data));
+#endif
 						break;
 					}
 				case CommonLib.PackageFlag.GetPlayer:
@@ -484,7 +527,9 @@ namespace Game.NetWork
 			}
 		}
 
-
+#if CHUNK_TIMER
+		Stopwatch chunkStopwatch = new Stopwatch();
+#endif
 
 		public void DealClientPackage(Package p, Client con)
 		{
@@ -518,7 +563,14 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.TerrainChunk:
 					{
+#if CHUNK_TIMER
+						chunkStopwatch.Restart();
+#endif
 						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress(p.Data),con);
+#if CHUNK_TIMER
+						chunkStopwatch.Stop();
+						Log.Debug($"Deserialize chunk time: {chunkStopwatch.ElapsedMilliseconds} ms");
+#endif
 						break;
 					}
 				case CommonLib.PackageFlag.GetPlayer:
