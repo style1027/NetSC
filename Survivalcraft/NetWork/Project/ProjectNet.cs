@@ -220,7 +220,7 @@ namespace Game.NetWork
                 try
 				{
 					int mainPlayerCreatureId = -1;
-					foreach (PlayerData data in FindSubsystem<SubsystemPlayers>().PlayersData)
+					foreach (PlayerData data in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
 					{
 						if (data.IsMainPlayer)
 						{
@@ -228,13 +228,13 @@ namespace Game.NetWork
 						}
 					}
 
-					foreach (ComponentBody cb in FindSubsystem<SubsystemBodies>().Bodies)
+					foreach (ComponentBody cb in GameManager.Project.FindSubsystem<SubsystemBodies>().Bodies)
 					{
 						if (cb.CreatetureID != mainPlayerCreatureId)
 						{
 							cb.netData.UpdatePredictors();
 							cb.Position = cb.netData.Get<Vector3>(0);
-							cb.Rotation = cb.netData.Get<Quaternion>(2);
+							cb.Rotation = cb.netData.Get<Quaternion>(1);
 						}
 					}
 				}
@@ -250,16 +250,22 @@ namespace Game.NetWork
 					DealClientPackage(p, con);
 				}
 
-				foreach (PlayerData data in FindSubsystem<SubsystemPlayers>().PlayersData)
-				{
-					if (!data.IsMainPlayer && data.ComponentPlayer != null)
+				try
+                {
+					foreach (PlayerData data in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
 					{
-						var cb = data.ComponentPlayer.ComponentBody;
-						cb.netData.UpdatePredictors();
-						cb.Position = cb.netData.Get<Vector3>(0);
-						cb.Rotation = cb.netData.Get<Quaternion>(2);
+						if (!data.IsMainPlayer && data.ComponentPlayer != null)
+						{
+							var cb = data.ComponentPlayer.ComponentBody;
+							cb.netData.UpdatePredictors();
+							cb.Position = cb.netData.Get<Vector3>(0);
+							cb.Rotation = cb.netData.Get<Quaternion>(1);
+						}
 					}
 				}
+				catch
+                {
+                }
 			}
 
 		}

@@ -148,33 +148,25 @@ namespace Game.NetWork
     public interface IPredictor
     {
         Type PredictType { get; }
-        void NewValue(object value);
+        void NewValue(params object[] values);
         void Update(ref object output);
     }
 
     public class Vector3LinearPredictor : IPredictor
     {
-        float averagePackageTime;
-        float elapsed;
         Vector3 lastValue;
         Vector3 currentValue;
 
         public Type PredictType => typeof(Vector3);
 
-        public void NewValue(object value)
+        public void NewValue(params object[] values)
         {
-            if (averagePackageTime == 0)
-                averagePackageTime = elapsed;
-            else
-                averagePackageTime = (averagePackageTime + elapsed) / 2f;
             lastValue = Vector3.Lerp(lastValue, currentValue, 0.1f);
-            currentValue = (Vector3)value;
-            elapsed = 0;
+            currentValue = (Vector3)values[0];
         }
 
         public void Update(ref object output)
         {
-            elapsed += Time.FrameDuration;
             lastValue = Vector3.Lerp(lastValue, currentValue, 0.1f);
             output = lastValue;
         }
@@ -182,27 +174,19 @@ namespace Game.NetWork
 
     public class QuaternionLinearPredictor : IPredictor
     {
-        float averagePackageTime;
-        float elapsed;
         Quaternion lastValue;
         Quaternion currentValue;
 
         public Type PredictType => typeof(Quaternion);
 
-        public void NewValue(object value)
+        public void NewValue(params object[] values)
         {
-            if (averagePackageTime == 0)
-                averagePackageTime = elapsed;
-            else
-                averagePackageTime = (averagePackageTime + elapsed) / 2f;
             lastValue = Quaternion.Slerp(lastValue, currentValue, 0.1f);
-            currentValue = (Quaternion)value;
-            elapsed = 0;
+            currentValue = (Quaternion)values[0];
         }
 
         public void Update(ref object output)
         {
-            elapsed += Time.FrameDuration;
             lastValue = Quaternion.Slerp(lastValue, currentValue, 0.1f);
             output = lastValue;
         }

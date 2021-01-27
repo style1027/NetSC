@@ -266,8 +266,7 @@ namespace Game.NetWork
                 //WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);
                 //WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Velocity);
                 player.ComponentBody.ParentBody.netData[0] = player.ComponentBody.ParentBody.Position;
-                player.ComponentBody.ParentBody.netData[1] = player.ComponentBody.ParentBody.Velocity;
-                player.ComponentBody.ParentBody.netData[2] = player.ComponentBody.ParentBody.Rotation;
+                player.ComponentBody.ParentBody.netData[1] = player.ComponentBody.ParentBody.Rotation;
                 player.ComponentBody.ParentBody.netData.PushChanges(binaryWriter);
             }
             else
@@ -276,8 +275,7 @@ namespace Game.NetWork
                 //WriteVector3(binaryWriter, player.ComponentBody.Velocity);//12字节
                 //WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);//12字节
                 player.ComponentBody.netData[0] = player.ComponentBody.Position;
-                player.ComponentBody.netData[1] = player.ComponentBody.Velocity;
-                player.ComponentBody.netData[2] = player.ComponentBody.Rotation;
+                player.ComponentBody.netData[1] = player.ComponentBody.Rotation;
                 player.ComponentBody.netData.PushChanges(binaryWriter);
             }
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//12字节
@@ -745,8 +743,7 @@ namespace Game.NetWork
                 //WriteQuaternion(binaryWriter, body.Rotation);//16字节
                 binaryWriter.Write(body.CreatetureID);
                 body.netData[0] = body.Position;
-                body.netData[1] = body.Velocity;
-                body.netData[2] = body.Rotation;
+                body.netData[1] = body.Rotation;
                 body.netData.PushChanges(binaryWriter);
             }
             return memoryStream.ToArray();
@@ -765,9 +762,6 @@ namespace Game.NetWork
                     //componentBody.Velocity = ReadVector3(binaryReader);
                     //componentBody.Rotation = ReadQuaternion(binaryReader);
                     componentBody.netData.PullChanges(binaryReader);
-                    componentBody.Position = componentBody.netData.Get<Vector3>(0);
-                    componentBody.Velocity = componentBody.netData.Get<Vector3>(1);
-                    componentBody.Rotation = componentBody.netData.Get<Quaternion>(2);
                 }
             }
         }
