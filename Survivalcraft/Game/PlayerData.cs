@@ -52,6 +52,7 @@ namespace Game
 		public SpawnDialog m_spawnDialog;
 
 		public float m_progress;
+
 		public int CreatureID;
 		public bool IsMainPlayer { get; set; }
 		public int PlayerIndex

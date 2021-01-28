@@ -258,7 +258,6 @@ namespace Game.NetWork
             }
             else binaryWriter.Write(false);
             binaryWriter.Write(player.ComponentBody.CreatetureID);
-
             binaryWriter.Write(player.ComponentBody.ParentBody != null);
             if (player.ComponentBody.ParentBody != null)
             {
@@ -268,9 +267,7 @@ namespace Game.NetWork
                 player.ComponentBody.ParentBody.netData[0] = player.ComponentBody.ParentBody.Position;
                 player.ComponentBody.ParentBody.netData[1] = player.ComponentBody.ParentBody.Rotation;
                 player.ComponentBody.ParentBody.netData.PushChanges(binaryWriter);
-            }
-            else
-            {
+            }else{
                 //WriteVector3(binaryWriter, player.ComponentBody.Position);//12字节
                 //WriteVector3(binaryWriter, player.ComponentBody.Velocity);//12字节
                 //WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);//12字节
@@ -278,7 +275,7 @@ namespace Game.NetWork
                 player.ComponentBody.netData[1] = player.ComponentBody.Rotation;
                 player.ComponentBody.netData.PushChanges(binaryWriter);
             }
-            WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//12字节
+            WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//8字节
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookOrder);//8字节
             binaryWriter.Write(player.ComponentLocomotion.LookSpeed);//4字节
 
@@ -298,6 +295,7 @@ namespace Game.NetWork
             //player.ComponentLocomotion.netData.PushChanges(binaryWriter);
 
             binaryWriter.Write(player.ComponentHealth.Health);
+
             binaryWriter.Write((byte)player.ComponentMiner.Inventory.ActiveSlotIndex);//1字节
 
             binaryWriter.Write(player.ComponentInput.PlayerInput.Dig.HasValue);//1字节
@@ -462,8 +460,6 @@ namespace Game.NetWork
                     if (terrainChunk == null)
                     {
                         terrainChunk = ProjectNet.subsystemTerrain.Terrain.AllocateChunk(point2.X, point2.Y);
-                        terrainUpdater.DowngradeChunkNeighborhoodState(point2, 0, TerrainChunkState.NotLoaded, forceGeometryRegeneration: false);
-                        terrainUpdater.DowngradeChunkNeighborhoodState(point2, 1, TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);
                         terrainUpdater.UpdateChunkSingleStep(terrainChunk, ProjectNet.subsystemSky.SkyLightValue);
                     }
                     else

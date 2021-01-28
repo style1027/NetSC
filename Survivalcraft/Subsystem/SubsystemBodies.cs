@@ -17,6 +17,7 @@ namespace Game
 		public Dictionary<Point2, DynamicArray<ComponentBody>> m_componentBodiesByArea = new Dictionary<Point2, DynamicArray<ComponentBody>>();
 
 		public Dictionary<ComponentBody, Point2>.KeyCollection Bodies => m_areaByComponentBody.Keys;
+		public DynamicArray<ComponentBody> BodyArray => Bodies.ToDynamicArray();
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
