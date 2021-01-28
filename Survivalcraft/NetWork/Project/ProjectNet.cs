@@ -202,9 +202,15 @@ namespace Game.NetWork
 			{
 				for (int i = 0; i < QueQueList.Count; i++)
 				{
-					if (QueQueList[i]())
-					{
-						QueQueList.RemoveAt(i);
+					try {
+						if (QueQueList[i]())
+						{
+							QueQueList.RemoveAt(i);
+						}
+
+					}
+					catch (Exception e){
+						Log.Debug("执行队列时间出错"+e.Message);
 					}
 				}
 			}
@@ -269,7 +275,6 @@ namespace Game.NetWork
                 {
                 }
 			}
-
 		}
 
 		public static void DealServerPackage(Package p)
@@ -298,9 +303,7 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.GetBlockTexture: {
 						CommonLib.DeSerializeTexture2D(p.Data);
-						Log.Debug("recived reply, loading project");
 						GameManager.LoadNetProject(ProjectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
-						Log.Debug("project loaded");
 						ScreensManager.SwitchScreen("Game");
 						break;
 					}

@@ -14,24 +14,17 @@ namespace Game.NetWork
 			string path = Storage.CombinePaths("app:/", "NetChunks.tmp");
 			if (!Storage.FileExists(path))
 			{
-				using (Stream stream = Storage.OpenFile(path, OpenFileMode.Create))
-				{
-					for (int i = 0; i < 65537; i++)
-					{
-						WriteTOCEntry(stream, 0, 0, -1);
-					}
-				}
+				m_stream = Storage.OpenFile(path, OpenFileMode.Create);
 			}
-			else {				
-				using (Stream stream = Storage.OpenFile(path, OpenFileMode.ReadWrite))
-				{
-					stream.SetLength(0);
-					for (int i = 0; i < 65537; i++)
-					{
-						WriteTOCEntry(stream, 0, 0, -1);
-					}
-				}
+			else {
+				m_stream = Storage.OpenFile(path, OpenFileMode.Create);
+				m_stream.SetLength(0);
 			}
+			for (int i = 0; i < 65537; i++)
+			{
+				WriteTOCEntry(m_stream, 0, 0, -1);
+			}
+
 		}
 	}
 }

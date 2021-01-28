@@ -705,13 +705,31 @@ namespace Game
 #if CHUNK_TIMER
 						chunkStopwatch.Restart();
 #endif
-						CommonLib.SendOpratePackage(CommonLib.Compress(CommonLib.SerializeTerrainChunk(chunk)), CommonLib.PackageFlag.TerrainChunk);
+						double realTime1 = Time.RealTime;
+						if (m_subsystemTerrain.TerrainSerializer.LoadChunk(chunk))
+						{
+							chunk.ThreadState = TerrainChunkState.InvalidLight;
+							chunk.WasUpgraded = true;
+							double realTime2 = Time.RealTime;
+							chunk.IsLoaded = true;
+							m_statistics.LoadingCount++;
+							m_statistics.LoadingTime += realTime2 - realTime1;
+						}
+						else {
+							if (!waitUpdateFromNetChunks.ContainsKey(chunk.Coords))
+							{
+								CommonLib.SendOpratePackage(CommonLib.Compress(CommonLib.SerializeTerrainChunk(chunk)), CommonLib.PackageFlag.TerrainChunk);
+								chunk.StartTime = CommonLib.GetMicroSeconds();
+								waitUpdateFromNetChunks.Add(chunk.Coords, chunk);
+								chunk.ThreadState = TerrainChunkState.InvalidContents1;
+							}
+						}
+
 #if CHUNK_TIMER
 						chunkStopwatch.Stop();
 						Log.Information($"Serialize chunk time: {chunkStopwatch.ElapsedMilliseconds} ms");
 #endif
-						if (!waitUpdateFromNetChunks.ContainsKey(chunk.Coords))waitUpdateFromNetChunks.Add(chunk.Coords, chunk);
-						chunk.ThreadState = TerrainChunkState.InvalidContents1;
+
 						break;
 					}
 				case TerrainChunkState.InvalidLight:

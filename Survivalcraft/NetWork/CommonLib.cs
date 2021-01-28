@@ -48,20 +48,16 @@ namespace Game.NetWork
             System.Diagnostics.StackTrace st = new System.Diagnostics.StackTrace();
             System.Diagnostics.StackFrame[] sfs = st.GetFrames();
             //过虑的方法名称,以下方法将不会出现在返回的方法调用列表中
-            string _filterdName = "ResponseWrite,ResponseWriteError,";
-            string _fullName = string.Empty, _methodName = string.Empty;
+            string _fullName = string.Empty;
+            string _methodName = string.Empty;
             for (int i = 1; i < sfs.Length; ++i)
             {
                 //非用户代码,系统方法及后面的都是系统调用，不获取用户代码调用结束
                 if (System.Diagnostics.StackFrame.OFFSET_UNKNOWN == sfs[i].GetILOffset()) break;
                 _methodName = sfs[i].GetMethod().Name;//方法名称
                                                       //sfs[i].GetFileLineNumber();//没有PDB文件的情况下将始终返回0
-                if (_filterdName.Contains(_methodName)) continue;
                 _fullName = sfs[i].GetMethod().DeclaringType.Name +"."+ _methodName + "()->" + _fullName;
             }
-            st = null;
-            sfs = null;
-            _filterdName = _methodName = null;
             return _fullName.TrimEnd('-', '>');
         }
         public static string GetInnerIp() {
@@ -148,7 +144,6 @@ namespace Game.NetWork
                         return outStream.ToArray();
                     }
                 }
-
             }
         }
         public static void WriteVector2(BinaryWriter binaryWriter, Vector2 vector)
@@ -422,16 +417,21 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
         }
+        /// <summary>
+        /// 获取时间戳，其中1单位代表0.1ms
+        /// </summary>
+        /// <returns></returns>
+        public static long GetMicroSeconds() {
+            return DateTime.Now.Ticks / 10000;
+        }
+
         public static byte[] SerializeTerrainChunk(TerrainChunk chunk,bool IsRequest=true)
         {
-            long startT = DateTime.Now.Ticks;
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             WritePoint2(binaryWriter,chunk.Coords);
             binaryWriter.Write(IsRequest);
             if(!IsRequest)WriteTerrainChunk(binaryWriter, chunk);
-            long endT = DateTime.Now.Ticks - startT;
-            Log.Debug($"write one chunk use time {endT/10000 : 0}ms");
             return memoryStream.ToArray();
         }
 
@@ -450,7 +450,10 @@ namespace Game.NetWork
                 if (TerrainUpdater.waitUpdateFromNetChunks.TryGetValue(point2,out TerrainChunk terrainChunk)) {
                     ReadTerrainChunk(binaryReader, terrainChunk);
                     terrainChunk.ThreadState = TerrainChunkState.InvalidLight;
+                    terrainChunk.ModificationCounter = 65535;
+                    ProjectNet.subsystemTerrain.TerrainSerializer.SaveChunk(terrainChunk);
                     TerrainUpdater.waitUpdateFromNetChunks.Remove(point2);
+                    //Log.Debug($"请求区块{terrainChunk.Coords}，总耗时{(GetMicroSeconds() - terrainChunk.StartTime) / 10} ms");
                 }
             }
             else {
@@ -460,9 +463,9 @@ namespace Game.NetWork
                     if (terrainChunk == null)
                     {
                         terrainChunk = ProjectNet.subsystemTerrain.Terrain.AllocateChunk(point2.X, point2.Y);
+                        terrainChunk.StartTime = GetMicroSeconds();
                         terrainUpdater.UpdateChunkSingleStep(terrainChunk, ProjectNet.subsystemSky.SkyLightValue);
-                    }
-                    else
+                    }else
                     {
                         if (terrainChunk.ThreadState == TerrainChunkState.InvalidLight|| terrainChunk.ThreadState == TerrainChunkState.Valid)
                         {
@@ -473,6 +476,7 @@ namespace Game.NetWork
                             package.SendGuid = false;
                             package.Data = Compress(SerializeTerrainChunk(terrainChunk, false));
                             NetWorkServer.SendPackage(package, client, false);
+                            //Log.Debug($"发送区块{terrainChunk.Coords}，总耗时{(GetMicroSeconds() - terrainChunk.StartTime) /10} ms");
 #if CHUNK_TIMER
                             chunkStopwatch.Stop();
                             Log.Information($"Serialize chunk {chunkStopwatch.ElapsedMilliseconds} ms");
@@ -1581,7 +1585,6 @@ namespace Game.NetWork
             uint s2 = binaryReader.ReadUInt32();
             SubsystemExplosions.m_random.m_s0 = s1;
             SubsystemExplosions.m_random.m_s1 = s2;
-            Log.Debug($"爆炸种子:[{s1},{s2}]");
             ProjectNet.subsystemExplosions.TryNetExplodeBlock(place.CellFace.X,place.CellFace.Y,place.CellFace.Z,place.Value);
         }
 
