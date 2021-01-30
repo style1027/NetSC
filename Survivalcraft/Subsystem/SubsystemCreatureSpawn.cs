@@ -155,6 +155,28 @@ namespace Game
 			}
 		}
 
+		public void CreateEntity(SpawnEntityData spawnEntityData,ComponentMiner componentMiner,SubsystemAudio subsystemAudio) {
+			if (CommonLib.MType < 2)
+			{
+				CreateEntityLogic(spawnEntityData,componentMiner,subsystemAudio,out ComponentFrame componentFrame);
+				int cid = 0;
+				Quaternion quaternion = default;
+				if (componentFrame != null) { quaternion = componentFrame.Rotation; cid = componentFrame.CreatetureID; }
+				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(cid,spawnEntityData,quaternion),CommonLib.PackageFlag.SpawnEntity);
+			}
+		}
+		public void CreateEntityLogic(SpawnEntityData spawnEntityData, ComponentMiner componentMiner, SubsystemAudio subsystemAudio,out ComponentFrame componentFrame)
+		{
+			Entity entity = DatabaseManager.CreateEntity(base.Project, spawnEntityData.TemplateName, throwIfNotFound: true);
+			componentFrame = entity.FindComponent<ComponentFrame>();
+			componentFrame.Position = spawnEntityData.Position;
+			componentFrame.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
+			entity.FindComponent<ComponentSpawn>(throwOnError: true).SpawnDuration = 0f;
+			Project.AddEntity(entity);
+			if(componentMiner!=null)componentMiner.RemoveActiveTool(1);
+			if(subsystemAudio!=null)subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, spawnEntityData.Position, 3f, autoDelay: true);
+		}
+
 		public void InitializeCreatureTypes()
 		{
 			m_creatureTypes.Add(new CreatureType("Duck", SpawnLocationType.Surface, randomSpawn: true, constantSpawn: false)

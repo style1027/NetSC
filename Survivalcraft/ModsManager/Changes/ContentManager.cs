@@ -15,11 +15,13 @@ namespace Game
 		{
 			ModsManager.Initialize();
 			ContentCache.AddPackage("app:/Content.pak", Encoding.UTF8.GetBytes(ContentManager.Pad()), new byte[1] { 63 });
+#if Mod
 			List<FileEntry> list = ModsManager.GetEntries(".pak");
 			foreach (FileEntry fileEntry in list)
 			{
 				ContentCache.AddPackage(() => fileEntry.Stream, Encoding.UTF8.GetBytes(ContentManager.Pad()), new byte[1] { 63 });
 			}
+#endif
 		}
 
 		public static object Get(string name)

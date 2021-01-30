@@ -40,22 +40,19 @@ namespace Game.NetWork
             Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, AddBody, RemoveBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
             SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo,PlayerQuit,Injure,
             EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData,Sleep, AttackBody, SetOnFire,GetBlockTexture,SignData,SetOwnChunk,
-            FurnitureDesign,ComponentMount,TerrainChunk,Explode
+            FurnitureDesign,ComponentMount,TerrainChunk,Explode,BlockEntity,ComponentBehavior
         }
         public static string GetStackTraceModelName()
         {
             //当前堆栈信息
             System.Diagnostics.StackTrace st = new System.Diagnostics.StackTrace();
             System.Diagnostics.StackFrame[] sfs = st.GetFrames();
-            //过虑的方法名称,以下方法将不会出现在返回的方法调用列表中
             string _fullName = string.Empty;
             string _methodName = string.Empty;
             for (int i = 1; i < sfs.Length; ++i)
             {
-                //非用户代码,系统方法及后面的都是系统调用，不获取用户代码调用结束
                 if (System.Diagnostics.StackFrame.OFFSET_UNKNOWN == sfs[i].GetILOffset()) break;
-                _methodName = sfs[i].GetMethod().Name;//方法名称
-                                                      //sfs[i].GetFileLineNumber();//没有PDB文件的情况下将始终返回0
+                _methodName = sfs[i].GetMethod().Name;
                 _fullName = sfs[i].GetMethod().DeclaringType.Name +"."+ _methodName + "()->" + _fullName;
             }
             return _fullName.TrimEnd('-', '>');
@@ -256,21 +253,17 @@ namespace Game.NetWork
             binaryWriter.Write(player.ComponentBody.ParentBody != null);
             if (player.ComponentBody.ParentBody != null)
             {
-                //WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Position);
-                //WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);
-                //WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Velocity);
-                player.ComponentBody.ParentBody.netData[0] = player.ComponentBody.ParentBody.Position;
-                player.ComponentBody.ParentBody.netData[1] = player.ComponentBody.ParentBody.Rotation;
-                player.ComponentBody.ParentBody.netData.PushChanges(binaryWriter);
-            }else{
-                //WriteVector3(binaryWriter, player.ComponentBody.Position);//12字节
-                //WriteVector3(binaryWriter, player.ComponentBody.Velocity);//12字节
-                //WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);//12字节
-                player.ComponentBody.netData[0] = player.ComponentBody.Position;
-                player.ComponentBody.netData[1] = player.ComponentBody.Rotation;
-                player.ComponentBody.netData.PushChanges(binaryWriter);
+                WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Position);
+                WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);
+                WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Velocity);
             }
-            WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//8字节
+            else
+            {
+                WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);//12字节
+                WriteVector3(binaryWriter, player.ComponentBody.Position);//12字节
+                WriteVector3(binaryWriter, player.ComponentBody.Velocity);//12字节
+            }
+            WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//12字节
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookOrder);//8字节
             binaryWriter.Write(player.ComponentLocomotion.LookSpeed);//4字节
 
@@ -283,14 +276,7 @@ namespace Game.NetWork
 
             WriteVector2(binaryWriter, player.ComponentLocomotion.TurnOrder);//8字节
 
-            //player.ComponentLocomotion.netData[0] = player.ComponentLocomotion.LookAngles;
-            //player.ComponentLocomotion.netData[1] = player.ComponentLocomotion.LookOrder;
-            //player.ComponentLocomotion.netData[2] = player.ComponentLocomotion.WalkOrder;
-            //player.ComponentLocomotion.netData[3] = player.ComponentLocomotion.TurnOrder;
-            //player.ComponentLocomotion.netData.PushChanges(binaryWriter);
-
             binaryWriter.Write(player.ComponentHealth.Health);
-
             binaryWriter.Write((byte)player.ComponentMiner.Inventory.ActiveSlotIndex);//1字节
 
             binaryWriter.Write(player.ComponentInput.PlayerInput.Dig.HasValue);//1字节
@@ -307,29 +293,29 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            if (binaryReader.ReadBoolean()) {
+            if (binaryReader.ReadBoolean())
+            {
                 subsystemTimeOfDay.TimeOfDayOffset = binaryReader.ReadDouble();
             }
             int CreatureID = binaryReader.ReadInt32();
-            ComponentPlayer player = ProjectNet.subsystemPlayers.ComponentPlayers.Where(p=>p.ComponentBody.CreatetureID==CreatureID).FirstOrDefault();
+            ComponentPlayer player = ProjectNet.subsystemPlayers.ComponentPlayers.Where(p => p.ComponentBody.CreatetureID == CreatureID).FirstOrDefault();
             if (player == null) return;//防止主机死亡报错
             if (binaryReader.ReadBoolean())
             {//骑乘状态
 
                 if (player.ComponentBody.ParentBody != null)
                 {
-                    //player.ComponentBody.ParentBody.Position = ReadVector3(binaryReader);
-                    //player.ComponentBody.ParentBody.Rotation = ReadQuaternion(binaryReader);
-                    //player.ComponentBody.ParentBody.Velocity = ReadVector3(binaryReader);
-                    player.ComponentBody.ParentBody.netData.PullChanges(binaryReader);
+                    player.ComponentBody.ParentBody.Position = ReadVector3(binaryReader);
+                    player.ComponentBody.ParentBody.Rotation = ReadQuaternion(binaryReader);
+                    player.ComponentBody.ParentBody.Velocity = ReadVector3(binaryReader);
                 }
             }
             else
             {
-                //player.ComponentBody.Rotation = ReadQuaternion(binaryReader);
-                //player.ComponentBody.Position = ReadVector3(binaryReader);
-                //player.ComponentBody.Velocity = ReadVector3(binaryReader);
-                player.ComponentBody.netData.PullChanges(binaryReader);
+                player.ComponentBody.Rotation = ReadQuaternion(binaryReader);
+                player.ComponentBody.Position = ReadVector3(binaryReader);
+                player.ComponentBody.Velocity = ReadVector3(binaryReader);
+
             }
 
 
@@ -344,11 +330,9 @@ namespace Game.NetWork
             player.ComponentLocomotion.TurnSpeed = binaryReader.ReadSingle();
             player.ComponentLocomotion.TurnOrder = ReadVector2(binaryReader);
 
-            //player.ComponentLocomotion.netData.PullChanges(binaryReader);
-
             player.ComponentHealth.Health = binaryReader.ReadSingle();
             player.ComponentMiner.Inventory.ActiveSlotIndex = binaryReader.ReadByte();
-            if (!binaryReader.ReadBoolean()&& player.ComponentMiner.NetDigCellFace!=null)
+            if (!binaryReader.ReadBoolean() && player.ComponentMiner.NetDigCellFace != null)
             {
                 player.m_isDigBlocked = false;
                 player.ComponentMiner.m_digProgress = 0f;
@@ -361,6 +345,7 @@ namespace Game.NetWork
             player.ComponentVitalStats.m_wetness = binaryReader.ReadSingle();
             player.ComponentVitalStats.m_food = binaryReader.ReadSingle();
         }
+
         public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)
         {
             for (int i = 0; i < 65535; i++)
@@ -735,16 +720,13 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write(Bodies.Length);
-            for (int i=0;i<Bodies.Length;i++) {
+            for (int i = 0; i < Bodies.Length; i++)
+            {
                 ComponentBody body = Bodies[i];
-                //binaryWriter.Write(body.CreatetureID);//4字节
-                //WriteVector3(binaryWriter, body.Position);//12字节
-                //WriteVector3(binaryWriter, body.Velocity);//12字节
-                //WriteQuaternion(binaryWriter, body.Rotation);//16字节
-                binaryWriter.Write(body.CreatetureID);
-                body.netData[0] = body.Position;
-                body.netData[1] = body.Rotation;
-                body.netData.PushChanges(binaryWriter);
+                binaryWriter.Write(body.CreatetureID);//4字节
+                WriteVector3(binaryWriter, body.Position);//12字节
+                WriteVector3(binaryWriter, body.Velocity);//12字节
+                WriteQuaternion(binaryWriter, body.Rotation);//16字节
             }
             return memoryStream.ToArray();
         }
@@ -753,15 +735,21 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             int len = binaryReader.ReadInt32();
-            for (int i=0;i<len;i++) {
+            for (int i = 0; i < len; i++)
+            {
                 int CreatureID = binaryReader.ReadInt32();
                 ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(CreatureID);
                 if (componentBody != null)
                 {
-                    //componentBody.Position = ReadVector3(binaryReader);
-                    //componentBody.Velocity = ReadVector3(binaryReader);
-                    //componentBody.Rotation = ReadQuaternion(binaryReader);
-                    componentBody.netData.PullChanges(binaryReader);
+                    componentBody.Position = ReadVector3(binaryReader);
+                    componentBody.Velocity = ReadVector3(binaryReader);
+                    componentBody.Rotation = ReadQuaternion(binaryReader);
+                }
+                else {
+                    if (!SubsystemBodies.NotExistsBodies.Contains(CreatureID)) {
+                        Log.Debug("未能找到生物" + CreatureID);
+                        SubsystemBodies.NotExistsBodies.Add(CreatureID);
+                    }
                 }
             }
         }
@@ -788,7 +776,10 @@ namespace Game.NetWork
             float amount = binaryReader.ReadSingle();
             string cuase = binaryReader.ReadString();
             bool dead = binaryReader.ReadBoolean();
-            if(toComponentCreature!=null)toComponentCreature.ComponentHealth.NetInjure(amount,fromComponentCreature, cuase, dead);
+            if (toComponentCreature != null)
+            {
+                toComponentCreature.ComponentHealth.NetInjure(amount, fromComponentCreature, cuase, dead);
+            }
         }
         public static byte[] SerializeEditableItem(EditableItemType editableItemType, bool isEditAsItem,int slotIndex, int id,CellFace cellFace, object obj,string guid)
         {
@@ -1046,6 +1037,7 @@ namespace Game.NetWork
             binaryWriter.Write(data.TemplateName);
             WriteVector3(binaryWriter, data.Position);
             WriteQuaternion(binaryWriter, rotation);
+            Log.Debug($"发送生成生物{data.TemplateName}，{CreatureID}");
             return memoryStream.ToArray();
         }
         public static byte[] DeSerializeSpawnEntity(byte[] data, SubsystemSpawn subsystemSpawn)
@@ -1054,8 +1046,9 @@ namespace Game.NetWork
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             int cid = binaryReader.ReadInt32();
             SpawnEntityData spawnEntityData = new SpawnEntityData() { ConstantSpawn = binaryReader.ReadBoolean(), TemplateName = binaryReader.ReadString(), Position = ReadVector3(binaryReader) };
-            subsystemSpawn.NetSpawnEntity(spawnEntityData, cid, ReadQuaternion(binaryReader));
-
+            ProjectNet.subsystemCreatureSpawn.CreateEntityLogic(spawnEntityData, null,null,out ComponentFrame componentFrame);
+            componentFrame.CreatetureID = cid;
+            Log.Debug($"生成生物{spawnEntityData.TemplateName}，{cid}");
             return memoryStream.ToArray();
         }
         public static byte[] SerializeDeSpawnEntity(int CreatureID)
@@ -1586,6 +1579,58 @@ namespace Game.NetWork
             SubsystemExplosions.m_random.m_s0 = s1;
             SubsystemExplosions.m_random.m_s1 = s2;
             ProjectNet.subsystemExplosions.TryNetExplodeBlock(place.CellFace.X,place.CellFace.Y,place.CellFace.Z,place.Value);
+        }
+        public static byte[] SerializeBlockEntity(string Name, Point3 point,bool HasInventory,int InventoryID)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(Name);
+            WritePoint3(binaryWriter,point);
+            if (HasInventory)
+            {
+                binaryWriter.Write(HasInventory);
+                binaryWriter.Write(InventoryID);
+            }
+            else {
+                binaryWriter.Write(HasInventory);
+            }
+            return memoryStream.ToArray();
+        }
+        public static void DeSerializeBlockEntity(byte[] data)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            string name = binaryReader.ReadString();
+            Point3 point = ReadPoint3(binaryReader);
+            ProjectNet.subsystemBlockEntities.CreateBlockEntityLogic(name,point,out ComponentInventoryBase inventoryBase);
+            int cid = 0;
+            if (binaryReader.ReadBoolean()) {
+                inventoryBase.InventoryId=cid = binaryReader.ReadInt32();
+            }
+        }
+
+        public static byte[] SerializeComponentBehavior(int CreatureID , bool IsActive)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(CreatureID);
+            binaryWriter.Write(IsActive);
+            return memoryStream.ToArray();
+        }
+        public static void DeSerializeComponentBehavior(byte[] data)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            int cid = binaryReader.ReadInt32();
+            bool IsActive = binaryReader.ReadBoolean();
+            ComponentCreature componentCreature = ProjectNet.subsystemCreatureSpawn.FindBodyByCreatureID(cid);
+            if (componentCreature != null) {
+               ComponentBehavior componentBehavior = componentCreature.Entity.FindComponent<ComponentBehavior>();
+                if (componentBehavior != null) {
+                    Log.Debug("设置行为"+componentBehavior.GetType()+"["+IsActive+"]");
+                    componentBehavior.IsActive=IsActive;
+                }
+            }
         }
 
 
