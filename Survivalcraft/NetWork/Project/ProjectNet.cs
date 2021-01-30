@@ -41,7 +41,9 @@ namespace Game.NetWork
 		public static byte[] ProjectXmlData = null;
 
 		public static ProjectNet project;
+
 		public static List<IInventory> inventories = new List<IInventory>();
+
 		public static string Server_Version = "108";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
@@ -200,9 +202,15 @@ namespace Game.NetWork
 			{
 				for (int i = 0; i < QueQueList.Count; i++)
 				{
-					if (QueQueList[i]())
-					{
-						QueQueList.RemoveAt(i);
+					try {
+						if (QueQueList[i]())
+						{
+							QueQueList.RemoveAt(i);
+						}
+
+					}
+					catch (Exception e){
+						Log.Debug("执行队列时间出错"+e.Message);
 					}
 				}
 			}
@@ -216,37 +224,33 @@ namespace Game.NetWork
 						CommonLib.NetWorkClient.DisconnectServer();
 					}
 				}
-				
-                try
+				//执行移动预测
+				try
 				{
-					if (GameManager.Project != null)
+					if (CommonLib.ReadyToPlay)
 					{
-						int mainPlayerCreatureId = -1;
-						foreach (PlayerData data in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
-						{
-							if (data.IsMainPlayer)
+						PlayerData playerData = subsystemPlayers.PlayersData.Where(pd=>pd.IsMainPlayer==true).FirstOrDefault();
+						if (playerData != null && playerData.ComponentPlayer!=null) {
+							float dt = GameManager.Project.FindSubsystem<SubsystemTime>().GameTimeDelta;
+							for (int i = 0; i < subsystemBodies.BodyArray.Count; i++)
 							{
-								mainPlayerCreatureId = data.CreatureID;
-							}
-						}
-
-						float dt = GameManager.Project.FindSubsystem<SubsystemTime>().GameTimeDelta;
-						foreach (ComponentBody cb in GameManager.Project.FindSubsystem<SubsystemBodies>().Bodies)
-						{
-							if (cb.CreatetureID != mainPlayerCreatureId)
-							{
-								Vector3 previous = cb.netData.Get<Vector3>(0);
-								cb.netData.UpdatePredictors();
-								cb.Position = cb.netData.Get<Vector3>(0);
-								cb.Rotation = cb.netData.Get<Quaternion>(1);
-								cb.Velocity = (previous - cb.Position) / dt / 3f;
+								ComponentBody cb = subsystemBodies.BodyArray[i];
+								if (cb.CreatetureID != playerData.ComponentPlayer.ComponentBody.CreatetureID)
+								{
+									Vector3 previous = cb.netData.Get<Vector3>(0);
+									cb.netData.UpdatePredictors();
+									cb.Position = cb.netData.Get<Vector3>(0);
+									cb.Rotation = cb.netData.Get<Quaternion>(1);
+									cb.Velocity = (previous - cb.Position) / dt / 3f;
+								}
 							}
 						}
 					}
 				}
 				catch
-                {// FIXME：客户端初始化的时候不能访问Bodies，为什么？应该是单线程的才对
-                }
+				{// FIXME：客户端初始化的时候不能访问Bodies，为什么？应该是单线程的才对
+				}
+
 			}
 			else if (CommonLib.NetWorkServer.isServer)
 			{//服务端处理客户端发过来的包
@@ -280,7 +284,6 @@ namespace Game.NetWork
 					Log.Error(e);
                 }
 			}
-
 		}
 
 		public static void DealServerPackage(Package p)
@@ -309,9 +312,7 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.GetBlockTexture: {
 						CommonLib.DeSerializeTexture2D(p.Data);
-						Log.Debug("recived reply, loading project");
 						GameManager.LoadNetProject(ProjectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
-						Log.Debug("project loaded");
 						ScreensManager.SwitchScreen("Game");
 						break;
 					}
@@ -320,7 +321,7 @@ namespace Game.NetWork
 						spawnDialog.LargeMessage = "解包服务器存档数据";
 						spawnDialog.Progress = 0.5f;
 						subsystemTerrain.Terrain = new Terrain();
-						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain, CommonLib.Decompress(p.Data));
+						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain);
 						Package package = new Package(CommonLib.PackageFlag.GetPlayer);
 						CommonLib.NetWorkClient.SendPackage(package);
 						spawnDialog.LargeMessage = "获取玩家数据";
@@ -619,7 +620,7 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.SubsystemTerrain:
 					{
 						Package package1 = new Package(CommonLib.PackageFlag.SubsystemTerrain);
-						package1.Data = CommonLib.Compress(subsystemTerrain.TerrainSerializer.m_stream);
+						//package1.Data = CommonLib.Compress(subsystemTerrain.TerrainSerializer.m_stream);
 						CommonLib.NetWorkServer.SendPackage(package1, con);
 						break;
 					}

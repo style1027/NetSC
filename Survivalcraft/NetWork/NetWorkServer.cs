@@ -39,6 +39,7 @@ namespace Game.NetWork
         {
             try
             {
+                SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
                 tcpListener = new TcpListener(IPAddress.Any, SettingsManager.ServerPort);
                 tcpListener.Start();
                 tcpListener.BeginAcceptSocket(HandleAccepted, tcpListener);//绑定监听

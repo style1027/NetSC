@@ -294,17 +294,13 @@ namespace Game
 				GameManager.DisposeProject();
 				if (CommonLib.MType == 2)
                 {
-                    Log.Debug("尝试与服务器断开连接");
 					ProjectNet.readyToLoad = false;
 					CommonLib.NetWorkClient.DisconnectServer();
-                    Log.Debug("成功");
 					ScreensManager.SwitchScreen("NetPlay");
 				}
 				else if (CommonLib.MType == 1)
                 {
-                    Log.Debug("尝试停止服务器");
                     CommonLib.NetWorkServer.StopServer();
-                    Log.Debug("成功");
 					ScreensManager.SwitchScreen("Play");
 				}
 				else ScreensManager.SwitchScreen("Play");

@@ -410,8 +410,6 @@ namespace Game
 						//爆炸方块
 						flag = TryNetExplodeBlock(x, y, z, cellValue);
 					}
-					Log.Debug($"当前种子:[{m_random.m_s0},{m_random.m_s1}]");
-
 					if (!flag)
 					{
 						CalculateImpulseAndDamage(new Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f), 60f, 2f * num4, out Vector3 impulse, out float _);

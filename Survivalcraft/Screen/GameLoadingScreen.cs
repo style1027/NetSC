@@ -31,7 +31,6 @@ namespace Game
 							package.Data = CommonLib.SerializeHello();
 							CommonLib.NetWorkClient.SendPackage(package);
 							WaitServer = true;
-							Engine.Log.Debug("sending hello packege, waiting for reply");
 						}
 						m_stateMachine.TransitionTo("Loading");
 					}
