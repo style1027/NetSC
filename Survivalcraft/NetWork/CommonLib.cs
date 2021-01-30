@@ -143,6 +143,33 @@ namespace Game.NetWork
                 }
             }
         }
+        public static void WriteSmallFloat(BinaryWriter binaryWriter, float f)
+        {
+            binaryWriter.Write((short)(f * 32768f));
+        }
+        public static float ReadSmallFloat(BinaryReader binaryReader)
+        {
+            return binaryReader.ReadInt16() / 32768f;
+        }
+        public static void WriteNormalizedVector2(BinaryWriter binaryWriter, Vector2 vector)
+        {
+            WriteSmallFloat(binaryWriter, vector.X);
+            WriteSmallFloat(binaryWriter, vector.Y);
+        }
+        public static Vector2 ReadNormalizedVector2(BinaryReader binaryReader)
+        {
+            return new Vector2(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+        }
+        public static void WriteNormalizedVector3(BinaryWriter binaryWriter, Vector3 vector)
+        {
+            WriteSmallFloat(binaryWriter, vector.X);
+            WriteSmallFloat(binaryWriter, vector.Y);
+            WriteSmallFloat(binaryWriter, vector.Z);
+        }
+        public static Vector3 ReadNormalizedVector3(BinaryReader binaryReader)
+        {
+            return new Vector3(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+        }
         public static void WriteVector2(BinaryWriter binaryWriter, Vector2 vector)
         {
             binaryWriter.Write(vector.X);
@@ -184,23 +211,34 @@ namespace Game.NetWork
         }
         public static void WriteQuaternion(BinaryWriter binaryWriter, Quaternion quaternion)
         {
-            binaryWriter.Write(quaternion.X);
-            binaryWriter.Write(quaternion.Y);
-            binaryWriter.Write(quaternion.Z);
-            binaryWriter.Write(quaternion.W);
+            if (quaternion.W > 0)
+            {
+                WriteSmallFloat(binaryWriter, quaternion.X);
+                WriteSmallFloat(binaryWriter, quaternion.Y);
+                WriteSmallFloat(binaryWriter, quaternion.Z);
+            }
+            else
+            {
+                WriteSmallFloat(binaryWriter, quaternion.X);
+                WriteSmallFloat(binaryWriter, quaternion.Y);
+                WriteSmallFloat(binaryWriter, quaternion.Z);
+            }
         }
         public static Quaternion ReadQuaternion(BinaryReader binaryReader)
         {
-            return new Quaternion(binaryReader.ReadSingle(), binaryReader.ReadSingle(), binaryReader.ReadSingle(), binaryReader.ReadSingle());
+            float x = ReadSmallFloat(binaryReader);
+            float y = ReadSmallFloat(binaryReader);
+            float z = ReadSmallFloat(binaryReader);
+            return new Quaternion(x, y, z, MathUtils.Sqrt(1 - x * x - y * y - z * z));
         }
         public static void WriteRay3(BinaryWriter binaryWriter, Ray3 ray3)
         {
             WriteVector3(binaryWriter, ray3.Position);
-            WriteVector3(binaryWriter, ray3.Direction);
+            WriteNormalizedVector3(binaryWriter, ray3.Direction);
         }
         public static Ray3 ReadRay3(BinaryReader binaryReader)
         {
-            Ray3 ray3 = new Ray3(ReadVector3(binaryReader), ReadVector3(binaryReader));
+            Ray3 ray3 = new Ray3(ReadVector3(binaryReader), ReadNormalizedVector3(binaryReader));
             return ray3;
         }
         public static void WriteCellFace(BinaryWriter binaryWriter, CellFace cellFace)
@@ -208,25 +246,23 @@ namespace Game.NetWork
             binaryWriter.Write(cellFace.X);
             binaryWriter.Write(cellFace.Y);
             binaryWriter.Write(cellFace.Z);
-            binaryWriter.Write(cellFace.Face);
+            binaryWriter.Write((byte)cellFace.Face);
         }
         public static CellFace ReadCellFace(BinaryReader binaryReader)
         {
-            return new CellFace(binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32());
+            return new CellFace(binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadByte());
         }
         public static void WriteTerrainRayCast(BinaryWriter binaryWriter, TerrainRaycastResult terrainRaycastResult)
         {
             WriteCellFace(binaryWriter, terrainRaycastResult.CellFace);
-            WriteVector3(binaryWriter, terrainRaycastResult.Ray.Position);
-            WriteVector3(binaryWriter, terrainRaycastResult.Ray.Direction);
+            WriteRay3(binaryWriter, terrainRaycastResult.Ray);
             binaryWriter.Write(terrainRaycastResult.CollisionBoxIndex);
             binaryWriter.Write(terrainRaycastResult.Distance);
             binaryWriter.Write(terrainRaycastResult.Value);
         }
         public static TerrainRaycastResult ReadTerrainRayCast(BinaryReader binaryReader)
         {
-            return new TerrainRaycastResult() { CellFace = ReadCellFace(binaryReader), Ray = new Ray3() { Position = ReadVector3(binaryReader), Direction = ReadVector3(binaryReader) }, CollisionBoxIndex = binaryReader.ReadInt32(), Distance = binaryReader.ReadSingle(), Value = binaryReader.ReadInt32() };
-
+            return new TerrainRaycastResult() { CellFace = ReadCellFace(binaryReader), Ray = ReadRay3(binaryReader), CollisionBoxIndex = binaryReader.ReadInt32(), Distance = binaryReader.ReadSingle(), Value = binaryReader.ReadInt32() };
         }
         public static void WriteBlockPlaceMentData(BinaryWriter binaryWriter, BlockPlacementData blockPlacementData)
         {
@@ -259,11 +295,11 @@ namespace Game.NetWork
             }
             else
             {
-                WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);//12字节
                 WriteVector3(binaryWriter, player.ComponentBody.Position);//12字节
                 WriteVector3(binaryWriter, player.ComponentBody.Velocity);//12字节
+                WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);//12字节
             }
-            WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//12字节
+            WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//8字节
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookOrder);//8字节
             binaryWriter.Write(player.ComponentLocomotion.LookSpeed);//4字节
 
@@ -276,7 +312,9 @@ namespace Game.NetWork
 
             WriteVector2(binaryWriter, player.ComponentLocomotion.TurnOrder);//8字节
 
+
             binaryWriter.Write(player.ComponentHealth.Health);
+
             binaryWriter.Write((byte)player.ComponentMiner.Inventory.ActiveSlotIndex);//1字节
 
             binaryWriter.Write(player.ComponentInput.PlayerInput.Dig.HasValue);//1字节
@@ -300,22 +338,21 @@ namespace Game.NetWork
             int CreatureID = binaryReader.ReadInt32();
             ComponentPlayer player = ProjectNet.subsystemPlayers.ComponentPlayers.Where(p => p.ComponentBody.CreatetureID == CreatureID).FirstOrDefault();
             if (player == null) return;//防止主机死亡报错
-            if (binaryReader.ReadBoolean())
+            if (binaryReader.ReadBoolean() && player.ComponentBody.ParentBody!=null)
             {//骑乘状态
 
                 if (player.ComponentBody.ParentBody != null)
                 {
-                    player.ComponentBody.ParentBody.Position = ReadVector3(binaryReader);
-                    player.ComponentBody.ParentBody.Rotation = ReadQuaternion(binaryReader);
+                    player.ComponentBody.ParentBody.netPosition.Value = ReadVector3(binaryReader);
+                    player.ComponentBody.ParentBody.netRotation.Value = ReadQuaternion(binaryReader);
                     player.ComponentBody.ParentBody.Velocity = ReadVector3(binaryReader);
                 }
             }
             else
             {
-                player.ComponentBody.Rotation = ReadQuaternion(binaryReader);
-                player.ComponentBody.Position = ReadVector3(binaryReader);
+                player.ComponentBody.netPosition.Value = ReadVector3(binaryReader);
+                player.ComponentBody.netRotation.Value = ReadQuaternion(binaryReader);
                 player.ComponentBody.Velocity = ReadVector3(binaryReader);
-
             }
 
 
@@ -345,7 +382,6 @@ namespace Game.NetWork
             player.ComponentVitalStats.m_wetness = binaryReader.ReadSingle();
             player.ComponentVitalStats.m_food = binaryReader.ReadSingle();
         }
-
         public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)
         {
             for (int i = 0; i < 65535; i++)
@@ -725,8 +761,8 @@ namespace Game.NetWork
                 ComponentBody body = Bodies[i];
                 binaryWriter.Write(body.CreatetureID);//4字节
                 WriteVector3(binaryWriter, body.Position);//12字节
-                WriteVector3(binaryWriter, body.Velocity);//12字节
                 WriteQuaternion(binaryWriter, body.Rotation);//16字节
+                WriteVector3(binaryWriter, body.Velocity);//12字节
             }
             return memoryStream.ToArray();
         }
@@ -741,9 +777,9 @@ namespace Game.NetWork
                 ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(CreatureID);
                 if (componentBody != null)
                 {
-                    componentBody.Position = ReadVector3(binaryReader);
+                    componentBody.netPosition.Value = ReadVector3(binaryReader);
+                    componentBody.netRotation.Value = ReadQuaternion(binaryReader);
                     componentBody.Velocity = ReadVector3(binaryReader);
-                    componentBody.Rotation = ReadQuaternion(binaryReader);
                 }
                 else {
                     if (!SubsystemBodies.NotExistsBodies.Contains(CreatureID)) {
