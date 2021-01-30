@@ -124,17 +124,14 @@ namespace Game
 				{
 					m_subsystemUpdate.Update();
 				}
-				if (m_project != null)
-				{
-					m_project.Update();
-				}
+				ProjectNet.UpdateLogic();
 			}
 			else if (CommonLib.NetWorkServer.isServer) {
 				if (m_project != null)
 				{
-					m_project.Update();
 					m_subsystemUpdate.Update();
 				}
+				ProjectNet.UpdateLogic();
 			}
 			else
 			{

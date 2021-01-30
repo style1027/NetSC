@@ -418,10 +418,8 @@ namespace Game
 					item.TrailParticleSystem.IsStopped = true;
 				}
 				m_projectiles.Remove(item);
-				if (this.ProjectileRemoved != null)
-				{
-					this.ProjectileRemoved(item);
-				}
+				ProjectileRemoved?.Invoke(item);
+
 			}
 			m_projectilesToRemove.Clear();
 		}

@@ -115,14 +115,6 @@ namespace Game
 			get;
 			set;
 		}
-		public class NetItem
-		{
-			public int action;
-			public int cid;
-			public float amount;
-			public bool a;
-			public string msg;
-		}
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public event Action<ComponentCreature> Attacked;

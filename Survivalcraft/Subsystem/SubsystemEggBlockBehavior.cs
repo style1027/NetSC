@@ -32,12 +32,12 @@ namespace Game
 					componentBody1.Position = worldItem.Position;
 					componentBody1.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
 					entity.FindComponent<ComponentSpawn>(throwOnError: true).SpawnDuration = 0.25f;
-					base.Project.AddEntity(entity);
+					Project.AddEntity(entity);
 					CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody1.CreatetureID,new SpawnEntityData() { TemplateName= eggType.TemplateName ,Position=worldItem.Position,ConstantSpawn=true},componentBody1.Rotation),CommonLib.PackageFlag.SpawnEntity);
 				}
 				else
 				{
-					((worldItem as Projectile)?.Owner as ComponentPlayer)?.ComponentGui.DisplaySmallMessage("Too many creatures", Color.White, blinking: true, playNotificationSound: false);
+					((worldItem as Projectile)?.Owner as ComponentPlayer)?.ComponentGui.DisplaySmallMessage("太多生物了", Color.White, blinking: true, playNotificationSound: false);
 				}
 			}
 			return true;

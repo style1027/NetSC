@@ -8,24 +8,23 @@ namespace Game.NetWork
 	public class TerrainSerializerNet : TerrainSerializer22
 	{
 
-		public TerrainSerializerNet(Terrain terrain,byte[] data)
+		public TerrainSerializerNet(Terrain terrain)
 		{
 			m_terrain = terrain;
-			MemoryStream memoryStream = new MemoryStream(data);
-			m_stream = memoryStream;
-
-
-			while (true)
+			string path = Storage.CombinePaths("app:/", "NetChunks.tmp");
+			if (!Storage.FileExists(path))
 			{
-				ReadTOCEntry(m_stream, out int cx, out int cz, out int index);
-				if (index >= 0)
-				{
-					m_chunkOffsets[new Point2(cx, cz)] = 786444 + 263184L * (long)index;
-					continue;
-				}
-				break;
+				m_stream = Storage.OpenFile(path, OpenFileMode.Create);
 			}
-		}
+			else {
+				m_stream = Storage.OpenFile(path, OpenFileMode.Create);
+				m_stream.SetLength(0);
+			}
+			for (int i = 0; i < 65537; i++)
+			{
+				WriteTOCEntry(m_stream, 0, 0, -1);
+			}
 
+		}
 	}
 }

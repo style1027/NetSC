@@ -93,9 +93,9 @@ namespace Game
 
 		public override void OnExplosion(int value, int x, int y, int z, float damage)
 		{
-			if (damage > BlocksManager.Blocks[8].ExplosionResilience * m_random.Float(0f, 1f))
+			if (damage > BlocksManager.Blocks[8].ExplosionResilience * SubsystemExplosions.m_random.Float(0f, 1f))
 			{
-				base.SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(2, 0, 0));
+				SubsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(2, 0, 0));
 			}
 		}
 

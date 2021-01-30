@@ -312,6 +312,13 @@ namespace Game
 
 		public virtual void Update(float dt)
 		{
+			//if (CommonLib.MType == 2)
+   //         {
+			//	LookAngles = netData.Get<Vector2>(0);
+			//	LookOrder = netData.Get<Vector2>(1);
+			//	WalkOrder = netData.Get<Vector2?>(2);
+			//	TurnOrder = netData.Get<Vector2>(3);
+			//}
 			SlipSpeed = null;
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
 			{

@@ -35,7 +35,7 @@
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DefineConstants>TRACE;DEBUG</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -380,7 +380,8 @@
     <Compile Include="Dialog\AlertDialog.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
-    <Compile Include="NetWork\NetInput.cs" />
+    <Compile Include="NetWork\NetItem.cs" />
+    <Compile Include="NetWork\NetData.cs" />
     <Compile Include="NetWork\NetWorkClient.cs" />
     <Compile Include="NetWork\NetWorkServer.cs" />
     <Compile Include="NetWork\Package.cs" />

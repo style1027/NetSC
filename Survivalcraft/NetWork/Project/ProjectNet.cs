@@ -13,6 +13,8 @@ namespace Game.NetWork
 	{
 		public static bool readyToLoad = false;
 		Dictionary<string, Subsystem> dictionary = new Dictionary<string, Subsystem>();
+		//任务队列
+		public static List<Func<bool>> QueQueList = new List<Func<bool>>();
 		ProjectData projectData;
 		public static SubsystemPlayers subsystemPlayers;
 		public static SubsystemTerrain subsystemTerrain;
@@ -32,15 +34,21 @@ namespace Game.NetWork
 		public static SubsystemBlockBehaviors subsystemBlockBehaviors;
 		public static SubsystemParticles subsystemParticles;
 		public static SubsystemAnimatedTextures subsystemAnimatedTextures;
-		public GameScreen gameScreen;
-		public SpawnDialog spawnDialog = new SpawnDialog();
+		public static SubsystemExplosions subsystemExplosions;
+		public static SubsystemProjectiles subsystemProjectiles;
+		public static GameScreen gameScreen;
+		public static SpawnDialog spawnDialog;
+		public static byte[] ProjectXmlData = null;
 
 		public static ProjectNet project;
+
 		public static List<IInventory> inventories = new List<IInventory>();
-		public static string Server_Version = "106";
+
+		public static string Server_Version = "108";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
+			spawnDialog = new SpawnDialog();
 			project = this;
 			try
 			{
@@ -97,7 +105,9 @@ namespace Game.NetWork
 				subsystemElectricity = FindSubsystem<SubsystemElectricity>();
 				subsystemBlockBehaviors = FindSubsystem<SubsystemBlockBehaviors>();
 				subsystemParticles = FindSubsystem<SubsystemParticles>();
+				subsystemExplosions = FindSubsystem<SubsystemExplosions>();
 				subsystemAnimatedTextures = FindSubsystem<SubsystemAnimatedTextures>();
+				subsystemProjectiles = FindSubsystem<SubsystemProjectiles>();
 				if (CommonLib.MType<2) Load(dictionary, projectData);
 				else
 				{
@@ -118,7 +128,20 @@ namespace Game.NetWork
 						componentPlayer.PlayerData.IsOnline = false;
 						componentPlayer.PlayerData.SpawnPosition = componentPlayer.ComponentBody.Position;
 						mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
+						componentPlayer.PlayerData.slots.Clear();
+						IInventory inventory = componentPlayer.ComponentMiner.Inventory;
+						int count = inventory.SlotsCount;
+						if (inventory is ComponentCreativeInventory) count = 26;
+						for (int j=0;j<count;j++) {
+							componentPlayer.PlayerData.slots.Add(new ComponentInventoryBase.Slot() { Count=inventory.GetSlotCount(j),Value=inventory.GetSlotValue(j)});
+						}
+
+
 						subsystemPlayers.RemovePlayerData(componentPlayer.PlayerData, false);
+
+
+
+
 						subsystemPlayers.offline_players.Add(componentPlayer.PlayerData);
 						CommonLib.NetWorkServer.SendPackage(package, true, false);
 					}
@@ -172,18 +195,62 @@ namespace Game.NetWork
 			Load(dictionary, projectData);
 			readyToLoad = true;
 		}
-		public override void Update()
-		{
-			if (CommonLib.NetWorkClient._connected)
+
+		public static void UpdateLogic() {
+			//处理待办事件队列
+			if (QueQueList.Count > 0)
+			{
+				for (int i = 0; i < QueQueList.Count; i++)
+				{
+					try {
+						if (QueQueList[i]())
+						{
+							QueQueList.RemoveAt(i);
+						}
+
+					}
+					catch (Exception e){
+						Log.Debug("执行队列时间出错"+e.Message);
+					}
+				}
+			}
+			if (CommonLib.NetWorkClient != null && CommonLib.NetWorkClient._connected)
 			{//客户端处理服务器发过来的包
 				while (CommonLib.NetWorkClient.NextPackage(out Package p))
 				{
-					if (CommonLib.MType == 2)DealServerPackage(p);
+					if (CommonLib.MType == 2) DealServerPackage(p);
 					else
 					{
 						CommonLib.NetWorkClient.DisconnectServer();
 					}
 				}
+				//执行移动预测
+				//try
+				//{
+				//	if (CommonLib.ReadyToPlay)
+				//	{
+				//		PlayerData playerData = subsystemPlayers.PlayersData.Where(pd=>pd.IsMainPlayer==true).FirstOrDefault();
+				//		if (playerData != null && playerData.ComponentPlayer!=null) {
+				//			float dt = GameManager.Project.FindSubsystem<SubsystemTime>().GameTimeDelta;
+				//			for (int i = 0; i < subsystemBodies.BodyArray.Count; i++)
+				//			{
+				//				ComponentBody cb = subsystemBodies.BodyArray[i];
+				//				if (cb.CreatetureID != playerData.ComponentPlayer.ComponentBody.CreatetureID)
+				//				{
+				//					Vector3 previous = cb.netData.Get<Vector3>(0);
+				//					cb.netData.UpdatePredictors();
+				//					cb.Position = cb.netData.Get<Vector3>(0);
+				//					cb.Rotation = cb.netData.Get<Quaternion>(1);
+				//					cb.Velocity = (previous - cb.Position) / dt / 3f;
+				//				}
+				//			}
+				//		}
+				//	}
+				//}
+				//catch
+				//{// FIXME：客户端初始化的时候不能访问Bodies，为什么？应该是单线程的才对
+				//}
+
 			}
 			else if (CommonLib.NetWorkServer.isServer)
 			{//服务端处理客户端发过来的包
@@ -192,25 +259,85 @@ namespace Game.NetWork
 					p.FromClientID = con.ID;
 					DealClientPackage(p, con);
 				}
+
+				//try
+				//{
+				//	if (GameManager.Project != null)
+    //                {
+				//		float dt = GameManager.Project.FindSubsystem<SubsystemTime>().GameTimeDelta;
+				//		foreach (PlayerData data in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
+				//		{
+				//			if (!data.IsMainPlayer && data.ComponentPlayer != null)
+				//			{
+				//				var cb = data.ComponentPlayer.ComponentBody;
+				//				Vector3 previous = cb.netData.Get<Vector3>(0);
+				//				cb.netData.UpdatePredictors();
+				//				cb.Position = cb.netData.Get<Vector3>(0);
+				//				cb.Rotation = cb.netData.Get<Quaternion>(1);
+				//				cb.Velocity = (previous - cb.Position) / dt / 3f;
+				//			}
+				//		}
+				//	}
+				//}
+				//catch (Exception e)
+    //            {
+				//	Log.Error(e);
+    //            }
 			}
 		}
 
-
-		public void DealServerPackage(Package p)
+		public static void DealServerPackage(Package p)
 		{
 
 			switch (p.packageHeader.Flag)
 			{
+				case CommonLib.PackageFlag.Hello:
+					{
+						GameLoadingScreen.spawnDialog.LargeMessage = "加载Project";
+						string msg = CommonLib.DeSerializeString(p.Data);
+						if (msg != "")
+						{
+							DialogsManager.ShowDialog(null, new MessageDialog("连接失败", msg, "确定", null, (a) => { CommonLib.NetWorkClient.DisconnectServer(); DialogsManager.HideAllDialogs(); ScreensManager.SwitchScreen("NetPlay"); }));
+						}
+						else
+						{
+							GameLoadingScreen.spawnDialog.LargeMessage = "获取服务器材质";
+							GameLoadingScreen.spawnDialog.Progress = 0.4f;
+							ProjectXmlData = CommonLib.Decompress(p.Data);
+							Package package = new Package(CommonLib.PackageFlag.GetBlockTexture);
+							CommonLib.NetWorkClient.SendPackage(package);
+						}
+
+						break;
+					}
+				case CommonLib.PackageFlag.GetBlockTexture: {
+						CommonLib.DeSerializeTexture2D(p.Data);
+						GameManager.LoadNetProject(ProjectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+						ScreensManager.SwitchScreen("Game");
+						break;
+					}
 				case CommonLib.PackageFlag.SubsystemTerrain:
 					{
 						spawnDialog.LargeMessage = "解包服务器存档数据";
 						spawnDialog.Progress = 0.5f;
 						subsystemTerrain.Terrain = new Terrain();
-						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain, CommonLib.Decompress(p.Data));
+						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain);
 						Package package = new Package(CommonLib.PackageFlag.GetPlayer);
 						CommonLib.NetWorkClient.SendPackage(package);
 						spawnDialog.LargeMessage = "获取玩家数据";
 						spawnDialog.Progress = 0.7f;
+						break;
+					}
+				case CommonLib.PackageFlag.TerrainChunk:
+					{
+#if CHUNK_TIMER
+						chunkStopwatch.Restart();
+						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress( p.Data));
+						chunkStopwatch.Stop();
+						Log.Information($"Deserialize chunk time: {chunkStopwatch.ElapsedMilliseconds}");
+#else
+						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress( p.Data));
+#endif
 						break;
 					}
 				case CommonLib.PackageFlag.GetPlayer:
@@ -316,7 +443,7 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.ComponentBody:
 					{
-						CommonLib.DeSerializeComponentbody(p.Data, subsystemCreatureSpawn);
+						CommonLib.DeSerializeComponentbody(CommonLib.Decompress(p.Data), subsystemCreatureSpawn);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerHit:
@@ -338,7 +465,7 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.DeSpawnEntity:
 					{
-						CommonLib.DeSerializeDeSpawnEntity(p.Data, subsystemSpawn);
+						CommonLib.DeSerializeDeSpawnEntity(p.Data);
 						break;
 					}
 				case CommonLib.PackageFlag.SubsystemGrass:
@@ -434,6 +561,11 @@ namespace Game.NetWork
 						CommonLib.DeSerializeSetOnFire(p.Data);
 						break;
 					}
+				case CommonLib.PackageFlag.Explode:
+					{
+						CommonLib.DeSerializeExplode(p.Data);
+						break;
+					}
 				case CommonLib.PackageFlag.SignData:
 					{
 						CommonLib.DeSerializeSignData(p.Data);
@@ -458,9 +590,11 @@ namespace Game.NetWork
 			}
 		}
 
+#if CHUNK_TIMER
+		Stopwatch chunkStopwatch = new Stopwatch();
+#endif
 
-
-		public void DealClientPackage(Package p, Client con)
+		public static void DealClientPackage(Package p, Client con)
 		{
 			switch (p.packageHeader.Flag)
 			{
@@ -486,8 +620,20 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.SubsystemTerrain:
 					{
 						Package package1 = new Package(CommonLib.PackageFlag.SubsystemTerrain);
-						package1.Data = CommonLib.Compress(subsystemTerrain.TerrainSerializer.m_stream);
+						//package1.Data = CommonLib.Compress(subsystemTerrain.TerrainSerializer.m_stream);
 						CommonLib.NetWorkServer.SendPackage(package1, con);
+						break;
+					}
+				case CommonLib.PackageFlag.TerrainChunk:
+					{
+#if CHUNK_TIMER
+						chunkStopwatch.Restart();
+#endif
+						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress(p.Data),con);
+#if CHUNK_TIMER
+						chunkStopwatch.Stop();
+						Log.Debug($"Deserialize chunk time: {chunkStopwatch.ElapsedMilliseconds} ms");
+#endif
 						break;
 					}
 				case CommonLib.PackageFlag.GetPlayer:
@@ -505,7 +651,7 @@ namespace Game.NetWork
 						}
 						if (!flag)
 						{
-							playerData = new PlayerData(this);
+							playerData = new PlayerData(project);
 							playerData.SpawnsCount = 1;
 							playerData.PlayerClass = PlayerClass.Male;
 							playerData.PlayerGUID = p.Guid;

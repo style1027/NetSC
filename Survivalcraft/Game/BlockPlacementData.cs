@@ -5,5 +5,6 @@ namespace Game
 		public int Value;
 
 		public CellFace CellFace;
+
 	}
 }

@@ -102,7 +102,9 @@ namespace Game
 								client.DefaultRequestHeaders.Add(header.Key, header.Value);
 							}
 						}
-						HttpResponseMessage responseMessage = await client.GetAsync(requestUri, HttpCompletionOption.ResponseHeadersRead, progress.CancellationToken);
+
+						HttpResponseMessage responseMessage=null;
+						responseMessage = await client.GetAsync(requestUri, HttpCompletionOption.ResponseHeadersRead, progress.CancellationToken);
 						await VerifyResponse(responseMessage);
 						long? contentLength = responseMessage.Content.Headers.ContentLength;
 						progress.Total = (contentLength ?? 0);
@@ -143,7 +145,6 @@ namespace Game
 				catch (Exception ex)
 				{
 					e = ex;
-					Log.Error(ExceptionManager.MakeFullErrorMessage(e));
 					Dispatcher.Dispatch(delegate
 					{
 						failure(e);
