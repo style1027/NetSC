@@ -251,6 +251,7 @@ namespace Game.NetWork
             else binaryWriter.Write(false);
             binaryWriter.Write(player.ComponentBody.CreatetureID);
             binaryWriter.Write(player.ComponentBody.ParentBody != null);
+
             if (player.ComponentBody.ParentBody != null)
             {
                 WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Position);
@@ -263,10 +264,10 @@ namespace Game.NetWork
                 WriteVector3(binaryWriter, player.ComponentBody.Position);//12字节
                 WriteVector3(binaryWriter, player.ComponentBody.Velocity);//12字节
             }
+
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//12字节
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookOrder);//8字节
             binaryWriter.Write(player.ComponentLocomotion.LookSpeed);//4字节
-
             binaryWriter.Write(player.ComponentLocomotion.WalkOrder.HasValue);//1字节
             if (player.ComponentLocomotion.WalkOrder.HasValue)
                 WriteVector2(binaryWriter, player.ComponentLocomotion.WalkOrder.Value);//8字节
@@ -277,6 +278,7 @@ namespace Game.NetWork
             WriteVector2(binaryWriter, player.ComponentLocomotion.TurnOrder);//8字节
 
             binaryWriter.Write(player.ComponentHealth.Health);
+
             binaryWriter.Write((byte)player.ComponentMiner.Inventory.ActiveSlotIndex);//1字节
 
             binaryWriter.Write(player.ComponentInput.PlayerInput.Dig.HasValue);//1字节
@@ -326,6 +328,7 @@ namespace Game.NetWork
             bool flag = false;
             flag = binaryReader.ReadBoolean();
             if (flag) player.ComponentLocomotion.WalkOrder = ReadVector2(binaryReader);
+
             player.ComponentLocomotion.WalkSpeed = binaryReader.ReadSingle();
             player.ComponentLocomotion.TurnSpeed = binaryReader.ReadSingle();
             player.ComponentLocomotion.TurnOrder = ReadVector2(binaryReader);
