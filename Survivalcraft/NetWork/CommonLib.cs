@@ -256,30 +256,31 @@ namespace Game.NetWork
             binaryWriter.Write(player.ComponentBody.ParentBody != null);
             if (player.ComponentBody.ParentBody != null)
             {
-                //WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Position);
-                //WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);
-                //WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Velocity);
-                player.ComponentBody.ParentBody.netData[0] = player.ComponentBody.ParentBody.Position;
-                player.ComponentBody.ParentBody.netData[1] = player.ComponentBody.ParentBody.Rotation;
-                player.ComponentBody.ParentBody.netData.PushChanges(binaryWriter);
-            }else{
-                //WriteVector3(binaryWriter, player.ComponentBody.Position);//12字节
-                //WriteVector3(binaryWriter, player.ComponentBody.Velocity);//12字节
-                //WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);//12字节
-                player.ComponentBody.netData[0] = player.ComponentBody.Position;
-                player.ComponentBody.netData[1] = player.ComponentBody.Rotation;
-                player.ComponentBody.netData.PushChanges(binaryWriter);
+                WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Position);
+                WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);
+                WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Velocity);
+                //player.ComponentBody.ParentBody.netData[0] = player.ComponentBody.ParentBody.Position;
+                //player.ComponentBody.ParentBody.netData[1] = player.ComponentBody.ParentBody.Rotation;
+                //player.ComponentBody.ParentBody.netData.PushChanges(binaryWriter);
+            }
+            else{
+                WriteVector3(binaryWriter, player.ComponentBody.Position);//12字节
+                WriteQuaternion(binaryWriter, player.ComponentBody.Rotation);//12字节
+                WriteVector3(binaryWriter, player.ComponentBody.Velocity);//12字节
+                //player.ComponentBody.netData[0] = player.ComponentBody.Position;
+                //player.ComponentBody.netData[1] = player.ComponentBody.Rotation;
+                //player.ComponentBody.netData.PushChanges(binaryWriter);
             }
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//8字节
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookOrder);//8字节
-            binaryWriter.Write(player.ComponentLocomotion.LookSpeed);//4字节
+            //binaryWriter.Write(player.ComponentLocomotion.LookSpeed);//4字节
 
             binaryWriter.Write(player.ComponentLocomotion.WalkOrder.HasValue);//1字节
             if (player.ComponentLocomotion.WalkOrder.HasValue)
                 WriteVector2(binaryWriter, player.ComponentLocomotion.WalkOrder.Value);//8字节
 
             binaryWriter.Write(player.ComponentLocomotion.WalkSpeed);//4字节
-            binaryWriter.Write(player.ComponentLocomotion.TurnSpeed);//4字节
+            //binaryWriter.Write(player.ComponentLocomotion.TurnSpeed);//4字节
 
             WriteVector2(binaryWriter, player.ComponentLocomotion.TurnOrder);//8字节
 
@@ -313,35 +314,31 @@ namespace Game.NetWork
             int CreatureID = binaryReader.ReadInt32();
             ComponentPlayer player = ProjectNet.subsystemPlayers.ComponentPlayers.Where(p=>p.ComponentBody.CreatetureID==CreatureID).FirstOrDefault();
             if (player == null) return;//防止主机死亡报错
-            if (binaryReader.ReadBoolean())
+            if (binaryReader.ReadBoolean() && player.ComponentBody.ParentBody != null)
             {//骑乘状态
-
-                if (player.ComponentBody.ParentBody != null)
-                {
-                    //player.ComponentBody.ParentBody.Position = ReadVector3(binaryReader);
-                    //player.ComponentBody.ParentBody.Rotation = ReadQuaternion(binaryReader);
-                    //player.ComponentBody.ParentBody.Velocity = ReadVector3(binaryReader);
-                    player.ComponentBody.ParentBody.netData.PullChanges(binaryReader);
-                }
+                player.ComponentBody.ParentBody.netPosition.Value = ReadVector3(binaryReader);
+                player.ComponentBody.ParentBody.netRotation.Value = ReadQuaternion(binaryReader);
+                player.ComponentBody.ParentBody.Velocity = ReadVector3(binaryReader);
+                //player.ComponentBody.ParentBody.netData.PullChanges(binaryReader);
             }
             else
             {
-                //player.ComponentBody.Rotation = ReadQuaternion(binaryReader);
-                //player.ComponentBody.Position = ReadVector3(binaryReader);
-                //player.ComponentBody.Velocity = ReadVector3(binaryReader);
-                player.ComponentBody.netData.PullChanges(binaryReader);
+                player.ComponentBody.netPosition.Value = ReadVector3(binaryReader);
+                player.ComponentBody.netRotation.Value = ReadQuaternion(binaryReader);
+                player.ComponentBody.Velocity = ReadVector3(binaryReader);
+                //player.ComponentBody.netData.PullChanges(binaryReader);
             }
 
 
             player.ComponentLocomotion.LookAngles = ReadVector2(binaryReader);
             player.ComponentLocomotion.LookOrder = ReadVector2(binaryReader);
-            player.ComponentLocomotion.LookSpeed = binaryReader.ReadSingle();
+            //player.ComponentLocomotion.LookSpeed = binaryReader.ReadSingle();
 
             bool flag = false;
             flag = binaryReader.ReadBoolean();
             if (flag) player.ComponentLocomotion.WalkOrder = ReadVector2(binaryReader);
             player.ComponentLocomotion.WalkSpeed = binaryReader.ReadSingle();
-            player.ComponentLocomotion.TurnSpeed = binaryReader.ReadSingle();
+            //player.ComponentLocomotion.TurnSpeed = binaryReader.ReadSingle();
             player.ComponentLocomotion.TurnOrder = ReadVector2(binaryReader);
 
             //player.ComponentLocomotion.netData.PullChanges(binaryReader);
@@ -737,14 +734,10 @@ namespace Game.NetWork
             binaryWriter.Write(Bodies.Length);
             for (int i=0;i<Bodies.Length;i++) {
                 ComponentBody body = Bodies[i];
-                //binaryWriter.Write(body.CreatetureID);//4字节
-                //WriteVector3(binaryWriter, body.Position);//12字节
-                //WriteVector3(binaryWriter, body.Velocity);//12字节
-                //WriteQuaternion(binaryWriter, body.Rotation);//16字节
-                binaryWriter.Write(body.CreatetureID);
-                body.netData[0] = body.Position;
-                body.netData[1] = body.Rotation;
-                body.netData.PushChanges(binaryWriter);
+                binaryWriter.Write(body.CreatetureID);//4字节
+                WriteVector3(binaryWriter, body.Position);//12字节
+                WriteQuaternion(binaryWriter, body.Rotation);//16字节
+                WriteVector3(binaryWriter, body.Velocity);//12字节
             }
             return memoryStream.ToArray();
         }
@@ -758,10 +751,9 @@ namespace Game.NetWork
                 ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(CreatureID);
                 if (componentBody != null)
                 {
-                    //componentBody.Position = ReadVector3(binaryReader);
-                    //componentBody.Velocity = ReadVector3(binaryReader);
-                    //componentBody.Rotation = ReadQuaternion(binaryReader);
-                    componentBody.netData.PullChanges(binaryReader);
+                    componentBody.netPosition.Value = ReadVector3(binaryReader);
+                    componentBody.netRotation.Value = ReadQuaternion(binaryReader);
+                    componentBody.Velocity = ReadVector3(binaryReader);
                 }
             }
         }

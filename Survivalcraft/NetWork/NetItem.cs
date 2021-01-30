@@ -198,6 +198,23 @@ namespace Game.NetWork
         DynamicArray<(int index, IPredictor p)> predictors = new DynamicArray<(int, IPredictor)>();
 
         public int FieldCount => fields.Length;
+        public NetItem(params object[] initialValues)
+        {
+            fields = new (Type, object, object)[initialValues.Length];
+            for (int i = 0; i < initialValues.Length; i++)
+            {
+                if (NetSerialization.IsRegistered(initialValues[i].GetType()))
+                {
+                    fields[i].ty = initialValues[i].GetType();
+                    fields[i].old = initialValues[i];
+                    fields[i].changed = initialValues[i];
+                }
+                else
+                {
+                    throw new Exception($"type {fields[i].ty.Name} is not registered");
+                }
+            }
+        }
         public NetItem(params Type[] fieldTypes)
         {
             fields = new (Type, object, object)[fieldTypes.Length];
@@ -255,9 +272,10 @@ namespace Game.NetWork
             for (int i = 0; i < FieldCount; i++)
             {
                 var pair = fields[i];
-                if (pair.old != pair.changed)
+                if (!Equals(pair.old, pair.changed))
                 {
                     header[i / 8] |= (byte)(1 << (i % 8));
+                    Check(i);
                     pair.old = pair.changed;
                 }
             }
@@ -305,6 +323,18 @@ namespace Game.NetWork
             {
                 pair.p.Update(ref fields[pair.index].old);
                 fields[pair.index].changed = fields[pair.index].old;
+            }
+        }
+
+        private void Check(int index)
+        {
+            var (_, v1, v2) = fields[index];
+            if (v1 is Vector3 && v2 is Vector3)
+            {
+                if (Vector3.Distance((Vector3)v1, (Vector3)v2) > 100f)
+                {
+                    Log.Information($"zero detected {v1}; {v2}");
+                }
             }
         }
     }

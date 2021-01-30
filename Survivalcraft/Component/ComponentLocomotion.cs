@@ -72,8 +72,6 @@ namespace Game
 
 		public bool m_flying;
 
-		public NetItem netData = new NetItem(typeof(Vector2), typeof(Vector2), typeof(Vector2?), typeof(Vector2));
-
 		public float AccelerationFactor
 		{
 			get;

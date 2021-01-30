@@ -225,31 +225,31 @@ namespace Game.NetWork
 					}
 				}
 				//执行移动预测
-				try
-				{
-					if (CommonLib.ReadyToPlay)
-					{
-						PlayerData playerData = subsystemPlayers.PlayersData.Where(pd=>pd.IsMainPlayer==true).FirstOrDefault();
-						if (playerData != null && playerData.ComponentPlayer!=null) {
-							float dt = GameManager.Project.FindSubsystem<SubsystemTime>().GameTimeDelta;
-							for (int i = 0; i < subsystemBodies.BodyArray.Count; i++)
-							{
-								ComponentBody cb = subsystemBodies.BodyArray[i];
-								if (cb.CreatetureID != playerData.ComponentPlayer.ComponentBody.CreatetureID)
-								{
-									Vector3 previous = cb.netData.Get<Vector3>(0);
-									cb.netData.UpdatePredictors();
-									cb.Position = cb.netData.Get<Vector3>(0);
-									cb.Rotation = cb.netData.Get<Quaternion>(1);
-									cb.Velocity = (previous - cb.Position) / dt / 3f;
-								}
-							}
-						}
-					}
-				}
-				catch
-				{// FIXME：客户端初始化的时候不能访问Bodies，为什么？应该是单线程的才对
-				}
+				//try
+				//{
+				//	if (CommonLib.ReadyToPlay)
+				//	{
+				//		PlayerData playerData = subsystemPlayers.PlayersData.Where(pd=>pd.IsMainPlayer==true).FirstOrDefault();
+				//		if (playerData != null && playerData.ComponentPlayer!=null) {
+				//			float dt = GameManager.Project.FindSubsystem<SubsystemTime>().GameTimeDelta;
+				//			for (int i = 0; i < subsystemBodies.BodyArray.Count; i++)
+				//			{
+				//				ComponentBody cb = subsystemBodies.BodyArray[i];
+				//				if (cb.CreatetureID != playerData.ComponentPlayer.ComponentBody.CreatetureID)
+				//				{
+				//					Vector3 previous = cb.netData.Get<Vector3>(0);
+				//					cb.netData.UpdatePredictors();
+				//					cb.Position = cb.netData.Get<Vector3>(0);
+				//					cb.Rotation = cb.netData.Get<Quaternion>(1);
+				//					cb.Velocity = (previous - cb.Position) / dt / 3f;
+				//				}
+				//			}
+				//		}
+				//	}
+				//}
+				//catch
+				//{// FIXME：客户端初始化的时候不能访问Bodies，为什么？应该是单线程的才对
+				//}
 
 			}
 			else if (CommonLib.NetWorkServer.isServer)
@@ -260,29 +260,29 @@ namespace Game.NetWork
 					DealClientPackage(p, con);
 				}
 
-				try
-				{
-					if (GameManager.Project != null)
-                    {
-						float dt = GameManager.Project.FindSubsystem<SubsystemTime>().GameTimeDelta;
-						foreach (PlayerData data in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
-						{
-							if (!data.IsMainPlayer && data.ComponentPlayer != null)
-							{
-								var cb = data.ComponentPlayer.ComponentBody;
-								Vector3 previous = cb.netData.Get<Vector3>(0);
-								cb.netData.UpdatePredictors();
-								cb.Position = cb.netData.Get<Vector3>(0);
-								cb.Rotation = cb.netData.Get<Quaternion>(1);
-								cb.Velocity = (previous - cb.Position) / dt / 3f;
-							}
-						}
-					}
-				}
-				catch (Exception e)
-                {
-					Log.Error(e);
-                }
+				//try
+				//{
+				//	if (GameManager.Project != null)
+    //                {
+				//		float dt = GameManager.Project.FindSubsystem<SubsystemTime>().GameTimeDelta;
+				//		foreach (PlayerData data in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
+				//		{
+				//			if (!data.IsMainPlayer && data.ComponentPlayer != null)
+				//			{
+				//				var cb = data.ComponentPlayer.ComponentBody;
+				//				Vector3 previous = cb.netData.Get<Vector3>(0);
+				//				cb.netData.UpdatePredictors();
+				//				cb.Position = cb.netData.Get<Vector3>(0);
+				//				cb.Rotation = cb.netData.Get<Quaternion>(1);
+				//				cb.Velocity = (previous - cb.Position) / dt / 3f;
+				//			}
+				//		}
+				//	}
+				//}
+				//catch (Exception e)
+    //            {
+				//	Log.Error(e);
+    //            }
 			}
 		}
 

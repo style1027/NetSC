@@ -384,6 +384,7 @@
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
     <Compile Include="NetWork\NetItem.cs" />
+    <Compile Include="NetWork\NetData.cs" />
     <Compile Include="NetWork\NetWorkClient.cs" />
     <Compile Include="NetWork\NetWorkServer.cs" />
     <Compile Include="NetWork\Package.cs" />
