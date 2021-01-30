@@ -224,7 +224,22 @@ namespace Game.NetWork
 						CommonLib.NetWorkClient.DisconnectServer();
 					}
 				}
-
+				try
+				{
+					foreach (PlayerData data in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
+					{
+						if (!data.IsMainPlayer && data.ComponentPlayer != null)
+						{
+							var cb = data.ComponentPlayer.ComponentBody;
+							cb.netData.UpdatePredictors();
+							cb.Position = cb.netData.Get<Vector3>(0);
+							cb.Rotation = cb.netData.Get<Quaternion>(1);
+						}
+					}
+				}
+				catch
+				{
+				}
 			}
 			else if (CommonLib.NetWorkServer.isServer)
 			{//服务端处理客户端发过来的包
@@ -234,7 +249,30 @@ namespace Game.NetWork
 					DealClientPackage(p, con);
 				}
 				//执行移动预测
+				try
+				{
+					if (CommonLib.ReadyToPlay)
+					{
+						PlayerData playerData = subsystemPlayers.PlayersData.Where(pd => pd.IsMainPlayer == true).FirstOrDefault();
+						if (playerData != null && playerData.ComponentPlayer != null)
+						{
+							for (int i = 0; i < subsystemBodies.BodyArray.Count; i++)
+							{
+								ComponentBody cb = subsystemBodies.BodyArray[i];
+								if (cb.CreatetureID != playerData.ComponentPlayer.ComponentBody.CreatetureID)
+								{
+									cb.netData.UpdatePredictors();
+									cb.Position = cb.netData.Get<Vector3>(0);
+									cb.Rotation = cb.netData.Get<Quaternion>(1);
+								}
 
+							}
+						}
+					}
+				}
+				catch
+				{// FIXME：客户端初始化的时候不能访问Bodies，为什么？应该是单线程的才对
+				}
 			}
 		}
 
