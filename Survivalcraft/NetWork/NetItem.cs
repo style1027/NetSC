@@ -206,6 +206,11 @@ namespace Game.NetWork
                 if (NetSerialization.IsRegistered(fieldTypes[i]))
                 {
                     fields[i].ty = fieldTypes[i];
+                    if (fieldTypes[i].IsValueType)
+                    {
+                        fields[i].old = Activator.CreateInstance(fieldTypes[i]);
+                        fields[i].changed = fields[i].old;
+                    }
                 }
                 else
                 {
@@ -236,7 +241,7 @@ namespace Game.NetWork
         {
             get
             {
-                return fields[index].old;
+                return fields[index].changed;
             }
             set
             {
@@ -275,6 +280,10 @@ namespace Game.NetWork
                 if ((header[i / 8] & (1 << (i % 8))) != 0)
                 {
                     fields[i].old = NetSerialization.Deserialize(fields[i].ty, reader);
+                    fields[i].changed = fields[i].old;
+                }
+                else
+                {
                     fields[i].changed = fields[i].old;
                 }
             }

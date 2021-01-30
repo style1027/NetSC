@@ -356,6 +356,9 @@ namespace Game
 			IsGravityEnabled = true;
 			IsGroundDragEnabled = true;
 			IsWaterDragEnabled = true;
+
+			netData[0] = Position;
+			netData[1] = Rotation;
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

@@ -219,22 +219,28 @@ namespace Game.NetWork
 				
                 try
 				{
-					int mainPlayerCreatureId = -1;
-					foreach (PlayerData data in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
+					if (GameManager.Project != null)
 					{
-						if (data.IsMainPlayer)
+						int mainPlayerCreatureId = -1;
+						foreach (PlayerData data in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
 						{
-							mainPlayerCreatureId = data.CreatureID;
+							if (data.IsMainPlayer)
+							{
+								mainPlayerCreatureId = data.CreatureID;
+							}
 						}
-					}
 
-					foreach (ComponentBody cb in GameManager.Project.FindSubsystem<SubsystemBodies>().Bodies)
-					{
-						if (cb.CreatetureID != mainPlayerCreatureId)
+						float dt = GameManager.Project.FindSubsystem<SubsystemTime>().GameTimeDelta;
+						foreach (ComponentBody cb in GameManager.Project.FindSubsystem<SubsystemBodies>().Bodies)
 						{
-							cb.netData.UpdatePredictors();
-							cb.Position = cb.netData.Get<Vector3>(0);
-							cb.Rotation = cb.netData.Get<Quaternion>(1);
+							if (cb.CreatetureID != mainPlayerCreatureId)
+							{
+								Vector3 previous = cb.netData.Get<Vector3>(0);
+								cb.netData.UpdatePredictors();
+								cb.Position = cb.netData.Get<Vector3>(0);
+								cb.Rotation = cb.netData.Get<Quaternion>(1);
+								cb.Velocity = (previous - cb.Position) / dt / 3f;
+							}
 						}
 					}
 				}
@@ -251,20 +257,27 @@ namespace Game.NetWork
 				}
 
 				try
-                {
-					foreach (PlayerData data in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
-					{
-						if (!data.IsMainPlayer && data.ComponentPlayer != null)
+				{
+					if (GameManager.Project != null)
+                    {
+						float dt = GameManager.Project.FindSubsystem<SubsystemTime>().GameTimeDelta;
+						foreach (PlayerData data in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
 						{
-							var cb = data.ComponentPlayer.ComponentBody;
-							cb.netData.UpdatePredictors();
-							cb.Position = cb.netData.Get<Vector3>(0);
-							cb.Rotation = cb.netData.Get<Quaternion>(1);
+							if (!data.IsMainPlayer && data.ComponentPlayer != null)
+							{
+								var cb = data.ComponentPlayer.ComponentBody;
+								Vector3 previous = cb.netData.Get<Vector3>(0);
+								cb.netData.UpdatePredictors();
+								cb.Position = cb.netData.Get<Vector3>(0);
+								cb.Rotation = cb.netData.Get<Quaternion>(1);
+								cb.Velocity = (previous - cb.Position) / dt / 3f;
+							}
 						}
 					}
 				}
-				catch
+				catch (Exception e)
                 {
+					Log.Error(e);
                 }
 			}
 
