@@ -146,6 +146,33 @@ namespace Game.NetWork
                 }
             }
         }
+        public static void WriteSmallFloat(BinaryWriter binaryWriter, float f)
+        {
+            binaryWriter.Write((short)(f * 32768f));
+        }
+        public static float ReadSmallFloat(BinaryReader binaryReader)
+        {
+            return binaryReader.ReadInt16() / 32768f;
+        }
+        public static void WriteNormalizedVector2(BinaryWriter binaryWriter, Vector2 vector)
+        {
+            WriteSmallFloat(binaryWriter, vector.X);
+            WriteSmallFloat(binaryWriter, vector.Y);
+        }
+        public static Vector2 ReadNormalizedVector2(BinaryReader binaryReader)
+        {
+            return new Vector2(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+        }
+        public static void WriteNormalizedVector3(BinaryWriter binaryWriter, Vector3 vector)
+        {
+            WriteSmallFloat(binaryWriter, vector.X);
+            WriteSmallFloat(binaryWriter, vector.Y);
+            WriteSmallFloat(binaryWriter, vector.Z);
+        }
+        public static Vector3 ReadNormalizedVector3(BinaryReader binaryReader)
+        {
+            return new Vector3(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+        }
         public static void WriteVector2(BinaryWriter binaryWriter, Vector2 vector)
         {
             binaryWriter.Write(vector.X);
@@ -187,23 +214,34 @@ namespace Game.NetWork
         }
         public static void WriteQuaternion(BinaryWriter binaryWriter, Quaternion quaternion)
         {
-            binaryWriter.Write(quaternion.X);
-            binaryWriter.Write(quaternion.Y);
-            binaryWriter.Write(quaternion.Z);
-            binaryWriter.Write(quaternion.W);
+            if (quaternion.W > 0)
+            {
+                WriteSmallFloat(binaryWriter, quaternion.X);
+                WriteSmallFloat(binaryWriter, quaternion.Y);
+                WriteSmallFloat(binaryWriter, quaternion.Z);
+            }
+            else
+            {
+                WriteSmallFloat(binaryWriter, quaternion.X);
+                WriteSmallFloat(binaryWriter, quaternion.Y);
+                WriteSmallFloat(binaryWriter, quaternion.Z);
+            }
         }
         public static Quaternion ReadQuaternion(BinaryReader binaryReader)
         {
-            return new Quaternion(binaryReader.ReadSingle(), binaryReader.ReadSingle(), binaryReader.ReadSingle(), binaryReader.ReadSingle());
+            float x = ReadSmallFloat(binaryReader);
+            float y = ReadSmallFloat(binaryReader);
+            float z = ReadSmallFloat(binaryReader);
+            return new Quaternion(x, y, z, MathUtils.Sqrt(1 - x * x - y * y - z * z));
         }
         public static void WriteRay3(BinaryWriter binaryWriter, Ray3 ray3)
         {
             WriteVector3(binaryWriter, ray3.Position);
-            WriteVector3(binaryWriter, ray3.Direction);
+            WriteNormalizedVector3(binaryWriter, ray3.Direction);
         }
         public static Ray3 ReadRay3(BinaryReader binaryReader)
         {
-            Ray3 ray3 = new Ray3(ReadVector3(binaryReader), ReadVector3(binaryReader));
+            Ray3 ray3 = new Ray3(ReadVector3(binaryReader), ReadNormalizedVector3(binaryReader));
             return ray3;
         }
         public static void WriteCellFace(BinaryWriter binaryWriter, CellFace cellFace)
@@ -211,25 +249,23 @@ namespace Game.NetWork
             binaryWriter.Write(cellFace.X);
             binaryWriter.Write(cellFace.Y);
             binaryWriter.Write(cellFace.Z);
-            binaryWriter.Write(cellFace.Face);
+            binaryWriter.Write((byte)cellFace.Face);
         }
         public static CellFace ReadCellFace(BinaryReader binaryReader)
         {
-            return new CellFace(binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32());
+            return new CellFace(binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadByte());
         }
         public static void WriteTerrainRayCast(BinaryWriter binaryWriter, TerrainRaycastResult terrainRaycastResult)
         {
             WriteCellFace(binaryWriter, terrainRaycastResult.CellFace);
-            WriteVector3(binaryWriter, terrainRaycastResult.Ray.Position);
-            WriteVector3(binaryWriter, terrainRaycastResult.Ray.Direction);
+            WriteRay3(binaryWriter, terrainRaycastResult.Ray);
             binaryWriter.Write(terrainRaycastResult.CollisionBoxIndex);
             binaryWriter.Write(terrainRaycastResult.Distance);
             binaryWriter.Write(terrainRaycastResult.Value);
         }
         public static TerrainRaycastResult ReadTerrainRayCast(BinaryReader binaryReader)
         {
-            return new TerrainRaycastResult() { CellFace = ReadCellFace(binaryReader), Ray = new Ray3() { Position = ReadVector3(binaryReader), Direction = ReadVector3(binaryReader) }, CollisionBoxIndex = binaryReader.ReadInt32(), Distance = binaryReader.ReadSingle(), Value = binaryReader.ReadInt32() };
-
+            return new TerrainRaycastResult() { CellFace = ReadCellFace(binaryReader), Ray = ReadRay3(binaryReader), CollisionBoxIndex = binaryReader.ReadInt32(), Distance = binaryReader.ReadSingle(), Value = binaryReader.ReadInt32() };
         }
         public static void WriteBlockPlaceMentData(BinaryWriter binaryWriter, BlockPlacementData blockPlacementData)
         {
@@ -239,7 +275,6 @@ namespace Game.NetWork
         public static BlockPlacementData ReadBlockPlaceMentData(BinaryReader binaryReader)
         {
             return new BlockPlacementData() { CellFace = ReadCellFace(binaryReader), Value = binaryReader.ReadInt32() };
-
         }
         public static byte[] SerializePlayerInput(ComponentPlayer player)
         {
@@ -290,17 +325,17 @@ namespace Game.NetWork
             //player.ComponentLocomotion.netData[3] = player.ComponentLocomotion.TurnOrder;
             //player.ComponentLocomotion.netData.PushChanges(binaryWriter);
 
-            binaryWriter.Write(player.ComponentHealth.Health);
+            binaryWriter.Write(player.ComponentHealth.Health);//4字节
 
             binaryWriter.Write((byte)player.ComponentMiner.Inventory.ActiveSlotIndex);//1字节
 
             binaryWriter.Write(player.ComponentInput.PlayerInput.Dig.HasValue);//1字节
 
             binaryWriter.Write(player.ComponentVitalStats.Temperature);//4字节
-            binaryWriter.Write(player.ComponentVitalStats.Stamina);//4字节
+            WriteSmallFloat(binaryWriter, player.ComponentVitalStats.Stamina);//2字节
             binaryWriter.Write(player.ComponentVitalStats.Sleep);//4字节
-            binaryWriter.Write(player.ComponentVitalStats.Wetness);//4字节
-            binaryWriter.Write(player.ComponentVitalStats.Food);//4字节
+            WriteSmallFloat(binaryWriter, player.ComponentVitalStats.Wetness);//2字节
+            WriteSmallFloat(binaryWriter, player.ComponentVitalStats.Food);//2字节
 
             return memoryStream.ToArray();
         }
@@ -352,11 +387,11 @@ namespace Game.NetWork
                 player.ComponentMiner.NetDigProgress = 0f;
                 player.ComponentMiner.NetDigCellFace = null;
             }
-            player.ComponentVitalStats.m_temperature = binaryReader.ReadSingle();
-            player.ComponentVitalStats.m_stamina = binaryReader.ReadSingle();
-            player.ComponentVitalStats.m_sleep = binaryReader.ReadSingle();
-            player.ComponentVitalStats.m_wetness = binaryReader.ReadSingle();
-            player.ComponentVitalStats.m_food = binaryReader.ReadSingle();
+            player.ComponentVitalStats.Temperature = binaryReader.ReadSingle();
+            player.ComponentVitalStats.Stamina = ReadSmallFloat(binaryReader);
+            player.ComponentVitalStats.Sleep = binaryReader.ReadSingle();
+            player.ComponentVitalStats.Wetness = ReadSmallFloat(binaryReader);
+            player.ComponentVitalStats.Food = ReadSmallFloat(binaryReader);
         }
         public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)
         {
