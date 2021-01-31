@@ -42,6 +42,19 @@ namespace Game.NetWork
             EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData,Sleep, AttackBody, SetOnFire,GetBlockTexture,SignData,SetOwnChunk,
             FurnitureDesign,ComponentMount,TerrainChunk,Explode
         }
+
+        public static LiteNetLib.DeliveryMethod GetDeliveryMethod(PackageFlag flag)
+        {
+            switch (flag)
+            {
+                case PackageFlag.ComponentBody:
+                case PackageFlag.PlayerInput:
+                    return LiteNetLib.DeliveryMethod.Unreliable;
+                default:
+                    return LiteNetLib.DeliveryMethod.ReliableOrdered;
+            }
+        }
+
         public static string GetStackTraceModelName()
         {
             //当前堆栈信息

@@ -106,6 +106,7 @@ namespace Game
 					client.ConnectServer(connect.ip);
 					if (client._connected)
 					{
+						Log.Information("connected");
 						client.SendPackage(new Package(CommonLib.PackageFlag.ServerInfo));
 						new Thread(new ThreadStart(() => {
 							while (!connect.ReceiveMsg)
