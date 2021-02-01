@@ -296,6 +296,11 @@ namespace Game.NetWork
 						CommonLib.DeSerializePlayerData(p.Data);
 						break;
 					}
+				case CommonLib.PackageFlag.PlayerInteract:
+					{
+						CommonLib.DeSerializePlayerInteract(p.Data);
+						break;
+					}
 				case CommonLib.PackageFlag.PlayerInput:
 					{
 						//处理接收到的输入操作
@@ -339,6 +344,10 @@ namespace Game.NetWork
 						CommonLib.DeSerializeInventoryAdd(p.Data);
 						break;
 					}
+				case CommonLib.PackageFlag.AcquireItems: {
+						CommonLib.DeSerializeAcquireItems(p.Data);
+						break;
+					}
 				case CommonLib.PackageFlag.ProcessSlotItems:
 					{
 						CommonLib.DeSerializeProcessSlotItems(p.Data);
@@ -370,7 +379,7 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.Pickable:
 					{
-						CommonLib.DeSerializePickable(p.Data, subsystemPickables);
+						CommonLib.DeSerializePickableAdd(p.Data, subsystemPickables);
 						break;
 					}
 				case CommonLib.PackageFlag.PickableRemove:
@@ -540,6 +549,11 @@ namespace Game.NetWork
 						CommonLib.DeSerializeBlockEntity(p.Data);
 						break;
 					}
+				case CommonLib.PackageFlag.DispenserModeChange:
+					{
+						CommonLib.DeSerializeDispenserModeChange(p.Data);
+						break;
+					}
 
 				default: break;
 			}
@@ -634,6 +648,13 @@ namespace Game.NetWork
 						CommonLib.DeSerializePlayerInput(p.Data, subsystemTimeOfDay);
 						break;
 					}
+				case CommonLib.PackageFlag.PlayerInteract:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						CommonLib.DeSerializePlayerInteract(p.Data);
+						break;
+					}
+
 				case CommonLib.PackageFlag.PlayerDig:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
@@ -709,7 +730,7 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.Pickable:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
-						CommonLib.DeSerializePickable(p.Data, subsystemPickables);
+						CommonLib.DeSerializePickableAdd(p.Data, subsystemPickables);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerAim:
@@ -822,6 +843,12 @@ namespace Game.NetWork
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);
 						CommonLib.DeSerializeComponentMount(p.Data);
+						break;
+					}
+				case CommonLib.PackageFlag.DispenserModeChange:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						CommonLib.DeSerializeDispenserModeChange(p.Data);
 						break;
 					}
 				default: break;
