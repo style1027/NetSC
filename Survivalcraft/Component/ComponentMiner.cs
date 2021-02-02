@@ -348,6 +348,11 @@ namespace Game
 
 		public bool Interact(TerrainRaycastResult raycastResult)
 		{
+			CommonLib.SendOpratePackage(CommonLib.SerializePlayerInteract(raycastResult,ComponentPlayer.PlayerData.PlayerGUID),CommonLib.PackageFlag.PlayerInteract);
+			return NetInteract(raycastResult);
+		}
+		public bool NetInteract(TerrainRaycastResult raycastResult)
+		{
 			if (Interact1 != null) return Interact1(raycastResult);
 			int cellContents = m_subsystemTerrain.Terrain.GetCellContents(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
 			SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents);

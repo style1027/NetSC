@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using System.Xml.Linq;
 
 namespace Game
@@ -61,25 +62,30 @@ namespace Game
 		{
 			int value = m_subsystemTerrain.Terrain.GetCellValue(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Y, m_componentBlockEntity.Coordinates.Z);
 			int data = Terrain.ExtractData(value);
+			bool flag = false;
 			if (m_dispenseButton.IsClicked)
 			{
 				data = DispenserBlock.SetMode(data, DispenserBlock.Mode.Dispense);
 				value = Terrain.ReplaceData(value, data);
+				flag = true;
 				m_subsystemTerrain.ChangeCell(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Y, m_componentBlockEntity.Coordinates.Z, value);
 			}
 			if (m_shootButton.IsClicked)
 			{
 				data = DispenserBlock.SetMode(data, DispenserBlock.Mode.Shoot);
 				value = Terrain.ReplaceData(value, data);
+				flag = true;
 				m_subsystemTerrain.ChangeCell(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Y, m_componentBlockEntity.Coordinates.Z, value);
 			}
 			if (m_acceptsDropsBox.IsClicked)
 			{
 				data = DispenserBlock.SetAcceptsDrops(data, !DispenserBlock.GetAcceptsDrops(data));
 				value = Terrain.ReplaceData(value, data);
+				flag = true;
 				m_subsystemTerrain.ChangeCell(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Y, m_componentBlockEntity.Coordinates.Z, value);
 			}
 			DispenserBlock.Mode mode = DispenserBlock.GetMode(data);
+			if(flag)CommonLib.SendOpratePackage(CommonLib.SerializeDispenserModeChange(m_componentBlockEntity.Coordinates,(byte)data),CommonLib.PackageFlag.DispenserModeChange);
 			m_dispenseButton.IsChecked = (mode == DispenserBlock.Mode.Dispense);
 			m_shootButton.IsChecked = (mode == DispenserBlock.Mode.Shoot);
 			m_acceptsDropsBox.IsChecked = DispenserBlock.GetAcceptsDrops(data);

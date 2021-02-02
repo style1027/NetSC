@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -24,12 +25,10 @@ namespace Game
 
 		public override void OnBlockAdded(int value, int oldValue, int x, int y, int z)
 		{
-			DatabaseObject databaseObject = base.Project.GameDatabase.Database.FindDatabaseObject("Chest", base.Project.GameDatabase.EntityTemplateType, throwIfNotFound: true);
-			ValuesDictionary valuesDictionary = new ValuesDictionary();
-			valuesDictionary.PopulateFromDatabaseObject(databaseObject);
-			valuesDictionary.GetValue<ValuesDictionary>("BlockEntity").SetValue("Coordinates", new Point3(x, y, z));
-			Entity entity = base.Project.CreateEntity(valuesDictionary);
-			base.Project.AddEntity(entity);
+			if (CommonLib.MType < 2)
+			{
+				m_subsystemBlockEntities.CreateBlockEntity("Chest", new Point3(x, y, z));
+			}
 		}
 
 		public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)

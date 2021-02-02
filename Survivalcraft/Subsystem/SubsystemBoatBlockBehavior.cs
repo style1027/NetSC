@@ -12,6 +12,8 @@ namespace Game
 
 		public SubsystemBodies m_subsystemBodies;
 
+		public SubsystemCreatureSpawn m_creatureSpawn;
+
 		public Random m_random = new Random();
 		public static string fName = "SubsystemBoatBlockBehavior";
 		public override int[] HandledBlocks => new int[1]
@@ -32,13 +34,7 @@ namespace Game
 					m_subsystemBodies.FindBodiesInArea(new Vector2(position.X, position.Z) - new Vector2(8f), new Vector2(position.X, position.Z) + new Vector2(8f), dynamicArray);
 					if (dynamicArray.Count((ComponentBody b) => b.Entity.ValuesDictionary.DatabaseObject.Name == "Boat") < 6)
 					{
-						Entity entity = DatabaseManager.CreateEntity(base.Project, "Boat", throwIfNotFound: true);
-						entity.FindComponent<ComponentFrame>(throwOnError: true).Position = position;
-						entity.FindComponent<ComponentFrame>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
-						entity.FindComponent<ComponentSpawn>(throwOnError: true).SpawnDuration = 0f;
-						base.Project.AddEntity(entity);
-						componentMiner.RemoveActiveTool(1);
-						m_subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, position, 3f, autoDelay: true);
+						m_creatureSpawn.CreateEntity(new SpawnEntityData() { TemplateName= "Boat",Position= position,ConstantSpawn=true },componentMiner,m_subsystemAudio);
 					}
 					else
 					{
@@ -55,6 +51,7 @@ namespace Game
 			base.Load(valuesDictionary);
 			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
 			m_subsystemBodies = base.Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
+			m_creatureSpawn = Project.FindSubsystem<SubsystemCreatureSpawn>();
 		}
 	}
 }

@@ -219,6 +219,7 @@ public static class ModsManager
 		GetSetting();//初始化设置
 		Log.AddLogMsg("初始化Setting");
 		LanguageControl.init(ModsManager.modSettings.languageType);
+#if Mod
 		List<FileEntry> dlls = GetEntries(".dll");
 		int cnt = 0;
         foreach(FileEntry item in dlls){
@@ -233,6 +234,7 @@ public static class ModsManager
 		}
 		Log.Information("mods manager initialize success");
 		Log.Information($"loaded {cnt} dlls");
+#endif
 	}
 	public static void GetAllFiles(string path) {//获取zip包列表，变成ZipArchive
 		foreach (string item in Storage.ListFileNames(path)) {

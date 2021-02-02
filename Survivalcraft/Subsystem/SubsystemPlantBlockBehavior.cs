@@ -104,7 +104,7 @@ namespace Game
 		}
 		public override void OnPoll(int value, int x, int y, int z, int pollPass)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeSubssytemPlantOnPoll(value, x, y, z, pollPass), CommonLib.PackageFlag.SubsystemPlantOnPoll);
+			//CommonLib.SendOpratePackage(CommonLib.SerializeSubssytemPlantOnPoll(value, x, y, z, pollPass), CommonLib.PackageFlag.SubsystemPlantOnPoll,false);
 			NetOnPoll(value,x,y,z,pollPass);
 		}
 
@@ -133,7 +133,7 @@ namespace Game
 			if (m_subsystemTime.PeriodicGameTimeEvent(30.0, 0.0))
 			{
 				NetUpdate();
-				CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.SubsystemPlantUpdate);
+				CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.SubsystemPlantUpdate,false);
 			}
 		}
 

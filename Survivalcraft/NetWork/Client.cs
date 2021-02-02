@@ -7,12 +7,11 @@ namespace Game.NetWork
 {
     public class Client
     {
+        public readonly Queue<Package> _packages = new Queue<Package>();// 数据包
+
         public NetPeer peer;
-        public int packagesize;
-        public int ID;
         public string GUID;
         public bool isReady = false;
-        public Package LastPackage;//上一个数据包
-        public List<Package> _packages;// 数据包
+        public int ID => peer.Id;
     }
 }

@@ -23,11 +23,7 @@ namespace Engine
 			m_lock = new object();
 			m_logSinks = new List<ILogSink>();
 			AddLogSink(new ConsoleLogSink());
-//#if DEBUG
-			MinimumLogType = LogType.Debug;
-//#else
-//			MinimumLogType = LogType.Debug;
-//#endif
+			MinimumLogType = LogType.Debug;			
 		}
 
 		public static void Write(LogType type, string message)

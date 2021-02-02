@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System.Collections.Generic;
 using TemplatesDatabase;
@@ -8,7 +9,7 @@ namespace Game
 	public class SubsystemFurnaceBlockBehavior : SubsystemBlockBehavior
 	{
 		public SubsystemParticles m_subsystemParticles;
-
+		public SubsystemBlockEntities m_subsystemBlockEntities;
 		public Dictionary<Point3, FireParticleSystem> m_particleSystemsByCell = new Dictionary<Point3, FireParticleSystem>();
 
 		public override int[] HandledBlocks => new int[2]
@@ -21,12 +22,11 @@ namespace Game
 		{
 			if (Terrain.ExtractContents(oldValue) != 64 && Terrain.ExtractContents(oldValue) != 65)
 			{
-				DatabaseObject databaseObject = base.SubsystemTerrain.Project.GameDatabase.Database.FindDatabaseObject("Furnace", base.SubsystemTerrain.Project.GameDatabase.EntityTemplateType, throwIfNotFound: true);
-				ValuesDictionary valuesDictionary = new ValuesDictionary();
-				valuesDictionary.PopulateFromDatabaseObject(databaseObject);
-				valuesDictionary.GetValue<ValuesDictionary>("BlockEntity").SetValue("Coordinates", new Point3(x, y, z));
-				Entity entity = base.SubsystemTerrain.Project.CreateEntity(valuesDictionary);
-				base.SubsystemTerrain.Project.AddEntity(entity);
+				if (CommonLib.MType < 2)
+				{
+					m_subsystemBlockEntities.CreateBlockEntity("Furnace", new Point3(x, y, z));
+				}
+
 			}
 			if (Terrain.ExtractContents(value) == 65)
 			{
@@ -101,6 +101,7 @@ namespace Game
 		{
 			base.Load(valuesDictionary);
 			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
+			m_subsystemBlockEntities = Project.FindSubsystem<SubsystemBlockEntities>();
 		}
 
 		public void AddFire(int value, int x, int y, int z)

@@ -424,6 +424,7 @@ namespace Game
 				}
 			}
 			Vector3 position = base.Position;
+			//当超出区块，速度变为0
 			TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
 			if (chunkAtCell == null || chunkAtCell.State <= TerrainChunkState.InvalidContents4)
 			{

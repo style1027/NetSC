@@ -45,6 +45,8 @@ namespace Game.NetWork
                 SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
                 listener = new EventBasedNetListener();
                 netManager = new NetManager(listener);
+                netManager.NatPunchEnabled = true;
+                netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
                 listener.ConnectionRequestEvent += ConnectionRequestEvent;
                 listener.NetworkReceiveEvent += NetworkReceiveEvent;
                 listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
@@ -88,7 +90,7 @@ namespace Game.NetWork
                 p.packageData.DeCode(buf);
                 Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
                 reader.Recycle();
-                ((Client)peer.Tag)._packages.Add(p);
+                ((Client)peer.Tag)._packages.Enqueue(p);
             }
             catch
             {
@@ -102,10 +104,7 @@ namespace Game.NetWork
             Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (p != null ? "accepted" : "rejected"));
             if (p != null)
             {
-                Client client = new Client();
-                client._packages = new List<Package>();
-                client.ID = p.Id;
-                client.peer = p;
+                Client client = new Client { peer = p };
                 p.Tag = client;
                 AddClient(client);
             }
@@ -222,16 +221,16 @@ namespace Game.NetWork
             }
         }
 
-        public bool NextPackage(out Package p,out Client connection)
+        public bool NextPackage(out Package p, out Client connection)
         {
             lock (_clients) {
                 foreach (Client client in _clients) {
-                    if (client._packages.Count == 0) continue;
-                    connection = client;
-                    p = client._packages[0];
-                    if (p == null) return false;
-                    client._packages.RemoveAt(0);
-                    return true;
+                    if (client._packages.Count > 0)
+                    {
+                        p = client._packages.Dequeue();
+                        connection = client;
+                        return true;
+                    }
                 }
             }
             p = null;

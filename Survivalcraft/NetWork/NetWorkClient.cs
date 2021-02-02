@@ -34,6 +34,9 @@ namespace Game.NetWork
                 {
                     listener = new EventBasedNetListener();
                     netManager = new NetManager(listener);
+                    netManager.MaxConnectAttempts = 6;
+                    netManager.NatPunchEnabled = true;
+                    netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
                     listener.NetworkReceiveEvent += NetworkReceiveEvent;
                     listener.PeerConnectedEvent += PeerConnectedEvent;
                     listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
@@ -42,7 +45,6 @@ namespace Game.NetWork
                     netManager.Start();
                     netManager.Connect(uri.Host, uri.IsDefaultPort ? 8080 : uri.Port, "Magic");
                     _server.GUID = SettingsManager.UserId;
-                    _server._packages = new List<Package>();
 
                     waitForServer = true;
                     while (waitForServer)
@@ -70,6 +72,7 @@ namespace Game.NetWork
             _server.peer = peer;
             CheckConnection();
             waitForServer = false;
+            _connected = true;
         }
 
         private void Frame()
@@ -82,6 +85,7 @@ namespace Game.NetWork
             Log.Information($"disconnected from server at {peer.EndPoint}");
             DisconnectServer();
             waitForServer = false;
+            _connected = false;
         }
 
         private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
@@ -94,9 +98,9 @@ namespace Game.NetWork
                 p.packageHeader.DeCode(data);
                 reader.GetBytes(data, p.packageHeader.PackageSize);
                 p.packageData.DeCode(data);
-                //Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
+                Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
                 reader.Recycle();
-                _server._packages.Add(p);
+                _server._packages.Enqueue(p);
             }
             catch
             {
@@ -174,18 +178,16 @@ namespace Game.NetWork
         // 获取包
         public bool NextPackage(out Package p)
         {
-            lock (_server._packages)
+            lock (_server)
             {
-                if (_server._packages.Count == 0)
+                if (_server._packages.Count > 0)
                 {
-                    p = new Package();
-                    return false;
+                    p = _server._packages.Dequeue();
+                    return true;
                 }
-                p = _server._packages[0];
-                _server._packages.RemoveAt(0);
             }
-
-            return true;
+            p = null;
+            return false;
         }
 
     }
