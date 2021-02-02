@@ -53,6 +53,8 @@ namespace Game.NetWork
                 case PackageFlag.ComponentBody:
                 case PackageFlag.PlayerInput:
                     return LiteNetLib.DeliveryMethod.Unreliable;
+                case PackageFlag.TerrainChunk:
+                    return LiteNetLib.DeliveryMethod.ReliableUnordered;
                 default:
                     return LiteNetLib.DeliveryMethod.ReliableOrdered;
             }
