@@ -66,9 +66,18 @@ namespace Game
 			}
 			return -1;
 		}
-		//收集物品，可导致重复发送
 		public static int AcquireItems(IInventory inventory, int value, int count)
 		{
+			//收集物品，服务器处理，返回数据给客户端
+			if (CommonLib.MType < 2)
+			{
+				CommonLib.SendOpratePackage(CommonLib.SerializeAcquireItems(inventory.InventoryId,value,count),CommonLib.PackageFlag.AcquireItems);
+				return AcquireItemsLogic(inventory,value,count) ;
+			}
+			return 0;
+		}
+		public static int AcquireItemsLogic(IInventory inventory, int value, int count) {
+
 			while (count > 0)
 			{
 				int num = FindAcquireSlotForItem(inventory, value);
@@ -81,7 +90,6 @@ namespace Game
 			}
 			return count;
 		}
-
 		public ComponentPlayer FindInteractingPlayer()
 		{
 			ComponentPlayer componentPlayer = base.Entity.FindComponent<ComponentPlayer>();

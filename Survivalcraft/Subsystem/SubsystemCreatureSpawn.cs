@@ -84,7 +84,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.NetWorkClient._connected) return;
+			if (CommonLib.MType==2) return;
 			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
 			{
 				if (m_newSpawnChunks.Count > 0)
@@ -1071,10 +1071,13 @@ namespace Game
 			try
 			{
 				Entity entity = DatabaseManager.CreateEntity(base.Project, templateName, throwIfNotFound: true);
-				entity.FindComponent<ComponentBody>(throwOnError: true).Position = position;
-				entity.FindComponent<ComponentBody>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
+				ComponentBody componentBody = entity.FindComponent<ComponentBody>();
+				componentBody.Position = position;
+				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
 				entity.FindComponent<ComponentCreature>(throwOnError: true).ConstantSpawn = constantSpawn;
-				base.Project.AddEntity(entity);
+				Project.AddEntity(entity);
+				//只有服务器会执行这个
+				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, new SpawnEntityData() { TemplateName = templateName, Position = componentBody.Position, ConstantSpawn = true }, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
 				return entity;
 			}
 			catch (Exception ex)
