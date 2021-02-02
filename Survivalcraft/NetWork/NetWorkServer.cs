@@ -16,7 +16,6 @@ namespace Game.NetWork
         public bool isServer;
         public List<Client> _clients = new List<Client>();//客户列表
         public List<Client> clientToRemove = new List<Client>();
-        public static Object syncInstanceObj = new Object();
         public static Action<string> ClientRemoved;
         public NetWorkServer() {
         }
@@ -45,7 +44,7 @@ namespace Game.NetWork
                 SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
                 listener = new EventBasedNetListener();
                 netManager = new NetManager(listener);
-                netManager.NatPunchEnabled = true;
+                netManager.MaxConnectAttempts = 6;
                 netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
                 listener.ConnectionRequestEvent += ConnectionRequestEvent;
                 listener.NetworkReceiveEvent += NetworkReceiveEvent;
@@ -58,7 +57,7 @@ namespace Game.NetWork
                 {
                     isServer = true;
                     Log.Information("开启服务器成功");
-                    Window.Frame += Frame;
+                    Window.Frame += Update;
                 }
             }
             catch (Exception e)
@@ -68,9 +67,9 @@ namespace Game.NetWork
             }
         }
 
-        private void Frame()
+        public void Update()
         {
-            netManager.PollEvents();
+            netManager?.PollEvents();
         }
 
         private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
@@ -90,7 +89,11 @@ namespace Game.NetWork
                 p.packageData.DeCode(buf);
                 Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
                 reader.Recycle();
-                ((Client)peer.Tag)._packages.Enqueue(p);
+                Client c = (Client)peer.Tag;
+                lock (c._packages)
+                {
+                    c._packages.Enqueue(p);
+                }
             }
             catch
             {
@@ -139,7 +142,7 @@ namespace Game.NetWork
             }
             finally
             {
-                Window.Frame -= Frame;
+                Window.Frame -= Update;
             }
         }
 
@@ -193,7 +196,7 @@ namespace Game.NetWork
         /// 向客户端发送数据包
         /// </summary>
         /// <param name="p">数据包</param>
-        public void SendPackage(Package p,bool sendToSelf=false,bool sendToNoReady=false)
+        public void SendPackage(Package p, bool sendToSelf=false, bool sendToNoReady=false)
         {
             byte[] bp;
             //发送hello包
@@ -223,8 +226,9 @@ namespace Game.NetWork
 
         public bool NextPackage(out Package p, out Client connection)
         {
-            lock (_clients) {
-                foreach (Client client in _clients) {
+            foreach (Client client in _clients) {
+                lock (client._packages)
+                {
                     if (client._packages.Count > 0)
                     {
                         p = client._packages.Dequeue();

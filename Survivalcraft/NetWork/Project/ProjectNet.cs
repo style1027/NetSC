@@ -44,7 +44,11 @@ namespace Game.NetWork
 
 		public static List<IInventory> inventories = new List<IInventory>();
 
-		public static string Server_Version = "107udp";
+#if DEBUG
+		public static string Server_Version = "107udp1";
+#else
+		public static string Server_Version = "107udp1_r";
+#endif
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
