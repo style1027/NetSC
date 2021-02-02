@@ -13,6 +13,8 @@ namespace Game.NetWork
 {
     public static class CommonLib
     {
+        public const int DISCONNECT_TIMEOUT = 3000;
+
         public static NetWorkServer NetWorkServer = new NetWorkServer();
         public static NetWorkClient NetWorkClient = new NetWorkClient();
         public static bool ReadyToPlay = false;

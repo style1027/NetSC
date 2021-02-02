@@ -40,7 +40,8 @@ namespace Game
         }
 		BusyDialog dialog = new BusyDialog("获取服务器列表中...", null);
 
-		public bool isChecking = false;
+		bool isChecking;
+
 		public NetPlayScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
@@ -58,7 +59,7 @@ namespace Game
 				if (connect.ReceiveMsg)
 				{
 					labelWidget.Text = connect.name + " | " + connect.ip + $" ({connect.usedTime:0} ms)";
-					labelWidget2.Text = $"{connect.playerCount}个玩家 | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}";
+					labelWidget2.Text = $"{connect.version} | {connect.playerCount}个玩家 | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}";
 				}
 				else labelWidget.Text = connect.name + " | " + connect.ip + $" (失败)";
 				stackPanelWidget.Children.Add(labelWidget);
@@ -109,35 +110,28 @@ namespace Game
 					{
 						Log.Information("connected");
 						client.SendPackage(new Package(CommonLib.PackageFlag.ServerInfo));
-						new Thread(new ThreadStart(() => {
-							while (!connect.ReceiveMsg)
-							{
-								if (DateTime.Now.Ticks - connect.startTime > 30000000 || client._server._packages == null)
-								{
-									connect.Checked = true;
-									m_worldsListWidget.AddItem(connect);
-									Thread.CurrentThread.Abort();
-								}
-								while (client.NextPackage(out Package p))
-								{
-									connect.usedTime = DateTime.Now.Ticks - connect.startTime;
-									connect.ReceiveMsg = true;
-									connect.Checked = true;
-									Connect connect1 = CommonLib.DeSerializeServerInfo(p.Data);
-									connect1.ip = connect.ip;
-									connect1.name = connect.name;
-									connect1.ReceiveMsg = true;
-									if(!m_worldsListWidget.Items.Contains(connect1)) m_worldsListWidget.AddItem(connect1);
-									client.DisconnectServer();
-								}
+						
+						while (client._connected)
+						{
+							if (client.NextPackage(out Package p))
+                            {
+								connect.usedTime = DateTime.Now.Ticks - connect.startTime;
+								connect.ReceiveMsg = true;
+								connect.Checked = true;
+								Connect connect1 = CommonLib.DeSerializeServerInfo(p.Data);
+								connect1.ip = connect.ip;
+								connect1.name = connect.name;
+								connect1.ReceiveMsg = true;
+								if (!m_worldsListWidget.Items.Contains(connect1)) m_worldsListWidget.AddItem(connect1);
+								client.DisconnectServer();
 							}
-						})).Start();
+						}
 					}
 					else
 					{
 						if (!m_worldsListWidget.Items.Contains(connect)) m_worldsListWidget.AddItem(connect);
-						connect.Checked = true;
 					}
+					connect.Checked = true;
 				})).Start();
 			}
 		}
@@ -149,23 +143,11 @@ namespace Game
 
         public override void Update()
 		{
-			if (isChecking) {
-				bool flag = false;
-				foreach (Connect connect1 in ModsManager.modSettings.connects)
-				{
-					if (Time.RealTime - connect1.startTime > 3)
-					{
-						connect1.Checked = true;
-						if(!m_worldsListWidget.Items.Contains(connect1)) m_worldsListWidget.AddItem(connect1);
-					}
-					if (!connect1.Checked)
-					{
-						flag = true;
-						break;
-					}
-				}
-				if (!flag||ModsManager.modSettings.connects.Count==0) { DialogsManager.HideDialog(dialog); isChecking = false; }
-			}
+			if (isChecking && ModsManager.modSettings.connects.TrueForAll((c) => c.Checked))
+            {
+				isChecking = false;
+				DialogsManager.HideDialog(dialog);
+            }
 
 			Children.Find<ButtonWidget>("NewWorld").IsEnabled = m_worldsListWidget.SelectedItem != null;
 			if (Children.Find<ButtonWidget>("NewWorld").IsClicked)
