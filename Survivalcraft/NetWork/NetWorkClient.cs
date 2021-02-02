@@ -70,6 +70,7 @@ namespace Game.NetWork
             _server.peer = peer;
             CheckConnection();
             waitForServer = false;
+            _connected = true;
         }
 
         private void Frame()
@@ -82,6 +83,7 @@ namespace Game.NetWork
             Log.Information($"disconnected from server at {peer.EndPoint}");
             DisconnectServer();
             waitForServer = false;
+            _connected = false;
         }
 
         private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
