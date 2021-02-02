@@ -36,6 +36,8 @@ namespace Game
 		public static string fName = "PlayerData";
 
 		public Project m_project;
+		public bool readyToRestart;
+		public bool IsDead;
 
 		public string PlayerGUID = "";
 
@@ -397,32 +399,46 @@ namespace Game
 					{
 						ComponentPlayer.ComponentGui.DisplayLargeMessage(LanguageControl.Get(fName, 6), string.Format(LanguageControl.Get(fName, 9), arg), 30f, 1.5f);
 					}
+					IsDead = true;
 				}
 				Level = MathUtils.Max(MathUtils.Floor(Level / 2f), 1f);
 			}, delegate
 			{
 				if (ComponentPlayer == null)
 				{
-					m_stateMachine.TransitionTo("PrepareSpawn");
+					if (IsDead && readyToRestart)
+					{
+						IsDead = false;
+						readyToRestart = false;
+						m_stateMachine.TransitionTo("PrepareSpawn");
+					}
 				}
-				else if (Time.RealTime - m_playerDeathTime.Value > 1.5 && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any)
+				else if (Time.RealTime - m_playerDeathTime.Value > 1.5 && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any )
 				{
-					if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
-					{
-						DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new GameMenuDialog(ComponentPlayer));
-					}
-					else if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure && !m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed)
-					{
-						ScreensManager.SwitchScreen("GameLoading", GameManager.WorldInfo, "AdventureRestart");
-					}
-					else
-					{
-						m_project.RemoveEntity(ComponentPlayer.Entity, disposeEntity: true);
-					}
+					CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.PlayerRestart);
+					IsDead = true;
+					readyToRestart = true;
+					NetRestart();
 				}
 			}, null);
 			m_stateMachine.TransitionTo("FirstUpdate");
 		}
+		public void NetRestart() {
+			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
+			{
+				DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new GameMenuDialog(ComponentPlayer));
+			}
+			else if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure && !m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed)
+			{
+				ScreensManager.SwitchScreen("GameLoading", GameManager.WorldInfo, "AdventureRestart");
+			}
+			else
+			{
+				m_project.RemoveEntity(ComponentPlayer.Entity, disposeEntity: true);
+			}
+
+		}
+
 		public void ResetState() {
 			ComponentPlayer = null;
 			m_gameWidget = null;
@@ -527,8 +543,6 @@ namespace Game
 				valuesDictionary.SetValue("FluDuration", offlinePlayerData.FluDuration=ComponentPlayer.ComponentFlu.m_fluDuration);
 				valuesDictionary.SetValue("SneezeDuration", offlinePlayerData.SneezeDuration= ComponentPlayer.ComponentFlu.m_sneezeDuration);
 				valuesDictionary.SetValue("BlackoutDuration", offlinePlayerData.BlackoutDuration=ComponentPlayer.ComponentFlu.m_blackoutDuration);
-
-
 				IInventory inventory = ComponentPlayer.ComponentMiner.Inventory;
 				int count = inventory.SlotsCount;
 				if (inventory is ComponentCreativeInventory)

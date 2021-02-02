@@ -36,12 +36,13 @@ namespace Game.NetWork
 
         public enum PackageFlag
         {
-            Hello, SubsystemTerrain, GetPlayer, PlayerInput, PlayerDig, LoadChunkBlocks, Place, ActiveSlotIndexChange,
-            PlayerInventoryChange, EntityInventoryChange, InventoryAdd, InventoryRemove, InventoryDropAll, InventoryDropItem, ProcessSlotItems,
-            Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, AddBody, RemoveBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
+            Hello, GetPlayer, PlayerInput, PlayerDig, Place, InventoryAdd, InventoryRemove, InventoryDropAll, InventoryDropItem, ProcessSlotItems,
+            Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
             SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo, PlayerQuit, Injure,
             EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData, Sleep, AttackBody, SetOnFire, GetBlockTexture, SignData, SetOwnChunk,
-            FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, ComponentBehavior, AcquireItems, DispenserModeChange, PlayerInteract
+            FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, ComponentBehavior, AcquireItems, DispenserModeChange, PlayerInteract,
+            PlayerRestart
+
         }
         public static string GetStackTraceModelName()
         {
@@ -397,43 +398,9 @@ namespace Game.NetWork
             }
             terrainChunk.IsLoaded = true;
         }
-        public static byte[] SerialiszePoint2List(List<Point2> points)
-        {
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(points.Count);
-            foreach (Point2 point in points)
-            {
-                WritePoint2(binaryWriter, point);
-            }
-            return memoryStream.ToArray();
-        }
-        public static List<Point2> DeSerialiszePoint2List(byte[] data)
-        {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
-            int count = binaryReader.ReadInt32();
-            List<Point2> points = new List<Point2>();
-            for (int i = 0; i < count; i++)
-            {
-                points.Add(ReadPoint2(binaryReader));
-            }
-            return points;
-        }
 
-        public static byte[] SerializeTerrainChunks(TerrainChunk[] chunks)
-        {
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            return memoryStream.ToArray();
-        }
-        public static void DeSerializeTerrainChunks(byte[] data, SubsystemTerrain subsystemTerrain, SubsystemSky subsystemSky)
-        {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
-        }
         /// <summary>
-        /// 获取时间戳，其中1单位代表0.1ms
+        /// 获取时间戳，单位0.1ms
         /// </summary>
         /// <returns></returns>
         public static long GetMicroSeconds()
@@ -548,7 +515,6 @@ namespace Game.NetWork
             if (!finished && player.ComponentMiner.DigProgress < 1f) binaryWriter.Write(player.ComponentMiner.DigProgress);
             else if (!finished && player.ComponentMiner.DigProgress >= 1f) binaryWriter.Write(0.99f);
             else if (finished) binaryWriter.Write(1.1f);
-
             binaryWriter.Write(player.ComponentMiner.m_lastPokingPhase);
             binaryWriter.Write(player.ComponentMiner.PokingPhase);
             WriteTerrainRayCast(binaryWriter, terrainRaycastResult);
@@ -560,7 +526,6 @@ namespace Game.NetWork
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             if (binaryReader.ReadBoolean()) componentMiner.NetDigCellFace = ReadCellFace(binaryReader);
             else componentMiner.NetDigCellFace = null;
-
             componentMiner.NetDigProgress = binaryReader.ReadSingle();
             componentMiner.m_netlastPokingPhase = binaryReader.ReadSingle();
             componentMiner.NetPokingPhase = binaryReader.ReadSingle();
@@ -629,10 +594,8 @@ namespace Game.NetWork
             int ID = binaryReader.ReadInt32();
             int value = binaryReader.ReadInt32();
             int count = binaryReader.ReadInt32();
-            Log.Debug($"开始收集物品[{ID}]");
             IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == ID).FirstOrDefault();
             if (inventory == null) return;
-            Log.Debug($"收集物品[{ID}][{value}][{count}]");
             ComponentInventoryBase.AcquireItemsLogic(inventory, value, count);
         }
 

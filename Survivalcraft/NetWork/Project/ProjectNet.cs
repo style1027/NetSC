@@ -111,9 +111,9 @@ namespace Game.NetWork
 				if (CommonLib.MType<2) Load(dictionary, projectData);
 				else
 				{
-					spawnDialog.LargeMessage = "获取服务器存档数据";
+					spawnDialog.LargeMessage = "获取玩家数据";
 					spawnDialog.Progress = 0.2f;
-					Package package = new Package(CommonLib.PackageFlag.SubsystemTerrain);
+					Package package = new Package(CommonLib.PackageFlag.GetPlayer);
 					package.Data = CommonLib.SerializeString(Server_Version);
 					CommonLib.NetWorkClient.SendPackage(package);
 					DialogsManager.ShowDialog(gameScreen, spawnDialog);
@@ -265,18 +265,6 @@ namespace Game.NetWork
 						ScreensManager.SwitchScreen("Game");
 						break;
 					}
-				case CommonLib.PackageFlag.SubsystemTerrain:
-					{
-						spawnDialog.LargeMessage = "解包服务器存档数据";
-						spawnDialog.Progress = 0.5f;
-						subsystemTerrain.Terrain = new Terrain();
-						subsystemTerrain.TerrainSerializer = new TerrainSerializerNet(subsystemTerrain.Terrain);
-						Package package = new Package(CommonLib.PackageFlag.GetPlayer);
-						CommonLib.NetWorkClient.SendPackage(package);
-						spawnDialog.LargeMessage = "获取玩家数据";
-						spawnDialog.Progress = 0.7f;
-						break;
-					}
 				case CommonLib.PackageFlag.TerrainChunk:
 					{
 #if CHUNK_TIMER
@@ -316,11 +304,13 @@ namespace Game.NetWork
 						}
 						break;
 					}
-				case CommonLib.PackageFlag.LoadChunkBlocks:
+				case CommonLib.PackageFlag.PlayerRestart:
 					{
-						CommonLib.DeSerializeTerrainChunks(p.Data, subsystemTerrain, subsystemSky);
+						PlayerData playerData = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault();
+						if (playerData != null) playerData.readyToRestart = true;
 						break;
 					}
+
 				case CommonLib.PackageFlag.Place:
 					{
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
@@ -574,7 +564,13 @@ namespace Game.NetWork
 						CommonLib.NetWorkServer.SendPackage(package, con);
 						break;
 					}
-
+				case CommonLib.PackageFlag.PlayerRestart:
+					{
+						CommonLib.NetWorkServer.SendPackage(p, false);
+						PlayerData playerData = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault();
+						if (playerData != null) playerData.readyToRestart = true;
+						break;
+					}
 				case CommonLib.PackageFlag.Hello:
 					{
 						CommonLib.DeSerializeHello(p,con);
@@ -584,13 +580,6 @@ namespace Game.NetWork
 						Package package = new Package(CommonLib.PackageFlag.GetBlockTexture);
 						package.Data = CommonLib.SerializeTexture2D();
 						CommonLib.NetWorkServer.SendPackage(package,con);
-						break;
-					}
-				case CommonLib.PackageFlag.SubsystemTerrain:
-					{
-						Package package1 = new Package(CommonLib.PackageFlag.SubsystemTerrain);
-						//package1.Data = CommonLib.Compress(subsystemTerrain.TerrainSerializer.m_stream);
-						CommonLib.NetWorkServer.SendPackage(package1, con);
 						break;
 					}
 				case CommonLib.PackageFlag.TerrainChunk:
@@ -666,20 +655,7 @@ namespace Game.NetWork
 						}
 						break;
 					}
-				case CommonLib.PackageFlag.LoadChunkBlocks:
-					{
-						List<Point2> points = CommonLib.DeSerialiszePoint2List(p.Data);
-						List<TerrainChunk> terrainChunks = new List<TerrainChunk>();
-						foreach (Point2 point in points)
-						{
-							TerrainChunk terrainChunk = subsystemTerrain.Terrain.GetChunkAtCoords(point.X, point.Y);
-							terrainChunks.Add(terrainChunk);
-						}
-						Package package = new Package(CommonLib.PackageFlag.LoadChunkBlocks);
-						package.Data = CommonLib.SerializeTerrainChunks(terrainChunks.ToArray());
-						CommonLib.NetWorkServer.SendPackage(package, con);
-						break;
-					}
+
 				case CommonLib.PackageFlag.Place:
 					{
 						CommonLib.NetWorkServer.SendPackage(p, false);

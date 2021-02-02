@@ -437,16 +437,15 @@ namespace Game
 			SubsystemAnimatedTextures = base.Project.FindSubsystem<SubsystemAnimatedTextures>(throwOnError: true);
 			SubsystemFurnitureBlockBehavior = base.Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true);
 			SubsystemPalette = base.Project.FindSubsystem<SubsystemPalette>(throwOnError: true);
-			if (!CommonLib.NetWorkClient._connected)
+			Terrain = new Terrain();
+			TerrainRenderer = new TerrainRenderer(this);
+			TerrainUpdater = new TerrainUpdater(this);
+			if (CommonLib.MType < 2)
 			{
-				Terrain = new Terrain();
-				TerrainRenderer = new TerrainRenderer(this);
-				TerrainUpdater = new TerrainUpdater(this);
 				TerrainSerializer = new TerrainSerializer22(Terrain, SubsystemGameInfo.DirectoryName);
 			}
 			else {
-				TerrainRenderer = new TerrainRenderer(this);
-				TerrainUpdater = new TerrainUpdater(this);
+				TerrainSerializer = new TerrainSerializerNet(Terrain);
 			}
 			BlockGeometryGenerator = new BlockGeometryGenerator(Terrain, this, base.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true), SubsystemFurnitureBlockBehavior, base.Project.FindSubsystem<SubsystemMetersBlockBehavior>(throwOnError: true), SubsystemPalette);
 			if (string.CompareOrdinal(SubsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.1") <= 0)
