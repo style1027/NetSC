@@ -39,7 +39,7 @@ namespace Game
 		{
 			m_versionConverters = new List<VersionConverter>();
 			AssemblyName assemblyName = new AssemblyName(typeof(VersionsManager).GetTypeInfo().Assembly.FullName);
-			Version = $"{assemblyName.Version.Major}.{assemblyName.Version.Minor}.{assemblyName.Version.Build}.{assemblyName.Version.Revision}";
+			Version = $"{assemblyName.Version.Major}.{assemblyName.Version.Minor}.{assemblyName.Version.Build}.{assemblyName.Version.Revision}-lj{NetWork.ProjectNet.Server_Version}";
 			SerializationVersion = $"{assemblyName.Version.Major}.{assemblyName.Version.Minor}";
 			Assembly[] array = TypeCache.LoadedAssemblies.ToArray();
 			for (int i = 0; i < array.Length; i++)
