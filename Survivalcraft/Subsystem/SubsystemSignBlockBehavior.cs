@@ -43,6 +43,8 @@ namespace Game
 
 			public int ToBeRenderedFrame;
 
+			public RenderTarget2D renderTarget2D;
+
 			public int Light;
 		}
 
@@ -63,6 +65,8 @@ namespace Game
 		public SubsystemGameInfo m_subsystemGameInfo;
 
 		public Dictionary<Point3, TextData> m_textsByPoint = new Dictionary<Point3, TextData>();
+
+		public List<RenderTarget2D> m_texturesByPoint = new List<RenderTarget2D>();
 
 		public TextData[] m_textureLocations = new TextData[32];
 
@@ -96,26 +100,45 @@ namespace Game
 			211
 		};
 
+
+
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public int[] DrawOrders => m_drawOrders;
         public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
         {
-			//只有服主可圈地
-			if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer && CommonLib.MType == 1 &&componentMiner.ActiveBlockValue==23)
+
+
+			if (componentMiner.ActiveBlockValue==23)
 			{
+				string guid = componentMiner.ComponentPlayer.PlayerData.PlayerGUID;
 				TerrainChunk terrainChunk = ProjectNet.subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(ray.Position.X), Terrain.ToCell(ray.Position.Z));
-				if (!SubsystemTerrain.DisableChunks.Contains(terrainChunk))
+
+				bool IsChunkHasOwner = SubsystemTerrain.IsChunkHasOwner(terrainChunk.Coords, out string owner);
+
+				if (!IsChunkHasOwner || owner == guid)
 				{
-					SubsystemTerrain.DisableChunks.Add(terrainChunk);
-					CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(terrainChunk.Coords, false), CommonLib.PackageFlag.SetOwnChunk);
-					componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("圈地成功", Color.Red, false, true);
+					List<Point2> chunks = SubsystemTerrain.GetAllUserOwnChunks(guid);
+					bool ChunkExists = chunks.Contains(terrainChunk.Coords);
+					if (chunks.Count < SubsystemTerrain.MaxCanOwnChunkNum && !ChunkExists)
+					{
+						if (!SubsystemTerrain.UserChunks.ContainsKey(guid))
+						{
+							SubsystemTerrain.UserChunks.Add(guid, chunks);
+						}
+						chunks.Add(terrainChunk.Coords);
+						CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid, terrainChunk.Coords, false), CommonLib.PackageFlag.SetOwnChunk);
+						componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("成功圈地，剩余可圈数:" + (SubsystemTerrain.MaxCanOwnChunkNum - chunks.Count), Color.Blue, false, true);
+					}
+					else if (ChunkExists)
+					{
+						CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid, terrainChunk.Coords, true), CommonLib.PackageFlag.SetOwnChunk);
+						chunks.Remove(terrainChunk.Coords);
+						componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("取消圈地，剩余可圈数:" + (SubsystemTerrain.MaxCanOwnChunkNum - chunks.Count), Color.Red, false, true);
+					}
 				}
-				else
-				{
-					CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(terrainChunk.Coords, true), CommonLib.PackageFlag.SetOwnChunk);
-					SubsystemTerrain.DisableChunks.Remove(terrainChunk);
-					componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("取消圈地成功", Color.Red, false, true);
+				else {
+					componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("此地已被其他人捷足先登", Color.Yellow, false, true);
 				}
 			}
 			return base.OnUse(ray, componentMiner);
@@ -133,7 +156,7 @@ namespace Game
 			}
 			return null;
 		}
-
+		 
 		public void SetSignData(Point3 point, string[] lines, Color[] colors, string url)
 		{
 			TextData textData = new TextData();
@@ -244,7 +267,6 @@ namespace Game
 					value9
 				}, value10);
 			}
-			CreateRenderTarget();
 			Display.DeviceReset += Display_DeviceReset;
 		}
 
@@ -310,9 +332,9 @@ namespace Game
 			InvalidateRenderTarget();
 		}
 
-		public void CreateRenderTarget()
+		public RenderTarget2D CreateRenderTarget()
 		{
-			m_renderTarget = new RenderTarget2D(128, 1024, 1, ColorFormat.Rgba8888, DepthFormat.None);
+			return new RenderTarget2D(128, 128, 1, ColorFormat.Rgba8888, DepthFormat.None);
 		}
 
 		public void InvalidateRenderTarget()
@@ -349,15 +371,9 @@ namespace Game
 				return;
 			}
 
-			float num = list.Max((string l) => l.Length) * 32;//宽
-			float num2 = list.Count * 32;//高
-			int num3=0;
-			foreach (string txt in list) {
-				fontBatch.QueueText(list[num3], new Vector2(0, num3 * 32 +textData.TextureLocation.Value *32), 0f, list2[num3] , TextAnchor.Default);
-				++num3;
+			for (int k=0;k<list.Count;k++) {
+				fontBatch.QueueText(list[k], new Vector2(0, k * fontBatch.Font.LineHeight), 0f, list2[k], TextAnchor.Default);
 			}
-			textData.UsedTextureHeight = num2;
-			textData.UsedTextureWidth = num;
 		}
 
 		public void UpdateRenderTarget()
@@ -387,6 +403,7 @@ namespace Game
 			m_lastUpdatePositions.Clear();
 			m_lastUpdatePositions.AddRange(m_subsystemViews.GameWidgets.Select((GameWidget v) => v.ActiveCamera.ViewPosition));
 			m_nearTexts.Clear();
+			m_texturesByPoint.Clear();
 			foreach (TextData value in m_textsByPoint.Values)
 			{
 				Point3 point = value.Point;
@@ -435,22 +452,22 @@ namespace Game
 			if (flag3)
 			{
 				RenderTarget2D renderTarget = Display.RenderTarget;
-				Display.RenderTarget = m_renderTarget;
 				try
 				{
-					Display.Clear(new Vector4(Color.Transparent));
-					FlatBatch2D flatBatch = m_primitivesRenderer2D.FlatBatch(0, DepthStencilState.None, null, BlendState.Opaque);
-					
+					FlatBatch2D flatBatch = m_primitivesRenderer2D.FlatBatch(0, DepthStencilState.None, null, BlendState.Opaque);					
 					FontBatch2D fontBatch = m_primitivesRenderer2D.FontBatch(m_font, 1, DepthStencilState.None, null, BlendState.Opaque, SamplerState.PointClamp);
-					for (int j = 0; j < m_textureLocations.Length; j++)
+					for (int j = 0; j < m_textsByPoint.Values.Count; j++)
 					{
-						TextData textData3 = m_textureLocations[j];
+						TextData textData3 = m_textsByPoint.Values.ElementAt(j);
+						if (textData3.renderTarget2D == null) textData3.renderTarget2D = CreateRenderTarget();
+						Display.RenderTarget = textData3.renderTarget2D;
+						Display.Clear(new Vector4(Color.Transparent));
 						if (textData3 != null)
 						{
 							RenderText(fontBatch, flatBatch, textData3);
 						}
+						m_primitivesRenderer2D.Flush();
 					}
-					m_primitivesRenderer2D.Flush();
 				}
 				finally
 				{
@@ -463,9 +480,9 @@ namespace Game
 		{
 			if (m_nearTexts.Count > 0)
 			{
-				TexturedBatch3D texturedBatch3D = m_primitivesRenderer3D.TexturedBatch(m_renderTarget, useAlphaTest: false, 0, DepthStencilState.DepthRead, RasterizerState.CullCounterClockwiseScissor, null, SamplerState.PointClamp);
 				foreach (TextData nearText in m_nearTexts)
 				{
+					TexturedBatch3D texturedBatch3D = m_primitivesRenderer3D.TexturedBatch(nearText.renderTarget2D, useAlphaTest: false, 0, DepthStencilState.DepthRead, RasterizerState.CullCounterClockwiseScissor, null, SamplerState.PointClamp);
 					if (nearText.TextureLocation.HasValue)
 					{
 						int cellValue = m_subsystemTerrain.Terrain.GetCellValue(nearText.Point.X, nearText.Point.Y, nearText.Point.Z);
@@ -484,10 +501,6 @@ namespace Game
 								}
 								float num2 = LightingManager.LightIntensityByLightValue[nearText.Light];
 								Color color = new Color(num2, num2, num2);
-								float x = 0f;
-								float x2 = nearText.UsedTextureWidth / 128f;
-								float x3 = (float)nearText.TextureLocation.Value / 32f;
-								float x4 = ((float)nearText.TextureLocation.Value + nearText.UsedTextureHeight / 32f) / 32f;
 								Vector3 signSurfaceNormal = signBlock.GetSignSurfaceNormal(data);
 								Vector3 vector = new Vector3(nearText.Point.X, nearText.Point.Y, nearText.Point.Z);
 								float num3 = Vector3.Dot(camera.ViewPosition - (vector + new Vector3(0.5f)), signSurfaceNormal);
@@ -503,12 +516,6 @@ namespace Game
 									Vector2 textureCoordinates = blockMeshVertex.TextureCoordinates;
 									Vector2 textureCoordinates2 = blockMeshVertex2.TextureCoordinates;
 									Vector2 textureCoordinates3 = blockMeshVertex3.TextureCoordinates;
-									textureCoordinates.X = MathUtils.Lerp(x, x2, textureCoordinates.X);
-									textureCoordinates2.X = MathUtils.Lerp(x, x2, textureCoordinates2.X);
-									textureCoordinates3.X = MathUtils.Lerp(x, x2, textureCoordinates3.X);
-									textureCoordinates.Y = MathUtils.Lerp(x3, x4, textureCoordinates.Y);
-									textureCoordinates2.Y = MathUtils.Lerp(x3, x4, textureCoordinates2.Y);
-									textureCoordinates3.Y = MathUtils.Lerp(x3, x4, textureCoordinates3.Y);
 									texturedBatch3D.QueueTriangle(p, p2, p3, textureCoordinates, textureCoordinates2, textureCoordinates3, color);
 								}
 							}

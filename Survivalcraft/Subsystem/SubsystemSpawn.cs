@@ -60,7 +60,6 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.MType > 0) return;
 			if (m_subsystemTime.GameTime >= m_nextDiscardOldChunksTime)
 			{
 				m_nextDiscardOldChunksTime = m_subsystemTime.GameTime + 60.0;
@@ -250,9 +249,9 @@ namespace Game
 					bool flag = true;
 					Vector3 position = key.ComponentFrame.Position;
 					Vector2 v = new Vector2(position.X, position.Z);
-					foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
+					foreach (ComponentPlayer componentPlayer in m_subsystemPlayers.ComponentPlayers)
 					{
-						Vector3 viewPosition = gameWidget.ActiveCamera.ViewPosition;
+						Vector3 viewPosition = componentPlayer.ComponentBody.Position;
 						Vector2 v2 = new Vector2(viewPosition.X, viewPosition.Z);
 						if (Vector2.DistanceSquared(v, v2) <= 2704f)
 						{
@@ -266,26 +265,31 @@ namespace Game
 					}
 				}
 			}
-			foreach (ComponentSpawn item in list)
-			{
-				Point2 point = Terrain.ToChunk(item.ComponentFrame.Position.XZ);
-				GetOrCreateSpawnChunk(point).SpawnsData.Add(new SpawnEntityData
+			if (CommonLib.MType < 2) {
+
+				foreach (ComponentSpawn item in list)
 				{
-					TemplateName = item.Entity.ValuesDictionary.DatabaseObject.Name,
-					Position = item.ComponentFrame.Position,
-					ConstantSpawn = (item.ComponentCreature?.ConstantSpawn ?? false)
-				});
-				item.Despawn();
+					Point2 point = Terrain.ToChunk(item.ComponentFrame.Position.XZ);
+					GetOrCreateSpawnChunk(point).SpawnsData.Add(new SpawnEntityData
+					{
+						TemplateName = item.Entity.ValuesDictionary.DatabaseObject.Name,
+						Position = item.ComponentFrame.Position,
+						ConstantSpawn = (item.ComponentCreature?.ConstantSpawn ?? false)
+					});
+					item.Despawn();
+				}
+				if(list.Count>0)CommonLib.SendOpratePackage(CommonLib.SerializeDeSpawnEntity(list),CommonLib.PackageFlag.DeSpawnEntity);
 			}
 		}
 		public void NetDespawn(int CreatureID) {
 			foreach (ComponentSpawn item in m_spawns.Keys)
 			{
-				if (item.ComponentCreature.ComponentBody.CreatetureID == CreatureID) item.Despawn();
+				ComponentFrame frame = item.Entity.FindComponent<ComponentFrame>();
+				if (frame!=null && frame.CreatetureID == CreatureID) item.Despawn();
 			}
 		}
 
-			public Entity SpawnEntity(SpawnEntityData data)
+		public Entity SpawnEntity(SpawnEntityData data)
 		{
 			try
 			{
@@ -294,44 +298,19 @@ namespace Game
 				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
 				componentBody.Position = data.Position;
 				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
-				componentBody.CreatetureID = new Game.Random().Int(1,int.MaxValue);
+				componentBody.CreatetureID = new Random().Int();
 				ComponentCreature componentCreature = entity.FindComponent<ComponentCreature>();
 				if (componentCreature != null)
 				{
 					componentCreature.ConstantSpawn = data.ConstantSpawn;
 				}
-				base.Project.AddEntity(entity);
-				if(CommonLib.NetWorkServer.isServer)CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID,data,componentBody.Rotation),CommonLib.PackageFlag.SpawnEntity);
+				Project.AddEntity(entity);
+				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, data, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
 				return entity;
 			}
 			catch (Exception ex)
 			{
 				Log.Error($"未能生成实体 \"{data.TemplateName}\". 原因: {ex.Message}");
-				return null;
-			}
-		}
-		public Entity NetSpawnEntity(SpawnEntityData data,int CreatureID,Quaternion rotaion)
-		{
-			try
-			{
-				Entity entity = DatabaseManager.CreateEntity(base.Project, data.TemplateName, throwIfNotFound: true);
-				ComponentBody componentBody = entity.FindComponent<ComponentBody>(true);
-				ComponentSpawn componentSpawn = entity.FindComponent<ComponentSpawn>(true);
-				componentSpawn.SpawnDuration = 0f;
-				componentBody.Position = data.Position;
-				componentBody.Rotation = rotaion;
-				componentBody.CreatetureID =CreatureID;
-				ComponentCreature componentCreature = entity.FindComponent<ComponentCreature>();
-				if (componentCreature != null)
-				{
-					componentCreature.ConstantSpawn = data.ConstantSpawn;
-				}
-				base.Project.AddEntity(entity);
-				return entity;
-			}
-			catch (Exception ex)
-			{
-				Log.Error($"Unable to spawn entity with template \"{data.TemplateName}\". Reason: {ex.Message}");
 				return null;
 			}
 		}

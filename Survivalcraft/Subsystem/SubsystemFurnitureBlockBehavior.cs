@@ -260,7 +260,7 @@ namespace Game
 						Matrix matrix = componentMiner.ComponentCreature.ComponentBody.Matrix;
 						Vector3 position = matrix.Translation + 1f * matrix.Forward + 1f * Vector3.UnitY;
 						Pickable pickable = m_subsystemPickables.AddPickable(value, num3, position, null, null);
-						CommonLib.SerializePickable(pickable.Id,pickable.Value,pickable.Count,position,null,pickable.CreationTime);
+						CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,position,null,pickable.CreationTime),CommonLib.PackageFlag.Pickable);
 						componentMiner.DamageActiveTool(1);
 						componentMiner.Poke(forceRestart: false);
 						for (int i = 0; i < 3; i++)
