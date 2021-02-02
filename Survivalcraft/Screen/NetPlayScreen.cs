@@ -20,6 +20,7 @@ namespace Game
 		public class Connect{
 			public string name;
 			public string ip;
+			public string version;
 			public bool ReceiveMsg;
 			public byte playerCount;
 			public long startTime;

@@ -560,7 +560,7 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.ServerInfo:
 					{
 						Package package = new Package(CommonLib.PackageFlag.ServerInfo);
-						package.Data = CommonLib.SerializeServerInfo(subsystemPlayers.PlayersData.Count, subsystemGameInfo.WorldSettings.GameMode);
+						package.Data = CommonLib.SerializeServerInfo(Server_Version, subsystemPlayers.PlayersData.Count, subsystemGameInfo.WorldSettings.GameMode);
 						CommonLib.NetWorkServer.SendPackage(package, con);
 						break;
 					}

@@ -1183,10 +1183,11 @@ namespace Game.NetWork
             return memoryStream.ToArray();
         }
 
-        public static byte[] SerializeServerInfo(int playerCount, GameMode gameMode)
+        public static byte[] SerializeServerInfo(string version, int playerCount, GameMode gameMode)
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(version);
             binaryWriter.Write((byte)playerCount);
             binaryWriter.Write((byte)gameMode);
             return memoryStream.ToArray();
@@ -1197,6 +1198,7 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             NetPlayScreen.Connect connect = new NetPlayScreen.Connect();
+            connect.version = binaryReader.ReadString();
             connect.playerCount = binaryReader.ReadByte();
             connect.gameMode = (GameMode)binaryReader.ReadByte();
             return connect;
