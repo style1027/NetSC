@@ -1605,18 +1605,17 @@ namespace Game.NetWork
             string playerGuid = binaryReader.ReadString();
             Point2 point = ReadPoint2(binaryReader);
             bool DelOrAdd = binaryReader.ReadBoolean();
-            DynamicArray<Point2> points = SubsystemTerrain.GetAllUserOwnChunks(playerGuid);
+            List<Point2> points = SubsystemTerrain.GetAllUserOwnChunks(playerGuid);
             if (DelOrAdd)
             {//删除
                 if (points.Contains(point)) points.Remove(point);
             }
             else
             {//添加
-                if (points.Count == 0)
+                if (!SubsystemTerrain.UserChunks.ContainsKey(playerGuid))
                 {
-                    DynamicArray<Point2> points1 = new DynamicArray<Point2>();
-                    SubsystemTerrain.UserChunks.Add(playerGuid,points1);
-                    points1.Add(point);
+                    points.Add(point);
+                    SubsystemTerrain.UserChunks.Add(playerGuid, points);
                 }
                 else {
                     points.Add(point);

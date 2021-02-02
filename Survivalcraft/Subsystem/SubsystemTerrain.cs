@@ -11,9 +11,15 @@ namespace Game
 	public class SubsystemTerrain : Subsystem, IDrawable, IUpdateable
 	{
 
+		public class UserOwnChunk {
+			public string owner;
+			public Point2 chunk;
+			public UserOwnChunk(string a,Point2 b) { owner = a;chunk = b; }
+		}
+
 		public static bool TerrainRenderingEnabled = true;
 
-		public static Dictionary<string, DynamicArray<Point2>> UserChunks = new Dictionary<string, DynamicArray<Point2>>();
+		public static Dictionary<string, List<Point2>> UserChunks = new Dictionary<string, List<Point2>>();
 
 		public static int MaxCanOwnChunkNum = 9;
 
@@ -280,19 +286,59 @@ namespace Game
 			return null;
 		}
 
-		public static DynamicArray<Point2> GetAllUserOwnChunks(string Guid) {
-			if (UserChunks.TryGetValue(Guid,out DynamicArray <Point2> chunks)) {
+		public static List<Point2> GetAllUserOwnChunks(string Guid) {
+			if (UserChunks.TryGetValue(Guid,out List<Point2> chunks)) {
 				return chunks;
 			}
-			return new DynamicArray<Point2>();
+			return new List<Point2>();
 		}
-		public static bool IsChunkHasOwner(Point2 coords) {
-			foreach (DynamicArray<Point2> chunks in UserChunks.Values) {
-				for (int i=0;i<chunks.Count;i++) {
-					if (chunks[i] == coords) return true;
+		public static bool IsChunkHasOwner(Point2 coords,out string owner) {
+			foreach (KeyValuePair<string, List<Point2>> item in UserChunks) {
+				List<Point2> chunks = item.Value;
+				if (chunks.Contains(coords)) {
+					owner = item.Key;
+					return true;
 				}
 			}
+			owner = "";
 			return false;
+		}
+		public List<TerrainChunk> GetVisibleChunks(Vector3 viewPosition, Vector3 viewDirection)
+		{
+			Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
+			Vector3 v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
+			Vector3[] obj = new Vector3[6]
+			{
+				viewPosition,
+				viewPosition + 6f * viewDirection,
+				viewPosition + 6f * viewDirection - 6f * vector,
+				viewPosition + 6f * viewDirection + 6f * vector,
+				viewPosition + 6f * viewDirection - 2f * v,
+				viewPosition + 6f * viewDirection + 2f * v
+			};
+			List<TerrainChunk> list = new List<TerrainChunk>();
+			Vector3[] array = obj;
+			for (int i = 0; i < array.Length; i++)
+			{
+				Vector3 vector2 = array[i];
+				TerrainChunk chunkAtCell = Terrain.GetChunkAtCell(Terrain.ToCell(vector2.X), Terrain.ToCell(vector2.Z));
+				if (chunkAtCell != null && chunkAtCell.State == TerrainChunkState.Valid && !list.Contains(chunkAtCell))
+				{
+					list.Add(chunkAtCell);
+				}
+			}
+			return list;
+		}
+		public List<UserOwnChunk> GetVisibleUserOwnChunks(PlayerData playerData) {
+			List<UserOwnChunk> userOwnChunks = new List<UserOwnChunk>();
+			List<TerrainChunk> terrainChunks = GetVisibleChunks(playerData.GameWidget.ActiveCamera.ViewPosition, playerData.GameWidget.ActiveCamera.ViewPosition);
+			foreach (KeyValuePair<string,List<Point2>> items in UserChunks) {
+				List<Point2> points = items.Value;
+				for (int j=0;j<terrainChunks.Count;j++) {
+					if (points.Contains(terrainChunks[j].Coords)) { userOwnChunks.Add(new UserOwnChunk( items.Key,terrainChunks[j].Origin)); break; }
+				}
+			}
+			return userOwnChunks;
 		}
 
 		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true)
@@ -301,7 +347,7 @@ namespace Game
 			{
 				return;
 			}
-			if (IsChunkHasOwner(Terrain.ToChunk(new Vector2(x,z)))) return;
+			if (IsChunkHasOwner(Terrain.ToChunk(new Vector2(x,z)), out string owner)) return;
 			int cellValueFast = Terrain.GetCellValueFast(x, y, z);
 			value = Terrain.ReplaceLight(value, 0);
 			cellValueFast = Terrain.ReplaceLight(cellValueFast, 0);
@@ -351,7 +397,7 @@ namespace Game
 			{
 				return;
 			}
-			if (IsChunkHasOwner(Terrain.ToChunk(new Vector2(x, z)))) return;
+			if (IsChunkHasOwner(Terrain.ToChunk(new Vector2(x, z)),out string owner)) return;
 			int cellValue = Terrain.GetCellValue(x, y, z);
 			int num = Terrain.ExtractContents(cellValue);
 			Block block = BlocksManager.Blocks[num];
@@ -406,12 +452,14 @@ namespace Game
 			}
 			if (CommonLib.MType > 0) {
 				PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(t => t.IsMainPlayer == true).FirstOrDefault();
+				Color color = Color.Red;
 				FlatBatch3D flatBatch3D = primitivesRenderer.FlatBatch();
-				DynamicArray<Point2> chunks = GetAllUserOwnChunks(playerData.PlayerGUID);
+				List<UserOwnChunk> chunks = GetVisibleUserOwnChunks(playerData);
 				for (int i = 0; i < chunks.Count; i++)
 				{
-					Point2 chunk = chunks[i];
-					flatBatch3D.QueueBoundingBox(new BoundingBox(new Vector3(chunk.X * 16, 0, chunk.Y * 16), new Vector3((chunk.X + 1) * 16, 256, (chunk.Y + 1) * 16)), Color.Green);
+					Point2 chunk = chunks[i].chunk;
+					if (playerData.PlayerGUID==chunks[i].owner) color = Color.Green;
+					flatBatch3D.QueueBoundingBox(new BoundingBox(new Vector3(chunk.X, 0, chunk.Y), new Vector3((chunk.X + 16), 256, (chunk.Y + 16))), color);
 				}
 				primitivesRenderer.Flush(camera.ViewProjectionMatrix);
 			}
@@ -475,7 +523,7 @@ namespace Game
 
 			//加载用户拥有的区块
 			foreach (ValuesDictionary valuePairs in valuesDictionary.GetValue<ValuesDictionary>("UserChunks").Values) {
-				DynamicArray<Point2> points = new DynamicArray<Point2>();
+				List<Point2> points = new List<Point2>();
 				UserChunks.Add(valuePairs.GetValue<string>("PlayerGuid"),points);
 				foreach (Point2 point2 in valuePairs.GetValue<ValuesDictionary>("Chunks").Values) {
 					points.Add(point2);
@@ -502,7 +550,7 @@ namespace Game
 
 			ValuesDictionary values1 = new ValuesDictionary();
 			int i = 0;
-			foreach (KeyValuePair<string,DynamicArray<Point2>> pairs in UserChunks) {
+			foreach (KeyValuePair<string, List<Point2>> pairs in UserChunks) {
 				ValuesDictionary pairs1 = new ValuesDictionary();
 				ValuesDictionary pairs2 = new ValuesDictionary();
 				values1.SetValue(i++.ToString(),pairs1);

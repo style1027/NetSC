@@ -113,22 +113,32 @@ namespace Game
 			{
 				string guid = componentMiner.ComponentPlayer.PlayerData.PlayerGUID;
 				TerrainChunk terrainChunk = ProjectNet.subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(ray.Position.X), Terrain.ToCell(ray.Position.Z));
-				DynamicArray<Point2> chunks = SubsystemTerrain.GetAllUserOwnChunks(guid);
-				bool ChunkExists = chunks.Contains(terrainChunk.Coords);
-				if (chunks.Count<SubsystemTerrain.MaxCanOwnChunkNum && !ChunkExists)
+
+				bool IsChunkHasOwner = SubsystemTerrain.IsChunkHasOwner(terrainChunk.Coords, out string owner);
+
+				if (!IsChunkHasOwner || owner == guid)
 				{
-					if (chunks.Count == 0) {
-						SubsystemTerrain.UserChunks.Add(guid,chunks);
+					List<Point2> chunks = SubsystemTerrain.GetAllUserOwnChunks(guid);
+					bool ChunkExists = chunks.Contains(terrainChunk.Coords);
+					if (chunks.Count < SubsystemTerrain.MaxCanOwnChunkNum && !ChunkExists)
+					{
+						if (!SubsystemTerrain.UserChunks.ContainsKey(guid))
+						{
+							SubsystemTerrain.UserChunks.Add(guid, chunks);
+						}
+						chunks.Add(terrainChunk.Coords);
+						CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid, terrainChunk.Coords, false), CommonLib.PackageFlag.SetOwnChunk);
+						componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("成功圈地，剩余可圈数:" + (SubsystemTerrain.MaxCanOwnChunkNum - chunks.Count), Color.Blue, false, true);
 					}
-					chunks.Add(terrainChunk.Coords);
-					CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid, terrainChunk.Coords, false), CommonLib.PackageFlag.SetOwnChunk);
-					componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("成功圈地，剩余可圈数:" + (SubsystemTerrain.MaxCanOwnChunkNum-chunks.Count), Color.Red, false, true);
+					else if (ChunkExists)
+					{
+						CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid, terrainChunk.Coords, true), CommonLib.PackageFlag.SetOwnChunk);
+						chunks.Remove(terrainChunk.Coords);
+						componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("取消圈地，剩余可圈数:" + (SubsystemTerrain.MaxCanOwnChunkNum - chunks.Count), Color.Red, false, true);
+					}
 				}
-				else if(ChunkExists)
-				{
-					CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid,terrainChunk.Coords, true), CommonLib.PackageFlag.SetOwnChunk);
-					chunks.Remove(terrainChunk.Coords);
-					componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("取消圈地，剩余可圈数:" + (SubsystemTerrain.MaxCanOwnChunkNum - chunks.Count), Color.Red, false, true);
+				else {
+					componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("此地已被其他人捷足先登", Color.Yellow, false, true);
 				}
 			}
 			return base.OnUse(ray, componentMiner);
