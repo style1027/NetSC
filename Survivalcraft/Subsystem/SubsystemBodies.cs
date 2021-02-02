@@ -124,7 +124,6 @@ namespace Game
 		{
 			foreach (ComponentBody item in entity.FindComponents<ComponentBody>())
 			{
-				Log.Debug("Χ’ΟϊΚ΅Με" + item.Entity.ValuesDictionary.DatabaseObject.Name);
 				RemoveBody(item);
 			}
 		}

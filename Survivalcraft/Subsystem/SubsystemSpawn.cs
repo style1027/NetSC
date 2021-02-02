@@ -277,7 +277,6 @@ namespace Game
 						ConstantSpawn = (item.ComponentCreature?.ConstantSpawn ?? false)
 					});
 					item.Despawn();
-					Log.Debug("注销生物"+item.Entity.ValuesDictionary.DatabaseObject.Name);
 				}
 				if(list.Count>0)CommonLib.SendOpratePackage(CommonLib.SerializeDeSpawnEntity(list),CommonLib.PackageFlag.DeSpawnEntity);
 			}
@@ -285,8 +284,8 @@ namespace Game
 		public void NetDespawn(int CreatureID) {
 			foreach (ComponentSpawn item in m_spawns.Keys)
 			{
-				if (item.ComponentCreature.ComponentBody.CreatetureID == CreatureID) item.Despawn();
-				Log.Debug("注销生物" + item.Entity.ValuesDictionary.DatabaseObject.Name);
+				ComponentFrame frame = item.Entity.FindComponent<ComponentFrame>();
+				if (frame!=null && frame.CreatetureID == CreatureID) item.Despawn();
 			}
 		}
 
@@ -305,7 +304,7 @@ namespace Game
 				{
 					componentCreature.ConstantSpawn = data.ConstantSpawn;
 				}
-				base.Project.AddEntity(entity);
+				Project.AddEntity(entity);
 				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, data, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
 				return entity;
 			}

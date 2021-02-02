@@ -17,6 +17,22 @@ namespace Game
 			InitialNoIntro,
 			Respawn
 		}
+		public class OfflinePlayerData {
+			public float Health;
+			public float Sleep;
+			public float Stamina;
+			public float Wetness;
+			public float Temperature;
+			public float Food;
+			public float SicknessDuration;
+			public bool IsValid;
+			public float CoughDuration;
+			public float FluDuration;
+			public float SneezeDuration;
+			public float BlackoutDuration;
+		}
+		public OfflinePlayerData offlinePlayerData=new OfflinePlayerData();
+
 		public static string fName = "PlayerData";
 
 		public Project m_project;
@@ -472,10 +488,82 @@ namespace Game
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
 			InputDevice = valuesDictionary.GetValue("InputDevice", InputDevice);
+			offlinePlayerData.Health = valuesDictionary.GetValue<float>("Health");
+			Log.Debug("Load H:"+offlinePlayerData.Health);
+			offlinePlayerData.Sleep = valuesDictionary.GetValue<float>("Sleep");
+			offlinePlayerData.Stamina = valuesDictionary.GetValue<float>("Stamina");
+			offlinePlayerData.Wetness = valuesDictionary.GetValue<float>("Wetness");
+			offlinePlayerData.Temperature = valuesDictionary.GetValue<float>("Temperature");
+			offlinePlayerData.Food = valuesDictionary.GetValue<float>("Food");
+			offlinePlayerData.SicknessDuration = valuesDictionary.GetValue<float>("SicknessDuration");
+			offlinePlayerData.CoughDuration = valuesDictionary.GetValue<float>("CoughDuration");
+			offlinePlayerData.FluDuration = valuesDictionary.GetValue<float>("FluDuration");
+			offlinePlayerData.SneezeDuration = valuesDictionary.GetValue<float>("SneezeDuration");
+			offlinePlayerData.BlackoutDuration = valuesDictionary.GetValue<float>("BlackoutDuration");
+
+			ValuesDictionary slots = valuesDictionary.GetValue<ValuesDictionary>("Inventory");
+			foreach (ValuesDictionary keys in slots.Values)
+			{
+				this.slots.Add(new ComponentInventoryBase.Slot() { Count = keys.GetValue<int>("Count"), Value = keys.GetValue<int>("Value") });
+			}
+
+
 		}
 
 		public void Save(ValuesDictionary valuesDictionary)
 		{
+			ValuesDictionary slots = new ValuesDictionary();
+
+			if (ComponentPlayer != null)
+			{
+				valuesDictionary.SetValue("Health", offlinePlayerData.Health=ComponentPlayer.ComponentHealth.Health);
+				valuesDictionary.SetValue("Sleep", offlinePlayerData.Sleep=ComponentPlayer.ComponentVitalStats.Sleep);
+				valuesDictionary.SetValue("Stamina", offlinePlayerData.Stamina=ComponentPlayer.ComponentVitalStats.Stamina);
+				valuesDictionary.SetValue("Wetness", offlinePlayerData.Wetness=ComponentPlayer.ComponentVitalStats.Wetness);
+				valuesDictionary.SetValue("Temperature", offlinePlayerData.Temperature=ComponentPlayer.ComponentVitalStats.Temperature);
+				valuesDictionary.SetValue("Food", offlinePlayerData.Food=ComponentPlayer.ComponentVitalStats.Food);
+				valuesDictionary.SetValue("SicknessDuration", offlinePlayerData.SicknessDuration=ComponentPlayer.ComponentSickness.m_sicknessDuration);
+				valuesDictionary.SetValue("CoughDuration", offlinePlayerData.CoughDuration=ComponentPlayer.ComponentFlu.m_coughDuration);
+				valuesDictionary.SetValue("FluDuration", offlinePlayerData.FluDuration=ComponentPlayer.ComponentFlu.m_fluDuration);
+				valuesDictionary.SetValue("SneezeDuration", offlinePlayerData.SneezeDuration= ComponentPlayer.ComponentFlu.m_sneezeDuration);
+				valuesDictionary.SetValue("BlackoutDuration", offlinePlayerData.BlackoutDuration=ComponentPlayer.ComponentFlu.m_blackoutDuration);
+
+
+				IInventory inventory = ComponentPlayer.ComponentMiner.Inventory;
+				int count = inventory.SlotsCount;
+				if (inventory is ComponentCreativeInventory)
+				{
+					count = 26;
+				}
+				for (int i = 0; i < count; i++)
+				{
+					ValuesDictionary slot = new ValuesDictionary();
+					slot.SetValue("Value", inventory.GetSlotValue(i));
+					slot.SetValue("Count", inventory.GetSlotCount(i));
+					slots.SetValue(i.ToString(), slot);
+				}
+			}
+			else {
+				valuesDictionary.SetValue("Health", offlinePlayerData.Health);
+				valuesDictionary.SetValue("Sleep", offlinePlayerData.Sleep);
+				valuesDictionary.SetValue("Stamina", offlinePlayerData.Stamina);
+				valuesDictionary.SetValue("Wetness", offlinePlayerData.Wetness);
+				valuesDictionary.SetValue("Temperature", offlinePlayerData.Temperature);
+				valuesDictionary.SetValue("Food", offlinePlayerData.Food);
+				valuesDictionary.SetValue("SicknessDuration", offlinePlayerData.SicknessDuration);
+				valuesDictionary.SetValue("CoughDuration", offlinePlayerData.CoughDuration);
+				valuesDictionary.SetValue("FluDuration", offlinePlayerData.FluDuration);
+				valuesDictionary.SetValue("SneezeDuration", offlinePlayerData.SneezeDuration);
+				valuesDictionary.SetValue("BlackoutDuration", offlinePlayerData.BlackoutDuration);
+				for (int i = 0; i < slots.Count; i++)
+				{
+					ValuesDictionary slot = new ValuesDictionary();
+					slot.SetValue("Value", this.slots[i].Value);
+					slot.SetValue("Count", this.slots[i].Count);
+					slots.SetValue(i.ToString(), slot);
+				}
+			}
+			valuesDictionary.SetValue("Inventory", slots);
 			valuesDictionary.SetValue("SpawnPosition", SpawnPosition);
 			valuesDictionary.SetValue("FirstSpawnTime", FirstSpawnTime);
 			valuesDictionary.SetValue("LastSpawnTime", LastSpawnTime);
@@ -502,6 +590,24 @@ namespace Game
 					throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerIndex));
 				}
 				ComponentPlayer = componentPlayer;
+				if (offlinePlayerData.IsValid) {
+					ComponentVitalStats componentVitalStats = entity.FindComponent<ComponentVitalStats>();
+					ComponentHealth componentHealth = entity.FindComponent<ComponentHealth>();
+					ComponentSickness componentSickness = entity.FindComponent<ComponentSickness>();
+					ComponentFlu componentFlu = entity.FindComponent<ComponentFlu>();
+					componentSickness.m_sicknessDuration = offlinePlayerData.SicknessDuration;
+					componentFlu.m_blackoutDuration = offlinePlayerData.BlackoutDuration;
+					componentFlu.m_coughDuration = offlinePlayerData.CoughDuration;
+					componentFlu.m_fluDuration = offlinePlayerData.FluDuration;
+					componentFlu.m_sneezeDuration = offlinePlayerData.SneezeDuration;
+					componentHealth.Health = offlinePlayerData.Health;
+					componentVitalStats.Food = offlinePlayerData.Food;
+					componentVitalStats.Temperature = offlinePlayerData.Temperature;
+					componentVitalStats.Stamina = offlinePlayerData.Stamina;
+					componentVitalStats.Sleep = offlinePlayerData.Sleep;
+					componentVitalStats.Wetness = offlinePlayerData.Wetness;
+					offlinePlayerData.IsValid = false;
+				}
 				IInventory inventory = componentPlayer.ComponentMiner.Inventory;
 				if (slots.Count > 0) {
 					for (int i = 0; i < slots.Count; i++) {
@@ -522,6 +628,10 @@ namespace Game
 		{
 			if (ComponentPlayer != null && entity == ComponentPlayer.Entity)
 			{
+				ComponentVitalStats componentVitalStats = entity.FindComponent<ComponentVitalStats>();
+				ComponentHealth componentHealth = entity.FindComponent<ComponentHealth>();
+				ComponentSickness componentSickness = entity.FindComponent<ComponentSickness>();
+				ComponentFlu componentFlu = entity.FindComponent<ComponentFlu>();
 				ComponentPlayer = null;
 				m_playerDeathTime = null;
 			}

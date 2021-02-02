@@ -382,13 +382,12 @@ namespace Game
 					}
 				}
 			}
-			TerrainChunk[] allocatedChunks = m_terrain.AllocatedChunks;
-			
+
+			TerrainChunk[] allocatedChunks = m_terrain.AllocatedChunks;			
 			foreach (TerrainChunk terrainChunk in allocatedChunks)
 			{
 				if (terrainChunk.State >= TerrainChunkState.InvalidVertices1 && !terrainChunk.AreBehaviorsNotified)
 				{
-
 					terrainChunk.AreBehaviorsNotified = true;
 					NotifyBlockBehaviors(terrainChunk);
 				}
@@ -400,14 +399,7 @@ namespace Game
 			SetUpdateLocation(camera.GameWidget.PlayerData.PlayerIndex, camera.ViewPosition.XZ, m_subsystemSky.VisibilityRange, 64f);
 			if (m_synchronousUpdateFrame == Time.FrameIndex)
 			{
-				List<TerrainChunk> list = new List<TerrainChunk>();
-				for (int k=0;k<subsystemGameWidgets.GameWidgets.Count;k++) {
-					GameWidget gameWidget = subsystemGameWidgets.GameWidgets[k];
-					List<TerrainChunk> list2=DetermineSynchronousUpdateChunks(gameWidget.ActiveCamera.ViewPosition, gameWidget.ActiveCamera.ViewDirection);
-					for (int m=0;m<list2.Count;m++) {
-						if (list.Contains(list2[m])) list.Add(list2[m]);
-					}
-				}								
+				List<TerrainChunk> list = DetermineSynchronousUpdateChunks(camera.ViewPosition,camera.ViewDirection);
 				if (list.Count > 0)
 				{
 					m_updateEvent.WaitOne();
@@ -492,6 +484,7 @@ namespace Game
 		{
 			bool result = false;
 			TerrainChunk[] allocatedChunks = m_terrain.AllocatedChunks;
+
 			foreach (TerrainChunk terrainChunk in allocatedChunks)
 			{
 				if (!IsChunkInRange(terrainChunk.Center, locations))
@@ -506,6 +499,7 @@ namespace Game
 					m_subsystemTerrain.TerrainRenderer.DisposeTerrainChunkGeometryVertexIndexBuffers(terrainChunk.Geometry);
 				}
 			}
+
 			for (int j = 0; j < locations.Length; j++)
 			{
 				Point2 point = Terrain.ToChunk(locations[j].Center - new Vector2(locations[j].ContentDistance));

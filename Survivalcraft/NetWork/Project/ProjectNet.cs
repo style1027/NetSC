@@ -157,6 +157,10 @@ namespace Game.NetWork
 				catch (Exception)
 				{
 				}
+				finally {
+					if (CommonLib.MType == 1) CommonLib.NetWorkServer.StopServer();
+				}
+
 				throw;
 			}
 
@@ -203,11 +207,7 @@ namespace Game.NetWork
 				for (int i = 0; i < QueQueList.Count; i++)
 				{
 					try {
-						if (QueQueList[i]())
-						{
-							QueQueList.RemoveAt(i);
-						}
-
+						if (QueQueList[i]()) QueQueList.RemoveAt(i);
 					}
 					catch (Exception e){
 						Log.Debug("执行队列时间出错"+e.Message);
@@ -503,9 +503,9 @@ namespace Game.NetWork
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.Guid == p.Guid).FirstOrDefault();
 						if (componentPlayer != null)
 						{
-							if (d == 0) componentPlayer.ComponentSleep.Sleep(false);
-							else if (d == 1) componentPlayer.ComponentSleep.Sleep(false);
-							else if (d == 10) componentPlayer.ComponentSleep.WakeUp();
+							if (d == 0) componentPlayer.ComponentSleep.NetSleep(false);
+							else if (d == 1) componentPlayer.ComponentSleep.NetSleep(true);
+							else if (d == 10) componentPlayer.ComponentSleep.NetWakeUp();
 						}
 						break;
 					}
@@ -627,6 +627,7 @@ namespace Game.NetWork
 						}
 						else
 						{
+							playerData.offlinePlayerData.IsValid = true;
 							playerData.NeedResetPosition = false;
 						}
 						//重置playerindex
@@ -809,9 +810,9 @@ namespace Game.NetWork
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.Guid == p.Guid).FirstOrDefault();
 						if (componentPlayer != null)
 						{
-							if (d == 0) componentPlayer.ComponentSleep.Sleep(false);
-							else if (d == 1) componentPlayer.ComponentSleep.Sleep(false);
-							else if (d == 10) componentPlayer.ComponentSleep.WakeUp();
+							if (d == 0) componentPlayer.ComponentSleep.NetSleep(false);
+							else if (d == 1) componentPlayer.ComponentSleep.NetSleep(true);
+							else if (d == 10) componentPlayer.ComponentSleep.NetWakeUp();
 						}
 						break;
 					}
