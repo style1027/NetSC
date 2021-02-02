@@ -42,17 +42,18 @@ namespace Game.NetWork
             EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData, Sleep, AttackBody, SetOnFire, GetBlockTexture, SignData, SetOwnChunk,
             FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, ComponentBehavior, AcquireItems, DispenserModeChange, PlayerInteract,
             PlayerRestart
-
         }
         public static string GetStackTraceModelName()
         {
             //当前堆栈信息
             System.Diagnostics.StackTrace st = new System.Diagnostics.StackTrace();
             System.Diagnostics.StackFrame[] sfs = st.GetFrames();
+            //过虑的方法名称,以下方法将不会出现在返回的方法调用列表中
             string _fullName = string.Empty;
             string _methodName = string.Empty;
             for (int i = 1; i < sfs.Length; ++i)
             {
+                //非用户代码,系统方法及后面的都是系统调用，不获取用户代码调用结束
                 if (System.Diagnostics.StackFrame.OFFSET_UNKNOWN == sfs[i].GetILOffset()) break;
                 _methodName = sfs[i].GetMethod().Name;
                 _fullName = sfs[i].GetMethod().DeclaringType.Name + "." + _methodName + "()->" + _fullName;
@@ -252,7 +253,7 @@ namespace Game.NetWork
         }
         public static CellFace ReadCellFace(BinaryReader binaryReader)
         {
-            return new CellFace(binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32(),binaryReader.ReadByte());
+            return new CellFace(binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadByte());
         }
         public static void WriteTerrainRayCast(BinaryWriter binaryWriter, TerrainRaycastResult terrainRaycastResult)
         {
@@ -280,7 +281,6 @@ namespace Game.NetWork
         public static BlockPlacementData ReadBlockPlaceMentData(BinaryReader binaryReader)
         {
             return new BlockPlacementData() { CellFace = ReadCellFace(binaryReader), Value = binaryReader.ReadInt32() };
-
         }
         public static byte[] SerializePlayerInput(ComponentPlayer player)
         {
@@ -295,7 +295,6 @@ namespace Game.NetWork
             else binaryWriter.Write(false);
             binaryWriter.Write(player.ComponentBody.CreatetureID);
             binaryWriter.Write(player.ComponentBody.ParentBody != null);
-
             if (player.ComponentBody.ParentBody != null)
             {
                 WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Position);
@@ -310,10 +309,12 @@ namespace Game.NetWork
             }
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//8字节
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookOrder);//8字节
+
             binaryWriter.Write(player.ComponentLocomotion.WalkOrder.HasValue);//1字节
             if (player.ComponentLocomotion.WalkOrder.HasValue)
                 WriteVector2(binaryWriter, player.ComponentLocomotion.WalkOrder.Value);//8字节
             binaryWriter.Write(player.ComponentLocomotion.WalkSpeed);//4字节
+
             WriteVector2(binaryWriter, player.ComponentLocomotion.TurnOrder);//8字节
             //binaryWriter.Write(player.ComponentHealth.Health);
             binaryWriter.Write((byte)player.ComponentMiner.Inventory.ActiveSlotIndex);//1字节
@@ -323,6 +324,7 @@ namespace Game.NetWork
             binaryWriter.Write(player.ComponentVitalStats.Sleep);//4字节
             WriteSmallFloat(binaryWriter, player.ComponentVitalStats.Wetness);//2字节
             WriteSmallFloat(binaryWriter, player.ComponentVitalStats.Food);//2字节
+
             return memoryStream.ToArray();
         }
         public static void DeSerializePlayerInput(byte[] data, SubsystemTimeOfDay subsystemTimeOfDay)
@@ -358,6 +360,7 @@ namespace Game.NetWork
             flag = binaryReader.ReadBoolean();
             if (flag) player.ComponentLocomotion.WalkOrder = ReadVector2(binaryReader);
             player.ComponentLocomotion.WalkSpeed = binaryReader.ReadSingle();
+
             player.ComponentLocomotion.TurnOrder = ReadVector2(binaryReader);
             //player.ComponentHealth.Health = binaryReader.ReadSingle();
             player.ComponentMiner.Inventory.ActiveSlotIndex = binaryReader.ReadByte();
@@ -374,7 +377,6 @@ namespace Game.NetWork
             player.ComponentVitalStats.Wetness = ReadSmallFloat(binaryReader);
             player.ComponentVitalStats.Food = ReadSmallFloat(binaryReader);
         }
-
         public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)
         {
             for (int i = 0; i < 65535; i++)
@@ -1617,7 +1619,8 @@ namespace Game.NetWork
                     points.Add(point);
                     SubsystemTerrain.UserChunks.Add(playerGuid, points);
                 }
-                else {
+                else
+                {
                     points.Add(point);
                 }
             }
