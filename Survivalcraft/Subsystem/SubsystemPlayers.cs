@@ -144,10 +144,6 @@ namespace Game
 				foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("OfflinePlayers"))
 				{
 					PlayerData playerData = new PlayerData(Project);
-					ValuesDictionary slots = ((ValuesDictionary)item.Value).GetValue<ValuesDictionary>("Inventory");
-					foreach (ValuesDictionary keys in slots.Values) {
-						playerData.slots.Add(new ComponentInventoryBase.Slot() {Count=keys.GetValue<int>("Count"),Value=keys.GetValue<int>("Value") });					
-					}
 					playerData.Load((ValuesDictionary)item.Value);
 					playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
 					offline_players.Add(playerData);
@@ -186,24 +182,8 @@ namespace Game
 			}
 			foreach (PlayerData playersDatum in offline_players)
 			{
+
 				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
-				ValuesDictionary slots = new ValuesDictionary();
-				if (playersDatum.ComponentPlayer != null) {
-					IInventory inventory = playersDatum.ComponentPlayer.ComponentMiner.Inventory;
-					int count = inventory.SlotsCount;
-					if (inventory is ComponentCreativeInventory)
-					{
-						count = 26;
-					}
-					for (int i = 0; i < count; i++)
-					{
-						ValuesDictionary slot = new ValuesDictionary();
-						slot.SetValue("Value", inventory.GetSlotValue(i));
-						slot.SetValue("Count", inventory.GetSlotCount(i));
-						slots.SetValue(i.ToString(), slot);
-					}
-				}
-				valuesDictionary3.SetValue("Inventory", slots);
 				valuesDictionary4.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				playersDatum.Save(valuesDictionary3);
 			}

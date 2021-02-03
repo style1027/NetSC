@@ -84,14 +84,16 @@ namespace Game
 			m_pickables.Add(pickable);
 			PickableAdded?.Invoke(pickable);
 			return pickable;
-
 		}
 
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
-			Pickable pickable = AddNetPickable(null,value,count,position,velocity,stuckMatrix, m_subsystemGameInfo.TotalElapsedGameTime);
-			//不发送通知，只要能确定被谁捡走就OK
-			return pickable;
+			if (CommonLib.MType < 2) {
+				Pickable pickable = AddNetPickable(null, value, count, position, velocity, stuckMatrix, m_subsystemGameInfo.TotalElapsedGameTime);
+				CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,pickable.Position,pickable.Velocity,pickable.CreationTime),CommonLib.PackageFlag.Pickable);
+				return pickable;
+			}
+			return new Pickable();
 		}
 
 		public void Draw(Camera camera, int drawOrder)
@@ -366,17 +368,20 @@ namespace Game
 					}
 				}
 			}
-			foreach (Pickable item in m_pickablesToRemove)
+			if (CommonLib.MType < 2)
 			{
-				//if (CommonLib.MType == 2) continue;
-				//CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(item.Id), CommonLib.PackageFlag.PickableRemove);
-				m_pickables.Remove(item);
-				if (this.PickableRemoved != null)
+				foreach (Pickable item in m_pickablesToRemove)
 				{
-					this.PickableRemoved(item);
+
+					m_pickables.Remove(item);
+					if (this.PickableRemoved != null)
+					{
+						this.PickableRemoved(item);
+					}
 				}
+				if(m_pickablesToRemove.Count>0)CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(m_pickablesToRemove), CommonLib.PackageFlag.PickableRemove);
+				m_pickablesToRemove.Clear();
 			}
-			m_pickablesToRemove.Clear();
 
 		}
 		public void Update(float dt)
@@ -384,6 +389,7 @@ namespace Game
 			NetUpdate(dt);
 		}
 		public void RemoveNetPickables(int Id) {
+
 			Pickable pickable = m_pickablesToRemove.Where(p => p.Id == Id).FirstOrDefault();
 			Pickable pickable2 = m_pickables.Where(p => p.Id == Id).FirstOrDefault();
 			if (pickable != null) {

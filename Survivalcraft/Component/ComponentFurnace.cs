@@ -53,17 +53,16 @@ namespace Game
 			}
 			return base.GetSlotCapacity(slotIndex, value);
 		}
-
-		public override void AddSlotItems(int slotIndex, int value, int count)
-		{
+        public override void AddNetSlotItems(int slotIndex, int value, int count)
+        {
 			m_updateSmeltingRecipe = true;
-			base.AddSlotItems(slotIndex, value, count);
+			base.AddNetSlotItems(slotIndex, value, count);
 		}
 
-		public override int RemoveSlotItems(int slotIndex, int count)
-		{
+        public override int RemoveNetSlotItems(int slotIndex, int count)
+        {
 			m_updateSmeltingRecipe = true;
-			return base.RemoveSlotItems(slotIndex, count);
+			return base.RemoveNetSlotItems(slotIndex, count);
 		}
 
 		public void Update(float dt)
@@ -120,7 +119,7 @@ namespace Game
 					}
 					else if (block.FuelHeatLevel > 0f)
 					{
-						slot2.Count--;
+						if (CommonLib.MType < 2) RemoveSlotItems(FuelSlotIndex, 1);
 						m_fireTimeRemaining = block.FuelFireDuration;
 						m_heatLevel = block.FuelHeatLevel;
 					}
@@ -138,17 +137,13 @@ namespace Game
 				{
 					for (int i = 0; i < m_furnaceSize; i++)
 					{
-						if (m_slots[i].Count > 0)
-						{
-							m_slots[i].Count--;
-						}
+						if (CommonLib.MType < 2) RemoveSlotItems(i,1);
 					}
-					m_slots[ResultSlotIndex].Value = m_smeltingRecipe.ResultValue;
-					m_slots[ResultSlotIndex].Count += m_smeltingRecipe.ResultCount;
+					if (CommonLib.MType < 2) AddSlotItems(ResultSlotIndex, m_smeltingRecipe.ResultValue, m_smeltingRecipe.ResultCount);
+
 					if (m_smeltingRecipe.RemainsValue != 0 && m_smeltingRecipe.RemainsCount > 0)
 					{
-						m_slots[RemainsSlotIndex].Value = m_smeltingRecipe.RemainsValue;
-						m_slots[RemainsSlotIndex].Count += m_smeltingRecipe.RemainsCount;
+						if (CommonLib.MType < 2) AddSlotItems(RemainsSlotIndex, m_smeltingRecipe.RemainsValue, m_smeltingRecipe.RemainsCount);
 					}
 
 					m_smeltingRecipe = null;

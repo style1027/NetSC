@@ -27,13 +27,7 @@ namespace Game
 				if (m_subsystemCreatureSpawn.Creatures.Count < 35)
 				{
 					EggBlock.EggType eggType = m_eggBlock.GetEggType(data);
-					Entity entity = DatabaseManager.CreateEntity(base.Project, eggType.TemplateName, throwIfNotFound: true);
-					ComponentBody componentBody1 = entity.FindComponent<ComponentBody>(throwOnError: true);
-					componentBody1.Position = worldItem.Position;
-					componentBody1.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
-					entity.FindComponent<ComponentSpawn>(throwOnError: true).SpawnDuration = 0.25f;
-					Project.AddEntity(entity);
-					CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody1.CreatetureID,new SpawnEntityData() { TemplateName= eggType.TemplateName ,Position=worldItem.Position,ConstantSpawn=true},componentBody1.Rotation),CommonLib.PackageFlag.SpawnEntity);
+					m_subsystemCreatureSpawn.CreateEntity(new SpawnEntityData() { TemplateName = eggType.TemplateName, Position = worldItem.Position, ConstantSpawn = true },null,null);
 				}
 				else
 				{

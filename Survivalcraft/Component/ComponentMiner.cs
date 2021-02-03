@@ -162,6 +162,7 @@ namespace Game
 			Block block2 = BlocksManager.Blocks[num2];
 			if (DigProgress >= 1f)
 			{
+				if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(raycastResult.CellFace.Point), ComponentPlayer.PlayerData.PlayerGUID)) return ;
 				BlockPlacementData digValue = block.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
 				m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, noDrop: false, noParticleSystem: false);
 				m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
@@ -218,6 +219,7 @@ namespace Game
 			{
 				if (m_digProgress >= 1f)
 				{
+					if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(raycastResult.CellFace.Point), ComponentPlayer.PlayerData.PlayerGUID)) return false;
 					DigCellFace = null;
 					if (flag)
 					{
@@ -263,6 +265,7 @@ namespace Game
 			if (Place2 != null) return Place2(raycastResult, value);
 
 			int num = Terrain.ExtractContents(value);
+			if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(raycastResult.CellFace.Point), ComponentPlayer.PlayerData.PlayerGUID)) return false;
 			if (BlocksManager.Blocks[num].IsPlaceable)
 			{
 				Block block = BlocksManager.Blocks[num];
@@ -273,7 +276,7 @@ namespace Game
 					int num2 = placementData.CellFace.X + point.X;
 					int num3 = placementData.CellFace.Y + point.Y;
 					int num4 = placementData.CellFace.Z + point.Z;
-					if (num3 > 0 && num3 < 255 && (IsBlockPlacingAllowed(ComponentCreature.ComponentBody) || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Harmless))
+					if (num3 > 0 && num3 < 255 && ((IsBlockPlacingAllowed(ComponentCreature.ComponentBody)) || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Harmless))
 					{
 						bool flag = false;
 						if (block.IsCollidable)
@@ -319,9 +322,7 @@ namespace Game
 		}
 		public bool Use(Ray3 ray)
 		{
-			if (CommonLib.MType > 0) CommonLib.SendOpratePackage(CommonLib.SerializePlayerUse(ray), CommonLib.PackageFlag.PlayerUse);
 			return NetUse(ray);
-
 		}
 		public bool NetUse(Ray3 ray)
 		{
@@ -347,6 +348,11 @@ namespace Game
 		}
 
 		public bool Interact(TerrainRaycastResult raycastResult)
+		{
+			CommonLib.SendOpratePackage(CommonLib.SerializePlayerInteract(raycastResult,ComponentPlayer.PlayerData.PlayerGUID),CommonLib.PackageFlag.PlayerInteract);
+			return NetInteract(raycastResult);
+		}
+		public bool NetInteract(TerrainRaycastResult raycastResult)
 		{
 			if (Interact1 != null) return Interact1(raycastResult);
 			int cellContents = m_subsystemTerrain.Terrain.GetCellContents(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
@@ -616,7 +622,7 @@ namespace Game
 						}
 					}
 					float health = componentHealth.Health;
-					componentHealth.NetInjure(num, attacker, cause);
+					componentHealth.Injure(num, attacker,true, cause);
 					if (num > 0f)
 					{
 						target.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).PlayRandomSound("Audio/Impacts/Body", 1f, s_random.Float(-0.3f, 0.3f), target.Position, 4f, autoDelay: false);
@@ -713,7 +719,6 @@ namespace Game
 			}
 			AttackPower = valuesDictionary.GetValue<float>("AttackPower");
 		}
-
 		public static bool IsBlockPlacingAllowed(ComponentBody componentBody)
 		{
 			if (componentBody.StandingOnBody != null || componentBody.StandingOnValue.HasValue)

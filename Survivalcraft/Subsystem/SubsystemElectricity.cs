@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -422,8 +423,7 @@ namespace Game
 			m_persistentElementsVoltages[point] = voltage;
 		}
 
-		public void Update(float dt)
-		{
+		public void UpdateLogic(float dt) {
 			FrameStartCircuitStep = CircuitStep;
 			SimulatedElectricElements = 0;
 			m_remainingSimulationTime = MathUtils.Min(m_remainingSimulationTime + dt, 0.1f);
@@ -447,10 +447,12 @@ namespace Game
 					ReturnListToCache(value);
 				}
 			}
-			if (DebugDrawElectrics)
-			{
-				DebugDraw();
-			}
+
+		}
+
+		public void Update(float dt)
+		{
+			UpdateLogic(dt);
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

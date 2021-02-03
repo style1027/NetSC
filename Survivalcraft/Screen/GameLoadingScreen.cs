@@ -44,7 +44,7 @@ namespace Game
 			{
 				if (WaitServer)
 				{
-					CommonLib.NetWorkClient.CheckConnection();
+					//CommonLib.NetWorkClient.CheckConnection();
 					if (!CommonLib.NetWorkClient._connected)
                     {
 						throw new Exception("与服务器连接断开");
