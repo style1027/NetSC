@@ -37,7 +37,7 @@ namespace Game
 			Keyboard.BackButtonQuitsApp = !MarketplaceManager.IsTrialMode;
 			if (string.IsNullOrEmpty(m_versionString) || MarketplaceManager.IsTrialMode != m_versionStringTrial)
 			{
-				m_versionString = string.Format("Version {0}{1}", VersionsManager.Version, MarketplaceManager.IsTrialMode ? " (Day One)" : string.Empty);
+				m_versionString = string.Format("Version {0}{1} - {2}", VersionsManager.Version, MarketplaceManager.IsTrialMode ? " (Day One)" : string.Empty, ProjectNet.Server_Version);
 				m_versionStringTrial = MarketplaceManager.IsTrialMode;
 			}
 			Children.Find("Buy").IsVisible = MarketplaceManager.IsTrialMode;
