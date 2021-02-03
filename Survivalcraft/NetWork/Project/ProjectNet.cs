@@ -44,7 +44,7 @@ namespace Game.NetWork
 
 		public static List<IInventory> inventories = new List<IInventory>();
 
-		public static string Server_Version = "107udp";
+		public static string Server_Version = "107udp1";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -200,20 +200,27 @@ namespace Game.NetWork
 			readyToLoad = true;
 		}
 
-		public static void UpdateLogic() {
+		public static void ExecuteQueue()
+        {
 			//处理待办事件队列
 			if (QueQueList.Count > 0)
 			{
 				for (int i = 0; i < QueQueList.Count; i++)
 				{
-					try {
+					try
+					{
 						if (QueQueList[i]()) QueQueList.RemoveAt(i);
 					}
-					catch (Exception e){
-						Log.Debug("执行队列时间出错"+e.Message);
+					catch (Exception e)
+					{
+						Log.Debug("执行队列时间出错" + e.Message);
 					}
 				}
 			}
+		}
+
+		public static void UpdateLogic() {
+			ExecuteQueue();
 			if (CommonLib.NetWorkClient != null && CommonLib.NetWorkClient._connected)
 			{//客户端处理服务器发过来的包
 				while (CommonLib.NetWorkClient.NextPackage(out Package p))

@@ -126,7 +126,8 @@ namespace Game
 				}
 				ProjectNet.UpdateLogic();
 			}
-			else if (CommonLib.NetWorkServer.isServer) {
+			else if (CommonLib.NetWorkServer.isServer)
+			{
 				if (m_project != null)
 				{
 					m_subsystemUpdate.Update();
@@ -139,8 +140,8 @@ namespace Game
 				{
 					m_subsystemUpdate.Update();
 				}
-
-			}
+                ProjectNet.ExecuteQueue();
+            }
 		}
 
 		public static void DisposeProject()

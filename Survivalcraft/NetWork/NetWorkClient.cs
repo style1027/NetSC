@@ -26,7 +26,7 @@ namespace Game.NetWork
         /// 连接到服务器
         /// </summary>
         /// <param name="ip">服务器的ip地址加端口（例如127.0.0.1:8080）</param>
-        public void ConnectServer(string ip)
+        public void ConnectServer(string ip, bool useFramUpdate = true)
         {
             try
             {
@@ -35,7 +35,6 @@ namespace Game.NetWork
                     listener = new EventBasedNetListener();
                     netManager = new NetManager(listener);
                     netManager.MaxConnectAttempts = 6;
-                    netManager.NatPunchEnabled = true;
                     netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
                     listener.NetworkReceiveEvent += NetworkReceiveEvent;
                     listener.PeerConnectedEvent += PeerConnectedEvent;
@@ -49,13 +48,13 @@ namespace Game.NetWork
                     waitForServer = true;
                     while (waitForServer)
                     {
-                        Frame();
+                        Update();
                         Thread.Sleep(15);
                     }
 
-                    if (_connected)
+                    if (_connected && useFramUpdate)
                     {
-                        Window.Frame += Frame;
+                        Window.Frame += Update;
                     }
                 }
                 SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
@@ -75,17 +74,24 @@ namespace Game.NetWork
             _connected = true;
         }
 
-        private void Frame()
+        public void Update()
         {
-            netManager.PollEvents();
+            netManager?.PollEvents();
         }
 
         private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
         {
             Log.Information($"disconnected from server at {peer.EndPoint}");
             DisconnectServer();
+            if (CommonLib.ReadyToPlay)
+            {
+                ProjectNet.QueQueList.Add(() => {
+                    ScreensManager.SwitchScreen("MainMenu");
+                    DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
+                    return true;
+                });
+            }
             waitForServer = false;
-            _connected = false;
         }
 
         private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
@@ -100,7 +106,10 @@ namespace Game.NetWork
                 p.packageData.DeCode(data);
                 Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
                 reader.Recycle();
-                _server._packages.Enqueue(p);
+                lock (_server._packages)
+                {
+                    _server._packages.Enqueue(p);
+                }
             }
             catch
             {
@@ -130,8 +139,13 @@ namespace Game.NetWork
                 _server._packages.Clear();
                 netManager.DisconnectAll();
                 netManager.Stop();
-            }catch
+            }
+            catch
             {
+            }
+            finally
+            {
+                _connected = false;
             }
             if (CommonLib.ReadyToPlay) {
                 ProjectNet.QueQueList.Add(()=> {
@@ -140,12 +154,10 @@ namespace Game.NetWork
                     ScreensManager.SwitchScreen("NetPlay");
                     DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
                     CommonLib.ReadyToPlay = false;
+                    Window.Frame -= Update;
                     return true;
                 });
             }
-
-            CommonLib.ReadyToPlay = false;
-            Window.Frame -= Frame;
         }
 
         //发送自己的当前的状态包给服务端
@@ -178,7 +190,7 @@ namespace Game.NetWork
         // 获取包
         public bool NextPackage(out Package p)
         {
-            lock (_server)
+            lock (_server._packages)
             {
                 if (_server._packages.Count > 0)
                 {
