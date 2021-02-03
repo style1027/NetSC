@@ -193,7 +193,6 @@ namespace Game
 
 		public unsafe void SaveChunkBlocks(TerrainChunk chunk)
 		{
-			if (CommonLib.MType==2) return;
 			_ = Time.RealTime;
 			int num = chunk.Origin.X >> 4;
 			int num2 = chunk.Origin.Y >> 4;

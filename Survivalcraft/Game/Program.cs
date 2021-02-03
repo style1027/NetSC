@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Game.NetWork;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -34,8 +35,8 @@ namespace Game
 		{
 			CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
-            Log.RemoveAllLogSinks();
-            Log.AddLogSink(new GameLogSink());
+            //Log.RemoveAllLogSinks();
+            //Log.AddLogSink(new GameLogSink());
             Window.HandleUri += HandleUriHandler;
 			Window.Deactivated += DeactivatedHandler;
 			Window.Frame += FrameHandler;
@@ -46,7 +47,7 @@ namespace Game
 				ExceptionManager.ReportExceptionToUser("Unhandled exception.", e.Exception);
 				e.IsHandled = true;
 			};
-			Window.Run(480, 320, Engine.WindowMode.Resizable, "生存战争2.2API联机Beta106");
+			Window.Run(480, 320, Engine.WindowMode.Resizable, "生存战争2.2API联机 Beta"+ProjectNet.Server_Version);
 		}
 
 		public static void HandleUriHandler(Uri uri)
@@ -78,7 +79,7 @@ namespace Game
 		public static void Initialize()
 		{
 			Log.Information($"Survivalcraft starting up at {DateTime.Now}, Version={VersionsManager.Version}, BuildConfiguration={VersionsManager.BuildConfiguration}, Platform={VersionsManager.Platform}, Storage.AvailableFreeSpace={Storage.FreeSpace / 1024 / 1024}MB, ApproximateScreenDpi={ScreenResolutionManager.ApproximateScreenDpi:0.0}, ApproxScreenInches={ScreenResolutionManager.ApproximateScreenInches:0.0}, ScreenResolution={Window.Size}, ProcessorsCount={Environment.ProcessorCount}, RAM={Utilities.GetTotalAvailableMemory() / 1024 / 1024}MB, 64bit={Marshal.SizeOf<IntPtr>() == 8}");
-			MarketplaceManager.Initialize();
+			//MarketplaceManager.Initialize();
 			SettingsManager.Initialize();
 			AnalyticsManager.Initialize();
 			VersionsManager.Initialize();

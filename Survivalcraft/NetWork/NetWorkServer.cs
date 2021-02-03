@@ -39,6 +39,7 @@ namespace Game.NetWork
         {
             try
             {
+                SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
                 tcpListener = new TcpListener(IPAddress.Any, SettingsManager.ServerPort);
                 tcpListener.Start();
                 tcpListener.BeginAcceptSocket(HandleAccepted, tcpListener);//绑定监听
@@ -90,6 +91,7 @@ namespace Game.NetWork
                     TcpClient tcpClient = tcpListener.EndAcceptTcpClient(iar);
                     Client client = new Client();
                     client.client = tcpClient;
+                    client.client.ReceiveBufferSize = 81920;
                     client.buffer = new byte[tcpClient.ReceiveBufferSize];
                     client._packages = new List<Package>();
                     client.pendingData = new List<byte>();
@@ -167,7 +169,6 @@ namespace Game.NetWork
                             package.packageData = client.LastPackage.packageData;
                             client._packages.Add(package);
                             client.LastPackage = null;
-                            // 把数据包分发给所有客户
                             client.packagesize = new PackageHeader().GetSize();
                         }
                     }

@@ -86,6 +86,7 @@ namespace Game
 			subsystemTime = SubsystemGameWidgets.Project.FindSubsystem<SubsystemTime>();
 			LoadContents(this, ContentManager.Get<XElement>("Widgets/GameWidget"));
 			bitmapButtonWidget=Children.Find<BitmapButtonWidget>("MsgButton");
+			bitmapButtonWidget.Text = "";
 			if (CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer)
 			{
 				Children.Add(messageWidget);

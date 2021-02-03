@@ -8,8 +8,6 @@ namespace Game
 	{
 		public SubsystemTime m_subsystemTime;
 
-		public SubsystemSky m_subsystemSky;
-
 		public SubsystemGameInfo m_subsystemGameInfo;
 
 		public ComponentCreature m_componentCreature;

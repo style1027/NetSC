@@ -115,23 +115,12 @@ namespace Game
 			get;
 			set;
 		}
-		public class NetItem
-		{
-			public int action;
-			public int cid;
-			public float amount;
-			public bool a;
-			public string msg;
-
-		}
-		public List<NetItem> netItems = new List<NetItem>();
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public event Action<ComponentCreature> Attacked;
 
 		public void Heal(float amount)
 		{
-			//netItems.Add(new NetItem() { amount = amount, action = 1 });
 			NetHeal(amount);
 		}
 		public void NetHeal(float amount) {

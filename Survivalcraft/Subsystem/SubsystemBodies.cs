@@ -17,6 +17,7 @@ namespace Game
 		public Dictionary<Point2, DynamicArray<ComponentBody>> m_componentBodiesByArea = new Dictionary<Point2, DynamicArray<ComponentBody>>();
 
 		public Dictionary<ComponentBody, Point2>.KeyCollection Bodies => m_areaByComponentBody.Keys;
+		public DynamicArray<ComponentBody> BodyArray => Bodies.ToDynamicArray();
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -41,8 +42,9 @@ namespace Game
 			}
 		}
 		public ComponentBody FindBodyByCreatureID(int id) {
-			foreach (ComponentBody componentBody in m_componentBodies) {
-				if (componentBody.CreatetureID == id) return componentBody;
+			foreach (ComponentBody body in Bodies)
+			{
+				if (body.CreatetureID == id) return body;
 			}
 			return null;
 		}
@@ -130,11 +132,14 @@ namespace Game
 			List<ComponentBody> tmp = new List<ComponentBody>();
 			foreach (ComponentBody body in Bodies)
 			{
-				UpdateBody(body);
-				if (!body.IsPlayer || body.ChildBodies.Count > 0) tmp.Add(body);
+				//发送非玩家生物的非骑乘Body
+				if (!body.IsPlayer &&body.ChildBodies.Count==0) tmp.Add(body);
+				//服务器更新所有Body，客户端只更新玩家的Body
+				if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer) ) UpdateBody(body);
 			}
-			if (CommonLib.MType == 1) {
-				CommonLib.SendOpratePackage(CommonLib.SerializeComponentbody(tmp.ToArray()), CommonLib.PackageFlag.ComponentBody, false);
+			if (CommonLib.MType == 1)
+			{
+				if(ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))CommonLib.SendOpratePackage(CommonLib.Compress(CommonLib.SerializeComponentbody(tmp.ToArray())), CommonLib.PackageFlag.ComponentBody, false);
 			}
 		}
 
@@ -162,7 +167,7 @@ namespace Game
 
 		public void UpdateBody(ComponentBody componentBody)
 		{
-			 Vector3 position = componentBody.Position;
+			Vector3 position = componentBody.Position;
 			Point2 point = new Point2((int)MathUtils.Floor(position.X / 8f), (int)MathUtils.Floor(position.Z / 8f));
 			Point2 point2 = m_areaByComponentBody[componentBody];
 			if (point != point2)

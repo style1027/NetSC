@@ -276,9 +276,6 @@ namespace Game
 					ConstantSpawn = (item.ComponentCreature?.ConstantSpawn ?? false)
 				});
 				item.Despawn();
-				if (CommonLib.MType == 1) {
-					CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.DeSpawnEntity);
-				}
 			}
 		}
 		public void NetDespawn(int CreatureID) {
@@ -309,7 +306,7 @@ namespace Game
 			}
 			catch (Exception ex)
 			{
-				Log.Error($"Unable to spawn entity with template \"{data.TemplateName}\". Reason: {ex.Message}");
+				Log.Error($"未能生成实体 \"{data.TemplateName}\". 原因: {ex.Message}");
 				return null;
 			}
 		}
@@ -317,9 +314,10 @@ namespace Game
 		{
 			try
 			{
-
 				Entity entity = DatabaseManager.CreateEntity(base.Project, data.TemplateName, throwIfNotFound: true);
-				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
+				ComponentBody componentBody = entity.FindComponent<ComponentBody>(true);
+				ComponentSpawn componentSpawn = entity.FindComponent<ComponentSpawn>(true);
+				componentSpawn.SpawnDuration = 0f;
 				componentBody.Position = data.Position;
 				componentBody.Rotation = rotaion;
 				componentBody.CreatetureID =CreatureID;

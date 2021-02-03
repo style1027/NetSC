@@ -10,6 +10,8 @@ namespace Game
 
 		public uint m_s0;
 
+		public int m_Seed;
+
 		public uint m_s1;
 
 		public ulong State
@@ -73,7 +75,8 @@ namespace Game
 
 		public int Int()
 		{
-			return (int)(UInt() & 0x7FFFFFFF);
+			uint num = UInt();
+			return (int)(num & 0x7FFFFFFF);
 		}
 
 		public int Int(int bound)

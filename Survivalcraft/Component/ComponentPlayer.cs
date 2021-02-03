@@ -324,7 +324,7 @@ namespace Game
 					}
 					else
 					{
-						CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
+						if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.02, 0)) CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
 					}
 				}
 			}

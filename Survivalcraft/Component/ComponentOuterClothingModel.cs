@@ -7,8 +7,6 @@ namespace Game
 {
 	public class ComponentOuterClothingModel : ComponentModel
 	{
-		public SubsystemSky m_subsystemSky;
-
 		public ComponentHumanModel m_componentHumanModel;
 
 		public ComponentCreature m_componentCreature;

@@ -66,6 +66,10 @@ namespace Game
 
 		public float m_stoppedTime;
 
+		public NetVector3 netPosition;
+
+		public NetQuaternion netRotation;
+
 		public static Vector3[] m_freeSpaceOffsets;
 
 		public static bool DrawBodiesBounds;
@@ -352,6 +356,9 @@ namespace Game
 			IsGravityEnabled = true;
 			IsGroundDragEnabled = true;
 			IsWaterDragEnabled = true;
+
+			netPosition = new NetVector3(() => Position, (p) => Position = p);
+			netRotation = new NetQuaternion(() => Rotation, (r) => Rotation = r);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -382,6 +389,25 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			if (CommonLib.MType == 2)
+            {
+				var player = Entity.FindComponent<ComponentPlayer>();
+				if (player == null || !player.PlayerData.IsMainPlayer)
+                {
+					netPosition.Update(dt);
+					netRotation.Update(dt);
+				}
+			}
+			else if (CommonLib.MType == 1)
+            {
+				var player = Entity.FindComponent<ComponentPlayer>();
+				if (player != null && !player.PlayerData.IsMainPlayer)
+				{
+					netPosition.Update(dt);
+					netRotation.Update(dt);
+				}
+			}
+
 			CollisionVelocityChange = Vector3.Zero;
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;

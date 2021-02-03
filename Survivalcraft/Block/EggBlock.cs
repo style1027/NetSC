@@ -34,7 +34,7 @@ namespace Game
 
 			public BlockMesh BlockMesh;
 		}
-		public static string fName = "EggBlock";
+		public static new string fName = "EggBlock";
 
 		public const int Index = 118;
 

@@ -5,6 +5,8 @@ using System.Globalization;
 using System.Linq;
 using TemplatesDatabase;
 using Game.NetWork;
+using System.Collections.Generic;
+
 namespace Game
 {
 	public class PlayerData : IDisposable
@@ -33,6 +35,8 @@ namespace Game
 
 		public int InventoryID;
 
+		public List<ComponentInventoryBase.Slot> slots = new List<ComponentInventoryBase.Slot>();
+
 		public int ClothingInventoryID;
 
 		public PlayerClass m_playerClass;
@@ -48,6 +52,7 @@ namespace Game
 		public SpawnDialog m_spawnDialog;
 
 		public float m_progress;
+
 		public int CreatureID;
 		public bool IsMainPlayer { get; set; }
 		public int PlayerIndex
@@ -497,6 +502,13 @@ namespace Game
 					throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerIndex));
 				}
 				ComponentPlayer = componentPlayer;
+				IInventory inventory = componentPlayer.ComponentMiner.Inventory;
+				if (slots.Count > 0) {
+					for (int i = 0; i < slots.Count; i++) {
+						inventory.AddSlotItems(i,slots[i].Value,slots[i].Count);
+					}
+				}
+				slots.Clear();
 				GameWidget.ActiveCamera = GameWidget.FindCamera<FppCamera>();
 				GameWidget.Target = componentPlayer;
 				if (FirstSpawnTime < 0.0)
@@ -810,6 +822,7 @@ namespace Game
 			m_project.AddEntity(entity2);
 			if (componentMount != null)
 			{
+				//如果出生点有船，让人坐在船上 这里客户端还未和服务器同步，不考虑轮询
 				entity2.FindComponent<ComponentRider>(throwOnError: true).StartMounting(componentMount);
 			}
 			LastSpawnTime = m_subsystemGameInfo.TotalElapsedGameTime;

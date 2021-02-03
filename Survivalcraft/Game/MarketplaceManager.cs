@@ -14,7 +14,7 @@ namespace Game
 			{
 				if (!m_isInitialized)
 				{
-					throw new InvalidOperationException("MarketplaceManager not initialized.");
+					return false;
 				}
 				return m_isTrialMode;
 			}

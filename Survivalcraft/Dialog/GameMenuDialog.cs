@@ -289,12 +289,21 @@ namespace Game
 			}
 			if (Children.Find<ButtonWidget>("Quit").IsClicked)
 			{
-				DialogsManager.HideDialog(this);
+                DialogsManager.HideDialog(this);
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 				GameManager.DisposeProject();
-				if (CommonLib.MType == 1) CommonLib.NetWorkServer.StopServer();
-				if (CommonLib.MType == 2) CommonLib.NetWorkClient.DisconnectServer(false);
-				ScreensManager.SwitchScreen("MainMenu");
+				if (CommonLib.MType == 2)
+                {
+					ProjectNet.readyToLoad = false;
+					CommonLib.NetWorkClient.DisconnectServer();
+					ScreensManager.SwitchScreen("NetPlay");
+				}
+				else if (CommonLib.MType == 1)
+                {
+                    CommonLib.NetWorkServer.StopServer();
+					ScreensManager.SwitchScreen("Play");
+				}
+				else ScreensManager.SwitchScreen("Play");
 			}
 		}
 

@@ -186,7 +186,23 @@ namespace Game
 
 		public Dictionary<Projectile, bool> m_generatedProjectiles = new Dictionary<Projectile, bool>();
 
-		public Random m_random = new Random();
+		public static Random m_random = new Random();
+		public class notifyItem {
+			public int x;
+			public int y;
+			public int z;
+			public int value;
+			public float damage;
+			public notifyItem(int value, int x, int y, int z, float damage) {
+				this.value = value;
+				this.x = x;
+				this.y = y;
+				this.z = z;
+				this.damage = damage;
+			
+			}
+		
+		}
 
 		public ExplosionParticleSystem m_explosionParticleSystem;
 
@@ -195,6 +211,16 @@ namespace Game
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public bool TryExplodeBlock(int x, int y, int z, int value)
+		{
+			if (CommonLib.MType < 2)
+			{
+				CommonLib.SendOpratePackage(CommonLib.SerializeExplode(new BlockPlacementData() { CellFace = new CellFace(x, y, z, 0), Value = value }, m_random.m_s0, m_random.m_s1), CommonLib.PackageFlag.Explode);
+				return TryNetExplodeBlock(x, y, z, value);
+			}else {
+				return false;
+			}
+		}
+		public bool TryNetExplodeBlock(int x, int y, int z, int value)
 		{
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
@@ -263,6 +289,7 @@ namespace Game
 				m_pressureByPoint = null;
 				m_surroundingPressureByPoint = null;
 			}
+
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
@@ -348,6 +375,8 @@ namespace Game
 				list2 = list3;
 				list3 = list4;
 			}
+
+
 		}
 
 		public void TryAddPoint(int x, int y, int z, int axis, float currentPressure, bool isIncendiary, List<ProcessPoint> toProcess, SparseSpatialArray<bool> processed)
@@ -378,7 +407,8 @@ namespace Game
 					float probability = (num6 > 5f) ? 0.95f : 0.75f;
 					if (m_random.Bool(probability))
 					{
-						flag = TryExplodeBlock(x, y, z, cellValue);
+						//±¨’®∑ΩøÈ
+						flag = TryNetExplodeBlock(x, y, z, cellValue);
 					}
 					if (!flag)
 					{
@@ -410,7 +440,9 @@ namespace Game
 										velocity += m_random.Vector3(0.2f * velocity.Length());
 									}
 									float num9 = flag2 ? 0f : MathUtils.Lerp(1f, 0f, (float)m_projectilesCount / 20f);
+									//ÃÌº”≈Á…‰ŒÔ
 									Projectile projectile = m_subsystemProjectiles.AddProjectile(item.Value, new Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f), velocity, m_random.Vector3(0f, 20f), null);
+
 									projectile.ProjectileStoppedAction = ((!(m_random.Float(0f, 1f) < num9)) ? ProjectileStoppedAction.Disappear : ProjectileStoppedAction.TurnIntoPickable);
 									if (m_random.Float(0f, 1f) < 0.5f && m_projectilesCount < 35)
 									{
@@ -488,13 +520,10 @@ namespace Game
 				float probability = item2.Value.IsIncendiary ? 0.5f : 0.2f;
 				Block block = BlocksManager.Blocks[num6];
 				//∑ΩøÈ»º…’
-				if (CommonLib.MType < 2) {
-					if (block.FireDuration > 0f && item2.Value.Pressure / block.ExplosionResilience > 0.2f && m_random.Bool(probability))
-					{
-						float f = item2.Value.IsIncendiary ? 1f : 0.3f;
-						CommonLib.SendOpratePackage(CommonLib.SerializeSetOnFire(0,item2.Key, f), CommonLib.PackageFlag.SetOnFire);
-						m_subsystemFireBlockBehavior.SetCellOnFire(item2.Key.X, item2.Key.Y, item2.Key.Z, f);
-					}
+				if (block.FireDuration > 0f && item2.Value.Pressure / block.ExplosionResilience > 0.2f && m_random.Bool(probability))
+				{
+					float f = item2.Value.IsIncendiary ? 1f : 0.3f;
+					m_subsystemFireBlockBehavior.SetCellOnFire(item2.Key.X, item2.Key.Y, item2.Key.Z, f);
 				}
 			}
 			foreach (ComponentBody body in m_subsystemBodies.Bodies)
@@ -504,17 +533,13 @@ namespace Game
 				damage *= m_random.Float(0.5f, 1.5f);
 				body.ApplyImpulse(impulse);
 				//…˙ŒÔ»º…’
-				if (CommonLib.MType < 2)
+				body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, "Blasted by explosion");
+				body.Entity.FindComponent<ComponentDamage>()?.Damage(damage);
+				ComponentOnFire componentOnFire = body.Entity.FindComponent<ComponentOnFire>();
+				if (componentOnFire != null && m_random.Float(0f, 1f) < MathUtils.Min(damage - 0.1f, 0.5f))
 				{
-					body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, "Blasted by explosion");
-					body.Entity.FindComponent<ComponentDamage>()?.Damage(damage);
-					ComponentOnFire componentOnFire = body.Entity.FindComponent<ComponentOnFire>();
-					if (componentOnFire != null && m_random.Float(0f, 1f) < MathUtils.Min(damage - 0.1f, 0.5f))
-					{
-						float duration = m_random.Float(6f, 8f);
-						CommonLib.SendOpratePackage(CommonLib.SerializeSetOnFire(body.CreatetureID,Point3.Zero, duration),CommonLib.PackageFlag.SetOnFire);
-						componentOnFire.SetOnFire(null, duration);
-					}
+					float duration = m_random.Float(6f, 8f);
+					componentOnFire.SetOnFire(null, duration);
 				}
 			}
 			foreach (Pickable pickable in m_subsystemPickables.Pickables)
@@ -523,7 +548,7 @@ namespace Game
 				CalculateImpulseAndDamage(pickable.Position + new Vector3(0f, 0.5f, 0f), 20f, null, out Vector3 impulse2, out float damage2);
 				if (damage2 / block2.ExplosionResilience > 0.1f)
 				{
-					TryExplodeBlock(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y), Terrain.ToCell(pickable.Position.Z), pickable.Value);
+					TryNetExplodeBlock(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y), Terrain.ToCell(pickable.Position.Z), pickable.Value);
 					pickable.ToRemove = true;
 				}
 				else

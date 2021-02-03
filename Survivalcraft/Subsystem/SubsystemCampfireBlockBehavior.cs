@@ -164,7 +164,7 @@ namespace Game
 			{
 				int num = Terrain.ExtractContents(value);
 				Block block = BlocksManager.Blocks[num];
-				if (base.Project.FindSubsystem<SubsystemExplosions>(throwOnError: true).TryExplodeBlock(x, y, z, value))
+				if (Project.FindSubsystem<SubsystemExplosions>(throwOnError: true).TryExplodeBlock(x, y, z, value))
 				{
 					return true;
 				}
