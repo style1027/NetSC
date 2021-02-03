@@ -10,6 +10,7 @@ namespace Game
 	{
 		public const float m_areaSize = 8f;
 
+		public static List<int> NotExistsBodies = new List<int>();
 		public DynamicArray<ComponentBody> m_componentBodies = new DynamicArray<ComponentBody>();
 
 		public Dictionary<ComponentBody, Point2> m_areaByComponentBody = new Dictionary<ComponentBody, Point2>();
@@ -133,7 +134,7 @@ namespace Game
 			foreach (ComponentBody body in Bodies)
 			{
 				//发送非玩家生物的非骑乘Body
-				if (!body.IsPlayer &&body.ChildBodies.Count==0) tmp.Add(body);
+				if (!body.IsPlayer && body.ChildBodies.Count==0) tmp.Add(body);
 				//服务器更新所有Body，客户端只更新玩家的Body
 				if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer) ) UpdateBody(body);
 			}

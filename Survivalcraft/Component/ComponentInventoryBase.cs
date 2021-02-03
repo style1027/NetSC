@@ -66,9 +66,18 @@ namespace Game
 			}
 			return -1;
 		}
-		//收集物品，可导致重复发送
 		public static int AcquireItems(IInventory inventory, int value, int count)
 		{
+			//收集物品，服务器处理，返回数据给客户端
+			if (CommonLib.MType < 2)
+			{
+				CommonLib.SendOpratePackage(CommonLib.SerializeAcquireItems(inventory.InventoryId,value,count),CommonLib.PackageFlag.AcquireItems);
+				return AcquireItemsLogic(inventory,value,count) ;
+			}
+			return 0;
+		}
+		public static int AcquireItemsLogic(IInventory inventory, int value, int count) {
+
 			while (count > 0)
 			{
 				int num = FindAcquireSlotForItem(inventory, value);
@@ -81,7 +90,6 @@ namespace Game
 			}
 			return count;
 		}
-
 		public ComponentPlayer FindInteractingPlayer()
 		{
 			ComponentPlayer componentPlayer = base.Entity.FindComponent<ComponentPlayer>();
@@ -253,7 +261,8 @@ namespace Game
 				Slot slot = m_slots[slotIndex];
 				if ((GetSlotCount(slotIndex) != 0 && GetSlotValue(slotIndex) != value) || GetSlotCount(slotIndex) + count > GetSlotCapacity(slotIndex, value))
 				{
-					throw new InvalidOperationException("Cannot add slot items.");
+					Log.Debug($"未能添加物品[{slotIndex}][{value}][{count}][{GetSlotValue(slotIndex)}]");
+					return;
 				}
 				slot.Value = value;
 				slot.Count += count;
@@ -276,7 +285,6 @@ namespace Game
 		}
 		public virtual void DropAllItems(Vector3 position)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeDropAll(position), CommonLib.PackageFlag.InventoryDropAll);
 			for (int i = 0; i < SlotsCount; i++)
 			{
 				DropNetSlotItems(i, position, m_random.Float(5f, 10f) * Vector3.Normalize(new Vector3(m_random.Float(-1f, 1f), m_random.Float(1f, 2f), m_random.Float(-1f, 1f))));
@@ -292,7 +300,6 @@ namespace Game
 		}
 		public virtual void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryDropItem(slotIndex, position, velocity), CommonLib.PackageFlag.InventoryDropItem);
 			int slotCount = GetSlotCount(slotIndex);
 			if (slotCount > 0)
 			{

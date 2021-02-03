@@ -94,10 +94,7 @@ namespace Game
 			if (DespawnTime.HasValue && m_subsystemGameInfo.TotalElapsedGameTime >= DespawnTime.Value + (double)DespawnDuration)
 			{
 				base.Project.RemoveEntity(base.Entity, disposeEntity: true);
-				if (this.Despawned != null)
-				{
-					this.Despawned(this);
-				}
+				Despawned?.Invoke(this);
 			}
 		}
 	}

@@ -66,6 +66,7 @@ namespace Game
 			State state = FindState(stateName);
 			if (state != m_currentState)
 			{
+
 				if (m_currentState != null && m_currentState.Leave != null)
 				{
 					m_currentState.Leave();
