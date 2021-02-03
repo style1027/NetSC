@@ -337,10 +337,10 @@ namespace Game.NetWork
             binaryWriter.Write((byte)player.ComponentMiner.Inventory.ActiveSlotIndex);//1字节
             binaryWriter.Write(player.ComponentInput.PlayerInput.Dig.HasValue);//1字节
             binaryWriter.Write(player.ComponentVitalStats.Temperature);//4字节
-            WriteSmallFloat(binaryWriter, player.ComponentVitalStats.Stamina);//2字节
+            binaryWriter.Write(player.ComponentVitalStats.Stamina);//4字节
             binaryWriter.Write(player.ComponentVitalStats.Sleep);//4字节
-            WriteSmallFloat(binaryWriter, player.ComponentVitalStats.Wetness);//2字节
-            WriteSmallFloat(binaryWriter, player.ComponentVitalStats.Food);//2字节
+            binaryWriter.Write(player.ComponentVitalStats.Wetness);//4字节
+            binaryWriter.Write(player.ComponentVitalStats.Food);//4字节
 
             return memoryStream.ToArray();
         }
@@ -389,10 +389,10 @@ namespace Game.NetWork
                 player.ComponentMiner.NetDigCellFace = null;
             }
             player.ComponentVitalStats.Temperature = binaryReader.ReadSingle();
-            player.ComponentVitalStats.Stamina = ReadSmallFloat(binaryReader);
+            player.ComponentVitalStats.Stamina = binaryReader.ReadSingle();
             player.ComponentVitalStats.Sleep = binaryReader.ReadSingle();
-            player.ComponentVitalStats.Wetness = ReadSmallFloat(binaryReader);
-            player.ComponentVitalStats.Food = ReadSmallFloat(binaryReader);
+            player.ComponentVitalStats.Wetness = binaryReader.ReadSingle();
+            player.ComponentVitalStats.Food = binaryReader.ReadSingle();
         }
         public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)
         {
