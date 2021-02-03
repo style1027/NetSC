@@ -154,12 +154,10 @@ namespace Game.NetWork
                     ScreensManager.SwitchScreen("NetPlay");
                     DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
                     CommonLib.ReadyToPlay = false;
+                    Window.Frame -= Update;
                     return true;
                 });
             }
-
-            CommonLib.ReadyToPlay = false;
-            Window.Frame -= Update;
         }
 
         //发送自己的当前的状态包给服务端
