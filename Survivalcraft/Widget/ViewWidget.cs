@@ -83,7 +83,8 @@ namespace Game
 					Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
 					Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
 					Pickable pickable = subsystemPickables.AddPickable(slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, null);
-					CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
+					//客户端手动发送一次包
+					if(CommonLib.MType==2)CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
 				}
 			}
 		}

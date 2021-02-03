@@ -24,7 +24,6 @@ namespace Game
 
 		public Random m_random = new Random();
 
-		public StateMachine m_stateMachine = new StateMachine();
 
 		public float m_importanceLevel;
 

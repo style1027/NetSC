@@ -8,6 +8,7 @@ using System.Xml.Linq;
 using System.IO.Compression;
 using System.Linq;
 using Engine.Graphics;
+using System.Globalization;
 
 namespace Game.NetWork
 {
@@ -36,11 +37,11 @@ namespace Game.NetWork
 
         public enum PackageFlag
         {
-            Hello, GetPlayer, PlayerInput, PlayerDig, Place, InventoryAdd, InventoryRemove, InventoryDropAll, InventoryDropItem, ProcessSlotItems,
+            Hello, GetPlayer, PlayerInput, PlayerDig, Place, InventoryAdd, InventoryRemove, ProcessSlotItems,
             Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
             SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo, PlayerQuit, Injure,
             EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData, Sleep, AttackBody, SetOnFire, GetBlockTexture, SignData, SetOwnChunk,
-            FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, ComponentBehavior, AcquireItems, DispenserModeChange, PlayerInteract,
+            FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, AcquireItems, DispenserModeChange, PlayerInteract,
             PlayerRestart
         }
         public static string GetStackTraceModelName()
@@ -439,7 +440,6 @@ namespace Game.NetWork
                     terrainChunk.ModificationCounter = 65535;
                     ProjectNet.subsystemTerrain.TerrainSerializer.SaveChunk(terrainChunk);
                     TerrainUpdater.waitUpdateFromNetChunks.Remove(point2);
-                    //Log.Debug($"请求区块{terrainChunk.Coords}，总耗时{(GetMicroSeconds() - terrainChunk.StartTime) / 10} ms");
                 }
             }
             else
@@ -541,7 +541,7 @@ namespace Game.NetWork
             binaryWriter.Write(blockvalue);
             return memoryStream.ToArray();
         }
-        public static void DeSerializePlace(byte[] data, SubsystemTerrain subsystemTerrain, SubsystemAudio subsystemAudio)
+        public static void DeSerializePlace(byte[] data, string guid)
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
@@ -551,8 +551,9 @@ namespace Game.NetWork
             int num2 = blockPlacementData.CellFace.X + point.X;
             int num3 = blockPlacementData.CellFace.Y + point.Y;
             int num4 = blockPlacementData.CellFace.Z + point.Z;
-            subsystemTerrain.DestroyCell(0, num2, num3, num4, blockPlacementData.Value, noDrop: false, noParticleSystem: false);
-            subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(blockPlacementData.CellFace.X, blockPlacementData.CellFace.Y, blockPlacementData.CellFace.Z), 5f, autoDelay: false);
+            if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(num2,num3,num4), guid)) return;
+            ProjectNet.subsystemTerrain.DestroyCell(0, num2, num3, num4, blockPlacementData.Value, noDrop: false, noParticleSystem: false);
+            ProjectNet.subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(blockPlacementData.CellFace.X, blockPlacementData.CellFace.Y, blockPlacementData.CellFace.Z), 5f, autoDelay: false);
             SubsystemBlockBehavior[] blockBehaviors = ProjectNet.subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(blockvalue));
             for (int i = 0; i < blockBehaviors.Length; i++)
             {
@@ -579,6 +580,19 @@ namespace Game.NetWork
             binaryWriter.Write(count);
             return memoryStream.ToArray();
         }
+        public static void DeSerializeInventoryAdd(byte[] data)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            int ID = binaryReader.ReadInt32();
+            int slotindex = binaryReader.ReadInt32();
+            int value = binaryReader.ReadInt32();
+            int count = binaryReader.ReadInt32();
+            IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == ID).FirstOrDefault();
+            if (inventory == null) return;
+            Log.Debug($"添加物品{slotindex}, {value}, {count}");
+            inventory.AddNetSlotItems(slotindex, value, count);
+        }
 
         public static byte[] SerializeAcquireItems(int ID, int value, int count)
         {
@@ -601,18 +615,6 @@ namespace Game.NetWork
             ComponentInventoryBase.AcquireItemsLogic(inventory, value, count);
         }
 
-        public static void DeSerializeInventoryAdd(byte[] data)
-        {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
-            int ID = binaryReader.ReadInt32();
-            int slotindex = binaryReader.ReadInt32();
-            int value = binaryReader.ReadInt32();
-            int count = binaryReader.ReadInt32();
-            IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == ID).FirstOrDefault();
-            if (inventory == null) return;
-            inventory.AddNetSlotItems(slotindex, value, count);
-        }
         public static byte[] SerializeProcessSlotItems(int ID, int slotIndex, int value, int count, int processCount)
         {
             MemoryStream memoryStream = new MemoryStream();
@@ -715,7 +717,8 @@ namespace Game.NetWork
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             int len = binaryReader.ReadInt32();
             for (int i=0;i<len;i++) {
-                subsystemPickables.RemoveNetPickables(binaryReader.ReadInt32());
+                int l = binaryReader.ReadInt32();
+                subsystemPickables.RemoveNetPickables(l);
             }
         }
         public static byte[] SerializePlayerMsg(string msg)
@@ -761,10 +764,18 @@ namespace Game.NetWork
             for (int i = 0; i < Bodies.Length; i++)
             {
                 ComponentBody body = Bodies[i];
+                ComponentBirdModel componentBirdModel = body.Entity.FindComponent<ComponentBirdModel>();
                 binaryWriter.Write(body.CreatetureID);//4字节
                 WriteVector3(binaryWriter, body.Position);//12字节
                 WriteQuaternion(binaryWriter, body.Rotation);//16字节
                 WriteVector3(binaryWriter, body.Velocity);//12字节
+                binaryWriter.Write(componentBirdModel!=null);
+                if (componentBirdModel != null) {
+                    binaryWriter.Write(componentBirdModel.FlyPhase);
+                    binaryWriter.Write(componentBirdModel.HeadShakeOrder);
+                    binaryWriter.Write(componentBirdModel.MovementAnimationPhase);
+                }
+
             }
             return memoryStream.ToArray();
         }
@@ -785,6 +796,14 @@ namespace Game.NetWork
                     componentBody.netPosition.Value = ReadVector3(binaryReader);
                     componentBody.netRotation.Value = ReadQuaternion(binaryReader);
                     componentBody.Velocity = ReadVector3(binaryReader);
+                    if (binaryReader.ReadBoolean()) {
+                        ComponentBirdModel componentBirdModel = componentBody.Entity.FindComponent<ComponentBirdModel>();
+                        if (componentBody != null) {
+                            componentBirdModel.netFlyPhase=binaryReader.ReadSingle();
+                            componentBirdModel.HeadShakeOrder = binaryReader.ReadSingle();
+                            componentBirdModel.MovementAnimationPhase = binaryReader.ReadSingle();
+                        }
+                    }
                 }
             }
             for (int k=0;k<ServerCreatures.Count;k++) {
@@ -799,11 +818,12 @@ namespace Game.NetWork
                 }
             }
         }
-        public static byte[] SerializeInjure(int fromCreature, int toCreature, float amount, string msg, bool dead)
+        public static byte[] SerializeInjure(bool hasAttacker, int fromCreature, int toCreature, float amount, string msg, bool dead)
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(fromCreature);
+            binaryWriter.Write(hasAttacker);
+            if(hasAttacker)binaryWriter.Write(fromCreature);
             binaryWriter.Write(toCreature);
             binaryWriter.Write(amount);
             binaryWriter.Write(msg);
@@ -814,15 +834,23 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            int fromCreature = binaryReader.ReadInt32();
+            bool hasAttacker = binaryReader.ReadBoolean();
+            ComponentCreature fromComponentCreature = null;
+            int fromCreature = 0;
+            if (hasAttacker)
+            {
+                fromCreature = binaryReader.ReadInt32();
+                fromComponentCreature = subsystemCreatureSpawn.FindBodyByCreatureID(fromCreature);
+            }
             int toCreature = binaryReader.ReadInt32();
-            ComponentCreature fromComponentCreature = subsystemCreatureSpawn.FindBodyByCreatureID(fromCreature);
-            if (fromComponentCreature == null) return;//防止null报错
             ComponentCreature toComponentCreature = subsystemCreatureSpawn.FindBodyByCreatureID(toCreature);
             float amount = binaryReader.ReadSingle();
             string cuase = binaryReader.ReadString();
             bool dead = binaryReader.ReadBoolean();
-            if (toComponentCreature != null) toComponentCreature.ComponentHealth.NetInjure(amount, fromComponentCreature, cuase, dead);
+            if (toComponentCreature != null)
+            {
+                toComponentCreature.ComponentHealth.NetInjure(amount, fromComponentCreature, cuase, dead);
+            }
         }
         public static byte[] SerializeEditableItem(EditableItemType editableItemType, bool isEditAsItem, int slotIndex, int id, CellFace cellFace, object obj, string guid)
         {
@@ -1087,6 +1115,7 @@ namespace Game.NetWork
             string guid = binaryReader.ReadString();
             TerrainRaycastResult raycastResult = ReadTerrainRayCast(binaryReader);
             ComponentPlayer componentPlayer = ProjectNet.subsystemPlayers.ComponentPlayers.Where(cp=>cp.PlayerData.PlayerGUID==guid).FirstOrDefault();
+            Log.Debug("Interact "+guid);
             if (componentPlayer != null) componentPlayer.ComponentMiner.NetInteract(raycastResult);
         }
         public static byte[] SerializeSpawnEntity(int CreatureID, SpawnEntityData data, Quaternion rotation)
@@ -1108,7 +1137,6 @@ namespace Game.NetWork
             SpawnEntityData spawnEntityData = new SpawnEntityData() { ConstantSpawn = binaryReader.ReadBoolean(), TemplateName = binaryReader.ReadString(), Position = ReadVector3(binaryReader) };
             ProjectNet.subsystemCreatureSpawn.CreateEntityLogic(spawnEntityData, null, null, out ComponentFrame componentFrame);
             componentFrame.CreatetureID = cid;
-            Log.Debug($"生成生物{spawnEntityData.TemplateName}，{cid}");
             return memoryStream.ToArray();
         }
         public static byte[] SerializeDeSpawnEntity(List<ComponentSpawn> cids)
@@ -1468,17 +1496,19 @@ namespace Game.NetWork
             float attackPower = binaryReader.ReadSingle();
             bool isMeleeAttack = binaryReader.ReadBoolean();
             ComponentCreature componentCreature = ProjectNet.subsystemCreatureSpawn.FindBodyByCreatureID(FromID);
-            if (IsMiss)
+            ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(toID);
+            if (!IsMiss)
             {
-                if (componentCreature != null) {
-                    HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + componentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(ComponentMiner.fName, 2));
+                if (componentBody != null) {
+                    HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + componentBody.Velocity, Color.White, (0f - attackPower).ToString("0", CultureInfo.InvariantCulture));
                     ProjectNet.subsystemParticles.AddParticleSystem(particleSystem);
+                    ProjectNet.subsystemAudio.PlayRandomSound("Audio/Impacts/Body", 1f, new Random().Float(-0.3f, 0.3f), componentBody.Position, 4f, autoDelay: false);
                 }
             }
             else
-            {
-                ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(toID);
-                if (componentBody != null) ComponentMiner.AttackBody(componentBody, componentCreature, hitPoint, hitDirection, attackPower, isMeleeAttack);
+            {//未命中
+                HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + componentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(ComponentMiner.fName, 2));
+                ProjectNet.subsystemParticles.AddParticleSystem(particleSystem);
             }
         }
         public static byte[] SerializeSetOnFire(int toID, Point3 point, float duration)
@@ -1727,33 +1757,6 @@ namespace Game.NetWork
                 inventoryBase.InventoryId = cid = binaryReader.ReadInt32();
             }
         }
-
-        public static byte[] SerializeComponentBehavior(int CreatureID, bool IsActive)
-        {
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(CreatureID);
-            binaryWriter.Write(IsActive);
-            return memoryStream.ToArray();
-        }
-        public static void DeSerializeComponentBehavior(byte[] data)
-        {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
-            int cid = binaryReader.ReadInt32();
-            bool IsActive = binaryReader.ReadBoolean();
-            ComponentCreature componentCreature = ProjectNet.subsystemCreatureSpawn.FindBodyByCreatureID(cid);
-            if (componentCreature != null)
-            {
-                ComponentBehavior componentBehavior = componentCreature.Entity.FindComponent<ComponentBehavior>();
-                if (componentBehavior != null)
-                {
-                    Log.Debug("设置行为" + componentBehavior.GetType() + "[" + IsActive + "]");
-                    componentBehavior.IsActive = IsActive;
-                }
-            }
-        }
-
         public static byte[] SerializeDispenserModeChange(Point3 point3,byte mode)
         {
             MemoryStream memoryStream = new MemoryStream();

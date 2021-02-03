@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
@@ -33,6 +34,13 @@ namespace Game
 		public float m_walkBobHeight;
 
 		public float m_peckPhase;
+
+		public float netFlyPhase
+		{
+			get;
+			set;
+		}
+
 
 		public float FlyPhase
 		{
@@ -103,7 +111,8 @@ namespace Game
 			float num = 0f;
 			if (m_hasWings)
 			{
-				num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (FlyPhase + 0.75f));
+				if(CommonLib.MType<2)num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (FlyPhase + 0.75f));
+				else num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (netFlyPhase + 0.75f));
 				if (m_componentCreature.ComponentBody.StandingOnValue.HasValue)
 				{
 					num += 0.3f * MathUtils.Sin((float)Math.PI * 2f * base.MovementAnimationPhase);

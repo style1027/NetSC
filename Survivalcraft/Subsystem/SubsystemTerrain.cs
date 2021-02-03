@@ -340,14 +340,14 @@ namespace Game
 			}
 			return userOwnChunks;
 		}
-
-		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true)
+		public static bool IsChunkAllowToModify(Vector3 vector, string fromPlayer = "")
 		{
-			if (!Terrain.IsCellValid(x, y, z))
-			{
-				return;
-			}
-			if (IsChunkHasOwner(Terrain.ToChunk(new Vector2(x,z)), out string owner)) return;
+			Point2 point = Terrain.ToChunk(new Vector2(vector.X, vector.Z));
+			bool flag = IsChunkHasOwner(point, out string owner);
+			if (flag && owner != fromPlayer) return false;
+			return true;
+		}
+		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true) {
 			int cellValueFast = Terrain.GetCellValueFast(x, y, z);
 			value = Terrain.ReplaceLight(value, 0);
 			cellValueFast = Terrain.ReplaceLight(cellValueFast, 0);
@@ -390,14 +390,7 @@ namespace Game
 				}
 			}
 		}
-
-		public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)
-		{
-			if (!Terrain.IsCellValid(x, y, z))
-			{
-				return;
-			}
-			if (IsChunkHasOwner(Terrain.ToChunk(new Vector2(x, z)),out string owner)) return;
+		public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem) {
 			int cellValue = Terrain.GetCellValue(x, y, z);
 			int num = Terrain.ExtractContents(cellValue);
 			Block block = BlocksManager.Blocks[num];
@@ -432,8 +425,8 @@ namespace Game
 				}
 			}
 			ChangeCell(x, y, z, newValue);
-		}
 
+		}
 		public void Draw(Camera camera, int drawOrder)
 		{
 			if (TerrainRenderingEnabled)

@@ -10,6 +10,7 @@ namespace Game
 		{
 			get;
 		}
+		public StateMachine m_stateMachine = new StateMachine();
 
 		public virtual bool IsActive
 		{
@@ -18,10 +19,6 @@ namespace Game
 			}
 			set {
 				m_active = value;
-				if (CommonLib.MType < 2) {
-					ComponentFrame componentFrame = Entity.FindComponent<ComponentFrame>();
-					CommonLib.SendOpratePackage(CommonLib.SerializeComponentBehavior(componentFrame.CreatetureID,value),CommonLib.PackageFlag.ComponentBehavior);
-				}
 			}
 		}
 

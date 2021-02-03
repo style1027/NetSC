@@ -41,7 +41,7 @@ namespace Game.NetWork
                         tcpServer.ReceiveBufferSize,
                         HandleServerDataReceived,
                         _server);
-                    _connected = true;
+                    _connected = _server.client.Connected;
                 }
                 SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
             }
@@ -65,22 +65,23 @@ namespace Game.NetWork
                 {
                     _server._packages.Clear();
                     _server.client.Client.Close();
-                }
-            }catch
-            {
-            }
-            if (CommonLib.ReadyToPlay) {
-                ProjectNet.QueQueList.Add(()=> {
                     _connected = false;
                     ProjectNet.readyToLoad = false;
+                    CommonLib.ReadyToPlay = false;
+                }
+            }
+            catch
+            {
+            }
+            SubsystemTerrain.UserChunks.Clear();
+            if (CommonLib.ReadyToPlay) {
+                ProjectNet.QueQueList.Add(()=> {
                     ScreensManager.SwitchScreen("NetPlay");
                     DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
-                    CommonLib.ReadyToPlay = false;
                     return true;
                 });
             }
 
-            CommonLib.ReadyToPlay = false;
         }
         //从服务端读取数据的回调函数
         //读取服务器发送过来的数据
