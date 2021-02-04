@@ -783,16 +783,14 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            List<int> ServerCreatures = new List<int>();
+            Dictionary<int, ComponentBody> ServerCreatures = new Dictionary<int, ComponentBody>();
             int len = binaryReader.ReadInt32();
             for (int i = 0; i < len; i++)
             {
                 int CreatureID = binaryReader.ReadInt32();
-                ServerCreatures.Add(CreatureID);
                 ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(CreatureID);
                 if (componentBody != null)
                 {
-                    if (ServerCreatures.Contains(CreatureID)) ServerCreatures.Remove(CreatureID);//移除都存在的
                     componentBody.netPosition.Value = ReadVector3(binaryReader);
                     componentBody.netRotation.Value = ReadQuaternion(binaryReader);
                     componentBody.Velocity = ReadVector3(binaryReader);
@@ -804,16 +802,30 @@ namespace Game.NetWork
                             componentBirdModel.MovementAnimationPhase = binaryReader.ReadSingle();
                         }
                     }
+                    ServerCreatures.Add(CreatureID, componentBody);
+                }
+                else
+                {
+                    // 保证后面的数据读取正常
+                    ReadVector3(binaryReader);
+                    ReadQuaternion(binaryReader);
+                    ReadVector3(binaryReader);
+                    if (binaryReader.ReadBoolean())
+                    {
+                        binaryReader.ReadSingle();
+                        binaryReader.ReadSingle();
+                        binaryReader.ReadSingle();
+                    }
                 }
             }
-            for (int k=0;k<ServerCreatures.Count;k++) {
-                ComponentCreature componentCreature = ProjectNet.subsystemCreatureSpawn.FindBodyByCreatureID(ServerCreatures[k]);
-                if (componentCreature != null) {
+            foreach (var componentCreature in ProjectNet.subsystemCreatureSpawn.Creatures.Where((c) => c.Entity.FindComponent<ComponentPlayer>() == null))
+            {
+                if (!ServerCreatures.ContainsKey(componentCreature.ComponentBody.CreatetureID)) {
                     ComponentSpawn spawn = componentCreature.Entity.FindComponent<ComponentSpawn>();
                     if (spawn != null)
                     {
                         spawn.Despawn();
-                        Log.Debug("删除失去同步的生物" + ServerCreatures[k]);
+                        Log.Debug("删除失去同步的生物" + componentCreature);
                     }
                 }
             }

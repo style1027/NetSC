@@ -6,16 +6,18 @@ using System.Reflection;
 
 using Game;
 using Engine;
+using Engine.Input;
 
 namespace TerminalEntry
 {
     class Program
     {
-        private static StringBuilder consoleIn = new StringBuilder();
+        private static TerminalLogSink logsink;
+        private static List<Widget> interactives = new List<Widget>();
+        private static int last_ls = -1;
 
         static void Main(string[] args)
         {
-            Window.Frame += ReadLineAsync;
             Window.Frame += Initialize;
             Game.Program.Main();
         }
@@ -25,37 +27,19 @@ namespace TerminalEntry
             int frameNum = Time.FrameIndex;
             if (frameNum == 0)
             {
-                Log.AddLogSink(new ConsoleLogSink());
+                Log.RemoveAllLogSinks();
+                Log.AddLogSink(new GameLogSink());
+                logsink = new TerminalLogSink(ProcessLine);
+                Log.AddLogSink(logsink);
+                ScreensManager.OnEnterScreen += OnEnterScreen;
                 Window.Frame -= Initialize;
             }
         }
 
-        private static void ReadLineAsync()
+        private static void OnEnterScreen()
         {
-            if (Console.KeyAvailable)
-            {
-                ConsoleKeyInfo c = Console.ReadKey();
-                if (c.Key == ConsoleKey.Enter)
-                {
-                    Console.WriteLine();
-                    ProcessLine(consoleIn.ToString());
-                    consoleIn.Clear();
-                    Console.Write("> ");
-                }
-                if (c.Key == ConsoleKey.Backspace)
-                {
-                    if (consoleIn.Length > 0)
-                    {
-                        Console.Write(' ');
-                        Console.SetCursorPosition(Console.CursorLeft - 1, Console.CursorTop);
-                        consoleIn.Remove(consoleIn.Length - 1, 1);
-                    }
-                }
-                else
-                {
-                    consoleIn.Append(c.KeyChar);
-                }
-            }
+            logsink.DropTask(last_ls);
+            last_ls = logsink.TriggerCmd("ls", 6);
         }
 
         private static void ProcessLine(string line)
@@ -68,62 +52,54 @@ namespace TerminalEntry
             switch (cmd.Name)
             {
                 case "click":
-                    args = new string[1];
-                    if (cmd.ReadArgs(args))
+                    int first;
+                    if (cmd.ReadArg(out first))
                     {
-                        var widget = FindContainerInFocus().Children.Find<Widget>(args[0], false);
-                        if (widget == null)
+                        if (first < 0 || first >= interactives.Count)
                         {
-                            Console.WriteLine("cannot find button with name: " + args[0]);
+                            Console.WriteLine("cannot find widget with index: " + first);
                         }
                         else
                         {
-                            if (SetButtonClicked(widget, true))
-                            {
-                            }
-                            else if (widget is CheckboxWidget)
-                            {
-                                var checkbox = widget as CheckboxWidget;
-                                checkbox.m_clickableWidget.IsClicked = true;
-                                checkbox.Update();
-                            }
-                            else
-                            {
-                                Console.WriteLine("failed");
-                            }
+                            var widget = interactives[first];
+                            logsink.QueueEvent(() => Click(widget));
+                            //if (SetButtonClicked(widget, true))
+                            //{
+                            //}
+                            //else if (widget is CheckboxWidget)
+                            //{
+                            //    var checkbox = widget as CheckboxWidget;
+                            //    checkbox.m_clickableWidget.IsClicked = true;
+                            //    checkbox.Update();
+                            //}
+                            //else if (cmd.ReadArg(out string s) && s.Length == 1 && SetListItemSelected(widget, s[0] - 'a'))
+                            //{
+                            //}
+                            //else
+                            //{
+                            //    Console.WriteLine("failed");
+                            //    return;
+                            //}
 
-                            FindContainerInFocus().Update();
+                            //FindContainerInFocus().Update();
                             Console.WriteLine("success");
+                            last_ls = logsink.TriggerCmd("ls", 6);
                         }
                     }
                     break;
-                case "select":
-                    args = new string[1];
-                    if (cmd.ReadArgs(args))
+                case "touch":
+                    if (cmd.ReadArg(out first))
                     {
-                        var widget = FindContainerInFocus().Children.Find<Widget>(args[0], false);
-                        if (widget == null)
+                        if (first < 0 || first >= interactives.Count)
                         {
-                            Console.WriteLine("cannot find list with name: " + args[0]);
+                            Console.WriteLine("cannot find widget with index: " + first);
                         }
-                        if (widget is ListPanelWidget)
+                        else
                         {
-                            var list = widget as ListPanelWidget;
-                            int num;
-                            if (cmd.ReadArg(out num))
-                            {
-                                if (num >= 0 && num < list.m_items.Count)
-                                {
-                                    FireEvent(list, "ItemClicked", list.Items[num]);
-                                }
-                                list.SelectedIndex = num;
-
-                                FindContainerInFocus().Update();
-                                Console.WriteLine("success");
-                                return;
-                            }
+                            var widget = interactives[first];
+                            Console.WriteLine(widget.ActualSize);
+                            Console.WriteLine(widget.GlobalTransform.Translation);
                         }
-                        Console.WriteLine("failed");
                     }
                     break;
                 case "text":
@@ -162,32 +138,32 @@ namespace TerminalEntry
                         ListInteractive(FindContainerInFocus().Children);
                     }
                     break;
-                case "yes":
-                    if (FindDialog(out d))
-                    {
-                        var alert = d as AlertDialog;
-                        if (alert != null)
-                        {
-                            SetButtonClicked(alert.m_button1Widget, true);
-                            alert.Update();
-                            Console.WriteLine("success");
-                        }
-                        Console.WriteLine("failed");
-                    }
-                    break;
-                case "no":
-                    if (FindDialog(out d))
-                    {
-                        var alert = d as AlertDialog;
-                        if (alert != null)
-                        {
-                            SetButtonClicked(alert.m_button2Widget, true);
-                            alert.Update();
-                            Console.WriteLine("success");
-                        }
-                        Console.WriteLine("failed");
-                    }
-                    break;
+                //case "yes":
+                //    if (FindDialog(out d))
+                //    {
+                //        var alert = d as AlertDialog;
+                //        if (alert != null)
+                //        {
+                //            SetButtonClicked(alert.m_button1Widget, true);
+                //            alert.Update();
+                //            Console.WriteLine("success");
+                //        }
+                //        Console.WriteLine("failed");
+                //    }
+                //    break;
+                //case "no":
+                //    if (FindDialog(out d))
+                //    {
+                //        var alert = d as AlertDialog;
+                //        if (alert != null)
+                //        {
+                //            SetButtonClicked(alert.m_button2Widget, true);
+                //            alert.Update();
+                //            Console.WriteLine("success");
+                //        }
+                //        Console.WriteLine("failed");
+                //    }
+                //    break;
                 case "stop":
                     Window.Close();
                     break;
@@ -195,6 +171,31 @@ namespace TerminalEntry
                     Console.WriteLine("unknown command: " + cmd.Name);
                     break;
             }
+        }
+
+        private static IEnumerator<TerminalLogSink.Task> Click(Widget widget)
+        {
+            var pos = widget.GlobalTransform.Translation.XY + widget.ActualSize / 2f;
+            Touch.NextBeforeFrame = () => Touch.ProcessTouchPressed(0, pos);
+            yield return null;
+            Touch.NextBeforeFrame = () => Touch.ProcessTouchPressed(0, pos);
+            yield return null;
+            Touch.NextBeforeFrame = () => Touch.ProcessTouchReleased(0, pos);
+        }
+
+        private static bool SetListItemSelected(Widget widget, int num)
+        {
+            if (widget is ListPanelWidget)
+            {
+                var list = widget as ListPanelWidget;
+                if (num >= 0 && num < list.m_items.Count)
+                {
+                    FireEvent(list, "ItemClicked", list.Items[num]);
+                }
+                list.SelectedIndex = num;
+                return true;
+            }
+            return false;
         }
 
         private static ContainerWidget FindContainerInFocus()
@@ -229,16 +230,18 @@ namespace TerminalEntry
 
         private static void ListInteractive(WidgetsList children)
         {
+            interactives.Clear();
             foreach (var b in AllChildern(children))
             {
                 if (!b.IsEnabled || !b.IsVisible) continue;
                 if (b is ButtonWidget)
                 {
-                    Console.WriteLine("{0} ({1}) : Button", b.Name, FindAllText(b));
+                    Console.WriteLine($"[{interactives.Count}] {FindAllText(b)} : Button");
+                    interactives.Add(b);
                 }
                 else if (b is CheckboxWidget)
                 {
-                    Console.Write("{0} ({1}) : Checkbox", b.Name, FindAllText(b));
+                    Console.Write($"[{interactives.Count}] {FindAllText(b)} : Checkbox");
                     if ((b as CheckboxWidget).IsChecked)
                     {
                         Console.WriteLine(" (Selected)");
@@ -247,14 +250,16 @@ namespace TerminalEntry
                     {
                         Console.WriteLine();
                     }
+                    interactives.Add((b as CheckboxWidget).m_clickableWidget);
                 }
                 else if (b is ListPanelWidget)
                 {
-                    Console.WriteLine("{0} : ListPanel", b.Name);
+                    Console.WriteLine($"{b.Name} : ListPanel");
                     var list = b as ListPanelWidget;
+                    int i = 0;
                     foreach (var c in list.m_widgetsByIndex)
                     {
-                        Console.WriteLine("{0}:\n{1}", c.Key, FindAllText(c.Value));
+                        Console.WriteLine($"[{interactives.Count}]:\n{FindAllText(c.Value)}");
                         if (list.SelectedIndex == c.Key)
                         {
                             Console.WriteLine(" (Selected)");
@@ -263,11 +268,14 @@ namespace TerminalEntry
                         {
                             Console.WriteLine();
                         }
+                        i++;
+                        interactives.Add(c.Value);
                     }
                 }
                 else if (b is TextBoxWidget)
                 {
-                    Console.WriteLine("{0} ({1}) : TextBox", b.Name, (b as TextBoxWidget).Text);
+                    Console.WriteLine($"[{interactives.Count}] {FindAllText(b)} ({(b as TextBoxWidget).Text}) : TextBox");
+                    interactives.Add(b);
                 }
             }
         }
@@ -321,6 +329,7 @@ namespace TerminalEntry
                     }
                 }
             }
+            if (string.IsNullOrEmpty(res) || res == "...") return w.Name;
             return res;
         }
 
@@ -349,22 +358,13 @@ namespace TerminalEntry
             public Command(string str)
             {
                 args = str.Split(new char[] { ' ', '\t', '\r' }, StringSplitOptions.RemoveEmptyEntries);
-                string name = null;
-                ReadArg(ref name);
-                if (name == null)
-                {
-                    Name = null;
-                }
-                else
-                {
-                    Name = name.Trim();
-                }
+                ReadArg(out Name);
             }
 
             public bool ReadArg(out int res)
             {
-                string str = null;
-                if (ReadArg(ref str))
+                string str;
+                if (ReadArg(out str))
                 {
                     try
                     {
@@ -379,7 +379,7 @@ namespace TerminalEntry
                 return false;
             }
 
-            public bool ReadArg(ref string res)
+            public bool ReadArg(out string res)
             {
                 if (currentIndex < args.Length)
                 {
@@ -387,6 +387,7 @@ namespace TerminalEntry
                     currentIndex++;
                     return true;
                 }
+                res = null;
                 return false;
             }
 
@@ -394,7 +395,7 @@ namespace TerminalEntry
             {
                 for (int i = 0; i < ress.Length; i++)
                 {
-                    if (!ReadArg(ref ress[i]))
+                    if (!ReadArg(out ress[i]))
                     {
                         if (printError) Console.WriteLine("{0} expected {1} arguments", Name, ress.Length);
                         return false;
