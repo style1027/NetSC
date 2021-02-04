@@ -140,7 +140,13 @@ namespace Game
 			}
 			if (CommonLib.MType == 1)
 			{
-				if(ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))CommonLib.SendOpratePackage(CommonLib.Compress(CommonLib.SerializeComponentbody(tmp.ToArray())), CommonLib.PackageFlag.ComponentBody, false);
+				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))
+				{
+					foreach (var cb in tmp)
+                    {
+						CommonLib.SendOpratePackage(CommonLib.SerializeComponentBody(cb), CommonLib.PackageFlag.ComponentBody, false);
+					}
+				}
 			}
 		}
 

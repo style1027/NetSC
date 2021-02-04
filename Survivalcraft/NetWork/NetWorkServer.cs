@@ -180,6 +180,7 @@ namespace Game.NetWork
             try
             {
                 client.peer.Send(bp, CommonLib.GetDeliveryMethod(p.packageHeader.Flag));
+                Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.packageHeader.Flag}");
             }
             catch
             {
@@ -210,6 +211,7 @@ namespace Game.NetWork
                 try
                 {
                     peer.Send(bp, CommonLib.GetDeliveryMethod(p.packageHeader.Flag));
+                    Log.Debug($"sent to peer at {peer.EndPoint}: {p.packageHeader.Flag}");
                 }
                 catch
                 {

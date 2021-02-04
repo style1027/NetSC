@@ -147,6 +147,7 @@ namespace Game.NetWork
             {
                 _connected = false;
             }
+            SubsystemTerrain.UserChunks.Clear();
             if (CommonLib.ReadyToPlay) {
                 ProjectNet.QueQueList.Add(()=> {
                     _connected = false;

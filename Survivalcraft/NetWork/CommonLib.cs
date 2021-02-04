@@ -56,8 +56,6 @@ namespace Game.NetWork
                     return LiteNetLib.DeliveryMethod.Sequenced;
                 default:
                     return LiteNetLib.DeliveryMethod.ReliableOrdered;
-                //default:
-                //    return LiteNetLib.DeliveryMethod.ReliableOrdered;
             }
         }
 
@@ -773,6 +771,47 @@ namespace Game.NetWork
             }
             return memoryStream.ToArray();
         }
+        public static byte[] SerializeComponentBody(ComponentBody body)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            ComponentBirdModel componentBirdModel = body.Entity.FindComponent<ComponentBirdModel>();
+            binaryWriter.Write(body.CreatetureID);//4字节
+            WriteVector3(binaryWriter, body.Position);//12字节
+            WriteQuaternion(binaryWriter, body.Rotation);//16字节
+            WriteVector3(binaryWriter, body.Velocity);//12字节
+            binaryWriter.Write(componentBirdModel != null);
+            if (componentBirdModel != null)
+            {
+                binaryWriter.Write(componentBirdModel.FlyPhase);
+                binaryWriter.Write(componentBirdModel.HeadShakeOrder);
+                binaryWriter.Write(componentBirdModel.MovementAnimationPhase);
+            }
+            return memoryStream.ToArray();
+        }
+        public static void DeserializeComponentBody(byte[] data, SubsystemCreatureSpawn subsystemCreatureSpawn)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            int CreatureID = binaryReader.ReadInt32();
+            ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(CreatureID);
+            if (componentBody != null)
+            {
+                componentBody.netPosition.Value = ReadVector3(binaryReader);
+                componentBody.netRotation.Value = ReadQuaternion(binaryReader);
+                componentBody.Velocity = ReadVector3(binaryReader);
+                if (binaryReader.ReadBoolean())
+                {
+                    ComponentBirdModel componentBirdModel = componentBody.Entity.FindComponent<ComponentBirdModel>();
+                    if (componentBody != null)
+                    {
+                        componentBirdModel.netFlyPhase.Value = binaryReader.ReadSingle();
+                        componentBirdModel.HeadShakeOrder = binaryReader.ReadSingle();
+                        componentBirdModel.MovementAnimationPhase = binaryReader.ReadSingle();
+                    }
+                }
+            }
+        }
         public static byte[] SerializeComponentbody(ComponentBody[] Bodies)
         {
             MemoryStream memoryStream = new MemoryStream();
@@ -814,7 +853,7 @@ namespace Game.NetWork
                     if (binaryReader.ReadBoolean()) {
                         ComponentBirdModel componentBirdModel = componentBody.Entity.FindComponent<ComponentBirdModel>();
                         if (componentBody != null) {
-                            componentBirdModel.netFlyPhase=binaryReader.ReadSingle();
+                            componentBirdModel.netFlyPhase.Value = binaryReader.ReadSingle();
                             componentBirdModel.HeadShakeOrder = binaryReader.ReadSingle();
                             componentBirdModel.MovementAnimationPhase = binaryReader.ReadSingle();
                         }
@@ -835,7 +874,7 @@ namespace Game.NetWork
                     }
                 }
             }
-            foreach (var componentCreature in ProjectNet.subsystemCreatureSpawn.Creatures.Where((c) => c.Entity.FindComponent<ComponentPlayer>() == null))
+            foreach (var componentCreature in subsystemCreatureSpawn.Creatures.Where((c) => c.Entity.FindComponent<ComponentPlayer>() == null))
             {
                 if (!ServerCreatures.ContainsKey(componentCreature.ComponentBody.CreatetureID)) {
                     ComponentSpawn spawn = componentCreature.Entity.FindComponent<ComponentSpawn>();
