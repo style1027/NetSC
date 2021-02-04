@@ -221,6 +221,8 @@ namespace Game
 			bool flag = false;
 			if (playerInput.Interact.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 			{
+				if (CommonLib.MType > 0) CommonLib.SendOpratePackage(CommonLib.SerializePlayerUse(playerInput.Interact.Value), CommonLib.PackageFlag.PlayerUse);
+
 				if (!ComponentMiner.Use(playerInput.Interact.Value))
 				{
 					TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(playerInput.Interact.Value, RaycastMode.Interaction);
@@ -343,7 +345,8 @@ namespace Game
 					Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
 					Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
 					Pickable pickable = m_subsystemPickables.AddPickable(slotValue, num3, position, value2, null);
-					CommonLib.SendOpratePackage(CommonLib.SerializePickable(pickable.Id, slotValue, num, GameWidget.ActiveCamera.ViewPosition, value2, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
+					//客户端手动发送包
+					if(CommonLib.MType==2)CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, slotValue, num3, GameWidget.ActiveCamera.ViewPosition, value2, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
 				}
 			}
 			if (!playerInput.PickBlockType.HasValue || flag)
