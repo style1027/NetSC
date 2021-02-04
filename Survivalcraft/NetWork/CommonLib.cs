@@ -10,6 +10,8 @@ using System.Linq;
 using Engine.Graphics;
 using System.Globalization;
 
+using LiteNetLib;
+
 namespace Game.NetWork
 {
     public static class CommonLib
@@ -47,15 +49,18 @@ namespace Game.NetWork
             PlayerRestart
         }
 
-        public static LiteNetLib.DeliveryMethod GetDeliveryMethod(PackageFlag flag)
+        public static (byte, DeliveryMethod) GetDeliveryMethod(PackageFlag flag)
         {
             switch (flag)
             {
                 case PackageFlag.ComponentBody:
+                    return (1, DeliveryMethod.Sequenced);
                 case PackageFlag.PlayerInput:
-                    return LiteNetLib.DeliveryMethod.Sequenced;
+                    return (0, DeliveryMethod.Sequenced);
+                case PackageFlag.TerrainChunk:
+                    return (2, DeliveryMethod.ReliableUnordered);
                 default:
-                    return LiteNetLib.DeliveryMethod.ReliableOrdered;
+                    return (3, DeliveryMethod.ReliableOrdered);
             }
         }
 
