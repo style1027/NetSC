@@ -179,12 +179,15 @@ namespace Game.NetWork
                     }
                     else
                     {
+                        Log.Error("not connected to server");
                         DisconnectServer();
                     }
                 }
             }
-            catch
+            catch (Exception e)
             {
+                Log.Error(e.Message);
+                Log.Information(e.StackTrace);
                 DisconnectServer();
             }
         }
