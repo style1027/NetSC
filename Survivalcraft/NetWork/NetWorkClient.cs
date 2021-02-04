@@ -174,7 +174,8 @@ namespace Game.NetWork
                     bp = CommonLib.Serialize(p);
                     if (_server.peer != null)
                     {
-                        _server.peer.Send(bp, CommonLib.GetDeliveryMethod(p.packageHeader.Flag));
+                        (byte ch, DeliveryMethod m) = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                        _server.peer.Send(bp, ch, m);
                     }
                     else
                     {
