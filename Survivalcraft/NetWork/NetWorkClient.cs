@@ -147,10 +147,9 @@ namespace Game.NetWork
             {
                 _connected = false;
             }
+            SubsystemTerrain.UserChunks.Clear();
             if (CommonLib.ReadyToPlay) {
                 ProjectNet.QueQueList.Add(()=> {
-                    _connected = false;
-                    ProjectNet.readyToLoad = false;
                     ScreensManager.SwitchScreen("NetPlay");
                     DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
                     CommonLib.ReadyToPlay = false;
