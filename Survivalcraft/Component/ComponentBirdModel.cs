@@ -35,11 +35,7 @@ namespace Game
 
 		public float m_peckPhase;
 
-		public float netFlyPhase
-		{
-			get;
-			set;
-		}
+		public NetFloat netFlyPhase;
 
 
 		public float FlyPhase
@@ -112,7 +108,7 @@ namespace Game
 			if (m_hasWings)
 			{
 				if(CommonLib.MType<2)num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (FlyPhase + 0.75f));
-				else num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (netFlyPhase + 0.75f));
+				else num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (FlyPhase + 0.75f));
 				if (m_componentCreature.ComponentBody.StandingOnValue.HasValue)
 				{
 					num += 0.3f * MathUtils.Sin((float)Math.PI * 2f * base.MovementAnimationPhase);
@@ -181,6 +177,7 @@ namespace Game
 			m_walkAnimationSpeed = valuesDictionary.GetValue<float>("WalkAnimationSpeed");
 			m_peckAnimationSpeed = valuesDictionary.GetValue<float>("PeckAnimationSpeed");
 			m_walkBobHeight = valuesDictionary.GetValue<float>("WalkBobHeight");
+			netFlyPhase = new NetFloat(() => FlyPhase, (v) => FlyPhase = v);
 		}
 
 		public override void SetModel(Model model)

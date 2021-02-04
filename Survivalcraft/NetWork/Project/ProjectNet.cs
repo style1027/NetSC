@@ -371,7 +371,7 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.ComponentBody:
 					{
-						CommonLib.DeSerializeComponentbody(CommonLib.Decompress(p.Data), subsystemCreatureSpawn);
+						CommonLib.DeserializeComponentBody(p.Data, subsystemCreatureSpawn);
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerHit:

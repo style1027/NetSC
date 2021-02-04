@@ -74,7 +74,8 @@ namespace Game.NetWork
 
         public new void Update(float dt)
         {
-            if (Vector3.DistanceSquared(target, getter()) > 100f)
+            float dist = Vector3.DistanceSquared(target, getter());
+            if (dist > 100f || dist < 0.01f)
             {
                 target = getter();
             }
@@ -89,6 +90,27 @@ namespace Game.NetWork
     {
         public NetQuaternion(Func<Quaternion> getter, Action<Quaternion> setter) : base(Quaternion.Lerp, getter, setter)
         {
+        }
+    }
+
+    public class NetFloat : NetData<float>
+    {
+        public NetFloat(Func<float> getter, Action<float> setter) : base(MathUtils.Lerp, getter, setter)
+        {
+        }
+
+        public new void Update(float dt)
+        {
+            float val = getter();
+            float dist = target * target + val * val;
+            if (dist < 0.0001f)
+            {
+                target = val;
+            }
+            else
+            {
+                base.Update(dt);
+            }
         }
     }
 
