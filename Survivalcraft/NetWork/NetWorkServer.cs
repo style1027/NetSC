@@ -74,6 +74,7 @@ namespace Game.NetWork
 
         private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
         {
+            Log.Information($"{peer.EndPoint} disconnected");
             RemoveClient(peer.Tag as Client);
         }
 

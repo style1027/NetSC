@@ -53,9 +53,9 @@ namespace Game.NetWork
             {
                 case PackageFlag.ComponentBody:
                 case PackageFlag.PlayerInput:
-                    return LiteNetLib.DeliveryMethod.Unreliable;
+                    return LiteNetLib.DeliveryMethod.Sequenced;
                 default:
-                    return LiteNetLib.DeliveryMethod.ReliableUnordered;
+                    return LiteNetLib.DeliveryMethod.ReliableOrdered;
                 //default:
                 //    return LiteNetLib.DeliveryMethod.ReliableOrdered;
             }
