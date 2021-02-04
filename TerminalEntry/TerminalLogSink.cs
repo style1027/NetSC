@@ -270,10 +270,10 @@ namespace TerminalEntry
 						if (consoleIn.Length > 0)
                         {
 							consoleIn.Remove(consoleIn.Length - 1, 1);
+							Console.CursorLeft -= 1;
+							Console.Write(' ');
+							Console.CursorLeft -= 1;
 						}
-						Console.Write(c.KeyChar);
-						Console.Write(' ');
-						Console.Write(c.KeyChar);
 						break;
 					case ConsoleKey.LeftArrow:
 					case ConsoleKey.RightArrow:
