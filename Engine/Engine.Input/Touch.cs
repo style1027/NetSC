@@ -15,6 +15,10 @@ namespace Engine.Input
 
 		public static event Action<TouchLocation> TouchMoved;
 
+		public static Action NextBeforeFrame;
+
+		public static int SkipFrames { get; set; }
+
 		internal static void Initialize()
 		{
 		}
@@ -30,10 +34,20 @@ namespace Engine.Input
 
 		internal static void BeforeFrame()
 		{
+			if (NextBeforeFrame != null)
+            {
+				NextBeforeFrame();
+				NextBeforeFrame = null;
+            }
 		}
 
 		internal static void AfterFrame()
 		{
+			if (SkipFrames > 0)
+            {
+				SkipFrames -= 1;
+				return;
+            }
 			int num = 0;
 			while (num < m_touchLocations.Count)
 			{
@@ -83,12 +97,12 @@ namespace Engine.Input
 			return -1;
 		}
 
-		private static void ProcessTouchPressed(int id, Vector2 position)
+		public static void ProcessTouchPressed(int id, Vector2 position)
 		{
 			ProcessTouchMoved(id, position);
 		}
 
-		private static void ProcessTouchMoved(int id, Vector2 position)
+		public static void ProcessTouchMoved(int id, Vector2 position)
 		{
 			if (!Window.IsActive || Keyboard.IsKeyboardVisible)
 			{
@@ -131,7 +145,7 @@ namespace Engine.Input
 			}
 		}
 
-		private static void ProcessTouchReleased(int id, Vector2 position)
+		public static void ProcessTouchReleased(int id, Vector2 position)
 		{
 			if (!Window.IsActive || Keyboard.IsKeyboardVisible)
 			{

@@ -31,7 +31,7 @@ namespace Engine.Audio
 				}
 			}
 		}
-
+#if WindowsServer
 		internal static void Initialize()
 		{
 			string environmentVariable = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process);
@@ -41,7 +41,18 @@ namespace Engine.Audio
 			Environment.SetEnvironmentVariable("PATH", str + ";" + environmentVariable, EnvironmentVariableTarget.Process);
 			new AudioContext();
 		}
+#endif
+#if LinuxServer
+		internal static void Initialize()
+		{
+			string environmentVariable = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process);
+			string fullPath = Path.GetFullPath(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
+			string path = Environment.Is64BitProcess ? "x64" : "x86";
+			string str = Path.Combine(fullPath, "OpenAL", path);
+			Environment.SetEnvironmentVariable("PATH", str + ";" + environmentVariable, EnvironmentVariableTarget.Process);
+		}
 
+#endif
 		internal static void Dispose()
 		{
 		}

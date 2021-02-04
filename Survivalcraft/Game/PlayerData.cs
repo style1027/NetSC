@@ -505,7 +505,6 @@ namespace Game
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
 			InputDevice = valuesDictionary.GetValue("InputDevice", InputDevice);
 			offlinePlayerData.Health = valuesDictionary.GetValue<float>("Health");
-			Log.Debug("Load H:"+offlinePlayerData.Health);
 			offlinePlayerData.Sleep = valuesDictionary.GetValue<float>("Sleep");
 			offlinePlayerData.Stamina = valuesDictionary.GetValue<float>("Stamina");
 			offlinePlayerData.Wetness = valuesDictionary.GetValue<float>("Wetness");

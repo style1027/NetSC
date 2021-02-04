@@ -43,7 +43,7 @@ namespace Engine.Input
 		public static event Action<MouseButtonEvent> MouseDown;
 
 		public static event Action<MouseButtonEvent> MouseUp;
-
+#if WindowsServer
 		public static void SetMousePosition(int x, int y)
 		{
 			Point point = Window.m_gameWindow.PointToScreen(new Point(x, y));
@@ -56,11 +56,6 @@ namespace Engine.Input
 			Window.m_gameWindow.MouseUp += MouseUpHandler;
 			Window.m_gameWindow.MouseMove += MouseMoveHandler;
 		}
-
-		internal static void Dispose()
-		{
-		}
-
 		internal static void BeforeFrame()
 		{
 			if (Window.IsActive)
@@ -84,6 +79,30 @@ namespace Engine.Input
 				m_lastMouseWheelValue = null;
 			}
 		}
+
+#endif
+#if LinuxServer
+		public static void SetMousePosition(int x, int y)
+		{
+		}
+
+		internal static void Initialize()
+		{
+		}
+		internal static void BeforeFrame()
+		{
+			if (!Window.IsActive)
+			{
+				m_lastMousePosition = null;
+				m_lastMouseWheelValue = null;
+			}
+		}
+
+#endif
+		internal static void Dispose()
+		{
+		}
+
 
 		private static void MouseDownHandler(object sender, MouseButtonEventArgs e)
 		{
