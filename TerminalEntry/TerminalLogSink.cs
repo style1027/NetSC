@@ -15,6 +15,8 @@ namespace TerminalEntry
 		private Queue<Task> tasks = new Queue<Task>();
 
 		private Action<string> ProcessLine;
+		private DropOutList<string> history = new DropOutList<string>(20);
+		private bool isViewingHistory = false;
 
 		public abstract class Task
         {
@@ -189,7 +191,7 @@ namespace TerminalEntry
             }
         }
 
-		public void ClearIntputLine()
+		public void ClearInputLine()
         {
 			int left = Console.CursorLeft;
 			Console.CursorLeft = 0;
@@ -235,7 +237,7 @@ namespace TerminalEntry
 				if (!isInputHidden)
                 {
 					isInputHidden = true;
-					ClearIntputLine();
+					ClearInputLine();
 					tasks.Peek().Update();
 				}
 				else if (tasks.Peek().Done)
@@ -249,23 +251,77 @@ namespace TerminalEntry
 					tasks.Peek().Update();
                 }
 			}
-			if (Console.KeyAvailable)
+			if (!isInputHidden && Console.KeyAvailable)
 			{
 				ConsoleKeyInfo c = Console.ReadKey(true);
 				switch (c.Key)
                 {
 					case ConsoleKey.Enter:
 						Console.WriteLine();
+						isViewingHistory = false;
 						QueueEvent(() =>
 						{
 							ProcessLine?.Invoke(consoleIn.ToString());
+							history.Put(consoleIn.ToString());
 							consoleIn.Clear();
 						});
 						break;
 					case ConsoleKey.Backspace:
 						if (consoleIn.Length > 0)
+                        {
+							consoleIn.Remove(consoleIn.Length - 1, 1);
+						}
+						Console.Write(c.KeyChar);
+						Console.Write(' ');
+						Console.Write(c.KeyChar);
+						break;
+					case ConsoleKey.LeftArrow:
+					case ConsoleKey.RightArrow:
+						break;
+					case ConsoleKey.UpArrow:
+						if (!isViewingHistory)
+                        {
+							if (history.Current(out string res))
+                            {
+								ClearInputLine();
+								consoleIn.Clear();
+								consoleIn.Append(res);
+								RestoreInputLine();
+								isViewingHistory = true;
+                            }
+                        }
+						else
+                        {
+							if (history.Backward(out string res))
+							{
+								ClearInputLine();
+								consoleIn.Clear();
+								consoleIn.Append(res);
+								RestoreInputLine();
+							}
+						}
+						break;
+					case ConsoleKey.DownArrow:
+						if (!isViewingHistory)
 						{
-							QueueEvent(() => consoleIn.Remove(consoleIn.Length - 1, 1));
+							if (history.Current(out string res))
+							{
+								ClearInputLine();
+								consoleIn.Clear();
+								consoleIn.Append(res);
+								RestoreInputLine();
+								isViewingHistory = true;
+							}
+						}
+						else
+						{
+							if (history.Forward(out string res))
+							{
+								ClearInputLine();
+								consoleIn.Clear();
+								consoleIn.Append(res);
+								RestoreInputLine();
+							}
 						}
 						break;
 					default:
