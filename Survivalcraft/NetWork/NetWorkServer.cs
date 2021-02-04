@@ -179,7 +179,8 @@ namespace Game.NetWork
 
             try
             {
-                client.peer.Send(bp, CommonLib.GetDeliveryMethod(p.packageHeader.Flag));
+                (byte ch, DeliveryMethod m) = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                client.peer.Send(bp, ch, m);
                 Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.packageHeader.Flag}");
             }
             catch
@@ -210,7 +211,8 @@ namespace Game.NetWork
                 if (!sendToSelf && p.FromClientID == client.ID) continue;
                 try
                 {
-                    peer.Send(bp, CommonLib.GetDeliveryMethod(p.packageHeader.Flag));
+                    (byte ch, DeliveryMethod m) = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                    peer.Send(bp, ch, m);
                     Log.Debug($"sent to peer at {peer.EndPoint}: {p.packageHeader.Flag}");
                 }
                 catch
