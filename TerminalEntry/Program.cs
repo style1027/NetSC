@@ -40,7 +40,6 @@ namespace TerminalEntry
                 Log.AddLogSink(new GameLogSink());
                 term = new TerminalLogSink(ProcessLine, ProcessExit);
                 Log.AddLogSink(term);
-                ScreensManager.OnEnterScreen += OnEnterScreen;
                 Window.Frame -= Initialize;
             }
         }
