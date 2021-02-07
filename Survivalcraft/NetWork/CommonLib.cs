@@ -132,23 +132,22 @@ namespace Game.NetWork
         }
         public static byte[] Compress(Stream stream)
         {
+            stream.Position = 0L;
+            byte[] data = new byte[stream.Length];
+            stream.Read(data, 0, (int)stream.Length);
+            return Compress(data);
+        }
+        public static byte[] Compress(byte[] datas)
+        {
             using (MemoryStream outStream = new MemoryStream())
             {
                 using (GZipStream zipStream = new GZipStream(outStream, CompressionLevel.Optimal, true))
                 {
-                    stream.Position = 0L;
-                    byte[] data = new byte[stream.Length];
-                    stream.Read(data, 0, (int)stream.Length);
-                    zipStream.Write(data, 0, (int)stream.Length);
+                    zipStream.Write(datas, 0, datas.Length);
                     zipStream.Close(); //很重要，必须关闭，否则无法正确解压
                     return outStream.ToArray();
                 }
             }
-        }
-        public static byte[] Compress(byte[] datas)
-        {
-            MemoryStream memoryStream = new MemoryStream(datas);
-            return Compress(memoryStream);
         }
         public static byte[] Decompress(byte[] inputBytes)
         {
@@ -483,6 +482,9 @@ namespace Game.NetWork
                             Package package = new Package(PackageFlag.TerrainChunk);
                             package.SendGuid = false;
                             package.Data = Compress(SerializeTerrainChunk(terrainChunk, false));
+#if CHUNK_TIMER
+                            Log.Information($"compressed chunk size: {package.Data.Length}");
+#endif
                             PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p=>p.PlayerGUID==client.GUID).FirstOrDefault();
                             if (playerData != null) {
                                 //更新该区块
