@@ -15,6 +15,7 @@ namespace TerminalEntry
 		private Queue<Task> tasks = new Queue<Task>();
 
 		private Action<string> ProcessLine;
+		private Action OnInputClosed;
 		private DropOutList<string> history = new DropOutList<string>(20);
 		private bool isViewingHistory = false;
 
@@ -106,9 +107,11 @@ namespace TerminalEntry
 			set;
 		}
 
-		public TerminalLogSink(Action<string> line)
+		public TerminalLogSink(Action<string> line, Action onClose)
         {
 			ProcessLine = line;
+			OnInputClosed = onClose;
+			Console.CancelKeyPress += (sender, e) => onClose();
 			Window.Frame += ReadLineAsync;
         }
 

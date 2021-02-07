@@ -12,7 +12,7 @@ namespace TerminalEntry
 {
     class Program
     {
-        private static TerminalLogSink logsink;
+        private static TerminalLogSink term;
         private static List<Widget> interactives = new List<Widget>();
         private static int last_ls = -1;
 
@@ -22,6 +22,15 @@ namespace TerminalEntry
             Game.Program.Main();
         }
 
+        private static void ProcessExit()
+        {
+            if (ScreensManager.CurrentScreen != null)
+            {
+                ScreensManager.CurrentScreen.Leave();
+            }
+            Window.Close();
+        }
+
         private static void Initialize()
         {
             int frameNum = Time.FrameIndex;
@@ -29,21 +38,24 @@ namespace TerminalEntry
             {
                 Log.RemoveAllLogSinks();
                 Log.AddLogSink(new GameLogSink());
-                logsink = new TerminalLogSink(ProcessLine);
-                Log.AddLogSink(logsink);
-                ScreensManager.OnEnterScreen += OnEnterScreen;
+                term = new TerminalLogSink(ProcessLine, ProcessExit);
+                Log.AddLogSink(term);
                 Window.Frame -= Initialize;
             }
         }
 
         private static void OnEnterScreen()
         {
-            logsink.DropTask(last_ls);
-            last_ls = logsink.TriggerCmd("ls", 6);
+            term.DropTask(last_ls);
+            last_ls = term.TriggerCmd("ls", 6);
         }
 
         private static void ProcessLine(string line)
         {
+            if (int.TryParse(line, out int res))
+            {
+                line = $"click {line}";
+            }
             Command cmd = new Command(line);
             if (cmd.Name == null) return;
 
@@ -62,28 +74,9 @@ namespace TerminalEntry
                         else
                         {
                             var widget = interactives[first];
-                            logsink.QueueEvent(() => Click(widget));
-                            //if (SetButtonClicked(widget, true))
-                            //{
-                            //}
-                            //else if (widget is CheckboxWidget)
-                            //{
-                            //    var checkbox = widget as CheckboxWidget;
-                            //    checkbox.m_clickableWidget.IsClicked = true;
-                            //    checkbox.Update();
-                            //}
-                            //else if (cmd.ReadArg(out string s) && s.Length == 1 && SetListItemSelected(widget, s[0] - 'a'))
-                            //{
-                            //}
-                            //else
-                            //{
-                            //    Console.WriteLine("failed");
-                            //    return;
-                            //}
-
-                            //FindContainerInFocus().Update();
+                            term.QueueEvent(() => Click(widget));
                             Console.WriteLine("success");
-                            last_ls = logsink.TriggerCmd("ls", 6);
+                            last_ls = term.TriggerCmd("ls", 6);
                         }
                     }
                     break;
@@ -138,34 +131,8 @@ namespace TerminalEntry
                         ListInteractive(FindContainerInFocus().Children);
                     }
                     break;
-                //case "yes":
-                //    if (FindDialog(out d))
-                //    {
-                //        var alert = d as AlertDialog;
-                //        if (alert != null)
-                //        {
-                //            SetButtonClicked(alert.m_button1Widget, true);
-                //            alert.Update();
-                //            Console.WriteLine("success");
-                //        }
-                //        Console.WriteLine("failed");
-                //    }
-                //    break;
-                //case "no":
-                //    if (FindDialog(out d))
-                //    {
-                //        var alert = d as AlertDialog;
-                //        if (alert != null)
-                //        {
-                //            SetButtonClicked(alert.m_button2Widget, true);
-                //            alert.Update();
-                //            Console.WriteLine("success");
-                //        }
-                //        Console.WriteLine("failed");
-                //    }
-                //    break;
                 case "stop":
-                    Window.Close();
+                    ProcessExit();
                     break;
                 default:
                     Console.WriteLine("unknown command: " + cmd.Name);
@@ -178,24 +145,7 @@ namespace TerminalEntry
             var pos = widget.GlobalTransform.Translation.XY + widget.ActualSize / 2f;
             Touch.NextBeforeFrame = () => Touch.ProcessTouchPressed(0, pos);
             yield return null;
-            Touch.NextBeforeFrame = () => Touch.ProcessTouchPressed(0, pos);
-            yield return null;
             Touch.NextBeforeFrame = () => Touch.ProcessTouchReleased(0, pos);
-        }
-
-        private static bool SetListItemSelected(Widget widget, int num)
-        {
-            if (widget is ListPanelWidget)
-            {
-                var list = widget as ListPanelWidget;
-                if (num >= 0 && num < list.m_items.Count)
-                {
-                    FireEvent(list, "ItemClicked", list.Items[num]);
-                }
-                list.SelectedIndex = num;
-                return true;
-            }
-            return false;
         }
 
         private static ContainerWidget FindContainerInFocus()
@@ -209,23 +159,6 @@ namespace TerminalEntry
                 return ScreensManager.CurrentScreen;
             }
             return ScreensManager.RootWidget;
-        }
-
-        private static bool SetButtonClicked(Widget widget, bool clicked)
-        {
-            if (widget is BevelledButtonWidget)
-            {
-                var button = widget as BevelledButtonWidget;
-                button.m_clickableWidget.IsClicked = clicked;
-                return true;
-            }
-            else if (widget is BitmapButtonWidget)
-            {
-                var button = widget as BitmapButtonWidget;
-                button.m_clickableWidget.IsClicked = clicked;
-                return true;
-            }
-            return false;
         }
 
         private static void ListInteractive(WidgetsList children)
