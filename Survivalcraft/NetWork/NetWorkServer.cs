@@ -46,6 +46,7 @@ namespace Game.NetWork
                 netManager = new NetManager(listener);
                 netManager.MaxConnectAttempts = 6;
                 netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
+                netManager.EnableStatistics = true;
                 listener.ConnectionRequestEvent += ConnectionRequestEvent;
                 listener.NetworkReceiveEvent += NetworkReceiveEvent;
                 listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
