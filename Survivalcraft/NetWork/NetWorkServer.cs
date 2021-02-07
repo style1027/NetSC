@@ -83,11 +83,10 @@ namespace Game.NetWork
             try
             {
                 Package p = new Package();
-                byte[] buf = new byte[reader.AvailableBytes];
-                reader.GetBytes(buf, p.packageHeader.GetSize());
-                p.packageHeader.DeCode(buf);
-                reader.GetBytes(buf, p.packageHeader.PackageSize);
-                p.packageData.DeCode(buf);
+                byte[] data = new byte[p.packageHeader.GetSize()];
+                reader.GetBytes(data, p.packageHeader.GetSize());
+                p.packageHeader.DeCode(data);
+                p.packageData.DeCode(reader.GetRemainingBytes());
                 Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
                 reader.Recycle();
                 Client c = (Client)peer.Tag;
@@ -96,8 +95,9 @@ namespace Game.NetWork
                     c._packages.Enqueue(p);
                 }
             }
-            catch
+            catch (Exception e)
             {
+                Log.Error(e);
                 RemoveClient((Client) peer.Tag);
             }
         }
@@ -179,8 +179,8 @@ namespace Game.NetWork
 
             try
             {
-                (byte ch, DeliveryMethod m) = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
-                client.peer.Send(bp, ch, m);
+                DeliveryMethod m = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                client.peer.Send(bp, m);
                 Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.packageHeader.Flag}");
             }
             catch
@@ -211,8 +211,8 @@ namespace Game.NetWork
                 if (!sendToSelf && p.FromClientID == client.ID) continue;
                 try
                 {
-                    (byte ch, DeliveryMethod m) = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
-                    peer.Send(bp, ch, m);
+                    DeliveryMethod m = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                    peer.Send(bp, m);
                     Log.Debug($"sent to peer at {peer.EndPoint}: {p.packageHeader.Flag}");
                 }
                 catch

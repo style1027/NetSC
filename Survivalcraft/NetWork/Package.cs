@@ -24,25 +24,24 @@ namespace Game.NetWork
     }
     public class PackageHeader {//数据包头部
         public CommonLib.PackageFlag Flag;//标识
-        public int PackageSize = 0;//数据包的大小
+        private int size = 0;
         public void Serialize(ref BinaryWriter binaryWriter,out long sizepos)
         {
             binaryWriter.Write((byte)Flag);
             sizepos = binaryWriter.BaseStream.Position;
-            binaryWriter.Write(PackageSize);//数据包大小
         }
         public int GetSize() {
+            if (size != 0) return size;
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write((byte)Flag);
-            binaryWriter.Write(PackageSize);
-            return (int)memoryStream.Length;
+            size = (int)memoryStream.Length;
+            return size;
         }
         public void DeCode(byte[] bp) {
             MemoryStream memoryStream = new MemoryStream(bp);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             Flag = (CommonLib.PackageFlag)binaryReader.ReadByte();
-            PackageSize = binaryReader.ReadInt32();
         }
     }
     public class PackageData//数据包内容

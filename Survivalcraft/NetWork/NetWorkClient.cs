@@ -99,11 +99,10 @@ namespace Game.NetWork
             try
             {
                 Package p = new Package();
-                byte[] data = new byte[reader.AvailableBytes];
+                byte[] data = new byte[p.packageHeader.GetSize()];
                 reader.GetBytes(data, p.packageHeader.GetSize());
                 p.packageHeader.DeCode(data);
-                reader.GetBytes(data, p.packageHeader.PackageSize);
-                p.packageData.DeCode(data);
+                p.packageData.DeCode(reader.GetRemainingBytes());
                 Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
                 reader.Recycle();
                 lock (_server._packages)
@@ -111,8 +110,9 @@ namespace Game.NetWork
                     _server._packages.Enqueue(p);
                 }
             }
-            catch
+            catch (Exception e)
             {
+                Log.Error(e);
                 DisconnectServer();
                 if (CommonLib.ReadyToPlay)
                 {
@@ -172,8 +172,8 @@ namespace Game.NetWork
                     bp = CommonLib.Serialize(p);
                     if (_server.peer != null)
                     {
-                        (byte ch, DeliveryMethod m) = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
-                        _server.peer.Send(bp, ch, m);
+                        DeliveryMethod m = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                        _server.peer.Send(bp, m);
                     }
                     else
                     {

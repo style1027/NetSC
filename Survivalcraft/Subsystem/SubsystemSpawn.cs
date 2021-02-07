@@ -291,9 +291,9 @@ namespace Game
 
 		public Entity SpawnEntity(SpawnEntityData data)
 		{
+			if (CommonLib.MType == 2) return null;
 			try
 			{
-
 				Entity entity = DatabaseManager.CreateEntity(base.Project, data.TemplateName, throwIfNotFound: true);
 				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
 				componentBody.Position = data.Position;

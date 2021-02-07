@@ -39,7 +39,7 @@ namespace Game.NetWork
             Battery, Piston
         }
 
-        public enum PackageFlag
+        public enum PackageFlag : byte
         {
             Hello, GetPlayer, PlayerInput, PlayerDig, Place, InventoryAdd, InventoryRemove, ProcessSlotItems,
             Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
@@ -49,18 +49,18 @@ namespace Game.NetWork
             PlayerRestart
         }
 
-        public static (byte, DeliveryMethod) GetDeliveryMethod(PackageFlag flag)
+        public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
         {
             switch (flag)
             {
                 case PackageFlag.ComponentBody:
-                    return (1, DeliveryMethod.Sequenced);
+                    return DeliveryMethod.Unreliable;
                 case PackageFlag.PlayerInput:
-                    return (0, DeliveryMethod.Sequenced);
+                    return DeliveryMethod.Unreliable;
                 case PackageFlag.TerrainChunk:
-                    return (2, DeliveryMethod.ReliableUnordered);
+                    return DeliveryMethod.ReliableUnordered;
                 default:
-                    return (3, DeliveryMethod.ReliableOrdered);
+                    return DeliveryMethod.ReliableOrdered;
             }
         }
 
@@ -106,10 +106,8 @@ namespace Game.NetWork
                 }
             }
             else package.Guid = null;
-            package.packageHeader.Serialize(ref binaryWriter, out long SizePos);
-            package.packageData.Serialize(ref binaryWriter, out long Size);
-            binaryWriter.Seek((int)SizePos, SeekOrigin.Begin);
-            binaryWriter.Write((int)Size);
+            package.packageHeader.Serialize(ref binaryWriter, out _);
+            package.packageData.Serialize(ref binaryWriter, out _);
             return memoryStream.ToArray();
         }
         public static string GetNowProject(Project project)
@@ -136,7 +134,7 @@ namespace Game.NetWork
         {
             using (MemoryStream outStream = new MemoryStream())
             {
-                using (GZipStream zipStream = new GZipStream(outStream, CompressionLevel.Fastest, true))
+                using (GZipStream zipStream = new GZipStream(outStream, CompressionLevel.Optimal, true))
                 {
                     stream.Position = 0L;
                     byte[] data = new byte[stream.Length];
@@ -305,17 +303,21 @@ namespace Game.NetWork
         }
         public static byte[] SerializePlayerInput(ComponentPlayer player)
         {
+            int flags = 0;
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+
+            flags |= MType == 1 ? (1 << 0) : 0;
+            flags |= player.ComponentBody.ParentBody != null ? (1 << 1) : 0;
+            flags |= player.ComponentLocomotion.WalkOrder.HasValue ? (1 << 2) : 0;
+            flags |= player.ComponentLocomotion.IsCreativeFlyEnabled ? (1 << 3) : 0;
+            binaryWriter.Write((byte)flags);
             //数据包头固定37字节
             if (MType == 1)
             {
-                binaryWriter.Write(true);
                 binaryWriter.Write(ProjectNet.subsystemTimeOfDay.TimeOfDayOffset);
             }
-            else binaryWriter.Write(false);
             binaryWriter.Write(player.ComponentBody.CreatetureID);
-            binaryWriter.Write(player.ComponentBody.ParentBody != null);
             if (player.ComponentBody.ParentBody != null)
             {
                 WriteVector3(binaryWriter, player.ComponentBody.ParentBody.Position);
@@ -331,7 +333,7 @@ namespace Game.NetWork
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookAngles);//8字节
             WriteVector2(binaryWriter, player.ComponentLocomotion.LookOrder);//8字节
 
-            binaryWriter.Write(player.ComponentLocomotion.WalkOrder.HasValue);//1字节
+            //binaryWriter.Write(player.ComponentLocomotion.WalkOrder.HasValue);//1字节
             if (player.ComponentLocomotion.WalkOrder.HasValue)
                 WriteVector2(binaryWriter, player.ComponentLocomotion.WalkOrder.Value);//8字节
             binaryWriter.Write(player.ComponentLocomotion.WalkSpeed);//4字节
@@ -352,14 +354,15 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            if (binaryReader.ReadBoolean())
+            byte flags = binaryReader.ReadByte();
+            if ((flags & 1) != 0)
             {
                 subsystemTimeOfDay.TimeOfDayOffset = binaryReader.ReadDouble();
             }
             int CreatureID = binaryReader.ReadInt32();
             ComponentPlayer player = ProjectNet.subsystemPlayers.ComponentPlayers.Where(p => p.ComponentBody.CreatetureID == CreatureID).FirstOrDefault();
             if (player == null) return;//防止主机死亡报错
-            if (binaryReader.ReadBoolean() && player.ComponentBody.ParentBody != null)
+            if ((flags & 2) != 0 && player.ComponentBody.ParentBody != null)
             {//骑乘状态
                 player.ComponentBody.ParentBody.netPosition.Value = ReadVector3(binaryReader);
                 player.ComponentBody.ParentBody.netRotation.Value = ReadQuaternion(binaryReader);
@@ -370,16 +373,13 @@ namespace Game.NetWork
                 player.ComponentBody.netPosition.Value = ReadVector3(binaryReader);
                 player.ComponentBody.netRotation.Value = ReadQuaternion(binaryReader);
                 player.ComponentBody.Velocity = ReadVector3(binaryReader);
-
             }
-
 
             player.ComponentLocomotion.LookAngles = ReadVector2(binaryReader);
             player.ComponentLocomotion.LookOrder = ReadVector2(binaryReader);
 
-            bool flag = false;
-            flag = binaryReader.ReadBoolean();
-            if (flag) player.ComponentLocomotion.WalkOrder = ReadVector2(binaryReader);
+            if ((flags & 4) != 0) player.ComponentLocomotion.WalkOrder = ReadVector2(binaryReader);
+            player.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 8) != 0;
             player.ComponentLocomotion.WalkSpeed = binaryReader.ReadSingle();
 
             player.ComponentLocomotion.TurnOrder = ReadVector2(binaryReader);

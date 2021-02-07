@@ -140,7 +140,7 @@ namespace Game
 			}
 			if (CommonLib.MType == 1)
 			{
-				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))
+				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.1, 0))
 				{
 					foreach (var cb in tmp)
                     {

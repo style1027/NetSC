@@ -44,7 +44,7 @@ namespace Game.NetWork
 
 		public static List<IInventory> inventories = new List<IInventory>();
 
-		public static string Server_Version = "107udp1";
+		public static string Server_Version = "107udp3";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -530,7 +530,7 @@ namespace Game.NetWork
 		}
 
 #if CHUNK_TIMER
-		Stopwatch chunkStopwatch = new Stopwatch();
+		static Stopwatch chunkStopwatch = new Stopwatch();
 #endif
 
 		public static void DealClientPackage(Package p, Client con)
