@@ -18,6 +18,7 @@ namespace TerminalEntry
 
         static void Main(string[] args)
         {
+            ScreensManager.OnEnterScreen += OnEnterScreen;
             Window.Frame += Initialize;
             Game.Program.Main();
         }
