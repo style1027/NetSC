@@ -61,6 +61,8 @@ namespace Game
 		public static Action Initialize1;
 		public static Action Initialized;
 
+		public static event Action OnEnterScreen;
+
 		public static T FindScreen<T>(string name) where T : Screen
 		{
 			m_screens.TryGetValue(name, out Screen value);
@@ -105,6 +107,7 @@ namespace Game
 			UpdateAnimation();
 			if (CurrentScreen != null)
 			{
+				OnEnterScreen?.Invoke();
 				Log.Verbose($"Entered screen \"{GetScreenName(CurrentScreen)}\"");
 				AnalyticsManager.LogEvent($"[{GetScreenName(CurrentScreen)}] Entered screen", new AnalyticsParameter("Time", DateTime.Now.ToString("HH:mm:ss.fff")));
 			}
