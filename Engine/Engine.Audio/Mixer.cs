@@ -41,8 +41,7 @@ namespace Engine.Audio
 			Environment.SetEnvironmentVariable("PATH", str + ";" + environmentVariable, EnvironmentVariableTarget.Process);
 			new AudioContext();
 		}
-#endif
-#if LinuxServer
+#elif LinuxServer
 		internal static void Initialize()
 		{
 			string environmentVariable = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process);

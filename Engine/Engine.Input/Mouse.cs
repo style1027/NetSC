@@ -80,8 +80,7 @@ namespace Engine.Input
 			}
 		}
 
-#endif
-#if LinuxServer
+#elif LinuxServer
 		public static void SetMousePosition(int x, int y)
 		{
 		}
