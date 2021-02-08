@@ -788,6 +788,11 @@ namespace Game.NetWork
 						CommonLib.DeSerializeDispenserModeChange(p.Data);
 						break;
 					}
+				case CommonLib.PackageFlag.RequestPickableRemove:
+                    {
+						CommonLib.DeserializeRequestPickableRemove(p.Data, subsystemPickables);
+						break;
+                    }
 				default: break;
 			}
 

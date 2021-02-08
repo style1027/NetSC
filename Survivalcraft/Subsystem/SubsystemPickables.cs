@@ -58,13 +58,28 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
+		private ushort nextId = 0;
+
 		public event Action<Pickable> PickableAdded;
 		public event Action<Pickable> PickableRemoved;
-		public Pickable AddNetPickable(int? id,int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix,double CreationTime) {
+		public Pickable AddNetPickable(ushort? id,int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, double CreationTime) {
 			Pickable pickable = new Pickable();
 			pickable.Value = value;
 			pickable.Count = count;
-			if (id.HasValue) { pickable.Id = id.Value; }
+			if (id.HasValue)
+			{
+				foreach (var pick in m_pickables.Where(p => p.Id == id.Value))
+                {
+					Log.Debug($"pickable collusion: {id.Value}");
+					pick.ToRemove = true;
+                }
+				pickable.Id = id.Value;
+			}
+			else
+			{
+				pickable.Id = nextId;
+				nextId++;
+            }
 			pickable.Position = position;
 			pickable.StuckMatrix = stuckMatrix;
 			pickable.CreationTime = CreationTime;
@@ -85,6 +100,19 @@ namespace Game
 			PickableAdded?.Invoke(pickable);
 			return pickable;
 		}
+
+		public void RequestPickableRemove(ushort id)
+        {
+			var pick = m_pickables.Where(p => p.Id == id).FirstOrDefault();
+			if (pick != null)
+            {
+				CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pick.Id, pick.Value, pick.Count, pick.Position, pick.Velocity, pick.CreationTime), CommonLib.PackageFlag.Pickable);
+            }
+			else
+            {
+				m_pickablesToRemove.Add(new Pickable { Id = id });
+            }
+        }
 
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
@@ -169,7 +197,8 @@ namespace Game
 					double num5 = totalElapsedGameTime - pickable.CreationTime;
 					if (num5 > (double)num4)
 					{
-						pickable.ToRemove = true;
+						if (CommonLib.MType < 2)
+							pickable.ToRemove = true;
 					}
 					else
 					{
@@ -193,19 +222,31 @@ namespace Game
 										{
 											if (num6 < 1f)
 											{
-												if (flag)
-												{
-													tmpPlayer.ComponentLevel.AddExperience(pickable.Count, playSound: true);
-													pickable.ToRemove = true;
+												if (CommonLib.MType < 2)
+                                                {
+													if (flag)
+													{
+														// FIXME: 同步经验值获取
+														tmpPlayer.ComponentLevel.AddExperience(pickable.Count, playSound: true);
+														pickable.ToRemove = true;
+													}
+													else
+													{
+														// FIXME: 同步获取物品
+														pickable.Count = ComponentInventoryBase.AcquireItems(inventory, pickable.Value, pickable.Count);
+														if (pickable.Count == 0)
+														{
+															pickable.ToRemove = true;
+															m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
+														}
+													}
 												}
 												else
 												{
-													pickable.Count = ComponentInventoryBase.AcquireItems(inventory, pickable.Value, pickable.Count);
-													if (pickable.Count == 0)
-													{
-														pickable.ToRemove = true;
-														m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
-													}
+													if (m_subsystemTime.PeriodicGameTimeEvent(1.0f, dt))
+                                                    {
+														CommonLib.SendOpratePackage(CommonLib.SerializeRequestPickableRemove(pickable), CommonLib.PackageFlag.RequestPickableRemove);
+                                                    }
 												}
 											}
 											else if (!pickable.StuckMatrix.HasValue)
@@ -280,7 +321,8 @@ namespace Game
 											}
 											else
 											{
-												pickable.ToRemove = true;
+												if (CommonLib.MType < 2)
+													pickable.ToRemove = true;
 											}
 										}
 										else
@@ -368,18 +410,18 @@ namespace Game
 					}
 				}
 			}
+			foreach (Pickable item in m_pickablesToRemove)
+			{
+				m_pickables.Remove(item);
+				if (this.PickableRemoved != null)
+				{
+					this.PickableRemoved(item);
+				}
+			}
 			if (CommonLib.MType < 2)
 			{
-				foreach (Pickable item in m_pickablesToRemove)
-				{
-
-					m_pickables.Remove(item);
-					if (this.PickableRemoved != null)
-					{
-						this.PickableRemoved(item);
-					}
-				}
-				if(m_pickablesToRemove.Count>0)CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(m_pickablesToRemove), CommonLib.PackageFlag.PickableRemove);
+				if (m_pickablesToRemove.Count > 0)
+					CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(m_pickablesToRemove), CommonLib.PackageFlag.PickableRemove);
 				m_pickablesToRemove.Clear();
 			}
 
@@ -388,18 +430,20 @@ namespace Game
 		{
 			NetUpdate(dt);
 		}
-		public void RemoveNetPickables(int Id) {
-
-			Pickable pickable = m_pickablesToRemove.Where(p => p.Id == Id).FirstOrDefault();
-			Pickable pickable2 = m_pickables.Where(p => p.Id == Id).FirstOrDefault();
-			if (pickable != null) {
-				m_pickablesToRemove.Remove(pickable);
-				PickableRemoved?.Invoke(pickable);
-			}
-			if (pickable2 != null) {
-				m_pickables.Remove(pickable2);
-				PickableRemoved?.Invoke(pickable2);
-			}
+		public void RemoveNetPickable(int Id) {
+			//Pickable pickable = m_pickablesToRemove.Where(p => p.Id == Id).FirstOrDefault();
+			//Pickable pickable2 = m_pickables.Where(p => p.Id == Id).FirstOrDefault();
+			//if (pickable != null) {
+			//	m_pickablesToRemove.Remove(pickable);
+			//	PickableRemoved?.Invoke(pickable);
+			//}
+			//if (pickable2 != null) {
+			//	m_pickables.Remove(pickable2);
+			//	PickableRemoved?.Invoke(pickable2);
+			//}
+			Pickable pick = m_pickables.Where(p => p.Id == Id).FirstOrDefault();
+			if (pick != null)
+				pick.ToRemove = true;
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
@@ -415,20 +459,27 @@ namespace Game
 			m_subsystemBlockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
 			m_subsystemFireBlockBehavior = base.Project.FindSubsystem<SubsystemFireBlockBehavior>(throwOnError: true);
 			m_subsystemFluidBlockBehavior = base.Project.FindSubsystem<SubsystemFluidBlockBehavior>(throwOnError: true);
+			nextId = valuesDictionary.GetValue("NextID", (ushort)0);
 			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Pickables").Values.Where((object v) => v is ValuesDictionary))
 			{
-				Pickable pickable = new Pickable();
-				pickable.Value = item.GetValue<int>("Value");
-				pickable.Id = item.GetValue<int>("Id");
-				pickable.Count = item.GetValue<int>("Count");
-				pickable.Position = item.GetValue<Vector3>("Position");
-				pickable.Velocity = item.GetValue<Vector3>("Velocity");
-				pickable.CreationTime = item.GetValue("CreationTime", 0.0);
-				if (item.ContainsKey("StuckMatrix"))
-				{
-					pickable.StuckMatrix = item.GetValue<Matrix>("StuckMatrix");
+				try
+                {
+					Pickable pickable = new Pickable();
+					pickable.Value = item.GetValue<int>("Value");
+					pickable.Id = item.GetValue<ushort>("Id");
+					pickable.Count = item.GetValue<int>("Count");
+					pickable.Position = item.GetValue<Vector3>("Position");
+					pickable.Velocity = item.GetValue<Vector3>("Velocity");
+					pickable.CreationTime = item.GetValue("CreationTime", 0.0);
+					if (item.ContainsKey("StuckMatrix"))
+					{
+						pickable.StuckMatrix = item.GetValue<Matrix>("StuckMatrix");
+					}
+					m_pickables.Add(pickable);
 				}
-				m_pickables.Add(pickable);
+				catch
+                {
+                }
 			}
 		}
 
@@ -437,6 +488,7 @@ namespace Game
 			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Pickables", valuesDictionary2);
 			int num = 0;
+			valuesDictionary.SetValue("NextID", nextId);
 			foreach (Pickable pickable in m_pickables)
 			{
 				ValuesDictionary valuesDictionary3 = new ValuesDictionary();

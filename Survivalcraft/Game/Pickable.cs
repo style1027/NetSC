@@ -10,10 +10,7 @@ namespace Game
 
 		public Matrix? StuckMatrix;
 
-		public int Id = 0;
+		public ushort Id = 0;
 		public bool SplashGenerated = true;
-		public Pickable() {
-			Id = new Game.Random().Int(0,int.MaxValue);
-		}
 	}
 }

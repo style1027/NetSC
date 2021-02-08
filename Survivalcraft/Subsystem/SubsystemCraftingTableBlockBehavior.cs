@@ -49,6 +49,7 @@ namespace Game
 		}
         public override void Load(ValuesDictionary valuesDictionary)
         {
+			base.Load(valuesDictionary);
 			m_subsystemBlockEntities = Project.FindSubsystem<SubsystemBlockEntities>();
         }
     }

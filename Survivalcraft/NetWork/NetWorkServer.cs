@@ -88,7 +88,9 @@ namespace Game.NetWork
                 reader.GetBytes(data, p.packageHeader.GetSize());
                 p.packageHeader.DeCode(data);
                 p.packageData.DeCode(reader.GetRemainingBytes());
+#if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
+#endif
                 reader.Recycle();
                 Client c = (Client)peer.Tag;
                 lock (c._packages)
@@ -182,7 +184,9 @@ namespace Game.NetWork
             {
                 DeliveryMethod m = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
                 client.peer.Send(bp, m);
+#if LOG_MSG
                 Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.packageHeader.Flag}");
+#endif
             }
             catch
             {

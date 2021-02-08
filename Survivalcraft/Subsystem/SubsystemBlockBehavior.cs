@@ -15,7 +15,7 @@ namespace Game
 		public SubsystemTerrain SubsystemTerrain
 		{
 			get;
-			set;
+			private set;
 		}
 
 		public virtual void OnChunkInitialized(TerrainChunk chunk)

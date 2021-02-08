@@ -55,6 +55,7 @@ namespace Game.NetWork
 
                     if (_connected && useFramUpdate)
                     {
+                        Window.Deactivated += DisconnectServer;
                         Window.Frame += Update;
                     }
                 }
@@ -104,7 +105,9 @@ namespace Game.NetWork
                 reader.GetBytes(data, p.packageHeader.GetSize());
                 p.packageHeader.DeCode(data);
                 p.packageData.DeCode(reader.GetRemainingBytes());
+#if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
+#endif
                 reader.Recycle();
                 lock (_server._packages)
                 {
@@ -154,6 +157,7 @@ namespace Game.NetWork
                     ScreensManager.SwitchScreen("NetPlay");
                     DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
                     CommonLib.ReadyToPlay = false;
+                    Window.Deactivated -= DisconnectServer;
                     Window.Frame -= Update;
                     return true;
                 });

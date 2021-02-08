@@ -134,7 +134,7 @@ namespace Game
 		{
 			//客户端不接受处理
 			//只接受服务器返回来的Injure行为
-			if (!(amount > 0f) || (!ignoreInvulnerability && IsInvulnerable)||CommonLib.MType==2)
+			if (!(amount > 0f) || (!ignoreInvulnerability && IsInvulnerable) || CommonLib.MType == 2)
 			{
 				return;
 			}
@@ -142,7 +142,7 @@ namespace Game
 			int fromID =(attacker == null ? 0 : attacker.ComponentBody.CreatetureID);
 			if (CommonLib.MType < 2) {
 				NetInjure(amount, attacker, cause);
-				CommonLib.SendOpratePackage(CommonLib.SerializeInjure(attacker != null,fromID, cid, amount, cause, Health <= 0f), CommonLib.PackageFlag.Injure);
+				CommonLib.SendOpratePackage(CommonLib.SerializeInjure(attacker != null,fromID, cid, amount, cause, Health <= 0.0001f), CommonLib.PackageFlag.Injure);
 			}
 		}
 		public void NetInjure(float amount, ComponentCreature attacker, string cause,bool dead=false)
@@ -158,7 +158,7 @@ namespace Game
 					m_componentCreature.PlayerStats.TotalHealthLost += MathUtils.Min(amount, Health);
 				}
 				Health = MathUtils.Max(Health - amount, 0f);
-				if (dead) Health = -1f;
+				if (dead) Health = 0f;
 				if (Health <= 0f)
 				{
 					CauseOfDeath = cause;
@@ -304,7 +304,7 @@ namespace Game
 				{
 					num7 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if(CommonLib.MType < 2)Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, "5"));
+				if(CommonLib.MType < 2) Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, "5"));
 			}
 			if (num5 && CanStrand && m_componentCreature.ComponentBody.ImmersionFactor < 0.25f && (m_componentCreature.ComponentBody.StandingOnValue != 0 || m_componentCreature.ComponentBody.StandingOnBody != null))
 			{
