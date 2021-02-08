@@ -46,7 +46,7 @@ namespace Game.NetWork
             SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo, PlayerQuit, Injure,
             EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData, Sleep, AttackBody, SetOnFire, GetBlockTexture, SignData, SetOwnChunk,
             FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, AcquireItems, DispenserModeChange, PlayerInteract,
-            PlayerRestart, RequestPickableRemove
+            PlayerRestart, RequestPickableRemove, DragDrop
         }
 
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
@@ -401,21 +401,6 @@ namespace Game.NetWork
             player.ComponentVitalStats.Sleep = binaryReader.ReadSingle();
             player.ComponentVitalStats.Wetness = binaryReader.ReadSingle();
             player.ComponentVitalStats.Food = binaryReader.ReadSingle();
-
-            // 丢东西
-            if ((flags & 16) != 0)
-            {
-                //电脑按Q键扔出 不会导致重复发送
-                IInventory inventory = player.ComponentMiner.Inventory;
-                int slotValue = inventory.GetSlotValue(inventory.ActiveSlotIndex);
-                int num3 = inventory.RemoveSlotItems(inventory.ActiveSlotIndex, inventory.GetSlotCount(inventory.ActiveSlotIndex));
-                if (slotValue != 0 && num3 != 0)
-                {
-                    Vector3 position = player.ComponentBody.Position + new Vector3(0f, player.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * player.ComponentBody.Matrix.Forward;
-                    Vector3 value2 = 8f * Matrix.CreateFromQuaternion(player.ComponentCreatureModel.EyeRotation).Forward;
-                    player.Project.FindSubsystem<SubsystemPickables>().AddPickable(slotValue, num3, position, value2, null);
-                }
-            }
         }
         public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)
         {
@@ -510,7 +495,7 @@ namespace Game.NetWork
                                 //更新该区块
                                 ProjectNet.subsystemTerrain.TerrainUpdater.SetUpdateLocation(playerData.PlayerIndex,playerData.GameWidget.ActiveCamera.ViewPosition.XZ,ProjectNet.subsystemSky.VisibilityRange, 64f);
                             }
-                            NetWorkServer.SendPackage(package, client, false);
+                            NetWorkServer.SendPackage(package, client);
 #if CHUNK_TIMER
                             chunkStopwatch.Stop();
                             Log.Information($"Serialize chunk {chunkStopwatch.ElapsedMilliseconds} ms");
@@ -548,6 +533,37 @@ namespace Game.NetWork
             catch
             {
                 return "";
+            }
+        }
+        public static byte[] SerializeDragDrop(int inventoryId, int slotIndex, int count, Vector3 position, Vector3 velocity)
+        {
+            MemoryStream memoryStream = new MemoryStream();
+            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            binaryWriter.Write(inventoryId);//4
+            binaryWriter.Write(slotIndex);//8
+            binaryWriter.Write(count);//12
+            WriteVector3(binaryWriter, position);//24
+            WriteVector3(binaryWriter, velocity);//36
+            return memoryStream.ToArray();
+        }
+        public static void DeserializeDragDrop(byte[] data)
+        {
+            MemoryStream memoryStream = new MemoryStream(data);
+            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            int invId = binaryReader.ReadInt32();
+            int slotIndex = binaryReader.ReadInt32();
+            int count = binaryReader.ReadInt32();
+            var position = ReadVector3(binaryReader);
+            var velocity = ReadVector3(binaryReader);
+            var inventory = ProjectNet.inventories.Where(i => i.InventoryId == invId).FirstOrDefault();
+            if (inventory != null)
+            {
+                int slotValue = inventory.GetSlotValue(slotIndex);
+                int num = inventory.RemoveSlotItems(slotIndex, count);
+                if (num > 0)
+                {
+                    ProjectNet.subsystemPickables.AddPickable(slotValue, num, position, velocity, null);
+                }
             }
         }
         public static byte[] SerializeDig(ComponentPlayer player, TerrainRaycastResult terrainRaycastResult, bool finished = false)
@@ -603,13 +619,13 @@ namespace Game.NetWork
             }
         }
         //发生操作数据包
-        public static void SendOpratePackage(byte[] data, PackageFlag flag, bool SendGuid = true)
+        public static void SendOpratePackage(byte[] data, PackageFlag flag, bool SendGuid = true, DeliveryMethod? method = null)
         {
             Package package = new Package(flag);
             package.Data = data;
             package.SendGuid = SendGuid;
-            if (NetWorkClient._connected) NetWorkClient.SendPackage(package);
-            else if (NetWorkServer.isServer) NetWorkServer.SendPackage(package);
+            if (NetWorkClient._connected) NetWorkClient.SendPackage(package, method);
+            else if (NetWorkServer.isServer) NetWorkServer.SendPackage(package, false, false, method);
 
         }
         public static byte[] SerializeInventoryAdd(int ID, int slotIndex, int value, int count)

@@ -166,7 +166,7 @@ namespace Game.NetWork
 
         //发送自己的当前的状态包给服务端
         //每一帧发送一次心跳包
-        public void SendPackage(Package p,bool SendGuid=true)
+        public void SendPackage(Package p, DeliveryMethod? method = null)
         {
             //Log.Debug($"sending message to server {p.packageHeader.Flag}");
             try
@@ -177,7 +177,7 @@ namespace Game.NetWork
                     bp = CommonLib.Serialize(p);
                     if (_server.peer != null)
                     {
-                        DeliveryMethod m = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                        DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
                         _server.peer.Send(bp, m);
                     }
                     else

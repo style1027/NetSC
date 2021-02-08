@@ -77,16 +77,26 @@ namespace Game
 				ComponentPlayer componentPlayer = GameWidget.PlayerData.ComponentPlayer;
 				int slotValue = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
 				int count = (componentPlayer != null && componentPlayer.ComponentInput.SplitSourceInventory == inventoryDragData.Inventory && componentPlayer.ComponentInput.SplitSourceSlotIndex == inventoryDragData.SlotIndex) ? 1 : ((inventoryDragData.DragMode != DragMode.SingleItem) ? inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex) : MathUtils.Min(inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex), 1));
-				int num = inventoryDragData.Inventory.RemoveSlotItems(inventoryDragData.SlotIndex, count);
-				if (num > 0)
-				{
-					Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
-					Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
-					Pickable pickable = subsystemPickables.AddPickable(slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, null);
-					//客户端手动发送一次包
-					if(CommonLib.MType == 2)
-						CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
+				if (CommonLib.MType < 2)
+                {
+					int num = inventoryDragData.Inventory.RemoveSlotItems(inventoryDragData.SlotIndex, count);
+					if (num > 0)
+					{
+						Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
+						Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
+						subsystemPickables.AddPickable(slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, null);
+					}
 				}
+				else
+                {
+					if (slotValue > 0 && count > 0)
+                    {
+						Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
+						Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
+						CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(inventoryDragData.Inventory.InventoryId, inventoryDragData.SlotIndex,
+							count, GameWidget.ActiveCamera.ViewPosition, value), CommonLib.PackageFlag.DragDrop);
+					}
+                }
 			}
 		}
 

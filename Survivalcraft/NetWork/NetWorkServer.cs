@@ -174,7 +174,7 @@ namespace Game.NetWork
             client = new Client();
             return false;
         }
-        public void SendPackage(Package p,Client client,bool isServer=false)
+        public void SendPackage(Package p, Client client, DeliveryMethod? method = null)
         {
             byte[] bp;
             //发送hello包
@@ -182,7 +182,7 @@ namespace Game.NetWork
 
             try
             {
-                DeliveryMethod m = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
                 client.peer.Send(bp, m);
 #if LOG_MSG
                 Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.packageHeader.Flag}");
@@ -204,7 +204,7 @@ namespace Game.NetWork
         /// 向客户端发送数据包
         /// </summary>
         /// <param name="p">数据包</param>
-        public void SendPackage(Package p, bool sendToSelf=false, bool sendToNoReady=false)
+        public void SendPackage(Package p, bool sendToSelf = false, bool sendToNoReady = false, DeliveryMethod? method = null)
         {
             byte[] bp;
             //发送hello包
@@ -216,7 +216,7 @@ namespace Game.NetWork
                 if (!sendToSelf && p.FromClientID == client.ID) continue;
                 try
                 {
-                    DeliveryMethod m = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                    DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
                     peer.Send(bp, m);
                     Log.Debug($"sent to peer at {peer.EndPoint}: {p.packageHeader.Flag}");
                 }
