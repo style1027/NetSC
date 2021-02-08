@@ -158,45 +158,6 @@ namespace Engine
 				}
 			}
 		}
-		public static bool IsRunningSlowly { get; private set; }
-		private static void DispatchUpdateFrame()
-		{
-			var isRunningSlowlyRetries = 4;
-			var elapsed = _watchUpdate.Elapsed.TotalSeconds;
-
-			var updatePeriod = UpdateFrequency == 0 ? 0 : 1 / UpdateFrequency;
-
-			while (elapsed > 0 && elapsed + _updateEpsilon >= updatePeriod)
-			{
-				_watchUpdate.Restart();
-				//OnUpdateFrame(new FrameEventArgs(elapsed));
-				RenderFrameHandler(null, null);
-
-				// Calculate difference (positive or negative) between
-				// actual elapsed time and target elapsed time. We must
-				// compensate for this difference.
-				_updateEpsilon += elapsed - updatePeriod;
-
-				if (UpdateFrequency <= double.Epsilon)
-				{
-					// An UpdateFrequency of zero means we will raise
-					// UpdateFrame events as fast as possible (one event
-					// per ProcessEvents() call)
-					break;
-				}
-
-				IsRunningSlowly = _updateEpsilon >= updatePeriod;
-
-				if (IsRunningSlowly && --isRunningSlowlyRetries == 0)
-				{
-					// If UpdateFrame consistently takes longer than TargetUpdateFrame
-					// stop raising events to avoid hanging inside the UpdateFrame loop.
-					break;
-				}
-
-				elapsed = _watchUpdate.Elapsed.TotalSeconds;
-			}
-		}
         #endregion
 
         public static void Run(int width = 0, int height = 0, WindowMode windowMode = WindowMode.Fixed, string title = "")
