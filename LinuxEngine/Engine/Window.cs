@@ -154,7 +154,6 @@ namespace Engine
 				}
 				else
 				{
-					Debug.Print("Target render frequency clamped to {0}Hz.", MaxFrequency);
 					_updateFrequency = MaxFrequency;
 				}
 			}
@@ -253,7 +252,7 @@ namespace Engine
 				var updatePeriod = UpdateFrequency == 0 ? 0 : 1 / UpdateFrequency;
 				if (elapsed < updatePeriod)
                 {
-					System.Threading.Thread.Sleep((int)((updatePeriod - elapsed) * 1000));
+					System.Threading.Thread.Sleep(1);
                 }
 			}
 		}
