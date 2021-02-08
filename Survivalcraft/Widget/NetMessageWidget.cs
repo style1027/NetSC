@@ -39,12 +39,8 @@ namespace Game
 
         public void AddMsg(string msg)
         {
-            NeedShow = true;
-            if (msglist.Items.Count > 2000) msglist.ClearItems();
+            AddNetMsg(msg);
             CommonLib.SendOpratePackage(CommonLib.SerializePlayerMsg(msg), CommonLib.PackageFlag.PlayerMsg);
-            msglist.AddItem($"{msg}");
-            msglist.ScrollToPosition(msglist.Items.Count - 1);
-            PlayerData.ComponentPlayer.ComponentGui.DisplaySmallMessage(msg, Color.White, true, false);
         }
 
         public void AddNetMsg(string name, string msg)
@@ -57,6 +53,7 @@ namespace Game
             if (msglist.Items.Count > 2000) msglist.ClearItems();
             msglist.AddItem($"{msg}");
             msglist.ScrollToPosition(msglist.Items.Count - 1);
+            Log.Information(msg);
             PlayerData.ComponentPlayer?.ComponentGui.DisplaySmallMessage(msg, Color.White, true, false);
         }
         public List<string> GetMsgList(int count=40) {
