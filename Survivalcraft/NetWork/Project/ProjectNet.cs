@@ -44,7 +44,7 @@ namespace Game.NetWork
 
 		public static List<IInventory> inventories = new List<IInventory>();
 
-		public static string Server_Version = "107udp3";
+		public static string Server_Version = "107udp4";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -788,7 +788,18 @@ namespace Game.NetWork
 						CommonLib.DeSerializeDispenserModeChange(p.Data);
 						break;
 					}
-				default: break;
+				case CommonLib.PackageFlag.RequestPickableRemove:
+                    {
+						CommonLib.DeserializeRequestPickableRemove(p.Data, subsystemPickables);
+						break;
+                    }
+				case CommonLib.PackageFlag.DragDrop:
+                    {
+						CommonLib.DeserializeDragDrop(p.Data);
+						break;
+                    }
+				default:
+					break;
 			}
 
 

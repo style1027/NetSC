@@ -320,13 +320,14 @@ namespace Game
 				{
 					if (ComponentMiner.Dig(terrainRaycastResult2.Value))
 					{
-						CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true),CommonLib.PackageFlag.PlayerDig);
+						CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true), CommonLib.PackageFlag.PlayerDig, true, LiteNetLib.DeliveryMethod.ReliableUnordered);
 						m_lastActionTime = m_subsystemTime.GameTime;
 						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
 					}
 					else
 					{
-						if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0)) CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
+						if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))
+							CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
 					}
 				}
 			}
@@ -339,15 +340,24 @@ namespace Game
 				//电脑按Q键扔出 不会导致重复发送
 				IInventory inventory = ComponentMiner.Inventory;
 				int slotValue = inventory.GetSlotValue(inventory.ActiveSlotIndex);
-				int num3 = inventory.RemoveSlotItems(inventory.ActiveSlotIndex,inventory.GetSlotCount(inventory.ActiveSlotIndex));
-				if (slotValue != 0 && num3 != 0)
+				int count = inventory.GetSlotCount(inventory.ActiveSlotIndex);
+				if (CommonLib.MType < 2)
 				{
+					int num3 = inventory.RemoveSlotItems(inventory.ActiveSlotIndex, inventory.GetSlotCount(inventory.ActiveSlotIndex));
+					if (slotValue != 0 && num3 != 0)
+					{
+						Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
+						Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
+						m_subsystemPickables.AddPickable(slotValue, num3, position, value2, null);
+					}
+				}
+				else if (slotValue != 0 && count != 0)
+                {
 					Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
 					Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
-					Pickable pickable = m_subsystemPickables.AddPickable(slotValue, num3, position, value2, null);
-					//客户端手动发送包
-					if(CommonLib.MType==2)CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, slotValue, num3, GameWidget.ActiveCamera.ViewPosition, value2, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
-				}
+					CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(ComponentMiner.Inventory.InventoryId, ComponentMiner.Inventory.ActiveSlotIndex,
+						count, position, value2), CommonLib.PackageFlag.DragDrop);
+                }
 			}
 			if (!playerInput.PickBlockType.HasValue || flag)
 			{

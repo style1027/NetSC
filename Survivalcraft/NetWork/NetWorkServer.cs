@@ -46,6 +46,7 @@ namespace Game.NetWork
                 netManager = new NetManager(listener);
                 netManager.MaxConnectAttempts = 6;
                 netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
+                netManager.EnableStatistics = true;
                 listener.ConnectionRequestEvent += ConnectionRequestEvent;
                 listener.NetworkReceiveEvent += NetworkReceiveEvent;
                 listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
@@ -87,7 +88,9 @@ namespace Game.NetWork
                 reader.GetBytes(data, p.packageHeader.GetSize());
                 p.packageHeader.DeCode(data);
                 p.packageData.DeCode(reader.GetRemainingBytes());
+#if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
+#endif
                 reader.Recycle();
                 Client c = (Client)peer.Tag;
                 lock (c._packages)
@@ -171,7 +174,7 @@ namespace Game.NetWork
             client = new Client();
             return false;
         }
-        public void SendPackage(Package p,Client client,bool isServer=false)
+        public void SendPackage(Package p, Client client, DeliveryMethod? method = null)
         {
             byte[] bp;
             //发送hello包
@@ -179,9 +182,11 @@ namespace Game.NetWork
 
             try
             {
-                DeliveryMethod m = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
                 client.peer.Send(bp, m);
+#if LOG_MSG
                 Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.packageHeader.Flag}");
+#endif
             }
             catch
             {
@@ -199,7 +204,7 @@ namespace Game.NetWork
         /// 向客户端发送数据包
         /// </summary>
         /// <param name="p">数据包</param>
-        public void SendPackage(Package p, bool sendToSelf=false, bool sendToNoReady=false)
+        public void SendPackage(Package p, bool sendToSelf = false, bool sendToNoReady = false, DeliveryMethod? method = null)
         {
             byte[] bp;
             //发送hello包
@@ -211,7 +216,7 @@ namespace Game.NetWork
                 if (!sendToSelf && p.FromClientID == client.ID) continue;
                 try
                 {
-                    DeliveryMethod m = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                    DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
                     peer.Send(bp, m);
                     Log.Debug($"sent to peer at {peer.EndPoint}: {p.packageHeader.Flag}");
                 }

@@ -36,6 +36,7 @@ namespace Game.NetWork
                     netManager = new NetManager(listener);
                     netManager.MaxConnectAttempts = 6;
                     netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
+                    netManager.EnableStatistics = true;
                     listener.NetworkReceiveEvent += NetworkReceiveEvent;
                     listener.PeerConnectedEvent += PeerConnectedEvent;
                     listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
@@ -54,6 +55,7 @@ namespace Game.NetWork
 
                     if (_connected && useFramUpdate)
                     {
+                        Window.Deactivated += DisconnectServer;
                         Window.Frame += Update;
                     }
                 }
@@ -103,7 +105,9 @@ namespace Game.NetWork
                 reader.GetBytes(data, p.packageHeader.GetSize());
                 p.packageHeader.DeCode(data);
                 p.packageData.DeCode(reader.GetRemainingBytes());
+#if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
+#endif
                 reader.Recycle();
                 lock (_server._packages)
                 {
@@ -155,6 +159,7 @@ namespace Game.NetWork
                     ScreensManager.SwitchScreen("NetPlay");
                     DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
                     CommonLib.ReadyToPlay = false;
+                    Window.Deactivated -= DisconnectServer;
                     Window.Frame -= Update;
                     return true;
                 });
@@ -163,7 +168,7 @@ namespace Game.NetWork
 
         //发送自己的当前的状态包给服务端
         //每一帧发送一次心跳包
-        public void SendPackage(Package p,bool SendGuid=true)
+        public void SendPackage(Package p, DeliveryMethod? method = null)
         {
             //Log.Debug($"sending message to server {p.packageHeader.Flag}");
             try
@@ -174,7 +179,7 @@ namespace Game.NetWork
                     bp = CommonLib.Serialize(p);
                     if (_server.peer != null)
                     {
-                        DeliveryMethod m = CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                        DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
                         _server.peer.Send(bp, m);
                     }
                     else

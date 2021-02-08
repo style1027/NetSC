@@ -136,7 +136,8 @@ namespace Game
 				//发送非玩家生物的非骑乘Body
 				if (!body.IsPlayer && body.ChildBodies.Count==0) tmp.Add(body);
 				//服务器更新所有Body，客户端只更新玩家的Body
-				if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer) ) UpdateBody(body);
+				//if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer)) UpdateBody(body);
+				UpdateBody(body);
 			}
 			if (CommonLib.MType == 1)
 			{

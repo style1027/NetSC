@@ -141,10 +141,12 @@ namespace Game
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
-				if (!m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(0.1,0))
+				if (!m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(0.1, 0))
+                {
 					CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer), CommonLib.PackageFlag.PlayerInput);
+				}
 			}
-			else if (CommonLib.MType==0)
+			else if (CommonLib.MType == 0)
 			{
 				UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);

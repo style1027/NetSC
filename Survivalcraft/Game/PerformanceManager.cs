@@ -144,6 +144,11 @@ namespace Game
 				if (Time.PeriodicEvent(1.0, 0.0))
 				{
 					m_statsString = $"CPUMEM {(float)TotalMemoryUsed / 1024f / 1024f:0}MB, GPUMEM {(float)TotalGpuMemoryUsed / 1024f / 1024f:0}MB, CPU {AverageCpuFrameTime / AverageFrameTime * 100f:0}%, FPS {1f / AverageFrameTime:0.0}";
+					if (NetWork.CommonLib.MType == 2)
+                    {
+						var p = NetWork.CommonLib.NetWorkClient._server.peer;
+						m_statsString += $", PL: {p.Statistics.PacketLossPercent}%";
+                    }
 				}
 				m_primitivesRenderer.FontBatch(BitmapFont.DebugFont, 0, null, null, null, SamplerState.PointClamp).QueueText(m_statsString, new Vector2(viewport.Width, 0f), 0f, Color.White, TextAnchor.Right, scale, Vector2.Zero);
 			}

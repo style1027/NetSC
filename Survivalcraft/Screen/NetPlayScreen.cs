@@ -103,7 +103,7 @@ namespace Game
 					continue;
 				}
 				new Thread(new ThreadStart(() => {
-					connect.startTime = DateTime.Now.Ticks;
+					connect.startTime = DateTime.Now.Millisecond;
 					NetWorkClient client = new NetWorkClient();
 					client.ConnectServer(connect.ip);
 					if (client._connected)
@@ -113,9 +113,14 @@ namespace Game
 						
 						while (client._connected)
 						{
+							if (DateTime.Now.Millisecond - connect.startTime > CommonLib.DISCONNECT_TIMEOUT)
+                            {
+								connect.Checked = true;
+								return;
+                            }
 							if (client.NextPackage(out Package p))
                             {
-								connect.usedTime = DateTime.Now.Ticks - connect.startTime;
+								connect.usedTime = DateTime.Now.Millisecond - connect.startTime;
 								connect.ReceiveMsg = true;
 								connect.Checked = true;
 								Connect connect1 = CommonLib.DeSerializeServerInfo(p.Data);
