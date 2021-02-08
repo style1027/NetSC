@@ -54,10 +54,13 @@ namespace Game.NetWork
             switch (flag)
             {
                 case PackageFlag.ComponentBody:
-                    return DeliveryMethod.Unreliable;
                 case PackageFlag.PlayerInput:
+                case PackageFlag.PlayerDig:
                     return DeliveryMethod.Unreliable;
                 case PackageFlag.TerrainChunk:
+                case PackageFlag.RequestPickableRemove:
+                case PackageFlag.Pickable:
+                case PackageFlag.PickableRemove:
                     return DeliveryMethod.ReliableUnordered;
                 default:
                     return DeliveryMethod.ReliableOrdered;

@@ -57,6 +57,7 @@ namespace Game
             if (msglist.Items.Count > 2000) msglist.ClearItems();
             msglist.AddItem($"{msg}");
             msglist.ScrollToPosition(msglist.Items.Count - 1);
+            PlayerData.ComponentPlayer.ComponentGui.DisplaySmallMessage(msg, Color.White, true, false);
         }
         public List<string> GetMsgList(int count=40) {
             List<string> list = new List<string>();
