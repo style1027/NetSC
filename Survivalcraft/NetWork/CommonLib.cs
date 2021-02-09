@@ -33,7 +33,7 @@ namespace Game.NetWork
 
         }
 
-        public enum EditableItemType
+        public enum EditableItemType : byte
         {
             MemoryBank, TruthTable, AdjustableDelayGate,
             Battery, Piston
@@ -101,17 +101,17 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            if (package.SendGuid)
-            {
-                if (string.IsNullOrEmpty(package.Guid))
-                {
-                    package.Guid = SettingsManager.UserId;
-                }
-            }
-            else package.Guid = null;
-            package.packageHeader.Serialize(ref binaryWriter, out _);
-            package.packageData.Serialize(ref binaryWriter, out _);
+            binaryWriter.Write((byte)package.packageHeader.Flag);
+            binaryWriter.Write(package.packageData.data);
             return memoryStream.ToArray();
+        }
+        public static Package DeserializePackege(Client sender, NetPacketReader reader)
+        {
+            Package p = new Package();
+            p.packageHeader.Flag = (PackageFlag)reader.GetByte();
+            p.packageData.GUID = sender.GUID;
+            p.packageData.data = reader.GetRemainingBytes();
+            return p;
         }
         public static string GetNowProject(Project project)
         {
@@ -485,7 +485,6 @@ namespace Game.NetWork
                             chunkStopwatch.Restart();
 #endif
                             Package package = new Package(PackageFlag.TerrainChunk);
-                            package.SendGuid = false;
                             package.Data = Compress(SerializeTerrainChunk(terrainChunk, false));
 #if CHUNK_TIMER
                             Log.Information($"compressed chunk size: {package.Data.Length}");
@@ -619,11 +618,10 @@ namespace Game.NetWork
             }
         }
         //发生操作数据包
-        public static void SendOpratePackage(byte[] data, PackageFlag flag, bool SendGuid = true, DeliveryMethod? method = null)
+        public static void SendOpratePackage(byte[] data, PackageFlag flag, DeliveryMethod? method = null)
         {
             Package package = new Package(flag);
             package.Data = data;
-            package.SendGuid = SendGuid;
             if (NetWorkClient._connected) NetWorkClient.SendPackage(package, method);
             else if (NetWorkServer.isServer) NetWorkServer.SendPackage(package, false, false, method);
 

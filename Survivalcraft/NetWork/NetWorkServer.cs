@@ -83,16 +83,12 @@ namespace Game.NetWork
         {
             try
             {
-                Package p = new Package();
-                byte[] data = new byte[p.packageHeader.GetSize()];
-                reader.GetBytes(data, p.packageHeader.GetSize());
-                p.packageHeader.DeCode(data);
-                p.packageData.DeCode(reader.GetRemainingBytes());
+                Package p = CommonLib.DeserializePackege((Client)peer.Tag, reader);
+                Client c = (Client)peer.Tag;
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
 #endif
                 reader.Recycle();
-                Client c = (Client)peer.Tag;
                 lock (c._packages)
                 {
                     c._packages.Enqueue(p);
@@ -107,14 +103,19 @@ namespace Game.NetWork
 
         private void ConnectionRequestEvent(ConnectionRequest request)
         {
-            NetPeer p = request.AcceptIfKey("Magic");
-            Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (p != null ? "accepted" : "rejected"));
-            if (p != null)
+            NetPeer p = null;
+            if (request.Data.GetString() == "Magic")
             {
-                Client client = new Client { peer = p };
-                p.Tag = client;
-                AddClient(client);
+                string userId = request.Data.GetString();
+                if (userId.Length == 8)
+                {
+                    p = request.Accept();
+                    Client client = new Client { peer = p, GUID = userId };
+                    p.Tag = client;
+                    AddClient(client);
+                }
             }
+            Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (p != null ? "accepted" : "rejected"));
         }
 
         // 停止停止服务端

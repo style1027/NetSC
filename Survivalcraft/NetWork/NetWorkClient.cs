@@ -43,8 +43,10 @@ namespace Game.NetWork
                     _server = new Client();
                     Log.Information($"connecting to server at {ip}");
                     netManager.Start();
-                    netManager.Connect(uri.Host, uri.IsDefaultPort ? 8080 : uri.Port, "Magic");
-                    _server.GUID = SettingsManager.UserId;
+                    var connData = new LiteNetLib.Utils.NetDataWriter();
+                    connData.Put("Magic");
+                    connData.Put(SettingsManager.UserId);
+                    netManager.Connect(uri.Host, uri.IsDefaultPort ? 8080 : uri.Port, connData);
 
                     waitForServer = true;
                     while (waitForServer)
@@ -100,11 +102,8 @@ namespace Game.NetWork
         {
             try
             {
-                Package p = new Package();
-                byte[] data = new byte[p.packageHeader.GetSize()];
-                reader.GetBytes(data, p.packageHeader.GetSize());
-                p.packageHeader.DeCode(data);
-                p.packageData.DeCode(reader.GetRemainingBytes());
+                if (peer.Id != _server.ID) return;
+                Package p = CommonLib.DeserializePackege(_server, reader);
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
 #endif
