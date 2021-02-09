@@ -102,7 +102,8 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write((byte)package.packageHeader.Flag);
-            binaryWriter.Write(package.packageData.data);
+            if (package.Data != null)
+                binaryWriter.Write(package.Data);
             return memoryStream.ToArray();
         }
         public static Package DeserializePackege(Client sender, NetPacketReader reader)

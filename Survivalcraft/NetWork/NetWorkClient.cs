@@ -41,6 +41,7 @@ namespace Game.NetWork
                     listener.PeerConnectedEvent += PeerConnectedEvent;
                     listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
                     _server = new Client();
+                    _server.GUID = SettingsManager.UserId;
                     Log.Information($"connecting to server at {ip}");
                     netManager.Start();
                     var connData = new LiteNetLib.Utils.NetDataWriter();
