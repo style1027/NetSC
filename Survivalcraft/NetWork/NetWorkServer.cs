@@ -219,7 +219,9 @@ namespace Game.NetWork
                 {
                     DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
                     peer.Send(bp, m);
+#if LOG_MSG
                     Log.Debug($"sent to peer at {peer.EndPoint}: {p.Flag}");
+#endif
                 }
                 catch
                 {
