@@ -48,7 +48,7 @@ namespace TerminalEntry
         private static void OnEnterScreen()
         {
             term.DropTask(last_ls);
-            last_ls = term.TriggerCmd("ls", 6);
+            last_ls = term.TriggerCmd("ls", 10);
         }
 
         private static void ProcessLine(string line)
