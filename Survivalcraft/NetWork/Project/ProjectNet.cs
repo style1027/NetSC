@@ -44,7 +44,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public static string Server_Version = "108udp4";
+		public static string Server_Version = "108udp5";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
