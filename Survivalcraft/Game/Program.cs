@@ -42,6 +42,7 @@ namespace Game
 			Window.HandleUri += HandleUriHandler;
 			Window.Deactivated += DeactivatedHandler;
 			Window.Frame += FrameHandler;
+			Window.Frame += AsyncDispatcher.Update;
 			Window.Closed += ModsManager.SaveSettings;
 
 			Window.UnhandledException += delegate(UnhandledExceptionInfo e)

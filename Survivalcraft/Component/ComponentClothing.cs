@@ -57,9 +57,7 @@ namespace Game
 
 		public static string fName = "ComponentClothing";
 
-		public int m_inventory_id = new Random().Int(100000, 999999);
-
-		public int InventoryId { get; set; }
+		public int Id { get; private set; }
 
 		public List<int> m_clothesList = new List<int>();
 
@@ -255,10 +253,6 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			InventoryId = valuesDictionary.GetValue<int>("ID", 0);
-			if (InventoryId == 0) InventoryId = new Random().Int();
-			IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == InventoryId).FirstOrDefault();
-			if (inventory == null) ProjectNet.inventories.Add(this);
 			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
 			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
@@ -284,6 +278,9 @@ namespace Game
 			SetClothes(ClothingSlot.Torso, HumanReadableConverter.ValuesListFromString<int>(';', value.GetValue<string>("Torso")));
 			SetClothes(ClothingSlot.Legs, HumanReadableConverter.ValuesListFromString<int>(';', value.GetValue<string>("Legs")));
 			SetClothes(ClothingSlot.Feet, HumanReadableConverter.ValuesListFromString<int>(';', value.GetValue<string>("Feet")));
+			Id = valuesDictionary.GetValue("Id", -1);
+			if (Id == -1)
+				Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId();
 			Display.DeviceReset += Display_DeviceReset;
 		}
 
@@ -295,6 +292,7 @@ namespace Game
 			valuesDictionary2.SetValue("Torso", HumanReadableConverter.ValuesListToString(';', m_clothes[ClothingSlot.Torso].ToArray()));
 			valuesDictionary2.SetValue("Legs", HumanReadableConverter.ValuesListToString(';', m_clothes[ClothingSlot.Legs].ToArray()));
 			valuesDictionary2.SetValue("Feet", HumanReadableConverter.ValuesListToString(';', m_clothes[ClothingSlot.Feet].ToArray()));
+			valuesDictionary.SetValue("Id", Id);
 		}
 
 		public override void Dispose()
@@ -468,7 +466,7 @@ namespace Game
 				list.Add(value);
 				SetClothes(clothingData.Slot, list);
 			}
-			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(InventoryId, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
 		public void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
@@ -498,7 +496,7 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(InventoryId, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
 			RemoveNetSlotItems(slotIndex,count);
 			return 0;
 		}

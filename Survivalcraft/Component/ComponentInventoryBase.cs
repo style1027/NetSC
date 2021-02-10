@@ -23,7 +23,8 @@ namespace Game
 
 		Project IInventory.Project => base.Project;
 
-		public int InventoryId { get; set; }
+		public int Id { get; private set; }
+
 		public virtual int SlotsCount => m_slots.Count;
 
 		public virtual int VisibleSlotsCount
@@ -71,7 +72,7 @@ namespace Game
 			//收集物品，服务器处理，返回数据给客户端
 			if (CommonLib.MType < 2)
 			{
-				CommonLib.SendOpratePackage(CommonLib.SerializeAcquireItems(inventory.InventoryId,value,count),CommonLib.PackageFlag.AcquireItems);
+				CommonLib.SendOpratePackage(CommonLib.SerializeAcquireItems(inventory.Id,value,count),CommonLib.PackageFlag.AcquireItems);
 				return AcquireItemsLogic(inventory,value,count) ;
 			}
 			return 0;
@@ -108,13 +109,9 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-
+			Id = valuesDictionary.GetValue("Id", -1);
+			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId();
 			int value = valuesDictionary.GetValue<int>("SlotsCount");
-			InventoryId = valuesDictionary.GetValue<int>("ID" ,0);
-			if (InventoryId == 0) InventoryId = new Random().Int();
-			IInventory inventory = ProjectNet.inventories.Where(p=>p.InventoryId==InventoryId).FirstOrDefault();
-			if (inventory == null) ProjectNet.inventories.Add(this);
-
 			for (int i = 0; i < value; i++)
 			{
 				m_slots.Add(new Slot());
@@ -136,7 +133,7 @@ namespace Game
 		{
 			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Slots", valuesDictionary2);
-			valuesDictionary.SetValue("ID", InventoryId);
+			valuesDictionary.SetValue("Id", Id);
 			for (int i = 0; i < m_slots.Count; i++)
 			{
 				Slot slot = m_slots[i];
@@ -220,7 +217,7 @@ namespace Game
 			}
 			processedValue = value;
 			processedCount = count;
-			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(InventoryId, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
 		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
@@ -243,13 +240,13 @@ namespace Game
 		}
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(InventoryId, slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(Id, slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
 			AddNetSlotItems(slotIndex, value, count);
 		}
 
 		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(InventoryId, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
 			return RemoveNetSlotItems(slotIndex, count);
 		}
 

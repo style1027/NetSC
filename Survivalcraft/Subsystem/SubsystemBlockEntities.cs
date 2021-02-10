@@ -15,26 +15,28 @@ namespace Game
 			m_blockEntities.TryGetValue(new Point3(x, y, z), out ComponentBlockEntity value);
 			return value;
 		}
-		public void CreateBlockEntity(string EntityName, Point3 point) {
-			if (CommonLib.MType < 2) {
-				CreateBlockEntityLogic(EntityName,point,out ComponentInventoryBase inventoryBase);
-				int cid = 0;if (inventoryBase != null) cid = inventoryBase.InventoryId;
-				CommonLib.SendOpratePackage(CommonLib.SerializeBlockEntity(EntityName,point,inventoryBase!=null,cid),CommonLib.PackageFlag.BlockEntity);
+
+		public void CreateBlockEntity(string EntityName, Point3 point)
+		{
+			if (CommonLib.MType < 2)
+			{
+				var e = CreateBlockEntityLogic(EntityName, point);
+				//int cid = 0;
+				//if (inventoryBase != null) cid = inventoryBase.Id;
+				//CommonLib.SendOpratePackage(CommonLib.SerializeBlockEntity(EntityName,point,inventoryBase!=null,cid),CommonLib.PackageFlag.BlockEntity);
+				CommonLib.SendOpratePackage(CommonLib.SerializeEntityResponse(e), CommonLib.PackageFlag.RequestEntityResponse);
 			}
-		
 		}
 
-		public void CreateBlockEntityLogic(string EntityName,Point3 point,out ComponentInventoryBase InventoryBase) {
-
+		public Entity CreateBlockEntityLogic(string EntityName, Point3 point)
+		{
 			DatabaseObject databaseObject = base.Project.GameDatabase.Database.FindDatabaseObject(EntityName, base.Project.GameDatabase.EntityTemplateType, throwIfNotFound: true);
 			ValuesDictionary valuesDictionary = new ValuesDictionary();
 			valuesDictionary.PopulateFromDatabaseObject(databaseObject);
 			valuesDictionary.GetValue<ValuesDictionary>("BlockEntity").SetValue("Coordinates", point);
 			Entity entity = base.Project.CreateEntity(valuesDictionary);
-			InventoryBase = entity.FindComponent<ComponentInventoryBase>();
 			base.Project.AddEntity(entity);
-
-
+			return entity;
 		}
 
 		public override void OnEntityAdded(Entity entity)

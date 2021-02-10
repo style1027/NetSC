@@ -20,7 +20,7 @@ namespace Game
 			get;
 			set;
 		}
-		public int InventoryId { get; set; }
+		public int Id { get; set; }
 		public FurnitureSet FurnitureSet
 		{
 			get;
@@ -81,10 +81,8 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			InventoryId = valuesDictionary.GetValue<int>("ID", 0);
-			if (InventoryId == 0) InventoryId = new Random().Int();
-			IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == InventoryId).FirstOrDefault();
-			if (inventory == null) ProjectNet.inventories.Add(this);
+			Id = valuesDictionary.GetValue("Id", -1);
+			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId();
 			m_subsystemFurnitureBlockBehavior = base.Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true);
 			string furnitureSetName = valuesDictionary.GetValue<string>("FurnitureSet");
 			FurnitureSet = m_subsystemFurnitureBlockBehavior.FurnitureSets.FirstOrDefault((FurnitureSet f) => f.Name == furnitureSetName);
@@ -93,6 +91,7 @@ namespace Game
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			valuesDictionary.SetValue("FurnitureSet", (FurnitureSet != null) ? FurnitureSet.Name : string.Empty);
+			valuesDictionary.SetValue("Id", Id);
 		}
 
 		public int GetSlotValue(int slotIndex)
@@ -164,7 +163,7 @@ namespace Game
 			}
 			processedValue = 0;
 			processedCount = 0;
-			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(InventoryId, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
 		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{

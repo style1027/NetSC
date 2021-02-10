@@ -360,11 +360,21 @@ namespace Game.NetWork
             int CreatureID = binaryReader.ReadInt32();
             ComponentPlayer player = ProjectNet.subsystemPlayers.ComponentPlayers.Where(p => p.ComponentBody.CreatetureID == CreatureID).FirstOrDefault();
             if (player == null) return;//防止主机死亡报错
-            if ((flags & 2) != 0 && player.ComponentBody.ParentBody != null)
+            if ((flags & 2) != 0)
             {//骑乘状态
-                player.ComponentBody.ParentBody.netPosition.Value = ReadVector3(binaryReader);
-                player.ComponentBody.ParentBody.netRotation.Value = ReadQuaternion(binaryReader);
-                player.ComponentBody.ParentBody.Velocity = ReadVector3(binaryReader);
+                if (player.ComponentBody.ParentBody != null)
+                {
+                    player.ComponentBody.ParentBody.netPosition.Value = ReadVector3(binaryReader);
+                    player.ComponentBody.ParentBody.netRotation.Value = ReadQuaternion(binaryReader);
+                    player.ComponentBody.ParentBody.Velocity = ReadVector3(binaryReader);
+                }
+                else
+                {
+                    ReadVector3(binaryReader);
+                    ReadQuaternion(binaryReader);
+                    ReadVector3(binaryReader);
+                    player.ComponentRider.StartNetDismounting();
+                }
             }
             else
             {
@@ -574,7 +584,7 @@ namespace Game.NetWork
             int count = binaryReader.ReadInt32();
             var position = ReadVector3(binaryReader);
             var velocity = ReadVector3(binaryReader);
-            var inventory = ProjectNet.inventories.Where(i => i.InventoryId == invId).FirstOrDefault();
+            var inventory = ProjectNet.inventories.FindInventoryById(invId);
             if (inventory != null)
             {
                 int slotValue = inventory.GetSlotValue(slotIndex);
@@ -663,8 +673,9 @@ namespace Game.NetWork
             int slotindex = binaryReader.ReadInt32();
             int value = binaryReader.ReadInt32();
             int count = binaryReader.ReadInt32();
-            IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == ID).FirstOrDefault();
-            if (inventory == null) return;
+            IInventory inventory = ProjectNet.inventories.FindInventoryById(ID);
+            if (inventory == null)
+                return;
             Log.Debug($"添加物品{slotindex}, {value}, {count}");
             inventory.AddNetSlotItems(slotindex, value, count);
         }
@@ -685,7 +696,7 @@ namespace Game.NetWork
             int ID = binaryReader.ReadInt32();
             int value = binaryReader.ReadInt32();
             int count = binaryReader.ReadInt32();
-            IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == ID).FirstOrDefault();
+            IInventory inventory = ProjectNet.inventories.FindInventoryById(ID);
             Log.Debug($"添加物品2 {ID}, {value}, {count}, {inventory == null}");
             if (inventory == null) return;
             ComponentInventoryBase.AcquireItemsLogic(inventory, value, count);
@@ -711,7 +722,7 @@ namespace Game.NetWork
             int value = binaryReader.ReadInt32();
             int count = binaryReader.ReadInt32();
             int processCount = binaryReader.ReadInt32();
-            IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == ID).FirstOrDefault();
+            IInventory inventory = ProjectNet.inventories.FindInventoryById(ID);
             if (inventory == null) return;
             inventory.ProcessNetSlotItems(slotindex, value, count, processCount);
         }
@@ -731,7 +742,7 @@ namespace Game.NetWork
             int ID = binaryReader.ReadInt32();
             int slotindex = binaryReader.ReadInt32();
             int count = binaryReader.ReadInt32();
-            IInventory inventory = ProjectNet.inventories.Where(p => p.InventoryId == ID).FirstOrDefault();
+            IInventory inventory = ProjectNet.inventories.FindInventoryById(ID);
             if (inventory == null) return;
             inventory.RemoveNetSlotItems(slotindex, count);
         }
@@ -1395,8 +1406,6 @@ namespace Game.NetWork
                 binaryWriter.Write(data.PlayerGUID);
                 binaryWriter.Write((byte)data.PlayerIndex);
                 binaryWriter.Write(data.CreatureID);
-                binaryWriter.Write(data.InventoryID);
-                binaryWriter.Write(data.ClothingInventoryID);
                 binaryWriter.Write(data.Name);
                 binaryWriter.Write((byte)data.PlayerClass);
                 binaryWriter.Write(data.CharacterSkinName);
@@ -1439,8 +1448,6 @@ namespace Game.NetWork
                 playerData.PlayerGUID = binaryReader.ReadString();
                 playerData.PlayerIndex = binaryReader.ReadByte();
                 playerData.CreatureID = binaryReader.ReadInt32();
-                playerData.InventoryID = binaryReader.ReadInt32();
-                playerData.ClothingInventoryID = binaryReader.ReadInt32();
                 playerData.Name = binaryReader.ReadString();
                 playerData.NeedResetPosition = false;
                 playerData.PlayerClass = (PlayerClass)binaryReader.ReadByte();
@@ -1891,16 +1898,16 @@ namespace Game.NetWork
         }
         public static void DeSerializeBlockEntity(byte[] data)
         {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
-            string name = binaryReader.ReadString();
-            Point3 point = ReadPoint3(binaryReader);
-            ProjectNet.subsystemBlockEntities.CreateBlockEntityLogic(name, point, out ComponentInventoryBase inventoryBase);
-            int cid = 0;
-            if (binaryReader.ReadBoolean())
-            {
-                inventoryBase.InventoryId = cid = binaryReader.ReadInt32();
-            }
+            //MemoryStream memoryStream = new MemoryStream(data);
+            //BinaryReader binaryReader = new BinaryReader(memoryStream);
+            //string name = binaryReader.ReadString();
+            //Point3 point = ReadPoint3(binaryReader);
+            //ProjectNet.subsystemBlockEntities.CreateBlockEntityLogic(name, point);
+            //int cid = 0;
+            //if (binaryReader.ReadBoolean())
+            //{
+            //    inventoryBase.InventoryId = cid = binaryReader.ReadInt32();
+            //}
         }
         public static byte[] SerializeDispenserModeChange(Point3 point3,byte mode)
         {

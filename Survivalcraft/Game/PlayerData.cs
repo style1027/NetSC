@@ -51,11 +51,7 @@ namespace Game
 
 		public StateMachine m_stateMachine = new StateMachine();
 
-		public int InventoryID;
-
 		public List<ComponentInventoryBase.Slot> slots = new List<ComponentInventoryBase.Slot>();
-
-		public int ClothingInventoryID;
 
 		public PlayerClass m_playerClass;
 
@@ -240,8 +236,6 @@ namespace Game
 			FirstSpawnTime = -1.0;
 			LastSpawnTime = -1.0;
 			CreatureID = new Random().Int();
-			InventoryID = new Random().Int();
-			ClothingInventoryID= new Random().Int();
 			RandomizeCharacterSkin();
 			ResetName();
 			InputDevice = WidgetInputDevice.None;
@@ -368,7 +362,7 @@ namespace Game
 			}, null);
 			m_stateMachine.AddState("WaitForPlayerEntity", delegate
 			{
-				CommonLib.SendOpratePackage(null, CommonLib.PackageFlag.RequestPlayerEntity);
+				CommonLib.SendOpratePackage(CommonLib.SerializeString(PlayerGUID), CommonLib.PackageFlag.RequestPlayerEntity);
 			}, delegate
 			{
 				UpdateSpawnDialog("Downloading Player Entity", null, 0f, false);
@@ -437,9 +431,10 @@ namespace Game
 						m_stateMachine.TransitionTo("PrepareSpawn");
 					}
 				}
-				else if (Time.RealTime - m_playerDeathTime.Value > 1.5 && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any )
+				else if (Time.RealTime - m_playerDeathTime.Value > 1.5 && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any || readyToRestart)
 				{
-					CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.PlayerRestart);
+					if (IsMainPlayer)
+						CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.PlayerRestart);
 					IsDead = true;
 					readyToRestart = true;
 					NetRestart();
@@ -522,8 +517,6 @@ namespace Game
 			IsOnline = valuesDictionary.GetValue("IsOnline", true);
 			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", SettingsManager.UserId);
 			CreatureID = valuesDictionary.GetValue("CreatureID", new Random().Int());
-			InventoryID = valuesDictionary.GetValue("InventoryID", 0);
-			ClothingInventoryID = valuesDictionary.GetValue("ClothingInventoryID", 0);
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
@@ -545,8 +538,6 @@ namespace Game
 			{
 				this.slots.Add(new ComponentInventoryBase.Slot() { Count = keys.GetValue<int>("Count"), Value = keys.GetValue<int>("Value") });
 			}
-
-
 		}
 
 		public void Save(ValuesDictionary valuesDictionary)
@@ -609,8 +600,6 @@ namespace Game
 			valuesDictionary.SetValue("PlayerGUID", PlayerGUID);
 			valuesDictionary.SetValue("PlayerClass", PlayerClass);
 			valuesDictionary.SetValue("CreatureID", CreatureID);
-			valuesDictionary.SetValue("InventoryID", InventoryID);
-			valuesDictionary.SetValue("ClothingInventoryID", ClothingInventoryID);
 			valuesDictionary.SetValue("Level", Level);
 			valuesDictionary.SetValue("IsOnline", IsOnline);
 			valuesDictionary.SetValue("CharacterSkinName", CharacterSkinName);
@@ -645,14 +634,23 @@ namespace Game
 					componentVitalStats.Wetness = offlinePlayerData.Wetness;
 					offlinePlayerData.IsValid = false;
 				}
-				IInventory inventory = componentPlayer.ComponentMiner.Inventory;
-				if (slots.Count > 0) {
-					for (int i = 0; i < slots.Count; i++) {
-						inventory.AddSlotItems(i,slots[i].Value,slots[i].Count);
+				if (CommonLib.MType == 2 && IsMainPlayer || CommonLib.MType == 1 && !IsMainPlayer)
+                {
+					IInventory inventory = componentPlayer.ComponentMiner.Inventory;
+					for (int i = 0; i < inventory.SlotsCount; i++)
+                    {
+						inventory.RemoveNetSlotItems(i, inventory.GetSlotCount(i));
+                    }
+					if (slots.Count > 0)
+					{
+						for (int i = 0; i < slots.Count; i++)
+						{
+							inventory.AddNetSlotItems(i, slots[i].Value, slots[i].Count);
+						}
 					}
 				}
-				slots.Clear();
-				GameWidget.ActiveCamera = GameWidget.FindCamera<FppCamera>();
+                slots.Clear();
+                GameWidget.ActiveCamera = GameWidget.FindCamera<FppCamera>();
 				GameWidget.Target = componentPlayer;
 				if (FirstSpawnTime < 0.0)
 				{
@@ -967,11 +965,11 @@ namespace Game
 			entity2.FindComponent<ComponentBody>(throwOnError: true).Position = position;
 			entity2.FindComponent<ComponentBody>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, Vector2.Angle(v, -Vector2.UnitY));
 			m_project.AddEntity(entity2);
-			if (componentMount != null)
-			{
-				//如果出生点有船，让人坐在船上 这里客户端还未和服务器同步，不考虑轮询
-				entity2.FindComponent<ComponentRider>(throwOnError: true).StartMounting(componentMount);
-			}
+			//if (componentMount != null)
+			//{
+			//	//如果出生点有船，让人坐在船上 这里客户端还未和服务器同步，不考虑轮询
+			//	entity2.FindComponent<ComponentRider>(throwOnError: true).StartMounting(componentMount);
+			//}
 			LastSpawnTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			++SpawnsCount;
 		}
