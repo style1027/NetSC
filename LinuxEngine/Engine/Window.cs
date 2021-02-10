@@ -213,7 +213,7 @@ namespace Engine
 				var updatePeriod = UpdateFrequency == 0 ? 0 : 1 / UpdateFrequency;
 				if (elapsed < updatePeriod)
                 {
-					System.Threading.Thread.Sleep(1);
+					System.Threading.Thread.Sleep(MathUtils.Min(5, (int)((updatePeriod - elapsed) * 1000)));
                 }
 			}
 		}
