@@ -41,10 +41,13 @@ namespace Game.NetWork
                     listener.PeerConnectedEvent += PeerConnectedEvent;
                     listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
                     _server = new Client();
+                    _server.GUID = SettingsManager.UserId;
                     Log.Information($"connecting to server at {ip}");
                     netManager.Start();
-                    netManager.Connect(uri.Host, uri.IsDefaultPort ? 8080 : uri.Port, "Magic");
-                    _server.GUID = SettingsManager.UserId;
+                    var connData = new LiteNetLib.Utils.NetDataWriter();
+                    connData.Put("Magic");
+                    connData.Put(SettingsManager.UserId);
+                    netManager.Connect(uri.Host, uri.IsDefaultPort ? 8080 : uri.Port, connData);
 
                     waitForServer = true;
                     while (waitForServer)
@@ -55,7 +58,7 @@ namespace Game.NetWork
 
                     if (_connected && useFramUpdate)
                     {
-                        Window.Deactivated += DisconnectServer;
+                        Window.Closed += DisconnectServer;
                         Window.Frame += Update;
                     }
                 }
@@ -100,13 +103,10 @@ namespace Game.NetWork
         {
             try
             {
-                Package p = new Package();
-                byte[] data = new byte[p.packageHeader.GetSize()];
-                reader.GetBytes(data, p.packageHeader.GetSize());
-                p.packageHeader.DeCode(data);
-                p.packageData.DeCode(reader.GetRemainingBytes());
+                if (peer.Id != _server.ID) return;
+                Package p = Package.MakePackage(_server, reader);
 #if LOG_MSG
-                Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
+                Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
                 reader.Recycle();
                 lock (_server._packages)
@@ -159,7 +159,7 @@ namespace Game.NetWork
                     ScreensManager.SwitchScreen("NetPlay");
                     DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
                     CommonLib.ReadyToPlay = false;
-                    Window.Deactivated -= DisconnectServer;
+                    Window.Closed -= DisconnectServer;
                     Window.Frame -= Update;
                     return true;
                 });
@@ -179,8 +179,11 @@ namespace Game.NetWork
                     bp = CommonLib.Serialize(p);
                     if (_server.peer != null)
                     {
-                        DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                        DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
                         _server.peer.Send(bp, m);
+#if LOG_MSG
+                        Log.Debug($"sent package to {_server.peer.EndPoint}: {p.Flag}");
+#endif
                     }
                     else
                     {

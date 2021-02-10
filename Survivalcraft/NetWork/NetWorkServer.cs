@@ -16,7 +16,7 @@ namespace Game.NetWork
         public bool isServer;
         public List<Client> _clients = new List<Client>();//客户列表
         public List<Client> clientToRemove = new List<Client>();
-        public static Action<string> ClientRemoved;
+        public static Action<Client> ClientRemoved;
         public NetWorkServer() {
         }
         // 加入客户
@@ -32,7 +32,7 @@ namespace Game.NetWork
             {
                 _clients.Remove(c);
                 c.peer.Disconnect();
-                ClientRemoved?.Invoke(c.GUID);
+                ClientRemoved?.Invoke(c);
             }
         }
 
@@ -83,16 +83,12 @@ namespace Game.NetWork
         {
             try
             {
-                Package p = new Package();
-                byte[] data = new byte[p.packageHeader.GetSize()];
-                reader.GetBytes(data, p.packageHeader.GetSize());
-                p.packageHeader.DeCode(data);
-                p.packageData.DeCode(reader.GetRemainingBytes());
+                Package p = Package.MakePackage((Client)peer.Tag, reader);
+                Client c = (Client)peer.Tag;
 #if LOG_MSG
-                Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
+                Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
                 reader.Recycle();
-                Client c = (Client)peer.Tag;
                 lock (c._packages)
                 {
                     c._packages.Enqueue(p);
@@ -107,14 +103,19 @@ namespace Game.NetWork
 
         private void ConnectionRequestEvent(ConnectionRequest request)
         {
-            NetPeer p = request.AcceptIfKey("Magic");
-            Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (p != null ? "accepted" : "rejected"));
-            if (p != null)
+            NetPeer p = null;
+            if (request.Data.GetString() == "Magic")
             {
-                Client client = new Client { peer = p };
-                p.Tag = client;
-                AddClient(client);
+                string userId = request.Data.GetString();
+                if (userId.Length == 8)
+                {
+                    p = request.Accept();
+                    Client client = new Client { peer = p, GUID = userId };
+                    p.Tag = client;
+                    AddClient(client);
+                }
             }
+            Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (p != null ? "accepted" : "rejected"));
         }
 
         // 停止停止服务端
@@ -182,10 +183,10 @@ namespace Game.NetWork
 
             try
             {
-                DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
                 client.peer.Send(bp, m);
 #if LOG_MSG
-                Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.packageHeader.Flag}");
+                Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.Flag}");
 #endif
             }
             catch
@@ -216,9 +217,9 @@ namespace Game.NetWork
                 if (!sendToSelf && p.FromClientID == client.ID) continue;
                 try
                 {
-                    DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                    DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
                     peer.Send(bp, m);
-                    Log.Debug($"sent to peer at {peer.EndPoint}: {p.packageHeader.Flag}");
+                    Log.Debug($"sent to peer at {peer.EndPoint}: {p.Flag}");
                 }
                 catch
                 {

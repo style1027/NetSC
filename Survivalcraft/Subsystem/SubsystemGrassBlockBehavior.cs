@@ -137,7 +137,7 @@ namespace Game
 			{
 				if (CommonLib.MType == 1)
 				{
-					CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.SubsystemGrass,false);
+					CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.SubsystemGrass);
 					NetUpdate();
 				}
 			}

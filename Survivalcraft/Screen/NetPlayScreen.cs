@@ -109,7 +109,7 @@ namespace Game
 					if (client._connected)
 					{
 						Log.Information("connected");
-						client.SendPackage(new Package(CommonLib.PackageFlag.ServerInfo));
+						client.SendPackage(Package.MakePackage(CommonLib.PackageFlag.ServerInfo));
 						
 						while (client._connected)
 						{

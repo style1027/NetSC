@@ -352,8 +352,31 @@ namespace Game
 					{
 						if (ComponentPlayer == null || string.IsNullOrEmpty(ComponentPlayer.Guid))
 						{
-							SpawnPlayer(SpawnPosition, m_spawnMode);
+							if (CommonLib.MType < 2)
+                            {
+								SpawnPlayer(SpawnPosition, m_spawnMode);
+							}
+							else
+                            {
+								m_stateMachine.TransitionTo("WaitForPlayerEntity");
+								return;
+							}
 						}
+						m_stateMachine.TransitionTo("Playing");
+					}
+				}
+			}, null);
+			m_stateMachine.AddState("WaitForPlayerEntity", delegate
+			{
+				CommonLib.SendOpratePackage(null, CommonLib.PackageFlag.RequestPlayerEntity);
+			}, delegate
+			{
+				UpdateSpawnDialog("Downloading Player Entity", null, 0f, false);
+				if (Time.PeriodicEvent(0.1, 0.0))
+                {
+					if (ComponentPlayer != null)
+                    {
+						Log.Debug("Player recived");
 						m_stateMachine.TransitionTo("Playing");
 					}
 				}
@@ -410,6 +433,7 @@ namespace Game
 					{
 						IsDead = false;
 						readyToRestart = false;
+						Log.Information($"respawning {Name}");
 						m_stateMachine.TransitionTo("PrepareSpawn");
 					}
 				}
@@ -949,7 +973,7 @@ namespace Game
 				entity2.FindComponent<ComponentRider>(throwOnError: true).StartMounting(componentMount);
 			}
 			LastSpawnTime = m_subsystemGameInfo.TotalElapsedGameTime;
-			int num = ++SpawnsCount;
+			++SpawnsCount;
 		}
 
 		public string GetEntityTemplateName()

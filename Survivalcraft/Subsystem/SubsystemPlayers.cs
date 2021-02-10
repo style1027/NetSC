@@ -171,7 +171,7 @@ namespace Game
 					}
 				}
 
-			}else {
+			} else {
 				foreach (PlayerData playersDatum in m_playersData)
 				{
 					ValuesDictionary valuesDictionary3 = new ValuesDictionary();

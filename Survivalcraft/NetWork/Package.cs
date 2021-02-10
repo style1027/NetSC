@@ -5,82 +5,30 @@ using System.IO;
 namespace Game.NetWork
 {
     public class Package {
-        public PackageHeader packageHeader=new PackageHeader();
-        public PackageData packageData=new PackageData();
-        public int FromClientID;
-        public bool SendGuid=true;
-        public string Guid { get { return packageData.GUID; }set { packageData.GUID = value; } }
-        public byte[] Data { get { return packageData.data; } set { packageData.data = value; } }
-        public Package() {
-            packageHeader.Flag = default;
+        public readonly CommonLib.PackageFlag Flag;
+        public readonly byte[] Data;
+        public readonly Client FromClient;
+        public int FromClientID => FromClient != null ? FromClient.ID : -1;
+        public string Guid => FromClient != null ? FromClient.GUID : SettingsManager.UserId;
+        public Package(CommonLib.PackageFlag flag, byte[] data, Client fromClient)
+        {
+            Flag = flag;
+            Data = data;
+            FromClient = fromClient;
         }
-        public Package(CommonLib.PackageFlag flag) {
-            packageHeader.Flag = flag;
+        public static Package MakePackage(CommonLib.PackageFlag flag, byte[] data = null)
+        {
+            return new Package(flag, data, null);
+        }
+        public static Package MakePackage(Client sender, LiteNetLib.Utils.NetDataReader reader)
+        {
+            var f = (CommonLib.PackageFlag)reader.GetByte();
+            var data = reader.GetRemainingBytes();
+            return new Package(f, data, sender);
         }
         public bool MatchFlag(CommonLib.PackageFlag flag) {
-            if (flag == packageHeader.Flag) return true;
+            if (flag == Flag) return true;
             return false;
         }
     }
-    public class PackageHeader {//数据包头部
-        public CommonLib.PackageFlag Flag;//标识
-        private int size = 0;
-        public void Serialize(ref BinaryWriter binaryWriter,out long sizepos)
-        {
-            binaryWriter.Write((byte)Flag);
-            sizepos = binaryWriter.BaseStream.Position;
-        }
-        public int GetSize() {
-            if (size != 0) return size;
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write((byte)Flag);
-            size = (int)memoryStream.Length;
-            return size;
-        }
-        public void DeCode(byte[] bp) {
-            MemoryStream memoryStream = new MemoryStream(bp);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
-            Flag = (CommonLib.PackageFlag)binaryReader.ReadByte();
-        }
-    }
-    public class PackageData//数据包内容
-    {
-        public byte[] data;
-        //玩家ID
-        public string GUID;
-        public void Serialize(ref BinaryWriter binaryWriter,out long Size)
-        {
-            //写其余数据
-            Size = binaryWriter.BaseStream.Position;
-            Write(ref binaryWriter);
-            Size = binaryWriter.BaseStream.Position - Size;
-        }
-        public void DeCode(byte[] bp)
-        {
-            MemoryStream memoryStream = new MemoryStream(bp);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
-            Read(ref binaryReader);
-        }
-        public virtual void Write(ref BinaryWriter binaryWriter)
-        {
-            if(string.IsNullOrEmpty(GUID)) binaryWriter.Write("");else binaryWriter.Write(GUID);
-            if (data != null)
-            {
-                binaryWriter.Write(data.Length);
-                binaryWriter.Write(data);
-            }
-            else
-            {
-                binaryWriter.Write(0);
-            }
-        }
-        public virtual void Read(ref BinaryReader binaryReader)
-        {
-            GUID = binaryReader.ReadString();
-            int len = binaryReader.ReadInt32();
-            data = binaryReader.ReadBytes(len);
-        }
-    }
-
 }

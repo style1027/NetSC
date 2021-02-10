@@ -33,7 +33,7 @@ namespace Game.NetWork
 
         }
 
-        public enum EditableItemType
+        public enum EditableItemType : byte
         {
             MemoryBank, TruthTable, AdjustableDelayGate,
             Battery, Piston
@@ -46,7 +46,7 @@ namespace Game.NetWork
             SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo, PlayerQuit, Injure,
             EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData, Sleep, AttackBody, SetOnFire, GetBlockTexture, SignData, SetOwnChunk,
             FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, AcquireItems, DispenserModeChange, PlayerInteract,
-            PlayerRestart, RequestPickableRemove, DragDrop
+            PlayerRestart, RequestPickableRemove, DragDrop, RequestPlayerEntity, RequestBodyEntity, RequestEntityResponse
         }
 
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
@@ -55,13 +55,14 @@ namespace Game.NetWork
             {
                 case PackageFlag.ComponentBody:
                 case PackageFlag.PlayerInput:
-                case PackageFlag.PlayerDig:
                     return DeliveryMethod.Unreliable;
+                case PackageFlag.PlayerDig:
+                    return DeliveryMethod.Sequenced;
                 case PackageFlag.TerrainChunk:
                 case PackageFlag.RequestPickableRemove:
+                    return DeliveryMethod.ReliableUnordered;
                 case PackageFlag.Pickable:
                 case PackageFlag.PickableRemove:
-                    return DeliveryMethod.ReliableUnordered;
                 default:
                     return DeliveryMethod.ReliableOrdered;
             }
@@ -101,16 +102,9 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            if (package.SendGuid)
-            {
-                if (string.IsNullOrEmpty(package.Guid))
-                {
-                    package.Guid = SettingsManager.UserId;
-                }
-            }
-            else package.Guid = null;
-            package.packageHeader.Serialize(ref binaryWriter, out _);
-            package.packageData.Serialize(ref binaryWriter, out _);
+            binaryWriter.Write((byte)package.Flag);
+            if (package.Data != null)
+                binaryWriter.Write(package.Data);
             return memoryStream.ToArray();
         }
         public static string GetNowProject(Project project)
@@ -402,6 +396,33 @@ namespace Game.NetWork
             player.ComponentVitalStats.Wetness = binaryReader.ReadSingle();
             player.ComponentVitalStats.Food = binaryReader.ReadSingle();
         }
+        public static byte[] SerializeEntityResponse(Entity entity)
+        {
+            var stream = new MemoryStream();
+            var writer = new BinaryWriter(stream);
+            SerializeEntity(writer, entity);
+            return Compress(stream.ToArray());
+        }
+        public static void DeserializeEntityResponse(byte[] data)
+        {
+            var entity = DeserializeEntity(new BinaryReader(new MemoryStream(Decompress(data))));
+            GameManager.Project.AddEntity(entity);
+        }
+        public static void SerializeEntity(BinaryWriter writer, Entity entity)
+        {
+            var elem = new XElement("Value");
+            var data = GameManager.Project.SaveEntities(new Entity[] { entity });
+            data.EntitiesData[0].Save(elem);
+            writer.Write(XmlUtilities.XmlUtils.SaveXmlToString(elem, true));
+        }
+        public static Entity DeserializeEntity(BinaryReader reader)
+        {
+            var elem = XmlUtilities.XmlUtils.LoadXmlFromString(reader.ReadString(), true);
+            var data = new EntityDataList();
+            data.EntitiesData = new List<EntityData>(1);
+            data.EntitiesData.Add(new EntityData(DatabaseManager.GameDatabase, elem));
+            return GameManager.Project.LoadEntities(data)[0];
+        }
         public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)
         {
             for (int i = 0; i < 65535; i++)
@@ -484,9 +505,7 @@ namespace Game.NetWork
 #if CHUNK_TIMER
                             chunkStopwatch.Restart();
 #endif
-                            Package package = new Package(PackageFlag.TerrainChunk);
-                            package.SendGuid = false;
-                            package.Data = Compress(SerializeTerrainChunk(terrainChunk, false));
+                            Package package = Package.MakePackage(PackageFlag.TerrainChunk, Compress(SerializeTerrainChunk(terrainChunk, false)));
 #if CHUNK_TIMER
                             Log.Information($"compressed chunk size: {package.Data.Length}");
 #endif
@@ -619,11 +638,9 @@ namespace Game.NetWork
             }
         }
         //发生操作数据包
-        public static void SendOpratePackage(byte[] data, PackageFlag flag, bool SendGuid = true, DeliveryMethod? method = null)
+        public static void SendOpratePackage(byte[] data, PackageFlag flag, DeliveryMethod? method = null)
         {
-            Package package = new Package(flag);
-            package.Data = data;
-            package.SendGuid = SendGuid;
+            Package package = Package.MakePackage(flag, data);
             if (NetWorkClient._connected) NetWorkClient.SendPackage(package, method);
             else if (NetWorkServer.isServer) NetWorkServer.SendPackage(package, false, false, method);
 
@@ -1459,7 +1476,7 @@ namespace Game.NetWork
                 ProjectNet.project.PlayNet();
                 DialogsManager.HideAllDialogs();
                 ReadyToPlay = true;
-                Package package = new Package(PackageFlag.PlayerMsgList);
+                Package package = Package.MakePackage(PackageFlag.PlayerMsgList);
                 NetWorkClient.SendPackage(package);
             }
         }
@@ -1565,35 +1582,36 @@ namespace Game.NetWork
                 modlist += fileEntry.Filename;//每个Mod文件
                 modlist += "\n";
             }
-            Package package1 = new Package(CommonLib.PackageFlag.Hello);
+            byte[] data = null;
             con.GUID = p.Guid;
             bool allow = true;
             foreach (PlayerData playerData in ProjectNet.subsystemPlayers.PlayersData)
             {
                 if (playerData.PlayerGUID == p.Guid)
                 {
-                    package1.Data = CommonLib.SerializeString("服务器已存在和你相同ID的玩家，请先退出游戏断开连接后重试");
+                    data = CommonLib.SerializeString("服务器已存在和你相同ID的玩家，请先退出游戏断开连接后重试");
                     allow = false;
                     break;
                 }
             }
             if (checkVer != ProjectNet.Server_Version)
             {
-                package1.Data = CommonLib.SerializeString("服务器与客户端版本不一致，连接失败");
+                data = CommonLib.SerializeString("服务器与客户端版本不一致，连接失败");
                 allow = false;
             }
             if (AllFileCount != AllCount || !string.IsNullOrEmpty(msg))
             {
                 if (string.IsNullOrEmpty(modlist)) modlist = "\n[无]";
                 if (string.IsNullOrEmpty(clienmodList)) clienmodList = "\n[无]";
-                package1.Data = CommonLib.SerializeString("服务器安装Mod与客户端安装Mod不一致\n服务器安装Mod列表\n" + modlist + "客户端安装Mod列表\n" + clienmodList);
+                data = CommonLib.SerializeString("服务器安装Mod与客户端安装Mod不一致\n服务器安装Mod列表\n" + modlist + "客户端安装Mod列表\n" + clienmodList);
                 allow = false;
             }
             if (allow)
             {
-                package1.Data = CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(ProjectNet.project)));
+                data = CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(ProjectNet.project)));
             }
-            PlayerData playerData2 = ProjectNet.subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
+            //PlayerData playerData2 = ProjectNet.subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
+            Package package1 = Package.MakePackage(CommonLib.PackageFlag.Hello, data);
             CommonLib.NetWorkServer.SendPackage(package1, con);
 
         }
