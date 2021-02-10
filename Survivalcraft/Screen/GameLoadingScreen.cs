@@ -27,8 +27,7 @@ namespace Game
 							spawnDialog.LargeMessage = "ªÒ»°Project";
 							spawnDialog.Progress = 0.2f;
 							DialogsManager.ShowDialog(this, spawnDialog);
-							Package package = new Package(CommonLib.PackageFlag.Hello);
-							package.Data = CommonLib.SerializeHello();
+							Package package = Package.MakePackage(CommonLib.PackageFlag.Hello, CommonLib.SerializeHello());
 							CommonLib.NetWorkClient.SendPackage(package);
 							WaitServer = true;
 						}

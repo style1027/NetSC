@@ -16,7 +16,7 @@ namespace Game.NetWork
         public bool isServer;
         public List<Client> _clients = new List<Client>();//客户列表
         public List<Client> clientToRemove = new List<Client>();
-        public static Action<string> ClientRemoved;
+        public static Action<Client> ClientRemoved;
         public NetWorkServer() {
         }
         // 加入客户
@@ -32,7 +32,7 @@ namespace Game.NetWork
             {
                 _clients.Remove(c);
                 c.peer.Disconnect();
-                ClientRemoved?.Invoke(c.GUID);
+                ClientRemoved?.Invoke(c);
             }
         }
 
@@ -83,10 +83,10 @@ namespace Game.NetWork
         {
             try
             {
-                Package p = CommonLib.DeserializePackege((Client)peer.Tag, reader);
+                Package p = Package.MakePackage((Client)peer.Tag, reader);
                 Client c = (Client)peer.Tag;
 #if LOG_MSG
-                Log.Debug($"recived package from {peer.EndPoint}: {p.packageHeader.Flag}");
+                Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
                 reader.Recycle();
                 lock (c._packages)
@@ -183,10 +183,10 @@ namespace Game.NetWork
 
             try
             {
-                DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
                 client.peer.Send(bp, m);
 #if LOG_MSG
-                Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.packageHeader.Flag}");
+                Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.Flag}");
 #endif
             }
             catch
@@ -217,9 +217,9 @@ namespace Game.NetWork
                 if (!sendToSelf && p.FromClientID == client.ID) continue;
                 try
                 {
-                    DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.packageHeader.Flag);
+                    DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
                     peer.Send(bp, m);
-                    Log.Debug($"sent to peer at {peer.EndPoint}: {p.packageHeader.Flag}");
+                    Log.Debug($"sent to peer at {peer.EndPoint}: {p.Flag}");
                 }
                 catch
                 {
