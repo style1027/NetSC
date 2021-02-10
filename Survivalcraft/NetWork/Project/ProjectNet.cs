@@ -1,6 +1,7 @@
 ﻿using Engine;
 using Engine.Serialization;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -36,13 +37,12 @@ namespace Game.NetWork
 		public static SubsystemAnimatedTextures subsystemAnimatedTextures;
 		public static SubsystemExplosions subsystemExplosions;
 		public static SubsystemProjectiles subsystemProjectiles;
+		public static SubsystemInventories inventories;
 		public static GameScreen gameScreen;
 		public static SpawnDialog spawnDialog;
 		public static byte[] ProjectXmlData = null;
 
 		public static ProjectNet project;
-
-		public static List<IInventory> inventories = new List<IInventory>();
 
 		public static string Server_Version = "108udp4";
 
@@ -108,6 +108,7 @@ namespace Game.NetWork
 				subsystemExplosions = FindSubsystem<SubsystemExplosions>();
 				subsystemAnimatedTextures = FindSubsystem<SubsystemAnimatedTextures>();
 				subsystemProjectiles = FindSubsystem<SubsystemProjectiles>();
+				inventories = FindSubsystem<SubsystemInventories>();
 				if (CommonLib.MType<2) Load(dictionary, projectData);
 				else
 				{
@@ -127,15 +128,15 @@ namespace Game.NetWork
 							componentPlayer.PlayerData.IsOnline = false;
 							componentPlayer.PlayerData.SpawnPosition = componentPlayer.ComponentBody.Position;
 							mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
-							componentPlayer.PlayerData.slots.Clear();
-							IInventory inventory = componentPlayer.ComponentMiner.Inventory;
-							int count = inventory.SlotsCount;
-							if (inventory is ComponentCreativeInventory) count = 26;
-							for (int j = 0; j < count; j++)
-							{
-								componentPlayer.PlayerData.slots.Add(new ComponentInventoryBase.Slot() { Count = inventory.GetSlotCount(j), Value = inventory.GetSlotValue(j) });
-							}
-							subsystemPlayers.RemovePlayerData(componentPlayer.PlayerData, false);
+                            componentPlayer.PlayerData.slots.Clear();
+                            IInventory inventory = componentPlayer.ComponentMiner.Inventory;
+                            int count = inventory.SlotsCount;
+                            if (inventory is ComponentCreativeInventory) count = 26;
+                            for (int j = 0; j < count; j++)
+                            {
+                                componentPlayer.PlayerData.slots.Add(new ComponentInventoryBase.Slot() { Count = inventory.GetSlotCount(j), Value = inventory.GetSlotValue(j) });
+                            }
+                            subsystemPlayers.RemovePlayerData(componentPlayer.PlayerData, false);
 							subsystemPlayers.offline_players.Add(componentPlayer.PlayerData);
 							CommonLib.NetWorkServer.SendPackage(package, true, false);
 						}
@@ -478,7 +479,7 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.AttackBody:
 					{
-						CommonLib.DeSerializeAttackBody(p.Data);
+						//CommonLib.DeSerializeAttackBody(p.Data);
 						break;
 					}
 				case CommonLib.PackageFlag.SetOnFire:
@@ -801,32 +802,32 @@ namespace Game.NetWork
                     }
 				case CommonLib.PackageFlag.RequestPlayerEntity:
                     {
-						var player = subsystemPlayers.PlayersData.Where(d => d.PlayerGUID == p.Guid).FirstOrDefault();
+						var guid = CommonLib.DeSerializeString(p.Data);
+						var player = subsystemPlayers.PlayersData.Where(d => d.PlayerGUID == guid).FirstOrDefault();
 						if (player != null)
 						{
-							player.readyToRestart = true;
-							if (player.ComponentPlayer != null)
+							if (player.IsReadyForPlaying && player.IsDead)
                             {
-								Package package = Package.MakePackage(CommonLib.PackageFlag.RequestEntityResponse,
-									CommonLib.SerializeEntityResponse(player.ComponentPlayer.Entity));
-								CommonLib.NetWorkServer.SendPackage(package, p.FromClient);
-							}
-							else
-								Dispatcher.Dispatch(() =>
-								{
-									while (player.ComponentPlayer == null)
-									{
-									}
-									Package package = Package.MakePackage(CommonLib.PackageFlag.RequestEntityResponse,
-										CommonLib.SerializeEntityResponse(player.ComponentPlayer.Entity));
-									CommonLib.NetWorkServer.SendPackage(package, p.FromClient);
-								});
+								player.readyToRestart = true;
+								player.Update();
+                            }
+							AsyncDispatcher.Dispatch(DelaySend(player, p.FromClient));
 						}
 						break;
                     }
 				default:
 					break;
 			}
+		}
+		private static IEnumerator DelaySend(PlayerData player, Client c)
+        {
+			while (!player.IsReadyForPlaying || player.IsDead)
+			{
+				yield return null;
+			}
+			Package package = Package.MakePackage(CommonLib.PackageFlag.RequestEntityResponse,
+				CommonLib.SerializeEntityResponse(player.ComponentPlayer.Entity));
+			CommonLib.NetWorkServer.SendPackage(package, c);
 		}
 		public void Load(Dictionary<string, Subsystem> dictionary, ProjectData projectData)
 		{

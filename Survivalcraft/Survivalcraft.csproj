@@ -381,6 +381,7 @@
     <Compile Include="Block\WoodenTrapdoorBlock.cs" />
     <Compile Include="Block\XorGateBlock.cs" />
     <Compile Include="Dialog\AlertDialog.cs" />
+    <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
     <Compile Include="NetWork\NetItem.cs" />
@@ -389,6 +390,7 @@
     <Compile Include="NetWork\NetWorkServer.cs" />
     <Compile Include="NetWork\Package.cs" />
     <Compile Include="NetWork\Project\ProjectNet.cs" />
+    <Compile Include="NetWork\Subsystems\SubsystemInventories.cs" />
     <Compile Include="NetWork\TerrainSerializerNet.cs" />
     <Compile Include="Screen\BestiaryDescriptionScreen.cs" />
     <Compile Include="Screen\BestiaryScreen.cs" />
@@ -1051,7 +1053,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="NetWork\Data\" />
-    <Folder Include="NetWork\Subsystem\" />
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">

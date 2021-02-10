@@ -129,12 +129,11 @@ namespace Game
 			get;
 			set;
 		}
+
 		public override void OnEntityAdded()
 		{
 			ComponentBody.IsPlayer = true;
 			ComponentBody.CreatetureID = PlayerData.CreatureID;
-			ComponentMiner.Inventory.InventoryId = PlayerData.InventoryID;
-			ComponentClothing.InventoryId = PlayerData.ClothingInventoryID;
 		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -355,7 +354,7 @@ namespace Game
                 {
 					Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
 					Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
-					CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(ComponentMiner.Inventory.InventoryId, ComponentMiner.Inventory.ActiveSlotIndex,
+					CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(ComponentMiner.Inventory.Id, ComponentMiner.Inventory.ActiveSlotIndex,
 						count, position, value2), CommonLib.PackageFlag.DragDrop);
                 }
 			}

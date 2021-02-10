@@ -93,7 +93,7 @@ namespace Game
                     {
 						Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
 						Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
-						CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(inventoryDragData.Inventory.InventoryId, inventoryDragData.SlotIndex,
+						CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(inventoryDragData.Inventory.Id, inventoryDragData.SlotIndex,
 							count, GameWidget.ActiveCamera.ViewPosition, value), CommonLib.PackageFlag.DragDrop);
 					}
                 }

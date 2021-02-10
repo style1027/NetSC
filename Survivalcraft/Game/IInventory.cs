@@ -14,9 +14,10 @@ namespace Game
 		{
 			get;
 		}
-		int InventoryId
+
+		int Id
 		{
-			get;set;
+			get;
 		}
 
 		int VisibleSlotsCount

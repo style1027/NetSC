@@ -1,0 +1,57 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using GameEntitySystem;
+using TemplatesDatabase;
+
+namespace Game
+{
+    public class SubsystemInventories : Subsystem
+    {
+        private int nextInventoryId;
+        private HashSet<IInventory> inventories = new HashSet<IInventory>();
+
+        public int ProduceInventoryId()
+        {
+            return nextInventoryId++;
+        }
+
+        public IInventory FindInventoryById(int id)
+        {
+            return inventories.FirstOrDefault(i => i.Id == id);
+        }
+
+        public override void Load(ValuesDictionary valuesDictionary)
+        {
+            base.Load(valuesDictionary);
+            nextInventoryId = valuesDictionary.GetValue<int>("NextInventoryIndex");
+        }
+
+        public override void Save(ValuesDictionary valuesDictionary)
+        {
+            base.Save(valuesDictionary);
+            valuesDictionary.SetValue("NextInventoryIndex", nextInventoryId);
+        }
+
+        public override void OnEntityAdded(Entity entity)
+        {
+            base.OnEntityAdded(entity);
+            foreach (IInventory i in entity.FindComponents<IInventory>())
+            {
+                inventories.Add(i);
+            }
+        }
+
+        public override void OnEntityRemoved(Entity entity)
+        {
+            base.OnEntityRemoved(entity);
+            foreach (IInventory i in entity.FindComponents<IInventory>())
+            {
+                inventories.Remove(i);
+            }
+        }
+    }
+}
