@@ -170,22 +170,26 @@ namespace Game.NetWork
         }
         public static void WriteNormalizedVector2(BinaryWriter binaryWriter, Vector2 vector)
         {
-            WriteSmallFloat(binaryWriter, vector.X);
-            WriteSmallFloat(binaryWriter, vector.Y);
+            //WriteSmallFloat(binaryWriter, vector.X);
+            //WriteSmallFloat(binaryWriter, vector.Y);
+            WriteVector2(binaryWriter, vector);
         }
         public static Vector2 ReadNormalizedVector2(BinaryReader binaryReader)
         {
-            return new Vector2(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+            //return new Vector2(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+            return ReadVector2(binaryReader);
         }
         public static void WriteNormalizedVector3(BinaryWriter binaryWriter, Vector3 vector)
         {
-            WriteSmallFloat(binaryWriter, vector.X);
-            WriteSmallFloat(binaryWriter, vector.Y);
-            WriteSmallFloat(binaryWriter, vector.Z);
+            //WriteSmallFloat(binaryWriter, vector.X);
+            //WriteSmallFloat(binaryWriter, vector.Y);
+            //WriteSmallFloat(binaryWriter, vector.Z);
+            WriteVector3(binaryWriter, vector);
         }
         public static Vector3 ReadNormalizedVector3(BinaryReader binaryReader)
         {
-            return new Vector3(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+            //return new Vector3(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+            return ReadVector3(binaryReader);
         }
         public static void WriteVector2(BinaryWriter binaryWriter, Vector2 vector)
         {

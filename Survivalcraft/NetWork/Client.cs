@@ -21,5 +21,25 @@ namespace Game.NetWork
             ID = id;
             GUID = guid;
         }
+
+        public override bool Equals(object obj)
+        {
+            return obj is Client c && c.GUID == this.GUID;
+        }
+
+        public override int GetHashCode()
+        {
+            return GUID.GetHashCode();
+        }
+
+        public static bool operator ==(Client a, Client b)
+        {
+            return a is object && b is object && a.GUID == b.GUID || a is null && b is null;
+        }
+
+        public static bool operator !=(Client a, Client b)
+        {
+            return !(a == b);
+        }
     }
 }

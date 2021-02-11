@@ -35,6 +35,7 @@ namespace Game.NetWork
         // 加入客户
         private Client CreateClient(NetPeer peer, string guid)
         {
+            if (nextClientId == 0) nextClientId++;
             byte id = nextClientId++;
             var c = new Client(id, guid);
             peer.Tag = c;
@@ -45,9 +46,10 @@ namespace Game.NetWork
         // 删除客户
         public void RemoveClient(Client c)
         {
+            if (c == Self) return; // 不删除服务器
             if (clients.ContainsKey(c.ID))
             {
-                c.peer?.Disconnect();
+                c.peer.Disconnect();
                 clients.Remove(c.ID);
                 ClientRemoved?.Invoke(c);
             }
@@ -108,8 +110,12 @@ namespace Game.NetWork
 
         private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
         {
-            Log.Information($"{peer.EndPoint} disconnected");
+            Log.Information($"{peer.EndPoint} disconnected, reason: " + disconnectInfo.Reason);
             RemoveClient(peer.Tag as Client);
+            if (peer == pendingPeer)
+            {
+                pendingPeer = null;
+            }
         }
 
         private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
@@ -184,7 +190,6 @@ namespace Game.NetWork
         {
             try
             {
-                isServer = false;
                 netManager.Stop(true);
                 // 清空客户列表
                 lock (clients)
@@ -200,7 +205,6 @@ namespace Game.NetWork
                     {
                         RemoveClient(toRemove[i]);
                     }
-                    clients.Clear();
                 }
             }
             catch (Exception e)
@@ -209,6 +213,9 @@ namespace Game.NetWork
             }
             finally
             {
+                isServer = false;
+                nextClientId = 1;
+                pendingPeer = null;
                 Window.Frame -= Update;
             }
         }

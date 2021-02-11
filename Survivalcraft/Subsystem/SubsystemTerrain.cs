@@ -485,7 +485,8 @@ namespace Game
 			{
 				TerrainSerializer = new TerrainSerializer22(Terrain, SubsystemGameInfo.DirectoryName);
 			}
-			else {
+			else
+			{
 				TerrainSerializer = new TerrainSerializerNet(Terrain);
 			}
 			BlockGeometryGenerator = new BlockGeometryGenerator(Terrain, this, base.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true), SubsystemFurnitureBlockBehavior, base.Project.FindSubsystem<SubsystemMetersBlockBehavior>(throwOnError: true), SubsystemPalette);
