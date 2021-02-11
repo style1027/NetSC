@@ -106,7 +106,7 @@ namespace Game
 			var pick = m_pickables.Where(p => p.Id == id).FirstOrDefault();
 			if (pick != null)
             {
-				var p = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.RequestEntityResponse, CommonLib.SerializePickableAdd(pick.Id, pick.Value, pick.Count, pick.Position, pick.Velocity, pick.CreationTime));
+				var p = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.Pickable, CommonLib.SerializePickableAdd(pick.Id, pick.Value, pick.Count, pick.Position, pick.Velocity, pick.CreationTime));
 				CommonLib.NetWorkServer.SendPackage(p, c);
             }
 			else

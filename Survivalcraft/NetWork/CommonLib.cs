@@ -117,6 +117,10 @@ namespace Game.NetWork
             vector.Z = binaryReader.ReadSingle();
             return vector;
         }
+        public static Stream StreamCompress(Stream input)
+        {
+            return new GZipStream(input, CompressionLevel.Optimal, true);
+        }
         public static byte[] Compress(Stream stream)
         {
             stream.Position = 0L;
@@ -135,6 +139,10 @@ namespace Game.NetWork
                     return outStream.ToArray();
                 }
             }
+        }
+        public static Stream StreamDecompress(Stream input)
+        {
+            return new GZipStream(input, CompressionMode.Decompress);
         }
         public static byte[] Decompress(byte[] inputBytes)
         {
@@ -402,12 +410,15 @@ namespace Game.NetWork
             var stream = new MemoryStream();
             var writer = new BinaryWriter(stream);
             SerializeEntity(writer, entity);
-            return stream.ToArray();
+            return Compress(stream);
         }
         public static void DeserializeEntityResponse(byte[] data)
         {
-            var entity = DeserializeEntity(new BinaryReader(new MemoryStream(data)));
-            GameManager.Project.AddEntity(entity);
+            using (var s = StreamDecompress(new MemoryStream(data)))
+            {
+                var entity = DeserializeEntity(new BinaryReader(s));
+                GameManager.Project.AddEntity(entity);
+            }
         }
         public static void SerializeEntity(BinaryWriter writer, Entity entity)
         {
