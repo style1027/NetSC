@@ -794,7 +794,7 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.RequestPickableRemove:
                     {
-						CommonLib.DeserializeRequestPickableRemove(p.Data, subsystemPickables);
+						CommonLib.DeserializeRequestPickableRemove(p.Data, subsystemPickables, p.FromClient);
 						break;
                     }
 				case CommonLib.PackageFlag.DragDrop:

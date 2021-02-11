@@ -101,12 +101,13 @@ namespace Game
 			return pickable;
 		}
 
-		public void RequestPickableRemove(ushort id)
+		public void RequestPickableRemove(ushort id, Client c)
         {
 			var pick = m_pickables.Where(p => p.Id == id).FirstOrDefault();
 			if (pick != null)
             {
-				CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pick.Id, pick.Value, pick.Count, pick.Position, pick.Velocity, pick.CreationTime), CommonLib.PackageFlag.Pickable);
+				var p = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.RequestEntityResponse, CommonLib.SerializePickableAdd(pick.Id, pick.Value, pick.Count, pick.Position, pick.Velocity, pick.CreationTime));
+				CommonLib.NetWorkServer.SendPackage(p, c);
             }
 			else
             {

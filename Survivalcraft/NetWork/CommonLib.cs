@@ -56,11 +56,11 @@ namespace Game.NetWork
                 case PackageFlag.ComponentBody:
                 case PackageFlag.PlayerInput:
                     return DeliveryMethod.Unreliable;
-                case PackageFlag.PlayerDig:
-                    return DeliveryMethod.Sequenced;
+                    //return DeliveryMethod.Sequenced;
                 case PackageFlag.TerrainChunk:
                 case PackageFlag.RequestPickableRemove:
                     return DeliveryMethod.ReliableUnordered;
+                case PackageFlag.PlayerDig:
                 case PackageFlag.Pickable:
                 case PackageFlag.PickableRemove:
                 default:
@@ -389,6 +389,7 @@ namespace Game.NetWork
                 player.ComponentMiner.m_digProgress = 0f;
                 player.ComponentMiner.NetDigProgress = 0f;
                 player.ComponentMiner.NetDigCellFace = null;
+                player.ComponentMiner.DigCellFace = null;
             }
             player.ComponentVitalStats.Temperature = binaryReader.ReadSingle();
             player.ComponentVitalStats.Stamina = binaryReader.ReadSingle();
@@ -401,11 +402,11 @@ namespace Game.NetWork
             var stream = new MemoryStream();
             var writer = new BinaryWriter(stream);
             SerializeEntity(writer, entity);
-            return Compress(stream.ToArray());
+            return stream.ToArray();
         }
         public static void DeserializeEntityResponse(byte[] data)
         {
-            var entity = DeserializeEntity(new BinaryReader(new MemoryStream(Decompress(data))));
+            var entity = DeserializeEntity(new BinaryReader(new MemoryStream(data)));
             GameManager.Project.AddEntity(entity);
         }
         public static void SerializeEntity(BinaryWriter writer, Entity entity)
@@ -603,8 +604,16 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            if (binaryReader.ReadBoolean()) componentMiner.NetDigCellFace = ReadCellFace(binaryReader);
-            else componentMiner.NetDigCellFace = null;
+            if (binaryReader.ReadBoolean())
+            {
+                componentMiner.NetDigCellFace = ReadCellFace(binaryReader);
+                componentMiner.DigCellFace = componentMiner.NetDigCellFace;
+            }
+            else
+            {
+                componentMiner.NetDigCellFace = null;
+                componentMiner.DigCellFace = null;
+            }
             componentMiner.NetDigProgress = binaryReader.ReadSingle();
             componentMiner.m_netlastPokingPhase = binaryReader.ReadSingle();
             componentMiner.NetPokingPhase = binaryReader.ReadSingle();
@@ -765,11 +774,11 @@ namespace Game.NetWork
             binaryWriter.Write(pick.Id);
             return memoryStream.ToArray();
         }
-        public static void DeserializeRequestPickableRemove(byte[] data, SubsystemPickables pick)
+        public static void DeserializeRequestPickableRemove(byte[] data, SubsystemPickables pick, Client c)
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            pick.RequestPickableRemove(binaryReader.ReadUInt16());
+            pick.RequestPickableRemove(binaryReader.ReadUInt16(), c);
         }
         public static byte[] SerializePickableAdd(ushort id, int value, int count, Vector3 position, Vector3? velocity, double CreationTime)
         {
