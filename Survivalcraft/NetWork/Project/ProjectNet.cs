@@ -114,7 +114,7 @@ namespace Game.NetWork
 				{
 					spawnDialog.LargeMessage = "获取玩家数据";
 					spawnDialog.Progress = 0.2f;
-					Package package = Package.MakePackage(CommonLib.PackageFlag.GetPlayer, CommonLib.SerializeString(Server_Version));
+					Package package = CommonLib.NetWorkClient.MakePackage(CommonLib.PackageFlag.GetPlayer, CommonLib.SerializeString(Server_Version));
 					CommonLib.NetWorkClient.SendPackage(package);
 					DialogsManager.ShowDialog(gameScreen, spawnDialog);
 				}
@@ -257,7 +257,7 @@ namespace Game.NetWork
 							GameLoadingScreen.spawnDialog.LargeMessage = "获取服务器材质";
 							GameLoadingScreen.spawnDialog.Progress = 0.6f;
 							ProjectXmlData = CommonLib.Decompress(p.Data);
-							Package package = Package.MakePackage(CommonLib.PackageFlag.GetBlockTexture);
+							Package package = CommonLib.NetWorkClient.MakePackage(CommonLib.PackageFlag.GetBlockTexture);
 							CommonLib.NetWorkClient.SendPackage(package);
 						}
 
@@ -545,7 +545,7 @@ namespace Game.NetWork
 			{
 				case CommonLib.PackageFlag.ServerInfo:
 					{
-						Package package = Package.MakePackage(CommonLib.PackageFlag.ServerInfo,
+						Package package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.ServerInfo,
 							CommonLib.SerializeServerInfo(Server_Version, subsystemPlayers.PlayersData.Count, subsystemGameInfo.WorldSettings.GameMode));
 						CommonLib.NetWorkServer.SendPackage(package, con);
 						break;
@@ -563,7 +563,7 @@ namespace Game.NetWork
 						break;
 					}
 				case CommonLib.PackageFlag.GetBlockTexture: {
-						Package package = Package.MakePackage(CommonLib.PackageFlag.GetBlockTexture, CommonLib.SerializeTexture2D());
+						Package package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.GetBlockTexture, CommonLib.SerializeTexture2D());
 						CommonLib.NetWorkServer.SendPackage(package,con);
 						break;
 					}
@@ -700,7 +700,7 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.PlayerMsgList:
 					{
 						ComponentPlayer componentPlayer = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault().ComponentPlayer;
-						Package package = Package.MakePackage(CommonLib.PackageFlag.PlayerMsgList,
+						Package package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.PlayerMsgList,
 							CommonLib.SerializePlayerMsgList(componentPlayer.GameWidget.messageWidget.GetMsgList()));
 						CommonLib.NetWorkServer.SendPackage(package, con);
 						break;
@@ -827,7 +827,7 @@ namespace Game.NetWork
 			{
 				yield return null;
 			}
-			Package package = Package.MakePackage(CommonLib.PackageFlag.RequestEntityResponse,
+			Package package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.RequestEntityResponse,
 				CommonLib.SerializeEntityResponse(player.ComponentPlayer.Entity));
 			CommonLib.NetWorkServer.SendPackage(package, c);
 		}

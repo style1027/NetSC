@@ -28,18 +28,6 @@ namespace Game.NetWork
             return w;
         }
 
-        public static Package MakePackage(CommonLib.PackageFlag flag, byte[] data = null)
-        {
-            if (CommonLib.MType == 1)
-            {
-                return new Package(flag, data, CommonLib.NetWorkServer.Self);
-            }
-            else if (CommonLib.MType == 2)
-            {
-                return new Package(flag, data, CommonLib.NetWorkClient.Self);
-            }
-            return new Package(flag, data, null);
-        }
         public static Package MakePackage(Client sender, LiteNetLib.Utils.NetDataReader reader)
         {
             var f = (CommonLib.PackageFlag)reader.GetByte();

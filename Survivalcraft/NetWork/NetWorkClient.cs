@@ -25,6 +25,25 @@ namespace Game.NetWork
         private Dictionary<int, Client> clients = new Dictionary<int, Client>();
         public Client Self;
 
+        public Package MakePackage(CommonLib.PackageFlag flag, byte[] data = null) => new Package(flag, data, Self);
+
+        private void AddClient(Client c)
+        {
+            List<int> toRemove = new List<int>();
+            foreach (var pair in clients)
+            {
+                if (pair.Value.GUID == c.GUID)
+                {
+                    toRemove.Add(pair.Key);
+                }
+            }
+            foreach (int k in toRemove)
+            {
+                clients.Remove(k);
+            }
+            clients[c.ID] = c;
+        }
+
         /// <summary>
         /// 连接到服务器
         /// </summary>
@@ -107,7 +126,7 @@ namespace Game.NetWork
                 for (int i = 0; i < count; i++)
                 {
                     var id = reader.GetByte();
-                    clients.Add(id, new Client(id, reader.GetString()));
+                    AddClient(new Client(id, reader.GetString()));
                 }
                 _server = clients[0];
                 _server.peer = peer;
@@ -150,8 +169,7 @@ namespace Game.NetWork
                 if (p.Flag == CommonLib.PackageFlag.ClientJoin)
                 {
                     var r = new LiteNetLib.Utils.NetDataReader(p.Data);
-                    byte id = r.GetByte();
-                    clients.Add(id, new Client(id, r.GetString()));
+                    AddClient(new Client(r.GetByte(), r.GetString()));
                 }
                 else
                 {

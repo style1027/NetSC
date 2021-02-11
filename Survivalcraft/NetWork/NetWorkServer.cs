@@ -30,6 +30,8 @@ namespace Game.NetWork
             Self.knowsClients = true;
         }
 
+        public Package MakePackage(CommonLib.PackageFlag flag, byte[] data = null) => new Package(flag, data, Self);
+
         // 加入客户
         private Client CreateClient(NetPeer peer, string guid)
         {

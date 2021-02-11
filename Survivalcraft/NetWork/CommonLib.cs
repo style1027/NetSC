@@ -505,7 +505,7 @@ namespace Game.NetWork
 #if CHUNK_TIMER
                             chunkStopwatch.Restart();
 #endif
-                            Package package = Package.MakePackage(PackageFlag.TerrainChunk, Compress(SerializeTerrainChunk(terrainChunk, false)));
+                            Package package = NetWorkServer.MakePackage(PackageFlag.TerrainChunk, Compress(SerializeTerrainChunk(terrainChunk, false)));
 #if CHUNK_TIMER
                             Log.Information($"compressed chunk size: {package.Data.Length}");
 #endif
@@ -640,9 +640,16 @@ namespace Game.NetWork
         //发生操作数据包
         public static void SendOpratePackage(byte[] data, PackageFlag flag, DeliveryMethod? method = null)
         {
-            Package package = Package.MakePackage(flag, data);
-            if (NetWorkClient._connected) NetWorkClient.SendPackage(package, method);
-            else if (NetWorkServer.isServer) NetWorkServer.SendPackage(package, false, false, method);
+            if (NetWorkClient._connected)
+            {
+                Package package = NetWorkClient.MakePackage(flag, data);
+                NetWorkClient.SendPackage(package, method);
+            }
+            else if (NetWorkServer.isServer)
+            {
+                Package package = NetWorkServer.MakePackage(flag, data);
+                NetWorkServer.SendPackage(package, false, false, method);
+            }
 
         }
         public static byte[] SerializeInventoryAdd(int ID, int slotIndex, int value, int count)
@@ -979,10 +986,9 @@ namespace Game.NetWork
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             bool hasAttacker = binaryReader.ReadBoolean();
             ComponentCreature fromComponentCreature = null;
-            int fromCreature = 0;
             if (hasAttacker)
             {
-                fromCreature = binaryReader.ReadInt32();
+                int fromCreature = binaryReader.ReadInt32();
                 fromComponentCreature = subsystemCreatureSpawn.FindBodyByCreatureID(fromCreature);
             }
             int toCreature = binaryReader.ReadInt32();
@@ -1472,7 +1478,7 @@ namespace Game.NetWork
                 ProjectNet.project.PlayNet();
                 DialogsManager.HideAllDialogs();
                 ReadyToPlay = true;
-                Package package = Package.MakePackage(PackageFlag.PlayerMsgList);
+                Package package = NetWorkClient.MakePackage(PackageFlag.PlayerMsgList);
                 NetWorkClient.SendPackage(package);
             }
         }
@@ -1607,8 +1613,8 @@ namespace Game.NetWork
                 data = CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(ProjectNet.project)));
             }
             //PlayerData playerData2 = ProjectNet.subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
-            Package package1 = Package.MakePackage(CommonLib.PackageFlag.Hello, data);
-            CommonLib.NetWorkServer.SendPackage(package1, con);
+            Package package1 = NetWorkServer.MakePackage(PackageFlag.Hello, data);
+            NetWorkServer.SendPackage(package1, con);
 
         }
 
