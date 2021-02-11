@@ -22,6 +22,9 @@ namespace Game.NetWork
 
         private bool waitForServer = false;
 
+        private Dictionary<int, Client> clients = new Dictionary<int, Client>();
+        public Client Self;
+
         /// <summary>
         /// 连接到服务器
         /// </summary>
@@ -37,11 +40,8 @@ namespace Game.NetWork
                     netManager.MaxConnectAttempts = 6;
                     netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
                     netManager.EnableStatistics = true;
-                    listener.NetworkReceiveEvent += NetworkReceiveEvent;
                     listener.PeerConnectedEvent += PeerConnectedEvent;
                     listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
-                    _server = new Client();
-                    _server.GUID = SettingsManager.UserId;
                     Log.Information($"connecting to server at {ip}");
                     netManager.Start();
                     var connData = new LiteNetLib.Utils.NetDataWriter();
@@ -50,16 +50,20 @@ namespace Game.NetWork
                     netManager.Connect(uri.Host, uri.IsDefaultPort ? 8080 : uri.Port, connData);
 
                     waitForServer = true;
-                    while (waitForServer)
+                    listener.NetworkReceiveEvent += WaitForClientList;
+                    Stopwatch time = Stopwatch.StartNew();
+                    while (waitForServer && time.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
                     {
                         Update();
                         Thread.Sleep(15);
                     }
+                    listener.NetworkReceiveEvent -= WaitForClientList;
 
                     if (_connected && useFramUpdate)
                     {
                         Window.Closed += DisconnectServer;
                         Window.Frame += Update;
+                        listener.NetworkReceiveEvent += NetworkReceiveEvent;
                     }
                 }
                 SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
@@ -73,10 +77,6 @@ namespace Game.NetWork
         private void PeerConnectedEvent(NetPeer peer)
         {
             Log.Information($"connected to server at {peer.EndPoint}");
-            _server.peer = peer;
-            CheckConnection();
-            waitForServer = false;
-            _connected = true;
         }
 
         public void Update()
@@ -99,20 +99,68 @@ namespace Game.NetWork
             waitForServer = false;
         }
 
+        private void WaitForClientList(NetPeer peer, NetPacketReader reader, DeliveryMethod method)
+        {
+            try
+            {
+                byte count = reader.GetByte();
+                for (int i = 0; i < count; i++)
+                {
+                    var id = reader.GetByte();
+                    clients.Add(id, new Client(id, reader.GetString()));
+                }
+                _server = clients[0];
+                _server.peer = peer;
+                foreach (var c in clients.Values)
+                {
+                    if (c.GUID == SettingsManager.UserId)
+                        Self = c;
+                }
+                if (Self == null) throw new Exception("cannot find self in client infos");
+                waitForServer = false;
+                CheckConnection();
+                _connected = true;
+                Log.Information($"recived client infos: id={Self.ID}");
+            }
+            catch (Exception e)
+            {
+                Log.Error(e);
+                DisconnectServer();
+                if (CommonLib.ReadyToPlay)
+                {
+                    ProjectNet.QueQueList.Add(() => {
+                        ScreensManager.SwitchScreen("MainMenu");
+                        DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
+                        return true;
+                    });
+                }
+            }
+        }
+
         private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
         {
             try
             {
-                if (peer.Id != _server.ID) return;
-                Package p = Package.MakePackage(_server, reader);
+                byte cid = reader.GetByte();
+                if (peer.Id != _server.peer.Id) return;
+                Package p = Package.MakePackage(clients[cid], reader);
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
-                reader.Recycle();
-                lock (_server._packages)
+                if (p.Flag == CommonLib.PackageFlag.ClientJoin)
                 {
-                    _server._packages.Enqueue(p);
+                    var r = new LiteNetLib.Utils.NetDataReader(p.Data);
+                    byte id = r.GetByte();
+                    clients.Add(id, new Client(id, r.GetString()));
                 }
+                else
+                {
+                    lock (_server._packages)
+                    {
+                        _server._packages.Enqueue(p);
+                    }
+                }
+                reader.Recycle();
             }
             catch (Exception e)
             {
@@ -168,17 +216,14 @@ namespace Game.NetWork
         //每一帧发送一次心跳包
         public void SendPackage(Package p, DeliveryMethod? method = null)
         {
-            //Log.Debug($"sending message to server {p.packageHeader.Flag}");
             try
             {
                 if (_connected)
                 {
-                    byte[] bp;
-                    bp = CommonLib.Serialize(p);
                     if (_server.peer != null)
                     {
                         DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
-                        _server.peer.Send(bp, m);
+                        _server.peer.Send(p.Serialize(), m);
 #if LOG_MSG
                         Log.Debug($"sent package to {_server.peer.EndPoint}: {p.Flag}");
 #endif

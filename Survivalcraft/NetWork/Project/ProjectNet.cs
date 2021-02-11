@@ -138,6 +138,7 @@ namespace Game.NetWork
                             }
                             subsystemPlayers.RemovePlayerData(componentPlayer.PlayerData, false);
 							subsystemPlayers.offline_players.Add(componentPlayer.PlayerData);
+							GameManager.Project.RemoveEntity(componentPlayer.Entity, true);
 							CommonLib.NetWorkServer.SendPackage(package, true, false);
 						}
 						return true;
@@ -417,11 +418,12 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.PlayerQuit:
 					{
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null&&!componentPlayer.PlayerData.IsMainPlayer)
+						if (componentPlayer != null)
 						{
 							componentPlayer.PlayerData.IsOnline = false;
 							subsystemPlayers.RemovePlayerData(componentPlayer.PlayerData, false);
 							subsystemPlayers.offline_players.Add(componentPlayer.PlayerData);
+							GameManager.Project.RemoveEntity(componentPlayer.Entity, true);
 						}
 						break;
 					}
@@ -479,8 +481,8 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.AttackBody:
 					{
-						//CommonLib.DeSerializeAttackBody(p.Data);
-						break;
+                        CommonLib.DeSerializeAttackBody(p.Data);
+                        break;
 					}
 				case CommonLib.PackageFlag.SetOnFire:
 					{

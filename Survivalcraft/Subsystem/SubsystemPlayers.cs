@@ -71,7 +71,6 @@ namespace Game
 				throw new InvalidOperationException("Player already added.");
 			}
 			if (m_playersData.Count == 0 && CommonLib.MType < 2) {
-				playerData.IsMainPlayer = true;
 				playerData.PlayerGUID = SettingsManager.UserId;
 			}
 			m_playersData.Add(playerData);
@@ -132,7 +131,6 @@ namespace Game
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
 				if (CommonLib.MType == 1)
 				{
-					if (playerData.PlayerGUID == SettingsManager.UserId) playerData.IsMainPlayer = true;
 					if (PlayersData.Count == 0) m_playersData.Add(playerData);
 					else offline_players.Add(playerData);
 				}

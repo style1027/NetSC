@@ -1,6 +1,5 @@
 ﻿using System;
-using System.Net;
-using System.Net.Sockets;
+using System.Linq;
 using Engine;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -14,24 +13,40 @@ namespace Game.NetWork
         public EventBasedNetListener listener;
         public NetManager netManager;
         public bool isServer;
-        public List<Client> _clients = new List<Client>();//客户列表
         public List<Client> clientToRemove = new List<Client>();
         public static Action<Client> ClientRemoved;
-        public NetWorkServer() {
-        }
-        // 加入客户
-        private void AddClient(Client c)
+
+        private Dictionary<byte, Client> clients = new Dictionary<byte, Client>();
+        private byte nextClientId = 1;
+
+        public Client Self = new Client(0, SettingsManager.UserId);
+
+        private NetPeer pendingPeer = null;
+        private Client pendingClient => (Client)pendingPeer?.Tag;
+
+        public NetWorkServer()
         {
-            _clients.Add(c);
+            clients.Add(0, Self);
+            Self.knowsClients = true;
+        }
+
+        // 加入客户
+        private Client CreateClient(NetPeer peer, string guid)
+        {
+            byte id = nextClientId++;
+            var c = new Client(id, guid);
+            peer.Tag = c;
+            c.peer = peer;
+            return c;
         }
 
         // 删除客户
         public void RemoveClient(Client c)
         {
-            if (_clients.Contains(c))
+            if (clients.ContainsKey(c.ID))
             {
-                _clients.Remove(c);
-                c.peer.Disconnect();
+                c.peer?.Disconnect();
+                clients.Remove(c.ID);
                 ClientRemoved?.Invoke(c);
             }
         }
@@ -50,6 +65,7 @@ namespace Game.NetWork
                 listener.ConnectionRequestEvent += ConnectionRequestEvent;
                 listener.NetworkReceiveEvent += NetworkReceiveEvent;
                 listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
+                listener.DeliveryEvent += DeliveryEvent;
                 if (!netManager.Start(SettingsManager.ServerPort))
                 {
                     isServer = false;
@@ -65,6 +81,21 @@ namespace Game.NetWork
             {
                 isServer = false;
                 Log.Error(e.Message);
+            }
+        }
+
+        private void DeliveryEvent(NetPeer peer, object userData)
+        {
+            var c = userData as Client;
+            if (c != null)
+            {
+                c.knowsClients = true;
+            }
+            if (pendingClient != null && clients.Values.All(cc => cc.knowsClients))
+            {
+                clients.Add(pendingClient.ID, pendingClient);
+                SendClientList(pendingPeer);
+                pendingPeer = null;
             }
         }
 
@@ -103,19 +134,47 @@ namespace Game.NetWork
 
         private void ConnectionRequestEvent(ConnectionRequest request)
         {
-            NetPeer p = null;
+            if (pendingClient != null) return;
+
             if (request.Data.GetString() == "Magic")
             {
                 string userId = request.Data.GetString();
                 if (userId.Length == 8)
                 {
-                    p = request.Accept();
-                    Client client = new Client { peer = p, GUID = userId };
-                    p.Tag = client;
-                    AddClient(client);
+                    pendingPeer = request.Accept();
+                    CreateClient(pendingPeer, userId);
+
+                    var w = new LiteNetLib.Utils.NetDataWriter();
+                    w.Put(Self.ID);
+                    w.Put((byte)CommonLib.PackageFlag.ClientJoin);
+                    w.Put(pendingClient.ID);
+                    w.Put(pendingClient.GUID);
+
+                    foreach (var c in clients.Values)
+                    {
+                        if (c != Self)
+                        {
+                            c.knowsClients = false;
+                            c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
+                        }
+                    }
                 }
             }
-            Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (p != null ? "accepted" : "rejected"));
+            Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected"));
+
+            DeliveryEvent(null, null);
+        }
+
+        private void SendClientList(NetPeer p)
+        {
+            var writer = new LiteNetLib.Utils.NetDataWriter();
+            writer.Put((byte)clients.Count);
+            foreach (var c in clients.Values)
+            {
+                writer.Put(c.ID);
+                writer.Put(c.GUID);
+            }
+            p.Send(writer, DeliveryMethod.ReliableUnordered);
         }
 
         // 停止停止服务端
@@ -126,19 +185,20 @@ namespace Game.NetWork
                 isServer = false;
                 netManager.Stop(true);
                 // 清空客户列表
-                lock (_clients)
+                lock (clients)
                 {
                     List<Client> toRemove = new List<Client>();
-                    foreach (Client c in _clients)
+                    foreach (var c in clients.Values)
                     {
                         // 清空数据包
                         c._packages.Clear();
                         toRemove.Add(c);
                     }
-                    for (int i=0;i<toRemove.Count;i++) {
+                    for (int i = 0; i < toRemove.Count; i++)
+                    {
                         RemoveClient(toRemove[i]);
                     }
-                    _clients.Clear();
+                    clients.Clear();
                 }
             }
             catch (Exception e)
@@ -152,39 +212,27 @@ namespace Game.NetWork
         }
 
         public bool GetClientByGUID(string guid,out Client client) {
-            foreach (Client s in _clients) {
+            foreach (var s in clients.Values)
+            {
                 if (s.GUID == guid)
                 {
                     client = s;
                     return true;
                 }
             }
-            client = new Client();
+            client = null;
             return false;
         }
-        public bool GetClientByID(int id, out Client client)
+        public bool GetClientByID(byte id, out Client client)
         {
-            foreach (Client s in _clients)
-            {
-                if (s.ID == id)
-                {
-                    client = s;
-                    return true;
-                }
-            }
-            client = new Client();
-            return false;
+            return clients.TryGetValue(id, out client);
         }
         public void SendPackage(Package p, Client client, DeliveryMethod? method = null)
         {
-            byte[] bp;
-            //发送hello包
-            bp = CommonLib.Serialize(p);
-
             try
             {
                 DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
-                client.peer.Send(bp, m);
+                client.peer.Send(p.Serialize(), m);
 #if LOG_MSG
                 Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.Flag}");
 #endif
@@ -207,9 +255,6 @@ namespace Game.NetWork
         /// <param name="p">数据包</param>
         public void SendPackage(Package p, bool sendToSelf = false, bool sendToNoReady = false, DeliveryMethod? method = null)
         {
-            byte[] bp;
-            //发送hello包
-            bp = CommonLib.Serialize(p);
             foreach (NetPeer peer in netManager.ConnectedPeerList)
             {
                 Client client = peer.Tag as Client;
@@ -218,7 +263,7 @@ namespace Game.NetWork
                 try
                 {
                     DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
-                    peer.Send(bp, m);
+                    peer.Send(p.Serialize(), m);
 #if LOG_MSG
                     Log.Debug($"sent to peer at {peer.EndPoint}: {p.Flag}");
 #endif
@@ -239,7 +284,8 @@ namespace Game.NetWork
 
         public bool NextPackage(out Package p, out Client connection)
         {
-            foreach (Client client in _clients) {
+            foreach (var client in clients.Values)
+            {
                 lock (client._packages)
                 {
                     if (client._packages.Count > 0)

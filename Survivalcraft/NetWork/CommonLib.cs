@@ -46,7 +46,7 @@ namespace Game.NetWork
             SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo, PlayerQuit, Injure,
             EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData, Sleep, AttackBody, SetOnFire, GetBlockTexture, SignData, SetOwnChunk,
             FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, AcquireItems, DispenserModeChange, PlayerInteract,
-            PlayerRestart, RequestPickableRemove, DragDrop, RequestPlayerEntity, RequestBodyEntity, RequestEntityResponse
+            PlayerRestart, RequestPickableRemove, DragDrop, RequestPlayerEntity, RequestBodyEntity, RequestEntityResponse, ClientJoin
         }
 
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
@@ -96,16 +96,6 @@ namespace Game.NetWork
                 }
             }
             return ipHost[0].ToString();
-        }
-
-        public static byte[] Serialize(Package package)
-        {
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write((byte)package.Flag);
-            if (package.Data != null)
-                binaryWriter.Write(package.Data);
-            return memoryStream.ToArray();
         }
         public static string GetNowProject(Project project)
         {
@@ -1469,7 +1459,6 @@ namespace Game.NetWork
                 playerData.offlinePlayerData.Stamina = binaryReader.ReadSingle();
                 playerData.offlinePlayerData.Temperature = binaryReader.ReadSingle();
                 playerData.offlinePlayerData.Wetness = binaryReader.ReadSingle();
-                playerData.IsMainPlayer = playerData.PlayerGUID == SettingsManager.UserId;
                 int len = binaryReader.ReadInt32();
                 for (int j = 0; j < len; j++)
                 {

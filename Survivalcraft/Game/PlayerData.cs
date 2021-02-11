@@ -68,7 +68,7 @@ namespace Game
 		public float m_progress;
 
 		public int CreatureID;
-		public bool IsMainPlayer { get; set; }
+		public bool IsMainPlayer => PlayerGUID == SettingsManager.UserId;
 		public int PlayerIndex
 		{
 			get;
