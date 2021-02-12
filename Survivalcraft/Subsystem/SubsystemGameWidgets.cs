@@ -15,13 +15,21 @@ namespace Game
 
 		public List<GameWidget> m_gameWidgets = new List<GameWidget>();
 
+		public GameWidget mainPlayerWidget;
+
 		public GamesWidget GamesWidget
 		{
 			get;
 			set;
 		}
 
-		public ReadOnlyList<GameWidget> GameWidgets => new ReadOnlyList<GameWidget>(m_gameWidgets);
+		public ReadOnlyList<GameWidget> GameWidgets
+		{
+			get
+			{
+				return new ReadOnlyList<GameWidget>(m_gameWidgets);
+			}
+		}
 
 		public SubsystemTerrain SubsystemTerrain
 		{
@@ -95,12 +103,16 @@ namespace Game
 			GameWidget gameWidget = new GameWidget(playerData, playerData.PlayerIndex);
 			m_gameWidgets.Add(gameWidget);
 			GamesWidget.Children.Add(gameWidget);
+			if (playerData.IsMainPlayer)
+				mainPlayerWidget = gameWidget;
 		}
 
 		public void RemoveGameWidget(GameWidget gameWidget)
 		{
 			m_gameWidgets.Remove(gameWidget);
 			GamesWidget.Children.Remove(gameWidget);
+			if (gameWidget == mainPlayerWidget)
+				mainPlayerWidget = null;
 		}
 	}
 }

@@ -56,11 +56,11 @@ namespace Game.NetWork
                 case PackageFlag.ComponentBody:
                 case PackageFlag.PlayerInput:
                     return DeliveryMethod.Unreliable;
-                    //return DeliveryMethod.Sequenced;
+                case PackageFlag.PlayerDig:
+                    return DeliveryMethod.Sequenced;
                 case PackageFlag.TerrainChunk:
                 case PackageFlag.RequestPickableRemove:
                     return DeliveryMethod.ReliableUnordered;
-                case PackageFlag.PlayerDig:
                 case PackageFlag.Pickable:
                 case PackageFlag.PickableRemove:
                 default:
@@ -1646,26 +1646,29 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(IsMiss);
+            byte flags = 0;
+            flags |= IsMiss ? 1 : 0;
+            flags |= isMeleeAttack ? 2 : 0;
+            binaryWriter.Write(flags);
             binaryWriter.Write(toID);
             binaryWriter.Write(FromID);
             WriteVector3(binaryWriter, hitPoint);
             WriteVector3(binaryWriter, hitDirection);
             binaryWriter.Write(attackPower);
-            binaryWriter.Write(isMeleeAttack);
             return memoryStream.ToArray();
         }
         public static void DeSerializeAttackBody(byte[] data)
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            bool IsMiss = binaryReader.ReadBoolean();
+            byte flags = binaryReader.ReadByte();
+            bool IsMiss = (flags & 1) != 0;
             int toID = binaryReader.ReadInt32();
             int FromID = binaryReader.ReadInt32();
             Vector3 hitPoint = ReadVector3(binaryReader);
             Vector3 hitDirection = ReadVector3(binaryReader);
             float attackPower = binaryReader.ReadSingle();
-            bool isMeleeAttack = binaryReader.ReadBoolean();
+            bool isMeleeAttack = (flags & 2) != 0;
             ComponentCreature componentCreature = ProjectNet.subsystemCreatureSpawn.FindBodyByCreatureID(FromID);
             ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(toID);
             if (!IsMiss)
