@@ -12,5 +12,6 @@ namespace Game
 
 		public ushort Id = 0;
 		public bool SplashGenerated = true;
+		public bool PlayPickupSound = false;
 	}
 }

@@ -4,7 +4,7 @@ using Game.NetWork;
 
 namespace Game
 {
-    public class NetMessageWidget:CanvasWidget
+    public class NetMessageWidget : CanvasWidget
     {
         public BevelledRectangleWidget rectangleWidget = new BevelledRectangleWidget() { CenterColor=new Color(0,0,0,75),BevelColor=Color.White,BevelSize=1f};
         public ListPanelWidget msglist = new ListPanelWidget() { Direction=LayoutDirection.Vertical};

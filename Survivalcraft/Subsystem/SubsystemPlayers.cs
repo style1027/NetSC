@@ -101,12 +101,12 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (m_playersData.Count == 0)
-			{
-				ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, base.Project);
-			}
+            if (m_playersData.Count == 0)
+            {
+                ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, base.Project);
+            }
 
-			foreach (PlayerData playersDatum in m_playersData)
+            foreach (PlayerData playersDatum in m_playersData)
 			{
 				playersDatum.Update();
 			}

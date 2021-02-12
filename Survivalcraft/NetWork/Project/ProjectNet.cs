@@ -611,7 +611,7 @@ namespace Game.NetWork
 						Package package1 = new Package(CommonLib.PackageFlag.GetPlayer, CommonLib.SerializePlayerData(), con);
 						PlayerData playerData2 = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
 						CommonLib.NetWorkServer.SendPackage(package1, true, true);
-						playerData2.ComponentPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
+						playerData2.ComponentPlayer?.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
 						break;
 					}
 				case CommonLib.PackageFlag.PlayerInput:
@@ -700,8 +700,17 @@ namespace Game.NetWork
 				case CommonLib.PackageFlag.PlayerMsgList:
 					{
 						ComponentPlayer componentPlayer = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault().ComponentPlayer;
-						Package package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.PlayerMsgList,
-							CommonLib.SerializePlayerMsgList(componentPlayer.GameWidget.messageWidget.GetMsgList()));
+						Package package;
+						if (componentPlayer != null)
+                        {
+							package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.PlayerMsgList,
+								CommonLib.SerializePlayerMsgList(componentPlayer.GameWidget.messageWidget.GetMsgList()));
+						}
+						else
+                        {
+							package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.PlayerMsgList,
+								CommonLib.SerializePlayerMsgList(new List<string>()));
+                        }
 						CommonLib.NetWorkServer.SendPackage(package, con);
 						break;
 					}

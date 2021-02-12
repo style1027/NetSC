@@ -827,8 +827,9 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write(pickables.Count);
-            for (int i=0;i<pickables.Count;i++) {
+            for (int i = 0; i<pickables.Count; i++) {
                 binaryWriter.Write(pickables[i].Id);
+                binaryWriter.Write(pickables[i].PlayPickupSound);
             }
             return memoryStream.ToArray();
         }
@@ -839,7 +840,8 @@ namespace Game.NetWork
             int len = binaryReader.ReadInt32();
             for (int i=0;i<len;i++) {
                 ushort l = binaryReader.ReadUInt16();
-                subsystemPickables.RemoveNetPickable(l);
+                bool playSound = binaryReader.ReadBoolean();
+                subsystemPickables.RemoveNetPickable(l, playSound);
             }
         }
         public static byte[] SerializePlayerMsg(string msg)
