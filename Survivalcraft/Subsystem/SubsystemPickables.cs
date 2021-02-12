@@ -101,16 +101,13 @@ namespace Game
 			return pickable;
 		}
 
-		public void RequestPickableRemove(ushort id)
+		public void RequestPickableRemove(ushort id, Client c)
         {
 			var pick = m_pickables.Where(p => p.Id == id).FirstOrDefault();
 			if (pick != null)
             {
-				CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pick.Id, pick.Value, pick.Count, pick.Position, pick.Velocity, pick.CreationTime), CommonLib.PackageFlag.Pickable);
-            }
-			else
-            {
-				m_pickablesToRemove.Add(new Pickable { Id = id });
+				var p = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.Pickable, CommonLib.SerializePickableAdd(pick.Id, pick.Value, pick.Count, pick.Position, pick.Velocity, pick.CreationTime));
+				CommonLib.NetWorkServer.SendPackage(p, c);
             }
         }
 
@@ -237,6 +234,7 @@ namespace Game
 														if (pickable.Count == 0)
 														{
 															pickable.ToRemove = true;
+															pickable.PlayPickupSound = true;
 															m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
 														}
 													}
@@ -245,6 +243,7 @@ namespace Game
 												{
 													if (m_subsystemTime.PeriodicGameTimeEvent(1.0f, dt))
                                                     {
+														pickable.ToRemove = true;
 														CommonLib.SendOpratePackage(CommonLib.SerializeRequestPickableRemove(pickable), CommonLib.PackageFlag.RequestPickableRemove);
                                                     }
 												}
@@ -430,7 +429,7 @@ namespace Game
 		{
 			NetUpdate(dt);
 		}
-		public void RemoveNetPickable(int Id) {
+		public void RemoveNetPickable(int Id, bool playPickupSound) {
 			//Pickable pickable = m_pickablesToRemove.Where(p => p.Id == Id).FirstOrDefault();
 			//Pickable pickable2 = m_pickables.Where(p => p.Id == Id).FirstOrDefault();
 			//if (pickable != null) {
@@ -443,7 +442,11 @@ namespace Game
 			//}
 			Pickable pick = m_pickables.Where(p => p.Id == Id).FirstOrDefault();
 			if (pick != null)
+			{
 				pick.ToRemove = true;
+				if (playPickupSound)
+					m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pick.Position, 2f, autoDelay: false);
+			}
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

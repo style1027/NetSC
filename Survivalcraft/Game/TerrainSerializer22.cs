@@ -35,9 +35,10 @@ namespace Game
 		public Dictionary<Point2, long> m_chunkOffsets = new Dictionary<Point2, long>();
 
 		public Stream m_stream;
-		public TerrainSerializer22() { 
-		
-		}
+
+		public TerrainSerializer22()
+        {
+        }
 
 		public TerrainSerializer22(Terrain terrain, string directoryName)
 		{

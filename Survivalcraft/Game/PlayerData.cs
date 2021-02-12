@@ -68,7 +68,7 @@ namespace Game
 		public float m_progress;
 
 		public int CreatureID;
-		public bool IsMainPlayer { get; set; }
+		public bool IsMainPlayer => PlayerGUID == SettingsManager.UserId;
 		public int PlayerIndex
 		{
 			get;
@@ -278,7 +278,8 @@ namespace Game
 							{
 								m_spawnMode = SpawnMode.InitialNoIntro;
 							}
-							else {
+							else
+							{
 								m_spawnMode = SpawnMode.InitialIntro;
 							}
 						}
@@ -296,8 +297,10 @@ namespace Game
 				}
 				if (m_spawnMode == SpawnMode.Respawn)
 				{
-					if (CommonLib.MType != 2) UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 2), Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
-					else UpdateSpawnDialog(string.Format("连接{0}的世界中 (等级 {1})", Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
+					if (CommonLib.MType != 2)
+						UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 2), Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
+					else
+						UpdateSpawnDialog(string.Format("连接{0}的世界中 (等级 {1})", Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
 				}
 				else
 				{
@@ -322,7 +325,8 @@ namespace Game
 								SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: false);
 								break;
 							case SpawnMode.Respawn:
-								if(NeedResetPosition)SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: true);
+								if(NeedResetPosition)
+									SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: true);
 								break;
 							default:
 								throw new InvalidOperationException(LanguageControl.Get(fName, 5));
@@ -427,6 +431,7 @@ namespace Game
 					{
 						IsDead = false;
 						readyToRestart = false;
+						NeedResetPosition = true;
 						Log.Information($"respawning {Name}");
 						m_stateMachine.TransitionTo("PrepareSpawn");
 					}

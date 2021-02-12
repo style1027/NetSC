@@ -691,11 +691,11 @@ namespace Game
 					}
 				}
 			}
-			if (DigCellFace.HasValue && Time.FrameIndex - m_lastDigFrameIndex > 1)
-			{
-				DigCellFace = null;
-			}
-		}
+            if (DigCellFace.HasValue && Time.FrameIndex - m_lastDigFrameIndex > 1 && ComponentPlayer.PlayerData.IsMainPlayer)
+            {
+                DigCellFace = null;
+            }
+        }
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{

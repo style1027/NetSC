@@ -46,7 +46,7 @@ namespace Game.NetWork
             SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo, PlayerQuit, Injure,
             EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData, Sleep, AttackBody, SetOnFire, GetBlockTexture, SignData, SetOwnChunk,
             FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, AcquireItems, DispenserModeChange, PlayerInteract,
-            PlayerRestart, RequestPickableRemove, DragDrop, RequestPlayerEntity, RequestBodyEntity, RequestEntityResponse
+            PlayerRestart, RequestPickableRemove, DragDrop, RequestPlayerEntity, RequestBodyEntity, RequestEntityResponse, ClientJoin
         }
 
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
@@ -97,16 +97,6 @@ namespace Game.NetWork
             }
             return ipHost[0].ToString();
         }
-
-        public static byte[] Serialize(Package package)
-        {
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write((byte)package.Flag);
-            if (package.Data != null)
-                binaryWriter.Write(package.Data);
-            return memoryStream.ToArray();
-        }
         public static string GetNowProject(Project project)
         {
             XElement xElement = new XElement("Project");
@@ -127,6 +117,10 @@ namespace Game.NetWork
             vector.Z = binaryReader.ReadSingle();
             return vector;
         }
+        public static Stream StreamCompress(Stream input)
+        {
+            return new GZipStream(input, CompressionLevel.Optimal, true);
+        }
         public static byte[] Compress(Stream stream)
         {
             stream.Position = 0L;
@@ -145,6 +139,10 @@ namespace Game.NetWork
                     return outStream.ToArray();
                 }
             }
+        }
+        public static Stream StreamDecompress(Stream input)
+        {
+            return new GZipStream(input, CompressionMode.Decompress);
         }
         public static byte[] Decompress(byte[] inputBytes)
         {
@@ -172,22 +170,26 @@ namespace Game.NetWork
         }
         public static void WriteNormalizedVector2(BinaryWriter binaryWriter, Vector2 vector)
         {
-            WriteSmallFloat(binaryWriter, vector.X);
-            WriteSmallFloat(binaryWriter, vector.Y);
+            //WriteSmallFloat(binaryWriter, vector.X);
+            //WriteSmallFloat(binaryWriter, vector.Y);
+            WriteVector2(binaryWriter, vector);
         }
         public static Vector2 ReadNormalizedVector2(BinaryReader binaryReader)
         {
-            return new Vector2(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+            //return new Vector2(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+            return ReadVector2(binaryReader);
         }
         public static void WriteNormalizedVector3(BinaryWriter binaryWriter, Vector3 vector)
         {
-            WriteSmallFloat(binaryWriter, vector.X);
-            WriteSmallFloat(binaryWriter, vector.Y);
-            WriteSmallFloat(binaryWriter, vector.Z);
+            //WriteSmallFloat(binaryWriter, vector.X);
+            //WriteSmallFloat(binaryWriter, vector.Y);
+            //WriteSmallFloat(binaryWriter, vector.Z);
+            WriteVector3(binaryWriter, vector);
         }
         public static Vector3 ReadNormalizedVector3(BinaryReader binaryReader)
         {
-            return new Vector3(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+            //return new Vector3(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
+            return ReadVector3(binaryReader);
         }
         public static void WriteVector2(BinaryWriter binaryWriter, Vector2 vector)
         {
@@ -399,6 +401,7 @@ namespace Game.NetWork
                 player.ComponentMiner.m_digProgress = 0f;
                 player.ComponentMiner.NetDigProgress = 0f;
                 player.ComponentMiner.NetDigCellFace = null;
+                player.ComponentMiner.DigCellFace = null;
             }
             player.ComponentVitalStats.Temperature = binaryReader.ReadSingle();
             player.ComponentVitalStats.Stamina = binaryReader.ReadSingle();
@@ -411,12 +414,15 @@ namespace Game.NetWork
             var stream = new MemoryStream();
             var writer = new BinaryWriter(stream);
             SerializeEntity(writer, entity);
-            return Compress(stream.ToArray());
+            return Compress(stream);
         }
         public static void DeserializeEntityResponse(byte[] data)
         {
-            var entity = DeserializeEntity(new BinaryReader(new MemoryStream(Decompress(data))));
-            GameManager.Project.AddEntity(entity);
+            using (var s = StreamDecompress(new MemoryStream(data)))
+            {
+                var entity = DeserializeEntity(new BinaryReader(s));
+                GameManager.Project.AddEntity(entity);
+            }
         }
         public static void SerializeEntity(BinaryWriter writer, Entity entity)
         {
@@ -515,7 +521,7 @@ namespace Game.NetWork
 #if CHUNK_TIMER
                             chunkStopwatch.Restart();
 #endif
-                            Package package = Package.MakePackage(PackageFlag.TerrainChunk, Compress(SerializeTerrainChunk(terrainChunk, false)));
+                            Package package = NetWorkServer.MakePackage(PackageFlag.TerrainChunk, Compress(SerializeTerrainChunk(terrainChunk, false)));
 #if CHUNK_TIMER
                             Log.Information($"compressed chunk size: {package.Data.Length}");
 #endif
@@ -613,8 +619,16 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            if (binaryReader.ReadBoolean()) componentMiner.NetDigCellFace = ReadCellFace(binaryReader);
-            else componentMiner.NetDigCellFace = null;
+            if (binaryReader.ReadBoolean())
+            {
+                componentMiner.NetDigCellFace = ReadCellFace(binaryReader);
+                componentMiner.DigCellFace = componentMiner.NetDigCellFace;
+            }
+            else
+            {
+                componentMiner.NetDigCellFace = null;
+                componentMiner.DigCellFace = null;
+            }
             componentMiner.NetDigProgress = binaryReader.ReadSingle();
             componentMiner.m_netlastPokingPhase = binaryReader.ReadSingle();
             componentMiner.NetPokingPhase = binaryReader.ReadSingle();
@@ -650,9 +664,16 @@ namespace Game.NetWork
         //发生操作数据包
         public static void SendOpratePackage(byte[] data, PackageFlag flag, DeliveryMethod? method = null)
         {
-            Package package = Package.MakePackage(flag, data);
-            if (NetWorkClient._connected) NetWorkClient.SendPackage(package, method);
-            else if (NetWorkServer.isServer) NetWorkServer.SendPackage(package, false, false, method);
+            if (NetWorkClient._connected)
+            {
+                Package package = NetWorkClient.MakePackage(flag, data);
+                NetWorkClient.SendPackage(package, method);
+            }
+            else if (NetWorkServer.isServer)
+            {
+                Package package = NetWorkServer.MakePackage(flag, data);
+                NetWorkServer.SendPackage(package, false, false, method);
+            }
 
         }
         public static byte[] SerializeInventoryAdd(int ID, int slotIndex, int value, int count)
@@ -768,11 +789,11 @@ namespace Game.NetWork
             binaryWriter.Write(pick.Id);
             return memoryStream.ToArray();
         }
-        public static void DeserializeRequestPickableRemove(byte[] data, SubsystemPickables pick)
+        public static void DeserializeRequestPickableRemove(byte[] data, SubsystemPickables pick, Client c)
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            pick.RequestPickableRemove(binaryReader.ReadUInt16());
+            pick.RequestPickableRemove(binaryReader.ReadUInt16(), c);
         }
         public static byte[] SerializePickableAdd(ushort id, int value, int count, Vector3 position, Vector3? velocity, double CreationTime)
         {
@@ -806,8 +827,9 @@ namespace Game.NetWork
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write(pickables.Count);
-            for (int i=0;i<pickables.Count;i++) {
+            for (int i = 0; i<pickables.Count; i++) {
                 binaryWriter.Write(pickables[i].Id);
+                binaryWriter.Write(pickables[i].PlayPickupSound);
             }
             return memoryStream.ToArray();
         }
@@ -818,7 +840,8 @@ namespace Game.NetWork
             int len = binaryReader.ReadInt32();
             for (int i=0;i<len;i++) {
                 ushort l = binaryReader.ReadUInt16();
-                subsystemPickables.RemoveNetPickable(l);
+                bool playSound = binaryReader.ReadBoolean();
+                subsystemPickables.RemoveNetPickable(l, playSound);
             }
         }
         public static byte[] SerializePlayerMsg(string msg)
@@ -989,10 +1012,9 @@ namespace Game.NetWork
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             bool hasAttacker = binaryReader.ReadBoolean();
             ComponentCreature fromComponentCreature = null;
-            int fromCreature = 0;
             if (hasAttacker)
             {
-                fromCreature = binaryReader.ReadInt32();
+                int fromCreature = binaryReader.ReadInt32();
                 fromComponentCreature = subsystemCreatureSpawn.FindBodyByCreatureID(fromCreature);
             }
             int toCreature = binaryReader.ReadInt32();
@@ -1469,7 +1491,6 @@ namespace Game.NetWork
                 playerData.offlinePlayerData.Stamina = binaryReader.ReadSingle();
                 playerData.offlinePlayerData.Temperature = binaryReader.ReadSingle();
                 playerData.offlinePlayerData.Wetness = binaryReader.ReadSingle();
-                playerData.IsMainPlayer = playerData.PlayerGUID == SettingsManager.UserId;
                 int len = binaryReader.ReadInt32();
                 for (int j = 0; j < len; j++)
                 {
@@ -1483,7 +1504,7 @@ namespace Game.NetWork
                 ProjectNet.project.PlayNet();
                 DialogsManager.HideAllDialogs();
                 ReadyToPlay = true;
-                Package package = Package.MakePackage(PackageFlag.PlayerMsgList);
+                Package package = NetWorkClient.MakePackage(PackageFlag.PlayerMsgList);
                 NetWorkClient.SendPackage(package);
             }
         }
@@ -1618,8 +1639,8 @@ namespace Game.NetWork
                 data = CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(ProjectNet.project)));
             }
             //PlayerData playerData2 = ProjectNet.subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
-            Package package1 = Package.MakePackage(CommonLib.PackageFlag.Hello, data);
-            CommonLib.NetWorkServer.SendPackage(package1, con);
+            Package package1 = NetWorkServer.MakePackage(PackageFlag.Hello, data);
+            NetWorkServer.SendPackage(package1, con);
 
         }
 
@@ -1627,26 +1648,29 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(IsMiss);
+            byte flags = 0;
+            flags |= IsMiss ? 1 : 0;
+            flags |= isMeleeAttack ? 2 : 0;
+            binaryWriter.Write(flags);
             binaryWriter.Write(toID);
             binaryWriter.Write(FromID);
             WriteVector3(binaryWriter, hitPoint);
             WriteVector3(binaryWriter, hitDirection);
             binaryWriter.Write(attackPower);
-            binaryWriter.Write(isMeleeAttack);
             return memoryStream.ToArray();
         }
         public static void DeSerializeAttackBody(byte[] data)
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            bool IsMiss = binaryReader.ReadBoolean();
+            byte flags = binaryReader.ReadByte();
+            bool IsMiss = (flags & 1) != 0;
             int toID = binaryReader.ReadInt32();
             int FromID = binaryReader.ReadInt32();
             Vector3 hitPoint = ReadVector3(binaryReader);
             Vector3 hitDirection = ReadVector3(binaryReader);
             float attackPower = binaryReader.ReadSingle();
-            bool isMeleeAttack = binaryReader.ReadBoolean();
+            bool isMeleeAttack = (flags & 2) != 0;
             ComponentCreature componentCreature = ProjectNet.subsystemCreatureSpawn.FindBodyByCreatureID(FromID);
             ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(toID);
             if (!IsMiss)

@@ -9,9 +9,37 @@ namespace Game.NetWork
     {
         public readonly Queue<Package> _packages = new Queue<Package>();// 数据包
 
-        public NetPeer peer;
+        public byte ID;
         public string GUID;
         public bool isReady = false;
-        public int ID => peer.Id;
+        public bool knowsClients = false;
+
+        public NetPeer peer;
+
+        public Client(byte id, string guid)
+        {
+            ID = id;
+            GUID = guid;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is Client c && c.GUID == this.GUID;
+        }
+
+        public override int GetHashCode()
+        {
+            return GUID.GetHashCode();
+        }
+
+        public static bool operator ==(Client a, Client b)
+        {
+            return a is object && b is object && a.GUID == b.GUID || a is null && b is null;
+        }
+
+        public static bool operator !=(Client a, Client b)
+        {
+            return !(a == b);
+        }
     }
 }

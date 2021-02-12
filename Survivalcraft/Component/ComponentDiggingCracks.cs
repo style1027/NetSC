@@ -91,16 +91,20 @@ namespace Game
 			{
 				if (!m_componentMiner.DigCellFace.HasValue && m_componentMiner.DigProgress <= 0f && (m_componentMiner.NetDigProgress <= 0f || m_componentMiner.NetDigProgress >= 1f)) return;
 			}
-			else {
-				if (!m_componentMiner.DigCellFace.HasValue || !(m_componentMiner.DigProgress > 0f) || !(m_componentMiner.DigTime > 0.2f))
-				{
-					return;
-				}
+			else if (!m_componentMiner.DigCellFace.HasValue || !(m_componentMiner.DigProgress > 0f) || !(m_componentMiner.DigTime > 0.2f))
+			{
+				return;
 			}
 			float progress;
 			Point3 point;
-			if ((progress=m_componentMiner.DigProgress) > 0f) { point = m_componentMiner.DigCellFace.Value.Point;}
-			else if ((progress=m_componentMiner.NetDigProgress) > 0f && m_componentMiner.NetDigCellFace!=null) point = m_componentMiner.NetDigCellFace.Value.Point;
+			if ((progress = m_componentMiner.DigProgress) > 0f)
+			{
+				point = m_componentMiner.DigCellFace.Value.Point;
+			}
+			else if ((progress = m_componentMiner.NetDigProgress) > 0f && m_componentMiner.NetDigCellFace != null)
+			{
+				point = m_componentMiner.NetDigCellFace.Value.Point;
+			}
 			else return;
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
 			int num = Terrain.ExtractContents(cellValue);

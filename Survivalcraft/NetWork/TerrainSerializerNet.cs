@@ -16,7 +16,8 @@ namespace Game.NetWork
 			{
 				m_stream = Storage.OpenFile(path, OpenFileMode.Create);
 			}
-			else {
+			else
+			{
 				m_stream = Storage.OpenFile(path, OpenFileMode.Create);
 				m_stream.SetLength(0);
 			}
