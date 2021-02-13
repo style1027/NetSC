@@ -820,7 +820,6 @@ namespace Game.NetWork
 							if (player.IsReadyForPlaying && player.IsDead)
                             {
 								player.readyToRestart = true;
-								player.Update();
                             }
 							AsyncDispatcher.Dispatch(DelaySend(player, p.FromClient));
 						}
@@ -830,11 +829,17 @@ namespace Game.NetWork
 					break;
 			}
 		}
-		private static IEnumerator DelaySend(PlayerData player, Client c)
+		private static IEnumerator<bool> DelaySend(PlayerData player, Client c)
         {
-			while (!player.IsReadyForPlaying || player.IsDead)
+			double startTime = Time.FrameStartTime;
+			while (!player.IsReadyForPlaying || player.IsDead || player.ComponentPlayer == null)
 			{
-				yield return null;
+				if (Time.FrameStartTime - startTime > CommonLib.DISCONNECT_TIMEOUT)
+                {
+					CommonLib.NetWorkServer.RemoveClient(c);
+					yield return true;
+				}
+				yield return false;
 			}
 			Package package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.RequestEntityResponse,
 				CommonLib.SerializeEntityResponse(player.ComponentPlayer.Entity));

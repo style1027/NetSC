@@ -55,6 +55,10 @@ namespace Game.NetWork
             }
         }
 
+        public bool IsConnected(Client c)
+        {
+            return clients.ContainsKey(c.ID);
+        }
 
         public void StartServer()
         {
