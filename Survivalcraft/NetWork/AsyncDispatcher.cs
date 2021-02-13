@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,29 +8,29 @@ namespace Game
 {
     public static class AsyncDispatcher
     {
-        private static List<IEnumerator> actions = new List<IEnumerator>();
-        private static List<IEnumerator> toRemove = new List<IEnumerator>();
+        private static List<IEnumerator<bool>> actions = new List<IEnumerator<bool>>();
+        private static List<IEnumerator<bool>> toRemove = new List<IEnumerator<bool>>();
 
         public static void Update()
         {
-            IEnumerator<IEnumerator> enu = actions.GetEnumerator();
+            var enu = actions.GetEnumerator();
             while (enu.MoveNext())
             {
-                if (!enu.Current.MoveNext())
+                if (!enu.Current.MoveNext() || enu.Current.Current)
                 {
-                    toRemove.Add(enu);
+                    toRemove.Add(enu.Current);
                 }
             }
             actions.RemoveAll(e => toRemove.Contains(e));
             toRemove.Clear();
         }
 
-        public static void Dispatch(Func<IEnumerator> func)
+        public static void Dispatch(Func<IEnumerator<bool>> func)
         {
             actions.Add(func());
         }
 
-        public static void Dispatch(IEnumerator action)
+        public static void Dispatch(IEnumerator<bool> action)
         {
             actions.Add(action);
         }
