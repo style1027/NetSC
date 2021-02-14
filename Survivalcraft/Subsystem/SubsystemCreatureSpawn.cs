@@ -84,7 +84,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.MType==2) return;
+			if (CommonLib.MType == 2) return;
 			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
 			{
 				if (m_newSpawnChunks.Count > 0)

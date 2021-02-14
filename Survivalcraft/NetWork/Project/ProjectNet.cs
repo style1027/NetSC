@@ -119,26 +119,13 @@ namespace Game.NetWork
 					DialogsManager.ShowDialog(gameScreen, spawnDialog);
 				}
 				NetWorkServer.ClientRemoved = (c) => {
-					QueQueList.Add(()=> {
+					QueQueList.Add(() => {
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == c.GUID).FirstOrDefault();
 						ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer == true).FirstOrDefault();
 						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
 							Package package = new Package(CommonLib.PackageFlag.PlayerQuit, null, c);
-							componentPlayer.PlayerData.IsOnline = false;
-							componentPlayer.PlayerData.SpawnPosition = componentPlayer.ComponentBody.Position;
-							mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
-                            componentPlayer.PlayerData.slots.Clear();
-                            IInventory inventory = componentPlayer.ComponentMiner.Inventory;
-                            int count = inventory.SlotsCount;
-                            if (inventory is ComponentCreativeInventory) count = 26;
-                            for (int j = 0; j < count; j++)
-                            {
-                                componentPlayer.PlayerData.slots.Add(new ComponentInventoryBase.Slot() { Count = inventory.GetSlotCount(j), Value = inventory.GetSlotValue(j) });
-                            }
-                            subsystemPlayers.RemovePlayerData(componentPlayer.PlayerData, false);
-							subsystemPlayers.offline_players.Add(componentPlayer.PlayerData);
-							GameManager.Project.RemoveEntity(componentPlayer.Entity, true);
+							subsystemPlayers.MakePlayerOffline(componentPlayer.PlayerData);
 							CommonLib.NetWorkServer.SendPackage(package, true, false);
 						}
 						return true;
@@ -152,10 +139,12 @@ namespace Game.NetWork
 				{
 					Dispose();
 				}
-				catch (Exception)
+				catch (Exception e)
 				{
+					Log.Error(e);
 				}
-				finally {
+				finally
+				{
 					if (CommonLib.MType == 1) CommonLib.NetWorkServer.StopServer();
 				}
 
@@ -223,7 +212,10 @@ namespace Game.NetWork
 			{//客户端处理服务器发过来的包
 				while (CommonLib.NetWorkClient.NextPackage(out Package p))
 				{
-					if (CommonLib.MType == 2) DealServerPackage(p);
+					if (CommonLib.MType == 2)
+					{
+						DealServerPackage(p);
+					}
 					else
 					{
 						CommonLib.NetWorkClient.DisconnectServer();

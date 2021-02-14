@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Linq;
 
 using System.Threading;
 using TemplatesDatabase;
@@ -215,6 +216,30 @@ namespace Game
 					m_componentPlayers.Add(playersDatum.ComponentPlayer);
 				}
 			}
+		}
+
+		public void MakePlayerOffline(PlayerData playerData)
+        {
+			var componentPlayer = playerData.ComponentPlayer;
+			if (componentPlayer != null)
+            {
+				var mainPlayer = PlayersData.FirstOrDefault(p => p.IsMainPlayer);
+				componentPlayer.PlayerData.IsOnline = false;
+				componentPlayer.PlayerData.SpawnPosition = componentPlayer.ComponentBody.Position;
+				componentPlayer.PlayerData.slots.Clear();
+				IInventory inventory = componentPlayer.ComponentMiner.Inventory;
+				int count = inventory.SlotsCount;
+				if (inventory is ComponentCreativeInventory) count = 26;
+				for (int j = 0; j < count; j++)
+				{
+					componentPlayer.PlayerData.slots.Add(new ComponentInventoryBase.Slot() { Count = inventory.GetSlotCount(j), Value = inventory.GetSlotValue(j) });
+				}
+				if (mainPlayer != null)
+					mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " ÍË³öÓÎÏ·");
+				GameManager.Project.RemoveEntity(componentPlayer.Entity, true);
+			}
+			RemovePlayerData(playerData, false);
+			offline_players.Add(playerData);
 		}
 	}
 }
