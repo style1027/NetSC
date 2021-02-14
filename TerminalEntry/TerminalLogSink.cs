@@ -195,16 +195,17 @@ namespace TerminalEntry
         }
 
 		public void ClearInputLine()
-        {
-			int left = Console.CursorLeft;
-			Console.CursorLeft = 0;
-			Console.Write(new string(' ', left));
+		{
+			if (Console.BufferHeight - Console.CursorTop < 10)
+				Console.Clear();
 			Console.CursorLeft = 0;
 		}
 
 		public void RestoreInputLine()
-        {
-			Console.Write(lineStart);
+		{
+			if (Console.BufferHeight - Console.CursorTop < 10)
+				Console.Clear();
+            Console.Write(lineStart);
 			Console.Write(consoleIn);
 		}
 
