@@ -278,7 +278,8 @@ namespace Game
 					});
 					item.Despawn();
 				}
-				if(list.Count > 0) CommonLib.SendOpratePackage(CommonLib.SerializeDeSpawnEntity(list),CommonLib.PackageFlag.DeSpawnEntity);
+				if(list.Count>0)
+					CommonLib.SendOpratePackage(CommonLib.SerializeDeSpawnEntity(list),CommonLib.PackageFlag.DeSpawnEntity);
 			}
 		}
 		public void NetDespawn(int CreatureID) {

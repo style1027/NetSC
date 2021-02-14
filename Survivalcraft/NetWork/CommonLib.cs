@@ -46,7 +46,8 @@ namespace Game.NetWork
             SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo, PlayerQuit, Injure,
             EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData, Sleep, AttackBody, SetOnFire, GetBlockTexture, SignData, SetOwnChunk,
             FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, AcquireItems, DispenserModeChange, PlayerInteract,
-            PlayerRestart, RequestPickableRemove, DragDrop, RequestPlayerEntity, RequestBodyEntity, RequestEntityResponse, ClientJoin
+            PlayerRestart, RequestPickableRemove, DragDrop, RequestPlayerEntity, RequestBodyEntity, RequestEntityResponse,
+            ClientJoin
         }
 
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
@@ -1613,19 +1614,34 @@ namespace Game.NetWork
             byte[] data = null;
             con.GUID = p.Guid;
             bool allow = true;
-            foreach (PlayerData playerData in ProjectNet.subsystemPlayers.PlayersData)
-            {
-                if (playerData.PlayerGUID == p.Guid)
-                {
-                    data = CommonLib.SerializeString("服务器已存在和你相同ID的玩家，请先退出游戏断开连接后重试");
-                    allow = false;
-                    break;
-                }
-            }
             if (checkVer != ProjectNet.Server_Version)
             {
                 data = CommonLib.SerializeString("服务器与客户端版本不一致，连接失败");
                 allow = false;
+            }
+            foreach (PlayerData playerData in ProjectNet.subsystemPlayers.PlayersData)
+            {
+                if (playerData.PlayerGUID == p.Guid)
+                {
+                    string reason = "服务器已存在和你相同ID的玩家，请先退出游戏断开连接后重试";
+                    var client = NetWorkServer.Clients.FirstOrDefault(c => c.ID != p.FromClientID && c.GUID == p.Guid);
+                    if (client != null)
+                    {
+                        if (!NetWorkServer.IsConnected(client) && Time.RealTime - client.lastRecived > 1.5f)
+                        {
+                            NetWorkServer.RemoveClient(client);
+                            reason = "服务器存在和你相同ID的幽灵玩家，已经尝试移除；请等待一会后重试";
+                        }
+                    }
+                    else
+                    {
+                        ProjectNet.subsystemPlayers.MakePlayerOffline(playerData);
+                        break;
+                    }
+                    data = SerializeString(reason);
+                    allow = false;
+                    break;
+                }
             }
             if (AllFileCount != AllCount || !string.IsNullOrEmpty(msg))
             {

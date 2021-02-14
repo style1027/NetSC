@@ -24,6 +24,8 @@ namespace Game.NetWork
         private NetPeer pendingPeer = null;
         private Client pendingClient => (Client)pendingPeer?.Tag;
 
+        public ReadOnlyList<Client> Clients => new ReadOnlyList<Client>(new List<Client>(clients.Values));
+
         public NetWorkServer()
         {
             clients.Add(0, Self);
@@ -128,6 +130,7 @@ namespace Game.NetWork
             {
                 Package p = Package.MakePackage((Client)peer.Tag, reader);
                 Client c = (Client)peer.Tag;
+                c.lastRecived = Time.RealTime;
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
