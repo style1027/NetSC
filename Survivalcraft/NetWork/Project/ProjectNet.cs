@@ -815,6 +815,10 @@ namespace Game.NetWork
                             }
 							AsyncDispatcher.Dispatch(DelaySend(player, p.FromClient));
 						}
+                        else
+                        {
+							CommonLib.NetWorkServer.RemoveClient(p.FromClient);
+                        }
 						break;
                     }
 				default:
