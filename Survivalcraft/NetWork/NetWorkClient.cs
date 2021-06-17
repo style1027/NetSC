@@ -14,8 +14,11 @@ namespace Game.NetWork
     {
         public EventBasedNetListener listener;
         public NetManager netManager;
+        public static Object syncInstanceObj = new Object();
         public Client _server;
-        public bool _connected;// 连接至服务端
+        public bool _connected;// 连接至服务端        
+        public List<Package> pending = new List<Package>();// 数据包
+        public bool DoDisconnect = false;
 
         private bool waitForServer = false;
 
@@ -23,26 +26,6 @@ namespace Game.NetWork
         public Client Self;
 
         public Package MakePackage(CommonLib.PackageFlag flag, byte[] data = null) => new Package(flag, data, Self);
-
-        public event Action<Package> OnUnconnectedPackage;
-
-        public NetWorkClient()
-        {
-            listener = new EventBasedNetListener();
-            netManager = new NetManager(listener);
-            netManager.MaxConnectAttempts = 6;
-            netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
-            netManager.EnableStatistics = true;
-            listener.PeerConnectedEvent += PeerConnectedEvent;
-            listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
-        }
-
-        public void SendUnconnected(Package p, string ip)
-        {
-            if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
-                netManager.SendUnconnectedMessage(p.Serialize(),
-                    new IPEndPoint(Dns.GetHostEntry(uri.Host).AddressList[0], uri.IsDefaultPort ? 8080 : uri.Port));
-        }
 
         private void AddClient(Client c)
         {
@@ -71,6 +54,13 @@ namespace Game.NetWork
             {
                 if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
                 {
+                    listener = new EventBasedNetListener();
+                    netManager = new NetManager(listener);
+                    netManager.MaxConnectAttempts = 6;
+                    netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
+                    netManager.EnableStatistics = true;
+                    listener.PeerConnectedEvent += PeerConnectedEvent;
+                    listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
                     Log.Information($"connecting to server at {ip}");
                     netManager.Start();
                     var connData = new LiteNetLib.Utils.NetDataWriter();
@@ -110,7 +100,7 @@ namespace Game.NetWork
 
         public void Update()
         {
-            netManager.PollEvents();
+            netManager?.PollEvents();
         }
 
         private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
@@ -171,12 +161,8 @@ namespace Game.NetWork
             try
             {
                 byte cid = reader.GetByte();
+                if (peer.Id != _server.peer.Id) return;
                 Package p = Package.MakePackage(clients[cid], reader);
-                if (peer.Id != _server.peer.Id)
-                {
-                    OnUnconnectedPackage?.Invoke(p);
-                    return;
-                }
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif

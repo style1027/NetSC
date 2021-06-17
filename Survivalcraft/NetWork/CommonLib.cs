@@ -1435,6 +1435,19 @@ namespace Game.NetWork
                 binaryWriter.Write(data.FirstSpawnTime);
                 binaryWriter.Write(data.LastSpawnTime);
                 binaryWriter.Write(data.Level);
+                WriteVector3(binaryWriter, data.SpawnPosition);
+                binaryWriter.Write(data.offlinePlayerData.IsValid);
+                binaryWriter.Write(data.offlinePlayerData.BlackoutDuration);
+                binaryWriter.Write(data.offlinePlayerData.CoughDuration);
+                binaryWriter.Write(data.offlinePlayerData.FluDuration);
+                binaryWriter.Write(data.offlinePlayerData.Food);
+                binaryWriter.Write(data.offlinePlayerData.Health);
+                binaryWriter.Write(data.offlinePlayerData.SicknessDuration);
+                binaryWriter.Write(data.offlinePlayerData.Sleep);
+                binaryWriter.Write(data.offlinePlayerData.SneezeDuration);
+                binaryWriter.Write(data.offlinePlayerData.Stamina);
+                binaryWriter.Write(data.offlinePlayerData.Temperature);
+                binaryWriter.Write(data.offlinePlayerData.Wetness);
 
                 binaryWriter.Write(data.slots.Count);
                 for (int i = 0; i < data.slots.Count; i++)
@@ -1467,6 +1480,18 @@ namespace Game.NetWork
                 playerData.LastSpawnTime = binaryReader.ReadDouble();
                 playerData.Level = binaryReader.ReadSingle();
                 playerData.SpawnPosition = ReadVector3(binaryReader);
+                playerData.offlinePlayerData.IsValid = binaryReader.ReadBoolean();
+                playerData.offlinePlayerData.BlackoutDuration = binaryReader.ReadSingle();
+                playerData.offlinePlayerData.CoughDuration = binaryReader.ReadSingle();
+                playerData.offlinePlayerData.FluDuration = binaryReader.ReadSingle();
+                playerData.offlinePlayerData.Food = binaryReader.ReadSingle();
+                playerData.offlinePlayerData.Health = binaryReader.ReadSingle();
+                playerData.offlinePlayerData.SicknessDuration = binaryReader.ReadSingle();
+                playerData.offlinePlayerData.Sleep = binaryReader.ReadSingle();
+                playerData.offlinePlayerData.SneezeDuration = binaryReader.ReadSingle();
+                playerData.offlinePlayerData.Stamina = binaryReader.ReadSingle();
+                playerData.offlinePlayerData.Temperature = binaryReader.ReadSingle();
+                playerData.offlinePlayerData.Wetness = binaryReader.ReadSingle();
                 int len = binaryReader.ReadInt32();
                 for (int j = 0; j < len; j++)
                 {
@@ -1639,10 +1664,10 @@ namespace Game.NetWork
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            int flags = 0;
+            byte flags = 0;
             flags |= IsMiss ? 1 : 0;
             flags |= isMeleeAttack ? 2 : 0;
-            binaryWriter.Write((byte) flags);
+            binaryWriter.Write(flags);
             binaryWriter.Write(toID);
             binaryWriter.Write(FromID);
             WriteVector3(binaryWriter, hitPoint);

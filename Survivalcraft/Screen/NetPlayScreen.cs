@@ -105,24 +105,37 @@ namespace Game
 				new Thread(new ThreadStart(() => {
 					connect.startTime = DateTime.Now.Millisecond;
 					NetWorkClient client = new NetWorkClient();
-
-					while (DateTime.Now.Millisecond - connect.startTime < CommonLib.DISCONNECT_TIMEOUT)
+					client.ConnectServer(connect.ip);
+					if (client._connected)
 					{
-						client.SendUnconnected(new Package(CommonLib.PackageFlag.ServerInfo, null, client.Self), connect.ip);
-						Thread.Sleep(100);
-						if (client.NextPackage(out Package p))
-                        {
-							connect.usedTime = DateTime.Now.Millisecond - connect.startTime;
-							connect.ReceiveMsg = true;
-							connect.Checked = true;
-							Connect connect1 = CommonLib.DeSerializeServerInfo(p.Data);
-							connect1.ip = connect.ip;
-							connect1.name = connect.name;
-							connect1.ReceiveMsg = true;
-							if (!m_worldsListWidget.Items.Contains(connect1)) m_worldsListWidget.AddItem(connect1);
+						Log.Information("connected");
+						client.SendPackage(new Package(CommonLib.PackageFlag.ServerInfo, null, client.Self));
+						
+						while (client._connected)
+						{
+							if (DateTime.Now.Millisecond - connect.startTime > CommonLib.DISCONNECT_TIMEOUT)
+                            {
+								connect.Checked = true;
+								return;
+                            }
+							if (client.NextPackage(out Package p))
+                            {
+								connect.usedTime = DateTime.Now.Millisecond - connect.startTime;
+								connect.ReceiveMsg = true;
+								connect.Checked = true;
+								Connect connect1 = CommonLib.DeSerializeServerInfo(p.Data);
+								connect1.ip = connect.ip;
+								connect1.name = connect.name;
+								connect1.ReceiveMsg = true;
+								if (!m_worldsListWidget.Items.Contains(connect1)) m_worldsListWidget.AddItem(connect1);
+								client.DisconnectServer();
+							}
 						}
 					}
-					if (!m_worldsListWidget.Items.Contains(connect)) m_worldsListWidget.AddItem(connect);
+					else
+					{
+						if (!m_worldsListWidget.Items.Contains(connect)) m_worldsListWidget.AddItem(connect);
+					}
 					connect.Checked = true;
 				})).Start();
 			}

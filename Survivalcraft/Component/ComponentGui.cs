@@ -297,7 +297,6 @@ namespace Game
 			m_largeMessageWidget = guiWidget.Children.Find<ContainerWidget>("LargeMessage");
 			m_messageWidget = guiWidget.Children.Find<MessageWidget>("Message");
 			m_keyboardHelpMessageShown = valuesDictionary.GetValue<bool>("KeyboardHelpMessageShown");
-			m_keyboardHelpMessageShown = valuesDictionary.GetValue<bool>("KeyboardHelpMessageShown");
 			m_gamepadHelpMessageShown = valuesDictionary.GetValue<bool>("GamepadHelpMessageShown");
 		}
 

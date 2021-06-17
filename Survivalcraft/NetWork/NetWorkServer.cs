@@ -30,16 +30,6 @@ namespace Game.NetWork
         {
             clients.Add(0, Self);
             Self.knowsClients = true;
-            listener = new EventBasedNetListener();
-            netManager = new NetManager(listener);
-            netManager.MaxConnectAttempts = 6;
-            netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
-            netManager.EnableStatistics = true;
-            netManager.UnconnectedMessagesEnabled = true;
-            listener.ConnectionRequestEvent += ConnectionRequestEvent;
-            listener.NetworkReceiveEvent += NetworkReceiveEvent;
-            listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
-            listener.DeliveryEvent += DeliveryEvent;
         }
 
         public Package MakePackage(CommonLib.PackageFlag flag, byte[] data = null) => new Package(flag, data, Self);
@@ -77,6 +67,15 @@ namespace Game.NetWork
             try
             {
                 SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
+                listener = new EventBasedNetListener();
+                netManager = new NetManager(listener);
+                netManager.MaxConnectAttempts = 6;
+                netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
+                netManager.EnableStatistics = true;
+                listener.ConnectionRequestEvent += ConnectionRequestEvent;
+                listener.NetworkReceiveEvent += NetworkReceiveEvent;
+                listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
+                listener.DeliveryEvent += DeliveryEvent;
                 if (!netManager.Start(SettingsManager.ServerPort))
                 {
                     isServer = false;
