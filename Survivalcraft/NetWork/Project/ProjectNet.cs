@@ -121,7 +121,7 @@ namespace Game.NetWork
 				NetWorkServer.ClientRemoved = (c) => {
 					QueQueList.Add(() => {
 						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == c.GUID).FirstOrDefault();
-						ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer == true).FirstOrDefault();
+						ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer).FirstOrDefault();
 						if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer)
 						{
 							Package package = new Package(CommonLib.PackageFlag.PlayerQuit, null, c);
@@ -409,13 +409,10 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.PlayerQuit:
 					{
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
+						PlayerData pd = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.PlayerGUID == p.Guid);
+						if (pd != null)
 						{
-							componentPlayer.PlayerData.IsOnline = false;
-							subsystemPlayers.RemovePlayerData(componentPlayer.PlayerData, false);
-							subsystemPlayers.offline_players.Add(componentPlayer.PlayerData);
-							GameManager.Project.RemoveEntity(componentPlayer.Entity, true);
+							subsystemPlayers.RemovePlayerData(pd);
 						}
 						break;
 					}
@@ -573,17 +570,8 @@ namespace Game.NetWork
 					}
 				case CommonLib.PackageFlag.GetPlayer:
 					{
-						PlayerData playerData = null; bool flag = false;
-						//在离线的玩家中寻找
-						foreach (PlayerData playerData1 in subsystemPlayers.offline_players)
-						{
-							if (playerData1.PlayerGUID == p.Guid)
-							{
-								playerData = playerData1;
-								flag = true; break;
-							}
-						}
-						if (!flag)
+						PlayerData playerData = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid);
+						if (playerData == null)
 						{
 							playerData = new PlayerData(project);
 							playerData.SpawnsCount = 1;
@@ -592,7 +580,6 @@ namespace Game.NetWork
 						}
 						else
 						{
-							playerData.offlinePlayerData.IsValid = true;
 							playerData.NeedResetPosition = false;
 						}
 						//重置playerindex
