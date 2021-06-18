@@ -111,8 +111,8 @@ namespace Game
 								break;
 							}
 						}
-						if (m_gameWidget == null) throw new Exception("没有找到玩家数据");
 					}
+					if (m_gameWidget == null) throw new Exception("没有找到玩家数据");
 				}
 				return m_gameWidget;
 			}
@@ -342,7 +342,8 @@ namespace Game
 								SpawnPlayer(SpawnPosition, m_spawnMode);
 							}
 							else
-                            {
+							{
+								CommonLib.SendOpratePackage(CommonLib.SerializeString(PlayerGUID), CommonLib.PackageFlag.RequestPlayerEntity);
 								m_stateMachine.TransitionTo("WaitForPlayerEntity");
 								return;
 							}
@@ -351,10 +352,7 @@ namespace Game
 					}
 				}
 			}, null);
-			m_stateMachine.AddState("WaitForPlayerEntity", delegate
-			{
-				CommonLib.SendOpratePackage(CommonLib.SerializeString(PlayerGUID), CommonLib.PackageFlag.RequestPlayerEntity);
-			}, delegate
+			m_stateMachine.AddState("WaitForPlayerEntity", null, delegate
 			{
 				UpdateSpawnDialog("Downloading Player Entity", null, 0f, false);
 				if (Time.PeriodicEvent(0.1, 0.0))
@@ -563,7 +561,7 @@ namespace Game
 			{
 				if (ComponentPlayer != null)
 				{
-					throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerIndex));
+					throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerGUID));
 				}
 				ComponentPlayer = componentPlayer;
 				if (CommonLib.MType == 2 && IsMainPlayer || CommonLib.MType == 1 && !IsMainPlayer)

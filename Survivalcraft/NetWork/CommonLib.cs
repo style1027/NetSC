@@ -98,6 +98,22 @@ namespace Game.NetWork
             }
             return ipHost[0].ToString();
         }
+
+        public static bool Resolve(string ip, out IPEndPoint ep)
+        {
+            if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
+            {
+                var entry = Dns.GetHostEntry(uri.Host);
+                if (entry.AddressList.Length > 0)
+                {
+                    ep = new IPEndPoint(entry.AddressList[0], uri.IsDefaultPort ? 8080 : uri.Port);
+                    return true;
+                }
+            }
+            ep = null;
+            return false;
+        }
+
         public static string GetNowProject(Project project)
         {
             XElement xElement = new XElement("Project");
@@ -506,7 +522,7 @@ namespace Game.NetWork
             }
             else
             {
-                ProjectNet.QueQueList.Add(() => {
+                ProjectNet.QueQueList.Enqueue(() => {
                     TerrainUpdater terrainUpdater = ProjectNet.subsystemTerrain.TerrainUpdater;
                     TerrainChunk terrainChunk = ProjectNet.subsystemTerrain.Terrain.GetChunkAtCoords(point2.X, point2.Y);
                     if (terrainChunk == null)
@@ -673,7 +689,7 @@ namespace Game.NetWork
             else if (NetWorkServer.isServer)
             {
                 Package package = NetWorkServer.MakePackage(flag, data);
-                NetWorkServer.SendPackage(package, false, false, method);
+                NetWorkServer.BroadcastPackage(package, false, false, method);
             }
 
         }
@@ -1374,25 +1390,23 @@ namespace Game.NetWork
             return memoryStream.ToArray();
         }
 
-        public static byte[] SerializeServerInfo(string version, int playerCount, GameMode gameMode)
+        public static byte[] SerializeServerInfo()
         {
             MemoryStream memoryStream = new MemoryStream();
             BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(version);
-            binaryWriter.Write((byte)playerCount);
-            binaryWriter.Write((byte)gameMode);
+            binaryWriter.Write(ProjectNet.Server_Version);
+            binaryWriter.Write((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
+            binaryWriter.Write((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
             return memoryStream.ToArray();
         }
 
-        public static NetPlayScreen.Connect DeSerializeServerInfo(byte[] data)
+        public static void DeSerializeServerInfo(byte[] data, NetPlayScreen.Connect connect)
         {
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
-            NetPlayScreen.Connect connect = new NetPlayScreen.Connect();
             connect.version = binaryReader.ReadString();
             connect.playerCount = binaryReader.ReadByte();
             connect.gameMode = (GameMode)binaryReader.ReadByte();
-            return connect;
         }
 
         public static byte[] SerializeDropAll(Vector3 vector)
@@ -1418,10 +1432,8 @@ namespace Game.NetWork
             //序列化除主机的其它玩家
             foreach (PlayerData data in ProjectNet.subsystemPlayers.PlayersData)
             {
-                if (!data.IsMainPlayer)
-                {
-                    players.Add(data);
-                }
+                //if (!data.IsMainPlayer)
+                players.Add(data);
             }
             binaryWriter.Write((byte)players.Count);
             foreach (PlayerData data in players)
@@ -1435,6 +1447,7 @@ namespace Game.NetWork
                 binaryWriter.Write(data.FirstSpawnTime);
                 binaryWriter.Write(data.LastSpawnTime);
                 binaryWriter.Write(data.Level);
+                WriteVector3(binaryWriter, data.SpawnPosition);
 
                 binaryWriter.Write(data.slots.Count);
                 for (int i = 0; i < data.slots.Count; i++)
@@ -1449,6 +1462,7 @@ namespace Game.NetWork
 
         public static void DeSerializePlayerData(byte[] data)
         {
+            Log.Information($"my guid: {SettingsManager.UserId}");
             MemoryStream memoryStream = new MemoryStream(data);
             BinaryReader binaryReader = new BinaryReader(memoryStream);
             int count = binaryReader.ReadByte();
@@ -1467,13 +1481,21 @@ namespace Game.NetWork
                 playerData.LastSpawnTime = binaryReader.ReadDouble();
                 playerData.Level = binaryReader.ReadSingle();
                 playerData.SpawnPosition = ReadVector3(binaryReader);
+
                 int len = binaryReader.ReadInt32();
                 for (int j = 0; j < len; j++)
                 {
                     playerData.slots.Add(new ComponentInventoryBase.Slot() { Count = binaryReader.ReadInt32(), Value = binaryReader.ReadInt32() });
                 }
-                bool exists = ProjectNet.subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == playerData.PlayerGUID).FirstOrDefault() != null;
-                if (!exists) { ProjectNet.subsystemPlayers.AddPlayerData(playerData); }
+                if (ProjectNet.subsystemPlayers.PlayersData.All(pa => pa.PlayerGUID != playerData.PlayerGUID))
+                {
+                    ProjectNet.subsystemPlayers.AddPlayerData(playerData);
+                }
+                var dict = new TemplatesDatabase.ValuesDictionary();
+                playerData.Save(dict);
+                XElement node = new XElement("Values");
+                dict.Save(node);
+                Log.Information(node.ToString());
             }
             if (!ReadyToPlay)
             {

@@ -68,11 +68,13 @@ namespace Game
 
 		public void AddPlayerData(PlayerData playerData)
 		{
-			if (m_playersData.Contains(playerData))
+			m_offlinePlayers.RemoveAll(p => p.PlayerGUID == playerData.PlayerGUID);
+			if (m_playersData.Contains(playerData) || m_playersData.Any(pd => pd.PlayerGUID == playerData.PlayerGUID))
 			{
 				throw new InvalidOperationException("Player already added.");
 			}
-			if (m_playersData.Count == 0 && CommonLib.MType < 2) {
+			if (m_playersData.Count == 0 && CommonLib.MType < 2)
+			{
 				playerData.PlayerGUID = SettingsManager.UserId;
 			}
 			m_playersData.Add(playerData);
@@ -132,7 +134,7 @@ namespace Game
 				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-				((playerData.IsOnline || playerData.IsMainPlayer) ? m_playersData : m_offlinePlayers).Add(playerData);
+				((playerData.IsOnline || CommonLib.MType < 2 && playerData.IsMainPlayer) ? m_playersData : m_offlinePlayers).Add(playerData);
 			}
 		}
 
