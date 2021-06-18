@@ -134,17 +134,18 @@ namespace Game
 		{
 			var listener = new EventBasedNetListener();
 			var net = new NetManager(listener);
+			Action update = net.PollEvents;
 			try
             {
 				net.UnconnectedMessagesEnabled = true;
 				net.Start();
+				Window.Frame += update;
 				c.state = ConnectState.Checking;
 				if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
 				{
 					Stopwatch s = Stopwatch.StartNew();
 					listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
 					{
-						Log.Information($"recieve unconnected from {ep}, {c.state}, {r.AvailableBytes}");
 						if (ep.Address.Equals(cep.Address))
 						{
 							c.state = ConnectState.Avaliable;
@@ -160,7 +161,6 @@ namespace Game
 						var res = net.SendUnconnectedMessage(new Package(CommonLib.PackageFlag.ServerInfo, null, null).Serialize(), cep);
 						Log.Information($"send unconnected to {cep}, {res}");
 						Thread.Sleep(200);
-						net.PollEvents();
 					}
 				}
 				if (c.state == ConnectState.Checking)
@@ -176,6 +176,7 @@ namespace Game
 			finally
             {
 				net.Stop();
+				Window.Frame -= update;
             }
 		}
 

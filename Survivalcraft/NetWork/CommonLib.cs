@@ -103,10 +103,16 @@ namespace Game.NetWork
         {
             if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
             {
+                int port = uri.IsDefaultPort ? 8080 : uri.Port;
+                if (IPAddress.TryParse(ip, out IPAddress addr))
+                {
+                    ep = new IPEndPoint(addr, port);
+                    return true;
+                }
                 var entry = Dns.GetHostEntry(uri.Host);
                 if (entry.AddressList.Length > 0)
                 {
-                    ep = new IPEndPoint(entry.AddressList[0], uri.IsDefaultPort ? 8080 : uri.Port);
+                    ep = new IPEndPoint(entry.AddressList[0], port);
                     return true;
                 }
             }
