@@ -86,7 +86,7 @@ namespace Game.NetWork
                 else
                 {
                     isServer = true;
-                    Log.Information("开启服务器成功");
+                    Log.Information($"开启服务器成功，端口 {netManager.LocalPort}");
                     Window.Frame += Update;
                 }
             }

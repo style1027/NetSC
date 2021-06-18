@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using System.Diagnostics;
 using System.Net;
+using LiteNetLib;
 
 namespace Game
 {
@@ -129,20 +130,26 @@ namespace Game
 			}
 		}
 
-		private static void CheckConnect(Connect c, NetWorkClient client)
+		private static void CheckConnect(Connect c)
 		{
+			var listener = new EventBasedNetListener();
+			var net = new NetManager(listener);
 			try
             {
+				net.UnconnectedMessagesEnabled = true;
+				net.Start();
 				c.state = ConnectState.Checking;
 				if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
 				{
 					Stopwatch s = Stopwatch.StartNew();
-					client.OnUnconnectedPackage += (ep, r) =>
+					listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
 					{
-						if (ep.Address == cep.Address)
+						Log.Information($"recieve unconnected from {ep}, {c.state}, {r.AvailableBytes}");
+						if (ep.Address.Equals(cep.Address))
 						{
 							c.state = ConnectState.Avaliable;
 							c.usedTime = s.ElapsedMilliseconds;
+							r.GetByte();
 							Package p = Package.MakePackage(null, r);
 							CommonLib.DeSerializeServerInfo(p.Data, c);
 						}
@@ -150,9 +157,10 @@ namespace Game
 
 					while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
 					{
-						client.SendUnconnected(new Package(CommonLib.PackageFlag.ServerInfo, null, client.Self), cep);
-						Thread.Sleep(100);
-						client.Update();
+						var res = net.SendUnconnectedMessage(new Package(CommonLib.PackageFlag.ServerInfo, null, null).Serialize(), cep);
+						Log.Information($"send unconnected to {cep}, {res}");
+						Thread.Sleep(200);
+						net.PollEvents();
 					}
 				}
 				if (c.state == ConnectState.Checking)
@@ -165,15 +173,18 @@ namespace Game
 				Log.Error(e);
 				c.state = ConnectState.Unavaliable;
 			}
+			finally
+            {
+				net.Stop();
+            }
 		}
 
 		private void RefreshConnects()
         {
-			NetWorkClient client = new NetWorkClient();
 			foreach (Connect c in ModsManager.modSettings.connects)
             {
 				c.state = ConnectState.Checking;
-				runningTasks.Add(Task.Run(() => CheckConnect(c, client)));
+				runningTasks.Add(Task.Run(() => CheckConnect(c)));
 			}
 			UpdateList();
 		}
@@ -226,8 +237,7 @@ namespace Game
                         ip = ip
                     };
                     ModsManager.modSettings.connects.Add(connect);
-					NetWorkClient client = new NetWorkClient();
-					runningTasks.Add(Task.Run(() => CheckConnect(connect, client)));
+					runningTasks.Add(Task.Run(() => CheckConnect(connect)));
 					UpdateList();
 				}));
 			}

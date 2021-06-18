@@ -25,8 +25,6 @@ namespace Game.NetWork
 
         public Package MakePackage(CommonLib.PackageFlag flag, byte[] data = null) => new Package(flag, data, Self);
 
-        public event Action<IPEndPoint, NetDataReader> OnUnconnectedPackage;
-
         public NetWorkClient()
         {
             listener = new EventBasedNetListener();
@@ -36,12 +34,6 @@ namespace Game.NetWork
             netManager.EnableStatistics = true;
             listener.PeerConnectedEvent += PeerConnectedEvent;
             listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
-            listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
-        }
-
-        public void SendUnconnected(Package p, IPEndPoint ep)
-        {
-            netManager.SendUnconnectedMessage(p.Serialize(), ep);
         }
 
         private void AddClient(Client c)
@@ -164,21 +156,6 @@ namespace Game.NetWork
             }
         }
 
-        private void UnconnectedReceiveEvent(IPEndPoint remoteEndPoint, NetPacketReader reader, UnconnectedMessageType messageType)
-        {
-            try
-            {
-                OnUnconnectedPackage?.Invoke(remoteEndPoint, reader);
-            }
-            catch
-            {
-            }
-            finally
-            {
-                reader.Recycle();
-            }
-        }
-
         private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
         {
             try
@@ -232,9 +209,9 @@ namespace Game.NetWork
             Log.Information("disconnected from server");
             try
             {
-                _server._packages.Clear();
                 netManager.DisconnectAll();
                 netManager.Stop();
+                _server._packages.Clear();
             }
             catch
             {
