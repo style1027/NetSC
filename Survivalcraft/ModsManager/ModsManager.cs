@@ -90,8 +90,8 @@ public static class ModsManager
 		XElement la = XmlUtils.AddElement(xElement, "Set");
 		la.SetAttributeValue("Name", "Language");
 		la.SetAttributeValue("Value", (int)modSettings.languageType);
-		int num = 0;
-		foreach (NetPlayScreen.Connect connect in modSettings.connects) {
+		foreach (NetPlayScreen.Connect connect in modSettings.connects)
+		{
 			XElement lc = XmlUtils.AddElement(xElement, "Server");
 			lc.SetAttributeValue("IP",connect.ip);
 			lc.SetAttributeValue("NAME", connect.name);
@@ -113,7 +113,7 @@ public static class ModsManager
 					foreach (XElement item in XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true).Elements())
 					{
 
-						if (item.Attribute("Name")!=null&&item.Attribute("Name").Value == "Language")
+						if (item.Attribute("Name")!=null && item.Attribute("Name").Value == "Language")
 						{
 							mmodSettings.languageType = (LanguageControl.LanguageType)int.Parse(item.Attribute("Value").Value);
 						}

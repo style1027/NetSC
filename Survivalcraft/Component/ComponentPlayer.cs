@@ -458,9 +458,14 @@ namespace Game
 			if (CommonLib.MType < 2)
 			{
 				SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
-				PlayerData = subsystemPlayers.PlayersData.Where(d => d.PlayerIndex == playerIndex).FirstOrDefault();
+				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault(d => d.PlayerIndex == playerIndex);
 			}
-			else PlayerData = ProjectNet.subsystemPlayers.PlayersData.Where((PlayerData d) => d.PlayerGUID == Guid).FirstOrDefault();
+			else
+            {
+				PlayerData = ProjectNet.subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
+			}
+			if (PlayerData == null)
+				throw new Exception($"Player data not found for guid {Guid}");
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

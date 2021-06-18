@@ -7,6 +7,7 @@ using System.Threading;
 using Engine;
 
 using LiteNetLib;
+using LiteNetLib.Utils;
 
 namespace Game.NetWork
 {
@@ -14,11 +15,8 @@ namespace Game.NetWork
     {
         public EventBasedNetListener listener;
         public NetManager netManager;
-        public static Object syncInstanceObj = new Object();
         public Client _server;
-        public bool _connected;// 连接至服务端        
-        public List<Package> pending = new List<Package>();// 数据包
-        public bool DoDisconnect = false;
+        public bool _connected;// 连接至服务端
 
         private bool waitForServer = false;
 
@@ -26,6 +24,17 @@ namespace Game.NetWork
         public Client Self;
 
         public Package MakePackage(CommonLib.PackageFlag flag, byte[] data = null) => new Package(flag, data, Self);
+
+        public NetWorkClient()
+        {
+            listener = new EventBasedNetListener();
+            netManager = new NetManager(listener);
+            netManager.MaxConnectAttempts = 6;
+            netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
+            netManager.EnableStatistics = true;
+            listener.PeerConnectedEvent += PeerConnectedEvent;
+            listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
+        }
 
         private void AddClient(Client c)
         {
@@ -48,42 +57,32 @@ namespace Game.NetWork
         /// 连接到服务器
         /// </summary>
         /// <param name="ip">服务器的ip地址加端口（例如127.0.0.1:8080）</param>
-        public void ConnectServer(string ip, bool useFramUpdate = true)
+        public bool ConnectServer(IPEndPoint ep, bool useFramUpdate = true)
         {
             try
             {
-                if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
+                Log.Information($"connecting to server at {ep.Address}");
+                netManager.Start();
+                var connData = new LiteNetLib.Utils.NetDataWriter();
+                connData.Put("Magic");
+                connData.Put(SettingsManager.UserId);
+                netManager.Connect(ep, connData);
+
+                waitForServer = true;
+                listener.NetworkReceiveEvent += WaitForClientList;
+                Stopwatch time = Stopwatch.StartNew();
+                while (waitForServer && time.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
                 {
-                    listener = new EventBasedNetListener();
-                    netManager = new NetManager(listener);
-                    netManager.MaxConnectAttempts = 6;
-                    netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
-                    netManager.EnableStatistics = true;
-                    listener.PeerConnectedEvent += PeerConnectedEvent;
-                    listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
-                    Log.Information($"connecting to server at {ip}");
-                    netManager.Start();
-                    var connData = new LiteNetLib.Utils.NetDataWriter();
-                    connData.Put("Magic");
-                    connData.Put(SettingsManager.UserId);
-                    netManager.Connect(uri.Host, uri.IsDefaultPort ? 8080 : uri.Port, connData);
+                    Update();
+                    Thread.Sleep(50);
+                }
+                listener.NetworkReceiveEvent -= WaitForClientList;
 
-                    waitForServer = true;
-                    listener.NetworkReceiveEvent += WaitForClientList;
-                    Stopwatch time = Stopwatch.StartNew();
-                    while (waitForServer && time.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
-                    {
-                        Update();
-                        Thread.Sleep(15);
-                    }
-                    listener.NetworkReceiveEvent -= WaitForClientList;
-
-                    if (_connected && useFramUpdate)
-                    {
-                        Window.Closed += DisconnectServer;
-                        Window.Frame += Update;
-                        listener.NetworkReceiveEvent += NetworkReceiveEvent;
-                    }
+                if (_connected && useFramUpdate)
+                {
+                    Window.Closed += DisconnectServer;
+                    Window.Frame += Update;
+                    listener.NetworkReceiveEvent += NetworkReceiveEvent;
                 }
                 SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
             }
@@ -91,6 +90,7 @@ namespace Game.NetWork
             {
                 _connected = false;
             }
+            return _connected;
         }
 
         private void PeerConnectedEvent(NetPeer peer)
@@ -100,7 +100,7 @@ namespace Game.NetWork
 
         public void Update()
         {
-            netManager?.PollEvents();
+            netManager.PollEvents();
         }
 
         private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
@@ -109,7 +109,7 @@ namespace Game.NetWork
             DisconnectServer();
             if (CommonLib.ReadyToPlay)
             {
-                ProjectNet.QueQueList.Add(() => {
+                ProjectNet.QueQueList.Enqueue(() => {
                     ScreensManager.SwitchScreen("MainMenu");
                     DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
                     return true;
@@ -147,7 +147,7 @@ namespace Game.NetWork
                 DisconnectServer();
                 if (CommonLib.ReadyToPlay)
                 {
-                    ProjectNet.QueQueList.Add(() => {
+                    ProjectNet.QueQueList.Enqueue(() => {
                         ScreensManager.SwitchScreen("MainMenu");
                         DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
                         return true;
@@ -161,8 +161,8 @@ namespace Game.NetWork
             try
             {
                 byte cid = reader.GetByte();
-                if (peer.Id != _server.peer.Id) return;
                 Package p = Package.MakePackage(clients[cid], reader);
+                if (peer.Id != _server.peer.Id) return;
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
@@ -178,7 +178,6 @@ namespace Game.NetWork
                         _server._packages.Enqueue(p);
                     }
                 }
-                reader.Recycle();
             }
             catch (Exception e)
             {
@@ -186,12 +185,16 @@ namespace Game.NetWork
                 DisconnectServer();
                 if (CommonLib.ReadyToPlay)
                 {
-                    ProjectNet.QueQueList.Add(() => {
+                    ProjectNet.QueQueList.Enqueue(() => {
                         ScreensManager.SwitchScreen("MainMenu");
                         DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
                         return true;
                     });
                 }
+            }
+            finally
+            {
+                reader.Recycle();
             }
         }
 
@@ -206,9 +209,9 @@ namespace Game.NetWork
             Log.Information("disconnected from server");
             try
             {
-                _server._packages.Clear();
                 netManager.DisconnectAll();
                 netManager.Stop();
+                _server._packages.Clear();
             }
             catch
             {
@@ -219,9 +222,7 @@ namespace Game.NetWork
             }
             SubsystemTerrain.UserChunks.Clear();
             if (CommonLib.ReadyToPlay) {
-                ProjectNet.QueQueList.Add(()=> {
-                    _connected = false;
-                    ProjectNet.readyToLoad = false;
+                ProjectNet.QueQueList.Enqueue(()=> {
                     ScreensManager.SwitchScreen("NetPlay");
                     DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
                     CommonLib.ReadyToPlay = false;
