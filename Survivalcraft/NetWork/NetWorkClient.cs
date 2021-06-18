@@ -65,6 +65,10 @@ namespace Game.NetWork
                 netManager.Start();
                 var connData = new LiteNetLib.Utils.NetDataWriter();
                 connData.Put("Magic");
+                if (SettingsManager.UserId.Length != 8)
+                {
+                    SettingsManager.UserId = SettingsManager.UserId.Substring(0, 8);
+                }
                 connData.Put(SettingsManager.UserId);
                 netManager.Connect(ep, connData);
 
