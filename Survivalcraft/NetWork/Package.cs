@@ -34,9 +34,5 @@ namespace Game.NetWork
             var data = reader.GetRemainingBytes();
             return new Package(f, data, sender);
         }
-        public bool MatchFlag(CommonLib.PackageFlag flag) {
-            if (flag == Flag) return true;
-            return false;
-        }
     }
 }

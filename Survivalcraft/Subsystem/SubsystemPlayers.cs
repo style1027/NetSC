@@ -13,10 +13,11 @@ namespace Game
 {
 	public class SubsystemPlayers : Subsystem, IUpdateable
 	{
+		public static int MaxPlayers = 20;
+
 		public SubsystemTime m_subsystemTime;
 		public List<PlayerData> m_playersData = new List<PlayerData>();
-		public List<PlayerData> offline_players = new List<PlayerData>();
-		public static int MaxPlayers = 20;
+		public List<PlayerData> m_offlinePlayers = new List<PlayerData>();
 		public List<ComponentPlayer> m_componentPlayers = new List<ComponentPlayer>();
 
 		public int m_nextPlayerIndex;
@@ -67,11 +68,13 @@ namespace Game
 
 		public void AddPlayerData(PlayerData playerData)
 		{
-			if (m_playersData.Contains(playerData))
+			m_offlinePlayers.RemoveAll(p => p.PlayerGUID == playerData.PlayerGUID);
+			if (m_playersData.Contains(playerData) || m_playersData.Any(pd => pd.PlayerGUID == playerData.PlayerGUID))
 			{
 				throw new InvalidOperationException("Player already added.");
 			}
-			if (m_playersData.Count == 0 && CommonLib.MType < 2) {
+			if (m_playersData.Count == 0 && CommonLib.MType < 2)
+			{
 				playerData.PlayerGUID = SettingsManager.UserId;
 			}
 			m_playersData.Add(playerData);
@@ -91,7 +94,8 @@ namespace Game
 				{
 					if (disposeEntity)
 						Project.RemoveEntity(playerData.ComponentPlayer.Entity, disposeEntity);
-					else ProjectNet.project.RemoveNetEntity(playerData.ComponentPlayer.Entity);
+					else
+						ProjectNet.project.RemoveNetEntity(playerData.ComponentPlayer.Entity);
 
 				}
 				catch { }
@@ -130,23 +134,7 @@ namespace Game
 				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-				if (CommonLib.MType == 1)
-				{
-					if (PlayersData.Count == 0) m_playersData.Add(playerData);
-					else offline_players.Add(playerData);
-				}
-				else {
-					m_playersData.Add(playerData);
-				}
-			}
-			if (CommonLib.MType == 1) {
-				foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("OfflinePlayers"))
-				{
-					PlayerData playerData = new PlayerData(Project);
-					playerData.Load((ValuesDictionary)item.Value);
-					playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-					offline_players.Add(playerData);
-				}
+				((playerData.IsOnline || CommonLib.MType < 2 && playerData.IsMainPlayer) ? m_playersData : m_offlinePlayers).Add(playerData);
 			}
 		}
 
@@ -155,35 +143,11 @@ namespace Game
 			valuesDictionary.SetValue("NextPlayerIndex", m_nextPlayerIndex);
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
 			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
-			ValuesDictionary valuesDictionary4 = new ValuesDictionary();
 			valuesDictionary.SetValue("Players", valuesDictionary2);
-			valuesDictionary.SetValue("OfflinePlayers", valuesDictionary4);
-			if (CommonLib.NetWorkServer.isServer)
+			foreach (PlayerData playersDatum in m_playersData.Concat(m_offlinePlayers))
 			{
-				foreach (PlayerData playersDatum in m_playersData)
-				{
-					if (playersDatum.IsMainPlayer) {
-						ValuesDictionary valuesDictionary3 = new ValuesDictionary();
-						valuesDictionary2.SetValue("0", valuesDictionary3);
-						playersDatum.Save(valuesDictionary3);
-						break;
-					}
-				}
-
-			} else {
-				foreach (PlayerData playersDatum in m_playersData)
-				{
-					ValuesDictionary valuesDictionary3 = new ValuesDictionary();
-					valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
-					playersDatum.Save(valuesDictionary3);
-				}
-
-			}
-			foreach (PlayerData playersDatum in offline_players)
-			{
-
 				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
-				valuesDictionary4.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
+				valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				playersDatum.Save(valuesDictionary3);
 			}
 		}
@@ -238,8 +202,15 @@ namespace Game
 					mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " ÍË³öÓÎÏ·");
 				GameManager.Project.RemoveEntity(componentPlayer.Entity, true);
 			}
-			RemovePlayerData(playerData, false);
-			offline_players.Add(playerData);
+			playerData.IsOnline = false;
+			m_playersData.Remove(playerData);
+			m_offlinePlayers.Add(playerData);
+			PlayerRemoved?.Invoke(playerData);
 		}
+
+		public PlayerData FindPlayerData(Func<PlayerData, bool> f)
+        {
+			return m_playersData.FirstOrDefault(f) ?? m_offlinePlayers.FirstOrDefault(f);
+        }
 	}
 }

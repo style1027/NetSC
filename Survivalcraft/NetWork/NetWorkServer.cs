@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using LiteNetLib;
+using System.Net;
 
 namespace Game.NetWork
 {
@@ -14,7 +15,7 @@ namespace Game.NetWork
         public NetManager netManager;
         public bool isServer;
         public List<Client> clientToRemove = new List<Client>();
-        public static Action<Client> ClientRemoved;
+        public event Action<Client> ClientRemoved;
 
         private Dictionary<byte, Client> clients = new Dictionary<byte, Client>();
         private byte nextClientId = 1;
@@ -30,6 +31,17 @@ namespace Game.NetWork
         {
             clients.Add(0, Self);
             Self.knowsClients = true;
+            listener = new EventBasedNetListener();
+            netManager = new NetManager(listener);
+            netManager.MaxConnectAttempts = 6;
+            netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
+            netManager.EnableStatistics = true;
+            netManager.UnconnectedMessagesEnabled = true;
+            listener.ConnectionRequestEvent += ConnectionRequestEvent;
+            listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
+            listener.NetworkReceiveEvent += NetworkReceiveEvent;
+            listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
+            listener.DeliveryEvent += DeliveryEvent;
         }
 
         public Package MakePackage(CommonLib.PackageFlag flag, byte[] data = null) => new Package(flag, data, Self);
@@ -67,15 +79,6 @@ namespace Game.NetWork
             try
             {
                 SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
-                listener = new EventBasedNetListener();
-                netManager = new NetManager(listener);
-                netManager.MaxConnectAttempts = 6;
-                netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
-                netManager.EnableStatistics = true;
-                listener.ConnectionRequestEvent += ConnectionRequestEvent;
-                listener.NetworkReceiveEvent += NetworkReceiveEvent;
-                listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
-                listener.DeliveryEvent += DeliveryEvent;
                 if (!netManager.Start(SettingsManager.ServerPort))
                 {
                     isServer = false;
@@ -83,7 +86,7 @@ namespace Game.NetWork
                 else
                 {
                     isServer = true;
-                    Log.Information("开启服务器成功");
+                    Log.Information($"开启服务器成功，端口 {netManager.LocalPort}");
                     Window.Frame += Update;
                 }
             }
@@ -124,26 +127,55 @@ namespace Game.NetWork
             }
         }
 
+        private void UnconnectedReceiveEvent(IPEndPoint remoteEndPoint, NetPacketReader reader, UnconnectedMessageType messageType)
+        {
+            try
+            {
+                Package p = Package.MakePackage(null, reader);
+                if (messageType == UnconnectedMessageType.BasicMessage)
+                {
+                    if (p.Flag == CommonLib.PackageFlag.ServerInfo)
+                    {
+                        Package re = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.ServerInfo, CommonLib.SerializeServerInfo());
+                        netManager.SendUnconnectedMessage(re.Serialize(), remoteEndPoint);
+                    }
+                }
+            }
+            catch
+            {
+            }
+            finally
+            {
+                reader.Recycle();
+            }
+        }
+
         private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
         {
             try
             {
-                Package p = Package.MakePackage((Client)peer.Tag, reader);
-                Client c = (Client)peer.Tag;
-                c.lastRecived = Time.RealTime;
+                if (peer.Tag != null)
+                {
+                    Package p = Package.MakePackage((Client)peer.Tag, reader);
+                    Client c = (Client)peer.Tag;
+                    c.lastRecived = Time.RealTime;
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
-                reader.Recycle();
-                lock (c._packages)
-                {
-                    c._packages.Enqueue(p);
+                    lock (c._packages)
+                    {
+                        c._packages.Enqueue(p);
+                    }
                 }
             }
             catch (Exception e)
             {
                 Log.Error(e);
                 RemoveClient((Client) peer.Tag);
+            }
+            finally
+            {
+                reader.Recycle();
             }
         }
 
@@ -227,7 +259,8 @@ namespace Game.NetWork
             }
         }
 
-        public bool GetClientByGUID(string guid,out Client client) {
+        public bool GetClientByGUID(string guid,out Client client)
+        {
             foreach (var s in clients.Values)
             {
                 if (s.GUID == guid)
@@ -239,10 +272,12 @@ namespace Game.NetWork
             client = null;
             return false;
         }
+
         public bool GetClientByID(byte id, out Client client)
         {
             return clients.TryGetValue(id, out client);
         }
+
         public void SendPackage(Package p, Client client, DeliveryMethod? method = null)
         {
             try
@@ -265,11 +300,12 @@ namespace Game.NetWork
                 }
             }
         }
+
         /// <summary>
-        /// 向客户端发送数据包
+        /// 向所有客户端发送数据包
         /// </summary>
         /// <param name="p">数据包</param>
-        public void SendPackage(Package p, bool sendToSelf = false, bool sendToNoReady = false, DeliveryMethod? method = null)
+        public void BroadcastPackage(Package p, bool sendToSelf = false, bool sendToNoReady = false, DeliveryMethod? method = null)
         {
             foreach (NetPeer peer in netManager.ConnectedPeerList)
             {
