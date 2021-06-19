@@ -142,7 +142,8 @@ namespace Game
 			int fromID =(attacker == null ? 0 : attacker.ComponentBody.CreatetureID);
 			if (CommonLib.MType < 2) {
 				NetInjure(amount, attacker, cause);
-				CommonLib.SendOpratePackage(CommonLib.SerializeInjure(attacker != null,fromID, cid, amount, cause, Health <= 0.0001f), CommonLib.PackageFlag.Injure);
+				// TODO: injure
+				//CommonLib.SendOpratePackage(CommonLib.SerializeInjure(attacker != null,fromID, cid, amount, cause, Health <= 0.0001f), CommonLib.PackageFlag.Injure);
 			}
 		}
 		public void NetInjure(float amount, ComponentCreature attacker, string cause,bool dead=false)
@@ -200,7 +201,8 @@ namespace Game
 									Vector2 vector = m_random.Vector2(2.5f, 3.5f);
 									Pickable pickable = m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
 									//服务器处理经验掉落发送到客户端
-									CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, pickable.Value, pickable.Count, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), pickable.CreationTime), CommonLib.PackageFlag.Pickable);
+									// TODO: pickable add
+									//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, pickable.Value, pickable.Count, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), pickable.CreationTime), CommonLib.PackageFlag.Pickable);
 								}
 
 							}

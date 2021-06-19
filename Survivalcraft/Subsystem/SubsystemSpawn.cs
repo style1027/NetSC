@@ -278,8 +278,9 @@ namespace Game
 					});
 					item.Despawn();
 				}
-				if(list.Count>0)
-					CommonLib.SendOpratePackage(CommonLib.SerializeDeSpawnEntity(list),CommonLib.PackageFlag.DeSpawnEntity);
+				//if(list.Count>0)
+					// TODO: spawn
+					//CommonLib.SendOpratePackage(CommonLib.SerializeDeSpawnEntity(list),CommonLib.PackageFlag.DeSpawnEntity);
 			}
 		}
 		public void NetDespawn(int CreatureID) {
@@ -306,7 +307,8 @@ namespace Game
 					componentCreature.ConstantSpawn = data.ConstantSpawn;
 				}
 				Project.AddEntity(entity);
-				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, data, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
+				// TODO: spawn entity
+				//CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, data, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
 				return entity;
 			}
 			catch (Exception ex)

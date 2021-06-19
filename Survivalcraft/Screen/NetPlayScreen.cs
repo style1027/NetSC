@@ -15,7 +15,6 @@ namespace Game
 {
 	public class NetPlayScreen : Screen
 	{
-
 		public static int ModChunkVer = 1;
 		public ListPanelWidget m_worldsListWidget;
 		public static int MaxWorlds = 300;
@@ -106,10 +105,10 @@ namespace Game
 						DialogsManager.HideAllDialogs();
 
 					}, () => {
-						if (CommonLib.Resolve(connect.ip, out IPEndPoint ep) && CommonLib.NetWorkClient.ConnectServer(ep))
+						if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
                         {
 							DialogsManager.HideAllDialogs();
-							ScreensManager.SwitchScreen("GameLoading", item, null);
+							ScreensManager.SwitchScreen("GameLoading", null, null, ep);
 						}
 						else
 						{
@@ -148,18 +147,16 @@ namespace Game
 					{
 						if (ep.Address.Equals(cep.Address))
 						{
-							c.state = ConnectState.Avaliable;
-							c.usedTime = s.ElapsedMilliseconds;
-							r.GetByte();
 							Package p = Package.MakePackage(null, r);
 							CommonLib.DeSerializeServerInfo(p.Data, c);
+							c.state = ConnectState.Avaliable;
+							c.usedTime = s.ElapsedMilliseconds;
 						}
 					};
 
 					while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
 					{
-						var res = net.SendUnconnectedMessage(new Package(CommonLib.PackageFlag.ServerInfo, null, null).Serialize(), cep);
-						Log.Information($"send unconnected to {cep}, {res}");
+						var res = net.SendUnconnectedMessage(new Package(PackageFlagN.ServerInfoRequest, null, null).Serialize(), cep);
 						Thread.Sleep(200);
 					}
 				}

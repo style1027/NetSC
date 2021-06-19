@@ -162,7 +162,8 @@ namespace Game
 				int cid = 0;
 				Quaternion quaternion = default;
 				if (componentFrame != null) { quaternion = componentFrame.Rotation; cid = componentFrame.CreatetureID; }
-				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(cid,spawnEntityData,quaternion),CommonLib.PackageFlag.SpawnEntity);
+				// TODO: create entity
+				//CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(cid,spawnEntityData,quaternion),CommonLib.PackageFlag.SpawnEntity);
 			}
 		}
 		public void CreateEntityLogic(SpawnEntityData spawnEntityData, ComponentMiner componentMiner, SubsystemAudio subsystemAudio,out ComponentFrame componentFrame)
@@ -1077,7 +1078,8 @@ namespace Game
 				entity.FindComponent<ComponentCreature>(throwOnError: true).ConstantSpawn = constantSpawn;
 				Project.AddEntity(entity);
 				//只有服务器会执行这个
-				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, new SpawnEntityData() { TemplateName = templateName, Position = componentBody.Position, ConstantSpawn = true }, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
+				// spawn creature
+				//CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, new SpawnEntityData() { TemplateName = templateName, Position = componentBody.Position, ConstantSpawn = true }, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
 				return entity;
 			}
 			catch (Exception ex)
