@@ -717,7 +717,8 @@ namespace Game
 						else {
 							if (!waitUpdateFromNetChunks.ContainsKey(chunk.Coords))
 							{
-								CommonLib.SendOpratePackage(CommonLib.Compress(CommonLib.SerializeTerrainChunk(chunk)), CommonLib.PackageFlag.TerrainChunk);
+								// TODO: chunk
+								//CommonLib.SendOpratePackage(CommonLib.Compress(CommonLib.SerializeTerrainChunk(chunk)), CommonLib.PackageFlag.TerrainChunk);
 								chunk.StartTime = CommonLib.GetMicroSeconds();
 								waitUpdateFromNetChunks.Add(chunk.Coords, chunk);
 								chunk.ThreadState = TerrainChunkState.InvalidContents1;

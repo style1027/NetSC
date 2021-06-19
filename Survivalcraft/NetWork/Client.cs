@@ -7,8 +7,6 @@ namespace Game.NetWork
 {
     public class Client
     {
-        public readonly Queue<Package> _packages = new Queue<Package>();// 数据包
-
         public byte ID;
         public string GUID;
 
@@ -43,5 +41,11 @@ namespace Game.NetWork
         {
             return !(a == b);
         }
+
+        public override string ToString()
+        {
+            return $"Client : {{ID : {ID}, GUID : {GUID}}}";
+        }
     }
 }
+

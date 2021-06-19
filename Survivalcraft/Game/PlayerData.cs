@@ -60,12 +60,6 @@ namespace Game
 			set;
 		}
 
-		public bool IsOnline
-		{
-			get;
-			set;
-		} = false;
-
 		public SubsystemGameWidgets SubsystemGameWidgets
 		{
 			get;
@@ -90,7 +84,7 @@ namespace Game
 			{
 				if (m_gameWidget == null)
 				{
-					if (CommonLib.NetWorkClient._connected)
+					if (CommonLib.Net.IsConnected)
 					{
 						foreach (GameWidget gameWidget in SubsystemGameWidgets.GameWidgets)
 						{
@@ -293,8 +287,9 @@ namespace Game
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 				}
-				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
-				m_terrainWaitStartTime = Time.FrameStartTime;
+				if (CommonLib.MType < 2)
+	                m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
+                m_terrainWaitStartTime = Time.FrameStartTime;
 			}, delegate
 			{
 				if (Time.PeriodicEvent(0.1, 0.0))
@@ -312,7 +307,7 @@ namespace Game
 								SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: false);
 								break;
 							case SpawnMode.Respawn:
-								if(NeedResetPosition)
+								if (NeedResetPosition)
 									SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: true);
 								break;
 							default:
@@ -326,32 +321,34 @@ namespace Game
 			{
 				m_terrainWaitStartTime = Time.FrameStartTime;
 				Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
-				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);
-			}, delegate
+				if (CommonLib.MType < 2)
+					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);
+            }, delegate
 			{
-				if (Time.PeriodicEvent(0.1, 0.0))
-				{
-					float updateProgress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);
-					UpdateSpawnDialog(null, null, 0.5f + 0.5f * updateProgress, resetProgress: false);
-					if ((updateProgress >= 1f && Time.FrameStartTime - m_terrainWaitStartTime > 2.0) || Time.FrameStartTime - m_terrainWaitStartTime >= 15.0)
-					{
-						if (ComponentPlayer == null || string.IsNullOrEmpty(ComponentPlayer.Guid))
-						{
-							if (CommonLib.MType < 2)
+                if (Time.PeriodicEvent(0.1, 0.0))
+                {
+                    float updateProgress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);
+                    UpdateSpawnDialog(null, null, 0.5f + 0.5f * updateProgress, resetProgress: false);
+                    if ((updateProgress >= 1f && Time.FrameStartTime - m_terrainWaitStartTime > 2.0) || Time.FrameStartTime - m_terrainWaitStartTime >= 15.0)
+                    {
+                        if (ComponentPlayer == null || string.IsNullOrEmpty(ComponentPlayer.Guid))
+                        {
+                            if (CommonLib.MType < 2)
                             {
-								SpawnPlayer(SpawnPosition, m_spawnMode);
-							}
-							else
-							{
-								CommonLib.SendOpratePackage(CommonLib.SerializeString(PlayerGUID), CommonLib.PackageFlag.RequestPlayerEntity);
-								m_stateMachine.TransitionTo("WaitForPlayerEntity");
-								return;
-							}
-						}
-						m_stateMachine.TransitionTo("Playing");
-					}
-				}
-			}, null);
+                                SpawnPlayer(SpawnPosition, m_spawnMode);
+                            }
+                            else
+                            {
+                                // TODO: WaitForPlayerEntity
+                                //CommonLib.SendOpratePackage(CommonLib.SerializeString(PlayerGUID), CommonLib.PackageFlag.RequestPlayerEntity);
+                                m_stateMachine.TransitionTo("WaitForPlayerEntity");
+                                return;
+                            }
+                        }
+                        m_stateMachine.TransitionTo("Playing");
+                    }
+                }
+            }, null);
 			m_stateMachine.AddState("WaitForPlayerEntity", null, delegate
 			{
 				UpdateSpawnDialog("Downloading Player Entity", null, 0f, false);
@@ -423,14 +420,14 @@ namespace Game
 				}
 				else if (Time.RealTime - m_playerDeathTime.Value > 1.5 && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any || readyToRestart)
 				{
-					if (IsMainPlayer)
-						CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.PlayerRestart);
+					// TODO: player restart
+					//if (IsMainPlayer)
+					//	CommonLib.SendOpratePackage(null, CommonLib.PackageFlag.PlayerRestart);
 					IsDead = true;
 					readyToRestart = true;
 					NetRestart();
 				}
 			}, null);
-			m_stateMachine.TransitionTo("FirstUpdate");
 		}
 		public void NetRestart() {
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
@@ -504,7 +501,6 @@ namespace Game
 			LastSpawnTime = valuesDictionary.GetValue("LastSpawnTime", 0.0);
 			SpawnsCount = valuesDictionary.GetValue("SpawnsCount", 0);
 			Name = valuesDictionary.GetValue("Name", "Walter");
-			IsOnline = valuesDictionary.GetValue("IsOnline", true);
 			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", SettingsManager.UserId);
 			CreatureID = valuesDictionary.GetValue("CreatureID", new Random().Int());
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
@@ -516,6 +512,10 @@ namespace Game
 			foreach (ValuesDictionary keys in slots.Values)
 			{
 				this.slots.Add(new ComponentInventoryBase.Slot() { Count = keys.GetValue<int>("Count"), Value = keys.GetValue<int>("Value") });
+			}
+			if (CommonLib.Net.GetClientByGUID(PlayerGUID) != null)
+			{
+				m_stateMachine.TransitionTo("FirstUpdate");
 			}
 		}
 
@@ -549,7 +549,6 @@ namespace Game
 			valuesDictionary.SetValue("PlayerClass", PlayerClass);
 			valuesDictionary.SetValue("CreatureID", CreatureID);
 			valuesDictionary.SetValue("Level", Level);
-			valuesDictionary.SetValue("IsOnline", IsOnline);
 			valuesDictionary.SetValue("CharacterSkinName", CharacterSkinName);
 			valuesDictionary.SetValue("InputDevice", InputDevice);
 		}

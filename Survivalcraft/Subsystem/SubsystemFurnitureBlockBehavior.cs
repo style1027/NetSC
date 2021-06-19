@@ -241,7 +241,8 @@ namespace Game
 				if (result)
 				{
 					design = TryAddDesign(design);
-					CommonLib.SendOpratePackage(CommonLib.SerializeFurnitureDesign(design,start,direction),CommonLib.PackageFlag.FurnitureDesign);
+					// TODO: add furniture
+					//CommonLib.SendOpratePackage(CommonLib.SerializeFurnitureDesign(design,start,direction),CommonLib.PackageFlag.FurnitureDesign);
 					if (design == null)
 					{
 						componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,3), Color.White, blinking: true, playNotificationSound: false);
@@ -260,7 +261,8 @@ namespace Game
 						Matrix matrix = componentMiner.ComponentCreature.ComponentBody.Matrix;
 						Vector3 position = matrix.Translation + 1f * matrix.Forward + 1f * Vector3.UnitY;
 						Pickable pickable = m_subsystemPickables.AddPickable(value, num3, position, null, null);
-						CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,position,null,pickable.CreationTime),CommonLib.PackageFlag.Pickable);
+						// TODO: add pickable
+						//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,position,null,pickable.CreationTime),CommonLib.PackageFlag.Pickable);
 						componentMiner.DamageActiveTool(1);
 						componentMiner.Poke(forceRestart: false);
 						for (int i = 0; i < 3; i++)

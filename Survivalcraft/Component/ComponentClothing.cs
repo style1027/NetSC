@@ -466,7 +466,8 @@ namespace Game
 				list.Add(value);
 				SetClothes(clothingData.Slot, list);
 			}
-			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+			// TODO: slot items
+			//CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
 		public void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
@@ -496,7 +497,8 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
+			// TODO: remove slot item
+			//CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
 			RemoveNetSlotItems(slotIndex,count);
 			return 0;
 		}

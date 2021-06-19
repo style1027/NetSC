@@ -145,7 +145,8 @@ namespace Game
 				{
 					foreach (var cb in tmp)
                     {
-						CommonLib.SendOpratePackage(CommonLib.SerializeComponentBody(cb), CommonLib.PackageFlag.ComponentBody);
+						// TODO: bodies
+						//CommonLib.SendOpratePackage(CommonLib.SerializeComponentBody(cb), CommonLib.PackageFlag.ComponentBody);
 					}
 				}
 			}

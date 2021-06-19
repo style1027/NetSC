@@ -11,23 +11,28 @@ using Engine.Graphics;
 using System.Globalization;
 
 using LiteNetLib;
+using TemplatesDatabase;
 
 namespace Game.NetWork
 {
     public static class CommonLib
     {
+        public const int MType_Local = 0;
+        public const int MType_Server = 1;
+        public const int MType_Client = 2;
+
         public const int DISCONNECT_TIMEOUT = 3000;
 
-        public static NetWorkServer NetWorkServer = new NetWorkServer();
-        public static NetWorkClient NetWorkClient = new NetWorkClient();
+        public static NetNode Net = new NetNode();
         public static bool ReadyToPlay = false;
         public static Texture2D BlockTexture;
+
         public static int MType
         {
             get
             {
-                if (NetWorkServer.isServer) return 1;
-                else if (NetWorkClient._connected) return 2;
+                if (Net.IsServer) return 1;
+                else if (Net.CurrentStage == NetNode.Stage.Connected) return 2;
                 else return 0;
             }
 
@@ -39,53 +44,36 @@ namespace Game.NetWork
             Battery, Piston
         }
 
-        public enum PackageFlag : byte
-        {
-            Hello, GetPlayer, PlayerInput, PlayerDig, Place, InventoryAdd, InventoryRemove, ProcessSlotItems,
-            Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
-            SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo, PlayerQuit, Injure,
-            EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData, Sleep, AttackBody, SetOnFire, GetBlockTexture, SignData, SetOwnChunk,
-            FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, AcquireItems, DispenserModeChange, PlayerInteract,
-            PlayerRestart, RequestPickableRemove, DragDrop, RequestPlayerEntity, RequestBodyEntity, RequestEntityResponse,
-            ClientJoin
-        }
-
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
         {
             switch (flag)
             {
-                case PackageFlag.ComponentBody:
+                case PackageFlag.ChangeBody:
                 case PackageFlag.PlayerInput:
                     return DeliveryMethod.Unreliable;
-                case PackageFlag.PlayerDig:
+                case PackageFlag.ChangeCell:
                     return DeliveryMethod.Sequenced;
-                case PackageFlag.TerrainChunk:
-                case PackageFlag.RequestPickableRemove:
+                case PackageFlag.ChunkReply:
+                case PackageFlag.RemovePickableRequest:
+                case PackageFlag.ChangeCellRequest:
+                case PackageFlag.ChangeEditableRequest:
+                case PackageFlag.ChangeInventoryRequest:
                     return DeliveryMethod.ReliableUnordered;
-                case PackageFlag.Pickable:
-                case PackageFlag.PickableRemove:
+                case PackageFlag.AddPickable:
+                case PackageFlag.RemovePickable:
                 default:
                     return DeliveryMethod.ReliableOrdered;
             }
         }
 
-        public static string GetStackTraceModelName()
+        public static void ReplyServerInfo(IPEndPoint ep, Package p)
         {
-            //当前堆栈信息
-            System.Diagnostics.StackTrace st = new System.Diagnostics.StackTrace();
-            System.Diagnostics.StackFrame[] sfs = st.GetFrames();
-            //过虑的方法名称,以下方法将不会出现在返回的方法调用列表中
-            string _fullName = string.Empty;
-            string _methodName = string.Empty;
-            for (int i = 1; i < sfs.Length; ++i)
+            if (p.Flag == PackageFlag.ServerInfoRequest)
             {
-                //非用户代码,系统方法及后面的都是系统调用，不获取用户代码调用结束
-                if (System.Diagnostics.StackFrame.OFFSET_UNKNOWN == sfs[i].GetILOffset()) break;
-                _methodName = sfs[i].GetMethod().Name;
-                _fullName = sfs[i].GetMethod().DeclaringType.Name + "." + _methodName + "()->" + _fullName;
+                Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlag.ServerInfoReply, SerializeServerInfo()).Serialize(), ep);
             }
-            return _fullName.TrimEnd('-', '>');
         }
+
         public static string GetInnerIp()
         {
             var ipHost = Dns.GetHostAddresses(Dns.GetHostName());
@@ -98,7 +86,7 @@ namespace Game.NetWork
             }
             return ipHost[0].ToString();
         }
-
+        
         public static bool Resolve(string ip, out IPEndPoint ep)
         {
             if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
@@ -447,9 +435,42 @@ namespace Game.NetWork
                 GameManager.Project.AddEntity(entity);
             }
         }
+        public static void WriteVDict(BinaryWriter writer, ValuesDictionary dict)
+        {
+            var elem = new XElement("Values");
+            dict.Save(elem);
+            writer.Write(XmlUtilities.XmlUtils.SaveXmlToString(elem, true));
+        }
+        public static ValuesDictionary ReadVDict(BinaryReader reader)
+        {
+            var dict = new ValuesDictionary();
+            var elem = XmlUtilities.XmlUtils.LoadXmlFromString(reader.ReadString(), true);
+            dict.ApplyOverrides(elem);
+            return dict;
+        }
+        public static byte[] SerializePlayerData(PlayerData pd)
+        {
+            var mem = new MemoryStream();
+            var writer = new BinaryWriter(mem);
+            var vd = new ValuesDictionary();
+            pd.Save(vd);
+            WriteVDict(writer, vd);
+            return mem.ToArray();
+        }
+        public static PlayerData DeseralizePlayerData(byte[] data)
+        {
+            using (var mem = new MemoryStream(data))
+            {
+                var reader = new BinaryReader(mem);
+                var vd = ReadVDict(reader);
+                PlayerData pd = new PlayerData(GameManager.Project);
+                pd.Load(vd);
+                return pd;
+            }
+        }
         public static void SerializeEntity(BinaryWriter writer, Entity entity)
         {
-            var elem = new XElement("Value");
+            var elem = new XElement("Values");
             var data = GameManager.Project.SaveEntities(new Entity[] { entity });
             data.EntitiesData[0].Save(elem);
             writer.Write(XmlUtilities.XmlUtils.SaveXmlToString(elem, true));
@@ -528,42 +549,49 @@ namespace Game.NetWork
             }
             else
             {
-                ProjectNet.QueQueList.Enqueue(() => {
-                    TerrainUpdater terrainUpdater = ProjectNet.subsystemTerrain.TerrainUpdater;
-                    TerrainChunk terrainChunk = ProjectNet.subsystemTerrain.Terrain.GetChunkAtCoords(point2.X, point2.Y);
-                    if (terrainChunk == null)
+                AsyncDispatcher.Dispatch(UpdateChunk(point2, client));
+            }
+        }
+
+        private static IEnumerator<bool> UpdateChunk(Point2 point2, Client client)
+        {
+            while (ReadyToPlay)
+            {
+                TerrainUpdater terrainUpdater = ProjectNet.subsystemTerrain.TerrainUpdater;
+                TerrainChunk terrainChunk = ProjectNet.subsystemTerrain.Terrain.GetChunkAtCoords(point2.X, point2.Y);
+                if (terrainChunk == null)
+                {
+                    terrainChunk = ProjectNet.subsystemTerrain.Terrain.AllocateChunk(point2.X, point2.Y);
+                    terrainChunk.StartTime = GetMicroSeconds();
+                    terrainUpdater.UpdateChunkSingleStep(terrainChunk, ProjectNet.subsystemSky.SkyLightValue);
+                }
+                else
+                {
+                    if (terrainChunk.ThreadState == TerrainChunkState.InvalidLight || terrainChunk.ThreadState == TerrainChunkState.Valid)
                     {
-                        terrainChunk = ProjectNet.subsystemTerrain.Terrain.AllocateChunk(point2.X, point2.Y);
-                        terrainChunk.StartTime = GetMicroSeconds();
-                        terrainUpdater.UpdateChunkSingleStep(terrainChunk, ProjectNet.subsystemSky.SkyLightValue);
-                    }
-                    else
-                    {
-                        if (terrainChunk.ThreadState == TerrainChunkState.InvalidLight || terrainChunk.ThreadState == TerrainChunkState.Valid)
+#if CHUNK_TIMER
+                        chunkStopwatch.Restart();
+#endif
+                        Package package = Net.MakePackage(PackageFlag.ChunkReply, Compress(SerializeTerrainChunk(terrainChunk, false)));
+#if CHUNK_TIMER
+                        Log.Information($"compressed chunk size: {package.Data.Length}");
+#endif
+                        PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p => p.PlayerGUID == client.GUID).FirstOrDefault();
+                        if (playerData != null)
                         {
-#if CHUNK_TIMER
-                            chunkStopwatch.Restart();
-#endif
-                            Package package = NetWorkServer.MakePackage(PackageFlag.TerrainChunk, Compress(SerializeTerrainChunk(terrainChunk, false)));
-#if CHUNK_TIMER
-                            Log.Information($"compressed chunk size: {package.Data.Length}");
-#endif
-                            PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p=>p.PlayerGUID==client.GUID).FirstOrDefault();
-                            if (playerData != null) {
-                                //更新该区块
-                                ProjectNet.subsystemTerrain.TerrainUpdater.SetUpdateLocation(playerData.PlayerIndex,playerData.GameWidget.ActiveCamera.ViewPosition.XZ,ProjectNet.subsystemSky.VisibilityRange, 64f);
-                            }
-                            NetWorkServer.SendPackage(package, client);
-#if CHUNK_TIMER
-                            chunkStopwatch.Stop();
-                            Log.Information($"Serialize chunk {chunkStopwatch.ElapsedMilliseconds} ms");
-#endif
-                            return true;
+                            //更新该区块
+                            ProjectNet.subsystemTerrain.TerrainUpdater.SetUpdateLocation(playerData.PlayerIndex, playerData.GameWidget.ActiveCamera.ViewPosition.XZ, ProjectNet.subsystemSky.VisibilityRange, 64f);
                         }
-                        if (terrainChunk.ThreadState < TerrainChunkState.Valid) terrainUpdater.UpdateChunkSingleStep(terrainChunk, ProjectNet.subsystemSky.SkyLightValue);
+                        Net.SendPackage(package, client);
+#if CHUNK_TIMER
+                        chunkStopwatch.Stop();
+                        Log.Information($"Serialize chunk {chunkStopwatch.ElapsedMilliseconds} ms");
+#endif
+                        yield return true;
                     }
-                    return false;
-                });
+                    if (terrainChunk.ThreadState < TerrainChunkState.Valid) terrainUpdater.UpdateChunkSingleStep(terrainChunk, ProjectNet.subsystemSky.SkyLightValue);
+                }
+                yield return false;
             }
         }
 
@@ -685,20 +713,18 @@ namespace Game.NetWork
             }
         }
         //发生操作数据包
-        public static void SendOpratePackage(byte[] data, PackageFlag flag, DeliveryMethod? method = null)
-        {
-            if (NetWorkClient._connected)
-            {
-                Package package = NetWorkClient.MakePackage(flag, data);
-                NetWorkClient.SendPackage(package, method);
-            }
-            else if (NetWorkServer.isServer)
-            {
-                Package package = NetWorkServer.MakePackage(flag, data);
-                NetWorkServer.BroadcastPackage(package, false, false, method);
-            }
-
-        }
+        //public static void SendOpratePackage(byte[] data, PackageFlag flag, DeliveryMethod? method = null)
+        //{
+        //    Package package = Net.MakePackage(flag, data);
+        //    switch (MType)
+        //    {
+        //        case MType_Server:
+        //            break;
+        //        case MType_Client:
+        //            Net.SendPackage(package, Net.Server, method);
+        //            break;
+        //    }
+        //}
         public static byte[] SerializeInventoryAdd(int ID, int slotIndex, int value, int count)
         {
             MemoryStream memoryStream = new MemoryStream();
@@ -1508,8 +1534,8 @@ namespace Game.NetWork
                 ProjectNet.project.PlayNet();
                 DialogsManager.HideAllDialogs();
                 ReadyToPlay = true;
-                Package package = NetWorkClient.MakePackage(PackageFlag.PlayerMsgList);
-                NetWorkClient.SendPackage(package);
+                //Package package = Net.MakePackage(PackageFlag.PlayerMsgList);
+                //Net.SendPackage(package, Net.Server);
             }
         }
         public static void DeSerializeStartFlu(byte[] data, ComponentPlayer componentPlayer)
@@ -1627,12 +1653,12 @@ namespace Game.NetWork
                 if (playerData.PlayerGUID == p.Guid)
                 {
                     string reason = "服务器已存在和你相同ID的玩家，请先退出游戏断开连接后重试";
-                    var client = NetWorkServer.Clients.FirstOrDefault(c => c.ID != p.FromClientID && c.GUID == p.Guid);
+                    var client = Net.Peers.FirstOrDefault(c => c.ID != p.FromClientID && c.GUID == p.Guid);
                     if (client != null)
                     {
-                        if (!NetWorkServer.IsConnected(client) && Time.RealTime - client.lastRecived > 1.5f)
+                        if (Time.RealTime - client.lastRecived > 1.5f)
                         {
-                            NetWorkServer.RemoveClient(client);
+                            Net.RemoveClient(client);
                             reason = "服务器存在和你相同ID的幽灵玩家，已经尝试移除；请等待一会后重试";
                         }
                     }
@@ -1658,9 +1684,8 @@ namespace Game.NetWork
                 data = CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(ProjectNet.project)));
             }
             //PlayerData playerData2 = ProjectNet.subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault();
-            Package package1 = NetWorkServer.MakePackage(PackageFlag.Hello, data);
-            NetWorkServer.SendPackage(package1, con);
-
+            //Package package1 = Net.MakePackage(PackageFlag.Hello, data);
+            //Net.SendPackage(package1, con);
         }
 
         public static byte[] SerializeAttackBody(int toID, int FromID, Vector3 hitPoint, Vector3 hitDirection, float attackPower, bool isMeleeAttack, bool IsMiss)

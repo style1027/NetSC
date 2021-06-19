@@ -85,7 +85,8 @@ namespace Game
 		{
 			if (!m_isAnimating && Mount == null)
 			{
-				CommonLib.SendOpratePackage(CommonLib.SerializeComponentMount(ComponentCreature.ComponentBody.CreatetureID,componentMount.ComponentBody.CreatetureID,true),CommonLib.PackageFlag.ComponentMount);
+				// TODO: mount
+				//CommonLib.SendOpratePackage(CommonLib.SerializeComponentMount(ComponentCreature.ComponentBody.CreatetureID,componentMount.ComponentBody.CreatetureID,true),CommonLib.PackageFlag.ComponentMount);
 				StartNetMounting(componentMount);//只能服务器执行操作
 			}
 		}
@@ -109,7 +110,8 @@ namespace Game
 		{
 			if (!m_isAnimating && Mount != null)
 			{
-				CommonLib.SendOpratePackage(CommonLib.SerializeComponentMount(ComponentCreature.ComponentBody.CreatetureID, 0, false),CommonLib.PackageFlag.ComponentMount);
+				// TODO: dismount
+				//CommonLib.SendOpratePackage(CommonLib.SerializeComponentMount(ComponentCreature.ComponentBody.CreatetureID, 0, false),CommonLib.PackageFlag.ComponentMount);
 				StartNetDismounting();
 			}
 		}

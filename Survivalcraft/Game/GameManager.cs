@@ -60,12 +60,11 @@ namespace Game
 			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
 			Log.Information("loaded net project");
-			GC.Collect();
 		}
 
 		public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
 		{
-			if (m_project != null&&!CommonLib.NetWorkClient._connected)
+			if (m_project != null && CommonLib.MType != CommonLib.MType_Client)
 			{
 				double realTime = Time.RealTime;
 				ProjectData projectData = m_project.Save();
@@ -118,30 +117,10 @@ namespace Game
 
 		public static void UpdateProject()
 		{
-			if (CommonLib.NetWorkClient._connected)
+			if (m_project != null)
 			{
-				if (ProjectNet.readyToLoad)
-				{
-					m_subsystemUpdate.Update();
-				}
-				ProjectNet.UpdateLogic();
+				m_subsystemUpdate.Update();
 			}
-			else if (CommonLib.NetWorkServer.isServer)
-			{
-				if (m_project != null)
-				{
-					m_subsystemUpdate.Update();
-				}
-				ProjectNet.UpdateLogic();
-			}
-			else
-			{
-				if (m_project != null)
-				{
-					m_subsystemUpdate.Update();
-				}
-                ProjectNet.ExecuteQueue();
-            }
 		}
 
 		public static void DisposeProject()

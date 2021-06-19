@@ -34,6 +34,7 @@ namespace Game
 
 		public bool m_isDigBlocked;
 		public string Guid;
+
 		public PlayerData PlayerData
 		{
 			get;
@@ -220,7 +221,8 @@ namespace Game
 			bool flag = false;
 			if (playerInput.Interact.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 			{
-				if (CommonLib.MType > 0) CommonLib.SendOpratePackage(CommonLib.SerializePlayerUse(playerInput.Interact.Value), CommonLib.PackageFlag.PlayerUse);
+				// TODO: interact
+				//if (CommonLib.MType > 0) CommonLib.SendOpratePackage(CommonLib.SerializePlayerUse(playerInput.Interact.Value), CommonLib.PackageFlag.PlayerUse);
 
 				if (!ComponentMiner.Use(playerInput.Interact.Value))
 				{
@@ -319,14 +321,16 @@ namespace Game
 				{
 					if (ComponentMiner.Dig(terrainRaycastResult2.Value))
 					{
-						CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true), CommonLib.PackageFlag.PlayerDig, LiteNetLib.DeliveryMethod.ReliableUnordered);
+						// TODO: dig
+						//CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true), CommonLib.PackageFlag.PlayerDig, LiteNetLib.DeliveryMethod.ReliableUnordered);
 						m_lastActionTime = m_subsystemTime.GameTime;
 						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
 					}
 					else
 					{
-						if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))
-							CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
+						// TODO: dig
+						//if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))
+						//	CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
 					}
 				}
 			}
@@ -354,8 +358,9 @@ namespace Game
                 {
 					Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
 					Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
-					CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(ComponentMiner.Inventory.Id, ComponentMiner.Inventory.ActiveSlotIndex,
-						count, position, value2), CommonLib.PackageFlag.DragDrop);
+					// TODO: DragDrop
+					//CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(ComponentMiner.Inventory.Id, ComponentMiner.Inventory.ActiveSlotIndex,
+					//	count, position, value2), CommonLib.PackageFlag.DragDrop);
                 }
 			}
 			if (!playerInput.PickBlockType.HasValue || flag)
