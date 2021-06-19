@@ -146,7 +146,7 @@ namespace Game
 					m_statsString = $"CPUMEM {(float)TotalMemoryUsed / 1024f / 1024f:0}MB, GPUMEM {(float)TotalGpuMemoryUsed / 1024f / 1024f:0}MB, CPU {AverageCpuFrameTime / AverageFrameTime * 100f:0}%, FPS {1f / AverageFrameTime:0.0}";
 					if (NetWork.CommonLib.MType == 2)
                     {
-						var p = NetWork.CommonLib.NetWorkClient._server.peer;
+						var p = NetWork.CommonLib.Net.Server.peer;
 						m_statsString += $", PL: {p.Statistics.PacketLossPercent}%";
                     }
 				}

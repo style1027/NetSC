@@ -1,0 +1,453 @@
+﻿using LiteNetLib;
+using Engine;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Diagnostics;
+using System.Threading;
+using LiteNetLib.Utils;
+
+namespace Game.NetWork
+{
+    public class NetNode
+    {
+        public enum Stage
+        {
+            NotConnected,
+            WaitForClientList,
+            Connected
+        }
+
+        public readonly EventBasedNetListener listener;
+        public readonly NetManager netManager;
+
+        public Client Self { get; private set; } = new Client(0, SettingsManager.UserId);
+        public Client Server { get; private set; }
+
+        public Stage CurrentStage { get; private set; } = Stage.NotConnected;
+        public bool IsConnected => CurrentStage == Stage.Connected;
+        public bool IsServer => CurrentStage == Stage.Connected && Self == Server;
+
+        private readonly Dictionary<int, Client> clients = new Dictionary<int, Client>();
+        private byte nextClientId = 1;
+
+        private NetPeer pendingPeer = null;
+        private Client pendingClient => (Client)pendingPeer?.Tag;
+
+        public IEnumerable<Client> Peers => clients.Values.Where(c => c != Self);
+
+        // 当一个客户端收到一个消息
+        public event Action<Package> OnRecieve;
+        public event Action<Client> OnClientAdded;
+        public event Action<Client> OnClientRemoved;
+        public event Action<IPEndPoint, Package> OnUnconnectedRecieve;
+        public event Action OnStop;
+
+        public NetNode()
+        {
+            clients.Add(0, Self);
+            Self.knowsClients = true;
+            Self.isReady = true;
+            listener = new EventBasedNetListener();
+            netManager = new NetManager(listener);
+            netManager.MaxConnectAttempts = 6;
+            netManager.DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT;
+            netManager.EnableStatistics = true;
+            netManager.UnconnectedMessagesEnabled = true;
+        }
+
+        public Package MakePackage(PackageFlag flag, byte[] data)
+        {
+            return new Package(flag, data, Self);
+        }
+
+        // 创建客户
+        private Client CreateClient(NetPeer peer, string guid)
+        {
+            if (!IsServer) throw new InvalidOperationException("creating client as non-server");
+            byte id = nextClientId++;
+            var c = new Client(id, guid);
+            peer.Tag = c;
+            c.peer = peer;
+            return c;
+        }
+
+        private void AddClient(Client c)
+        {
+            List<int> toRemove = new List<int>();
+            foreach (var pair in clients)
+            {
+                if (pair.Value.GUID == c.GUID)
+                {
+                    toRemove.Add(pair.Key);
+                }
+            }
+            foreach (int k in toRemove)
+            {
+                clients.Remove(k);
+            }
+            clients[c.ID] = c;
+        }
+
+        // 删除客户
+        public void RemoveClient(Client c)
+        {
+            if (c == Self || c == Server)
+            {
+                // 如果是自己，停止服务器
+                Stop();
+                return;
+            }
+            if (clients.ContainsKey(c.ID))
+            {
+                if (c.peer.ConnectionState != ConnectionState.Disconnected)
+                    c.peer.Disconnect();
+                clients.Remove(c.ID);
+                OnClientRemoved?.Invoke(c);
+            }
+        }
+
+        public void RemoveAllClients()
+        {
+            var cs = new List<Client>(clients.Values);
+            foreach (var c in cs)
+            {
+                if (c == Self) continue;
+                if (c.peer.ConnectionState != ConnectionState.Disconnected)
+                    c.peer.Disconnect();
+                clients.Remove(c.ID);
+                OnClientRemoved?.Invoke(c);
+            }
+        }
+
+        public Client GetClientByID(byte id)
+        {
+            return clients[id];
+        }
+
+        public Client GetClientByGUID(string guid)
+        {
+            return clients.Values.FirstOrDefault(c => c.GUID == guid);
+        }
+
+        private void SendClientList(NetPeer p)
+        {
+            var writer = new NetDataWriter();
+            writer.Put((byte)clients.Count);
+            foreach (var c in clients.Values)
+            {
+                writer.Put(c.ID);
+                writer.Put(c.GUID);
+            }
+            p.Send(writer, DeliveryMethod.ReliableUnordered);
+        }
+
+        private void WaitForClientList(NetPeer peer, NetPacketReader reader, DeliveryMethod method)
+        {
+            try
+            {
+                byte count = reader.GetByte();
+                for (int i = 0; i < count; i++)
+                {
+                    var id = reader.GetByte();
+                    AddClient(new Client(id, reader.GetString()));
+                }
+                Server = clients[0];
+                Server.peer = peer;
+                peer.Tag = Server;
+                foreach (var c in clients.Values)
+                {
+                    if (c.GUID == SettingsManager.UserId)
+                        Self = c;
+                }
+                if (Self == null) throw new Exception("cannot find self in client infos");
+                CurrentStage = Stage.Connected;
+                Log.Information($"recived client infos: id={Self.ID}");
+            }
+            catch (Exception e)
+            {
+                Log.Error(e);
+                Stop();
+                if (CommonLib.ReadyToPlay)
+                {
+                    AsyncDispatcher.Dispatch(() => {
+                        ScreensManager.SwitchScreen("MainMenu");
+                        DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
+                    });
+                }
+            }
+        }
+
+        private void DeliveryEvent(NetPeer peer, object userData)
+        {
+            var c = userData as Client;
+            if (c != null)
+            {
+                c.knowsClients = true;
+            }
+            if (pendingClient != null && clients.Values.All(cc => cc.knowsClients))
+            {
+                AddClient(pendingClient);
+                SendClientList(pendingPeer);
+                pendingPeer = null;
+            }
+        }
+
+        private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
+        {
+            Log.Information($"{peer.EndPoint} disconnected, reason: " + disconnectInfo.Reason);
+            RemoveClient(peer.Tag as Client);
+            if (peer == pendingPeer)
+            {
+                pendingPeer = null;
+            }
+        }
+
+        private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
+        {
+            var fromClient = peer.Tag as Client;
+            try
+            {
+                Package p = Package.MakePackage(fromClient, reader);
+                if (!IsServer && peer.Id != Server.peer.Id) return;
+                
+#if LOG_MSG
+                Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
+#endif
+                if (!IsServer && p.Flag == PackageFlag.AddClient)
+                {
+                    var r = new NetDataReader(p.Data);
+                    AddClient(new Client(r.GetByte(), r.GetString()));
+                }
+                else if (IsServer && p.Flag == PackageFlag.ClientReady)
+                {
+                    if (fromClient != null)
+                    {
+                        fromClient.isReady = true;
+                        OnClientAdded?.Invoke(fromClient);
+                    }
+                }
+                else
+                {
+                    OnRecieve?.Invoke(p);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error(e);
+                if (fromClient != null) RemoveClient(fromClient);
+            }
+            finally
+            {
+                reader.Recycle();
+            }
+        }
+
+        private void UnconnectedReceiveEvent(IPEndPoint remoteEndPoint, NetPacketReader reader, UnconnectedMessageType messageType)
+        {
+            try
+            {
+                Package p = Package.MakePackage(null, reader);
+                OnUnconnectedRecieve?.Invoke(remoteEndPoint, p);
+            }
+            catch
+            {
+            }
+            finally
+            {
+                reader.Recycle();
+            }
+        }
+
+        private void ConnectionRequestEvent(ConnectionRequest request)
+        {
+            if (pendingClient != null) return;
+
+            if (request.Data.GetString() == "Magic")
+            {
+                string userId = request.Data.GetString();
+                if (userId.Length == 8)
+                {
+                    pendingPeer = request.Accept();
+                    CreateClient(pendingPeer, userId);
+
+                    var w = new NetDataWriter();
+                    w.Put((byte)PackageFlag.AddClient);
+                    w.Put(pendingClient.ID);
+                    w.Put(pendingClient.GUID);
+
+                    foreach (var c in clients.Values)
+                    {
+                        if (c != Self)
+                        {
+                            c.knowsClients = false;
+                            c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
+                        }
+                    }
+                }
+            }
+            Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected"));
+
+            DeliveryEvent(null, null);
+        }
+
+        public bool StartServer(int port)
+        {
+            if (netManager.IsRunning)
+                throw new InvalidOperationException("已经开启服务器");
+
+            try
+            {
+                SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
+                if (netManager.Start(port))
+                {
+                    Log.Information($"开启服务器成功，端口 {netManager.LocalPort}");
+                    Window.Frame += Update;
+                    listener.ConnectionRequestEvent += ConnectionRequestEvent;
+                    listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
+                    listener.NetworkReceiveEvent += NetworkReceiveEvent;
+                    listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
+                    listener.DeliveryEvent += DeliveryEvent;
+                    CurrentStage = Stage.Connected;
+                    Server = Self;
+                }
+                else
+                {
+                    CurrentStage = Stage.NotConnected;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error(e.Message);
+            }
+            return CurrentStage == Stage.Connected;
+        }
+
+        public void SendPackage(Package p, Client to = null, DeliveryMethod? method = null)
+        {
+            try
+            {
+                if (CurrentStage == Stage.Connected)
+                {
+                    if (to == null)
+                    {
+                        if (IsServer)
+                        {
+                            SendPackageToAll(p);
+                            return;
+                        }
+                        to = Server;
+                    }
+                    if (to.peer != null)
+                    {
+                        DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
+                        to.peer.Send(p.Serialize(), m);
+#if LOG_MSG
+                        Log.Debug($"sent package to {_server.peer.EndPoint}: {p.Flag}");
+#endif
+                    }
+                    else
+                    {
+                        Log.Error($"not connected to client: {to}");
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error(e.Message);
+                Log.Information(e.StackTrace);
+                RemoveClient(to);
+            }
+        }
+
+        public void SendPackageToAll(Package p, bool sendToNotReady = false, DeliveryMethod? method = null)
+        {
+            foreach (Client c in Peers)
+            {
+                if (sendToNotReady || c.isReady) SendPackage(p, c, method);
+            }
+        }
+
+        public bool ConnectServer(IPEndPoint ep, bool useFrameUpdate = true)
+        {
+            try
+            {
+                Log.Information($"connecting to server at {ep.Address}");
+                netManager.Start();
+                var connData = new NetDataWriter();
+                connData.Put("Magic");
+                if (SettingsManager.UserId.Length != 8)
+                {
+                    SettingsManager.UserId = SettingsManager.UserId.Substring(0, 8);
+                }
+                connData.Put(SettingsManager.UserId);
+                netManager.Connect(ep, connData);
+
+                CurrentStage = Stage.WaitForClientList;
+                listener.NetworkReceiveEvent += WaitForClientList;
+                Stopwatch time = Stopwatch.StartNew();
+                while (CurrentStage == Stage.WaitForClientList && time.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
+                {
+                    Update();
+                    Thread.Sleep(50);
+                }
+                listener.NetworkReceiveEvent -= WaitForClientList;
+                if (CurrentStage != Stage.Connected) CurrentStage = Stage.NotConnected;
+
+                if (CurrentStage == Stage.Connected && useFrameUpdate)
+                {
+                    Window.Closed += Stop;
+                    Window.Frame += Update;
+                    listener.NetworkReceiveEvent += NetworkReceiveEvent;
+                    listener.ConnectionRequestEvent += ConnectionRequestEvent;
+                    listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
+                    listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
+                    listener.DeliveryEvent += DeliveryEvent;
+
+                    SendPackage(MakePackage(PackageFlag.ClientReady, null), Server);
+                }
+            }
+            catch (Exception e)
+            {
+                CurrentStage = Stage.NotConnected;
+            }
+            return CurrentStage == Stage.Connected;
+        }
+
+        public void Stop()
+        {
+            try
+            {
+                netManager.DisconnectAll();
+                netManager.Stop();
+            }
+            catch
+            {
+            }
+            finally
+            {
+                CurrentStage = Stage.NotConnected;
+                Window.Closed -= Stop;
+                Window.Frame -= Update;
+                listener.ClearConnectionRequestEvent();
+                listener.ClearNetworkReceiveUnconnectedEvent();
+                listener.ClearNetworkReceiveEvent();
+                listener.ClearPeerDisconnectedEvent();
+                listener.ClearDeliveryEvent();
+
+                OnRecieve = null;
+                OnStop = null;
+                OnClientAdded = null;
+                OnClientRemoved = null;
+                OnUnconnectedRecieve = null;
+            }
+            OnStop?.Invoke();
+        }
+
+        public void Update()
+        {
+            netManager.PollEvents();
+        }
+    }
+}

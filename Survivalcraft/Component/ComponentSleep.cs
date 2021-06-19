@@ -82,13 +82,15 @@ namespace Game
 		{
 			byte flag = 0;
 			if (allowManualWakeup) flag = 1;
-			CommonLib.SendOpratePackage(new byte[] { flag }, CommonLib.PackageFlag.Sleep);
+			// TODO: sleep
+			//CommonLib.SendOpratePackage(new byte[] { flag }, CommonLib.PackageFlag.Sleep);
 			NetSleep(allowManualWakeup);
 		}
 
 		public void WakeUp()
 		{
-			CommonLib.SendOpratePackage(new byte[] { 10 }, CommonLib.PackageFlag.Sleep);
+			// TODO: wake up
+			//CommonLib.SendOpratePackage(new byte[] { 10 }, CommonLib.PackageFlag.Sleep);
 			NetWakeUp();
 		}
 		public void NetSleep(bool allowManualWakeup)

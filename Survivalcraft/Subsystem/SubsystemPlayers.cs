@@ -66,19 +66,34 @@ namespace Game
 			return result;
 		}
 
-		public void AddPlayerData(PlayerData playerData)
+		public void AddPlayerData(PlayerData playerData, bool usePlayerIndex = false)
 		{
 			m_offlinePlayers.RemoveAll(p => p.PlayerGUID == playerData.PlayerGUID);
 			if (m_playersData.Contains(playerData) || m_playersData.Any(pd => pd.PlayerGUID == playerData.PlayerGUID))
 			{
 				throw new InvalidOperationException("Player already added.");
 			}
-			if (m_playersData.Count == 0 && CommonLib.MType < 2)
-			{
-				playerData.PlayerGUID = SettingsManager.UserId;
+			if (usePlayerIndex)
+            {
+				m_nextPlayerIndex = MathUtils.Max(m_nextPlayerIndex, playerData.PlayerIndex);
+            }
+			else
+            {
+				playerData.PlayerIndex = m_nextPlayerIndex++;
 			}
 			m_playersData.Add(playerData);
 			PlayerAdded?.Invoke(playerData);
+			if (playerData.m_stateMachine.CurrentState == null)
+            {
+				playerData.m_stateMachine.TransitionTo("FirstUpdate");
+            }
+
+			if (CommonLib.MType == CommonLib.MType_Server)
+            {
+				var mainPlayer = FindPlayerData(p => p.IsMainPlayer);
+				if (mainPlayer != null)
+					mainPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
+			}
 		}
 
 		public void RemovePlayerData(PlayerData playerData,bool disposeEntity=true)
@@ -106,7 +121,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-            if (m_playersData.Count == 0)
+            if (m_playersData.Count == 0 || m_playersData.All(p => !p.IsMainPlayer))
             {
                 ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, base.Project);
             }
@@ -134,7 +149,8 @@ namespace Game
 				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-				((playerData.IsOnline || CommonLib.MType < 2 && playerData.IsMainPlayer) ? m_playersData : m_offlinePlayers).Add(playerData);
+				((CommonLib.Net.GetClientByGUID(playerData.PlayerGUID) != null ||
+					playerData.IsMainPlayer) ? m_playersData : m_offlinePlayers).Add(playerData);
 			}
 		}
 
@@ -182,13 +198,26 @@ namespace Game
 			}
 		}
 
+		public void MakePlayerOnline(string playerGuid)
+        {
+			var pd = m_offlinePlayers.FirstOrDefault(p => p.PlayerGUID == playerGuid);
+			if (pd != null)
+			{
+				m_offlinePlayers.Remove(pd);
+				var vd = new ValuesDictionary();
+				pd.Save(vd);
+				var pd2 = new PlayerData(Project);
+				pd2.Load(vd);
+				AddPlayerData(pd2, true);
+			}
+		}
+
 		public void MakePlayerOffline(PlayerData playerData)
         {
 			var componentPlayer = playerData.ComponentPlayer;
 			if (componentPlayer != null)
             {
 				var mainPlayer = PlayersData.FirstOrDefault(p => p.IsMainPlayer);
-				componentPlayer.PlayerData.IsOnline = false;
 				componentPlayer.PlayerData.SpawnPosition = componentPlayer.ComponentBody.Position;
 				componentPlayer.PlayerData.slots.Clear();
 				IInventory inventory = componentPlayer.ComponentMiner.Inventory;
@@ -201,11 +230,12 @@ namespace Game
 				if (mainPlayer != null)
 					mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
 				GameManager.Project.RemoveEntity(componentPlayer.Entity, true);
+				playerData.m_stateMachine.TransitionTo(null);
 			}
-			playerData.IsOnline = false;
 			m_playersData.Remove(playerData);
 			m_offlinePlayers.Add(playerData);
 			PlayerRemoved?.Invoke(playerData);
+			playerData.Dispose();
 		}
 
 		public PlayerData FindPlayerData(Func<PlayerData, bool> f)

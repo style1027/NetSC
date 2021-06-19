@@ -19,7 +19,7 @@ namespace Game
 
 		public override void ArrangeOverride()
 		{
-			if ((CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer) && Children.Count > 0)
+			if (CommonLib.MType != CommonLib.MType_Local && Children.Count > 0)
 			{
 				for (int i = 0; i < Children.Count; i++)
 				{
@@ -33,7 +33,8 @@ namespace Game
 				}
 				return;
 			}
-			else {
+			else
+			{
 				if (Children.Count == 1)
 				{
 					ContainerWidget.ArrangeChildWidgetInCell(Vector2.Zero, base.ActualSize, Children[0]);

@@ -104,7 +104,8 @@ namespace Game
 				}
 				if (checkboxWidget.IsChecked)
 				{
-					CommonLib.NetWorkServer.StartServer();
+					CommonLib.Net.OnUnconnectedRecieve += CommonLib.ReplyServerInfo;
+					CommonLib.Net.StartServer(SettingsManager.ServerPort);
 					if (CommonLib.MType == 1)
 					{
 						ScreensManager.SwitchScreen("GameLoading", worldInfo, null);

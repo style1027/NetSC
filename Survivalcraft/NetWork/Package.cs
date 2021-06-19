@@ -6,13 +6,13 @@ namespace Game.NetWork
 {
     public class Package
     {
-        public readonly CommonLib.PackageFlag Flag;
+        public readonly PackageFlag Flag;
         public readonly byte[] Data;
         public readonly Client FromClient;
         public byte FromClientID => FromClient != null ? FromClient.ID : (byte)0;
         public string Guid => FromClient != null ? FromClient.GUID : SettingsManager.UserId;
 
-        public Package(CommonLib.PackageFlag flag, byte[] data, Client fromClient)
+        public Package(PackageFlag flag, byte[] data, Client fromClient)
         {
             Flag = flag;
             Data = data;
@@ -21,8 +21,7 @@ namespace Game.NetWork
 
         public LiteNetLib.Utils.NetDataWriter Serialize()
         {
-            var w = new LiteNetLib.Utils.NetDataWriter(false, (Data == null ? 0 : Data.Length) + 2);
-            if (CommonLib.MType == 1) w.Put(FromClientID);
+            var w = new LiteNetLib.Utils.NetDataWriter(false, (Data == null ? 0 : Data.Length) + 1);
             w.Put((byte)Flag);
             if (Data != null) w.Put(Data);
             return w;
@@ -30,7 +29,7 @@ namespace Game.NetWork
 
         public static Package MakePackage(Client sender, LiteNetLib.Utils.NetDataReader reader)
         {
-            var f = (CommonLib.PackageFlag)reader.GetByte();
+            var f = (PackageFlag) reader.GetByte();
             var data = reader.GetRemainingBytes();
             return new Package(f, data, sender);
         }

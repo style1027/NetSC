@@ -73,7 +73,8 @@ namespace Game
 				int num = Terrain.ReplaceData(value, newData);
 				if (num != value)
 				{
-					CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.Piston, true, slotIndex, num, new CellFace(), num, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
+					// TODO: edit
+					//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.Piston, true, slotIndex, num, new CellFace(), num, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
 					inventory.RemoveSlotItems(slotIndex, count);
 					inventory.AddSlotItems(slotIndex, num, 1);
 				}
@@ -93,7 +94,8 @@ namespace Game
 					base.SubsystemTerrain.ChangeCell(x, y, z, value2);
 					SubsystemElectricity subsystemElectricity = base.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
 					ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, 0);
-					CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.Piston, false, 0, value2, new CellFace(x, y, z, 0), value2, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
+					// TODO: edit
+					//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.Piston, false, 0, value2, new CellFace(x, y, z, 0), value2, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
 					if (electricElement != null)
 					{
 						subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);

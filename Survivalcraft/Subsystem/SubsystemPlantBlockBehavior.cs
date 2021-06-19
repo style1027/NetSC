@@ -133,7 +133,8 @@ namespace Game
 			if (m_subsystemTime.PeriodicGameTimeEvent(30.0, 0.0))
 			{
 				NetUpdate();
-				CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.SubsystemPlantUpdate);
+				// TODO: plant update
+				//CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.SubsystemPlantUpdate);
 			}
 		}
 

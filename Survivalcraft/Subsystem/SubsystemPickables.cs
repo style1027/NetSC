@@ -106,8 +106,9 @@ namespace Game
 			var pick = m_pickables.Where(p => p.Id == id).FirstOrDefault();
 			if (pick != null)
             {
-				var p = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.Pickable, CommonLib.SerializePickableAdd(pick.Id, pick.Value, pick.Count, pick.Position, pick.Velocity, pick.CreationTime));
-				CommonLib.NetWorkServer.SendPackage(p, c);
+				// TODO: pickable remove
+				//var p = CommonLib.Net.MakePackage(CommonLib.PackageFlag.Pickable, CommonLib.SerializePickableAdd(pick.Id, pick.Value, pick.Count, pick.Position, pick.Velocity, pick.CreationTime));
+				//CommonLib.Net.SendPackage(p, c);
             }
         }
 
@@ -115,7 +116,8 @@ namespace Game
 		{
 			if (CommonLib.MType < 2) {
 				Pickable pickable = AddNetPickable(null, value, count, position, velocity, stuckMatrix, m_subsystemGameInfo.TotalElapsedGameTime);
-				CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,pickable.Position,pickable.Velocity,pickable.CreationTime),CommonLib.PackageFlag.Pickable);
+				// TODO: add pickable
+				//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,pickable.Position,pickable.Velocity,pickable.CreationTime),CommonLib.PackageFlag.Pickable);
 				return pickable;
 			}
 			return new Pickable();
@@ -244,7 +246,8 @@ namespace Game
 													if (m_subsystemTime.PeriodicGameTimeEvent(1.0f, dt))
                                                     {
 														pickable.ToRemove = true;
-														CommonLib.SendOpratePackage(CommonLib.SerializeRequestPickableRemove(pickable), CommonLib.PackageFlag.RequestPickableRemove);
+														// TODO: pickable remove
+														//CommonLib.SendOpratePackage(CommonLib.SerializeRequestPickableRemove(pickable), CommonLib.PackageFlag.RequestPickableRemove);
                                                     }
 												}
 											}
@@ -420,7 +423,8 @@ namespace Game
 			if (CommonLib.MType < 2)
 			{
 				if (m_pickablesToRemove.Count > 0)
-					CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(m_pickablesToRemove), CommonLib.PackageFlag.PickableRemove);
+					// TODO: pickable remove
+					//CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(m_pickablesToRemove), CommonLib.PackageFlag.PickableRemove);
 				m_pickablesToRemove.Clear();
 			}
 

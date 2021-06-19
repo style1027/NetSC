@@ -388,9 +388,10 @@
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
     <Compile Include="NetWork\NetData.cs" />
-    <Compile Include="NetWork\NetWorkClient.cs" />
-    <Compile Include="NetWork\NetWorkServer.cs" />
+    <Compile Include="NetWork\NetNode.cs" />
+    <Compile Include="NetWork\NetUserManager.cs" />
     <Compile Include="NetWork\Package.cs" />
+    <Compile Include="NetWork\PackageFlag.cs" />
     <Compile Include="NetWork\Project\ProjectNet.cs" />
     <Compile Include="NetWork\Subsystems\SubsystemInventories.cs" />
     <Compile Include="NetWork\TerrainSerializerNet.cs" />

@@ -11,7 +11,8 @@ namespace Game
 	public class SubsystemTerrain : Subsystem, IDrawable, IUpdateable
 	{
 
-		public class UserOwnChunk {
+		public class UserOwnChunk
+		{
 			public string owner;
 			public Point2 chunk;
 			public UserOwnChunk(string a,Point2 b) { owner = a;chunk = b; }

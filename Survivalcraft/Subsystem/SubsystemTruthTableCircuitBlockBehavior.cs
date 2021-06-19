@@ -33,7 +33,8 @@ namespace Game
 			{
 				int data = StoreItemDataAtUniqueId(truthTableData);
 				int value2 = Terrain.ReplaceData(value, data);
-				CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.TruthTable, true, 0, data, new CellFace(), truthTableData, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
+				// TODO: edit
+				//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.TruthTable, true, 0, data, new CellFace(), truthTableData, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
 				inventory.RemoveSlotItems(slotIndex, count);
 				inventory.AddSlotItems(slotIndex, value2, 1);
 			}));
@@ -47,7 +48,8 @@ namespace Game
 			{
 				SetBlockData(new Point3(x, y, z), truthTableData);
 				int face = ((TruthTableCircuitBlock)BlocksManager.Blocks[188]).GetFace(value);
-				CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.TruthTable, false, 0, 0, new CellFace(x, y, z, face), truthTableData, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
+				// TODO: edit
+				//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.TruthTable, false, 0, 0, new CellFace(x, y, z, face), truthTableData, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
 				SubsystemElectricity subsystemElectricity = base.SubsystemTerrain.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
 				ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
 				if (electricElement != null)

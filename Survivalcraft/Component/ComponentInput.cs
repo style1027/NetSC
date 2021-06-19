@@ -143,7 +143,8 @@ namespace Game
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
 				if (!m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(0.1, 0))
                 {
-					CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer), CommonLib.PackageFlag.PlayerInput);
+					// TODO: input
+					//CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer), CommonLib.PackageFlag.PlayerInput);
 				}
 			}
 			else if (CommonLib.MType == 0)
