@@ -87,6 +87,13 @@ namespace Game
             {
 				playerData.m_stateMachine.TransitionTo("FirstUpdate");
             }
+
+			if (CommonLib.MType == CommonLib.MType_Server)
+            {
+				var mainPlayer = FindPlayerData(p => p.IsMainPlayer);
+				if (mainPlayer != null)
+					mainPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
+			}
 		}
 
 		public void RemovePlayerData(PlayerData playerData,bool disposeEntity=true)
@@ -202,9 +209,6 @@ namespace Game
 				var pd2 = new PlayerData(Project);
 				pd2.Load(vd);
 				AddPlayerData(pd2, true);
-				var mainPlayer = FindPlayerData(p => p.IsMainPlayer);
-				if (mainPlayer != null)
-					mainPlayer.GameWidget.messageWidget.AddMsg(pd.Name + " 加入游戏");
 			}
 		}
 
