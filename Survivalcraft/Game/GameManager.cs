@@ -131,8 +131,6 @@ namespace Game
 				m_project = null;
 				m_subsystemUpdate = null;
 				m_worldInfo = null;
-				if (CommonLib.Net.CurrentStage != NetNode.Stage.NotConnected)
-					CommonLib.Net.Stop();
 				GC.Collect();
 			}
 		}

@@ -288,6 +288,7 @@ namespace Game
 				{
 					GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 					GameManager.DisposeProject();
+					CommonLib.Net.Stop();
 					ScreensManager.SwitchScreen("MainMenu");
 				}
 				else if (m_mode == Mode.Add || m_mode == Mode.Edit)

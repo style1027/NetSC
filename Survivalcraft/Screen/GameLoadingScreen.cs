@@ -56,16 +56,23 @@ namespace Game
 					}
 					if (m_recievedTexture && m_projectXmlData != null)
                     {
-						GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
-						m_projectXmlData = null;
-						GC.Collect();
-						ScreensManager.SwitchScreen("Game");
+						m_stateMachine.TransitionTo("WaitMType2");
 					}
 				}
 				else
 				{
 					ContainerWidget gamesWidget = ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget");
 					GameManager.LoadProject(m_worldInfo, gamesWidget);
+					ScreensManager.SwitchScreen("Game");
+				}
+			}, null);
+			m_stateMachine.AddState("WaitMType2", null, delegate
+			{
+				if (CommonLib.MType == 2)
+				{
+					GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+					m_projectXmlData = null;
+					GC.Collect();
 					ScreensManager.SwitchScreen("Game");
 				}
 			}, null);

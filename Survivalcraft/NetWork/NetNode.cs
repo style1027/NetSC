@@ -101,7 +101,8 @@ namespace Game.NetWork
             }
             if (clients.ContainsKey(c.ID))
             {
-                c.peer.Disconnect();
+                if (c.peer.ConnectionState != ConnectionState.Disconnected)
+                    c.peer.Disconnect();
                 clients.Remove(c.ID);
                 OnClientRemoved?.Invoke(c);
             }
@@ -113,7 +114,8 @@ namespace Game.NetWork
             foreach (var c in cs)
             {
                 if (c == Self) continue;
-                c.peer.Disconnect();
+                if (c.peer.ConnectionState != ConnectionState.Disconnected)
+                    c.peer.Disconnect();
                 clients.Remove(c.ID);
                 OnClientRemoved?.Invoke(c);
             }

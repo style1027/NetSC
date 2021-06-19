@@ -513,7 +513,7 @@ namespace Game
 			{
 				this.slots.Add(new ComponentInventoryBase.Slot() { Count = keys.GetValue<int>("Count"), Value = keys.GetValue<int>("Value") });
 			}
-			if (CommonLib.Net.GetClientByGUID(PlayerGUID)?.isReady == true)
+			if (CommonLib.Net.GetClientByGUID(PlayerGUID) != null)
 			{
 				m_stateMachine.TransitionTo("FirstUpdate");
 			}
