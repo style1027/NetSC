@@ -12,7 +12,7 @@ namespace Game
 	{
 		public const int Index = 203;
 
-		public static ClothingData[] m_clothingData;
+		public static DynamicArray<ClothingData> m_clothingData = new DynamicArray<ClothingData>();
 
 		public BlockMesh m_innerMesh;
 
@@ -33,8 +33,6 @@ namespace Game
 				Initialize1();
 				return;
 			}
-			int num = 0;
-			List<ClothingData> clothingDatas = new List<ClothingData>();
 			IEnumerator<XElement> enumerator = ModsManager.CombineXml(ContentManager.Get<XElement>("Clothes"), ModsManager.GetEntries(".clo"), "Index", "Clothes").Elements().GetEnumerator();
 			while (enumerator.MoveNext())
 			{
@@ -54,7 +52,7 @@ namespace Game
 				ClothingData clothingData = new ClothingData
 				{
 					Index = ClothIndex,
-					DisplayIndex = num,
+					DisplayIndex = ClothIndex,
 					DisplayName = newDisplayName,
 					Slot = XmlUtils.GetAttributeValue<ClothingSlot>(item, "Slot"),
 					ArmorProtection = XmlUtils.GetAttributeValue<float>(item, "ArmorProtection"),
@@ -71,16 +69,8 @@ namespace Game
 					ImpactSoundsFolder = XmlUtils.GetAttributeValue<string>(item, "ImpactSoundsFolder"),
 					Description = newDescription
 				};
-				num++;
-				clothingDatas.Add(clothingData);
-			}
-
-			m_clothingData = new ClothingData[clothingDatas.Count];
-			num = 0;
-			foreach (ClothingData data in clothingDatas.OrderBy(p=>p.Index)) {
-				data.Index = num;
-				m_clothingData[num] = data;
-				num++;
+				if (ClothIndex >= m_clothingData.Count) m_clothingData.Count = ClothIndex + 1;
+				m_clothingData[ClothIndex] = clothingData;
 			}
 
 			Model playerModel = CharacterSkinsManager.GetPlayerModel(PlayerClass.Male);
@@ -172,6 +162,7 @@ namespace Game
 			IEnumerable<ClothingData> enumerable = m_clothingData.OrderBy((ClothingData cd) => cd.DisplayIndex);
 			foreach (ClothingData clothingData in enumerable)
 			{
+				if (clothingData == null) continue;
 				int colorsCount = (!clothingData.CanBeDyed) ? 1 : 16;
 				int color = 0;
 				while (color < colorsCount)
@@ -287,7 +278,6 @@ namespace Game
 		public static ClothingData GetClothingData(int data)
 		{
 			int num = GetClothingIndex(data);
-			if (num >= m_clothingData.Length) num = 0;
 			return m_clothingData[num];
 		}
 

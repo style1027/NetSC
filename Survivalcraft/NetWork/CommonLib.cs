@@ -86,7 +86,7 @@ namespace Game.NetWork
             }
             return ipHost[0].ToString();
         }
-
+        
         public static bool Resolve(string ip, out IPEndPoint ep)
         {
             if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
