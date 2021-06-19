@@ -134,10 +134,10 @@ namespace Game.NetWork
 					};
 					CommonLib.Net.OnClientAdded += (c) =>
 					{
-						Package projP = CommonLib.Net.MakePackage(PackageFlagN.NetProject,
+						Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject,
 							CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
 						CommonLib.Net.SendPackage(projP, c);
-						Package blockTexP = CommonLib.Net.MakePackage(PackageFlagN.BlockTexture, CommonLib.SerializeTexture2D());
+						Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, CommonLib.SerializeTexture2D());
 						CommonLib.Net.SendPackage(blockTexP, c);
 						subsystemPlayers.MakePlayerOnline(c.GUID);
 					};
@@ -169,7 +169,7 @@ namespace Game.NetWork
 			switch (p.Flag)
             {
 				// server side
-				case PackageFlagN.CreatePlayer:
+				case PackageFlag.CreatePlayer:
 					{
 						var pd = CommonLib.DeseralizePlayerData(p.Data);
 						subsystemPlayers.AddPlayerData(pd);
@@ -177,7 +177,7 @@ namespace Game.NetWork
 						if (pd2 != null)
 						{
 							CommonLib.Net.SendPackageToAll(
-								CommonLib.Net.MakePackage(PackageFlagN.AddPlayer, CommonLib.SerializePlayerData(pd2)), true);
+								CommonLib.Net.MakePackage(PackageFlag.AddPlayer, CommonLib.SerializePlayerData(pd2)), true);
 						}
 						else
 						{
@@ -187,7 +187,7 @@ namespace Game.NetWork
 					}
 
 				// client side
-				case PackageFlagN.AddPlayer:
+				case PackageFlag.AddPlayer:
                     {
 						var pd = CommonLib.DeseralizePlayerData(p.Data);
 						subsystemPlayers.AddPlayerData(pd, true);
@@ -848,7 +848,7 @@ namespace Game.NetWork
 				}
 				yield return false;
 			}
-			Package package = CommonLib.Net.MakePackage(PackageFlagN.AddEntity, CommonLib.SerializeEntityResponse(player.ComponentPlayer.Entity));
+			Package package = CommonLib.Net.MakePackage(PackageFlag.AddEntity, CommonLib.SerializeEntityResponse(player.ComponentPlayer.Entity));
 			CommonLib.Net.SendPackage(package, c);
 		}
 		public void Load(Dictionary<string, Subsystem> dictionary, ProjectData projectData)

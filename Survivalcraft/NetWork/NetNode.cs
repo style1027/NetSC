@@ -57,7 +57,7 @@ namespace Game.NetWork
             netManager.UnconnectedMessagesEnabled = true;
         }
 
-        public Package MakePackage(PackageFlagN flag, byte[] data)
+        public Package MakePackage(PackageFlag flag, byte[] data)
         {
             return new Package(flag, data, Self);
         }
@@ -215,12 +215,12 @@ namespace Game.NetWork
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
-                if (!IsServer && p.Flag == PackageFlagN.AddClient)
+                if (!IsServer && p.Flag == PackageFlag.AddClient)
                 {
                     var r = new NetDataReader(p.Data);
                     AddClient(new Client(r.GetByte(), r.GetString()));
                 }
-                else if (IsServer && p.Flag == PackageFlagN.ClientReady)
+                else if (IsServer && p.Flag == PackageFlag.ClientReady)
                 {
                     if (fromClient != null)
                     {
@@ -273,7 +273,7 @@ namespace Game.NetWork
                     CreateClient(pendingPeer, userId);
 
                     var w = new NetDataWriter();
-                    w.Put((byte)CommonLib.PackageFlag.ClientJoin);
+                    w.Put((byte)PackageFlag.AddClient);
                     w.Put(pendingClient.ID);
                     w.Put(pendingClient.GUID);
 
@@ -405,7 +405,7 @@ namespace Game.NetWork
                     listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
                     listener.DeliveryEvent += DeliveryEvent;
 
-                    SendPackage(MakePackage(PackageFlagN.ClientReady, null), Server);
+                    SendPackage(MakePackage(PackageFlag.ClientReady, null), Server);
                 }
             }
             catch (Exception e)

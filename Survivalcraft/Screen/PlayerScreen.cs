@@ -267,7 +267,7 @@ namespace Game
 					m_playerData.PlayerGUID = SettingsManager.UserId;
 					if (CommonLib.MType == CommonLib.MType_Client)
                     {
-						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlagN.CreatePlayer, CommonLib.SerializePlayerData(m_playerData)));
+						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.CreatePlayer, CommonLib.SerializePlayerData(m_playerData)));
 						DialogsManager.ShowDialog(this, m_fetchingPlayerDialog);
 					}
 					else

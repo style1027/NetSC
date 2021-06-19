@@ -44,53 +44,23 @@ namespace Game.NetWork
             Battery, Piston
         }
 
-        public enum PackageFlag : byte
-        {
-            Hello, HelloReply, GetPlayer, PlayerInput, PlayerDig, Place, InventoryAdd, InventoryRemove, ProcessSlotItems,
-            Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
-            SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo, PlayerQuit, Injure,
-            EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData, Sleep, AttackBody, SetOnFire, GetBlockTexture, SignData, SetOwnChunk,
-            FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, AcquireItems, DispenserModeChange, PlayerInteract,
-            PlayerRestart, RequestPickableRemove, DragDrop, RequestPlayerEntity, RequestBodyEntity, RequestEntityResponse,
-            ClientJoin
-        }
-
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
         {
             switch (flag)
             {
-                case PackageFlag.ComponentBody:
+                case PackageFlag.ChangeBody:
                 case PackageFlag.PlayerInput:
                     return DeliveryMethod.Unreliable;
-                case PackageFlag.PlayerDig:
+                case PackageFlag.ChangeCell:
                     return DeliveryMethod.Sequenced;
-                case PackageFlag.TerrainChunk:
-                case PackageFlag.RequestPickableRemove:
+                case PackageFlag.ChunkReply:
+                case PackageFlag.RemovePickableRequest:
+                case PackageFlag.ChangeCellRequest:
+                case PackageFlag.ChangeEditableRequest:
+                case PackageFlag.ChangeInventoryRequest:
                     return DeliveryMethod.ReliableUnordered;
-                case PackageFlag.Pickable:
-                case PackageFlag.PickableRemove:
-                default:
-                    return DeliveryMethod.ReliableOrdered;
-            }
-        }
-
-        public static DeliveryMethod GetDeliveryMethod(PackageFlagN flag)
-        {
-            switch (flag)
-            {
-                case PackageFlagN.ChangeBody:
-                case PackageFlagN.PlayerInput:
-                    return DeliveryMethod.Unreliable;
-                case PackageFlagN.ChangeCell:
-                    return DeliveryMethod.Sequenced;
-                case PackageFlagN.ChunkReply:
-                case PackageFlagN.RemovePickableRequest:
-                case PackageFlagN.ChangeCellRequest:
-                case PackageFlagN.ChangeEditableRequest:
-                case PackageFlagN.ChangeInventoryRequest:
-                    return DeliveryMethod.ReliableUnordered;
-                case PackageFlagN.AddPickable:
-                case PackageFlagN.RemovePickable:
+                case PackageFlag.AddPickable:
+                case PackageFlag.RemovePickable:
                 default:
                     return DeliveryMethod.ReliableOrdered;
             }
@@ -98,9 +68,9 @@ namespace Game.NetWork
 
         public static void ReplyServerInfo(IPEndPoint ep, Package p)
         {
-            if (p.Flag == PackageFlagN.ServerInfoRequest)
+            if (p.Flag == PackageFlag.ServerInfoRequest)
             {
-                Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlagN.ServerInfoReply, SerializeServerInfo()).Serialize(), ep);
+                Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlag.ServerInfoReply, SerializeServerInfo()).Serialize(), ep);
             }
         }
 
@@ -602,7 +572,7 @@ namespace Game.NetWork
 #if CHUNK_TIMER
                         chunkStopwatch.Restart();
 #endif
-                        Package package = Net.MakePackage(PackageFlagN.ChunkReply, Compress(SerializeTerrainChunk(terrainChunk, false)));
+                        Package package = Net.MakePackage(PackageFlag.ChunkReply, Compress(SerializeTerrainChunk(terrainChunk, false)));
 #if CHUNK_TIMER
                         Log.Information($"compressed chunk size: {package.Data.Length}");
 #endif

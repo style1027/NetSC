@@ -156,7 +156,7 @@ namespace Game
 
 					while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
 					{
-						var res = net.SendUnconnectedMessage(new Package(PackageFlagN.ServerInfoRequest, null, null).Serialize(), cep);
+						var res = net.SendUnconnectedMessage(new Package(PackageFlag.ServerInfoRequest, null, null).Serialize(), cep);
 						Thread.Sleep(200);
 					}
 				}

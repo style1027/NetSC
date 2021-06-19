@@ -88,10 +88,10 @@ namespace Game
         {
 			switch (p.Flag)
             {
-				case PackageFlagN.NetProject:
+				case PackageFlag.NetProject:
 					m_projectXmlData = CommonLib.Decompress(p.Data);
 					break;
-				case PackageFlagN.BlockTexture:
+				case PackageFlag.BlockTexture:
 					CommonLib.DeSerializeTexture2D(p.Data);
 					m_recievedTexture = true;
 					break;
