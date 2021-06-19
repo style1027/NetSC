@@ -300,7 +300,7 @@ namespace Game
 						if (!flag)
 						{
 							//发送放置方块包
-							CommonLib.SendOpratePackage(CommonLib.SerializePlace(placementData, value), CommonLib.PackageFlag.Place);
+							CommonLib.SendOpratePackage(CommonLib.SerializePlace(placementData, value), PackageFlag.Place);
 							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value));
 							for (int i = 0; i < blockBehaviors.Length; i++)
 							{
@@ -349,7 +349,7 @@ namespace Game
 
 		public bool Interact(TerrainRaycastResult raycastResult)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializePlayerInteract(raycastResult,ComponentPlayer.PlayerData.PlayerGUID),CommonLib.PackageFlag.PlayerInteract);
+			CommonLib.SendOpratePackage(CommonLib.SerializePlayerInteract(raycastResult,ComponentPlayer.PlayerData.PlayerGUID),PackageFlag.PlayerInteract);
 			return NetInteract(raycastResult);
 		}
 		public bool NetInteract(TerrainRaycastResult raycastResult)
@@ -374,7 +374,7 @@ namespace Game
 
 		public void Hit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializePlayerHit(componentBody.CreatetureID, hitPoint, hitDirection), CommonLib.PackageFlag.PlayerHit);
+			CommonLib.SendOpratePackage(CommonLib.SerializePlayerHit(componentBody.CreatetureID, hitPoint, hitDirection), PackageFlag.PlayerHit);
 			NetHit(componentBody,hitPoint,hitDirection);
 		}
 		public void NetHit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection)
@@ -416,19 +416,19 @@ namespace Game
 				flag = true;
 			}
 			//显示攻击造成伤害，并Injure生物
-            if (CommonLib.MType < 2)
+            if (CommonLib.WorkType_ != WorkType.Client)
             {
 				if (flag)
 				{
 					//发送攻击Body包
-					CommonLib.SendOpratePackage(CommonLib.SerializeAttackBody(componentBody.CreatetureID, ComponentCreature.ComponentBody.CreatetureID,hitPoint,hitDirection, num, true, false),CommonLib.PackageFlag.AttackBody);
+					CommonLib.SendOpratePackage(CommonLib.SerializeAttackBody(componentBody.CreatetureID, ComponentCreature.ComponentBody.CreatetureID,hitPoint,hitDirection, num, true, false),PackageFlag.AttackBody);
 					AttackBody(componentBody, ComponentCreature, hitPoint, hitDirection, num, isMeleeAttack: true);
 					DamageActiveTool(1);
 				}
 				else if (ComponentCreature is ComponentPlayer)
 				{
 					//发送攻击Body未命中包
-					CommonLib.SendOpratePackage(CommonLib.SerializeAttackBody(0, ComponentCreature.ComponentBody.CreatetureID, hitPoint, hitDirection, 0, true, true), CommonLib.PackageFlag.AttackBody);
+					CommonLib.SendOpratePackage(CommonLib.SerializeAttackBody(0, ComponentCreature.ComponentBody.CreatetureID, hitPoint, hitDirection, 0, true, true), PackageFlag.AttackBody);
 					HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + ComponentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(fName, 2));
 					base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 				}
@@ -468,7 +468,7 @@ namespace Game
 		}
 		public bool Aim(Ray3 aim, AimState state)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializePlayerAim(aim,state),CommonLib.PackageFlag.PlayerAim);
+			CommonLib.SendOpratePackage(CommonLib.SerializePlayerAim(aim,state),PackageFlag.PlayerAim);
 			return NetAim(aim,state);
 		}
 

@@ -14,7 +14,7 @@ namespace Game
 		public SubsystemBlockEntities m_subsystemBlockEntities;
 		public override void OnBlockAdded(int value, int oldValue, int x, int y, int z)
 		{
-			if (CommonLib.MType < 2)
+			if (CommonLib.WorkType_ != WorkType.Client)
 			{
 				m_subsystemBlockEntities.CreateBlockEntity("CraftingTable", new Point3(x, y, z));
 			}

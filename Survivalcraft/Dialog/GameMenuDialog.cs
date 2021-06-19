@@ -30,7 +30,7 @@ namespace Game
 			LoadContents(this, node);
 			m_statsPanel = Children.Find<StackPanelWidget>("StatsPanel");
 			m_componentPlayer = componentPlayer;
-			if (!CommonLib.NetWorkClient._connected)if (GameManager.WorldInfo!=null) m_adventureRestartExists = WorldsManager.SnapshotExists(GameManager.WorldInfo.DirectoryName, "AdventureRestart");
+			if (CommonLib.NetWorkClient.WorkStatus==WorkStatus.Off)if (GameManager.WorldInfo!=null) m_adventureRestartExists = WorldsManager.SnapshotExists(GameManager.WorldInfo.DirectoryName, "AdventureRestart");
 			if (!m_increaseDetailDialogShown && PerformanceManager.LongTermAverageFrameTime.HasValue && PerformanceManager.LongTermAverageFrameTime.Value * 1000f < 25f && (SettingsManager.VisibilityRange <= 64 || SettingsManager.ResolutionMode == ResolutionMode.Low))
 			{
 				m_increaseDetailDialogShown = true;
@@ -292,18 +292,16 @@ namespace Game
                 DialogsManager.HideDialog(this);
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 				GameManager.DisposeProject();
-				if (CommonLib.MType == 2)
-                {
-					ProjectNet.readyToLoad = false;
-					CommonLib.NetWorkClient.DisconnectServer();
-					ScreensManager.SwitchScreen("NetPlay");
-				}
-				else if (CommonLib.MType == 1)
-                {
-                    CommonLib.NetWorkServer.StopServer();
+				if (CommonLib.WorkType_ !=  WorkType.Client)
+				{
+					CommonLib.NetWorkServer.Stop();
 					ScreensManager.SwitchScreen("Play");
+				}else {
+					ProjectNet.readyToLoad = false;
+					CommonLib.NetWorkClient.Stop();
+					ScreensManager.SwitchScreen("NetPlay");
+
 				}
-				else ScreensManager.SwitchScreen("Play");
 			}
 		}
 

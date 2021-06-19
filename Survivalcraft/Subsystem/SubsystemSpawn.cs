@@ -265,7 +265,7 @@ namespace Game
 					}
 				}
 			}
-			if (CommonLib.MType < 2) {
+			if (CommonLib.WorkType_ != WorkType.Client) {
 
 				foreach (ComponentSpawn item in list)
 				{
@@ -279,7 +279,7 @@ namespace Game
 					item.Despawn();
 				}
 				if(list.Count>0)
-					CommonLib.SendOpratePackage(CommonLib.SerializeDeSpawnEntity(list),CommonLib.PackageFlag.DeSpawnEntity);
+					CommonLib.SendOpratePackage(CommonLib.SerializeDeSpawnEntity(list),PackageFlag.DeSpawnEntity);
 			}
 		}
 		public void NetDespawn(int CreatureID) {
@@ -292,7 +292,7 @@ namespace Game
 
 		public Entity SpawnEntity(SpawnEntityData data)
 		{
-			if (CommonLib.MType == 2) return null;
+			if (CommonLib.WorkType_ == WorkType.Client) return null;
 			try
 			{
 				Entity entity = DatabaseManager.CreateEntity(base.Project, data.TemplateName, throwIfNotFound: true);
@@ -306,7 +306,7 @@ namespace Game
 					componentCreature.ConstantSpawn = data.ConstantSpawn;
 				}
 				Project.AddEntity(entity);
-				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, data, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
+				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, data, componentBody.Rotation), PackageFlag.SpawnEntity);
 				return entity;
 			}
 			catch (Exception ex)

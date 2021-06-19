@@ -130,7 +130,7 @@ namespace Game
 								SubsystemTerrain.UserChunks.Add(guid, chunks);
 							}
 							chunks.Add(terrainChunk.Coords);
-							CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid, terrainChunk.Coords, false), CommonLib.PackageFlag.SetOwnChunk);
+							CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid, terrainChunk.Coords, false), PackageFlag.SetOwnChunk);
 							componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("成功圈地，剩余可圈数:" + (SubsystemTerrain.MaxCanOwnChunkNum - chunks.Count), Color.Blue, false, true);
 						}else {
 							componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("圈地数量已达到上限" + (SubsystemTerrain.MaxCanOwnChunkNum - chunks.Count), Color.Yellow, false, true);
@@ -138,7 +138,7 @@ namespace Game
 					}
 					else if (ChunkExists)
 					{
-						CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid, terrainChunk.Coords, true), CommonLib.PackageFlag.SetOwnChunk);
+						CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid, terrainChunk.Coords, true), PackageFlag.SetOwnChunk);
 						chunks.Remove(terrainChunk.Coords);
 						componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("取消圈地，剩余可圈数:" + (SubsystemTerrain.MaxCanOwnChunkNum - chunks.Count), Color.Red, false, true);
 					}

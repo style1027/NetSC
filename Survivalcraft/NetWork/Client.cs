@@ -10,10 +10,13 @@ namespace Game.NetWork
         public readonly Queue<Package> _packages = new Queue<Package>();// 数据包
 
         public byte ID;
+
         public string GUID;
 
         public double lastRecived = 0;
+
         public bool isReady = false;
+
         public bool knowsClients = false;
 
         public NetPeer peer;

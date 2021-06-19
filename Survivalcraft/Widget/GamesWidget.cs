@@ -19,7 +19,7 @@ namespace Game
 
 		public override void ArrangeOverride()
 		{
-			if ((CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer) && Children.Count > 0)
+			if (CommonLib.WorkType_!=WorkType.Local && Children.Count > 0)
 			{
 				for (int i = 0; i < Children.Count; i++)
 				{
@@ -235,7 +235,7 @@ namespace Game
 			float directionalLight = 0.4f;
 			FlatBatch2D flatBatch2D = dc.PrimitivesRenderer2D.FlatBatch();
 			int count = flatBatch2D.TriangleVertices.Count;
-			if (CommonLib.MType == 0) {
+			if (CommonLib.WorkType_ == WorkType.Local) {
 				if (Children.Count == 2)
 				{
 					if (SettingsManager.ScreenLayout2 == ScreenLayout.DoubleVertical || SettingsManager.ScreenLayout2 == ScreenLayout.DoubleOpposite)

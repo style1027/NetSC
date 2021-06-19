@@ -14,16 +14,22 @@ namespace Game.NetWork
     public class NetWorkClient
     {
         public EventBasedNetListener listener;
+
         public NetManager netManager;
+
         public Client _server;
-        public bool _connected;// 连接至服务端
+
+        public WorkStatus WorkStatus;
 
         private bool waitForServer = false;
 
         private Dictionary<int, Client> clients = new Dictionary<int, Client>();
+
         public Client Self;
 
-        public Package MakePackage(CommonLib.PackageFlag flag, byte[] data = null) => new Package(flag, data, Self);
+        public Package MakePackage(PackageFlag flag,NetDataReader reader) => new Package(flag, reader, Self);
+
+        public List<Package> SendPackages = new List<Package>();
 
         public NetWorkClient()
         {
@@ -63,16 +69,19 @@ namespace Game.NetWork
             {
                 Log.Information($"connecting to server at {ep.Address}");
                 netManager.Start();
-                var connData = new LiteNetLib.Utils.NetDataWriter();
+
+                //连接服务器，请求服务器的Client列表
+                var connData = new NetDataWriter();
                 connData.Put("Magic");
                 if (SettingsManager.UserId.Length != 8)
                 {
                     SettingsManager.UserId = SettingsManager.UserId.Substring(0, 8);
                 }
                 connData.Put(SettingsManager.UserId);
+                //连接并发送数据
                 netManager.Connect(ep, connData);
-
                 waitForServer = true;
+                //接收事件
                 listener.NetworkReceiveEvent += WaitForClientList;
                 Stopwatch time = Stopwatch.StartNew();
                 while (waitForServer && time.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
@@ -82,9 +91,9 @@ namespace Game.NetWork
                 }
                 listener.NetworkReceiveEvent -= WaitForClientList;
 
-                if (_connected && useFramUpdate)
+                if (useFramUpdate)
                 {
-                    Window.Closed += DisconnectServer;
+                    Window.Closed += Stop;
                     Window.Frame += Update;
                     listener.NetworkReceiveEvent += NetworkReceiveEvent;
                 }
@@ -92,9 +101,9 @@ namespace Game.NetWork
             }
             catch (Exception e)
             {
-                _connected = false;
+                WorkStatus = WorkStatus.Off;
             }
-            return _connected;
+            return WorkStatus==WorkStatus.On;
         }
 
         private void PeerConnectedEvent(NetPeer peer)
@@ -110,7 +119,7 @@ namespace Game.NetWork
         private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
         {
             Log.Information($"disconnected from server at {peer.EndPoint}");
-            DisconnectServer();
+            Stop();
             if (CommonLib.ReadyToPlay)
             {
                 ProjectNet.QueQueList.Enqueue(() => {
@@ -121,7 +130,12 @@ namespace Game.NetWork
             }
             waitForServer = false;
         }
-
+        /// <summary>
+        /// 获取服务器返回的Client列表(包含本身)并设置服务器的Client
+        /// </summary>
+        /// <param name="peer"></param>
+        /// <param name="reader"></param>
+        /// <param name="method"></param>
         private void WaitForClientList(NetPeer peer, NetPacketReader reader, DeliveryMethod method)
         {
             try
@@ -142,13 +156,13 @@ namespace Game.NetWork
                 if (Self == null) throw new Exception("cannot find self in client infos");
                 waitForServer = false;
                 CheckConnection();
-                _connected = true;
+                WorkStatus = WorkStatus.Off;
                 Log.Information($"recived client infos: id={Self.ID}");
             }
             catch (Exception e)
             {
                 Log.Error(e);
-                DisconnectServer();
+                Stop();
                 if (CommonLib.ReadyToPlay)
                 {
                     ProjectNet.QueQueList.Enqueue(() => {
@@ -170,9 +184,9 @@ namespace Game.NetWork
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
-                if (p.Flag == CommonLib.PackageFlag.ClientJoin)
+                if (p.Flag == PackageFlag.ClientJoin)
                 {
-                    var r = new LiteNetLib.Utils.NetDataReader(p.Data);
+                    var r = new NetDataReader(p.Data);
                     AddClient(new Client(r.GetByte(), r.GetString()));
                 }
                 else
@@ -186,7 +200,7 @@ namespace Game.NetWork
             catch (Exception e)
             {
                 Log.Error(e);
-                DisconnectServer();
+                Stop();
                 if (CommonLib.ReadyToPlay)
                 {
                     ProjectNet.QueQueList.Enqueue(() => {
@@ -204,11 +218,12 @@ namespace Game.NetWork
 
         public void CheckConnection()
         {
-            _connected = _server.peer != null && (_server.peer.ConnectionState | ConnectionState.Connected) != 0;
+            if (_server.peer != null && (_server.peer.ConnectionState | ConnectionState.Connected) != 0) WorkStatus = WorkStatus.On;
+            else WorkStatus = WorkStatus.Off;
         }
 
         // 从服务端断开
-        public void DisconnectServer()
+        public void Stop()
         {
             Log.Information("disconnected from server");
             try
@@ -222,7 +237,7 @@ namespace Game.NetWork
             }
             finally
             {
-                _connected = false;
+                WorkStatus = WorkStatus.Off;
             }
             SubsystemTerrain.UserChunks.Clear();
             if (CommonLib.ReadyToPlay) {
@@ -230,25 +245,28 @@ namespace Game.NetWork
                     ScreensManager.SwitchScreen("NetPlay");
                     DialogsManager.ShowDialog(null, new MessageDialog("连接失败", "与服务器连接断开", "确定", null, (a) => { DialogsManager.HideAllDialogs(); }));
                     CommonLib.ReadyToPlay = false;
-                    Window.Closed -= DisconnectServer;
+                    Window.Closed -= Stop;
                     Window.Frame -= Update;
                     return true;
                 });
             }
         }
 
-        //发送自己的当前的状态包给服务端
-        //每一帧发送一次心跳包
-        public void SendPackage(Package p, DeliveryMethod? method = null)
+        public Package CreatePackage(PackageFlag p, DeliveryMethod? method = null) {
+            Package package = new Package(p);
+            package.DeliveryMethod = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
+            SendPackages.Add(package);
+            return package;
+        }
+
+        public void SendPackage()
         {
-            try
-            {
-                if (_connected)
+            for (int i=0;i<SendPackages.Count;i++) {
+                try
                 {
                     if (_server.peer != null)
                     {
-                        DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
-                        _server.peer.Send(p.Serialize(), m);
+                        _server.peer.Send(SendPackages[i].Serialize(), SendPackages[i].DeliveryMethod);
 #if LOG_MSG
                         Log.Debug($"sent package to {_server.peer.EndPoint}: {p.Flag}");
 #endif
@@ -256,15 +274,16 @@ namespace Game.NetWork
                     else
                     {
                         Log.Error("not connected to server");
-                        DisconnectServer();
+                        Stop();
                     }
                 }
-            }
-            catch (Exception e)
-            {
-                Log.Error(e.Message);
-                Log.Information(e.StackTrace);
-                DisconnectServer();
+                catch (Exception e)
+                {
+                    Log.Error(e.Message);
+                    Log.Information(e.StackTrace);
+                    Stop();
+                }
+
             }
         }
 

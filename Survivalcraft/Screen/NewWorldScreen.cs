@@ -105,7 +105,7 @@ namespace Game
 				if (checkboxWidget.IsChecked)
 				{
 					CommonLib.NetWorkServer.StartServer();
-					if (CommonLib.MType == 1)
+					if (CommonLib.WorkType_ == WorkType.Server)
 					{
 						ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
 					}

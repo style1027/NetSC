@@ -717,7 +717,7 @@ namespace Game
 						else {
 							if (!waitUpdateFromNetChunks.ContainsKey(chunk.Coords))
 							{
-								CommonLib.SendOpratePackage(CommonLib.Compress(CommonLib.SerializeTerrainChunk(chunk)), CommonLib.PackageFlag.TerrainChunk);
+								CommonLib.SendOpratePackage(CommonLib.Compress(CommonLib.SerializeTerrainChunk(chunk)), PackageFlag.TerrainChunk);
 								chunk.StartTime = CommonLib.GetMicroSeconds();
 								waitUpdateFromNetChunks.Add(chunk.Coords, chunk);
 								chunk.ThreadState = TerrainChunkState.InvalidContents1;
@@ -826,7 +826,7 @@ namespace Game
 
 		public void UpdateChunkSingleStep(TerrainChunk chunk, int skylightValue)
 		{
-			if (CommonLib.MType < 2) UpdateChunkSingleStepLogic(chunk, skylightValue);
+			if (CommonLib.WorkType_ != WorkType.Client) UpdateChunkSingleStepLogic(chunk, skylightValue);
 			else UpdateChunkSingleFromNet(chunk,skylightValue);
 		}
 		public void UpdateChunkSingleStepLogic(TerrainChunk chunk, int skylightValue) {

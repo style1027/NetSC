@@ -4,6 +4,7 @@ using Engine.Content;
 using GameEntitySystem;
 using System.Collections.Generic;
 using TemplatesDatabase;
+using Game.NetWork;
 
 namespace Game
 {
@@ -176,7 +177,7 @@ namespace Game
 		public void Update(float dt)
 		{
 			m_listenerPositions.Clear();
-			if (NetWork.CommonLib.MType < 2)
+			if (CommonLib.WorkType_ != WorkType.Client)
             {
 				foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
 				{

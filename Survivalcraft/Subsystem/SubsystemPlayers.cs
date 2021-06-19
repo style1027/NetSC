@@ -73,7 +73,7 @@ namespace Game
 			{
 				throw new InvalidOperationException("Player already added.");
 			}
-			if (m_playersData.Count == 0 && CommonLib.MType < 2)
+			if (m_playersData.Count == 0 && CommonLib.WorkType_ != WorkType.Client)
 			{
 				playerData.PlayerGUID = SettingsManager.UserId;
 			}
@@ -123,6 +123,16 @@ namespace Game
 				playersDatum.Dispose();
 			}
 		}
+		public bool FindPlayerByClient(Client client,out ComponentPlayer componentPlayer) {
+			PlayerData playerData = m_playersData.Find(p=>p.PlayerGUID==client.GUID);
+			if (playerData != null)
+			{
+				componentPlayer = playerData.ComponentPlayer;
+				return true;
+			}
+			componentPlayer = null;
+			return false;
+		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
@@ -134,7 +144,7 @@ namespace Game
 				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-				((playerData.IsOnline || CommonLib.MType < 2 && playerData.IsMainPlayer) ? m_playersData : m_offlinePlayers).Add(playerData);
+				((playerData.IsOnline || CommonLib.WorkType_ != WorkType.Client && playerData.IsMainPlayer) ? m_playersData : m_offlinePlayers).Add(playerData);
 			}
 		}
 

@@ -130,14 +130,14 @@ namespace Game
 		}
 		public void Update(float dt)
 		{
-			if (CommonLib.MType == 2) {
+			if (CommonLib.WorkType_ == WorkType.Client) {
 				return;
 			}
 			if (m_subsystemTime.PeriodicGameTimeEvent(60.0, 0.0))
 			{
-				if (CommonLib.MType == 1)
+				if (CommonLib.WorkType_ == WorkType.Server)
 				{
-					CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.SubsystemGrass);
+					CommonLib.SendOpratePackage(null,PackageFlag.SubsystemGrass);
 					NetUpdate();
 				}
 			}

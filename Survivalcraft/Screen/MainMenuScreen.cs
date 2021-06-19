@@ -25,9 +25,9 @@ namespace Game
 				SettingsManager.IsolatedStorageMigrationCounter++;
 				VersionConverter126To127.MigrateDataFromIsolatedStorageWithDialog();
 			}
-			if (CommonLib.NetWorkClient._connected)
+			if (CommonLib.NetWorkClient.WorkStatus==WorkStatus.On)
             {
-				CommonLib.NetWorkClient.DisconnectServer();
+				CommonLib.NetWorkClient.Stop();
 			}
 		}
 

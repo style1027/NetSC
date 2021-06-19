@@ -202,7 +202,7 @@ namespace Game
 
 		public void AddSlotItems(int slotIndex, int value, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(Id, slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(Id, slotIndex, value, count), PackageFlag.InventoryAdd);
 			AddNetSlotItems(slotIndex, value, count);
 		}
 		public void AddNetSlotItems(int slotIndex, int value, int count)
@@ -240,7 +240,7 @@ namespace Game
 				processedValue = value;
 				processedCount = count;
 			}
-			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), PackageFlag.ProcessSlotItems);
 		}
 		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
@@ -271,7 +271,7 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), PackageFlag.InventoryRemove);
 			return RemoveNetSlotItems(slotIndex, count);
 		}
 		public int RemoveNetSlotItems(int slotIndex, int count)

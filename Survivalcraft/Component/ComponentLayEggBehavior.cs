@@ -119,7 +119,7 @@ namespace Game
 						if (m_layTime >= 3f)
 						{
 							//客户端禁止下蛋
-							if (CommonLib.MType < 2) {
+							if (CommonLib.WorkType_ != WorkType.Client) {
 								m_importanceLevel = 0f;
 								int value = Terrain.MakeBlockValue(118, 0, EggBlock.SetIsLaid(EggBlock.SetEggType(0, m_eggType.EggTypeIndex), isLaid: true));
 								Matrix matrix = m_componentCreature.ComponentBody.Matrix;
@@ -127,7 +127,7 @@ namespace Game
 								Vector3 value2 = 3f * Vector3.Normalize(-matrix.Forward + 0.1f * matrix.Up + 0.2f * m_random.Float(-1f, 1f) * matrix.Right);
 								Pickable pickable= m_subsystemPickables.AddPickable(value, 1, position, value2, null);
 								//服务器处理生蛋，发送到客户端
-								CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,pickable.Position,pickable.Velocity,pickable.CreationTime),CommonLib.PackageFlag.Pickable);
+								CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,pickable.Position,pickable.Velocity,pickable.CreationTime),PackageFlag.Pickable);
 								m_subsystemAudio.PlaySound("Audio/EggLaid", 1f, m_random.Float(-0.1f, 0.1f), position, 2f, autoDelay: true);
 							}
 						}

@@ -18,13 +18,13 @@ namespace Game
 
 		public void CreateBlockEntity(string EntityName, Point3 point)
 		{
-			if (CommonLib.MType < 2)
+			if (CommonLib.WorkType_ != WorkType.Client)
 			{
 				var e = CreateBlockEntityLogic(EntityName, point);
 				//int cid = 0;
 				//if (inventoryBase != null) cid = inventoryBase.Id;
-				//CommonLib.SendOpratePackage(CommonLib.SerializeBlockEntity(EntityName,point,inventoryBase!=null,cid),CommonLib.PackageFlag.BlockEntity);
-				CommonLib.SendOpratePackage(CommonLib.SerializeEntityResponse(e), CommonLib.PackageFlag.RequestEntityResponse);
+				//CommonLib.SendOpratePackage(CommonLib.SerializeBlockEntity(EntityName,point,inventoryBase!=null,cid),PackageFlag.BlockEntity);
+				CommonLib.SendOpratePackage(CommonLib.SerializeEntityResponse(e), PackageFlag.RequestEntityResponse);
 			}
 		}
 

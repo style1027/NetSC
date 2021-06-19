@@ -40,7 +40,7 @@ namespace Game
         public void AddMsg(string msg)
         {
             AddNetMsg(msg);
-            CommonLib.SendOpratePackage(CommonLib.SerializePlayerMsg(msg), CommonLib.PackageFlag.PlayerMsg);
+            CommonLib.SendOpratePackage(CommonLib.SerializePlayerMsg(msg), PackageFlag.PlayerMsg);
         }
 
         public void AddNetMsg(string name, string msg)

@@ -70,9 +70,9 @@ namespace Game
 		public static int AcquireItems(IInventory inventory, int value, int count)
 		{
 			//收集物品，服务器处理，返回数据给客户端
-			if (CommonLib.MType < 2)
+			if (CommonLib.WorkType_ !=WorkType.Client)
 			{
-				CommonLib.SendOpratePackage(CommonLib.SerializeAcquireItems(inventory.Id,value,count),CommonLib.PackageFlag.AcquireItems);
+				CommonLib.SendOpratePackage(CommonLib.SerializeAcquireItems(inventory.Id,value,count),PackageFlag.AcquireItems);
 				return AcquireItemsLogic(inventory,value,count) ;
 			}
 			return 0;
@@ -217,7 +217,7 @@ namespace Game
 			}
 			processedValue = value;
 			processedCount = count;
-			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), PackageFlag.ProcessSlotItems);
 		}
 		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
@@ -240,13 +240,13 @@ namespace Game
 		}
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(Id, slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(Id, slotIndex, value, count), PackageFlag.InventoryAdd);
 			AddNetSlotItems(slotIndex, value, count);
 		}
 
 		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
+			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), PackageFlag.InventoryRemove);
 			return RemoveNetSlotItems(slotIndex, count);
 		}
 

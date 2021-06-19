@@ -108,9 +108,8 @@ namespace Game
 			{
 				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器\n\n服务器地址 "+CommonLib.GetInnerIp()+":"+SettingsManager.ServerPort,"是","否",()=> { DialogsManager.HideAllDialogs();},()=> {
 					CommonLib.NetWorkServer.StartServer();
-					if (CommonLib.NetWorkServer.isServer)
+					if (CommonLib.NetWorkServer.WorkStatus==WorkStatus.On)
 					{
-						CommonLib.NetWorkServer.isServer = true;
 						Play(m_worldsListWidget.SelectedItem);
 					}
 					else
@@ -207,8 +206,8 @@ namespace Game
 			{
 				if (worldInfo.IsNetProject)
 				{
-					if(CommonLib.MType!=1)CommonLib.NetWorkServer.StartServer();
-					if (CommonLib.MType == 1)
+					if(CommonLib.WorkType_!=WorkType.Server)CommonLib.NetWorkServer.StartServer();
+					if (CommonLib.WorkType_ == WorkType.Server)
 					{
 						ScreensManager.SwitchScreen("GameLoading", item, null);
 					}

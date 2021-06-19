@@ -77,7 +77,7 @@ namespace Game
 		public void Update(float dt)
 		{
 
-			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled||CommonLib.MType==2)
+			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled|| CommonLib.WorkType_ == WorkType.Client)
 			{
 				m_fluDuration = 0f;
 				m_fluOnset = 0f;
@@ -102,7 +102,7 @@ namespace Game
 				m_fluDuration = MathUtils.Max(m_fluDuration - num * dt, 0f);
 				if (m_componentPlayer.ComponentHealth.Health > 0f && !m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(5.0, -0.0099999997764825821) && m_subsystemTime.GameTime - m_lastEffectTime > 13.0)
 				{
-					CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.FluEffect);
+					CommonLib.SendOpratePackage(null,PackageFlag.FluEffect);
 					FluEffect();
 				}
 			}
@@ -115,7 +115,7 @@ namespace Game
 					num2 = 9f;
 					if (m_subsystemTime.PeriodicGameTimeEvent(1.0, 0.0) && m_random.Bool(0.025f))
 					{
-						CommonLib.SendOpratePackage(null, CommonLib.PackageFlag.StartFlu);
+						CommonLib.SendOpratePackage(null, PackageFlag.StartFlu);
 						StartFlu();
 					}
 					if (m_subsystemTime.GameTime - m_lastMessageTime > 60.0)
@@ -126,7 +126,7 @@ namespace Game
 				}
 				if (m_fluOnset > 60f && m_subsystemTime.PeriodicGameTimeEvent(num2, -0.0099999997764825821) && m_random.Bool(0.75f))
 				{
-					CommonLib.SendOpratePackage(null, CommonLib.PackageFlag.Sneeze);
+					CommonLib.SendOpratePackage(null, PackageFlag.Sneeze);
 					Sneeze();
 				}
 			}
@@ -184,7 +184,7 @@ namespace Game
 			{
 				m_subsystemTime.QueueGameTimeDelayedExecution(m_subsystemTime.GameTime + 0.75, delegate
 				{
-					if (CommonLib.MType < 2) m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName,4));
+					if (CommonLib.WorkType_ != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName,4));
 				});
 			}
 			if (Time.FrameStartTime - m_lastMessageTime > 60.0)

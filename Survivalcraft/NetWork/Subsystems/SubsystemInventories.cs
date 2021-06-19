@@ -19,9 +19,10 @@ namespace Game
             return nextInventoryId++;
         }
 
-        public IInventory FindInventoryById(int id)
+        public bool FindInventoryById(int id,out IInventory inventory)
         {
-            return inventories.FirstOrDefault(i => i.Id == id);
+            inventory = inventories.FirstOrDefault(i => i.Id == id);
+            return inventory != null;
         }
 
         public override void Load(ValuesDictionary valuesDictionary)

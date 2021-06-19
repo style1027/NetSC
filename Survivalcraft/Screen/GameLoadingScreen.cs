@@ -23,11 +23,11 @@ namespace Game
 				{
 					if (string.IsNullOrEmpty(m_worldSnapshotName))
 					{
-						if (CommonLib.NetWorkClient._connected) {
+						if (CommonLib.NetWorkClient.WorkStatus==WorkStatus.On) {
 							spawnDialog.LargeMessage = "获取Project";
 							spawnDialog.Progress = 0.2f;
 							DialogsManager.ShowDialog(this, spawnDialog);
-							Package package = CommonLib.NetWorkClient.MakePackage(CommonLib.PackageFlag.Hello, CommonLib.SerializeHello());
+							Package package = CommonLib.NetWorkClient.MakePackage(PackageFlag.Hello, CommonLib.SerializeHello());
 							CommonLib.NetWorkClient.SendPackage(package);
 							WaitServer = true;
 						}
@@ -44,7 +44,7 @@ namespace Game
 				if (WaitServer)
 				{
 					//CommonLib.NetWorkClient.CheckConnection();
-					if (!CommonLib.NetWorkClient._connected)
+					if (CommonLib.NetWorkClient.WorkStatus==WorkStatusOff)
                     {
 						throw new Exception("与服务器连接断开");
                     }
@@ -86,7 +86,7 @@ namespace Game
 
         public override void Enter(object[] parameters)
 		{
-			if (CommonLib.MType != 2)
+			if (CommonLib.WorkType_ != WorkType.Client)
 			{
 				m_worldInfo = (WorldInfo)parameters[0];
 				m_worldSnapshotName = (string)parameters[1];

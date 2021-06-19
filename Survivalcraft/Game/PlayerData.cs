@@ -90,7 +90,7 @@ namespace Game
 			{
 				if (m_gameWidget == null)
 				{
-					if (CommonLib.NetWorkClient._connected)
+					if (CommonLib.NetWorkClient.WorkStatus==WorkStatus.On)
 					{
 						foreach (GameWidget gameWidget in SubsystemGameWidgets.GameWidgets)
 						{
@@ -261,7 +261,7 @@ namespace Game
 						else
 						{
 							SpawnPosition = m_subsystemTerrain.TerrainContentsGenerator.FindCoarseSpawnPosition();
-							if (CommonLib.MType == 1)
+							if (CommonLib.WorkType_ == WorkType.Server)
 							{
 								m_spawnMode = SpawnMode.InitialNoIntro;
 							}
@@ -284,7 +284,7 @@ namespace Game
 				}
 				if (m_spawnMode == SpawnMode.Respawn)
 				{
-					if (CommonLib.MType != 2)
+					if (CommonLib.WorkType_ != WorkType.Client)
 						UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 2), Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
 					else
 						UpdateSpawnDialog(string.Format("连接{0}的世界中 (等级 {1})", Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
@@ -337,13 +337,13 @@ namespace Game
 					{
 						if (ComponentPlayer == null || string.IsNullOrEmpty(ComponentPlayer.Guid))
 						{
-							if (CommonLib.MType < 2)
+							if (CommonLib.WorkType_ != WorkType.Client)
                             {
 								SpawnPlayer(SpawnPosition, m_spawnMode);
 							}
 							else
 							{
-								CommonLib.SendOpratePackage(CommonLib.SerializeString(PlayerGUID), CommonLib.PackageFlag.RequestPlayerEntity);
+								CommonLib.SendOpratePackage(CommonLib.SerializeString(PlayerGUID), PackageFlag.RequestPlayerEntity);
 								m_stateMachine.TransitionTo("WaitForPlayerEntity");
 								return;
 							}
@@ -424,7 +424,7 @@ namespace Game
 				else if (Time.RealTime - m_playerDeathTime.Value > 1.5 && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any || readyToRestart)
 				{
 					if (IsMainPlayer)
-						CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.PlayerRestart);
+						CommonLib.SendOpratePackage(null,PackageFlag.PlayerRestart);
 					IsDead = true;
 					readyToRestart = true;
 					NetRestart();
@@ -564,7 +564,7 @@ namespace Game
 					throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerGUID));
 				}
 				ComponentPlayer = componentPlayer;
-				if (CommonLib.MType == 2 && IsMainPlayer || CommonLib.MType == 1 && !IsMainPlayer)
+				if (CommonLib.WorkType_ == WorkType.Client && IsMainPlayer || CommonLib.WorkType_ == WorkType.Server && !IsMainPlayer)
                 {
 					IInventory inventory = componentPlayer.ComponentMiner.Inventory;
 					for (int i = 0; i < inventory.SlotsCount; i++)

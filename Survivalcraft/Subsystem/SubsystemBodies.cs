@@ -139,13 +139,13 @@ namespace Game
 				//if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer)) UpdateBody(body);
 				UpdateBody(body);
 			}
-			if (CommonLib.MType == 1)
+			if (CommonLib.WorkType_ == WorkType.Server)
 			{
 				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.1, 0))
 				{
 					foreach (var cb in tmp)
                     {
-						CommonLib.SendOpratePackage(CommonLib.SerializeComponentBody(cb), CommonLib.PackageFlag.ComponentBody);
+						CommonLib.SendOpratePackage(CommonLib.SerializeComponentBody(cb), PackageFlag.ComponentBody);
 					}
 				}
 			}

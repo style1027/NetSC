@@ -65,7 +65,7 @@ namespace Game
 
 		public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
 		{
-			if (m_project != null&&!CommonLib.NetWorkClient._connected)
+			if (m_project != null&&CommonLib.NetWorkClient.WorkStatus==WorkStatus.Off)
 			{
 				double realTime = Time.RealTime;
 				ProjectData projectData = m_project.Save();
@@ -84,7 +84,7 @@ namespace Game
 							XElement xElement = new XElement("Project");
 							projectData.Save(xElement);
 							XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
-							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.MType==1);
+							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.WorkType_ == WorkType.Server);
 							Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
 							using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
 							{
@@ -118,21 +118,19 @@ namespace Game
 
 		public static void UpdateProject()
 		{
-			if (CommonLib.NetWorkClient._connected)
+			if (CommonLib.NetWorkClient.WorkStatus==WorkStatus.On)
 			{
 				if (ProjectNet.readyToLoad)
 				{
 					m_subsystemUpdate.Update();
 				}
-				ProjectNet.UpdateLogic();
 			}
-			else if (CommonLib.NetWorkServer.isServer)
+			else if (CommonLib.NetWorkServer.WorkStatus==WorkStatus.On)
 			{
 				if (m_project != null)
 				{
 					m_subsystemUpdate.Update();
 				}
-				ProjectNet.UpdateLogic();
 			}
 			else
 			{

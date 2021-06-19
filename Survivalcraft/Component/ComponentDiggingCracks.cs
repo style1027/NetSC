@@ -87,7 +87,7 @@ namespace Game
 
 		public void Draw(Camera camera, int drawOrder)
 		{
-			if (CommonLib.MType > 0)
+			if (CommonLib.WorkType_ != WorkType.Local)
 			{
 				if (!m_componentMiner.DigCellFace.HasValue && m_componentMiner.DigProgress <= 0f && (m_componentMiner.NetDigProgress <= 0f || m_componentMiner.NetDigProgress >= 1f)) return;
 			}

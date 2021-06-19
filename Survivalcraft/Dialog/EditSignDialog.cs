@@ -126,7 +126,7 @@ namespace Game
 					m_colorButton4.Color
 				};
 				m_subsystemSignBlockBehavior.SetSignData(m_signPoint, lines, colors, m_urlTextBox.Text);
-				CommonLib.SendOpratePackage(CommonLib.SerializeSignData(m_signPoint, lines, colors, m_urlTextBox.Text),CommonLib.PackageFlag.SignData);
+				CommonLib.SendOpratePackage(CommonLib.SerializeSignData(m_signPoint, lines, colors, m_urlTextBox.Text),PackageFlag.SignData);
 				Dismiss();
 			}
 			if (m_urlButton.IsClicked)
