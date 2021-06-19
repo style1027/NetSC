@@ -34,11 +34,12 @@ namespace Game
 
 			public BlockMesh BlockMesh;
 		}
+
 		public static new string fName = "EggBlock";
 
 		public const int Index = 118;
 
-		public List<EggType> m_eggTypes = new List<EggType>();
+		public DynamicArray<EggType> m_eggTypes = new DynamicArray<EggType>();
 
 		public ReadOnlyList<EggType> EggTypes => new ReadOnlyList<EggType>(m_eggTypes);
 
@@ -48,8 +49,8 @@ namespace Game
 			DatabaseObjectType parameterSetType = DatabaseManager.GameDatabase.ParameterSetType;
 			Guid eggParameterSetGuid = new Guid("300ff557-775f-4c7c-a88a-26655369f00b");
 			foreach (DatabaseObject item in from o in DatabaseManager.GameDatabase.Database.Root.GetExplicitNestingChildren(parameterSetType, directChildrenOnly: false)
-				where o.EffectiveInheritanceRoot.Guid == eggParameterSetGuid
-				select o)
+											where o.EffectiveInheritanceRoot.Guid == eggParameterSetGuid
+											select o)
 			{
 				int nestedValue = item.GetNestedValue<int>("EggTypeIndex");
 
@@ -61,11 +62,12 @@ namespace Game
 						string[] lp = value.Substring(1, value.Length - 2).Split(new string[] { ":" }, StringSplitOptions.RemoveEmptyEntries);
 						value = LanguageControl.GetDatabase("DisplayName", lp[1]);
 					}
-					eggTypes.Add(new EggType
+					if (nestedValue >= m_eggTypes.Count) m_eggTypes.Count = nestedValue + 1;
+					m_eggTypes[nestedValue] = new EggType()
 					{
 						EggTypeIndex = nestedValue,
 						ShowEgg = item.GetNestedValue<bool>("ShowEgg"),
-						DisplayName =value ,
+						DisplayName = value,
 						TemplateName = item.NestingParent.Name,
 						NutritionalValue = item.GetNestedValue<float>("NutritionalValue"),
 						Color = item.GetNestedValue<Color>("Color"),
@@ -73,14 +75,14 @@ namespace Game
 						SwapUV = item.GetNestedValue<bool>("SwapUV"),
 						Scale = item.GetNestedValue<float>("Scale"),
 						TextureSlot = item.GetNestedValue<int>("TextureSlot")
-					});
+					};
 				}
 			}
-			m_eggTypes.AddRange(eggTypes.OrderBy(p => p.EggTypeIndex).ToArray());
 			Model model = ContentManager.Get<Model>("Models/Egg");
 			Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Egg").ParentBone);
 			foreach (EggType eggType in m_eggTypes)
 			{
+				if (eggType == null) continue;
 				eggType.BlockMesh = new BlockMesh();
 				eggType.BlockMesh.AppendModelMeshPart(model.FindMesh("Egg").MeshParts[0], boneAbsoluteTransform, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, eggType.Color);
 				Matrix identity = Matrix.Identity;
@@ -106,23 +108,23 @@ namespace Game
 			bool isLaid = GetIsLaid(data);
 			if (isCooked)
 			{
-				return LanguageControl.Get(fName,1) + eggType.DisplayName;
+				return LanguageControl.Get(fName, 1) + eggType.DisplayName;
 			}
 			if (!isLaid)
 			{
 				return eggType.DisplayName;
 			}
-			return LanguageControl.Get(fName,2) + eggType.DisplayName;
+			return LanguageControl.Get(fName, 2) + eggType.DisplayName;
 		}
-        public override string GetCategory(int value)
-        {
-            return LanguageControl.Get("BlocksManager","Spawner Eggs");
-        }
-        public override string GetDescription(int value)
-        {
-            return LanguageControl.Get(fName,3)+GetEggType(Terrain.ExtractData(value)).TemplateName;
-        }
-        public override float GetNutritionalValue(int value)
+		public override string GetCategory(int value)
+		{
+			return LanguageControl.Get("BlocksManager", "Spawner Eggs");
+		}
+		public override string GetDescription(int value)
+		{
+			return LanguageControl.Get(fName, 3) + GetEggType(Terrain.ExtractData(value)).TemplateName;
+		}
+		public override float GetNutritionalValue(int value)
 		{
 			EggType eggType = GetEggType(Terrain.ExtractData(value));
 			if (!GetIsCooked(Terrain.ExtractData(value)))
@@ -171,6 +173,7 @@ namespace Game
 		{
 			foreach (EggType eggType in m_eggTypes)
 			{
+				if (eggType == null) continue;
 				if (eggType.ShowEgg)
 				{
 					yield return Terrain.MakeBlockValue(118, 0, SetEggType(0, eggType.EggTypeIndex));
@@ -186,6 +189,7 @@ namespace Game
 		{
 			foreach (EggType eggType in ((EggBlock)BlocksManager.Blocks[118]).EggTypes)
 			{
+				if (eggType == null) continue;
 				if (eggType.NutritionalValue > 0f)
 				{
 					int rot = 0;

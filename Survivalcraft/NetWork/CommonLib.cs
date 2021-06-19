@@ -22,6 +22,7 @@ namespace Game.NetWork
         public static NetWorkClient NetWorkClient = new NetWorkClient();
         public static bool ReadyToPlay = false;
         public static Texture2D BlockTexture;
+
         public static int MType
         {
             get
@@ -86,6 +87,7 @@ namespace Game.NetWork
             }
             return _fullName.TrimEnd('-', '>');
         }
+
         public static string GetInnerIp()
         {
             var ipHost = Dns.GetHostAddresses(Dns.GetHostName());
@@ -98,7 +100,7 @@ namespace Game.NetWork
             }
             return ipHost[0].ToString();
         }
-
+        
         public static bool Resolve(string ip, out IPEndPoint ep)
         {
             if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
