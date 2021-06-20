@@ -113,13 +113,11 @@ namespace Game
                     if (tsk.Update())
                     {
                         toRemove.Add(tsk);
-                        break;
                     }
                 }
                 catch
                 {
                     toRemove.Add(tsk);
-                    break;
                 }
             }
             actions.RemoveAll(e => toRemove.Contains(e));

@@ -42,7 +42,6 @@ namespace Game.NetWork
         public event Action<Client> OnClientAdded;
         public event Action<Client> OnClientRemoved;
         public event Action<IPEndPoint, Package> OnUnconnectedRecieve;
-        public event Action OnStop;
 
         public NetNode()
         {
@@ -419,11 +418,11 @@ namespace Game.NetWork
         {
             try
             {
-                netManager.DisconnectAll();
-                netManager.Stop();
+                netManager.Stop(true);
             }
-            catch
+            catch (Exception e)
             {
+                Log.Error(e);
             }
             finally
             {
@@ -437,12 +436,10 @@ namespace Game.NetWork
                 listener.ClearDeliveryEvent();
 
                 OnRecieve = null;
-                OnStop = null;
                 OnClientAdded = null;
                 OnClientRemoved = null;
                 OnUnconnectedRecieve = null;
             }
-            OnStop?.Invoke();
         }
 
         public void Update()

@@ -25,7 +25,6 @@ namespace Game.NetWork
 			{
 				WriteTOCEntry(m_stream, 0, 0, -1);
 			}
-
 		}
 	}
 }

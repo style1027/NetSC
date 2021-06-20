@@ -90,13 +90,15 @@ namespace Game
 								XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
 							}
 						}
-					}catch (Exception ex)
+					}
+					catch (Exception ex)
 					{
 						e = ex;
 						if (showErrorDialog)
 						{
 							Dispatcher.Dispatch(delegate
 							{
+								Log.Error(e);
 								DialogsManager.ShowDialog(null, new MessageDialog("Error saving game", e.Message, "OK", null, null));
 							});
 						}
