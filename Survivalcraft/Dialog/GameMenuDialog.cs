@@ -291,21 +291,18 @@ namespace Game
 			if (Children.Find<ButtonWidget>("Quit").IsClicked)
 			{
                 DialogsManager.HideDialog(this);
-				CommonLib.Net.RemoveAllClients();
-				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
-				GameManager.DisposeProject();
 				if (CommonLib.MType == 2)
-                {
-					CommonLib.Net.Stop();
+				{
 					ScreensManager.SwitchScreen("NetPlay");
 				}
-				else if (CommonLib.MType == 1)
-                {
-                    CommonLib.Net.Stop();
+				else
+				{
 					ScreensManager.SwitchScreen("Play");
+					GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 				}
-				else ScreensManager.SwitchScreen("Play");
-			}
+				GameManager.DisposeProject();
+                CommonLib.Net.Stop();
+            }
 		}
 
 		public IEnumerable<ActiveExternalContentInfo> GetRateableItems()

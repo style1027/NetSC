@@ -45,14 +45,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_initial_MType == 2 && CommonLib.MType != 2)
+			if (m_initial_MType == 2 && CommonLib.MType != 2 && ScreensManager.CurrentScreen == this)
             {
-				AsyncDispatcher.Dispatch(() =>
-				{
-					DialogsManager.HideAllDialogs();
-					ScreensManager.SwitchScreen("MainMenu");
-					DialogsManager.ShowDialog(null, new AlertDialog("出错了", "与服务器断开连接", "确定", null, DialogsManager.HideAllDialogs));
-				});
+				DialogsManager.HideAllDialogs();
+				ScreensManager.SwitchScreen("MainMenu");
+				DialogsManager.ShowDialog(null, new AlertDialog("出错了", "与服务器断开连接", "确定", null, DialogsManager.HideAllDialogs));
             }
 			if (GameManager.Project != null)
 			{
