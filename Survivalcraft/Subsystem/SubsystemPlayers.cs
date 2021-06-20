@@ -231,6 +231,7 @@ namespace Game
 					mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " ÍË³öÓÎÏ·");
 				GameManager.Project.RemoveEntity(componentPlayer.Entity, true);
 				playerData.m_stateMachine.TransitionTo(null);
+				componentPlayer.Project.FindSubsystem<SubsystemTerrain>().TerrainUpdater.RemoveUpdateLocation(playerData.PlayerIndex);
 			}
 			m_playersData.Remove(playerData);
 			m_offlinePlayers.Add(playerData);

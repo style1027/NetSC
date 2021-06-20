@@ -50,6 +50,7 @@ namespace Game.NetWork
             {
                 case PackageFlag.ChangeBody:
                 case PackageFlag.PlayerInput:
+                case PackageFlag.ChunkRequest:
                     return DeliveryMethod.Unreliable;
                 case PackageFlag.ChangeCell:
                     return DeliveryMethod.Sequenced;
@@ -106,6 +107,31 @@ namespace Game.NetWork
             }
             ep = null;
             return false;
+        }
+
+        public static BinaryWriter GetWriter()
+        {
+            return new BinaryWriter(new MemoryStream());
+        }
+
+        public static BinaryReader GetReader(byte[] data)
+        {
+            return new BinaryReader(new MemoryStream(data));
+        }
+
+        public static byte[] Serialize(Action<BinaryWriter> f)
+        {
+            var stream = new MemoryStream();
+            var writer = new BinaryWriter(stream);
+            f.Invoke(writer);
+            return stream.ToArray();
+        }
+
+        public static void Deseralize(Action<BinaryReader> f, byte[] data)
+        {
+            var stream = new MemoryStream(data);
+            var reader = new BinaryReader(stream);
+            f.Invoke(reader);
         }
 
         public static string GetNowProject(Project project)
@@ -483,28 +509,34 @@ namespace Game.NetWork
             data.EntitiesData.Add(new EntityData(DatabaseManager.GameDatabase, elem));
             return GameManager.Project.LoadEntities(data)[0];
         }
+
         public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)
         {
+            var s = StreamCompress(binaryWriter.BaseStream);
+            var w = new BinaryWriter(s);
             for (int i = 0; i < 65535; i++)
             {
-                binaryWriter.Write(chunk.Cells[i]);
+                w.Write(chunk.Cells[i]);
             }
             for (int i = 0; i < 256; i++)
             {
-                binaryWriter.Write(chunk.Shafts[i]);
+                w.Write(chunk.Shafts[i]);
             }
+            s.Close();
         }
+
         public static void ReadTerrainChunk(BinaryReader binaryReader, TerrainChunk terrainChunk)
         {
+            var s = StreamDecompress(binaryReader.BaseStream);
+            var r = new BinaryReader(s);
             for (int i = 0; i < 65535; i++)
             {
-                terrainChunk.SetCellValueFast(i, binaryReader.ReadInt32());
+                terrainChunk.SetCellValueFast(i, r.ReadInt32());
             }
             for (int i = 0; i < 256; i++)
             {
-                terrainChunk.Shafts[i] = binaryReader.ReadInt32();
+                terrainChunk.Shafts[i] = r.ReadInt32();
             }
-            terrainChunk.IsLoaded = true;
         }
 
         /// <summary>
@@ -530,28 +562,28 @@ namespace Game.NetWork
         static System.Diagnostics.Stopwatch chunkStopwatch = new System.Diagnostics.Stopwatch();
 #endif
 
-        public static void DeSerializeTerrainChunk(byte[] data, Client client = null)
-        {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
-            Point2 point2 = ReadPoint2(binaryReader);
-            bool IsRequest = binaryReader.ReadBoolean();
-            if (!IsRequest)
-            {
-                if (TerrainUpdater.waitUpdateFromNetChunks.TryGetValue(point2, out TerrainChunk terrainChunk))
-                {
-                    ReadTerrainChunk(binaryReader, terrainChunk);
-                    terrainChunk.ThreadState = TerrainChunkState.InvalidLight;
-                    terrainChunk.ModificationCounter = 65535;
-                    ProjectNet.subsystemTerrain.TerrainSerializer.SaveChunk(terrainChunk);
-                    TerrainUpdater.waitUpdateFromNetChunks.Remove(point2);
-                }
-            }
-            else
-            {
-                AsyncDispatcher.Dispatch(UpdateChunk(point2, client));
-            }
-        }
+        //public static void DeSerializeTerrainChunk(byte[] data, Client client = null)
+        //{
+        //    MemoryStream memoryStream = new MemoryStream(data);
+        //    BinaryReader binaryReader = new BinaryReader(memoryStream);
+        //    Point2 point2 = ReadPoint2(binaryReader);
+        //    bool IsRequest = binaryReader.ReadBoolean();
+        //    if (!IsRequest)
+        //    {
+        //        if (TerrainUpdater.waitUpdateFromNetChunks.TryGetValue(point2, out TerrainChunk terrainChunk))
+        //        {
+        //            ReadTerrainChunk(binaryReader, terrainChunk);
+        //            terrainChunk.ThreadState = TerrainChunkState.InvalidLight;
+        //            terrainChunk.ModificationCounter = 65535;
+        //            ProjectNet.subsystemTerrain.TerrainSerializer.SaveChunk(terrainChunk);
+        //            TerrainUpdater.waitUpdateFromNetChunks.Remove(point2);
+        //        }
+        //    }
+        //    else
+        //    {
+        //        AsyncDispatcher.Dispatch(UpdateChunk(point2, client));
+        //    }
+        //}
 
         private static IEnumerator<bool> UpdateChunk(Point2 point2, Client client)
         {
@@ -576,12 +608,12 @@ namespace Game.NetWork
 #if CHUNK_TIMER
                         Log.Information($"compressed chunk size: {package.Data.Length}");
 #endif
-                        PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p => p.PlayerGUID == client.GUID).FirstOrDefault();
-                        if (playerData != null)
-                        {
-                            //更新该区块
-                            ProjectNet.subsystemTerrain.TerrainUpdater.SetUpdateLocation(playerData.PlayerIndex, playerData.GameWidget.ActiveCamera.ViewPosition.XZ, ProjectNet.subsystemSky.VisibilityRange, 64f);
-                        }
+                        //PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p => p.PlayerGUID == client.GUID).FirstOrDefault();
+                        //if (playerData != null)
+                        //{
+                        //    //更新该区块
+                        //    ProjectNet.subsystemTerrain.TerrainUpdater.SetUpdateLocation(playerData.PlayerIndex, playerData.GameWidget.ActiveCamera.ViewPosition.XZ, ProjectNet.subsystemSky.VisibilityRange, 64f);
+                        //}
                         Net.SendPackage(package, client);
 #if CHUNK_TIMER
                         chunkStopwatch.Stop();
@@ -589,7 +621,8 @@ namespace Game.NetWork
 #endif
                         yield return true;
                     }
-                    if (terrainChunk.ThreadState < TerrainChunkState.Valid) terrainUpdater.UpdateChunkSingleStep(terrainChunk, ProjectNet.subsystemSky.SkyLightValue);
+                    if (terrainChunk.ThreadState < TerrainChunkState.Valid)
+                        terrainUpdater.UpdateChunkSingleStep(terrainChunk, ProjectNet.subsystemSky.SkyLightValue);
                 }
                 yield return false;
             }

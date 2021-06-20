@@ -41,7 +41,9 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public static string Server_Version = "109udp1";
+		public const string Server_Version = "109udp1";
+
+		public static Dictionary<Client, HashSet<Point2>> sentChunks = new Dictionary<Client, HashSet<Point2>>();
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -117,7 +119,14 @@ namespace Game.NetWork
 				//	DialogsManager.ShowDialog(gameScreen, spawnDialog);
 				//}
 
-                CommonLib.Net.OnRecieve += OnRecievePackage;
+				if (CommonLib.MType == CommonLib.MType_Server)
+                {
+					CommonLib.Net.OnRecieve += OnServerRecievePackage;
+				}
+				else if (CommonLib.MType == CommonLib.MType_Client)
+				{
+					CommonLib.Net.OnRecieve += OnClientRecievePackage;
+				}
 				if (CommonLib.MType == CommonLib.MType_Server)
                 {
 					CommonLib.Net.OnClientRemoved += (c) => {
@@ -131,6 +140,8 @@ namespace Game.NetWork
 							//Package package = new Package(CommonLib.PackageFlag.PlayerQuit, null, c);
 							//CommonLib.Net.SendPackageToAll(package, false);
 						}
+
+						sentChunks.Remove(c);
 					};
 					CommonLib.Net.OnClientAdded += (c) =>
 					{
@@ -140,6 +151,8 @@ namespace Game.NetWork
 						Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, CommonLib.SerializeTexture2D());
 						CommonLib.Net.SendPackage(blockTexP, c);
 						subsystemPlayers.MakePlayerOnline(c.GUID);
+
+						sentChunks[c] = new HashSet<Point2>();
 					};
 				}
 			}
@@ -164,7 +177,13 @@ namespace Game.NetWork
 
 		}
 
-        private void OnRecievePackage(Package p)
+		public static void SendEntity(Entity e, Client to)
+        {
+			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity,
+				CommonLib.Compress(CommonLib.Serialize(w => CommonLib.SerializeEntity(w, e)))), to);
+        }
+
+        private void OnServerRecievePackage(Package p)
         {
 			switch (p.Flag)
             {
@@ -185,15 +204,72 @@ namespace Game.NetWork
 						}
 						break;
 					}
+				case PackageFlag.ChunkRequest:
+                    {
+						var r = CommonLib.GetReader(p.Data);
+						var pos = CommonLib.ReadPoint2(r);
+						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
+						if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight && !sentChunks[p.FromClient].Contains(pos))
+						{
+							sentChunks[p.FromClient].Add(pos);
+							CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChunkReply,
+								CommonLib.Serialize(w =>
+								{
+									CommonLib.WritePoint2(w, pos);
+									CommonLib.WriteTerrainChunk(w, chunk);
+								})), p.FromClient);
+						}
+						break;
+                    }
+				case PackageFlag.PlayerEntityRequest:
+					{
+						var guid = CommonLib.DeSerializeString(p.Data);
+						AsyncDispatcher.Dispatch(() =>
+						{
+							var pd = subsystemPlayers.FindPlayerData(pdd => pdd.PlayerGUID == guid);
+							if (pd != null && pd.ComponentPlayer != null)
+                            {
+								SendEntity(pd.ComponentPlayer.Entity, p.FromClient);
+								return true;
+                            }
+							return false;
+						});
+						break;
+                    }
+            }
+        }
 
+		private void OnClientRecievePackage(Package p)
+        {
+			switch (p.Flag)
+            {
 				// client side
 				case PackageFlag.AddPlayer:
-                    {
+					{
 						var pd = CommonLib.DeseralizePlayerData(p.Data);
 						subsystemPlayers.AddPlayerData(pd, true);
+						break;
+					}
+				case PackageFlag.AddEntity:
+                    {
+						var e = CommonLib.DeserializeEntity(CommonLib.GetReader(CommonLib.Decompress(p.Data)));
+						AddEntity(e);
+						break;
                     }
-					break;
-            }
+				case PackageFlag.ChunkReply:
+                    {
+						var r = CommonLib.GetReader(p.Data);
+						var pos = CommonLib.ReadPoint2(r);
+						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
+						if (chunk != null && chunk.State < TerrainChunkState.InvalidLight)
+                        {
+							CommonLib.ReadTerrainChunk(r, chunk);
+							chunk.IsLoaded = true;
+							chunk.ModificationCounter = 1;
+                        }
+						break;
+                    }
+			}
         }
 
         public new Entity CreateEntity(ValuesDictionary valuesDictionary)

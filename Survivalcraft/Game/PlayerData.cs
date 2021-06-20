@@ -287,8 +287,7 @@ namespace Game
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 				}
-				if (CommonLib.MType < 2)
-	                m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
+	            m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
                 m_terrainWaitStartTime = Time.FrameStartTime;
 			}, delegate
 			{
@@ -321,8 +320,7 @@ namespace Game
 			{
 				m_terrainWaitStartTime = Time.FrameStartTime;
 				Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
-				if (CommonLib.MType < 2)
-					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);
+				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);
             }, delegate
 			{
                 if (Time.PeriodicEvent(0.1, 0.0))
@@ -338,9 +336,7 @@ namespace Game
                                 SpawnPlayer(SpawnPosition, m_spawnMode);
                             }
                             else
-                            {
-                                // TODO: WaitForPlayerEntity
-                                //CommonLib.SendOpratePackage(CommonLib.SerializeString(PlayerGUID), CommonLib.PackageFlag.RequestPlayerEntity);
+							{
                                 m_stateMachine.TransitionTo("WaitForPlayerEntity");
                                 return;
                             }
@@ -349,14 +345,16 @@ namespace Game
                     }
                 }
             }, null);
-			m_stateMachine.AddState("WaitForPlayerEntity", null, delegate
+			m_stateMachine.AddState("WaitForPlayerEntity", delegate
+			{
+				CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerEntityRequest, CommonLib.SerializeString(PlayerGUID)));
+			}, delegate
 			{
 				UpdateSpawnDialog("Downloading Player Entity", null, 0f, false);
 				if (Time.PeriodicEvent(0.1, 0.0))
                 {
 					if (ComponentPlayer != null)
                     {
-						Log.Debug("Player recived");
 						m_stateMachine.TransitionTo("Playing");
 					}
 				}
@@ -377,6 +375,11 @@ namespace Game
 				else if (ComponentPlayer.ComponentHealth.Health <= 0f)
 				{
 					m_playerDeathTime = Time.RealTime;
+				}
+				if (CommonLib.MType == CommonLib.MType_Server && !IsMainPlayer && ComponentPlayer != null)
+                {
+					// 服务器加载区块
+					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, m_subsystemSky.VisibilityRange, 64f);
 				}
 			}, null);
 			m_stateMachine.AddState("PlayerDead", delegate
@@ -445,7 +448,8 @@ namespace Game
 
 		}
 
-		public void ResetState() {
+		public void ResetState()
+		{
 			ComponentPlayer = null;
 			m_gameWidget = null;
 			m_stateMachine.TransitionTo("FirstUpdate");
