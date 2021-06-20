@@ -135,7 +135,7 @@ namespace Game.NetWork
 					CommonLib.Net.OnClientAdded += (c) =>
 					{
 						Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject,
-							CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
+						CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
 						CommonLib.Net.SendPackage(projP, c);
 						Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, CommonLib.SerializeTexture2D());
 						CommonLib.Net.SendPackage(blockTexP, c);
