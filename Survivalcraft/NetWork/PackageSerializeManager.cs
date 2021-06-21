@@ -12,6 +12,113 @@ namespace Game.NetWork
 {
     public class PackageSerializeManager
     {
+        #region 获取服务器信息相关
+
+
+        public static void SetServerHello(Package package)
+        {
+            int AllFileCount = ModsManager.quickAddModsFileList.Count;
+            package.WriteString(ProjectNet.Server_Version);//服务器版本
+            package.WriteInt(AllFileCount);//Mod数量
+            foreach (FileEntry fileEntry in ModsManager.quickAddModsFileList)
+            {
+                package.WriteString(fileEntry.Filename);//每个Mod文件
+            }
+        }
+        public static void DeServerHello(Package package)
+        {
+            int AllFileCount = ModsManager.quickAddModsFileList.Count;
+            string checkVer = package.ReadString();
+            int AllCount = package.ReadInt();
+            string msg = ""; string clienmodList = "";
+            for (int i = 0; i < AllCount; i++)
+            {
+                string name = package.ReadString();
+                bool check1 = ModsManager.quickAddModsFileList.Where(pa => pa.Filename == name).FirstOrDefault() != null;
+                clienmodList += name + "\n";
+                if (!check1)
+                {
+                    msg = "false";
+                }
+            }
+            string modlist = "";
+            foreach (FileEntry fileEntry in ModsManager.quickAddModsFileList)
+            {
+                modlist += fileEntry.Filename;//每个Mod文件
+                modlist += "\n";
+            }
+            string reason = "";
+            byte[] data = null;
+            con.GUID = p.Guid;
+            bool allow = true;
+            if (checkVer != ProjectNet.Server_Version)
+            {
+                reason = ("服务器与客户端版本不一致，连接失败");
+                allow = false;
+            }
+            foreach (PlayerData playerData in ProjectNet.subsystemPlayers.PlayersData)
+            {
+                if (playerData.PlayerGUID == p.Guid)
+                {
+                    reason = "服务器已存在和你相同ID的玩家，请先退出游戏断开连接后重试";
+                    var client = NetWorkServer.Clients.FirstOrDefault(c => c.ID != p.FromClientID && c.GUID == p.Guid);
+                    if (client != null)
+                    {
+                        if (!NetWorkServer.IsConnected(client) && Time.RealTime - client.lastRecived > 1.5f)
+                        {
+                            NetWorkServer.RemoveClient(client);
+                            reason = "服务器存在和你相同ID的幽灵玩家，已经尝试移除；请等待一会后重试";
+                        }
+                    }
+                    else
+                    {
+                        ProjectNet.subsystemPlayers.MakePlayerOffline(playerData);
+                        break;
+                    }
+                    allow = false;
+                    break;
+                }
+            }
+            if (AllFileCount != AllCount || !string.IsNullOrEmpty(msg))
+            {
+                if (string.IsNullOrEmpty(modlist)) modlist = "\n[无]";
+                if (string.IsNullOrEmpty(clienmodList)) clienmodList = "\n[无]";
+                reason =("服务器安装Mod与客户端安装Mod不一致\n服务器安装Mod列表\n" + modlist + "客户端安装Mod列表\n" + clienmodList);
+                allow = false;
+            }
+            if (allow)
+            {
+                package.WriteString(reason);
+            }
+            Package package1 = NetWorkServer.MakePackage(PackageFlag.Hello, data);
+        }
+
+
+        #endregion
+
+        #region PlayerData相关
+        public static byte[] SetPlayerData(string nickname, string CharacterSkinName, PlayerClass playerClass,Package package)
+        {
+            package.WriteString(nickname);
+            package.WriteString(CharacterSkinName);
+            package.WriteEnum(playerClass);
+        }
+
+        public static void DePlayerData(Package package)
+        {
+            string nickname = package.ReadString();
+            string CharacterSkinName = package.ReadString();
+            PlayerClass playerClass = package.GetEnum<PlayerClass>();
+            PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p => p.PlayerGUID == PlayerGuid).FirstOrDefault();
+            if (playerData != null)
+            {
+                playerData.Name = nickname;
+                playerData.CharacterSkinName = CharacterSkinName;
+            }
+        }
+
+
+        #endregion
 
         #region 发送和处理TerrainChunk逻辑
 
@@ -355,6 +462,45 @@ namespace Game.NetWork
                 Ray3 ray = package.ReadRay3();
                 AimState state = package.GetEnum<AimState>();
                 componentPlayer.ComponentMiner.NetAim(ray, state);
+            }
+        }
+        public static void SetAttackBody(int toID, int FromID, Vector3 hitPoint, Vector3 hitDirection, float attackPower, bool isMeleeAttack, bool IsMiss,Package package)
+        {
+            int flags = 0;
+            flags |= IsMiss ? 1 : 0;
+            flags |= isMeleeAttack ? 2 : 0;
+            package.WriteByte((byte)flags);
+            package.WriteInt(toID);
+            package.WriteInt(FromID);
+            package.WriteVector3(hitPoint);
+            package.WriteVector3(hitDirection);
+            package.WriteFloat(attackPower);
+        }
+        public static void DeAttackBody(Package package)
+        {
+            byte flags = package.ReadByte();
+            bool IsMiss = (flags & 1) > 0;
+            bool isMeleeAttack = (flags & 2) > 0;
+            int toID = package.ReadInt32();
+            int FromID = package.ReadInt32();
+            Vector3 hitPoint = package.ReadVector3(binaryReader);
+            Vector3 hitDirection = package.ReadVector3(binaryReader);
+            float attackPower = package.ReadFloat();
+            ComponentCreature componentCreature = ProjectNet.subsystemCreatureSpawn.FindBodyByCreatureID(FromID);
+            ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(toID);
+            if (!IsMiss)
+            {
+                if (componentBody != null)
+                {
+                    HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + componentBody.Velocity, Color.White, (0f - attackPower).ToString("0", CultureInfo.InvariantCulture));
+                    ProjectNet.subsystemParticles.AddParticleSystem(particleSystem);
+                    ProjectNet.subsystemAudio.PlayRandomSound("Audio/Impacts/Body", 1f, new Random().Float(-0.3f, 0.3f), componentBody.Position, 4f, autoDelay: false);
+                }
+            }
+            else
+            {//未命中
+                HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + componentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(ComponentMiner.fName, 2));
+                ProjectNet.subsystemParticles.AddParticleSystem(particleSystem);
             }
         }
 
@@ -850,12 +996,12 @@ namespace Game.NetWork
         #endregion
 
         #region 发射器界面同步
-        public static void SerializeDispenserModeChange(Point3 point3, byte mode,Package package)
+        public static void SetDispenserModeChange(Point3 point3, byte mode,Package package)
         {
             package.WritePoint3(point3);
             package.WriteByte(mode);
         }
-        public static void DeSerializeDispenserModeChange(Package package)
+        public static void DeDispenserModeChange(Package package)
         {
             Point3 point3 = package.ReadPoint3();
             byte mode = package.ReadByte();
@@ -864,6 +1010,27 @@ namespace Game.NetWork
             ProjectNet.subsystemTerrain.ChangeCell(point3.X, point3.Y, point3.Z, v);
         }
 
+        public static void SetDispenser(Point3 point, int face, int value, DispenserBlock.Mode mod,Package package)
+        {
+            package.WritePoint3(point);
+            package.WriteInt(face);
+            package.WriteInt(value);
+            package.WriteEnum(mod);
+        }
+
+        public static void DeDispenser(Package package)
+        {
+            int face = package.ReadInt();
+            int value = package.ReadInt();
+            DispenserBlock.Mode mode = (DispenserBlock.Mode)package.GetEnum<DispenserBlock.Mode>();
+            ComponentBlockEntity blockEntity = ProjectNet.subsystemBlockEntities.GetBlockEntity(point.X, point.Y, point.Z);
+            if (blockEntity != null)
+            {
+                ComponentDispenser dispenser = blockEntity.Entity.FindComponent<ComponentDispenser>();
+                dispenser.DispenseItem(point, face, value, mode);
+            }
+
+        }
         #endregion
 
         #region 爆炸相关
@@ -922,6 +1089,283 @@ namespace Game.NetWork
             }
         }
 
+
+
+        #endregion
+
+        #region SetOnFire相关
+        public static void SetSetOnFire(int toID, Point3 point, float duration,Package package)
+        {
+            package.WriteInt(toID);
+            package.WritePoint3(binaryWriter, point);
+            package.WriteFloat(duration);
+        }
+        public static void DeSetOnFire(Package package)
+        {
+            int toID = package.ReadInt32();
+            Point3 point = package.ReadPoint3(binaryReader);
+            float duration = package.ReadFloat();
+            if (toID == 0)
+            {
+                ProjectNet.project.FindSubsystem<SubsystemFireBlockBehavior>().SetCellOnFire(point.X, point.Y, point.Z, duration);
+            }
+            else
+            {
+                ComponentBody componentBody = ProjectNet.subsystemBodies.FindBodyByCreatureID(toID);
+                if (componentBody != null)
+                {
+                    ComponentOnFire componentOnFire = componentBody.Entity.FindComponent<ComponentOnFire>();
+                    if (componentOnFire != null) componentOnFire.SetOnFire(null, duration);
+                }
+            }
+        }
+        #endregion
+
+        #region SubsystemSpawn相关
+
+        public static void SetSpawnEntity(List<ComponentSpawn> cids,Package package)
+        {
+            binaryWriter.Write(cids.Count);
+            for (int i = 0; i < cids.Count; i++)
+            {
+                binaryWriter.Write(cids[i].ComponentCreature.ComponentBody.CreatetureID);
+            }
+        }
+        public static void DeSpawnEntity(Package package)
+        {
+            int len = package.ReadInt();
+            for (int i = 0; i < len; i++)
+            {
+                int cid = package.ReadInt();
+                ProjectNet.subsystemSpawn.NetDespawn(cid);
+            }
+        }
+
+        #endregion
+
+        #region ComponentVitals相关
+        public static void DeStartFlu(byte[] data, ComponentPlayer componentPlayer)
+        {
+            componentPlayer.ComponentFlu.StartFlu();
+        }
+        public static void DeSneeze(byte[] data, ComponentPlayer componentPlayer)
+        {
+            componentPlayer.ComponentFlu.Sneeze();
+        }
+        public static void DeFluEffect(byte[] data, ComponentPlayer componentPlayer)
+        {
+            componentPlayer.ComponentFlu.FluEffect();
+        }
+
+        #endregion
+
+        #region SubsystemSky相关
+
+
+        public static void SetMakeLightningStrike(Vector3 hitDirection,Package package)
+        {
+            package.WriteVector3(hitDirection);
+        }
+        public static void DeMakeLightningStrike(Package package)
+        {
+            ProjectNet.subsystemsky.NetMakeLightingStrike(package.ReadVector3());
+        }
+        #endregion
+
+        #region 可编辑的界面同步
+
+        public static byte[] SetEditableItem(EditableItemType editableItemType, bool isEditAsItem, int slotIndex, int id, CellFace cellFace, object obj, string guid,Package package)
+        {
+            package.WriteByte((byte)editableItemType);
+            package.WriteBool(isEditAsItem);
+            package.WriteInt(slotIndex);
+            package.WriteInt(id);
+            package.WriteString(guid);
+            package.WriteCellFace(cellFace);
+            switch (editableItemType)
+            {
+                case EditableItemType.MemoryBank:
+                    {
+                        MemoryBankData memoryBankData = (MemoryBankData)obj;
+                        package.WriteBytes(memoryBankData.Data.Array);
+                        break;
+                    }
+                case EditableItemType.AdjustableDelayGate:
+                    {
+                        int delay = (int)obj;
+                        package.WriteInt(delay);
+                        break;
+                    }
+                case EditableItemType.Battery:
+                    {
+                        int delay = (int)obj;
+                        package.WriteInt(delay);
+                        break;
+                    }
+                case EditableItemType.Piston:
+                    {
+                        int delay = (int)obj;
+                        package.WriteInt(delay);
+                        break;
+                    }
+                case EditableItemType.TruthTable:
+                    {
+                        TruthTableData truthTableData = (TruthTableData)obj;
+                        package.WriteBytes(truthTableData.Data);
+                        break;
+                    }
+                default: break;
+            }
+            return memoryStream.ToArray();
+        }
+        public static void DeEditableItem(Package package)
+        {
+            EditableItemType editableItemType = package.GetEnum<EditableItemType>();
+            bool isEditAsItem = package.ReadBool();
+            int slotIndex = package.ReadInt();
+            int ID = package.ReadInt();
+            string guid = package.ReadString();
+            PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p => p.PlayerGUID == guid).FirstOrDefault();
+            IInventory inventory = playerData.ComponentPlayer.ComponentMiner.Inventory;
+            CellFace cellFace = ReadCellFace(binaryReader);
+            switch (editableItemType)
+            {
+                case EditableItemType.MemoryBank:
+                    {
+                        MemoryBankData memoryBankData = new MemoryBankData();
+                        byte[] mdata = package.ReadBytes();
+                        for (int i = 0; i < readLen; i++) memoryBankData.Write(i, mdata[i]);
+                        SubsystemMemoryBankBlockBehavior memoryBankBlockBehavior = ProjectNet.project.FindSubsystem<SubsystemMemoryBankBlockBehavior>();
+                        if (!isEditAsItem)
+                        {
+                            if (memoryBankBlockBehavior.m_blocksData.TryGetValue(cellFace.Point, out MemoryBankData bankData))
+                            {
+                                memoryBankBlockBehavior.m_blocksData[cellFace.Point] = memoryBankData;
+                            }
+                            else
+                            {
+                                memoryBankBlockBehavior.m_blocksData.Add(cellFace.Point, memoryBankData);
+                            }
+                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
+                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
+                        }
+                        else
+                        {
+                            MemoryBankData memoryBank = memoryBankBlockBehavior.GetItemData(ID);
+                            if (memoryBank != null)
+                            {
+                                memoryBank = (MemoryBankData)memoryBankData.Copy();
+                                int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), ID);
+                                inventory.RemoveSlotItems(slotIndex, 1);
+                                inventory.AddSlotItems(slotIndex, value2, 1);
+                            }
+                            else
+                            {
+                                int newID = memoryBankBlockBehavior.StoreItemDataAtUniqueId(memoryBankData);
+                                int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), newID);
+                                inventory.RemoveSlotItems(slotIndex, 1);
+                                inventory.AddSlotItems(slotIndex, value2, 1);
+
+                            }
+                        }
+
+
+                        break;
+                    }
+                case EditableItemType.AdjustableDelayGate:
+                    {
+                        if (!isEditAsItem)
+                        {
+                            ProjectNet.subsystemTerrain.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, ID);
+                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
+                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
+                        }
+                        else
+                        {
+                            inventory.RemoveSlotItems(slotIndex, 1);
+                            inventory.AddSlotItems(slotIndex, ID, 1);
+                        }
+
+                        break;
+                    }
+                case EditableItemType.Battery:
+                    {
+                        if (!isEditAsItem)
+                        {
+                            ProjectNet.subsystemTerrain.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, ID);
+                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
+                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
+                        }
+                        else
+                        {
+                            inventory.RemoveSlotItems(slotIndex, 1);
+                            inventory.AddSlotItems(slotIndex, ID, 1);
+                        }
+
+                        break;
+                    }
+                case EditableItemType.Piston:
+                    {
+                        if (!isEditAsItem)
+                        {
+                            ProjectNet.subsystemTerrain.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, ID);
+                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
+                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
+                        }
+                        else
+                        {
+                            inventory.RemoveSlotItems(slotIndex, 1);
+                            inventory.AddSlotItems(slotIndex, ID, 1);
+                        }
+
+                        break;
+                    }
+
+                case EditableItemType.TruthTable:
+                    {
+                        TruthTableData truthTableData = new TruthTableData();
+                        byte[] mdata = binaryReader.ReadBytes();
+                        for (int i = 0; i < readLen; i++) truthTableData.Data = mdata;
+                        SubsystemTruthTableCircuitBlockBehavior truthTableCircuitBlockBehavior = ProjectNet.project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>();
+                        if (!isEditAsItem)
+                        {
+                            if (truthTableCircuitBlockBehavior.m_blocksData.TryGetValue(cellFace.Point, out TruthTableData bankData))
+                            {
+                                truthTableCircuitBlockBehavior.m_blocksData[cellFace.Point] = truthTableData;
+                            }
+                            else
+                            {
+                                truthTableCircuitBlockBehavior.m_blocksData.Add(cellFace.Point, truthTableData);
+                            }
+                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
+                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
+                        }
+                        else
+                        {
+                            TruthTableData truth = truthTableCircuitBlockBehavior.GetItemData(ID);
+                            if (truth != null)
+                            {
+                                truth = (TruthTableData)truthTableData.Copy();
+                                int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), ID);
+                                inventory.RemoveSlotItems(slotIndex, 1);
+                                inventory.AddSlotItems(slotIndex, value2, 1);
+                            }
+                            else
+                            {
+                                int newID = truthTableCircuitBlockBehavior.StoreItemDataAtUniqueId(truthTableData);
+                                int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), newID);
+                                inventory.RemoveSlotItems(slotIndex, 1);
+                                inventory.AddSlotItems(slotIndex, value2, 1);
+
+                            }
+                        }
+
+
+                        break;
+                    }
+                default: break;
+            }
+        }
 
 
         #endregion

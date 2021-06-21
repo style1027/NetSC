@@ -4,7 +4,8 @@ using System.Collections.Generic;
 using LiteNetLib.Utils;
 using System.IO;
 using LiteNetLib;
-
+using Engine.Graphics;
+using Engine.Media;
 namespace Game.NetWork
 {
     public class Package
@@ -74,6 +75,22 @@ namespace Game.NetWork
         }
         public byte ReadByte() {
             return Reader.GetByte();
+        }
+        public void WriteBytes(byte[] b)
+        {
+            WriteInt(b.Length);
+            for (int i=0;i<b.Length;i++) {
+                Writer.Put(b[i]);
+            }
+        }
+        public byte[] ReadBytes()
+        {
+            int len = ReadInt();
+            byte[] b = new byte[len];
+            for (int i=0;i<len;i++) {
+                b[i] = ReadByte();
+            }
+            return b;
         }
         public void WriteBool(bool f) {
             Writer.Put(f);
@@ -329,6 +346,36 @@ namespace Game.NetWork
             }
             return null;
         }
+        public void WriteRenderTarget2D(RenderTarget2D render) {
+            using (MemoryStream stream = new MemoryStream()) {
+                Image image = new Image(render.Width, render.Height);
+                render.GetData(image.Pixels, 0, new Rectangle(0, 0, render.Width, render.Height));
+                Image.Save(image, stream, ImageFileFormat.Bmp, true);
+                WriteBytes(stream.ToArray());
+            }
+        }
+        public RenderTarget2D ReadRenderTarget2D()
+        {
+            using (MemoryStream stream = new MemoryStream(ReadBytes())) {
+                Image image = Image.Load(stream,ImageFileFormat.Bmp);
+                RenderTarget2D texture2D = RenderTarget2D.Load(image);
+                return texture2D;
+            }
+        }
+
+        public void WriteColor(Color color)
+        {
+            binaryWriter.Write(color.R);
+            binaryWriter.Write(color.G);
+            binaryWriter.Write(color.B);
+            binaryWriter.Write(color.A);
+        }
+        public Color ReadColor()
+        {
+            return new Color(ReadByte(),ReadByte(), ReadByte(), ReadByte());
+        }
+
+
 
 
     }
