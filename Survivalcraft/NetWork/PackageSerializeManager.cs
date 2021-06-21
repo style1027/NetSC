@@ -884,7 +884,7 @@ namespace Game.NetWork
             ProjectNet.subsystemExplosions.TryNetExplodeBlock(place.CellFace.X, place.CellFace.Y, place.CellFace.Z, place.Value);
         }
 
-        #region
+        #endregion
 
         #region 圈地相关
         public static byte[] SerializeOwnChunk(string guid, Point2 point2, bool DelOrAdd,Package package)
