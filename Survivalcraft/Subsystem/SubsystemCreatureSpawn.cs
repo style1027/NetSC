@@ -84,7 +84,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.MType == 2) return;
+			if (CommonLib.WorkType == WorkType.Client) return;
 			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
 			{
 				if (m_newSpawnChunks.Count > 0)
@@ -155,8 +155,8 @@ namespace Game
 			}
 		}
 
-		public void CreateEntity(SpawnEntityData spawnEntityData, ComponentMiner componentMiner, SubsystemAudio subsystemAudio) {
-			if (CommonLib.MType < 2)
+		public void CreateEntity(SpawnEntityData spawnEntityData,ComponentMiner componentMiner,SubsystemAudio subsystemAudio) {
+			if (CommonLib.WorkType != WorkType.Client)
 			{
 				CreateEntityLogic(spawnEntityData,componentMiner,subsystemAudio,out ComponentFrame componentFrame);
 				int cid = 0;

@@ -419,7 +419,7 @@ namespace Game
 				flag = true;
 			}
 			//显示攻击造成伤害，并Injure生物
-            if (CommonLib.MType < 2)
+            if (CommonLib.WorkType != WorkType.Client)
             {
 				if (flag)
 				{

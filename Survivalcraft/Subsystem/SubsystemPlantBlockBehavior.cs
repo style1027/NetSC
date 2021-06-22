@@ -72,7 +72,7 @@ namespace Game
 		}
 		public void NetOnPoll(int value, int x, int y, int z, int pollPass)
 		{
-			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0 || y <= 0 || y >= 255 || CommonLib.MType == 2)
+			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0 || y <= 0 || y >= 255 || CommonLib.WorkType == WorkType.Client)
 			{
 				return;
 			}
@@ -104,7 +104,7 @@ namespace Game
 		}
 		public override void OnPoll(int value, int x, int y, int z, int pollPass)
 		{
-			//CommonLib.SendOpratePackage(CommonLib.SerializeSubssytemPlantOnPoll(value, x, y, z, pollPass), CommonLib.PackageFlag.SubsystemPlantOnPoll,false);
+			//CommonLib.SendOpratePackage(CommonLib.SerializeSubssytemPlantOnPoll(value, x, y, z, pollPass), PackageFlag.SubsystemPlantOnPoll,false);
 			NetOnPoll(value,x,y,z,pollPass);
 		}
 
@@ -129,7 +129,7 @@ namespace Game
 		}
 		public void Update(float dt)
 		{
-			if (CommonLib.MType == 2) return;
+			if (CommonLib.WorkType == WorkType.Client) return;
 			if (m_subsystemTime.PeriodicGameTimeEvent(30.0, 0.0))
 			{
 				NetUpdate();

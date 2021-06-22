@@ -30,6 +30,7 @@ namespace GameEntitySystem
 
 		public event EventHandler<EntityAddRemoveEventArgs> EntityRemoved;
 		public Project() { }
+
 		public Project(GameDatabase gameDatabase, ProjectData projectData)
 		{
 			try
@@ -89,7 +90,7 @@ namespace GameEntitySystem
 				throw;
 			}
 		}
-		public virtual void Update() { }
+
 		public Subsystem FindSubsystem(Type type, string name, bool throwOnError)
 		{
 			foreach (Subsystem subsystem in m_subsystems)

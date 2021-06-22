@@ -42,6 +42,7 @@ namespace Game
 			set;
 		}
 
+
 		public GameWidget GameWidget => PlayerData.GameWidget;
 
 		public ContainerWidget GuiWidget => PlayerData.GameWidget.GuiWidget;
@@ -353,7 +354,7 @@ namespace Game
 				IInventory inventory = ComponentMiner.Inventory;
 				int slotValue = inventory.GetSlotValue(inventory.ActiveSlotIndex);
 				int count = inventory.GetSlotCount(inventory.ActiveSlotIndex);
-				if (CommonLib.MType < 2)
+				if (CommonLib.WorkType != WorkType.Client)
 				{
 					int num3 = inventory.RemoveSlotItems(inventory.ActiveSlotIndex, inventory.GetSlotCount(inventory.ActiveSlotIndex));
 					if (slotValue != 0 && num3 != 0)
@@ -469,7 +470,8 @@ namespace Game
 			ComponentOuterClothingModel = base.Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
 			Guid = valuesDictionary.GetValue<string>("PlayerGuid");
-			if (CommonLib.MType < 2)
+
+			if (CommonLib.WorkType != WorkType.Client)
 			{
 				SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
 				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault(d => d.PlayerIndex == playerIndex);

@@ -233,7 +233,7 @@ namespace Game
 			}
 			if (m_deleteButton.IsClicked)
 			{
-				if (CommonLib.MType==1)
+				if (CommonLib.WorkType == WorkType.Server)
 				{
 					DialogsManager.ShowDialog(this,new MessageDialog("确定操作","你确定要踢出这个玩家吗?","确定","取消",(a)=> {
 						var client = CommonLib.Net.GetClientByGUID(m_playerData.PlayerGUID);
@@ -241,7 +241,7 @@ namespace Game
 						else DialogsManager.HideAllDialogs();
 					}));
 				}
-				else if (CommonLib.MType==2)
+				else if (CommonLib.WorkType==WorkType.Client)
 				{
 					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) => {
 						DialogsManager.HideAllDialogs();
@@ -267,7 +267,7 @@ namespace Game
 					m_playerData.PlayerGUID = SettingsManager.UserId;
 					if (CommonLib.MType == CommonLib.MType_Client)
                     {
-						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.CreatePlayer, CommonLib.SerializePlayerData(m_playerData)));
+						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.CreatePlayer, w => w.Put(CommonLib.SerializePlayerData(m_playerData))));
 						DialogsManager.ShowDialog(this, m_fetchingPlayerDialog);
 					}
 					else

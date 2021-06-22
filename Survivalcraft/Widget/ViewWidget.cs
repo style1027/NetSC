@@ -51,7 +51,7 @@ namespace Game
 		{
 			if (GameWidget.PlayerData.ComponentPlayer != null && GameWidget.PlayerData.IsReadyForPlaying && !GameWidget.PlayerData.ComponentPlayer.ComponentInput.IsControlledByVr)
 			{
-				if (CommonLib.MType == 0) DrawToScreen(dc);
+				if (CommonLib.WorkType ==WorkType.Local) DrawToScreen(dc);
 				else {
 					if (GameWidget.PlayerData.IsMainPlayer) DrawToScreen(dc);
 				}
@@ -77,7 +77,7 @@ namespace Game
 				ComponentPlayer componentPlayer = GameWidget.PlayerData.ComponentPlayer;
 				int slotValue = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
 				int count = (componentPlayer != null && componentPlayer.ComponentInput.SplitSourceInventory == inventoryDragData.Inventory && componentPlayer.ComponentInput.SplitSourceSlotIndex == inventoryDragData.SlotIndex) ? 1 : ((inventoryDragData.DragMode != DragMode.SingleItem) ? inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex) : MathUtils.Min(inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex), 1));
-				if (CommonLib.MType < 2)
+				if (CommonLib.WorkType != WorkType.Client)
                 {
 					int num = inventoryDragData.Inventory.RemoveSlotItems(inventoryDragData.SlotIndex, count);
 					if (num > 0)

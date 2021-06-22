@@ -143,7 +143,7 @@ namespace Game
 				//if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer)) UpdateBody(body);
 				UpdateBody(body);
 			}
-			if (CommonLib.MType == 1)
+			if (CommonLib.WorkType == WorkType.Server)
 			{
 				var players = Project.FindSubsystem<SubsystemPlayers>();
 				foreach (var peer in CommonLib.Net.Peers)

@@ -133,7 +133,7 @@ namespace Game
 		}
         public override void MeasureOverride(Vector2 parentAvailableSize)
         {
-			if (CommonLib.MType > 0) {
+			if (CommonLib.WorkType != WorkType.Local) {
 				IsVisible = PlayerData.IsMainPlayer;
 			}
             base.MeasureOverride(parentAvailableSize);
@@ -189,10 +189,7 @@ namespace Game
 					}
 				}
 				return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
-
 			}
-
-
 			WidgetInputDevice widgetInputDevice2 = WidgetInputDevice.None;
 			foreach (PlayerData playersDatum2 in PlayerData.SubsystemPlayers.PlayersData)
 			{

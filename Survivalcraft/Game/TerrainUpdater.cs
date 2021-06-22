@@ -714,7 +714,7 @@ namespace Game
 							chunk.ThreadState = TerrainChunkState.InvalidContents1;
 							chunk.StartTime = CommonLib.GetMicroSeconds();
 							CommonLib.Net.SendPackage(
-								CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, CommonLib.Serialize(w => CommonLib.WritePoint2(w, chunk.Coords))));
+								CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(chunk.Coords)));
 						}
 						break;
 					}
@@ -731,7 +731,7 @@ namespace Game
 						else if (Time.PeriodicEvent(0.5, 0.0))
                         {
 							CommonLib.Net.SendPackage(
-								CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, CommonLib.Serialize(w => CommonLib.WritePoint2(w, chunk.Coords))));
+								CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(chunk.Coords)));
 						}
 						break;
 					}
@@ -829,7 +829,7 @@ namespace Game
 
 		public void UpdateChunkSingleStep(TerrainChunk chunk, int skylightValue)
 		{
-			if (CommonLib.MType < 2) UpdateChunkSingleStepLogic(chunk, skylightValue);
+			if (CommonLib.WorkType != WorkType.Client) UpdateChunkSingleStepLogic(chunk, skylightValue);
 			else UpdateChunkSingleFromNet(chunk,skylightValue);
 		}
 

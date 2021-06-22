@@ -107,7 +107,7 @@ namespace Game
 			float num = 0f;
 			if (m_hasWings)
 			{
-				if(CommonLib.MType<2)num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (FlyPhase + 0.75f));
+				if(CommonLib.WorkType != WorkType.Client) num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (FlyPhase + 0.75f));
 				else num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (FlyPhase + 0.75f));
 				if (m_componentCreature.ComponentBody.StandingOnValue.HasValue)
 				{

@@ -77,7 +77,7 @@ namespace Game
 		public void Update(float dt)
 		{
 
-			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled||CommonLib.MType==2)
+			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled|| CommonLib.WorkType == WorkType.Client)
 			{
 				m_fluDuration = 0f;
 				m_fluOnset = 0f;
@@ -187,7 +187,7 @@ namespace Game
 			{
 				m_subsystemTime.QueueGameTimeDelayedExecution(m_subsystemTime.GameTime + 0.75, delegate
 				{
-					if (CommonLib.MType < 2) m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName,4));
+					if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName,4));
 				});
 			}
 			if (Time.FrameStartTime - m_lastMessageTime > 60.0)

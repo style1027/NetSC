@@ -394,7 +394,7 @@ namespace Game
 				{
 					num2 += VrLookOrder.Value.X;
 				}
-				if(m_componentCreature is ComponentPlayer||CommonLib.MType<2)m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
+				if(m_componentCreature is ComponentPlayer || CommonLib.WorkType != WorkType.Client) m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
 				LookAngles += LookSpeed * LookOrder * dt;
 				if (VrLookOrder.HasValue)
 				{
