@@ -25,7 +25,10 @@ namespace Game.NetWork
         CreatePlayer,
         PlayerMsg,
         ClientReady,
-
+        RequestPickableRemove,
+        RequestHandleDragDrop,
+        RequestHandleMoveItem,
+        RequestDragDrop,
         // server
         AddClient,
         AddPlayer,
@@ -40,6 +43,10 @@ namespace Game.NetWork
         ChangeInventory,
         ChangeBody,
         ChangeEditable,
-        ChangeCell
+        ChangeCell,
+        AddPickableReply,
+        RemovePickableReply,
+        AddSlotItemsReply,
+        RemoveSlotItemsReply
     }
 }

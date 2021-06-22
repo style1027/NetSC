@@ -143,7 +143,17 @@ namespace Game
 			componentPlayer = null;
 			return false;
 		}
-
+		public bool FindPlayerByID(int Id, out ComponentPlayer componentPlayer)
+		{
+			PlayerData playerData = m_playersData.Find(p => p.PlayerID == Id);
+			if (playerData != null)
+			{
+				componentPlayer = playerData.ComponentPlayer;
+				return true;
+			}
+			componentPlayer = null;
+			return false;
+		}
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);

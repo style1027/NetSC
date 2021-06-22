@@ -153,7 +153,6 @@ namespace Game.NetWork
 						});
 						CommonLib.Net.SendPackage(blockTexP, c);
 						subsystemPlayers.MakePlayerOnline(c.GUID);
-
 						sentChunks[c] = new HashSet<Point2>();
 					};
 				}
@@ -251,13 +250,77 @@ namespace Game.NetWork
 						});
 						break;
                     }
-            }
-        }
+				case PackageFlag.RequestPickableRemove:
+					{
+						int count = p.Reader.GetInt();
+						for (int i = 0; i < count; i++)
+						{
+							ushort id = p.Reader.GetUShort();
+							Vector3 posi = p.Reader.GetVector3();
+							Pickable pickable = ProjectNet.subsystemPickables.m_pickables.Find(x=>x.Id==id);
+							if (pickable != null)
+							{
+								if (Vector3.DistanceSquared(pickable.Position, posi) > 0.2f)
+								{ //重置位置
+									Package package = CommonLib.Net.MakePackage(PackageFlag.AddPickableReply, w => {
+										w.Put(pickable.Id);
+										w.Put(pickable.Count);
+										w.Put(pickable.Value);
+										w.PutVector3(pickable.Position);
+										w.PutVector3(pickable.Velocity);
+										w.PutVector3Nullable(pickable.FlyToPosition);
+									});
+									CommonLib.Net.SendPackage(package, p.FromClient);
+								}
+								else
+								{
+									pickable.ToRemove = true;
+								}
+							}
+							else { //直接删除
+								Package package = CommonLib.Net.MakePackage(PackageFlag.RemovePickableReply,w=> {
+									w.Put(1);
+									w.Put(id);
+								});
+								CommonLib.Net.SendPackage(package,p.FromClient);
+							}
+						}
+						break;
+					}
+				case PackageFlag.RequestHandleDragDrop: {
+						int sid = p.Reader.GetInt();
+						int sindex = p.Reader.GetInt();
+						DragMode dragMode = p.Reader.GetEnum<DragMode>();
+						int tid = p.Reader.GetInt();
+						int tindex = p.Reader.GetInt();
+						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1)) {
+							InventorySlotWidget.HandleDragDrop(inventory,sindex,dragMode,inventory1,tindex);
+						}
+						break;
+					}
+				case PackageFlag.RequestHandleMoveItem: {
+						int sid = p.Reader.GetInt();
+						int sindex = p.Reader.GetInt();
+						int count = p.Reader.GetInt();
+						int tid = p.Reader.GetInt();
+						int tindex = p.Reader.GetInt();
+						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
+						{
+							InventorySlotWidget.HandleMoveItem(inventory, sindex, inventory1, tindex, count);
+						}
+						break;
+					}
+				case PackageFlag.RequestDragDrop: {
+
+						break;
+					}
+			}
+		}
 
 		private void OnClientRecievePackage(Package p)
-        {
+		{
 			switch (p.Flag)
-            {
+			{
 				// client side
 				case PackageFlag.AddPlayer:
 					{
@@ -266,25 +329,96 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.AddEntity:
-                    {
+					{
 						var e = CommonLib.DeserializeEntity(p.Reader.GetString());
 						AddEntity(e);
 						break;
-                    }
+					}
 				case PackageFlag.ChunkReply:
-                    {
+					{
 						var pos = p.Reader.GetPoint2();
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
 						if (chunk != null && chunk.State < TerrainChunkState.InvalidLight)
-                        {
+						{
 							p.Reader.GetTerrainChunk(chunk);
 							chunk.IsLoaded = true;
 							chunk.ModificationCounter = 1;
-                        }
+						}
 						break;
-                    }
+					}
+				case PackageFlag.AddPickableReply:
+					{
+						ushort Id = p.Reader.GetUShort();
+						Pickable pickable = ProjectNet.subsystemPickables.m_pickables.Find(x => x.Id == Id);
+						if (pickable == null)
+						{//不存在添加
+							pickable = new Pickable();
+							pickable.Id = Id;
+							pickable.Count = p.Reader.GetInt();
+							pickable.Value = p.Reader.GetInt();
+							pickable.Position = p.Reader.GetVector3();
+							pickable.Velocity = p.Reader.GetVector3();
+							pickable.FlyToPosition = p.Reader.GetVector3Nullable();
+							pickable.CreationTime = ProjectNet.subsystemGameInfo.TotalElapsedGameTime;
+							ProjectNet.subsystemPickables.m_pickables.Add(pickable);
+						}
+						else
+						{//存在更新数据
+							pickable.Count = p.Reader.GetInt();
+							pickable.Value = p.Reader.GetInt();
+							pickable.Position = p.Reader.GetVector3();
+							pickable.Velocity = p.Reader.GetVector3();
+							pickable.FlyToPosition = p.Reader.GetVector3Nullable();
+						}
+						break;
+					}
+				case PackageFlag.RemovePickableReply:
+					{
+						int count = p.Reader.GetInt();
+						for (int i = 0; i < count; i++)
+						{
+							ushort pid = p.Reader.GetUShort();
+							int? playerId = p.Reader.GetIntNullable();
+							Pickable pickable = ProjectNet.subsystemPickables.m_pickables.Find(x => x.Id == pid);
+							if (pickable != null)
+							{
+								if (playerId.HasValue&& ProjectNet.subsystemPlayers.FindPlayerByID(playerId.Value,out ComponentPlayer player)) {
+									player.ComponentLevel.AddExperience(pickable.Count,true);
+								}
+								ProjectNet.subsystemPickables.m_pickables.Remove(pickable);
+							}
+							else
+							{
+								Log.Error("未能找到ID =" + pid + "的Pickable");
+							}
+						}
+						break;
+					}
+				case PackageFlag.AddSlotItemsReply:
+					{
+						int id=p.Reader.GetInt();
+						int slotIndex = p.Reader.GetInt();
+						int value = p.Reader.GetInt();
+						int count = p.Reader.GetInt();
+						if (ProjectNet.inventories.FindInventoryById(id, out IInventory inventory)) {
+							inventory.AddNetSlotItems(slotIndex,value,count);
+						}
+						break;
+					}
+				case PackageFlag.RemoveSlotItemsReply:
+					{
+						int id = p.Reader.GetInt();
+						int slotIndex = p.Reader.GetInt();
+						int count = p.Reader.GetInt();
+						if (ProjectNet.inventories.FindInventoryById(id, out IInventory inventory))
+						{
+							inventory.RemoveNetSlotItems(slotIndex, count);
+						}
+
+						break;
+					}
 			}
-        }
+		}
 
 		public void RemoveNetEntity(Entity entity)
 		{

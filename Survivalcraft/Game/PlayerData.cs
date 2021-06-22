@@ -21,10 +21,14 @@ namespace Game
 		public static string fName = "PlayerData";
 
 		public Project m_project;
+
 		public bool readyToRestart;
+
 		public bool IsDead;
 
 		public string PlayerGUID = "";
+
+		public int PlayerID = 0;
 
 		public SubsystemTerrain m_subsystemTerrain;
 
@@ -53,7 +57,9 @@ namespace Game
 		public float m_progress;
 
 		public int CreatureID;
+
 		public bool IsMainPlayer => PlayerGUID == SettingsManager.UserId;
+
 		public int PlayerIndex
 		{
 			get;
@@ -506,6 +512,7 @@ namespace Game
 			SpawnsCount = valuesDictionary.GetValue("SpawnsCount", 0);
 			Name = valuesDictionary.GetValue("Name", "Walter");
 			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", SettingsManager.UserId);
+			PlayerID = PlayerGUID.GetHashCode();
 			CreatureID = valuesDictionary.GetValue("CreatureID", new Random().Int());
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);

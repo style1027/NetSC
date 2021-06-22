@@ -202,9 +202,17 @@ namespace Game
 
 		public void AddSlotItems(int slotIndex, int value, int count)
 		{
-			// TODO: add slot items
-			//CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(Id, slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
-			AddNetSlotItems(slotIndex, value, count);
+			if (CommonLib.MType != CommonLib.MType_Client)
+			{
+				Package package = CommonLib.Net.MakePackage(PackageFlag.AddSlotItemsReply, w => {
+					w.Put(Id);
+					w.Put(slotIndex);
+					w.Put(value);
+					w.Put(count);
+				});
+				CommonLib.Net.SendPackage(package);
+				AddNetSlotItems(slotIndex, value, count);
+			}
 		}
 		public void AddNetSlotItems(int slotIndex, int value, int count)
 		{
@@ -273,9 +281,17 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			// TODO: remove slot items
-			//CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
-			return RemoveNetSlotItems(slotIndex, count);
+			if (CommonLib.MType != CommonLib.MType_Client)
+			{
+				Package package = CommonLib.Net.MakePackage(PackageFlag.RemoveSlotItemsReply, w => {
+					w.Put(Id);
+					w.Put(slotIndex);
+					w.Put(count);
+				});
+				CommonLib.Net.SendPackage(package);
+				return RemoveNetSlotItems(slotIndex, count);
+			}
+			return 0;
 		}
 		public int RemoveNetSlotItems(int slotIndex, int count)
 		{

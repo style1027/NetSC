@@ -68,36 +68,53 @@ namespace Game
 		{
 		}
 
+		public void NetDragDrop(Vector2 worldPos,InventoryDragData inventoryDragData) {
+
+			SubsystemPickables subsystemPickables = GameManager.Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
+			ComponentPlayer componentPlayer = GameWidget.PlayerData.ComponentPlayer;
+			int slotValue = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
+			int count = (componentPlayer != null && componentPlayer.ComponentInput.SplitSourceInventory == inventoryDragData.Inventory && componentPlayer.ComponentInput.SplitSourceSlotIndex == inventoryDragData.SlotIndex) ? 1 : ((inventoryDragData.DragMode != DragMode.SingleItem) ? inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex) : MathUtils.Min(inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex), 1));
+			if (CommonLib.WorkType != WorkType.Client)
+			{
+				int num = inventoryDragData.Inventory.RemoveSlotItems(inventoryDragData.SlotIndex, count);
+				if (num > 0)
+				{
+					Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
+					Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
+					subsystemPickables.AddPickable(slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, null);
+				}
+			}
+			else
+			{
+				if (slotValue > 0 && count > 0)
+				{
+					Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
+					Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
+				}
+			}
+
+		}
+
 		public void DragDrop(Widget dragWidget, object data)
 		{
 			InventoryDragData inventoryDragData = data as InventoryDragData;
-			if (inventoryDragData != null && GameManager.Project != null)
+			Vector2 worldPos = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
+			if (CommonLib.MType != CommonLib.MType_Client)
 			{
-				SubsystemPickables subsystemPickables = GameManager.Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
-				ComponentPlayer componentPlayer = GameWidget.PlayerData.ComponentPlayer;
-				int slotValue = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
-				int count = (componentPlayer != null && componentPlayer.ComponentInput.SplitSourceInventory == inventoryDragData.Inventory && componentPlayer.ComponentInput.SplitSourceSlotIndex == inventoryDragData.SlotIndex) ? 1 : ((inventoryDragData.DragMode != DragMode.SingleItem) ? inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex) : MathUtils.Min(inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex), 1));
-				if (CommonLib.WorkType != WorkType.Client)
-                {
-					int num = inventoryDragData.Inventory.RemoveSlotItems(inventoryDragData.SlotIndex, count);
-					if (num > 0)
-					{
-						Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
-						Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
-						subsystemPickables.AddPickable(slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, null);
-					}
+				if (inventoryDragData != null && GameManager.Project != null)
+				{
+					NetDragDrop(worldPos,inventoryDragData);
 				}
-				else
-                {
-					if (slotValue > 0 && count > 0)
-                    {
-						Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
-						Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
-						// TODO: drag drop
-						//CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(inventoryDragData.Inventory.Id, inventoryDragData.SlotIndex,
-						//	count, GameWidget.ActiveCamera.ViewPosition, value), CommonLib.PackageFlag.DragDrop);
-					}
-                }
+			}
+			else {
+				Package package = CommonLib.Net.MakePackage(PackageFlag.RequestDragDrop,w=> {
+					w.Put(inventoryDragData.Inventory.Id);
+					w.PutEnum(inventoryDragData.DragMode);
+					w.Put(inventoryDragData.SlotIndex);
+					w.PutVector2(worldPos);
+				});
+				CommonLib.Net.SendPackage(package);
+
 			}
 		}
 

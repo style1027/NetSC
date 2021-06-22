@@ -9,7 +9,7 @@ namespace Game
 		public Vector3? FlyToPosition;
 
 		public Matrix? StuckMatrix;
-
+		public int? tmpPlayerId;
 		public ushort Id = 0;
 		public bool SplashGenerated = true;
 		public bool PlayPickupSound = false;

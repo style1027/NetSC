@@ -61,7 +61,9 @@ namespace Game
 		private ushort nextId = 0;
 
 		public event Action<Pickable> PickableAdded;
+
 		public event Action<Pickable> PickableRemoved;
+
 		public Pickable AddNetPickable(ushort? id,int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, double CreationTime) {
 			Pickable pickable = new Pickable();
 			pickable.Value = value;
@@ -87,7 +89,7 @@ namespace Game
 			{
 				pickable.Velocity = velocity.Value;
 			}
-			else if (Terrain.ExtractContents(value) == 248)
+			else if (Terrain.ExtractContents(value) == 248)//如果是经验球
 			{
 				Vector2 vector = m_random.Vector2(1.5f, 2f);
 				pickable.Velocity = new Vector3(vector.X, 3f, vector.Y);
@@ -116,8 +118,15 @@ namespace Game
 		{
 			if (CommonLib.WorkType != WorkType.Client) {
 				Pickable pickable = AddNetPickable(null, value, count, position, velocity, stuckMatrix, m_subsystemGameInfo.TotalElapsedGameTime);
-				// TODO: add pickable
-				//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,pickable.Position,pickable.Velocity,pickable.CreationTime),CommonLib.PackageFlag.Pickable);
+				Package package = CommonLib.Net.MakePackage(PackageFlag.AddPickableReply, w => { 
+					w.Put(pickable.Id);
+					w.Put(pickable.Count);
+					w.Put(pickable.Value);
+					w.PutVector3(pickable.Position);
+					w.PutVector3(pickable.Velocity);
+					w.PutVector3Nullable(pickable.FlyToPosition);
+				});
+				CommonLib.Net.SendPackage(package);
 				return pickable;
 			}
 			return new Pickable();
@@ -227,7 +236,9 @@ namespace Game
 													{
 														// FIXME: 同步经验值获取
 														tmpPlayer.ComponentLevel.AddExperience(pickable.Count, playSound: true);
+														pickable.tmpPlayerId = tmpPlayer.PlayerData.PlayerID;
 														pickable.ToRemove = true;
+
 													}
 													else
 													{
@@ -412,22 +423,39 @@ namespace Game
 					}
 				}
 			}
-			foreach (Pickable item in m_pickablesToRemove)
-			{
-				m_pickables.Remove(item);
-				if (this.PickableRemoved != null)
-				{
-					this.PickableRemoved(item);
-				}
-			}
 			if (CommonLib.WorkType != WorkType.Client)
 			{
 				if (m_pickablesToRemove.Count > 0)
-					// TODO: pickable remove
-					//CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(m_pickablesToRemove), CommonLib.PackageFlag.PickableRemove);
-				m_pickablesToRemove.Clear();
+				{
+					Package removePick = CommonLib.Net.MakePackage(PackageFlag.RemovePickableReply, w =>
+					{
+						w.Put(m_pickablesToRemove.Count);
+						foreach (Pickable item in m_pickablesToRemove)
+						{
+							m_pickables.Remove(item);
+							if (this.PickableRemoved != null)
+							{
+								this.PickableRemoved(item);
+							}
+							w.Put(item.Id);
+							w.PutIntNullable(item.tmpPlayerId);
+						}
+						m_pickablesToRemove.Clear();
+					});
+					CommonLib.Net.SendPackage(removePick);
+				}
 			}
-
+			else { //请求删除
+				Package package = CommonLib.Net.MakePackage(PackageFlag.RequestPickableRemove,w=> {
+					w.Put(m_pickablesToRemove.Count);
+					foreach (Pickable item in m_pickablesToRemove)
+					{						
+						w.Put(item.Id);
+						w.PutVector3(item.Position);
+					}
+				});
+				CommonLib.Net.SendPackage(package);
+			}
 		}
 		public void Update(float dt)
 		{
