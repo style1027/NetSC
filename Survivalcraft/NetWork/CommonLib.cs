@@ -35,7 +35,6 @@ namespace Game.NetWork
                 else if (Net.CurrentStage == NetNode.Stage.Connected) return 2;
                 else return 0;
             }
-
         }
 
         public enum EditableItemType : byte
