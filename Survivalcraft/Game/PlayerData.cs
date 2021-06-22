@@ -255,7 +255,7 @@ namespace Game
 						else
 						{
 							SpawnPosition = m_subsystemTerrain.TerrainContentsGenerator.FindCoarseSpawnPosition();
-							if (CommonLib.WorkType_ == WorkType.Server)
+							if (CommonLib.WorkType == WorkType.Server)
 							{
 								m_spawnMode = SpawnMode.InitialNoIntro;
 							}
@@ -278,7 +278,7 @@ namespace Game
 				}
 				if (m_spawnMode == SpawnMode.Respawn)
 				{
-					if (CommonLib.WorkType_ != WorkType.Client)
+					if (CommonLib.WorkType != WorkType.Client)
 						UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 2), Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
 					else
 						UpdateSpawnDialog(string.Format("连接{0}的世界中 (等级 {1})", Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
@@ -347,7 +347,7 @@ namespace Game
             }, null);
 			m_stateMachine.AddState("WaitForPlayerEntity", delegate
 			{
-				CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerEntityRequest, CommonLib.SerializeString(PlayerGUID)));
+				CommonLib.Net.SendPackage(PackageFlag.PlayerEntityRequest, w => w.Put(PlayerGUID));
 			}, delegate
 			{
 				UpdateSpawnDialog("Downloading Player Entity", null, 0f, false);
@@ -567,7 +567,7 @@ namespace Game
 					throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerGUID));
 				}
 				ComponentPlayer = componentPlayer;
-				if (CommonLib.WorkType_ == WorkType.Client && IsMainPlayer || CommonLib.WorkType_ == WorkType.Server && !IsMainPlayer)
+				if (CommonLib.WorkType == WorkType.Client && IsMainPlayer || CommonLib.WorkType == WorkType.Server && !IsMainPlayer)
                 {
 					IInventory inventory = componentPlayer.ComponentMiner.Inventory;
 					for (int i = 0; i < inventory.SlotsCount; i++)

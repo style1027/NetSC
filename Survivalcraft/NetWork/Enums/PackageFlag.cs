@@ -1,14 +1,45 @@
-﻿
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
 namespace Game.NetWork
 {
     public enum PackageFlag : byte
     {
-        Hello, GetPlayer, PlayerInput, PlayerDig, Place, InventoryAdd, InventoryRemove, ProcessSlotItems,
-        Pickable, PickableRemove, PlayerMsg, PlayerMsgList, ComponentBody, PlayerUse, PlayerHit, SpawnEntity, DeSpawnEntity,
-        SubsystemGrass, SubsystemPlantUpdate, SubsystemPlantOnPoll, PlayerAim, MakeLightningStrike, ServerInfo, PlayerQuit, Injure,
-        EditableItem, StartFlu, Sneeze, FluEffect, Dispenser, SetPlayerData, Sleep, AttackBody, SetOnFire, GetBlockTexture, SignData, SetOwnChunk,
-        FurnitureDesign, ComponentMount, TerrainChunk, Explode, BlockEntity, AcquireItems, DispenserModeChange, PlayerInteract,
-        PlayerRestart, RequestPickableRemove, DragDrop, RequestPlayerEntity, RequestBodyEntity, RequestEntityResponse,
-        ClientJoin
+        // client
+        //Hello,
+        PlayerEntityRequest,
+        ServerInfoRequest,
+        ChunkRequest,
+        PlayerInput,
+        Hit,
+        Interact,
+        Throw,
+        RemovePickableRequest,
+        ChangeInventoryRequest,
+        ChangeEditableRequest,
+        ChangeCellRequest,
+        Sleep,
+        CreatePlayer,
+        PlayerMsg,
+        ClientReady,
+
+        // server
+        AddClient,
+        AddPlayer,
+        NetProject,
+        BlockTexture,
+        ServerInfoReply,
+        ChunkReply,
+        AddEntity,
+        RemoveEntity,
+        AddPickable,
+        RemovePickable,
+        ChangeInventory,
+        ChangeBody,
+        ChangeEditable,
+        ChangeCell
     }
 }

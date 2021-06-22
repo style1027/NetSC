@@ -265,7 +265,7 @@ namespace Game
 					}
 				}
 			}
-			if (CommonLib.WorkType_ != WorkType.Client) {
+			if (CommonLib.WorkType != WorkType.Client) {
 
 				foreach (ComponentSpawn item in list)
 				{
@@ -293,7 +293,7 @@ namespace Game
 
 		public Entity SpawnEntity(SpawnEntityData data)
 		{
-			if (CommonLib.WorkType_ == WorkType.Client) return null;
+			if (CommonLib.WorkType == WorkType.Client) return null;
 			try
 			{
 				Entity entity = DatabaseManager.CreateEntity(base.Project, data.TemplateName, throwIfNotFound: true);

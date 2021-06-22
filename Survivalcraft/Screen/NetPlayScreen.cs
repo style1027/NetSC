@@ -148,7 +148,9 @@ namespace Game
 						if (ep.Address.Equals(cep.Address))
 						{
 							Package p = Package.MakePackage(null, r);
-							CommonLib.DeSerializeServerInfo(p.Data, c);
+							c.version = r.GetString();
+							c.playerCount = r.GetByte();
+							c.gameMode = (GameMode)r.GetByte();
 							c.state = ConnectState.Avaliable;
 							c.usedTime = s.ElapsedMilliseconds;
 						}
@@ -156,7 +158,7 @@ namespace Game
 
 					while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
 					{
-						var res = net.SendUnconnectedMessage(new Package(PackageFlag.ServerInfoRequest, null, null).Serialize(), cep);
+						var res = net.SendUnconnectedMessage(Package.MakePackage(null, PackageFlag.ServerInfoRequest).Writer, cep);
 						Thread.Sleep(200);
 					}
 				}

@@ -713,7 +713,7 @@ namespace Game
 			}
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && (m_timeOfDayButtonWidget.IsClicked || playerInput.TimeOfDay))
 			{
-				if (CommonLib.WorkType_ == WorkType.Client)
+				if (CommonLib.WorkType == WorkType.Client)
 				{
 					DisplaySmallMessage("只有服主才可使用此功能",Color.White,false,false);
 				}

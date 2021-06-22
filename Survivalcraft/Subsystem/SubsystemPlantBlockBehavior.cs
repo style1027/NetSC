@@ -72,7 +72,7 @@ namespace Game
 		}
 		public void NetOnPoll(int value, int x, int y, int z, int pollPass)
 		{
-			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0 || y <= 0 || y >= 255 || CommonLib.WorkType_ == WorkType.Client)
+			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0 || y <= 0 || y >= 255 || CommonLib.WorkType == WorkType.Client)
 			{
 				return;
 			}
@@ -129,7 +129,7 @@ namespace Game
 		}
 		public void Update(float dt)
 		{
-			if (CommonLib.WorkType_ == WorkType.Client) return;
+			if (CommonLib.WorkType == WorkType.Client) return;
 			if (m_subsystemTime.PeriodicGameTimeEvent(30.0, 0.0))
 			{
 				NetUpdate();

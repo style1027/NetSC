@@ -18,7 +18,7 @@ namespace Game
 
 		public void CreateBlockEntity(string EntityName, Point3 point)
 		{
-			if (CommonLib.WorkType_ != WorkType.Client)
+			if (CommonLib.WorkType != WorkType.Client)
 			{
 				var e = CreateBlockEntityLogic(EntityName, point);
 				//int cid = 0;

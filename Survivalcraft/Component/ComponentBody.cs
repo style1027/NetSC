@@ -389,7 +389,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.WorkType_ == WorkType.Client)
+			if (CommonLib.WorkType == WorkType.Client)
             {
 				var player = Entity.FindComponent<ComponentPlayer>();
 				if (player == null || !player.PlayerData.IsMainPlayer)
@@ -431,7 +431,7 @@ namespace Game
 				ComponentHealth componentHealth = base.Entity.FindComponent<ComponentHealth>();
 				if (componentHealth != null)
 				{
-					if (CommonLib.WorkType_ != WorkType.Client) componentHealth.Injure(1f, null, ignoreInvulnerability: true, "Crushed");
+					if (CommonLib.WorkType != WorkType.Client) componentHealth.Injure(1f, null, ignoreInvulnerability: true, "Crushed");
 				}
 				else
 				{

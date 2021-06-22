@@ -119,7 +119,7 @@ namespace Game
 					}
 					else if (block.FuelHeatLevel > 0f)
 					{
-						if (CommonLib.WorkType_ != WorkType.Client) RemoveSlotItems(FuelSlotIndex, 1);
+						if (CommonLib.WorkType != WorkType.Client) RemoveSlotItems(FuelSlotIndex, 1);
 						m_fireTimeRemaining = block.FuelFireDuration;
 						m_heatLevel = block.FuelHeatLevel;
 					}
@@ -137,13 +137,13 @@ namespace Game
 				{
 					for (int i = 0; i < m_furnaceSize; i++)
 					{
-						if (CommonLib.WorkType_ != WorkType.Client) RemoveSlotItems(i,1);
+						if (CommonLib.WorkType != WorkType.Client) RemoveSlotItems(i,1);
 					}
-					if (CommonLib.WorkType_ != WorkType.Client) AddSlotItems(ResultSlotIndex, m_smeltingRecipe.ResultValue, m_smeltingRecipe.ResultCount);
+					if (CommonLib.WorkType != WorkType.Client) AddSlotItems(ResultSlotIndex, m_smeltingRecipe.ResultValue, m_smeltingRecipe.ResultCount);
 
 					if (m_smeltingRecipe.RemainsValue != 0 && m_smeltingRecipe.RemainsCount > 0)
 					{
-						if (CommonLib.WorkType_ != WorkType.Client) AddSlotItems(RemainsSlotIndex, m_smeltingRecipe.RemainsValue, m_smeltingRecipe.RemainsCount);
+						if (CommonLib.WorkType != WorkType.Client) AddSlotItems(RemainsSlotIndex, m_smeltingRecipe.RemainsValue, m_smeltingRecipe.RemainsCount);
 					}
 
 					m_smeltingRecipe = null;

@@ -144,7 +144,7 @@ namespace Game
 				if (Time.PeriodicEvent(1.0, 0.0))
 				{
 					m_statsString = $"CPUMEM {(float)TotalMemoryUsed / 1024f / 1024f:0}MB, GPUMEM {(float)TotalGpuMemoryUsed / 1024f / 1024f:0}MB, CPU {AverageCpuFrameTime / AverageFrameTime * 100f:0}%, FPS {1f / AverageFrameTime:0.0}";
-					if (CommonLib.WorkType_ == WorkType.Client)
+					if (CommonLib.WorkType == WorkType.Client)
                     {
 						var p = NetWork.CommonLib.Net.Server.peer;
 						m_statsString += $", PL: {p.Statistics.PacketLossPercent}%";

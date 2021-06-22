@@ -133,7 +133,7 @@ namespace Game
 		}
         public override void MeasureOverride(Vector2 parentAvailableSize)
         {
-			if (CommonLib.WorkType_ != WorkType.Local) {
+			if (CommonLib.WorkType != WorkType.Local) {
 				IsVisible = PlayerData.IsMainPlayer;
 			}
             base.MeasureOverride(parentAvailableSize);

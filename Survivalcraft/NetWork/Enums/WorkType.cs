@@ -3,8 +3,8 @@ namespace Game.NetWork
 {
     public enum WorkType
     {
-        Local,
-        Server,
-        Client
+        Local = 0,
+        Server = 1,
+        Client = 2
     }
 }

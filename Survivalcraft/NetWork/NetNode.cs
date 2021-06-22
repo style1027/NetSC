@@ -56,9 +56,16 @@ namespace Game.NetWork
             netManager.UnconnectedMessagesEnabled = true;
         }
 
-        public Package MakePackage(PackageFlag flag, byte[] data)
+        public Package MakePackage(PackageFlag flag, Action<NetDataWriter> f = null)
         {
-            return new Package(flag, data, Self);
+            var p = Package.MakePackage(Self, flag);
+            f?.Invoke(p.Writer);
+            return p;
+        }
+
+        public void SendPackage(PackageFlag flag, Action<NetDataWriter> f, Client to = null, DeliveryMethod? m = null)
+        {
+            SendPackage(MakePackage(flag, f), to, m);
         }
 
         // 创建客户
@@ -216,8 +223,7 @@ namespace Game.NetWork
 #endif
                 if (!IsServer && p.Flag == PackageFlag.AddClient)
                 {
-                    var r = new NetDataReader(p.Data);
-                    AddClient(new Client(r.GetByte(), r.GetString()));
+                    AddClient(new Client(p.Reader.GetByte(), p.Reader.GetString()));
                 }
                 else if (IsServer && p.Flag == PackageFlag.ClientReady)
                 {
@@ -341,7 +347,7 @@ namespace Game.NetWork
                     if (to.peer != null)
                     {
                         DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
-                        to.peer.Send(p.Serialize(), m);
+                        to.peer.Send(p.Writer, m);
 #if LOG_MSG
                         Log.Debug($"sent package to {_server.peer.EndPoint}: {p.Flag}");
 #endif

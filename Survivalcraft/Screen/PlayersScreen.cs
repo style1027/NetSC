@@ -47,7 +47,7 @@ namespace Game
 		{
 			if (m_addPlayerButton.IsClicked)
 			{
-				if (CommonLib.WorkType_ != WorkType.Local)
+				if (CommonLib.WorkType != WorkType.Local)
 				{
 					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) =>
 					{

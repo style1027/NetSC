@@ -25,7 +25,7 @@ namespace Game
 
 		public override void OnBlockAdded(int value, int oldValue, int x, int y, int z)
 		{
-			if (CommonLib.WorkType_ != WorkType.Client)
+			if (CommonLib.WorkType != WorkType.Client)
 			{
 				m_subsystemBlockEntities.CreateBlockEntity("Chest", new Point3(x, y, z));
 			}

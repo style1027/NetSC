@@ -43,7 +43,7 @@ namespace Game
 		{
 			get
 			{
-				if (CommonLib.WorkType_ == WorkType.Client && CommonLib.BlockTexture != null) return CommonLib.BlockTexture;
+				if (CommonLib.WorkType == WorkType.Client && CommonLib.BlockTexture != null) return CommonLib.BlockTexture;
 				if (DisableTextureAnimation || m_animatedBlocksTexture == null)
 				{
 					return m_subsystemBlocksTexture.BlocksTexture;

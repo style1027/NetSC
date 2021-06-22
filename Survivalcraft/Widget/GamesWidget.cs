@@ -236,7 +236,7 @@ namespace Game
 			float directionalLight = 0.4f;
 			FlatBatch2D flatBatch2D = dc.PrimitivesRenderer2D.FlatBatch();
 			int count = flatBatch2D.TriangleVertices.Count;
-			if (CommonLib.WorkType_ == WorkType.Local) {
+			if (CommonLib.WorkType == WorkType.Local) {
 				if (Children.Count == 2)
 				{
 					if (SettingsManager.ScreenLayout2 == ScreenLayout.DoubleVertical || SettingsManager.ScreenLayout2 == ScreenLayout.DoubleOpposite)

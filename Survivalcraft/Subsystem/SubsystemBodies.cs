@@ -139,7 +139,7 @@ namespace Game
 				//if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer)) UpdateBody(body);
 				UpdateBody(body);
 			}
-			if (CommonLib.WorkType_ == WorkType.Server)
+			if (CommonLib.WorkType == WorkType.Server)
 			{
 				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.1, 0))
 				{

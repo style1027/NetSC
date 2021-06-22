@@ -311,7 +311,7 @@ namespace Game
 					{
 						if (m_subsystemTime.PeriodicGameTimeEvent(50.0, 0.0))
 						{
-							if (CommonLib.WorkType_ != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 9));
+							if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 9));
 							m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 10), Color.White, blinking: true, playNotificationSound: false);
 							m_componentPlayer.ComponentGui.FoodBarWidget.Flash(10);
 						}
@@ -392,7 +392,7 @@ namespace Game
 					{
 						if (m_subsystemTime.PeriodicGameTimeEvent(5.0, 0.0))
 						{
-							if (CommonLib.WorkType_ != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 16));
+							if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 16));
 							m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 17), Color.White, blinking: true, playNotificationSound: false);
 						}
 						if (m_random.Float(0f, 1f) < 1f * gameTimeDelta)
@@ -544,13 +544,13 @@ namespace Game
 			}
 			if (Temperature <= 0f)
 			{
-				if (CommonLib.WorkType_ != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(1f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 25));
+				if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(1f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 25));
 			}
 			else if (Temperature < 3f)
 			{
 				if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))
 				{
-					if (CommonLib.WorkType_ != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 26));
+					if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 26));
 					string text = (Wetness > 0f) ? string.Format(LanguageControl.Get(fName, 27), arg) : ((!(num < 1f)) ? string.Format(LanguageControl.Get(fName, 28), arg) : string.Format(LanguageControl.Get(fName, 29), arg));
 					m_componentPlayer.ComponentGui.DisplaySmallMessage(text, Color.White, blinking: true, playNotificationSound: false);
 					m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
@@ -572,7 +572,7 @@ namespace Game
 				if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))
 				{
 					m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 34), Color.White, blinking: true, playNotificationSound: false);
-					if (CommonLib.WorkType_ != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 35));
+					if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 35));
 					m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 				}
 				if (m_subsystemTime.PeriodicGameTimeEvent(8.0, 0.0))

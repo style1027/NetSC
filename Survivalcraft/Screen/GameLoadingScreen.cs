@@ -89,10 +89,14 @@ namespace Game
 			switch (p.Flag)
             {
 				case PackageFlag.NetProject:
-					m_projectXmlData = CommonLib.Decompress(p.Data);
+					m_projectXmlData = p.Reader.GetRemainingBytes();
 					break;
 				case PackageFlag.BlockTexture:
-					CommonLib.DeSerializeTexture2D(p.Data);
+					var bs = p.Reader.GetRemainingBytes();
+					if (bs.Length > 0)
+                    {
+						CommonLib.BlockTexture = Engine.Graphics.Texture2D.Load(new System.IO.MemoryStream(bs));
+                    }
 					m_recievedTexture = true;
 					break;
             }

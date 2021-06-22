@@ -55,7 +55,7 @@ namespace Game
 			ValuesDictionary valuesDictionary3 = new ValuesDictionary();
 			valuesDictionary.SetValue("Views", valuesDictionary3);
 			valuesDictionary3.SetValue("GamesWidget", gameWidget);
-			XElement projectNode = XmlUtils.LoadXmlFromStream(memoryStream,System.Text.Encoding.UTF8,throwOnError: true);
+			XElement projectNode = XmlUtils.LoadXmlFromStream(memoryStream, System.Text.Encoding.UTF8, throwOnError: true);
 			ProjectData projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
 			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
@@ -83,7 +83,7 @@ namespace Game
 							XElement xElement = new XElement("Project");
 							projectData.Save(xElement);
 							XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
-							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.WorkType_ == WorkType.Server);
+							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.WorkType == WorkType.Server);
 							Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
 							using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
 							{

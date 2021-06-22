@@ -177,7 +177,7 @@ namespace Game
 		public void Update(float dt)
 		{
 			m_listenerPositions.Clear();
-			if (CommonLib.WorkType_ != WorkType.Client)
+			if (CommonLib.WorkType != WorkType.Client)
             {
 				foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
 				{

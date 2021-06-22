@@ -213,7 +213,7 @@ namespace Game
 		public bool TryExplodeBlock(int x, int y, int z, int value)
 		{
 			if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(x, y, z))) return false;
-			if (CommonLib.WorkType_ != WorkType.Client)
+			if (CommonLib.WorkType != WorkType.Client)
 			{
 				// TODO: explode
 				//CommonLib.SendOpratePackage(CommonLib.SerializeExplode(new BlockPlacementData() { CellFace = new CellFace(x, y, z, 0), Value = value }, m_random.m_s0, m_random.m_s1), CommonLib.PackageFlag.Explode);
