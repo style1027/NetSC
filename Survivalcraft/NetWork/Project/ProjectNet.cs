@@ -9,6 +9,7 @@ using TemplatesDatabase;
 using GameEntitySystem;
 using System.Diagnostics;
 using Engine.Graphics;
+using LiteNetLib.Utils;
 
 namespace Game.NetWork
 {
@@ -220,51 +221,49 @@ namespace Game.NetWork
 
 		public static void SendPlayerInput(ComponentPlayer cp)
         {
-			byte[] data = CommonLib.Serialize(w =>
+			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w =>
 			{
 				int flags = 0;
-                flags |= cp.ComponentSleep.IsSleeping ? 1 : 0;
-                flags |= (cp.ComponentMiner.DigCellFace.HasValue ? 1 : 0) << 1;
+				flags |= cp.ComponentSleep.IsSleeping ? 1 : 0;
+				flags |= (cp.ComponentMiner.DigCellFace.HasValue ? 1 : 0) << 1;
 				flags |= (cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0) << 2;
-				w.Write((byte)flags);
+				w.Put((byte)flags);
 				WriteCreature(w, cp);
-			});
-			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, data));
+			}));
 		}
 
-		public static void RecievePlayerInput(byte[] data, ComponentPlayer cp)
+		public static void RecievePlayerInput(NetDataReader r, ComponentPlayer cp)
         {
-			var r = CommonLib.GetReader(data);
-			var flags = r.ReadByte();
+			var flags = r.GetByte();
 			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & (1 << 2)) != 0;
 			ReadCreature(r, cp);
 		}
 
-		public static void WriteBody(BinaryWriter w, ComponentBody b)
+		public static void WriteBody(NetDataWriter w, ComponentBody b)
         {
-			CommonLib.WriteVector3(w, b.Position);
-			CommonLib.WriteQuaternion(w, b.Rotation);
+			w.PutVector3(b.Position);
+			w.PutQuaternion(b.Rotation);
 		}
 
-		public static void WriteCreature(BinaryWriter w, ComponentCreature c)
+		public static void WriteCreature(NetDataWriter w, ComponentCreature c)
         {
 			WriteBody(w, c.ComponentBody);
-			CommonLib.WriteVector2(w, c.ComponentLocomotion.LookOrder);
+			w.PutVector2(c.ComponentLocomotion.LookOrder);
 		}
 
-		public static void ReadBody(BinaryReader r, ComponentBody body)
+		public static void ReadBody(NetDataReader r, ComponentBody body)
         {
 			var prev_pos = body.Position;
-			var curr_pos = CommonLib.ReadVector3(r);
+			var curr_pos = r.GetVector3();
 			body.Velocity = (curr_pos - prev_pos) / 0.05f;
 			body.netPosition.Value = prev_pos;
-			body.netRotation.Value = CommonLib.ReadQuaternion(r);
+			body.netRotation.Value = r.GetQuaternion();
 		}
 
-		public static void ReadCreature(BinaryReader r, ComponentCreature c)
+		public static void ReadCreature(NetDataReader r, ComponentCreature c)
         {
 			ReadBody(r, c.ComponentBody);
-			c.ComponentLocomotion.LookOrder = CommonLib.ReadVector2(r);
+			c.ComponentLocomotion.LookOrder = r.GetVector2();
 		}
 
         private void OnServerRecievePackage(Package p)
@@ -321,7 +320,7 @@ namespace Game.NetWork
 				case PackageFlag.PlayerInput:
                     {
 						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
-						if (cp != null) RecievePlayerInput(p.Data, cp);
+						if (cp != null) RecievePlayerInput(p.Reader, cp);
 						break;
                     }
             }
@@ -358,8 +357,8 @@ namespace Game.NetWork
                     }
 				case PackageFlag.ChangeBody:
                     {
-						var r = CommonLib.GetReader(p.Data);
-						var id = r.ReadInt32();
+						var r = p.Reader;
+						var id = r.GetInt();
 						var body = subsystemBodies.FindBodyByCreatureID(id);
 						if (body != null)
                         {
