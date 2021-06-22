@@ -135,39 +135,46 @@ namespace Game.NetWork
 				if (CommonLib.MType == CommonLib.MType_Server)
                 {
 					CommonLib.Net.OnRecieve += OnServerRecievePackage;
-					CommonLib.Net.OnClientAdded += (c) =>
+					CommonLib.Net.OnClientStateChanged += (c) =>
 					{
-						Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject, w => w.Put(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
-						CommonLib.Net.SendPackage(projP, c);
-						Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, w =>
-						{
-							if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
-							{
-								using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
-								{
-									w.Put(ModsManager.StreamToBytes(s));
+						switch (c.state)
+                        {
+							case Client.State.Connected:
+                                {
+									Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject, w => w.Put(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
+									CommonLib.Net.SendPackage(projP, c);
+									Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, w =>
+									{
+										if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
+										{
+											using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
+											{
+												w.Put(ModsManager.StreamToBytes(s));
+											}
+										}
+									});
+									CommonLib.Net.SendPackage(blockTexP, c);
+
+									sentChunks[c] = new HashSet<Point2>();
+									break;
 								}
-							}
-						});
-						CommonLib.Net.SendPackage(blockTexP, c);
-						subsystemPlayers.MakePlayerOnline(c.GUID);
+							case Client.State.NotConnected:
+                                {
+									Log.Information($"removing player {c.GUID}");
+									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
+									ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer).FirstOrDefault();
+									if (playerData != null && !playerData.IsMainPlayer)
+									{
+										// TODO: PlayerQuit
+										subsystemPlayers.MakePlayerOffline(playerData);
+										//Package package = new Package(CommonLib.PackageFlag.PlayerQuit, null, c);
+										//CommonLib.Net.SendPackageToAll(package, false);
+									}
 
-						sentChunks[c] = new HashSet<Point2>();
-					};
-					CommonLib.Net.OnClientRemoved += (c) =>
-					{
-						Log.Information($"removing player {c.GUID}");
-						var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
-						ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer).FirstOrDefault();
-						if (playerData != null && !playerData.IsMainPlayer)
-						{
-							// TODO: PlayerQuit
-							subsystemPlayers.MakePlayerOffline(playerData);
-							//Package package = new Package(CommonLib.PackageFlag.PlayerQuit, null, c);
-							//CommonLib.Net.SendPackageToAll(package, false);
-						}
-
-						sentChunks.Remove(c);
+									sentChunks.Remove(c);
+									break;
+								}
+                        }
 					};
 				}
 				else if (CommonLib.MType == CommonLib.MType_Client)
@@ -305,6 +312,7 @@ namespace Game.NetWork
 				case PackageFlag.PlayerEntityRequest:
 					{
 						var guid = p.Reader.GetString();
+						subsystemPlayers.MakePlayerOnline(guid);
 						AsyncDispatcher.Dispatch(() =>
 						{
 							var pd = subsystemPlayers.FindPlayerData(pdd => pdd.PlayerGUID == guid);
@@ -365,7 +373,7 @@ namespace Game.NetWork
 							var c = body.Entity.FindComponent<ComponentCreature>();
 							if (c != null)
 							{
-								if (c is ComponentPlayer) Log.Information($"changing player body: {((ComponentPlayer)c).Guid}");
+								//if (c is ComponentPlayer) Log.Information($"changing player body: {((ComponentPlayer)c).Guid}");
 								ReadCreature(r, c);
 							}
 							else

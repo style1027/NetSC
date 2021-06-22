@@ -36,8 +36,6 @@ namespace Game
 
 		public StateMachine m_stateMachine = new StateMachine();
 
-		public List<ComponentInventoryBase.Slot> slots = new List<ComponentInventoryBase.Slot>();
-
 		public PlayerClass m_playerClass;
 
 		public string m_name;
@@ -53,7 +51,9 @@ namespace Game
 		public float m_progress;
 
 		public int CreatureID;
+		
 		public bool IsMainPlayer => PlayerGUID == SettingsManager.UserId;
+
 		public int PlayerIndex
 		{
 			get;
@@ -222,13 +222,18 @@ namespace Game
 			InputDevice = WidgetInputDevice.None;
 			m_stateMachine.AddState("FirstUpdate", null, delegate
 			{
-				if (ComponentPlayer != null)
+				if (CommonLib.Net.GetClientByGUID(PlayerGUID) == null)
+                {
+					SubsystemPlayers.MakePlayerOffline(this);
+				}
+				else if (ComponentPlayer != null)
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 					m_stateMachine.TransitionTo("WaitForTerrain");
 				}
 				else
 				{
+					Log.Information($"spawning new entity for player: {PlayerGUID}");
 					m_stateMachine.TransitionTo("PrepareSpawn");
 				}
 			}, null);
@@ -519,15 +524,7 @@ namespace Game
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
 			InputDevice = valuesDictionary.GetValue("InputDevice", InputDevice);
 
-			ValuesDictionary slots = valuesDictionary.GetValue<ValuesDictionary>("Inventory");
-			foreach (ValuesDictionary keys in slots.Values)
-			{
-				this.slots.Add(new ComponentInventoryBase.Slot() { Count = keys.GetValue<int>("Count"), Value = keys.GetValue<int>("Value") });
-			}
-			if (CommonLib.Net.GetClientByGUID(PlayerGUID) != null)
-			{
-				m_stateMachine.TransitionTo("FirstUpdate");
-			}
+			m_stateMachine.TransitionTo("FirstUpdate");
 		}
 
 		public void Save(ValuesDictionary valuesDictionary)
@@ -574,22 +571,6 @@ namespace Game
 					throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerGUID));
 				}
 				ComponentPlayer = componentPlayer;
-				if (CommonLib.WorkType == WorkType.Client && IsMainPlayer || CommonLib.WorkType == WorkType.Server && !IsMainPlayer)
-                {
-					IInventory inventory = componentPlayer.ComponentMiner.Inventory;
-					for (int i = 0; i < inventory.SlotsCount; i++)
-                    {
-						inventory.RemoveNetSlotItems(i, inventory.GetSlotCount(i));
-                    }
-					if (slots.Count > 0)
-					{
-						for (int i = 0; i < slots.Count; i++)
-						{
-							inventory.AddNetSlotItems(i, slots[i].Value, slots[i].Count);
-						}
-					}
-				}
-                slots.Clear();
                 GameWidget.ActiveCamera = GameWidget.FindCamera<FppCamera>();
 				GameWidget.Target = componentPlayer;
 				if (FirstSpawnTime < 0.0)

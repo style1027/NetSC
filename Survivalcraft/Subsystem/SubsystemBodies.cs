@@ -143,49 +143,49 @@ namespace Game
 				//if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer)) UpdateBody(body);
 				UpdateBody(body);
 			}
-			if (CommonLib.WorkType == WorkType.Server)
-			{
-				var players = Project.FindSubsystem<SubsystemPlayers>();
-				foreach (var peer in CommonLib.Net.Peers)
-				{
-					if (peer.state != Client.State.Playing) continue;
-					var cp = players.ComponentPlayers.FirstOrDefault(p => p.Guid == peer.GUID);
-					if (cp != null)
-                    {
-						var playerPos = cp.ComponentBody.Position;
-						foreach (var cb in Bodies.Where(b => b.ChildBodies.Count == 0))
-						{
-							int distance = MathUtils.Clamp((int)MathUtils.Ceiling(Vector3.Distance(playerPos, cb.Position) / 16f), 1, 4) - 1;
-							if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(updateFrequency[distance], 0))
-							{
-								var creature = cb.Entity.FindComponent<ComponentCreature>();
-								if (creature != null)
-								{
-									var player = creature as ComponentPlayer;
-									if (player == null || player.Guid != peer.GUID)
-									{
-										CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
-											w =>
-											{
-												w.Put(cb.CreatureID);
-												ProjectNet.WriteCreature(w, creature);
-											}), peer);
-									}
-								}
-								else
-								{
-									CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
-										w =>
-										{
-											w.Put(cb.CreatureID);
-											ProjectNet.WriteBody(w, cb);
-										}), peer);
-								}
-							}
-						}
-					}
-				}
-			}
+			//if (CommonLib.WorkType == WorkType.Server)
+			//{
+			//	var players = Project.FindSubsystem<SubsystemPlayers>();
+			//	foreach (var peer in CommonLib.Net.Peers)
+			//	{
+			//		if (peer.state != Client.State.Playing) continue;
+			//		var cp = players.ComponentPlayers.FirstOrDefault(p => p.Guid == peer.GUID);
+			//		if (cp != null)
+   //                 {
+			//			var playerPos = cp.ComponentBody.Position;
+			//			foreach (var cb in Bodies.Where(b => b.ChildBodies.Count == 0))
+			//			{
+			//				int distance = MathUtils.Clamp((int)MathUtils.Ceiling(Vector3.Distance(playerPos, cb.Position) / 16f), 1, 4) - 1;
+			//				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(updateFrequency[distance], 0))
+			//				{
+			//					var creature = cb.Entity.FindComponent<ComponentCreature>();
+			//					if (creature != null)
+			//					{
+			//						var player = creature as ComponentPlayer;
+			//						if (player == null || player.Guid != peer.GUID)
+			//						{
+			//							CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
+			//								w =>
+			//								{
+			//									w.Put(cb.CreatureID);
+			//									ProjectNet.WriteCreature(w, creature);
+			//								}), peer);
+			//						}
+			//					}
+			//					else
+			//					{
+			//						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
+			//							w =>
+			//							{
+			//								w.Put(cb.CreatureID);
+			//								ProjectNet.WriteBody(w, cb);
+			//							}), peer);
+			//					}
+			//				}
+			//			}
+			//		}
+			//	}
+			//}
 		}
 
 		public void AddBody(ComponentBody componentBody)

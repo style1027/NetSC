@@ -28,6 +28,7 @@ namespace Game.NetWork
 
         // server
         AddClient,
+        RemoveClient,
         AddPlayer,
         NetProject,
         BlockTexture,

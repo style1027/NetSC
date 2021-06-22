@@ -42,7 +42,6 @@ namespace Game
 			set;
 		}
 
-
 		public GameWidget GameWidget => PlayerData.GameWidget;
 
 		public ContainerWidget GuiWidget => PlayerData.GameWidget.GuiWidget;
@@ -471,15 +470,8 @@ namespace Game
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
 			Guid = valuesDictionary.GetValue<string>("PlayerGuid");
 
-			if (CommonLib.WorkType != WorkType.Client)
-			{
-				SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
-				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault(d => d.PlayerIndex == playerIndex);
-			}
-			else
-            {
-				PlayerData = ProjectNet.subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
-			}
+			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
+			PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
 			if (PlayerData == null)
 				throw new Exception($"Player data not found for guid {Guid}");
 		}

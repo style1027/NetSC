@@ -16,7 +16,8 @@ namespace Game
 		public static int MaxPlayers = 20;
 		public SubsystemTime m_subsystemTime;
 		public List<PlayerData> m_playersData = new List<PlayerData>();
-		public List<(PlayerData, Entity)> m_offlinePlayers = new List<(PlayerData, Entity)>();
+		public List<PlayerData> m_offlinePlayers = new List<PlayerData>();
+		public Dictionary<string, EntityData> m_offlinePlayerEntities = new Dictionary<string, EntityData>();
 		public List<ComponentPlayer> m_componentPlayers = new List<ComponentPlayer>();
 		public int m_nextPlayerIndex;
 		public ReadOnlyList<PlayerData> PlayersData => new ReadOnlyList<PlayerData>(m_playersData);
@@ -63,7 +64,7 @@ namespace Game
 
 		public void AddPlayerData(PlayerData playerData, bool usePlayerIndex = false)
 		{
-			m_offlinePlayers.RemoveAll(p => p.Item1.PlayerGUID == playerData.PlayerGUID);
+			m_offlinePlayers.RemoveAll(p => p.PlayerGUID == playerData.PlayerGUID);
 			if (m_playersData.Contains(playerData) || m_playersData.Any(pd => pd.PlayerGUID == playerData.PlayerGUID))
 			{
 				throw new InvalidOperationException("Player already added.");
@@ -126,6 +127,7 @@ namespace Game
 				playersDatum.Update();
 			}
 		}
+		
 		public override void Dispose()
 		{
 			foreach (PlayerData playersDatum in m_playersData)
@@ -133,6 +135,7 @@ namespace Game
 				playersDatum.Dispose();
 			}
 		}
+
 		public bool FindPlayerByClient(Client client,out ComponentPlayer componentPlayer) {
 			PlayerData playerData = m_playersData.Find(p=>p.PlayerGUID==client.GUID);
 			if (playerData != null)
@@ -154,15 +157,14 @@ namespace Game
 				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-				if (CommonLib.Net.GetClientByGUID(playerData.PlayerGUID) != null || playerData.IsMainPlayer)
-                {
-					m_playersData.Add(playerData);
-                }
-				else
-                {
-					m_offlinePlayers.Add((playerData, null));
-                }
+				m_playersData.Add(playerData);
 			}
+
+			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
+            {
+				var entityData = new EntityData(Project.GameDatabase, (ValuesDictionary)item.Value);
+				m_offlinePlayerEntities.Add(item.Key, entityData);
+            }
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary)
@@ -171,7 +173,7 @@ namespace Game
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
 			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Players", valuesDictionary2);
-			foreach (PlayerData playersDatum in m_playersData.Where(p => p.IsMainPlayer))
+			foreach (PlayerData playersDatum in m_playersData.Concat(m_offlinePlayers))
 			{
 				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
@@ -179,12 +181,12 @@ namespace Game
 			}
 
 			var offlines = new ValuesDictionary();
-			valuesDictionary.SetValue("OfflinePlayers", offlines);
-			var players = new List<(PlayerData, Entity)>(m_offlinePlayers);
-			players.AddRange(m_playersData.Where(p => !p.IsMainPlayer).Select(p => (p, p.ComponentPlayer?.Entity)));
-			foreach (var p in m_offlinePlayers)
+			valuesDictionary.SetValue("OfflinePlayerEntities", offlines);
+			foreach (var pair in m_offlinePlayerEntities)
             {
-
+				var dict = new ValuesDictionary();
+				offlines.SetValue(pair.Key, dict);
+				pair.Value.Save(dict);
             }
 		}
 
@@ -229,6 +231,19 @@ namespace Game
 				var pd2 = new PlayerData(Project);
 				pd2.Load(vd);
 				AddPlayerData(pd2, true);
+				Log.Information($"added player data with guid: {pd2.PlayerGUID}");
+				if (m_offlinePlayerEntities.ContainsKey(playerGuid))
+				{
+					Log.Information($"added player entity with guid: {playerGuid}");
+					var list = new EntityDataList();
+					list.EntitiesData = new List<EntityData>(1);
+					list.EntitiesData.Add(m_offlinePlayerEntities[playerGuid]);
+					m_offlinePlayerEntities.Remove(playerGuid);
+					var e = Project.LoadEntities(list)[0];
+					if (e.FindComponent<ComponentPlayer>().Guid != playerGuid)
+						throw new Exception();
+					Project.AddEntity(e);
+                }
 			}
 		}
 
@@ -239,17 +254,15 @@ namespace Game
             {
 				var mainPlayer = PlayersData.FirstOrDefault(p => p.IsMainPlayer);
 				componentPlayer.PlayerData.SpawnPosition = componentPlayer.ComponentBody.Position;
-				componentPlayer.PlayerData.slots.Clear();
-				IInventory inventory = componentPlayer.ComponentMiner.Inventory;
-				int count = inventory.SlotsCount;
-				if (inventory is ComponentCreativeInventory) count = 26;
-				for (int j = 0; j < count; j++)
-				{
-					componentPlayer.PlayerData.slots.Add(new ComponentInventoryBase.Slot() { Count = inventory.GetSlotCount(j), Value = inventory.GetSlotValue(j) });
-				}
 				if (mainPlayer != null)
 					mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " ÍË³öÓÎÏ·");
-				GameManager.Project.RemoveEntity(componentPlayer.Entity, true);
+
+				var list = Project.SaveEntities(new Entity[] { componentPlayer.Entity });
+				var vdict = new ValuesDictionary();
+				list.EntitiesData[0].Save(vdict);
+				m_offlinePlayerEntities.Add(playerData.PlayerGUID, new EntityData(Project.GameDatabase, vdict));
+
+				Project.RemoveEntity(componentPlayer.Entity, true);
 				playerData.m_stateMachine.TransitionTo(null);
 				componentPlayer.Project.FindSubsystem<SubsystemTerrain>().TerrainUpdater.RemoveUpdateLocation(playerData.PlayerIndex);
 			}

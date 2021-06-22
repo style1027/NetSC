@@ -9,6 +9,7 @@ namespace Game.NetWork
     {
         public enum State : byte
         {
+            NotConnected,
             Joining,
             Connected,
             Playing

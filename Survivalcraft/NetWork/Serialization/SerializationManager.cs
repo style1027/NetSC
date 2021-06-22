@@ -1,10 +1,7 @@
-﻿using LiteNetLib.Utils;
+﻿using Engine;
+using LiteNetLib.Utils;
 using System;
-using System.Linq;
-using Engine;
-using Engine.Graphics;
 using System.IO;
-using Engine.Media;
 
 namespace Game.NetWork
 {
@@ -197,7 +194,7 @@ namespace Game.NetWork
                     bw.Write(chunk.Shafts[i]);
                 }
                 cs.Close();
-                w.Put(ms.GetBuffer(), 0, (int) ms.Position);
+                w.Put(ms.GetBuffer(), 0, (int)ms.Position);
             }
         }
 
