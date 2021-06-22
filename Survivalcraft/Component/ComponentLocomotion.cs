@@ -312,13 +312,6 @@ namespace Game
 
 		public virtual void Update(float dt)
 		{
-			//if (CommonLib.MType == 2)
-   //         {
-			//	LookAngles = netData.Get<Vector2>(0);
-			//	LookOrder = netData.Get<Vector2>(1);
-			//	WalkOrder = netData.Get<Vector2?>(2);
-			//	TurnOrder = netData.Get<Vector2>(3);
-			//}
 			SlipSpeed = null;
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
 			{
@@ -401,7 +394,7 @@ namespace Game
 				{
 					num2 += VrLookOrder.Value.X;
 				}
-				if(m_componentCreature.ComponentBody.IsPlayer||CommonLib.MType<2)m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
+				if(m_componentCreature is ComponentPlayer||CommonLib.MType<2)m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
 				LookAngles += LookSpeed * LookOrder * dt;
 				if (VrLookOrder.HasValue)
 				{

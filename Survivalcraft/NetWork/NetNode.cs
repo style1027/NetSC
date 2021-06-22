@@ -47,7 +47,7 @@ namespace Game.NetWork
         {
             clients.Add(0, Self);
             Self.knowsClients = true;
-            Self.isReady = true;
+            Self.state = Client.State.Connected;
             listener = new EventBasedNetListener();
             netManager = new NetManager(listener);
             netManager.MaxConnectAttempts = 6;
@@ -219,11 +219,11 @@ namespace Game.NetWork
                     var r = new NetDataReader(p.Data);
                     AddClient(new Client(r.GetByte(), r.GetString()));
                 }
-                else if (IsServer && p.Flag == PackageFlag.ClientReady)
+                else if (IsServer && p.Flag == PackageFlag.ClientState)
                 {
                     if (fromClient != null)
                     {
-                        fromClient.isReady = true;
+                        fromClient.state = (Client.State) p.Data[0];
                         OnClientAdded?.Invoke(fromClient);
                     }
                 }
@@ -364,7 +364,7 @@ namespace Game.NetWork
         {
             foreach (Client c in Peers)
             {
-                if (sendToNotReady || c.isReady) SendPackage(p, c, method);
+                if (sendToNotReady || c.state == Client.State.Playing) SendPackage(p, c, method);
             }
         }
 
@@ -404,7 +404,7 @@ namespace Game.NetWork
                     listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
                     listener.DeliveryEvent += DeliveryEvent;
 
-                    SendPackage(MakePackage(PackageFlag.ClientReady, null), Server);
+                    SendPackage(MakePackage(PackageFlag.ClientState, new byte[] { (byte) Client.State.Connected }), Server);
                 }
             }
             catch (Exception e)

@@ -17,7 +17,7 @@ namespace Game
 
 		public SubsystemTime m_subsystemTime;
 		public List<PlayerData> m_playersData = new List<PlayerData>();
-		public List<PlayerData> m_offlinePlayers = new List<PlayerData>();
+		public List<(PlayerData, Entity)> m_offlinePlayers = new List<(PlayerData, Entity)>();
 		public List<ComponentPlayer> m_componentPlayers = new List<ComponentPlayer>();
 
 		public int m_nextPlayerIndex;
@@ -68,7 +68,7 @@ namespace Game
 
 		public void AddPlayerData(PlayerData playerData, bool usePlayerIndex = false)
 		{
-			m_offlinePlayers.RemoveAll(p => p.PlayerGUID == playerData.PlayerGUID);
+			m_offlinePlayers.RemoveAll(p => p.Item1.PlayerGUID == playerData.PlayerGUID);
 			if (m_playersData.Contains(playerData) || m_playersData.Any(pd => pd.PlayerGUID == playerData.PlayerGUID))
 			{
 				throw new InvalidOperationException("Player already added.");
@@ -149,8 +149,14 @@ namespace Game
 				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-				((CommonLib.Net.GetClientByGUID(playerData.PlayerGUID) != null ||
-					playerData.IsMainPlayer) ? m_playersData : m_offlinePlayers).Add(playerData);
+				if (CommonLib.Net.GetClientByGUID(playerData.PlayerGUID) != null || playerData.IsMainPlayer)
+                {
+					m_playersData.Add(playerData);
+                }
+				else
+                {
+					m_offlinePlayers.Add((playerData, null));
+                }
 			}
 		}
 
@@ -160,12 +166,21 @@ namespace Game
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
 			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Players", valuesDictionary2);
-			foreach (PlayerData playersDatum in m_playersData.Concat(m_offlinePlayers))
+			foreach (PlayerData playersDatum in m_playersData.Where(p => p.IsMainPlayer))
 			{
 				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				playersDatum.Save(valuesDictionary3);
 			}
+
+			var offlines = new ValuesDictionary();
+			valuesDictionary.SetValue("OfflinePlayers", offlines);
+			var players = new List<(PlayerData, Entity)>(m_offlinePlayers);
+			players.AddRange(m_playersData.Where(p => !p.IsMainPlayer).Select(p => (p, p.ComponentPlayer?.Entity)));
+			foreach (var p in m_offlinePlayers)
+            {
+
+            }
 		}
 
 		public override void OnEntityAdded(Entity entity)

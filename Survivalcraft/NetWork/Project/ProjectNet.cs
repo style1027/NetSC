@@ -8,6 +8,8 @@ using System.Reflection;
 using TemplatesDatabase;
 using GameEntitySystem;
 using System.Diagnostics;
+using System.IO;
+
 namespace Game.NetWork
 {
 	public class ProjectNet : Project
@@ -86,7 +88,6 @@ namespace Game.NetWork
 					}
 				}
 
-
 				subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 				subsystemTerrain = FindSubsystem<SubsystemTerrain>();
 				subsystemPlantBlockBehavior = FindSubsystem<SubsystemPlantBlockBehavior>();
@@ -109,27 +110,43 @@ namespace Game.NetWork
 				subsystemProjectiles = FindSubsystem<SubsystemProjectiles>();
 				inventories = FindSubsystem<SubsystemInventories>();
 
-				Load(dictionary, projectData);
-				//else
-				//{
-				//	spawnDialog.LargeMessage = "获取玩家数据";
-				//	spawnDialog.Progress = 0.2f;
-				//	Package package = CommonLib.Net.MakePackage(CommonLib.PackageFlag.GetPlayer, CommonLib.SerializeString(Server_Version));
-				//	CommonLib.Net.SendPackage(package);
-				//	DialogsManager.ShowDialog(gameScreen, spawnDialog);
-				//}
+				if (CommonLib.MType == CommonLib.MType_Client)
+				{
+					EntityAdded += (obj, arg) =>
+					{
+						var subUpdate = (obj as Project).FindSubsystem<SubsystemUpdate>();
+						var e = arg.Entity;
+						foreach (var c in e.FindComponents<IUpdateable>())
+						{
+							if (c is ComponentBehavior || c is ComponentBehaviorSelector)
+							{
+								subUpdate.RemoveUpdateable(c);
+							}
+							var cp = c as ComponentPlayer;
+							if (cp != null && cp.Guid != CommonLib.Net.Self.GUID)
+							{
+								subUpdate.RemoveUpdateable(c);
+							}
+						}
+					};
+				}
 
 				if (CommonLib.MType == CommonLib.MType_Server)
                 {
 					CommonLib.Net.OnRecieve += OnServerRecievePackage;
-				}
-				else if (CommonLib.MType == CommonLib.MType_Client)
-				{
-					CommonLib.Net.OnRecieve += OnClientRecievePackage;
-				}
-				if (CommonLib.MType == CommonLib.MType_Server)
-                {
-					CommonLib.Net.OnClientRemoved += (c) => {
+					CommonLib.Net.OnClientAdded += (c) =>
+					{
+						Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject,
+							CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
+						CommonLib.Net.SendPackage(projP, c);
+						Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, CommonLib.SerializeTexture2D());
+						CommonLib.Net.SendPackage(blockTexP, c);
+						subsystemPlayers.MakePlayerOnline(c.GUID);
+
+						sentChunks[c] = new HashSet<Point2>();
+					};
+					CommonLib.Net.OnClientRemoved += (c) =>
+					{
 						Log.Information($"removing player {c.GUID}");
 						var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
 						ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer).FirstOrDefault();
@@ -143,18 +160,13 @@ namespace Game.NetWork
 
 						sentChunks.Remove(c);
 					};
-					CommonLib.Net.OnClientAdded += (c) =>
-					{
-						Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject,
-							CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
-						CommonLib.Net.SendPackage(projP, c);
-						Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, CommonLib.SerializeTexture2D());
-						CommonLib.Net.SendPackage(blockTexP, c);
-						subsystemPlayers.MakePlayerOnline(c.GUID);
-
-						sentChunks[c] = new HashSet<Point2>();
-					};
 				}
+				else if (CommonLib.MType == CommonLib.MType_Client)
+				{
+					CommonLib.Net.OnRecieve += OnClientRecievePackage;
+				}
+
+				Load(dictionary, projectData);
 			}
 			catch
 			{
@@ -183,6 +195,55 @@ namespace Game.NetWork
 				CommonLib.Compress(CommonLib.Serialize(w => CommonLib.SerializeEntity(w, e)))), to);
         }
 
+		public static void SendPlayerInput(ComponentPlayer cp)
+        {
+			byte[] data = CommonLib.Serialize(w =>
+			{
+				int flags = 0;
+                flags |= cp.ComponentSleep.IsSleeping ? 1 : 0;
+                flags |= (cp.ComponentMiner.DigCellFace.HasValue ? 1 : 0) << 1;
+				flags |= (cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0) << 2;
+				w.Write((byte)flags);
+				WriteCreature(w, cp);
+			});
+			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, data));
+		}
+
+		public static void RecievePlayerInput(byte[] data, ComponentPlayer cp)
+        {
+			var r = CommonLib.GetReader(data);
+			var flags = r.ReadByte();
+			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & (1 << 2)) != 0;
+			ReadCreature(r, cp);
+		}
+
+		public static void WriteBody(BinaryWriter w, ComponentBody b)
+        {
+			CommonLib.WriteVector3(w, b.Position);
+			CommonLib.WriteQuaternion(w, b.Rotation);
+		}
+
+		public static void WriteCreature(BinaryWriter w, ComponentCreature c)
+        {
+			WriteBody(w, c.ComponentBody);
+			CommonLib.WriteVector2(w, c.ComponentLocomotion.LookOrder);
+		}
+
+		public static void ReadBody(BinaryReader r, ComponentBody body)
+        {
+			var prev_pos = body.Position;
+			var curr_pos = CommonLib.ReadVector3(r);
+			body.Velocity = (curr_pos - prev_pos) / 0.05f;
+			body.netPosition.Value = prev_pos;
+			body.netRotation.Value = CommonLib.ReadQuaternion(r);
+		}
+
+		public static void ReadCreature(BinaryReader r, ComponentCreature c)
+        {
+			ReadBody(r, c.ComponentBody);
+			c.ComponentLocomotion.LookOrder = CommonLib.ReadVector2(r);
+		}
+
         private void OnServerRecievePackage(Package p)
         {
 			switch (p.Flag)
@@ -209,15 +270,18 @@ namespace Game.NetWork
 						var r = CommonLib.GetReader(p.Data);
 						var pos = CommonLib.ReadPoint2(r);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight && !sentChunks[p.FromClient].Contains(pos))
+						if (chunk != null)
 						{
-							sentChunks[p.FromClient].Add(pos);
-							CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChunkReply,
-								CommonLib.Serialize(w =>
-								{
-									CommonLib.WritePoint2(w, pos);
-									CommonLib.WriteTerrainChunk(w, chunk);
-								})), p.FromClient);
+							if (chunk.State >= TerrainChunkState.InvalidLight && !sentChunks[p.FromClient].Contains(pos))
+                            {
+								sentChunks[p.FromClient].Add(pos);
+								CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChunkReply,
+									CommonLib.Serialize(w =>
+									{
+										CommonLib.WritePoint2(w, pos);
+										CommonLib.WriteTerrainChunk(w, chunk);
+									})), p.FromClient);
+							}
 						}
 						break;
                     }
@@ -234,6 +298,12 @@ namespace Game.NetWork
                             }
 							return false;
 						});
+						break;
+                    }
+				case PackageFlag.PlayerInput:
+                    {
+						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
+						if (cp != null) RecievePlayerInput(p.Data, cp);
 						break;
                     }
             }
@@ -267,6 +337,26 @@ namespace Game.NetWork
 							chunk.IsLoaded = true;
 							chunk.ModificationCounter = 1;
                         }
+						break;
+                    }
+				case PackageFlag.ChangeBody:
+                    {
+						var r = CommonLib.GetReader(p.Data);
+						var id = r.ReadInt32();
+						var body = subsystemBodies.FindBodyByCreatureID(id);
+						if (body != null)
+                        {
+							var c = body.Entity.FindComponent<ComponentCreature>();
+							if (c != null)
+							{
+								if (c is ComponentPlayer) Log.Information($"changing player body: {((ComponentPlayer)c).Guid}");
+								ReadCreature(r, c);
+							}
+							else
+							{
+								ReadBody(r, body);
+							}
+						}
 						break;
                     }
 			}
@@ -927,6 +1017,7 @@ namespace Game.NetWork
 			Package package = CommonLib.Net.MakePackage(PackageFlag.AddEntity, CommonLib.SerializeEntityResponse(player.ComponentPlayer.Entity));
 			CommonLib.Net.SendPackage(package, c);
 		}
+		
 		public void Load(Dictionary<string, Subsystem> dictionary, ProjectData projectData)
 		{
 			Dictionary<Subsystem, bool> loadedSubsystems = new Dictionary<Subsystem, bool>();
@@ -940,6 +1031,7 @@ namespace Game.NetWork
                 this.AddEntities(entities);
             }
         }
+
 		public new List<Entity> LoadEntities(EntityDataList entityDataList)
 		{
 			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
@@ -950,16 +1042,16 @@ namespace Game.NetWork
 			{
 				if (entitiesDatum.ValuesDictionary.Keys.Contains("Player"))
 				{
-					if (CommonLib.MType == 1)
-					{
-						ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
-						//去掉没有Guid的玩家
-						if (valuePairs.GetValue<string>("PlayerGuid") != SettingsManager.UserId)
-						{
-							continue;
-						}
-					}
-					else if (CommonLib.MType == 2)
+					//if (CommonLib.MType == 1)
+					//{
+					//	ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
+					//	//去掉没有Guid的玩家
+					//	if (valuePairs.GetValue<string>("PlayerGuid") != SettingsManager.UserId)
+					//	{
+					//		continue;
+					//	}
+					//}
+					if (CommonLib.MType == 2)
                     {
 						//去掉所有玩家
 						continue;

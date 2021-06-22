@@ -287,7 +287,7 @@ namespace Game
 			foreach (ComponentSpawn item in m_spawns.Keys)
 			{
 				ComponentFrame frame = item.Entity.FindComponent<ComponentFrame>();
-				if (frame!=null && frame.CreatetureID == CreatureID) item.Despawn();
+				if (frame!=null && frame.CreatureID == CreatureID) item.Despawn();
 			}
 		}
 
@@ -300,7 +300,7 @@ namespace Game
 				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
 				componentBody.Position = data.Position;
 				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
-				componentBody.CreatetureID = new Random().Int();
+				componentBody.CreatureID = new Random().Int();
 				ComponentCreature componentCreature = entity.FindComponent<ComponentCreature>();
 				if (componentCreature != null)
 				{

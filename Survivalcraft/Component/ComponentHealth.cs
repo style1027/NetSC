@@ -138,8 +138,8 @@ namespace Game
 			{
 				return;
 			}
-			int cid = m_componentCreature.ComponentBody.CreatetureID;
-			int fromID =(attacker == null ? 0 : attacker.ComponentBody.CreatetureID);
+			int cid = m_componentCreature.ComponentBody.CreatureID;
+			int fromID =(attacker == null ? 0 : attacker.ComponentBody.CreatureID);
 			if (CommonLib.MType < 2) {
 				NetInjure(amount, attacker, cause);
 				// TODO: injure

@@ -33,6 +33,7 @@ namespace Game
 		public bool m_isAimBlocked;
 
 		public bool m_isDigBlocked;
+
 		public string Guid;
 
 		public PlayerData PlayerData
@@ -133,8 +134,7 @@ namespace Game
 
 		public override void OnEntityAdded()
 		{
-			ComponentBody.IsPlayer = true;
-			ComponentBody.CreatetureID = PlayerData.CreatureID;
+			ComponentBody.CreatureID = PlayerData.CreatureID;
 		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -216,6 +216,15 @@ namespace Game
 			base.ComponentLocomotion.LookOrder += playerInput.Look * (SettingsManager.FlipVerticalAxis ? new Vector2(0f, -1f) : new Vector2(0f, 1f));
 			base.ComponentLocomotion.VrLookOrder = playerInput.VrLook;
 			base.ComponentLocomotion.VrMoveOrder = playerInput.VrMove;
+
+			if (Time.PeriodicEvent(0.05, dt))
+			{
+				if (CommonLib.MType == CommonLib.MType_Client && PlayerData.IsMainPlayer)
+				{
+					ProjectNet.SendPlayerInput(this);
+				}
+			}
+
 			int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 			bool flag = false;

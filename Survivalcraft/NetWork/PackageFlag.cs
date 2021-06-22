@@ -24,7 +24,7 @@ namespace Game.NetWork
         Sleep,
         CreatePlayer,
         PlayerMsg,
-        ClientReady,
+        ClientState,
 
         // server
         AddClient,

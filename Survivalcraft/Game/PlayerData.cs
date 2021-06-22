@@ -362,6 +362,12 @@ namespace Game
 			m_stateMachine.AddState("Playing", delegate
 			{
 				HideSpawnDialog();
+
+				Log.Information($"player {PlayerGUID} is playing with creatureId {CreatureID}");
+				if (CommonLib.MType == CommonLib.MType_Client && IsMainPlayer)
+                {
+					CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, new byte[] { (byte)Client.State.Playing }));
+				}
 			}, delegate
 			{
 				if (ComponentPlayer == null)
@@ -432,7 +438,8 @@ namespace Game
 				}
 			}, null);
 		}
-		public void NetRestart() {
+		public void NetRestart()
+		{
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
 			{
 				DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new GameMenuDialog(ComponentPlayer));
