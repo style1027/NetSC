@@ -176,6 +176,32 @@ namespace Game.NetWork
 			}
 
 		}
+		public new Entity CreateEntity(ValuesDictionary valuesDictionary)
+		{
+			try
+			{
+				Entity entity = new Entity(this, valuesDictionary);
+				IdToEntityMap idToEntityMap = new IdToEntityMap(new Dictionary<int, Entity>());
+				entity.publicLoadEntity(valuesDictionary, idToEntityMap);
+				return entity;
+			}
+			catch (Exception innerException)
+			{
+				if (CommonLib.WorkType_ == WorkType.Server) CommonLib.NetWorkServer.Stop();
+				throw new Exception($"Error creating entity from template \"{valuesDictionary.DatabaseObject.Name}\".", innerException);
+			}
+		}
+		public void RemoveNetEntity(Entity entity)
+		{
+			if (entity.Project != this)
+			{
+				throw new Exception("Entity does not belong to this project.");
+			}
+			if (entity.IsAddedToProject)
+			{
+				m_entities.Remove(entity);
+				entity.m_isAddedToProject = false;
+				FireEntityRemovedEvents(entity);
 
 		public static void SendEntity(Entity e, Client to)
         {
@@ -950,7 +976,7 @@ namespace Game.NetWork
 			{
 				if (entitiesDatum.ValuesDictionary.Keys.Contains("Player"))
 				{
-					if (CommonLib.MType == 1)
+					if (CommonLib.WorkType_ == WorkType.Server)
 					{
 						ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
 						//去掉没有Guid的玩家
@@ -959,7 +985,7 @@ namespace Game.NetWork
 							continue;
 						}
 					}
-					else if (CommonLib.MType == 2)
+					else if (CommonLib.WorkType_ == WorkType.Client)
                     {
 						//去掉所有玩家
 						continue;

@@ -14,7 +14,7 @@ namespace Game
 			TerrainRaycastResult? terrainRaycastResult = componentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Digging);
 			if (terrainRaycastResult.HasValue)
 			{
-				if (CommonLib.MType == 0 || componentMiner.ComponentPlayer.PlayerData.IsMainPlayer)
+				if (CommonLib.WorkType_ == WorkType.Local || componentMiner.ComponentPlayer.PlayerData.IsMainPlayer)
 				{
 					m_subsystemFurnitureBlockBehavior.ScanDesign(terrainRaycastResult.Value.CellFace, ray.Direction, componentMiner);
 				}

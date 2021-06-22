@@ -70,7 +70,7 @@ namespace Game
 		public static int AcquireItems(IInventory inventory, int value, int count)
 		{
 			//收集物品，服务器处理，返回数据给客户端
-			if (CommonLib.MType < 2)
+			if (CommonLib.WorkType_ !=WorkType.Client)
 			{
 				// TODO: acquire
 				//CommonLib.SendOpratePackage(CommonLib.SerializeAcquireItems(inventory.Id,value,count),CommonLib.PackageFlag.AcquireItems);

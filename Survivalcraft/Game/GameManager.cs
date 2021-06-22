@@ -83,7 +83,7 @@ namespace Game
 							XElement xElement = new XElement("Project");
 							projectData.Save(xElement);
 							XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
-							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.MType==1);
+							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.WorkType_ == WorkType.Server);
 							Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
 							using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
 							{

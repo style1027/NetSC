@@ -134,9 +134,10 @@ namespace Game
 		}
 		public void Update(float dt)
 		{
-			m_playerInput = default(PlayerInput);
+			
 			if (m_componentPlayer.PlayerData.IsMainPlayer)
-			{
+			{//本机玩家发送本机数据
+				m_playerInput = default(PlayerInput);
 				UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);

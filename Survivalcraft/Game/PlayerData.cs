@@ -255,7 +255,7 @@ namespace Game
 						else
 						{
 							SpawnPosition = m_subsystemTerrain.TerrainContentsGenerator.FindCoarseSpawnPosition();
-							if (CommonLib.MType == 1)
+							if (CommonLib.WorkType_ == WorkType.Server)
 							{
 								m_spawnMode = SpawnMode.InitialNoIntro;
 							}
@@ -278,7 +278,7 @@ namespace Game
 				}
 				if (m_spawnMode == SpawnMode.Respawn)
 				{
-					if (CommonLib.MType != 2)
+					if (CommonLib.WorkType_ != WorkType.Client)
 						UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 2), Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
 					else
 						UpdateSpawnDialog(string.Format("连接{0}的世界中 (等级 {1})", Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
@@ -567,7 +567,7 @@ namespace Game
 					throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerGUID));
 				}
 				ComponentPlayer = componentPlayer;
-				if (CommonLib.MType == 2 && IsMainPlayer || CommonLib.MType == 1 && !IsMainPlayer)
+				if (CommonLib.WorkType_ == WorkType.Client && IsMainPlayer || CommonLib.WorkType_ == WorkType.Server && !IsMainPlayer)
                 {
 					IInventory inventory = componentPlayer.ComponentMiner.Inventory;
 					for (int i = 0; i < inventory.SlotsCount; i++)

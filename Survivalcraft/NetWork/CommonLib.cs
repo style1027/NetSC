@@ -25,7 +25,19 @@ namespace Game.NetWork
 
         public static NetNode Net = new NetNode();
         public static bool ReadyToPlay = false;
+
         public static Texture2D BlockTexture;
+
+        public static WorkType WorkType_
+        {
+            get
+            {
+                if (NetWorkServer.WorkStatus==WorkStatus.On) return WorkType.Server;
+                else if (NetWorkClient.WorkStatus==WorkStatus.On) return WorkType.Client;
+                else return WorkType.Local;
+            }
+
+        }
 
         public static int MType
         {
@@ -38,11 +50,6 @@ namespace Game.NetWork
 
         }
 
-        public enum EditableItemType : byte
-        {
-            MemoryBank, TruthTable, AdjustableDelayGate,
-            Battery, Piston
-        }
 
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
         {
@@ -140,20 +147,7 @@ namespace Game.NetWork
             project.Save().Save(xElement);
             return xElement.ToString();
         }
-        public static void WriteVector3(BinaryWriter binaryWriter, Vector3 vector)
-        {
-            binaryWriter.Write(vector.X);
-            binaryWriter.Write(vector.Y);
-            binaryWriter.Write(vector.Z);
-        }
-        public static Vector3 ReadVector3(BinaryReader binaryReader)
-        {
-            Vector3 vector = Vector3.Zero;
-            vector.X = binaryReader.ReadSingle();
-            vector.Y = binaryReader.ReadSingle();
-            vector.Z = binaryReader.ReadSingle();
-            return vector;
-        }
+
         public static Stream StreamCompress(Stream input)
         {
             return new GZipStream(input, CompressionLevel.Optimal, true);
@@ -197,150 +191,7 @@ namespace Game.NetWork
                 }
             }
         }
-        public static void WriteSmallFloat(BinaryWriter binaryWriter, float f)
-        {
-            binaryWriter.Write((short)(f * 32768f));
-        }
-        public static float ReadSmallFloat(BinaryReader binaryReader)
-        {
-            return binaryReader.ReadInt16() / 32768f;
-        }
-        public static void WriteNormalizedVector2(BinaryWriter binaryWriter, Vector2 vector)
-        {
-            //WriteSmallFloat(binaryWriter, vector.X);
-            //WriteSmallFloat(binaryWriter, vector.Y);
-            WriteVector2(binaryWriter, vector);
-        }
-        public static Vector2 ReadNormalizedVector2(BinaryReader binaryReader)
-        {
-            //return new Vector2(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
-            return ReadVector2(binaryReader);
-        }
-        public static void WriteNormalizedVector3(BinaryWriter binaryWriter, Vector3 vector)
-        {
-            //WriteSmallFloat(binaryWriter, vector.X);
-            //WriteSmallFloat(binaryWriter, vector.Y);
-            //WriteSmallFloat(binaryWriter, vector.Z);
-            WriteVector3(binaryWriter, vector);
-        }
-        public static Vector3 ReadNormalizedVector3(BinaryReader binaryReader)
-        {
-            //return new Vector3(ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader), ReadSmallFloat(binaryReader));
-            return ReadVector3(binaryReader);
-        }
-        public static void WriteVector2(BinaryWriter binaryWriter, Vector2 vector)
-        {
-            binaryWriter.Write(vector.X);
-            binaryWriter.Write(vector.Y);
-        }
-        public static Vector2 ReadVector2(BinaryReader binaryReader)
-        {
-            Vector2 vector = Vector2.Zero;
-            vector.X = binaryReader.ReadSingle();
-            vector.Y = binaryReader.ReadSingle();
-            return vector;
-        }
-        public static void WritePoint2(BinaryWriter binaryWriter, Point2 point)
-        {
-            binaryWriter.Write(point.X);
-            binaryWriter.Write(point.Y);
-        }
-        public static Point2 ReadPoint2(BinaryReader binaryReader)
-        {
-            Point2 point = Point2.Zero;
-            point.X = binaryReader.ReadInt32();
-            point.Y = binaryReader.ReadInt32();
-            return point;
-        }
-        public static void WritePoint3(BinaryWriter binaryWriter, Point3 point)
-        {
-            binaryWriter.Write(point.X);
-            binaryWriter.Write(point.Y);
-            binaryWriter.Write(point.Z);
-        }
 
-        public static Point3 ReadPoint3(BinaryReader binaryReader)
-        {
-            Point3 point = Point3.Zero;
-            point.X = binaryReader.ReadInt32();
-            point.Y = binaryReader.ReadInt32();
-            point.Z = binaryReader.ReadInt32();
-            return point;
-        }
-        public static void WriteQuaternion(BinaryWriter binaryWriter, Quaternion quaternion)
-        {
-            if (quaternion.W > 0)
-            {
-                WriteSmallFloat(binaryWriter, quaternion.X);
-                WriteSmallFloat(binaryWriter, quaternion.Y);
-                WriteSmallFloat(binaryWriter, quaternion.Z);
-            }
-            else
-            {
-                WriteSmallFloat(binaryWriter, quaternion.X);
-                WriteSmallFloat(binaryWriter, quaternion.Y);
-                WriteSmallFloat(binaryWriter, quaternion.Z);
-            }
-        }
-        public static Quaternion ReadQuaternion(BinaryReader binaryReader)
-        {
-            float x = ReadSmallFloat(binaryReader);
-            float y = ReadSmallFloat(binaryReader);
-            float z = ReadSmallFloat(binaryReader);
-            return new Quaternion(x, y, z, MathUtils.Sqrt(1 - x * x - y * y - z * z));
-        }
-        public static void WriteRay3(BinaryWriter binaryWriter, Ray3 ray3)
-        {
-            WriteVector3(binaryWriter, ray3.Position);
-            WriteNormalizedVector3(binaryWriter, ray3.Direction);
-        }
-        public static Ray3 ReadRay3(BinaryReader binaryReader)
-        {
-            return new Ray3(ReadVector3(binaryReader), ReadNormalizedVector3(binaryReader));
-        }
-        public static void WriteCellFace(BinaryWriter binaryWriter, CellFace cellFace)
-        {
-            binaryWriter.Write(cellFace.X);
-            binaryWriter.Write(cellFace.Y);
-            binaryWriter.Write(cellFace.Z);
-            binaryWriter.Write((byte)cellFace.Face);
-        }
-        public static CellFace ReadCellFace(BinaryReader binaryReader)
-        {
-            return new CellFace(binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadInt32(), binaryReader.ReadByte());
-        }
-        public static void WriteTerrainRayCast(BinaryWriter binaryWriter, TerrainRaycastResult terrainRaycastResult)
-        {
-            WriteCellFace(binaryWriter, terrainRaycastResult.CellFace);
-            WriteRay3(binaryWriter, terrainRaycastResult.Ray);
-            binaryWriter.Write(terrainRaycastResult.CollisionBoxIndex);
-            binaryWriter.Write(terrainRaycastResult.Distance);
-            binaryWriter.Write(terrainRaycastResult.Value);
-        }
-        public static TerrainRaycastResult ReadTerrainRayCast(BinaryReader binaryReader)
-        {
-            return new TerrainRaycastResult() { 
-                CellFace = ReadCellFace(binaryReader), 
-                Ray = ReadRay3(binaryReader), 
-                CollisionBoxIndex = binaryReader.ReadInt32(), 
-                Distance = binaryReader.ReadSingle(), 
-                Value = binaryReader.ReadInt32() 
-            };
-        }
-        public static void WriteBlockPlaceMentData(BinaryWriter binaryWriter, BlockPlacementData blockPlacementData)
-        {
-            WriteCellFace(binaryWriter, blockPlacementData.CellFace);
-            binaryWriter.Write(blockPlacementData.Value);
-        }
-        public static BlockPlacementData ReadBlockPlaceMentData(BinaryReader binaryReader)
-        {
-            return new BlockPlacementData() { CellFace = ReadCellFace(binaryReader), Value = binaryReader.ReadInt32() };
-        }
-        public static byte[] SerializePlayerInput(ComponentPlayer player)
-        {
-            int flags = 0;
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
 
             flags |= MType == 1 ? 1 : 0;
             flags |= player.ComponentBody.ParentBody != null ? 2 : 0;
@@ -1208,100 +1059,11 @@ namespace Game.NetWork
                                 inventory.RemoveSlotItems(slotIndex, 1);
                                 inventory.AddSlotItems(slotIndex, value2, 1);
 
-                            }
-                        }
+        }
+ 
 
 
-                        break;
-                    }
-                case EditableItemType.AdjustableDelayGate:
-                    {
-                        if (!isEditAsItem)
-                        {
-                            ProjectNet.subsystemTerrain.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, ID);
-                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
-                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
-                        }
-                        else
-                        {
-                            inventory.RemoveSlotItems(slotIndex, 1);
-                            inventory.AddSlotItems(slotIndex, ID, 1);
-                        }
 
-                        break;
-                    }
-                case EditableItemType.Battery:
-                    {
-                        if (!isEditAsItem)
-                        {
-                            ProjectNet.subsystemTerrain.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, ID);
-                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
-                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
-                        }
-                        else
-                        {
-                            inventory.RemoveSlotItems(slotIndex, 1);
-                            inventory.AddSlotItems(slotIndex, ID, 1);
-                        }
-
-                        break;
-                    }
-                case EditableItemType.Piston:
-                    {
-                        if (!isEditAsItem)
-                        {
-                            ProjectNet.subsystemTerrain.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, ID);
-                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
-                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
-                        }
-                        else
-                        {
-                            inventory.RemoveSlotItems(slotIndex, 1);
-                            inventory.AddSlotItems(slotIndex, ID, 1);
-                        }
-
-                        break;
-                    }
-
-                case EditableItemType.TruthTable:
-                    {
-                        TruthTableData truthTableData = new TruthTableData();
-                        int readLen = binaryReader.ReadInt32();
-                        byte[] mdata = binaryReader.ReadBytes(readLen);
-                        for (int i = 0; i < readLen; i++) truthTableData.Data = mdata;
-                        SubsystemTruthTableCircuitBlockBehavior truthTableCircuitBlockBehavior = ProjectNet.project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>();
-                        if (!isEditAsItem)
-                        {
-                            if (truthTableCircuitBlockBehavior.m_blocksData.TryGetValue(cellFace.Point, out TruthTableData bankData))
-                            {
-                                truthTableCircuitBlockBehavior.m_blocksData[cellFace.Point] = truthTableData;
-                            }
-                            else
-                            {
-                                truthTableCircuitBlockBehavior.m_blocksData.Add(cellFace.Point, truthTableData);
-                            }
-                            ElectricElement electricElement = ProjectNet.subsystemElectricity.GetElectricElement(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z, cellFace.Face);
-                            ProjectNet.subsystemElectricity.QueueElectricElementForSimulation(electricElement, ProjectNet.subsystemElectricity.CircuitStep + 1);
-                        }
-                        else
-                        {
-                            TruthTableData truth = truthTableCircuitBlockBehavior.GetItemData(ID);
-                            if (truth != null)
-                            {
-                                truth = (TruthTableData)truthTableData.Copy();
-                                int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), ID);
-                                inventory.RemoveSlotItems(slotIndex, 1);
-                                inventory.AddSlotItems(slotIndex, value2, 1);
-                            }
-                            else
-                            {
-                                int newID = truthTableCircuitBlockBehavior.StoreItemDataAtUniqueId(truthTableData);
-                                int value2 = Terrain.ReplaceData(inventory.GetSlotValue(slotIndex), newID);
-                                inventory.RemoveSlotItems(slotIndex, 1);
-                                inventory.AddSlotItems(slotIndex, value2, 1);
-
-                            }
-                        }
 
 
                         break;

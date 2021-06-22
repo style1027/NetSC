@@ -114,7 +114,7 @@ namespace Game
 
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
-			if (CommonLib.MType < 2) {
+			if (CommonLib.WorkType_ != WorkType.Client) {
 				Pickable pickable = AddNetPickable(null, value, count, position, velocity, stuckMatrix, m_subsystemGameInfo.TotalElapsedGameTime);
 				// TODO: add pickable
 				//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,pickable.Position,pickable.Velocity,pickable.CreationTime),CommonLib.PackageFlag.Pickable);
@@ -196,7 +196,7 @@ namespace Game
 					double num5 = totalElapsedGameTime - pickable.CreationTime;
 					if (num5 > (double)num4)
 					{
-						if (CommonLib.MType < 2)
+						if (CommonLib.WorkType_ != WorkType.Client)
 							pickable.ToRemove = true;
 					}
 					else
@@ -221,7 +221,7 @@ namespace Game
 										{
 											if (num6 < 1f)
 											{
-												if (CommonLib.MType < 2)
+												if (CommonLib.WorkType_ != WorkType.Client)
                                                 {
 													if (flag)
 													{
@@ -323,7 +323,7 @@ namespace Game
 											}
 											else
 											{
-												if (CommonLib.MType < 2)
+												if (CommonLib.WorkType_ != WorkType.Client)
 													pickable.ToRemove = true;
 											}
 										}
@@ -420,7 +420,7 @@ namespace Game
 					this.PickableRemoved(item);
 				}
 			}
-			if (CommonLib.MType < 2)
+			if (CommonLib.WorkType_ != WorkType.Client)
 			{
 				if (m_pickablesToRemove.Count > 0)
 					// TODO: pickable remove

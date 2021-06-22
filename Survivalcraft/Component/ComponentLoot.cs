@@ -55,7 +55,7 @@ namespace Game
 				bool num = m_componentCreature.Entity.FindComponent<ComponentOnFire>()?.IsOnFire ?? false;
 				m_lootDropped = true;
 				
-				if (CommonLib.MType < 2) {
+				if (CommonLib.WorkType_ != WorkType.Client) {
 					foreach (Loot item in num ? m_lootOnFireList : m_lootList)
 					{
 						if (m_random.Float(0f, 1f) < item.Probability)

@@ -119,7 +119,7 @@ namespace Game
 						if (m_layTime >= 3f)
 						{
 							//¿Í»§¶Ë½ûÖ¹ÏÂµ°
-							if (CommonLib.MType < 2) {
+							if (CommonLib.WorkType_ != WorkType.Client) {
 								m_importanceLevel = 0f;
 								int value = Terrain.MakeBlockValue(118, 0, EggBlock.SetIsLaid(EggBlock.SetEggType(0, m_eggType.EggTypeIndex), isLaid: true));
 								Matrix matrix = m_componentCreature.ComponentBody.Matrix;

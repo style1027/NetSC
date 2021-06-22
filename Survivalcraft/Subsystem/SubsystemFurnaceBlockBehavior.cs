@@ -22,7 +22,7 @@ namespace Game
 		{
 			if (Terrain.ExtractContents(oldValue) != 64 && Terrain.ExtractContents(oldValue) != 65)
 			{
-				if (CommonLib.MType < 2)
+				if (CommonLib.WorkType_ != WorkType.Client)
 				{
 					m_subsystemBlockEntities.CreateBlockEntity("Furnace", new Point3(x, y, z));
 				}

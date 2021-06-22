@@ -829,7 +829,7 @@ namespace Game
 
 		public void UpdateChunkSingleStep(TerrainChunk chunk, int skylightValue)
 		{
-			if (CommonLib.MType < 2) UpdateChunkSingleStepLogic(chunk, skylightValue);
+			if (CommonLib.WorkType_ != WorkType.Client) UpdateChunkSingleStepLogic(chunk, skylightValue);
 			else UpdateChunkSingleFromNet(chunk,skylightValue);
 		}
 

@@ -93,7 +93,7 @@ namespace Game
 
 		public static void Run()
 		{
-			VrManager.WaitGetPoses();
+			ProjectNet.Update();
 			double realTime = Time.RealTime;
 			LastFrameTime = (float)(realTime - m_frameBeginTime);
 			LastCpuFrameTime = (float)(m_cpuEndTime - m_frameBeginTime);

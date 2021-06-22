@@ -14,18 +14,13 @@ namespace Game
 	public class SubsystemPlayers : Subsystem, IUpdateable
 	{
 		public static int MaxPlayers = 20;
-
 		public SubsystemTime m_subsystemTime;
 		public List<PlayerData> m_playersData = new List<PlayerData>();
 		public List<PlayerData> m_offlinePlayers = new List<PlayerData>();
 		public List<ComponentPlayer> m_componentPlayers = new List<ComponentPlayer>();
-
 		public int m_nextPlayerIndex;
-
 		public ReadOnlyList<PlayerData> PlayersData => new ReadOnlyList<PlayerData>(m_playersData);
-
 		public ReadOnlyList<ComponentPlayer> ComponentPlayers => new ReadOnlyList<ComponentPlayer>(m_componentPlayers);
-
 		public Vector3 GlobalSpawnPosition
 		{
 			get;
@@ -137,6 +132,16 @@ namespace Game
 			{
 				playersDatum.Dispose();
 			}
+		}
+		public bool FindPlayerByClient(Client client,out ComponentPlayer componentPlayer) {
+			PlayerData playerData = m_playersData.Find(p=>p.PlayerGUID==client.GUID);
+			if (playerData != null)
+			{
+				componentPlayer = playerData.ComponentPlayer;
+				return true;
+			}
+			componentPlayer = null;
+			return false;
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
