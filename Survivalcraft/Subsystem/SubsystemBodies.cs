@@ -165,21 +165,21 @@ namespace Game
 									if (player == null || player.Guid != peer.GUID)
 									{
 										CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
-											CommonLib.Serialize(w =>
+											w =>
 											{
-												w.Write(cb.CreatureID);
+												w.Put(cb.CreatureID);
 												ProjectNet.WriteCreature(w, creature);
-											})), peer);
+											}), peer);
 									}
 								}
 								else
 								{
 									CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
-										CommonLib.Serialize(w =>
+										w =>
 										{
-											w.Write(cb.CreatureID);
+											w.Put(cb.CreatureID);
 											ProjectNet.WriteBody(w, cb);
-										})), peer);
+										}), peer);
 								}
 							}
 						}

@@ -229,7 +229,7 @@ namespace Game.NetWork
                 {
                     if (fromClient != null)
                     {
-                        fromClient.state = (Client.State) p.Data[0];
+                        fromClient.state = (Client.State) p.Reader.GetByte();
                         OnClientAdded?.Invoke(fromClient);
                     }
                 }
@@ -410,7 +410,7 @@ namespace Game.NetWork
                     listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
                     listener.DeliveryEvent += DeliveryEvent;
 
-                    SendPackage(MakePackage(PackageFlag.ClientState, new byte[] { (byte) Client.State.Connected }), Server);
+                    SendPackage(PackageFlag.ClientState, w => w.Put((byte) Client.State.Connected), Server);
                 }
             }
             catch (Exception e)
