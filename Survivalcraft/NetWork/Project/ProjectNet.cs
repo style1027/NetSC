@@ -147,7 +147,7 @@ namespace Game.NetWork
 							{
 								using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
 								{
-									w.PutBytesWithLength(ModsManager.StreamToBytes(s));
+									w.Put(ModsManager.StreamToBytes(s));
 								}
 							}
 						});
