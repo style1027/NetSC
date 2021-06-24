@@ -224,7 +224,7 @@ namespace Game
 			{
 				if (CommonLib.Net.GetClientByGUID(PlayerGUID) == null)
                 {
-					SubsystemPlayers.MakePlayerOffline(this);
+					SubsystemPlayers.MakePlayerOffline(this, false);
 				}
 				else if (ComponentPlayer != null || CommonLib.MType == CommonLib.MType_Client)
 				{

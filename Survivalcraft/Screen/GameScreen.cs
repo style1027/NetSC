@@ -24,12 +24,19 @@ namespace Game
 
 		public override void Enter(object[] parameters)
 		{
+			if (parameters.Length > 0)
+            {
+				m_initial_MType = (int)parameters[0];
+            }
+			else
+            {
+				m_initial_MType = CommonLib.MType;
+            }
 			if (GameManager.Project != null)
 			{
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Unmute();
 			}
 			MusicManager.CurrentMix = MusicManager.Mix.None;
-			m_initial_MType = CommonLib.MType;
 		}
 
 		public override void Leave()
