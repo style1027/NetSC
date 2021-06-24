@@ -69,10 +69,14 @@ namespace Game
 			{
 				Connect connect = (Connect)obj;
 				StackPanelWidget stackPanelWidget = new StackPanelWidget() { Direction=LayoutDirection.Vertical};
-				LabelWidget labelWidget = new LabelWidget();
-				labelWidget.Name = "line1";
-				LabelWidget labelWidget2 = new LabelWidget();
-				labelWidget2.Name = "line2";
+				LabelWidget labelWidget = new LabelWidget
+				{
+					Name = "line1"
+				};
+				LabelWidget labelWidget2 = new LabelWidget
+				{
+					Name = "line2"
+				};
 				switch (connect.state)
 				{
 					case ConnectState.Avaliable:

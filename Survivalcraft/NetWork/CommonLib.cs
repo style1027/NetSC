@@ -241,9 +241,11 @@ namespace Game.NetWork
         public static Entity DeserializeEntity(string str)
         {
             var elem = XmlUtilities.XmlUtils.LoadXmlFromString(str, true);
-            var data = new EntityDataList();
-            data.EntitiesData = new List<EntityData>(1);
-            data.EntitiesData.Add(new EntityData(DatabaseManager.GameDatabase, elem));
+			var data = new EntityDataList
+			{
+				EntitiesData = new List<EntityData>(1)
+			};
+			data.EntitiesData.Add(new EntityData(DatabaseManager.GameDatabase, elem));
             return GameManager.Project.LoadEntities(data)[0];
         }
 
