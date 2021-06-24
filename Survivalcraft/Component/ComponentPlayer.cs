@@ -10,6 +10,8 @@ namespace Game
 {
 	public class ComponentPlayer : ComponentCreature, IUpdateable
 	{
+		public const float NetUpdateFrequency = 0.05f;
+
 		public SubsystemGameInfo m_subsystemGameInfo;
 
 		public SubsystemTime m_subsystemTime;
@@ -41,7 +43,6 @@ namespace Game
 			get;
 			set;
 		}
-
 
 		public GameWidget GameWidget => PlayerData.GameWidget;
 
@@ -135,8 +136,7 @@ namespace Game
 
 		public override void OnEntityAdded()
 		{
-			ComponentBody.IsPlayer = true;
-			ComponentBody.CreatetureID = PlayerData.CreatureID;
+			ComponentBody.CreatureID = PlayerData.CreatureID;
 		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -218,6 +218,15 @@ namespace Game
 			base.ComponentLocomotion.LookOrder += playerInput.Look * (SettingsManager.FlipVerticalAxis ? new Vector2(0f, -1f) : new Vector2(0f, 1f));
 			base.ComponentLocomotion.VrLookOrder = playerInput.VrLook;
 			base.ComponentLocomotion.VrMoveOrder = playerInput.VrMove;
+
+			if (Time.PeriodicEvent(NetUpdateFrequency, dt))
+			{
+				if (CommonLib.MType == CommonLib.MType_Client && PlayerData.IsMainPlayer)
+				{
+					ProjectNet.SendPlayerInput(this);
+				}
+			}
+
 			int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 			bool flag = false;
@@ -463,15 +472,8 @@ namespace Game
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
 			Guid = valuesDictionary.GetValue<string>("PlayerGuid");
 
-			if (CommonLib.WorkType != WorkType.Client)
-			{
-				SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
-				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault(d => d.PlayerIndex == playerIndex);
-			}
-			else
-            {
-				PlayerData = ProjectNet.subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
-			}
+			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
+			PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
 			if (PlayerData == null)
 				throw new Exception($"Player data not found for guid {Guid}");
 		}

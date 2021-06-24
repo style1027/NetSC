@@ -68,7 +68,7 @@ namespace Game
 			}, null);
 			m_stateMachine.AddState("WaitMType2", null, delegate
 			{
-				if (CommonLib.MType == 2)
+				if (CommonLib.MType == CommonLib.MType_Client)
 				{
 					GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
 					m_projectXmlData = null;

@@ -115,7 +115,7 @@ namespace Game
 		{
 			foreach (ComponentCreature componentBody in m_creatures.Keys)
 			{
-				if (componentBody.ComponentBody.CreatetureID == id) return componentBody;
+				if (componentBody.ComponentBody.CreatureID == id) return componentBody;
 			}
 			return null;
 		}
@@ -161,7 +161,7 @@ namespace Game
 				CreateEntityLogic(spawnEntityData,componentMiner,subsystemAudio,out ComponentFrame componentFrame);
 				int cid = 0;
 				Quaternion quaternion = default;
-				if (componentFrame != null) { quaternion = componentFrame.Rotation; cid = componentFrame.CreatetureID; }
+				if (componentFrame != null) { quaternion = componentFrame.Rotation; cid = componentFrame.CreatureID; }
 				// TODO: create entity
 				//CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(cid,spawnEntityData,quaternion),CommonLib.PackageFlag.SpawnEntity);
 			}

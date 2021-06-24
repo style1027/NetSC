@@ -144,7 +144,7 @@ namespace Game
 				if (m_playerData.SubsystemPlayers.FindPlayerData(p => p.IsMainPlayer) != null)
                 {
 					DialogsManager.HideAllDialogs();
-					ScreensManager.SwitchScreen("Game");
+					ScreensManager.SwitchScreen("Game", CommonLib.MType_Client);
 				}
 				return;
             }

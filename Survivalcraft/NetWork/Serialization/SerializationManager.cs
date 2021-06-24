@@ -1,10 +1,7 @@
-﻿using LiteNetLib.Utils;
+﻿using Engine;
+using LiteNetLib.Utils;
 using System;
-using System.Linq;
-using Engine;
-using Engine.Graphics;
 using System.IO;
-using Engine.Media;
 
 namespace Game.NetWork
 {
@@ -22,12 +19,12 @@ namespace Game.NetWork
 
         public static void PutSmallFloat(this NetDataWriter w, float f)
         {
-            w.Put((ushort)(f * 32768f));
+            w.Put((short)(f * 32768f));
         }
 
         public static float GetSmallFloat(this NetDataReader r)
         {
-            return r.GetUShort() / 32768f;
+            return r.GetShort() / 32768f;
         }
 
         public static void PutNormalizedVector2(this NetDataWriter w, Vector2 vector)
@@ -197,7 +194,7 @@ namespace Game.NetWork
                     bw.Write(chunk.Shafts[i]);
                 }
                 cs.Close();
-                w.Put(ms.GetBuffer(), 0, (int) ms.Position);
+                w.Put(ms.GetBuffer(), 0, (int)ms.Position);
             }
         }
 

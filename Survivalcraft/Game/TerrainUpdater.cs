@@ -693,6 +693,19 @@ namespace Game
 			return list;
 		}
 
+		HashSet<Point2> requestedChunks = new HashSet<Point2>();
+
+		private void RequestChunk(Point2 coords)
+        {
+			if (!requestedChunks.Contains(coords))
+            {
+				Time.QueueTimeDelayedExecution(0.3, () => requestedChunks.Remove(coords));
+				requestedChunks.Add(coords);
+				CommonLib.Net.SendPackage(
+					CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(coords)));
+			}
+		}
+
 		public void UpdateChunkSingleFromNet(TerrainChunk chunk, int skylightValue)
 		{
 			switch (chunk.ThreadState)
@@ -713,8 +726,7 @@ namespace Game
 						{
 							chunk.ThreadState = TerrainChunkState.InvalidContents1;
 							chunk.StartTime = CommonLib.GetMicroSeconds();
-							CommonLib.Net.SendPackage(
-								CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(chunk.Coords)));
+							RequestChunk(chunk.Coords);
 						}
 						break;
 					}
@@ -728,11 +740,10 @@ namespace Game
 							chunk.ThreadState = TerrainChunkState.InvalidLight;
 							chunk.WasUpgraded = true;
 						}
-						else if (Time.PeriodicEvent(0.5, 0.0))
+						else
                         {
-							CommonLib.Net.SendPackage(
-								CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(chunk.Coords)));
-						}
+							RequestChunk(chunk.Coords);
+                        }
 						break;
 					}
 				case TerrainChunkState.InvalidLight:
