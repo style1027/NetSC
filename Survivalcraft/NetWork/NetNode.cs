@@ -68,6 +68,11 @@ namespace Game.NetWork
         private Client CreateClient(NetPeer peer, string guid)
         {
             if (!IsServer) throw new InvalidOperationException("creating client as non-server");
+            List<Client> peers = new List<Client>(Peers);
+            foreach (var p in peers)
+            {
+                if (p.GUID == guid) RemoveClient(p);
+            }
             byte id = nextClientId++;
             var c = new Client(id, guid);
             peer.Tag = c;

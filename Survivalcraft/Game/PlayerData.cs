@@ -135,7 +135,7 @@ namespace Game
 			get;
 			set;
 		}
-		public bool NeedResetPosition = true;
+
 		public string Name
 		{
 			get
@@ -226,7 +226,7 @@ namespace Game
                 {
 					SubsystemPlayers.MakePlayerOffline(this);
 				}
-				else if (ComponentPlayer != null)
+				else if (ComponentPlayer != null || CommonLib.MType == CommonLib.MType_Client)
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 					m_stateMachine.TransitionTo("WaitForTerrain");
@@ -246,28 +246,13 @@ namespace Game
 						PlayerData playerData = SubsystemPlayers.PlayersData.FirstOrDefault((PlayerData pd) => pd.SpawnPosition != Vector3.Zero);
 						if (playerData != null)
 						{
-							if (playerData.ComponentPlayer != null)
-							{
-								SpawnPosition = playerData.ComponentPlayer.ComponentBody.Position;
-								m_spawnMode = SpawnMode.InitialNoIntro;
-							}
-							else
-							{
-								SpawnPosition = playerData.SpawnPosition;
-								m_spawnMode = SpawnMode.InitialNoIntro;
-							}
+							SpawnPosition = playerData.SpawnPosition;
+							m_spawnMode = SpawnMode.InitialNoIntro;
 						}
 						else
 						{
 							SpawnPosition = m_subsystemTerrain.TerrainContentsGenerator.FindCoarseSpawnPosition();
-							if (CommonLib.WorkType == WorkType.Server)
-							{
-								m_spawnMode = SpawnMode.InitialNoIntro;
-							}
-							else
-							{
-								m_spawnMode = SpawnMode.InitialIntro;
-							}
+							m_spawnMode = CommonLib.MType == CommonLib.MType_Server ? SpawnMode.InitialNoIntro : SpawnMode.InitialIntro;
 						}
 						SubsystemPlayers.GlobalSpawnPosition = SpawnPosition;
 					}
@@ -311,8 +296,7 @@ namespace Game
 								SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: false);
 								break;
 							case SpawnMode.Respawn:
-								if (NeedResetPosition)
-									SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: true);
+								SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: true);
 								break;
 							default:
 								throw new InvalidOperationException(LanguageControl.Get(fName, 5));
@@ -427,7 +411,6 @@ namespace Game
 					{
 						IsDead = false;
 						readyToRestart = false;
-						NeedResetPosition = true;
 						Log.Information($"respawning {Name}");
 						m_stateMachine.TransitionTo("PrepareSpawn");
 					}
@@ -529,25 +512,6 @@ namespace Game
 
 		public void Save(ValuesDictionary valuesDictionary)
 		{
-			ValuesDictionary slots = new ValuesDictionary();
-
-			if (ComponentPlayer != null)
-			{
-				IInventory inventory = ComponentPlayer.ComponentMiner.Inventory;
-				int count = inventory.SlotsCount;
-				if (inventory is ComponentCreativeInventory)
-				{
-					count = 26;
-				}
-				for (int i = 0; i < count; i++)
-				{
-					ValuesDictionary slot = new ValuesDictionary();
-					slot.SetValue("Value", inventory.GetSlotValue(i));
-					slot.SetValue("Count", inventory.GetSlotCount(i));
-					slots.SetValue(i.ToString(), slot);
-				}
-			}
-			valuesDictionary.SetValue("Inventory", slots);
 			valuesDictionary.SetValue("SpawnPosition", SpawnPosition);
 			valuesDictionary.SetValue("FirstSpawnTime", FirstSpawnTime);
 			valuesDictionary.SetValue("LastSpawnTime", LastSpawnTime);
@@ -879,8 +843,11 @@ namespace Game
 			Vector2 v = ComponentIntro.FindOceanDirection(m_subsystemTerrain.TerrainContentsGenerator, position.XZ);
 			string entityTemplateName = (PlayerClass == PlayerClass.Male) ? "MalePlayer" : "FemalePlayer";
 			Entity entity2 = DatabaseManager.CreateEntity(m_project, entityTemplateName, overrides, throwIfNotFound: true);
-			entity2.FindComponent<ComponentBody>(throwOnError: true).Position = position;
-			entity2.FindComponent<ComponentBody>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, Vector2.Angle(v, -Vector2.UnitY));
+			var cb = entity2.FindComponent<ComponentBody>(true);
+			cb.Position = position;
+			cb.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, Vector2.Angle(v, -Vector2.UnitY));
+			cb.netPosition.ClearTarget();
+			cb.netRotation.ClearTarget();
 			m_project.AddEntity(entity2);
 			//if (componentMount != null)
 			//{

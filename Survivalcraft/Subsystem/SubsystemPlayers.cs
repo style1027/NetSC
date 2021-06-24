@@ -92,7 +92,7 @@ namespace Game
 			}
 		}
 
-		public void RemovePlayerData(PlayerData playerData,bool disposeEntity=true)
+		public void RemovePlayerData(PlayerData playerData, bool disposeEntity = true)
 		{
 			if (!m_playersData.Contains(playerData))
 			{
@@ -136,7 +136,8 @@ namespace Game
 			}
 		}
 
-		public bool FindPlayerByClient(Client client,out ComponentPlayer componentPlayer) {
+		public bool FindPlayerByClient(Client client, out ComponentPlayer componentPlayer)
+		{
 			PlayerData playerData = m_playersData.Find(p=>p.PlayerGUID==client.GUID);
 			if (playerData != null)
 			{
@@ -231,10 +232,8 @@ namespace Game
 				var pd2 = new PlayerData(Project);
 				pd2.Load(vd);
 				AddPlayerData(pd2, true);
-				Log.Information($"added player data with guid: {pd2.PlayerGUID}");
 				if (m_offlinePlayerEntities.ContainsKey(playerGuid))
 				{
-					Log.Information($"added player entity with guid: {playerGuid}");
 					var list = new EntityDataList();
 					list.EntitiesData = new List<EntityData>(1);
 					list.EntitiesData.Add(m_offlinePlayerEntities[playerGuid]);
@@ -247,15 +246,17 @@ namespace Game
 			}
 		}
 
-		public void MakePlayerOffline(PlayerData playerData)
+		public void MakePlayerOffline(PlayerData playerData, bool showMsg = true)
         {
 			var componentPlayer = playerData.ComponentPlayer;
 			if (componentPlayer != null)
             {
-				var mainPlayer = PlayersData.FirstOrDefault(p => p.IsMainPlayer);
-				componentPlayer.PlayerData.SpawnPosition = componentPlayer.ComponentBody.Position;
-				if (mainPlayer != null)
-					mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
+				if (showMsg)
+                {
+					var mainPlayer = PlayersData.FirstOrDefault(p => p.IsMainPlayer);
+					if (mainPlayer != null)
+						mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
+				}
 
 				var list = Project.SaveEntities(new Entity[] { componentPlayer.Entity });
 				var vdict = new ValuesDictionary();

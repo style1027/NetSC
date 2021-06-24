@@ -699,7 +699,8 @@ namespace Game
         {
 			if (!requestedChunks.Contains(coords))
             {
-				Time.QueueTimeDelayedExecution(1.0, () => requestedChunks.Remove(coords));
+				Time.QueueTimeDelayedExecution(0.3, () => requestedChunks.Remove(coords));
+				requestedChunks.Add(coords);
 				CommonLib.Net.SendPackage(
 					CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(coords)));
 			}
@@ -739,6 +740,10 @@ namespace Game
 							chunk.ThreadState = TerrainChunkState.InvalidLight;
 							chunk.WasUpgraded = true;
 						}
+						else
+                        {
+							RequestChunk(chunk.Coords);
+                        }
 						break;
 					}
 				case TerrainChunkState.InvalidLight:

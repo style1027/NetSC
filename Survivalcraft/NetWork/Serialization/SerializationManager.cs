@@ -117,15 +117,15 @@ namespace Game.NetWork
         }
         public static void PutQuaternion(this NetDataWriter w, Quaternion quaternion)
         {
-            w.Put(quaternion.X);
-            w.Put(quaternion.Y);
-            w.Put(quaternion.Z);
+            w.PutSmallFloat(quaternion.X);
+            w.PutSmallFloat(quaternion.Y);
+            w.PutSmallFloat(quaternion.Z);
         }
         public static Quaternion GetQuaternion(this NetDataReader r)
         {
-            float x = r.GetFloat();
-            float y = r.GetFloat();
-            float z = r.GetFloat();
+            float x = r.GetSmallFloat();
+            float y = r.GetSmallFloat();
+            float z = r.GetSmallFloat();
             return new Quaternion(x, y, z, MathUtils.Sqrt(1 - x * x - y * y - z * z));
         }
         public static void PutRay3(this NetDataWriter w, Ray3 ray3)

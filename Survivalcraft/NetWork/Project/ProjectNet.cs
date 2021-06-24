@@ -338,7 +338,7 @@ namespace Game.NetWork
 						AsyncDispatcher.Dispatch(() =>
 						{
 							var pd = subsystemPlayers.FindPlayerData(pdd => pdd.PlayerGUID == guid);
-							if (pd != null && pd.ComponentPlayer != null)
+							if (pd != null && pd.IsReadyForPlaying)
                             {
 								SendEntity(pd.ComponentPlayer.Entity, p.FromClient);
 								return true;
