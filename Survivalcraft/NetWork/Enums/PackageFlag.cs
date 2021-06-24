@@ -11,6 +11,7 @@ namespace Game.NetWork
         // client
         //Hello,
         PlayerEntityRequest,
+        BodyEntityRequest,
         ServerInfoRequest,
         ChunkRequest,
         PlayerInput,
@@ -24,13 +25,15 @@ namespace Game.NetWork
         Sleep,
         CreatePlayer,
         PlayerMsg,
-        ClientReady,
         RequestPickableRemove,
         RequestHandleDragDrop,
         RequestHandleMoveItem,
         RequestDragDrop,
+        ClientState,
+
         // server
         AddClient,
+        RemoveClient,
         AddPlayer,
         NetProject,
         BlockTexture,

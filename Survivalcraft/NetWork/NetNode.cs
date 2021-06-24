@@ -39,15 +39,11 @@ namespace Game.NetWork
 
         // 当一个客户端收到一个消息
         public event Action<Package> OnRecieve;
-        public event Action<Client> OnClientAdded;
-        public event Action<Client> OnClientRemoved;
+        public event Action<Client> OnClientStateChanged;
         public event Action<IPEndPoint, Package> OnUnconnectedRecieve;
 
         public NetNode()
         {
-            clients.Add(0, Self);
-            Self.knowsClients = true;
-            Self.isReady = true;
             listener = new EventBasedNetListener();
             netManager = new NetManager(listener);
             netManager.MaxConnectAttempts = 6;
@@ -72,6 +68,11 @@ namespace Game.NetWork
         private Client CreateClient(NetPeer peer, string guid)
         {
             if (!IsServer) throw new InvalidOperationException("creating client as non-server");
+            List<Client> peers = new List<Client>(Peers);
+            foreach (var p in peers)
+            {
+                if (p.GUID == guid) RemoveClient(p);
+            }
             byte id = nextClientId++;
             var c = new Client(id, guid);
             peer.Tag = c;
@@ -110,7 +111,9 @@ namespace Game.NetWork
                 if (c.peer.ConnectionState != ConnectionState.Disconnected)
                     c.peer.Disconnect();
                 clients.Remove(c.ID);
-                OnClientRemoved?.Invoke(c);
+                SendPackageToAll(MakePackage(PackageFlag.RemoveClient, f => f.Put(c.ID)), true, DeliveryMethod.ReliableUnordered);
+                c.state = Client.State.NotConnected;
+                OnClientStateChanged?.Invoke(c);
             }
         }
 
@@ -123,7 +126,8 @@ namespace Game.NetWork
                 if (c.peer.ConnectionState != ConnectionState.Disconnected)
                     c.peer.Disconnect();
                 clients.Remove(c.ID);
-                OnClientRemoved?.Invoke(c);
+                c.state = Client.State.NotConnected;
+                OnClientStateChanged?.Invoke(c);
             }
         }
 
@@ -221,22 +225,34 @@ namespace Game.NetWork
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
-                if (!IsServer && p.Flag == PackageFlag.AddClient)
+                if (IsServer)
                 {
-                    AddClient(new Client(p.Reader.GetByte(), p.Reader.GetString()));
-                }
-                else if (IsServer && p.Flag == PackageFlag.ClientReady)
-                {
-                    if (fromClient != null)
+                    if (p.Flag == PackageFlag.ClientState)
                     {
-                        fromClient.isReady = true;
-                        OnClientAdded?.Invoke(fromClient);
+                        var state = (Client.State)p.Reader.GetByte();
+                        if (fromClient != null && fromClient.state != state)
+                        {
+                            fromClient.state = state;
+                            OnClientStateChanged?.Invoke(fromClient);
+                        }
+                        return;
                     }
                 }
                 else
                 {
-                    OnRecieve?.Invoke(p);
+                    if (p.Flag == PackageFlag.AddClient)
+                    {
+                        AddClient(new Client(p.Reader.GetByte(), p.Reader.GetString()));
+                        return;
+                    }
+                    else if (p.Flag == PackageFlag.RemoveClient)
+                    {
+                        var c = GetClientByID(p.Reader.GetByte());
+                        if (c != null) RemoveClient(c);
+                        return;
+                    }
                 }
+                OnRecieve?.Invoke(p);
             }
             catch (Exception e)
             {
@@ -304,7 +320,12 @@ namespace Game.NetWork
 
             try
             {
-                SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
+                clients.Clear();
+                clients.Add(0, Self);
+                Self.knowsClients = true;
+                Self.state = Client.State.Connected;
+
+                //SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
                 if (netManager.Start(port))
                 {
                     Log.Information($"开启服务器成功，端口 {netManager.LocalPort}");
@@ -370,7 +391,7 @@ namespace Game.NetWork
         {
             foreach (Client c in Peers)
             {
-                if (sendToNotReady || c.isReady) SendPackage(p, c, method);
+                if (sendToNotReady || c.state == Client.State.Playing) SendPackage(p, c, method);
             }
         }
 
@@ -378,6 +399,11 @@ namespace Game.NetWork
         {
             try
             {
+                clients.Clear();
+                clients.Add(0, Self);
+                Self.knowsClients = true;
+                Self.state = Client.State.Connected;
+
                 Log.Information($"connecting to server at {ep.Address}");
                 netManager.Start();
                 var connData = new NetDataWriter();
@@ -410,7 +436,7 @@ namespace Game.NetWork
                     listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
                     listener.DeliveryEvent += DeliveryEvent;
 
-                    SendPackage(MakePackage(PackageFlag.ClientReady, null), Server);
+                    SendPackage(PackageFlag.ClientState, w => w.Put((byte) Client.State.Connected), Server);
                 }
             }
             catch (Exception e)
@@ -442,8 +468,7 @@ namespace Game.NetWork
                 listener.ClearDeliveryEvent();
 
                 OnRecieve = null;
-                OnClientAdded = null;
-                OnClientRemoved = null;
+                OnClientStateChanged = null;
                 OnUnconnectedRecieve = null;
             }
         }

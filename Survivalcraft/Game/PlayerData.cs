@@ -40,8 +40,6 @@ namespace Game
 
 		public StateMachine m_stateMachine = new StateMachine();
 
-		public List<ComponentInventoryBase.Slot> slots = new List<ComponentInventoryBase.Slot>();
-
 		public PlayerClass m_playerClass;
 
 		public string m_name;
@@ -141,7 +139,7 @@ namespace Game
 			get;
 			set;
 		}
-		public bool NeedResetPosition = true;
+
 		public string Name
 		{
 			get
@@ -228,13 +226,18 @@ namespace Game
 			InputDevice = WidgetInputDevice.None;
 			m_stateMachine.AddState("FirstUpdate", null, delegate
 			{
-				if (ComponentPlayer != null)
+				if (CommonLib.Net.GetClientByGUID(PlayerGUID) == null)
+                {
+					SubsystemPlayers.MakePlayerOffline(this, false);
+				}
+				else if (ComponentPlayer != null || CommonLib.MType == CommonLib.MType_Client)
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 					m_stateMachine.TransitionTo("WaitForTerrain");
 				}
 				else
 				{
+					Log.Information($"spawning new entity for player: {PlayerGUID}");
 					m_stateMachine.TransitionTo("PrepareSpawn");
 				}
 			}, null);
@@ -247,28 +250,13 @@ namespace Game
 						PlayerData playerData = SubsystemPlayers.PlayersData.FirstOrDefault((PlayerData pd) => pd.SpawnPosition != Vector3.Zero);
 						if (playerData != null)
 						{
-							if (playerData.ComponentPlayer != null)
-							{
-								SpawnPosition = playerData.ComponentPlayer.ComponentBody.Position;
-								m_spawnMode = SpawnMode.InitialNoIntro;
-							}
-							else
-							{
-								SpawnPosition = playerData.SpawnPosition;
-								m_spawnMode = SpawnMode.InitialNoIntro;
-							}
+							SpawnPosition = playerData.SpawnPosition;
+							m_spawnMode = SpawnMode.InitialNoIntro;
 						}
 						else
 						{
 							SpawnPosition = m_subsystemTerrain.TerrainContentsGenerator.FindCoarseSpawnPosition();
-							if (CommonLib.WorkType == WorkType.Server)
-							{
-								m_spawnMode = SpawnMode.InitialNoIntro;
-							}
-							else
-							{
-								m_spawnMode = SpawnMode.InitialIntro;
-							}
+							m_spawnMode = CommonLib.MType == CommonLib.MType_Server ? SpawnMode.InitialNoIntro : SpawnMode.InitialIntro;
 						}
 						SubsystemPlayers.GlobalSpawnPosition = SpawnPosition;
 					}
@@ -312,8 +300,7 @@ namespace Game
 								SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: false);
 								break;
 							case SpawnMode.Respawn:
-								if (NeedResetPosition)
-									SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: true);
+								SpawnPosition = FindNoIntroSpawnPosition(SpawnPosition, respawn: true);
 								break;
 							default:
 								throw new InvalidOperationException(LanguageControl.Get(fName, 5));
@@ -368,6 +355,12 @@ namespace Game
 			m_stateMachine.AddState("Playing", delegate
 			{
 				HideSpawnDialog();
+
+				Log.Information($"player {PlayerGUID} is playing with creatureId {CreatureID}");
+				if (CommonLib.MType == CommonLib.MType_Client && IsMainPlayer)
+                {
+					CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
+				}
 			}, delegate
 			{
 				if (ComponentPlayer == null)
@@ -422,7 +415,6 @@ namespace Game
 					{
 						IsDead = false;
 						readyToRestart = false;
-						NeedResetPosition = true;
 						Log.Information($"respawning {Name}");
 						m_stateMachine.TransitionTo("PrepareSpawn");
 					}
@@ -438,7 +430,8 @@ namespace Game
 				}
 			}, null);
 		}
-		public void NetRestart() {
+		public void NetRestart()
+		{
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
 			{
 				DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new GameMenuDialog(ComponentPlayer));
@@ -519,38 +512,11 @@ namespace Game
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
 			InputDevice = valuesDictionary.GetValue("InputDevice", InputDevice);
 
-			ValuesDictionary slots = valuesDictionary.GetValue<ValuesDictionary>("Inventory");
-			foreach (ValuesDictionary keys in slots.Values)
-			{
-				this.slots.Add(new ComponentInventoryBase.Slot() { Count = keys.GetValue<int>("Count"), Value = keys.GetValue<int>("Value") });
-			}
-			if (CommonLib.Net.GetClientByGUID(PlayerGUID) != null)
-			{
-				m_stateMachine.TransitionTo("FirstUpdate");
-			}
+			m_stateMachine.TransitionTo("FirstUpdate");
 		}
 
 		public void Save(ValuesDictionary valuesDictionary)
 		{
-			ValuesDictionary slots = new ValuesDictionary();
-
-			if (ComponentPlayer != null)
-			{
-				IInventory inventory = ComponentPlayer.ComponentMiner.Inventory;
-				int count = inventory.SlotsCount;
-				if (inventory is ComponentCreativeInventory)
-				{
-					count = 26;
-				}
-				for (int i = 0; i < count; i++)
-				{
-					ValuesDictionary slot = new ValuesDictionary();
-					slot.SetValue("Value", inventory.GetSlotValue(i));
-					slot.SetValue("Count", inventory.GetSlotCount(i));
-					slots.SetValue(i.ToString(), slot);
-				}
-			}
-			valuesDictionary.SetValue("Inventory", slots);
 			valuesDictionary.SetValue("SpawnPosition", SpawnPosition);
 			valuesDictionary.SetValue("FirstSpawnTime", FirstSpawnTime);
 			valuesDictionary.SetValue("LastSpawnTime", LastSpawnTime);
@@ -574,22 +540,6 @@ namespace Game
 					throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerGUID));
 				}
 				ComponentPlayer = componentPlayer;
-				if (CommonLib.WorkType == WorkType.Client && IsMainPlayer || CommonLib.WorkType == WorkType.Server && !IsMainPlayer)
-                {
-					IInventory inventory = componentPlayer.ComponentMiner.Inventory;
-					for (int i = 0; i < inventory.SlotsCount; i++)
-                    {
-						inventory.RemoveNetSlotItems(i, inventory.GetSlotCount(i));
-                    }
-					if (slots.Count > 0)
-					{
-						for (int i = 0; i < slots.Count; i++)
-						{
-							inventory.AddNetSlotItems(i, slots[i].Value, slots[i].Count);
-						}
-					}
-				}
-                slots.Clear();
                 GameWidget.ActiveCamera = GameWidget.FindCamera<FppCamera>();
 				GameWidget.Target = componentPlayer;
 				if (FirstSpawnTime < 0.0)
@@ -898,8 +848,11 @@ namespace Game
 			Vector2 v = ComponentIntro.FindOceanDirection(m_subsystemTerrain.TerrainContentsGenerator, position.XZ);
 			string entityTemplateName = (PlayerClass == PlayerClass.Male) ? "MalePlayer" : "FemalePlayer";
 			Entity entity2 = DatabaseManager.CreateEntity(m_project, entityTemplateName, overrides, throwIfNotFound: true);
-			entity2.FindComponent<ComponentBody>(throwOnError: true).Position = position;
-			entity2.FindComponent<ComponentBody>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, Vector2.Angle(v, -Vector2.UnitY));
+			var cb = entity2.FindComponent<ComponentBody>(true);
+			cb.Position = position;
+			cb.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, Vector2.Angle(v, -Vector2.UnitY));
+			cb.netPosition.ClearTarget();
+			cb.netRotation.ClearTarget();
 			m_project.AddEntity(entity2);
 			//if (componentMount != null)
 			//{

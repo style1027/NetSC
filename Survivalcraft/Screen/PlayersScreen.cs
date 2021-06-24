@@ -54,7 +54,8 @@ namespace Game
 						DialogsManager.HideAllDialogs();
 					}));
 				}
-				else {
+				else
+				{
 					SubsystemGameInfo subsystemGameInfo = m_subsystemPlayers.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 					if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
 					{

@@ -390,14 +390,24 @@ namespace Game
 		public void Update(float dt)
 		{
 			if (CommonLib.WorkType == WorkType.Client)
-            {
-				var player = Entity.FindComponent<ComponentPlayer>();
-				if (player == null || !player.PlayerData.IsMainPlayer)
+			{
+				if (!SubsystemPlayers.IsMainPlayer(Entity))
                 {
 					netPosition.Update(dt);
 					netRotation.Update(dt);
 				}
 			}
+#if !NOGUI
+			if (CommonLib.WorkType == WorkType.Server)
+            {
+				var player = Entity.FindComponent<ComponentPlayer>();
+				if (player != null && !player.PlayerData.IsMainPlayer)
+                {
+					netPosition.Update(dt);
+					netRotation.Update(dt);
+				}
+            }
+#endif
 
 			CollisionVelocityChange = Vector3.Zero;
 			Velocity += m_totalImpulse;

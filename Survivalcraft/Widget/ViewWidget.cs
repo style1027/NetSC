@@ -68,8 +68,8 @@ namespace Game
 		{
 		}
 
-		public void NetDragDrop(Vector2 worldPos,InventoryDragData inventoryDragData) {
-
+		public void NetDragDrop(Vector2 worldPos, InventoryDragData inventoryDragData)
+		{
 			SubsystemPickables subsystemPickables = GameManager.Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
 			ComponentPlayer componentPlayer = GameWidget.PlayerData.ComponentPlayer;
 			int slotValue = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
@@ -79,8 +79,7 @@ namespace Game
 				int num = inventoryDragData.Inventory.RemoveSlotItems(inventoryDragData.SlotIndex, count);
 				if (num > 0)
 				{
-					Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
-					Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
+					Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(worldPos.X, worldPos.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
 					subsystemPickables.AddPickable(slotValue, num, GameWidget.ActiveCamera.ViewPosition, value, null);
 				}
 			}
@@ -88,8 +87,7 @@ namespace Game
 			{
 				if (slotValue > 0 && count > 0)
 				{
-					Vector2 vector = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
-					Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(vector.X, vector.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
+					Vector3 value = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(worldPos.X, worldPos.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
 				}
 			}
 
@@ -103,11 +101,12 @@ namespace Game
 			{
 				if (inventoryDragData != null && GameManager.Project != null)
 				{
-					NetDragDrop(worldPos,inventoryDragData);
+					NetDragDrop(worldPos, inventoryDragData);
 				}
 			}
-			else {
-				Package package = CommonLib.Net.MakePackage(PackageFlag.RequestDragDrop,w=> {
+			else
+			{
+				Package package = CommonLib.Net.MakePackage(PackageFlag.RequestDragDrop,w => {
 					w.Put(inventoryDragData.Inventory.Id);
 					w.PutEnum(inventoryDragData.DragMode);
 					w.Put(inventoryDragData.SlotIndex);

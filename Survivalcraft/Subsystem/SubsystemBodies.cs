@@ -2,6 +2,7 @@ using Engine;
 using Game.NetWork;
 using GameEntitySystem;
 using System;
+using System.Linq;
 using System.Collections.Generic;
 
 namespace Game
@@ -18,9 +19,17 @@ namespace Game
 		public Dictionary<Point2, DynamicArray<ComponentBody>> m_componentBodiesByArea = new Dictionary<Point2, DynamicArray<ComponentBody>>();
 
 		public Dictionary<ComponentBody, Point2>.KeyCollection Bodies => m_areaByComponentBody.Keys;
-		public DynamicArray<ComponentBody> BodyArray => Bodies.ToDynamicArray();
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
+
+		private Dictionary<int, ComponentBody> m_idToBodyMap = new Dictionary<int, ComponentBody>();
+
+		private static readonly float[] m_netUpdateFrequency = { 0.05f, 0.1f, 0.2f, 0.4f };
+
+		public static float GetNetUpdateFrequency(float distance)
+        {
+			return m_netUpdateFrequency[MathUtils.Clamp((int)MathUtils.Ceiling(distance / 16f), 1, 4) - 1];
+		}
 
 		public void FindBodiesAroundPoint(Vector2 point, float radius, DynamicArray<ComponentBody> result)
 		{
@@ -42,10 +51,11 @@ namespace Game
 				}
 			}
 		}
-		public ComponentBody FindBodyByCreatureID(int id) {
+		public ComponentBody FindBodyByCreatureID(int id)
+		{
 			foreach (ComponentBody body in Bodies)
 			{
-				if (body.CreatetureID == id) return body;
+				if (body.CreatureID == id) return body;
 			}
 			return null;
 		}
@@ -130,27 +140,69 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			List<ComponentBody> tmp = new List<ComponentBody>();
 			foreach (ComponentBody body in Bodies)
 			{
 				//发送非玩家生物的非骑乘Body
-				if (!body.IsPlayer && body.ChildBodies.Count==0) tmp.Add(body);
+				//if (body.ChildBodies.Count == 0) tmp.Add(body);
 				//服务器更新所有Body，客户端只更新玩家的Body
 				//if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer)) UpdateBody(body);
 				UpdateBody(body);
 			}
-			if (CommonLib.WorkType == WorkType.Server)
-			{
-				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.1, 0))
-				{
-					foreach (var cb in tmp)
+            if (CommonLib.WorkType == WorkType.Server)
+            {
+                var players = Project.FindSubsystem<SubsystemPlayers>();
+                foreach (var peer in CommonLib.Net.Peers)
+                {
+                    if (peer.state != Client.State.Playing) continue;
+                    var cp = players.ComponentPlayers.FirstOrDefault(p => p.Guid == peer.GUID);
+                    if (cp != null)
                     {
-						// TODO: bodies
-						//CommonLib.SendOpratePackage(CommonLib.SerializeComponentBody(cb), CommonLib.PackageFlag.ComponentBody);
-					}
-				}
-			}
-		}
+                        var playerPos = cp.ComponentBody.Position;
+                        foreach (var cb in Bodies.Where(b => b.ChildBodies.Count == 0))
+                        {
+                            if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(GetNetUpdateFrequency(Vector3.Distance(cp.ComponentBody.Position, cb.Position)), 0))
+                            {
+                                var creature = cb.Entity.FindComponent<ComponentCreature>();
+                                if (creature != null)
+                                {
+                                    var player = creature as ComponentPlayer;
+									if (player != null)
+                                    {
+										if (player.Guid != peer.GUID)
+                                        {
+											CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
+												w =>
+												{
+													w.Put(player.ComponentBody.CreatureID);
+													ProjectNet.WritePlayer(w, player);
+												}), peer);
+										}
+                                    }
+									else
+									{
+										CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
+											w =>
+											{
+												w.Put(cb.CreatureID);
+												ProjectNet.WriteCreature(w, creature);
+											}), peer);
+									}
+                                }
+                                else
+                                {
+                                    CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
+                                        w =>
+                                        {
+                                            w.Put(cb.CreatureID);
+                                            ProjectNet.WriteBody(w, cb);
+                                        }), peer);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
 		public void AddBody(ComponentBody componentBody)
 		{
@@ -163,6 +215,7 @@ namespace Game
 				m_componentBodiesByArea.Add(point, value);
 			}
 			value.Add(componentBody);
+			m_idToBodyMap[componentBody.CreatureID] = componentBody;
 			componentBody.PositionChanged += ComponentBody_PositionChanged;
 		}
 
@@ -171,6 +224,7 @@ namespace Game
 			Point2 key = m_areaByComponentBody[componentBody];
 			m_areaByComponentBody.Remove(componentBody);
 			m_componentBodiesByArea[key].Remove(componentBody);
+			m_idToBodyMap.Remove(componentBody.CreatureID);
 			componentBody.PositionChanged -= ComponentBody_PositionChanged;
 		}
 

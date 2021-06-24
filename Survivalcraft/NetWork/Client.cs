@@ -7,14 +7,20 @@ namespace Game.NetWork
 {
     public class Client
     {
+        public enum State : byte
+        {
+            NotConnected,
+            Joining,
+            Connected,
+            Playing
+        }
+
         public byte ID;
 
         public string GUID;
 
         public double lastRecived = 0;
-
-        public bool isReady = false;
-
+        public State state = State.Joining;
         public bool knowsClients = false;
 
         public NetPeer peer;
