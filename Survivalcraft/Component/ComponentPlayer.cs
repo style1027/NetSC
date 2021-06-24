@@ -10,6 +10,8 @@ namespace Game
 {
 	public class ComponentPlayer : ComponentCreature, IUpdateable
 	{
+		public const float NetUpdateFrequency = 0.05f;
+
 		public SubsystemGameInfo m_subsystemGameInfo;
 
 		public SubsystemTime m_subsystemTime;
@@ -217,7 +219,7 @@ namespace Game
 			base.ComponentLocomotion.VrLookOrder = playerInput.VrLook;
 			base.ComponentLocomotion.VrMoveOrder = playerInput.VrMove;
 
-			if (Time.PeriodicEvent(0.05, dt))
+			if (Time.PeriodicEvent(NetUpdateFrequency, dt))
 			{
 				if (CommonLib.MType == CommonLib.MType_Client && PlayerData.IsMainPlayer)
 				{

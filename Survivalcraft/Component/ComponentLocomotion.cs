@@ -138,6 +138,8 @@ namespace Game
 			set;
 		}
 
+		public NetVector2 netLookAngles;
+
 		public Vector2 LookAngles
 		{
 			get
@@ -312,6 +314,15 @@ namespace Game
 
 		public virtual void Update(float dt)
 		{
+			if (CommonLib.MType == CommonLib.MType_Client)
+			{
+				var player = Entity.FindComponent<ComponentPlayer>();
+				if (player == null || !player.PlayerData.IsMainPlayer)
+				{
+					netLookAngles.Update(dt);
+				}
+			}
+
 			SlipSpeed = null;
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
 			{
@@ -467,6 +478,8 @@ namespace Game
 				FlySpeed *= m_random.Float(0.85f, 1f);
 				SwimSpeed *= m_random.Float(0.85f, 1f);
 			}
+
+			netLookAngles = new NetVector2(() => LookAngles, (v) => LookAngles = v);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

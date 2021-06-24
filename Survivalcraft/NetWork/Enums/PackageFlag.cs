@@ -11,6 +11,7 @@ namespace Game.NetWork
         // client
         //Hello,
         PlayerEntityRequest,
+        BodyEntityRequest,
         ServerInfoRequest,
         ChunkRequest,
         PlayerInput,

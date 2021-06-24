@@ -19,12 +19,12 @@ namespace Game.NetWork
 
         public static void PutSmallFloat(this NetDataWriter w, float f)
         {
-            w.Put((ushort)(f * 32768f));
+            w.Put((short)(f * 32768f));
         }
 
         public static float GetSmallFloat(this NetDataReader r)
         {
-            return r.GetUShort() / 32768f;
+            return r.GetShort() / 32768f;
         }
 
         public static void PutNormalizedVector2(this NetDataWriter w, Vector2 vector)
@@ -117,15 +117,15 @@ namespace Game.NetWork
         }
         public static void PutQuaternion(this NetDataWriter w, Quaternion quaternion)
         {
-            w.PutSmallFloat(quaternion.X);
-            w.PutSmallFloat(quaternion.Y);
-            w.PutSmallFloat(quaternion.Z);
+            w.Put(quaternion.X);
+            w.Put(quaternion.Y);
+            w.Put(quaternion.Z);
         }
         public static Quaternion GetQuaternion(this NetDataReader r)
         {
-            float x = r.GetSmallFloat();
-            float y = r.GetSmallFloat();
-            float z = r.GetSmallFloat();
+            float x = r.GetFloat();
+            float y = r.GetFloat();
+            float z = r.GetFloat();
             return new Quaternion(x, y, z, MathUtils.Sqrt(1 - x * x - y * y - z * z));
         }
         public static void PutRay3(this NetDataWriter w, Ray3 ray3)

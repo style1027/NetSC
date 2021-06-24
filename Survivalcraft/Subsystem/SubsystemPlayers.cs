@@ -276,5 +276,11 @@ namespace Game
         {
 			return m_playersData.FirstOrDefault(f) ?? m_offlinePlayers.FirstOrDefault(f);
         }
+
+		public static bool IsMainPlayer(Entity e)
+        {
+			var player = e.FindComponent<ComponentPlayer>();
+			return player != null && player.PlayerData.IsMainPlayer;
+        }
 	}
 }
