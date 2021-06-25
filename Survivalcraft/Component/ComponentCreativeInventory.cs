@@ -54,7 +54,7 @@ namespace Game
 
 		public int SlotsCount => m_slots.Count;
 
-		public byte Generation;
+		public byte Generation { get; set; }
 
 		public void DropAllItems(Vector3 position)
 		{ 
@@ -230,15 +230,6 @@ namespace Game
 			w.Put(Generation);
 		}
 
-		private void OnSlotChanged(int index)
-		{
-			Generation++;
-			var package = CommonLib.Net.MakePackage(CommonLib.MType == CommonLib.MType_Client ?
-				PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot,
-				w => WriteSlotState(w, index));
-			CommonLib.Net.SendPackage(package);
-		}
-
 		public bool NetChangeSlot(int index, LiteNetLib.Utils.NetDataReader r, bool force)
 		{
 			int value = r.GetInt();
@@ -260,7 +251,7 @@ namespace Game
 				if (m_slots[slotIndex] != value)
                 {
 					m_slots[slotIndex] = value;
-					OnSlotChanged(slotIndex);
+					ComponentInventoryBase.OnSlotChanged(this, slotIndex);
 				}
 			}
 		}
@@ -345,7 +336,7 @@ namespace Game
 					if (m_slots[slotIndex] != 0)
                     {
 						m_slots[slotIndex] = 0;
-						OnSlotChanged(slotIndex);
+						ComponentInventoryBase.OnSlotChanged(this, slotIndex);
 					}
 					return 1;
 				}
@@ -354,7 +345,7 @@ namespace Game
 					if (m_slots[slotIndex] != 0)
 					{
 						m_slots[slotIndex] = 0;
-						OnSlotChanged(slotIndex);
+						ComponentInventoryBase.OnSlotChanged(this, slotIndex);
 					}
 					return 1;
 				}

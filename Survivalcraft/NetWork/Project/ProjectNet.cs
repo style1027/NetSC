@@ -266,7 +266,7 @@ namespace Game.NetWork
 			flags |= cp.ComponentSleep.IsSleeping ? 1 : 0;
 			flags |= (cp.ComponentMiner.DigCellFace.HasValue ? 1 : 0) << 1;
 			flags |= (cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0) << 2;
-			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 16) << 4;
+			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
 			w.Put((byte)flags);
 			WriteCreature(w, cp);
 		}
@@ -275,7 +275,7 @@ namespace Game.NetWork
         {
 			var flags = r.GetByte();
 			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & (1 << 2)) != 0;
-			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 16;
+			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
 			ReadCreature(r, cp, dt);
 		}
 

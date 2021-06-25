@@ -54,6 +54,8 @@ namespace Game
 			}
 		}
 
+		public byte Generation { get; set; }
+
 		public void FillSlots()
 		{
 			m_subsystemFurnitureBlockBehavior.GarbageCollectDesigns();

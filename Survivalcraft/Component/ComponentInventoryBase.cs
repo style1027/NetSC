@@ -49,7 +49,7 @@ namespace Game
 			}
 		}
 
-		public byte Generation;
+		public byte Generation { get; set; }
 
 		public static int FindAcquireSlotForItem(IInventory inventory, int value)
 		{
@@ -272,13 +272,13 @@ namespace Game
 			return false;
 		}
 
-		private void OnSlotChanged(int index)
+		public static void OnSlotChanged(IInventory inv, int index)
 		{
-			Log.Information($"slot changed: {Id}, {index}, {m_slots[index].Value}, {m_slots[index].Count}");
-			Generation++;
+			Log.Information($"slot changed: {inv.Id}, {index}, {inv.GetSlotValue(index)}, {inv.GetSlotCount(index)}");
+			inv.Generation++;
 			var package = CommonLib.Net.MakePackage(CommonLib.MType == CommonLib.MType_Client ?
 				PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot,
-				w => WriteSlotState(w, index));
+				w => inv.WriteSlotState(w, index));
 			CommonLib.Net.SendPackage(package);
 		}
 
@@ -356,7 +356,7 @@ namespace Game
 				}
 				slot.Value = value;
 				slot.Count += count;
-				if (count > 0) OnSlotChanged(slotIndex);
+				if (count > 0) OnSlotChanged(this, slotIndex);
 			}
 
 		}
@@ -369,7 +369,7 @@ namespace Game
 				count = MathUtils.Min(count, GetSlotCount(slotIndex));
 				slot.Count -= count;
 				if (slot.Count == 0) slot.Value = 0;
-				if (count > 0) OnSlotChanged(slotIndex);
+				if (count > 0) OnSlotChanged(this, slotIndex);
 				return count;
 			}
 			return 0;
