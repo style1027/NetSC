@@ -25,10 +25,9 @@ namespace Game.NetWork
         Sleep,
         CreatePlayer,
         PlayerMsg,
-        RequestPickableRemove,
+        DragDropRequest,
         RequestHandleDragDrop,
         RequestHandleMoveItem,
-        RequestDragDrop,
         ClientState,
 
         // server
@@ -42,6 +41,7 @@ namespace Game.NetWork
         AddEntity,
         RemoveEntity,
         AddPickable,
+        ChangPickableId,
         RemovePickable,
         ChangeInventory,
         ChangeBody,

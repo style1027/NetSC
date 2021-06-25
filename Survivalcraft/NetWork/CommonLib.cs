@@ -75,7 +75,7 @@ namespace Game.NetWork
 
         public static void ReplyServerInfo(IPEndPoint ep, Package p)
         {
-            if (p.Flag == PackageFlag.ServerInfoRequest)
+            if (p.Flag == PackageFlag.ServerInfoRequest && CommonLib.WorkType == WorkType.Server && GameManager.Project != null)
             {
                 Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlag.ServerInfoReply, w =>
                 {

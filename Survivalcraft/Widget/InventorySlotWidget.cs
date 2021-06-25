@@ -550,7 +550,8 @@ namespace Game
 				CommonLib.Net.SendPackage(package);
 				return false;
 			}
-			else {
+			else
+			{
 				int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 				int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
 				int slotCount = sourceInventory.GetSlotCount(sourceSlotIndex);
@@ -583,7 +584,8 @@ namespace Game
 				CommonLib.Net.SendPackage(package);
 				return false;
 			}
-			else {
+			else
+			{
 				int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 				int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
 				int num = sourceInventory.GetSlotCount(sourceSlotIndex);

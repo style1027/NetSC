@@ -221,6 +221,35 @@ namespace Game.NetWork
 			}
 		}
 
+		public static void SendAddPickable(Pickable pick, Client to)
+        {
+			Log.Information($"send pickable {pick.Id}");
+			CommonLib.Net.SendPackage(PackageFlag.AddPickable, w =>
+			{
+				w.Put(pick.Id);
+				w.Put(pick.Value);
+				w.Put(pick.Count);
+				w.PutVector3(pick.Position);
+				w.PutVector3(pick.Velocity);
+			}, to);
+        }
+
+		public static Pickable RecieveAddPickable(Package p)
+		{
+			var r = p.Reader;
+			var pick = new Pickable
+			{
+				Id = r.GetUShort(),
+				Value = r.GetInt(),
+				Count = r.GetInt(),
+				Position = r.GetVector3(),
+				Velocity = r.GetVector3(),
+				CreationTime = subsystemGameInfo.TotalElapsedGameTime
+			};
+			Log.Information($"recieve pickable {pick.Velocity}");
+			return pick;
+		}
+
 		public static void SendEntity(Entity e, Client to)
         {
 			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
@@ -347,55 +376,21 @@ namespace Game.NetWork
 						});
 						break;
                     }
-				case PackageFlag.RequestPickableRemove:
+				case PackageFlag.RequestHandleDragDrop:
 					{
-						int count = p.Reader.GetInt();
-						for (int i = 0; i < count; i++)
-						{
-							ushort id = p.Reader.GetUShort();
-							Vector3 posi = p.Reader.GetVector3();
-							Pickable pickable = ProjectNet.subsystemPickables.m_pickables.Find(x=>x.Id==id);
-							if (pickable != null)
-							{
-								if (Vector3.DistanceSquared(pickable.Position, posi) > 0.2f)
-								{ //重置位置
-									Package package = CommonLib.Net.MakePackage(PackageFlag.AddPickableReply, w => {
-										w.Put(pickable.Id);
-										w.Put(pickable.Count);
-										w.Put(pickable.Value);
-										w.PutVector3(pickable.Position);
-										w.PutVector3(pickable.Velocity);
-										w.PutVector3Nullable(pickable.FlyToPosition);
-									});
-									CommonLib.Net.SendPackage(package, p.FromClient);
-								}
-								else
-								{
-									pickable.ToRemove = true;
-								}
-							}
-							else { //直接删除
-								Package package = CommonLib.Net.MakePackage(PackageFlag.RemovePickableReply,w=> {
-									w.Put(1);
-									w.Put(id);
-								});
-								CommonLib.Net.SendPackage(package,p.FromClient);
-							}
-						}
-						break;
-					}
-				case PackageFlag.RequestHandleDragDrop: {
 						int sid = p.Reader.GetInt();
 						int sindex = p.Reader.GetInt();
 						DragMode dragMode = p.Reader.GetEnum<DragMode>();
 						int tid = p.Reader.GetInt();
 						int tindex = p.Reader.GetInt();
-						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1)) {
+						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
+						{
 							InventorySlotWidget.HandleDragDrop(inventory,sindex,dragMode,inventory1,tindex);
 						}
 						break;
 					}
-				case PackageFlag.RequestHandleMoveItem: {
+				case PackageFlag.RequestHandleMoveItem:
+					{
 						int sid = p.Reader.GetInt();
 						int sindex = p.Reader.GetInt();
 						int count = p.Reader.GetInt();
@@ -407,8 +402,9 @@ namespace Game.NetWork
 						}
 						break;
 					}
-				case PackageFlag.RequestDragDrop: {
-
+				case PackageFlag.DragDropRequest:
+					{
+						ViewWidget.DragDropRequest(p);
 						break;
                     }
 				case PackageFlag.BodyEntityRequest:
@@ -420,11 +416,17 @@ namespace Game.NetWork
 							SendEntity(b.Entity, p.FromClient);
                         }
 						break;
-                    }					
+                    }
 				case PackageFlag.PlayerInput:
                     {
 						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
 						if (cp != null) ReadPlayer(p.Reader, cp, ComponentPlayer.NetUpdateFrequency);
+						break;
+                    }
+
+				case PackageFlag.RemovePickableRequest:
+                    {
+						subsystemPickables.VerifyPickableRemove(p.Reader.GetUShort(), p.FromClient);
 						break;
                     }
             }
@@ -466,6 +468,17 @@ namespace Game.NetWork
 						}
 						break;
 					}
+				case PackageFlag.AddPickable:
+                    {
+						Pickable pick = RecieveAddPickable(p);
+						subsystemPickables.AddNetPickable(ref pick, p.FromClient);
+						break;
+                    }
+				case PackageFlag.RemovePickable:
+                    {
+						subsystemPickables.RemoveNetPickable(p.Reader.GetUShort());
+						break;
+                    }
 				case PackageFlag.AddPickableReply:
 					{
 						ushort Id = p.Reader.GetUShort();
