@@ -17,7 +17,6 @@ namespace Game.NetWork
 	{
 		Dictionary<string, Subsystem> dictionary = new Dictionary<string, Subsystem>();
 
-		ProjectData projectData;
 		public static SubsystemPlayers subsystemPlayers;
 		public static SubsystemTerrain subsystemTerrain;
 		public static SubsystemPlantBlockBehavior subsystemPlantBlockBehavior;
@@ -56,7 +55,6 @@ namespace Game.NetWork
 			{
 				gameScreen = ScreensManager.FindScreen<GameScreen>("Game");
 				dictionary.Clear();
-				this.projectData = projectData;
 				m_gameDatabase = gameDatabase;
 				m_projectTemplate = projectData.ValuesDictionary.DatabaseObject;
 				foreach (ValuesDictionary item in from x in projectData.ValuesDictionary.Values
@@ -376,7 +374,7 @@ namespace Game.NetWork
 						});
 						break;
                     }
-				case PackageFlag.RequestHandleDragDrop:
+				case PackageFlag.InventoryDragDropRequest:
 					{
 						int sid = p.Reader.GetInt();
 						int sindex = p.Reader.GetInt();
@@ -385,11 +383,11 @@ namespace Game.NetWork
 						int tindex = p.Reader.GetInt();
 						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
 						{
-							InventorySlotWidget.HandleDragDrop(inventory,sindex,dragMode,inventory1,tindex);
+							InventorySlotWidget.HandleDragDrop(inventory, sindex, dragMode, inventory1, tindex);
 						}
 						break;
 					}
-				case PackageFlag.RequestHandleMoveItem:
+				case PackageFlag.InventoryMoveItemRequest:
 					{
 						int sid = p.Reader.GetInt();
 						int sindex = p.Reader.GetInt();
@@ -484,29 +482,6 @@ namespace Game.NetWork
 						subsystemPickables.RemoveNetPickable(p.Reader.GetUShort());
 						break;
                     }
-				//case PackageFlag.AddSlotItemsReply:
-				//	{
-				//		int id = p.Reader.GetInt();
-				//		int slotIndex = p.Reader.GetInt();
-				//		int value = p.Reader.GetInt();
-				//		int count = p.Reader.GetInt();
-				//		if (ProjectNet.inventories.FindInventoryById(id, out IInventory inventory)) {
-				//			inventory.AddNetSlotItems(slotIndex, value, count);
-				//		}
-				//		break;
-				//	}
-				//case PackageFlag.RemoveSlotItemsReply:
-				//	{
-				//		int id = p.Reader.GetInt();
-				//		int slotIndex = p.Reader.GetInt();
-				//		int count = p.Reader.GetInt();
-				//		if (ProjectNet.inventories.FindInventoryById(id, out IInventory inventory))
-				//		{
-				//			inventory.RemoveNetSlotItems(slotIndex, count);
-				//		}
-
-				//		break;
-    //                }
 				case PackageFlag.ChangeBody:
                     {
 						var r = p.Reader;

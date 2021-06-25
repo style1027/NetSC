@@ -540,7 +540,7 @@ namespace Game
 		{
 			if (CommonLib.MType == CommonLib.MType_Client)
 			{
-				Package package = CommonLib.Net.MakePackage(PackageFlag.RequestHandleMoveItem, w => {
+				Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryMoveItemRequest, w => {
 					w.Put(sourceInventory.Id);
 					w.Put(sourceSlotIndex);
 					w.Put(count);
@@ -571,7 +571,7 @@ namespace Game
 		{
 			if (CommonLib.MType == CommonLib.MType_Client)
             {
-				Package package = CommonLib.Net.MakePackage(PackageFlag.RequestHandleDragDrop, w => {
+				Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryDragDropRequest, w => {
 					w.Put(sourceInventory.Id);
 					w.Put(sourceSlotIndex);
 					w.PutEnum(dragMode);
