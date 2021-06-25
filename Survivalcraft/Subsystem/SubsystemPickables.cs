@@ -72,10 +72,13 @@ namespace Game
 			int id = pick.Id;
 			if (from.ID == CommonLib.Net.Server.ID)
 			{
-				foreach (var cpick in m_pickables.Where(p => p.Id == id))
+				for (int i = m_pickables.Count - 1; i >= 0; i--)
 				{
-					Log.Debug($"pickable collusion: {id}");
-					cpick.ToRemove = true;
+					if (m_pickables[i].Id == id)
+                    {
+						Log.Debug($"pickable collusion: {id}");
+						m_pickables.RemoveAt(i);
+					}
 				}
 			}
 			else if (m_pickables.Any(p => p.Id == id))

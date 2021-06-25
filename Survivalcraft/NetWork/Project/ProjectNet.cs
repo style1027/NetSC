@@ -429,6 +429,11 @@ namespace Game.NetWork
 						subsystemPickables.VerifyPickableRemove(p.Reader.GetUShort(), p.FromClient);
 						break;
                     }
+				case PackageFlag.ChangeInventorySlotRequest:
+                    {
+						ComponentInventoryBase.RecieveSlotChange(p);
+						break;
+                    }
             }
         }
 
@@ -479,62 +484,14 @@ namespace Game.NetWork
 						subsystemPickables.RemoveNetPickable(p.Reader.GetUShort());
 						break;
                     }
-				case PackageFlag.AddPickableReply:
-					{
-						ushort Id = p.Reader.GetUShort();
-						Pickable pickable = ProjectNet.subsystemPickables.m_pickables.Find(x => x.Id == Id);
-						if (pickable == null)
-						{//不存在添加
-							pickable = new Pickable();
-							pickable.Id = Id;
-							pickable.Count = p.Reader.GetInt();
-							pickable.Value = p.Reader.GetInt();
-							pickable.Position = p.Reader.GetVector3();
-							pickable.Velocity = p.Reader.GetVector3();
-							pickable.FlyToPosition = p.Reader.GetVector3Nullable();
-							pickable.CreationTime = ProjectNet.subsystemGameInfo.TotalElapsedGameTime;
-							ProjectNet.subsystemPickables.m_pickables.Add(pickable);
-						}
-						else
-						{//存在更新数据
-							pickable.Count = p.Reader.GetInt();
-							pickable.Value = p.Reader.GetInt();
-							pickable.Position = p.Reader.GetVector3();
-							pickable.Velocity = p.Reader.GetVector3();
-							pickable.FlyToPosition = p.Reader.GetVector3Nullable();
-						}
-						break;
-					}
-				case PackageFlag.RemovePickableReply:
-					{
-						int count = p.Reader.GetInt();
-						for (int i = 0; i < count; i++)
-						{
-							ushort pid = p.Reader.GetUShort();
-							int? playerId = p.Reader.GetIntNullable();
-							Pickable pickable = ProjectNet.subsystemPickables.m_pickables.Find(x => x.Id == pid);
-							if (pickable != null)
-							{
-								if (playerId.HasValue&& ProjectNet.subsystemPlayers.FindPlayerByID(playerId.Value,out ComponentPlayer player)) {
-									player.ComponentLevel.AddExperience(pickable.Count,true);
-								}
-								ProjectNet.subsystemPickables.m_pickables.Remove(pickable);
-							}
-							else
-							{
-								Log.Error("未能找到ID =" + pid + "的Pickable");
-							}
-						}
-						break;
-					}
 				case PackageFlag.AddSlotItemsReply:
 					{
-						int id=p.Reader.GetInt();
+						int id = p.Reader.GetInt();
 						int slotIndex = p.Reader.GetInt();
 						int value = p.Reader.GetInt();
 						int count = p.Reader.GetInt();
 						if (ProjectNet.inventories.FindInventoryById(id, out IInventory inventory)) {
-							inventory.AddNetSlotItems(slotIndex,value,count);
+							inventory.AddNetSlotItems(slotIndex, value, count);
 						}
 						break;
 					}
@@ -581,7 +538,12 @@ namespace Game.NetWork
 							CommonLib.Net.SendPackage(PackageFlag.BodyEntityRequest, f => f.Put(id));
                         }
 						break;
-                    }
+					}
+				case PackageFlag.ChangeInventorySlot:
+					{
+						ComponentInventoryBase.RecieveSlotChange(p);
+						break;
+					}
 			}
         }
 

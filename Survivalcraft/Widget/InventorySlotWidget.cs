@@ -540,7 +540,7 @@ namespace Game
 		{
 			if (CommonLib.MType == CommonLib.MType_Client)
 			{
-				Package package = CommonLib.Net.MakePackage(PackageFlag.RequestHandleDragDrop, w => {
+				Package package = CommonLib.Net.MakePackage(PackageFlag.RequestHandleMoveItem, w => {
 					w.Put(sourceInventory.Id);
 					w.Put(sourceSlotIndex);
 					w.Put(count);
@@ -548,33 +548,30 @@ namespace Game
 					w.Put(targetSlotIndex);
 				});
 				CommonLib.Net.SendPackage(package);
-				return false;
 			}
-			else
+
+			int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
+			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
+			int slotCount = sourceInventory.GetSlotCount(sourceSlotIndex);
+			int slotCount2 = targetInventory.GetSlotCount(targetSlotIndex);
+			if (slotCount2 == 0 || slotValue == slotValue2)
 			{
-				int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
-				int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
-				int slotCount = sourceInventory.GetSlotCount(sourceSlotIndex);
-				int slotCount2 = targetInventory.GetSlotCount(targetSlotIndex);
-				if (slotCount2 == 0 || slotValue == slotValue2)
+				int num = MathUtils.Min(targetInventory.GetSlotCapacity(targetSlotIndex, slotValue) - slotCount2, slotCount, count);
+				if (num > 0)
 				{
-					int num = MathUtils.Min(targetInventory.GetSlotCapacity(targetSlotIndex, slotValue) - slotCount2, slotCount, count);
-					if (num > 0)
-					{
-						int count2 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num);
-						targetInventory.AddSlotItems(targetSlotIndex, slotValue, count2);
-						return true;
-					}
+					int count2 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num);
+					targetInventory.AddSlotItems(targetSlotIndex, slotValue, count2);
+					return true;
 				}
-				return false;
 			}
+			return false;
 		}
 
 		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex)
 		{
 			if (CommonLib.MType == CommonLib.MType_Client)
-			{
-				Package package= CommonLib.Net.MakePackage(PackageFlag.RequestHandleDragDrop,w=> {
+            {
+				Package package = CommonLib.Net.MakePackage(PackageFlag.RequestHandleDragDrop, w => {
 					w.Put(sourceInventory.Id);
 					w.Put(sourceSlotIndex);
 					w.PutEnum(dragMode);
@@ -582,57 +579,53 @@ namespace Game
 					w.Put(targetSlotIndex);
 				});
 				CommonLib.Net.SendPackage(package);
-				return false;
 			}
-			else
-			{
-				int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
-				int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
-				int num = sourceInventory.GetSlotCount(sourceSlotIndex);
-				int slotCount = targetInventory.GetSlotCount(targetSlotIndex);
-				int slotCapacity = targetInventory.GetSlotCapacity(targetSlotIndex, slotValue);
-				int slotProcessCapacity = targetInventory.GetSlotProcessCapacity(targetSlotIndex, slotValue);
-				if (dragMode == DragMode.SingleItem)
-				{
-					num = MathUtils.Min(num, 1);
-				}
-				bool flag = false;
-				if (slotProcessCapacity > 0)
-				{
-					int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, MathUtils.Min(num, slotProcessCapacity));
-					targetInventory.ProcessSlotItems(targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
-					if (processedValue != 0 && processedCount != 0)
-					{
-						int count = MathUtils.Min(sourceInventory.GetSlotCapacity(sourceSlotIndex, processedValue), processedCount);
-						sourceInventory.AddSlotItems(sourceSlotIndex, processedValue, count);
-					}
-					flag = true;
-				}
-				else if (!ProcessingOnly && (slotCount == 0 || slotValue == slotValue2) && slotCount < slotCapacity)
-				{
-					int num2 = MathUtils.Min(slotCapacity - slotCount, num);
-					if (num2 > 0)
-					{
-						int count2 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num2);
-						targetInventory.AddSlotItems(targetSlotIndex, slotValue, count2);
-						flag = true;
-					}
-				}
-				else if (!ProcessingOnly && targetInventory.GetSlotCapacity(targetSlotIndex, slotValue) >= num && sourceInventory.GetSlotCapacity(sourceSlotIndex, slotValue2) >= slotCount && sourceInventory.GetSlotCount(sourceSlotIndex) == num)
-				{
-					int count3 = targetInventory.RemoveSlotItems(targetSlotIndex, slotCount);
-					int count4 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num);
-					targetInventory.AddSlotItems(targetSlotIndex, slotValue, count4);
-					sourceInventory.AddSlotItems(sourceSlotIndex, slotValue2, count3);
-					flag = true;
-				}
-				if (flag)
-				{
-					AudioManager.PlaySound("Audio/UI/ItemMoved", 1f, 0f, 0f);
-				}
-				return flag;
 
+			int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
+			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
+			int num = sourceInventory.GetSlotCount(sourceSlotIndex);
+			int slotCount = targetInventory.GetSlotCount(targetSlotIndex);
+			int slotCapacity = targetInventory.GetSlotCapacity(targetSlotIndex, slotValue);
+			int slotProcessCapacity = targetInventory.GetSlotProcessCapacity(targetSlotIndex, slotValue);
+			if (dragMode == DragMode.SingleItem)
+			{
+				num = MathUtils.Min(num, 1);
 			}
+			bool flag = false;
+			if (slotProcessCapacity > 0)
+			{
+				int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, MathUtils.Min(num, slotProcessCapacity));
+				targetInventory.ProcessSlotItems(targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
+				if (processedValue != 0 && processedCount != 0)
+				{
+					int count = MathUtils.Min(sourceInventory.GetSlotCapacity(sourceSlotIndex, processedValue), processedCount);
+					sourceInventory.AddSlotItems(sourceSlotIndex, processedValue, count);
+				}
+				flag = true;
+			}
+			else if (!ProcessingOnly && (slotCount == 0 || slotValue == slotValue2) && slotCount < slotCapacity)
+			{
+				int num2 = MathUtils.Min(slotCapacity - slotCount, num);
+				if (num2 > 0)
+				{
+					int count2 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num2);
+					targetInventory.AddSlotItems(targetSlotIndex, slotValue, count2);
+					flag = true;
+				}
+			}
+			else if (!ProcessingOnly && targetInventory.GetSlotCapacity(targetSlotIndex, slotValue) >= num && sourceInventory.GetSlotCapacity(sourceSlotIndex, slotValue2) >= slotCount && sourceInventory.GetSlotCount(sourceSlotIndex) == num)
+			{
+				int count3 = targetInventory.RemoveSlotItems(targetSlotIndex, slotCount);
+				int count4 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num);
+				targetInventory.AddSlotItems(targetSlotIndex, slotValue, count4);
+				sourceInventory.AddSlotItems(sourceSlotIndex, slotValue2, count3);
+				flag = true;
+			}
+			if (flag)
+			{
+				AudioManager.PlaySound("Audio/UI/ItemMoved", 1f, 0f, 0f);
+			}
+			return flag;
 		}
 	}
 }

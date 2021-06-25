@@ -10,7 +10,7 @@ namespace Game
 
 		public bool TimeOfDayEnabled = true;
 
-		public const float DayDuration = 1200f;
+		public const float DayDuration = 120000f;
 
 		public float TimeOfDay
 		{
