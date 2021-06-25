@@ -84,7 +84,7 @@ namespace Game
 			set;
 		}
 
-		public bool ProcessingOnly
+		public static bool ProcessingOnly
 		{
 			get;
 			set;
@@ -536,8 +536,20 @@ namespace Game
 			return false;
 		}
 
-		public bool HandleMoveItem(IInventory sourceInventory, int sourceSlotIndex, IInventory targetInventory, int targetSlotIndex, int count)
+		public static bool HandleMoveItem(IInventory sourceInventory, int sourceSlotIndex, IInventory targetInventory, int targetSlotIndex, int count)
 		{
+			if (CommonLib.MType == CommonLib.MType_Client)
+			{
+				Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryMoveItemRequest, w => {
+					w.Put(sourceInventory.Id);
+					w.Put(sourceSlotIndex);
+					w.Put(count);
+					w.Put(targetInventory.Id);
+					w.Put(targetSlotIndex);
+				});
+				CommonLib.Net.SendPackage(package);
+			}
+
 			int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
 			int slotCount = sourceInventory.GetSlotCount(sourceSlotIndex);
@@ -555,8 +567,20 @@ namespace Game
 			return false;
 		}
 
-		public bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex)
+		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex)
 		{
+			if (CommonLib.MType == CommonLib.MType_Client)
+            {
+				Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryDragDropRequest, w => {
+					w.Put(sourceInventory.Id);
+					w.Put(sourceSlotIndex);
+					w.PutEnum(dragMode);
+					w.Put(targetInventory.Id);
+					w.Put(targetSlotIndex);
+				});
+				CommonLib.Net.SendPackage(package);
+			}
+
 			int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
 			int num = sourceInventory.GetSlotCount(sourceSlotIndex);

@@ -41,6 +41,8 @@ namespace Game
 
 		public List<Pickable> m_pickablesToRemove = new List<Pickable>();
 
+		public List<(ushort, double)> m_pickablesToRemoteRemove = new List<(ushort, double)>();
+
 		public PrimitivesRenderer3D m_primitivesRenderer = new PrimitivesRenderer3D();
 
 		public Random m_random = new Random();
@@ -61,33 +63,69 @@ namespace Game
 		private ushort nextId = 0;
 
 		public event Action<Pickable> PickableAdded;
+
 		public event Action<Pickable> PickableRemoved;
-		public Pickable AddNetPickable(ushort? id,int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix, double CreationTime) {
+
+		public void AddNetPickable(ref Pickable pick, Client from)
+		{
+			Log.Information($"adding pickable {pick.Id} at {pick.Position}");
+			int id = pick.Id;
+			if (from.ID == CommonLib.Net.Server.ID)
+			{
+				for (int i = m_pickables.Count - 1; i >= 0; i--)
+				{
+					if (m_pickables[i].Id == id)
+                    {
+						Log.Debug($"pickable collusion: {id}");
+						m_pickables.RemoveAt(i);
+					}
+				}
+			}
+			else if (m_pickables.Any(p => p.Id == id))
+            {
+				pick.Id = nextId;
+				nextId++;
+				int newId = pick.Id;
+				CommonLib.Net.SendPackage(PackageFlag.ChangPickableId, w =>
+				{
+					w.Put(id);
+					w.Put(newId);
+				}, from);
+            }
+			m_pickables.Add(pick);
+			PickableAdded?.Invoke(pick);
+		}
+
+		public void RemoveNetPickable(ushort id)
+        {
+			m_pickablesToRemoteRemove.RemoveAll(i => i.Item1 == id);
+			var pick = m_pickables.FirstOrDefault(p => p.Id == id);
+			if (pick != null)
+			{
+				RemoveNetPickable(pick);
+			}
+		}
+
+		public void RemoveNetPickable(Pickable pick)
+        {
+			Log.Information($"removing pickable {pick.Id}");
+			m_pickables.Remove(pick);
+			PickableRemoved?.Invoke(pick);
+		}
+
+		public Pickable CreateNetPickable(ushort? id, int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
+		{
 			Pickable pickable = new Pickable();
 			pickable.Value = value;
 			pickable.Count = count;
-			if (id.HasValue)
-			{
-				foreach (var pick in m_pickables.Where(p => p.Id == id.Value))
-                {
-					Log.Debug($"pickable collusion: {id.Value}");
-					pick.ToRemove = true;
-                }
-				pickable.Id = id.Value;
-			}
-			else
-			{
-				pickable.Id = nextId;
-				nextId++;
-            }
 			pickable.Position = position;
 			pickable.StuckMatrix = stuckMatrix;
-			pickable.CreationTime = CreationTime;
+			pickable.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			if (velocity.HasValue)
 			{
 				pickable.Velocity = velocity.Value;
 			}
-			else if (Terrain.ExtractContents(value) == 248)
+			else if (Terrain.ExtractContents(value) == 248)//如果是经验球
 			{
 				Vector2 vector = m_random.Vector2(1.5f, 2f);
 				pickable.Velocity = new Vector3(vector.X, 3f, vector.Y);
@@ -96,31 +134,44 @@ namespace Game
 			{
 				pickable.Velocity = new Vector3(m_random.Float(-0.5f, 0.5f), m_random.Float(1f, 1.2f), m_random.Float(-0.5f, 0.5f));
 			}
-			m_pickables.Add(pickable);
-			PickableAdded?.Invoke(pickable);
+
+			if (id.HasValue)
+            {
+				pickable.Id = id.Value;
+			}
+			else
+            {
+				pickable.Id = nextId;
+				nextId++;
+
+			}
 			return pickable;
 		}
 
-		public void RequestPickableRemove(ushort id, Client c)
+		public void VerifyPickableRemove(ushort id, Client c)
         {
-			var pick = m_pickables.Where(p => p.Id == id).FirstOrDefault();
-			if (pick != null)
+			var pick = m_pickables.FirstOrDefault(p => p.Id == id);
+			if (pick != null && !pick.ToRemove)
             {
 				// TODO: pickable remove
 				//var p = CommonLib.Net.MakePackage(CommonLib.PackageFlag.Pickable, CommonLib.SerializePickableAdd(pick.Id, pick.Value, pick.Count, pick.Position, pick.Velocity, pick.CreationTime));
 				//CommonLib.Net.SendPackage(p, c);
+				ProjectNet.SendAddPickable(pick, c);
             }
         }
 
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
-			if (CommonLib.WorkType != WorkType.Client) {
-				Pickable pickable = AddNetPickable(null, value, count, position, velocity, stuckMatrix, m_subsystemGameInfo.TotalElapsedGameTime);
-				// TODO: add pickable
-				//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,pickable.Position,pickable.Velocity,pickable.CreationTime),CommonLib.PackageFlag.Pickable);
-				return pickable;
+			var pick = CreateNetPickable(null, value, count, position, velocity, stuckMatrix);
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				AddNetPickable(ref pick, CommonLib.Net.Self);
+				foreach (var p in CommonLib.Net.Peers)
+				{
+					ProjectNet.SendAddPickable(pick, p);
+				}
 			}
-			return new Pickable();
+			return pick;
 		}
 
 		public void Draw(Camera camera, int drawOrder)
@@ -170,7 +221,9 @@ namespace Game
 			}
 			m_primitivesRenderer.Flush(camera.ViewProjectionMatrix);
 		}
-		public void NetUpdate(float dt) {
+		
+		public void NetUpdate(float dt)
+		{
 			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			float num = MathUtils.Pow(0.5f, dt);
 			float num2 = MathUtils.Pow(0.001f, dt);
@@ -228,6 +281,7 @@ namespace Game
 														// FIXME: 同步经验值获取
 														tmpPlayer.ComponentLevel.AddExperience(pickable.Count, playSound: true);
 														pickable.ToRemove = true;
+
 													}
 													else
 													{
@@ -243,12 +297,9 @@ namespace Game
 												}
 												else
 												{
-													if (m_subsystemTime.PeriodicGameTimeEvent(1.0f, dt))
-                                                    {
-														pickable.ToRemove = true;
-														// TODO: pickable remove
-														//CommonLib.SendOpratePackage(CommonLib.SerializeRequestPickableRemove(pickable), CommonLib.PackageFlag.RequestPickableRemove);
-                                                    }
+													pickable.ToRemove = true;
+													// TODO: pickable remove
+													//CommonLib.SendOpratePackage(CommonLib.SerializeRequestPickableRemove(pickable), CommonLib.PackageFlag.RequestPickableRemove);
 												}
 											}
 											else if (!pickable.StuckMatrix.HasValue)
@@ -323,8 +374,7 @@ namespace Game
 											}
 											else
 											{
-												if (CommonLib.WorkType != WorkType.Client)
-													pickable.ToRemove = true;
+												pickable.ToRemove = true;
 											}
 										}
 										else
@@ -412,28 +462,55 @@ namespace Game
 					}
 				}
 			}
-			foreach (Pickable item in m_pickablesToRemove)
-			{
-				m_pickables.Remove(item);
-				if (this.PickableRemoved != null)
-				{
-					this.PickableRemoved(item);
-				}
-			}
+
 			if (CommonLib.WorkType != WorkType.Client)
 			{
 				if (m_pickablesToRemove.Count > 0)
-					// TODO: pickable remove
-					//CommonLib.SendOpratePackage(CommonLib.SerializePickableRemove(m_pickablesToRemove), CommonLib.PackageFlag.PickableRemove);
-				m_pickablesToRemove.Clear();
+				{
+					foreach (var item in m_pickablesToRemove)
+					{
+						RemoveNetPickable(item);
+						CommonLib.Net.SendPackage(PackageFlag.RemovePickable, w =>
+						{
+							w.Put(item.Id);
+						});
+					}
+				}
 			}
-
+			else
+			{
+				//请求删除
+				foreach (var item in m_pickablesToRemove)
+				{
+					RemoveNetPickable(item);
+					m_pickablesToRemoteRemove.Add((item.Id, m_subsystemGameInfo.TotalElapsedGameTime));
+				}
+			}
+			m_pickablesToRemove.Clear();
 		}
+
 		public void Update(float dt)
 		{
 			NetUpdate(dt);
+			if (CommonLib.WorkType == WorkType.Client && m_pickablesToRemoteRemove.Count > 0)
+            {
+				for (int i = m_pickablesToRemoteRemove.Count - 1; i >= 0; i--)
+                {
+					var item = m_pickablesToRemoteRemove[i];
+					if (item.Item2 - m_subsystemGameInfo.TotalElapsedGameTime > 1.0)
+					{
+						m_pickablesToRemoteRemove.RemoveAt(i);
+						CommonLib.Net.SendPackage(PackageFlag.RemovePickableRequest, w =>
+						{
+							w.Put(item.Item1);
+						});
+					}
+				}
+            }
 		}
-		public void RemoveNetPickable(int Id, bool playPickupSound) {
+		
+		public void RemoveNetPickable(int Id, bool playPickupSound)
+		{
 			//Pickable pickable = m_pickablesToRemove.Where(p => p.Id == Id).FirstOrDefault();
 			//Pickable pickable2 = m_pickables.Where(p => p.Id == Id).FirstOrDefault();
 			//if (pickable != null) {

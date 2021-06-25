@@ -22,7 +22,7 @@ namespace Game.NetWork
         public readonly EventBasedNetListener listener;
         public readonly NetManager netManager;
 
-        public Client Self { get; private set; } = new Client(0, SettingsManager.UserId);
+        public Client Self { get; private set; }
         public Client Server { get; private set; }
 
         public Stage CurrentStage { get; private set; } = Stage.NotConnected;
@@ -82,6 +82,7 @@ namespace Game.NetWork
 
         private void AddClient(Client c)
         {
+            Engine.Log.Information($"add client {c.ID} - {c.GUID}");
             List<int> toRemove = new List<int>();
             foreach (var pair in clients)
             {
@@ -320,10 +321,11 @@ namespace Game.NetWork
 
             try
             {
-                clients.Clear();
-                clients.Add(0, Self);
+                Self = new Client(0, SettingsManager.UserId);
                 Self.knowsClients = true;
                 Self.state = Client.State.Connected;
+                clients.Clear();
+                clients.Add(0, Self);
 
                 //SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
                 if (netManager.Start(port))
@@ -400,9 +402,6 @@ namespace Game.NetWork
             try
             {
                 clients.Clear();
-                clients.Add(0, Self);
-                Self.knowsClients = true;
-                Self.state = Client.State.Connected;
 
                 Log.Information($"connecting to server at {ep.Address}");
                 netManager.Start();

@@ -17,7 +17,6 @@ namespace Game.NetWork
 	{
 		Dictionary<string, Subsystem> dictionary = new Dictionary<string, Subsystem>();
 
-		ProjectData projectData;
 		public static SubsystemPlayers subsystemPlayers;
 		public static SubsystemTerrain subsystemTerrain;
 		public static SubsystemPlantBlockBehavior subsystemPlantBlockBehavior;
@@ -56,7 +55,6 @@ namespace Game.NetWork
 			{
 				gameScreen = ScreensManager.FindScreen<GameScreen>("Game");
 				dictionary.Clear();
-				this.projectData = projectData;
 				m_gameDatabase = gameDatabase;
 				m_projectTemplate = projectData.ValuesDictionary.DatabaseObject;
 				foreach (ValuesDictionary item in from x in projectData.ValuesDictionary.Values
@@ -221,6 +219,35 @@ namespace Game.NetWork
 			}
 		}
 
+		public static void SendAddPickable(Pickable pick, Client to)
+        {
+			Log.Information($"send pickable {pick.Id}");
+			CommonLib.Net.SendPackage(PackageFlag.AddPickable, w =>
+			{
+				w.Put(pick.Id);
+				w.Put(pick.Value);
+				w.Put(pick.Count);
+				w.PutVector3(pick.Position);
+				w.PutVector3(pick.Velocity);
+			}, to);
+        }
+
+		public static Pickable RecieveAddPickable(Package p)
+		{
+			var r = p.Reader;
+			var pick = new Pickable
+			{
+				Id = r.GetUShort(),
+				Value = r.GetInt(),
+				Count = r.GetInt(),
+				Position = r.GetVector3(),
+				Velocity = r.GetVector3(),
+				CreationTime = subsystemGameInfo.TotalElapsedGameTime
+			};
+			Log.Information($"recieve pickable {pick.Velocity}");
+			return pick;
+		}
+
 		public static void SendEntity(Entity e, Client to)
         {
 			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
@@ -237,7 +264,7 @@ namespace Game.NetWork
 			flags |= cp.ComponentSleep.IsSleeping ? 1 : 0;
 			flags |= (cp.ComponentMiner.DigCellFace.HasValue ? 1 : 0) << 1;
 			flags |= (cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0) << 2;
-			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 16) << 4;
+			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
 			w.Put((byte)flags);
 			WriteCreature(w, cp);
 		}
@@ -246,7 +273,7 @@ namespace Game.NetWork
         {
 			var flags = r.GetByte();
 			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & (1 << 2)) != 0;
-			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 16;
+			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
 			ReadCreature(r, cp, dt);
 		}
 
@@ -347,6 +374,37 @@ namespace Game.NetWork
 						});
 						break;
                     }
+				case PackageFlag.InventoryDragDropRequest:
+					{
+						int sid = p.Reader.GetInt();
+						int sindex = p.Reader.GetInt();
+						DragMode dragMode = p.Reader.GetEnum<DragMode>();
+						int tid = p.Reader.GetInt();
+						int tindex = p.Reader.GetInt();
+						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
+						{
+							InventorySlotWidget.HandleDragDrop(inventory, sindex, dragMode, inventory1, tindex);
+						}
+						break;
+					}
+				case PackageFlag.InventoryMoveItemRequest:
+					{
+						int sid = p.Reader.GetInt();
+						int sindex = p.Reader.GetInt();
+						int count = p.Reader.GetInt();
+						int tid = p.Reader.GetInt();
+						int tindex = p.Reader.GetInt();
+						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
+						{
+							InventorySlotWidget.HandleMoveItem(inventory, sindex, inventory1, tindex, count);
+						}
+						break;
+					}
+				case PackageFlag.DragDropRequest:
+					{
+						ViewWidget.DragDropRequest(p);
+						break;
+                    }
 				case PackageFlag.BodyEntityRequest:
                     {
 						var bid = p.Reader.GetInt();
@@ -356,20 +414,31 @@ namespace Game.NetWork
 							SendEntity(b.Entity, p.FromClient);
                         }
 						break;
-                    }					
+                    }
 				case PackageFlag.PlayerInput:
                     {
 						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
 						if (cp != null) ReadPlayer(p.Reader, cp, ComponentPlayer.NetUpdateFrequency);
 						break;
                     }
+
+				case PackageFlag.RemovePickableRequest:
+                    {
+						subsystemPickables.VerifyPickableRemove(p.Reader.GetUShort(), p.FromClient);
+						break;
+                    }
+				case PackageFlag.ChangeInventorySlotRequest:
+                    {
+						ComponentInventoryBase.RecieveSlotChange(p);
+						break;
+                    }
             }
         }
 
 		private void OnClientRecievePackage(Package p)
-        {
+		{
 			switch (p.Flag)
-            {
+			{
 				// client side
 				case PackageFlag.AddPlayer:
 					{
@@ -378,7 +447,7 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.AddEntity:
-                    {
+					{
 						var e = CommonLib.DeserializeEntity(p.Reader.GetString());
                         var frame = e.FindComponent<ComponentFrame>();
                         if (frame != null)
@@ -389,17 +458,28 @@ namespace Game.NetWork
                         AddEntity(e);
 						Log.Information($"total entities: {Entities.Count}");
 						break;
-                    }
+					}
 				case PackageFlag.ChunkReply:
-                    {
+					{
 						var pos = p.Reader.GetPoint2();
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
 						if (chunk != null && chunk.State < TerrainChunkState.InvalidLight)
-                        {
+						{
 							p.Reader.GetTerrainChunk(chunk);
 							chunk.IsLoaded = true;
 							chunk.ModificationCounter = 1;
-                        }
+						}
+						break;
+					}
+				case PackageFlag.AddPickable:
+                    {
+						Pickable pick = RecieveAddPickable(p);
+						subsystemPickables.AddNetPickable(ref pick, p.FromClient);
+						break;
+                    }
+				case PackageFlag.RemovePickable:
+                    {
+						subsystemPickables.RemoveNetPickable(p.Reader.GetUShort());
 						break;
                     }
 				case PackageFlag.ChangeBody:
@@ -433,7 +513,12 @@ namespace Game.NetWork
 							CommonLib.Net.SendPackage(PackageFlag.BodyEntityRequest, f => f.Put(id));
                         }
 						break;
-                    }
+					}
+				case PackageFlag.ChangeInventorySlot:
+					{
+						ComponentInventoryBase.RecieveSlotChange(p);
+						break;
+					}
 			}
         }
 
