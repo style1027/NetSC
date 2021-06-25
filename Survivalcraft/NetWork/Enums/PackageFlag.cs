@@ -46,6 +46,7 @@ namespace Game.NetWork
         ChangeBody,
         ChangeEditable,
         ChangeCell,
+        ChangeCellMulti,
         ChangeInventorySlot
     }
 }

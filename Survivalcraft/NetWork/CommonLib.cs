@@ -58,13 +58,10 @@ namespace Game.NetWork
                 case PackageFlag.PlayerInput:
                 case PackageFlag.ChunkRequest:
                     return DeliveryMethod.Unreliable;
-                case PackageFlag.ChangeCell:
-                    return DeliveryMethod.Sequenced;
                 case PackageFlag.ChunkReply:
                 case PackageFlag.RemovePickableRequest:
                 case PackageFlag.ChangeCellRequest:
                 case PackageFlag.ChangeEditableRequest:
-                case PackageFlag.ChangeInventoryRequest:
                     return DeliveryMethod.ReliableUnordered;
                 case PackageFlag.AddPickable:
                 case PackageFlag.RemovePickable:
