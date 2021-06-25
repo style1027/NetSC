@@ -43,7 +43,6 @@ namespace Game.NetWork
         AddPickable,
         ChangPickableId,
         RemovePickable,
-        ChangeInventory,
         ChangeBody,
         ChangeEditable,
         ChangeCell,
