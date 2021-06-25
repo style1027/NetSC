@@ -8,7 +8,7 @@
         public CanvasWidget canvasWidget = new CanvasWidget();
         public MyTipDialog(string text,string cancel) {
             Children.Add(canvasWidget);
-            StackPanelWidget stackPanel = new StackPanelWidget() { HorizontalAlignment=WidgetAlignment.Center,VerticalAlignment=WidgetAlignment.Center,Direction=LayoutDirection.Vertical};
+            var stackPanel = new StackPanelWidget() { HorizontalAlignment=WidgetAlignment.Center,VerticalAlignment=WidgetAlignment.Center,Direction=LayoutDirection.Vertical};
             bevelledButtonWidget.Text = cancel;
             labelWidget.Text = text;
             stackPanel.Children.Add(labelWidget);

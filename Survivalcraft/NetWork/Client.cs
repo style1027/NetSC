@@ -31,30 +31,18 @@ namespace Game.NetWork
             GUID = guid;
         }
 
-        public override bool Equals(object obj)
-        {
-            return obj is Client c && c.GUID == this.GUID;
-        }
+		public override bool Equals(object obj) => obj is Client c && c.GUID == GUID;
 
-        public override int GetHashCode()
-        {
-            return GUID.GetHashCode();
-        }
+		public override int GetHashCode() => GUID.GetHashCode();
 
-        public static bool operator ==(Client a, Client b)
+		public static bool operator ==(Client a, Client b)
         {
             return a is object && b is object && a.GUID == b.GUID || a is null && b is null;
         }
 
-        public static bool operator !=(Client a, Client b)
-        {
-            return !(a == b);
-        }
+		public static bool operator !=(Client a, Client b) => !(a == b);
 
-        public override string ToString()
-        {
-            return $"Client : {{ID : {ID}, GUID : {GUID}}}";
-        }
-    }
+		public override string ToString() => $"Client : {{ID : {ID}, GUID : {GUID}}}";
+	}
 }
 
