@@ -54,9 +54,12 @@ namespace Game
 
 		public int SlotsCount => m_slots.Count;
 
-		public void DropAllItems(Vector3 position) { 
-		
+		public byte Generation;
+
+		public void DropAllItems(Vector3 position)
+		{ 
 		}
+
 		public int VisibleSlotsCount
 		{
 			get
@@ -117,6 +120,8 @@ namespace Game
 					m_slots[j] = value2.GetValue<int>("Contents");
 				}
 			}
+
+			Generation = valuesDictionary.GetValue("Generation", (byte)0);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -136,6 +141,8 @@ namespace Game
 					valuesDictionary3.SetValue("Contents", m_slots[i]);
 				}
 			}
+
+			valuesDictionary.SetValue("Generation", Generation);
 		}
 		public int GetSlotValue(int slotIndex)
 		{
@@ -202,23 +209,59 @@ namespace Game
 
 		public void AddSlotItems(int slotIndex, int value, int count)
 		{
-			if (CommonLib.MType != CommonLib.MType_Client)
-			{
-				Package package = CommonLib.Net.MakePackage(PackageFlag.AddSlotItemsReply, w => {
-					w.Put(Id);
-					w.Put(slotIndex);
-					w.Put(value);
-					w.Put(count);
-				});
-				CommonLib.Net.SendPackage(package);
-				AddNetSlotItems(slotIndex, value, count);
-			}
+			//if (CommonLib.MType != CommonLib.MType_Client)
+			//{
+				//Package package = CommonLib.Net.MakePackage(PackageFlag.AddSlotItemsReply, w => {
+				//	w.Put(Id);
+				//	w.Put(slotIndex);
+				//	w.Put(value);
+				//	w.Put(count);
+				//});
+				//CommonLib.Net.SendPackage(package);
+			//}
+			AddNetSlotItems(slotIndex, value, count);
 		}
+
+		public void WriteSlotState(LiteNetLib.Utils.NetDataWriter w, int index)
+		{
+			w.Put(Id);
+			w.Put(index);
+			w.Put(m_slots[index]);
+			w.Put(Generation);
+		}
+
+		private void OnSlotChanged(int index)
+		{
+			Generation++;
+			var package = CommonLib.Net.MakePackage(CommonLib.MType == CommonLib.MType_Client ?
+				PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot,
+				w => WriteSlotState(w, index));
+			CommonLib.Net.SendPackage(package);
+		}
+
+		public bool NetChangeSlot(int index, LiteNetLib.Utils.NetDataReader r, bool force)
+		{
+			int value = r.GetInt();
+			byte generation = r.GetByte();
+			Log.Information($"slot net changed: {Id}, {index}");
+			if (force || generation == (byte)((Generation + 1) & 255))
+			{
+				m_slots[index] = value;
+				Generation = generation;
+				return true;
+			}
+			return false;
+		}
+
 		public void AddNetSlotItems(int slotIndex, int value, int count)
 		{
 			if (slotIndex >= 0 && slotIndex < OpenSlotsCount)
 			{
-				m_slots[slotIndex] = value;
+				if (m_slots[slotIndex] != value)
+                {
+					m_slots[slotIndex] = value;
+					OnSlotChanged(slotIndex);
+				}
 			}
 		}
 
@@ -281,17 +324,16 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			if (CommonLib.MType != CommonLib.MType_Client)
-			{
-				Package package = CommonLib.Net.MakePackage(PackageFlag.RemoveSlotItemsReply, w => {
-					w.Put(Id);
-					w.Put(slotIndex);
-					w.Put(count);
-				});
-				CommonLib.Net.SendPackage(package);
-				return RemoveNetSlotItems(slotIndex, count);
-			}
-			return 0;
+			//if (CommonLib.MType != CommonLib.MType_Client)
+			//{
+			//	Package package = CommonLib.Net.MakePackage(PackageFlag.RemoveSlotItemsReply, w => {
+			//		w.Put(Id);
+			//		w.Put(slotIndex);
+			//		w.Put(count);
+			//	});
+			//	CommonLib.Net.SendPackage(package);
+			//}
+			return RemoveNetSlotItems(slotIndex, count);
 		}
 		public int RemoveNetSlotItems(int slotIndex, int count)
 		{
@@ -300,12 +342,20 @@ namespace Game
 				int num = Terrain.ExtractContents(m_slots[slotIndex]);
 				if (BlocksManager.Blocks[num].IsNonDuplicable)
 				{
-					m_slots[slotIndex] = 0;
+					if (m_slots[slotIndex] != 0)
+                    {
+						m_slots[slotIndex] = 0;
+						OnSlotChanged(slotIndex);
+					}
 					return 1;
 				}
 				if (count >= 9999)
 				{
-					m_slots[slotIndex] = 0;
+					if (m_slots[slotIndex] != 0)
+					{
+						m_slots[slotIndex] = 0;
+						OnSlotChanged(slotIndex);
+					}
 					return 1;
 				}
 			}

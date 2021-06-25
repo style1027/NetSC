@@ -484,29 +484,29 @@ namespace Game.NetWork
 						subsystemPickables.RemoveNetPickable(p.Reader.GetUShort());
 						break;
                     }
-				case PackageFlag.AddSlotItemsReply:
-					{
-						int id = p.Reader.GetInt();
-						int slotIndex = p.Reader.GetInt();
-						int value = p.Reader.GetInt();
-						int count = p.Reader.GetInt();
-						if (ProjectNet.inventories.FindInventoryById(id, out IInventory inventory)) {
-							inventory.AddNetSlotItems(slotIndex, value, count);
-						}
-						break;
-					}
-				case PackageFlag.RemoveSlotItemsReply:
-					{
-						int id = p.Reader.GetInt();
-						int slotIndex = p.Reader.GetInt();
-						int count = p.Reader.GetInt();
-						if (ProjectNet.inventories.FindInventoryById(id, out IInventory inventory))
-						{
-							inventory.RemoveNetSlotItems(slotIndex, count);
-						}
+				//case PackageFlag.AddSlotItemsReply:
+				//	{
+				//		int id = p.Reader.GetInt();
+				//		int slotIndex = p.Reader.GetInt();
+				//		int value = p.Reader.GetInt();
+				//		int count = p.Reader.GetInt();
+				//		if (ProjectNet.inventories.FindInventoryById(id, out IInventory inventory)) {
+				//			inventory.AddNetSlotItems(slotIndex, value, count);
+				//		}
+				//		break;
+				//	}
+				//case PackageFlag.RemoveSlotItemsReply:
+				//	{
+				//		int id = p.Reader.GetInt();
+				//		int slotIndex = p.Reader.GetInt();
+				//		int count = p.Reader.GetInt();
+				//		if (ProjectNet.inventories.FindInventoryById(id, out IInventory inventory))
+				//		{
+				//			inventory.RemoveNetSlotItems(slotIndex, count);
+				//		}
 
-						break;
-                    }
+				//		break;
+    //                }
 				case PackageFlag.ChangeBody:
                     {
 						var r = p.Reader;

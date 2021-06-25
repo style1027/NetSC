@@ -1,6 +1,7 @@
 using Engine;
 using Game.NetWork;
 using GameEntitySystem;
+using LiteNetLib.Utils;
 using System.Collections.Generic;
 using System.Linq;
 using TemplatesDatabase;
@@ -194,6 +195,7 @@ namespace Game
 		public void DropAllItems(Vector3 position)
 		{
 		}
+
 		public void AddNetSlotItems(int slotIndex, int value, int count)
 		{
 		}
@@ -212,6 +214,15 @@ namespace Game
         }
 
         public void DropNetAllItems(Vector3 position)
+        {
+        }
+
+        public bool NetChangeSlot(int index, NetDataReader r, bool force)
+        {
+			return false;
+        }
+
+        public void WriteSlotState(NetDataWriter w, int index)
         {
         }
     }

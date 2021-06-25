@@ -245,7 +245,7 @@ namespace Game
 			}
 		}
 
-		private void WriteSlotState(LiteNetLib.Utils.NetDataWriter w, int index)
+		public void WriteSlotState(LiteNetLib.Utils.NetDataWriter w, int index)
 		{
 			var slot = m_slots[index];
 			w.Put(Id);
@@ -255,24 +255,11 @@ namespace Game
 			w.Put(Generation);
 		}
 
-		private void OnSlotChanged(int index)
+		public bool NetChangeSlot(int index, LiteNetLib.Utils.NetDataReader r, bool force)
 		{
-			Log.Information($"slot changed: {Id}, {index}, {m_slots[index].Value}, {m_slots[index].Count}");
-			Generation++;
-			if (CommonLib.MType == CommonLib.MType_Client)
-			{
-				var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlotRequest, w => WriteSlotState(w, index));
-				CommonLib.Net.SendPackage(package);
-            }
-			else
-			{
-				var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot, w => WriteSlotState(w, index));
-				CommonLib.Net.SendPackageToAll(package);
-            }
-        }
-
-		private bool NetChangeSlot(int index, int value, int count, byte generation, bool force)
-		{
+			int value = r.GetInt();
+			int count = r.GetInt();
+			byte generation = r.GetByte();
 			Log.Information($"slot net changed: {Id}, {index}, {m_slots[index].Value}, {m_slots[index].Count}");
 			if (force || generation == (byte)((Generation + 1) & 255))
             {
@@ -283,7 +270,17 @@ namespace Game
 				return true;
 			}
 			return false;
-        }
+		}
+
+		private void OnSlotChanged(int index)
+		{
+			Log.Information($"slot changed: {Id}, {index}, {m_slots[index].Value}, {m_slots[index].Count}");
+			Generation++;
+			var package = CommonLib.Net.MakePackage(CommonLib.MType == CommonLib.MType_Client ?
+				PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot,
+				w => WriteSlotState(w, index));
+			CommonLib.Net.SendPackage(package);
+		}
 
 		public static void RecieveSlotChange(Package p)
         {
@@ -291,33 +288,27 @@ namespace Game
 			int id = r.GetInt();
 			if (GameManager.Project.FindSubsystem<SubsystemInventories>().FindInventoryById(id, out IInventory inv))
             {
-				var comInv = inv as ComponentInventoryBase;
-				if (comInv != null)
+				if (inv is ComponentFurnitureInventory) return;
+				int slotIndex = r.GetInt();
+				if (p.FromClient.ID == CommonLib.Net.Server.ID)
                 {
-					int slotIndex = r.GetInt();
-					int value = r.GetInt();
-					int count = r.GetInt();
-					byte generation = r.GetByte();
-					if (p.FromClient.ID == CommonLib.Net.Server.ID)
+					inv.NetChangeSlot(slotIndex, r, true);
+                }
+				else if (CommonLib.MType == CommonLib.MType_Server && p.Flag == PackageFlag.ChangeInventorySlotRequest)
+                {
+					var flag = inv.NetChangeSlot(slotIndex, r, false);
+					var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot, w => inv.WriteSlotState(w, slotIndex));
+					if (flag)
                     {
-						comInv.NetChangeSlot(slotIndex, value, count, generation, true);
+						foreach (var c in CommonLib.Net.Peers)
+                        {
+							if (c.ID == p.FromClientID || c.state == Client.State.Playing) continue;
+							CommonLib.Net.SendPackage(reply, c);
+                        }
                     }
-					else if (CommonLib.MType == CommonLib.MType_Server && p.Flag == PackageFlag.ChangeInventorySlotRequest)
+					else
                     {
-						var flag = comInv.NetChangeSlot(slotIndex, value, count, generation, false);
-						var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot, w => comInv.WriteSlotState(w, slotIndex));
-						if (flag)
-                        {
-							foreach (var c in CommonLib.Net.Peers)
-                            {
-								if (c.ID == p.FromClientID || c.state == Client.State.Playing) continue;
-								CommonLib.Net.SendPackage(reply, c);
-                            }
-                        }
-						else
-                        {
-							CommonLib.Net.SendPackage(reply, p.FromClient);
-                        }
+						CommonLib.Net.SendPackage(reply, p.FromClient);
                     }
                 }
             }
