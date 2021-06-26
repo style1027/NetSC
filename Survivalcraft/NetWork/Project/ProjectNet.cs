@@ -432,7 +432,19 @@ namespace Game.NetWork
 						ComponentInventoryBase.RecieveSlotChange(p);
 						break;
                     }
-            }
+				case PackageFlag.BeginDig:
+                    {
+						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
+						if (cp != null) cp.ComponentMiner.RecieveBeginDig(p);
+						break;
+					}
+				case PackageFlag.EndDig:
+					{
+						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
+						if (cp != null) cp.ComponentMiner.RecieveEndDig(p);
+						break;
+					}
+			}
         }
 
 		private void OnClientRecievePackage(Package p)
@@ -474,7 +486,10 @@ namespace Game.NetWork
 				case PackageFlag.AddPickable:
                     {
 						Pickable pick = RecieveAddPickable(p);
-						subsystemPickables.AddNetPickable(ref pick, p.FromClient);
+						AsyncDispatcher.Dispatch(() =>
+						{
+							subsystemPickables.AddNetPickable(ref pick, p.FromClient);
+						});
 						break;
                     }
 				case PackageFlag.RemovePickable:

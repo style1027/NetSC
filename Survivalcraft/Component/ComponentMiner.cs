@@ -119,10 +119,13 @@ namespace Game
 				return m_digProgress;
 			}
 		}
+
 		public float NetDigProgress
 		{
 			get;set;
 		}
+
+		private bool waitingDigResult;
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 		public static Func<TerrainRaycastResult, bool> Dig1;
@@ -136,11 +139,6 @@ namespace Game
 
 		public void Poke(bool forceRestart)
 		{
-			if (Poke1 != null)
-			{
-				Poke1.Invoke(forceRestart);
-				return;
-			}
 			if (forceRestart)
 			{
 				PokingPhase = 0.0001f;
@@ -185,12 +183,56 @@ namespace Game
 				}
 			}
 		}
+
+		private void SendBeginDig()
+        {
+			Log.Information($"send begin dig {DigCellFace}");
+			CommonLib.Net.SendPackage(PackageFlag.BeginDig, w => w.PutCellFace(DigCellFace.Value), CommonLib.Net.Server);
+        }
+
+		public void RecieveBeginDig(Package p)
+		{
+			m_digStartTime = m_subsystemTime.GameTime;
+			DigCellFace = p.Reader.GetCellFace();
+        }
+
+		private void SendEndDig(TerrainRaycastResult result)
+		{
+			if (!waitingDigResult)
+			{
+				waitingDigResult = true;
+				Log.Information($"send end dig {DigCellFace}");
+				CommonLib.Net.SendPackage(PackageFlag.EndDig, w => w.PutTerrainRayCast(result), CommonLib.Net.Server);
+			}
+        }
+
+		public void RecieveEndDig(Package p)
+		{
+			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
+			DigCellFace = null;
+			if (flag)
+			{
+				Poke(forceRestart: true);
+			}
+
+			var r = p.Reader;
+			var raycastResult = r.GetTerrainRayCast();
+			var cellFace = raycastResult.CellFace;
+			var cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+			Block block = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)];
+			Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(ActiveBlockValue)];
+			BlockPlacementData digValue = block.GetDigValue(m_subsystemTerrain, this, cellValue, ActiveBlockValue, raycastResult);
+			m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, noDrop: false, noParticleSystem: false);
+			m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
+			DamageActiveTool(1);
+			if (ComponentCreature.PlayerStats != null)
+			{
+				ComponentCreature.PlayerStats.BlocksDug++;
+			}
+		}
+
 		public bool Dig(TerrainRaycastResult raycastResult)
 		{
-			if (Dig1 != null)
-			{
-				return Dig1(raycastResult);
-			}
 			bool result = false;
 			m_lastDigFrameIndex = Time.FrameIndex;
 			CellFace cellFace = raycastResult.CellFace;
@@ -204,7 +246,12 @@ namespace Game
 			{
 				m_digStartTime = m_subsystemTime.GameTime;
 				DigCellFace = cellFace;
-			}
+                if (CommonLib.WorkType == WorkType.Client)
+                {
+                    waitingDigResult = false;
+                    SendBeginDig();
+                }
+            }
 			float num3 = CalculateDigTime(cellValue, num2);
 			m_digProgress = ((num3 > 0f) ? MathUtils.Saturate((float)(m_subsystemTime.GameTime - m_digStartTime) / num3) : 1f);
 			if (!CanUseTool(activeBlockValue))
@@ -216,16 +263,25 @@ namespace Game
 				}
 			}
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
-			if (flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f))
+			if (flag && CommonLib.WorkType != WorkType.Client || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f))
 			{
 				if (m_digProgress >= 1f)
 				{
 					if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(raycastResult.CellFace.Point), ComponentPlayer.PlayerData.PlayerGUID)) return false;
-					DigCellFace = null;
+
+                    if (CommonLib.WorkType == WorkType.Client)
+                    {
+                        m_digProgress = 0f;
+                        SendEndDig(raycastResult);
+                        return false;
+                    }
+
+                    DigCellFace = null;
 					if (flag)
 					{
 						Poke(forceRestart: true);
 					}
+
 					BlockPlacementData digValue = block.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
 					m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, noDrop: false, noParticleSystem: false);
 					m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
@@ -261,6 +317,7 @@ namespace Game
 			}
 			return false;
 		}
+
 		public bool Place(TerrainRaycastResult raycastResult, int value)
 		{
 			if (Place2 != null) return Place2(raycastResult, value);
@@ -449,7 +506,9 @@ namespace Game
 			}
 			Poke(forceRestart: false);
 		}
-		public bool NetAim(Ray3 aim, AimState state) {
+		
+		public bool NetAim(Ray3 aim, AimState state)
+		{
 			int num = Terrain.ExtractContents(ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 			if (block.IsAimable)
@@ -472,6 +531,7 @@ namespace Game
 			return false;
 
 		}
+
 		public bool Aim(Ray3 aim, AimState state)
 		{
 			// TODO: aim
@@ -726,6 +786,7 @@ namespace Game
 			}
 			AttackPower = valuesDictionary.GetValue<float>("AttackPower");
 		}
+
 		public static bool IsBlockPlacingAllowed(ComponentBody componentBody)
 		{
 			if (componentBody.StandingOnBody != null || componentBody.StandingOnValue.HasValue)

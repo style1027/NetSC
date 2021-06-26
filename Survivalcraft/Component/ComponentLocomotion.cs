@@ -323,6 +323,17 @@ namespace Game
 				}
 			}
 
+#if !NOGUI
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				var player = Entity.FindComponent<ComponentPlayer>();
+				if (player != null && !player.PlayerData.IsMainPlayer)
+				{
+					netLookAngles.Update(dt);
+				}
+			}
+#endif
+
 			SlipSpeed = null;
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
 			{
