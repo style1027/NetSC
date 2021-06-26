@@ -568,31 +568,6 @@ namespace Game.NetWork
 			}
 		}
 
-		public static void UpdateLogic()
-		{
-			//if (CommonLib.NetWorkClient != null && CommonLib.NetWorkClient.IsConnected)
-			//{//客户端处理服务器发过来的包
-			//	while (CommonLib.NetWorkClient.NextPackage(out Package p))
-			//	{
-			//		if (CommonLib.MType == 2)
-			//		{
-			//			DealServerPackage(p);
-			//		}
-			//		else
-			//		{
-			//			CommonLib.NetWorkClient.DisconnectServer();
-			//		}
-			//	}
-			//}
-			//else if (CommonLib.NetWorkServer.isServer)
-			//{//服务端处理客户端发过来的包
-			//	while (CommonLib.NetWorkServer.NextPackage(out Package p, out Client con))
-			//	{
-			//		DealClientPackage(p, con);
-			//	}
-			//}
-		}
-
 //		public static void DealServerPackage(Package p)
 //		{
 
