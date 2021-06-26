@@ -91,11 +91,6 @@ namespace Game
 			get;
 			set;
 		}
-		public CellFace? NetDigCellFace
-		{
-			get;
-			set;
-		}
 		public float DigTime
 		{
 			get
@@ -118,11 +113,6 @@ namespace Game
 				}
 				return m_digProgress;
 			}
-		}
-
-		public float NetDigProgress
-		{
-			get;set;
 		}
 
 		private bool waitingDigResult;

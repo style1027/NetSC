@@ -87,11 +87,7 @@ namespace Game
 
 		public void Draw(Camera camera, int drawOrder)
 		{
-			if (CommonLib.WorkType != WorkType.Local)
-			{
-				if (!m_componentMiner.DigCellFace.HasValue && m_componentMiner.DigProgress <= 0f && (m_componentMiner.NetDigProgress <= 0f || m_componentMiner.NetDigProgress >= 1f)) return;
-			}
-			else if (!m_componentMiner.DigCellFace.HasValue || !(m_componentMiner.DigProgress > 0f) || !(m_componentMiner.DigTime > 0.2f))
+			if (!m_componentMiner.DigCellFace.HasValue || !(m_componentMiner.DigProgress > 0f) || !(m_componentMiner.DigTime > 0.2f))
 			{
 				return;
 			}
@@ -100,10 +96,6 @@ namespace Game
 			if ((progress = m_componentMiner.DigProgress) > 0f)
 			{
 				point = m_componentMiner.DigCellFace.Value.Point;
-			}
-			else if ((progress = m_componentMiner.NetDigProgress) > 0f && m_componentMiner.NetDigCellFace != null)
-			{
-				point = m_componentMiner.NetDigCellFace.Value.Point;
 			}
 			else return;
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);

@@ -162,10 +162,7 @@ namespace Game.NetWork
 									ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer).FirstOrDefault();
 									if (playerData != null && !playerData.IsMainPlayer)
 									{
-										// TODO: PlayerQuit
 										subsystemPlayers.MakePlayerOffline(playerData);
-										//Package package = new Package(CommonLib.PackageFlag.PlayerQuit, null, c);
-										//CommonLib.Net.SendPackageToAll(package, false);
 									}
 
 									sentChunks.Remove(c);
@@ -271,6 +268,10 @@ namespace Game.NetWork
 			var flags = r.GetByte();
 			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & (1 << 2)) != 0;
 			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
+			if (cp.ComponentMiner.DigCellFace.HasValue && (flags & (1 << 1)) == 0)
+            {
+				cp.ComponentMiner.DigCellFace = null;
+            }
 			ReadCreature(r, cp, dt);
 		}
 
