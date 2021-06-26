@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -8,8 +9,8 @@ namespace Game
 {
     public static class AsyncDispatcher
     {
-        private static List<ITask> actions = new List<ITask>();
-        private static List<ITask> toRemove = new List<ITask>();
+        private static ConcurrentQueue<ITask> actions = new ConcurrentQueue<ITask>();
+        private static List<ITask> toAdd = new List<ITask>();
 
         public interface ITask
         {
@@ -106,27 +107,31 @@ namespace Game
         public static void Update()
         {
             if (ScreensManager.CurrentScreen == null) return;
-            foreach (var tsk in actions)
+
+            while (actions.TryDequeue(out ITask tsk))
             {
                 try
                 {
-                    if (tsk.Update())
+                    if (!tsk.Update())
                     {
-                        toRemove.Add(tsk);
+                        toAdd.Add(tsk);
                     }
                 }
                 catch
                 {
-                    toRemove.Add(tsk);
                 }
             }
-            actions.RemoveAll(e => toRemove.Contains(e));
-            toRemove.Clear();
+
+            foreach (var tsk in toAdd)
+            {
+                Dispatch(tsk);
+            }
+            toAdd.Clear();
         }
 
         public static void Dispatch(Action action)
         {
-            actions.Add(new SimpleTask(action));
+            Dispatch(new SimpleTask(action));
         }
 
         public static void Dispatch(Func<IEnumerator<bool>> func)
@@ -146,7 +151,7 @@ namespace Game
 
         public static void Dispatch(ITask task)
         {
-            actions.Add(task);
+            actions.Enqueue(task);
         }
     }
 }
