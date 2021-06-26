@@ -158,7 +158,6 @@ namespace Game.NetWork
 								}
 							case Client.State.NotConnected:
                                 {
-									Log.Information($"removing player {c.GUID}");
 									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
 									ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer).FirstOrDefault();
 									if (playerData != null && !playerData.IsMainPlayer)
@@ -221,7 +220,6 @@ namespace Game.NetWork
 
 		public static void SendAddPickable(Pickable pick, Client to)
         {
-			Log.Information($"send pickable {pick.Id}");
 			CommonLib.Net.SendPackage(PackageFlag.AddPickable, w =>
 			{
 				w.Put(pick.Id);
@@ -244,7 +242,6 @@ namespace Game.NetWork
 				Velocity = r.GetVector3(),
 				CreationTime = subsystemGameInfo.TotalElapsedGameTime
 			};
-			Log.Information($"recieve pickable {pick.Velocity}");
 			return pick;
 		}
 
@@ -471,10 +468,10 @@ namespace Game.NetWork
                         if (frame != null)
                         {
                             if (subsystemBodies.FindBodyByCreatureID(frame.CreatureID) != null) return;
-							Log.Information($"recieved {e.ValuesDictionary.DatabaseObject.Name} entity at: {frame.Position}");
+							Log.Debug($"recieved {e.ValuesDictionary.DatabaseObject.Name} entity at: {frame.Position}");
 						}
                         AddEntity(e);
-						Log.Information($"total entities: {Entities.Count}");
+						Log.Debug($"total entities: {Entities.Count}");
 						break;
 					}
 				case PackageFlag.ChunkReply:
