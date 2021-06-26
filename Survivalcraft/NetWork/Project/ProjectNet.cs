@@ -1180,7 +1180,7 @@ namespace Game.NetWork
 				if (projectData.EntityDataList != null)
 				{
 					List<Entity> entities = LoadEntities(projectData.EntityDataList);
-					this.AddEntities(entities);
+					AddEntities(entities);
 				}
 			}
         }
