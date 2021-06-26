@@ -238,7 +238,7 @@ namespace Game
 				}
 				else
 				{
-					Log.Information($"spawning new entity for player: {PlayerGUID}");
+					Log.Debug($"spawning new entity for player: {PlayerGUID}");
 					m_stateMachine.TransitionTo("PrepareSpawn");
 				}
 			}, null);
@@ -361,7 +361,6 @@ namespace Game
 			{
 				HideSpawnDialog();
 
-				Log.Information($"player {PlayerGUID} is playing with creatureId {CreatureID}");
 				if (CommonLib.MType == CommonLib.MType_Client && IsMainPlayer)
                 {
 					CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));

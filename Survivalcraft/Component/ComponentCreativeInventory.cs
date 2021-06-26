@@ -234,7 +234,6 @@ namespace Game
 		{
 			int value = r.GetInt();
 			byte generation = r.GetByte();
-			Log.Information($"slot net changed: {Id}, {index}");
 			if (force || generation == (byte)((Generation + 1) & 255))
 			{
 				m_slots[index] = value;

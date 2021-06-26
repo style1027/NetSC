@@ -68,7 +68,6 @@ namespace Game
 
 		public void AddNetPickable(ref Pickable pick, Client from)
 		{
-			Log.Information($"adding pickable {pick.Id} at {pick.Position}");
 			int id = pick.Id;
 			if (from == null || from.ID == CommonLib.Net.Server.ID)
 			{
@@ -108,7 +107,6 @@ namespace Game
 
 		public void RemoveNetPickable(Pickable pick)
         {
-			Log.Information($"removing pickable {pick.Id}");
 			m_pickables.Remove(pick);
 			PickableRemoved?.Invoke(pick);
 		}

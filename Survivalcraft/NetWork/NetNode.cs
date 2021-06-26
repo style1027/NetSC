@@ -82,7 +82,6 @@ namespace Game.NetWork
 
         private void AddClient(Client c)
         {
-            Engine.Log.Information($"add client {c.ID} - {c.GUID}");
             List<int> toRemove = new List<int>();
             foreach (var pair in clients)
             {
@@ -174,7 +173,6 @@ namespace Game.NetWork
                 }
                 if (Self == null) throw new Exception("cannot find self in client infos");
                 CurrentStage = Stage.Connected;
-                Log.Information($"recived client infos: id={Self.ID}");
             }
             catch (Exception e)
             {

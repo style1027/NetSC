@@ -260,7 +260,6 @@ namespace Game
 			int value = r.GetInt();
 			int count = r.GetInt();
 			byte generation = r.GetByte();
-			Log.Information($"slot net changed: {Id}, {index}, {m_slots[index].Value}, {m_slots[index].Count}");
 			if (force || generation == (byte)((Generation + 1) & 255))
             {
 				var slot = m_slots[index];
@@ -274,7 +273,6 @@ namespace Game
 
 		public static void OnSlotChanged(IInventory inv, int index)
 		{
-			Log.Information($"slot changed: {inv.Id}, {index}, {inv.GetSlotValue(index)}, {inv.GetSlotCount(index)}");
 			inv.Generation++;
 			var package = CommonLib.Net.MakePackage(CommonLib.MType == CommonLib.MType_Client ?
 				PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot,
