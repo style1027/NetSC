@@ -264,7 +264,6 @@ namespace Game
 			{
 				if (m_mode == Mode.Initial)
                 {
-					m_playerData.PlayerGUID = SettingsManager.UserId;
 					if (CommonLib.MType == CommonLib.MType_Client)
                     {
 						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.CreatePlayer, w => w.Put(CommonLib.SerializePlayerData(m_playerData))));

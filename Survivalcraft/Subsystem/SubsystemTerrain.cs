@@ -575,10 +575,6 @@ namespace Game
 			ProcessModifiedCells();
 		}
 
-
-
-
-
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemViews = base.Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);

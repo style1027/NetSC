@@ -70,7 +70,7 @@ namespace Game
 		{
 			Log.Information($"adding pickable {pick.Id} at {pick.Position}");
 			int id = pick.Id;
-			if (from.ID == CommonLib.Net.Server.ID)
+			if (from == null || from.ID == CommonLib.Net.Server.ID)
 			{
 				for (int i = m_pickables.Count - 1; i >= 0; i--)
 				{
@@ -163,9 +163,9 @@ namespace Game
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
 			var pick = CreateNetPickable(null, value, count, position, velocity, stuckMatrix);
+			if (CommonLib.WorkType != WorkType.Client) AddNetPickable(ref pick, null);
 			if (CommonLib.WorkType == WorkType.Server)
 			{
-				AddNetPickable(ref pick, CommonLib.Net.Self);
 				foreach (var p in CommonLib.Net.Peers)
 				{
 					ProjectNet.SendAddPickable(pick, p);
