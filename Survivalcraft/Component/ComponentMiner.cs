@@ -91,11 +91,6 @@ namespace Game
 			get;
 			set;
 		}
-		public CellFace? NetDigCellFace
-		{
-			get;
-			set;
-		}
 		public float DigTime
 		{
 			get
@@ -118,11 +113,6 @@ namespace Game
 				}
 				return m_digProgress;
 			}
-		}
-
-		public float NetDigProgress
-		{
-			get;set;
 		}
 
 		private bool waitingDigResult;
@@ -186,7 +176,6 @@ namespace Game
 
 		private void SendBeginDig()
         {
-			Log.Information($"send begin dig {DigCellFace}");
 			CommonLib.Net.SendPackage(PackageFlag.BeginDig, w => w.PutCellFace(DigCellFace.Value), CommonLib.Net.Server);
         }
 
@@ -201,7 +190,6 @@ namespace Game
 			if (!waitingDigResult)
 			{
 				waitingDigResult = true;
-				Log.Information($"send end dig {DigCellFace}");
 				CommonLib.Net.SendPackage(PackageFlag.EndDig, w => w.PutTerrainRayCast(result), CommonLib.Net.Server);
 			}
         }

@@ -68,7 +68,6 @@ namespace Game
 
 		public static void DragDropRequest(Package p)
         {
-			Log.Information("drag drop request");
 			if (GameManager.Project != null)
             {
 				var r = p.Reader;

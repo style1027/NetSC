@@ -19,30 +19,47 @@ namespace Game.NetWork
         public NetDataReader Reader { get; private set; }
         public NetDataWriter Writer { get; private set; }
 
-        public int PackageSize { get { return Writer == null ? (Reader == null ? 0 : Reader.RawDataSize) : Writer.Data.Length; } }
-
-        private Package(PackageFlag flag, Client fromClient)
-        {
-            Flag = flag;
-            FromClient = fromClient;
-        }
+		public int PackageSize => Writer == null ? (Reader == null ? 0 : Reader.RawDataSize) : Writer.Data.Length;
 
         //解包的构造
-        public static Package MakePackage(Client sender, NetDataReader reader)
+        public Package(Client sender, NetDataReader reader)
         {
-            var flag = (PackageFlag)reader.GetByte();
-            var p = new Package(flag, sender);
-            p.Reader = reader;
-            return p;
+            Flag = (PackageFlag)reader.GetByte();
+            FromClient = sender;
+            Reader = reader;
         }
 
         //创建包的构造
-        public static Package MakePackage(Client sender, PackageFlag flag)
+        public Package(Client sender, PackageFlag flag)
         {
-            var p = new Package(flag, sender);
-            p.Writer = new NetDataWriter();
-            p.Writer.Put((byte)flag);
-            return p;
+            Flag = flag;
+            FromClient = sender;
+            Writer = new NetDataWriter();
+            Writer.Put((byte)flag);
         }
+        /*public RenderTarget2D ReadRenderTarget2D()
+        {
+            using (MemoryStream stream = new MemoryStream(ReadBytes())) {
+                Image image = Image.Load(stream,ImageFileFormat.Bmp);
+                RenderTarget2D texture2D = (RenderTarget2D)Texture2D.Load(image);
+                return texture2D;
+            }
+        }
+
+        public void WriteColor(Color color)
+        {
+            WriteByte(color.R);
+            WriteByte(color.G);
+            WriteByte(color.B);
+            WriteByte(color.A);
+        }
+        public Color ReadColor()
+        {
+            return new Color(ReadByte(),ReadByte(), ReadByte(), ReadByte());
+        }*/
+
+
+
+
     }
 }

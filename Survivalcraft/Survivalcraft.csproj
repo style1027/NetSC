@@ -391,11 +391,8 @@
     <Compile Include="NetWork\NetData.cs" />
     <Compile Include="NetWork\NetNode.cs" />
     <Compile Include="NetWork\NetUserManager.cs" />
-    <Compile Include="NetWork\NetWorkClient.cs" />
-    <Compile Include="NetWork\NetWorkServer.cs" />
     <Compile Include="NetWork\Package.cs" />
     <Compile Include="NetWork\Enums\PackageFlag.cs" />
-    <Compile Include="NetWork\PackageSerializeManager.cs" />
     <Compile Include="NetWork\Project\ProjectNet.cs" />
     <Compile Include="NetWork\Serialization\SerializationManager.cs" />
     <Compile Include="NetWork\Subsystems\SubsystemInventories.cs" />
