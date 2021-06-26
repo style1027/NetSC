@@ -19,33 +19,29 @@ namespace Game.NetWork
         public NetDataReader Reader { get; private set; }
         public NetDataWriter Writer { get; private set; }
 
-        public int PackageSize { get { return Writer == null ? (Reader == null ? 0 : Reader.RawDataSize) : Writer.Data.Length; } }
+		public int PackageSize => Writer == null ? (Reader == null ? 0 : Reader.RawDataSize) : Writer.Data.Length;
 
-        private Package(PackageFlag flag, Client fromClient)
+		protected Package(PackageFlag flag, Client fromClient)
         {
             Flag = flag;
             FromClient = fromClient;
         }
 
         //解包的构造
-        public static Package MakePackage(Client sender, NetDataReader reader)
+        public Package(Client sender, NetDataReader reader)
         {
-			var p = new Package((PackageFlag)reader.GetByte(), sender)
-			{
-				Reader = reader
-			};
-			return p;
+            Flag = (PackageFlag)reader.GetByte();
+            FromClient = sender;
+            Reader = reader;
         }
 
         //创建包的构造
-        public static Package MakePackage(Client sender, PackageFlag flag)
+        public Package(Client sender, PackageFlag flag)
         {
-			var p = new Package(flag, sender)
-			{
-				Writer = new NetDataWriter()
-			};
-			p.Writer.Put((byte)flag);
-            return p;
+            Flag = flag;
+            FromClient = sender;
+            Writer = new NetDataWriter();
+            Writer.Put((byte)flag);
         }
         /*public RenderTarget2D ReadRenderTarget2D()
         {

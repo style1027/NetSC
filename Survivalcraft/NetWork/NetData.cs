@@ -53,31 +53,19 @@ namespace Game.NetWork
             ClearTarget();
         }
 
-        public void SetToTarget()
-        {
-            setter(target);
-        }
+		public void SetToTarget() => setter(target);
 
-        public void ClearTarget()
-        {
-            target = getter();
-        }
+		public void ClearTarget() => target = getter();
 
-        public void LerpToTarget(float percent)
+		public void LerpToTarget(float percent)
         {
             setter(lerp(getter(), target, percent));
         }
 
-        public override int GetHashCode()
-        {
-            return target.GetHashCode();
-        }
+		public override int GetHashCode() => target.GetHashCode();
 
-        public override bool Equals(object obj)
-        {
-            return target.Equals(obj);
-        }
-    }
+		public override bool Equals(object obj) => target.Equals(obj);
+	}
 
     public class NetVector2 : NetData<Vector2>
     {
