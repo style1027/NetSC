@@ -513,9 +513,9 @@ namespace Game.NetWork
 
 							if (c != null)
                             {
-								if (c is ComponentPlayer)
+								if (c is ComponentPlayer player)
                                 {
-									ReadPlayer(r, (ComponentPlayer)c, dt);
+									ReadPlayer(r, player, dt);
                                 }
 								else
                                 {

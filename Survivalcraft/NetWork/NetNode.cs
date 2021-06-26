@@ -84,7 +84,7 @@ namespace Game.NetWork
 
         private void AddClient(Client c)
         {
-            List<int> toRemove = new List<int>();
+            var toRemove = new List<int>();
             foreach (var pair in clients)
             {
                 if (pair.Value.GUID == c.GUID)
@@ -321,10 +321,12 @@ namespace Game.NetWork
 
             try
             {
-                Self = new Client(0, SettingsManager.UserId);
-                Self.knowsClients = true;
-                Self.state = Client.State.Connected;
-                clients.Clear();
+				Self = new Client(0, SettingsManager.UserId)
+				{
+					knowsClients = true,
+					state = Client.State.Connected
+				};
+				clients.Clear();
                 clients.Add(0, Self);
 
                 //SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新

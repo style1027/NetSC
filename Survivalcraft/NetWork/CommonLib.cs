@@ -18,9 +18,9 @@ namespace Game.NetWork
 {
     public static class CommonLib
     {
-        public const int MType_Local = 0;
-        public const int MType_Server = 1;
-        public const int MType_Client = 2;
+        public const int MType_Local = 0,
+                         MType_Server = 1,
+                         MType_Client = 2;
 
         public const int DISCONNECT_TIMEOUT = 3000;
 
@@ -34,8 +34,8 @@ namespace Game.NetWork
             get
             {
                 if (Net.IsServer) return WorkType.Server;
-                else if (Net.CurrentStage == NetNode.Stage.Connected) return WorkType.Client;
-                else return WorkType.Local;
+                if (Net.CurrentStage == NetNode.Stage.Connected) return WorkType.Client;
+                return WorkType.Local;
             }
         }
 
@@ -44,8 +44,8 @@ namespace Game.NetWork
             get
             {
                 if (Net.IsServer) return 1;
-                else if (Net.CurrentStage == NetNode.Stage.Connected) return 2;
-                else return 0;
+                if (Net.CurrentStage == NetNode.Stage.Connected) return 2;
+                return 0;
             }
         }
 
@@ -71,7 +71,7 @@ namespace Game.NetWork
 
         public static void ReplyServerInfo(IPEndPoint ep, Package p)
         {
-            if (p.Flag == PackageFlag.ServerInfoRequest && CommonLib.WorkType == WorkType.Server && GameManager.Project != null)
+            if (p.Flag == PackageFlag.ServerInfoRequest && WorkType == WorkType.Server && GameManager.Project != null)
             {
                 Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlag.ServerInfoReply, w =>
                 {
@@ -97,7 +97,7 @@ namespace Game.NetWork
 
         public static bool Resolve(string ip, out IPEndPoint ep)
         {
-            if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
+            if (Uri.TryCreate("http://" + ip, UriKind.Absolute, out Uri uri))
             {
                 int port = uri.IsDefaultPort ? 8080 : uri.Port;
                 if (IPAddress.TryParse(ip, out IPAddress addr))
@@ -116,17 +116,11 @@ namespace Game.NetWork
             return false;
         }
 
-        public static BinaryWriter GetWriter()
-        {
-            return new BinaryWriter(new MemoryStream());
-        }
+		public static BinaryWriter GetWriter() => new BinaryWriter(new MemoryStream());
 
-        public static BinaryReader GetReader(byte[] data)
-        {
-            return new BinaryReader(new MemoryStream(data));
-        }
+		public static BinaryReader GetReader(byte[] data) => new BinaryReader(new MemoryStream(data));
 
-        public static byte[] Serialize(Action<BinaryWriter> f)
+		public static byte[] Serialize(Action<BinaryWriter> f)
         {
             var stream = new MemoryStream();
             var writer = new BinaryWriter(stream);
@@ -136,14 +130,13 @@ namespace Game.NetWork
 
         public static void Deseralize(Action<BinaryReader> f, byte[] data)
         {
-            var stream = new MemoryStream(data);
-            var reader = new BinaryReader(stream);
+			var reader = new BinaryReader(new MemoryStream(data));
             f.Invoke(reader);
         }
 
         public static string GetNowProject(Project project)
         {
-            XElement xElement = new XElement("Project");
+            var xElement = new XElement("Project");
             project.Save().Save(xElement);
             return xElement.ToString();
         }
@@ -163,9 +156,9 @@ namespace Game.NetWork
 
         public static byte[] Compress(byte[] datas)
         {
-            using (MemoryStream outStream = new MemoryStream())
+            using (var outStream = new MemoryStream())
             {
-                using (GZipStream zipStream = new GZipStream(outStream, CompressionLevel.Optimal, true))
+                using (var zipStream = new GZipStream(outStream, CompressionLevel.Optimal, true))
                 {
                     zipStream.Write(datas, 0, datas.Length);
                     zipStream.Close(); //很重要，必须关闭，否则无法正确解压
@@ -182,11 +175,11 @@ namespace Game.NetWork
         public static byte[] Decompress(byte[] inputBytes)
         {
 
-            using (MemoryStream inputStream = new MemoryStream(inputBytes))
+            using (var inputStream = new MemoryStream(inputBytes))
             {
-                using (MemoryStream outStream = new MemoryStream())
+                using (var outStream = new MemoryStream())
                 {
-                    using (GZipStream zipStream = new GZipStream(inputStream, CompressionMode.Decompress))
+                    using (var zipStream = new GZipStream(inputStream, CompressionMode.Decompress))
                     {
                         zipStream.CopyTo(outStream);
                         zipStream.Close();
@@ -221,7 +214,7 @@ namespace Game.NetWork
         public static PlayerData DeseralizePlayerData(string str)
         {
             var vd = ReadVDict(str);
-            PlayerData pd = new PlayerData(GameManager.Project);
+            var pd = new PlayerData(GameManager.Project);
             pd.Load(vd);
             return pd;
         }
@@ -262,8 +255,7 @@ namespace Game.NetWork
 
         public static void ReadTerrainChunk(BinaryReader binaryReader, TerrainChunk terrainChunk)
         {
-            var s = StreamDecompress(binaryReader.BaseStream);
-            var r = new BinaryReader(s);
+			var r = new BinaryReader(StreamDecompress(binaryReader.BaseStream));
             for (int i = 0; i < 65535; i++)
             {
                 terrainChunk.SetCellValueFast(i, r.ReadInt32());
@@ -274,17 +266,14 @@ namespace Game.NetWork
             }
         }
 
-        /// <summary>
-        /// 获取时间戳，单位0.1ms
-        /// </summary>
-        /// <returns></returns>
-        public static long GetMicroSeconds()
-        {
-            return DateTime.Now.Ticks / 10000;
-        }
+		/// <summary>
+		/// 获取时间戳，单位0.1ms
+		/// </summary>
+		/// <returns></returns>
+		public static long GetMicroSeconds() => DateTime.Now.Ticks / 10000;
 
 #if CHUNK_TIMER
-        static System.Diagnostics.Stopwatch chunkStopwatch = new System.Diagnostics.Stopwatch();
+		static System.Diagnostics.Stopwatch chunkStopwatch = new System.Diagnostics.Stopwatch();
 #endif
 
         //public static void DeSerializeTerrainChunk(byte[] data, Client client = null)
@@ -313,8 +302,8 @@ namespace Game.NetWork
 
         public static byte[] SerializeString(string msg)
         {
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            var memoryStream = new MemoryStream();
+            var binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write((byte)98);
             binaryWriter.Write((byte)76);
             binaryWriter.Write((byte)54);
@@ -324,12 +313,11 @@ namespace Game.NetWork
         }
         public static string DeSerializeString(byte[] data)
         {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
+			var binaryReader = new BinaryReader(new MemoryStream(data));
             try
             {
                 if (binaryReader.ReadByte() == 98 && binaryReader.ReadByte() == 76 && binaryReader.ReadByte() == 54 && binaryReader.ReadByte() == 32) return binaryReader.ReadString();
-                else return "";
+                return "";
             }
             catch
             {
@@ -353,8 +341,8 @@ namespace Game.NetWork
 
         public static byte[] SerializeServerInfo()
         {
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            var memoryStream = new MemoryStream();
+            var binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write(ProjectNet.Server_Version);
             binaryWriter.Write((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
             binaryWriter.Write((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
@@ -363,8 +351,8 @@ namespace Game.NetWork
 
         public static void DeSerializeServerInfo(byte[] data, NetPlayScreen.Connect connect)
         {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            var memoryStream = new MemoryStream(data);
+            var binaryReader = new BinaryReader(memoryStream);
             connect.version = binaryReader.ReadString();
             connect.playerCount = binaryReader.ReadByte();
             connect.gameMode = (GameMode)binaryReader.ReadByte();
@@ -385,8 +373,8 @@ namespace Game.NetWork
 
         public static byte[] SerializeSetPlayerData(string nickname, string CharacterSkinName, PlayerClass playerClass)
         {
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            var memoryStream = new MemoryStream();
+            var binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write(nickname);
             binaryWriter.Write(CharacterSkinName);
             binaryWriter.Write((byte)playerClass);
@@ -394,18 +382,19 @@ namespace Game.NetWork
         }
 
         public static void DeSerializeSetPlayerData(byte[] data, string PlayerGuid)
-        {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
-            string nickname = binaryReader.ReadString();
-            string CharacterSkinName = binaryReader.ReadString();
-            PlayerClass playerClass = (PlayerClass)binaryReader.ReadByte();
-            PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p => p.PlayerGUID == PlayerGuid).FirstOrDefault();
-            if (playerData != null)
-            {
-                playerData.Name = nickname;
-                playerData.CharacterSkinName = CharacterSkinName;
-            }
-        }
-    }
+		{
+			var memoryStream = new MemoryStream(data);
+			var binaryReader = new BinaryReader(memoryStream);
+			string nickname = binaryReader.ReadString();
+			string CharacterSkinName = binaryReader.ReadString();
+			var playerClass = (PlayerClass)binaryReader.ReadByte();
+			PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p => p.PlayerGUID == PlayerGuid).FirstOrDefault();
+			if (playerData == null)
+			{
+				return;
+			}
+			playerData.Name = nickname;
+			playerData.CharacterSkinName = CharacterSkinName;
+		}
+	}
 }
