@@ -44,5 +44,29 @@ namespace Game.NetWork
             p.Writer.Put((byte)flag);
             return p;
         }
+        public RenderTarget2D ReadRenderTarget2D()
+        {
+            using (MemoryStream stream = new MemoryStream(ReadBytes())) {
+                Image image = Image.Load(stream,ImageFileFormat.Bmp);
+                RenderTarget2D texture2D = (RenderTarget2D)Texture2D.Load(image);
+                return texture2D;
+            }
+        }
+
+        public void WriteColor(Color color)
+        {
+            WriteByte(color.R);
+            WriteByte(color.G);
+            WriteByte(color.B);
+            WriteByte(color.A);
+        }
+        public Color ReadColor()
+        {
+            return new Color(ReadByte(),ReadByte(), ReadByte(), ReadByte());
+        }
+
+
+
+
     }
 }

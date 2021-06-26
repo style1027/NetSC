@@ -96,29 +96,26 @@ namespace Game.NetWork
 
 //        #endregion
 
-//        #region PlayerData相关
-//        public static byte[] SetPlayerData(string nickname, string CharacterSkinName, PlayerClass playerClass,Package package)
-//        {
-//            package.WriteString(nickname);
-//            package.WriteString(CharacterSkinName);
-//            package.WriteEnum(playerClass);
-//        }
-
-//        public static void DePlayerData(Package package)
-//        {
-//            string nickname = package.ReadString();
-//            string CharacterSkinName = package.ReadString();
-//            PlayerClass playerClass = package.GetEnum<PlayerClass>();
-//            PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p => p.PlayerGUID == PlayerGuid).FirstOrDefault();
-//            if (playerData != null)
-//            {
-//                playerData.Name = nickname;
-//                playerData.CharacterSkinName = CharacterSkinName;
-//            }
-//        }
-
-
-//        #endregion
+        #region PlayerData相关
+        public static void SetPlayerData(string nickname, string CharacterSkinName, PlayerClass playerClass,Package package)
+        {
+            package.WriteString(nickname);
+            package.WriteString(CharacterSkinName);
+            package.WriteEnum(playerClass);
+        }
+        public static void DePlayerData(Package package)
+        {
+            string nickname = package.ReadString();
+            string CharacterSkinName = package.ReadString();
+            PlayerClass playerClass = package.GetEnum<PlayerClass>();
+            PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p => p.PlayerGUID == PlayerGuid).FirstOrDefault();
+            if (playerData != null)
+            {
+                playerData.Name = nickname;
+                playerData.CharacterSkinName = CharacterSkinName;
+            }
+        }
+        #endregion
 
 //        #region 发送和处理TerrainChunk逻辑
 
