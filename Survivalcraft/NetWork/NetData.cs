@@ -25,15 +25,9 @@ namespace Game.NetWork
         protected Func<T> getter;
         protected Action<T> setter;
 
-        public T Value
-        {
-            get
-            {
-                return getter();
-            }
-        }
+		public T Value => getter();
 
-        public double SetValue(T target)
+		public double SetValue(T target)
         {
             this.target = target;
             var lt = lastUpdateTime;
