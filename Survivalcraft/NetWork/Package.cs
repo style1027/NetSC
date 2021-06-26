@@ -30,21 +30,24 @@ namespace Game.NetWork
         //解包的构造
         public static Package MakePackage(Client sender, NetDataReader reader)
         {
-            var flag = (PackageFlag)reader.GetByte();
-            var p = new Package(flag, sender);
-            p.Reader = reader;
-            return p;
+			var p = new Package((PackageFlag)reader.GetByte(), sender)
+			{
+				Reader = reader
+			};
+			return p;
         }
 
         //创建包的构造
         public static Package MakePackage(Client sender, PackageFlag flag)
         {
-            var p = new Package(flag, sender);
-            p.Writer = new NetDataWriter();
-            p.Writer.Put((byte)flag);
+			var p = new Package(flag, sender)
+			{
+				Writer = new NetDataWriter()
+			};
+			p.Writer.Put((byte)flag);
             return p;
         }
-        public RenderTarget2D ReadRenderTarget2D()
+        /*public RenderTarget2D ReadRenderTarget2D()
         {
             using (MemoryStream stream = new MemoryStream(ReadBytes())) {
                 Image image = Image.Load(stream,ImageFileFormat.Bmp);
@@ -63,7 +66,7 @@ namespace Game.NetWork
         public Color ReadColor()
         {
             return new Color(ReadByte(),ReadByte(), ReadByte(), ReadByte());
-        }
+        }*/
 
 
 
