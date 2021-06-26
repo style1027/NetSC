@@ -21,12 +21,6 @@ namespace Game.NetWork
 
 		public int PackageSize => Writer == null ? (Reader == null ? 0 : Reader.RawDataSize) : Writer.Data.Length;
 
-		protected Package(PackageFlag flag, Client fromClient)
-        {
-            Flag = flag;
-            FromClient = fromClient;
-        }
-
         //解包的构造
         public Package(Client sender, NetDataReader reader)
         {
