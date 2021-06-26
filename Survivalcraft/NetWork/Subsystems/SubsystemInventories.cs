@@ -12,16 +12,16 @@ namespace Game
     public class SubsystemInventories : Subsystem
     {
         private int nextInventoryId;
-        private HashSet<IInventory> inventories = new HashSet<IInventory>();
+        private Dictionary<int, IInventory> inventories = new Dictionary<int, IInventory>();
 
         public int ProduceInventoryId()
         {
             return nextInventoryId++;
         }
 
-        public bool FindInventoryById(int id,out IInventory inventory)
+        public bool FindInventoryById(int id, out IInventory inventory)
         {
-            inventory = inventories.FirstOrDefault(i => i.Id == id);
+            inventory = inventories.ContainsKey(id) ? inventories[id] : null;
             return inventory != null;
         }
 
@@ -42,7 +42,7 @@ namespace Game
             base.OnEntityAdded(entity);
             foreach (IInventory i in entity.FindComponents<IInventory>())
             {
-                inventories.Add(i);
+                inventories[i.Id] = i;
             }
         }
 
@@ -51,8 +51,10 @@ namespace Game
             base.OnEntityRemoved(entity);
             foreach (IInventory i in entity.FindComponents<IInventory>())
             {
-                inventories.Remove(i);
+                inventories.Remove(i.Id);
             }
         }
+
+
     }
 }

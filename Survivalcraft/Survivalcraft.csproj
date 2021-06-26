@@ -399,7 +399,6 @@
     <Compile Include="NetWork\Serialization\SerializationManager.cs" />
     <Compile Include="NetWork\Subsystems\SubsystemInventories.cs" />
     <Compile Include="NetWork\TerrainSerializerNet.cs" />
-    <Compile Include="NetWork\Enums\WorkStatus.cs" />
     <Compile Include="NetWork\Enums\WorkType.cs" />
     <Compile Include="Screen\BestiaryDescriptionScreen.cs" />
     <Compile Include="Screen\BestiaryScreen.cs" />

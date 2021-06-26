@@ -17,6 +17,17 @@ namespace Game.NetWork
             w.Put(Convert.ToByte(t));
         }
 
+        public static void PutIntNullable(this NetDataWriter w, int? num) {
+            w.Put(num.HasValue);
+            if(num.HasValue)w.Put(num.Value);
+        }
+        public static int? GetIntNullable(this NetDataReader r)
+        {
+            if (r.GetBool()) return r.GetInt();
+            return null;
+        }
+
+
         public static void PutSmallFloat(this NetDataWriter w, float f)
         {
             w.Put((short)(f * 32768f));

@@ -19,12 +19,15 @@ namespace Game.NetWork
         Interact,
         Throw,
         RemovePickableRequest,
-        ChangeInventoryRequest,
+        ChangeInventorySlotRequest,
         ChangeEditableRequest,
         ChangeCellRequest,
         Sleep,
         CreatePlayer,
         PlayerMsg,
+        DragDropRequest,
+        InventoryDragDropRequest,
+        InventoryMoveItemRequest,
         ClientState,
 
         // server
@@ -38,10 +41,12 @@ namespace Game.NetWork
         AddEntity,
         RemoveEntity,
         AddPickable,
+        ChangPickableId,
         RemovePickable,
-        ChangeInventory,
         ChangeBody,
         ChangeEditable,
-        ChangeCell
+        ChangeCell,
+        ChangeCellMulti,
+        ChangeInventorySlot
     }
 }

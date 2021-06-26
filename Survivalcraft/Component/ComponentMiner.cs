@@ -150,6 +150,7 @@ namespace Game
 				PokingPhase = MathUtils.Max(0.0001f, PokingPhase);
 			}
 		}
+
 		public void NetDig(TerrainRaycastResult raycastResult, float DigProgress)
 		{
 			m_digProgress = DigProgress;
