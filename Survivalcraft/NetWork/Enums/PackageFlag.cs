@@ -22,6 +22,7 @@ namespace Game.NetWork
         ChangeEditableRequest,
         BeginDig,
         EndDig,
+        Place,
         Sleep,
         CreatePlayer,
         PlayerMsg,

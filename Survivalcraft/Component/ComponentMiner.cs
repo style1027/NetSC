@@ -302,6 +302,39 @@ namespace Game
 			return result;
 		}
 
+		private void SendPlace(TerrainRaycastResult raycastResult)
+        {
+			CommonLib.Net.SendPackage(PackageFlag.Place, w => w.PutTerrainRayCast(raycastResult));
+        }
+
+		public void RecievePlace(Package p)
+        {
+			var raycastResult = p.Reader.GetTerrainRayCast();
+			var value = ActiveBlockValue;
+			var content = Terrain.ExtractContents(value);
+			Block block = BlocksManager.Blocks[content];
+			if (block.IsPlaceable)
+			{
+				BlockPlacementData placementData = block.GetPlacementValue(m_subsystemTerrain, this, value, raycastResult);
+				Point3 point = CellFace.FaceToPoint3(placementData.CellFace.Face);
+				int num2 = placementData.CellFace.X + point.X;
+				int num3 = placementData.CellFace.Y + point.Y;
+				int num4 = placementData.CellFace.Z + point.Z;
+				SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value));
+				for (int i = 0; i < blockBehaviors.Length; i++)
+				{
+					blockBehaviors[i].OnItemPlaced(num2, num3, num4, ref placementData, value);
+				}
+				m_subsystemTerrain.DestroyCell(0, num2, num3, num4, placementData.Value, noDrop: false, noParticleSystem: false);
+				m_subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(placementData.CellFace.X, placementData.CellFace.Y, placementData.CellFace.Z), 5f, autoDelay: false);
+				Poke(forceRestart: false);
+				if (ComponentCreature.PlayerStats != null)
+				{
+					ComponentCreature.PlayerStats.BlocksPlaced++;
+				}
+			}
+		}
+
 		public bool Place(TerrainRaycastResult raycastResult)
 		{
 			if (Place1 != null) return Place1(raycastResult);
@@ -320,8 +353,6 @@ namespace Game
 
 		public bool Place(TerrainRaycastResult raycastResult, int value)
 		{
-			if (Place2 != null) return Place2(raycastResult, value);
-
 			int num = Terrain.ExtractContents(value);
 			if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(raycastResult.CellFace.Point), ComponentPlayer.PlayerData.PlayerGUID)) return false;
 			if (BlocksManager.Blocks[num].IsPlaceable)
@@ -358,8 +389,13 @@ namespace Game
 						if (!flag)
 						{
 							//发送放置方块包
-							// TODO: place
-							//CommonLib.SendOpratePackage(CommonLib.SerializePlace(placementData, value), CommonLib.PackageFlag.Place);
+							if (CommonLib.WorkType == WorkType.Client)
+                            {
+								Poke(false);
+								SendPlace(raycastResult);
+								return false;
+                            }
+
 							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value));
 							for (int i = 0; i < blockBehaviors.Length; i++)
 							{
@@ -761,6 +797,7 @@ namespace Game
             if (DigCellFace.HasValue && Time.FrameIndex - m_lastDigFrameIndex > 1 && ComponentPlayer.PlayerData.IsMainPlayer)
             {
                 DigCellFace = null;
+				waitingDigResult = false;
             }
         }
 

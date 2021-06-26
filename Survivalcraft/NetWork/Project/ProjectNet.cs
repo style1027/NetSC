@@ -444,6 +444,12 @@ namespace Game.NetWork
 						if (cp != null) cp.ComponentMiner.RecieveEndDig(p);
 						break;
 					}
+				case PackageFlag.Place:
+					{
+						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
+						if (cp != null) cp.ComponentMiner.RecievePlace(p);
+						break;
+					}
 			}
         }
 
