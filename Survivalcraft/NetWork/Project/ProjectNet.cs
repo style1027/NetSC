@@ -519,6 +519,16 @@ namespace Game.NetWork
 						ComponentInventoryBase.RecieveSlotChange(p);
 						break;
 					}
+				case PackageFlag.ChangeCell:
+                    {
+						subsystemTerrain.RecieveCell(p);
+						break;
+                    }
+				case PackageFlag.ChangeCellMulti:
+                    {
+						subsystemTerrain.RecieveCellMulti(p);
+						break;
+                    }
 			}
         }
 
