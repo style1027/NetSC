@@ -87,7 +87,7 @@ namespace Game
 			LoadContents(this, ContentManager.Get<XElement>("Widgets/GameWidget"));
 			bitmapButtonWidget=Children.Find<BitmapButtonWidget>("MsgButton");
 			bitmapButtonWidget.Text = "";
-			if (CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer)
+			if (CommonLib.Net.IsConnected)
 			{
 				Children.Add(messageWidget);
 			}
@@ -133,7 +133,7 @@ namespace Game
 		}
         public override void MeasureOverride(Vector2 parentAvailableSize)
         {
-			if (CommonLib.MType > 0) {
+			if (CommonLib.WorkType != WorkType.Local) {
 				IsVisible = PlayerData.IsMainPlayer;
 			}
             base.MeasureOverride(parentAvailableSize);
@@ -179,7 +179,7 @@ namespace Game
 				}
 				return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
 			}
-			if(!(CommonLib.NetWorkClient._connected || CommonLib.NetWorkServer.isServer)&& PlayerData == PlayerData.SubsystemPlayers.PlayersData[0]){
+			if (CommonLib.MType == CommonLib.MType_Local && PlayerData == PlayerData.SubsystemPlayers.PlayersData[0]){
 				WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
 				foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)
 				{
@@ -189,10 +189,7 @@ namespace Game
 					}
 				}
 				return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
-
 			}
-
-
 			WidgetInputDevice widgetInputDevice2 = WidgetInputDevice.None;
 			foreach (PlayerData playersDatum2 in PlayerData.SubsystemPlayers.PlayersData)
 			{

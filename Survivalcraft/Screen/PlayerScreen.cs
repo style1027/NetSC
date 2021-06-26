@@ -60,6 +60,8 @@ namespace Game
 			WidgetInputDevice.GamePad4
 		};
 
+		private BusyDialog m_fetchingPlayerDialog = new BusyDialog("下载玩家...", null);
+
 		public PlayerScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/PlayerScreen");
@@ -126,6 +128,7 @@ namespace Game
 				m_playButton.IsVisible = false;
 				m_addAnotherButton.IsVisible = false;
 			}
+			m_addAnotherButton.IsVisible &= CommonLib.MType == CommonLib.MType_Local;
 		}
 
 		public override void Leave()
@@ -136,6 +139,16 @@ namespace Game
 
 		public override void Update()
 		{
+			if (DialogsManager.Dialogs.Contains(m_fetchingPlayerDialog))
+            {
+				if (m_playerData.SubsystemPlayers.FindPlayerData(p => p.IsMainPlayer) != null)
+                {
+					DialogsManager.HideAllDialogs();
+					ScreensManager.SwitchScreen("Game", CommonLib.MType_Client);
+				}
+				return;
+            }
+
 			m_characterSkinsCache.GetTexture(m_playerData.CharacterSkinName);
 			m_playerModel.PlayerClass = m_playerData.PlayerClass;
 			m_playerModel.CharacterSkinName = m_playerData.CharacterSkinName;
@@ -205,36 +218,37 @@ namespace Game
 			}
 			if (m_addButton.IsClicked && VerifyName())
 			{
-				if (CommonLib.MType >0)
+				if (CommonLib.MType > 0)
 				{
 					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) =>
 					{
 						DialogsManager.HideAllDialogs();
 					}));
 				}
-				else{
+				else
+				{
 					m_playerData.SubsystemPlayers.AddPlayerData(m_playerData);
 					ScreensManager.SwitchScreen("Players", m_playerData.SubsystemPlayers);
 				}
 			}
 			if (m_deleteButton.IsClicked)
 			{
-				if (CommonLib.MType==1)
+				if (CommonLib.WorkType == WorkType.Server)
 				{
 					DialogsManager.ShowDialog(this,new MessageDialog("确定操作","你确定要踢出这个玩家吗?","确定","取消",(a)=> {
-						CommonLib.NetWorkServer.GetClientByGUID(m_playerData.PlayerGUID, out Client client);
-						if(a==MessageDialogButton.Button1)CommonLib.NetWorkServer.RemoveClient(client);
+						var client = CommonLib.Net.GetClientByGUID(m_playerData.PlayerGUID);
+						if(a == MessageDialogButton.Button1) CommonLib.Net.RemoveClient(client);
 						else DialogsManager.HideAllDialogs();
 					}));
 				}
-				else if (CommonLib.MType==2)
+				else if (CommonLib.WorkType==WorkType.Client)
 				{
 					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) => {
 						DialogsManager.HideAllDialogs();
 					}));
 				}
-				else {
-
+				else
+				{
 					DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("Usual", "warning"), LanguageControl.Get(fName, 3), LanguageControl.Get("Usual", "ok"), LanguageControl.Get("Usual", "cancel"), delegate (MessageDialogButton b)
 					{
 						if (b == MessageDialogButton.Button1)
@@ -248,8 +262,19 @@ namespace Game
 			}
 			if (m_playButton.IsClicked && VerifyName())
 			{
-				m_playerData.SubsystemPlayers.AddPlayerData(m_playerData);
-				ScreensManager.SwitchScreen("Game");
+				if (m_mode == Mode.Initial)
+                {
+					if (CommonLib.MType == CommonLib.MType_Client)
+                    {
+						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.CreatePlayer, w => w.Put(CommonLib.SerializePlayerData(m_playerData))));
+						DialogsManager.ShowDialog(this, m_fetchingPlayerDialog);
+					}
+					else
+                    {
+						m_playerData.SubsystemPlayers.AddPlayerData(m_playerData);
+						ScreensManager.SwitchScreen("Game");
+					}
+				}
 			}
 			if (m_addAnotherButton.IsClicked && VerifyName())
 			{
@@ -262,13 +287,11 @@ namespace Game
 				{
 					GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 					GameManager.DisposeProject();
+					CommonLib.Net.Stop();
 					ScreensManager.SwitchScreen("MainMenu");
 				}
 				else if (m_mode == Mode.Add || m_mode == Mode.Edit)
 				{
-					if (CommonLib.MType > 0) {
-						CommonLib.SendOpratePackage(CommonLib.SerializeSetPlayerData(m_playerData.Name,m_playerData.CharacterSkinName,m_playerData.PlayerClass),CommonLib.PackageFlag.SetPlayerData);
-					}
 					ScreensManager.SwitchScreen("Players", m_playerData.SubsystemPlayers);
 				}
 			}

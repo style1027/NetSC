@@ -84,7 +84,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.MType == 2) return;
+			if (CommonLib.WorkType == WorkType.Client) return;
 			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
 			{
 				if (m_newSpawnChunks.Count > 0)
@@ -115,7 +115,7 @@ namespace Game
 		{
 			foreach (ComponentCreature componentBody in m_creatures.Keys)
 			{
-				if (componentBody.ComponentBody.CreatetureID == id) return componentBody;
+				if (componentBody.ComponentBody.CreatureID == id) return componentBody;
 			}
 			return null;
 		}
@@ -156,13 +156,14 @@ namespace Game
 		}
 
 		public void CreateEntity(SpawnEntityData spawnEntityData,ComponentMiner componentMiner,SubsystemAudio subsystemAudio) {
-			if (CommonLib.MType < 2)
+			if (CommonLib.WorkType != WorkType.Client)
 			{
 				CreateEntityLogic(spawnEntityData,componentMiner,subsystemAudio,out ComponentFrame componentFrame);
 				int cid = 0;
 				Quaternion quaternion = default;
-				if (componentFrame != null) { quaternion = componentFrame.Rotation; cid = componentFrame.CreatetureID; }
-				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(cid,spawnEntityData,quaternion),CommonLib.PackageFlag.SpawnEntity);
+				if (componentFrame != null) { quaternion = componentFrame.Rotation; cid = componentFrame.CreatureID; }
+				// TODO: create entity
+				//CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(cid,spawnEntityData,quaternion),CommonLib.PackageFlag.SpawnEntity);
 			}
 		}
 		public void CreateEntityLogic(SpawnEntityData spawnEntityData, ComponentMiner componentMiner, SubsystemAudio subsystemAudio,out ComponentFrame componentFrame)
@@ -1077,7 +1078,8 @@ namespace Game
 				entity.FindComponent<ComponentCreature>(throwOnError: true).ConstantSpawn = constantSpawn;
 				Project.AddEntity(entity);
 				//只有服务器会执行这个
-				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, new SpawnEntityData() { TemplateName = templateName, Position = componentBody.Position, ConstantSpawn = true }, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
+				// spawn creature
+				//CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, new SpawnEntityData() { TemplateName = templateName, Position = componentBody.Position, ConstantSpawn = true }, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
 				return entity;
 			}
 			catch (Exception ex)

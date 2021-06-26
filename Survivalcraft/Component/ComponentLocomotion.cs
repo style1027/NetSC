@@ -138,6 +138,8 @@ namespace Game
 			set;
 		}
 
+		public NetVector2 netLookAngles;
+
 		public Vector2 LookAngles
 		{
 			get
@@ -312,13 +314,26 @@ namespace Game
 
 		public virtual void Update(float dt)
 		{
-			//if (CommonLib.MType == 2)
-   //         {
-			//	LookAngles = netData.Get<Vector2>(0);
-			//	LookOrder = netData.Get<Vector2>(1);
-			//	WalkOrder = netData.Get<Vector2?>(2);
-			//	TurnOrder = netData.Get<Vector2>(3);
-			//}
+			if (CommonLib.MType == CommonLib.MType_Client)
+			{
+				var player = Entity.FindComponent<ComponentPlayer>();
+				if (player == null || !player.PlayerData.IsMainPlayer)
+				{
+					netLookAngles.Update(dt);
+				}
+			}
+
+#if !NOGUI
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				var player = Entity.FindComponent<ComponentPlayer>();
+				if (player != null && !player.PlayerData.IsMainPlayer)
+				{
+					netLookAngles.Update(dt);
+				}
+			}
+#endif
+
 			SlipSpeed = null;
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
 			{
@@ -401,7 +416,7 @@ namespace Game
 				{
 					num2 += VrLookOrder.Value.X;
 				}
-				if(m_componentCreature.ComponentBody.IsPlayer||CommonLib.MType<2)m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
+				if(m_componentCreature is ComponentPlayer || CommonLib.WorkType != WorkType.Client) m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
 				LookAngles += LookSpeed * LookOrder * dt;
 				if (VrLookOrder.HasValue)
 				{
@@ -474,6 +489,8 @@ namespace Game
 				FlySpeed *= m_random.Float(0.85f, 1f);
 				SwimSpeed *= m_random.Float(0.85f, 1f);
 			}
+
+			netLookAngles = new NetVector2(() => LookAngles, (v) => LookAngles = v);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

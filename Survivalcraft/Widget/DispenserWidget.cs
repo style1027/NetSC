@@ -85,7 +85,8 @@ namespace Game
 				m_subsystemTerrain.ChangeCell(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Y, m_componentBlockEntity.Coordinates.Z, value);
 			}
 			DispenserBlock.Mode mode = DispenserBlock.GetMode(data);
-			if(flag)CommonLib.SendOpratePackage(CommonLib.SerializeDispenserModeChange(m_componentBlockEntity.Coordinates,(byte)data),CommonLib.PackageFlag.DispenserModeChange);
+			// TODO: dispenser mode change
+			//if(flag)CommonLib.SendOpratePackage(CommonLib.SerializeDispenserModeChange(m_componentBlockEntity.Coordinates,(byte)data),CommonLib.PackageFlag.DispenserModeChange);
 			m_dispenseButton.IsChecked = (mode == DispenserBlock.Mode.Dispense);
 			m_shootButton.IsChecked = (mode == DispenserBlock.Mode.Shoot);
 			m_acceptsDropsBox.IsChecked = DispenserBlock.GetAcceptsDrops(data);

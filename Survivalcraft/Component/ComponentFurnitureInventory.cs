@@ -1,6 +1,7 @@
 using Engine;
 using Game.NetWork;
 using GameEntitySystem;
+using LiteNetLib.Utils;
 using System.Collections.Generic;
 using System.Linq;
 using TemplatesDatabase;
@@ -52,6 +53,8 @@ namespace Game
 			{
 			}
 		}
+
+		public byte Generation { get; set; }
 
 		public void FillSlots()
 		{
@@ -163,7 +166,8 @@ namespace Game
 			}
 			processedValue = 0;
 			processedCount = 0;
-			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+			// TODO: process slot items
+			//CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
 		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
@@ -193,6 +197,7 @@ namespace Game
 		public void DropAllItems(Vector3 position)
 		{
 		}
+
 		public void AddNetSlotItems(int slotIndex, int value, int count)
 		{
 		}
@@ -211,6 +216,15 @@ namespace Game
         }
 
         public void DropNetAllItems(Vector3 position)
+        {
+        }
+
+        public bool NetChangeSlot(int index, NetDataReader r, bool force)
+        {
+			return false;
+        }
+
+        public void WriteSlotState(NetDataWriter w, int index)
         {
         }
     }

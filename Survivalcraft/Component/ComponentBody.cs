@@ -389,24 +389,25 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.MType == 2)
-            {
-				var player = Entity.FindComponent<ComponentPlayer>();
-				if (player == null || !player.PlayerData.IsMainPlayer)
+			if (CommonLib.WorkType == WorkType.Client)
+			{
+				if (!SubsystemPlayers.IsMainPlayer(Entity))
                 {
 					netPosition.Update(dt);
 					netRotation.Update(dt);
 				}
 			}
-			else if (CommonLib.MType == 1)
+#if !NOGUI
+			if (CommonLib.WorkType == WorkType.Server)
             {
 				var player = Entity.FindComponent<ComponentPlayer>();
 				if (player != null && !player.PlayerData.IsMainPlayer)
-				{
+                {
 					netPosition.Update(dt);
 					netRotation.Update(dt);
 				}
-			}
+            }
+#endif
 
 			CollisionVelocityChange = Vector3.Zero;
 			Velocity += m_totalImpulse;
@@ -440,7 +441,7 @@ namespace Game
 				ComponentHealth componentHealth = base.Entity.FindComponent<ComponentHealth>();
 				if (componentHealth != null)
 				{
-					if (CommonLib.MType < 2) componentHealth.Injure(1f, null, ignoreInvulnerability: true, "Crushed");
+					if (CommonLib.WorkType != WorkType.Client) componentHealth.Injure(1f, null, ignoreInvulnerability: true, "Crushed");
 				}
 				else
 				{

@@ -46,7 +46,7 @@ namespace Game
 			}
 			if (m_editButton.IsClicked)
 			{
-				if (CommonLib.MType > 0 && m_playerData.PlayerGUID!=SettingsManager.UserId)
+				if (CommonLib.WorkType != WorkType.Local && m_playerData.PlayerGUID!=SettingsManager.UserId)
 				{
 					DialogsManager.ShowDialog(this, new MessageDialog("提示", "只能对自己进行操作", "确定", "取消", (a) =>
 					{

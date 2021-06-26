@@ -11,7 +11,8 @@ namespace Game
 	public class SubsystemTerrain : Subsystem, IDrawable, IUpdateable
 	{
 
-		public class UserOwnChunk {
+		public class UserOwnChunk
+		{
 			public string owner;
 			public Point2 chunk;
 			public UserOwnChunk(string a,Point2 b) { owner = a;chunk = b; }
@@ -120,6 +121,85 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Terrain;
 
+		private (Point2, int) FindMajority(IEnumerable<Point2> list)
+        {
+			Point2 current = default;
+			int count = 0;
+			foreach (Point2 p in list)
+            {
+				if (count == 0)
+                {
+					current = p;
+					count++;
+                }
+				else if (p == current)
+                {
+					count++;
+                }
+				else
+                {
+					count--;
+                }
+            }
+			return (current, count);
+        }
+
+		// 数据包大小：13 * 方块数量 （bytes）
+		private void SendCell(Point3 b)
+        {
+			int value = Terrain.GetCellValueFast(b.X, b.Y, b.Z);
+			CommonLib.Net.SendPackage(PackageFlag.ChangeCell, w =>
+			{
+				w.Put(b.X);
+				w.Put((byte)b.Y);
+				w.Put(b.Z);
+				w.Put(value);
+			});
+        }
+
+		public void RecieveCell(Package p)
+        {
+			var r = p.Reader;
+			int x = r.GetInt();
+			int y = r.GetByte();
+			int z = r.GetInt();
+			int value = r.GetInt();
+
+			ChangeCell(x, y, z, value, false);
+		}
+
+		// 数据包大小：8 + 6 * 方块数量 （bytes）
+		// 需要所有方块在一个区块里
+		private void SendCellMulti(Point2 chunk, IEnumerable<Point3> blocks)
+        {
+			CommonLib.Net.SendPackage(PackageFlag.ChangeCellMulti, w =>
+			{
+				w.PutPoint2(chunk);
+				foreach (var b in blocks)
+                {
+					w.Put((byte)((b.X & 0xF) | ((b.Z & 0xF) << 4)));
+					w.Put((byte)b.Y);
+					w.Put(Terrain.GetCellValueFast(b.X, b.Y, b.Z));
+                }
+			});
+		}
+
+		public void RecieveCellMulti(Package p)
+        {
+			var r = p.Reader;
+			var chunk = r.GetPoint2();
+			int count = 0;
+			while (!r.EndOfData)
+            {
+				int xz = r.GetByte();
+				int y = r.GetByte();
+				int value = r.GetInt();
+
+				ChangeCell((chunk.X << 4) | (xz & 0xF), y, (chunk.Y << 4) | ((xz >> 4) & 0xF), value, false);
+				count++;
+            }
+        }
+
 		public void ProcessModifiedCells()
 		{
 			m_modifiedList.Clear();
@@ -128,20 +208,44 @@ namespace Game
 				m_modifiedList.Add(key);
 			}
 			m_modifiedCells.Clear();
-			for (int i = 0; i < m_modifiedList.Count; i++)
-			{
-				Point3 point = m_modifiedList.Array[i];
-				for (int j = 0; j < m_neighborOffsets.Length; j++)
+
+			if (CommonLib.WorkType != WorkType.Client)
+            {
+				for (int i = 0; i < m_modifiedList.Count; i++)
 				{
-					Point3 point2 = m_neighborOffsets[j];
-					int cellContents = Terrain.GetCellContents(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z);
-					SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents);
-					for (int k = 0; k < blockBehaviors.Length; k++)
+					Point3 point = m_modifiedList.Array[i];
+					for (int j = 0; j < m_neighborOffsets.Length; j++)
 					{
-						blockBehaviors[k].OnNeighborBlockChanged(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z, point.X, point.Y, point.Z);
+						Point3 point2 = m_neighborOffsets[j];
+						int cellContents = Terrain.GetCellContents(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z);
+						SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents);
+						for (int k = 0; k < blockBehaviors.Length; k++)
+						{
+							blockBehaviors[k].OnNeighborBlockChanged(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z, point.X, point.Y, point.Z);
+						}
 					}
 				}
 			}
+
+			if (CommonLib.WorkType == WorkType.Server && m_modifiedList.Count > 0)
+            {
+				(Point2 chunk, int count) = FindMajority(m_modifiedList.Select(b => Terrain.ToChunk(b.X, b.Z)));
+				if (count > 1)
+                {
+					SendCellMulti(chunk, m_modifiedList.Where(b => Terrain.ToChunk(b.X, b.Z) == chunk));
+					foreach (var b in m_modifiedList.Where(b => Terrain.ToChunk(b.X, b.Z) != chunk))
+                    {
+						SendCell(b);
+                    }
+                }
+				else
+                {
+					foreach (var b in m_modifiedList)
+                    {
+						SendCell(b);
+                    }
+                }
+            }
 		}
 
 		public TerrainRaycastResult? Raycast(Vector3 start, Vector3 end, bool useInteractionBoxes, bool skipAirBlocks, Func<int, float, bool> action)
@@ -329,7 +433,9 @@ namespace Game
 			}
 			return list;
 		}
-		public List<UserOwnChunk> GetVisibleUserOwnChunks(PlayerData playerData) {
+		
+		public List<UserOwnChunk> GetVisibleUserOwnChunks(PlayerData playerData)
+		{
 			List<UserOwnChunk> userOwnChunks = new List<UserOwnChunk>();
 			List<TerrainChunk> terrainChunks = GetVisibleChunks(playerData.GameWidget.ActiveCamera.ViewPosition, playerData.GameWidget.ActiveCamera.ViewPosition);
 			foreach (KeyValuePair<string,List<Point2>> items in UserChunks) {
@@ -340,6 +446,7 @@ namespace Game
 			}
 			return userOwnChunks;
 		}
+		
 		public static bool IsChunkAllowToModify(Vector3 vector, string fromPlayer = "")
 		{
 			Point2 point = Terrain.ToChunk(new Vector2(vector.X, vector.Z));
@@ -347,7 +454,9 @@ namespace Game
 			if (flag && owner != fromPlayer) return false;
 			return true;
 		}
-		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true) {
+
+		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true)
+		{
 			int cellValueFast = Terrain.GetCellValueFast(x, y, z);
 			value = Terrain.ReplaceLight(value, 0);
 			cellValueFast = Terrain.ReplaceLight(cellValueFast, 0);
@@ -390,7 +499,9 @@ namespace Game
 				}
 			}
 		}
-		public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem) {
+		
+		public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)
+		{
 			int cellValue = Terrain.GetCellValue(x, y, z);
 			int num = Terrain.ExtractContents(cellValue);
 			Block block = BlocksManager.Blocks[num];
@@ -425,8 +536,8 @@ namespace Game
 				}
 			}
 			ChangeCell(x, y, z, newValue);
-
 		}
+
 		public void Draw(Camera camera, int drawOrder)
 		{
 			if (TerrainRenderingEnabled)
@@ -443,7 +554,7 @@ namespace Game
 					TerrainRenderer.DrawTransparent(camera);
 				}
 			}
-			if (CommonLib.MType > 0) {
+			if (CommonLib.WorkType != WorkType.Local) {
 				PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(t => t.IsMainPlayer == true).FirstOrDefault();
 				Color color = Color.Red;
 				FlatBatch3D flatBatch3D = primitivesRenderer.FlatBatch();
@@ -464,10 +575,6 @@ namespace Game
 			ProcessModifiedCells();
 		}
 
-
-
-
-
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemViews = base.Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
@@ -481,7 +588,7 @@ namespace Game
 			Terrain = new Terrain();
 			TerrainRenderer = new TerrainRenderer(this);
 			TerrainUpdater = new TerrainUpdater(this);
-			if (CommonLib.MType < 2)
+			if (CommonLib.WorkType != WorkType.Client)
 			{
 				TerrainSerializer = new TerrainSerializer22(Terrain, SubsystemGameInfo.DirectoryName);
 			}

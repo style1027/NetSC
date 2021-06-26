@@ -1,6 +1,7 @@
 using Engine;
 using Engine.Graphics;
 using Game.NetWork;
+using System.Collections.Generic;
 using System.Xml.Linq;
 
 namespace Game
@@ -8,6 +9,7 @@ namespace Game
 	public class GameScreen : Screen
 	{
 		public double m_lastAutosaveTime;
+		public int m_initial_MType;
 
 		public GameScreen()
 		{
@@ -22,6 +24,14 @@ namespace Game
 
 		public override void Enter(object[] parameters)
 		{
+			if (parameters.Length > 0)
+            {
+				m_initial_MType = (int)parameters[0];
+            }
+			else
+            {
+				m_initial_MType = CommonLib.MType;
+            }
 			if (GameManager.Project != null)
 			{
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Unmute();
@@ -42,6 +52,12 @@ namespace Game
 
 		public override void Update()
 		{
+			if (m_initial_MType == 2 && CommonLib.MType != 2 && ScreensManager.CurrentScreen == this)
+            {
+				DialogsManager.HideAllDialogs();
+				ScreensManager.SwitchScreen("MainMenu");
+				DialogsManager.ShowDialog(null, new AlertDialog("出错了", "与服务器断开连接", "确定", null, DialogsManager.HideAllDialogs));
+            }
 			if (GameManager.Project != null)
 			{
 				double realTime = Time.RealTime;

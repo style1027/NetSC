@@ -217,7 +217,8 @@ namespace Game
 
 		public void MakeLightningStrike(Vector3 targetPosition)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeMakeLightningStrike(targetPosition),CommonLib.PackageFlag.MakeLightningStrike);
+			// TODO: lightning strike
+			//CommonLib.SendOpratePackage(CommonLib.SerializeMakeLightningStrike(targetPosition),CommonLib.PackageFlag.MakeLightningStrike);
 			NetMakeLightingStrike(targetPosition);
 		}
 		public void NetMakeLightingStrike(Vector3 targetPosition) {

@@ -49,6 +49,8 @@ namespace Game
 			}
 		}
 
+		public byte Generation { get; set; }
+
 		public static int FindAcquireSlotForItem(IInventory inventory, int value)
 		{
 			for (int i = 0; i < inventory.SlotsCount; i++)
@@ -67,16 +69,17 @@ namespace Game
 			}
 			return -1;
 		}
+
 		public static int AcquireItems(IInventory inventory, int value, int count)
 		{
 			//收集物品，服务器处理，返回数据给客户端
-			if (CommonLib.MType < 2)
+			if (CommonLib.WorkType != WorkType.Client)
 			{
-				CommonLib.SendOpratePackage(CommonLib.SerializeAcquireItems(inventory.Id,value,count),CommonLib.PackageFlag.AcquireItems);
 				return AcquireItemsLogic(inventory,value,count) ;
 			}
 			return 0;
 		}
+
 		public static int AcquireItemsLogic(IInventory inventory, int value, int count) {
 
 			while (count > 0)
@@ -127,6 +130,7 @@ namespace Game
 					slot.Count = value3.GetValue<int>("Count");
 				}
 			}
+			Generation = valuesDictionary.GetValue("Generation", (byte)0);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -145,6 +149,7 @@ namespace Game
 					valuesDictionary3.SetValue("Count", slot.Count);
 				}
 			}
+			valuesDictionary.SetValue("Generation", Generation);
 		}
 
 		public virtual int GetSlotValue(int slotIndex)
@@ -197,7 +202,6 @@ namespace Game
 			return 0;
 		}
 
-
 		public virtual void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
 		{
 			int slotCount = GetSlotCount(slotIndex);
@@ -217,8 +221,10 @@ namespace Game
 			}
 			processedValue = value;
 			processedCount = count;
-			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+			// TODO: process
+			//CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
+
 		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
 			int slotCount = GetSlotCount(slotIndex);
@@ -238,18 +244,103 @@ namespace Game
 				}
 			}
 		}
+
+		public void WriteSlotState(LiteNetLib.Utils.NetDataWriter w, int index)
+		{
+			var slot = m_slots[index];
+			w.Put(Id);
+			w.Put(index);
+			w.Put(slot.Value);
+			w.Put(slot.Count);
+			w.Put(Generation);
+		}
+
+		public bool NetChangeSlot(int index, LiteNetLib.Utils.NetDataReader r, bool force)
+		{
+			int value = r.GetInt();
+			int count = r.GetInt();
+			byte generation = r.GetByte();
+			if (force || generation == (byte)((Generation + 1) & 255))
+            {
+				var slot = m_slots[index];
+				slot.Value = value;
+				slot.Count = count;
+				Generation = generation;
+				return true;
+			}
+			return false;
+		}
+
+		public static void OnSlotChanged(IInventory inv, int index)
+		{
+			inv.Generation++;
+			var package = CommonLib.Net.MakePackage(CommonLib.MType == CommonLib.MType_Client ?
+				PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot,
+				w => inv.WriteSlotState(w, index));
+			CommonLib.Net.SendPackage(package);
+		}
+
+		public static void RecieveSlotChange(Package p)
+        {
+			var r = p.Reader;
+			int id = r.GetInt();
+			if (GameManager.Project.FindSubsystem<SubsystemInventories>().FindInventoryById(id, out IInventory inv))
+            {
+				if (inv is ComponentFurnitureInventory) return;
+				int slotIndex = r.GetInt();
+				if (p.FromClient.ID == CommonLib.Net.Server.ID)
+                {
+					inv.NetChangeSlot(slotIndex, r, true);
+                }
+				else if (CommonLib.MType == CommonLib.MType_Server && p.Flag == PackageFlag.ChangeInventorySlotRequest)
+                {
+					var flag = inv.NetChangeSlot(slotIndex, r, false);
+					var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot, w => inv.WriteSlotState(w, slotIndex));
+					if (flag)
+                    {
+						foreach (var c in CommonLib.Net.Peers)
+                        {
+							if (c.ID == p.FromClientID || c.state == Client.State.Playing) continue;
+							CommonLib.Net.SendPackage(reply, c);
+                        }
+                    }
+					else
+                    {
+						CommonLib.Net.SendPackage(reply, p.FromClient);
+                    }
+                }
+            }
+        }
+
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryAdd(Id, slotIndex, value, count), CommonLib.PackageFlag.InventoryAdd);
+			//if (CommonLib.MType == CommonLib.MType_Server) {
+			//	Package package = CommonLib.Net.MakePackage(PackageFlag.AddSlotItemsReply, w =>
+			//	{
+			//		w.Put(Id);
+			//		w.Put(slotIndex);
+			//		w.Put(value);
+			//		w.Put(count);
+			//	});
+			//	CommonLib.Net.SendPackage(package);
+			//}
 			AddNetSlotItems(slotIndex, value, count);
 		}
 
 		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
+			//if (CommonLib.MType != CommonLib.MType_Client) {
+			//	Package package = CommonLib.Net.MakePackage(PackageFlag.RemoveSlotItemsReply, w => {
+			//		w.Put(Id);
+			//		w.Put(slotIndex);
+			//		w.Put(count);
+			//	});
+			//	CommonLib.Net.SendPackage(package);
+			//	return RemoveNetSlotItems(slotIndex, count);
+			//}
+			//return 0;
 			return RemoveNetSlotItems(slotIndex, count);
 		}
-
 
 		public virtual void AddNetSlotItems(int slotIndex, int value, int count)
 		{
@@ -263,23 +354,25 @@ namespace Game
 				}
 				slot.Value = value;
 				slot.Count += count;
+				if (count > 0) OnSlotChanged(this, slotIndex);
 			}
 
 		}
 
 		public virtual int RemoveNetSlotItems(int slotIndex, int count)
 		{
-
 			if (slotIndex >= 0 && slotIndex < m_slots.Count)
 			{
 				Slot slot = m_slots[slotIndex];
 				count = MathUtils.Min(count, GetSlotCount(slotIndex));
 				slot.Count -= count;
 				if (slot.Count == 0) slot.Value = 0;
+				if (count > 0) OnSlotChanged(this, slotIndex);
 				return count;
 			}
 			return 0;
 		}
+
 		public virtual void DropAllItems(Vector3 position)
 		{
 			for (int i = 0; i < SlotsCount; i++)

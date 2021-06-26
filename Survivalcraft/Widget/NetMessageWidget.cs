@@ -27,7 +27,7 @@ namespace Game
             msglist.SelectedIndex = 0;
             msglist.ItemSize = 30;
             msglist.ItemWidgetFactory += (obj) => {
-                CanvasWidget canvas = new CanvasWidget() { Size = new Vector2(290, 20) };
+                var canvas = new CanvasWidget() { Size = new Vector2(290, 20) };
                 canvas.Children.Add(new LabelWidget() { FontScale = 0.6f, Text = (string)obj, Size = new Vector2(290, 20)});
                 return canvas;
             };
@@ -40,7 +40,8 @@ namespace Game
         public void AddMsg(string msg)
         {
             AddNetMsg(msg);
-            CommonLib.SendOpratePackage(CommonLib.SerializePlayerMsg(msg), CommonLib.PackageFlag.PlayerMsg);
+            // TODO: msg
+            //CommonLib.SendOpratePackage(CommonLib.SerializePlayerMsg(msg), CommonLib.PackageFlag.PlayerMsg);
         }
 
         public void AddNetMsg(string name, string msg)
@@ -57,7 +58,7 @@ namespace Game
             PlayerData.ComponentPlayer?.ComponentGui.DisplaySmallMessage(msg, Color.White, true, false);
         }
         public List<string> GetMsgList(int count=40) {
-            List<string> list = new List<string>();
+            var list = new List<string>();
             foreach (string msg in msglist.Items) {
                 list.Add(msg);
                 if (list.Count > count) break;

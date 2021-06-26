@@ -134,16 +134,18 @@ namespace Game
 		}
 		public void Update(float dt)
 		{
-			m_playerInput = default(PlayerInput);
+			
 			if (m_componentPlayer.PlayerData.IsMainPlayer)
-			{
+			{//本机玩家发送本机数据
+				m_playerInput = default(PlayerInput);
 				UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
 				if (!m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(0.1, 0))
                 {
-					CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer), CommonLib.PackageFlag.PlayerInput);
+					// TODO: input
+					//CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer), CommonLib.PackageFlag.PlayerInput);
 				}
 			}
 			else if (CommonLib.MType == 0)

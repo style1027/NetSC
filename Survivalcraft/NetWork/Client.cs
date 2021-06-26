@@ -7,13 +7,20 @@ namespace Game.NetWork
 {
     public class Client
     {
-        public readonly Queue<Package> _packages = new Queue<Package>();// 数据包
+        public enum State : byte
+        {
+            NotConnected,
+            Joining,
+            Connected,
+            Playing
+        }
 
         public byte ID;
+
         public string GUID;
 
         public double lastRecived = 0;
-        public bool isReady = false;
+        public State state = State.Joining;
         public bool knowsClients = false;
 
         public NetPeer peer;
@@ -24,24 +31,18 @@ namespace Game.NetWork
             GUID = guid;
         }
 
-        public override bool Equals(object obj)
-        {
-            return obj is Client c && c.GUID == this.GUID;
-        }
+		public override bool Equals(object obj) => obj is Client c && c.GUID == GUID;
 
-        public override int GetHashCode()
-        {
-            return GUID.GetHashCode();
-        }
+		public override int GetHashCode() => GUID.GetHashCode();
 
-        public static bool operator ==(Client a, Client b)
+		public static bool operator ==(Client a, Client b)
         {
             return a is object && b is object && a.GUID == b.GUID || a is null && b is null;
         }
 
-        public static bool operator !=(Client a, Client b)
-        {
-            return !(a == b);
-        }
-    }
+		public static bool operator !=(Client a, Client b) => !(a == b);
+
+		public override string ToString() => $"Client : {{ID : {ID}, GUID : {GUID}}}";
+	}
 }
+

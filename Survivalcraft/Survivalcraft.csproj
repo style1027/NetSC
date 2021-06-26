@@ -76,7 +76,7 @@
   <PropertyGroup />
   <ItemGroup>
     <Reference Include="LiteNetLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\LiteNetLib.0.9.4\lib\net35\LiteNetLib.dll</HintPath>
+      <HintPath>..\packages\LiteNetLib.0.9.5\lib\net35\LiteNetLib.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -384,13 +384,17 @@
     <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
+    <Compile Include="NetWork\Enums\EditableItemType.cs" />
     <Compile Include="NetWork\NetData.cs" />
-    <Compile Include="NetWork\NetWorkClient.cs" />
-    <Compile Include="NetWork\NetWorkServer.cs" />
+    <Compile Include="NetWork\NetNode.cs" />
+    <Compile Include="NetWork\NetUserManager.cs" />
     <Compile Include="NetWork\Package.cs" />
+    <Compile Include="NetWork\Enums\PackageFlag.cs" />
     <Compile Include="NetWork\Project\ProjectNet.cs" />
+    <Compile Include="NetWork\Serialization\SerializationManager.cs" />
     <Compile Include="NetWork\Subsystems\SubsystemInventories.cs" />
     <Compile Include="NetWork\TerrainSerializerNet.cs" />
+    <Compile Include="NetWork\Enums\WorkType.cs" />
     <Compile Include="Screen\BestiaryDescriptionScreen.cs" />
     <Compile Include="Screen\BestiaryScreen.cs" />
     <Compile Include="Screen\CommunityContentScreen.cs" />
@@ -1050,9 +1054,7 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="NetWork\Data\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
       <Visible>False</Visible>

@@ -104,7 +104,8 @@ namespace Game
 				}
 				if (checkboxWidget.IsChecked)
 				{
-					CommonLib.NetWorkServer.StartServer();
+					CommonLib.Net.OnUnconnectedRecieve += CommonLib.ReplyServerInfo;
+					CommonLib.Net.StartServer(SettingsManager.ServerPort);
 					if (CommonLib.MType == 1)
 					{
 						ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
@@ -114,7 +115,8 @@ namespace Game
 						DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => { DialogsManager.HideAllDialogs(); }));
 					}
 				}
-				else {
+				else
+				{
 					ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
 				}
 			}

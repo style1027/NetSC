@@ -3,6 +3,7 @@ using Engine.Graphics;
 using Engine.Serialization;
 using Game.NetWork;
 using GameEntitySystem;
+using LiteNetLib.Utils;
 using System.Collections.Generic;
 using System.Linq;
 using TemplatesDatabase;
@@ -132,6 +133,8 @@ namespace Game
 			{
 			}
 		}
+
+		public byte Generation { get; set; }
 
 		public ReadOnlyList<int> GetClothes(ClothingSlot slot)
 		{
@@ -281,6 +284,7 @@ namespace Game
 			Id = valuesDictionary.GetValue("Id", -1);
 			if (Id == -1)
 				Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId();
+			Generation = valuesDictionary.GetValue("Generation", (byte)0);
 			Display.DeviceReset += Display_DeviceReset;
 		}
 
@@ -293,6 +297,7 @@ namespace Game
 			valuesDictionary2.SetValue("Legs", HumanReadableConverter.ValuesListToString(';', m_clothes[ClothingSlot.Legs].ToArray()));
 			valuesDictionary2.SetValue("Feet", HumanReadableConverter.ValuesListToString(';', m_clothes[ClothingSlot.Feet].ToArray()));
 			valuesDictionary.SetValue("Id", Id);
+			valuesDictionary.SetValue("Generation", Generation);
 		}
 
 		public override void Dispose()
@@ -466,7 +471,8 @@ namespace Game
 				list.Add(value);
 				SetClothes(clothingData.Slot, list);
 			}
-			CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
+			// TODO: slot items
+			//CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
 		public void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
@@ -496,7 +502,8 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
+			// TODO: remove slot item
+			//CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
 			RemoveNetSlotItems(slotIndex,count);
 			return 0;
 		}
@@ -642,6 +649,27 @@ namespace Game
 
         public void DropNetAllItems(Vector3 position)
         {
+		}
+
+		public bool NetChangeSlot(int index, NetDataReader r, bool force)
+        {
+			ClothingSlot s = r.GetEnum<ClothingSlot>();
+			var clothes = r.GetIntArray();
+			var generation = r.GetByte();
+			if (force || generation == (byte)((Generation + 1) & 255))
+			{
+				SetClothes(s, clothes);
+				Generation = generation;
+				return true;
+			}
+			return false;
+		}
+
+        public void WriteSlotState(NetDataWriter w, int index)
+        {
+			w.Put(index);
+			w.PutArray(GetClothes((ClothingSlot)index).ToArray());
+			w.Put(Generation);
         }
     }
 }

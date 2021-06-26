@@ -10,6 +10,8 @@ namespace Game
 {
 	public class ComponentPlayer : ComponentCreature, IUpdateable
 	{
+		public const float NetUpdateFrequency = 0.05f;
+
 		public SubsystemGameInfo m_subsystemGameInfo;
 
 		public SubsystemTime m_subsystemTime;
@@ -33,7 +35,9 @@ namespace Game
 		public bool m_isAimBlocked;
 
 		public bool m_isDigBlocked;
+
 		public string Guid;
+
 		public PlayerData PlayerData
 		{
 			get;
@@ -132,8 +136,7 @@ namespace Game
 
 		public override void OnEntityAdded()
 		{
-			ComponentBody.IsPlayer = true;
-			ComponentBody.CreatetureID = PlayerData.CreatureID;
+			ComponentBody.CreatureID = PlayerData.CreatureID;
 		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -215,12 +218,22 @@ namespace Game
 			base.ComponentLocomotion.LookOrder += playerInput.Look * (SettingsManager.FlipVerticalAxis ? new Vector2(0f, -1f) : new Vector2(0f, 1f));
 			base.ComponentLocomotion.VrLookOrder = playerInput.VrLook;
 			base.ComponentLocomotion.VrMoveOrder = playerInput.VrMove;
+
+			if (Time.PeriodicEvent(NetUpdateFrequency, dt))
+			{
+				if (CommonLib.MType == CommonLib.MType_Client && PlayerData.IsMainPlayer)
+				{
+					ProjectNet.SendPlayerInput(this);
+				}
+			}
+
 			int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 			bool flag = false;
 			if (playerInput.Interact.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 			{
-				if (CommonLib.MType > 0) CommonLib.SendOpratePackage(CommonLib.SerializePlayerUse(playerInput.Interact.Value), CommonLib.PackageFlag.PlayerUse);
+				// TODO: interact
+				//if (CommonLib.MType > 0) CommonLib.SendOpratePackage(CommonLib.SerializePlayerUse(playerInput.Interact.Value), CommonLib.PackageFlag.PlayerUse);
 
 				if (!ComponentMiner.Use(playerInput.Interact.Value))
 				{
@@ -319,14 +332,16 @@ namespace Game
 				{
 					if (ComponentMiner.Dig(terrainRaycastResult2.Value))
 					{
-						CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true), CommonLib.PackageFlag.PlayerDig, LiteNetLib.DeliveryMethod.ReliableUnordered);
+						// TODO: dig
+						//CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true), CommonLib.PackageFlag.PlayerDig, LiteNetLib.DeliveryMethod.ReliableUnordered);
 						m_lastActionTime = m_subsystemTime.GameTime;
 						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
 					}
 					else
 					{
-						if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))
-							CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
+						// TODO: dig
+						//if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))
+						//	CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
 					}
 				}
 			}
@@ -340,7 +355,7 @@ namespace Game
 				IInventory inventory = ComponentMiner.Inventory;
 				int slotValue = inventory.GetSlotValue(inventory.ActiveSlotIndex);
 				int count = inventory.GetSlotCount(inventory.ActiveSlotIndex);
-				if (CommonLib.MType < 2)
+				if (CommonLib.WorkType != WorkType.Client)
 				{
 					int num3 = inventory.RemoveSlotItems(inventory.ActiveSlotIndex, inventory.GetSlotCount(inventory.ActiveSlotIndex));
 					if (slotValue != 0 && num3 != 0)
@@ -354,8 +369,9 @@ namespace Game
                 {
 					Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
 					Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
-					CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(ComponentMiner.Inventory.Id, ComponentMiner.Inventory.ActiveSlotIndex,
-						count, position, value2), CommonLib.PackageFlag.DragDrop);
+					// TODO: DragDrop
+					//CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(ComponentMiner.Inventory.Id, ComponentMiner.Inventory.ActiveSlotIndex,
+					//	count, position, value2), CommonLib.PackageFlag.DragDrop);
                 }
 			}
 			if (!playerInput.PickBlockType.HasValue || flag)
@@ -455,15 +471,9 @@ namespace Game
 			ComponentOuterClothingModel = base.Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
 			Guid = valuesDictionary.GetValue<string>("PlayerGuid");
-			if (CommonLib.MType < 2)
-			{
-				SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
-				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault(d => d.PlayerIndex == playerIndex);
-			}
-			else
-            {
-				PlayerData = ProjectNet.subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
-			}
+
+			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
+			PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
 			if (PlayerData == null)
 				throw new Exception($"Player data not found for guid {Guid}");
 		}

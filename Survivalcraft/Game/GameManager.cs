@@ -55,17 +55,16 @@ namespace Game
 			ValuesDictionary valuesDictionary3 = new ValuesDictionary();
 			valuesDictionary.SetValue("Views", valuesDictionary3);
 			valuesDictionary3.SetValue("GamesWidget", gameWidget);
-			XElement projectNode = XmlUtils.LoadXmlFromStream(memoryStream,System.Text.Encoding.UTF8,throwOnError: true);
+			XElement projectNode = XmlUtils.LoadXmlFromStream(memoryStream, System.Text.Encoding.UTF8, throwOnError: true);
 			ProjectData projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
 			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
 			Log.Information("loaded net project");
-			GC.Collect();
 		}
 
 		public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
 		{
-			if (m_project != null&&!CommonLib.NetWorkClient._connected)
+			if (m_project != null && CommonLib.MType != CommonLib.MType_Client)
 			{
 				double realTime = Time.RealTime;
 				ProjectData projectData = m_project.Save();
@@ -84,20 +83,22 @@ namespace Game
 							XElement xElement = new XElement("Project");
 							projectData.Save(xElement);
 							XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
-							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.MType==1);
+							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.WorkType == WorkType.Server);
 							Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
 							using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
 							{
 								XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
 							}
 						}
-					}catch (Exception ex)
+					}
+					catch (Exception ex)
 					{
 						e = ex;
 						if (showErrorDialog)
 						{
 							Dispatcher.Dispatch(delegate
 							{
+								Log.Error(e);
 								DialogsManager.ShowDialog(null, new MessageDialog("Error saving game", e.Message, "OK", null, null));
 							});
 						}
@@ -118,30 +119,10 @@ namespace Game
 
 		public static void UpdateProject()
 		{
-			if (CommonLib.NetWorkClient._connected)
+			if (m_project != null)
 			{
-				if (ProjectNet.readyToLoad)
-				{
-					m_subsystemUpdate.Update();
-				}
-				ProjectNet.UpdateLogic();
+				m_subsystemUpdate.Update();
 			}
-			else if (CommonLib.NetWorkServer.isServer)
-			{
-				if (m_project != null)
-				{
-					m_subsystemUpdate.Update();
-				}
-				ProjectNet.UpdateLogic();
-			}
-			else
-			{
-				if (m_project != null)
-				{
-					m_subsystemUpdate.Update();
-				}
-                ProjectNet.ExecuteQueue();
-            }
 		}
 
 		public static void DisposeProject()

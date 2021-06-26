@@ -22,7 +22,7 @@ namespace Game
 			int data = Terrain.ExtractData(worldItem.Value);
 			bool isCooked = EggBlock.GetIsCooked(data);
 			bool isLaid = EggBlock.GetIsLaid(data);
-			if (!isCooked && (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || m_random.Float(0f, 1f) <= (isLaid ? 0.15f : 1f))&&CommonLib.MType<2)
+			if (!isCooked && (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || m_random.Float(0f, 1f) <= (isLaid ? 0.15f : 1f))&&CommonLib.WorkType!=WorkType.Client)
 			{
 				if (m_subsystemCreatureSpawn.Creatures.Count < 35)
 				{

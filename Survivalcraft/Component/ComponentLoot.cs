@@ -55,7 +55,7 @@ namespace Game
 				bool num = m_componentCreature.Entity.FindComponent<ComponentOnFire>()?.IsOnFire ?? false;
 				m_lootDropped = true;
 				
-				if (CommonLib.MType < 2) {
+				if (CommonLib.WorkType != WorkType.Client) {
 					foreach (Loot item in num ? m_lootOnFireList : m_lootList)
 					{
 						if (m_random.Float(0f, 1f) < item.Probability)
@@ -66,7 +66,8 @@ namespace Game
 								Vector3 position = (m_componentCreature.ComponentBody.BoundingBox.Min + m_componentCreature.ComponentBody.BoundingBox.Max) / 2f;
 								Pickable pickable = m_subsystemPickables.AddPickable(item.Value, 1, position, null, null);
 								//服务器处理动物死亡掉落物品，发送到客户端
-								CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, pickable.Value, pickable.Count, m_componentCreature.ComponentBody.Position, Vector3.Zero, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
+								// TODO: add pickable
+								//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, pickable.Value, pickable.Count, m_componentCreature.ComponentBody.Position, Vector3.Zero, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
 							}
 						}
 					}

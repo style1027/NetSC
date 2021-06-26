@@ -265,7 +265,7 @@ namespace Game
 					}
 				}
 			}
-			if (CommonLib.MType < 2) {
+			if (CommonLib.WorkType != WorkType.Client) {
 
 				foreach (ComponentSpawn item in list)
 				{
@@ -278,35 +278,37 @@ namespace Game
 					});
 					item.Despawn();
 				}
-				if(list.Count>0)
-					CommonLib.SendOpratePackage(CommonLib.SerializeDeSpawnEntity(list),CommonLib.PackageFlag.DeSpawnEntity);
+				//if(list.Count>0)
+					// TODO: spawn
+					//CommonLib.SendOpratePackage(CommonLib.SerializeDeSpawnEntity(list),CommonLib.PackageFlag.DeSpawnEntity);
 			}
 		}
 		public void NetDespawn(int CreatureID) {
 			foreach (ComponentSpawn item in m_spawns.Keys)
 			{
 				ComponentFrame frame = item.Entity.FindComponent<ComponentFrame>();
-				if (frame!=null && frame.CreatetureID == CreatureID) item.Despawn();
+				if (frame!=null && frame.CreatureID == CreatureID) item.Despawn();
 			}
 		}
 
 		public Entity SpawnEntity(SpawnEntityData data)
 		{
-			if (CommonLib.MType == 2) return null;
+			if (CommonLib.WorkType == WorkType.Client) return null;
 			try
 			{
 				Entity entity = DatabaseManager.CreateEntity(base.Project, data.TemplateName, throwIfNotFound: true);
 				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
 				componentBody.Position = data.Position;
 				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
-				componentBody.CreatetureID = new Random().Int();
+				componentBody.CreatureID = new Random().Int();
 				ComponentCreature componentCreature = entity.FindComponent<ComponentCreature>();
 				if (componentCreature != null)
 				{
 					componentCreature.ConstantSpawn = data.ConstantSpawn;
 				}
 				Project.AddEntity(entity);
-				CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, data, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
+				// TODO: spawn entity
+				//CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, data, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
 				return entity;
 			}
 			catch (Exception ex)

@@ -8,15 +8,15 @@ using System.Reflection;
 using TemplatesDatabase;
 using GameEntitySystem;
 using System.Diagnostics;
+using Engine.Graphics;
+using LiteNetLib.Utils;
+
 namespace Game.NetWork
 {
 	public class ProjectNet : Project
 	{
-		public static bool readyToLoad = false;
 		Dictionary<string, Subsystem> dictionary = new Dictionary<string, Subsystem>();
-		//任务队列
-		public static Queue<Func<bool>> QueQueList = new Queue<Func<bool>>();
-		ProjectData projectData;
+
 		public static SubsystemPlayers subsystemPlayers;
 		public static SubsystemTerrain subsystemTerrain;
 		public static SubsystemPlantBlockBehavior subsystemPlantBlockBehavior;
@@ -40,11 +40,12 @@ namespace Game.NetWork
 		public static SubsystemInventories inventories;
 		public static GameScreen gameScreen;
 		public static SpawnDialog spawnDialog;
-		public static byte[] ProjectXmlData = null;
 
 		public static ProjectNet project;
 
-		public static string Server_Version = "109udp1";
+		public const string Server_Version = "109udp1";
+
+		public static Dictionary<Client, HashSet<Point2>> sentChunks = new Dictionary<Client, HashSet<Point2>>();
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -54,7 +55,6 @@ namespace Game.NetWork
 			{
 				gameScreen = ScreensManager.FindScreen<GameScreen>("Game");
 				dictionary.Clear();
-				this.projectData = projectData;
 				m_gameDatabase = gameDatabase;
 				m_projectTemplate = projectData.ValuesDictionary.DatabaseObject;
 				foreach (ValuesDictionary item in from x in projectData.ValuesDictionary.Values
@@ -87,7 +87,6 @@ namespace Game.NetWork
 					}
 				}
 
-
 				subsystemPlayers = FindSubsystem<SubsystemPlayers>();
 				subsystemTerrain = FindSubsystem<SubsystemTerrain>();
 				subsystemPlantBlockBehavior = FindSubsystem<SubsystemPlantBlockBehavior>();
@@ -109,29 +108,75 @@ namespace Game.NetWork
 				subsystemAnimatedTextures = FindSubsystem<SubsystemAnimatedTextures>();
 				subsystemProjectiles = FindSubsystem<SubsystemProjectiles>();
 				inventories = FindSubsystem<SubsystemInventories>();
-				if (CommonLib.MType<2) Load(dictionary, projectData);
-				else
+
+				if (CommonLib.MType == CommonLib.MType_Client)
 				{
-					spawnDialog.LargeMessage = "获取玩家数据";
-					spawnDialog.Progress = 0.2f;
-					Package package = CommonLib.NetWorkClient.MakePackage(CommonLib.PackageFlag.GetPlayer, CommonLib.SerializeString(Server_Version));
-					CommonLib.NetWorkClient.SendPackage(package);
-					DialogsManager.ShowDialog(gameScreen, spawnDialog);
-				}
-				CommonLib.NetWorkServer.ClientRemoved += (c) => {
-					QueQueList.Enqueue(() => {
-						Log.Information($"removing player {c.GUID}");
-						var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
-						ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer).FirstOrDefault();
-						if (playerData != null && !playerData.IsMainPlayer)
+					EntityAdded += (obj, arg) =>
+					{
+						var subUpdate = (obj as Project).FindSubsystem<SubsystemUpdate>();
+						var e = arg.Entity;
+						foreach (var c in e.FindComponents<IUpdateable>())
 						{
-							Package package = new Package(CommonLib.PackageFlag.PlayerQuit, null, c);
-							subsystemPlayers.MakePlayerOffline(playerData);
-							CommonLib.NetWorkServer.BroadcastPackage(package, true, false);
-						}
-						return true;
-					});
-				};
+                            if (c is ComponentBehavior || c is ComponentBehaviorSelector)
+                            {
+                                subUpdate.RemoveUpdateable(c);
+                            }
+                            //var cp = c as ComponentPlayer;
+                            //if (cp != null && cp.Guid != CommonLib.Net.Self.GUID)
+                            //{
+                            //	subUpdate.RemoveUpdateable(c);
+                            //}
+                        }
+					};
+				}
+
+				if (CommonLib.MType == CommonLib.MType_Server)
+                {
+					CommonLib.Net.OnRecieve += OnServerRecievePackage;
+					CommonLib.Net.OnClientStateChanged += (c) =>
+					{
+						switch (c.state)
+                        {
+							case Client.State.Connected:
+                                {
+									Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject, w => w.Put(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
+									CommonLib.Net.SendPackage(projP, c);
+									Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, w =>
+									{
+										if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
+										{
+											using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
+											{
+												w.Put(ModsManager.StreamToBytes(s));
+											}
+										}
+									});
+									CommonLib.Net.SendPackage(blockTexP, c);
+
+									sentChunks[c] = new HashSet<Point2>();
+									break;
+								}
+							case Client.State.NotConnected:
+                                {
+									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
+									ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer).FirstOrDefault();
+									if (playerData != null && !playerData.IsMainPlayer)
+									{
+										subsystemPlayers.MakePlayerOffline(playerData);
+									}
+
+									sentChunks.Remove(c);
+									break;
+								}
+                        }
+					};
+				}
+				else if (CommonLib.MType == CommonLib.MType_Client)
+				{
+					CommonLib.Net.OnRecieve += OnClientRecievePackage;
+				}
+
+				Load(dictionary, projectData);
 			}
 			catch
 			{
@@ -146,13 +191,14 @@ namespace Game.NetWork
 				}
 				finally
 				{
-					if (CommonLib.MType == 1) CommonLib.NetWorkServer.StopServer();
+					if (CommonLib.MType == 1) CommonLib.Net.Stop();
 				}
 
 				throw;
 			}
 
 		}
+
 		public new Entity CreateEntity(ValuesDictionary valuesDictionary)
 		{
 			try
@@ -164,10 +210,347 @@ namespace Game.NetWork
 			}
 			catch (Exception innerException)
 			{
-				if (CommonLib.MType == 1) CommonLib.NetWorkServer.StopServer();
+				if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.Stop();
 				throw new Exception($"Error creating entity from template \"{valuesDictionary.DatabaseObject.Name}\".", innerException);
 			}
 		}
+
+		public static void SendAddPickable(Pickable pick, Client to)
+        {
+			CommonLib.Net.SendPackage(PackageFlag.AddPickable, w =>
+			{
+				w.Put(pick.Id);
+				w.Put(pick.Value);
+				w.Put(pick.Count);
+				w.PutVector3(pick.Position);
+				w.PutVector3(pick.Velocity);
+			}, to);
+        }
+
+		public static Pickable RecieveAddPickable(Package p)
+		{
+			var r = p.Reader;
+			var pick = new Pickable
+			{
+				Id = r.GetUShort(),
+				Value = r.GetInt(),
+				Count = r.GetInt(),
+				Position = r.GetVector3(),
+				Velocity = r.GetVector3(),
+				CreationTime = subsystemGameInfo.TotalElapsedGameTime
+			};
+			return pick;
+		}
+
+		public static void SendEntity(Entity e, Client to)
+        {
+			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+        }
+
+		public static void SendPlayerInput(ComponentPlayer cp)
+        {
+			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w => WritePlayer(w, cp)));
+		}
+
+		public static void WritePlayer(NetDataWriter w, ComponentPlayer cp)
+        {
+			int flags = 0;
+			flags |= cp.ComponentSleep.IsSleeping ? 1 : 0;
+			flags |= (cp.ComponentMiner.DigCellFace.HasValue ? 1 : 0) << 1;
+			flags |= (cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0) << 2;
+			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
+			w.Put((byte)flags);
+			WriteCreature(w, cp);
+		}
+
+		public static void ReadPlayer(NetDataReader r, ComponentPlayer cp, float dt)
+        {
+			var flags = r.GetByte();
+			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & (1 << 2)) != 0;
+			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
+			if (cp.ComponentMiner.DigCellFace.HasValue && (flags & (1 << 1)) == 0)
+            {
+				cp.ComponentMiner.DigCellFace = null;
+            }
+			ReadCreature(r, cp, dt);
+		}
+
+		public static void WriteBody(NetDataWriter w, ComponentBody b)
+        {
+			w.PutVector3(b.Position);
+			w.PutQuaternion(b.Rotation);
+		}
+
+		public static void WriteCreature(NetDataWriter w, ComponentCreature c)
+        {
+			WriteBody(w, c.ComponentBody);
+			w.PutVector2(c.ComponentLocomotion.LookAngles);
+		}
+
+		public static void ReadBody(NetDataReader r, ComponentBody body, float dt)
+        {
+			var prev_pos = body.Position;
+			var curr_pos = r.GetVector3();
+			body.netPosition.SetValue(curr_pos);
+            body.Velocity = (curr_pos - prev_pos) / dt;
+            body.netRotation.SetValue(r.GetQuaternion());
+        }
+
+		public static void ReadCreature(NetDataReader r, ComponentCreature c, float dt)
+        {
+			ReadBody(r, c.ComponentBody, dt);
+			c.ComponentLocomotion.netLookAngles.SetValue(r.GetVector2());
+		}
+
+		private float GetBodyFrequency(ComponentBody cb, string guid)
+        {
+			var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(p => p.Guid == guid);
+			if (cp != null)
+            {
+				return SubsystemBodies.GetNetUpdateFrequency(Vector3.Distance(cp.ComponentBody.Position, cb.Position));
+            }
+			return SubsystemBodies.GetNetUpdateFrequency(64f);
+        }
+
+        private void OnServerRecievePackage(Package p)
+        {
+			switch (p.Flag)
+            {
+				// server side
+				case PackageFlag.CreatePlayer:
+					{
+						var pd = CommonLib.DeseralizePlayerData(p.Reader.GetString());
+						subsystemPlayers.AddPlayerData(pd);
+						var pd2 = subsystemPlayers.FindPlayerData(pdd => pdd.PlayerGUID == pd.PlayerGUID);
+						if (pd2 != null)
+						{
+							CommonLib.Net.SendPackageToAll(
+								CommonLib.Net.MakePackage(PackageFlag.AddPlayer, w => w.Put(CommonLib.SerializePlayerData(pd2))), true);
+						}
+						else
+						{
+							CommonLib.Net.RemoveClient(p.FromClient);
+						}
+						break;
+					}
+				case PackageFlag.ChunkRequest:
+                    {
+						var pos = p.Reader.GetPoint2();
+						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
+						if (chunk != null)
+                        {
+							if (chunk.State >= TerrainChunkState.InvalidLight && !sentChunks[p.FromClient].Contains(pos))
+							{
+								sentChunks[p.FromClient].Add(pos);
+								CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
+								{
+									w.PutPoint2(pos);
+									w.PutTerrainChunk(chunk);
+								}, p.FromClient);
+							}
+						}
+						else
+                        {
+							int index = new Random().Int(20, 1000);
+							subsystemTerrain.TerrainUpdater.SetUpdateLocation(index, new Vector2(pos.X * 16 + 8, pos.Y * 16 + 8), 0f, 64.0f);
+                        }
+						break;
+                    }
+				case PackageFlag.PlayerEntityRequest:
+					{
+						var guid = p.Reader.GetString();
+						subsystemPlayers.MakePlayerOnline(guid);
+						AsyncDispatcher.Dispatch(() =>
+						{
+							var pd = subsystemPlayers.FindPlayerData(pdd => pdd.PlayerGUID == guid);
+							if (pd != null && pd.IsReadyForPlaying)
+                            {
+								SendEntity(pd.ComponentPlayer.Entity, p.FromClient);
+								return true;
+                            }
+							return false;
+						});
+						break;
+                    }
+				case PackageFlag.InventoryDragDropRequest:
+					{
+						int sid = p.Reader.GetInt();
+						int sindex = p.Reader.GetInt();
+						DragMode dragMode = p.Reader.GetEnum<DragMode>();
+						int tid = p.Reader.GetInt();
+						int tindex = p.Reader.GetInt();
+						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
+						{
+							InventorySlotWidget.HandleDragDrop(inventory, sindex, dragMode, inventory1, tindex);
+						}
+						break;
+					}
+				case PackageFlag.InventoryMoveItemRequest:
+					{
+						int sid = p.Reader.GetInt();
+						int sindex = p.Reader.GetInt();
+						int count = p.Reader.GetInt();
+						int tid = p.Reader.GetInt();
+						int tindex = p.Reader.GetInt();
+						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
+						{
+							InventorySlotWidget.HandleMoveItem(inventory, sindex, inventory1, tindex, count);
+						}
+						break;
+					}
+				case PackageFlag.DragDropRequest:
+					{
+						ViewWidget.DragDropRequest(p);
+						break;
+                    }
+				case PackageFlag.BodyEntityRequest:
+                    {
+						var bid = p.Reader.GetInt();
+						var b = subsystemBodies.FindBodyByCreatureID(bid);
+						if (b != null)
+                        {
+							SendEntity(b.Entity, p.FromClient);
+                        }
+						break;
+                    }
+				case PackageFlag.PlayerInput:
+                    {
+						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
+						if (cp != null) ReadPlayer(p.Reader, cp, ComponentPlayer.NetUpdateFrequency);
+						break;
+                    }
+
+				case PackageFlag.RemovePickableRequest:
+                    {
+						subsystemPickables.VerifyPickableRemove(p.Reader.GetUShort(), p.FromClient);
+						break;
+                    }
+				case PackageFlag.ChangeInventorySlotRequest:
+                    {
+						ComponentInventoryBase.RecieveSlotChange(p);
+						break;
+                    }
+				case PackageFlag.BeginDig:
+                    {
+						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
+						if (cp != null) cp.ComponentMiner.RecieveBeginDig(p);
+						break;
+					}
+				case PackageFlag.EndDig:
+					{
+						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
+						if (cp != null) cp.ComponentMiner.RecieveEndDig(p);
+						break;
+					}
+				case PackageFlag.Place:
+					{
+						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
+						if (cp != null) cp.ComponentMiner.RecievePlace(p);
+						break;
+					}
+			}
+        }
+
+		private void OnClientRecievePackage(Package p)
+		{
+			switch (p.Flag)
+			{
+				// client side
+				case PackageFlag.AddPlayer:
+					{
+						var pd = CommonLib.DeseralizePlayerData(p.Reader.GetString());
+						subsystemPlayers.AddPlayerData(pd, true);
+						break;
+					}
+				case PackageFlag.AddEntity:
+					{
+						var e = CommonLib.DeserializeEntity(p.Reader.GetString());
+                        var frame = e.FindComponent<ComponentFrame>();
+                        if (frame != null)
+                        {
+                            if (subsystemBodies.FindBodyByCreatureID(frame.CreatureID) != null) return;
+							Log.Debug($"recieved {e.ValuesDictionary.DatabaseObject.Name} entity at: {frame.Position}");
+						}
+                        AddEntity(e);
+						Log.Debug($"total entities: {Entities.Count}");
+						break;
+					}
+				case PackageFlag.ChunkReply:
+					{
+						var pos = p.Reader.GetPoint2();
+						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
+						if (chunk != null && chunk.State < TerrainChunkState.InvalidLight)
+						{
+							p.Reader.GetTerrainChunk(chunk);
+							chunk.IsLoaded = true;
+							chunk.ModificationCounter = 1;
+						}
+						break;
+					}
+				case PackageFlag.AddPickable:
+                    {
+						Pickable pick = RecieveAddPickable(p);
+						AsyncDispatcher.Dispatch(() =>
+						{
+							subsystemPickables.AddNetPickable(ref pick, p.FromClient);
+						});
+						break;
+                    }
+				case PackageFlag.RemovePickable:
+                    {
+						subsystemPickables.RemoveNetPickable(p.Reader.GetUShort());
+						break;
+                    }
+				case PackageFlag.ChangeBody:
+                    {
+						var r = p.Reader;
+						var id = r.GetInt();
+						var body = subsystemBodies.FindBodyByCreatureID(id);
+						if (body != null)
+                        {
+                            var c = body.Entity.FindComponent<ComponentCreature>();
+							var dt = GetBodyFrequency(body, CommonLib.Net.Self.GUID);
+
+							if (c != null)
+                            {
+								if (c is ComponentPlayer)
+                                {
+									ReadPlayer(r, (ComponentPlayer)c, dt);
+                                }
+								else
+                                {
+									ReadCreature(r, c, dt);
+								}
+                            }
+                            else
+                            {
+                                ReadBody(r, body, dt);
+                            }
+                        }
+						else
+                        {
+							CommonLib.Net.SendPackage(PackageFlag.BodyEntityRequest, f => f.Put(id));
+                        }
+						break;
+					}
+				case PackageFlag.ChangeInventorySlot:
+					{
+						ComponentInventoryBase.RecieveSlotChange(p);
+						break;
+					}
+				case PackageFlag.ChangeCell:
+                    {
+						subsystemTerrain.RecieveCell(p);
+						break;
+                    }
+				case PackageFlag.ChangeCellMulti:
+                    {
+						subsystemTerrain.RecieveCellMulti(p);
+						break;
+                    }
+			}
+        }
+
 		public void RemoveNetEntity(Entity entity)
 		{
 			if (entity.Project != this)
@@ -182,654 +565,603 @@ namespace Game.NetWork
 
 			}
 		}
-		public void PlayNet()
-		{
-			Load(dictionary, projectData);
-			readyToLoad = true;
-		}
 
-		public static void ExecuteQueue()
-        {
-			//处理待办事件队列
-			var q = new Queue<Func<bool>>();
-			while (QueQueList.Count > 0)
-			{
-				try
-				{
-					var f = QueQueList.Dequeue();
-					if (!f.Invoke()) q.Enqueue(f);
-				}
-				catch (Exception e)
-				{
-					Log.Debug("执行队列时间出错" + e.Message);
-				}
-			}
-			while (q.Count > 0) QueQueList.Enqueue(q.Dequeue());
-		}
+//		public static void DealServerPackage(Package p)
+//		{
 
-		public static void UpdateLogic()
-		{
-			ExecuteQueue();
-			if (CommonLib.NetWorkClient != null && CommonLib.NetWorkClient._connected)
-			{//客户端处理服务器发过来的包
-				while (CommonLib.NetWorkClient.NextPackage(out Package p))
-				{
-					if (CommonLib.MType == 2)
-					{
-						DealServerPackage(p);
-					}
-					else
-					{
-						CommonLib.NetWorkClient.DisconnectServer();
-					}
-				}
-			}
-			else if (CommonLib.NetWorkServer.isServer)
-			{//服务端处理客户端发过来的包
-				while (CommonLib.NetWorkServer.NextPackage(out Package p, out Client con))
-				{
-					DealClientPackage(p, con);
-				}
-			}
-		}
+//			switch (p.Flag)
+//			{
+//				case CommonLib.PackageFlag.Hello:
+//					{
+//						GameLoadingScreen.spawnDialog.LargeMessage = "加载Project";
+//						string msg = CommonLib.DeSerializeString(p.Data);
+//						if (msg != "")
+//						{
+//							DialogsManager.ShowDialog(null, new MessageDialog("连接失败", msg, "确定", null, (a) => { CommonLib.Net.Stop(); DialogsManager.HideAllDialogs(); ScreensManager.SwitchScreen("NetPlay"); }));
+//						}
+//						else
+//						{
+//							GameLoadingScreen.spawnDialog.LargeMessage = "获取服务器材质";
+//							GameLoadingScreen.spawnDialog.Progress = 0.6f;
+//							ProjectXmlData = CommonLib.Decompress(p.Data);
+//							Package package = CommonLib.Net.MakePackage(CommonLib.PackageFlag.GetBlockTexture);
+//							CommonLib.Net.SendPackage(package);
+//						}
 
-		public static void DealServerPackage(Package p)
-		{
+//						break;
+//					}
+//				case CommonLib.PackageFlag.GetBlockTexture: {
+//						CommonLib.DeSerializeTexture2D(p.Data);
+//						GameManager.LoadNetProject(ProjectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+//						ScreensManager.SwitchScreen("Game");
+//						break;
+//					}
+//				case CommonLib.PackageFlag.TerrainChunk:
+//					{
+//						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress( p.Data));
+//						break;
+//					}
+//				case CommonLib.PackageFlag.GetPlayer:
+//					{
+//						spawnDialog.LargeMessage = "加载Subsystem";
+//						spawnDialog.Progress = 0.9f;
+//						CommonLib.DeSerializePlayerData(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerInteract:
+//					{
+//						CommonLib.DeSerializePlayerInteract(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerInput:
+//					{
+//						//处理接收到的输入操作
+//						CommonLib.DeSerializePlayerInput(p.Data, subsystemTimeOfDay);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerDig:
+//					{
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+//						if (componentPlayer != null)
+//						{
+//							CommonLib.DeSerializeDig(p.Data, componentPlayer.ComponentMiner);
+//						}
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerRestart:
+//					{
+//						PlayerData playerData = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault();
+//						if (playerData != null) playerData.readyToRestart = true;
+//						break;
+//					}
 
-			switch (p.Flag)
-			{
-				case CommonLib.PackageFlag.Hello:
-					{
-						GameLoadingScreen.spawnDialog.LargeMessage = "加载Project";
-						string msg = CommonLib.DeSerializeString(p.Data);
-						if (msg != "")
-						{
-							DialogsManager.ShowDialog(null, new MessageDialog("连接失败", msg, "确定", null, (a) => { CommonLib.NetWorkClient.DisconnectServer(); DialogsManager.HideAllDialogs(); ScreensManager.SwitchScreen("NetPlay"); }));
-						}
-						else
-						{
-							GameLoadingScreen.spawnDialog.LargeMessage = "获取服务器材质";
-							GameLoadingScreen.spawnDialog.Progress = 0.6f;
-							ProjectXmlData = CommonLib.Decompress(p.Data);
-							Package package = CommonLib.NetWorkClient.MakePackage(CommonLib.PackageFlag.GetBlockTexture);
-							CommonLib.NetWorkClient.SendPackage(package);
-						}
+//				case CommonLib.PackageFlag.Place:
+//					{
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+//						if (componentPlayer != null)
+//						{
+//							CommonLib.DeSerializePlace(p.Data,p.Guid);
+//						}
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerAim:
+//					{
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+//						if (componentPlayer != null)
+//						{
+//							CommonLib.DeSerializePlayerAim(p.Data, componentPlayer);
+//						}
+//						break;
+//					}
+//				case CommonLib.PackageFlag.InventoryAdd:
+//					{
+//						CommonLib.DeSerializeInventoryAdd(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.AcquireItems: {
+//						CommonLib.DeSerializeAcquireItems(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.ProcessSlotItems:
+//					{
+//						CommonLib.DeSerializeProcessSlotItems(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.InventoryRemove:
+//					{
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+//						CommonLib.DeSerializeInventoryRemove(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.Pickable:
+//					{
+//						CommonLib.DeSerializePickableAdd(p.Data, subsystemPickables);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PickableRemove:
+//					{
+//						CommonLib.DeSerializePickableRemove(p.Data, subsystemPickables);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerMsg:
+//					{
+//						GameWidget gameWidget = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault().GameWidget;
+//						CommonLib.DeSerializePlayerMsg(p.Data, gameWidget);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerMsgList:
+//					{
+//						GameWidget gameWidget = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.IsMainPlayer == true).GameWidget;
+//						CommonLib.DeSerializePlayerMsgList(p.Data, gameWidget);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.ComponentBody:
+//					{
+//						CommonLib.DeserializeComponentBody(p.Data, subsystemCreatureSpawn);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerHit:
+//					{
+//						ComponentPlayer player = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.PlayerGUID == p.Guid).ComponentPlayer;
+//						CommonLib.DeSerializePlayerHit(p.Data, player);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerUse:
+//					{
+//						ComponentPlayer player = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.PlayerGUID == p.Guid).ComponentPlayer;
+//						CommonLib.DeSerializePlayerUse(p.Data, player);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.SpawnEntity:
+//					{
+//						CommonLib.DeSerializeSpawnEntity(p.Data, subsystemSpawn);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.DeSpawnEntity:
+//					{
+//						CommonLib.DeSerializeDeSpawnEntity(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.SubsystemGrass:
+//					{
+//						subsystemGrassBlockBehavior.NetUpdate();
+//						break;
+//					}
+//				case CommonLib.PackageFlag.SubsystemPlantOnPoll:
+//					{
+//						CommonLib.DeSerializeSubssytemPlantOnPoll(p.Data, subsystemPlantBlockBehavior);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.SubsystemPlantUpdate:
+//					{
+//						subsystemPlantBlockBehavior.NetUpdate();
+//						break;
+//					}
+//				case CommonLib.PackageFlag.MakeLightningStrike:
+//					{
+//						CommonLib.DeSerializeMakeLightningStrike(p.Data, subsystemSky);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerQuit:
+//					{
+//						PlayerData pd = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.PlayerGUID == p.Guid);
+//						if (pd != null)
+//						{
+//							subsystemPlayers.RemovePlayerData(pd);
+//						}
+//						break;
+//					}
+//				case CommonLib.PackageFlag.Injure:
+//					{
+//						CommonLib.DeSerializeInjure(p.Data, subsystemCreatureSpawn);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.EditableItem:
+//					{
 
-						break;
-					}
-				case CommonLib.PackageFlag.GetBlockTexture: {
-						CommonLib.DeSerializeTexture2D(p.Data);
-						GameManager.LoadNetProject(ProjectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
-						ScreensManager.SwitchScreen("Game");
-						break;
-					}
-				case CommonLib.PackageFlag.TerrainChunk:
-					{
-						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress( p.Data));
-						break;
-					}
-				case CommonLib.PackageFlag.GetPlayer:
-					{
-						spawnDialog.LargeMessage = "加载Subsystem";
-						spawnDialog.Progress = 0.9f;
-						CommonLib.DeSerializePlayerData(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerInteract:
-					{
-						CommonLib.DeSerializePlayerInteract(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerInput:
-					{
-						//处理接收到的输入操作
-						CommonLib.DeSerializePlayerInput(p.Data, subsystemTimeOfDay);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerDig:
-					{
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							CommonLib.DeSerializeDig(p.Data, componentPlayer.ComponentMiner);
-						}
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerRestart:
-					{
-						PlayerData playerData = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault();
-						if (playerData != null) playerData.readyToRestart = true;
-						break;
-					}
+//						CommonLib.DeSerializeEditableItem(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.StartFlu:
+//					{
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+//						CommonLib.DeSerializeStartFlu(p.Data, componentPlayer);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.FluEffect:
+//					{
 
-				case CommonLib.PackageFlag.Place:
-					{
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							CommonLib.DeSerializePlace(p.Data,p.Guid);
-						}
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerAim:
-					{
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							CommonLib.DeSerializePlayerAim(p.Data, componentPlayer);
-						}
-						break;
-					}
-				case CommonLib.PackageFlag.InventoryAdd:
-					{
-						CommonLib.DeSerializeInventoryAdd(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.AcquireItems: {
-						CommonLib.DeSerializeAcquireItems(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.ProcessSlotItems:
-					{
-						CommonLib.DeSerializeProcessSlotItems(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.InventoryRemove:
-					{
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						CommonLib.DeSerializeInventoryRemove(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.Pickable:
-					{
-						CommonLib.DeSerializePickableAdd(p.Data, subsystemPickables);
-						break;
-					}
-				case CommonLib.PackageFlag.PickableRemove:
-					{
-						CommonLib.DeSerializePickableRemove(p.Data, subsystemPickables);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerMsg:
-					{
-						GameWidget gameWidget = subsystemPlayers.PlayersData.Where(pa => pa.IsMainPlayer == true).FirstOrDefault().GameWidget;
-						CommonLib.DeSerializePlayerMsg(p.Data, gameWidget);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerMsgList:
-					{
-						GameWidget gameWidget = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.IsMainPlayer == true).GameWidget;
-						CommonLib.DeSerializePlayerMsgList(p.Data, gameWidget);
-						break;
-					}
-				case CommonLib.PackageFlag.ComponentBody:
-					{
-						CommonLib.DeserializeComponentBody(p.Data, subsystemCreatureSpawn);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerHit:
-					{
-						ComponentPlayer player = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.PlayerGUID == p.Guid).ComponentPlayer;
-						CommonLib.DeSerializePlayerHit(p.Data, player);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerUse:
-					{
-						ComponentPlayer player = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.PlayerGUID == p.Guid).ComponentPlayer;
-						CommonLib.DeSerializePlayerUse(p.Data, player);
-						break;
-					}
-				case CommonLib.PackageFlag.SpawnEntity:
-					{
-						CommonLib.DeSerializeSpawnEntity(p.Data, subsystemSpawn);
-						break;
-					}
-				case CommonLib.PackageFlag.DeSpawnEntity:
-					{
-						CommonLib.DeSerializeDeSpawnEntity(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.SubsystemGrass:
-					{
-						subsystemGrassBlockBehavior.NetUpdate();
-						break;
-					}
-				case CommonLib.PackageFlag.SubsystemPlantOnPoll:
-					{
-						CommonLib.DeSerializeSubssytemPlantOnPoll(p.Data, subsystemPlantBlockBehavior);
-						break;
-					}
-				case CommonLib.PackageFlag.SubsystemPlantUpdate:
-					{
-						subsystemPlantBlockBehavior.NetUpdate();
-						break;
-					}
-				case CommonLib.PackageFlag.MakeLightningStrike:
-					{
-						CommonLib.DeSerializeMakeLightningStrike(p.Data, subsystemSky);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerQuit:
-					{
-						PlayerData pd = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.PlayerGUID == p.Guid);
-						if (pd != null)
-						{
-							subsystemPlayers.RemovePlayerData(pd);
-						}
-						break;
-					}
-				case CommonLib.PackageFlag.Injure:
-					{
-						CommonLib.DeSerializeInjure(p.Data, subsystemCreatureSpawn);
-						break;
-					}
-				case CommonLib.PackageFlag.EditableItem:
-					{
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+//						CommonLib.DeSerializeFluEffect(p.Data, componentPlayer);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.Sneeze:
+//					{
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+//						CommonLib.DeSerializeSneeze(p.Data, componentPlayer);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.Dispenser:
+//					{
+//						CommonLib.DeSerializeDispenser(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.SetPlayerData:
+//					{
+//						CommonLib.DeSerializeSetPlayerData(p.Data, p.Guid);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.Sleep:
+//					{
+//						byte d = p.Data[0];
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.Guid == p.Guid).FirstOrDefault();
+//						if (componentPlayer != null)
+//						{
+//							if (d == 0) componentPlayer.ComponentSleep.NetSleep(false);
+//							else if (d == 1) componentPlayer.ComponentSleep.NetSleep(true);
+//							else if (d == 10) componentPlayer.ComponentSleep.NetWakeUp();
+//						}
+//						break;
+//					}
+//				case CommonLib.PackageFlag.AttackBody:
+//					{
+//                        CommonLib.DeSerializeAttackBody(p.Data);
+//                        break;
+//					}
+//				case CommonLib.PackageFlag.SetOnFire:
+//					{
+//						CommonLib.DeSerializeSetOnFire(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.Explode:
+//					{
+//						CommonLib.DeSerializeExplode(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.SignData:
+//					{
+//						CommonLib.DeSerializeSignData(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.SetOwnChunk:
+//					{
+//						CommonLib.DeSerializeOwnChunk(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.FurnitureDesign:
+//					{
+//						CommonLib.DeSerializeFurnitureDesign(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.ComponentMount:
+//					{
+//						CommonLib.DeSerializeComponentMount(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.BlockEntity:
+//					{
+//						CommonLib.DeSerializeBlockEntity(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.DispenserModeChange:
+//					{
+//						CommonLib.DeSerializeDispenserModeChange(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.RequestEntityResponse:
+//                    {
+//						CommonLib.DeserializeEntityResponse(p.Data);
+//						break;
+//                    }
+//				default:
+//					Log.Information("skipped package: " + p.Flag);
+//					break;
+//			}
+//		}
 
-						CommonLib.DeSerializeEditableItem(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.StartFlu:
-					{
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						CommonLib.DeSerializeStartFlu(p.Data, componentPlayer);
-						break;
-					}
-				case CommonLib.PackageFlag.FluEffect:
-					{
+//#if CHUNK_TIMER
+//		static Stopwatch chunkStopwatch = new Stopwatch();
+//#endif
 
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						CommonLib.DeSerializeFluEffect(p.Data, componentPlayer);
-						break;
-					}
-				case CommonLib.PackageFlag.Sneeze:
-					{
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						CommonLib.DeSerializeSneeze(p.Data, componentPlayer);
-						break;
-					}
-				case CommonLib.PackageFlag.Dispenser:
-					{
-						CommonLib.DeSerializeDispenser(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.SetPlayerData:
-					{
-						CommonLib.DeSerializeSetPlayerData(p.Data, p.Guid);
-						break;
-					}
-				case CommonLib.PackageFlag.Sleep:
-					{
-						byte d = p.Data[0];
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.Guid == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							if (d == 0) componentPlayer.ComponentSleep.NetSleep(false);
-							else if (d == 1) componentPlayer.ComponentSleep.NetSleep(true);
-							else if (d == 10) componentPlayer.ComponentSleep.NetWakeUp();
-						}
-						break;
-					}
-				case CommonLib.PackageFlag.AttackBody:
-					{
-                        CommonLib.DeSerializeAttackBody(p.Data);
-                        break;
-					}
-				case CommonLib.PackageFlag.SetOnFire:
-					{
-						CommonLib.DeSerializeSetOnFire(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.Explode:
-					{
-						CommonLib.DeSerializeExplode(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.SignData:
-					{
-						CommonLib.DeSerializeSignData(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.SetOwnChunk:
-					{
-						CommonLib.DeSerializeOwnChunk(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.FurnitureDesign:
-					{
-						CommonLib.DeSerializeFurnitureDesign(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.ComponentMount:
-					{
-						CommonLib.DeSerializeComponentMount(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.BlockEntity:
-					{
-						CommonLib.DeSerializeBlockEntity(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.DispenserModeChange:
-					{
-						CommonLib.DeSerializeDispenserModeChange(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.RequestEntityResponse:
-                    {
-						CommonLib.DeserializeEntityResponse(p.Data);
-						break;
-                    }
-				default:
-					Log.Information("skipped package: " + p.Flag);
-					break;
-			}
-		}
+//		public static void DealClientPackage(Package p, Client con)
+//		{
+//			switch (p.Flag)
+//			{
+//				case CommonLib.PackageFlag.ServerInfo:
+//					{
+//						Package package = CommonLib.Net.MakePackage(CommonLib.PackageFlag.ServerInfo,
+//							CommonLib.SerializeServerInfo());
+//						CommonLib.Net.SendPackage(package, con);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerRestart:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						PlayerData playerData = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault();
+//						if (playerData != null) playerData.readyToRestart = true;
+//						break;
+//					}
+//				case CommonLib.PackageFlag.Hello:
+//					{
+//						CommonLib.DeSerializeHello(p,con);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.GetBlockTexture: {
+//						Package package = CommonLib.Net.MakePackage(CommonLib.PackageFlag.GetBlockTexture, CommonLib.SerializeTexture2D());
+//						CommonLib.Net.SendPackage(package,con);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.TerrainChunk:
+//					{
+//#if CHUNK_TIMER
+//						chunkStopwatch.Restart();
+//#endif
+//						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress(p.Data),con);
+//#if CHUNK_TIMER
+//						chunkStopwatch.Stop();
+//						Log.Debug($"Deserialize chunk time: {chunkStopwatch.ElapsedMilliseconds} ms");
+//#endif
+//						break;
+//					}
+//				case CommonLib.PackageFlag.GetPlayer:
+//					{
+//						PlayerData playerData = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid);
+//						if (playerData == null)
+//						{
+//							playerData = new PlayerData(project);
+//							playerData.SpawnsCount = 1;
+//							playerData.PlayerClass = PlayerClass.Male;
+//							playerData.PlayerGUID = p.Guid;
+//						}
+//						else
+//						{
+//							playerData.NeedResetPosition = false;
+//						}
+//						//重置playerindex
+//						playerData.PlayerIndex = subsystemPlayers.PlayersData.Count;
+//						playerData.ResetState();
+//						subsystemPlayers.AddPlayerData(playerData);
 
-#if CHUNK_TIMER
-		static Stopwatch chunkStopwatch = new Stopwatch();
-#endif
+//						Package package1 = new Package(CommonLib.PackageFlag.GetPlayer, CommonLib.SerializePlayerData(), con);
+//						PlayerData playerData2 = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.IsMainPlayer);
+//						CommonLib.Net.SendPackageToAll(package1, true);
+//						playerData2.ComponentPlayer?.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerInput:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						//处理接收到的输入操作
+//						con.isReady = true;
+//						CommonLib.DeSerializePlayerInput(p.Data, subsystemTimeOfDay);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerInteract:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializePlayerInteract(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.SetOwnChunk:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeOwnChunk(p.Data);
+//						break;
+//					}
 
-		public static void DealClientPackage(Package p, Client con)
-		{
-			switch (p.Flag)
-			{
-				case CommonLib.PackageFlag.ServerInfo:
-					{
-						Package package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.ServerInfo,
-							CommonLib.SerializeServerInfo());
-						CommonLib.NetWorkServer.SendPackage(package, con);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerRestart:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						PlayerData playerData = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault();
-						if (playerData != null) playerData.readyToRestart = true;
-						break;
-					}
-				case CommonLib.PackageFlag.Hello:
-					{
-						CommonLib.DeSerializeHello(p,con);
-						break;
-					}
-				case CommonLib.PackageFlag.GetBlockTexture: {
-						Package package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.GetBlockTexture, CommonLib.SerializeTexture2D());
-						CommonLib.NetWorkServer.SendPackage(package,con);
-						break;
-					}
-				case CommonLib.PackageFlag.TerrainChunk:
-					{
-#if CHUNK_TIMER
-						chunkStopwatch.Restart();
-#endif
-						CommonLib.DeSerializeTerrainChunk(CommonLib.Decompress(p.Data),con);
-#if CHUNK_TIMER
-						chunkStopwatch.Stop();
-						Log.Debug($"Deserialize chunk time: {chunkStopwatch.ElapsedMilliseconds} ms");
-#endif
-						break;
-					}
-				case CommonLib.PackageFlag.GetPlayer:
-					{
-						PlayerData playerData = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid);
-						if (playerData == null)
-						{
-							playerData = new PlayerData(project);
-							playerData.SpawnsCount = 1;
-							playerData.PlayerClass = PlayerClass.Male;
-							playerData.PlayerGUID = p.Guid;
-						}
-						else
-						{
-							playerData.NeedResetPosition = false;
-						}
-						//重置playerindex
-						playerData.PlayerIndex = subsystemPlayers.PlayersData.Count;
-						playerData.ResetState();
-						subsystemPlayers.AddPlayerData(playerData);
+//				case CommonLib.PackageFlag.PlayerDig:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+//						if (componentPlayer != null)
+//						{
+//							CommonLib.DeSerializeDig(p.Data, componentPlayer.ComponentMiner);
+//						}
+//						break;
+//					}
 
-						Package package1 = new Package(CommonLib.PackageFlag.GetPlayer, CommonLib.SerializePlayerData(), con);
-						PlayerData playerData2 = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.IsMainPlayer);
-						CommonLib.NetWorkServer.BroadcastPackage(package1, true, true);
-						playerData2.ComponentPlayer?.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerInput:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						//处理接收到的输入操作
-						con.isReady = true;
-						CommonLib.DeSerializePlayerInput(p.Data, subsystemTimeOfDay);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerInteract:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializePlayerInteract(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.SetOwnChunk:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeOwnChunk(p.Data);
-						break;
-					}
-
-				case CommonLib.PackageFlag.PlayerDig:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							CommonLib.DeSerializeDig(p.Data, componentPlayer.ComponentMiner);
-						}
-						break;
-					}
-
-				case CommonLib.PackageFlag.Place:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							CommonLib.DeSerializePlace(p.Data,p.Guid);
-						}
-						break;
-					}
-				case CommonLib.PackageFlag.InventoryAdd:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeInventoryAdd(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.ProcessSlotItems:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeProcessSlotItems(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.InventoryRemove:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeInventoryRemove(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.Pickable:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, true);
-						CommonLib.DeSerializePickableAdd(p.Data, subsystemPickables);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerAim:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							CommonLib.DeSerializePlayerAim(p.Data, componentPlayer);
-						}
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerMsg:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						GameWidget gameWidget = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.IsMainPlayer).GameWidget;
-						CommonLib.DeSerializePlayerMsg(p.Data, gameWidget);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerMsgList:
-					{
-						ComponentPlayer componentPlayer = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.IsMainPlayer).ComponentPlayer;
-						Package package;
-						if (componentPlayer != null)
-                        {
-							package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.PlayerMsgList,
-								CommonLib.SerializePlayerMsgList(componentPlayer.GameWidget.messageWidget.GetMsgList()));
-						}
-						else
-                        {
-							package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.PlayerMsgList,
-								CommonLib.SerializePlayerMsgList(new List<string>()));
-                        }
-						CommonLib.NetWorkServer.SendPackage(package, con);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerHit:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
-						CommonLib.DeSerializePlayerHit(p.Data, player);
-						break;
-					}
-				case CommonLib.PackageFlag.PlayerUse:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
-						CommonLib.DeSerializePlayerUse(p.Data, player);
-						break;
-					}
-				case CommonLib.PackageFlag.MakeLightningStrike:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeMakeLightningStrike(p.Data, subsystemSky);
-						break;
-					}
-				case CommonLib.PackageFlag.EditableItem:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeEditableItem(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.Dispenser:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeDispenser(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.SetPlayerData:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeSetPlayerData(p.Data, p.Guid);
-						break;
-					}
-				case CommonLib.PackageFlag.Sleep:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						byte d = p.Data[0];
-						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.Guid == p.Guid).FirstOrDefault();
-						if (componentPlayer != null)
-						{
-							if (d == 0) componentPlayer.ComponentSleep.NetSleep(false);
-							else if (d == 1) componentPlayer.ComponentSleep.NetSleep(true);
-							else if (d == 10) componentPlayer.ComponentSleep.NetWakeUp();
-						}
-						break;
-					}
-				case CommonLib.PackageFlag.AttackBody:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeAttackBody(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.SetOnFire:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeSetOnFire(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.SignData:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeSignData(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.FurnitureDesign:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeFurnitureDesign(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.ComponentMount:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeComponentMount(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.DispenserModeChange:
-					{
-						CommonLib.NetWorkServer.BroadcastPackage(p, false);
-						CommonLib.DeSerializeDispenserModeChange(p.Data);
-						break;
-					}
-				case CommonLib.PackageFlag.RequestPickableRemove:
-                    {
-						CommonLib.DeserializeRequestPickableRemove(p.Data, subsystemPickables, p.FromClient);
-						break;
-                    }
-				case CommonLib.PackageFlag.DragDrop:
-                    {
-						CommonLib.DeserializeDragDrop(p.Data);
-						break;
-                    }
-				case CommonLib.PackageFlag.RequestPlayerEntity:
-                    {
-						var guid = CommonLib.DeSerializeString(p.Data);
-						var player = subsystemPlayers.PlayersData.Where(d => d.PlayerGUID == guid).FirstOrDefault();
-						if (player != null)
-						{
-							if (player.IsReadyForPlaying && player.IsDead)
-                            {
-								player.readyToRestart = true;
-                            }
-							AsyncDispatcher.Dispatch(DelaySend(player, p.FromClient));
-						}
-                        else
-                        {
-							CommonLib.NetWorkServer.RemoveClient(p.FromClient);
-                        }
-						break;
-                    }
-				default:
-					break;
-			}
-		}
-		private static IEnumerator<bool> DelaySend(PlayerData player, Client c)
-        {
-			double startTime = Time.FrameStartTime;
-			while (!player.IsReadyForPlaying || player.IsDead || player.ComponentPlayer == null)
-			{
-				if (Time.FrameStartTime - startTime > CommonLib.DISCONNECT_TIMEOUT)
-                {
-					CommonLib.NetWorkServer.RemoveClient(c);
-					yield return true;
-				}
-				yield return false;
-			}
-			Package package = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.RequestEntityResponse,
-				CommonLib.SerializeEntityResponse(player.ComponentPlayer.Entity));
-			CommonLib.NetWorkServer.SendPackage(package, c);
-		}
+//				case CommonLib.PackageFlag.Place:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+//						if (componentPlayer != null)
+//						{
+//							CommonLib.DeSerializePlace(p.Data,p.Guid);
+//						}
+//						break;
+//					}
+//				case CommonLib.PackageFlag.InventoryAdd:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeInventoryAdd(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.ProcessSlotItems:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeProcessSlotItems(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.InventoryRemove:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeInventoryRemove(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.Pickable:
+//					{
+//						CommonLib.Net.SendPackageToAll(p);
+//						CommonLib.DeSerializePickableAdd(p.Data, subsystemPickables);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerAim:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.PlayerGUID == p.Guid).FirstOrDefault();
+//						if (componentPlayer != null)
+//						{
+//							CommonLib.DeSerializePlayerAim(p.Data, componentPlayer);
+//						}
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerMsg:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						GameWidget gameWidget = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.IsMainPlayer).GameWidget;
+//						CommonLib.DeSerializePlayerMsg(p.Data, gameWidget);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerMsgList:
+//					{
+//						ComponentPlayer componentPlayer = subsystemPlayers.PlayersData.FirstOrDefault(pa => pa.IsMainPlayer).ComponentPlayer;
+//						Package package;
+//						if (componentPlayer != null)
+//                        {
+//							package = CommonLib.Net.MakePackage(CommonLib.PackageFlag.PlayerMsgList,
+//								CommonLib.SerializePlayerMsgList(componentPlayer.GameWidget.messageWidget.GetMsgList()));
+//						}
+//						else
+//                        {
+//							package = CommonLib.Net.MakePackage(CommonLib.PackageFlag.PlayerMsgList,
+//								CommonLib.SerializePlayerMsgList(new List<string>()));
+//                        }
+//						CommonLib.Net.SendPackage(package, con);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerHit:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
+//						CommonLib.DeSerializePlayerHit(p.Data, player);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.PlayerUse:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						ComponentPlayer player = subsystemPlayers.PlayersData.Where(pa => pa.PlayerGUID == p.Guid).FirstOrDefault().ComponentPlayer;
+//						CommonLib.DeSerializePlayerUse(p.Data, player);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.MakeLightningStrike:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeMakeLightningStrike(p.Data, subsystemSky);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.EditableItem:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeEditableItem(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.Dispenser:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeDispenser(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.SetPlayerData:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeSetPlayerData(p.Data, p.Guid);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.Sleep:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						byte d = p.Data[0];
+//						ComponentPlayer componentPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.Guid == p.Guid).FirstOrDefault();
+//						if (componentPlayer != null)
+//						{
+//							if (d == 0) componentPlayer.ComponentSleep.NetSleep(false);
+//							else if (d == 1) componentPlayer.ComponentSleep.NetSleep(true);
+//							else if (d == 10) componentPlayer.ComponentSleep.NetWakeUp();
+//						}
+//						break;
+//					}
+//				case CommonLib.PackageFlag.AttackBody:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeAttackBody(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.SetOnFire:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeSetOnFire(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.SignData:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeSignData(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.FurnitureDesign:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeFurnitureDesign(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.ComponentMount:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeComponentMount(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.DispenserModeChange:
+//					{
+//						CommonLib.Net.SendPackageToAll(p, false);
+//						CommonLib.DeSerializeDispenserModeChange(p.Data);
+//						break;
+//					}
+//				case CommonLib.PackageFlag.RequestPickableRemove:
+//                    {
+//						CommonLib.DeserializeRequestPickableRemove(p.Data, subsystemPickables, p.FromClient);
+//						break;
+//                    }
+//				case CommonLib.PackageFlag.DragDrop:
+//                    {
+//						CommonLib.DeserializeDragDrop(p.Data);
+//						break;
+//                    }
+//				case CommonLib.PackageFlag.RequestPlayerEntity:
+//                    {
+//						var guid = CommonLib.DeSerializeString(p.Data);
+//						var player = subsystemPlayers.PlayersData.Where(d => d.PlayerGUID == guid).FirstOrDefault();
+//						if (player != null)
+//						{
+//							if (player.IsReadyForPlaying && player.IsDead)
+//                            {
+//								player.readyToRestart = true;
+//                            }
+//							AsyncDispatcher.Dispatch(DelaySend(player, p.FromClient));
+//						}
+//                        else
+//                        {
+//							CommonLib.Net.RemoveClient(p.FromClient);
+//                        }
+//						break;
+//                    }
+//				default:
+//					break;
+//			}
+//		}
+		//private static IEnumerator<bool> DelaySend(PlayerData player, Client c)
+  //      {
+		//	double startTime = Time.FrameStartTime;
+		//	while (!player.IsReadyForPlaying || player.IsDead || player.ComponentPlayer == null)
+		//	{
+		//		if (Time.FrameStartTime - startTime > CommonLib.DISCONNECT_TIMEOUT)
+  //              {
+		//			CommonLib.Net.RemoveClient(c);
+		//			yield return true;
+		//		}
+		//		yield return false;
+		//	}
+		//	Package package = CommonLib.Net.MakePackage(PackageFlag.AddEntity, CommonLib.SerializeEntityResponse(player.ComponentPlayer.Entity));
+		//	CommonLib.Net.SendPackage(package, c);
+		//}
 		public void Load(Dictionary<string, Subsystem> dictionary, ProjectData projectData)
 		{
 			Dictionary<Subsystem, bool> loadedSubsystems = new Dictionary<Subsystem, bool>();
@@ -837,12 +1169,16 @@ namespace Game.NetWork
 			{
 				LoadSubsystem(value3, dictionary, loadedSubsystems, 0);
 			}
-            if (projectData.EntityDataList != null)
+			if (CommonLib.MType != CommonLib.MType_Client)
             {
-                List<Entity> entities = LoadEntities(projectData.EntityDataList);
-                this.AddEntities(entities);
-            }
+				if (projectData.EntityDataList != null)
+				{
+					List<Entity> entities = LoadEntities(projectData.EntityDataList);
+					AddEntities(entities);
+				}
+			}
         }
+
 		public new List<Entity> LoadEntities(EntityDataList entityDataList)
 		{
 			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
@@ -853,16 +1189,16 @@ namespace Game.NetWork
 			{
 				if (entitiesDatum.ValuesDictionary.Keys.Contains("Player"))
 				{
-					if (CommonLib.MType == 1)
-					{
-						ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
-						//去掉没有Guid的玩家
-						if (valuePairs.GetValue<string>("PlayerGuid") != SettingsManager.UserId)
-						{
-							continue;
-						}
-					}
-					else if (CommonLib.MType == 2)
+					//if (CommonLib.MType == 1)
+					//{
+					//	ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
+					//	//去掉没有Guid的玩家
+					//	if (valuePairs.GetValue<string>("PlayerGuid") != SettingsManager.UserId)
+					//	{
+					//		continue;
+					//	}
+					//}
+					if (CommonLib.MType == 2)
                     {
 						//去掉所有玩家
 						continue;

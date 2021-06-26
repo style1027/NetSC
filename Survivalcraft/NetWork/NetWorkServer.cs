@@ -13,20 +13,16 @@ namespace Game.NetWork
     {
         public EventBasedNetListener listener;
         public NetManager netManager;
-        public bool isServer;
+        public WorkStatus WorkStatus;
         public List<Client> clientToRemove = new List<Client>();
         public event Action<Client> ClientRemoved;
-
         private Dictionary<byte, Client> clients = new Dictionary<byte, Client>();
         private byte nextClientId = 1;
-
         public Client Self = new Client(0, SettingsManager.UserId);
-
         private NetPeer pendingPeer = null;
         private Client pendingClient => (Client)pendingPeer?.Tag;
-
         public ReadOnlyList<Client> Clients => new ReadOnlyList<Client>(new List<Client>(clients.Values));
-
+        public List<Package> SendPackages = new List<Package>();
         public NetWorkServer()
         {
             clients.Add(0, Self);
@@ -43,8 +39,7 @@ namespace Game.NetWork
             listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
             listener.DeliveryEvent += DeliveryEvent;
         }
-
-        public Package MakePackage(CommonLib.PackageFlag flag, byte[] data = null) => new Package(flag, data, Self);
+        public Package MakePackage(PackageFlag flag,NetPacketReader reader) => new Package(flag, reader, Self);
 
         // 加入客户
         private Client CreateClient(NetPeer peer, string guid)
@@ -81,18 +76,18 @@ namespace Game.NetWork
                 SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
                 if (!netManager.Start(SettingsManager.ServerPort))
                 {
-                    isServer = false;
+                    WorkStatus = WorkStatus.Off;
                 }
                 else
                 {
-                    isServer = true;
+                    WorkStatus = WorkStatus.Off;
                     Log.Information($"开启服务器成功，端口 {netManager.LocalPort}");
                     Window.Frame += Update;
                 }
             }
             catch (Exception e)
             {
-                isServer = false;
+                WorkStatus = WorkStatus.Off;
                 Log.Error(e.Message);
             }
         }
@@ -134,9 +129,9 @@ namespace Game.NetWork
                 Package p = Package.MakePackage(null, reader);
                 if (messageType == UnconnectedMessageType.BasicMessage)
                 {
-                    if (p.Flag == CommonLib.PackageFlag.ServerInfo)
+                    if (p.Flag == PackageFlag.ServerInfo)
                     {
-                        Package re = CommonLib.NetWorkServer.MakePackage(CommonLib.PackageFlag.ServerInfo, CommonLib.SerializeServerInfo());
+                        Package re = CommonLib.NetWorkServer.MakePackage(PackageFlag.ServerInfo, CommonLib.SerializeServerInfo());
                         netManager.SendUnconnectedMessage(re.Serialize(), remoteEndPoint);
                     }
                 }
@@ -193,7 +188,7 @@ namespace Game.NetWork
 
                     var w = new LiteNetLib.Utils.NetDataWriter();
                     w.Put(Self.ID);
-                    w.Put((byte)CommonLib.PackageFlag.ClientJoin);
+                    w.Put((byte)PackageFlag.ClientJoin);
                     w.Put(pendingClient.ID);
                     w.Put(pendingClient.GUID);
 
@@ -225,7 +220,7 @@ namespace Game.NetWork
         }
 
         // 停止停止服务端
-        public void StopServer()
+        public void Stop()
         {
             try
             {
@@ -252,7 +247,7 @@ namespace Game.NetWork
             }
             finally
             {
-                isServer = false;
+                WorkStatus = WorkStatus.Off;
                 nextClientId = 1;
                 pendingPeer = null;
                 Window.Frame -= Update;
@@ -278,58 +273,50 @@ namespace Game.NetWork
             return clients.TryGetValue(id, out client);
         }
 
-        public void SendPackage(Package p, Client client, DeliveryMethod? method = null)
+        //创建包
+        public Package CreatePackage(PackageFlag p, Client sendto = null, Client avoid = null, bool SendToNoReady=false, DeliveryMethod? method = null)
         {
-            try
-            {
-                DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
-                client.peer.Send(p.Serialize(), m);
+            Package package = new Package(p);
+            package.FromClient = Self;
+            package.DeliveryMethod = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
+            package.Avoid = avoid;
+            package.SendToNoReady = SendToNoReady;
+            package.SendTo = sendto;
+            SendPackages.Add(package);
+            return package;
+        }
+
+        public void SendPackage()
+        {
+            for (int i=0;i<SendPackages.Count;i++) {
+                Package package = SendPackages[i];
+                foreach (NetPeer peer in netManager.ConnectedPeerList)
+                {
+                    Client client = peer.Tag as Client;
+                    if (p.SendToNoReady == false && client.isReady == false) continue;
+                    //发送给指定的条件
+                    if (p.SendTo != null && p.SendTo != client) continue;
+                    //避免发送的条件
+                    if (p.Avoid != null && p.Avoid == client) continue;
+
+                    try
+                    {
+                        peer.Send(package.Serialize(), package.DeliveryMethod);
 #if LOG_MSG
                 Log.Debug($"sent to peer at {client.peer.EndPoint}: {p.Flag}");
 #endif
-            }
-            catch
-            {
-                clientToRemove.Add(client);
-            }
-            if (clientToRemove.Count > 0)
-            {
-                for (int i = 0; i < clientToRemove.Count; i++)
-                {
-                    RemoveClient(clientToRemove[i]);
-                }
-            }
-        }
-
-        /// <summary>
-        /// 向所有客户端发送数据包
-        /// </summary>
-        /// <param name="p">数据包</param>
-        public void BroadcastPackage(Package p, bool sendToSelf = false, bool sendToNoReady = false, DeliveryMethod? method = null)
-        {
-            foreach (NetPeer peer in netManager.ConnectedPeerList)
-            {
-                Client client = peer.Tag as Client;
-                if (!client.isReady && !sendToNoReady) continue;
-                if (!sendToSelf && p.FromClientID == client.ID) continue;
-                try
-                {
-                    DeliveryMethod m = method.HasValue ? method.Value : CommonLib.GetDeliveryMethod(p.Flag);
-                    peer.Send(p.Serialize(), m);
-#if LOG_MSG
-                    Log.Debug($"sent to peer at {peer.EndPoint}: {p.Flag}");
-#endif
-                }
-                catch
-                {
-                    clientToRemove.Add(client);
+                    }
+                    catch
+                    {
+                        clientToRemove.Add(package.SendTo);
+                    }
                 }
             }
             if (clientToRemove.Count > 0)
             {
-                for (int i = 0; i < clientToRemove.Count; i++)
+                for (int j = 0; j < clientToRemove.Count; j++)
                 {
-                    RemoveClient(clientToRemove[i]);
+                    RemoveClient(clientToRemove[j]);
                 }
             }
         }

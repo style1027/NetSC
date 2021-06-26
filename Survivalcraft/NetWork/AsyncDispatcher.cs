@@ -16,6 +16,28 @@ namespace Game
             bool Update();
         }
 
+        public class WaitUntil : ITask
+        {
+            Func<bool> predicate;
+            Action action;
+
+            public WaitUntil(Func<bool> predicate, Action action)
+            {
+                this.predicate = predicate;
+                this.action = action;
+            }
+
+            public bool Update()
+            {
+                if (predicate())
+                {
+                    action?.Invoke();
+                    return true;
+                }
+                return false;
+            }
+        }
+
         public class SimpleTask : ITask
         {
             Action action;
@@ -29,6 +51,21 @@ namespace Game
             {
                 action?.Invoke();
                 return true;
+            }
+        }
+
+        public class RepeatTask : ITask
+        {
+            Func<bool> func;
+
+            public RepeatTask(Func<bool> func)
+            {
+                this.func = func;
+            }
+
+            public bool Update()
+            {
+                return func();
             }
         }
 
@@ -68,9 +105,17 @@ namespace Game
 
         public static void Update()
         {
+            if (ScreensManager.CurrentScreen == null) return;
             foreach (var tsk in actions)
             {
-                if (tsk.Update())
+                try
+                {
+                    if (tsk.Update())
+                    {
+                        toRemove.Add(tsk);
+                    }
+                }
+                catch
                 {
                     toRemove.Add(tsk);
                 }
@@ -94,7 +139,12 @@ namespace Game
             Dispatch(new Task(action));
         }
 
-        public static void Dispatch(Task task)
+        public static void Dispatch(Func<bool> func)
+        {
+            Dispatch(new RepeatTask(func));
+        }
+
+        public static void Dispatch(ITask task)
         {
             actions.Add(task);
         }

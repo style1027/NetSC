@@ -1,4 +1,5 @@
 using System;
+using System.Net;
 using System.Xml.Linq;
 using Game.NetWork;
 namespace Game
@@ -8,10 +9,14 @@ namespace Game
 		public WorldInfo m_worldInfo;
 
 		public string m_worldSnapshotName;
-		public static bool WaitServer;
 		public StateMachine m_stateMachine = new StateMachine();
 		public static string fName = "GameLoadingScreen";
 		public static SpawnDialog spawnDialog;
+
+		private IPEndPoint m_serverEndPoint;
+		private byte[] m_projectXmlData;
+		private bool m_recievedTexture;
+
 		public GameLoadingScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/GameLoadingScreen");
@@ -23,13 +28,14 @@ namespace Game
 				{
 					if (string.IsNullOrEmpty(m_worldSnapshotName))
 					{
-						if (CommonLib.NetWorkClient._connected) {
-							spawnDialog.LargeMessage = "获取Project";
+						if (m_serverEndPoint != null)
+						{
+							spawnDialog.LargeMessage = "连接服务器";
 							spawnDialog.Progress = 0.2f;
+							CommonLib.BlockTexture = null;
+                            CommonLib.Net.OnRecieve += OnRecieve;
+							CommonLib.Net.ConnectServer(m_serverEndPoint);
 							DialogsManager.ShowDialog(this, spawnDialog);
-							Package package = CommonLib.NetWorkClient.MakePackage(CommonLib.PackageFlag.Hello, CommonLib.SerializeHello());
-							CommonLib.NetWorkClient.SendPackage(package);
-							WaitServer = true;
 						}
 						m_stateMachine.TransitionTo("Loading");
 					}
@@ -41,17 +47,32 @@ namespace Game
 			}, null);
 			m_stateMachine.AddState("Loading", null, delegate
 			{
-				if (WaitServer)
+				if (m_serverEndPoint != null)
 				{
 					//CommonLib.NetWorkClient.CheckConnection();
-					if (!CommonLib.NetWorkClient._connected)
+					if (!CommonLib.Net.IsConnected)
                     {
 						throw new Exception("与服务器连接断开");
-                    }
+					}
+					if (m_recievedTexture && m_projectXmlData != null)
+                    {
+						m_stateMachine.TransitionTo("WaitMType2");
+					}
 				}
-				else {
+				else
+				{
 					ContainerWidget gamesWidget = ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget");
 					GameManager.LoadProject(m_worldInfo, gamesWidget);
+					ScreensManager.SwitchScreen("Game");
+				}
+			}, null);
+			m_stateMachine.AddState("WaitMType2", null, delegate
+			{
+				if (CommonLib.MType == CommonLib.MType_Client)
+				{
+					GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+					m_projectXmlData = null;
+					GC.Collect();
 					ScreensManager.SwitchScreen("Game");
 				}
 			}, null);
@@ -63,7 +84,25 @@ namespace Game
 			}, null);
 		}
 
-		public override void Update()
+        private void OnRecieve(Package p)
+        {
+			switch (p.Flag)
+            {
+				case PackageFlag.NetProject:
+					m_projectXmlData = p.Reader.GetRemainingBytes();
+					break;
+				case PackageFlag.BlockTexture:
+					var bs = p.Reader.GetRemainingBytes();
+					if (bs.Length > 0)
+                    {
+						CommonLib.BlockTexture = Engine.Graphics.Texture2D.Load(new System.IO.MemoryStream(bs));
+                    }
+					m_recievedTexture = true;
+					break;
+            }
+        }
+
+        public override void Update()
 		{
 			if (Input.Back || Input.Cancel) ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
 			try
@@ -81,16 +120,23 @@ namespace Game
         public override void Leave()
         {
 			DialogsManager.HideDialog(spawnDialog);
+			CommonLib.Net.OnRecieve -= OnRecieve;
             base.Leave();
         }
 
         public override void Enter(object[] parameters)
 		{
-			if (CommonLib.MType != 2)
+			if (parameters.Length < 3)
 			{
 				m_worldInfo = (WorldInfo)parameters[0];
 				m_worldSnapshotName = (string)parameters[1];
+				m_serverEndPoint = null;
 			}
+			else
+            {
+				m_worldSnapshotName = null;
+				m_serverEndPoint = (IPEndPoint)parameters[2];
+            }
 			m_stateMachine.TransitionTo("WaitingForFadeIn");
 			ProgressManager.UpdateProgress("Loading World", 0f);
 		}
