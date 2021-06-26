@@ -26,7 +26,7 @@ namespace Game
 
 		public bool IsDead;
 
-		public string PlayerGUID = "";
+		public string PlayerGUID = SettingsManager.UserId;
 
 		public int PlayerID = 0;
 
@@ -226,9 +226,10 @@ namespace Game
 			InputDevice = WidgetInputDevice.None;
 			m_stateMachine.AddState("FirstUpdate", null, delegate
 			{
-				if (CommonLib.Net.GetClientByGUID(PlayerGUID) == null)
+				if (CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(PlayerGUID) == null ||
+					CommonLib.WorkType == WorkType.Local && !IsMainPlayer)
                 {
-					SubsystemPlayers.MakePlayerOffline(this, false);
+					m_stateMachine.TransitionTo("MakePlayerOffline");
 				}
 				else if (ComponentPlayer != null || CommonLib.MType == CommonLib.MType_Client)
 				{
@@ -240,6 +241,10 @@ namespace Game
 					Log.Information($"spawning new entity for player: {PlayerGUID}");
 					m_stateMachine.TransitionTo("PrepareSpawn");
 				}
+			}, null);
+			m_stateMachine.AddState("MakePlayerOffline", null, delegate
+			{
+				SubsystemPlayers.MakePlayerOffline(this, false);
 			}, null);
 			m_stateMachine.AddState("PrepareSpawn", delegate
 			{

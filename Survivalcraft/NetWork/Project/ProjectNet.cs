@@ -432,7 +432,25 @@ namespace Game.NetWork
 						ComponentInventoryBase.RecieveSlotChange(p);
 						break;
                     }
-            }
+				case PackageFlag.BeginDig:
+                    {
+						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
+						if (cp != null) cp.ComponentMiner.RecieveBeginDig(p);
+						break;
+					}
+				case PackageFlag.EndDig:
+					{
+						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
+						if (cp != null) cp.ComponentMiner.RecieveEndDig(p);
+						break;
+					}
+				case PackageFlag.Place:
+					{
+						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
+						if (cp != null) cp.ComponentMiner.RecievePlace(p);
+						break;
+					}
+			}
         }
 
 		private void OnClientRecievePackage(Package p)
@@ -474,7 +492,10 @@ namespace Game.NetWork
 				case PackageFlag.AddPickable:
                     {
 						Pickable pick = RecieveAddPickable(p);
-						subsystemPickables.AddNetPickable(ref pick, p.FromClient);
+						AsyncDispatcher.Dispatch(() =>
+						{
+							subsystemPickables.AddNetPickable(ref pick, p.FromClient);
+						});
 						break;
                     }
 				case PackageFlag.RemovePickable:
@@ -545,31 +566,6 @@ namespace Game.NetWork
 				FireEntityRemovedEvents(entity);
 
 			}
-		}
-
-		public static void UpdateLogic()
-		{
-			//if (CommonLib.NetWorkClient != null && CommonLib.NetWorkClient.IsConnected)
-			//{//客户端处理服务器发过来的包
-			//	while (CommonLib.NetWorkClient.NextPackage(out Package p))
-			//	{
-			//		if (CommonLib.MType == 2)
-			//		{
-			//			DealServerPackage(p);
-			//		}
-			//		else
-			//		{
-			//			CommonLib.NetWorkClient.DisconnectServer();
-			//		}
-			//	}
-			//}
-			//else if (CommonLib.NetWorkServer.isServer)
-			//{//服务端处理客户端发过来的包
-			//	while (CommonLib.NetWorkServer.NextPackage(out Package p, out Client con))
-			//	{
-			//		DealClientPackage(p, con);
-			//	}
-			//}
 		}
 
 //		public static void DealServerPackage(Package p)
