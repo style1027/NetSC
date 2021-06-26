@@ -25,6 +25,8 @@ namespace Game.NetWork
         protected Func<T> getter;
         protected Action<T> setter;
 
+        public T Target => target;
+
         public T Value
         {
             get
@@ -94,7 +96,7 @@ namespace Game.NetWork
             }
             else
             {
-                LerpToTarget(0.1f);
+                LerpToTarget(0.4f);
             }
         }
     }
