@@ -259,10 +259,9 @@ namespace Game
 
                     if (CommonLib.WorkType == WorkType.Client)
                     {
-                        m_digProgress = 0f;
-                        SendEndDig(raycastResult);
-                        return false;
-                    }
+						SendEndDig(raycastResult);
+						return true;
+					}
 
                     DigCellFace = null;
 					if (flag)
@@ -325,9 +324,6 @@ namespace Game
 
 		public bool Place(TerrainRaycastResult raycastResult)
 		{
-			if (Place1 != null) return Place1(raycastResult);
-
-
 			if (Place(raycastResult, ActiveBlockValue))
 			{
 				if (Inventory != null)
@@ -381,7 +377,7 @@ namespace Game
                             {
 								Poke(false);
 								SendPlace(raycastResult);
-								return false;
+								return true;
                             }
 
 							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value));
@@ -403,10 +399,12 @@ namespace Game
 			}
 			return false;
 		}
+
 		public bool Use(Ray3 ray)
 		{
 			return NetUse(ray);
 		}
+
 		public bool NetUse(Ray3 ray)
 		{
 			if (Use1 != null) return Use1(ray);
@@ -436,9 +434,9 @@ namespace Game
 			//CommonLib.SendOpratePackage(CommonLib.SerializePlayerInteract(raycastResult,ComponentPlayer.PlayerData.PlayerGUID),CommonLib.PackageFlag.PlayerInteract);
 			return NetInteract(raycastResult);
 		}
+
 		public bool NetInteract(TerrainRaycastResult raycastResult)
 		{
-			if (Interact1 != null) return Interact1(raycastResult);
 			int cellContents = m_subsystemTerrain.Terrain.GetCellContents(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
 			SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents);
 			for (int i = 0; i < blockBehaviors.Length; i++)
@@ -460,8 +458,9 @@ namespace Game
 		{
 			// TODO: hit
 			//CommonLib.SendOpratePackage(CommonLib.SerializePlayerHit(componentBody.CreatetureID, hitPoint, hitDirection), CommonLib.PackageFlag.PlayerHit);
-			NetHit(componentBody,hitPoint,hitDirection);
+			NetHit(componentBody, hitPoint, hitDirection);
 		}
+
 		public void NetHit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection)
 		{
 			if (Hit1 != null) { Hit1(componentBody, hitPoint, hitDirection); return; }

@@ -231,6 +231,15 @@ namespace Game.NetWork
             var elem = new XElement("Values");
             var data = GameManager.Project.SaveEntities(new Entity[] { entity });
             data.EntitiesData[0].Save(elem);
+            var tag = entity.FindComponent<ComponentNetworkTag>();
+            if (tag != null)
+            {
+                elem.SetAttributeValue("NetworkId", tag.Id.ToString());
+            }
+            else
+            {
+                throw new Exception("sending entity without network id");
+            }
             return XmlUtilities.XmlUtils.SaveXmlToString(elem, true);
         }
 
@@ -242,7 +251,12 @@ namespace Game.NetWork
 				EntitiesData = new List<EntityData>(1)
 			};
 			data.EntitiesData.Add(new EntityData(DatabaseManager.GameDatabase, elem));
-            return GameManager.Project.LoadEntities(data)[0];
+            var entity = GameManager.Project.LoadEntities(data)[0];
+            if (elem.Attribute("NetworkId") != null)
+            {
+                SubsystemInventories.AddNetworkTag(entity, ushort.Parse(elem.Attribute("NetworkId").Value));
+            }
+            return entity;
         }
 
         public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)

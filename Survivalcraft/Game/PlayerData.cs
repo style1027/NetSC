@@ -235,6 +235,11 @@ namespace Game
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 					m_stateMachine.TransitionTo("WaitForTerrain");
+
+					if (IsMainPlayer)
+					{
+						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
+					}
 				}
 				else
 				{
@@ -345,7 +350,7 @@ namespace Game
             }, null);
 			m_stateMachine.AddState("WaitForPlayerEntity", delegate
 			{
-				CommonLib.Net.SendPackage(PackageFlag.PlayerEntityRequest, w => w.Put(PlayerGUID));
+				//CommonLib.Net.SendPackage(PackageFlag.PlayerEntityRequest, w => w.Put(PlayerGUID));
 			}, delegate
 			{
 				UpdateSpawnDialog("Downloading Player Entity", null, 0f, false);
@@ -360,11 +365,6 @@ namespace Game
 			m_stateMachine.AddState("Playing", delegate
 			{
 				HideSpawnDialog();
-
-				if (CommonLib.MType == CommonLib.MType_Client && IsMainPlayer)
-                {
-					CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
-				}
 			}, delegate
 			{
 				if (ComponentPlayer == null)

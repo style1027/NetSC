@@ -141,6 +141,45 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
+		public bool HandleInteract(Ray3 interact)
+        {
+			bool flag = false;
+			if (!ComponentMiner.Use(interact))
+			{
+				TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(interact, RaycastMode.Interaction);
+				if (terrainRaycastResult.HasValue)
+				{
+					if (!ComponentMiner.Interact(terrainRaycastResult.Value))
+					{
+						if (ComponentMiner.Place(terrainRaycastResult.Value))
+						{
+							m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
+							flag = true;
+							m_isAimBlocked = true;
+						}
+					}
+					else
+					{
+						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
+						flag = true;
+						m_isAimBlocked = true;
+					}
+				}
+			}
+			else
+			{
+				m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
+				flag = true;
+				m_isAimBlocked = true;
+			}
+			return flag;
+		}
+
+		public bool HandleAim(Ray3 aim)
+        {
+			return false;
+        }
+
 		public void Update(float dt)
 		{
 			PlayerInput playerInput = ComponentInput.PlayerInput;
