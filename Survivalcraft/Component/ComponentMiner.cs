@@ -289,39 +289,6 @@ namespace Game
 			return result;
 		}
 
-		private void SendPlace(TerrainRaycastResult raycastResult)
-        {
-			CommonLib.Net.SendPackage(PackageFlag.Place, w => w.PutTerrainRayCast(raycastResult));
-        }
-
-		public void RecievePlace(Package p)
-        {
-			var raycastResult = p.Reader.GetTerrainRayCast();
-			var value = ActiveBlockValue;
-			var content = Terrain.ExtractContents(value);
-			Block block = BlocksManager.Blocks[content];
-			if (block.IsPlaceable)
-			{
-				BlockPlacementData placementData = block.GetPlacementValue(m_subsystemTerrain, this, value, raycastResult);
-				Point3 point = CellFace.FaceToPoint3(placementData.CellFace.Face);
-				int num2 = placementData.CellFace.X + point.X;
-				int num3 = placementData.CellFace.Y + point.Y;
-				int num4 = placementData.CellFace.Z + point.Z;
-				SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value));
-				for (int i = 0; i < blockBehaviors.Length; i++)
-				{
-					blockBehaviors[i].OnItemPlaced(num2, num3, num4, ref placementData, value);
-				}
-				m_subsystemTerrain.DestroyCell(0, num2, num3, num4, placementData.Value, noDrop: false, noParticleSystem: false);
-				m_subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(placementData.CellFace.X, placementData.CellFace.Y, placementData.CellFace.Z), 5f, autoDelay: false);
-				Poke(forceRestart: false);
-				if (ComponentCreature.PlayerStats != null)
-				{
-					ComponentCreature.PlayerStats.BlocksPlaced++;
-				}
-			}
-		}
-
 		public bool Place(TerrainRaycastResult raycastResult)
 		{
 			if (Place(raycastResult, ActiveBlockValue))
@@ -376,7 +343,7 @@ namespace Game
 							if (CommonLib.WorkType == WorkType.Client)
                             {
 								Poke(false);
-								SendPlace(raycastResult);
+								//SendPlace(raycastResult);
 								return true;
                             }
 
@@ -407,7 +374,6 @@ namespace Game
 
 		public bool NetUse(Ray3 ray)
 		{
-			if (Use1 != null) return Use1(ray);
 			int num = Terrain.ExtractContents(ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 			if (!CanUseTool(ActiveBlockValue))

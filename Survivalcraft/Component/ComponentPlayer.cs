@@ -134,6 +134,8 @@ namespace Game
 			set;
 		}
 
+		private Ray3? pendingInteract;
+
 		public override void OnEntityAdded()
 		{
 			ComponentBody.CreatureID = PlayerData.CreatureID;
@@ -141,39 +143,10 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-		public bool HandleInteract(Ray3 interact)
+		public void RecieveInteract(Package p)
         {
-			bool flag = false;
-			if (!ComponentMiner.Use(interact))
-			{
-				TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(interact, RaycastMode.Interaction);
-				if (terrainRaycastResult.HasValue)
-				{
-					if (!ComponentMiner.Interact(terrainRaycastResult.Value))
-					{
-						if (ComponentMiner.Place(terrainRaycastResult.Value))
-						{
-							m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
-							flag = true;
-							m_isAimBlocked = true;
-						}
-					}
-					else
-					{
-						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
-						flag = true;
-						m_isAimBlocked = true;
-					}
-				}
-			}
-			else
-			{
-				m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
-				flag = true;
-				m_isAimBlocked = true;
-			}
-			return flag;
-		}
+			pendingInteract = p.Reader.GetRay3();
+        }
 
 		public bool HandleAim(Ray3 aim)
         {
@@ -269,14 +242,15 @@ namespace Game
 			int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 			bool flag = false;
-			if (playerInput.Interact.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
+			var interact = PlayerData.IsMainPlayer ? playerInput.Interact : pendingInteract;
+			if (interact.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 			{
-				// TODO: interact
-				//if (CommonLib.MType > 0) CommonLib.SendOpratePackage(CommonLib.SerializePlayerUse(playerInput.Interact.Value), CommonLib.PackageFlag.PlayerUse);
+				if (CommonLib.WorkType == WorkType.Client)
+					CommonLib.Net.SendPackage(PackageFlag.Interact, w => w.PutRay3(interact.Value));
 
-				if (!ComponentMiner.Use(playerInput.Interact.Value))
+				if (!ComponentMiner.Use(interact.Value))
 				{
-					TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(playerInput.Interact.Value, RaycastMode.Interaction);
+					TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(interact.Value, RaycastMode.Interaction);
 					if (terrainRaycastResult.HasValue)
 					{
 						if (!ComponentMiner.Interact(terrainRaycastResult.Value))
@@ -303,6 +277,7 @@ namespace Game
 					m_isAimBlocked = true;
 				}
 			}
+			pendingInteract = null;
 			float num2 = (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) ? 0.1f : 1.4f;
 			if (playerInput.Aim.HasValue && block.IsAimable && m_subsystemTime.GameTime - m_lastActionTime > (double)num2)
 			{
