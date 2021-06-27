@@ -56,8 +56,8 @@ namespace Game.NetWork
             {
                 case PackageFlag.ChangeBody:
                 case PackageFlag.PlayerInput:
-                case PackageFlag.ChunkRequest:
                     return DeliveryMethod.Unreliable;
+                case PackageFlag.ChunkRequest:
                 case PackageFlag.ChunkReply:
                 case PackageFlag.RemovePickableRequest:
                 case PackageFlag.ChangeEditableRequest:
