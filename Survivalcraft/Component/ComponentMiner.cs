@@ -251,22 +251,22 @@ namespace Game
 				}
 			}
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
-			if (flag && CommonLib.WorkType != WorkType.Client || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f))
+			if (flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f))
 			{
 				if (m_digProgress >= 1f)
 				{
 					if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(raycastResult.CellFace.Point), ComponentPlayer.PlayerData.PlayerGUID)) return false;
 
-                    if (CommonLib.WorkType == WorkType.Client)
-                    {
-						SendEndDig(raycastResult);
-						return true;
-					}
-
-                    DigCellFace = null;
+					DigCellFace = null;
 					if (flag)
 					{
 						Poke(forceRestart: true);
+					}
+
+					if (CommonLib.WorkType == WorkType.Client)
+                    {
+						SendEndDig(raycastResult);
+						return true;
 					}
 
 					BlockPlacementData digValue = block.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
