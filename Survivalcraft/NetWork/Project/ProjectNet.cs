@@ -292,9 +292,6 @@ namespace Game.NetWork
         {
 			int flags = 0;
 			flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
-			//flags |= (cp.ComponentInput.PlayerInput.Interact.HasValue ? 1 : 0) << 1;
-			//flags |= (cp.ComponentInput.PlayerInput.Aim.HasValue ? 1 : 0) << 2;
-			//flags |= (cp.ComponentInput.PlayerInput.Dig.HasValue ? 1 : 0) << 3;
 			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
 			w.Put((byte)flags);
 			WriteCreature(w, cp);
@@ -304,7 +301,6 @@ namespace Game.NetWork
         {
 			var flags = r.GetByte();
 			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 1) != 0;
-			//cp.ResetInteract((InteractType)(0b1100 & flags));
 			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
 			ReadCreature(r, cp, dt);
 		}
@@ -614,6 +610,16 @@ namespace Game.NetWork
 				case PackageFlag.ChangeCellMulti:
                     {
 						subsystemTerrain.RecieveCellMulti(p);
+						break;
+                    }
+				case PackageFlag.AddProjectile:
+                    {
+						subsystemProjectiles.RecieveAddProjectile(p);
+						break;
+                    }
+				case PackageFlag.Injure:
+                    {
+						ComponentHealth.RecieveInjure(p, subsystemBodies);
 						break;
                     }
 			}

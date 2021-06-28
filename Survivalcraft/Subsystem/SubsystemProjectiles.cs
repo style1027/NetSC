@@ -9,6 +9,8 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using TemplatesDatabase;
 
+using Game.NetWork;
+
 namespace Game
 {
 	public class SubsystemProjectiles : Subsystem, IUpdateable, IDrawable
@@ -65,9 +67,85 @@ namespace Game
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public event Action<Projectile> ProjectileAdded;
-
 		public event Action<Projectile> ProjectileRemoved;
+
+		private Queue<Projectile> m_queuedProjectiles = new Queue<Projectile>();
+
+		private void SendAddProjectile(Projectile p)
+        {
+			CommonLib.Net.SendPackage(PackageFlag.AddProjectile, w =>
+			{
+				w.Put(p.Value);
+				w.PutVector3(p.Position);
+				w.PutVector3(p.Velocity);
+				w.PutVector3(p.AngularVelocity);
+				w.Put(p.Owner == null ? -1 : p.Owner.ComponentBody.CreatureID);
+				ProjectileTailInfo tailInfo = p.TrailOffset == Vector3.Zero ? ProjectileTailInfo.IsOffsetZero : ProjectileTailInfo.None;
+				if (p.TrailParticleSystem is SmokeTrailParticleSystem s)
+                {
+					tailInfo |= ProjectileTailInfo.Smoke;
+					w.Put((byte)tailInfo);
+					w.Put((byte)s.m_particles.Length);
+					w.Put(s.m_size);
+					w.Put(s.m_maxDuration);
+					w.PutColor(s.m_color);
+                }
+				else if (p.TrailParticleSystem is FireworksParticleSystem)
+                {
+					tailInfo |= ProjectileTailInfo.Fireworks;
+					w.Put((byte)tailInfo);
+				}
+				else
+                {
+					w.Put((byte)tailInfo);
+                }
+				if (!tailInfo.HasFlag(ProjectileTailInfo.IsOffsetZero) && tailInfo != ProjectileTailInfo.None)
+				{
+					w.PutVector3(p.TrailOffset);
+				}
+			});
+		}
+
+		public void RecieveAddProjectile(Package p)
+        {
+			var r = p.Reader;
+			var value = r.GetInt();
+			var position = r.GetVector3();
+			var velocity = r.GetVector3();
+			var angularVelocity = r.GetVector3();
+			var cid = r.GetInt();
+			var owner = m_subsystemBodies.FindBodyByCreatureID(cid)?.Entity.FindComponent<ComponentCreature>();
+			var tailInfo = (ProjectileTailInfo)r.GetByte();
+
+			var proj = AddProjectileNet(value, position, velocity, angularVelocity, owner);
+			if (tailInfo.HasFlag(ProjectileTailInfo.Smoke))
+            {
+				int pCount = r.GetByte();
+				float size = r.GetFloat();
+				float duration = r.GetFloat();
+				Color color = r.GetColor();
+				Vector3 tailOffset = tailInfo.HasFlag(ProjectileTailInfo.IsOffsetZero) ? Vector3.Zero : r.GetVector3();
+				AddTrail(proj, tailOffset, new SmokeTrailParticleSystem(pCount, size, duration, color));
+			}
+			else if (tailInfo.HasFlag(ProjectileTailInfo.Fireworks))
+			{
+				Vector3 tailOffset = tailInfo.HasFlag(ProjectileTailInfo.IsOffsetZero) ? Vector3.Zero : r.GetVector3();
+				AddTrail(proj, tailOffset, new FireworksTrailParticleSystem());
+            }
+        }
+
 		public Projectile AddProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
+        {
+            if (CommonLib.WorkType == WorkType.Client) return null;
+			var proj = AddProjectileNet(value, position, velocity, angularVelocity, owner);
+			if (CommonLib.WorkType == WorkType.Server)
+            {
+				m_queuedProjectiles.Enqueue(proj);
+            }
+			return proj;
+		}
+
+		public Projectile AddProjectileNet(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
 		{
 			Projectile projectile = new Projectile();
 			projectile.Value = value;
@@ -93,6 +171,8 @@ namespace Game
 
 		public Projectile FireProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
 		{
+			if (CommonLib.WorkType == WorkType.Client) return null;
+
 			int num = Terrain.ExtractContents(value);
 			Block block = BlocksManager.Blocks[num];
 			Vector3 v = Vector3.Normalize(velocity);
@@ -193,6 +273,11 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			while (m_queuedProjectiles.Count > 0)
+            {
+				SendAddProjectile(m_queuedProjectiles.Dequeue());
+            }
+
 			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			foreach (Projectile projectile in m_projectiles)
 			{

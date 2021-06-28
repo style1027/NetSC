@@ -38,6 +38,7 @@ namespace Game.NetWork
         ChunkReply,
         AddEntity,
         RemoveEntity,
+        AddProjectile,
         AddPickable,
         ChangPickableId,
         RemovePickable,
@@ -45,6 +46,7 @@ namespace Game.NetWork
         ChangeEditable,
         ChangeCell,
         ChangeCellMulti,
-        ChangeInventorySlot
+        ChangeInventorySlot,
+        Injure
     }
 }

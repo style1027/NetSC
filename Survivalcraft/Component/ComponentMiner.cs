@@ -387,7 +387,6 @@ namespace Game
 
 		public void NetHit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection)
 		{
-			if (Hit1 != null) { Hit1(componentBody, hitPoint, hitDirection); return; }
 			if (!(m_subsystemTime.GameTime - m_lastHitTime > 0.6600000262260437))
 			{
 				return;
@@ -581,6 +580,7 @@ namespace Game
 				Inventory.RemoveSlotItems(Inventory.ActiveSlotIndex, 1);
 			}
 		}
+
 		public static void AttackBody(ComponentBody target, ComponentCreature attacker, Vector3 hitPoint, Vector3 hitDirection, float attackPower, bool isMeleeAttack)
 		{
 			if (attacker != null && attacker is ComponentPlayer && target.Entity.FindComponent<ComponentPlayer>() != null && !target.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true).WorldSettings.IsFriendlyFireEnabled)
@@ -636,7 +636,7 @@ namespace Game
 						}
 					}
 					float health = componentHealth.Health;
-					componentHealth.Injure(num, attacker,true, cause);
+					componentHealth.Injure(num, attacker, true, cause);
 					if (num > 0f)
 					{
 						target.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).PlayRandomSound("Audio/Impacts/Body", 1f, s_random.Float(-0.3f, 0.3f), target.Position, 4f, autoDelay: false);

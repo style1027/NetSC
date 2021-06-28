@@ -187,28 +187,14 @@ namespace Game
 		public Dictionary<Projectile, bool> m_generatedProjectiles = new Dictionary<Projectile, bool>();
 
 		public static Random m_random = new Random();
-		public class notifyItem {
-			public int x;
-			public int y;
-			public int z;
-			public int value;
-			public float damage;
-			public notifyItem(int value, int x, int y, int z, float damage) {
-				this.value = value;
-				this.x = x;
-				this.y = y;
-				this.z = z;
-				this.damage = damage;
-			
-			}
-		
-		}
 
 		public ExplosionParticleSystem m_explosionParticleSystem;
 
 		public bool ShowExplosionPressure;
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
+
+		private Dictionary<Point2, List<(Point3, float)>> m_explosionCells = new Dictionary<Point2, List<(Point3, float)>>();
 
 		public bool TryExplodeBlock(int x, int y, int z, int value)
 		{
@@ -240,7 +226,7 @@ namespace Game
 
 		public void AddExplosion(int x, int y, int z, float pressure, bool isIncendiary, bool noExplosionSound)
 		{
-			if (pressure > 0f)
+			if (pressure > 0f && CommonLib.WorkType != WorkType.Client)
 			{
 				m_queuedExplosions.Add(new ExplosionData
 				{

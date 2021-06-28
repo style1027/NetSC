@@ -146,7 +146,7 @@ namespace Game
 		public void RecieveInteract(Package p)
 		{
 			pendingInteract.Item1 = (InteractType)p.Reader.GetByte();
-			if ((pendingInteract.Item1 & (InteractType.Interact | InteractType.Hit | InteractType.Aim | InteractType.Dig)) != 0)
+			if ((pendingInteract.Item1 & (InteractType.Interact | InteractType.Hit | InteractType.Aim | InteractType.Dig | InteractType.EndAim)) != 0)
 			{
 				pendingInteract.Item2 = p.Reader.GetRay3();
 			}
@@ -285,9 +285,9 @@ namespace Game
 
 			var aim = PlayerData.IsMainPlayer ? playerInput.Aim : (pendingInteract.Item1.HasFlag(InteractType.Aim) ? (Ray3?)pendingInteract.Item2 : null);
 			float num2 = (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) ? 0.1f : 1.4f;
-			if (aim.HasValue && block.IsAimable && m_subsystemTime.GameTime - m_lastActionTime > (double)num2)
+			if (aim.HasValue && block.IsAimable && m_subsystemTime.GameTime - m_lastActionTime > (double)num2 && !pendingInteract.Item1.HasFlag(InteractType.EndAim))
 			{
-				if (!m_isAimBlocked && (PlayerData.IsMainPlayer || !pendingInteract.Item1.HasFlag(InteractType.EndAim)))
+				if (!m_isAimBlocked)
 				{
 					Ray3 value = aim.Value;
 					Vector3 vector = GameWidget.ActiveCamera.WorldToScreen(value.Position + value.Direction, Matrix.Identity);
@@ -332,8 +332,12 @@ namespace Game
 				m_isAimBlocked = false;
 				if (m_aim.HasValue)
 				{
-					ComponentMiner.Aim(m_aim.Value, AimState.Completed);
-					m_aim = null;
+					playerInput.Aim = m_aim.Value;
+                    if (PlayerData.IsMainPlayer)
+                        ComponentMiner.Aim(m_aim.Value, AimState.Completed);
+                    else
+                        ComponentMiner.Aim(pendingInteract.Item2, AimState.Completed);
+                    m_aim = null;
 					m_lastActionTime = m_subsystemTime.GameTime;
 					ComponentMiner.Event = ComponentMiner.DigEvent.EndAim;
 				}
@@ -453,13 +457,14 @@ namespace Game
 						value = playerInput.Aim.Value;
 						break;
 					case ComponentMiner.DigEvent.EndAim:
-						type |= InteractType.EndAim;
-						break;
-					case ComponentMiner.DigEvent.CancelAim:
 						type |= InteractType.Aim | InteractType.EndAim;
 						value = playerInput.Aim.Value;
 						break;
-				}
+                    case ComponentMiner.DigEvent.CancelAim:
+                        type |= InteractType.EndAim;
+                        value = playerInput.Aim.Value;
+                        break;
+                }
 				if (flag && type != InteractType.None || ComponentMiner.Event != ComponentMiner.DigEvent.None)
 				{
 					ComponentMiner.ResetEvent();
