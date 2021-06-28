@@ -165,7 +165,7 @@ namespace Game
 			int z = r.GetInt();
 			int value = r.GetInt();
 
-			ChangeCell(x, y, z, value, false);
+			ChangeCellNet(x, y, z, value, false);
 		}
 
 		// 数据包大小：8 + 6 * 方块数量 （bytes）
@@ -195,7 +195,7 @@ namespace Game
 				int y = r.GetByte();
 				int value = r.GetInt();
 
-				ChangeCell((chunk.X << 4) | (xz & 0xF), y, (chunk.Y << 4) | ((xz >> 4) & 0xF), value, false);
+				ChangeCellNet((chunk.X << 4) | (xz & 0xF), y, (chunk.Y << 4) | ((xz >> 4) & 0xF), value, false);
 				count++;
             }
         }
@@ -455,8 +455,8 @@ namespace Game
 			return true;
 		}
 
-		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true)
-		{
+		public void ChangeCellNet(int x, int y, int z, int value, bool updateModificationCounter = true)
+        {
 			int cellValueFast = Terrain.GetCellValueFast(x, y, z);
 			value = Terrain.ReplaceLight(value, 0);
 			cellValueFast = Terrain.ReplaceLight(cellValueFast, 0);
@@ -498,6 +498,13 @@ namespace Game
 					blockBehaviors3[k].OnBlockModified(value, cellValueFast, x, y, z);
 				}
 			}
+		}
+
+		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true)
+		{
+			if (CommonLib.WorkType == WorkType.Client) return;
+
+			ChangeCellNet(x, y, z, value, updateModificationCounter);
 		}
 		
 		public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)

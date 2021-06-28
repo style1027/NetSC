@@ -387,7 +387,9 @@
     <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
+    <Compile Include="NetWork\ComponentNetworkTag.cs" />
     <Compile Include="NetWork\Enums\EditableItemType.cs" />
+    <Compile Include="NetWork\Enums\InteractType.cs" />
     <Compile Include="NetWork\NetData.cs" />
     <Compile Include="NetWork\NetNode.cs" />
     <Compile Include="NetWork\NetUserManager.cs" />

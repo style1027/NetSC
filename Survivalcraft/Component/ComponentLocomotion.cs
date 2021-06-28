@@ -314,19 +314,16 @@ namespace Game
 
 		public virtual void Update(float dt)
 		{
-			if (CommonLib.MType == CommonLib.MType_Client)
+			var player = Entity.FindComponent<ComponentPlayer>();
+			bool flag = CommonLib.MType == CommonLib.MType_Client && (player == null || !player.PlayerData.IsMainPlayer);
+			if (flag)
 			{
-				var player = Entity.FindComponent<ComponentPlayer>();
-				if (player == null || !player.PlayerData.IsMainPlayer)
-				{
-					netLookAngles.Update(dt);
-				}
+				netLookAngles.Update(dt);
 			}
 
 #if !NOGUI
 			if (CommonLib.WorkType == WorkType.Server)
 			{
-				var player = Entity.FindComponent<ComponentPlayer>();
 				if (player != null && !player.PlayerData.IsMainPlayer)
 				{
 					netLookAngles.Update(dt);
@@ -416,8 +413,10 @@ namespace Game
 				{
 					num2 += VrLookOrder.Value.X;
 				}
-				if(m_componentCreature is ComponentPlayer || CommonLib.WorkType != WorkType.Client) m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
-				LookAngles += LookSpeed * LookOrder * dt;
+				if (m_componentCreature is ComponentPlayer || CommonLib.WorkType != WorkType.Client) m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
+				
+				if (!flag)
+					LookAngles += LookSpeed * LookOrder * dt;
 				if (VrLookOrder.HasValue)
 				{
 					LookAngles = new Vector2(LookAngles.X, VrLookOrder.Value.Y);
@@ -453,7 +452,8 @@ namespace Game
 			JumpOrder = 0f;
 			VrMoveOrder = null;
 			VrLookOrder = null;
-			LookOrder = new Vector2(m_lookAutoLevelX ? (-10f * LookAngles.X / LookSpeed) : 0f, m_lookAutoLevelY ? (-10f * LookAngles.Y / LookSpeed) : 0f);
+			if (!flag)
+				LookOrder = new Vector2(m_lookAutoLevelX ? (-10f * LookAngles.X / LookSpeed) : 0f, m_lookAutoLevelY ? (-10f * LookAngles.Y / LookSpeed) : 0f);
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
