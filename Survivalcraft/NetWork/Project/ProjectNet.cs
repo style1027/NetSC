@@ -416,41 +416,41 @@ namespace Game.NetWork
                     }
 				case PackageFlag.Restart:
 					{
-						var guid = p.Reader.GetString();
+						var guid = p.Guid;
 						var pd = subsystemPlayers.PlayersData.FirstOrDefault(pdd => pdd.PlayerGUID == guid);
 						if (pd != null)
                         {
 							pd.readyToRestart = true;
 							pd.Update();
-							AsyncDispatcher.Dispatch(() =>
-							{
-								var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == guid);
-								if (cp != null && !cp.PlayerData.IsDead && cp.PlayerData.IsReadyForPlaying)
-								{
-									SendEntity(pd.ComponentPlayer.Entity, p.FromClient);
-									return true;
-								}
-								return false;
-							});
+							//AsyncDispatcher.Dispatch(() =>
+							//{
+							//	var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == guid);
+							//	if (cp != null && !cp.PlayerData.IsDead && cp.PlayerData.IsReadyForPlaying)
+							//	{
+							//		SendEntity(pd.ComponentPlayer.Entity, p.FromClient);
+							//		return true;
+							//	}
+							//	return false;
+							//});
 						}
 						break;
                     }
-				case PackageFlag.PlayerEntityRequest:
-					{
-						var guid = p.Reader.GetString();
-						subsystemPlayers.MakePlayerOnline(guid);
-						AsyncDispatcher.Dispatch(() =>
-						{
-							var pd = subsystemPlayers.FindPlayerData(pdd => pdd.PlayerGUID == guid);
-							if (pd != null && pd.IsReadyForPlaying)
-                            {
-								SendEntity(pd.ComponentPlayer.Entity, p.FromClient);
-								return true;
-                            }
-							return false;
-						});
-						break;
-                    }
+				//case PackageFlag.PlayerEntityRequest:
+				//	{
+				//		var guid = p.Reader.GetString();
+				//		subsystemPlayers.MakePlayerOnline(guid);
+				//		AsyncDispatcher.Dispatch(() =>
+				//		{
+				//			var pd = subsystemPlayers.FindPlayerData(pdd => pdd.PlayerGUID == guid);
+				//			if (pd != null && pd.IsReadyForPlaying)
+    //                        {
+				//				SendEntity(pd.ComponentPlayer.Entity, p.FromClient);
+				//				return true;
+    //                        }
+				//			return false;
+				//		});
+				//		break;
+    //                }
 				case PackageFlag.InventoryDragDropRequest:
 					{
 						int sid = p.Reader.GetInt();
@@ -482,16 +482,16 @@ namespace Game.NetWork
 						ViewWidget.DragDropRequest(p);
 						break;
                     }
-				case PackageFlag.BodyEntityRequest:
-                    {
-						var bid = p.Reader.GetInt();
-						var b = subsystemBodies.FindBodyByCreatureID(bid);
-						if (b != null)
-                        {
-							SendEntity(b.Entity, p.FromClient);
-                        }
-						break;
-                    }
+				//case PackageFlag.BodyEntityRequest:
+    //                {
+				//		var bid = p.Reader.GetInt();
+				//		var b = subsystemBodies.FindBodyByCreatureID(bid);
+				//		if (b != null)
+    //                    {
+				//			SendEntity(b.Entity, p.FromClient);
+    //                    }
+				//		break;
+    //                }
 				case PackageFlag.PlayerInput:
                     {
 						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
@@ -541,7 +541,8 @@ namespace Game.NetWork
 				case PackageFlag.RemoveEntity:
                     {
 						var id = p.Reader.GetUShort();
-						RemoveEntity(inventories.FindEntityById(id), true);
+						var e = inventories.FindEntityById(id);
+						if (e != null) RemoveEntity(e, true);
 						break;
                     }
 				case PackageFlag.ChunkReply:
