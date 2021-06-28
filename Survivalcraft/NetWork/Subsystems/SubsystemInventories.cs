@@ -92,7 +92,7 @@ namespace Game
                     }
                 }
                 entities.Add(tag.Id, entity);
-                Engine.Log.Information($"adding entity {entity.ValuesDictionary.DatabaseObject.Name} with id {tag.Id}");
+                Engine.Log.Debug($"adding entity {entity.ValuesDictionary.DatabaseObject.Name} with id {tag.Id}");
             }
         }
 
