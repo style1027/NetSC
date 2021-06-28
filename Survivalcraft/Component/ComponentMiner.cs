@@ -354,8 +354,6 @@ namespace Game
 
 		public bool Interact(TerrainRaycastResult raycastResult)
 		{
-			// TODO: interact
-			//CommonLib.SendOpratePackage(CommonLib.SerializePlayerInteract(raycastResult,ComponentPlayer.PlayerData.PlayerGUID),CommonLib.PackageFlag.PlayerInteract);
 			return NetInteract(raycastResult);
 		}
 
@@ -380,8 +378,6 @@ namespace Game
 
 		public void Hit(ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection)
 		{
-			// TODO: hit
-			//CommonLib.SendOpratePackage(CommonLib.SerializePlayerHit(componentBody.CreatetureID, hitPoint, hitDirection), CommonLib.PackageFlag.PlayerHit);
 			NetHit(componentBody, hitPoint, hitDirection);
 		}
 
@@ -427,17 +423,11 @@ namespace Game
             {
 				if (flag)
 				{
-					//·¢ËÍ¹¥»÷Body°ü
-					// TODO: attack
-					//CommonLib.SendOpratePackage(CommonLib.SerializeAttackBody(componentBody.CreatetureID, ComponentCreature.ComponentBody.CreatetureID,hitPoint,hitDirection, num, true, false),CommonLib.PackageFlag.AttackBody);
 					AttackBody(componentBody, ComponentCreature, hitPoint, hitDirection, num, isMeleeAttack: true);
 					DamageActiveTool(1);
 				}
 				else if (ComponentCreature is ComponentPlayer)
 				{
-					//·¢ËÍ¹¥»÷BodyÎ´ÃüÖÐ°ü
-					// TODO: miss
-					//CommonLib.SendOpratePackage(CommonLib.SerializeAttackBody(0, ComponentCreature.ComponentBody.CreatetureID, hitPoint, hitDirection, 0, true, true), CommonLib.PackageFlag.AttackBody);
 					CommonLib.Net.SendPackage(PackageFlag.AttackMissResult, w =>
 					{
 						w.PutVector3(hitPoint + 0.75f * hitDirection);
@@ -485,8 +475,6 @@ namespace Game
 
 		public bool Aim(Ray3 aim, AimState state)
 		{
-			// TODO: aim
-			//CommonLib.SendOpratePackage(CommonLib.SerializePlayerAim(aim,state),CommonLib.PackageFlag.PlayerAim);
 			return NetAim(aim,state);
 		}
 

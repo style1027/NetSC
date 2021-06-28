@@ -49,6 +49,11 @@ namespace Game.NetWork
         ChangeInventorySlot,
         Injure,
         AttackResult,
-        AttackMissResult
+        AttackMissResult,
+        StartFlu,
+        Sneeze,
+        Cough,
+        StartSickness,
+        Puke
     }
 }

@@ -121,11 +121,6 @@ namespace Game.NetWork
                             {
                                 subUpdate.RemoveUpdateable(c);
                             }
-                            //var cp = c as ComponentPlayer;
-                            //if (cp != null && cp.Guid != CommonLib.Net.Self.GUID)
-                            //{
-                            //	subUpdate.RemoveUpdateable(c);
-                            //}
                         }
 					};
 				}
@@ -632,6 +627,36 @@ namespace Game.NetWork
 						ComponentMiner.RecieveAttackMissResult(p, this);
 						break;
                     }
+				case PackageFlag.Sneeze:
+                    {
+						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
+						if (mp != null) mp.ComponentFlu.SneezeNet();
+						break;
+					}
+				case PackageFlag.Cough:
+					{
+						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
+						if (mp != null) mp.ComponentFlu.CoughNet();
+						break;
+					}
+				case PackageFlag.Puke:
+                    {
+						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
+						if (mp != null) mp.ComponentSickness.PukeNet();
+						break;
+					}
+				case PackageFlag.StartSickness:
+                    {
+						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
+						if (mp != null) mp.ComponentSickness.StartSicknessNet();
+						break;
+					}
+				case PackageFlag.StartFlu:
+					{
+						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
+						if (mp != null) mp.ComponentFlu.StartFluNet();
+						break;
+					}
 			}
         }
 

@@ -502,8 +502,6 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			// TODO: remove slot item
-			//CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
 			RemoveNetSlotItems(slotIndex,count);
 			return 0;
 		}

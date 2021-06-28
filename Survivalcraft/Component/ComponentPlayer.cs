@@ -415,12 +415,15 @@ namespace Game
 				}
 				else if (slotValue != 0 && count != 0)
                 {
-					Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
 					Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
-					// TODO: DragDrop
-					//CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(ComponentMiner.Inventory.Id, ComponentMiner.Inventory.ActiveSlotIndex,
-					//	count, position, value2), CommonLib.PackageFlag.DragDrop);
-                }
+					CommonLib.Net.SendPackage(PackageFlag.DragDropRequest, w =>
+					{
+						w.Put(ComponentMiner.Inventory.Id);
+						w.Put(count);
+						w.Put(ComponentMiner.Inventory.ActiveSlotIndex);
+						w.PutVector3(value2);
+					});
+				}
 			}
 
 			if (CommonLib.WorkType == WorkType.Client && PlayerData.IsMainPlayer)

@@ -223,11 +223,7 @@ namespace Game
 								{
 									Vector2 vector = m_random.Vector2(2.5f, 3.5f);
 									m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
-									//服务器处理经验掉落发送到客户端
-									// TODO: pickable add
-									//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, pickable.Value, pickable.Count, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), pickable.CreationTime), CommonLib.PackageFlag.Pickable);
 								}
-
 							}
 						}
 					}

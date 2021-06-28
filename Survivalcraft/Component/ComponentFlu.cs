@@ -2,6 +2,7 @@ using Engine;
 using Game.NetWork;
 using GameEntitySystem;
 using TemplatesDatabase;
+using System.Linq;
 
 namespace Game
 {
@@ -47,6 +48,15 @@ namespace Game
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public void StartFlu()
+        {
+			if (CommonLib.WorkType == WorkType.Client) return;
+			StartFluNet();
+			var c = CommonLib.Net.Peers.FirstOrDefault(p => p.GUID == m_componentPlayer.Guid);
+			if (c != null)
+				CommonLib.Net.SendPackage(PackageFlag.StartFlu, null, c);
+		}
+
+		public void StartFluNet()
 		{
 			if (m_fluDuration == 0f)
 			{
@@ -60,6 +70,15 @@ namespace Game
 		}
 
 		public void Sneeze()
+        {
+			if (CommonLib.WorkType == WorkType.Client) return;
+			SneezeNet();
+			var c = CommonLib.Net.Peers.FirstOrDefault(p => p.GUID == m_componentPlayer.Guid);
+			if (c != null)
+				CommonLib.Net.SendPackage(PackageFlag.Sneeze, null, c);
+        }
+
+		public void SneezeNet()
 		{
 			m_sneezeDuration = 1f;
 			m_componentPlayer.ComponentCreatureSounds.PlaySneezeSound();
@@ -67,6 +86,15 @@ namespace Game
 		}
 
 		public void Cough()
+        {
+			if (CommonLib.WorkType == WorkType.Client) return;
+			CoughNet();
+			var c = CommonLib.Net.Peers.FirstOrDefault(p => p.GUID == m_componentPlayer.Guid);
+			if (c != null)
+				CommonLib.Net.SendPackage(PackageFlag.Cough, null, c);
+		}
+
+		public void CoughNet()
 		{
 			m_lastCoughTime = m_subsystemTime.GameTime;
 			m_coughDuration = 4f;
@@ -76,8 +104,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-
-			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled|| CommonLib.WorkType == WorkType.Client)
+			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				m_fluDuration = 0f;
 				m_fluOnset = 0f;
@@ -102,9 +129,7 @@ namespace Game
 				m_fluDuration = MathUtils.Max(m_fluDuration - num * dt, 0f);
 				if (m_componentPlayer.ComponentHealth.Health > 0f && !m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(5.0, -0.0099999997764825821) && m_subsystemTime.GameTime - m_lastEffectTime > 13.0)
 				{
-					// TODO: flu effect
-					//CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.FluEffect);
-					FluEffect();
+                    if (CommonLib.WorkType != WorkType.Client) FluEffect();
 				}
 			}
 			else if (m_componentPlayer.ComponentVitalStats.Temperature < 6f)
@@ -116,8 +141,6 @@ namespace Game
 					num2 = 9f;
 					if (m_subsystemTime.PeriodicGameTimeEvent(1.0, 0.0) && m_random.Bool(0.025f))
 					{
-						// TODO: start flu
-						//CommonLib.SendOpratePackage(null, CommonLib.PackageFlag.StartFlu);
 						StartFlu();
 					}
 					if (m_subsystemTime.GameTime - m_lastMessageTime > 60.0)
@@ -128,8 +151,6 @@ namespace Game
 				}
 				if (m_fluOnset > 60f && m_subsystemTime.PeriodicGameTimeEvent(num2, -0.0099999997764825821) && m_random.Bool(0.75f))
 				{
-					// TODO: sneeze
-					//CommonLib.SendOpratePackage(null, CommonLib.PackageFlag.Sneeze);
 					Sneeze();
 				}
 			}
