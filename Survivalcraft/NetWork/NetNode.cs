@@ -110,7 +110,7 @@ namespace Game.NetWork
             }
             if (clients.ContainsKey(c.ID))
             {
-                if (c.peer.ConnectionState != ConnectionState.Disconnected)
+                if (c.peer != null && c.peer.ConnectionState != ConnectionState.Disconnected)
                     c.peer.Disconnect();
                 clients.Remove(c.ID);
                 SendPackageToAll(MakePackage(PackageFlag.RemoveClient, f => f.Put(c.ID)), true, DeliveryMethod.ReliableUnordered);
