@@ -390,6 +390,7 @@
     <Compile Include="NetWork\ComponentNetworkTag.cs" />
     <Compile Include="NetWork\Enums\EditableItemType.cs" />
     <Compile Include="NetWork\Enums\InteractType.cs" />
+    <Compile Include="NetWork\Enums\ProjectileTailInfo.cs" />
     <Compile Include="NetWork\NetData.cs" />
     <Compile Include="NetWork\NetNode.cs" />
     <Compile Include="NetWork\NetUserManager.cs" />

@@ -616,6 +616,11 @@ namespace Game.NetWork
 						subsystemTerrain.RecieveCellMulti(p);
 						break;
                     }
+				case PackageFlag.AddProjectile:
+                    {
+						subsystemProjectiles.RecieveAddProjectile(p);
+						break;
+                    }
 			}
         }
 

@@ -38,6 +38,7 @@ namespace Game.NetWork
         ChunkReply,
         AddEntity,
         RemoveEntity,
+        AddProjectile,
         AddPickable,
         ChangPickableId,
         RemovePickable,

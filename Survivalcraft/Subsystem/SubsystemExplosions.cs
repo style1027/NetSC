@@ -210,6 +210,8 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
+		private Dictionary<Point3, float> explosionCells = new Dictionary<Point3, float>();
+
 		public bool TryExplodeBlock(int x, int y, int z, int value)
 		{
 			if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(x, y, z))) return false;
