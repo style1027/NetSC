@@ -425,10 +425,9 @@ namespace Game
 				}
 				else if (Time.RealTime - m_playerDeathTime.Value > 1.5 && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any || readyToRestart)
 				{
-					// TODO: player restart
-					//if (IsMainPlayer)
-					//	CommonLib.SendOpratePackage(null, CommonLib.PackageFlag.PlayerRestart);
-					IsDead = true;
+                    if (CommonLib.WorkType == WorkType.Client && IsMainPlayer)
+                        CommonLib.Net.SendPackage(PackageFlag.Restart, null);
+                    IsDead = true;
 					readyToRestart = true;
 					NetRestart();
 				}
@@ -448,7 +447,6 @@ namespace Game
 			{
 				m_project.RemoveEntity(ComponentPlayer.Entity, disposeEntity: true);
 			}
-
 		}
 
 		public void ResetState()

@@ -292,9 +292,9 @@ namespace Game.NetWork
         {
 			int flags = 0;
 			flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
-			flags |= (cp.ComponentInput.PlayerInput.Interact.HasValue ? 1 : 0) << 1;
-			flags |= (cp.ComponentInput.PlayerInput.Aim.HasValue ? 1 : 0) << 2;
-			flags |= (cp.ComponentInput.PlayerInput.Dig.HasValue ? 1 : 0) << 3;
+			//flags |= (cp.ComponentInput.PlayerInput.Interact.HasValue ? 1 : 0) << 1;
+			//flags |= (cp.ComponentInput.PlayerInput.Aim.HasValue ? 1 : 0) << 2;
+			//flags |= (cp.ComponentInput.PlayerInput.Dig.HasValue ? 1 : 0) << 3;
 			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
 			w.Put((byte)flags);
 			WriteCreature(w, cp);
@@ -304,10 +304,7 @@ namespace Game.NetWork
         {
 			var flags = r.GetByte();
 			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 1) != 0;
-			if (cp.ComponentMiner.DigCellFace.HasValue && (flags & (1 << 3)) == 0)
-            {
-				cp.ComponentMiner.DigCellFace = null;
-			}
+			//cp.ResetInteract((InteractType)(0b1100 & flags));
 			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
 			ReadCreature(r, cp, dt);
 		}
@@ -417,6 +414,27 @@ namespace Game.NetWork
 						}
 						break;
                     }
+				case PackageFlag.Restart:
+					{
+						var guid = p.Reader.GetString();
+						var pd = subsystemPlayers.PlayersData.FirstOrDefault(pdd => pdd.PlayerGUID == guid);
+						if (pd != null)
+                        {
+							pd.readyToRestart = true;
+							pd.Update();
+							AsyncDispatcher.Dispatch(() =>
+							{
+								var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == guid);
+								if (cp != null && !cp.PlayerData.IsDead && cp.PlayerData.IsReadyForPlaying)
+								{
+									SendEntity(pd.ComponentPlayer.Entity, p.FromClient);
+									return true;
+								}
+								return false;
+							});
+						}
+						break;
+                    }
 				case PackageFlag.PlayerEntityRequest:
 					{
 						var guid = p.Reader.GetString();
@@ -491,18 +509,6 @@ namespace Game.NetWork
 						ComponentInventoryBase.RecieveSlotChange(p);
 						break;
                     }
-				case PackageFlag.BeginDig:
-                    {
-						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
-						if (cp != null) cp.ComponentMiner.RecieveBeginDig(p);
-						break;
-					}
-				case PackageFlag.EndDig:
-					{
-						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
-						if (cp != null) cp.ComponentMiner.RecieveEndDig(p);
-						break;
-					}
 				case PackageFlag.Interact:
                     {
 						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
