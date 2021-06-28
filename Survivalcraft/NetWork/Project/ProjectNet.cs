@@ -622,6 +622,16 @@ namespace Game.NetWork
 						ComponentHealth.RecieveInjure(p, subsystemBodies);
 						break;
                     }
+				case PackageFlag.AttackResult:
+                    {
+						ComponentMiner.RecieveAttackResult(p, this);
+						break;
+                    }
+				case PackageFlag.AttackMissResult:
+                    {
+						ComponentMiner.RecieveAttackMissResult(p, this);
+						break;
+                    }
 			}
         }
 

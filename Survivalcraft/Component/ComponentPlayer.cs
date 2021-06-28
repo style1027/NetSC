@@ -388,8 +388,6 @@ namespace Game
 				{
 					if (ComponentMiner.Dig(terrainRaycastResult2.Value))
 					{
-						// TODO: dig
-						//CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true), CommonLib.PackageFlag.PlayerDig, LiteNetLib.DeliveryMethod.ReliableUnordered);
 						m_lastActionTime = m_subsystemTime.GameTime;
 						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
 					}
