@@ -150,7 +150,6 @@ namespace Game
 			{
 				pendingInteract.Item2 = p.Reader.GetRay3();
 			}
-			Log.Information($"actual recieve interact: {pendingInteract.Item1} {pendingInteract.Item2.Position}");
 		}
 
 		public void ResetInteract(InteractType type)
@@ -159,7 +158,6 @@ namespace Game
 			if (type.HasFlag(InteractType.Dig))
             {
 				ComponentMiner.DigCellFace = null;
-				Log.Information("reset Dig");
 			}
 		}
 
@@ -252,14 +250,9 @@ namespace Game
 			int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 			bool flag = false;
-			if (pendingInteract.Item1 != InteractType.None)
-            {
-				Log.Information($"recieve interact: {pendingInteract.Item1}");
-			}
 			var interact = PlayerData.IsMainPlayer ? playerInput.Interact : (pendingInteract.Item1.HasFlag(InteractType.Interact) ? (Ray3?)pendingInteract.Item2 : null);
 			if (interact.HasValue && !flag && (m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185 || !PlayerData.IsMainPlayer))
 			{
-				Log.Information("Interact");
 				if (!ComponentMiner.Use(interact.Value))
 				{
 					TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(interact.Value, RaycastMode.Interaction);
@@ -269,7 +262,6 @@ namespace Game
 						{
 							if (ComponentMiner.Place(terrainRaycastResult.Value))
 							{
-								Log.Information("Placed");
 								m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
 								flag = true;
 								m_isAimBlocked = true;
@@ -305,7 +297,6 @@ namespace Game
 						if (!m_aim.HasValue)
                         {
 							ComponentMiner.Event = ComponentMiner.DigEvent.BeginAim;
-							Log.Information($"Begin Aim {value.Position} {value.Direction}");
                         }
 						m_aim = value;
 						if (ComponentMiner.Aim(value, AimState.InProgress))
@@ -342,7 +333,6 @@ namespace Game
 				if (m_aim.HasValue)
 				{
 					ComponentMiner.Aim(m_aim.Value, AimState.Completed);
-					Log.Information($"End Aim {m_aim.Value.Position} {m_aim.Value.Direction}");
 					m_aim = null;
 					m_lastActionTime = m_subsystemTime.GameTime;
 					ComponentMiner.Event = ComponentMiner.DigEvent.EndAim;
@@ -472,7 +462,6 @@ namespace Game
 				}
 				if (flag && type != InteractType.None || ComponentMiner.Event != ComponentMiner.DigEvent.None)
 				{
-					Log.Information($"sending interact: {type} " + (value.HasValue ? value.Value.Position.ToString() : ""));
 					ComponentMiner.ResetEvent();
 					CommonLib.Net.SendPackage(PackageFlag.Interact, w =>
 					{
