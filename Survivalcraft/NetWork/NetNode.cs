@@ -125,7 +125,7 @@ namespace Game.NetWork
             foreach (var c in cs)
             {
                 if (c == Self) continue;
-                if (c.peer.ConnectionState != ConnectionState.Disconnected)
+                if (c.peer != null && c.peer.ConnectionState != ConnectionState.Disconnected)
                     c.peer.Disconnect();
                 clients.Remove(c.ID);
                 c.state = Client.State.NotConnected;
