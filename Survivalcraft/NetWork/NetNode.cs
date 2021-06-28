@@ -133,12 +133,9 @@ namespace Game.NetWork
             }
         }
 
-        public Client GetClientByID(byte id)
-        {
-            return clients[id];
-        }
+		public Client GetClientByID(byte id) => clients[id];
 
-        public Client GetClientByGUID(string guid)
+		public Client GetClientByGUID(string guid)
         {
             return clients.Values.FirstOrDefault(c => c.GUID == guid);
         }

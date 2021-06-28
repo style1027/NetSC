@@ -288,12 +288,12 @@ namespace Game
 			else
 			{
 				input.IsPadCursorVisible = false;
-				Vector3 zero = Vector3.Zero;
+				Vector3 zero;
 				Vector2 padStickPosition = input.GetPadStickPosition(GamePadStick.Left, SettingsManager.GamepadDeadZone);
 				Vector2 padStickPosition2 = input.GetPadStickPosition(GamePadStick.Right, SettingsManager.GamepadDeadZone);
 				float padTriggerPosition = input.GetPadTriggerPosition(GamePadTrigger.Left);
 				float padTriggerPosition2 = input.GetPadTriggerPosition(GamePadTrigger.Right);
-				zero += new Vector3(2f * padStickPosition.X, 0f, 2f * padStickPosition.Y);
+				zero = new Vector3(2f * padStickPosition.X, 0f, 2f * padStickPosition.Y);
 				zero += Vector3.UnitY * (input.IsPadButtonDown(GamePadButton.A) ? 1 : 0);
 				zero += -Vector3.UnitY * (input.IsPadButtonDown(GamePadButton.RightShoulder) ? 1 : 0);
 				m_playerInput.Move += zero;
@@ -359,8 +359,7 @@ namespace Game
 				Matrix m = VrManager.HmdMatrixInverted.OrientationMatrix * m_componentPlayer.ComponentCreatureModel.EyeRotation.ToMatrix();
 				Vector2 xZ = Vector3.TransformNormal(new Vector3(VrManager.WalkingVelocity.X, 0f, VrManager.WalkingVelocity.Y), m).XZ;
 				Vector3 value = Vector3.TransformNormal(new Vector3(VrManager.HeadMove.X, 0f, VrManager.HeadMove.Y), m);
-				Vector3 zero = Vector3.Zero;
-				zero += 0.5f * new Vector3(Vector2.Dot(xZ, v), 0f, Vector2.Dot(xZ, v2));
+				Vector3 zero = 0.5f * new Vector3(Vector2.Dot(xZ, v), 0f, Vector2.Dot(xZ, v2));
 				zero += new Vector3(2f * vrStickPosition.X, 2f * vrStickPosition2.Y, 2f * vrStickPosition.Y);
 				m_playerInput.Move += zero;
 				m_playerInput.SneakMove += zero;
@@ -384,8 +383,7 @@ namespace Game
 				}
 				m_playerInput.Look += 0.5f * vrStickPosition2 * MathUtils.Pow(vrStickPosition2.LengthSquared(), 0.25f);
 				Vector3 hmdMatrixYpr = VrManager.HmdMatrixYpr;
-				Vector3 hmdLastMatrixYpr = VrManager.HmdLastMatrixYpr;
-				Vector3 vector2 = hmdMatrixYpr - hmdLastMatrixYpr;
+				Vector3 vector2 = hmdMatrixYpr - VrManager.HmdLastMatrixYpr;
 				m_playerInput.VrLook = new Vector2(vector2.X, hmdMatrixYpr.Y);
 				TouchInput? touchInput2 = VrManager.GetTouchInput(VrController.Right);
 				Vector2 zero2 = Vector2.Zero;
@@ -550,8 +548,7 @@ namespace Game
 				else if (value3.InputType == TouchInputType.Move)
 				{
 					Vector2 v4 = Vector2.TransformNormal(value3.Move, m_componentGui.ViewWidget.InvertedGlobalTransform);
-					Vector2 vector4 = num2 / num3 * new Vector2(0.0006f, -0.0006f) * v4 * MathUtils.Pow(v4.LengthSquared(), 0.125f);
-					m_playerInput.Look += vector4;
+					m_playerInput.Look += num2 / num3 * new Vector2(0.0006f, -0.0006f) * v4 * MathUtils.Pow(v4.LengthSquared(), 0.125f);
 				}
 			}
 		}
