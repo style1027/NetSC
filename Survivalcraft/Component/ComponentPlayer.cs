@@ -457,11 +457,11 @@ namespace Game
 						value = playerInput.Aim.Value;
 						break;
 					case ComponentMiner.DigEvent.EndAim:
-						type |= InteractType.EndAim;
+						type |= InteractType.Aim | InteractType.EndAim;
 						value = playerInput.Aim.Value;
 						break;
                     case ComponentMiner.DigEvent.CancelAim:
-                        type |= InteractType.Aim | InteractType.EndAim;
+                        type |= InteractType.EndAim;
                         value = playerInput.Aim.Value;
                         break;
                 }
