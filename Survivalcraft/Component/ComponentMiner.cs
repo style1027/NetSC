@@ -263,6 +263,9 @@ namespace Game
                     {
 						//SendEndDig(raycastResult);
 						Event = DigEvent.EndDig;
+						BlockPlacementData bp = block.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
+						m_subsystemTerrain.DestroyCell(block2.ToolLevel, bp.CellFace.X, bp.CellFace.Y, bp.CellFace.Z, bp.Value, noDrop: false, noParticleSystem: false);
+						m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
 						return true;
 					}
 
