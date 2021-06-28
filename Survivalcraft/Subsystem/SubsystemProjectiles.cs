@@ -132,8 +132,6 @@ namespace Game
 				Vector3 tailOffset = tailInfo.HasFlag(ProjectileTailInfo.IsOffsetZero) ? Vector3.Zero : r.GetVector3();
 				AddTrail(proj, tailOffset, new FireworksTrailParticleSystem());
             }
-
-			Log.Information($"recieve projectile: {position}, {velocity}");
         }
 
 		public Projectile AddProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)

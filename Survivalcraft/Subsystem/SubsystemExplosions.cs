@@ -194,7 +194,7 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-		private Dictionary<Point3, float> m_explosionCells = new Dictionary<Point3, float>();
+		private Dictionary<Point2, List<(Point3, float)>> m_explosionCells = new Dictionary<Point2, List<(Point3, float)>>();
 
 		public bool TryExplodeBlock(int x, int y, int z, int value)
 		{

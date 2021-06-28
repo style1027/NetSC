@@ -123,13 +123,32 @@ namespace Game
 		{
 			NetHeal(amount);
 		}
-		public void NetHeal(float amount) {
+		
+		public void NetHeal(float amount)
+		{
 			if (amount > 0f)
 			{
 				Health = MathUtils.Min(Health + amount, 1f);
 			}
 
 		}
+
+		public static void RecieveInjure(Package p, SubsystemBodies bodies)
+        {
+			var r = p.Reader;
+			var cid = r.GetInt();
+			var fromId = r.GetInt();
+			float health = r.GetFloat();
+			string cause = r.GetString();
+
+			var c = bodies.FindBodyByCreatureID(cid)?.Entity.FindComponent<ComponentCreature>();
+			var fromC = bodies.FindBodyByCreatureID(fromId)?.Entity.FindComponent<ComponentCreature>();
+			if (c != null)
+            {
+				c.ComponentHealth.NetInjure(c.ComponentHealth.Health - health, fromC, cause);
+            }
+        }
+
 		public void Injure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
 		{
 			//客户端不接受处理
@@ -138,15 +157,20 @@ namespace Game
 			{
 				return;
 			}
-			//int cid = m_componentCreature.ComponentBody.CreatetureID;
-			//int fromID =(attacker == null ? 0 : attacker.ComponentBody.CreatetureID);
-			if (CommonLib.WorkType != WorkType.Client) {
-				NetInjure(amount, attacker, cause);
-				// TODO: injure
-				//CommonLib.SendOpratePackage(CommonLib.SerializeInjure(attacker != null,fromID, cid, amount, cause, Health <= 0.0001f), CommonLib.PackageFlag.Injure);
-			}
+            int cid = m_componentCreature.ComponentBody.CreatureID;
+            int fromID = (attacker == null ? 0 : attacker.ComponentBody.CreatureID);
+
+            NetInjure(amount, attacker, cause);
+			CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
+			{
+				w.Put(cid);
+				w.Put(fromID);
+				w.Put(Health);
+				w.Put(cause);
+			});
 		}
-		public void NetInjure(float amount, ComponentCreature attacker, string cause,bool dead=false)
+
+		public void NetInjure(float amount, ComponentCreature attacker, string cause)
 		{
 			if (Health > 0f)
 			{
@@ -159,8 +183,7 @@ namespace Game
 					m_componentCreature.PlayerStats.TotalHealthLost += MathUtils.Min(amount, Health);
 				}
 				Health = MathUtils.Max(Health - amount, 0f);
-				if (dead) Health = 0f;
-				if (Health <= 0f)
+				if (Health == 0f)
 				{
 					CauseOfDeath = cause;
 					if (m_componentCreature.PlayerStats != null)
@@ -199,7 +222,7 @@ namespace Game
 								for (int i = 0; i < num; i++)
 								{
 									Vector2 vector = m_random.Vector2(2.5f, 3.5f);
-									Pickable pickable = m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
+									m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
 									//服务器处理经验掉落发送到客户端
 									// TODO: pickable add
 									//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, pickable.Value, pickable.Count, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), pickable.CreationTime), CommonLib.PackageFlag.Pickable);
