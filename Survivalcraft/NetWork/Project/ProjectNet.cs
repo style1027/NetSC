@@ -431,22 +431,6 @@ namespace Game.NetWork
 						}
 						break;
                     }
-				//case PackageFlag.PlayerEntityRequest:
-				//	{
-				//		var guid = p.Reader.GetString();
-				//		subsystemPlayers.MakePlayerOnline(guid);
-				//		AsyncDispatcher.Dispatch(() =>
-				//		{
-				//			var pd = subsystemPlayers.FindPlayerData(pdd => pdd.PlayerGUID == guid);
-				//			if (pd != null && pd.IsReadyForPlaying)
-    //                        {
-				//				SendEntity(pd.ComponentPlayer.Entity, p.FromClient);
-				//				return true;
-    //                        }
-				//			return false;
-				//		});
-				//		break;
-    //                }
 				case PackageFlag.InventoryDragDropRequest:
 					{
 						int sid = p.Reader.GetInt();
@@ -478,23 +462,11 @@ namespace Game.NetWork
 						ViewWidget.DragDropRequest(p);
 						break;
                     }
-				//case PackageFlag.BodyEntityRequest:
-    //                {
-				//		var bid = p.Reader.GetInt();
-				//		var b = subsystemBodies.FindBodyByCreatureID(bid);
-				//		if (b != null)
-    //                    {
-				//			SendEntity(b.Entity, p.FromClient);
-    //                    }
-				//		break;
-    //                }
 				case PackageFlag.PlayerInput:
                     {
-						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
-						if (cp != null) ReadPlayer(p.Reader, cp, ComponentPlayer.NetUpdateFrequency);
+						PlayerAction(p.Guid, pl => ReadPlayer(p.Reader, pl, ComponentPlayer.NetUpdateFrequency));
 						break;
                     }
-
 				case PackageFlag.RemovePickableRequest:
                     {
 						subsystemPickables.VerifyPickableRemove(p.Reader.GetUShort(), p.FromClient);
@@ -507,10 +479,20 @@ namespace Game.NetWork
                     }
 				case PackageFlag.Interact:
                     {
-						var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == p.Guid);
-						if (cp != null) cp.RecieveInteract(p);
+						PlayerAction(p.Guid, pl => pl.RecieveInteract(p));
 						break;
                     }
+				case PackageFlag.SleepRequest:
+                    {
+						PlayerAction(p.Guid, pl => pl.ComponentSleep.Sleep(true));
+						break;
+                    }
+				case PackageFlag.ChokeRequest:
+                    {
+						PlayerAction(p.Guid, pl =>
+							pl.ComponentHealth.Injure(0.1f, null, true, LanguageControl.Get(VitalStatsWidget.fName, "Choked")));
+						break;
+					}
 			}
         }
 
@@ -632,8 +614,35 @@ namespace Game.NetWork
 						ComponentMiner.RecieveAttackMissResult(p, this);
 						break;
                     }
+				case PackageFlag.Sleep:
+                    {
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSleep.NetSleep(false));
+						break;
+                    }
+				case PackageFlag.SleepAllowWakeUp:
+                    {
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSleep.NetSleep(true));
+						break;
+					}
+				case PackageFlag.WakeUp:
+                    {
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSleep.NetWakeUp());
+						break;
+                    }
 			}
         }
+
+		public void PlayerAction(byte cid, Action<ComponentPlayer> action)
+        {
+			var guid = CommonLib.Net.GetClientByID(cid)?.GUID;
+			if (guid != null) PlayerAction(guid, action);
+        }
+
+		public void PlayerAction(string guid, Action<ComponentPlayer> action)
+        {
+			var pl = subsystemPlayers.ComponentPlayers.FirstOrDefault(pll => pll.Guid == guid);
+			if (pl != null) action(pl);
+		}
 
 		public void RemoveNetEntity(Entity entity)
 		{

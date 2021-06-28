@@ -20,7 +20,9 @@ namespace Game.NetWork
         RemovePickableRequest,
         ChangeInventorySlotRequest,
         ChangeEditableRequest,
-        Sleep,
+        SleepRequest,
+        ChokeRequest,
+        WakeUpRequest,
         CreatePlayer,
         PlayerMsg,
         DragDropRequest,
@@ -49,6 +51,9 @@ namespace Game.NetWork
         ChangeInventorySlot,
         Injure,
         AttackResult,
-        AttackMissResult
+        AttackMissResult,
+        Sleep,
+        SleepAllowWakeUp,
+        WakeUp
     }
 }
