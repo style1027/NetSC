@@ -47,6 +47,8 @@ namespace Game.NetWork
         ChangeCell,
         ChangeCellMulti,
         ChangeInventorySlot,
-        Injure
+        Injure,
+        AttackResult,
+        AttackMissResult
     }
 }

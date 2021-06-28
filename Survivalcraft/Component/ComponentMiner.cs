@@ -438,6 +438,11 @@ namespace Game
 					//·¢ËÍ¹¥»÷BodyÎ´ÃüÖÐ°ü
 					// TODO: miss
 					//CommonLib.SendOpratePackage(CommonLib.SerializeAttackBody(0, ComponentCreature.ComponentBody.CreatetureID, hitPoint, hitDirection, 0, true, true), CommonLib.PackageFlag.AttackBody);
+					CommonLib.Net.SendPackage(PackageFlag.AttackMissResult, w =>
+					{
+						w.PutVector3(hitPoint + 0.75f * hitDirection);
+						w.PutVector3(1f * hitDirection + ComponentCreature.ComponentBody.Velocity);
+					});
 					HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + ComponentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(fName, 2));
 					base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 				}
@@ -581,6 +586,27 @@ namespace Game
 			}
 		}
 
+		public static void RecieveAttackResult(Package p, Project project)
+        {
+			var r = p.Reader;
+			var position = r.GetVector3();
+			project.FindSubsystem<SubsystemAudio>(throwOnError: true).PlayRandomSound("Audio/Impacts/Body", 1f, s_random.Float(-0.3f, 0.3f), position, 4f, autoDelay: false);
+			
+			if (!r.EndOfData)
+            {
+				string text2 = (0f - r.GetFloat()).ToString("0", CultureInfo.InvariantCulture);
+				HitValueParticleSystem particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, text2);
+				project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
+			}
+		}
+
+		public static void RecieveAttackMissResult(Package p, Project project)
+		{
+			var r = p.Reader;
+			HitValueParticleSystem particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, LanguageControl.Get(fName, 2));
+			project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
+		}
+
 		public static void AttackBody(ComponentBody target, ComponentCreature attacker, Vector3 hitPoint, Vector3 hitDirection, float attackPower, bool isMeleeAttack)
 		{
 			if (attacker != null && attacker is ComponentPlayer && target.Entity.FindComponent<ComponentPlayer>() != null && !target.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true).WorldSettings.IsFriendlyFireEnabled)
@@ -641,6 +667,19 @@ namespace Game
 					{
 						target.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).PlayRandomSound("Audio/Impacts/Body", 1f, s_random.Float(-0.3f, 0.3f), target.Position, 4f, autoDelay: false);
 						float num2 = (health - componentHealth.Health) * componentHealth.AttackResilience;
+						if (CommonLib.WorkType == WorkType.Server)
+						{
+							CommonLib.Net.SendPackage(PackageFlag.AttackResult, w =>
+							{
+								w.PutVector3(target.Position);
+								if (attacker is ComponentPlayer && num2 > 0f)
+								{
+									w.Put(num2);
+									w.PutVector3(hitPoint + 0.75f * hitDirection);
+									w.PutVector3(1f * hitDirection + attacker.ComponentBody.Velocity);
+								}
+							});
+						}
 						if (attacker is ComponentPlayer && num2 > 0f)
 						{
 							string text2 = (0f - num2).ToString("0", CultureInfo.InvariantCulture);
