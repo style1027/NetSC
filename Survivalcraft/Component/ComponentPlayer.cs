@@ -143,6 +143,23 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
+		public void RecieveAimAxisAngle(Package p)
+        {
+			var r = p.Reader;
+			if (r.EndOfData)
+            {
+				ComponentCreatureModel.AimHandAngleOrder = 0;
+				ComponentCreatureModel.InHandItemOffsetOrder = Vector3.Zero;
+				ComponentCreatureModel.InHandItemRotationOrder = Vector3.Zero;
+			}
+			else
+            {
+				ComponentCreatureModel.AimHandAngleOrder = r.GetFloat();
+				ComponentCreatureModel.InHandItemOffsetOrder = r.GetVector3();
+				ComponentCreatureModel.InHandItemRotationOrder = r.GetVector3();
+			}
+        }
+
 		public void RecieveInteract(Package p)
 		{
 			pendingInteract.Item1 = (InteractType)p.Reader.GetByte();
@@ -426,6 +443,41 @@ namespace Game
 				}
 			}
 
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				switch (ComponentMiner.Event)
+                {
+					case ComponentMiner.DigEvent.BeginAim:
+                        {
+							var cid = PlayerData.ClientId;
+							if (cid != null)
+							{
+								CommonLib.Net.SendPackage(PackageFlag.AimHandAngle, w =>
+								{
+									w.Put(cid.Value);
+									w.Put(ComponentCreatureModel.AimHandAngleOrder);
+									w.PutVector3(ComponentCreatureModel.InHandItemOffsetOrder);
+									w.PutVector3(ComponentCreatureModel.InHandItemRotationOrder);
+								});
+							}
+							break;
+						}
+					case ComponentMiner.DigEvent.EndAim:
+					case ComponentMiner.DigEvent.CancelAim:
+						{
+							var cid = PlayerData.ClientId;
+							if (cid != null)
+							{
+								CommonLib.Net.SendPackage(PackageFlag.AimHandAngle, w =>
+								{
+									w.Put(cid.Value);
+								});
+							}
+							break;
+						}
+                }
+			}
+
 			if (CommonLib.WorkType == WorkType.Client && PlayerData.IsMainPlayer)
 			{
 				InteractType type = InteractType.None;
@@ -586,10 +638,14 @@ namespace Game
 			Guid = valuesDictionary.GetValue<string>("PlayerGuid");
 
 			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
+			if (CommonLib.WorkType == WorkType.Client)
+            {
+				subsystemPlayers.MakePlayerOnline(Guid);
+            }
 			PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
-			if (PlayerData == null)
-				throw new Exception($"Player data not found for guid {Guid}");
-		}
+            if (PlayerData == null)
+                throw new Exception($"Player data not found for guid {Guid}");
+        }
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{

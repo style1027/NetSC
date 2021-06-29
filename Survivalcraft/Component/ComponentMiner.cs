@@ -87,6 +87,7 @@ namespace Game
 			get;
 			set;
 		}
+
 		public float DigTime
 		{
 			get
@@ -732,11 +733,11 @@ namespace Game
 					}
 				}
 			}
-            if (DigCellFace.HasValue && Time.FrameIndex - m_lastDigFrameIndex > 1 && ComponentPlayer.PlayerData.IsMainPlayer)
+			if (DigCellFace.HasValue && Time.FrameIndex - m_lastDigFrameIndex > 1 && ComponentPlayer.PlayerData.IsMainPlayer)
 			{
 				Event = DigEvent.CancelDig;
 				DigCellFace = null;
-            }
+			}
         }
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)

@@ -42,6 +42,12 @@ namespace Game.NetWork
         public event Action<Client> OnClientStateChanged;
         public event Action<IPEndPoint, Package> OnUnconnectedRecieve;
 
+#if NET_STAT
+        private const double showNetStatPeriod = 5.0;
+        private long lastBytesRecieved;
+        private long lastBytesSent;
+#endif
+
         public NetNode()
         {
             listener = new EventBasedNetListener();
@@ -49,10 +55,13 @@ namespace Game.NetWork
 			{
 				MaxConnectAttempts = 6,
 				DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT,
-				EnableStatistics = true,
 				UnconnectedMessagesEnabled = true
 			};
-		}
+
+#if NET_STAT
+            netManager.EnableStatistics = true;
+#endif
+        }
 
         public Package MakePackage(PackageFlag flag, Action<NetDataWriter> f = null)
         {
@@ -114,8 +123,11 @@ namespace Game.NetWork
                     c.peer.Disconnect();
                 clients.Remove(c.ID);
                 SendPackageToAll(MakePackage(PackageFlag.RemoveClient, f => f.Put(c.ID)), true, DeliveryMethod.ReliableUnordered);
-                c.state = Client.State.NotConnected;
-                OnClientStateChanged?.Invoke(c);
+                if (c.state != Client.State.NotConnected)
+                {
+                    c.state = Client.State.NotConnected;
+                    OnClientStateChanged?.Invoke(c);
+                }
             }
         }
 
@@ -133,12 +145,9 @@ namespace Game.NetWork
             }
         }
 
-        public Client GetClientByID(byte id)
-        {
-            return clients[id];
-        }
+		public Client GetClientByID(byte id) => clients[id];
 
-        public Client GetClientByGUID(string guid)
+		public Client GetClientByGUID(string guid)
         {
             return clients.Values.FirstOrDefault(c => c.GUID == guid);
         }
@@ -477,6 +486,17 @@ namespace Game.NetWork
         public void Update()
         {
             netManager.PollEvents();
+#if NET_STAT
+            
+            if (Time.PeriodicEvent(showNetStatPeriod, 0))
+            {
+                Log.Information($"[Net Status] Upload: {(netManager.Statistics.BytesSent - lastBytesSent) / showNetStatPeriod}\t" +
+                    $"Download: {(netManager.Statistics.BytesReceived - lastBytesRecieved) / showNetStatPeriod}\t" +
+                    $"Packet Loss: {netManager.Statistics.PacketLossPercent}%");
+                lastBytesSent = netManager.Statistics.BytesSent;
+                lastBytesRecieved = netManager.Statistics.BytesReceived;
+            }
+#endif
         }
     }
 }

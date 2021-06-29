@@ -188,7 +188,6 @@ namespace Game
         {
 			var r = p.Reader;
 			var chunk = r.GetPoint2();
-			int count = 0;
 			while (!r.EndOfData)
             {
 				int xz = r.GetByte();
@@ -196,7 +195,6 @@ namespace Game
 				int value = r.GetInt();
 
 				ChangeCellNet((chunk.X << 4) | (xz & 0xF), y, (chunk.Y << 4) | ((xz >> 4) & 0xF), value, false);
-				count++;
             }
         }
 

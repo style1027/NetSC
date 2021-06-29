@@ -64,11 +64,8 @@ namespace Game
                 this.func = func;
             }
 
-            public bool Update()
-            {
-                return func();
-            }
-        }
+			public bool Update() => func();
+		}
 
         public class Task : ITask
         {

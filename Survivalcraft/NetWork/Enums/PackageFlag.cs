@@ -12,6 +12,7 @@ namespace Game.NetWork
         //Hello,
         //PlayerEntityRequest,
         //BodyEntityRequest,
+        ClientKnowPlayer,
         ServerInfoRequest,
         ChunkRequest,
         PlayerInput,
@@ -20,7 +21,9 @@ namespace Game.NetWork
         RemovePickableRequest,
         ChangeInventorySlotRequest,
         ChangeEditableRequest,
-        Sleep,
+        SleepRequest,
+        WakeUpRequest,
+        ChokeRequest,
         CreatePlayer,
         PlayerMsg,
         DragDropRequest,
@@ -54,6 +57,11 @@ namespace Game.NetWork
         Sneeze,
         Cough,
         StartSickness,
-        Puke
+        Puke,
+        Sleep,
+        SleepAllowWakeUp,
+        WakeUp,
+        ExplodeCells,
+        AimHandAngle
     }
 }

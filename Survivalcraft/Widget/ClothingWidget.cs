@@ -79,13 +79,16 @@ namespace Game
 			}
 			if (m_sleepButton.IsClicked && m_componentPlayer != null)
 			{
+				if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
+				{
+					NetWork.CommonLib.Net.SendPackage(NetWork.PackageFlag.SleepRequest, null);
+				}
 				if (!m_componentPlayer.ComponentSleep.CanSleep(out string reason))
 				{
 					m_componentPlayer.ComponentGui.DisplaySmallMessage(reason, Color.White, blinking: false, playNotificationSound: false);
 				}
 				else
 				{
-
 					m_componentPlayer.ComponentSleep.Sleep(allowManualWakeup: true);
 				}
 			}

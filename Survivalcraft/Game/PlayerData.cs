@@ -28,7 +28,7 @@ namespace Game
 
 		public string PlayerGUID = SettingsManager.UserId;
 
-		public int PlayerID = 0;
+		public byte? ClientId => CommonLib.Net.GetClientByGUID(PlayerGUID)?.ID;
 
 		public SubsystemTerrain m_subsystemTerrain;
 
@@ -235,11 +235,6 @@ namespace Game
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 					m_stateMachine.TransitionTo("WaitForTerrain");
-
-					if (IsMainPlayer)
-					{
-						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
-					}
 				}
 				else
 				{
@@ -507,7 +502,6 @@ namespace Game
 			SpawnsCount = valuesDictionary.GetValue("SpawnsCount", 0);
 			Name = valuesDictionary.GetValue("Name", "Walter");
 			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", SettingsManager.UserId);
-			PlayerID = PlayerGUID.GetHashCode();
 			CreatureID = valuesDictionary.GetValue("CreatureID", new Random().Int());
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);
