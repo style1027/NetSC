@@ -163,8 +163,10 @@ namespace Game
 
         public Widget makeFuncButton(string txt, Action func)
         {
-            ClickTextWidget clickText = new ClickTextWidget(new Vector2(50, 40), txt, func, true);
-            clickText.Margin = new Vector2(5, 2);
+            ClickTextWidget clickText = new ClickTextWidget(new Vector2(50, 40), txt, func, true)
+            {
+                Margin = new Vector2(5, 2)
+            };
             clickText.labelWidget.FontScale = 1f;
             clickText.labelWidget.Color = Color.Black;
             return clickText;

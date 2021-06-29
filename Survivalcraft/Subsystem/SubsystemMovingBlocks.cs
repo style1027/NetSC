@@ -68,38 +68,40 @@ namespace Game
 			public MovingBlockSet()
 			{
 				TerrainGeometrySubset terrainGeometrySubset = new TerrainGeometrySubset(Vertices, Indices);
-				Geometry = new TerrainGeometry();
-				Geometry.SubsetOpaque = terrainGeometrySubset;
-				Geometry.SubsetAlphaTest = terrainGeometrySubset;
-				Geometry.SubsetTransparent = terrainGeometrySubset;
-				Geometry.OpaqueSubsetsByFace = new TerrainGeometrySubset[6]
-				{
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset
-				};
-				Geometry.AlphaTestSubsetsByFace = new TerrainGeometrySubset[6]
-				{
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset
-				};
-				Geometry.TransparentSubsetsByFace = new TerrainGeometrySubset[6]
-				{
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset
-				};
-			}
+                Geometry = new TerrainGeometry
+                {
+                    SubsetOpaque = terrainGeometrySubset,
+                    SubsetAlphaTest = terrainGeometrySubset,
+                    SubsetTransparent = terrainGeometrySubset,
+                    OpaqueSubsetsByFace = new TerrainGeometrySubset[6]
+                {
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset
+                },
+                    AlphaTestSubsetsByFace = new TerrainGeometrySubset[6]
+                {
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset
+                },
+                    TransparentSubsetsByFace = new TerrainGeometrySubset[6]
+                {
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset
+                }
+                };
+            }
 
 			public void UpdateBox()
 			{

@@ -273,9 +273,11 @@ public static class ModsManager
 					{
 						MemoryStream stream = new MemoryStream();
 						zipArchive.ExtractFile(zipArchiveEntry, stream);
-						FileEntry fileEntry = new FileEntry();
-						fileEntry.Filename = fn;
-						stream.Position = 0L;
+                        FileEntry fileEntry = new FileEntry
+                        {
+                            Filename = fn
+                        };
+                        stream.Position = 0L;
 						fileEntry.Stream = stream;
 						fileEntries.Add(fileEntry);
 					}

@@ -238,9 +238,11 @@ namespace Game
 				AddPlayerData(pd2, true);
 				if (m_offlinePlayerEntities.ContainsKey(playerGuid))
 				{
-					var list = new EntityDataList();
-					list.EntitiesData = new List<EntityData>(1);
-					list.EntitiesData.Add(m_offlinePlayerEntities[playerGuid]);
+                    var list = new EntityDataList
+                    {
+                        EntitiesData = new List<EntityData>(1)
+                    };
+                    list.EntitiesData.Add(m_offlinePlayerEntities[playerGuid]);
 					m_offlinePlayerEntities.Remove(playerGuid);
 					var e = Project.LoadEntities(list)[0];
 					if (e.FindComponent<ComponentPlayer>().Guid != playerGuid)

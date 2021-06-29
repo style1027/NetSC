@@ -167,9 +167,11 @@ namespace Game
 		 
 		public void SetSignData(Point3 point, string[] lines, Color[] colors, string url)
 		{
-			TextData textData = new TextData();
-			textData.Point = point;
-			for (int i = 0; i < 4; i++)
+            TextData textData = new TextData
+            {
+                Point = point
+            };
+            for (int i = 0; i < 4; i++)
 			{
 				textData.Lines[i] = lines[i];
 				textData.Colors[i] = colors[i];

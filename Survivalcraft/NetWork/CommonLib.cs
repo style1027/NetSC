@@ -501,8 +501,10 @@ namespace Game.NetWork
 
                 case EditableItemType.TruthTable:
                     {
-                        TruthTableData truthTableData = new TruthTableData();
-                        truthTableData.Data = r.GetBytesWithLength();
+                        TruthTableData truthTableData = new TruthTableData
+                        {
+                            Data = r.GetBytesWithLength()
+                        };
                         SubsystemTruthTableCircuitBlockBehavior truthTableCircuitBlockBehavior = ProjectNet.project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>();
                         if (!isEditAsItem)
                         {

@@ -204,10 +204,12 @@ namespace Game
 
 		public static WorldInfo GetWorldInfo(string directoryName)
 		{
-			WorldInfo worldInfo = new WorldInfo();
-			worldInfo.DirectoryName = directoryName;
-			worldInfo.LastSaveTime = DateTime.MinValue;
-			List<string> list = new List<string>();
+            WorldInfo worldInfo = new WorldInfo
+            {
+                DirectoryName = directoryName,
+                LastSaveTime = DateTime.MinValue
+            };
+            List<string> list = new List<string>();
 			RecursiveEnumerateDirectory(directoryName, list, null, null);
 			if (list.Count > 0)
 			{

@@ -1,5 +1,4 @@
 using Engine;
-using Game.NetWork;
 using GameEntitySystem;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,7 +7,7 @@ using TemplatesDatabase;
 
 namespace Game
 {
-	public class ComponentCreativeInventory : Component, IInventory
+    public class ComponentCreativeInventory : Component, IInventory
 	{
 		public List<int> m_slots = new List<int>();
 
@@ -38,7 +37,7 @@ namespace Game
 			set;
 		}
 
-		Project IInventory.Project => base.Project;
+		//Project IInventory.Project => base.Project;
 
 		public int ActiveSlotIndex
 		{
@@ -176,8 +175,7 @@ namespace Game
 			{
 				return 99980001;
 			}
-			int num = Terrain.ExtractContents(value);
-			if (BlocksManager.Blocks[num].IsNonDuplicable)
+            if (BlocksManager.Blocks[Terrain.ExtractContents(value)].IsNonDuplicable)
 			{
 				return 9999;
 			}
@@ -282,7 +280,7 @@ namespace Game
 				processedValue = value;
 				processedCount = count;
 			}
-			// TODOL provess slot items
+			// TODOL process slot items
 			//CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
 		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)

@@ -118,9 +118,11 @@ namespace Game
 
 		public LineData ParseLine(MotdManager.Line line)
 		{
-			LineData lineData = new LineData();
-			lineData.Time = line.Time;
-			if (line.Node != null)
+            LineData lineData = new LineData
+            {
+                Time = line.Time
+            };
+            if (line.Node != null)
 			{
 				lineData.Widget = Widget.LoadWidget(null, line.Node, null);
 			}

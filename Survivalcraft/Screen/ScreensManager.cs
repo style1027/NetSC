@@ -116,9 +116,11 @@ namespace Game
 		public static void Initialize()
 		{
 			if (Initialize1 != null) { Initialize1.Invoke();return; }
-			RootWidget = new CanvasWidget();
-			RootWidget.WidgetsHierarchyInput = new WidgetInput();
-			LoadingScreen loadingScreen = new LoadingScreen();
+            RootWidget = new CanvasWidget
+            {
+                WidgetsHierarchyInput = new WidgetInput()
+            };
+            LoadingScreen loadingScreen = new LoadingScreen();
 			AddScreen("Loading", loadingScreen);
 			loadingScreen.AddLoadAction(delegate
 			{
