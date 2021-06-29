@@ -446,33 +446,35 @@ namespace Game.NetWork
 						}
 						break;
                     }
-				case PackageFlag.InventoryDragDropRequest:
-					{
-						int sid = p.Reader.GetInt();
-						int sindex = p.Reader.GetInt();
-						DragMode dragMode = p.Reader.GetEnum<DragMode>();
-						int tid = p.Reader.GetInt();
-						int tindex = p.Reader.GetInt();
-						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
-						{
-							InventorySlotWidget.HandleDragDrop(inventory, sindex, dragMode, inventory1, tindex);
-						}
-						break;
-					}
-				case PackageFlag.InventoryMoveItemRequest:
-					{
-						int sid = p.Reader.GetInt();
-						int sindex = p.Reader.GetInt();
-						int count = p.Reader.GetInt();
-						int tid = p.Reader.GetInt();
-						int tindex = p.Reader.GetInt();
-						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
-						{
-							InventorySlotWidget.HandleMoveItem(inventory, sindex, inventory1, tindex, count);
-						}
-						break;
-					}
-				case PackageFlag.DragDropRequest:
+                case PackageFlag.InventoryDragDropRequest:
+                    {
+                        int sid = p.Reader.GetInt();
+                        int sindex = p.Reader.GetInt();
+						byte flag = p.Reader.GetByte();
+                        DragMode dragMode = (DragMode)(flag & 127);
+						bool processingOnly = (flag & 128) != 0;
+                        int tid = p.Reader.GetInt();
+                        int tindex = p.Reader.GetInt();
+                        if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
+                        {
+                            InventorySlotWidget.HandleDragDrop(inventory, sindex, dragMode, inventory1, tindex, processingOnly);
+                        }
+                        break;
+                    }
+                case PackageFlag.InventoryMoveItemRequest:
+                    {
+                        int sid = p.Reader.GetInt();
+                        int sindex = p.Reader.GetInt();
+                        int count = p.Reader.GetInt();
+                        int tid = p.Reader.GetInt();
+                        int tindex = p.Reader.GetInt();
+                        if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
+                        {
+                            InventorySlotWidget.HandleMoveItem(inventory, sindex, inventory1, tindex, count);
+                        }
+                        break;
+                    }
+                case PackageFlag.DragDropRequest:
 					{
 						ViewWidget.DragDropRequest(p);
 						break;

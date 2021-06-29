@@ -77,6 +77,7 @@ namespace Game
 			}
 			return null;
 		}
+
 		public void HandleNetInput(ref PlayerInput playerInput)
 		{
 			if (playerInput.Jump)
@@ -142,11 +143,6 @@ namespace Game
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
-				if (!m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(0.1, 0))
-                {
-					// TODO: input
-					//CommonLib.SendOpratePackage(CommonLib.SerializePlayerInput(m_componentPlayer), CommonLib.PackageFlag.PlayerInput);
-				}
 			}
 			else if (CommonLib.MType == 0)
 			{
@@ -154,7 +150,7 @@ namespace Game
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
-				HandleNetInput(ref m_playerInput);
+				//HandleNetInput(ref m_playerInput);
 			}
 		}
 

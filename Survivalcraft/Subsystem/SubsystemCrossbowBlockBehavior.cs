@@ -109,9 +109,12 @@ namespace Game
 									m_subsystemAudio.PlaySound("Audio/Bow", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 3f, 0.05f);
 								}
 							}
-							inventory.RemoveSlotItems(activeSlotIndex, 1);
-							int value3 = Terrain.MakeBlockValue(num, 0, CrossbowBlock.SetDraw(data, 0));
-							inventory.AddSlotItems(activeSlotIndex, value3, 1);
+							if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+							{
+								inventory.RemoveSlotItems(activeSlotIndex, 1);
+								int value3 = Terrain.MakeBlockValue(num, 0, CrossbowBlock.SetDraw(data, 0));
+								inventory.AddSlotItems(activeSlotIndex, value3, 1);
+							}
 							if (draw > 0)
 							{
 								componentMiner.DamageActiveTool(1);

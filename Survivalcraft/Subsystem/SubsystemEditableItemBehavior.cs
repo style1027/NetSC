@@ -51,12 +51,6 @@ namespace Game
 			return num;
 		}
 
-		public int StoreItemDataAtUniqueId(int pos,T t)
-		{
-			m_itemsData[pos] = t;
-			return pos;
-		}
-
 		public override void OnItemPlaced(int x, int y, int z, ref BlockPlacementData placementData, int itemValue)
 		{
 			int id = Terrain.ExtractData(itemValue);
