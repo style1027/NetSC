@@ -530,6 +530,16 @@ namespace Game.NetWork
 						});
 						break;
 					}
+				case PackageFlag.ChangeEditableRequest:
+                    {
+						CommonLib.RecieveEditItem(p, p.Guid);
+						Package reply = CommonLib.Net.MakePackage(PackageFlag.ChangeEditable, w =>
+						{
+							w.Put(p.FromClientID);
+							w.Put(p.Reader.RawData, 0, p.Reader.AvailableBytes);
+						});
+						break;
+                    }
 			}
         }
 

@@ -21,10 +21,15 @@ namespace Game
 				int num = Terrain.ReplaceData(value, data2);
 				if (num != value)
 				{
-					// TODO: edit
-					//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.Battery, true, slotIndex, num, new CellFace(), num, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
-					inventory.RemoveSlotItems(slotIndex, count);
-					inventory.AddSlotItems(slotIndex, num, 1);
+					if (CommonLib.WorkType == WorkType.Client)
+					{
+						CommonLib.SendEditItemRequest(EditableItemType.Battery, true, slotIndex, default, newVoltageLevel);
+					}
+					else
+					{
+						inventory.RemoveSlotItems(slotIndex, count);
+						inventory.AddSlotItems(slotIndex, num, count);
+					}
 				}
 			}));
 			return true;
@@ -39,15 +44,20 @@ namespace Game
 				int num = BatteryBlock.SetVoltageLevel(data, newVoltageLevel);
 				if (num != data)
 				{
-					int value2 = Terrain.ReplaceData(value, num);
-					base.SubsystemTerrain.ChangeCell(x, y, z, value2);
-					// TODO: edit
-					//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.Battery, false, 0, value2, new CellFace(x, y, z, 4), value2, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
-					SubsystemElectricity subsystemElectricity = base.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
-					ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, 4);
-					if (electricElement != null)
+					if (CommonLib.WorkType == WorkType.Client)
 					{
-						subsystemElectricity.QueueElectricElementConnectionsForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
+						CommonLib.SendEditItemRequest(EditableItemType.Battery, false, 0, new CellFace(x, y, z, 4), newVoltageLevel);
+					}
+					else
+					{
+						int value2 = Terrain.ReplaceData(value, num);
+						base.SubsystemTerrain.ChangeCell(x, y, z, value2);
+						SubsystemElectricity subsystemElectricity = base.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
+						ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, 4);
+						if (electricElement != null)
+						{
+							subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
+						}
 					}
 				}
 			}));

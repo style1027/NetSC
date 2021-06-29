@@ -31,12 +31,17 @@ namespace Game
 			}
 			DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditTruthTableDialog(truthTableData, delegate
 			{
-				int data = StoreItemDataAtUniqueId(truthTableData);
-				int value2 = Terrain.ReplaceData(value, data);
-				// TODO: edit
-				//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.TruthTable, true, 0, data, new CellFace(), truthTableData, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
-				inventory.RemoveSlotItems(slotIndex, count);
-				inventory.AddSlotItems(slotIndex, value2, 1);
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					CommonLib.SendEditItemRequest(EditableItemType.TruthTable, true, slotIndex, default, truthTableData);
+				}
+				else
+				{
+					int data = StoreItemDataAtUniqueId(truthTableData);
+					int value2 = Terrain.ReplaceData(value, data);
+					inventory.RemoveSlotItems(slotIndex, count);
+					inventory.AddSlotItems(slotIndex, value2, count);
+				}
 			}));
 			return true;
 		}
@@ -46,15 +51,21 @@ namespace Game
 			TruthTableData truthTableData = GetBlockData(new Point3(x, y, z)) ?? new TruthTableData();
 			DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditTruthTableDialog(truthTableData, delegate
 			{
-				SetBlockData(new Point3(x, y, z), truthTableData);
 				int face = ((TruthTableCircuitBlock)BlocksManager.Blocks[188]).GetFace(value);
-				// TODO: edit
-				//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.TruthTable, false, 0, 0, new CellFace(x, y, z, face), truthTableData, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
-				SubsystemElectricity subsystemElectricity = base.SubsystemTerrain.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
-				ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
-				if (electricElement != null)
+
+				if (CommonLib.WorkType == WorkType.Client)
 				{
-					subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
+					CommonLib.SendEditItemRequest(EditableItemType.TruthTable, false, 0, new CellFace(x, y, z, face), truthTableData);
+				}
+				else
+				{
+					SetBlockData(new Point3(x, y, z), truthTableData);
+					SubsystemElectricity subsystemElectricity = base.SubsystemTerrain.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
+					ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
+					if (electricElement != null)
+					{
+						subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
+					}
 				}
 			}));
 			return true;

@@ -29,13 +29,19 @@ namespace Game
 			{
 				memoryBankData = new MemoryBankData();
 			}
-			DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditMemeryDialogB(memoryBankData, delegate () {
-				int data = StoreItemDataAtUniqueId(memoryBankData);
-				int value2 = Terrain.ReplaceData(value, data);
-				// TODO: edit
-				//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.MemoryBank, true, slotIndex, data, new CellFace(), memoryBankData, componentPlayer.PlayerData.PlayerGUID),CommonLib.PackageFlag.EditableItem);
-				inventory.RemoveSlotItems(slotIndex, count);
-				inventory.AddSlotItems(slotIndex, value2, 1);
+			DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditMemeryDialogB(memoryBankData, delegate ()
+			{
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					CommonLib.SendEditItemRequest(EditableItemType.MemoryBank, true, slotIndex, default, memoryBankData);
+				}
+				else
+				{
+					int data = StoreItemDataAtUniqueId(memoryBankData);
+					int value2 = Terrain.ReplaceData(value, data);
+					inventory.RemoveSlotItems(slotIndex, count);
+					inventory.AddSlotItems(slotIndex, value2, count);
+				}
 			}));
 			return true;
 		}
@@ -43,16 +49,23 @@ namespace Game
 		public override bool OnEditBlock(int x, int y, int z, int value, ComponentPlayer componentPlayer)
 		{
 			MemoryBankData memoryBankData = GetBlockData(new Point3(x, y, z)) ?? new MemoryBankData();
-			DialogsManager.ShowDialog(componentPlayer.GuiWidget,new EditMemeryDialogB(memoryBankData,delegate() {
-				SetBlockData(new Point3(x, y, z), memoryBankData);
+			DialogsManager.ShowDialog(componentPlayer.GuiWidget,new EditMemeryDialogB(memoryBankData, delegate()
+			{
 				int face = ((MemoryBankBlock)BlocksManager.Blocks[186]).GetFace(value);
-				// TODO: edit
-				//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.MemoryBank,false, 0, 0, new CellFace(x,y,z,face), memoryBankData, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
-				SubsystemElectricity subsystemElectricity = base.SubsystemTerrain.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
-				ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
-				if (electricElement != null)
-				{
-					subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
+				
+				if (CommonLib.WorkType == WorkType.Client)
+                {
+					CommonLib.SendEditItemRequest(EditableItemType.MemoryBank, false, 0, new CellFace(x, y, z, face), memoryBankData);
+                }
+                else
+                {
+					SetBlockData(new Point3(x, y, z), memoryBankData);
+					SubsystemElectricity subsystemElectricity = base.SubsystemTerrain.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
+					ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
+					if (electricElement != null)
+					{
+						subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
+					}
 				}
 			}));
 			return true;

@@ -73,10 +73,15 @@ namespace Game
 				int num = Terrain.ReplaceData(value, newData);
 				if (num != value)
 				{
-					// TODO: edit
-					//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.Piston, true, slotIndex, num, new CellFace(), num, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
-					inventory.RemoveSlotItems(slotIndex, count);
-					inventory.AddSlotItems(slotIndex, num, 1);
+					if (CommonLib.WorkType == WorkType.Client)
+					{
+						CommonLib.SendEditItemRequest(EditableItemType.Piston, true, slotIndex, default, newData);
+					}
+					else
+					{
+						inventory.RemoveSlotItems(slotIndex, count);
+						inventory.AddSlotItems(slotIndex, num, count);
+					}
 				}
 			}));
 			return true;
