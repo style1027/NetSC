@@ -95,15 +95,20 @@ namespace Game
 			{
 				if (newData != data && base.SubsystemTerrain.Terrain.GetCellContents(x, y, z) == contents)
 				{
-					int value2 = Terrain.ReplaceData(value, newData);
-					base.SubsystemTerrain.ChangeCell(x, y, z, value2);
-					SubsystemElectricity subsystemElectricity = base.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
-					ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, 0);
-					// TODO: edit
-					//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.Piston, false, 0, value2, new CellFace(x, y, z, 0), value2, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
-					if (electricElement != null)
+					if (CommonLib.WorkType == WorkType.Client)
 					{
-						subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
+						CommonLib.SendEditItemRequest(EditableItemType.Piston, false, 0, new CellFace(x, y, z, 0), newData);
+					}
+					else
+					{
+						int value2 = Terrain.ReplaceData(value, newData);
+						base.SubsystemTerrain.ChangeCell(x, y, z, value2);
+						SubsystemElectricity subsystemElectricity = base.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
+						ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, 0);
+						if (electricElement != null)
+						{
+							subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
+						}
 					}
 				}
 			}));
