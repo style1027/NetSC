@@ -60,6 +60,14 @@ namespace Game
 			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
 			Log.Information("loaded net project");
+
+			if (CommonLib.WorkType == WorkType.Client)
+            {
+				foreach (var pd in Project.FindSubsystem<SubsystemPlayers>().AllPlayersData)
+				{
+					CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.Put(pd.PlayerGUID));
+				}
+			}
 		}
 
 		public static void SaveProject(bool waitForCompletion, bool showErrorDialog)

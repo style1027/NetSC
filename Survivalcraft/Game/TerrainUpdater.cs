@@ -710,7 +710,6 @@ namespace Game
         {
 			if (!requestedChunks.Contains(coords))
             {
-				Log.Information($"requesting chunk at {coords}");
 				requestedChunks.Add(coords);
 				CommonLib.Net.SendPackage(
 					CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(coords)));

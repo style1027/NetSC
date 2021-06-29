@@ -4,6 +4,7 @@ using Engine.Media;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
+using Game.NetWork;
 
 namespace Game
 {
@@ -216,9 +217,12 @@ namespace Game
 			base.AttackOrder = false;
 			base.RowLeftOrder = false;
 			base.RowRightOrder = false;
-			base.AimHandAngleOrder = 0f;
-			base.InHandItemOffsetOrder = Vector3.Zero;
-			base.InHandItemRotationOrder = Vector3.Zero;
+			if (CommonLib.WorkType != WorkType.Client)
+			{
+				base.AimHandAngleOrder = 0f;
+				base.InHandItemOffsetOrder = Vector3.Zero;
+				base.InHandItemRotationOrder = Vector3.Zero;
+			}
 			base.Update(dt);
 		}
 
