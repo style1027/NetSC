@@ -210,12 +210,12 @@ namespace Game
 				stringBuilder.AppendNumber(num4, -precision, '0');
 				while (stringBuilder[stringBuilder.Length - 1] == '0')
 				{
-					int num5 = --stringBuilder.Length;
-				}
+                    _ = --stringBuilder.Length;
+                }
 				if (stringBuilder[stringBuilder.Length - 1] == '.')
 				{
-					int num5 = --stringBuilder.Length;
-				}
+                    _ = --stringBuilder.Length;
+                }
 			}
 		}
 	}

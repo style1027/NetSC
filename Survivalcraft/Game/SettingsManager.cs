@@ -74,11 +74,8 @@ namespace Game
 				if (value != m_resolutionMode)
 				{
 					m_resolutionMode = value;
-					if (SettingsManager.SettingChanged != null)
-					{
-						SettingsManager.SettingChanged("ResolutionMode");
-					}
-				}
+                    SettingsManager.SettingChanged?.Invoke("ResolutionMode");
+                }
 			}
 		}
 

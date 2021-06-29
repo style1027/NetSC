@@ -378,10 +378,12 @@ namespace Game
 			Point3 point = new Point3(x, y, z);
 			if (!m_fireData.ContainsKey(point))
 			{
-				FireData fireData = new FireData();
-				fireData.Point = point;
-				fireData.FireExpandability = expandability;
-				InitializeFireDataTimes(fireData);
+                FireData fireData = new FireData
+                {
+                    Point = point,
+                    FireExpandability = expandability
+                };
+                InitializeFireDataTimes(fireData);
 				m_fireData[point] = fireData;
 			}
 		}

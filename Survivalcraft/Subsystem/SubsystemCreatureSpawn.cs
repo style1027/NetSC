@@ -161,7 +161,7 @@ namespace Game
 				CreateEntityLogic(spawnEntityData,componentMiner,subsystemAudio,out ComponentFrame componentFrame);
 				int cid = 0;
 				Quaternion quaternion = default;
-				if (componentFrame != null) { quaternion = componentFrame.Rotation; cid = componentFrame.CreatureID; }
+				if (componentFrame != null) { _ = componentFrame.Rotation; _ = componentFrame.CreatureID; }
 				// TODO: create entity
 				//CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(cid,spawnEntityData,quaternion),CommonLib.PackageFlag.SpawnEntity);
 			}

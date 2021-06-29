@@ -106,10 +106,7 @@ namespace Game
 		public void Dismiss(bool result)
 		{
 			DialogsManager.HideDialog(this);
-			if (m_handler != null)
-			{
-				m_handler(result);
-			}
-		}
+            m_handler?.Invoke(result);
+        }
 	}
 }

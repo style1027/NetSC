@@ -298,7 +298,7 @@ namespace Game
 						}
 						if (!flag)
 						{
-							//发送放置方块包
+							//鍙戦�佹斁缃柟鍧楀寘
 							if (CommonLib.WorkType == WorkType.Client)
                             {
 								Poke(false);
@@ -419,7 +419,7 @@ namespace Game
 			{
 				flag = true;
 			}
-			//显示攻击造成伤害，并Injure生物
+			//鏄剧ず鏀诲嚮閫犳垚浼ゅ锛屽苟Injure鐢熺墿
             if (CommonLib.WorkType != WorkType.Client)
             {
 				if (flag)
@@ -671,7 +671,7 @@ namespace Game
 						}
 						if (attacker is ComponentPlayer && num2 > 0f)
 						{
-							string text2 = (0f - num2).ToString("0", CultureInfo.InvariantCulture);
+							string text2 = (-num2).ToString("0", CultureInfo.InvariantCulture);
 							HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + attacker.ComponentBody.Velocity, Color.White, text2);
 							target.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 						}
@@ -765,19 +765,13 @@ namespace Game
 
 		public static bool IsBlockPlacingAllowed(ComponentBody componentBody)
 		{
-			if (componentBody.StandingOnBody != null || componentBody.StandingOnValue.HasValue)
+			if (componentBody.StandingOnBody != null || componentBody.StandingOnValue.HasValue ||
+                componentBody.ImmersionFactor > 0.01f || componentBody.ParentBody != null && IsBlockPlacingAllowed(componentBody.ParentBody))
 			{
 				return true;
 			}
-			if (componentBody.ImmersionFactor > 0.01f)
-			{
-				return true;
-			}
-			if (componentBody.ParentBody != null && IsBlockPlacingAllowed(componentBody.ParentBody))
-			{
-				return true;
-			}
-			ComponentLocomotion componentLocomotion = componentBody.Entity.FindComponent<ComponentLocomotion>();
+
+            ComponentLocomotion componentLocomotion = componentBody.Entity.FindComponent<ComponentLocomotion>();
 			if (componentLocomotion != null && componentLocomotion.LadderValue.HasValue)
 			{
 				return true;
@@ -814,13 +808,9 @@ namespace Game
 					num = block.HackPower;
 				}
 				num *= ComponentPlayer.ComponentLevel.StrengthFactor;
-				if (!(num > 0f))
-				{
-					return float.PositiveInfinity;
-				}
-				return MathUtils.Max(digResilience / num, 0f);
-			}
-			float num2 = 0f;
+                return num > 0f ? MathUtils.Max(digResilience / num, 0f) : float.PositiveInfinity;
+            }
+            float num2 = 0f;
 			if (block2.DigMethod == BlockDigMethod.Shovel)
 			{
 				num2 = block.ShovelPower;
@@ -837,19 +827,15 @@ namespace Game
 			{
 				num2 *= ComponentPlayer.ComponentLevel.StrengthFactor;
 			}
-			if (!(num2 > 0f))
-			{
-				return float.PositiveInfinity;
-			}
-			return MathUtils.Max(digResilience / num2, 0f);
-		}
+            return num2 > 0f ? MathUtils.Max(digResilience / num2, 0f) : float.PositiveInfinity;
+        }
 
-		public bool CanUseTool(int toolValue)
+        public bool CanUseTool(int toolValue)
 		{
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				Block block = BlocksManager.Blocks[Terrain.ExtractContents(toolValue)];
-				if (ComponentPlayer != null && ComponentPlayer.PlayerData.Level < (float)block.PlayerLevelRequired)
+				if (ComponentPlayer != null && ComponentPlayer.PlayerData.Level < block.PlayerLevelRequired)
 				{
 					return false;
 				}

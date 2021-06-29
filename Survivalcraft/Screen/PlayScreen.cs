@@ -169,11 +169,13 @@ namespace Game
 					int count = binaryReader.ReadInt32();
 					for (int i = 0; i < count; i++)
 					{
-						ModInfo modInfo = new ModInfo();
-						modInfo.Name = binaryReader.ReadString();
-						modInfo.Version = binaryReader.ReadUInt32();
-						modInfo.ScVersion = binaryReader.ReadString();
-						bool found = false;
+                        ModInfo modInfo = new ModInfo
+                        {
+                            Name = binaryReader.ReadString(),
+                            Version = binaryReader.ReadUInt32(),
+                            ScVersion = binaryReader.ReadString()
+                        };
+                        bool found = false;
 						foreach (ModInfo info in ModsManager.LoadedMods)
 						{
 							if (info.Name == modInfo.Name)

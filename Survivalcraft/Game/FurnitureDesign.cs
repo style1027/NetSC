@@ -749,12 +749,12 @@ namespace Game
 			for (int i = 0; i < 6; i++)
 			{
 				int num = CellFace.OppositeFace(i);
-				Point3 point;
-				Point3 point2;
-				Point3 point3;
-				Point3 point4;
-				Point3 point5;
-				switch (i)
+                Point3 point;
+                Point3 point2;
+                Point3 point3;
+                Point3 point4;
+                Point3 point5;
+                switch (i)
 				{
 					case 0:
 						point = new Point3(0, 0, 1);
@@ -898,15 +898,15 @@ namespace Game
 								float x6 = (((float)(n + point6.X) - 0.01f) / (float)m_resolution + (float)num15) / 16f;
 								float y5 = (((float)m + 0.01f) / (float)m_resolution + (float)num16) / 16f;
 								float y6 = (((float)(m + point6.Y) - 0.01f) / (float)m_resolution + (float)num16) / 16f;
-								BlockMeshVertex blockMeshVertex = array2[count] = new BlockMeshVertex
-								{
-									Position = new Vector3(x, y, z) / m_resolution,
-									Color = color,
-									Face = (byte)num,
-									TextureCoordinates = new Vector2(x5, y5),
-									IsEmissive = isEmissive
-								};
-								blockMeshVertex = (array2[count + 1] = new BlockMeshVertex
+                                _ = array2[count] = new BlockMeshVertex
+                                {
+                                    Position = new Vector3(x, y, z) / m_resolution,
+                                    Color = color,
+                                    Face = (byte)num,
+                                    TextureCoordinates = new Vector2(x5, y5),
+                                    IsEmissive = isEmissive
+                                };
+                                _ = (array2[count + 1] = new BlockMeshVertex
 								{
 									Position = new Vector3(x2, y2, z2) / m_resolution,
 									Color = color,
@@ -914,7 +914,7 @@ namespace Game
 									TextureCoordinates = new Vector2(x6, y5),
 									IsEmissive = isEmissive
 								});
-								blockMeshVertex = (array2[count + 2] = new BlockMeshVertex
+                                _ = (array2[count + 2] = new BlockMeshVertex
 								{
 									Position = new Vector3(x3, y3, z3) / m_resolution,
 									Color = color,
@@ -922,7 +922,7 @@ namespace Game
 									TextureCoordinates = new Vector2(x6, y6),
 									IsEmissive = isEmissive
 								});
-								blockMeshVertex = (array2[count + 3] = new BlockMeshVertex
+                                _ = (array2[count + 3] = new BlockMeshVertex
 								{
 									Position = new Vector3(x4, y4, z4) / m_resolution,
 									Color = color,

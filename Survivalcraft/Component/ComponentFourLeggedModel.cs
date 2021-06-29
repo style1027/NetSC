@@ -246,7 +246,7 @@ namespace Game
 					if (m_moveLegWhenFeeding)
 					{
 						float x = MathUtils.DegToRad(20f) + MathUtils.PowSign(SimplexNoise.OctavedNoise((float)m_subsystemTime.GameTime, 1f, 1, 1f, 1f) - 0.5f, 0.33f) / 0.5f * MathUtils.DegToRad(25f) * (float)MathUtils.Sin(17.0 * m_subsystemTime.GameTime);
-						num2 = MathUtils.Lerp(num2, x, m_feedFactor);
+                        _ = MathUtils.Lerp(num2, x, m_feedFactor);
 					}
 				}
 				if (m_buttFactor != 0f)

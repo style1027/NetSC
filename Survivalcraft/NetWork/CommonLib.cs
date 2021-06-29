@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using System.IO;
 using Engine;
@@ -328,8 +328,7 @@ namespace Game.NetWork
 
         public static void DeSerializeServerInfo(byte[] data, NetPlayScreen.Connect connect)
         {
-            var memoryStream = new MemoryStream(data);
-            var binaryReader = new BinaryReader(memoryStream);
+			var binaryReader = new BinaryReader(new MemoryStream(data));
             connect.version = binaryReader.ReadString();
             connect.playerCount = binaryReader.ReadByte();
             connect.gameMode = (GameMode)binaryReader.ReadByte();
@@ -660,6 +659,21 @@ namespace Game.NetWork
                 cellFace = r.GetCellFace();
                 PerformEditItem(project, editableItemType, cellFace, GetEditItemData(r, editableItemType));
             }
+        }
+
+        public static void DeSerializeSetPlayerData(byte[] data, string PlayerGuid)
+        {
+            var binaryReader = new BinaryReader(new MemoryStream(data));
+            string nickname = binaryReader.ReadString();
+            string CharacterSkinName = binaryReader.ReadString();
+            var playerClass = (PlayerClass)binaryReader.ReadByte();
+            PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p => p.PlayerGUID == PlayerGuid).FirstOrDefault();
+            if (playerData == null)
+            {
+                return;
+            }
+            playerData.Name = nickname;
+            playerData.CharacterSkinName = CharacterSkinName;
         }
     }
 }

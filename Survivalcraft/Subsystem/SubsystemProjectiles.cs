@@ -147,22 +147,21 @@ namespace Game
 
 		public Projectile AddProjectileNet(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
 		{
-			Projectile projectile = new Projectile();
-			projectile.Value = value;
-			projectile.Position = position;
-			projectile.Velocity = velocity;
-			projectile.Rotation = Vector3.Zero;
-			projectile.AngularVelocity = angularVelocity;
-			projectile.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
-			projectile.IsInWater = IsWater(position);
-			projectile.Owner = owner;
-			projectile.ProjectileStoppedAction = ProjectileStoppedAction.TurnIntoPickable;
-			m_projectiles.Add(projectile);
-			if (this.ProjectileAdded != null)
-			{
-				this.ProjectileAdded(projectile);
-			}
-			if (owner != null && owner.PlayerStats != null)
+            Projectile projectile = new Projectile
+            {
+                Value = value,
+                Position = position,
+                Velocity = velocity,
+                Rotation = Vector3.Zero,
+                AngularVelocity = angularVelocity,
+                CreationTime = m_subsystemGameInfo.TotalElapsedGameTime,
+                IsInWater = IsWater(position),
+                Owner = owner,
+                ProjectileStoppedAction = ProjectileStoppedAction.TurnIntoPickable
+            };
+            m_projectiles.Add(projectile);
+            this.ProjectileAdded?.Invoke(projectile);
+            if (owner != null && owner.PlayerStats != null)
 			{
 				owner.PlayerStats.RangedAttacks++;
 			}
@@ -527,12 +526,14 @@ namespace Game
 			m_subsystemFireBlockBehavior = base.Project.FindSubsystem<SubsystemFireBlockBehavior>(throwOnError: true);
 			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Projectiles").Values.Where((object v) => v is ValuesDictionary))
 			{
-				Projectile projectile = new Projectile();
-				projectile.Value = item.GetValue<int>("Value");
-				projectile.Position = item.GetValue<Vector3>("Position");
-				projectile.Velocity = item.GetValue<Vector3>("Velocity");
-				projectile.CreationTime = item.GetValue<double>("CreationTime");
-				m_projectiles.Add(projectile);
+                Projectile projectile = new Projectile
+                {
+                    Value = item.GetValue<int>("Value"),
+                    Position = item.GetValue<Vector3>("Position"),
+                    Velocity = item.GetValue<Vector3>("Velocity"),
+                    CreationTime = item.GetValue<double>("CreationTime")
+                };
+                m_projectiles.Add(projectile);
 			}
 		}
 

@@ -180,10 +180,12 @@ namespace Game
 		{
 			if (!m_explosiveDataByPoint.ContainsKey(point))
 			{
-				ExplosiveData explosiveData = new ExplosiveData();
-				explosiveData.Point = point;
-				explosiveData.TimeToExplosion = timeToExplosion;
-				m_explosiveDataByPoint.Add(point, explosiveData);
+                ExplosiveData explosiveData = new ExplosiveData
+                {
+                    Point = point,
+                    TimeToExplosion = timeToExplosion
+                };
+                m_explosiveDataByPoint.Add(point, explosiveData);
 			}
 		}
 
