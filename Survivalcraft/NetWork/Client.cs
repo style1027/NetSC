@@ -25,6 +25,8 @@ namespace Game.NetWork
 
         public NetPeer peer;
 
+        private HashSet<string> m_recievedPlayers = new HashSet<string>();
+
         public Client(byte id, string guid)
         {
             ID = id;
@@ -43,6 +45,15 @@ namespace Game.NetWork
 		public static bool operator !=(Client a, Client b) => !(a == b);
 
 		public override string ToString() => $"Client : {{ID : {ID}, GUID : {GUID}}}";
+
+        public void UpdateKnowsPlayer(string guid)
+        {
+            m_recievedPlayers.Add(guid);
+        }
+
+        public bool KnowsPlayer(string guid)
+        {
+            return m_recievedPlayers.Contains(guid);
+        }
 	}
 }
-

@@ -280,7 +280,24 @@ namespace Game.NetWork
 
 		public static void SendEntity(Entity e, Client to)
         {
-			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+			var pl = e.FindComponent<ComponentPlayer>();
+			if (pl == null)
+            {
+				CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+			}
+			else
+            {
+				AsyncDispatcher.Dispatch(() =>
+				{
+					if (!e.IsAddedToProject) return true;
+					if (to.KnowsPlayer(pl.Guid))
+                    {
+						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+						return true;
+					}
+					return false;
+				});
+            }
         }
 
 		public static void SendPlayerInput(ComponentPlayer cp)
@@ -292,6 +309,7 @@ namespace Game.NetWork
         {
 			int flags = 0;
 			flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
+			flags |= (cp.ComponentMiner.PokingPhase > 0 ? 1 : 0) << 1;
 			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
 			w.Put((byte)flags);
 			WriteCreature(w, cp);
@@ -301,6 +319,10 @@ namespace Game.NetWork
         {
 			var flags = r.GetByte();
 			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 1) != 0;
+			if ((flags & (1 << 1)) != 0)
+            {
+				cp.ComponentMiner.Poke(false);
+            }
 			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
 			ReadCreature(r, cp, dt);
 		}
@@ -375,11 +397,9 @@ namespace Game.NetWork
 								while (chunk1.ThreadState < TerrainChunkState.InvalidLight)
                                 {
 									subsystemTerrain.TerrainUpdater.UpdateChunkSingleStepLogic(chunk1, subsystemSky.SkyLightValue);
-									Log.Information($"generating chunk {chunk1.Coords}: {chunk1.ThreadState}");
 								}
 								AsyncDispatcher.Dispatch(() =>
 								{
-									Log.Information($"sending chunk {chunk1.Coords} to {client.ID}");
 									sentChunks[p.FromClient].Add(chunk1.Coords);
 									CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
 									{
@@ -487,12 +507,24 @@ namespace Game.NetWork
 						PlayerAction(p.Guid, pl => pl.ComponentSleep.Sleep(true));
 						break;
                     }
+				case PackageFlag.WakeUpRequest:
+                    {
+						PlayerAction(p.Guid, pl => pl.ComponentSleep.WakeUp());
+						break;
+                    }
 				case PackageFlag.ChokeRequest:
                     {
 						PlayerAction(p.Guid, pl =>
 							pl.ComponentHealth.Injure(0.1f, null, true, LanguageControl.Get(VitalStatsWidget.fName, "Choked")));
 						break;
 					}
+				case PackageFlag.ClientKnowPlayer:
+                    {
+						var guid = p.Reader.GetString();
+						p.FromClient.UpdateKnowsPlayer(guid);
+						Log.Information($"Client {p.FromClient} knows player {guid}");
+						break;
+                    }
 			}
         }
 
@@ -505,15 +537,18 @@ namespace Game.NetWork
 					{
 						var pd = CommonLib.DeseralizePlayerData(p.Reader.GetString());
 						subsystemPlayers.AddPlayerData(pd, true);
+						CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.Put(pd.PlayerGUID));
 						break;
 					}
 				case PackageFlag.AddEntity:
 					{
 						var e = CommonLib.DeserializeEntity(p.Reader.GetString());
                         var frame = e.FindComponent<ComponentFrame>();
+#if ENTITY_STAT
 						Log.Debug($"recieved {e.ValuesDictionary.DatabaseObject.Name} entity : {e.FindComponent<ComponentNetworkTag>().Id}");
+						Log.Debug($"total entities: {Entities.Count + 1}");
+#endif
 						AddEntity(e);
-						Log.Debug($"total entities: {Entities.Count}");
 						break;
 					}
 				case PackageFlag.RemoveEntity:
@@ -532,8 +567,6 @@ namespace Game.NetWork
 							p.Reader.GetTerrainChunk(chunk);
 							chunk.IsLoaded = true;
 							chunk.ModificationCounter = 1;
-
-							Log.Information($"recieved chunk: {pos}");
 						}
 						break;
 					}
@@ -627,6 +660,16 @@ namespace Game.NetWork
 				case PackageFlag.WakeUp:
                     {
 						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSleep.NetWakeUp());
+						break;
+                    }
+				case PackageFlag.ExplodeCells:
+                    {
+						subsystemExplosions.RecieveExplodeCells(p);
+						break;
+                    }
+				case PackageFlag.AimHandAngle:
+                    {
+						PlayerAction(p.Reader.GetByte(), pl => pl.RecieveAimAxisAngle(p));
 						break;
                     }
 			}
@@ -1264,12 +1307,12 @@ namespace Game.NetWork
 			}
 			if (CommonLib.WorkType != WorkType.Client && projectData.EntityDataList != null)
 			{
-				List<Entity> entities = LoadEntities(projectData.EntityDataList);
+				List<Entity> entities = LoadEntities(projectData.EntityDataList, FindSubsystem<SubsystemPlayers>().PlayersData);
 				AddEntities(entities);
 			}
         }
 
-		public new List<Entity> LoadEntities(EntityDataList entityDataList)
+		public List<Entity> LoadEntities(EntityDataList entityDataList, IEnumerable<PlayerData> playersData)
 		{
 			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
 			List<EntityData> tmpList = new List<EntityData>();
@@ -1279,16 +1322,16 @@ namespace Game.NetWork
 			{
 				if (entitiesDatum.ValuesDictionary.Keys.Contains("Player"))
 				{
-					//if (CommonLib.MType == 1)
-					//{
-					//	ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
-					//	//去掉没有Guid的玩家
-					//	if (valuePairs.GetValue<string>("PlayerGuid") != SettingsManager.UserId)
-					//	{
-					//		continue;
-					//	}
-					//}
-					if (CommonLib.MType == 2)
+                    if (CommonLib.MType == 1)
+                    {
+                        ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
+                        //去掉没有Guid的玩家
+                        if (playersData.All(pd => pd.PlayerGUID != valuePairs.GetValue<string>("PlayerGuid")))
+                        {
+                            continue;
+                        }
+                    }
+                    if (CommonLib.MType == 2)
                     {
 						//去掉所有玩家
 						continue;

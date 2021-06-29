@@ -35,6 +35,9 @@ namespace Game
 			if (GameManager.Project != null)
 			{
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Unmute();
+
+				if (CommonLib.WorkType == WorkType.Client)
+					CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
 			}
 			MusicManager.CurrentMix = MusicManager.Mix.None;
 		}

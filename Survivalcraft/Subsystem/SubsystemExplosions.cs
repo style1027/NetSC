@@ -196,13 +196,43 @@ namespace Game
 
 		private Dictionary<Point2, List<(Point3, float)>> m_explosionCells = new Dictionary<Point2, List<(Point3, float)>>();
 
+		public void SendExplodeCells()
+		{
+			foreach (var pair in m_explosionCells)
+            {
+				var pack = CommonLib.Net.MakePackage(PackageFlag.ExplodeCells);
+				var w = pack.Writer;
+				w.PutPoint2(pair.Key);
+				foreach ((Point3 b, float intensity) in pair.Value)
+                {
+					w.Put((byte)((b.X & 0xF) | ((b.Z & 0xF) << 4)));
+					w.Put((byte)b.Y);
+					w.Put(intensity);
+				}
+				CommonLib.Net.SendPackage(pack);
+			}
+			m_explosionCells.Clear();
+        }
+
+		public void RecieveExplodeCells(Package p)
+		{
+			var r = p.Reader;
+			var chunk = r.GetPoint2();
+			while (!r.EndOfData)
+			{
+				int xz = r.GetByte();
+				int y = r.GetByte();
+				float value = r.GetFloat();
+
+				m_explosionParticleSystem.SetExplosionCell(new Point3((chunk.X << 4) | (xz & 0xF), y, (chunk.Y << 4) | ((xz >> 4) & 0xF)), value);
+			}
+		}
+
 		public bool TryExplodeBlock(int x, int y, int z, int value)
 		{
 			if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(x, y, z))) return false;
 			if (CommonLib.WorkType != WorkType.Client)
 			{
-				// TODO: explode
-				//CommonLib.SendOpratePackage(CommonLib.SerializeExplode(new BlockPlacementData() { CellFace = new CellFace(x, y, z, 0), Value = value }, m_random.m_s0, m_random.m_s1), CommonLib.PackageFlag.Explode);
 				return TryNetExplodeBlock(x, y, z, value);
 			}
 			else
@@ -280,6 +310,7 @@ namespace Game
 				m_surroundingPressureByPoint = null;
 			}
 
+			SendExplodeCells();
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
@@ -492,6 +523,15 @@ namespace Game
 				float num5 = MathUtils.Saturate(item.Value / 15f - num4) * m_random.Float(0.2f, 1f);
 				if (num5 > 0.1f)
 				{
+					if (CommonLib.WorkType == WorkType.Server)
+                    {
+						Point2 chunk = new Point2(item.Key.X >> 4, item.Key.Z >> 4);
+						if (!m_explosionCells.ContainsKey(chunk))
+                        {
+							m_explosionCells.Add(chunk, new List<(Point3, float)>());
+                        }
+						m_explosionCells[chunk].Add((item.Key, num5));
+					}
 					m_explosionParticleSystem.SetExplosionCell(item.Key, num5);
 				}
 			}
