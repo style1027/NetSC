@@ -121,11 +121,6 @@ namespace Game.NetWork
                             {
                                 subUpdate.RemoveUpdateable(c);
                             }
-                            //var cp = c as ComponentPlayer;
-                            //if (cp != null && cp.Guid != CommonLib.Net.Self.GUID)
-                            //{
-                            //	subUpdate.RemoveUpdateable(c);
-                            //}
                         }
 					};
 				}
@@ -525,6 +520,14 @@ namespace Game.NetWork
 						Log.Information($"Client {p.FromClient} knows player {guid}");
 						break;
                     }
+				case PackageFlag.EatRequest:
+					{
+						PlayerAction(p.Guid, pl =>
+						{
+							pl.ComponentVitalStats.Eat(p.Reader.GetInt());
+						});
+						break;
+					}
 			}
         }
 
@@ -647,6 +650,35 @@ namespace Game.NetWork
 						ComponentMiner.RecieveAttackMissResult(p, this);
 						break;
                     }
+				case PackageFlag.Sneeze:
+                    {
+						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
+						if (mp != null) mp.ComponentFlu.SneezeNet();
+						break;
+					}
+				case PackageFlag.Cough:
+					{
+						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
+						if (mp != null) mp.ComponentFlu.CoughNet();
+						break;
+					}
+				case PackageFlag.Puke:
+                    {
+						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
+						if (mp != null) mp.ComponentSickness.PukeNet();
+						break;
+					}
+				case PackageFlag.StartSickness:
+                    {
+						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
+						if (mp != null) mp.ComponentSickness.StartSicknessNet();
+						break;
+					}
+				case PackageFlag.StartFlu:
+					{
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.StartFluNet());
+						break;
+					}
 				case PackageFlag.Sleep:
                     {
 						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSleep.NetSleep(false));
@@ -672,6 +704,31 @@ namespace Game.NetWork
 						PlayerAction(p.Reader.GetByte(), pl => pl.RecieveAimAxisAngle(p));
 						break;
                     }
+				case PackageFlag.Eat:
+                    {
+						PlayerAction(p.Reader.GetByte(), pl =>
+						{
+							if (!pl.PlayerData.IsMainPlayer)
+								pl.ComponentVitalStats.EatNet(p.Reader.GetInt());
+						});
+						break;
+                    }
+			}
+        }
+
+		public static void SendPlayerAction(ComponentPlayer cp, PackageFlag flag, Action<NetDataWriter> action = null)
+        {
+			var cid = cp.PlayerData.ClientId;
+			if (cid.HasValue)
+            {
+				if (action == null)
+					CommonLib.Net.SendPackage(flag, w => w.Put(cid.Value));
+				else
+					CommonLib.Net.SendPackage(flag, w =>
+					{
+						w.Put(cid.Value);
+						action(w);
+					});
 			}
         }
 
