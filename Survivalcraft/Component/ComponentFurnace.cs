@@ -53,10 +53,11 @@ namespace Game
 			}
 			return base.GetSlotCapacity(slotIndex, value);
 		}
-        public override void AddNetSlotItems(int slotIndex, int value, int count)
+
+        public override bool AddNetSlotItems(int slotIndex, int value, int count)
         {
 			m_updateSmeltingRecipe = true;
-			base.AddNetSlotItems(slotIndex, value, count);
+			return base.AddNetSlotItems(slotIndex, value, count);
 		}
 
         public override int RemoveNetSlotItems(int slotIndex, int count)
