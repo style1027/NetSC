@@ -716,7 +716,7 @@ namespace Game
 				Entity entity = DatabaseManager.CreateEntity(m_project, "Boat", throwIfNotFound: true);
 				entity.FindComponent<ComponentBody>(throwOnError: true).Position = position;
 				entity.FindComponent<ComponentBody>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathUtils.DegToRad(45f));
-				componentMount = entity.FindComponent<ComponentMount>(throwOnError: true);
+                _ = entity.FindComponent<ComponentMount>(throwOnError: true);
 				m_project.AddEntity(entity);
 				position.Y += entity.FindComponent<ComponentBody>(throwOnError: true).BoxSize.Y;
 			}

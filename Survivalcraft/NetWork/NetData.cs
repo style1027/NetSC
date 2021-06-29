@@ -173,7 +173,7 @@ namespace Game.NetWork
         public void PullAll(BinaryReader r)
         {
             int count = r.ReadInt16();
-            byte[] header = r.ReadBytes((count / 8) + 1);
+            _ = r.ReadBytes((count / 8) + 1);
             for (int i = 0; i < count; i++)
             {
 

@@ -370,7 +370,7 @@ namespace Game
 				Point3 delta = new Point3((point5.X - location.X) / 2, -location.Y, (point5.Z - location.Z) / 2);
 				design.Shift(delta);
 			}
-			design = TryAddDesign(design);
+            _ = TryAddDesign(design);
 		}
 
 		public void SwitchToNextState(int x, int y, int z, bool playSound)

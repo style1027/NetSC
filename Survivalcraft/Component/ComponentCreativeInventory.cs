@@ -298,7 +298,7 @@ namespace Game
 					if (processInventoryItemCapacity > 0)
 					{
 						int processedValue, processedCount;
-						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out processedValue, out processedCount);
+						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out _, out _);
 						return;
 					}
 				}

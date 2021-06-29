@@ -37,11 +37,8 @@ namespace Game
 			set
 			{
 				m_message = value;
-				if (MotdManager.MessageOfTheDayUpdated != null)
-				{
-					MotdManager.MessageOfTheDayUpdated();
-				}
-			}
+                MotdManager.MessageOfTheDayUpdated?.Invoke();
+            }
 		}
 
 		public static event Action MessageOfTheDayUpdated;

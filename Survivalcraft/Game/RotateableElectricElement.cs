@@ -28,8 +28,8 @@ namespace Game
 
 		public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
 		{
-			int num = ++Rotation;
-			return true;
+            _ = ++Rotation;
+            return true;
 		}
 	}
 }
