@@ -584,7 +584,7 @@ namespace Game.NetWork
                     }
                 case EditableItemType.AdjustableDelayGate:
                     {
-                        int delay = (int)itemData;
+                        int delay = (byte)itemData;
                         if (isEditAsItem)
                         {
                             ReplaceDataAtSlot(inventory, slotIndex, d => AdjustableDelayGateBlock.SetDelay(d, delay));
@@ -600,7 +600,7 @@ namespace Game.NetWork
                     }
                 case EditableItemType.Battery:
                     {
-                        int voltage = (int)itemData;
+                        int voltage = (byte)itemData;
                         if (isEditAsItem)
                         {
                             ReplaceDataAtSlot(inventory, slotIndex, d => BatteryBlock.SetVoltageLevel(d, voltage));

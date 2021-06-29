@@ -274,15 +274,16 @@ namespace Game
 
 		public static void OnSlotChanged(IInventory inv, int index)
 		{
+			inv.Generation++;
 			if (CommonLib.WorkType == WorkType.Client)
 			{
 				var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlotRequest,
 					w => inv.WriteSlotState(w, index));
 				CommonLib.Net.SendPackage(package);
+				inv.Generation--;
 			}
 			else
             {
-				inv.Generation++;
 				var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot,
 					w => inv.WriteSlotState(w, index));
 				CommonLib.Net.SendPackage(package);
