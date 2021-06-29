@@ -27,8 +27,7 @@ namespace Game
 					}
 					else
                     {
-						inventory.RemoveSlotItems(slotIndex, count);
-						inventory.AddSlotItems(slotIndex, num, count);
+						CommonLib.PerformEditItem(Project, EditableItemType.AdjustableDelayGate, (slotIndex, inventory), newDelay);
 					}
 				}
 			}));
@@ -52,14 +51,7 @@ namespace Game
 					}
 					else
 					{
-						int value2 = Terrain.ReplaceData(value, num);
-						base.SubsystemTerrain.ChangeCell(x, y, z, value2);
-						SubsystemElectricity subsystemElectricity = base.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
-						ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
-						if (electricElement != null)
-						{
-							subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
-						}
+						CommonLib.PerformEditItem(Project, EditableItemType.AdjustableDelayGate, new CellFace(x, y, z, face), newDelay);
 					}
 				}
 			}));

@@ -80,8 +80,8 @@ namespace Game
 			return 0;
 		}
 
-		public static int AcquireItemsLogic(IInventory inventory, int value, int count) {
-
+		public static int AcquireItemsLogic(IInventory inventory, int value, int count)
+		{
 			while (count > 0)
 			{
 				int num = FindAcquireSlotForItem(inventory, value);
@@ -89,11 +89,12 @@ namespace Game
 				{
 					break;
 				}
-				inventory.AddNetSlotItems(num, value, 1);
+				inventory.AddSlotItems(num, value, 1);
 				count--;
 			}
 			return count;
 		}
+
 		public ComponentPlayer FindInteractingPlayer()
 		{
 			ComponentPlayer componentPlayer = base.Entity.FindComponent<ComponentPlayer>();
@@ -249,7 +250,7 @@ namespace Game
 		{
 			var slot = m_slots[index];
 			w.Put(Id);
-			w.Put(index);
+			w.Put((ushort)index);
 			w.Put(slot.Value);
 			w.Put(slot.Count);
 			w.Put(Generation);
@@ -273,11 +274,19 @@ namespace Game
 
 		public static void OnSlotChanged(IInventory inv, int index)
 		{
-			inv.Generation++;
-			var package = CommonLib.Net.MakePackage(CommonLib.MType == CommonLib.MType_Client ?
-				PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot,
-				w => inv.WriteSlotState(w, index));
-			CommonLib.Net.SendPackage(package);
+			if (CommonLib.WorkType == WorkType.Client)
+			{
+				var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlotRequest,
+					w => inv.WriteSlotState(w, index));
+				CommonLib.Net.SendPackage(package);
+			}
+			else
+            {
+				inv.Generation++;
+				var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot,
+					w => inv.WriteSlotState(w, index));
+				CommonLib.Net.SendPackage(package);
+			}
 		}
 
 		public static void RecieveSlotChange(Package p)
@@ -287,7 +296,7 @@ namespace Game
 			if (GameManager.Project.FindSubsystem<SubsystemInventories>().FindInventoryById(id, out IInventory inv))
             {
 				if (inv is ComponentFurnitureInventory) return;
-				int slotIndex = r.GetInt();
+				int slotIndex = r.GetShort();
 				if (p.FromClient.ID == CommonLib.Net.Server.ID)
                 {
 					inv.NetChangeSlot(slotIndex, r, true);
@@ -324,25 +333,21 @@ namespace Game
 			//	});
 			//	CommonLib.Net.SendPackage(package);
 			//}
-			AddNetSlotItems(slotIndex, value, count);
+			
+			if (AddNetSlotItems(slotIndex, value, count))
+            {
+				if (count > 0) OnSlotChanged(this, slotIndex);
+			}
 		}
 
 		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
-			//if (CommonLib.MType != CommonLib.MType_Client) {
-			//	Package package = CommonLib.Net.MakePackage(PackageFlag.RemoveSlotItemsReply, w => {
-			//		w.Put(Id);
-			//		w.Put(slotIndex);
-			//		w.Put(count);
-			//	});
-			//	CommonLib.Net.SendPackage(package);
-			//	return RemoveNetSlotItems(slotIndex, count);
-			//}
-			//return 0;
-			return RemoveNetSlotItems(slotIndex, count);
+			count = RemoveNetSlotItems(slotIndex, count);
+			if (count > 0) OnSlotChanged(this, slotIndex);
+			return count;
 		}
 
-		public virtual void AddNetSlotItems(int slotIndex, int value, int count)
+		public virtual bool AddNetSlotItems(int slotIndex, int value, int count)
 		{
 			if (count > 0 && slotIndex >= 0 && slotIndex < m_slots.Count)
 			{
@@ -350,13 +355,13 @@ namespace Game
 				if ((GetSlotCount(slotIndex) != 0 && GetSlotValue(slotIndex) != value) || GetSlotCount(slotIndex) + count > GetSlotCapacity(slotIndex, value))
 				{
 					Log.Debug($"未能添加物品[{slotIndex}][{value}][{count}][{GetSlotValue(slotIndex)}]");
-					return;
+					return false;
 				}
 				slot.Value = value;
 				slot.Count += count;
-				if (count > 0) OnSlotChanged(this, slotIndex);
+				return true;
 			}
-
+			return false;
 		}
 
 		public virtual int RemoveNetSlotItems(int slotIndex, int count)
@@ -367,7 +372,6 @@ namespace Game
 				count = MathUtils.Min(count, GetSlotCount(slotIndex));
 				slot.Count -= count;
 				if (slot.Count == 0) slot.Value = 0;
-				if (count > 0) OnSlotChanged(this, slotIndex);
 				return count;
 			}
 			return 0;

@@ -364,7 +364,12 @@ namespace Game.NetWork
             {
                 w.PutCellFace(cellFace);
             }
-            switch (editableItemType)
+            PutEditItemData(w, editableItemType, obj);
+        }
+
+        public static void PutEditItemData(NetDataWriter w, EditableItemType type, object obj)
+        {
+            switch (type)
             {
                 case EditableItemType.TruthTable:
                 case EditableItemType.MemoryBank:
@@ -385,6 +390,23 @@ namespace Game.NetWork
                         break;
                     }
                 default: break;
+            }
+        }
+
+        public static object GetEditItemData(NetDataReader r, EditableItemType type)
+        {
+            switch (type)
+            {
+                case EditableItemType.TruthTable:
+                case EditableItemType.MemoryBank:
+                    return ReadEditableItemData(r, type);
+                case EditableItemType.AdjustableDelayGate:
+                case EditableItemType.Battery:
+                    return r.GetByte();
+                case EditableItemType.Piston:
+                    return r.GetInt();
+                default:
+                    return null;
             }
         }
 
@@ -444,57 +466,125 @@ namespace Game.NetWork
             }
         }
 
-        public static void RecieveEditItem(Package package, Project project)
+        public static void SendUpdateElectricBlock(CellFace cellFace)
         {
-            var r = package.Reader;
-            byte flag = r.GetByte();
-            EditableItemType editableItemType = (EditableItemType)(flag & 127);
-            bool isEditAsItem = (flag & 128) != 0;
-            int slotIndex = 0;
-            CellFace cellFace = default;
-            string guid = package.Guid;
-            if (isEditAsItem)
+            Net.SendPackage(PackageFlag.UpdateElectricBlock, w => w.PutCellFace(cellFace));
+        }
+
+        public static void RecieveUpdateElectricBlock(Package p, Project project)
+        {
+            var cellface = p.Reader.GetCellFace();
+            UpdateElectricGate(project, cellface);
+        }
+
+        public static void SendChangeEditableItemData(int id, IEditableItemData data)
+        {
+            Net.SendPackage(PackageFlag.ChangeEditableItemData, w =>
             {
-                slotIndex = r.GetInt();
+                w.Put((byte)(1 | ((data is MemoryBankData ? 1 : 0) << 1)));
+                w.Put((ushort)id);
+                WriteEditableItemData(w, data);
+            });
+        }
+
+        public static void SendChangeEditableItemData(Point3 point, IEditableItemData data)
+        {
+            Net.SendPackage(PackageFlag.ChangeEditableItemData, w =>
+            {
+                w.Put((byte)((data is MemoryBankData ? 1 : 0) << 1));
+                w.PutPoint3(point);
+                WriteEditableItemData(w, data);
+            });
+        }
+
+        public static void RecieveChangeEditableItemData(Package p, Project project)
+        {
+            var r = p.Reader;
+            byte flags = r.GetByte();
+            bool isId = (flags & 1) != 0;
+            bool isMemoryBank = (flags & (1 << 1)) != 0;
+            if (isId)
+            {
+                int id = r.GetUShort();
+                Log.Information($"recieve editable item: {id}");
+                if (isMemoryBank)
+                {
+                    var data = (MemoryBankData)ReadEditableItemData(r, EditableItemType.MemoryBank);
+                    project.FindSubsystem<SubsystemMemoryBankBlockBehavior>().m_itemsData[id] = data;
+                }
+                else
+                {
+                    var data = (TruthTableData)ReadEditableItemData(r, EditableItemType.TruthTable);
+                    project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>().m_itemsData[id] = data;
+                }
             }
             else
             {
-                cellFace = r.GetCellFace();
+                Point3 point = r.GetPoint3();
+                if (isMemoryBank)
+                {
+                    var data = (MemoryBankData)ReadEditableItemData(r, EditableItemType.MemoryBank);
+                    project.FindSubsystem<SubsystemMemoryBankBlockBehavior>().SetBlockData(point, data);
+                }
+                else
+                {
+                    var data = (TruthTableData)ReadEditableItemData(r, EditableItemType.TruthTable);
+                    project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>().SetBlockData(point, data);
+                }
             }
-            var inventory = ProjectNet.subsystemPlayers.ComponentPlayers.FirstOrDefault(p => p.Guid == guid)?.ComponentMiner.Inventory;
+        }
+
+        public static void PerformEditItem(Project project, EditableItemType editableItemType, object extraData, object itemData)
+        {
+            IInventory inventory = null;
+            int slotIndex = 0;
+            CellFace cellFace = default;
+            bool isEditAsItem = extraData is ValueTuple<int, IInventory>;
+            if (isEditAsItem)
+            {
+                (slotIndex, inventory) = (ValueTuple<int, IInventory>)extraData;
+            }
+            else
+            {
+                cellFace = (CellFace)extraData;
+            }
             switch (editableItemType)
             {
                 case EditableItemType.MemoryBank:
                     {
-                        var data = (MemoryBankData)ReadEditableItemData(r, EditableItemType.MemoryBank);
+                        var data = (MemoryBankData)itemData;
                         if (isEditAsItem)
                         {
                             int id = project.FindSubsystem<SubsystemMemoryBankBlockBehavior>().StoreItemDataAtUniqueId(data);
+                            SendChangeEditableItemData(id, data);
                             ReplaceDataAtSlot(inventory, slotIndex, d => id);
                         }
                         else
                         {
                             project.FindSubsystem<SubsystemMemoryBankBlockBehavior>().SetBlockData(cellFace.Point, data);
+                            SendChangeEditableItemData(cellFace.Point, data);
                         }
                         break;
                     }
                 case EditableItemType.TruthTable:
                     {
-                        var data = (TruthTableData)ReadEditableItemData(r, EditableItemType.TruthTable);
+                        var data = (TruthTableData)itemData;
                         if (isEditAsItem)
                         {
                             int id = project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>().StoreItemDataAtUniqueId(data);
+                            SendChangeEditableItemData(id, data);
                             ReplaceDataAtSlot(inventory, slotIndex, d => id);
                         }
                         else
                         {
                             project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>().SetBlockData(cellFace.Point, data);
+                            SendChangeEditableItemData(cellFace.Point, data);
                         }
                         break;
                     }
                 case EditableItemType.AdjustableDelayGate:
                     {
-                        int delay = r.GetByte();
+                        int delay = (int)itemData;
                         if (isEditAsItem)
                         {
                             ReplaceDataAtSlot(inventory, slotIndex, d => AdjustableDelayGateBlock.SetDelay(d, delay));
@@ -510,7 +600,7 @@ namespace Game.NetWork
                     }
                 case EditableItemType.Battery:
                     {
-                        int voltage = r.GetByte();
+                        int voltage = (int)itemData;
                         if (isEditAsItem)
                         {
                             ReplaceDataAtSlot(inventory, slotIndex, d => BatteryBlock.SetVoltageLevel(d, voltage));
@@ -526,7 +616,7 @@ namespace Game.NetWork
                     }
                 case EditableItemType.Piston:
                     {
-                        int newData = r.GetInt();
+                        int newData = (int)itemData;
                         if (isEditAsItem)
                         {
                             ReplaceDataAtSlot(inventory, slotIndex, d => newData);
@@ -546,6 +636,29 @@ namespace Game.NetWork
             if (!isEditAsItem)
             {
                 UpdateElectricGate(project, cellFace);
+                SendUpdateElectricBlock(cellFace);
+            }
+        }
+
+        public static void RecieveEditItemRequest(Package package, string guid, Project project)
+        {
+            var r = package.Reader;
+            byte flag = r.GetByte();
+            EditableItemType editableItemType = (EditableItemType)(flag & 127);
+            bool isEditAsItem = (flag & 128) != 0;
+            int slotIndex = 0;
+            CellFace cellFace = default;
+            var inventory = ProjectNet.subsystemPlayers.ComponentPlayers.FirstOrDefault(p => p.Guid == guid)?.ComponentMiner.Inventory;
+
+            if (isEditAsItem)
+            {
+                slotIndex = r.GetInt();
+                PerformEditItem(project, editableItemType, (slotIndex, inventory), GetEditItemData(r, editableItemType));
+            }
+            else
+            {
+                cellFace = r.GetCellFace();
+                PerformEditItem(project, editableItemType, cellFace, GetEditItemData(r, editableItemType));
             }
         }
     }

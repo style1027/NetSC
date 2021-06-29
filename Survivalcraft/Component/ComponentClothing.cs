@@ -207,6 +207,10 @@ namespace Game
 				{
 					LeastInsulatedSlot = ClothingSlot.Feet;
 				}
+				if (CommonLib.WorkType == WorkType.Server)
+                {
+					ComponentInventoryBase.OnSlotChanged(this, (int)slot);
+                }
 			}
 		}
 
@@ -474,6 +478,7 @@ namespace Game
 			// TODO: slot items
 			//CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
+
 		public void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
 			if (processCount != 1)
@@ -502,8 +507,8 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			RemoveNetSlotItems(slotIndex,count);
-			return 0;
+			count = RemoveNetSlotItems(slotIndex, count);
+			return count;
 		}
 
 		public void DropAllItems(Vector3 position)
@@ -617,9 +622,9 @@ namespace Game
 			}
 		}
 
-        public void AddNetSlotItems(int slotIndex, int value, int count)
+        public bool AddNetSlotItems(int slotIndex, int value, int count)
         {
-
+			return false;
 		}
 
         public int RemoveNetSlotItems(int slotIndex, int count)
@@ -651,7 +656,7 @@ namespace Game
 
 		public bool NetChangeSlot(int index, NetDataReader r, bool force)
         {
-			ClothingSlot s = r.GetEnum<ClothingSlot>();
+			ClothingSlot s = (ClothingSlot)index;
 			var clothes = r.GetIntArray();
 			var generation = r.GetByte();
 			if (force || generation == (byte)((Generation + 1) & 255))
@@ -665,7 +670,8 @@ namespace Game
 
         public void WriteSlotState(NetDataWriter w, int index)
         {
-			w.Put(index);
+			w.Put(Id);
+			w.Put((ushort)index);
 			w.PutArray(GetClothes((ClothingSlot)index).ToArray());
 			w.Put(Generation);
         }

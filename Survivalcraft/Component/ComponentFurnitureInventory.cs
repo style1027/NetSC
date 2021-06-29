@@ -198,8 +198,9 @@ namespace Game
 		{
 		}
 
-		public void AddNetSlotItems(int slotIndex, int value, int count)
+		public bool AddNetSlotItems(int slotIndex, int value, int count)
 		{
+			return false;
 		}
 
 		public int RemoveNetSlotItems(int slotIndex, int count)

@@ -37,10 +37,7 @@ namespace Game
 				}
 				else
 				{
-					int data = StoreItemDataAtUniqueId(memoryBankData);
-					int value2 = Terrain.ReplaceData(value, data);
-					inventory.RemoveSlotItems(slotIndex, count);
-					inventory.AddSlotItems(slotIndex, value2, count);
+					CommonLib.PerformEditItem(Project, EditableItemType.MemoryBank, (slotIndex, inventory), memoryBankData);
 				}
 			}));
 			return true;
@@ -58,14 +55,8 @@ namespace Game
 					CommonLib.SendEditItemRequest(EditableItemType.MemoryBank, false, 0, new CellFace(x, y, z, face), memoryBankData);
                 }
                 else
-                {
-					SetBlockData(new Point3(x, y, z), memoryBankData);
-					SubsystemElectricity subsystemElectricity = base.SubsystemTerrain.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
-					ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, face);
-					if (electricElement != null)
-					{
-						subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
-					}
+				{
+					CommonLib.PerformEditItem(Project, EditableItemType.MemoryBank, new CellFace(x, y, z, face), memoryBankData);
 				}
 			}));
 			return true;

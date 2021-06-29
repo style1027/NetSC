@@ -543,10 +543,10 @@ namespace Game
                 Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryMoveItemRequest, w =>
                 {
                     w.Put(sourceInventory.Id);
-                    w.Put(sourceSlotIndex);
+                    w.Put((ushort)sourceSlotIndex);
                     w.Put(count);
                     w.Put(targetInventory.Id);
-                    w.Put(targetSlotIndex);
+                    w.Put((ushort)targetSlotIndex);
                 });
                 CommonLib.Net.SendPackage(package);
             }
@@ -575,10 +575,10 @@ namespace Game
                 Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryDragDropRequest, w =>
                 {
                     w.Put(sourceInventory.Id);
-                    w.Put(sourceSlotIndex);
+                    w.Put((ushort)sourceSlotIndex);
                     w.Put((byte)((int)dragMode | (processingOnly ? 128 : 0)));
                     w.Put(targetInventory.Id);
-                    w.Put(targetSlotIndex);
+                    w.Put((ushort)targetSlotIndex);
                 });
                 CommonLib.Net.SendPackage(package);
             }
