@@ -520,6 +520,14 @@ namespace Game.NetWork
 						Log.Information($"Client {p.FromClient} knows player {guid}");
 						break;
                     }
+				case PackageFlag.EatRequest:
+					{
+						PlayerAction(p.Guid, pl =>
+						{
+							pl.ComponentVitalStats.Eat(p.Reader.GetInt());
+						});
+						break;
+					}
 			}
         }
 
@@ -696,16 +704,32 @@ namespace Game.NetWork
 						PlayerAction(p.Reader.GetByte(), pl => pl.RecieveAimAxisAngle(p));
 						break;
                     }
+				case PackageFlag.Eat:
+                    {
+						PlayerAction(p.Reader.GetByte(), pl =>
+						{
+							if (!pl.PlayerData.IsMainPlayer)
+								pl.ComponentVitalStats.EatNet(p.Reader.GetInt());
+						});
+						break;
+                    }
 			}
         }
 
-		public static void SendPlayerAction(ComponentPlayer cp, PackageFlag flag)
+		public static void SendPlayerAction(ComponentPlayer cp, PackageFlag flag, Action<NetDataWriter> action = null)
         {
 			var cid = cp.PlayerData.ClientId;
 			if (cid.HasValue)
             {
-				CommonLib.Net.SendPackage(flag, w => w.Put(cid.Value));
-            }
+				if (action == null)
+					CommonLib.Net.SendPackage(flag, w => w.Put(cid.Value));
+				else
+					CommonLib.Net.SendPackage(flag, w =>
+					{
+						w.Put(cid.Value);
+						action(w);
+					});
+			}
         }
 
 		public void PlayerAction(byte cid, Action<ComponentPlayer> action)

@@ -30,6 +30,7 @@ namespace Game.NetWork
         InventoryDragDropRequest,
         InventoryMoveItemRequest,
         ClientState,
+        EatRequest,
 
         // server
         AddClient,
@@ -58,6 +59,7 @@ namespace Game.NetWork
         Cough,
         StartSickness,
         Puke,
+        Eat,
         Sleep,
         SleepAllowWakeUp,
         WakeUp,
