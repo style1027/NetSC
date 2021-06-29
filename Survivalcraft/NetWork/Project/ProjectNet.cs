@@ -330,9 +330,13 @@ namespace Game.NetWork
 		}
 
 		public static void WriteCreature(NetDataWriter w, ComponentCreature c)
-        {
-			WriteBody(w, c.ComponentBody);
+		{
+			int flag = 0;
+			flag |= c.ComponentCreatureModel.LastAttackOrder ? 1 : 0;
+			flag |= c.ComponentCreatureModel.LastFeedOrder ? (1 << 1) : 0;
+			w.Put((byte)flag);
 			w.PutVector2(c.ComponentLocomotion.LookAngles);
+			WriteBody(w, c.ComponentBody);
 		}
 
 		public static void ReadBody(NetDataReader r, ComponentBody body, float dt)
@@ -346,8 +350,11 @@ namespace Game.NetWork
 
 		public static void ReadCreature(NetDataReader r, ComponentCreature c, float dt)
         {
-			ReadBody(r, c.ComponentBody, dt);
+			int flag = r.GetByte();
+			c.ComponentCreatureModel.AttackOrder = (flag & 1) != 0;
+			c.ComponentCreatureModel.FeedOrder = (flag & (1 << 1)) != 0;
 			c.ComponentLocomotion.netLookAngles.SetValue(r.GetVector2());
+			ReadBody(r, c.ComponentBody, dt);
 		}
 
 		private float GetBodyFrequency(ComponentBody cb, string guid)
@@ -729,6 +736,16 @@ namespace Game.NetWork
 				case PackageFlag.UpdateElectricBlock:
                     {
 						CommonLib.RecieveUpdateElectricBlock(p, this);
+						break;
+                    }
+				case PackageFlag.PlayerImpulse:
+                    {
+						PlayerAction(CommonLib.Net.Self.GUID, pl => pl.ComponentBody.ApplyImpulse(p.Reader.GetVector3()));
+						break;
+                    }
+				case PackageFlag.Sound:
+                    {
+						SoundContentHelper.PlaySoundContent((SoundContent)p.Reader.GetByte(), p.Reader, this);
 						break;
                     }
 			}

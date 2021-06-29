@@ -98,7 +98,11 @@ namespace Game
 			{
 				m_peckPhase = MathUtils.Remainder(MathUtils.Min(m_peckPhase + m_peckAnimationSpeed * dt, 1f), 1f);
 			}
-			base.FeedOrder = false;
+			if (CommonLib.WorkType != WorkType.Client)
+            {
+				base.LastFeedOrder = FeedOrder;
+				base.FeedOrder = false;
+			}
 			base.Update(dt);
 		}
 

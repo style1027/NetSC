@@ -63,6 +63,7 @@ namespace Game
 						componentMiner.Inventory.RemoveSlotItems(activeSlotIndex, 1);
 						m_subsystemAudio.PlaySound("Audio/Throw", m_random.Float(0.2f, 0.3f), m_random.Float(-0.2f, 0.2f), aim.Position, 2f, autoDelay: true);
 						componentMiner.Poke(forceRestart: false);
+						NetWork.SoundContentHelper.SendAimSound(NetWork.SoundContent.ThrowSound, componentMiner, aim.Position);
 					}
 				}
 				break;
