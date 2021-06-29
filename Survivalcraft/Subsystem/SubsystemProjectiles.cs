@@ -158,11 +158,8 @@ namespace Game
 			projectile.Owner = owner;
 			projectile.ProjectileStoppedAction = ProjectileStoppedAction.TurnIntoPickable;
 			m_projectiles.Add(projectile);
-			if (this.ProjectileAdded != null)
-			{
-				this.ProjectileAdded(projectile);
-			}
-			if (owner != null && owner.PlayerStats != null)
+            this.ProjectileAdded?.Invoke(projectile);
+            if (owner != null && owner.PlayerStats != null)
 			{
 				owner.PlayerStats.RangedAttacks++;
 			}

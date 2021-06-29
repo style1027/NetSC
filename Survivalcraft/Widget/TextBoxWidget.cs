@@ -329,7 +329,7 @@ namespace Game
 					{
 						string text = Text;
 						text = text.Remove(CaretPosition, s.Length);
-						text = (Text = text.Insert(CaretPosition, s));
+                        _ = (Text = text.Insert(CaretPosition, s));
 					}
 					else
 					{

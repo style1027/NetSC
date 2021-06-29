@@ -81,10 +81,7 @@ namespace Game
 			{
 				DialogsManager.HideDialog(this);
 			}
-			if (m_handler != null)
-			{
-				m_handler(button);
-			}
-		}
+            m_handler?.Invoke(button);
+        }
 	}
 }

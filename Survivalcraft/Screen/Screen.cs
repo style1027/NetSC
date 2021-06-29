@@ -6,8 +6,8 @@ namespace Game
 	{
 		public static Action Init;
 		public Screen() {
-			if (Init != null)Init() ;
-		}
+            Init?.Invoke();
+        }
 		public virtual void Enter(object[] parameters)
 		{
 		}
