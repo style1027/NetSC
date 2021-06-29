@@ -42,9 +42,7 @@ namespace Game
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
 			StartSicknessNet();
-			var c = CommonLib.Net.Peers.FirstOrDefault(p => p.GUID == m_componentPlayer.Guid);
-			if (c != null)
-				CommonLib.Net.SendPackage(PackageFlag.StartSickness, null, c);
+			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.StartSickness);
 		}
 
 		public void StartSicknessNet()
@@ -60,9 +58,7 @@ namespace Game
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
 			PukeNet();
-			var c = CommonLib.Net.Peers.FirstOrDefault(p => p.GUID == m_componentPlayer.Guid);
-			if (c != null)
-				CommonLib.Net.SendPackage(PackageFlag.Puke, null, c);
+			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.Puke);
 		}
 
 		public void PukeNet()

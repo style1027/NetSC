@@ -51,9 +51,7 @@ namespace Game
         {
 			if (CommonLib.WorkType == WorkType.Client) return;
 			StartFluNet();
-			var c = CommonLib.Net.Peers.FirstOrDefault(p => p.GUID == m_componentPlayer.Guid);
-			if (c != null)
-				CommonLib.Net.SendPackage(PackageFlag.StartFlu, null, c);
+			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.StartFlu);
 		}
 
 		public void StartFluNet()
@@ -73,10 +71,8 @@ namespace Game
         {
 			if (CommonLib.WorkType == WorkType.Client) return;
 			SneezeNet();
-			var c = CommonLib.Net.Peers.FirstOrDefault(p => p.GUID == m_componentPlayer.Guid);
-			if (c != null)
-				CommonLib.Net.SendPackage(PackageFlag.Sneeze, null, c);
-        }
+			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.Sneeze);
+		}
 
 		public void SneezeNet()
 		{
@@ -89,9 +85,7 @@ namespace Game
         {
 			if (CommonLib.WorkType == WorkType.Client) return;
 			CoughNet();
-			var c = CommonLib.Net.Peers.FirstOrDefault(p => p.GUID == m_componentPlayer.Guid);
-			if (c != null)
-				CommonLib.Net.SendPackage(PackageFlag.Cough, null, c);
+			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.Cough);
 		}
 
 		public void CoughNet()

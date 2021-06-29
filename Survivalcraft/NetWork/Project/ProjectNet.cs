@@ -668,8 +668,7 @@ namespace Game.NetWork
 					}
 				case PackageFlag.StartFlu:
 					{
-						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
-						if (mp != null) mp.ComponentFlu.StartFluNet();
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.StartFluNet());
 						break;
 					}
 				case PackageFlag.Sleep:
@@ -698,6 +697,15 @@ namespace Game.NetWork
 						break;
                     }
 			}
+        }
+
+		public static void SendPlayerAction(ComponentPlayer cp, PackageFlag flag)
+        {
+			var cid = cp.PlayerData.ClientId;
+			if (cid.HasValue)
+            {
+				CommonLib.Net.SendPackage(flag, w => w.Put(cid.Value));
+            }
         }
 
 		public void PlayerAction(byte cid, Action<ComponentPlayer> action)
