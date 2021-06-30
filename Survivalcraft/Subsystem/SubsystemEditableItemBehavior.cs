@@ -2,6 +2,7 @@ using Engine;
 using Engine.Serialization;
 using System.Collections.Generic;
 using TemplatesDatabase;
+using Game.NetWork;
 
 namespace Game
 {
@@ -58,6 +59,8 @@ namespace Game
 			if (itemData != null)
 			{
 				m_blocksData[new Point3(x, y, z)] = (T)itemData.Copy();
+				if (CommonLib.WorkType == WorkType.Server)
+					CommonLib.SendChangeEditableItemData(new Point3(x, y, z), itemData);
 			}
 		}
 
@@ -69,6 +72,8 @@ namespace Game
 				int num = FindFreeItemId();
 				m_itemsData.Add(num, (T)blockData.Copy());
 				dropValue.Value = Terrain.ReplaceData(dropValue.Value, num);
+				if (CommonLib.WorkType == WorkType.Server)
+					CommonLib.SendChangeEditableItemData(num, blockData);
 			}
 		}
 
