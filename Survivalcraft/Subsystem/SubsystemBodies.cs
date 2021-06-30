@@ -28,7 +28,7 @@ namespace Game
 
 		public static float GetNetUpdateFrequency(float distance)
         {
-			return m_netUpdateFrequency[MathUtils.Clamp((int)MathUtils.Ceiling(distance / 16f), 1, 4) - 1];
+			return m_netUpdateFrequency[MathUtils.Clamp((int)MathUtils.Ceiling(distance / 10f), 1, 4) - 1];
 		}
 
 		public void FindBodiesAroundPoint(Vector2 point, float radius, DynamicArray<ComponentBody> result)

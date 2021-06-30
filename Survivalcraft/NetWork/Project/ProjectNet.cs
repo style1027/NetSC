@@ -263,7 +263,6 @@ namespace Game.NetWork
 				Velocity = r.GetVector3(),
 				CreationTime = subsystemGameInfo.TotalElapsedGameTime
 			};
-			Log.Information($"recieve pick: {Terrain.ExtractContents(pick.Value)}, {Terrain.ExtractData(pick.Value)}");
 			return pick;
 		}
 
