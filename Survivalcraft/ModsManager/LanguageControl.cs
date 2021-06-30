@@ -104,7 +104,7 @@ namespace Game
                         {//有Blocks级
                             foreach (var dn in values2)
                             {
-                                if (!ma.TryGetValue(dn.Key, out var mb))
+                                if (!ma.TryGetValue(dn.Key, out _))
                                 { //不存在Blocks:0
                                     ma.Add(dn.Key, dn.Value);
                                 }

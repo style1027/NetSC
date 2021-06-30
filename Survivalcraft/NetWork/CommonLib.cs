@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using System.IO;
 using Engine;
@@ -18,9 +18,9 @@ namespace Game.NetWork
 {
     public static class CommonLib
     {
-        public const int MType_Local = 0;
-        public const int MType_Server = 1;
-        public const int MType_Client = 2;
+        public const int MType_Local = 0,
+                         MType_Server = 1,
+                         MType_Client = 2;
 
         public const int DISCONNECT_TIMEOUT = 3000;
 
@@ -34,8 +34,8 @@ namespace Game.NetWork
             get
             {
                 if (Net.IsServer) return WorkType.Server;
-                else if (Net.CurrentStage == NetNode.Stage.Connected) return WorkType.Client;
-                else return WorkType.Local;
+                if (Net.CurrentStage == NetNode.Stage.Connected) return WorkType.Client;
+                return WorkType.Local;
             }
         }
 
@@ -44,11 +44,22 @@ namespace Game.NetWork
             get
             {
                 if (Net.IsServer) return 1;
-                else if (Net.CurrentStage == NetNode.Stage.Connected) return 2;
-                else return 0;
+                if (Net.CurrentStage == NetNode.Stage.Connected) return 2;
+                return 0;
             }
         }
 
+        public static ComponentPlayer MainPlayer
+        {
+            get
+            {
+                if (GameManager.Project != null && Net.Self != null)
+                {
+                    return GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.FirstOrDefault(p => p.Guid == Net.Self.GUID);
+                }
+                return null;
+            }
+        }
 
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
         {
@@ -56,8 +67,8 @@ namespace Game.NetWork
             {
                 case PackageFlag.ChangeBody:
                 case PackageFlag.PlayerInput:
-                case PackageFlag.ChunkRequest:
                     return DeliveryMethod.Unreliable;
+                case PackageFlag.ChunkRequest:
                 case PackageFlag.ChunkReply:
                 case PackageFlag.RemovePickableRequest:
                 case PackageFlag.ChangeEditableRequest:
@@ -71,7 +82,7 @@ namespace Game.NetWork
 
         public static void ReplyServerInfo(IPEndPoint ep, Package p)
         {
-            if (p.Flag == PackageFlag.ServerInfoRequest && CommonLib.WorkType == WorkType.Server && GameManager.Project != null)
+            if (p.Flag == PackageFlag.ServerInfoRequest && WorkType == WorkType.Server && GameManager.Project != null)
             {
                 Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlag.ServerInfoReply, w =>
                 {
@@ -97,7 +108,7 @@ namespace Game.NetWork
 
         public static bool Resolve(string ip, out IPEndPoint ep)
         {
-            if (Uri.TryCreate(string.Format("http://{0}", ip), UriKind.Absolute, out Uri uri))
+            if (Uri.TryCreate("http://" + ip, UriKind.Absolute, out Uri uri))
             {
                 int port = uri.IsDefaultPort ? 8080 : uri.Port;
                 if (IPAddress.TryParse(ip, out IPAddress addr))
@@ -116,17 +127,11 @@ namespace Game.NetWork
             return false;
         }
 
-        public static BinaryWriter GetWriter()
-        {
-            return new BinaryWriter(new MemoryStream());
-        }
+		public static BinaryWriter GetWriter() => new BinaryWriter(new MemoryStream());
 
-        public static BinaryReader GetReader(byte[] data)
-        {
-            return new BinaryReader(new MemoryStream(data));
-        }
+		public static BinaryReader GetReader(byte[] data) => new BinaryReader(new MemoryStream(data));
 
-        public static byte[] Serialize(Action<BinaryWriter> f)
+		public static byte[] Serialize(Action<BinaryWriter> f)
         {
             var stream = new MemoryStream();
             var writer = new BinaryWriter(stream);
@@ -136,14 +141,13 @@ namespace Game.NetWork
 
         public static void Deseralize(Action<BinaryReader> f, byte[] data)
         {
-            var stream = new MemoryStream(data);
-            var reader = new BinaryReader(stream);
+			var reader = new BinaryReader(new MemoryStream(data));
             f.Invoke(reader);
         }
 
         public static string GetNowProject(Project project)
         {
-            XElement xElement = new XElement("Project");
+            var xElement = new XElement("Project");
             project.Save().Save(xElement);
             return xElement.ToString();
         }
@@ -163,9 +167,9 @@ namespace Game.NetWork
 
         public static byte[] Compress(byte[] datas)
         {
-            using (MemoryStream outStream = new MemoryStream())
+            using (var outStream = new MemoryStream())
             {
-                using (GZipStream zipStream = new GZipStream(outStream, CompressionLevel.Optimal, true))
+                using (var zipStream = new GZipStream(outStream, CompressionLevel.Optimal, true))
                 {
                     zipStream.Write(datas, 0, datas.Length);
                     zipStream.Close(); //很重要，必须关闭，否则无法正确解压
@@ -182,11 +186,11 @@ namespace Game.NetWork
         public static byte[] Decompress(byte[] inputBytes)
         {
 
-            using (MemoryStream inputStream = new MemoryStream(inputBytes))
+            using (var inputStream = new MemoryStream(inputBytes))
             {
-                using (MemoryStream outStream = new MemoryStream())
+                using (var outStream = new MemoryStream())
                 {
-                    using (GZipStream zipStream = new GZipStream(inputStream, CompressionMode.Decompress))
+                    using (var zipStream = new GZipStream(inputStream, CompressionMode.Decompress))
                     {
                         zipStream.CopyTo(outStream);
                         zipStream.Close();
@@ -221,7 +225,7 @@ namespace Game.NetWork
         public static PlayerData DeseralizePlayerData(string str)
         {
             var vd = ReadVDict(str);
-            PlayerData pd = new PlayerData(GameManager.Project);
+            var pd = new PlayerData(GameManager.Project);
             pd.Load(vd);
             return pd;
         }
@@ -231,6 +235,15 @@ namespace Game.NetWork
             var elem = new XElement("Values");
             var data = GameManager.Project.SaveEntities(new Entity[] { entity });
             data.EntitiesData[0].Save(elem);
+            var tag = entity.FindComponent<ComponentNetworkTag>();
+            if (tag != null)
+            {
+                elem.SetAttributeValue("NetworkId", tag.Id.ToString());
+            }
+            else
+            {
+                throw new Exception("sending entity without network id");
+            }
             return XmlUtilities.XmlUtils.SaveXmlToString(elem, true);
         }
 
@@ -242,7 +255,12 @@ namespace Game.NetWork
 				EntitiesData = new List<EntityData>(1)
 			};
 			data.EntitiesData.Add(new EntityData(DatabaseManager.GameDatabase, elem));
-            return GameManager.Project.LoadEntities(data)[0];
+            var entity = GameManager.Project.LoadEntities(data)[0];
+            if (elem.Attribute("NetworkId") != null)
+            {
+                SubsystemInventories.AddNetworkTag(entity, ushort.Parse(elem.Attribute("NetworkId").Value));
+            }
+            return entity;
         }
 
         public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)
@@ -262,8 +280,7 @@ namespace Game.NetWork
 
         public static void ReadTerrainChunk(BinaryReader binaryReader, TerrainChunk terrainChunk)
         {
-            var s = StreamDecompress(binaryReader.BaseStream);
-            var r = new BinaryReader(s);
+			var r = new BinaryReader(StreamDecompress(binaryReader.BaseStream));
             for (int i = 0; i < 65535; i++)
             {
                 terrainChunk.SetCellValueFast(i, r.ReadInt32());
@@ -274,47 +291,21 @@ namespace Game.NetWork
             }
         }
 
-        /// <summary>
-        /// 获取时间戳，单位0.1ms
-        /// </summary>
-        /// <returns></returns>
-        public static long GetMicroSeconds()
-        {
-            return DateTime.Now.Ticks / 10000;
-        }
+		/// <summary>
+		/// 获取时间戳，单位0.1ms
+		/// </summary>
+		/// <returns></returns>
+		public static long GetMicroSeconds() => DateTime.Now.Ticks / 10000;
 
 #if CHUNK_TIMER
-        static System.Diagnostics.Stopwatch chunkStopwatch = new System.Diagnostics.Stopwatch();
+		static System.Diagnostics.Stopwatch chunkStopwatch = new System.Diagnostics.Stopwatch();
 #endif
-
-        //public static void DeSerializeTerrainChunk(byte[] data, Client client = null)
-        //{
-        //    MemoryStream memoryStream = new MemoryStream(data);
-        //    BinaryReader binaryReader = new BinaryReader(memoryStream);
-        //    Point2 point2 = ReadPoint2(binaryReader);
-        //    bool IsRequest = binaryReader.ReadBoolean();
-        //    if (!IsRequest)
-        //    {
-        //        if (TerrainUpdater.waitUpdateFromNetChunks.TryGetValue(point2, out TerrainChunk terrainChunk))
-        //        {
-        //            ReadTerrainChunk(binaryReader, terrainChunk);
-        //            terrainChunk.ThreadState = TerrainChunkState.InvalidLight;
-        //            terrainChunk.ModificationCounter = 65535;
-        //            ProjectNet.subsystemTerrain.TerrainSerializer.SaveChunk(terrainChunk);
-        //            TerrainUpdater.waitUpdateFromNetChunks.Remove(point2);
-        //        }
-        //    }
-        //    else
-        //    {
-        //        AsyncDispatcher.Dispatch(UpdateChunk(point2, client));
-        //    }
-        //}
 
 
         public static byte[] SerializeString(string msg)
         {
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            var memoryStream = new MemoryStream();
+            var binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write((byte)98);
             binaryWriter.Write((byte)76);
             binaryWriter.Write((byte)54);
@@ -324,37 +315,22 @@ namespace Game.NetWork
         }
         public static string DeSerializeString(byte[] data)
         {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
+			var binaryReader = new BinaryReader(new MemoryStream(data));
             try
             {
                 if (binaryReader.ReadByte() == 98 && binaryReader.ReadByte() == 76 && binaryReader.ReadByte() == 54 && binaryReader.ReadByte() == 32) return binaryReader.ReadString();
-                else return "";
+                return "";
             }
             catch
             {
                 return "";
             }
         }
-        //发生操作数据包
-        //public static void SendOpratePackage(byte[] data, PackageFlag flag, DeliveryMethod? method = null)
-        //{
-        //    Package package = Net.MakePackage(flag, data);
-        //    switch (MType)
-        //    {
-        //        case MType_Server:
-        //            break;
-        //        case MType_Client:
-        //            Net.SendPackage(package, Net.Server, method);
-        //            break;
-        //    }
-        //}
-
 
         public static byte[] SerializeServerInfo()
         {
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            var memoryStream = new MemoryStream();
+            var binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write(ProjectNet.Server_Version);
             binaryWriter.Write((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
             binaryWriter.Write((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
@@ -363,49 +339,352 @@ namespace Game.NetWork
 
         public static void DeSerializeServerInfo(byte[] data, NetPlayScreen.Connect connect)
         {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
+			var binaryReader = new BinaryReader(new MemoryStream(data));
             connect.version = binaryReader.ReadString();
             connect.playerCount = binaryReader.ReadByte();
             connect.gameMode = (GameMode)binaryReader.ReadByte();
         }
 
-        public static void DeSerializeStartFlu(byte[] data, ComponentPlayer componentPlayer)
-        {
-            componentPlayer.ComponentFlu.StartFlu();
-        }
-        public static void DeSerializeSneeze(byte[] data, ComponentPlayer componentPlayer)
-        {
-            componentPlayer.ComponentFlu.Sneeze();
-        }
-        public static void DeSerializeFluEffect(byte[] data, ComponentPlayer componentPlayer)
-        {
-            componentPlayer.ComponentFlu.FluEffect();
-        }
-
         public static byte[] SerializeSetPlayerData(string nickname, string CharacterSkinName, PlayerClass playerClass)
         {
-            MemoryStream memoryStream = new MemoryStream();
-            BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+            var memoryStream = new MemoryStream();
+            var binaryWriter = new BinaryWriter(memoryStream);
             binaryWriter.Write(nickname);
             binaryWriter.Write(CharacterSkinName);
             binaryWriter.Write((byte)playerClass);
             return memoryStream.ToArray();
         }
 
+        public static void SendEditItemRequest(EditableItemType editableItemType, bool isEditAsItem, int slotIndex, CellFace cellFace, object obj)
+        {
+            Net.SendPackage(PackageFlag.ChangeEditableRequest, w =>
+            {
+                WriteEditItem(w, editableItemType, isEditAsItem, slotIndex, cellFace, obj);
+            });
+        }
+
+        public static void WriteEditItem(NetDataWriter w, EditableItemType editableItemType, bool isEditAsItem, int slotIndex, CellFace cellFace, object obj)
+        {
+            w.Put((byte)((int)editableItemType | (isEditAsItem ? 128 : 0)));
+            if (isEditAsItem)
+            {
+                w.Put(slotIndex);
+            }
+            else
+            {
+                w.PutCellFace(cellFace);
+            }
+            PutEditItemData(w, editableItemType, obj);
+        }
+
+        public static void PutEditItemData(NetDataWriter w, EditableItemType type, object obj)
+        {
+            switch (type)
+            {
+                case EditableItemType.TruthTable:
+                case EditableItemType.MemoryBank:
+                    {
+                        WriteEditableItemData(w, (IEditableItemData)obj);
+                        break;
+                    }
+                case EditableItemType.AdjustableDelayGate:
+                case EditableItemType.Battery:
+                    {
+                        int delay = (int)obj;
+                        w.Put((byte)delay);
+                        break;
+                    }
+                case EditableItemType.Piston:
+                    {
+                        w.Put((int)obj);
+                        break;
+                    }
+                default: break;
+            }
+        }
+
+        public static object GetEditItemData(NetDataReader r, EditableItemType type)
+        {
+            switch (type)
+            {
+                case EditableItemType.TruthTable:
+                case EditableItemType.MemoryBank:
+                    return ReadEditableItemData(r, type);
+                case EditableItemType.AdjustableDelayGate:
+                case EditableItemType.Battery:
+                    return r.GetByte();
+                case EditableItemType.Piston:
+                    return r.GetInt();
+                default:
+                    return null;
+            }
+        }
+
+        public static void WriteEditableItemData(NetDataWriter w, IEditableItemData data)
+        {
+            if (data is MemoryBankData m)
+            {
+                w.PutBytesWithLength(m.Data.Array);
+            }
+            else if (data is TruthTableData t)
+            {
+                w.PutBytesWithLength(t.Data);
+            }
+        }
+
+        public static IEditableItemData ReadEditableItemData(NetDataReader r, EditableItemType type)
+        {
+            IEditableItemData result;
+            switch (type)
+            {
+                case EditableItemType.MemoryBank:
+                    {
+                        var data = new MemoryBankData();
+                        byte[] mdata = r.GetBytesWithLength();
+                        data.Data = new DynamicArray<byte>(mdata);
+                        result = data;
+                        break;
+                    }
+                case EditableItemType.TruthTable:
+                    {
+                        TruthTableData truthTableData = new TruthTableData();
+                        truthTableData.Data = r.GetBytesWithLength();
+                        result = truthTableData;
+                        break;
+                    }
+                default:
+                    return null;
+            }
+            return result;
+        }
+
+        public static void ReplaceDataAtSlot(IInventory inventory, int slotIndex, Func<int, int> newData)
+        {
+            int value = inventory.GetSlotValue(slotIndex);
+            int count = inventory.GetSlotCount(slotIndex);
+            inventory.RemoveSlotItems(slotIndex, count);
+            inventory.AddSlotItems(slotIndex, Terrain.ReplaceData(value, newData(Terrain.ExtractData(value))), count);
+        }
+
+        public static void UpdateElectricGate(Project project, CellFace cellFace)
+        {
+            SubsystemElectricity subsystemElectricity = project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
+            ElectricElement electricElement = subsystemElectricity.GetElectricElement(cellFace.X, cellFace.Y, cellFace.Z, cellFace.Face);
+            if (electricElement != null)
+            {
+                subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
+            }
+        }
+
+        public static void SendUpdateElectricBlock(CellFace cellFace)
+        {
+            Net.SendPackage(PackageFlag.UpdateElectricBlock, w => w.PutCellFace(cellFace));
+        }
+
+        public static void RecieveUpdateElectricBlock(Package p, Project project)
+        {
+            var cellface = p.Reader.GetCellFace();
+            UpdateElectricGate(project, cellface);
+        }
+
+        public static void SendChangeEditableItemData(int id, IEditableItemData data)
+        {
+            Net.SendPackage(PackageFlag.ChangeEditableItemData, w =>
+            {
+                w.Put((byte)(1 | ((data is MemoryBankData ? 1 : 0) << 1)));
+                w.Put((ushort)id);
+                WriteEditableItemData(w, data);
+            });
+        }
+
+        public static void SendChangeEditableItemData(Point3 point, IEditableItemData data)
+        {
+            Net.SendPackage(PackageFlag.ChangeEditableItemData, w =>
+            {
+                w.Put((byte)((data is MemoryBankData ? 1 : 0) << 1));
+                w.PutPoint3(point);
+                WriteEditableItemData(w, data);
+            });
+        }
+
+        public static void RecieveChangeEditableItemData(Package p, Project project)
+        {
+            var r = p.Reader;
+            byte flags = r.GetByte();
+            bool isId = (flags & 1) != 0;
+            bool isMemoryBank = (flags & (1 << 1)) != 0;
+            if (isId)
+            {
+                int id = r.GetUShort();
+                Log.Information($"recieve editable item: {id}");
+                if (isMemoryBank)
+                {
+                    var data = (MemoryBankData)ReadEditableItemData(r, EditableItemType.MemoryBank);
+                    project.FindSubsystem<SubsystemMemoryBankBlockBehavior>().m_itemsData[id] = data;
+                }
+                else
+                {
+                    var data = (TruthTableData)ReadEditableItemData(r, EditableItemType.TruthTable);
+                    project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>().m_itemsData[id] = data;
+                }
+            }
+            else
+            {
+                Point3 point = r.GetPoint3();
+                if (isMemoryBank)
+                {
+                    var data = (MemoryBankData)ReadEditableItemData(r, EditableItemType.MemoryBank);
+                    project.FindSubsystem<SubsystemMemoryBankBlockBehavior>().SetBlockData(point, data);
+                }
+                else
+                {
+                    var data = (TruthTableData)ReadEditableItemData(r, EditableItemType.TruthTable);
+                    project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>().SetBlockData(point, data);
+                }
+            }
+        }
+
+        public static void PerformEditItem(Project project, EditableItemType editableItemType, object extraData, object itemData)
+        {
+            IInventory inventory = null;
+            int slotIndex = 0;
+            CellFace cellFace = default;
+            bool isEditAsItem = extraData is ValueTuple<int, IInventory>;
+            if (isEditAsItem)
+            {
+                (slotIndex, inventory) = (ValueTuple<int, IInventory>)extraData;
+            }
+            else
+            {
+                cellFace = (CellFace)extraData;
+            }
+            switch (editableItemType)
+            {
+                case EditableItemType.MemoryBank:
+                    {
+                        var data = (MemoryBankData)itemData;
+                        if (isEditAsItem)
+                        {
+                            int id = project.FindSubsystem<SubsystemMemoryBankBlockBehavior>().StoreItemDataAtUniqueId(data);
+                            SendChangeEditableItemData(id, data);
+                            ReplaceDataAtSlot(inventory, slotIndex, d => id);
+                        }
+                        else
+                        {
+                            project.FindSubsystem<SubsystemMemoryBankBlockBehavior>().SetBlockData(cellFace.Point, data);
+                            SendChangeEditableItemData(cellFace.Point, data);
+                        }
+                        break;
+                    }
+                case EditableItemType.TruthTable:
+                    {
+                        var data = (TruthTableData)itemData;
+                        if (isEditAsItem)
+                        {
+                            int id = project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>().StoreItemDataAtUniqueId(data);
+                            SendChangeEditableItemData(id, data);
+                            ReplaceDataAtSlot(inventory, slotIndex, d => id);
+                        }
+                        else
+                        {
+                            project.FindSubsystem<SubsystemTruthTableCircuitBlockBehavior>().SetBlockData(cellFace.Point, data);
+                            SendChangeEditableItemData(cellFace.Point, data);
+                        }
+                        break;
+                    }
+                case EditableItemType.AdjustableDelayGate:
+                    {
+                        int delay = (byte)itemData;
+                        if (isEditAsItem)
+                        {
+                            ReplaceDataAtSlot(inventory, slotIndex, d => AdjustableDelayGateBlock.SetDelay(d, delay));
+                        }
+                        else
+                        {
+                            SubsystemTerrain st = project.FindSubsystem<SubsystemTerrain>();
+                            int value = st.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+                            int newValue = Terrain.ReplaceData(value, AdjustableDelayGateBlock.SetDelay(Terrain.ExtractData(value), delay));
+                            st.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, newValue);
+                        }
+                        break;
+                    }
+                case EditableItemType.Battery:
+                    {
+                        int voltage = (byte)itemData;
+                        if (isEditAsItem)
+                        {
+                            ReplaceDataAtSlot(inventory, slotIndex, d => BatteryBlock.SetVoltageLevel(d, voltage));
+                        }
+                        else
+                        {
+                            SubsystemTerrain st = project.FindSubsystem<SubsystemTerrain>();
+                            int value = st.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+                            int newValue = Terrain.ReplaceData(value, BatteryBlock.SetVoltageLevel(Terrain.ExtractData(value), voltage));
+                            st.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, newValue);
+                        }
+                        break;
+                    }
+                case EditableItemType.Piston:
+                    {
+                        int newData = (int)itemData;
+                        if (isEditAsItem)
+                        {
+                            ReplaceDataAtSlot(inventory, slotIndex, d => newData);
+                        }
+                        else
+                        {
+                            SubsystemTerrain st = project.FindSubsystem<SubsystemTerrain>();
+                            int value = st.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+                            int newValue = Terrain.ReplaceData(value, newData);
+                            st.ChangeCell(cellFace.X, cellFace.Y, cellFace.Z, newValue);
+                        }
+                        break;
+                    }
+                default:
+                    return;
+            }
+            if (!isEditAsItem)
+            {
+                UpdateElectricGate(project, cellFace);
+                SendUpdateElectricBlock(cellFace);
+            }
+        }
+
+        public static void RecieveEditItemRequest(Package package, string guid, Project project)
+        {
+            var r = package.Reader;
+            byte flag = r.GetByte();
+            EditableItemType editableItemType = (EditableItemType)(flag & 127);
+            bool isEditAsItem = (flag & 128) != 0;
+            int slotIndex = 0;
+            CellFace cellFace = default;
+            var inventory = ProjectNet.subsystemPlayers.ComponentPlayers.FirstOrDefault(p => p.Guid == guid)?.ComponentMiner.Inventory;
+
+            if (isEditAsItem)
+            {
+                slotIndex = r.GetInt();
+                PerformEditItem(project, editableItemType, (slotIndex, inventory), GetEditItemData(r, editableItemType));
+            }
+            else
+            {
+                cellFace = r.GetCellFace();
+                PerformEditItem(project, editableItemType, cellFace, GetEditItemData(r, editableItemType));
+            }
+        }
+
         public static void DeSerializeSetPlayerData(byte[] data, string PlayerGuid)
         {
-            MemoryStream memoryStream = new MemoryStream(data);
-            BinaryReader binaryReader = new BinaryReader(memoryStream);
+            var binaryReader = new BinaryReader(new MemoryStream(data));
             string nickname = binaryReader.ReadString();
             string CharacterSkinName = binaryReader.ReadString();
-            PlayerClass playerClass = (PlayerClass)binaryReader.ReadByte();
+            var playerClass = (PlayerClass)binaryReader.ReadByte();
             PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(p => p.PlayerGUID == PlayerGuid).FirstOrDefault();
-            if (playerData != null)
+            if (playerData == null)
             {
-                playerData.Name = nickname;
-                playerData.CharacterSkinName = CharacterSkinName;
+                return;
             }
+            playerData.Name = nickname;
+            playerData.CharacterSkinName = CharacterSkinName;
         }
     }
 }

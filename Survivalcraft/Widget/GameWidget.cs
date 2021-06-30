@@ -167,40 +167,41 @@ namespace Game
 
 		public WidgetInputDevice DetermineInputDevices()
 		{
-			if (PlayerData.SubsystemPlayers.PlayersData.Count > 0 && (PlayerData.IsMainPlayer))
-			{
-				WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
-				foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)
-				{
-					if (playersDatum != PlayerData)
-					{
-						widgetInputDevice |= playersDatum.InputDevice;
-					}
-				}
-				return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
-			}
-			if (CommonLib.MType == CommonLib.MType_Local && PlayerData == PlayerData.SubsystemPlayers.PlayersData[0]){
-				WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
-				foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)
-				{
-					if (playersDatum != PlayerData)
-					{
-						widgetInputDevice |= playersDatum.InputDevice;
-					}
-				}
-				return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
-			}
-			WidgetInputDevice widgetInputDevice2 = WidgetInputDevice.None;
-			foreach (PlayerData playersDatum2 in PlayerData.SubsystemPlayers.PlayersData)
-			{
-				if (playersDatum2 == PlayerData)
-				{
-					break;
-				}
-				widgetInputDevice2 |= playersDatum2.InputDevice;
-			}
-			return (PlayerData.InputDevice & ~widgetInputDevice2) | WidgetInputDevice.Touch;
-		}
+            if (PlayerData.SubsystemPlayers.PlayersData.Count > 0 && (PlayerData.IsMainPlayer))
+            {
+                WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
+                foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)
+                {
+                    if (playersDatum != PlayerData)
+                    {
+                        widgetInputDevice |= playersDatum.InputDevice;
+                    }
+                }
+                return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
+            }
+            if (CommonLib.MType == CommonLib.MType_Local && PlayerData == PlayerData.SubsystemPlayers.PlayersData[0])
+            {
+                WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
+                foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)
+                {
+                    if (playersDatum != PlayerData)
+                    {
+                        widgetInputDevice |= playersDatum.InputDevice;
+                    }
+                }
+                return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
+            }
+            WidgetInputDevice widgetInputDevice2 = WidgetInputDevice.None;
+            foreach (PlayerData playersDatum2 in PlayerData.SubsystemPlayers.PlayersData)
+            {
+                if (playersDatum2 == PlayerData)
+                {
+                    break;
+                }
+                widgetInputDevice2 |= playersDatum2.InputDevice;
+            }
+            return (PlayerData.InputDevice & ~widgetInputDevice2) | WidgetInputDevice.Touch;
+        }
 
 		public bool IsCameraAllowed(Camera camera)
 		{

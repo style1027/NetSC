@@ -92,11 +92,13 @@ namespace Game
 			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Chunks"))
 			{
 				ValuesDictionary valuesDictionary2 = (ValuesDictionary)item.Value;
-				SpawnChunk spawnChunk = new SpawnChunk();
-				spawnChunk.Point = HumanReadableConverter.ConvertFromString<Point2>(item.Key);
-				spawnChunk.IsSpawned = valuesDictionary2.GetValue<bool>("IsSpawned");
-				spawnChunk.LastVisitedTime = valuesDictionary2.GetValue<double>("LastVisitedTime");
-				string value = valuesDictionary2.GetValue("SpawnsData", string.Empty);
+                SpawnChunk spawnChunk = new SpawnChunk
+                {
+                    Point = HumanReadableConverter.ConvertFromString<Point2>(item.Key),
+                    IsSpawned = valuesDictionary2.GetValue<bool>("IsSpawned"),
+                    LastVisitedTime = valuesDictionary2.GetValue<double>("LastVisitedTime")
+                };
+                string value = valuesDictionary2.GetValue("SpawnsData", string.Empty);
 				if (!string.IsNullOrEmpty(value))
 				{
 					LoadSpawnsData(value, spawnChunk.SpawnsData);

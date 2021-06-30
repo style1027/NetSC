@@ -133,8 +133,7 @@ namespace Game
 
 		public float? GetSurfaceHeight(int x, int y, int z)
 		{
-			FluidBlock surfaceFluidBlock;
-			return GetSurfaceHeight(x, y, z, out surfaceFluidBlock);
+            return GetSurfaceHeight(x, y, z, out _);
 		}
 
 		public Vector2? CalculateFlowSpeed(int x, int y, int z, out FluidBlock surfaceBlock, out float? surfaceHeight)
@@ -190,9 +189,7 @@ namespace Game
 
 		public Vector2? CalculateFlowSpeed(int x, int y, int z)
 		{
-			FluidBlock surfaceBlock;
-			float? surfaceHeight;
-			return CalculateFlowSpeed(x, y, z, out surfaceBlock, out surfaceHeight);
+            return CalculateFlowSpeed(x, y, z, out _, out _);
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

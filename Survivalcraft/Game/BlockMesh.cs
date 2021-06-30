@@ -460,9 +460,11 @@ namespace Game
 
 		public void GenerateSidesData()
 		{
-			Sides = new DynamicArray<sbyte>();
-			Sides.Count = Indices.Count / 3;
-			for (int i = 0; i < Sides.Count; i++)
+            Sides = new DynamicArray<sbyte>
+            {
+                Count = Indices.Count / 3
+            };
+            for (int i = 0; i < Sides.Count; i++)
 			{
 				int num = Indices.Array[3 * i];
 				int num2 = Indices.Array[3 * i + 1];

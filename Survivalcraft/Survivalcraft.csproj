@@ -35,7 +35,7 @@
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;CHUNK_TIMER</DefineConstants>
+    <DefineConstants>DEBUG;NET_STAT</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -384,7 +384,11 @@
     <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
+    <Compile Include="NetWork\ComponentNetworkTag.cs" />
+    <Compile Include="NetWork\Enums\SoundContent.cs" />
     <Compile Include="NetWork\Enums\EditableItemType.cs" />
+    <Compile Include="NetWork\Enums\InteractType.cs" />
+    <Compile Include="NetWork\Enums\ProjectileTailInfo.cs" />
     <Compile Include="NetWork\NetData.cs" />
     <Compile Include="NetWork\NetNode.cs" />
     <Compile Include="NetWork\NetUserManager.cs" />

@@ -21,6 +21,7 @@ namespace Game
 		public List<ComponentPlayer> m_componentPlayers = new List<ComponentPlayer>();
 		public int m_nextPlayerIndex;
 		public ReadOnlyList<PlayerData> PlayersData => new ReadOnlyList<PlayerData>(m_playersData);
+		public IEnumerable<PlayerData> AllPlayersData => m_playersData.Concat(m_offlinePlayers);
 		public ReadOnlyList<ComponentPlayer> ComponentPlayers => new ReadOnlyList<ComponentPlayer>(m_componentPlayers);
 		public Vector3 GlobalSpawnPosition
 		{
@@ -147,17 +148,7 @@ namespace Game
 			componentPlayer = null;
 			return false;
 		}
-		public bool FindPlayerByID(int Id, out ComponentPlayer componentPlayer)
-		{
-			PlayerData playerData = m_playersData.Find(p => p.PlayerID == Id);
-			if (playerData != null)
-			{
-				componentPlayer = playerData.ComponentPlayer;
-				return true;
-			}
-			componentPlayer = null;
-			return false;
-		}
+
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
@@ -171,11 +162,14 @@ namespace Game
 				m_playersData.Add(playerData);
 			}
 
-			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
+			if (CommonLib.WorkType != WorkType.Client)
             {
-				var entityData = new EntityData(Project.GameDatabase, (ValuesDictionary)item.Value);
-				m_offlinePlayerEntities.Add(item.Key, entityData);
-            }
+				foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
+				{
+					var entityData = new EntityData(Project.GameDatabase, (ValuesDictionary)item.Value);
+					m_offlinePlayerEntities.Add(item.Key, entityData);
+				}
+			}
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary)
@@ -244,9 +238,11 @@ namespace Game
 				AddPlayerData(pd2, true);
 				if (m_offlinePlayerEntities.ContainsKey(playerGuid))
 				{
-					var list = new EntityDataList();
-					list.EntitiesData = new List<EntityData>(1);
-					list.EntitiesData.Add(m_offlinePlayerEntities[playerGuid]);
+                    var list = new EntityDataList
+                    {
+                        EntitiesData = new List<EntityData>(1)
+                    };
+                    list.EntitiesData.Add(m_offlinePlayerEntities[playerGuid]);
 					m_offlinePlayerEntities.Remove(playerGuid);
 					var e = Project.LoadEntities(list)[0];
 					if (e.FindComponent<ComponentPlayer>().Guid != playerGuid)
@@ -258,29 +254,36 @@ namespace Game
 
 		public void MakePlayerOffline(PlayerData playerData, bool showMsg = true)
         {
-			var componentPlayer = playerData.ComponentPlayer;
-			if (componentPlayer != null)
+			if (m_playersData.Contains(playerData))
             {
-				if (showMsg)
-                {
-					var mainPlayer = PlayersData.FirstOrDefault(p => p.IsMainPlayer);
-					if (mainPlayer != null)
-						mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
+				var componentPlayer = playerData.ComponentPlayer;
+				if (componentPlayer != null)
+				{
+					if (showMsg)
+					{
+						var mainPlayer = PlayersData.FirstOrDefault(p => p.IsMainPlayer);
+						if (mainPlayer != null)
+							mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
+					}
+					else
+                    {
+						Log.Information(componentPlayer.PlayerData.Name + " 退出游戏");
+                    }
+
+					var list = Project.SaveEntities(new Entity[] { componentPlayer.Entity });
+					var vdict = new ValuesDictionary();
+					list.EntitiesData[0].Save(vdict);
+					m_offlinePlayerEntities[playerData.PlayerGUID] = new EntityData(Project.GameDatabase, vdict);
+
+					Project.RemoveEntity(componentPlayer.Entity, true);
+					playerData.m_stateMachine.TransitionTo(null);
+					componentPlayer.Project.FindSubsystem<SubsystemTerrain>().TerrainUpdater.RemoveUpdateLocation(playerData.PlayerIndex);
 				}
-
-				var list = Project.SaveEntities(new Entity[] { componentPlayer.Entity });
-				var vdict = new ValuesDictionary();
-				list.EntitiesData[0].Save(vdict);
-				m_offlinePlayerEntities.Add(playerData.PlayerGUID, new EntityData(Project.GameDatabase, vdict));
-
-				Project.RemoveEntity(componentPlayer.Entity, true);
-				playerData.m_stateMachine.TransitionTo(null);
-				componentPlayer.Project.FindSubsystem<SubsystemTerrain>().TerrainUpdater.RemoveUpdateLocation(playerData.PlayerIndex);
+				m_playersData.Remove(playerData);
+				m_offlinePlayers.Add(playerData);
+				PlayerRemoved?.Invoke(playerData);
+				playerData.Dispose();
 			}
-			m_playersData.Remove(playerData);
-			m_offlinePlayers.Add(playerData);
-			PlayerRemoved?.Invoke(playerData);
-			playerData.Dispose();
 		}
 
 		public PlayerData FindPlayerData(Func<PlayerData, bool> f)

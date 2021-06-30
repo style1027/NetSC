@@ -430,8 +430,8 @@ namespace Game
 			while (m_remainingSimulationTime >= 0.01f)
 			{
 				UpdateElectricElements();
-				int num = ++CircuitStep;
-				m_remainingSimulationTime -= 0.01f;
+                _ = ++CircuitStep;
+                m_remainingSimulationTime -= 0.01f;
 				m_nextStepSimulateList = null;
 				if (m_futureSimulateLists.TryGetValue(CircuitStep, out Dictionary<ElectricElement, bool> value))
 				{

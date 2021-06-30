@@ -164,15 +164,8 @@ namespace Game
 			}
 			set
 			{
-				if (value.LengthSquared() > 625f)
-				{
-					m_velocity = 25f * Vector3.Normalize(value);
-				}
-				else
-				{
-					m_velocity = value;
-				}
-			}
+				m_velocity = value.LengthSquared() > 625f ? 25f * Vector3.Normalize(value) : value;
+            }
 		}
 
 		public bool IsSneaking
@@ -397,17 +390,23 @@ namespace Game
 					netRotation.Update(dt);
 				}
 			}
-#if !NOGUI
+
 			if (CommonLib.WorkType == WorkType.Server)
             {
 				var player = Entity.FindComponent<ComponentPlayer>();
 				if (player != null && !player.PlayerData.IsMainPlayer)
-                {
+				{
+#if !NOGUI
 					netPosition.Update(dt);
 					netRotation.Update(dt);
-				}
-            }
 #endif
+					var client = CommonLib.Net.GetClientByGUID(player.Guid);
+					if (m_totalImpulse != Vector3.Zero && client != null)
+                    {
+						CommonLib.Net.SendPackage(PackageFlag.PlayerImpulse, w => w.PutVector3(m_totalImpulse), client);
+                    }
+				}
+			}
 
 			CollisionVelocityChange = Vector3.Zero;
 			Velocity += m_totalImpulse;
@@ -425,7 +424,7 @@ namespace Game
 				}
 			}
 			Vector3 position = base.Position;
-			//当超出区块，速度变为0
+			//褰撹秴鍑哄尯鍧楋紝閫熷害鍙樹负0
 			TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
 			if (chunkAtCell == null || chunkAtCell.State <= TerrainChunkState.InvalidContents4)
 			{
@@ -548,8 +547,7 @@ namespace Game
 			int x = Terrain.ToCell(position.X);
 			int y = Terrain.ToCell(position.Y + 0.01f);
 			int z = Terrain.ToCell(position.Z);
-			FluidBlock surfaceFluidBlock;
-			float? surfaceHeight = m_subsystemFluidBlockBehavior.GetSurfaceHeight(x, y, z, out surfaceFluidBlock);
+            float? surfaceHeight = m_subsystemFluidBlockBehavior.GetSurfaceHeight(x, y, z, out _);
 			if (surfaceHeight.HasValue)
 			{
 				int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
@@ -591,12 +589,9 @@ namespace Game
 				else
 				{
 					m_stoppedTime = 0f;
-					CollisionBox pushingCollisionBox;
-					float num = CalculatePushBack(box, 0, m_collisionBoxes, out pushingCollisionBox);
-					CollisionBox pushingCollisionBox2;
-					float num2 = CalculatePushBack(box, 1, m_collisionBoxes, out pushingCollisionBox2);
-					CollisionBox pushingCollisionBox3;
-					float num3 = CalculatePushBack(box, 2, m_collisionBoxes, out pushingCollisionBox3);
+                    float num = CalculatePushBack(box, 0, m_collisionBoxes, out _);
+                    float num2 = CalculatePushBack(box, 1, m_collisionBoxes, out _);
+                    float num3 = CalculatePushBack(box, 2, m_collisionBoxes, out _);
 					float num4 = num * num;
 					float num5 = num2 * num2;
 					float num6 = num3 * num3;
@@ -811,15 +806,9 @@ namespace Game
 					position.Z += num2;
 					break;
 				}
-				if (this.CollidedWithBody != null)
-				{
-					this.CollidedWithBody(componentBody);
-				}
-				if (componentBody.CollidedWithBody != null)
-				{
-					componentBody.CollidedWithBody(this);
-				}
-			}
+                this.CollidedWithBody?.Invoke(componentBody);
+                componentBody.CollidedWithBody?.Invoke(this);
+            }
 		}
 
 		public void FindBodiesCollisionBoxes(Vector3 position, DynamicArray<CollisionBox> result)

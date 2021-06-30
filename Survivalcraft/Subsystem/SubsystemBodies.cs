@@ -24,11 +24,24 @@ namespace Game
 
 		private Dictionary<int, ComponentBody> m_idToBodyMap = new Dictionary<int, ComponentBody>();
 
-		private static readonly float[] m_netUpdateFrequency = { 0.05f, 0.1f, 0.2f, 0.4f };
-
-		public static float GetNetUpdateFrequency(float distance)
+		public static float GetNetUpdateFrequency(float distanceSqr)
         {
-			return m_netUpdateFrequency[MathUtils.Clamp((int)MathUtils.Ceiling(distance / 16f), 1, 4) - 1];
+			if (distanceSqr > 56 * 56)
+            {
+				return 0.4f;
+            }
+			else if (distanceSqr > 24 * 24)
+            {
+				return 0.2f;
+            }
+			else if (distanceSqr > 8 * 8)
+            {
+				return 0.1f;
+            }
+			else
+            {
+				return 0.05f;
+            }
 		}
 
 		public void FindBodiesAroundPoint(Vector2 point, float radius, DynamicArray<ComponentBody> result)
@@ -160,7 +173,7 @@ namespace Game
                         var playerPos = cp.ComponentBody.Position;
                         foreach (var cb in Bodies.Where(b => b.ChildBodies.Count == 0))
                         {
-                            if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(GetNetUpdateFrequency(Vector3.Distance(cp.ComponentBody.Position, cb.Position)), 0))
+                            if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(GetNetUpdateFrequency(Vector3.DistanceSquared(cp.ComponentBody.Position, cb.Position)), 0))
                             {
                                 var creature = cb.Entity.FindComponent<ComponentCreature>();
                                 if (creature != null)

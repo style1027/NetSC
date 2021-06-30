@@ -53,22 +53,12 @@ public struct ModInfo : IEquatable<ModInfo>
 
 	public override bool Equals(object obj)
 	{
-		if (obj is ModInfo)
-		{
-			return ToString() == ((ModInfo)obj).ToString();
-		}
-		return false;
+		return obj is ModInfo info && ToString() == info.ToString();
 	}
 
-	public bool Equals(ModInfo other)
-	{
-		return ToString() == other.ToString();
-	}
+	public bool Equals(ModInfo other) => ToString() == other.ToString();
 
-	public override int GetHashCode()
-	{
-		return ToString().GetHashCode();
-	}
+	public override int GetHashCode() => ToString().GetHashCode();
 
 	public override string ToString()
 	{

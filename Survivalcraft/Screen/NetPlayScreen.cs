@@ -37,19 +37,15 @@ namespace Game
 			public long usedTime;
 			public GameMode gameMode;
 
-            public override int GetHashCode()
-            {
-                return ip.GetHashCode();
-            }
-            
+			public override int GetHashCode() => ip.GetHashCode();
+
 			public override bool Equals(object obj)
             {
 				var connect = (Connect)obj;
-				if (connect == null) return false;
-                return connect.ip == ip;
-            }
+				return connect != null && connect.ip == ip;
+			}
 
-            public override string ToString()
+			public override string ToString()
             {
 				return $"{name} | {ip}";
             }
@@ -65,7 +61,7 @@ namespace Game
 			Children.Find<ButtonWidget>("NewWorld").Text="删除服务器";
 			Children.Find<ButtonWidget>("Play").Text = "添加服务器";
 			Children.Find<ButtonWidget>("Properties").Text = "刷新列表";
-			m_worldsListWidget.ItemWidgetFactory += (obj)=>
+			m_worldsListWidget.ItemWidgetFactory += (obj) =>
 			{
 				var connect = (Connect)obj;
 				var stackPanelWidget = new StackPanelWidget() { Direction=LayoutDirection.Vertical};
@@ -103,11 +99,7 @@ namespace Game
 			{
 				if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 				{
-					var alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", () => {
-
-						DialogsManager.HideAllDialogs();
-
-					}, () => {
+					var alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", DialogsManager.HideAllDialogs, () => {
 						if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
                         {
 							DialogsManager.HideAllDialogs();
@@ -161,7 +153,7 @@ namespace Game
 
 					while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
 					{
-						var res = net.SendUnconnectedMessage(new Package(null, PackageFlag.ServerInfoRequest).Writer, cep);
+						net.SendUnconnectedMessage(new Package(null, PackageFlag.ServerInfoRequest).Writer, cep);
 						Thread.Sleep(200);
 					}
 				}
@@ -192,25 +184,18 @@ namespace Game
 			UpdateList();
 		}
 
-		public override void Enter(object[] parameters)
-		{
-			RefreshConnects();
-		}
+		public override void Enter(object[] parameters) => RefreshConnects();
 
-        public override void Update()
+		public override void Update()
 		{
-			bool flag = false;
 			for (int i = runningTasks.Count - 1; i >= 0; i--)
             {
 				if (runningTasks[i].IsCompleted)
                 {
 					runningTasks.RemoveAt(i);
-					flag = true;
+					UpdateList();
+					break;
                 }
-            }
-			if (flag)
-            {
-				UpdateList();
             }
 
 			Children.Find<ButtonWidget>("NewWorld").IsEnabled = m_worldsListWidget.SelectedItem != null;

@@ -113,13 +113,15 @@ namespace Game
 
 		public Pickable CreateNetPickable(ushort? id, int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
-			Pickable pickable = new Pickable();
-			pickable.Value = value;
-			pickable.Count = count;
-			pickable.Position = position;
-			pickable.StuckMatrix = stuckMatrix;
-			pickable.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
-			if (velocity.HasValue)
+            Pickable pickable = new Pickable
+            {
+                Value = value,
+                Count = count,
+                Position = position,
+                StuckMatrix = stuckMatrix,
+                CreationTime = m_subsystemGameInfo.TotalElapsedGameTime
+            };
+            if (velocity.HasValue)
 			{
 				pickable.Velocity = velocity.Value;
 			}
@@ -290,6 +292,7 @@ namespace Game
 															pickable.ToRemove = true;
 															pickable.PlayPickupSound = true;
 															m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
+															SoundContentHelper.SendPickupItemSound(pickable.Position);
 														}
 													}
 												}
@@ -546,14 +549,16 @@ namespace Game
 			{
 				try
                 {
-					Pickable pickable = new Pickable();
-					pickable.Value = item.GetValue<int>("Value");
-					pickable.Id = item.GetValue<ushort>("Id");
-					pickable.Count = item.GetValue<int>("Count");
-					pickable.Position = item.GetValue<Vector3>("Position");
-					pickable.Velocity = item.GetValue<Vector3>("Velocity");
-					pickable.CreationTime = item.GetValue("CreationTime", 0.0);
-					if (item.ContainsKey("StuckMatrix"))
+                    Pickable pickable = new Pickable
+                    {
+                        Value = item.GetValue<int>("Value"),
+                        Id = item.GetValue<ushort>("Id"),
+                        Count = item.GetValue<int>("Count"),
+                        Position = item.GetValue<Vector3>("Position"),
+                        Velocity = item.GetValue<Vector3>("Velocity"),
+                        CreationTime = item.GetValue("CreationTime", 0.0)
+                    };
+                    if (item.ContainsKey("StuckMatrix"))
 					{
 						pickable.StuckMatrix = item.GetValue<Matrix>("StuckMatrix");
 					}

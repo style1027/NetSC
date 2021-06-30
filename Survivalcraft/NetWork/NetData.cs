@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -24,6 +24,8 @@ namespace Game.NetWork
         Func<T, T, float, T> lerp;
         protected Func<T> getter;
         protected Action<T> setter;
+
+        public T Target => target;
 
 		public T Value => getter();
 
@@ -76,7 +78,7 @@ namespace Game.NetWork
             }
             else
             {
-                LerpToTarget(0.1f);
+                LerpToTarget(0.4f);
             }
         }
     }
@@ -171,7 +173,7 @@ namespace Game.NetWork
         public void PullAll(BinaryReader r)
         {
             int count = r.ReadInt16();
-            byte[] header = r.ReadBytes((count / 8) + 1);
+            _ = r.ReadBytes((count / 8) + 1);
             for (int i = 0; i < count; i++)
             {
 

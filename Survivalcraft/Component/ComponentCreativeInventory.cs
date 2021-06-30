@@ -1,5 +1,4 @@
 using Engine;
-using Game.NetWork;
 using GameEntitySystem;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,7 +7,7 @@ using TemplatesDatabase;
 
 namespace Game
 {
-	public class ComponentCreativeInventory : Component, IInventory
+    public class ComponentCreativeInventory : Component, IInventory
 	{
 		public List<int> m_slots = new List<int>();
 
@@ -38,7 +37,7 @@ namespace Game
 			set;
 		}
 
-		Project IInventory.Project => base.Project;
+		//Project IInventory.Project => base.Project;
 
 		public int ActiveSlotIndex
 		{
@@ -176,8 +175,7 @@ namespace Game
 			{
 				return 99980001;
 			}
-			int num = Terrain.ExtractContents(value);
-			if (BlocksManager.Blocks[num].IsNonDuplicable)
+            if (BlocksManager.Blocks[Terrain.ExtractContents(value)].IsNonDuplicable)
 			{
 				return 9999;
 			}
@@ -209,23 +207,16 @@ namespace Game
 
 		public void AddSlotItems(int slotIndex, int value, int count)
 		{
-			//if (CommonLib.MType != CommonLib.MType_Client)
-			//{
-				//Package package = CommonLib.Net.MakePackage(PackageFlag.AddSlotItemsReply, w => {
-				//	w.Put(Id);
-				//	w.Put(slotIndex);
-				//	w.Put(value);
-				//	w.Put(count);
-				//});
-				//CommonLib.Net.SendPackage(package);
-			//}
-			AddNetSlotItems(slotIndex, value, count);
+			if (AddNetSlotItems(slotIndex, value, count))
+			{
+				ComponentInventoryBase.OnSlotChanged(this, slotIndex);
+			}
 		}
 
 		public void WriteSlotState(LiteNetLib.Utils.NetDataWriter w, int index)
 		{
 			w.Put(Id);
-			w.Put(index);
+			w.Put((ushort)index);
 			w.Put(m_slots[index]);
 			w.Put(Generation);
 		}
@@ -243,16 +234,17 @@ namespace Game
 			return false;
 		}
 
-		public void AddNetSlotItems(int slotIndex, int value, int count)
+		public bool AddNetSlotItems(int slotIndex, int value, int count)
 		{
 			if (slotIndex >= 0 && slotIndex < OpenSlotsCount)
 			{
 				if (m_slots[slotIndex] != value)
                 {
 					m_slots[slotIndex] = value;
-					ComponentInventoryBase.OnSlotChanged(this, slotIndex);
+					return true;
 				}
 			}
+			return false;
 		}
 
 		public virtual void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
@@ -282,9 +274,10 @@ namespace Game
 				processedValue = value;
 				processedCount = count;
 			}
-			// TODOL provess slot items
+			// TODOL process slot items
 			//CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
+
 		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
 			int slotCount = GetSlotCount(slotIndex);
@@ -298,7 +291,7 @@ namespace Game
 					if (processInventoryItemCapacity > 0)
 					{
 						int processedValue, processedCount;
-						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out processedValue, out processedCount);
+						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out _, out _);
 						return;
 					}
 				}
@@ -323,8 +316,13 @@ namespace Game
 			//	});
 			//	CommonLib.Net.SendPackage(package);
 			//}
-			return RemoveNetSlotItems(slotIndex, count);
+			int value = m_slots[slotIndex];
+			count = RemoveNetSlotItems(slotIndex, count);
+			if (m_slots[slotIndex] != value)
+				ComponentInventoryBase.OnSlotChanged(this, slotIndex);
+			return count;
 		}
+
 		public int RemoveNetSlotItems(int slotIndex, int count)
 		{
 			if (slotIndex >= 0 && slotIndex < OpenSlotsCount)
@@ -332,21 +330,11 @@ namespace Game
 				int num = Terrain.ExtractContents(m_slots[slotIndex]);
 				if (BlocksManager.Blocks[num].IsNonDuplicable)
 				{
-					if (m_slots[slotIndex] != 0)
-                    {
-						m_slots[slotIndex] = 0;
-						ComponentInventoryBase.OnSlotChanged(this, slotIndex);
-					}
-					return 1;
+					m_slots[slotIndex] = 0;
 				}
 				if (count >= 9999)
 				{
-					if (m_slots[slotIndex] != 0)
-					{
-						m_slots[slotIndex] = 0;
-						ComponentInventoryBase.OnSlotChanged(this, slotIndex);
-					}
-					return 1;
+					m_slots[slotIndex] = 0;
 				}
 			}
 			return 1;

@@ -165,14 +165,14 @@ namespace Game
 			int z = r.GetInt();
 			int value = r.GetInt();
 
-			ChangeCell(x, y, z, value, false);
+			ChangeCellNet(x, y, z, value, false);
 		}
 
 		// 数据包大小：8 + 6 * 方块数量 （bytes）
 		// 需要所有方块在一个区块里
-		private void SendCellMulti(Point2 chunk, IEnumerable<Point3> blocks)
+		private int SendCellMulti(Point2 chunk, IEnumerable<Point3> blocks)
         {
-			CommonLib.Net.SendPackage(PackageFlag.ChangeCellMulti, w =>
+			var pack = CommonLib.Net.MakePackage(PackageFlag.ChangeCellMulti, w =>
 			{
 				w.PutPoint2(chunk);
 				foreach (var b in blocks)
@@ -182,21 +182,21 @@ namespace Game
 					w.Put(Terrain.GetCellValueFast(b.X, b.Y, b.Z));
                 }
 			});
+			CommonLib.Net.SendPackage(pack);
+			return pack.Writer.Length;
 		}
 
 		public void RecieveCellMulti(Package p)
         {
 			var r = p.Reader;
 			var chunk = r.GetPoint2();
-			int count = 0;
 			while (!r.EndOfData)
             {
 				int xz = r.GetByte();
 				int y = r.GetByte();
 				int value = r.GetInt();
 
-				ChangeCell((chunk.X << 4) | (xz & 0xF), y, (chunk.Y << 4) | ((xz >> 4) & 0xF), value, false);
-				count++;
+				ChangeCellNet((chunk.X << 4) | (xz & 0xF), y, (chunk.Y << 4) | ((xz >> 4) & 0xF), value, false);
             }
         }
 
@@ -455,8 +455,8 @@ namespace Game
 			return true;
 		}
 
-		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true)
-		{
+		public void ChangeCellNet(int x, int y, int z, int value, bool updateModificationCounter = true)
+        {
 			int cellValueFast = Terrain.GetCellValueFast(x, y, z);
 			value = Terrain.ReplaceLight(value, 0);
 			cellValueFast = Terrain.ReplaceLight(cellValueFast, 0);
@@ -498,6 +498,13 @@ namespace Game
 					blockBehaviors3[k].OnBlockModified(value, cellValueFast, x, y, z);
 				}
 			}
+		}
+
+		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true)
+		{
+			if (CommonLib.WorkType == WorkType.Client) return;
+
+			ChangeCellNet(x, y, z, value, updateModificationCounter);
 		}
 		
 		public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)

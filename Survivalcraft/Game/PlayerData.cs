@@ -28,7 +28,7 @@ namespace Game
 
 		public string PlayerGUID = SettingsManager.UserId;
 
-		public int PlayerID = 0;
+		public byte? ClientId => CommonLib.Net.GetClientByGUID(PlayerGUID)?.ID;
 
 		public SubsystemTerrain m_subsystemTerrain;
 
@@ -345,7 +345,7 @@ namespace Game
             }, null);
 			m_stateMachine.AddState("WaitForPlayerEntity", delegate
 			{
-				CommonLib.Net.SendPackage(PackageFlag.PlayerEntityRequest, w => w.Put(PlayerGUID));
+				//CommonLib.Net.SendPackage(PackageFlag.PlayerEntityRequest, w => w.Put(PlayerGUID));
 			}, delegate
 			{
 				UpdateSpawnDialog("Downloading Player Entity", null, 0f, false);
@@ -360,11 +360,6 @@ namespace Game
 			m_stateMachine.AddState("Playing", delegate
 			{
 				HideSpawnDialog();
-
-				if (CommonLib.MType == CommonLib.MType_Client && IsMainPlayer)
-                {
-					CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
-				}
 			}, delegate
 			{
 				if (ComponentPlayer == null)
@@ -425,10 +420,9 @@ namespace Game
 				}
 				else if (Time.RealTime - m_playerDeathTime.Value > 1.5 && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any || readyToRestart)
 				{
-					// TODO: player restart
-					//if (IsMainPlayer)
-					//	CommonLib.SendOpratePackage(null, CommonLib.PackageFlag.PlayerRestart);
-					IsDead = true;
+                    if (CommonLib.WorkType == WorkType.Client && IsMainPlayer)
+                        CommonLib.Net.SendPackage(PackageFlag.Restart, null);
+                    IsDead = true;
 					readyToRestart = true;
 					NetRestart();
 				}
@@ -448,7 +442,6 @@ namespace Game
 			{
 				m_project.RemoveEntity(ComponentPlayer.Entity, disposeEntity: true);
 			}
-
 		}
 
 		public void ResetState()
@@ -509,7 +502,6 @@ namespace Game
 			SpawnsCount = valuesDictionary.GetValue("SpawnsCount", 0);
 			Name = valuesDictionary.GetValue("Name", "Walter");
 			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", SettingsManager.UserId);
-			PlayerID = PlayerGUID.GetHashCode();
 			CreatureID = valuesDictionary.GetValue("CreatureID", new Random().Int());
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);
@@ -724,7 +716,7 @@ namespace Game
 				Entity entity = DatabaseManager.CreateEntity(m_project, "Boat", throwIfNotFound: true);
 				entity.FindComponent<ComponentBody>(throwOnError: true).Position = position;
 				entity.FindComponent<ComponentBody>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathUtils.DegToRad(45f));
-				componentMount = entity.FindComponent<ComponentMount>(throwOnError: true);
+                _ = entity.FindComponent<ComponentMount>(throwOnError: true);
 				m_project.AddEntity(entity);
 				position.Y += entity.FindComponent<ComponentBody>(throwOnError: true).BoxSize.Y;
 			}

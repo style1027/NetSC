@@ -125,25 +125,29 @@ namespace Game
 								{
 									data = BowBlock.SetArrowType(data, null);
 									m_subsystemAudio.PlaySound("Audio/Bow", 1f, m_random.Float(-0.1f, 0.1f), vector, 3f, autoDelay: true);
+									NetWork.SoundContentHelper.SendAimSound(NetWork.SoundContent.BowSound, componentMiner, vector);
 								}
 							}
 							else
 							{
 								componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,0), Color.White, blinking: true, playNotificationSound: false);
 							}
-							inventory.RemoveSlotItems(activeSlotIndex, 1);
-							int value3 = Terrain.MakeBlockValue(num, 0, BowBlock.SetDraw(data, 0));
-							inventory.AddSlotItems(activeSlotIndex, value3, 1);
-							int damageCount = 0;
-							if (draw >= 15)
-							{
-								damageCount = 2;
+							if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+                            {
+								inventory.RemoveSlotItems(activeSlotIndex, 1);
+								int value3 = Terrain.MakeBlockValue(num, 0, BowBlock.SetDraw(data, 0));
+								inventory.AddSlotItems(activeSlotIndex, value3, 1);
+								int damageCount = 0;
+								if (draw >= 15)
+								{
+									damageCount = 2;
+								}
+								else if (draw >= 4)
+								{
+									damageCount = 1;
+								}
+								componentMiner.DamageActiveTool(damageCount);
 							}
-							else if (draw >= 4)
-							{
-								damageCount = 1;
-							}
-							componentMiner.DamageActiveTool(damageCount);
 							m_aimStartTimes.Remove(componentMiner);
 							break;
 						}

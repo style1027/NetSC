@@ -4,7 +4,10 @@ namespace Game.NetWork
 
     public enum EditableItemType : byte
     {
-        MemoryBank, TruthTable, AdjustableDelayGate,
-        Battery, Piston
+        MemoryBank = 0,
+        TruthTable = 1,
+        AdjustableDelayGate = 2,
+        Battery = 3,
+        Piston = 4
     }
 }

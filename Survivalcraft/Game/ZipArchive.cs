@@ -63,11 +63,13 @@ namespace Game
 
 		public static ZipArchive Open(Stream stream, bool keepStreamOpen = false)
 		{
-			ZipArchive zipArchive = new ZipArchive();
-			zipArchive.ZipFileStream = stream;
-			zipArchive.ReadOnly = true;
-			zipArchive.KeepStreamOpen = keepStreamOpen;
-			if (zipArchive.ReadFileInfo())
+            ZipArchive zipArchive = new ZipArchive
+            {
+                ZipFileStream = stream,
+                ReadOnly = true,
+                KeepStreamOpen = keepStreamOpen
+            };
+            if (zipArchive.ReadFileInfo())
 			{
 				return zipArchive;
 			}
@@ -80,14 +82,16 @@ namespace Game
 			{
 				throw new InvalidOperationException("Writing is not allowed");
 			}
-			ZipArchiveEntry zipArchiveEntry = new ZipArchiveEntry();
-			zipArchiveEntry.Method = Compression.Deflate;
-			zipArchiveEntry.FilenameInZip = NormalizedFilename(filenameInZip);
-			zipArchiveEntry.Comment = string.Empty;
-			zipArchiveEntry.Crc32 = 0u;
-			zipArchiveEntry.HeaderOffset = (uint)ZipFileStream.Position;
-			zipArchiveEntry.ModifyTime = DateTime.Now;
-			WriteLocalHeader(zipArchiveEntry);
+            ZipArchiveEntry zipArchiveEntry = new ZipArchiveEntry
+            {
+                Method = Compression.Deflate,
+                FilenameInZip = NormalizedFilename(filenameInZip),
+                Comment = string.Empty,
+                Crc32 = 0u,
+                HeaderOffset = (uint)ZipFileStream.Position,
+                ModifyTime = DateTime.Now
+            };
+            WriteLocalHeader(zipArchiveEntry);
 			zipArchiveEntry.FileOffset = (uint)ZipFileStream.Position;
 			Store(zipArchiveEntry, source);
 			UpdateCrcAndSizes(zipArchiveEntry);
@@ -150,17 +154,19 @@ namespace Game
 				uint headerOffset = BitConverter.ToUInt32(CentralDirImage, i + 42);
 				uint headerSize = (uint)(46 + num + num2 + num3);
 				Encoding uTF = Encoding.UTF8;
-				ZipArchiveEntry zipArchiveEntry = new ZipArchiveEntry();
-				zipArchiveEntry.Method = (Compression)method;
-				zipArchiveEntry.FilenameInZip = NormalizedFilename(uTF.GetString(CentralDirImage, i + 46, num));
-				zipArchiveEntry.FileOffset = GetFileOffset(headerOffset);
-				zipArchiveEntry.FileSize = fileSize;
-				zipArchiveEntry.CompressedSize = compressedSize;
-				zipArchiveEntry.HeaderOffset = headerOffset;
-				zipArchiveEntry.HeaderSize = headerSize;
-				zipArchiveEntry.Crc32 = crc;
-				zipArchiveEntry.ModifyTime = DosTimeToDateTime(dt);
-				if (num3 > 0)
+                ZipArchiveEntry zipArchiveEntry = new ZipArchiveEntry
+                {
+                    Method = (Compression)method,
+                    FilenameInZip = NormalizedFilename(uTF.GetString(CentralDirImage, i + 46, num)),
+                    FileOffset = GetFileOffset(headerOffset),
+                    FileSize = fileSize,
+                    CompressedSize = compressedSize,
+                    HeaderOffset = headerOffset,
+                    HeaderSize = headerSize,
+                    Crc32 = crc,
+                    ModifyTime = DosTimeToDateTime(dt)
+                };
+                if (num3 > 0)
 				{
 					zipArchiveEntry.Comment = uTF.GetString(CentralDirImage, i + 46 + num + num2, num3);
 				}

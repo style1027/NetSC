@@ -2,6 +2,7 @@ using Engine;
 using Engine.Serialization;
 using System.Collections.Generic;
 using TemplatesDatabase;
+using Game.NetWork;
 
 namespace Game
 {
@@ -51,12 +52,6 @@ namespace Game
 			return num;
 		}
 
-		public int StoreItemDataAtUniqueId(int pos,T t)
-		{
-			m_itemsData[pos] = t;
-			return pos;
-		}
-
 		public override void OnItemPlaced(int x, int y, int z, ref BlockPlacementData placementData, int itemValue)
 		{
 			int id = Terrain.ExtractData(itemValue);
@@ -64,6 +59,8 @@ namespace Game
 			if (itemData != null)
 			{
 				m_blocksData[new Point3(x, y, z)] = (T)itemData.Copy();
+				if (CommonLib.WorkType == WorkType.Server)
+					CommonLib.SendChangeEditableItemData(new Point3(x, y, z), itemData);
 			}
 		}
 
@@ -75,6 +72,8 @@ namespace Game
 				int num = FindFreeItemId();
 				m_itemsData.Add(num, (T)blockData.Copy());
 				dropValue.Value = Terrain.ReplaceData(dropValue.Value, num);
+				if (CommonLib.WorkType == WorkType.Server)
+					CommonLib.SendChangeEditableItemData(num, blockData);
 			}
 		}
 

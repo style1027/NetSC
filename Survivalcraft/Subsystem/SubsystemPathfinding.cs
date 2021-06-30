@@ -258,9 +258,11 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			World world = new World();
-			world.SubsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_astar.OpenStorage = new Storage();
+            World world = new World
+            {
+                SubsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true)
+            };
+            m_astar.OpenStorage = new Storage();
 			m_astar.ClosedStorage = new Storage();
 			m_astar.World = world;
 			Task.Run((Action)ThreadFunction);

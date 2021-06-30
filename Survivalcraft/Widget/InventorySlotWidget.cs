@@ -84,7 +84,7 @@ namespace Game
 			set;
 		}
 
-		public static bool ProcessingOnly
+		public bool ProcessingOnly
 		{
 			get;
 			set;
@@ -509,7 +509,7 @@ namespace Game
 			InventoryDragData inventoryDragData = data as InventoryDragData;
 			if (m_inventory != null && inventoryDragData != null)
 			{
-				HandleDragDrop(inventoryDragData.Inventory, inventoryDragData.SlotIndex, inventoryDragData.DragMode, m_inventory, m_slotIndex);
+				HandleDragDrop(inventoryDragData.Inventory, inventoryDragData.SlotIndex, inventoryDragData.DragMode, m_inventory, m_slotIndex, ProcessingOnly);
 			}
 		}
 
@@ -538,19 +538,20 @@ namespace Game
 
 		public static bool HandleMoveItem(IInventory sourceInventory, int sourceSlotIndex, IInventory targetInventory, int targetSlotIndex, int count)
 		{
-			if (CommonLib.MType == CommonLib.MType_Client)
-			{
-				Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryMoveItemRequest, w => {
-					w.Put(sourceInventory.Id);
-					w.Put(sourceSlotIndex);
-					w.Put(count);
-					w.Put(targetInventory.Id);
-					w.Put(targetSlotIndex);
-				});
-				CommonLib.Net.SendPackage(package);
-			}
+            if (CommonLib.MType == CommonLib.MType_Client)
+            {
+                Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryMoveItemRequest, w =>
+                {
+                    w.Put(sourceInventory.Id);
+                    w.Put((ushort)sourceSlotIndex);
+                    w.Put(count);
+                    w.Put(targetInventory.Id);
+                    w.Put((ushort)targetSlotIndex);
+                });
+                CommonLib.Net.SendPackage(package);
+            }
 
-			int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
+            int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
 			int slotCount = sourceInventory.GetSlotCount(sourceSlotIndex);
 			int slotCount2 = targetInventory.GetSlotCount(targetSlotIndex);
@@ -567,21 +568,22 @@ namespace Game
 			return false;
 		}
 
-		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex)
+		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex, bool processingOnly)
 		{
-			if (CommonLib.MType == CommonLib.MType_Client)
+            if (CommonLib.MType == CommonLib.MType_Client)
             {
-				Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryDragDropRequest, w => {
-					w.Put(sourceInventory.Id);
-					w.Put(sourceSlotIndex);
-					w.PutEnum(dragMode);
-					w.Put(targetInventory.Id);
-					w.Put(targetSlotIndex);
-				});
-				CommonLib.Net.SendPackage(package);
-			}
+                Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryDragDropRequest, w =>
+                {
+                    w.Put(sourceInventory.Id);
+                    w.Put((ushort)sourceSlotIndex);
+                    w.Put((byte)((int)dragMode | (processingOnly ? 128 : 0)));
+                    w.Put(targetInventory.Id);
+                    w.Put((ushort)targetSlotIndex);
+                });
+                CommonLib.Net.SendPackage(package);
+            }
 
-			int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
+            int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
 			int num = sourceInventory.GetSlotCount(sourceSlotIndex);
 			int slotCount = targetInventory.GetSlotCount(targetSlotIndex);
@@ -603,7 +605,7 @@ namespace Game
 				}
 				flag = true;
 			}
-			else if (!ProcessingOnly && (slotCount == 0 || slotValue == slotValue2) && slotCount < slotCapacity)
+			else if (!processingOnly && (slotCount == 0 || slotValue == slotValue2) && slotCount < slotCapacity)
 			{
 				int num2 = MathUtils.Min(slotCapacity - slotCount, num);
 				if (num2 > 0)
@@ -613,7 +615,7 @@ namespace Game
 					flag = true;
 				}
 			}
-			else if (!ProcessingOnly && targetInventory.GetSlotCapacity(targetSlotIndex, slotValue) >= num && sourceInventory.GetSlotCapacity(sourceSlotIndex, slotValue2) >= slotCount && sourceInventory.GetSlotCount(sourceSlotIndex) == num)
+			else if (!processingOnly && targetInventory.GetSlotCapacity(targetSlotIndex, slotValue) >= num && sourceInventory.GetSlotCapacity(sourceSlotIndex, slotValue2) >= slotCount && sourceInventory.GetSlotCount(sourceSlotIndex) == num)
 			{
 				int count3 = targetInventory.RemoveSlotItems(targetSlotIndex, slotCount);
 				int count4 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num);
