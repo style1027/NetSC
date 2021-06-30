@@ -657,6 +657,7 @@ namespace Game
 				}
 				m_subsystemNoise.MakeNoise(position, 1f, 30f);
 			}
+			SoundContentHelper.SendExplosionSound(position, num2, delay, playExplosionSound);
 		}
 
 		public void CalculateImpulseAndDamage(ComponentBody componentBody, float? obstaclePressure, out Vector3 impulse, out float damage)

@@ -214,11 +214,12 @@ namespace Game
 			m_aimHandAngle = base.AimHandAngleOrder;
 			m_inHandItemOffset = Vector3.Lerp(m_inHandItemOffset, base.InHandItemOffsetOrder, 10f * dt);
 			m_inHandItemRotation = Vector3.Lerp(m_inHandItemRotation, base.InHandItemRotationOrder, 10f * dt);
-			base.AttackOrder = false;
 			base.RowLeftOrder = false;
 			base.RowRightOrder = false;
 			if (CommonLib.WorkType != WorkType.Client)
 			{
+				LastAttackOrder = AttackOrder;
+				base.AttackOrder = false;
 				base.AimHandAngleOrder = 0f;
 				base.InHandItemOffsetOrder = Vector3.Zero;
 				base.InHandItemRotationOrder = Vector3.Zero;

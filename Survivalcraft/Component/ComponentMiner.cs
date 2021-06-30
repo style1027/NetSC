@@ -301,6 +301,7 @@ namespace Game
 							//发送放置方块包
 							if (CommonLib.WorkType == WorkType.Client)
                             {
+								m_subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(placementData.CellFace.X, placementData.CellFace.Y, placementData.CellFace.Z), 5f, autoDelay: false);
 								Poke(false);
 								//SendPlace(raycastResult);
 								return true;
