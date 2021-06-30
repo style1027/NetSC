@@ -682,9 +682,8 @@ namespace Game
 			m_collisionBoxes.Clear();
 			FindTerrainCollisionBoxes(box, m_collisionBoxes);
 			m_collisionBoxes.AddRange(m_movingBlocksCollisionBoxes);
-			CollisionBox pushingCollisionBox;
-			float num = MathUtils.Max(CalculatePushBack(box, 1, m_collisionBoxes, out pushingCollisionBox), 0f);
-			if (!BlocksManager.Blocks[Terrain.ExtractContents(pushingCollisionBox.BlockValue)].NoSmoothRise && num > 0.04f)
+            float num = MathUtils.Max(CalculatePushBack(box, 1, m_collisionBoxes, out CollisionBox pushingCollisionBox), 0f);
+            if (!BlocksManager.Blocks[Terrain.ExtractContents(pushingCollisionBox.BlockValue)].NoSmoothRise && num > 0.04f)
 			{
 				float x = MathUtils.Min(4.5f * dt, num);
 				move.Y = MathUtils.Max(move.Y, x);
@@ -737,9 +736,8 @@ namespace Game
 				num = CalculatePushBack(boundingBox, axis, m_collisionBoxes, out pushingCollisionBox);
 			}
 			BoundingBox box = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f) + v, position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f) - v);
-			CollisionBox pushingCollisionBox2;
-			float num2 = CalculatePushBack(box, axis, m_bodiesCollisionBoxes, out pushingCollisionBox2);
-			if (MathUtils.Abs(num) > MathUtils.Abs(num2))
+            float num2 = CalculatePushBack(box, axis, m_bodiesCollisionBoxes, out CollisionBox pushingCollisionBox2);
+            if (MathUtils.Abs(num) > MathUtils.Abs(num2))
 			{
 				if (num == 0f)
 				{
