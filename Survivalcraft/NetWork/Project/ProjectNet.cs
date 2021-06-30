@@ -1,4 +1,4 @@
-﻿using Engine;
+using Engine;
 using Engine.Serialization;
 using System;
 using System.Collections;
@@ -113,9 +113,8 @@ namespace Game.NetWork
 				{
 					EntityAdded += (obj, arg) =>
 					{
-						var subUpdate = (obj as Project).FindSubsystem<SubsystemUpdate>();
-						var e = arg.Entity;
-						foreach (var c in e.FindComponents<IUpdateable>())
+						var subUpdate = ((Project)obj).FindSubsystem<SubsystemUpdate>();
+                        foreach (var c in arg.Entity.FindComponents<IUpdateable>())
 						{
                             if (c is ComponentBehavior || c is ComponentBehaviorSelector)
                             {
@@ -757,15 +756,15 @@ namespace Game.NetWork
 			var cid = cp.PlayerData.ClientId;
 			if (cid.HasValue)
             {
-				if (action == null)
-					CommonLib.Net.SendPackage(flag, w => w.Put(cid.Value));
-				else
-					CommonLib.Net.SendPackage(flag, w =>
-					{
-						w.Put(cid.Value);
-						action(w);
-					});
-			}
+                if (action == null)
+                    CommonLib.Net.SendPackage(flag, w => w.Put(cid.Value));
+                else
+                    CommonLib.Net.SendPackage(flag, w =>
+                    {
+                        w.Put(cid.Value);
+                        action(w);
+                    });
+            }
         }
 
 		public void PlayerAction(byte cid, Action<ComponentPlayer> action)
