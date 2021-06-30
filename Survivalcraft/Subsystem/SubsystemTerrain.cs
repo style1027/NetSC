@@ -170,9 +170,9 @@ namespace Game
 
 		// 数据包大小：8 + 6 * 方块数量 （bytes）
 		// 需要所有方块在一个区块里
-		private void SendCellMulti(Point2 chunk, IEnumerable<Point3> blocks)
+		private int SendCellMulti(Point2 chunk, IEnumerable<Point3> blocks)
         {
-			CommonLib.Net.SendPackage(PackageFlag.ChangeCellMulti, w =>
+			var pack = CommonLib.Net.MakePackage(PackageFlag.ChangeCellMulti, w =>
 			{
 				w.PutPoint2(chunk);
 				foreach (var b in blocks)
@@ -182,6 +182,8 @@ namespace Game
 					w.Put(Terrain.GetCellValueFast(b.X, b.Y, b.Z));
                 }
 			});
+			CommonLib.Net.SendPackage(pack);
+			return pack.Writer.Length;
 		}
 
 		public void RecieveCellMulti(Package p)

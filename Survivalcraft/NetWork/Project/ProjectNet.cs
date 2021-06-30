@@ -45,7 +45,7 @@ namespace Game.NetWork
 
 		public const string Server_Version = "109udp4";
 
-		public static Dictionary<Client, HashSet<Point2>> sentChunks = new Dictionary<Client, HashSet<Point2>>();
+		//public static Dictionary<Client, HashSet<Point2>> sentChunks = new Dictionary<Client, HashSet<Point2>>();
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -168,7 +168,7 @@ namespace Game.NetWork
 									});
 									CommonLib.Net.SendPackage(blockTexP, c);
 
-									sentChunks[c] = new HashSet<Point2>();
+									//sentChunks[c] = new HashSet<Point2>();
 									break;
 								}
 							case Client.State.NotConnected:
@@ -180,7 +180,7 @@ namespace Game.NetWork
 										subsystemPlayers.MakePlayerOffline(playerData);
 									}
 
-									sentChunks.Remove(c);
+									//sentChunks.Remove(c);
 									break;
 								}
 							case Client.State.Playing:
@@ -403,7 +403,7 @@ namespace Game.NetWork
 								}
 								AsyncDispatcher.Dispatch(() =>
 								{
-									sentChunks[p.FromClient].Add(chunk1.Coords);
+									//sentChunks[p.FromClient].Add(chunk1.Coords);
 									CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
 									{
 										w.PutPoint2(chunk1.Coords);
@@ -416,11 +416,11 @@ namespace Game.NetWork
                         {
 							AsyncDispatcher.Dispatch(() =>
 							{
-								if (sentChunks[p.FromClient].Contains(pos)) return true;
+								//if (sentChunks[p.FromClient].Contains(pos)) return true;
 
 								if (chunk.State >= TerrainChunkState.InvalidLight)
 								{
-									sentChunks[p.FromClient].Add(pos);
+									//sentChunks[p.FromClient].Add(pos);
 									CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
 									{
 										w.PutPoint2(pos);
@@ -584,7 +584,7 @@ namespace Game.NetWork
 						{
 							p.Reader.GetTerrainChunk(chunk);
 							chunk.IsLoaded = true;
-							chunk.ModificationCounter = 1;
+							chunk.ModificationCounter = 0;
 						}
 						break;
 					}

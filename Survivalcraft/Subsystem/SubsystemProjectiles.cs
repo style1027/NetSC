@@ -170,7 +170,7 @@ namespace Game
 
 		public Projectile FireProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
 		{
-			if (CommonLib.WorkType == WorkType.Client) return null;
+			if (CommonLib.WorkType == WorkType.Client) return new Projectile();
 
 			int num = Terrain.ExtractContents(value);
 			Block block = BlocksManager.Blocks[num];
