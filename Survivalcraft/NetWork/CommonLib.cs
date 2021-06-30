@@ -49,6 +49,17 @@ namespace Game.NetWork
             }
         }
 
+        public static ComponentPlayer MainPlayer
+        {
+            get
+            {
+                if (GameManager.Project != null && Net.Self != null)
+                {
+                    return GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.FirstOrDefault(p => p.Guid == Net.Self.GUID);
+                }
+                return null;
+            }
+        }
 
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
         {

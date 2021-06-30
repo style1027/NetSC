@@ -70,11 +70,15 @@ namespace Game
 			set;
 		}
 
+		public bool LastAttackOrder;
+
 		public bool FeedOrder
 		{
 			get;
 			set;
 		}
+
+		public bool LastFeedOrder;
 
 		public bool RowLeftOrder
 		{

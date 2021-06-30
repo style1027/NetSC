@@ -390,17 +390,23 @@ namespace Game
 					netRotation.Update(dt);
 				}
 			}
-#if !NOGUI
+
 			if (CommonLib.WorkType == WorkType.Server)
             {
 				var player = Entity.FindComponent<ComponentPlayer>();
 				if (player != null && !player.PlayerData.IsMainPlayer)
-                {
+				{
+#if !NOGUI
 					netPosition.Update(dt);
 					netRotation.Update(dt);
-				}
-            }
 #endif
+					var client = CommonLib.Net.GetClientByGUID(player.Guid);
+					if (m_totalImpulse != Vector3.Zero && client != null)
+                    {
+						CommonLib.Net.SendPackage(PackageFlag.PlayerImpulse, w => w.PutVector3(m_totalImpulse), client);
+                    }
+				}
+			}
 
 			CollisionVelocityChange = Vector3.Zero;
 			Velocity += m_totalImpulse;

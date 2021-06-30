@@ -107,8 +107,13 @@ namespace Game
 					m_bitingPhase = MathUtils.Remainder(MathUtils.Min(m_bitingPhase + num4 * dt, 1f), 1f);
 				}
 			}
-			base.AttackOrder = false;
-			base.FeedOrder = false;
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			{
+				LastAttackOrder = AttackOrder;
+				LastFeedOrder = FeedOrder;
+				base.AttackOrder = false;
+				base.FeedOrder = false;
+			}
 			BendOrder = null;
 			DigInOrder = 0f;
 			base.Update(dt);

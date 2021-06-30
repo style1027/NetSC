@@ -65,6 +65,8 @@ namespace Game.NetWork
         SleepAllowWakeUp,
         WakeUp,
         ExplodeCells,
-        AimHandAngle
+        AimHandAngle,
+        PlayerImpulse,
+        Sound
     }
 }

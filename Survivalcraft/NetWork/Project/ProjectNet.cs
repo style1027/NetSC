@@ -45,7 +45,7 @@ namespace Game.NetWork
 
 		public const string Server_Version = "109udp4";
 
-		public static Dictionary<Client, HashSet<Point2>> sentChunks = new Dictionary<Client, HashSet<Point2>>();
+		//public static Dictionary<Client, HashSet<Point2>> sentChunks = new Dictionary<Client, HashSet<Point2>>();
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -167,7 +167,7 @@ namespace Game.NetWork
 									});
 									CommonLib.Net.SendPackage(blockTexP, c);
 
-									sentChunks[c] = new HashSet<Point2>();
+									//sentChunks[c] = new HashSet<Point2>();
 									break;
 								}
 							case Client.State.NotConnected:
@@ -179,7 +179,7 @@ namespace Game.NetWork
 										subsystemPlayers.MakePlayerOffline(playerData);
 									}
 
-									sentChunks.Remove(c);
+									//sentChunks.Remove(c);
 									break;
 								}
 							case Client.State.Playing:
@@ -262,7 +262,6 @@ namespace Game.NetWork
 				Velocity = r.GetVector3(),
 				CreationTime = subsystemGameInfo.TotalElapsedGameTime
 			};
-			Log.Information($"recieve pick: {Terrain.ExtractContents(pick.Value)}, {Terrain.ExtractData(pick.Value)}");
 			return pick;
 		}
 
@@ -302,8 +301,10 @@ namespace Game.NetWork
 
 		public static void WritePlayer(NetDataWriter w, ComponentPlayer cp)
         {
-			int flags = cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
-			flags |= (cp.ComponentMiner.PokingPhase > 0 ? 1 : 0) << 1;
+			int flags = 0;
+			flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
+			flags |= cp.ComponentMiner.PokingPhase > 0 ? (1 << 1) : 0;
+			flags |= cp.ComponentBody.IsSneaking ? (1 << 2) : 0;
 			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
 			w.Put((byte)flags);
 			WriteCreature(w, cp);
@@ -317,6 +318,7 @@ namespace Game.NetWork
             {
 				cp.ComponentMiner.Poke(false);
             }
+			cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
 			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
 			ReadCreature(r, cp, dt);
 		}
@@ -328,9 +330,13 @@ namespace Game.NetWork
 		}
 
 		public static void WriteCreature(NetDataWriter w, ComponentCreature c)
-        {
-			WriteBody(w, c.ComponentBody);
+		{
+			int flag = 0;
+			flag |= c.ComponentCreatureModel.LastAttackOrder ? 1 : 0;
+			flag |= c.ComponentCreatureModel.LastFeedOrder ? (1 << 1) : 0;
+			w.Put((byte)flag);
 			w.PutVector2(c.ComponentLocomotion.LookAngles);
+			WriteBody(w, c.ComponentBody);
 		}
 
 		public static void ReadBody(NetDataReader r, ComponentBody body, float dt)
@@ -344,8 +350,11 @@ namespace Game.NetWork
 
 		public static void ReadCreature(NetDataReader r, ComponentCreature c, float dt)
         {
-			ReadBody(r, c.ComponentBody, dt);
+			int flag = r.GetByte();
+			c.ComponentCreatureModel.AttackOrder = (flag & 1) != 0;
+			c.ComponentCreatureModel.FeedOrder = (flag & (1 << 1)) != 0;
 			c.ComponentLocomotion.netLookAngles.SetValue(r.GetVector2());
+			ReadBody(r, c.ComponentBody, dt);
 		}
 
 		private float GetBodyFrequency(ComponentBody cb, string guid)
@@ -353,9 +362,9 @@ namespace Game.NetWork
 			var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(p => p.Guid == guid);
 			if (cp != null)
             {
-				return SubsystemBodies.GetNetUpdateFrequency(Vector3.Distance(cp.ComponentBody.Position, cb.Position));
+				return SubsystemBodies.GetNetUpdateFrequency(Vector3.DistanceSquared(cp.ComponentBody.Position, cb.Position));
             }
-			return SubsystemBodies.GetNetUpdateFrequency(64f);
+			return SubsystemBodies.GetNetUpdateFrequency(float.PositiveInfinity);
         }
 
         private void OnServerRecievePackage(Package p)
@@ -394,7 +403,7 @@ namespace Game.NetWork
 								}
 								AsyncDispatcher.Dispatch(() =>
 								{
-									sentChunks[p.FromClient].Add(chunk1.Coords);
+									//sentChunks[p.FromClient].Add(chunk1.Coords);
 									CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
 									{
 										w.PutPoint2(chunk1.Coords);
@@ -407,11 +416,11 @@ namespace Game.NetWork
                         {
 							AsyncDispatcher.Dispatch(() =>
 							{
-								if (sentChunks[p.FromClient].Contains(pos)) return true;
+								//if (sentChunks[p.FromClient].Contains(pos)) return true;
 
 								if (chunk.State >= TerrainChunkState.InvalidLight)
 								{
-									sentChunks[p.FromClient].Add(pos);
+									//sentChunks[p.FromClient].Add(pos);
 									CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
 									{
 										w.PutPoint2(pos);
@@ -575,7 +584,7 @@ namespace Game.NetWork
 						{
 							p.Reader.GetTerrainChunk(chunk);
 							chunk.IsLoaded = true;
-							chunk.ModificationCounter = 1;
+							chunk.ModificationCounter = 0;
 						}
 						break;
 					}
@@ -727,6 +736,16 @@ namespace Game.NetWork
 				case PackageFlag.UpdateElectricBlock:
                     {
 						CommonLib.RecieveUpdateElectricBlock(p, this);
+						break;
+                    }
+				case PackageFlag.PlayerImpulse:
+                    {
+						PlayerAction(CommonLib.Net.Self.GUID, pl => pl.ComponentBody.ApplyImpulse(p.Reader.GetVector3()));
+						break;
+                    }
+				case PackageFlag.Sound:
+                    {
+						SoundContentHelper.PlaySoundContent((SoundContent)p.Reader.GetByte(), p.Reader, this);
 						break;
                     }
 			}

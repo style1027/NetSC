@@ -125,6 +125,7 @@ namespace Game
 								{
 									data = BowBlock.SetArrowType(data, null);
 									m_subsystemAudio.PlaySound("Audio/Bow", 1f, m_random.Float(-0.1f, 0.1f), vector, 3f, autoDelay: true);
+									NetWork.SoundContentHelper.SendAimSound(NetWork.SoundContent.BowSound, componentMiner, vector);
 								}
 							}
 							else
