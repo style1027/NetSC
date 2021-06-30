@@ -435,6 +435,8 @@ namespace Game
 
 		public void QueueBurnAway(int x, int y, int z, float expandability)
 		{
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return;
+
 			Point3 key = new Point3(x, y, z);
 			if (!m_toBurnAway.ContainsKey(key))
 			{

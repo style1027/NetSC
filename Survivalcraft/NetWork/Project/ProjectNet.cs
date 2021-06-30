@@ -304,7 +304,8 @@ namespace Game.NetWork
         {
 			int flags = 0;
 			flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
-			flags |= (cp.ComponentMiner.PokingPhase > 0 ? 1 : 0) << 1;
+			flags |= cp.ComponentMiner.PokingPhase > 0 ? (1 << 1) : 0;
+			flags |= cp.ComponentBody.IsSneaking ? (1 << 2) : 0;
 			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
 			w.Put((byte)flags);
 			WriteCreature(w, cp);
@@ -318,6 +319,7 @@ namespace Game.NetWork
             {
 				cp.ComponentMiner.Poke(false);
             }
+			cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
 			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
 			ReadCreature(r, cp, dt);
 		}
@@ -361,9 +363,9 @@ namespace Game.NetWork
 			var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(p => p.Guid == guid);
 			if (cp != null)
             {
-				return SubsystemBodies.GetNetUpdateFrequency(Vector3.Distance(cp.ComponentBody.Position, cb.Position));
+				return SubsystemBodies.GetNetUpdateFrequency(Vector3.DistanceSquared(cp.ComponentBody.Position, cb.Position));
             }
-			return SubsystemBodies.GetNetUpdateFrequency(64f);
+			return SubsystemBodies.GetNetUpdateFrequency(float.PositiveInfinity);
         }
 
         private void OnServerRecievePackage(Package p)
