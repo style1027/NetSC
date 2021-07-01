@@ -113,13 +113,6 @@ namespace Game
 		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
-		public static Func<TerrainRaycastResult, bool> Dig1;
-		public static Action<bool> Poke1;
-		public static Func<TerrainRaycastResult, bool> Place1;
-		public static Func<TerrainRaycastResult, int, bool> Place2;
-		public static Func<Ray3, bool> Use1;
-		public static Func<TerrainRaycastResult, bool> Interact1;
-		public static Action<ComponentBody, Vector3, Vector3> Hit1;
 
 		public enum DigEvent
         {

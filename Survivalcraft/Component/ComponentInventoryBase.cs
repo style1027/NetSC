@@ -277,9 +277,12 @@ namespace Game
 			inv.Generation++;
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlotRequest,
-					w => inv.WriteSlotState(w, index));
-				CommonLib.Net.SendPackage(package);
+				if (Terrain.ExtractContents(inv.GetSlotValue(index)) == CrossbowBlock.Index)
+				{
+					var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlotRequest,
+						w => inv.WriteSlotState(w, index));
+					CommonLib.Net.SendPackage(package);
+				}
 				inv.Generation--;
 			}
 			else
@@ -297,7 +300,7 @@ namespace Game
 			if (GameManager.Project.FindSubsystem<SubsystemInventories>().FindInventoryById(id, out IInventory inv))
             {
 				if (inv is ComponentFurnitureInventory) return;
-				int slotIndex = r.GetShort();
+				int slotIndex = r.GetUShort();
 				if (p.FromClient.ID == CommonLib.Net.Server.ID)
                 {
 					inv.NetChangeSlot(slotIndex, r, true);
