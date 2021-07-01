@@ -200,10 +200,6 @@ namespace Game.NetWork
                 {
                     bw.Write(chunk.Cells[i]);
                 }
-                for (int i = 0; i < 256; i++)
-                {
-                    bw.Write(chunk.Shafts[i]);
-                }
                 cs.Close();
                 w.Put(ms.GetBuffer(), 0, (int)ms.Position);
             }
@@ -219,10 +215,6 @@ namespace Game.NetWork
                 for (int i = 0; i < 65535; i++)
                 {
                     terrainChunk.SetCellValueFast(i, br.ReadInt32());
-                }
-                for (int i = 0; i < 256; i++)
-                {
-                    terrainChunk.Shafts[i] = br.ReadInt32();
                 }
             }
         }

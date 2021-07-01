@@ -745,6 +745,16 @@ namespace Game
 							Log.Information($"Serialize chunk time: {CommonLib.GetMicroSeconds() - chunk.StartTime} ms");
 #endif
 							requestedChunks.Remove(chunk.Coords);
+							for (int i = 0; i < 16; i++)
+                            {
+								for (int j = 0; j < 16; j++)
+                                {
+									int num = i + chunk.Origin.X;
+									int num2 = j + chunk.Origin.Y;
+									chunk.SetTemperatureFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateTemperature(num, num2));
+									chunk.SetHumidityFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateHumidity(num, num2));
+								}
+                            }
 							chunk.ThreadState = TerrainChunkState.InvalidLight;
 							chunk.WasUpgraded = true;
 						}
