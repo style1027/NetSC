@@ -294,10 +294,8 @@ namespace Game
 				if (num24 != 0 || !skipAirBlocks)
 				{
 					Ray3 ray2 = new Ray3(ray.Position - new Vector3(num2, num3, num4), ray.Direction);
-					int nearestBoxIndex;
-					BoundingBox nearestBox;
-					float? num25 = BlocksManager.Blocks[num24].Raycast(ray2, this, cellValue, useInteractionBoxes, out nearestBoxIndex, out nearestBox);
-					if (num25.HasValue && (!num23.HasValue || num25.Value < num23.Value))
+                    float? num25 = BlocksManager.Blocks[num24].Raycast(ray2, this, cellValue, useInteractionBoxes, out int nearestBoxIndex, out BoundingBox nearestBox);
+                    if (num25.HasValue && (!num23.HasValue || num25.Value < num23.Value))
 					{
 						num23 = num25;
 						collisionBoxIndex = nearestBoxIndex;

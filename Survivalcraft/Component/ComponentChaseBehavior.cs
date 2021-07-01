@@ -99,9 +99,8 @@ namespace Game
 				}
 				if (m_componentCreatureModel.IsAttackHitMoment)
 				{
-					Vector3 hitPoint;
-					ComponentBody hitBody = GetHitBody(m_target.ComponentBody, out hitPoint);
-					if (hitBody != null)
+                    ComponentBody hitBody = GetHitBody(m_target.ComponentBody, out Vector3 hitPoint);
+                    if (hitBody != null)
 					{
 						float x = m_isPersistent ? m_random.Float(8f, 10f) : 2f;
 						m_chaseTime = MathUtils.Max(m_chaseTime, x);

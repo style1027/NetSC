@@ -64,9 +64,8 @@ namespace Game
 		{
 			try
 			{
-				int Desc;
-				return InternetGetConnectedState(out Desc, 0);
-			}
+                return InternetGetConnectedState(out int Desc, 0);
+            }
 			catch (Exception e)
 			{
 				Log.Warning(ExceptionManager.MakeFullErrorMessage("Could not check internet connection availability.", e));

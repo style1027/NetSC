@@ -616,9 +616,8 @@ namespace Game
                 }
             }
 
-			TerrainChunkState desiredState;
-			TerrainChunk terrainChunk = FindBestChunkToUpdate(out desiredState);
-			if (terrainChunk != null)
+            TerrainChunk terrainChunk = FindBestChunkToUpdate(out TerrainChunkState desiredState);
+            if (terrainChunk != null)
 			{
 				double realTime = Time.RealTime;
 				do

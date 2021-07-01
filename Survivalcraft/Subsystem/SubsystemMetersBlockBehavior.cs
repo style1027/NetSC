@@ -115,9 +115,8 @@ namespace Game
 
 		public int GetThermometerReading(int x, int y, int z)
 		{
-			int value = 0;
-			m_thermometersByPoint.TryGetValue(new Point3(x, y, z), out value);
-			return value;
+            m_thermometersByPoint.TryGetValue(new Point3(x, y, z), out int value);
+            return value;
 		}
 
 		public void CalculateTemperature(int x, int y, int z, float meterTemperature, float meterInsulation, out float temperature, out float temperatureFlux)
