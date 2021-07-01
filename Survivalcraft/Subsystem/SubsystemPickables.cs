@@ -292,13 +292,16 @@ namespace Game
 															pickable.ToRemove = true;
 															pickable.PlayPickupSound = true;
 															m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
-															SoundContentHelper.SendPickupItemSound(pickable.Position);
 														}
 													}
 												}
 												else
 												{
-													pickable.ToRemove = true;
+													if (!flag)
+													{
+														pickable.ToRemove = true;
+														m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
+													}
 													// TODO: pickable remove
 													//CommonLib.SendOpratePackage(CommonLib.SerializeRequestPickableRemove(pickable), CommonLib.PackageFlag.RequestPickableRemove);
 												}
