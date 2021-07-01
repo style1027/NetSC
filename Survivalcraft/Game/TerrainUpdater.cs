@@ -729,32 +729,27 @@ namespace Game
 							m_statistics.LoadingCount++;
 							m_statistics.LoadingTime += realTime2 - realTime1;
 						}
-						else
+						else if (!requestedChunks.Contains(chunk.Coords))
 						{
-							chunk.ThreadState = TerrainChunkState.InvalidContents1;
 							chunk.StartTime = CommonLib.GetMicroSeconds();
 							RequestChunk(chunk.Coords);
 						}
-						break;
-					}
-				case TerrainChunkState.InvalidContents1:
-                    {
-						if (chunk.IsLoaded)
-                        {
+						else if (chunk.IsLoaded)
+						{
 #if CHUNK_TIMER
 							Log.Information($"Serialize chunk time: {CommonLib.GetMicroSeconds() - chunk.StartTime} ms");
 #endif
 							requestedChunks.Remove(chunk.Coords);
 							for (int i = 0; i < 16; i++)
-                            {
+							{
 								for (int j = 0; j < 16; j++)
-                                {
+								{
 									int num = i + chunk.Origin.X;
 									int num2 = j + chunk.Origin.Y;
 									chunk.SetTemperatureFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateTemperature(num, num2));
 									chunk.SetHumidityFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateHumidity(num, num2));
 								}
-                            }
+							}
 							chunk.ThreadState = TerrainChunkState.InvalidLight;
 							chunk.WasUpgraded = true;
 						}
