@@ -111,6 +111,7 @@ namespace Game
 					CommonLib.Net.StartServer(SettingsManager.ServerPort);
 					if (CommonLib.Net.IsServer)
 					{
+						CommonLib.UpdateWorkType();
 						Play(m_worldsListWidget.SelectedItem);
 					}
 					else
@@ -209,13 +210,14 @@ namespace Game
 			{
 				if (worldInfo.IsNetProject)
 				{
-					if (CommonLib.WorkType != WorkType.Server)
+					if (CommonLib.GetCurrentWorkType() != WorkType.Server)
 					{
 						CommonLib.Net.OnUnconnectedRecieve += CommonLib.ReplyServerInfo;
 						CommonLib.Net.StartServer(SettingsManager.ServerPort);
 					}
-					if (CommonLib.WorkType == WorkType.Server)
+					if (CommonLib.GetCurrentWorkType() == WorkType.Server)
 					{
+						CommonLib.UpdateWorkType();
 						ScreensManager.SwitchScreen("GameLoading", item, null);
 					}
 					else

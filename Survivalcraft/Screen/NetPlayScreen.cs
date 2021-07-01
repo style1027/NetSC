@@ -21,10 +21,10 @@ namespace Game
 		public static string fName = "NetPlayScreen";
 		
 		public enum ConnectState
-        {
+		{
+			Unavaliable,
 			Checking,
-			Avaliable,
-			Unavaliable
+			Avaliable
         }
 
 		public class Connect
@@ -118,6 +118,10 @@ namespace Game
 		public void UpdateList()
 		{
 			m_worldsListWidget.ClearItems();
+			ModsManager.modSettings.connects.Sort((c1, c2) =>
+			{
+				return (int)c2.state - (int)c1.state;
+			});
 			foreach (Connect connect in ModsManager.modSettings.connects)
 			{
 				m_worldsListWidget.AddItem(connect);
