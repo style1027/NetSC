@@ -85,7 +85,7 @@ namespace Game
 				playerData.m_stateMachine.TransitionTo("FirstUpdate");
             }
 
-			if (CommonLib.MType == CommonLib.MType_Server)
+			if (CommonLib.WorkType == WorkType.Server)
             {
 				var mainPlayer = FindPlayerData(p => p.IsMainPlayer);
 				if (mainPlayer != null)

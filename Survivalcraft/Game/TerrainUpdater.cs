@@ -677,7 +677,7 @@ namespace Game
 
 		public List<TerrainChunk> DetermineSynchronousUpdateChunks(Vector3 viewPosition, Vector3 viewDirection)
 		{
-            //if (CommonLib.MType == CommonLib.MType_Client) return new List<TerrainChunk>();
+            //if (CommonLib.MType == WorkType.Client) return new List<TerrainChunk>();
             Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
 			Vector3 v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
 			Vector3[] obj = new Vector3[6]

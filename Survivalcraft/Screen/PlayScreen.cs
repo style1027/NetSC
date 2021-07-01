@@ -209,12 +209,12 @@ namespace Game
 			{
 				if (worldInfo.IsNetProject)
 				{
-					if (CommonLib.MType != 1)
+					if (CommonLib.WorkType != WorkType.Server)
 					{
 						CommonLib.Net.OnUnconnectedRecieve += CommonLib.ReplyServerInfo;
 						CommonLib.Net.StartServer(SettingsManager.ServerPort);
 					}
-					if (CommonLib.MType == 1)
+					if (CommonLib.WorkType == WorkType.Server)
 					{
 						ScreensManager.SwitchScreen("GameLoading", item, null);
 					}

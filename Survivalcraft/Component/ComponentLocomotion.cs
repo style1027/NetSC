@@ -315,7 +315,7 @@ namespace Game
 		public virtual void Update(float dt)
 		{
 			var player = Entity.FindComponent<ComponentPlayer>();
-			bool flag = CommonLib.MType == CommonLib.MType_Client && (player == null || !player.PlayerData.IsMainPlayer);
+			bool flag = CommonLib.WorkType == WorkType.Client && (player == null || !player.PlayerData.IsMainPlayer);
 			if (flag)
 			{
 				netLookAngles.Update(dt);

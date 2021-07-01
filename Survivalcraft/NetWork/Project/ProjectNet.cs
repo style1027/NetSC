@@ -109,7 +109,7 @@ namespace Game.NetWork
 				subsystemProjectiles = FindSubsystem<SubsystemProjectiles>();
 				inventories = FindSubsystem<SubsystemInventories>();
 
-				if (CommonLib.MType == CommonLib.MType_Client)
+				if (CommonLib.WorkType == WorkType.Client)
 				{
 					EntityAdded += (obj, arg) =>
 					{
@@ -124,7 +124,7 @@ namespace Game.NetWork
 					};
 				}
 
-				if (CommonLib.MType == CommonLib.MType_Server)
+				if (CommonLib.WorkType == WorkType.Server)
                 {
 					EntityAdded += (obj, arg) =>
 					{
@@ -194,7 +194,7 @@ namespace Game.NetWork
                         }
 					};
 				}
-				else if (CommonLib.MType == CommonLib.MType_Client)
+				else if (CommonLib.WorkType == WorkType.Client)
 				{
 					CommonLib.Net.OnRecieve += OnClientRecievePackage;
 				}
@@ -214,7 +214,7 @@ namespace Game.NetWork
 				}
 				finally
 				{
-					if (CommonLib.MType == 1) CommonLib.Net.Stop();
+					if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.Stop();
 				}
 
 				throw;
@@ -1414,7 +1414,7 @@ namespace Game.NetWork
 			{
 				if (entitiesDatum.ValuesDictionary.Keys.Contains("Player"))
 				{
-                    if (CommonLib.MType == 1)
+                    if (CommonLib.WorkType == WorkType.Server)
                     {
                         ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
                         //去掉没有Guid的玩家
@@ -1423,7 +1423,7 @@ namespace Game.NetWork
                             continue;
                         }
                     }
-                    if (CommonLib.MType == 2)
+                    else if (CommonLib.WorkType == WorkType.Client)
                     {
 						//去掉所有玩家
 						continue;

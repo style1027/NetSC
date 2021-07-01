@@ -9,7 +9,6 @@ namespace Game
 	public class GameScreen : Screen
 	{
 		public double m_lastAutosaveTime;
-		public int m_initial_MType;
 
 		public GameScreen()
 		{
@@ -26,11 +25,11 @@ namespace Game
 		{
 			if (parameters.Length > 0)
             {
-				m_initial_MType = (int)parameters[0];
+				CommonLib.WorkType = (WorkType)parameters[0];
             }
 			else
             {
-				m_initial_MType = CommonLib.MType;
+				CommonLib.WorkType = CommonLib.GetCurrentWorkType();
             }
 			if (GameManager.Project != null)
 			{
@@ -55,7 +54,7 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_initial_MType == 2 && CommonLib.MType != 2 && ScreensManager.CurrentScreen == this)
+			if (!CommonLib.IsWorkTypeValid() && ScreensManager.CurrentScreen == this)
             {
 				DialogsManager.HideAllDialogs();
 				ScreensManager.SwitchScreen("MainMenu");

@@ -106,7 +106,7 @@ namespace Game
 				{
 					CommonLib.Net.OnUnconnectedRecieve += CommonLib.ReplyServerInfo;
 					CommonLib.Net.StartServer(SettingsManager.ServerPort);
-					if (CommonLib.MType == 1)
+					if (CommonLib.WorkType == WorkType.Server)
 					{
 						ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
 					}

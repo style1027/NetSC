@@ -258,7 +258,7 @@ namespace Game
 
 			if (Time.PeriodicEvent(NetUpdateFrequency, dt))
 			{
-				if (CommonLib.MType == CommonLib.MType_Client && PlayerData.IsMainPlayer)
+				if (CommonLib.WorkType == WorkType.Client && PlayerData.IsMainPlayer)
 				{
 					ProjectNet.SendPlayerInput(this);
 				}

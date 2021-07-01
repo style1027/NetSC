@@ -307,7 +307,7 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			//if (CommonLib.MType != CommonLib.MType_Client)
+			//if (CommonLib.MType != WorkType.Client)
 			//{
 			//	Package package = CommonLib.Net.MakePackage(PackageFlag.RemoveSlotItemsReply, w => {
 			//		w.Put(Id);

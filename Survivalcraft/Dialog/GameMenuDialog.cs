@@ -30,7 +30,7 @@ namespace Game
 			LoadContents(this, node);
 			m_statsPanel = Children.Find<StackPanelWidget>("StatsPanel");
 			m_componentPlayer = componentPlayer;
-			if (CommonLib.MType != CommonLib.MType_Client && GameManager.WorldInfo != null)
+			if (CommonLib.WorkType != WorkType.Client && GameManager.WorldInfo != null)
 				m_adventureRestartExists = WorldsManager.SnapshotExists(GameManager.WorldInfo.DirectoryName, "AdventureRestart");
 			if (!m_increaseDetailDialogShown && PerformanceManager.LongTermAverageFrameTime.HasValue && PerformanceManager.LongTermAverageFrameTime.Value * 1000f < 25f && (SettingsManager.VisibilityRange <= 64 || SettingsManager.ResolutionMode == ResolutionMode.Low))
 			{
@@ -291,7 +291,7 @@ namespace Game
 			if (Children.Find<ButtonWidget>("Quit").IsClicked)
 			{
                 DialogsManager.HideDialog(this);
-				if (CommonLib.MType == 2)
+				if (CommonLib.WorkType == WorkType.Client)
 				{
 					ScreensManager.SwitchScreen("NetPlay");
 				}

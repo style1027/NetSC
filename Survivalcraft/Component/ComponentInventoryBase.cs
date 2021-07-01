@@ -305,7 +305,7 @@ namespace Game
                 {
 					inv.NetChangeSlot(slotIndex, r, true);
                 }
-				else if (CommonLib.MType == CommonLib.MType_Server && p.Flag == PackageFlag.ChangeInventorySlotRequest)
+				else if (CommonLib.WorkType == WorkType.Server && p.Flag == PackageFlag.ChangeInventorySlotRequest)
                 {
 					var flag = inv.NetChangeSlot(slotIndex, r, false);
 					var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot, w => inv.WriteSlotState(w, slotIndex));
@@ -327,7 +327,7 @@ namespace Game
 
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{
-			//if (CommonLib.MType == CommonLib.MType_Server) {
+			//if (CommonLib.MType == WorkType.Server) {
 			//	Package package = CommonLib.Net.MakePackage(PackageFlag.AddSlotItemsReply, w =>
 			//	{
 			//		w.Put(Id);

@@ -538,7 +538,7 @@ namespace Game
 
 		public static bool HandleMoveItem(IInventory sourceInventory, int sourceSlotIndex, IInventory targetInventory, int targetSlotIndex, int count)
 		{
-            if (CommonLib.MType == CommonLib.MType_Client)
+            if (CommonLib.WorkType == WorkType.Client)
             {
                 Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryMoveItemRequest, w =>
                 {
@@ -570,7 +570,7 @@ namespace Game
 
 		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex, bool processingOnly)
 		{
-            if (CommonLib.MType == CommonLib.MType_Client)
+            if (CommonLib.WorkType == WorkType.Client)
             {
                 Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryDragDropRequest, w =>
                 {
