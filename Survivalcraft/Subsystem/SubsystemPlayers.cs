@@ -237,7 +237,7 @@ namespace Game
 				pd2.Load(vd);
 				pd2.PlayerIndex = pd.PlayerIndex;
 				AddPlayerData(pd2, true);
-				if (m_offlinePlayerEntities.ContainsKey(playerGuid))
+				if (m_offlinePlayerEntities.ContainsKey(playerGuid) && CommonLib.WorkType == WorkType.Server)
 				{
                     var list = new EntityDataList
                     {

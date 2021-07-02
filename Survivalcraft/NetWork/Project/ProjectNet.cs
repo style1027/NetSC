@@ -173,7 +173,6 @@ namespace Game.NetWork
 							case Client.State.NotConnected:
                                 {
 									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
-									ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer).FirstOrDefault();
 									if (playerData != null && !playerData.IsMainPlayer)
 									{
 										subsystemPlayers.MakePlayerOffline(playerData);
@@ -197,6 +196,23 @@ namespace Game.NetWork
 				else if (CommonLib.WorkType == WorkType.Client)
 				{
 					CommonLib.Net.OnRecieve += OnClientRecievePackage;
+					CommonLib.Net.OnClientStateChanged += (c) =>
+					{
+						switch (c.state)
+						{
+							case Client.State.NotConnected:
+								{
+									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
+									if (playerData != null && !playerData.IsMainPlayer)
+									{
+										subsystemPlayers.MakePlayerOffline(playerData);
+									}
+
+									//sentChunks.Remove(c);
+									break;
+								}
+						}
+					};
 				}
 
 				Load(dictionary, projectData);
@@ -586,7 +602,7 @@ namespace Game.NetWork
 						PlayerAction(p.Guid, pl =>
 						{
 							float amount = p.Reader.GetFloat();
-							pl.ComponentHealth.NetInjure(amount, null, null);
+							pl.ComponentHealth.NetInjure(amount, null, "Crushed");
 							foreach (var peer in CommonLib.Net.Peers)
                             {
 								if (peer.ID == p.FromClientID || peer.state != Client.State.Playing) continue;
@@ -596,7 +612,7 @@ namespace Game.NetWork
 									w.Put(p.FromClientID);
 									w.Put((byte)255);
 									w.Put(amount);
-									w.Put(string.Empty);
+									w.Put("Crushed");
 								});
 							}
 						});
