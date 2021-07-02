@@ -80,7 +80,7 @@ namespace Game
 				m_saveCompleted.Reset();
 				SubsystemGameInfo subsystemGameInfo = m_project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 				string projectFileName = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.xml");
-				Exception e = default(Exception);
+				Exception e = default;
 				Task.Run(delegate
 				{
 					try

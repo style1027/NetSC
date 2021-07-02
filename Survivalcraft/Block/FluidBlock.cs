@@ -132,7 +132,7 @@ namespace Game
 
 		public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain, ComponentMiner componentMiner, int value, TerrainRaycastResult raycastResult)
 		{
-			BlockPlacementData result = default(BlockPlacementData);
+			BlockPlacementData result = default;
 			result.Value = Terrain.ReplaceData(Terrain.ReplaceContents(0, BlockIndex), 0);
 			result.CellFace = raycastResult.CellFace;
 			return result;

@@ -140,7 +140,7 @@ namespace Game
 				}
 			}
 			int data = Terrain.ExtractData(value);
-			BlockPlacementData result = default(BlockPlacementData);
+			BlockPlacementData result = default;
 			result.Value = Terrain.MakeBlockValue(BlockIndex, 0, SetFace(data, face));
 			result.CellFace = raycastResult.CellFace;
 			return result;

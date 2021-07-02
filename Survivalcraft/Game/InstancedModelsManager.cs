@@ -99,7 +99,7 @@ namespace Game
 						if (!dictionary.ContainsKey(num))
 						{
 							dictionary.Add(num, (ushort)dynamicArray.Count);
-							InstancedVertex item = default(InstancedVertex);
+							InstancedVertex item = default;
 							SourceModelVertex sourceModelVertex = vertexData[num];
 							item.X = sourceModelVertex.X;
 							item.Y = sourceModelVertex.Y;

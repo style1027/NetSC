@@ -100,13 +100,13 @@ namespace Game
 				}
 				CellFace cellFace = raycastResult.CellFace;
 				cellFace.Point -= CellFace.FaceToPoint3(cellFace.Face);
-				result = default(BlockPlacementData);
+				result = default;
 				result.Value = value2;
 				result.CellFace = cellFace;
 				return result;
 			}
 			bool isTop = (raycastResult.CellFace.Face >= 4) ? (raycastResult.CellFace.Face == 5) : (raycastResult.HitPoint().Y - (float)raycastResult.CellFace.Y > 0.5f);
-			result = default(BlockPlacementData);
+			result = default;
 			result.Value = Terrain.MakeBlockValue(BlockIndex, 0, SetIsTop(data, isTop));
 			result.CellFace = raycastResult.CellFace;
 			return result;

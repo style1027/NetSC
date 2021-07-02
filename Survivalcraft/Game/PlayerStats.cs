@@ -204,7 +204,7 @@ namespace Game
 				}, StringSplitOptions.RemoveEmptyEntries);
 				foreach (string s in array)
 				{
-					DeathRecord item = default(DeathRecord);
+					DeathRecord item = default;
 					item.Load(s);
 					m_deathRecords.Add(item);
 				}

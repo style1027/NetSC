@@ -150,12 +150,12 @@ namespace Game.NetWork
 
         public void PushAll(BinaryWriter w)
         {
-            byte[] header = new byte[(Count / 8) + 1];
+            byte[] header = new byte[(Count >> 3) + 1];
             for (int i = 0; i < Count; i++)
             {
                 if (netValues[i].IsDirty)
                 {
-                    header[i / 8] |= (byte)(1 << (i % 8));
+                    header[i >> 3] |= (byte)(1 << (i & 7));
                 }
             }
             w.Write((short)Count);
@@ -163,7 +163,7 @@ namespace Game.NetWork
 
             for (int i = 0; i < Count; i++)
             {
-                if ((header[i / 8] & (1 << (i % 8))) != 0)
+                if ((header[i >> 3] & (1 << (i & 7))) != 0)
                 {
                     netValues[i].Push(w);
                 }
@@ -173,7 +173,7 @@ namespace Game.NetWork
         public void PullAll(BinaryReader r)
         {
             int count = r.ReadInt16();
-            _ = r.ReadBytes((count / 8) + 1);
+            _ = r.ReadBytes((count >> 3) + 1);
             for (int i = 0; i < count; i++)
             {
 

@@ -101,7 +101,7 @@ namespace Game
 			Ray3 ray = new Ray3(start, (num > 0f) ? ((end - start) / num) : Vector3.UnitX);
 			Vector2 corner = new Vector2(start.X, start.Z);
 			Vector2 corner2 = new Vector2(end.X, end.Z);
-			BodyRaycastResult bodyRaycastResult = default(BodyRaycastResult);
+			BodyRaycastResult bodyRaycastResult = default;
 			bodyRaycastResult.Ray = ray;
 			bodyRaycastResult.Distance = float.MaxValue;
 			BodyRaycastResult value = bodyRaycastResult;

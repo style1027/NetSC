@@ -137,7 +137,7 @@ namespace Game
 			float num2 = base.GlobalTransform.Right.Length();
 			float num3 = base.GlobalTransform.Up.Length();
 			Vector2 vector = new Vector2(base.ActualSize.X * num2, base.ActualSize.Y * num3);
-			Point2 point = default(Point2);
+			Point2 point = default;
 			point.X = (int)MathUtils.Round(vector.X * num);
 			point.Y = (int)MathUtils.Round(vector.Y * num);
 			Point2 point2 = point;

@@ -1076,7 +1076,7 @@ namespace Game
 
 		public float CalculatePushBack(BoundingBox box, int axis, DynamicArray<CollisionBox> collisionBoxes, out CollisionBox pushingCollisionBox)
 		{
-			pushingCollisionBox = default(CollisionBox);
+			pushingCollisionBox = default;
 			float num = 0f;
 			for (int i = 0; i < collisionBoxes.Count; i++)
 			{
@@ -1092,7 +1092,7 @@ namespace Game
 
 		public float CalculateSmoothRisePushBack(BoundingBox normalBox, BoundingBox smoothRiseBox, int axis, DynamicArray<CollisionBox> collisionBoxes, out CollisionBox pushingCollisionBox)
 		{
-			pushingCollisionBox = default(CollisionBox);
+			pushingCollisionBox = default;
 			float num = 0f;
 			for (int i = 0; i < collisionBoxes.Count; i++)
 			{

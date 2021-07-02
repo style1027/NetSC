@@ -108,7 +108,7 @@ namespace Game
 				m_point = point;
 				m_value = cellValue;
 				m_vertices.Clear();
-				CracksVertex item = default(CracksVertex);
+				CracksVertex item = default;
 				for (int i = 0; i < m_geometry.SubsetOpaque.Vertices.Count; i++)
 				{
 					TerrainVertex terrainVertex = m_geometry.SubsetOpaque.Vertices.Array[i];

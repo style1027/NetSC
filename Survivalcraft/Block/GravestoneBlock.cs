@@ -92,12 +92,12 @@ namespace Game
 			BlockPlacementData result;
 			if (MathUtils.Abs(Vector3.Dot(forward, Vector3.UnitZ)) > num)
 			{
-				result = default(BlockPlacementData);
+				result = default;
 				result.Value = Terrain.MakeBlockValue(189, 0, SetRotation(data, 0));
 				result.CellFace = raycastResult.CellFace;
 				return result;
 			}
-			result = default(BlockPlacementData);
+			result = default;
 			result.Value = Terrain.MakeBlockValue(189, 0, SetRotation(data, 1));
 			result.CellFace = raycastResult.CellFace;
 			return result;

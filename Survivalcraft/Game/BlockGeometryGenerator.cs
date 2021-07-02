@@ -1018,7 +1018,7 @@ namespace Game
 		public static Vector3 GetRandomWireOffset(Vector3 position, Vector3 normal)
 		{
 			int hashCode = Vector3.Round(2f * position).GetHashCode();
-			Vector3 result = default(Vector3);
+			Vector3 result = default;
 			result.X = ((normal.X == 0f) ? ((float)(double)(MathUtils.Hash((uint)hashCode) % 255u) / 255f - 0.5f) : 0f);
 			result.Y = ((normal.Y == 0f) ? ((float)(double)(MathUtils.Hash((uint)(hashCode + 1)) % 255u) / 255f - 0.5f) : 0f);
 			result.Z = ((normal.Z == 0f) ? ((float)(double)(MathUtils.Hash((uint)(hashCode + 2)) % 255u) / 255f - 0.5f) : 0f);

@@ -624,7 +624,7 @@ namespace Game
 		{
 			if (color.A > 0)
 			{
-				Vector3 vector = default(Vector3);
+				Vector3 vector = default;
 				vector.X = 0f - MathUtils.Sin(angle);
 				vector.Y = 0f - MathUtils.Cos(angle);
 				vector.Z = 0f;

@@ -97,12 +97,12 @@ namespace Game
 			{
 				int data = SetMountingFace(Terrain.ExtractData(value), raycastResult.CellFace.Face);
 				int value2 = Terrain.ReplaceData(value, data);
-				result = default(BlockPlacementData);
+				result = default;
 				result.Value = value2;
 				result.CellFace = raycastResult.CellFace;
 				return result;
 			}
-			result = default(BlockPlacementData);
+			result = default;
 			return result;
 		}
 

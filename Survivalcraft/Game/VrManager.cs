@@ -11,21 +11,21 @@ namespace Game
 
 		public static RenderTarget2D VrRenderTarget => null;
 
-		public static Matrix HmdMatrix => default(Matrix);
+		public static Matrix HmdMatrix => default;
 
-		public static Matrix HmdMatrixInverted => default(Matrix);
+		public static Matrix HmdMatrixInverted => default;
 
-		public static Vector3 HmdMatrixYpr => default(Vector3);
+		public static Vector3 HmdMatrixYpr => default;
 
-		public static Matrix HmdLastMatrix => default(Matrix);
+		public static Matrix HmdLastMatrix => default;
 
-		public static Matrix HmdLastMatrixInverted => default(Matrix);
+		public static Matrix HmdLastMatrixInverted => default;
 
-		public static Vector3 HmdLastMatrixYpr => default(Vector3);
+		public static Vector3 HmdLastMatrixYpr => default;
 
-		public static Vector2 HeadMove => default(Vector2);
+		public static Vector2 HeadMove => default;
 
-		public static Vector2 WalkingVelocity => default(Vector2);
+		public static Vector2 WalkingVelocity => default;
 
 		public static void Initialize()
 		{
@@ -49,12 +49,12 @@ namespace Game
 
 		public static Matrix GetEyeToHeadTransform(VrEye eye)
 		{
-			return default(Matrix);
+			return default;
 		}
 
 		public static Matrix GetProjectionMatrix(VrEye eye, float near, float far)
 		{
-			return default(Matrix);
+			return default;
 		}
 
 		public static bool IsControllerPresent(VrController controller)
@@ -64,12 +64,12 @@ namespace Game
 
 		public static Matrix GetControllerMatrix(VrController controller)
 		{
-			return default(Matrix);
+			return default;
 		}
 
 		public static Vector2 GetStickPosition(VrController controller, float deadZone = 0f)
 		{
-			return default(Vector2);
+			return default;
 		}
 
 		public static Vector2? GetTouchpadPosition(VrController controller, float deadZone = 0f)

@@ -150,7 +150,7 @@ namespace Game
 			{
 				return;
 			}
-			Vector3 v = default(Vector3);
+			Vector3 v = default;
 			v.X = -0.5f * (float)(design.Box.Left + design.Box.Right) / (float)design.Resolution;
 			v.Y = -0.5f * (float)(design.Box.Top + design.Box.Bottom) / (float)design.Resolution;
 			v.Z = -0.5f * (float)(design.Box.Near + design.Box.Far) / (float)design.Resolution;
@@ -336,7 +336,7 @@ namespace Game
 				}
 			}
 			int data = SetRotation(Terrain.ExtractData(value), rotation);
-			BlockPlacementData result = default(BlockPlacementData);
+			BlockPlacementData result = default;
 			result.CellFace = raycastResult.CellFace;
 			result.Value = Terrain.ReplaceData(value, data);
 			return result;

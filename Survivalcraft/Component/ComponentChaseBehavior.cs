@@ -429,7 +429,7 @@ namespace Game
 				hitPoint = bodyRaycastResult.Value.HitPoint();
 				return bodyRaycastResult.Value.ComponentBody;
 			}
-			hitPoint = default(Vector3);
+			hitPoint = default;
 			return null;
 		}
 	}

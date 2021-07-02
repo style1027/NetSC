@@ -286,7 +286,7 @@ namespace Game
 			float num22 = 1f / Math.Abs(z2 - z);
 			while (true)
 			{
-				BoundingBox boundingBox = default(BoundingBox);
+				BoundingBox boundingBox = default;
 				int collisionBoxIndex = 0;
 				float? num23 = null;
 				int cellValue = Terrain.GetCellValue(num2, num3, num4);
@@ -343,7 +343,7 @@ namespace Game
 						num26 = num27;
 						face = 0;
 					}
-					TerrainRaycastResult value = default(TerrainRaycastResult);
+					TerrainRaycastResult value = default;
 					value.Ray = ray;
 					value.Value = cellValue;
 					value.CellFace = new CellFace

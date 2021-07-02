@@ -59,7 +59,7 @@ namespace Game
 						int num8 = num5 + (num6 << 4) + (num7 << 4 << 4);
 						return array[num8];
 					}
-					return default(T);
+					return default;
 				}
 				return m_outside;
 			}

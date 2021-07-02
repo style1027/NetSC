@@ -97,7 +97,7 @@ namespace Game
 			playerInput.CameraLook = playerInput.Look;
 			if (!Window.IsActive || !m_componentPlayer.PlayerData.IsReadyForPlaying)
 			{
-				playerInput = default(PlayerInput);
+				playerInput = default;
 			}
 			else if (m_componentPlayer.ComponentHealth.Health <= 0f || m_componentPlayer.ComponentSleep.SleepFactor > 0f || !m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled)
 			{
@@ -138,7 +138,7 @@ namespace Game
 			
 			if (m_componentPlayer.PlayerData.IsMainPlayer)
 			{//本机玩家发送本机数据
-				m_playerInput = default(PlayerInput);
+				m_playerInput = default;
 				UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);

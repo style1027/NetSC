@@ -111,7 +111,7 @@ namespace Game
 			{
 				float num14 = m_random.Float(0f, (float)Math.PI * 2f);
 				int num15 = 12;
-				Vector3 v5 = default(Vector3);
+				Vector3 v5 = default;
 				for (int num16 = 0; num16 <= num15; num16++)
 				{
 					float x6 = (float)Math.PI * (float)num16 / (float)num15;
@@ -142,7 +142,7 @@ namespace Game
 			{
 				float num6 = m_random.Float(0f, (float)Math.PI * 2f);
 				int num7 = 3;
-				Vector3 v3 = default(Vector3);
+				Vector3 v3 = default;
 				for (int k = 0; k <= num7; k++)
 				{
 					float x3 = (float)Math.PI * (float)k / (float)num7;

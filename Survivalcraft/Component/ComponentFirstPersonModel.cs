@@ -101,7 +101,7 @@ namespace Game
 						if (componentCreatureModel != null)
 						{
 							float num3 = componentCreatureModel.MovementAnimationPhase * (float)Math.PI * 2f + 0.5f;
-							Vector3 position = default(Vector3);
+							Vector3 position = default;
 							position.Y = 0.02f * MathUtils.Sin(num3);
 							position.Z = 0.02f * MathUtils.Sin(num3);
 							identity *= Matrix.CreateRotationX(0.05f * MathUtils.Sin(num3 * 1f)) * Matrix.CreateTranslation(position);
@@ -110,7 +110,7 @@ namespace Game
 					else
 					{
 						float num4 = m_componentPlayer.ComponentCreatureModel.MovementAnimationPhase * (float)Math.PI * 2f;
-						Vector3 position2 = default(Vector3);
+						Vector3 position2 = default;
 						position2.X = 0.03f * MathUtils.Sin(num4 * 1f);
 						position2.Y = 0.02f * MathUtils.Sin(num4 * 2f);
 						position2.Z = 0.02f * MathUtils.Sin(num4 * 1f);
