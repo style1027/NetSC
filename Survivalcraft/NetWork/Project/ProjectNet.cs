@@ -380,7 +380,11 @@ namespace Game.NetWork
 						if (pd2 != null)
 						{
 							CommonLib.Net.SendPackageToAll(
-								CommonLib.Net.MakePackage(PackageFlag.AddPlayer, w => w.Put(CommonLib.SerializePlayerData(pd2))), true);
+								CommonLib.Net.MakePackage(PackageFlag.AddPlayer, w =>
+								{
+									w.Put(pd2.PlayerIndex);
+									w.Put(CommonLib.SerializePlayerData(pd2));
+								}), true);
 						}
 						else
 						{
@@ -391,33 +395,35 @@ namespace Game.NetWork
 				case PackageFlag.ChunkRequest:
                     {
 						var pos = p.Reader.GetPoint2();
+						//int index = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid).PlayerIndex;
+
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (chunk == null)
-						{
-							chunk = new TerrainChunk(subsystemTerrain.Terrain, pos.X, pos.Y);
-							System.Threading.ThreadPool.QueueUserWorkItem((state) => {
-								(TerrainChunk chunk1, Client client) = (ValueTuple<TerrainChunk, Client>) state;
-								while (chunk1.ThreadState < TerrainChunkState.InvalidLight)
+                        if (chunk == null)
+                        {
+                            chunk = subsystemTerrain.Terrain.AllocateChunk(pos.X, pos.Y);
+                            System.Threading.ThreadPool.QueueUserWorkItem((state) =>
+                            {
+                                (TerrainChunk chunk1, Client client) = (ValueTuple<TerrainChunk, Client>)state;
+                                while (chunk1.ThreadState < TerrainChunkState.InvalidLight)
                                 {
-									subsystemTerrain.TerrainUpdater.UpdateChunkSingleStepLogic(chunk1, subsystemSky.SkyLightValue);
-								}
-								AsyncDispatcher.Dispatch(() =>
-								{
-									//sentChunks[p.FromClient].Add(chunk1.Coords);
-									CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
-									{
-										w.PutPoint2(chunk1.Coords);
-										w.PutTerrainChunk(chunk1);
-									}, client);
-								});
+                                    subsystemTerrain.TerrainUpdater.UpdateChunkSingleStepLogic(chunk1, subsystemSky.SkyLightValue);
+                                }
+                                AsyncDispatcher.Dispatch(() =>
+                                {
+                                    //sentChunks[p.FromClient].Add(chunk1.Coords);
+                                    CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
+                                    {
+                                        w.PutPoint2(chunk1.Coords);
+                                        w.PutTerrainChunk(chunk1);
+                                    }, client);
+                                });
                             }, (chunk, p.FromClient));
-						}
-						else
+                        }
+                        else
                         {
 							AsyncDispatcher.Dispatch(() =>
 							{
 								//if (sentChunks[p.FromClient].Contains(pos)) return true;
-
 								if (chunk.State >= TerrainChunkState.InvalidLight)
 								{
 									//sentChunks[p.FromClient].Add(pos);
@@ -553,7 +559,9 @@ namespace Game.NetWork
 				// client side
 				case PackageFlag.AddPlayer:
 					{
+						var index = p.Reader.GetInt();
 						var pd = CommonLib.DeseralizePlayerData(p.Reader.GetString());
+						pd.PlayerIndex = index;
 						subsystemPlayers.AddPlayerData(pd, true);
 						CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.Put(pd.PlayerGUID));
 						break;

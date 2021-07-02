@@ -235,6 +235,7 @@ namespace Game
 				pd.Save(vd);
 				var pd2 = new PlayerData(Project);
 				pd2.Load(vd);
+				pd2.PlayerIndex = pd.PlayerIndex;
 				AddPlayerData(pd2, true);
 				if (m_offlinePlayerEntities.ContainsKey(playerGuid))
 				{

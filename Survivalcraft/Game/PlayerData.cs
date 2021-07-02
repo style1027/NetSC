@@ -362,6 +362,12 @@ namespace Game
 				HideSpawnDialog();
 			}, delegate
 			{
+				if (CommonLib.WorkType == WorkType.Server && !IsMainPlayer && ComponentPlayer != null)
+				{
+                    // 服务器加载区块
+                    m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, m_subsystemSky.VisibilityRange, 64f);
+                    //m_subsystemTerrain.TerrainUpdater.PrepareForDrawing(GameWidget.ActiveCamera);
+                }
 				if (ComponentPlayer == null)
 				{
 					m_stateMachine.TransitionTo("PrepareSpawn");
@@ -373,11 +379,6 @@ namespace Game
 				else if (ComponentPlayer.ComponentHealth.Health <= 0f)
 				{
 					m_playerDeathTime = Time.RealTime;
-				}
-				if (CommonLib.WorkType == WorkType.Server && !IsMainPlayer && ComponentPlayer != null)
-                {
-					// 服务器加载区块
-					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, m_subsystemSky.VisibilityRange, 64f);
 				}
 			}, null);
 			m_stateMachine.AddState("PlayerDead", delegate

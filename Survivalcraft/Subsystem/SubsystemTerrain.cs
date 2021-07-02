@@ -559,7 +559,8 @@ namespace Game
 					TerrainRenderer.DrawTransparent(camera);
 				}
 			}
-			if (CommonLib.WorkType != WorkType.Local) {
+			if (CommonLib.WorkType != WorkType.Local)
+			{
 				PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(t => t.IsMainPlayer == true).FirstOrDefault();
 				Color color = Color.Red;
 				FlatBatch3D flatBatch3D = primitivesRenderer.FlatBatch();
