@@ -202,7 +202,7 @@ namespace Game
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
 			if (flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f))
 			{
-				if (m_digProgress >= 1f)
+				if (CommonLib.WorkType == WorkType.Client && m_digProgress >= (num3 - 0.1f) / num3 || m_digProgress >= 1f)
 				{
 					if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(raycastResult.CellFace.Point), ComponentPlayer.PlayerData.PlayerGUID)) return false;
 

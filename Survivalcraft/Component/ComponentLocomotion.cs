@@ -321,15 +321,17 @@ namespace Game
 				netLookAngles.Update(dt);
 			}
 
-#if !NOGUI
 			if (CommonLib.WorkType == WorkType.Server)
 			{
 				if (player != null && !player.PlayerData.IsMainPlayer)
 				{
+#if !NOGUI
 					netLookAngles.Update(dt);
+#else
+					netLookAngles.SetToTarget();
+#endif
 				}
 			}
-#endif
 
 			SlipSpeed = null;
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)

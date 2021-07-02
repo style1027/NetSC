@@ -294,12 +294,44 @@ namespace Game.NetWork
             }
         }
 
-		public static void SendPlayerInput(ComponentPlayer cp)
+        public static void SendPlayerInput(ComponentPlayer cp)
         {
+			//CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w =>
+			//{
+			//    int flags = 0;
+			//    flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
+			//    flags |= cp.ComponentMiner.PokingPhase > 0 ? (1 << 1) : 0;
+			//    flags |= cp.ComponentBody.IsSneaking ? (1 << 2) : 0;
+			//    flags |= cp.ComponentInput.PlayerInput.Jump ? (1 << 3) : 0;
+			//    flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
+			//    w.Put((byte)flags);
+			//    w.PutVector3(cp.ComponentInput.PlayerInput.Move);
+			//    w.PutQuaternion(cp.ComponentBody.Rotation);
+			//    w.PutVector2(cp.ComponentLocomotion.LookAngles);
+			//}));
 			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w => WritePlayer(w, cp)));
-		}
+        }
 
-		public static void WritePlayer(NetDataWriter w, ComponentPlayer cp)
+        //public static void RecievePlayerInput(Package p, ComponentPlayer cp)
+        //      {
+        //	var r = p.Reader;
+        //	var flags = r.GetByte();
+        //	var input = new PlayerInput();
+        //	cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 1) != 0;
+        //	if ((flags & (1 << 1)) != 0)
+        //	{
+        //		cp.ComponentMiner.Poke(false);
+        //	}
+        //	cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
+        //	input.Jump = (flags & (1 << 3)) != 0;
+        //	cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
+        //	input.Move = r.GetVector3();
+        //	cp.ComponentBody.netRotation.SetValue(r.GetQuaternion());
+        //	cp.ComponentLocomotion.netLookAngles.SetValue(r.GetVector2());
+        //	cp.netInput = input;
+        //}
+
+        public static void WritePlayer(NetDataWriter w, ComponentPlayer cp)
         {
 			int flags = 0;
 			flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
@@ -547,6 +579,27 @@ namespace Game.NetWork
 				case PackageFlag.ChangeEditableRequest:
                     {
 						CommonLib.RecieveEditItemRequest(p, p.Guid, this);
+						break;
+                    }
+				case PackageFlag.ClientInjure:
+                    {
+						PlayerAction(p.Guid, pl =>
+						{
+							float amount = p.Reader.GetFloat();
+							pl.ComponentHealth.NetInjure(amount, null, null);
+							foreach (var peer in CommonLib.Net.Peers)
+                            {
+								if (peer.ID == p.FromClientID || peer.state != Client.State.Playing) continue;
+
+								CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
+								{
+									w.Put(p.FromClientID);
+									w.Put((byte)255);
+									w.Put(amount);
+									w.Put(string.Empty);
+								});
+							}
+						});
 						break;
                     }
 			}

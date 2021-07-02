@@ -288,7 +288,7 @@ namespace Game
 			}
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
 			{
-				if (CommonLib.WorkType != WorkType.Client) Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
+				if (CommonLib.WorkType == WorkType.Client) Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
 				float num2 = 1.1f + 0.1f * (float)MathUtils.Sin(12.0 * m_subsystemTime.GameTime);
 				m_redScreenFactor = MathUtils.Max(m_redScreenFactor, num2 * 1.5f * m_componentCreature.ComponentBody.ImmersionFactor);
 			}
@@ -300,7 +300,24 @@ namespace Game
 				{
 					num4 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if (CommonLib.WorkType != WorkType.Client) Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 2));
+				if (CommonLib.WorkType != WorkType.Client)
+                {
+					if (m_componentPlayer == null || m_componentPlayer.PlayerData.IsMainPlayer)
+					{
+						Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 2));
+					}
+				}
+				else
+                {
+					if (m_componentPlayer != null && m_componentPlayer.PlayerData.IsMainPlayer)
+					{
+						if (!IsInvulnerable)
+                        {
+							NetInjure(num4, null, LanguageControl.Get(fName, 2));
+							CommonLib.Net.SendPackage(PackageFlag.ClientInjure, w => w.Put(num4));
+						}
+					}
+                }
 			}
 			m_wasStanding = (m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null);
 			if ((position.Y < 0f || position.Y > 296f) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))

@@ -397,8 +397,11 @@ namespace Game
 				if (player != null && !player.PlayerData.IsMainPlayer)
 				{
 #if !NOGUI
-					netPosition.Update(dt);
-					netRotation.Update(dt);
+                    netPosition.Update(dt);
+                    netRotation.Update(dt);
+#else
+					netPosition.SetToTarget();
+					netRotation.SetToTarget();
 #endif
 					var client = CommonLib.Net.GetClientByGUID(player.Guid);
 					if (m_totalImpulse != Vector3.Zero && client != null)
