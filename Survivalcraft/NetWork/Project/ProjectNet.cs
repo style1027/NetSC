@@ -458,7 +458,7 @@ namespace Game.NetWork
                                 }
                                 AsyncDispatcher.Dispatch(() =>
                                 {
-                                    //sentChunks[p.FromClient].Add(chunk1.Coords);
+									//sentChunks[p.FromClient].Add(chunk1.Coords);
                                     CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
                                     {
                                         w.PutPoint2(chunk1.Coords);
@@ -661,8 +661,12 @@ namespace Game.NetWork
 						{
 							p.Reader.GetTerrainChunk(chunk);
 							chunk.IsLoaded = true;
-							chunk.ModificationCounter = 0;
+							chunk.ModificationCounter = 1;
 						}
+						else
+                        {
+							subsystemTerrain.TerrainUpdater.m_requestedChunks.Remove(pos);
+                        }
 						break;
 					}
 				case PackageFlag.AddPickable:

@@ -205,7 +205,7 @@ namespace Game
 
 		public AutoResetEvent UpdateEvent => m_updateEvent;
 
-		private HashSet<Point2> requestedChunks = new HashSet<Point2>();
+		public HashSet<Point2> m_requestedChunks = new HashSet<Point2>();
 
 		public TerrainUpdater(SubsystemTerrain subsystemTerrain)
 		{
@@ -705,9 +705,9 @@ namespace Game
 
 		private void RequestChunk(Point2 coords)
         {
-			if (!requestedChunks.Contains(coords))
+			if (!m_requestedChunks.Contains(coords))
             {
-				requestedChunks.Add(coords);
+				m_requestedChunks.Add(coords);
 				CommonLib.Net.SendPackage(
 					CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(coords)));
 			}
@@ -729,7 +729,7 @@ namespace Game
 							m_statistics.LoadingCount++;
 							m_statistics.LoadingTime += realTime2 - realTime1;
 						}
-						else if (!requestedChunks.Contains(chunk.Coords))
+						else if (!m_requestedChunks.Contains(chunk.Coords))
 						{
 							chunk.StartTime = CommonLib.GetMicroSeconds();
 							RequestChunk(chunk.Coords);
@@ -739,7 +739,7 @@ namespace Game
 #if CHUNK_TIMER
 							Log.Information($"Serialize chunk time: {CommonLib.GetMicroSeconds() - chunk.StartTime} ms");
 #endif
-							requestedChunks.Remove(chunk.Coords);
+							m_requestedChunks.Remove(chunk.Coords);
 							for (int i = 0; i < 16; i++)
 							{
 								for (int j = 0; j < 16; j++)
