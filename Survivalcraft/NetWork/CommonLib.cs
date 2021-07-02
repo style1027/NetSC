@@ -29,24 +29,23 @@ namespace Game.NetWork
 
         public static Texture2D BlockTexture;
 
-        public static WorkType WorkType
+        public static WorkType WorkType { get; internal set; }
+
+        public static void UpdateWorkType()
         {
-            get
-            {
-                if (Net.IsServer) return WorkType.Server;
-                if (Net.CurrentStage == NetNode.Stage.Connected) return WorkType.Client;
-                return WorkType.Local;
-            }
+            WorkType = GetCurrentWorkType();
         }
 
-        public static int MType
+        public static bool IsWorkTypeValid()
         {
-            get
-            {
-                if (Net.IsServer) return 1;
-                if (Net.CurrentStage == NetNode.Stage.Connected) return 2;
-                return 0;
-            }
+            return WorkType == GetCurrentWorkType();
+        }
+
+        public static WorkType GetCurrentWorkType()
+        {
+            if (Net.IsServer) return WorkType.Server;
+            if (Net.CurrentStage == NetNode.Stage.Connected) return WorkType.Client;
+            return WorkType.Local;
         }
 
         public static ComponentPlayer MainPlayer

@@ -292,13 +292,16 @@ namespace Game
 															pickable.ToRemove = true;
 															pickable.PlayPickupSound = true;
 															m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
-															SoundContentHelper.SendPickupItemSound(pickable.Position);
 														}
 													}
 												}
 												else
 												{
-													pickable.ToRemove = true;
+													if (!flag)
+													{
+														pickable.ToRemove = true;
+														m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
+													}
 													// TODO: pickable remove
 													//CommonLib.SendOpratePackage(CommonLib.SerializeRequestPickableRemove(pickable), CommonLib.PackageFlag.RequestPickableRemove);
 												}
@@ -326,10 +329,8 @@ namespace Game
 							}
 							else
 							{
-								FluidBlock surfaceBlock;
-								float? surfaceHeight;
-								Vector2? vector2 = m_subsystemFluidBlockBehavior.CalculateFlowSpeed(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y + 0.1f), Terrain.ToCell(pickable.Position.Z), out surfaceBlock, out surfaceHeight);
-								if (!pickable.StuckMatrix.HasValue)
+                                Vector2? vector2 = m_subsystemFluidBlockBehavior.CalculateFlowSpeed(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y + 0.1f), Terrain.ToCell(pickable.Position.Z), out FluidBlock surfaceBlock, out float? surfaceHeight);
+                                if (!pickable.StuckMatrix.HasValue)
 								{
 									TerrainRaycastResult? terrainRaycastResult = m_subsystemTerrain.Raycast(position, vector, useInteractionBoxes: false, skipAirBlocks: true, (int value, float distance) => BlocksManager.Blocks[Terrain.ExtractContents(value)].IsCollidable);
 									if (terrainRaycastResult.HasValue)

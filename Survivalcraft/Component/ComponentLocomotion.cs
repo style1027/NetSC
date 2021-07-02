@@ -315,21 +315,23 @@ namespace Game
 		public virtual void Update(float dt)
 		{
 			var player = Entity.FindComponent<ComponentPlayer>();
-			bool flag = CommonLib.MType == CommonLib.MType_Client && (player == null || !player.PlayerData.IsMainPlayer);
+			bool flag = CommonLib.WorkType == WorkType.Client && (player == null || !player.PlayerData.IsMainPlayer);
 			if (flag)
 			{
 				netLookAngles.Update(dt);
 			}
 
-#if !NOGUI
 			if (CommonLib.WorkType == WorkType.Server)
 			{
 				if (player != null && !player.PlayerData.IsMainPlayer)
 				{
+#if !NOGUI
 					netLookAngles.Update(dt);
+#else
+					netLookAngles.SetToTarget();
+#endif
 				}
 			}
-#endif
 
 			SlipSpeed = null;
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)

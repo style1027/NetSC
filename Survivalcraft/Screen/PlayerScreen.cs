@@ -128,7 +128,7 @@ namespace Game
 				m_playButton.IsVisible = false;
 				m_addAnotherButton.IsVisible = false;
 			}
-			m_addAnotherButton.IsVisible &= CommonLib.MType == CommonLib.MType_Local;
+			m_addAnotherButton.IsVisible &= CommonLib.WorkType == CommonLib.MType_Local;
 		}
 
 		public override void Leave()
@@ -144,7 +144,7 @@ namespace Game
 				if (m_playerData.SubsystemPlayers.FindPlayerData(p => p.IsMainPlayer) != null)
                 {
 					DialogsManager.HideAllDialogs();
-					ScreensManager.SwitchScreen("Game", CommonLib.MType_Client);
+					ScreensManager.SwitchScreen("Game", WorkType.Client);
 				}
 				return;
             }
@@ -218,7 +218,7 @@ namespace Game
 			}
 			if (m_addButton.IsClicked && VerifyName())
 			{
-				if (CommonLib.MType > 0)
+				if (CommonLib.WorkType > 0)
 				{
 					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) =>
 					{
@@ -264,7 +264,7 @@ namespace Game
 			{
 				if (m_mode == Mode.Initial)
                 {
-					if (CommonLib.MType == CommonLib.MType_Client)
+					if (CommonLib.WorkType == WorkType.Client)
                     {
 						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.CreatePlayer, w => w.Put(CommonLib.SerializePlayerData(m_playerData))));
 						DialogsManager.ShowDialog(this, m_fetchingPlayerDialog);

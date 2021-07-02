@@ -31,6 +31,7 @@ namespace Game.NetWork
         InventoryMoveItemRequest,
         ClientState,
         EatRequest,
+        ClientInjure,
 
         // server
         AddClient,

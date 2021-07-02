@@ -231,7 +231,7 @@ namespace Game
                 {
 					m_stateMachine.TransitionTo("MakePlayerOffline");
 				}
-				else if (ComponentPlayer != null || CommonLib.MType == CommonLib.MType_Client)
+				else if (ComponentPlayer != null || CommonLib.WorkType == WorkType.Client)
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 					m_stateMachine.TransitionTo("WaitForTerrain");
@@ -261,7 +261,7 @@ namespace Game
 						else
 						{
 							SpawnPosition = m_subsystemTerrain.TerrainContentsGenerator.FindCoarseSpawnPosition();
-							m_spawnMode = CommonLib.MType == CommonLib.MType_Server ? SpawnMode.InitialNoIntro : SpawnMode.InitialIntro;
+							m_spawnMode = CommonLib.WorkType == WorkType.Server ? SpawnMode.InitialNoIntro : SpawnMode.InitialIntro;
 						}
 						SubsystemPlayers.GlobalSpawnPosition = SpawnPosition;
 					}
@@ -329,7 +329,7 @@ namespace Game
                     {
                         if (ComponentPlayer == null || string.IsNullOrEmpty(ComponentPlayer.Guid))
                         {
-                            if (CommonLib.MType < 2)
+                            if (CommonLib.WorkType != WorkType.Client)
                             {
                                 SpawnPlayer(SpawnPosition, m_spawnMode);
                             }
@@ -362,6 +362,12 @@ namespace Game
 				HideSpawnDialog();
 			}, delegate
 			{
+				if (CommonLib.WorkType == WorkType.Server && !IsMainPlayer && ComponentPlayer != null)
+				{
+                    // 服务器加载区块
+                    m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, m_subsystemSky.VisibilityRange, 64f);
+                    //m_subsystemTerrain.TerrainUpdater.PrepareForDrawing(GameWidget.ActiveCamera);
+                }
 				if (ComponentPlayer == null)
 				{
 					m_stateMachine.TransitionTo("PrepareSpawn");
@@ -373,11 +379,6 @@ namespace Game
 				else if (ComponentPlayer.ComponentHealth.Health <= 0f)
 				{
 					m_playerDeathTime = Time.RealTime;
-				}
-				if (CommonLib.MType == CommonLib.MType_Server && !IsMainPlayer && ComponentPlayer != null)
-                {
-					// 服务器加载区块
-					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, m_subsystemSky.VisibilityRange, 64f);
 				}
 			}, null);
 			m_stateMachine.AddState("PlayerDead", delegate

@@ -179,7 +179,7 @@ namespace Game
                 }
                 return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
             }
-            if (CommonLib.MType == CommonLib.MType_Local && PlayerData == PlayerData.SubsystemPlayers.PlayersData[0])
+            if (CommonLib.WorkType == CommonLib.MType_Local && PlayerData == PlayerData.SubsystemPlayers.PlayersData[0])
             {
                 WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
                 foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)

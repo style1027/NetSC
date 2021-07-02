@@ -196,13 +196,9 @@ namespace Game.NetWork
             {
                 var cs = CommonLib.StreamCompress(ms);
                 var bw = new BinaryWriter(cs);
-                for (int i = 0; i < 65535; i++)
+                for (int i = 0; i < 65536; i++)
                 {
-                    bw.Write(chunk.Cells[i]);
-                }
-                for (int i = 0; i < 256; i++)
-                {
-                    bw.Write(chunk.Shafts[i]);
+                    bw.Write(chunk.GetCellValueFast(i));
                 }
                 cs.Close();
                 w.Put(ms.GetBuffer(), 0, (int)ms.Position);
@@ -214,15 +210,11 @@ namespace Game.NetWork
             using (var ms = new MemoryStream(r.RawData))
             {
                 ms.SetLength(r.RawDataSize);
-                ms.Position = r.Position;
+                ms.Position = r.UserDataOffset + r.Position;
                 var br = new BinaryReader(CommonLib.StreamDecompress(ms));
-                for (int i = 0; i < 65535; i++)
+                for (int i = 0; i < 65536; i++)
                 {
                     terrainChunk.SetCellValueFast(i, br.ReadInt32());
-                }
-                for (int i = 0; i < 256; i++)
-                {
-                    terrainChunk.Shafts[i] = br.ReadInt32();
                 }
             }
         }

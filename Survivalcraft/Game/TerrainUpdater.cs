@@ -205,7 +205,7 @@ namespace Game
 
 		public AutoResetEvent UpdateEvent => m_updateEvent;
 
-		private HashSet<Point2> requestedChunks = new HashSet<Point2>();
+		public HashSet<Point2> m_requestedChunks = new HashSet<Point2>();
 
 		public TerrainUpdater(SubsystemTerrain subsystemTerrain)
 		{
@@ -407,8 +407,7 @@ namespace Game
 						SendReceiveChunkStates();
 						SendReceiveChunkStatesThread();
 						foreach (TerrainChunk item in list)
-						{					
-							
+						{
 							if (item.ThreadState < TerrainChunkState.Valid)
 							{
 								UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
@@ -617,9 +616,8 @@ namespace Game
                 }
             }
 
-			TerrainChunkState desiredState;
-			TerrainChunk terrainChunk = FindBestChunkToUpdate(out desiredState);
-			if (terrainChunk != null)
+            TerrainChunk terrainChunk = FindBestChunkToUpdate(out TerrainChunkState desiredState);
+            if (terrainChunk != null)
 			{
 				double realTime = Time.RealTime;
 				do
@@ -679,8 +677,7 @@ namespace Game
 
 		public List<TerrainChunk> DetermineSynchronousUpdateChunks(Vector3 viewPosition, Vector3 viewDirection)
 		{
-            if (CommonLib.MType == CommonLib.MType_Client) return new List<TerrainChunk>();
-
+            //if (CommonLib.MType == WorkType.Client) return new List<TerrainChunk>();
             Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
 			Vector3 v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
 			Vector3[] obj = new Vector3[6]
@@ -708,9 +705,9 @@ namespace Game
 
 		private void RequestChunk(Point2 coords)
         {
-			if (!requestedChunks.Contains(coords))
+			if (!m_requestedChunks.Contains(coords))
             {
-				requestedChunks.Add(coords);
+				m_requestedChunks.Add(coords);
 				CommonLib.Net.SendPackage(
 					CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(coords)));
 			}
@@ -732,22 +729,27 @@ namespace Game
 							m_statistics.LoadingCount++;
 							m_statistics.LoadingTime += realTime2 - realTime1;
 						}
-						else
+						else if (!m_requestedChunks.Contains(chunk.Coords))
 						{
-							chunk.ThreadState = TerrainChunkState.InvalidContents1;
 							chunk.StartTime = CommonLib.GetMicroSeconds();
 							RequestChunk(chunk.Coords);
 						}
-						break;
-					}
-				case TerrainChunkState.InvalidContents1:
-                    {
-						if (chunk.IsLoaded)
-                        {
+						else if (chunk.IsLoaded)
+						{
 #if CHUNK_TIMER
 							Log.Information($"Serialize chunk time: {CommonLib.GetMicroSeconds() - chunk.StartTime} ms");
 #endif
-							requestedChunks.Remove(chunk.Coords);
+							m_requestedChunks.Remove(chunk.Coords);
+							for (int i = 0; i < 16; i++)
+							{
+								for (int j = 0; j < 16; j++)
+								{
+									int num = i + chunk.Origin.X;
+									int num2 = j + chunk.Origin.Y;
+									chunk.SetTemperatureFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateTemperature(num, num2));
+									chunk.SetHumidityFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateHumidity(num, num2));
+								}
+							}
 							chunk.ThreadState = TerrainChunkState.InvalidLight;
 							chunk.WasUpgraded = true;
 						}

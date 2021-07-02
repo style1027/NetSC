@@ -144,7 +144,7 @@ namespace Game
 				UpdateInputFromVrControllers(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);
 			}
-			else if (CommonLib.MType == 0)
+			else if (CommonLib.WorkType == 0)
 			{
 				UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
 				UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);

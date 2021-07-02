@@ -43,7 +43,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "109udp5";
+		public const string Server_Version = "109udp6";
 
 		//public static Dictionary<Client, HashSet<Point2>> sentChunks = new Dictionary<Client, HashSet<Point2>>();
 
@@ -109,7 +109,7 @@ namespace Game.NetWork
 				subsystemProjectiles = FindSubsystem<SubsystemProjectiles>();
 				inventories = FindSubsystem<SubsystemInventories>();
 
-				if (CommonLib.MType == CommonLib.MType_Client)
+				if (CommonLib.WorkType == WorkType.Client)
 				{
 					EntityAdded += (obj, arg) =>
 					{
@@ -124,7 +124,7 @@ namespace Game.NetWork
 					};
 				}
 
-				if (CommonLib.MType == CommonLib.MType_Server)
+				if (CommonLib.WorkType == WorkType.Server)
                 {
 					EntityAdded += (obj, arg) =>
 					{
@@ -173,7 +173,6 @@ namespace Game.NetWork
 							case Client.State.NotConnected:
                                 {
 									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
-									ComponentPlayer mainPlayer = subsystemPlayers.ComponentPlayers.Where(pa => pa.PlayerData.IsMainPlayer).FirstOrDefault();
 									if (playerData != null && !playerData.IsMainPlayer)
 									{
 										subsystemPlayers.MakePlayerOffline(playerData);
@@ -194,9 +193,26 @@ namespace Game.NetWork
                         }
 					};
 				}
-				else if (CommonLib.MType == CommonLib.MType_Client)
+				else if (CommonLib.WorkType == WorkType.Client)
 				{
 					CommonLib.Net.OnRecieve += OnClientRecievePackage;
+					CommonLib.Net.OnClientStateChanged += (c) =>
+					{
+						switch (c.state)
+						{
+							case Client.State.NotConnected:
+								{
+									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
+									if (playerData != null && !playerData.IsMainPlayer)
+									{
+										subsystemPlayers.MakePlayerOffline(playerData);
+									}
+
+									//sentChunks.Remove(c);
+									break;
+								}
+						}
+					};
 				}
 
 				Load(dictionary, projectData);
@@ -214,7 +230,7 @@ namespace Game.NetWork
 				}
 				finally
 				{
-					if (CommonLib.MType == 1) CommonLib.Net.Stop();
+					if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.Stop();
 				}
 
 				throw;
@@ -294,12 +310,44 @@ namespace Game.NetWork
             }
         }
 
-		public static void SendPlayerInput(ComponentPlayer cp)
+        public static void SendPlayerInput(ComponentPlayer cp)
         {
+			//CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w =>
+			//{
+			//    int flags = 0;
+			//    flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
+			//    flags |= cp.ComponentMiner.PokingPhase > 0 ? (1 << 1) : 0;
+			//    flags |= cp.ComponentBody.IsSneaking ? (1 << 2) : 0;
+			//    flags |= cp.ComponentInput.PlayerInput.Jump ? (1 << 3) : 0;
+			//    flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
+			//    w.Put((byte)flags);
+			//    w.PutVector3(cp.ComponentInput.PlayerInput.Move);
+			//    w.PutQuaternion(cp.ComponentBody.Rotation);
+			//    w.PutVector2(cp.ComponentLocomotion.LookAngles);
+			//}));
 			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w => WritePlayer(w, cp)));
-		}
+        }
 
-		public static void WritePlayer(NetDataWriter w, ComponentPlayer cp)
+        //public static void RecievePlayerInput(Package p, ComponentPlayer cp)
+        //      {
+        //	var r = p.Reader;
+        //	var flags = r.GetByte();
+        //	var input = new PlayerInput();
+        //	cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 1) != 0;
+        //	if ((flags & (1 << 1)) != 0)
+        //	{
+        //		cp.ComponentMiner.Poke(false);
+        //	}
+        //	cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
+        //	input.Jump = (flags & (1 << 3)) != 0;
+        //	cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
+        //	input.Move = r.GetVector3();
+        //	cp.ComponentBody.netRotation.SetValue(r.GetQuaternion());
+        //	cp.ComponentLocomotion.netLookAngles.SetValue(r.GetVector2());
+        //	cp.netInput = input;
+        //}
+
+        public static void WritePlayer(NetDataWriter w, ComponentPlayer cp)
         {
 			int flags = 0;
 			flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
@@ -380,7 +428,11 @@ namespace Game.NetWork
 						if (pd2 != null)
 						{
 							CommonLib.Net.SendPackageToAll(
-								CommonLib.Net.MakePackage(PackageFlag.AddPlayer, w => w.Put(CommonLib.SerializePlayerData(pd2))), true);
+								CommonLib.Net.MakePackage(PackageFlag.AddPlayer, w =>
+								{
+									w.Put(pd2.PlayerIndex);
+									w.Put(CommonLib.SerializePlayerData(pd2));
+								}), true);
 						}
 						else
 						{
@@ -391,33 +443,35 @@ namespace Game.NetWork
 				case PackageFlag.ChunkRequest:
                     {
 						var pos = p.Reader.GetPoint2();
+						//int index = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid).PlayerIndex;
+
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (chunk == null)
-						{
-							chunk = new TerrainChunk(subsystemTerrain.Terrain, pos.X, pos.Y);
-							System.Threading.ThreadPool.QueueUserWorkItem((state) => {
-								(TerrainChunk chunk1, Client client) = (ValueTuple<TerrainChunk, Client>) state;
-								while (chunk1.ThreadState < TerrainChunkState.InvalidLight)
+                        if (chunk == null)
+                        {
+                            chunk = subsystemTerrain.Terrain.AllocateChunk(pos.X, pos.Y);
+                            System.Threading.ThreadPool.QueueUserWorkItem((state) =>
+                            {
+                                (TerrainChunk chunk1, Client client) = (ValueTuple<TerrainChunk, Client>)state;
+                                while (chunk1.ThreadState < TerrainChunkState.InvalidLight)
                                 {
-									subsystemTerrain.TerrainUpdater.UpdateChunkSingleStepLogic(chunk1, subsystemSky.SkyLightValue);
-								}
-								AsyncDispatcher.Dispatch(() =>
-								{
+                                    subsystemTerrain.TerrainUpdater.UpdateChunkSingleStepLogic(chunk1, subsystemSky.SkyLightValue);
+                                }
+                                AsyncDispatcher.Dispatch(() =>
+                                {
 									//sentChunks[p.FromClient].Add(chunk1.Coords);
-									CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
-									{
-										w.PutPoint2(chunk1.Coords);
-										w.PutTerrainChunk(chunk1);
-									}, client);
-								});
+                                    CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
+                                    {
+                                        w.PutPoint2(chunk1.Coords);
+                                        w.PutTerrainChunk(chunk1);
+                                    }, client);
+                                });
                             }, (chunk, p.FromClient));
-						}
-						else
+                        }
+                        else
                         {
 							AsyncDispatcher.Dispatch(() =>
 							{
 								//if (sentChunks[p.FromClient].Contains(pos)) return true;
-
 								if (chunk.State >= TerrainChunkState.InvalidLight)
 								{
 									//sentChunks[p.FromClient].Add(pos);
@@ -543,6 +597,27 @@ namespace Game.NetWork
 						CommonLib.RecieveEditItemRequest(p, p.Guid, this);
 						break;
                     }
+				case PackageFlag.ClientInjure:
+                    {
+						PlayerAction(p.Guid, pl =>
+						{
+							float amount = p.Reader.GetFloat();
+							pl.ComponentHealth.NetInjure(amount, null, "Crushed");
+							foreach (var peer in CommonLib.Net.Peers)
+                            {
+								if (peer.ID == p.FromClientID || peer.state != Client.State.Playing) continue;
+
+								CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
+								{
+									w.Put(p.FromClientID);
+									w.Put((byte)255);
+									w.Put(amount);
+									w.Put("Crushed");
+								});
+							}
+						});
+						break;
+                    }
 			}
         }
 
@@ -553,7 +628,9 @@ namespace Game.NetWork
 				// client side
 				case PackageFlag.AddPlayer:
 					{
+						var index = p.Reader.GetInt();
 						var pd = CommonLib.DeseralizePlayerData(p.Reader.GetString());
+						pd.PlayerIndex = index;
 						subsystemPlayers.AddPlayerData(pd, true);
 						CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.Put(pd.PlayerGUID));
 						break;
@@ -584,8 +661,12 @@ namespace Game.NetWork
 						{
 							p.Reader.GetTerrainChunk(chunk);
 							chunk.IsLoaded = true;
-							chunk.ModificationCounter = 0;
+							chunk.ModificationCounter = 1;
 						}
+						else
+                        {
+							subsystemTerrain.TerrainUpdater.m_requestedChunks.Remove(pos);
+                        }
 						break;
 					}
 				case PackageFlag.AddPickable:
@@ -1414,7 +1495,7 @@ namespace Game.NetWork
 			{
 				if (entitiesDatum.ValuesDictionary.Keys.Contains("Player"))
 				{
-                    if (CommonLib.MType == 1)
+                    if (CommonLib.WorkType == WorkType.Server)
                     {
                         ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
                         //去掉没有Guid的玩家
@@ -1423,7 +1504,7 @@ namespace Game.NetWork
                             continue;
                         }
                     }
-                    if (CommonLib.MType == 2)
+                    else if (CommonLib.WorkType == WorkType.Client)
                     {
 						//去掉所有玩家
 						continue;

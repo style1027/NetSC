@@ -72,7 +72,7 @@ namespace Game
 
 		public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
 		{
-			if (m_project != null && CommonLib.MType != CommonLib.MType_Client)
+			if (m_project != null && CommonLib.WorkType != WorkType.Client)
 			{
 				double realTime = Time.RealTime;
 				ProjectData projectData = m_project.Save();

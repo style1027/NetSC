@@ -277,9 +277,12 @@ namespace Game
 			inv.Generation++;
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlotRequest,
-					w => inv.WriteSlotState(w, index));
-				CommonLib.Net.SendPackage(package);
+				if (Terrain.ExtractContents(inv.GetSlotValue(index)) == CrossbowBlock.Index)
+				{
+					var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlotRequest,
+						w => inv.WriteSlotState(w, index));
+					CommonLib.Net.SendPackage(package);
+				}
 				inv.Generation--;
 			}
 			else
@@ -297,12 +300,12 @@ namespace Game
 			if (GameManager.Project.FindSubsystem<SubsystemInventories>().FindInventoryById(id, out IInventory inv))
             {
 				if (inv is ComponentFurnitureInventory) return;
-				int slotIndex = r.GetShort();
+				int slotIndex = r.GetUShort();
 				if (p.FromClient.ID == CommonLib.Net.Server.ID)
                 {
 					inv.NetChangeSlot(slotIndex, r, true);
                 }
-				else if (CommonLib.MType == CommonLib.MType_Server && p.Flag == PackageFlag.ChangeInventorySlotRequest)
+				else if (CommonLib.WorkType == WorkType.Server && p.Flag == PackageFlag.ChangeInventorySlotRequest)
                 {
 					var flag = inv.NetChangeSlot(slotIndex, r, false);
 					var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot, w => inv.WriteSlotState(w, slotIndex));
@@ -324,7 +327,7 @@ namespace Game
 
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{
-			//if (CommonLib.MType == CommonLib.MType_Server) {
+			//if (CommonLib.MType == WorkType.Server) {
 			//	Package package = CommonLib.Net.MakePackage(PackageFlag.AddSlotItemsReply, w =>
 			//	{
 			//		w.Put(Id);

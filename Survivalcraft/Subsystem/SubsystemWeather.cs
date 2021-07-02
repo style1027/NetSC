@@ -174,9 +174,8 @@ namespace Game
 			SnowColor = new Color(b2, b2, b2);
 			Vector2 vector = new Vector2(camera.ViewPosition.X, camera.ViewPosition.Z);
 			Point2 point = Terrain.ToCell(vector);
-			Vector2? value = null;
-			m_lastShaftsUpdatePositions.TryGetValue(camera.GameWidget, out value);
-			if (value.HasValue && !(Vector2.DistanceSquared(value.Value, vector) > 1f))
+            m_lastShaftsUpdatePositions.TryGetValue(camera.GameWidget, out Vector2? value);
+            if (value.HasValue && !(Vector2.DistanceSquared(value.Value, vector) > 1f))
 			{
 				return;
 			}

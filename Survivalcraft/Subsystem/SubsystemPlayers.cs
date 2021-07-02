@@ -85,7 +85,7 @@ namespace Game
 				playerData.m_stateMachine.TransitionTo("FirstUpdate");
             }
 
-			if (CommonLib.MType == CommonLib.MType_Server)
+			if (CommonLib.WorkType == WorkType.Server)
             {
 				var mainPlayer = FindPlayerData(p => p.IsMainPlayer);
 				if (mainPlayer != null)
@@ -235,8 +235,9 @@ namespace Game
 				pd.Save(vd);
 				var pd2 = new PlayerData(Project);
 				pd2.Load(vd);
+				pd2.PlayerIndex = pd.PlayerIndex;
 				AddPlayerData(pd2, true);
-				if (m_offlinePlayerEntities.ContainsKey(playerGuid))
+				if (m_offlinePlayerEntities.ContainsKey(playerGuid) && CommonLib.WorkType == WorkType.Server)
 				{
                     var list = new EntityDataList
                     {
