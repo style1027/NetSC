@@ -129,5 +129,10 @@ namespace Game
 				m_particleSystem.Stopped = true;
 			}
 		}
-	}
+
+        public override void OnEntityRemoved()
+        {
+			m_particleSystem.Stopped = true;
+		}
+    }
 }
