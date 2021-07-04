@@ -112,7 +112,7 @@ namespace Game
 			int num5 = Terrain.ExtractData(value);
 			num5 &= -29;
 			num5 |= raycastResult.CellFace.Face << 2;
-			BlockPlacementData result = default(BlockPlacementData);
+			BlockPlacementData result = default;
 			result.Value = Terrain.MakeBlockValue(BlockIndex, 0, SetRotation(num5, rotation));
 			result.CellFace = raycastResult.CellFace;
 			return result;

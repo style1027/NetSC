@@ -159,7 +159,7 @@ namespace Game
 					int num7 = (num3 == num) ? FluidBlock.GetLevel(Terrain.ExtractData(cellValue3)) : level;
 					int num8 = (num4 == num) ? FluidBlock.GetLevel(Terrain.ExtractData(cellValue4)) : level;
 					int num9 = (num5 == num) ? FluidBlock.GetLevel(Terrain.ExtractData(cellValue5)) : level;
-					Vector2 vector = default(Vector2);
+					Vector2 vector = default;
 					vector.X = MathUtils.Sign(level - num6) - MathUtils.Sign(level - num7);
 					vector.Y = MathUtils.Sign(level - num8) - MathUtils.Sign(level - num9);
 					Vector2 v = vector;

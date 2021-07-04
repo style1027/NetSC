@@ -256,7 +256,7 @@ namespace Game
 
 		public virtual BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain, ComponentMiner componentMiner, int value, TerrainRaycastResult raycastResult)
 		{
-			BlockPlacementData result = default(BlockPlacementData);
+			BlockPlacementData result = default;
 			result.Value = value;
 			result.CellFace = raycastResult.CellFace;
 			return result;
@@ -264,7 +264,7 @@ namespace Game
 
 		public virtual BlockPlacementData GetDigValue(SubsystemTerrain subsystemTerrain, ComponentMiner componentMiner, int value, int toolValue, TerrainRaycastResult raycastResult)
 		{
-			BlockPlacementData result = default(BlockPlacementData);
+			BlockPlacementData result = default;
 			result.Value = 0;
 			result.CellFace = raycastResult.CellFace;
 			return result;
@@ -428,7 +428,7 @@ namespace Game
 		{
 			float? result = null;
 			nearestBoxIndex = 0;
-			nearestBox = default(BoundingBox);
+			nearestBox = default;
 			BoundingBox[] array = useInteractionBoxes ? GetCustomInteractionBoxes(subsystemTerrain, value) : GetCustomCollisionBoxes(subsystemTerrain, value);
 			for (int i = 0; i < array.Length; i++)
 			{

@@ -97,7 +97,7 @@ namespace Game
 			if (array.Length >= 3)
 			{
 				int v = CraftingRecipesManager.DecodeResult(array[0]);
-				Loot result = default(Loot);
+				Loot result = default;
 				result.Value = v; 
 				result.MinCount = int.Parse(array[1], CultureInfo.InvariantCulture);
 				result.MaxCount = int.Parse(array[2], CultureInfo.InvariantCulture);

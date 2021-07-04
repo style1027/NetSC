@@ -188,7 +188,7 @@ namespace Game
 			if (raycastResult.CellFace.Face < 4)
 			{
 				int data = AttachedSignBlock.SetFace(AttachedSignBlock.SetColor(0, color), raycastResult.CellFace.Face);
-				result = default(BlockPlacementData);
+				result = default;
 				result.Value = Terrain.MakeBlockValue(m_attachedSignBlockIndex, 0, data);
 				result.CellFace = raycastResult.CellFace;
 				return result;
@@ -206,7 +206,7 @@ namespace Game
 				}
 			}
 			int data2 = SetHanging(SetDirection(SetColor(0, color), direction), raycastResult.CellFace.Face == 5);
-			result = default(BlockPlacementData);
+			result = default;
 			result.Value = Terrain.MakeBlockValue(BlockIndex, 0, data2);
 			result.CellFace = raycastResult.CellFace;
 			return result;

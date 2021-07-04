@@ -62,13 +62,13 @@ namespace Game
 			{
 				Vector3 forward = Matrix.CreateFromQuaternion(componentMiner.ComponentCreature.ComponentCreatureModel.EyeRotation).Forward;
 				int data = (!(MathUtils.Abs(forward.X) > MathUtils.Abs(forward.Z))) ? 1 : 0;
-				result = default(BlockPlacementData);
+				result = default;
 				result.CellFace = raycastResult.CellFace;
 				result.Value = Terrain.ReplaceData(value, data);
 				return result;
 			}
 			componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage("Too many magnets", Color.White, blinking: true, playNotificationSound: false);
-			result = default(BlockPlacementData);
+			result = default;
 			return result;
 		}
 	}

@@ -813,7 +813,7 @@ namespace Game
 							int num4 = j * point.Z + k * point3.Z + l * point2.Z + point5.Z;
 							int num5 = num2 + num3 * m_resolution + num4 * m_resolution * m_resolution;
 							int num6 = m_values[num5];
-							Cell cell = default(Cell);
+							Cell cell = default;
 							cell.Value = num6;
 							Cell cell2 = cell;
 							if (j > 0 && num6 != 0)
@@ -1222,7 +1222,7 @@ namespace Game
 		public Subdivision CreateBoundingBoxesHelper(Box box, int depth, byte[] precedingEmptySpaces)
 		{
 			int num = 0;
-			Subdivision result = default(Subdivision);
+			Subdivision result = default;
 			result.TotalVolume = box.Width * box.Height * box.Depth;
 			result.MinVolume = result.TotalVolume;
 			result.Boxes = new List<Box>

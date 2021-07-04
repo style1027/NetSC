@@ -72,7 +72,7 @@ namespace Game
 					if (m_touchId.HasValue && touchLocation.Id == m_touchId.Value)
 					{
 						m_touchMoved |= (Vector2.Distance(touchLocation.Position, m_touchOrigin) > SettingsManager.MinimumDragDistance * base.GlobalScale);
-						TouchInput value = default(TouchInput);
+						TouchInput value = default;
 						value.InputType = ((!m_touchMoved) ? TouchInputType.Hold : TouchInputType.Move);
 						value.Duration = (float)(frameStartTime - m_touchTime);
 						value.DurationFrames = frameIndex - m_touchFrameIndex;
@@ -96,7 +96,7 @@ namespace Game
 				{
 					if (frameStartTime - m_touchTime <= (double)SettingsManager.MinimumHoldDuration && Vector2.Distance(touchLocation.Position, m_touchOrigin) < SettingsManager.MinimumDragDistance * base.GlobalScale)
 					{
-						TouchInput value2 = default(TouchInput);
+						TouchInput value2 = default;
 						value2.InputType = TouchInputType.Tap;
 						value2.Duration = (float)(frameStartTime - m_touchTime);
 						value2.DurationFrames = frameIndex - m_touchFrameIndex;

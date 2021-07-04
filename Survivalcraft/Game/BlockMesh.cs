@@ -341,7 +341,7 @@ namespace Game
 				if (!dictionary.ContainsKey(num))
 				{
 					dictionary.Add(num, (ushort)Vertices.Count);
-					BlockMeshVertex item = default(BlockMeshVertex);
+					BlockMeshVertex item = default;
 					item.Position = Vector3.Transform(vertexData[num].Position, matrix);
 					item.TextureCoordinates = vertexData[num].TextureCoordinate;
 					Vector3 vector = Vector3.Normalize(Vector3.TransformNormal(flipNormals ? (-vertexData[num].Normal) : vertexData[num].Normal, matrix));

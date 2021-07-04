@@ -79,7 +79,7 @@ namespace Game
 				upsideDown = (raycastResult.CellFace.Face == 5);
 			}
 			int data = SetOpen(SetRotation(SetUpsideDown(0, upsideDown), rotation), open: false);
-			BlockPlacementData result = default(BlockPlacementData);
+			BlockPlacementData result = default;
 			result.Value = Terrain.ReplaceData(Terrain.ReplaceContents(0, BlockIndex), data);
 			result.CellFace = raycastResult.CellFace;
 			return result;

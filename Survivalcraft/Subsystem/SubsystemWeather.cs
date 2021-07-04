@@ -103,7 +103,7 @@ namespace Game
 			PrecipitationShaftInfo result;
 			if (IsPlaceFrozen(seasonalTemperature, num))
 			{
-				result = default(PrecipitationShaftInfo);
+				result = default;
 				result.Intensity = GlobalPrecipitationIntensity;
 				result.Type = PrecipitationType.Snow;
 				result.YLimit = num + 1;
@@ -112,13 +112,13 @@ namespace Game
 			int seasonalHumidity = SubsystemTerrain.Terrain.GetSeasonalHumidity(shaftValue);
 			if (seasonalTemperature <= 8 || seasonalHumidity >= 8)
 			{
-				result = default(PrecipitationShaftInfo);
+				result = default;
 				result.Intensity = GlobalPrecipitationIntensity;
 				result.Type = PrecipitationType.Rain;
 				result.YLimit = num + 1;
 				return result;
 			}
-			result = default(PrecipitationShaftInfo);
+			result = default;
 			result.Intensity = 0f;
 			result.Type = PrecipitationType.Rain;
 			result.YLimit = num + 1;
@@ -283,7 +283,7 @@ namespace Game
 						int num7 = Terrain.ToCell(listenerPosition.Z) - 5;
 						int num8 = Terrain.ToCell(listenerPosition.X) + 5;
 						int num9 = Terrain.ToCell(listenerPosition.Z) + 5;
-						Vector3 vector2 = default(Vector3);
+						Vector3 vector2 = default;
 						for (int l = num6; l <= num8; l++)
 						{
 							for (int m = num7; m <= num9; m++)

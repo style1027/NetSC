@@ -122,7 +122,7 @@ namespace Game
 				float num2 = 0.66f * MathUtils.Sqr(MathUtils.Saturate(1f - 0.75f * num));
 				if (num2 > 0.01f)
 				{
-					Matrix matrix = default(Matrix);
+					Matrix matrix = default;
 					matrix.Translation = Vector3.Zero;
 					matrix.Forward = camera.ViewDirection;
 					matrix.Right = Vector3.Normalize(Vector3.Cross(camera.ViewUp, matrix.Forward));
