@@ -282,7 +282,7 @@ namespace Game
 						{
 							if (chunkAtCoords == null || chunkAtCoords.State < TerrainChunkState.Valid)
 							{
-								num2++;
+                                num2++;
 							}
 							else
 							{
@@ -293,7 +293,7 @@ namespace Game
 						{
 							if (chunkAtCoords == null || chunkAtCoords.State < TerrainChunkState.InvalidLight)
 							{
-								num2++;
+                                num2++;
 							}
 							else
 							{
@@ -545,6 +545,11 @@ namespace Game
 					terrainChunk.State = terrainChunk.UpgradedState.Value;
 				}
 				terrainChunk.UpgradedState = null;
+				if (terrainChunk.IsLoaded && m_requestedChunks.Contains(terrainChunk.Coords))
+				{
+					m_requestedChunks.Remove(terrainChunk.Coords);
+					result = true;
+				}
 			}
 			return result;
 		}
@@ -611,7 +616,7 @@ namespace Game
                 {
 					if (c.ThreadState == TerrainChunkState.NotLoaded)
                     {
-						UpdateChunkSingleStep(c, m_subsystemSky.SkyLightValue);
+						UpdateChunkSingleFromNet(c, m_subsystemSky.SkyLightValue);
 					}
                 }
             }
@@ -645,6 +650,12 @@ namespace Game
 			desiredState = TerrainChunkState.NotLoaded;
 			foreach (TerrainChunk terrainChunk in chunks)
 			{
+				if (CommonLib.WorkType == WorkType.Client && terrainChunk.ThreadState == TerrainChunkState.InvalidContents1 &&
+                        m_requestedChunks.Contains(terrainChunk.Coords))
+                {
+                    //Log.Information("waiting on " + terrainChunk.Coords);
+                    continue;
+                }
 				if (terrainChunk.ThreadState >= TerrainChunkState.Valid)
 				{
 					continue;
@@ -677,7 +688,7 @@ namespace Game
 
 		public List<TerrainChunk> DetermineSynchronousUpdateChunks(Vector3 viewPosition, Vector3 viewDirection)
 		{
-            //if (CommonLib.MType == WorkType.Client) return new List<TerrainChunk>();
+            //if (CommonLib.WorkType == WorkType.Client) return new List<TerrainChunk>();
             Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
 			Vector3 v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
 			Vector3[] obj = new Vector3[6]
@@ -695,7 +706,7 @@ namespace Game
 			{
 				Vector3 vector2 = array[i];
 				TerrainChunk chunkAtCell = m_terrain.GetChunkAtCell(Terrain.ToCell(vector2.X), Terrain.ToCell(vector2.Z));
-				if (chunkAtCell != null && chunkAtCell.State < TerrainChunkState.Valid && !list.Contains(chunkAtCell))
+				if (chunkAtCell != null && chunkAtCell.State < TerrainChunkState.Valid && !list.Contains(chunkAtCell) && !m_requestedChunks.Contains(chunkAtCell.Coords))
 				{
 					list.Add(chunkAtCell);
 				}
@@ -729,32 +740,36 @@ namespace Game
 							m_statistics.LoadingCount++;
 							m_statistics.LoadingTime += realTime2 - realTime1;
 						}
-						else if (!m_requestedChunks.Contains(chunk.Coords))
+						else
 						{
 							chunk.StartTime = CommonLib.GetMicroSeconds();
 							RequestChunk(chunk.Coords);
-						}
-						else if (chunk.IsLoaded)
-						{
-#if CHUNK_TIMER
-							Log.Information($"Serialize chunk time: {CommonLib.GetMicroSeconds() - chunk.StartTime} ms");
-#endif
-							m_requestedChunks.Remove(chunk.Coords);
-							for (int i = 0; i < 16; i++)
-							{
-								for (int j = 0; j < 16; j++)
-								{
-									int num = i + chunk.Origin.X;
-									int num2 = j + chunk.Origin.Y;
-									chunk.SetTemperatureFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateTemperature(num, num2));
-									chunk.SetHumidityFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateHumidity(num, num2));
-								}
-							}
-							chunk.ThreadState = TerrainChunkState.InvalidLight;
+							chunk.ThreadState = TerrainChunkState.InvalidContents1;
 							chunk.WasUpgraded = true;
+							chunk.IsLoaded = false;
 						}
 						break;
 					}
+				case TerrainChunkState.InvalidContents1:
+					if (chunk.IsLoaded)
+					{
+#if CHUNK_TIMER
+							Log.Information($"Serialize chunk time: {CommonLib.GetMicroSeconds() - chunk.StartTime} ms");
+#endif
+						for (int i = 0; i < 16; i++)
+						{
+							for (int j = 0; j < 16; j++)
+							{
+								int num = i + chunk.Origin.X;
+								int num2 = j + chunk.Origin.Y;
+								chunk.SetTemperatureFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateTemperature(num, num2));
+								chunk.SetHumidityFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateHumidity(num, num2));
+							}
+						}
+						chunk.ThreadState = TerrainChunkState.InvalidLight;
+						chunk.WasUpgraded = true;
+					}
+					break;
 				case TerrainChunkState.InvalidLight:
 					{
 						double realTime3 = Time.RealTime;
