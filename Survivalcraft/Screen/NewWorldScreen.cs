@@ -64,6 +64,11 @@ namespace Game
 					OriginalSerializationVersion = VersionsManager.SerializationVersion
 				};
 			}
+#if NOGUI
+			checkboxWidget.IsChecked = true;
+#else
+			checkboxWidget.IsChecked = false;
+#endif
 		}
 
 		public override void Update()
