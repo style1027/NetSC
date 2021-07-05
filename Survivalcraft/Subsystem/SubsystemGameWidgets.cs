@@ -39,6 +39,58 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Views;
 
+		private List<string> m_playerMessages = new List<string>();
+
+		public ReadOnlyList<string> PlayerMessages => new ReadOnlyList<string>(m_playerMessages);
+
+		public event Action<string> OnMessageRecieved;
+
+		public void AddMessage(string msg, byte? cid = null)
+        {
+			if (CommonLib.WorkType == WorkType.Client && cid == CommonLib.Net.Self.ID)
+            {
+				CommonLib.Net.SendPackage(PackageFlag.ClientAddMessage, w =>
+				{
+					w.Put(msg);
+				});
+            }
+			else if (CommonLib.WorkType == WorkType.Server)
+            {
+				foreach (var peer in CommonLib.Net.Peers)
+                {
+					if (peer.ID == cid || peer.state != Client.State.Playing) continue;
+					CommonLib.Net.SendPackage(PackageFlag.AddMessage, w =>
+					{
+						w.Put(cid ?? 255);
+						w.Put(msg);
+					}, peer);
+				}
+			}
+			if (cid.HasValue)
+            {
+				var name = m_subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == CommonLib.Net.GetClientByID(cid.Value)?.GUID)?.Name;
+				if (name != null)
+				{
+					AddNetMessage($"{name}: {msg}");
+				}
+				else
+                {
+					AddNetMessage(msg);
+				}
+			}
+			else
+            {
+				AddNetMessage(msg);
+			}
+		}
+
+		public void AddNetMessage(string msg)
+        {
+			Log.Information(msg);
+			m_playerMessages.Add(msg);
+			OnMessageRecieved?.Invoke(msg);
+        }
+
 		public float CalculateSquaredDistanceFromNearestView(Vector3 p)
 		{
 			float num = float.MaxValue;
@@ -86,9 +138,33 @@ namespace Game
 			{
 				AddGameWidgetForPlayer(playersDatum);
 			}
+			var listDict = valuesDictionary.GetValue<ValuesDictionary>("Messages", null);
+			if (CommonLib.WorkType == WorkType.Client && listDict != null)
+            {
+				foreach (var pair in listDict)
+                {
+					if (pair.Value is string msg)
+                    {
+						AddMessage(msg);
+                    }
+                }
+            }
 		}
 
-		public override void Dispose()
+        public override void Save(ValuesDictionary valuesDictionary)
+        {
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				var listDict = new ValuesDictionary();
+				for (int i = 0; i < m_playerMessages.Count; i++)
+				{
+					listDict.Add(i.ToString(), m_playerMessages[i]);
+				}
+				valuesDictionary.Add("Messages", listDict);
+			}
+        }
+
+        public override void Dispose()
 		{
 			GameWidget[] array = GameWidgets.ToArray();
 			foreach (GameWidget gameWidget in array)

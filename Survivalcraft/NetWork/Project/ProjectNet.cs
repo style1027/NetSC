@@ -469,7 +469,6 @@ namespace Game.NetWork
 						var pos = p.Reader.GetPoint2();
 						//int index = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid).PlayerIndex;
 
-						Log.Information("recieved chunk request: " + pos);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
                         if (chunk == null)
                         {
@@ -482,7 +481,6 @@ namespace Game.NetWork
 								w.PutPoint2(pos);
 								w.PutTerrainChunk(chunk);
 							}, p.FromClient);
-							Log.Information("send already generated chunk: " + chunk.Coords);
 						}
 						else
                         {
@@ -500,7 +498,6 @@ namespace Game.NetWork
 										w.PutPoint2(chunk.Coords);
 										w.PutTerrainChunk(chunk);
 									}, p.FromClient);
-									Log.Information("send generated chunk: " + chunk.Coords);
 								});
 							});
 						}
@@ -600,7 +597,6 @@ namespace Game.NetWork
                     {
 						var guid = p.Reader.GetString();
 						p.FromClient.UpdateKnowsPlayer(guid);
-						Log.Information($"Client {p.FromClient} knows player {guid}");
 						break;
                     }
 				case PackageFlag.EatRequest:
@@ -683,11 +679,15 @@ namespace Game.NetWork
 						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentRider>();
 						if (rider != null)
 						{
-							Log.Information("dismount request");
 							rider.StartDismounting();
 						}
 						break;
 					}
+				case PackageFlag.ClientAddMessage:
+                    {
+						FindSubsystem<SubsystemGameWidgets>().AddMessage(p.Reader.GetString(), p.FromClientID);
+						break;
+                    }
 			}
         }
 
@@ -959,6 +959,13 @@ namespace Game.NetWork
                         }
 						break;
                     }
+				case PackageFlag.AddMessage:
+                    {
+						byte id = p.Reader.GetByte();
+						string msg = p.Reader.GetString();
+						FindSubsystem<SubsystemGameWidgets>().AddMessage(msg, id);
+						break;
+                    }
 			}
         }
 
@@ -1001,7 +1008,6 @@ namespace Game.NetWork
 				m_entities.Remove(entity);
 				entity.m_isAddedToProject = false;
 				FireEntityRemovedEvents(entity);
-
 			}
 		}
 

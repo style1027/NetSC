@@ -84,6 +84,8 @@ namespace Game.NetWork
             {
                 if (p.GUID == guid) RemoveClient(p);
             }
+            if (nextClientId == 255) nextClientId += 2;
+            else if (nextClientId == 0) nextClientId++;
             byte id = nextClientId++;
             var c = new Client(id, guid);
             peer.Tag = c;
@@ -103,13 +105,13 @@ namespace Game.NetWork
             }
             foreach (int k in toRemove)
             {
-                clients.Remove(k);
+                RemoveClient(clients[k]);
             }
             clients[c.ID] = c;
         }
 
         // 删除客户
-        public void RemoveClient(Client c)
+        public void RemoveClient(Client c, string reason = null)
         {
             if (c == Self || c == Server)
             {
@@ -120,7 +122,12 @@ namespace Game.NetWork
             if (clients.ContainsKey(c.ID))
             {
                 if (c.peer != null && c.peer.ConnectionState != ConnectionState.Disconnected)
-                    c.peer.Disconnect();
+                {
+                    if (reason == null)
+                        c.peer.Disconnect();
+                    else
+                        c.peer.Disconnect(NetDataWriter.FromString(reason));
+                }
                 clients.Remove(c.ID);
                 SendPackageToAll(MakePackage(PackageFlag.RemoveClient, f => f.Put(c.ID)), true, DeliveryMethod.ReliableUnordered);
                 if (c.state != Client.State.NotConnected)
@@ -145,7 +152,12 @@ namespace Game.NetWork
             }
         }
 
-		public Client GetClientByID(byte id) => clients[id];
+        public Client GetClientByID(byte id)
+        {
+            if (clients.ContainsKey(id))
+                return clients[id];
+            return null;
+        }
 
 		public Client GetClientByGUID(string guid)
         {
@@ -155,6 +167,7 @@ namespace Game.NetWork
         private void SendClientList(NetPeer p)
         {
             var writer = new NetDataWriter();
+            writer.Put((byte)PackageFlag.ClientList);
             writer.Put((byte)clients.Count);
             foreach (var c in clients.Values)
             {
@@ -168,6 +181,8 @@ namespace Game.NetWork
         {
             try
             {
+                PackageFlag flag = (PackageFlag)reader.GetByte();
+                if (flag != PackageFlag.ClientList) Log.Information("unexpected message: " + flag);
                 byte count = reader.GetByte();
                 for (int i = 0; i < count; i++)
                 {

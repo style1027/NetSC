@@ -75,12 +75,12 @@ namespace Game
 			set;
 		}
 		public SubsystemTime subsystemTime;
-		public NetMessageWidget messageWidget = new NetMessageWidget();
+		public NetMessageWidget messageWidget;
 		public BitmapButtonWidget bitmapButtonWidget;
 		public GameWidget(PlayerData playerData, int gameViewIndex)
 		{
 			PlayerData = playerData;
-			messageWidget.PlayerData = playerData;
+			messageWidget = new NetMessageWidget(playerData);
 			GameWidgetIndex = gameViewIndex;
 			SubsystemGameWidgets = playerData.SubsystemGameWidgets;
 			subsystemTime = SubsystemGameWidgets.Project.FindSubsystem<SubsystemTime>();
@@ -133,10 +133,14 @@ namespace Game
 		}
         public override void MeasureOverride(Vector2 parentAvailableSize)
         {
+#if NOGUI
+			IsVisible = false;
+#else
 			if (CommonLib.WorkType != WorkType.Local) {
 				IsVisible = PlayerData.IsMainPlayer;
 			}
-            base.MeasureOverride(parentAvailableSize);
+#endif
+			base.MeasureOverride(parentAvailableSize);
         }
         public override void Update()
 		{
@@ -148,7 +152,7 @@ namespace Game
 					messageWidget.canvasWidget.Size = messageWidget.Size;
 				}
 			}
-			if (messageWidget.NeedShow&&subsystemTime.PeriodicGameTimeEvent(6.0,0)) {
+			if (messageWidget.NeedShow && subsystemTime.PeriodicGameTimeEvent(6.0,0)) {
 				messageWidget.NeedShow = false;
 				messageWidget.IsVisible = false;
 				messageWidget.Size = new Vector2(300,30);

@@ -8,6 +8,9 @@ namespace Game.NetWork
 {
     public enum PackageFlag : byte
     {
+        // 只用于握手
+        ClientList,
+
         // client
         //Hello,
         //PlayerEntityRequest,
@@ -36,6 +39,7 @@ namespace Game.NetWork
         ChangePlayerDataRequest,
         MountRequest,
         DismountRequest,
+        ClientAddMessage,
 
         // server
         AddClient,
@@ -77,6 +81,7 @@ namespace Game.NetWork
         ChangeSignBlock,
         SetOnFire,
         Mount,
-        Dismount
+        Dismount,
+        AddMessage
     }
 }

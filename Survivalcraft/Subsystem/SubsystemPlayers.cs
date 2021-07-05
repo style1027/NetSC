@@ -133,9 +133,7 @@ namespace Game
 
 			if (CommonLib.WorkType == WorkType.Server)
             {
-				var mainPlayer = FindPlayerData(p => p.IsMainPlayer);
-				if (mainPlayer != null)
-					mainPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
+				Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(playerData.Name + " 加入游戏");
 			}
 		}
 
@@ -164,12 +162,13 @@ namespace Game
 
 		public void Update(float dt)
 		{
-            if (m_playersData.Count == 0 || m_playersData.All(p => !p.IsMainPlayer))
+#if !NOGUI
+			if (m_playersData.Count == 0 || m_playersData.All(p => !p.IsMainPlayer))
             {
                 ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, base.Project);
             }
-
-            foreach (PlayerData playersDatum in m_playersData)
+#endif
+			foreach (PlayerData playersDatum in m_playersData)
 			{
 				playersDatum.Update();
 			}
@@ -308,14 +307,8 @@ namespace Game
 				{
 					if (showMsg)
 					{
-						var mainPlayer = PlayersData.FirstOrDefault(p => p.IsMainPlayer);
-						if (mainPlayer != null)
-							mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
+						Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(componentPlayer.PlayerData.Name + " 退出游戏");
 					}
-					else
-                    {
-						Log.Information(componentPlayer.PlayerData.Name + " 退出游戏");
-                    }
 
 					var list = Project.SaveEntities(new Entity[] { componentPlayer.Entity });
 					var vdict = new ValuesDictionary();
