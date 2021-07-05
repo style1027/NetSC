@@ -643,14 +643,16 @@ namespace Game
 			}
 
 			//加载用户拥有的区块
-			foreach (ValuesDictionary valuePairs in valuesDictionary.GetValue<ValuesDictionary>("UserChunks").Values) {
+			UserChunks.Clear();
+			foreach (ValuesDictionary valuePairs in valuesDictionary.GetValue<ValuesDictionary>("UserChunks").Values)
+			{
 				List<Point2> points = new List<Point2>();
-				UserChunks.Add(valuePairs.GetValue<string>("PlayerGuid"),points);
-				foreach (Point2 point2 in valuePairs.GetValue<ValuesDictionary>("Chunks").Values) {
+				UserChunks.Add(valuePairs.GetValue<string>("PlayerGuid"), points);
+				foreach (Point2 point2 in valuePairs.GetValue<ValuesDictionary>("Chunks").Values)
+				{
 					points.Add(point2);
 				}
 			}
-
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary)
