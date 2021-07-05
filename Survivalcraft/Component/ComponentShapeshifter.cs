@@ -132,7 +132,7 @@ namespace Game
 
         public override void OnEntityRemoved()
         {
-			m_particleSystem.Stopped = true;
+			if (m_particleSystem != null) m_particleSystem.Stopped = true;
 		}
     }
 }

@@ -32,6 +32,8 @@ namespace Game
 			m_subsystemPlayers.PlayerAdded += PlayersChanged;
 			m_subsystemPlayers.PlayerRemoved += PlayersChanged;
 			UpdatePlayersPanel();
+			m_addPlayerButton.IsVisible = CommonLib.WorkType == WorkType.Local;
+			m_screenLayoutButton.IsVisible = CommonLib.WorkType == WorkType.Local;
 		}
 
 		public override void Leave()

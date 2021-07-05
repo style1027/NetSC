@@ -613,6 +613,22 @@ namespace Game.NetWork
 						});
 						break;
                     }
+				case PackageFlag.ChangePlayerDataRequest:
+                    {
+						var pd = subsystemPlayers.PlayersData.FirstOrDefault(pdd => pdd.PlayerGUID == p.Guid);
+						if (pd != null)
+						{
+							pd.Name = p.Reader.GetString();
+							pd.CharacterSkinName = p.Reader.GetString();
+							CommonLib.Net.SendPackage(PackageFlag.ChangePlayerData, w =>
+							{
+								w.Put(p.FromClientID);
+								w.Put(pd.Name);
+								w.Put(pd.CharacterSkinName);
+							});
+						}
+						break;
+                    }
 			}
         }
 
@@ -630,6 +646,18 @@ namespace Game.NetWork
 						CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.Put(pd.PlayerGUID));
 						break;
 					}
+				case PackageFlag.ChangePlayerData:
+                    {
+						byte cid = p.Reader.GetByte();
+						var guid = CommonLib.Net.GetClientByID(cid)?.GUID;
+						var pd = subsystemPlayers.PlayersData.FirstOrDefault(pdd => pdd.PlayerGUID == guid);
+						if (pd != null)
+                        {
+							pd.Name = p.Reader.GetString();
+							pd.CharacterSkinName = p.Reader.GetString();
+                        }
+						break;
+                    }
 				case PackageFlag.AddEntity:
 					{
 						var e = CommonLib.DeserializeEntity(p.Reader.GetString());
