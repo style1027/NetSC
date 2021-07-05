@@ -128,7 +128,8 @@ namespace Game
 				m_playButton.IsVisible = false;
 				m_addAnotherButton.IsVisible = false;
 			}
-			m_addAnotherButton.IsVisible &= CommonLib.WorkType == CommonLib.MType_Local;
+			m_addAnotherButton.IsVisible &= CommonLib.WorkType == WorkType.Local;
+			m_deleteButton.IsVisible &= CommonLib.WorkType != WorkType.Client;
 		}
 
 		public override void Leave()
@@ -241,7 +242,7 @@ namespace Game
 						else DialogsManager.HideAllDialogs();
 					}));
 				}
-				else if (CommonLib.WorkType==WorkType.Client)
+				else if (CommonLib.WorkType == WorkType.Client)
 				{
 					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) => {
 						DialogsManager.HideAllDialogs();

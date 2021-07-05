@@ -26,6 +26,7 @@ namespace Game
 			m_editButton = Children.Find<ButtonWidget>("EditButton");
 			m_playerModel.CharacterSkinsCache = characterSkinsCache;
 			m_playerData = playerData;
+			if (CommonLib.WorkType == WorkType.Client) m_editButton.IsEnabled = m_playerData.IsMainPlayer;
 		}
 
 		public override void Update()
@@ -46,14 +47,15 @@ namespace Game
 			}
 			if (m_editButton.IsClicked)
 			{
-				if (CommonLib.WorkType != WorkType.Local && m_playerData.PlayerGUID!=SettingsManager.UserId)
+				if (CommonLib.WorkType == WorkType.Local && !m_playerData.IsMainPlayer)
 				{
 					DialogsManager.ShowDialog(this, new MessageDialog("提示", "只能对自己进行操作", "确定", "取消", (a) =>
 					{
 						DialogsManager.HideAllDialogs();
 					}));
 				}
-				else {
+				else
+				{
 					ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Edit, m_playerData);
 				}
 			}

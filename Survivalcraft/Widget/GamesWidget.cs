@@ -19,7 +19,7 @@ namespace Game
 
 		public override void ArrangeOverride()
 		{
-			if (CommonLib.WorkType != CommonLib.MType_Local && Children.Count > 0)
+			if (CommonLib.WorkType != WorkType.Local && Children.Count > 0)
 			{
 				for (int i = 0; i < Children.Count; i++)
 				{

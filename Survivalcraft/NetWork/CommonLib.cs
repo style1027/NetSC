@@ -18,10 +18,6 @@ namespace Game.NetWork
 {
     public static class CommonLib
     {
-        public const int MType_Local = 0,
-                         MType_Server = 1,
-                         MType_Client = 2;
-
         public const int DISCONNECT_TIMEOUT = 3000;
 
         public static NetNode Net = new NetNode();
