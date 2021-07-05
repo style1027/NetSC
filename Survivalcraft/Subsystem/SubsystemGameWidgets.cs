@@ -71,7 +71,7 @@ namespace Game
 				var name = m_subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == CommonLib.Net.GetClientByID(cid.Value)?.GUID)?.Name;
 				if (name != null)
 				{
-					AddNetMessage($"{name}: {msg}");
+					AddNetMessage($"[{name}] {msg}");
 				}
 				else
                 {
