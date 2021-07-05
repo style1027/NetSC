@@ -163,9 +163,16 @@ namespace Game
 			int x = r.GetInt();
 			int y = r.GetByte();
 			int z = r.GetInt();
-			int value = r.GetInt();
 
-			ChangeCellNet(x, y, z, value, false);
+			if (Terrain.GetChunkAtCell(x, z) != null)
+            {
+				int value = r.GetInt();
+				ChangeCellNet(x, y, z, value, false);
+			}
+			else
+            {
+				(TerrainSerializer as TerrainSerializerNet).InvalidateChunk(x >> 4, z >> 4);
+			}
 		}
 
 		// 数据包大小：8 + 6 * 方块数量 （bytes）
@@ -190,13 +197,20 @@ namespace Game
         {
 			var r = p.Reader;
 			var chunk = r.GetPoint2();
-			while (!r.EndOfData)
-            {
-				int xz = r.GetByte();
-				int y = r.GetByte();
-				int value = r.GetInt();
+			if (Terrain.GetChunkAtCoords(chunk.X, chunk.Y) != null)
+			{
+				while (!r.EndOfData)
+				{
+					int xz = r.GetByte();
+					int y = r.GetByte();
+					int value = r.GetInt();
 
-				ChangeCellNet((chunk.X << 4) | (xz & 0xF), y, (chunk.Y << 4) | ((xz >> 4) & 0xF), value, false);
+					ChangeCellNet((chunk.X << 4) | (xz & 0xF), y, (chunk.Y << 4) | ((xz >> 4) & 0xF), value, false);
+				}
+			}
+			else
+            {
+				(TerrainSerializer as TerrainSerializerNet).InvalidateChunk(chunk.X, chunk.Y);
             }
         }
 

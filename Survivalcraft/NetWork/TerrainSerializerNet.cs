@@ -26,5 +26,10 @@ namespace Game.NetWork
 				WriteTOCEntry(m_stream, 0, 0, -1);
 			}
 		}
+
+		public void InvalidateChunk(int chunkX, int chunkZ)
+        {
+			m_chunkOffsets.Remove(new Point2(chunkX, chunkZ));
+        }
 	}
 }
