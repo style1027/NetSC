@@ -146,7 +146,6 @@ namespace Game
 
 		public void EndDig(TerrainRaycastResult raycastResult)
         {
-			Log.Information("end dig " + raycastResult.CellFace);
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
 			DigCellFace = null;
 			if (flag)
