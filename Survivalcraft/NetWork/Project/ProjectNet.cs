@@ -949,6 +949,16 @@ namespace Game.NetWork
 						}
 						break;
 					}
+				case PackageFlag.SetOnFire:
+                    {
+						var onFire = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentOnFire>();
+						var creature = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentCreature>();
+						if (onFire != null)
+                        {
+							onFire.SetOnFire(creature, p.Reader.GetFloat());
+                        }
+						break;
+                    }
 			}
         }
 

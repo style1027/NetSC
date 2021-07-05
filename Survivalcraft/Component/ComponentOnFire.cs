@@ -57,6 +57,13 @@ namespace Game
 				Attacker = attacker;
 			}
 			m_fireDuration = MathUtils.Max(m_fireDuration, duration);
+
+			NetWork.CommonLib.Net.SendPackage(NetWork.PackageFlag.SetOnFire, w =>
+			{
+				w.Put(ComponentBody.CreatureID);
+				w.Put(attacker != null ? attacker.ComponentBody.CreatureID : 0);
+				w.Put(duration);
+			});
 		}
 
 		public void Extinguish()
