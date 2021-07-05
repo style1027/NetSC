@@ -295,6 +295,14 @@ namespace Game
 				{
 					ScreensManager.SwitchScreen("Players", m_playerData.SubsystemPlayers);
 				}
+				if (CommonLib.WorkType == WorkType.Client && m_mode == Mode.Edit)
+                {
+					CommonLib.Net.SendPackage(PackageFlag.ChangePlayerDataRequest, w =>
+					{
+						w.Put(m_playerData.Name);
+						w.Put(m_playerData.CharacterSkinName);
+					});
+                }
 			}
 			m_nameWasInvalid = false;
 		}

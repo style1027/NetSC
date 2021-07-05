@@ -613,6 +613,37 @@ namespace Game.NetWork
 						});
 						break;
                     }
+				case PackageFlag.ChangePlayerDataRequest:
+                    {
+						var pd = subsystemPlayers.PlayersData.FirstOrDefault(pdd => pdd.PlayerGUID == p.Guid);
+						if (pd != null)
+						{
+							pd.Name = p.Reader.GetString();
+							pd.CharacterSkinName = p.Reader.GetString();
+							CommonLib.Net.SendPackage(PackageFlag.ChangePlayerData, w =>
+							{
+								w.Put(p.FromClientID);
+								w.Put(pd.Name);
+								w.Put(pd.CharacterSkinName);
+							});
+						}
+						break;
+                    }
+				case PackageFlag.ChangeSignBlockRequest:
+                    {
+						EditSignDialog.ReadSignData(p.Reader, out Point3 pos, out SignData data);
+						FindSubsystem<SubsystemSignBlockBehavior>().SetSignData(pos, data.Lines, data.Colors, data.Url);
+						Package reply = CommonLib.Net.MakePackage(PackageFlag.ChangeSignBlock, w =>
+						{
+							EditSignDialog.WriteSignData(w, pos, data.Lines, data.Colors, data.Url);
+						});
+						foreach (var peer in CommonLib.Net.Peers)
+                        {
+							if (peer.ID == p.FromClientID) return;
+							CommonLib.Net.SendPackage(p, peer);
+                        }
+						break;
+                    }
 			}
         }
 
@@ -630,6 +661,18 @@ namespace Game.NetWork
 						CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.Put(pd.PlayerGUID));
 						break;
 					}
+				case PackageFlag.ChangePlayerData:
+                    {
+						byte cid = p.Reader.GetByte();
+						var guid = CommonLib.Net.GetClientByID(cid)?.GUID;
+						var pd = subsystemPlayers.PlayersData.FirstOrDefault(pdd => pdd.PlayerGUID == guid);
+						if (pd != null)
+                        {
+							pd.Name = p.Reader.GetString();
+							pd.CharacterSkinName = p.Reader.GetString();
+                        }
+						break;
+                    }
 				case PackageFlag.AddEntity:
 					{
 						var e = CommonLib.DeserializeEntity(p.Reader.GetString());
@@ -832,7 +875,13 @@ namespace Game.NetWork
                     {
 						SoundContentHelper.PlaySoundContent((SoundContent)p.Reader.GetByte(), p.Reader, this);
 						break;
-                    }
+					}
+				case PackageFlag.ChangeSignBlock:
+					{
+						EditSignDialog.ReadSignData(p.Reader, out Point3 pos, out SignData data);
+						FindSubsystem<SubsystemSignBlockBehavior>().SetSignData(pos, data.Lines, data.Colors, data.Url);
+						break;
+					}
 			}
         }
 

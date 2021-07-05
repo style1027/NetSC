@@ -32,11 +32,14 @@ namespace Game.NetWork
         ClientState,
         EatRequest,
         ClientInjure,
+        ChangeSignBlockRequest,
+        ChangePlayerDataRequest,
 
         // server
         AddClient,
         RemoveClient,
         AddPlayer,
+        ChangePlayerData,
         NetProject,
         BlockTexture,
         ServerInfoReply,
@@ -68,6 +71,7 @@ namespace Game.NetWork
         ExplodeCells,
         AimHandAngle,
         PlayerImpulse,
-        Sound
+        Sound,
+        ChangeSignBlock
     }
 }
