@@ -34,6 +34,8 @@ namespace Game.NetWork
         ClientInjure,
         ChangeSignBlockRequest,
         ChangePlayerDataRequest,
+        MountRequest,
+        DismountRequest,
 
         // server
         AddClient,
@@ -72,6 +74,9 @@ namespace Game.NetWork
         AimHandAngle,
         PlayerImpulse,
         Sound,
-        ChangeSignBlock
+        ChangeSignBlock,
+        SetOnFire,
+        Mount,
+        Dismount
     }
 }

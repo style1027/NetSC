@@ -35,7 +35,53 @@ namespace Game
 
 		public event Action<PlayerData> PlayerRemoved;
 
-		public bool IsPlayer(Entity entity)
+		private ComponentPlayer m_mainPlayer;
+
+		public ComponentPlayer MainPlayer
+		{
+			get
+            {
+				if (m_mainPlayer == null)
+                {
+					m_mainPlayer = ComponentPlayers.FirstOrDefault(p => p.PlayerData.IsMainPlayer);
+				}
+				return m_mainPlayer;
+			}
+		}
+
+		private IUpdateable m_sendPlayerInputUpdatable;
+
+		public IUpdateable SendPlayerInputUpdatable
+        {
+			get
+            {
+				if (m_sendPlayerInputUpdatable == null)
+					m_sendPlayerInputUpdatable = new SendPlayerInputUpdate(this);
+				return m_sendPlayerInputUpdatable;
+            }
+        }
+
+        private class SendPlayerInputUpdate : IUpdateable
+        {
+			private SubsystemPlayers players;
+
+			public UpdateOrder UpdateOrder => UpdateOrder.Locomotion;
+
+			public SendPlayerInputUpdate(SubsystemPlayers players)
+            {
+				this.players = players;
+            }
+
+            public void Update(float dt)
+            {
+				if (Time.PeriodicEvent(ComponentPlayer.NetUpdateFrequency, dt) && players.MainPlayer != null)
+                {
+					ProjectNet.SendPlayerInput(players.MainPlayer);
+                }
+			}
+        }
+
+        public bool IsPlayer(Entity entity)
 		{
 			foreach (ComponentPlayer componentPlayer in m_componentPlayers)
 			{

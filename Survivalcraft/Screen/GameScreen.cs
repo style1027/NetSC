@@ -10,6 +10,18 @@ namespace Game
 	{
 		public double m_lastAutosaveTime;
 
+        private class NetPollUpdate : IUpdateable
+        {
+			public UpdateOrder UpdateOrder => UpdateOrder.Input;
+
+            public void Update(float dt)
+            {
+				CommonLib.Net.Update();
+            }
+        }
+
+		private IUpdateable netPollEvent = new NetPollUpdate();
+
 		public GameScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/GameScreen");
@@ -36,7 +48,20 @@ namespace Game
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Unmute();
 
 				if (CommonLib.WorkType == WorkType.Client)
+				{
 					CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
+					var sUpdate = GameManager.Project.FindSubsystem<SubsystemUpdate>();
+					sUpdate.AddUpdateable(GameManager.Project.FindSubsystem<SubsystemPlayers>().SendPlayerInputUpdatable);
+					Window.Frame -= CommonLib.Net.Update;
+					sUpdate.AddUpdateable(netPollEvent);
+				}
+				else if (CommonLib.WorkType == WorkType.Server)
+				{
+					var sUpdate = GameManager.Project.FindSubsystem<SubsystemUpdate>();
+					sUpdate.AddUpdateable(GameManager.Project.FindSubsystem<SubsystemBodies>().SendBodyUpdatable);
+					Window.Frame -= CommonLib.Net.Update;
+					sUpdate.AddUpdateable(netPollEvent);
+				}
 			}
 			MusicManager.CurrentMix = MusicManager.Mix.None;
 		}
@@ -45,6 +70,18 @@ namespace Game
 		{
 			if (GameManager.Project != null)
 			{
+				if (CommonLib.WorkType == WorkType.Server)
+				{
+					var sUpdate = GameManager.Project.FindSubsystem<SubsystemUpdate>();
+					sUpdate.RemoveUpdateable(GameManager.Project.FindSubsystem<SubsystemBodies>().SendBodyUpdatable);
+					sUpdate.RemoveUpdateable(netPollEvent);
+				}
+				else if (CommonLib.WorkType == WorkType.Client)
+				{
+					var sUpdate = GameManager.Project.FindSubsystem<SubsystemUpdate>();
+					sUpdate.RemoveUpdateable(GameManager.Project.FindSubsystem<SubsystemPlayers>().SendPlayerInputUpdatable);
+					sUpdate.RemoveUpdateable(netPollEvent);
+				}
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Mute();
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 			}

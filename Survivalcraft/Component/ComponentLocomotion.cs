@@ -312,18 +312,25 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Locomotion;
 
+		private SubsystemPlayers m_subsystemPlayers;
+
 		public virtual void Update(float dt)
 		{
 			var player = Entity.FindComponent<ComponentPlayer>();
-			bool flag = CommonLib.WorkType == WorkType.Client && (player == null || !player.PlayerData.IsMainPlayer);
+			bool flag = CommonLib.WorkType == WorkType.Client && (player == null || !player.PlayerData.IsMainPlayer) &&
+				m_subsystemPlayers.MainPlayer?.ComponentBody.ParentBody != m_componentCreature.ComponentBody;
 			if (flag)
 			{
-				netLookAngles.Update(dt);
-			}
+                netLookAngles.Update(dt);
+            }
 
 			if (CommonLib.WorkType == WorkType.Server)
 			{
-				if (player != null && !player.PlayerData.IsMainPlayer)
+				if (player != null && !player.PlayerData.IsMainPlayer || m_componentCreature.ComponentBody.ChildBodies.Any(b =>
+					{
+						var pd = b.Entity.FindComponent<ComponentPlayer>()?.PlayerData;
+						return pd != null && !pd.IsMainPlayer;
+					}))
 				{
 #if !NOGUI
 					netLookAngles.Update(dt);
@@ -415,10 +422,11 @@ namespace Game
 				{
 					num2 += VrLookOrder.Value.X;
 				}
-				if (m_componentCreature is ComponentPlayer || CommonLib.WorkType != WorkType.Client) m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
-				
 				if (!flag)
+                {
+					m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
 					LookAngles += LookSpeed * LookOrder * dt;
+				}
 				if (VrLookOrder.HasValue)
 				{
 					LookAngles = new Vector2(LookAngles.X, VrLookOrder.Value.Y);
@@ -464,6 +472,7 @@ namespace Game
 			m_subsystemNoise = base.Project.FindSubsystem<SubsystemNoise>(throwOnError: true);
 			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(true);
 			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
 			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>();
 			m_componentLevel = base.Entity.FindComponent<ComponentLevel>();

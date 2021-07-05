@@ -256,14 +256,6 @@ namespace Game
 			base.ComponentLocomotion.VrLookOrder = playerInput.VrLook;
 			base.ComponentLocomotion.VrMoveOrder = playerInput.VrMove;
 
-			if (Time.PeriodicEvent(NetUpdateFrequency, dt))
-			{
-				if (CommonLib.WorkType == WorkType.Client && PlayerData.IsMainPlayer)
-				{
-					ProjectNet.SendPlayerInput(this);
-				}
-			}
-
 			int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 			bool flag = false;
