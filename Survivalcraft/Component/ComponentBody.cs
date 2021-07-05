@@ -281,6 +281,8 @@ namespace Game
 
 		public event Action<ComponentBody> CollidedWithBody;
 
+		private SubsystemPlayers m_subsystemPlayers;
+
 		static ComponentBody()
 		{
 			List<Vector3> list = new List<Vector3>();
@@ -333,6 +335,7 @@ namespace Game
 			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
 			m_subsystemBlockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
 			m_subsystemFluidBlockBehavior = base.Project.FindSubsystem<SubsystemFluidBlockBehavior>(throwOnError: true);
+			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(true);
 			BoxSize = valuesDictionary.GetValue<Vector3>("BoxSize");
 			Mass = valuesDictionary.GetValue<float>("Mass");
 			Density = valuesDictionary.GetValue<float>("Density");
@@ -384,17 +387,21 @@ namespace Game
 		{
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				if (!SubsystemPlayers.IsMainPlayer(Entity))
+				if (!SubsystemPlayers.IsMainPlayer(Entity) && m_subsystemPlayers.MainPlayer?.ComponentBody.ParentBody != this)
                 {
-					netPosition.Update(dt);
-					netRotation.Update(dt);
-				}
+                    netPosition.Update(dt);
+                    netRotation.Update(dt);
+                }
 			}
 
 			if (CommonLib.WorkType == WorkType.Server)
             {
 				var player = Entity.FindComponent<ComponentPlayer>();
-				if (player != null && !player.PlayerData.IsMainPlayer)
+				if (player != null && !player.PlayerData.IsMainPlayer || ChildBodies.Any(b =>
+					{
+						var pd = b.Entity.FindComponent<ComponentPlayer>()?.PlayerData;
+						return pd != null && !pd.IsMainPlayer;
+					}))
 				{
 #if !NOGUI
                     netPosition.Update(dt);
@@ -403,11 +410,14 @@ namespace Game
 					netPosition.SetToTarget();
 					netRotation.SetToTarget();
 #endif
+				}
+				if (player != null && !player.PlayerData.IsMainPlayer)
+				{
 					var client = CommonLib.Net.GetClientByGUID(player.Guid);
 					if (m_totalImpulse != Vector3.Zero && client != null)
-                    {
+					{
 						CommonLib.Net.SendPackage(PackageFlag.PlayerImpulse, w => w.PutVector3(m_totalImpulse), client);
-                    }
+					}
 				}
 			}
 

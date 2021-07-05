@@ -68,6 +68,7 @@ namespace Game
 			}
 			return result;
 		}
+
 		public void StartNetMounting(ComponentMount componentMount)
 		{
 			m_isAnimating = true;
@@ -79,6 +80,15 @@ namespace Game
 			m_targetPositionOffset = componentMount.MountOffset + m_riderOffset;
 			m_targetRotationOffset = Quaternion.Identity;
 			ComponentCreature.ComponentLocomotion.IsCreativeFlyEnabled = false;
+
+			if (CommonLib.WorkType == WorkType.Client && SubsystemPlayers.IsMainPlayer(Entity))
+			{
+				ProjectNet.EnableBehaviors(componentMount.Entity);
+			}
+			else if (CommonLib.WorkType == WorkType.Server && !SubsystemPlayers.IsMainPlayer(Entity))
+			{
+				ProjectNet.DisableBehaviors(componentMount.Entity);
+            }
 		}
 
 		public void StartMounting(ComponentMount componentMount)
@@ -87,10 +97,27 @@ namespace Game
 			{
 				// TODO: mount
 				//CommonLib.SendOpratePackage(CommonLib.SerializeComponentMount(ComponentCreature.ComponentBody.CreatetureID,componentMount.ComponentBody.CreatetureID,true),CommonLib.PackageFlag.ComponentMount);
-				StartNetMounting(componentMount);//只能服务器执行操作
+				if (CommonLib.WorkType == WorkType.Client)
+					CommonLib.Net.SendPackage(PackageFlag.MountRequest, w =>
+					{
+						w.Put(ComponentCreature.ComponentBody.CreatureID);
+						w.Put(componentMount.ComponentBody.CreatureID);
+					});
+				else StartNetMounting(componentMount);//只能服务器执行操作
+
+				if (CommonLib.WorkType == WorkType.Server)
+                {
+					CommonLib.Net.SendPackage(PackageFlag.Mount, w =>
+					{
+						w.Put(ComponentCreature.ComponentBody.CreatureID);
+						w.Put(Mount.ComponentBody.CreatureID);
+					});
+				}
 			}
 		}
-		public void StartNetDismounting() {
+
+		public void StartNetDismounting()
+		{
 			float x = 0f;
 			if (Mount.DismountOffset.X > 0f)
 			{
@@ -105,14 +132,32 @@ namespace Game
 			m_isDismounting = true;
 			m_targetPositionOffset = Mount.MountOffset + m_riderOffset + new Vector3(x, Mount.DismountOffset.Y, Mount.DismountOffset.Z);
 			m_targetRotationOffset = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathUtils.Sign(x) * MathUtils.DegToRad(60f));
+
+			if (CommonLib.WorkType == WorkType.Client && SubsystemPlayers.IsMainPlayer(Entity))
+			{
+				ProjectNet.DisableBehaviors(Mount.Entity);
+			}
+			else if (CommonLib.WorkType == WorkType.Server && !SubsystemPlayers.IsMainPlayer(Entity))
+			{
+				ProjectNet.EnableBehaviors(Mount.Entity);
+			}
 		}
+
 		public void StartDismounting()
 		{
 			if (!m_isAnimating && Mount != null)
 			{
-				// TODO: dismount
-				//CommonLib.SendOpratePackage(CommonLib.SerializeComponentMount(ComponentCreature.ComponentBody.CreatetureID, 0, false),CommonLib.PackageFlag.ComponentMount);
-				StartNetDismounting();
+				if (CommonLib.WorkType == WorkType.Client)
+					CommonLib.Net.SendPackage(PackageFlag.DismountRequest, w => w.Put(ComponentCreature.ComponentBody.CreatureID));
+				else StartNetDismounting();
+
+				if (CommonLib.WorkType == WorkType.Server)
+                {
+					CommonLib.Net.SendPackage(PackageFlag.Dismount, w =>
+					{
+						w.Put(ComponentCreature.ComponentBody.CreatureID);
+					});
+				}
 			}
 		}
 
@@ -149,7 +194,8 @@ namespace Game
 			{
 				ComponentBody componentBody2 = ComponentCreature.ComponentBody;
 				ComponentBody parentBody = ComponentCreature.ComponentBody.ParentBody;
-				if (Vector3.DistanceSquared(parentBody.Position + Vector3.Transform(componentBody2.ParentBodyPositionOffset, parentBody.Rotation), componentBody2.Position) > 0.160000011f)
+				if (Vector3.DistanceSquared(parentBody.Position + Vector3.Transform(componentBody2.ParentBodyPositionOffset, parentBody.Rotation), componentBody2.Position) >
+					(CommonLib.WorkType == WorkType.Server && !SubsystemPlayers.IsMainPlayer(Entity) ? float.PositiveInfinity : 0.160000011f))
 				{
 					m_outOfMountTime += dt;
 				}

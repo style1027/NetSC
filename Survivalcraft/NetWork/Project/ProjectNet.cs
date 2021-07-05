@@ -113,14 +113,7 @@ namespace Game.NetWork
 				{
 					EntityAdded += (obj, arg) =>
 					{
-						var subUpdate = ((Project)obj).FindSubsystem<SubsystemUpdate>();
-                        foreach (var c in arg.Entity.FindComponents<IUpdateable>())
-						{
-                            if (c is ComponentBehavior || c is ComponentBehaviorSelector)
-                            {
-                                subUpdate.RemoveUpdateable(c);
-                            }
-                        }
+						DisableBehaviors(arg.Entity);
 					};
 				}
 
@@ -238,6 +231,30 @@ namespace Game.NetWork
 
 		}
 
+		public static void DisableBehaviors(Entity e)
+        {
+			var subUpdate = e.Project.FindSubsystem<SubsystemUpdate>();
+			foreach (var c in e.FindComponents<IUpdateable>())
+			{
+				if (c is ComponentBehavior || c is ComponentBehaviorSelector)
+				{
+					subUpdate.RemoveUpdateable(c);
+				}
+			}
+		}
+
+		public static void EnableBehaviors(Entity e)
+        {
+			var subUpdate = e.Project.FindSubsystem<SubsystemUpdate>();
+			foreach (var c in e.FindComponents<IUpdateable>())
+			{
+				if (c is ComponentBehavior || c is ComponentBehaviorSelector)
+				{
+					subUpdate.AddUpdateable(c);
+				}
+			}
+		}
+
 		public new Entity CreateEntity(ValuesDictionary valuesDictionary)
 		{
 			try
@@ -312,40 +329,45 @@ namespace Game.NetWork
 
         public static void SendPlayerInput(ComponentPlayer cp)
         {
-			//CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w =>
-			//{
-			//    int flags = 0;
-			//    flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
-			//    flags |= cp.ComponentMiner.PokingPhase > 0 ? (1 << 1) : 0;
-			//    flags |= cp.ComponentBody.IsSneaking ? (1 << 2) : 0;
-			//    flags |= cp.ComponentInput.PlayerInput.Jump ? (1 << 3) : 0;
-			//    flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
-			//    w.Put((byte)flags);
-			//    w.PutVector3(cp.ComponentInput.PlayerInput.Move);
-			//    w.PutQuaternion(cp.ComponentBody.Rotation);
-			//    w.PutVector2(cp.ComponentLocomotion.LookAngles);
-			//}));
-			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w => WritePlayer(w, cp)));
+			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w => WritePlayerInput(w, cp)));
         }
 
-        //public static void RecievePlayerInput(Package p, ComponentPlayer cp)
-        //      {
-        //	var r = p.Reader;
-        //	var flags = r.GetByte();
-        //	var input = new PlayerInput();
-        //	cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 1) != 0;
-        //	if ((flags & (1 << 1)) != 0)
-        //	{
-        //		cp.ComponentMiner.Poke(false);
-        //	}
-        //	cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
-        //	input.Jump = (flags & (1 << 3)) != 0;
-        //	cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
-        //	input.Move = r.GetVector3();
-        //	cp.ComponentBody.netRotation.SetValue(r.GetQuaternion());
-        //	cp.ComponentLocomotion.netLookAngles.SetValue(r.GetVector2());
-        //	cp.netInput = input;
-        //}
+		public static void WritePlayerInput(NetDataWriter w, ComponentPlayer cp)
+        {
+			int flags = 0;
+			flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
+			flags |= cp.ComponentMiner.PokingPhase > 0 ? (1 << 1) : 0;
+			flags |= cp.ComponentBody.IsSneaking ? (1 << 2) : 0;
+			flags |= cp.ComponentBody.ParentBody != null ? (1 << 3) : 0;
+			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
+			w.Put((byte)flags);
+			w.PutVector2(cp.ComponentLocomotion.LookAngles);
+			WriteBody(w, cp.ComponentBody.ParentBody ?? cp.ComponentBody);
+		}
+
+		public static void ReadPlayerInput(NetDataReader r, ComponentPlayer cp, float dt)
+		{
+			var flags = r.GetByte();
+			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 1) != 0;
+			if ((flags & (1 << 1)) != 0)
+			{
+				cp.ComponentMiner.Poke(false);
+			}
+			cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
+			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
+			cp.ComponentLocomotion.netLookAngles.SetValue(r.GetVector2());
+			if ((flags & (1 << 3)) != 0)
+			{
+				if (cp.ComponentBody.ParentBody != null)
+                {
+					ReadBody(r, cp.ComponentBody.ParentBody, dt);
+				}
+			}
+			else
+			{
+				ReadBody(r, cp.ComponentBody, dt);
+			}
+		}
 
         public static void WritePlayer(NetDataWriter w, ComponentPlayer cp)
         {
@@ -388,7 +410,9 @@ namespace Game.NetWork
 		}
 
 		public static void ReadBody(NetDataReader r, ComponentBody body, float dt)
-        {
+		{
+			if (body.ParentBody != null) return;
+			
 			var prev_pos = body.Position;
 			var curr_pos = r.GetVector3();
 			body.netPosition.SetValue(curr_pos);
@@ -538,7 +562,7 @@ namespace Game.NetWork
                     }
 				case PackageFlag.PlayerInput:
                     {
-						PlayerAction(p.Guid, pl => ReadPlayer(p.Reader, pl, ComponentPlayer.NetUpdateFrequency));
+						PlayerAction(p.Guid, pl => ReadPlayerInput(p.Reader, pl, ComponentPlayer.NetUpdateFrequency));
 						break;
                     }
 				case PackageFlag.RemovePickableRequest:
@@ -643,7 +667,27 @@ namespace Game.NetWork
 							CommonLib.Net.SendPackage(p, peer);
                         }
 						break;
-                    }
+					}
+				case PackageFlag.MountRequest:
+					{
+						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentRider>();
+						var mount = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentMount>();
+						if (rider != null && mount != null)
+						{
+							rider.StartMounting(mount);
+						}
+						break;
+					}
+				case PackageFlag.DismountRequest:
+					{
+						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentRider>();
+						if (rider != null)
+						{
+							Log.Information("dismount request");
+							rider.StartDismounting();
+						}
+						break;
+					}
 			}
         }
 
@@ -880,6 +924,29 @@ namespace Game.NetWork
 					{
 						EditSignDialog.ReadSignData(p.Reader, out Point3 pos, out SignData data);
 						FindSubsystem<SubsystemSignBlockBehavior>().SetSignData(pos, data.Lines, data.Colors, data.Url);
+						break;
+					}
+				case PackageFlag.Mount:
+                    {
+						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentRider>();
+						var mount = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentMount>();
+						if (rider != null && mount != null)
+                        {
+							rider.StartNetMounting(mount);
+                        }
+						else
+                        {
+							Log.Information("mount failed");
+                        }
+						break;
+					}
+				case PackageFlag.Dismount:
+					{
+						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentRider>();
+						if (rider != null)
+						{
+							rider.StartNetDismounting();
+						}
 						break;
 					}
 			}
