@@ -82,7 +82,7 @@ namespace Game.NetWork
 #if NOGUI
             Net.StartServer(SettingsManager.ServerPort, null);
 #else
-            Net.StartServer(0, SettingsManager.DiscoveryBroadcastPort);
+            Net.StartServer(SettingsManager.ServerPort, SettingsManager.DiscoveryBroadcastPort);
 #endif
         }
 

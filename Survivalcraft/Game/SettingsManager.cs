@@ -489,7 +489,11 @@ namespace Game
 			GuiSize = GuiSize.Smallest;
 			HorizontalCreativeFlight = true;
 			TerrainMipmapsEnabled = true;
-			ServerPort = 8080;
+#if NOGUI
+			ServerPort = 0;
+#else
+			ServerPort = 28887;
+#endif
 			DiscoveryBroadcastPort = 28888;
 			LoadSettings();
 			if (string.IsNullOrEmpty(UserId)) UserId = Guid.NewGuid().ToString().Substring(0,8);
