@@ -625,8 +625,8 @@ namespace Game.NetWork
 
 								CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
 								{
-									w.Put(p.FromClientID);
-									w.Put((byte)255);
+									w.Put(pl.ComponentBody.CreatureID);
+									w.Put(0);
 									w.Put(amount);
 									w.Put("Crushed");
 								});
