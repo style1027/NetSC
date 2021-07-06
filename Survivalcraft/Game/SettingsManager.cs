@@ -432,6 +432,12 @@ namespace Game
 			set;
         }
 
+		public static int DiscoveryBroadcastPort
+        {
+			get;
+			set;
+        }
+
 		public static event Action<string> SettingChanged;
 
 		public static void Initialize()
@@ -484,6 +490,7 @@ namespace Game
 			HorizontalCreativeFlight = true;
 			TerrainMipmapsEnabled = true;
 			ServerPort = 8080;
+			DiscoveryBroadcastPort = 28888;
 			LoadSettings();
 			if (string.IsNullOrEmpty(UserId)) UserId = Guid.NewGuid().ToString().Substring(0,8);
 			VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");

@@ -106,9 +106,12 @@ namespace Game
 			Children.Find("Properties").IsEnabled = (m_worldsListWidget.SelectedItem != null);
 			if (Children.Find<ButtonWidget>("Play").IsClicked && m_worldsListWidget.SelectedItem != null)
 			{
-				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器\n\n服务器地址 "+CommonLib.GetInnerIp()+":"+SettingsManager.ServerPort,"是","否",()=> { DialogsManager.HideAllDialogs();},()=> {
-					CommonLib.Net.OnUnconnectedRecieve += CommonLib.ReplyServerInfo;
-					CommonLib.Net.StartServer(SettingsManager.ServerPort);
+#if NOGUI
+				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器\n\n服务器地址 "+CommonLib.GetInnerIp()+":"+SettingsManager.ServerPort,"是","否",() => { DialogsManager.HideAllDialogs();},()=> {
+#else
+				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器","是","否",() => { DialogsManager.HideAllDialogs();},()=> {
+#endif
+					CommonLib.StartServer();
 					if (CommonLib.Net.IsServer)
 					{
 						CommonLib.UpdateWorkType();
@@ -116,7 +119,8 @@ namespace Game
 					}
 					else
 					{
-						throw new Exception("创建服务器失败");
+						DialogsManager.HideAllDialogs();
+						DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败", "确定", null, (txt) => { DialogsManager.HideAllDialogs(); }));
 					}
 				});
 				DialogsManager.ShowDialog(null, alertDialog);
@@ -212,8 +216,7 @@ namespace Game
 				{
 					if (CommonLib.GetCurrentWorkType() != WorkType.Server)
 					{
-						CommonLib.Net.OnUnconnectedRecieve += CommonLib.ReplyServerInfo;
-						CommonLib.Net.StartServer(SettingsManager.ServerPort);
+						CommonLib.StartServer();
 					}
 					if (CommonLib.GetCurrentWorkType() == WorkType.Server)
 					{

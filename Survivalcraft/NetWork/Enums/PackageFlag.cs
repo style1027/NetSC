@@ -15,6 +15,7 @@ namespace Game.NetWork
         //Hello,
         //PlayerEntityRequest,
         //BodyEntityRequest,
+        DiscoveryRequest,
         ClientKnowPlayer,
         ServerInfoRequest,
         ChunkRequest,
@@ -42,6 +43,7 @@ namespace Game.NetWork
         ClientAddMessage,
 
         // server
+        DiscoveryReply,
         AddClient,
         RemoveClient,
         AddPlayer,

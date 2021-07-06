@@ -41,6 +41,9 @@ namespace Game.NetWork
         public event Action<Package> OnRecieve;
         public event Action<Client> OnClientStateChanged;
         public event Action<IPEndPoint, Package> OnUnconnectedRecieve;
+        public event Action<IPEndPoint, Package> OnBroadcastRecieve;
+
+        private readonly NetManager broadcastNetManager;
 
 #if NET_STAT
         private const double showNetStatPeriod = 5.0;
@@ -57,6 +60,11 @@ namespace Game.NetWork
 				DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT,
 				UnconnectedMessagesEnabled = true
 			};
+            var broadcastListener = new EventBasedNetListener();
+            broadcastListener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
+            broadcastNetManager = new NetManager(broadcastListener);
+            broadcastNetManager.UnconnectedMessagesEnabled = true;
+            broadcastNetManager.BroadcastReceiveEnabled = true;
 
 #if NET_STAT
             netManager.EnableStatistics = true;
@@ -295,7 +303,15 @@ namespace Game.NetWork
             try
             {
                 var p = new Package(null, reader);
-                OnUnconnectedRecieve?.Invoke(remoteEndPoint, p);
+                Log.Information("recieve unconnect: " + p.Flag + ", " + messageType);
+                if (messageType == UnconnectedMessageType.BasicMessage)
+                {
+                    OnUnconnectedRecieve?.Invoke(remoteEndPoint, p);
+                }
+                else
+                {
+                    OnBroadcastRecieve?.Invoke(remoteEndPoint, p);
+                }
             }
             catch
             {
@@ -338,7 +354,7 @@ namespace Game.NetWork
             DeliveryEvent(null, null);
         }
 
-        public bool StartServer(int port)
+        public bool StartServer(int port, int? broadcastPort)
         {
             if (netManager.IsRunning)
                 throw new InvalidOperationException("已经开启服务器");
@@ -354,7 +370,20 @@ namespace Game.NetWork
                 clients.Add(0, Self);
 
                 //SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
-                if (netManager.Start(port))
+                bool flag;
+                if (port == 0)
+                {
+                    flag = netManager.Start();
+                }
+                else
+                {
+                    flag = netManager.Start(port);
+                }
+                if (broadcastPort.HasValue)
+                {
+                    flag &= broadcastNetManager.Start(broadcastPort.Value);
+                }
+                if (flag)
                 {
                     Log.Information($"开启服务器成功，端口 {netManager.LocalPort}");
                     Window.Frame += Update;
@@ -369,6 +398,7 @@ namespace Game.NetWork
                 else
                 {
                     CurrentStage = Stage.NotConnected;
+                    Stop();
                 }
             }
             catch (Exception e)
@@ -475,7 +505,8 @@ namespace Game.NetWork
         {
             try
             {
-                netManager.Stop(true);
+                if (netManager.IsRunning) netManager.Stop(true);
+                if (broadcastNetManager.IsRunning) broadcastNetManager.Stop();
             }
             catch (Exception e)
             {
@@ -495,12 +526,16 @@ namespace Game.NetWork
                 OnRecieve = null;
                 OnClientStateChanged = null;
                 OnUnconnectedRecieve = null;
+                OnBroadcastRecieve = null;
+                netManager.BroadcastReceiveEnabled = false;
             }
         }
 
         public void Update()
         {
             netManager.PollEvents();
+            if (broadcastNetManager.IsRunning)
+                broadcastNetManager.PollEvents();
 #if NET_STAT
             
             if (Time.PeriodicEvent(showNetStatPeriod, 0))

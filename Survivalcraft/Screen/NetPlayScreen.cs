@@ -53,6 +53,10 @@ namespace Game
 
 		List<Task> runningTasks = new List<Task>();
 
+		bool lookingForServer;
+		bool firstEnter = true;
+		List<Connect> localConnects = new List<Connect>();
+
 		public NetPlayScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
@@ -118,13 +122,60 @@ namespace Game
 		public void UpdateList()
 		{
 			m_worldsListWidget.ClearItems();
-			ModsManager.modSettings.connects.Sort((c1, c2) =>
+			var list = new List<Connect>(localConnects);
+			list.AddRange(ModsManager.modSettings.connects);
+			list.Sort((c1, c2) =>
 			{
 				return (int)c2.state - (int)c1.state;
 			});
-			foreach (Connect connect in ModsManager.modSettings.connects)
+			foreach (Connect connect in list)
 			{
 				m_worldsListWidget.AddItem(connect);
+			}
+		}
+
+		private static void DiscoverLocalServers(Action<Connect> found, Action end)
+		{
+			var listener = new EventBasedNetListener();
+			var net = new NetManager(listener);
+			Action update = net.PollEvents;
+
+			try
+			{
+				net.UnconnectedMessagesEnabled = true;
+				net.Start();
+				Window.Frame += update;
+
+				var s = Stopwatch.StartNew();
+				listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
+				{
+					var p = new Package(null, r);
+					Connect c = new Connect();
+					c.ip = ep.Address.ToString() + ":" + ep.Port;
+					c.name = "[本地] " + r.GetString();
+					c.version = r.GetString();
+					c.playerCount = r.GetByte();
+					c.gameMode = (GameMode)r.GetByte();
+					c.state = ConnectState.Avaliable;
+					c.usedTime = s.ElapsedMilliseconds;
+					found(c);
+				};
+
+				while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
+				{
+					net.SendBroadcast(new Package(null, PackageFlag.DiscoveryRequest).Writer, SettingsManager.DiscoveryBroadcastPort);
+					Thread.Sleep(500);
+				}
+			}
+			catch (Exception e)
+			{
+				Log.Error(e);
+			}
+			finally
+			{
+				net.Stop();
+				Window.Frame -= update;
+				end?.Invoke();
 			}
 		}
 
@@ -158,7 +209,7 @@ namespace Game
 					while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
 					{
 						net.SendUnconnectedMessage(new Package(null, PackageFlag.ServerInfoRequest).Writer, cep);
-						Thread.Sleep(200);
+						Thread.Sleep(500);
 					}
 				}
 				if (c.state == ConnectState.Checking)
@@ -185,10 +236,30 @@ namespace Game
 				c.state = ConnectState.Checking;
 				runningTasks.Add(Task.Run(() => CheckConnect(c)));
 			}
+			localConnects.Clear();
+			lookingForServer = true;
+			Task.Run(() => DiscoverLocalServers(c =>
+			{
+				if (localConnects.All(c2 => c2.name != c.name))
+                {
+					localConnects.Add(c);
+					UpdateList();
+				}
+			}, delegate
+			{
+				lookingForServer = false;
+			}));
 			UpdateList();
 		}
 
-		public override void Enter(object[] parameters) => RefreshConnects();
+		public override void Enter(object[] parameters)
+        {
+			if (firstEnter)
+            {
+				firstEnter = false;
+				RefreshConnects();
+            }
+        }
 
 		public override void Update()
 		{
@@ -219,7 +290,7 @@ namespace Game
                 }
 				RefreshConnects();
             }
-			Children.Find<LabelWidget>("TopBar.Label").Text = "服务器列表("+ModsManager.modSettings.connects.Count+")";
+			Children.Find<LabelWidget>("TopBar.Label").Text = "服务器列表(" + ModsManager.modSettings.connects.Count+")" + (lookingForServer ? "[寻找本地游戏中...]" : "");
 			if (Children.Find<ButtonWidget>("Play").IsClicked)
 			{
 				DialogsManager.ShowDialog(null,new AddServerDialog((name,ip)=> {

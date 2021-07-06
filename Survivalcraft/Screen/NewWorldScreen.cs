@@ -109,8 +109,7 @@ namespace Game
 				}
 				if (checkboxWidget.IsChecked)
 				{
-					CommonLib.Net.OnUnconnectedRecieve += CommonLib.ReplyServerInfo;
-					CommonLib.Net.StartServer(SettingsManager.ServerPort);
+					CommonLib.StartServer();
 					if (CommonLib.GetCurrentWorkType() == WorkType.Server)
 					{
 						CommonLib.UpdateWorkType();
