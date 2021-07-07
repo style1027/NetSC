@@ -111,14 +111,7 @@ namespace Game
 				}
 			}
 		}
-		public ComponentCreature FindBodyByCreatureID(int id)
-		{
-			foreach (ComponentCreature componentBody in m_creatures.Keys)
-			{
-				if (componentBody.ComponentBody.CreatureID == id) return componentBody;
-			}
-			return null;
-		}
+
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
@@ -1074,9 +1067,6 @@ namespace Game
 				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
 				entity.FindComponent<ComponentCreature>(throwOnError: true).ConstantSpawn = constantSpawn;
 				Project.AddEntity(entity);
-				//只有服务器会执行这个
-				// spawn creature
-				//CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, new SpawnEntityData() { TemplateName = templateName, Position = componentBody.Position, ConstantSpawn = true }, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
 				return entity;
 			}
 			catch (Exception ex)

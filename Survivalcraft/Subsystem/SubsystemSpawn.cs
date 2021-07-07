@@ -282,11 +282,13 @@ namespace Game
 				}
 			}
 		}
-		public void NetDespawn(int CreatureID) {
+
+		public void NetDespawn(int CreatureID)
+		{
 			foreach (ComponentSpawn item in m_spawns.Keys)
 			{
 				ComponentFrame frame = item.Entity.FindComponent<ComponentFrame>();
-				if (frame!=null && frame.CreatureID == CreatureID) item.Despawn();
+				if (frame != null && frame.CreatureID == CreatureID) item.Despawn();
 			}
 		}
 
@@ -299,7 +301,7 @@ namespace Game
 				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
 				componentBody.Position = data.Position;
 				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
-				componentBody.CreatureID = new Random().Int();
+				componentBody.CreatureID = Project.FindSubsystem<SubsystemBodies>().GenerateCreatureId();
 				ComponentCreature componentCreature = entity.FindComponent<ComponentCreature>();
 				if (componentCreature != null)
 				{

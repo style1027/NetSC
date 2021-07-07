@@ -652,7 +652,7 @@ namespace Game.NetWork
 								CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
 								{
 									w.Put(pl.ComponentBody.CreatureID);
-									w.Put(0);
+									w.Put((byte)0);
 									w.Put(amount);
 									w.Put("Crushed");
 								});
@@ -693,8 +693,8 @@ namespace Game.NetWork
 					}
 				case PackageFlag.MountRequest:
 					{
-						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentRider>();
-						var mount = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentMount>();
+						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentRider>();
+						var mount = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentMount>();
 						if (rider != null && mount != null)
 						{
 							rider.StartMounting(mount);
@@ -703,7 +703,7 @@ namespace Game.NetWork
 					}
 				case PackageFlag.DismountRequest:
 					{
-						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentRider>();
+						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentRider>();
 						if (rider != null)
 						{
 							rider.StartDismounting();
@@ -838,7 +838,7 @@ namespace Game.NetWork
 				case PackageFlag.ChangeBody:
                     {
 						var r = p.Reader;
-						var id = r.GetInt();
+						var id = r.GetByte();
 						var body = subsystemBodies.FindBodyByCreatureID(id);
 						if (body != null)
                         {
@@ -985,8 +985,8 @@ namespace Game.NetWork
 					}
 				case PackageFlag.Mount:
                     {
-						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentRider>();
-						var mount = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentMount>();
+						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentRider>();
+						var mount = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentMount>();
 						if (rider != null && mount != null)
                         {
 							rider.StartNetMounting(mount);
@@ -999,7 +999,7 @@ namespace Game.NetWork
 					}
 				case PackageFlag.Dismount:
 					{
-						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentRider>();
+						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentRider>();
 						if (rider != null)
 						{
 							rider.StartNetDismounting();
@@ -1008,8 +1008,8 @@ namespace Game.NetWork
 					}
 				case PackageFlag.SetOnFire:
                     {
-						var onFire = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentOnFire>();
-						var creature = subsystemBodies.FindBodyByCreatureID(p.Reader.GetInt())?.Entity.FindComponent<ComponentCreature>();
+						var onFire = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentOnFire>();
+						var creature = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentCreature>();
 						if (onFire != null)
                         {
 							onFire.SetOnFire(creature, p.Reader.GetFloat());

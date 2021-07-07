@@ -13,11 +13,11 @@ namespace Game
 
 		public Quaternion m_rotation;
 
-		public int CreatureID;
-
 		public bool m_cachedMatrixValid;
 
 		public Matrix m_cachedMatrix;
+
+		public byte CreatureID = 0;
 
 		public Vector3 Position
 		{
@@ -69,12 +69,14 @@ namespace Game
 
 		public event Action<ComponentFrame> PositionChanged;
 		public event Action<ComponentFrame> RotationChanged;
+
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			Position = valuesDictionary.GetValue<Vector3>("Position");
 			Rotation = valuesDictionary.GetValue<Quaternion>("Rotation");
-			CreatureID = valuesDictionary.GetValue<int>("CreatetureID", CreatureID);
-			if (CreatureID == 0) CreatureID = new Game.Random().Int(1, int.MaxValue);
+			CreatureID = valuesDictionary.GetValue<byte>("CreatetureID", CreatureID);
+			if (CreatureID == 0)
+				CreatureID = Project.FindSubsystem<SubsystemBodies>().GenerateCreatureId();
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

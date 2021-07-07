@@ -136,8 +136,8 @@ namespace Game
 		public static void RecieveInjure(Package p, SubsystemBodies bodies)
         {
 			var r = p.Reader;
-			var cid = r.GetInt();
-			var fromId = r.GetInt();
+			var cid = r.GetByte();
+			var fromId = r.GetByte();
 			float health = r.GetFloat();
 			string cause = r.GetString();
 
@@ -157,8 +157,8 @@ namespace Game
 			{
 				return;
 			}
-            int cid = m_componentCreature.ComponentBody.CreatureID;
-            int fromID = (attacker == null ? 0 : attacker.ComponentBody.CreatureID);
+            byte cid = m_componentCreature.ComponentBody.CreatureID;
+            byte fromID = (attacker == null ? (byte)0 : attacker.ComponentBody.CreatureID);
 
             NetInjure(amount, attacker, cause);
 			CommonLib.Net.SendPackage(PackageFlag.Injure, w =>

@@ -54,8 +54,6 @@ namespace Game
 
 		public float m_progress;
 
-		public int CreatureID;
-
 		public bool IsMainPlayer => PlayerGUID == SettingsManager.UserId;
 
 		public int PlayerIndex
@@ -220,7 +218,6 @@ namespace Game
 			Level = 1f;
 			FirstSpawnTime = -1.0;
 			LastSpawnTime = -1.0;
-			CreatureID = new Random().Int();
 			RandomizeCharacterSkin();
 			ResetName();
 			InputDevice = WidgetInputDevice.None;
@@ -503,7 +500,6 @@ namespace Game
 			SpawnsCount = valuesDictionary.GetValue("SpawnsCount", 0);
 			Name = valuesDictionary.GetValue("Name", "Walter");
 			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", SettingsManager.UserId);
-			CreatureID = valuesDictionary.GetValue("CreatureID", new Random().Int());
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
@@ -521,7 +517,6 @@ namespace Game
 			valuesDictionary.SetValue("Name", Name);
 			valuesDictionary.SetValue("PlayerGUID", PlayerGUID);
 			valuesDictionary.SetValue("PlayerClass", PlayerClass);
-			valuesDictionary.SetValue("CreatureID", CreatureID);
 			valuesDictionary.SetValue("Level", Level);
 			valuesDictionary.SetValue("CharacterSkinName", CharacterSkinName);
 			valuesDictionary.SetValue("InputDevice", InputDevice);

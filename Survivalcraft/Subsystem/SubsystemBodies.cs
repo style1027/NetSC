@@ -12,6 +12,7 @@ namespace Game
 		public const float m_areaSize = 8f;
 
 		public static List<int> NotExistsBodies = new List<int>();
+
 		public DynamicArray<ComponentBody> m_componentBodies = new DynamicArray<ComponentBody>();
 
 		public Dictionary<ComponentBody, Point2> m_areaByComponentBody = new Dictionary<ComponentBody, Point2>();
@@ -23,6 +24,8 @@ namespace Game
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		private Dictionary<int, ComponentBody> m_idToBodyMap = new Dictionary<int, ComponentBody>();
+
+		private Random m_random = new Random();
 
 		public static float GetNetUpdateFrequency(float distanceSqr)
         {
@@ -43,6 +46,14 @@ namespace Game
 				return 0.05f;
             }
 		}
+
+		public byte GenerateCreatureId()
+        {
+			byte result = (byte) m_random.Int(1, byte.MaxValue);
+			while (m_idToBodyMap.ContainsKey(result) || result == 0)
+				result++;
+			return result;
+        }
 
 		public void FindBodiesAroundPoint(Vector2 point, float radius, DynamicArray<ComponentBody> result)
 		{
@@ -65,11 +76,11 @@ namespace Game
 			}
 		}
 		
-		public ComponentBody FindBodyByCreatureID(int id)
+		public ComponentBody FindBodyByCreatureID(byte id)
 		{
-			foreach (ComponentBody body in Bodies)
+			if (m_idToBodyMap.TryGetValue(id, out ComponentBody b))
 			{
-				if (body.CreatureID == id) return body;
+				return b;
 			}
 			return null;
 		}

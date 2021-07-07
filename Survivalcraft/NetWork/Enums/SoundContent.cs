@@ -103,7 +103,7 @@ namespace Game.NetWork
 			switch (content)
             {
                 case SoundContent.CreatureAttackSound:
-                    project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetInt())?.Entity.FindComponent<ComponentCreatureSounds>()?.PlayAttackSound();
+                    project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetByte())?.Entity.FindComponent<ComponentCreatureSounds>()?.PlayAttackSound();
                     break;
                 case SoundContent.ExplosionWithSound:
 					PlayExplosion(audio, noise, r.GetVector3(), r.GetFloat(), r.GetFloat(), true);
@@ -119,7 +119,7 @@ namespace Game.NetWork
 					break;
 				case SoundContent.BowSound:
                     {
-						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetInt())?.Entity.FindComponent<ComponentCreature>();
+						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetByte())?.Entity.FindComponent<ComponentCreature>();
 						if (cc != null)
                         {
 							Vector3 vector = cc.ComponentCreatureModel.EyePosition + cc.ComponentBody.Matrix.Right * 0.3f - cc.ComponentBody.Matrix.Up * 0.2f;
@@ -129,7 +129,7 @@ namespace Game.NetWork
 					}
 				case SoundContent.CrossbowShootSound:
 					{
-						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetInt())?.Entity.FindComponent<ComponentCreature>();
+						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetByte())?.Entity.FindComponent<ComponentCreature>();
 						if (cc != null)
 						{
 							audio.PlaySound("Audio/Bow", 1f, random.Float(-0.1f, 0.1f), cc.ComponentCreatureModel.EyePosition, 3f, 0.05f);
@@ -138,7 +138,7 @@ namespace Game.NetWork
 					}
 				case SoundContent.CrossbowBoingSound:
 					{
-						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetInt())?.Entity.FindComponent<ComponentCreature>();
+						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetByte())?.Entity.FindComponent<ComponentCreature>();
 						if (cc != null)
 						{
 							audio.PlaySound("Audio/CrossbowBoing", 1f, random.Float(-0.1f, 0.1f), cc.ComponentCreatureModel.EyePosition, 3f, 0f);
@@ -147,7 +147,7 @@ namespace Game.NetWork
 					}
 				case SoundContent.MusketFireSound:
 					{
-						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetInt())?.Entity.FindComponent<ComponentCreature>();
+						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetByte())?.Entity.FindComponent<ComponentCreature>();
 						if (cc != null)
 						{
 							Vector3 vector2 = cc.ComponentCreatureModel.EyePosition + cc.ComponentBody.Matrix.Right * 0.3f - cc.ComponentBody.Matrix.Up * 0.2f;
@@ -158,7 +158,7 @@ namespace Game.NetWork
 					}
 				case SoundContent.MusketMisfireSound:
 					{
-						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetInt())?.Entity.FindComponent<ComponentCreature>();
+						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetByte())?.Entity.FindComponent<ComponentCreature>();
 						if (cc != null)
 						{
 							audio.PlaySound("Audio/MusketMisfire", 1f, random.Float(-0.1f, 0.1f), cc.ComponentCreatureModel.EyePosition, 3f, autoDelay: true);
@@ -167,7 +167,7 @@ namespace Game.NetWork
 					}
 				case SoundContent.ThrowSound:
 					{
-						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetInt())?.Entity.FindComponent<ComponentCreature>();
+						var cc = project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(r.GetByte())?.Entity.FindComponent<ComponentCreature>();
 						if (cc != null)
 						{
 							audio.PlaySound("Audio/Throw", random.Float(0.2f, 0.3f), random.Float(-0.2f, 0.2f), cc.ComponentCreatureModel.EyePosition, 2f, autoDelay: true);
