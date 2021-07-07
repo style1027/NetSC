@@ -293,7 +293,8 @@ namespace Game.NetWork
 				Count = r.GetInt(),
 				Position = r.GetVector3(),
 				Velocity = r.GetVector3(),
-				CreationTime = subsystemGameInfo.TotalElapsedGameTime
+				CreationTime = subsystemGameInfo.TotalElapsedGameTime,
+				ToRemove = false
 			};
 			return pick;
 		}
@@ -1125,8 +1126,8 @@ namespace Game.NetWork
 			{
 				CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
 				var sUpdate = FindSubsystem<SubsystemUpdate>();
-				sUpdate.AddUpdateable(FindSubsystem<SubsystemPlayers>().SendPlayerInputUpdatable);
-				sUpdate.AddUpdateable(netPollEvent);
+                sUpdate.AddUpdateable(FindSubsystem<SubsystemPlayers>().SendPlayerInputUpdatable);
+                sUpdate.AddUpdateable(netPollEvent);
 			}
 			else if (CommonLib.WorkType == WorkType.Server)
 			{

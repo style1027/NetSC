@@ -7,15 +7,15 @@ namespace Game.NetWork
 {
     public static class SerializationManager
     {
-        public static T GetEnum<T>(this NetDataReader r) where T : Enum
-        {
-            return (T)Enum.ToObject(typeof(T), (int)r.GetByte());
-        }
+        //public static T GetEnum<T>(this NetDataReader r) where T : Enum
+        //{
+        //    return (T)Enum.ToObject(typeof(T), (int)r.GetByte());
+        //}
 
-        public static void PutEnum<T>(this NetDataWriter w, T t) where T : Enum
-        {
-            w.Put(Convert.ToByte(t));
-        }
+        //public static void PutEnum<T>(this NetDataWriter w, T t) where T : Enum
+        //{
+        //    w.Put(Convert.ToByte(t));
+        //}
 
         public static void PutIntNullable(this NetDataWriter w, int? num) {
             w.Put(num.HasValue);

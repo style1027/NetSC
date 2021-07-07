@@ -10,8 +10,6 @@ namespace Game
 	{
 		public double m_lastAutosaveTime;
 
-		private bool addedUpdateables = false;
-
 		public GameScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/GameScreen");

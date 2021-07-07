@@ -153,6 +153,7 @@ namespace Game
 			var pick = m_pickables.FirstOrDefault(p => p.Id == id);
 			if (pick != null && !pick.ToRemove)
             {
+				Log.Information("adding pickable again: " + pick.Id);
 				ProjectNet.SendAddPickable(pick, c);
             }
         }
@@ -494,7 +495,7 @@ namespace Game
 				for (int i = m_pickablesToRemoteRemove.Count - 1; i >= 0; i--)
                 {
 					var item = m_pickablesToRemoteRemove[i];
-					if (item.Item2 - m_subsystemGameInfo.TotalElapsedGameTime > 1.0)
+					if (m_subsystemGameInfo.TotalElapsedGameTime - item.Item2 > 1.0)
 					{
 						m_pickablesToRemoteRemove.RemoveAt(i);
 						CommonLib.Net.SendPackage(PackageFlag.RemovePickableRequest, w =>
