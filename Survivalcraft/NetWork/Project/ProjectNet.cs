@@ -967,6 +967,16 @@ namespace Game.NetWork
 						FindSubsystem<SubsystemGameWidgets>().AddMessage(msg, id);
 						break;
                     }
+				case PackageFlag.AddPistonMovingBlocks:
+                    {
+						FindSubsystem<SubsystemPistonBlockBehavior>().RecieveMovePoiston(p);
+						break;
+					}
+				case PackageFlag.AddSandMovingBlocks:
+					{
+						FindSubsystem<SubsystemCollapsingBlockBehavior>().RecieveSandFall(p);
+						break;
+					}
 			}
         }
 

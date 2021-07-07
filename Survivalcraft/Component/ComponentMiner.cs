@@ -201,7 +201,11 @@ namespace Game
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
 			if (flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f))
 			{
-				if (CommonLib.WorkType == WorkType.Client && m_digProgress >= (num3 - 0.1f) / num3 || m_digProgress >= 1f)
+				if (CommonLib.WorkType == WorkType.Client && m_digProgress >= (num3 - 0.1f) / num3)
+                {
+					Event = DigEvent.EndDig;
+				}
+				if (m_digProgress >= 1f)
 				{
 					if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(raycastResult.CellFace.Point), ComponentPlayer.PlayerData.PlayerGUID)) return false;
 
@@ -214,7 +218,6 @@ namespace Game
 					if (CommonLib.WorkType == WorkType.Client)
                     {
 						//SendEndDig(raycastResult);
-						Event = DigEvent.EndDig;
 						BlockPlacementData bp = block.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
 						m_subsystemTerrain.DestroyCell(block2.ToolLevel, bp.CellFace.X, bp.CellFace.Y, bp.CellFace.Z, bp.Value, noDrop: false, noParticleSystem: false);
 						m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);

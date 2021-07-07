@@ -84,6 +84,8 @@ namespace Game.NetWork
         SetOnFire,
         Mount,
         Dismount,
-        AddMessage
+        AddMessage,
+        AddSandMovingBlocks,
+        AddPistonMovingBlocks
     }
 }
