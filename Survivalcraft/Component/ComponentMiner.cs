@@ -160,6 +160,7 @@ namespace Game
 			BlockPlacementData digValue = block.GetDigValue(m_subsystemTerrain, this, cellValue, ActiveBlockValue, raycastResult);
 			m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, noDrop: false, noParticleSystem: false);
 			m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
+			SoundContentHelper.SendDigBlockSound(this, cellValue, cellFace.Point);
 			DamageActiveTool(1);
 			if (ComponentCreature.PlayerStats != null)
 			{
@@ -229,6 +230,7 @@ namespace Game
 						BlockPlacementData digValue = block.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
 						m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, noDrop: false, noParticleSystem: false);
 						m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
+						SoundContentHelper.SendDigBlockSound(this, cellValue, cellFace.Point);
 						DamageActiveTool(1);
 						if (ComponentCreature.PlayerStats != null)
 						{

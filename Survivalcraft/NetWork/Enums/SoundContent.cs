@@ -21,7 +21,8 @@ namespace Game.NetWork
 		CrossbowBoingSound,
 		MusketFireSound,
 		MusketMisfireSound,
-		ThrowSound
+		ThrowSound,
+		DigBlockSound
     }
 
     public static class SoundContentHelper
@@ -77,6 +78,23 @@ namespace Game.NetWork
                 }
             }
         }
+
+		public static void SendDigBlockSound(ComponentMiner miner, int value, Point3 position)
+		{
+			if (CommonLib.WorkType != WorkType.Server) return;
+			byte? cid = miner.ComponentPlayer?.PlayerData.ClientId;
+			var package = CommonLib.Net.MakePackage(PackageFlag.Sound, w =>
+			{
+				w.Put((byte)SoundContent.DigBlockSound);
+				w.Put(value);
+				w.PutTerrainPoint3(position);
+			});
+			foreach (var peer in CommonLib.Net.Peers)
+            {
+				if (peer.ID == cid || peer.state != Client.State.Playing) continue;
+				CommonLib.Net.SendPackage(package, peer);
+            }
+		}
 
 		public static void PlaySoundContent(SoundContent content, NetDataReader r, Project project)
         {
@@ -156,6 +174,11 @@ namespace Game.NetWork
 						}
 						break;
 					}
+				case SoundContent.DigBlockSound:
+                    {
+						project.FindSubsystem<SubsystemSoundMaterials>().PlayImpactSound(r.GetInt(), new Vector3(r.GetTerrainPoint3()), 2f);
+						break;
+                    }
 			}
         }
 
