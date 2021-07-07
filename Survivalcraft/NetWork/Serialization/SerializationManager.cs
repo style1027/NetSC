@@ -201,16 +201,14 @@ namespace Game.NetWork
                     bw.Write(chunk.GetCellValueFast(i));
                 }
                 cs.Close();
-                w.Put(ms.GetBuffer(), 0, (int)ms.Position);
+                w.PutBytesWithLength(ms.GetBuffer(), 0, (int)ms.Position);
             }
         }
 
         public static void GetTerrainChunk(this NetDataReader r, TerrainChunk terrainChunk)
         {
-            using (var ms = new MemoryStream(r.RawData))
+            using (var ms = new MemoryStream(r.GetBytesWithLength()))
             {
-                ms.SetLength(r.RawDataSize);
-                ms.Position = r.UserDataOffset + r.Position;
                 var br = new BinaryReader(CommonLib.StreamDecompress(ms));
                 for (int i = 0; i < 65536; i++)
                 {
