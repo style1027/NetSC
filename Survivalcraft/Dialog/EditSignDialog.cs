@@ -156,7 +156,10 @@ namespace Game
 					m_colorButton4.Color
 				};
 				m_subsystemSignBlockBehavior.SetSignData(m_signPoint, lines, colors, m_urlTextBox.Text);
-				CommonLib.Net.SendPackage(PackageFlag.ChangeSignBlockRequest, w => WriteSignData(w, m_signPoint, lines, colors, m_urlTextBox.Text));
+				if (CommonLib.WorkType == WorkType.Client)
+					CommonLib.Net.SendPackage(PackageFlag.ChangeSignBlockRequest, w => WriteSignData(w, m_signPoint, lines, colors, m_urlTextBox.Text));
+				else if (CommonLib.WorkType == WorkType.Server)
+					CommonLib.Net.SendPackage(PackageFlag.ChangeSignBlock, w => WriteSignData(w, m_signPoint, lines, colors, m_urlTextBox.Text));
 				Dismiss();
 			}
 			if (m_urlButton.IsClicked)
