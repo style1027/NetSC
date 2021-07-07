@@ -207,10 +207,7 @@ namespace Game
 				{
 					LeastInsulatedSlot = ClothingSlot.Feet;
 				}
-				if (CommonLib.WorkType == WorkType.Server)
-                {
-					ComponentInventoryBase.OnSlotChanged(this, (int)slot);
-                }
+				ComponentInventoryBase.OnSlotChanged(this, (int)slot);
 			}
 		}
 
@@ -373,10 +370,8 @@ namespace Game
 							ClothingData clothingData2 = ClothingBlock.GetClothingData(Terrain.ExtractData(value2));
 							float num2 = (m_componentVitalStats.Wetness > 0f) ? (10f * clothingData2.Sturdiness) : (20f * clothingData2.Sturdiness);
 							double num3 = MathUtils.Floor(m_lastTotalElapsedGameTime.Value / (double)num2);
-							//if (MathUtils.Floor(m_subsystemGameInfo.TotalElapsedGameTime / (double)num2) > num3 && m_random.Float(0f, 1f) < 0.75f)
-							if (Time.PeriodicEvent(1.0, 0.0))
-							{
-								Log.Information("damage clothing of " + m_componentPlayer.DisplayName);
+                            if (MathUtils.Floor(m_subsystemGameInfo.TotalElapsedGameTime / (double)num2) > num3 && m_random.Float(0f, 1f) < 0.75f)
+                            {
 								m_clothesList[i] = BlocksManager.DamageItem(value2, 1);
 								flag2 = true;
 							}
