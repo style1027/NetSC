@@ -1043,6 +1043,14 @@ namespace Game.NetWork
 						subsystemSky.NetMakeLightingStrike(pos);
 						break;
 					}
+				case PackageFlag.AddExperience:
+                    {
+						var cid = p.Reader.GetByte();
+						var count = p.Reader.GetInt();
+						var playSound = p.Reader.GetBool();
+						PlayerAction(cid, pl => pl.ComponentLevel.AddExperience(count, playSound));
+						break;
+                    }
 			}
         }
 

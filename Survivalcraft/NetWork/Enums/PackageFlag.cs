@@ -92,5 +92,6 @@ namespace Game.NetWork
         AddPistonMovingBlocks,
         ChangeTimeOfDay,
         MakeLightning,
+        AddExperience,
     }
 }
