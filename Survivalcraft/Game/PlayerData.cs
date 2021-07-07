@@ -330,8 +330,9 @@ namespace Game
                         if (ComponentPlayer == null || string.IsNullOrEmpty(ComponentPlayer.Guid))
                         {
                             if (CommonLib.WorkType != WorkType.Client)
-                            {
-                                SpawnPlayer(SpawnPosition, m_spawnMode);
+							{
+								Log.Information($"{m_spawnMode}ing {Name} at {SpawnPosition}");
+								SpawnPlayer(SpawnPosition, m_spawnMode);
                             }
                             else
 							{
@@ -415,7 +416,6 @@ namespace Game
 					{
 						IsDead = false;
 						readyToRestart = false;
-						Log.Information($"respawning {Name}");
 						m_stateMachine.TransitionTo("PrepareSpawn");
 					}
 				}
