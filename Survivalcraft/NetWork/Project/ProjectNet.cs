@@ -394,20 +394,42 @@ namespace Game.NetWork
 			ReadCreature(r, cp, dt);
 		}
 
-		public static void WriteBody(NetDataWriter w, ComponentBody b)
-        {
-			w.PutVector3(b.Position);
-			w.PutQuaternion(b.Rotation);
-		}
-
 		public static void WriteCreature(NetDataWriter w, ComponentCreature c)
 		{
 			int flag = 0;
 			flag |= c.ComponentCreatureModel.LastAttackOrder ? 1 : 0;
 			flag |= c.ComponentCreatureModel.LastFeedOrder ? (1 << 1) : 0;
 			w.Put((byte)flag);
-			w.PutVector2(c.ComponentLocomotion.LookAngles);
-			WriteBody(w, c.ComponentBody);
+            var lookAnagles = c.ComponentLocomotion.LookAngles;
+            w.PutSmallFloat(lookAnagles.X / MathUtils.DegToRad(280f));
+            w.PutSmallFloat(lookAnagles.Y / MathUtils.DegToRad(164f));
+            //w.PutVector2(c.ComponentLocomotion.LookAngles);
+            WriteBody(w, c.ComponentBody);
+		}
+
+		public static void ReadCreature(NetDataReader r, ComponentCreature c, float dt)
+		{
+			int flag = r.GetByte();
+			c.ComponentCreatureModel.AttackOrder = (flag & 1) != 0;
+			c.ComponentCreatureModel.FeedOrder = (flag & (1 << 1)) != 0;
+			var angles = new Vector2
+			{
+				X = r.GetSmallFloat() * (MathUtils.DegToRad(140f) * 2),
+				Y = r.GetSmallFloat() * (MathUtils.DegToRad(82f) * 2)
+			};
+			c.ComponentLocomotion.netLookAngles.SetValue(angles);
+			//c.ComponentLocomotion.netLookAngles.SetValue(r.GetVector2());
+			ReadBody(r, c.ComponentBody, dt);
+		}
+
+		public static void WriteBody(NetDataWriter w, ComponentBody b)
+		{
+			w.PutVector3(b.Position);
+			var ypr = b.Rotation.ToYawPitchRoll();
+			w.PutSmallFloat(ypr.X / MathUtils.DegToRad(180f));
+			//w.PutSmallFloat(ypr.Y / MathUtils.DegToRad(180f));
+			//w.PutSmallFloat(ypr.Z / MathUtils.DegToRad(180f));
+			//w.PutQuaternion(b.Rotation);
 		}
 
 		public static void ReadBody(NetDataReader r, ComponentBody body, float dt)
@@ -418,17 +440,17 @@ namespace Game.NetWork
 			var curr_pos = r.GetVector3();
 			body.netPosition.SetValue(curr_pos);
             body.Velocity = (curr_pos - prev_pos) / dt;
-            body.netRotation.SetValue(r.GetQuaternion());
+			Vector3 ypr = new Vector3
+			{
+				X = r.GetSmallFloat() * MathUtils.DegToRad(180f),
+				Y = 0,
+				Z = 0
+				//Y = r.GetSmallFloat() * MathUtils.DegToRad(180f),
+				//Z = r.GetSmallFloat() * MathUtils.DegToRad(180f)
+			};
+			body.netRotation.SetValue(Quaternion.CreateFromYawPitchRoll(ypr.X, ypr.Y, ypr.Z));
+            //body.netRotation.SetValue(r.GetQuaternion());
         }
-
-		public static void ReadCreature(NetDataReader r, ComponentCreature c, float dt)
-        {
-			int flag = r.GetByte();
-			c.ComponentCreatureModel.AttackOrder = (flag & 1) != 0;
-			c.ComponentCreatureModel.FeedOrder = (flag & (1 << 1)) != 0;
-			c.ComponentLocomotion.netLookAngles.SetValue(r.GetVector2());
-			ReadBody(r, c.ComponentBody, dt);
-		}
 
 		private float GetBodyFrequency(ComponentBody cb, string guid)
         {

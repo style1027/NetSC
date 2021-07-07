@@ -47,8 +47,11 @@ namespace Game.NetWork
 
 #if NET_STAT
         private const double showNetStatPeriod = 5.0;
+        private const int topPackageFlagToShow = 5;
+
         private long lastBytesRecieved;
         private long lastBytesSent;
+        private Dictionary<PackageFlag, long> communicationByType = new Dictionary<PackageFlag, long>();
 #endif
 
         public NetNode()
@@ -254,7 +257,14 @@ namespace Game.NetWork
             {
                 var p = new Package(fromClient, reader);
                 if (!IsServer && peer.Id != Server.peer.Id) return;
-                
+
+#if NET_STAT
+                if (!communicationByType.ContainsKey(p.Flag))
+                {
+                    communicationByType[p.Flag] = 0;
+                }
+                communicationByType[p.Flag] += p.Reader.UserDataSize;
+#endif
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
@@ -427,6 +437,13 @@ namespace Game.NetWork
                     {
                         DeliveryMethod m = method ?? CommonLib.GetDeliveryMethod(p.Flag);
                         to.peer.Send(p.Writer, m);
+#if NET_STAT
+                        if (!communicationByType.ContainsKey(p.Flag))
+                        {
+                            communicationByType[p.Flag] = 0;
+                        }
+                        communicationByType[p.Flag] += p.Writer.Length;
+#endif
 #if LOG_MSG
                         Log.Debug($"sent package to {_server.peer.EndPoint}: {p.Flag}");
 #endif
@@ -545,6 +562,22 @@ namespace Game.NetWork
                     $"Packet Loss: {netManager.Statistics.PacketLossPercent}%");
                 lastBytesSent = netManager.Statistics.BytesSent;
                 lastBytesRecieved = netManager.Statistics.BytesReceived;
+                List<(long, PackageFlag)> list = new List<(long, PackageFlag)>();
+                foreach (var pair in communicationByType)
+                {
+                    list.Add((pair.Value, pair.Key));
+                }
+                var count = Math.Min(topPackageFlagToShow, list.Count);
+                if (count > 0)
+                {
+                    list.Sort((e1, e2) => (int)(e2.Item1 - e1.Item1));
+                    Log.Information($"top {count} packages:");
+                    for (int i = 0; i < count; i++)
+                    {
+                        Log.Information($"{list[i].Item2} with {list[i].Item1} bytes");
+                    }
+                }
+                communicationByType.Clear();
             }
 #endif
         }
