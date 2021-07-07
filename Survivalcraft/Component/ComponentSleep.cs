@@ -80,19 +80,26 @@ namespace Game
 
 		public void Sleep(bool allowManualWakeup)
 		{
-			byte flag = 0;
-			if (allowManualWakeup) flag = 1;
-			// TODO: sleep
-			//CommonLib.SendOpratePackage(new byte[] { flag }, CommonLib.PackageFlag.Sleep);
+			if (CommonLib.WorkType == WorkType.Client) return;
 			NetSleep(allowManualWakeup);
+			byte? cid = m_componentPlayer.PlayerData.ClientId;
+			if (cid.HasValue)
+            {
+				CommonLib.Net.SendPackage(allowManualWakeup ? PackageFlag.SleepAllowWakeUp : PackageFlag.Sleep, w => w.Put(cid.Value));
+			}
 		}
 
 		public void WakeUp()
 		{
-			// TODO: wake up
-			//CommonLib.SendOpratePackage(new byte[] { 10 }, CommonLib.PackageFlag.Sleep);
+			if (CommonLib.WorkType == WorkType.Client) return;
 			NetWakeUp();
+			byte? cid = m_componentPlayer.PlayerData.ClientId;
+			if (cid.HasValue)
+			{
+				CommonLib.Net.SendPackage(PackageFlag.WakeUp, w => w.Put(cid.Value));
+			}
 		}
+
 		public void NetSleep(bool allowManualWakeup)
 		{
 			if (!IsSleeping)
@@ -147,6 +154,10 @@ namespace Game
 					{
 						if (m_componentPlayer.GameWidget.Input.Any && !DialogsManager.HasDialogs(m_componentPlayer.GameWidget))
 						{
+							if (CommonLib.WorkType == WorkType.Client)
+                            {
+								CommonLib.Net.SendPackage(PackageFlag.WakeUpRequest, null);
+                            }
 							m_componentPlayer.GameWidget.Input.Clear();
 							WakeUp();
 							m_subsystemTime.QueueGameTimeDelayedExecution(m_subsystemTime.GameTime + 2.0, delegate

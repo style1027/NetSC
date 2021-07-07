@@ -88,7 +88,7 @@ namespace Game
 			{
 				value2 = Terrain.ReplaceData(Terrain.ReplaceContents(0, 121), 3);
 			}
-			BlockPlacementData result = default(BlockPlacementData);
+			BlockPlacementData result = default;
 			result.Value = value2;
 			result.CellFace = raycastResult.CellFace;
 			return result;

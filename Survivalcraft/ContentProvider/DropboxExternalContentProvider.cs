@@ -97,11 +97,13 @@ namespace Game
 						loginProcessData.Fail(this, null);
 					}
 				};
-				m_loginProcessData = new LoginProcessData();
-				m_loginProcessData.Progress = progress;
-				m_loginProcessData.Success = success;
-				m_loginProcessData.Failure = failure;
-				LoginLaunchBrowser();
+                m_loginProcessData = new LoginProcessData
+                {
+                    Progress = progress,
+                    Success = success,
+                    Failure = failure
+                };
+                LoginLaunchBrowser();
 			}
 			catch (Exception obj)
 			{
@@ -311,9 +313,11 @@ namespace Game
 		{
 			if (m_loginProcessData == null)
 			{
-				m_loginProcessData = new LoginProcessData();
-				m_loginProcessData.IsTokenFlow = true;
-			}
+                m_loginProcessData = new LoginProcessData
+                {
+                    IsTokenFlow = true
+                };
+            }
 			LoginProcessData loginProcessData = m_loginProcessData;
 			m_loginProcessData = null;
 			if (loginProcessData.IsTokenFlow)
@@ -362,9 +366,11 @@ namespace Game
 			{
 				foreach (JsonObject item in (JsonArray)jsonObject["entries"])
 				{
-					ExternalContentEntry externalContentEntry2 = new ExternalContentEntry();
-					externalContentEntry2.Path = item["path_display"].ToString();
-					externalContentEntry2.Type = ((item[".tag"].ToString() == "folder") ? ExternalContentType.Directory : ExternalContentManager.ExtensionToType(Storage.GetExtension(externalContentEntry2.Path)));
+                    ExternalContentEntry externalContentEntry2 = new ExternalContentEntry
+                    {
+                        Path = item["path_display"].ToString()
+                    };
+                    externalContentEntry2.Type = ((item[".tag"].ToString() == "folder") ? ExternalContentType.Directory : ExternalContentManager.ExtensionToType(Storage.GetExtension(externalContentEntry2.Path)));
 					if (externalContentEntry2.Type != ExternalContentType.Directory)
 					{
 						externalContentEntry2.Time = (item.ContainsKey("server_modified") ? DateTime.Parse(item["server_modified"].ToString(), CultureInfo.InvariantCulture) : new DateTime(2000, 1, 1));

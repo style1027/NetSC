@@ -92,11 +92,13 @@ namespace Game
 			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Chunks"))
 			{
 				ValuesDictionary valuesDictionary2 = (ValuesDictionary)item.Value;
-				SpawnChunk spawnChunk = new SpawnChunk();
-				spawnChunk.Point = HumanReadableConverter.ConvertFromString<Point2>(item.Key);
-				spawnChunk.IsSpawned = valuesDictionary2.GetValue<bool>("IsSpawned");
-				spawnChunk.LastVisitedTime = valuesDictionary2.GetValue<double>("LastVisitedTime");
-				string value = valuesDictionary2.GetValue("SpawnsData", string.Empty);
+                SpawnChunk spawnChunk = new SpawnChunk
+                {
+                    Point = HumanReadableConverter.ConvertFromString<Point2>(item.Key),
+                    IsSpawned = valuesDictionary2.GetValue<bool>("IsSpawned"),
+                    LastVisitedTime = valuesDictionary2.GetValue<double>("LastVisitedTime")
+                };
+                string value = valuesDictionary2.GetValue("SpawnsData", string.Empty);
 				if (!string.IsNullOrEmpty(value))
 				{
 					LoadSpawnsData(value, spawnChunk.SpawnsData);
@@ -265,7 +267,7 @@ namespace Game
 					}
 				}
 			}
-			if (CommonLib.MType < 2) {
+			if (CommonLib.WorkType != WorkType.Client) {
 
 				foreach (ComponentSpawn item in list)
 				{
@@ -287,20 +289,20 @@ namespace Game
 			foreach (ComponentSpawn item in m_spawns.Keys)
 			{
 				ComponentFrame frame = item.Entity.FindComponent<ComponentFrame>();
-				if (frame!=null && frame.CreatetureID == CreatureID) item.Despawn();
+				if (frame!=null && frame.CreatureID == CreatureID) item.Despawn();
 			}
 		}
 
 		public Entity SpawnEntity(SpawnEntityData data)
 		{
-			if (CommonLib.MType == 2) return null;
+			if (CommonLib.WorkType == WorkType.Client) return null;
 			try
 			{
 				Entity entity = DatabaseManager.CreateEntity(base.Project, data.TemplateName, throwIfNotFound: true);
 				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
 				componentBody.Position = data.Position;
 				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
-				componentBody.CreatetureID = new Random().Int();
+				componentBody.CreatureID = new Random().Int();
 				ComponentCreature componentCreature = entity.FindComponent<ComponentCreature>();
 				if (componentCreature != null)
 				{

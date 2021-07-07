@@ -1,37 +1,65 @@
 ﻿using System;
 using Engine;
 using System.Collections.Generic;
+using LiteNetLib.Utils;
 using System.IO;
+using LiteNetLib;
+using Engine.Graphics;
+using Engine.Media;
 namespace Game.NetWork
 {
     public class Package
     {
         public readonly PackageFlag Flag;
-        public readonly byte[] Data;
         public readonly Client FromClient;
         public byte FromClientID => FromClient != null ? FromClient.ID : (byte)0;
         public string Guid => FromClient != null ? FromClient.GUID : SettingsManager.UserId;
+        public bool IsReadOnly => Reader != null;
 
-        public Package(PackageFlag flag, byte[] data, Client fromClient)
+        public NetDataReader Reader { get; private set; }
+        public NetDataWriter Writer { get; private set; }
+
+		public int PackageSize => Writer == null ? (Reader == null ? 0 : Reader.RawDataSize) : Writer.Data.Length;
+
+        //解包的构造
+        public Package(Client sender, NetDataReader reader)
+        {
+            Flag = (PackageFlag)reader.GetByte();
+            FromClient = sender;
+            Reader = reader;
+        }
+
+        //创建包的构造
+        public Package(Client sender, PackageFlag flag)
         {
             Flag = flag;
-            Data = data;
-            FromClient = fromClient;
+            FromClient = sender;
+            Writer = new NetDataWriter();
+            Writer.Put((byte)flag);
+        }
+        /*public RenderTarget2D ReadRenderTarget2D()
+        {
+            using (MemoryStream stream = new MemoryStream(ReadBytes())) {
+                Image image = Image.Load(stream,ImageFileFormat.Bmp);
+                RenderTarget2D texture2D = (RenderTarget2D)Texture2D.Load(image);
+                return texture2D;
+            }
         }
 
-        public LiteNetLib.Utils.NetDataWriter Serialize()
+        public void WriteColor(Color color)
         {
-            var w = new LiteNetLib.Utils.NetDataWriter(false, (Data == null ? 0 : Data.Length) + 1);
-            w.Put((byte)Flag);
-            if (Data != null) w.Put(Data);
-            return w;
+            WriteByte(color.R);
+            WriteByte(color.G);
+            WriteByte(color.B);
+            WriteByte(color.A);
         }
+        public Color ReadColor()
+        {
+            return new Color(ReadByte(),ReadByte(), ReadByte(), ReadByte());
+        }*/
 
-        public static Package MakePackage(Client sender, LiteNetLib.Utils.NetDataReader reader)
-        {
-            var f = (PackageFlag) reader.GetByte();
-            var data = reader.GetRemainingBytes();
-            return new Package(f, data, sender);
-        }
+
+
+
     }
 }

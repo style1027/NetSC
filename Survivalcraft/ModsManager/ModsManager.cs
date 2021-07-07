@@ -273,9 +273,11 @@ public static class ModsManager
 					{
 						MemoryStream stream = new MemoryStream();
 						zipArchive.ExtractFile(zipArchiveEntry, stream);
-						FileEntry fileEntry = new FileEntry();
-						fileEntry.Filename = fn;
-						stream.Position = 0L;
+                        FileEntry fileEntry = new FileEntry
+                        {
+                            Filename = fn
+                        };
+                        stream.Position = 0L;
 						fileEntry.Stream = stream;
 						fileEntries.Add(fileEntry);
 					}
@@ -296,10 +298,9 @@ public static class ModsManager
 	public static byte[] StreamToBytes(Stream stream)
 	{
 		byte[] bytes = new byte[stream.Length];
-		stream.Read(bytes, 0, bytes.Length);
-
 		// 设置当前流的位置为流的开始 
 		stream.Seek(0, SeekOrigin.Begin);
+		stream.Read(bytes, 0, bytes.Length);
 		return bytes;
 	}
 

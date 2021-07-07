@@ -96,11 +96,8 @@ namespace Game
 				if (value != m_selectedItemIndex)
 				{
 					m_selectedItemIndex = value;
-					if (this.SelectionChanged != null)
-					{
-						this.SelectionChanged();
-					}
-				}
+                    this.SelectionChanged?.Invoke();
+                }
 			}
 		}
 

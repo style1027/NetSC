@@ -32,8 +32,6 @@ namespace Game
 		public float m_stamina;
 
 		public float m_sleep;
-		public static Func<int, bool> Eat1;
-		public static Func<int, bool> Eat2;
 
 		public float m_temperature;
 
@@ -132,11 +130,24 @@ namespace Game
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public bool Eat(int value)
-		{
-			if (Eat1 != null)
-			{
-				return Eat1(value);
+        {
+			if (EatNet(value))
+            {
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					CommonLib.Net.SendPackage(PackageFlag.EatRequest, w => w.Put(value));
+				}
+				else if (CommonLib.WorkType == WorkType.Server)
+                {
+					ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.Eat, w => w.Put(value));
+                }
+				return true;
 			}
+			return false;
+        }
+
+		public bool EatNet(int value)
+		{
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
 			float num2 = obj.GetNutritionalValue(value);
@@ -196,10 +207,6 @@ namespace Game
 				}
 				m_componentPlayer.PlayerStats.FoodItemsEaten++;
 				return true;
-			}
-			if (Eat2 != null)
-			{
-				return Eat2(value);
 			}
 			return false;
 		}
@@ -311,7 +318,7 @@ namespace Game
 					{
 						if (m_subsystemTime.PeriodicGameTimeEvent(50.0, 0.0))
 						{
-							if (CommonLib.MType < 2) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 9));
+							if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 9));
 							m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 10), Color.White, blinking: true, playNotificationSound: false);
 							m_componentPlayer.ComponentGui.FoodBarWidget.Flash(10);
 						}
@@ -392,7 +399,7 @@ namespace Game
 					{
 						if (m_subsystemTime.PeriodicGameTimeEvent(5.0, 0.0))
 						{
-							if (CommonLib.MType < 2) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 16));
+							if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 16));
 							m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 17), Color.White, blinking: true, playNotificationSound: false);
 						}
 						if (m_random.Float(0f, 1f) < 1f * gameTimeDelta)
@@ -544,13 +551,13 @@ namespace Game
 			}
 			if (Temperature <= 0f)
 			{
-				if (CommonLib.MType < 2) m_componentPlayer.ComponentHealth.Injure(1f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 25));
+				if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(1f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 25));
 			}
 			else if (Temperature < 3f)
 			{
 				if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))
 				{
-					if (CommonLib.MType < 2) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 26));
+					if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 26));
 					string text = (Wetness > 0f) ? string.Format(LanguageControl.Get(fName, 27), arg) : ((!(num < 1f)) ? string.Format(LanguageControl.Get(fName, 28), arg) : string.Format(LanguageControl.Get(fName, 29), arg));
 					m_componentPlayer.ComponentGui.DisplaySmallMessage(text, Color.White, blinking: true, playNotificationSound: false);
 					m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
@@ -572,7 +579,7 @@ namespace Game
 				if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))
 				{
 					m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 34), Color.White, blinking: true, playNotificationSound: false);
-					if (CommonLib.MType < 2) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 35));
+					if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 35));
 					m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 				}
 				if (m_subsystemTime.PeriodicGameTimeEvent(8.0, 0.0))

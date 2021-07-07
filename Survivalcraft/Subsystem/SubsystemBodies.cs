@@ -2,6 +2,7 @@ using Engine;
 using Game.NetWork;
 using GameEntitySystem;
 using System;
+using System.Linq;
 using System.Collections.Generic;
 
 namespace Game
@@ -18,9 +19,30 @@ namespace Game
 		public Dictionary<Point2, DynamicArray<ComponentBody>> m_componentBodiesByArea = new Dictionary<Point2, DynamicArray<ComponentBody>>();
 
 		public Dictionary<ComponentBody, Point2>.KeyCollection Bodies => m_areaByComponentBody.Keys;
-		public DynamicArray<ComponentBody> BodyArray => Bodies.ToDynamicArray();
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
+
+		private Dictionary<int, ComponentBody> m_idToBodyMap = new Dictionary<int, ComponentBody>();
+
+		public static float GetNetUpdateFrequency(float distanceSqr)
+        {
+			if (distanceSqr > 56 * 56)
+            {
+				return 0.4f;
+            }
+			else if (distanceSqr > 24 * 24)
+            {
+				return 0.2f;
+            }
+			else if (distanceSqr > 8 * 8)
+            {
+				return 0.1f;
+            }
+			else
+            {
+				return 0.05f;
+            }
+		}
 
 		public void FindBodiesAroundPoint(Vector2 point, float radius, DynamicArray<ComponentBody> result)
 		{
@@ -42,13 +64,16 @@ namespace Game
 				}
 			}
 		}
-		public ComponentBody FindBodyByCreatureID(int id) {
+		
+		public ComponentBody FindBodyByCreatureID(int id)
+		{
 			foreach (ComponentBody body in Bodies)
 			{
-				if (body.CreatetureID == id) return body;
+				if (body.CreatureID == id) return body;
 			}
 			return null;
 		}
+
 		public void FindBodiesInArea(Vector2 corner1, Vector2 corner2, DynamicArray<ComponentBody> result)
 		{
 			Point2 point = new Point2((int)MathUtils.Floor(corner1.X / 8f), (int)MathUtils.Floor(corner1.Y / 8f));
@@ -78,7 +103,7 @@ namespace Game
 			Ray3 ray = new Ray3(start, (num > 0f) ? ((end - start) / num) : Vector3.UnitX);
 			Vector2 corner = new Vector2(start.X, start.Z);
 			Vector2 corner2 = new Vector2(end.X, end.Z);
-			BodyRaycastResult bodyRaycastResult = default(BodyRaycastResult);
+			BodyRaycastResult bodyRaycastResult = default;
 			bodyRaycastResult.Ray = ray;
 			bodyRaycastResult.Distance = float.MaxValue;
 			BodyRaycastResult value = bodyRaycastResult;
@@ -128,29 +153,101 @@ namespace Game
 			}
 		}
 
-		public void Update(float dt)
+		private static Package MakeBodyPackage(ComponentBody cb)
+        {
+			var creature = cb.Entity.FindComponent<ComponentCreature>();
+			if (creature != null)
+			{
+				var player = creature as ComponentPlayer;
+				if (player != null)
+				{
+					return CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
+						w =>
+						{
+							w.Put(player.ComponentBody.CreatureID);
+							ProjectNet.WritePlayer(w, player);
+						});
+				}
+				else
+				{
+					return CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
+						w =>
+						{
+							w.Put(cb.CreatureID);
+							ProjectNet.WriteCreature(w, creature);
+						});
+				}
+			}
+			else
+			{
+				return CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
+					w =>
+					{
+						w.Put(cb.CreatureID);
+						ProjectNet.WriteBody(w, cb);
+					});
+			}
+		}
+
+        private class SendBodyUpdate : IUpdateable
+        {
+			private SubsystemBodies bodies;
+
+			public UpdateOrder UpdateOrder => UpdateOrder.Locomotion;
+
+			public SendBodyUpdate(SubsystemBodies bodies)
+            {
+				this.bodies = bodies;
+            }
+
+            public void Update(float dt)
+			{
+				foreach (var cb in bodies.Bodies)
+				{
+					var pack = MakeBodyPackage(cb);
+					var players = bodies.Project.FindSubsystem<SubsystemPlayers>();
+					foreach (var peer in CommonLib.Net.Peers)
+					{
+						if (peer.state != Client.State.Playing) continue;
+						var cp = players.ComponentPlayers.FirstOrDefault(p => p.Guid == peer.GUID);
+						if (cp != null)
+						{
+							var playerPos = cp.ComponentBody.Position;
+							if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(GetNetUpdateFrequency(Vector3.DistanceSquared(cp.ComponentBody.Position, cb.Position)), 0) &&
+								cb.Entity.FindComponent<ComponentPlayer>()?.Guid != peer.GUID &&
+								cb != cp.ComponentBody.ParentBody)
+							{
+								CommonLib.Net.SendPackage(pack, peer);
+							}
+						}
+					}
+				}
+			}
+        }
+
+		private IUpdateable m_sendBodyUpdatable;
+
+		public IUpdateable SendBodyUpdatable
+        {
+			get
+            {
+				if (m_sendBodyUpdatable == null)
+					m_sendBodyUpdatable = new SendBodyUpdate(this);
+				return m_sendBodyUpdatable;
+            }
+        }
+
+        public void Update(float dt)
 		{
-			List<ComponentBody> tmp = new List<ComponentBody>();
 			foreach (ComponentBody body in Bodies)
 			{
 				//发送非玩家生物的非骑乘Body
-				if (!body.IsPlayer && body.ChildBodies.Count==0) tmp.Add(body);
+				//if (body.ChildBodies.Count == 0) tmp.Add(body);
 				//服务器更新所有Body，客户端只更新玩家的Body
 				//if (CommonLib.MType < 2 || (CommonLib.MType == 2 && body.IsPlayer)) UpdateBody(body);
 				UpdateBody(body);
 			}
-			if (CommonLib.MType == 1)
-			{
-				if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.1, 0))
-				{
-					foreach (var cb in tmp)
-                    {
-						// TODO: bodies
-						//CommonLib.SendOpratePackage(CommonLib.SerializeComponentBody(cb), CommonLib.PackageFlag.ComponentBody);
-					}
-				}
-			}
-		}
+        }
 
 		public void AddBody(ComponentBody componentBody)
 		{
@@ -163,6 +260,7 @@ namespace Game
 				m_componentBodiesByArea.Add(point, value);
 			}
 			value.Add(componentBody);
+			m_idToBodyMap[componentBody.CreatureID] = componentBody;
 			componentBody.PositionChanged += ComponentBody_PositionChanged;
 		}
 
@@ -171,6 +269,7 @@ namespace Game
 			Point2 key = m_areaByComponentBody[componentBody];
 			m_areaByComponentBody.Remove(componentBody);
 			m_componentBodiesByArea[key].Remove(componentBody);
+			m_idToBodyMap.Remove(componentBody.CreatureID);
 			componentBody.PositionChanged -= ComponentBody_PositionChanged;
 		}
 

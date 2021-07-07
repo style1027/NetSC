@@ -292,7 +292,7 @@ namespace Game
 			}
 			bool isUpsideDown = raycastResult.CellFace.Face == 5;
 			int data = Terrain.ExtractData(value);
-			BlockPlacementData result = default(BlockPlacementData);
+			BlockPlacementData result = default;
 			result.Value = Terrain.MakeBlockValue(BlockIndex, 0, SetIsUpsideDown(SetRotation(data, rotation), isUpsideDown));
 			result.CellFace = raycastResult.CellFace;
 			return result;

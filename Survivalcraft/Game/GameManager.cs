@@ -55,16 +55,24 @@ namespace Game
 			ValuesDictionary valuesDictionary3 = new ValuesDictionary();
 			valuesDictionary.SetValue("Views", valuesDictionary3);
 			valuesDictionary3.SetValue("GamesWidget", gameWidget);
-			XElement projectNode = XmlUtils.LoadXmlFromStream(memoryStream,System.Text.Encoding.UTF8,throwOnError: true);
+			XElement projectNode = XmlUtils.LoadXmlFromStream(memoryStream, System.Text.Encoding.UTF8, throwOnError: true);
 			ProjectData projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
 			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
 			Log.Information("loaded net project");
+
+			if (CommonLib.WorkType == WorkType.Client)
+            {
+				foreach (var pd in Project.FindSubsystem<SubsystemPlayers>().AllPlayersData)
+				{
+					CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.Put(pd.PlayerGUID));
+				}
+			}
 		}
 
 		public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
 		{
-			if (m_project != null && CommonLib.MType != CommonLib.MType_Client)
+			if (m_project != null && CommonLib.WorkType != WorkType.Client)
 			{
 				double realTime = Time.RealTime;
 				ProjectData projectData = m_project.Save();
@@ -72,7 +80,7 @@ namespace Game
 				m_saveCompleted.Reset();
 				SubsystemGameInfo subsystemGameInfo = m_project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 				string projectFileName = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.xml");
-				Exception e = default(Exception);
+				Exception e = default;
 				Task.Run(delegate
 				{
 					try
@@ -83,20 +91,22 @@ namespace Game
 							XElement xElement = new XElement("Project");
 							projectData.Save(xElement);
 							XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
-							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.MType==1);
+							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.WorkType == WorkType.Server);
 							Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
 							using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
 							{
 								XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
 							}
 						}
-					}catch (Exception ex)
+					}
+					catch (Exception ex)
 					{
 						e = ex;
 						if (showErrorDialog)
 						{
 							Dispatcher.Dispatch(delegate
 							{
+								Log.Error(e);
 								DialogsManager.ShowDialog(null, new MessageDialog("Error saving game", e.Message, "OK", null, null));
 							});
 						}

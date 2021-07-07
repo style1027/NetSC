@@ -2,6 +2,7 @@ using Engine;
 using Game.NetWork;
 using GameEntitySystem;
 using TemplatesDatabase;
+using System.Linq;
 
 namespace Game
 {
@@ -39,11 +40,36 @@ namespace Game
 
 		public void StartSickness()
 		{
+			if (CommonLib.WorkType == WorkType.Client) return;
+			StartSicknessNet();
+			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.StartSickness);
+		}
+
+		public void StartSicknessNet()
+		{
 			if (m_sicknessDuration == 0f)
 			{
 				m_componentPlayer.PlayerStats.TimesWasSick++;
 			}
 			m_sicknessDuration = 900f;
+		}
+
+		public void Puke()
+		{
+			if (CommonLib.WorkType == WorkType.Client) return;
+			PukeNet();
+			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.Puke);
+		}
+
+		public void PukeNet()
+        {
+			m_lastPukeTime = m_subsystemTime.GameTime;
+			m_pukeParticleSystem = new PukeParticleSystem(m_subsystemTerrain);
+			m_subsystemParticles.AddParticleSystem(m_pukeParticleSystem);
+			m_componentPlayer.ComponentCreatureSounds.PlayPukeSound();
+			base.Project.FindSubsystem<SubsystemNoise>(throwOnError: true).MakeNoise(m_componentPlayer.ComponentBody.Position, 0.25f, 10f);
+			m_greenoutDuration = 0.8f;
+			m_componentPlayer.PlayerStats.TimesPuked++;
 		}
 
 		public void NauseaEffect()
@@ -55,18 +81,12 @@ namespace Game
 			{
 				m_subsystemTime.QueueGameTimeDelayedExecution(m_subsystemTime.GameTime + 0.75, delegate
 				{
-					if (CommonLib.MType < 2) m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName,1));
+					if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName,1));
 				});
 			}
-			if (m_pukeParticleSystem == null && (!m_lastPukeTime.HasValue || m_subsystemTime.GameTime - m_lastPukeTime > 50.0))
+			if (m_pukeParticleSystem == null && (!m_lastPukeTime.HasValue || m_subsystemTime.GameTime - m_lastPukeTime > 50.0) && CommonLib.WorkType != WorkType.Client)
 			{
-				m_lastPukeTime = m_subsystemTime.GameTime;
-				m_pukeParticleSystem = new PukeParticleSystem(m_subsystemTerrain);
-				m_subsystemParticles.AddParticleSystem(m_pukeParticleSystem);
-				m_componentPlayer.ComponentCreatureSounds.PlayPukeSound();
-				base.Project.FindSubsystem<SubsystemNoise>(throwOnError: true).MakeNoise(m_componentPlayer.ComponentBody.Position, 0.25f, 10f);
-				m_greenoutDuration = 0.8f;
-				m_componentPlayer.PlayerStats.TimesPuked++;
+				Puke();
 			}
 			else
 			{

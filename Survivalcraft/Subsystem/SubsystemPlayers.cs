@@ -14,18 +14,15 @@ namespace Game
 	public class SubsystemPlayers : Subsystem, IUpdateable
 	{
 		public static int MaxPlayers = 20;
-
 		public SubsystemTime m_subsystemTime;
 		public List<PlayerData> m_playersData = new List<PlayerData>();
 		public List<PlayerData> m_offlinePlayers = new List<PlayerData>();
+		public Dictionary<string, EntityData> m_offlinePlayerEntities = new Dictionary<string, EntityData>();
 		public List<ComponentPlayer> m_componentPlayers = new List<ComponentPlayer>();
-
 		public int m_nextPlayerIndex;
-
 		public ReadOnlyList<PlayerData> PlayersData => new ReadOnlyList<PlayerData>(m_playersData);
-
+		public IEnumerable<PlayerData> AllPlayersData => m_playersData.Concat(m_offlinePlayers);
 		public ReadOnlyList<ComponentPlayer> ComponentPlayers => new ReadOnlyList<ComponentPlayer>(m_componentPlayers);
-
 		public Vector3 GlobalSpawnPosition
 		{
 			get;
@@ -38,7 +35,55 @@ namespace Game
 
 		public event Action<PlayerData> PlayerRemoved;
 
-		public bool IsPlayer(Entity entity)
+		private PlayerData m_mainPlayer;
+
+		public PlayerData MainPlayerData
+		{
+			get
+            {
+				if (m_mainPlayer == null)
+                {
+					m_mainPlayer = PlayersData.FirstOrDefault(p => p.IsMainPlayer);
+				}
+				return m_mainPlayer;
+			}
+		}
+
+		public ComponentPlayer MainPlayer => MainPlayerData?.ComponentPlayer;
+
+		private IUpdateable m_sendPlayerInputUpdatable;
+
+		public IUpdateable SendPlayerInputUpdatable
+        {
+			get
+            {
+				if (m_sendPlayerInputUpdatable == null)
+					m_sendPlayerInputUpdatable = new SendPlayerInputUpdate(this);
+				return m_sendPlayerInputUpdatable;
+            }
+        }
+
+        private class SendPlayerInputUpdate : IUpdateable
+        {
+			private SubsystemPlayers players;
+
+			public UpdateOrder UpdateOrder => UpdateOrder.Locomotion;
+
+			public SendPlayerInputUpdate(SubsystemPlayers players)
+            {
+				this.players = players;
+            }
+
+            public void Update(float dt)
+            {
+				if (Time.PeriodicEvent(ComponentPlayer.NetUpdateFrequency, dt) && players.MainPlayer != null)
+                {
+					ProjectNet.SendPlayerInput(players.MainPlayer);
+                }
+			}
+        }
+
+        public bool IsPlayer(Entity entity)
 		{
 			foreach (ComponentPlayer componentPlayer in m_componentPlayers)
 			{
@@ -88,15 +133,13 @@ namespace Game
 				playerData.m_stateMachine.TransitionTo("FirstUpdate");
             }
 
-			if (CommonLib.MType == CommonLib.MType_Server)
+			if (CommonLib.WorkType == WorkType.Server)
             {
-				var mainPlayer = FindPlayerData(p => p.IsMainPlayer);
-				if (mainPlayer != null)
-					mainPlayer.GameWidget.messageWidget.AddMsg(playerData.Name + " 加入游戏");
+				Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(playerData.Name + " 加入游戏");
 			}
 		}
 
-		public void RemovePlayerData(PlayerData playerData,bool disposeEntity=true)
+		public void RemovePlayerData(PlayerData playerData, bool disposeEntity = true)
 		{
 			if (!m_playersData.Contains(playerData))
 			{
@@ -121,22 +164,36 @@ namespace Game
 
 		public void Update(float dt)
 		{
-            if (m_playersData.Count == 0 || m_playersData.All(p => !p.IsMainPlayer))
+#if !NOGUI
+			if (m_playersData.Count == 0 || m_playersData.All(p => !p.IsMainPlayer))
             {
                 ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, base.Project);
             }
-
-            foreach (PlayerData playersDatum in m_playersData)
+#endif
+			foreach (PlayerData playersDatum in m_playersData)
 			{
 				playersDatum.Update();
 			}
 		}
+		
 		public override void Dispose()
 		{
 			foreach (PlayerData playersDatum in m_playersData)
 			{
 				playersDatum.Dispose();
 			}
+		}
+
+		public bool FindPlayerByClient(Client client, out ComponentPlayer componentPlayer)
+		{
+			PlayerData playerData = m_playersData.Find(p=>p.PlayerGUID==client.GUID);
+			if (playerData != null)
+			{
+				componentPlayer = playerData.ComponentPlayer;
+				return true;
+			}
+			componentPlayer = null;
+			return false;
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
@@ -149,8 +206,16 @@ namespace Game
 				PlayerData playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
-				((CommonLib.Net.GetClientByGUID(playerData.PlayerGUID) != null ||
-					playerData.IsMainPlayer) ? m_playersData : m_offlinePlayers).Add(playerData);
+				m_playersData.Add(playerData);
+			}
+
+			if (CommonLib.WorkType != WorkType.Client)
+            {
+				foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
+				{
+					var entityData = new EntityData(Project.GameDatabase, (ValuesDictionary)item.Value);
+					m_offlinePlayerEntities.Add(item.Key, entityData);
+				}
 			}
 		}
 
@@ -166,6 +231,15 @@ namespace Game
 				valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				playersDatum.Save(valuesDictionary3);
 			}
+
+			var offlines = new ValuesDictionary();
+			valuesDictionary.SetValue("OfflinePlayerEntities", offlines);
+			foreach (var pair in m_offlinePlayerEntities)
+            {
+				var dict = new ValuesDictionary();
+				offlines.SetValue(pair.Key, dict);
+				pair.Value.Save(dict);
+            }
 		}
 
 		public override void OnEntityAdded(Entity entity)
@@ -208,39 +282,61 @@ namespace Game
 				pd.Save(vd);
 				var pd2 = new PlayerData(Project);
 				pd2.Load(vd);
+				pd2.PlayerIndex = pd.PlayerIndex;
 				AddPlayerData(pd2, true);
+				if (m_offlinePlayerEntities.ContainsKey(playerGuid) && CommonLib.WorkType == WorkType.Server)
+				{
+                    var list = new EntityDataList
+                    {
+                        EntitiesData = new List<EntityData>(1)
+                    };
+                    list.EntitiesData.Add(m_offlinePlayerEntities[playerGuid]);
+					m_offlinePlayerEntities.Remove(playerGuid);
+					var e = Project.LoadEntities(list)[0];
+					if (e.FindComponent<ComponentPlayer>().Guid != playerGuid)
+						throw new Exception();
+					Project.AddEntity(e);
+                }
 			}
 		}
 
-		public void MakePlayerOffline(PlayerData playerData)
+		public void MakePlayerOffline(PlayerData playerData, bool showMsg = true)
         {
-			var componentPlayer = playerData.ComponentPlayer;
-			if (componentPlayer != null)
+			if (m_playersData.Contains(playerData))
             {
-				var mainPlayer = PlayersData.FirstOrDefault(p => p.IsMainPlayer);
-				componentPlayer.PlayerData.SpawnPosition = componentPlayer.ComponentBody.Position;
-				componentPlayer.PlayerData.slots.Clear();
-				IInventory inventory = componentPlayer.ComponentMiner.Inventory;
-				int count = inventory.SlotsCount;
-				if (inventory is ComponentCreativeInventory) count = 26;
-				for (int j = 0; j < count; j++)
+				var componentPlayer = playerData.ComponentPlayer;
+				if (componentPlayer != null)
 				{
-					componentPlayer.PlayerData.slots.Add(new ComponentInventoryBase.Slot() { Count = inventory.GetSlotCount(j), Value = inventory.GetSlotValue(j) });
+					if (showMsg)
+					{
+						Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(componentPlayer.PlayerData.Name + " 退出游戏");
+					}
+
+					var list = Project.SaveEntities(new Entity[] { componentPlayer.Entity });
+					var vdict = new ValuesDictionary();
+					list.EntitiesData[0].Save(vdict);
+					m_offlinePlayerEntities[playerData.PlayerGUID] = new EntityData(Project.GameDatabase, vdict);
+
+					Project.RemoveEntity(componentPlayer.Entity, true);
+					playerData.m_stateMachine.TransitionTo(null);
+					componentPlayer.Project.FindSubsystem<SubsystemTerrain>().TerrainUpdater.RemoveUpdateLocation(playerData.PlayerIndex);
 				}
-				if (mainPlayer != null)
-					mainPlayer.GameWidget.messageWidget.AddMsg(componentPlayer.PlayerData.Name + " 退出游戏");
-				GameManager.Project.RemoveEntity(componentPlayer.Entity, true);
-				playerData.m_stateMachine.TransitionTo(null);
+				m_playersData.Remove(playerData);
+				m_offlinePlayers.Add(playerData);
+				PlayerRemoved?.Invoke(playerData);
+				playerData.Dispose();
 			}
-			m_playersData.Remove(playerData);
-			m_offlinePlayers.Add(playerData);
-			PlayerRemoved?.Invoke(playerData);
-			playerData.Dispose();
 		}
 
 		public PlayerData FindPlayerData(Func<PlayerData, bool> f)
         {
 			return m_playersData.FirstOrDefault(f) ?? m_offlinePlayers.FirstOrDefault(f);
+        }
+
+		public static bool IsMainPlayer(Entity e)
+        {
+			var player = e.FindComponent<ComponentPlayer>();
+			return player != null && player.PlayerData.IsMainPlayer;
         }
 	}
 }

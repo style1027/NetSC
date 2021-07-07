@@ -69,7 +69,7 @@ namespace Game
 
 		public static Texture2D LoadTexture(string name)
 		{
-			if (CommonLib.MType == 2&&CommonLib.BlockTexture!=null) { return CommonLib.BlockTexture; }
+			if (CommonLib.WorkType == WorkType.Client && CommonLib.BlockTexture!=null) { return CommonLib.BlockTexture; }
 			Texture2D texture2D = null;
 			if (!IsBuiltIn(name))
 			{

@@ -10,6 +10,8 @@ namespace Game
 {
 	public class ComponentPlayer : ComponentCreature, IUpdateable
 	{
+		public const float NetUpdateFrequency = 0.05f;
+
 		public SubsystemGameInfo m_subsystemGameInfo;
 
 		public SubsystemTime m_subsystemTime;
@@ -33,6 +35,7 @@ namespace Game
 		public bool m_isAimBlocked;
 
 		public bool m_isDigBlocked;
+
 		public string Guid;
 
 		public PlayerData PlayerData
@@ -131,13 +134,49 @@ namespace Game
 			set;
 		}
 
+		private (InteractType, Ray3) pendingInteract;
+
 		public override void OnEntityAdded()
 		{
-			ComponentBody.IsPlayer = true;
-			ComponentBody.CreatetureID = PlayerData.CreatureID;
+			ComponentBody.CreatureID = PlayerData.CreatureID;
 		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
+
+		public void RecieveAimAxisAngle(Package p)
+        {
+			var r = p.Reader;
+			if (r.EndOfData)
+            {
+				ComponentCreatureModel.AimHandAngleOrder = 0;
+				ComponentCreatureModel.InHandItemOffsetOrder = Vector3.Zero;
+				ComponentCreatureModel.InHandItemRotationOrder = Vector3.Zero;
+			}
+			else
+            {
+				ComponentCreatureModel.AimHandAngleOrder = r.GetFloat();
+				ComponentCreatureModel.InHandItemOffsetOrder = r.GetVector3();
+				ComponentCreatureModel.InHandItemRotationOrder = r.GetVector3();
+			}
+        }
+
+		public void RecieveInteract(Package p)
+		{
+			pendingInteract.Item1 = (InteractType)p.Reader.GetByte();
+			if ((pendingInteract.Item1 & (InteractType.Interact | InteractType.Hit | InteractType.Aim | InteractType.Dig | InteractType.EndAim)) != 0)
+			{
+				pendingInteract.Item2 = p.Reader.GetRay3();
+			}
+		}
+
+		public void ResetInteract(InteractType type)
+        {
+			pendingInteract.Item1 &= ~type;
+			if (type.HasFlag(InteractType.Dig))
+            {
+				ComponentMiner.DigCellFace = null;
+			}
+		}
 
 		public void Update(float dt)
 		{
@@ -216,17 +255,16 @@ namespace Game
 			base.ComponentLocomotion.LookOrder += playerInput.Look * (SettingsManager.FlipVerticalAxis ? new Vector2(0f, -1f) : new Vector2(0f, 1f));
 			base.ComponentLocomotion.VrLookOrder = playerInput.VrLook;
 			base.ComponentLocomotion.VrMoveOrder = playerInput.VrMove;
+
 			int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 			bool flag = false;
-			if (playerInput.Interact.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
+			var interact = PlayerData.IsMainPlayer ? playerInput.Interact : (pendingInteract.Item1.HasFlag(InteractType.Interact) ? (Ray3?)pendingInteract.Item2 : null);
+			if (interact.HasValue && !flag && (m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185 || !PlayerData.IsMainPlayer))
 			{
-				// TODO: interact
-				//if (CommonLib.MType > 0) CommonLib.SendOpratePackage(CommonLib.SerializePlayerUse(playerInput.Interact.Value), CommonLib.PackageFlag.PlayerUse);
-
-				if (!ComponentMiner.Use(playerInput.Interact.Value))
+				if (!ComponentMiner.Use(interact.Value))
 				{
-					TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(playerInput.Interact.Value, RaycastMode.Interaction);
+					TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(interact.Value, RaycastMode.Interaction);
 					if (terrainRaycastResult.HasValue)
 					{
 						if (!ComponentMiner.Interact(terrainRaycastResult.Value))
@@ -253,22 +291,29 @@ namespace Game
 					m_isAimBlocked = true;
 				}
 			}
+
+			var aim = PlayerData.IsMainPlayer ? playerInput.Aim : (pendingInteract.Item1.HasFlag(InteractType.Aim) ? (Ray3?)pendingInteract.Item2 : null);
 			float num2 = (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) ? 0.1f : 1.4f;
-			if (playerInput.Aim.HasValue && block.IsAimable && m_subsystemTime.GameTime - m_lastActionTime > (double)num2)
+			if (aim.HasValue && block.IsAimable && m_subsystemTime.GameTime - m_lastActionTime > (double)num2 && !pendingInteract.Item1.HasFlag(InteractType.EndAim))
 			{
 				if (!m_isAimBlocked)
 				{
-					Ray3 value = playerInput.Aim.Value;
+					Ray3 value = aim.Value;
 					Vector3 vector = GameWidget.ActiveCamera.WorldToScreen(value.Position + value.Direction, Matrix.Identity);
 					Point2 size = Window.Size;
-					if (ComponentInput.IsControlledByVr || (vector.X >= (float)size.X * 0.02f && vector.X < (float)size.X * 0.98f && vector.Y >= (float)size.Y * 0.02f && vector.Y < (float)size.Y * 0.98f))
+					if (ComponentInput.IsControlledByVr || !PlayerData.IsMainPlayer || (vector.X >= (float)size.X * 0.02f && vector.X < (float)size.X * 0.98f && vector.Y >= (float)size.Y * 0.02f && vector.Y < (float)size.Y * 0.98f))
 					{
+						if (!m_aim.HasValue)
+                        {
+							ComponentMiner.Event = ComponentMiner.DigEvent.BeginAim;
+                        }
 						m_aim = value;
 						if (ComponentMiner.Aim(value, AimState.InProgress))
 						{
 							ComponentMiner.Aim(m_aim.Value, AimState.Cancelled);
 							m_aim = null;
 							m_isAimBlocked = true;
+							ComponentMiner.Event = ComponentMiner.DigEvent.CancelAim;
 						}
 						else if (!m_aimHintIssued && Time.PeriodicEvent(1.0, 0.0))
 						{
@@ -287,6 +332,7 @@ namespace Game
 						ComponentMiner.Aim(m_aim.Value, AimState.Cancelled);
 						m_aim = null;
 						m_isAimBlocked = true;
+						ComponentMiner.Event = ComponentMiner.DigEvent.CancelAim;
 					}
 				}
 			}
@@ -295,46 +341,68 @@ namespace Game
 				m_isAimBlocked = false;
 				if (m_aim.HasValue)
 				{
-					ComponentMiner.Aim(m_aim.Value, AimState.Completed);
-					m_aim = null;
+					playerInput.Aim = m_aim.Value;
+                    if (PlayerData.IsMainPlayer)
+                        ComponentMiner.Aim(m_aim.Value, AimState.Completed);
+                    else
+                        ComponentMiner.Aim(pendingInteract.Item2, AimState.Completed);
+                    m_aim = null;
 					m_lastActionTime = m_subsystemTime.GameTime;
+					ComponentMiner.Event = ComponentMiner.DigEvent.EndAim;
 				}
 			}
 			flag |= m_aim.HasValue;
-			if (playerInput.Hit.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
+
+			var hit = PlayerData.IsMainPlayer ? playerInput.Hit : (pendingInteract.Item1.HasFlag(InteractType.Hit) ? (Ray3?)pendingInteract.Item2 : null);
+			if (hit.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 			{
-				BodyRaycastResult? bodyRaycastResult = ComponentMiner.Raycast<BodyRaycastResult>(playerInput.Hit.Value, RaycastMode.Interaction);
+				BodyRaycastResult? bodyRaycastResult = ComponentMiner.Raycast<BodyRaycastResult>(hit.Value, RaycastMode.Interaction);
 				if (bodyRaycastResult.HasValue)
 				{
 					flag = true;
 					m_isDigBlocked = true;
 					if (Vector3.Distance(bodyRaycastResult.Value.HitPoint(), base.ComponentCreatureModel.EyePosition) <= 2f)
 					{
-						ComponentMiner.Hit(bodyRaycastResult.Value.ComponentBody, bodyRaycastResult.Value.HitPoint(), playerInput.Hit.Value.Direction);
+						ComponentMiner.Hit(bodyRaycastResult.Value.ComponentBody, bodyRaycastResult.Value.HitPoint(), hit.Value.Direction);
 					}
 				}
 			}
-			if (playerInput.Dig.HasValue && !flag && !m_isDigBlocked && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
+
+			bool endDig = false;
+			Ray3? dig;
+			if (PlayerData.IsMainPlayer)
+            {
+				dig = playerInput.Dig;
+            }
+			else
+            {
+				endDig = pendingInteract.Item1.HasFlag(InteractType.Dig | InteractType.EndDig);
+				dig = pendingInteract.Item1.HasFlag(InteractType.Dig) ? (Ray3?)pendingInteract.Item2 : null;
+				ComponentInput.IsControlledByTouch = false;
+			}
+			if (endDig)
+            {
+				TerrainRaycastResult? terrainRaycastResult2 = ComponentMiner.Raycast<TerrainRaycastResult>(dig.Value, RaycastMode.Digging);
+				if (terrainRaycastResult2.HasValue)
+				{
+					ComponentMiner.EndDig(terrainRaycastResult2.Value);
+					m_lastActionTime = m_subsystemTime.GameTime;
+					m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
+				}
+			}
+			else if (dig.HasValue && !flag && !m_isDigBlocked && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 			{
-				TerrainRaycastResult? terrainRaycastResult2 = ComponentMiner.Raycast<TerrainRaycastResult>(playerInput.Dig.Value, RaycastMode.Digging);
+				TerrainRaycastResult? terrainRaycastResult2 = ComponentMiner.Raycast<TerrainRaycastResult>(dig.Value, RaycastMode.Digging);
 				if (terrainRaycastResult2.HasValue)
 				{
 					if (ComponentMiner.Dig(terrainRaycastResult2.Value))
 					{
-						// TODO: dig
-						//CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value, true), CommonLib.PackageFlag.PlayerDig, LiteNetLib.DeliveryMethod.ReliableUnordered);
 						m_lastActionTime = m_subsystemTime.GameTime;
 						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
 					}
-					else
-					{
-						// TODO: dig
-						//if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(0.05, 0))
-						//	CommonLib.SendOpratePackage(CommonLib.SerializeDig(this, terrainRaycastResult2.Value), CommonLib.PackageFlag.PlayerDig);
-					}
 				}
 			}
-			if (!playerInput.Dig.HasValue)
+			if (!dig.HasValue)
 			{
 				m_isDigBlocked = false;
 			}
@@ -344,7 +412,7 @@ namespace Game
 				IInventory inventory = ComponentMiner.Inventory;
 				int slotValue = inventory.GetSlotValue(inventory.ActiveSlotIndex);
 				int count = inventory.GetSlotCount(inventory.ActiveSlotIndex);
-				if (CommonLib.MType < 2)
+				if (CommonLib.WorkType != WorkType.Client)
 				{
 					int num3 = inventory.RemoveSlotItems(inventory.ActiveSlotIndex, inventory.GetSlotCount(inventory.ActiveSlotIndex));
 					if (slotValue != 0 && num3 != 0)
@@ -356,13 +424,113 @@ namespace Game
 				}
 				else if (slotValue != 0 && count != 0)
                 {
-					Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
 					Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
-					// TODO: DragDrop
-					//CommonLib.SendOpratePackage(CommonLib.SerializeDragDrop(ComponentMiner.Inventory.Id, ComponentMiner.Inventory.ActiveSlotIndex,
-					//	count, position, value2), CommonLib.PackageFlag.DragDrop);
+					CommonLib.Net.SendPackage(PackageFlag.DragDropRequest, w =>
+					{
+						w.Put(ComponentMiner.Inventory.Id);
+						w.Put(count);
+						w.Put(ComponentMiner.Inventory.ActiveSlotIndex);
+						w.PutVector3(value2);
+					});
+				}
+			}
+
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				switch (ComponentMiner.Event)
+                {
+					case ComponentMiner.DigEvent.BeginAim:
+                        {
+							var cid = PlayerData.ClientId;
+							if (cid != null)
+							{
+								CommonLib.Net.SendPackage(PackageFlag.AimHandAngle, w =>
+								{
+									w.Put(cid.Value);
+									w.Put(ComponentCreatureModel.AimHandAngleOrder);
+									w.PutVector3(ComponentCreatureModel.InHandItemOffsetOrder);
+									w.PutVector3(ComponentCreatureModel.InHandItemRotationOrder);
+								});
+							}
+							break;
+						}
+					case ComponentMiner.DigEvent.EndAim:
+					case ComponentMiner.DigEvent.CancelAim:
+						{
+							var cid = PlayerData.ClientId;
+							if (cid != null)
+							{
+								CommonLib.Net.SendPackage(PackageFlag.AimHandAngle, w =>
+								{
+									w.Put(cid.Value);
+								});
+							}
+							break;
+						}
                 }
 			}
+
+			if (CommonLib.WorkType == WorkType.Client && PlayerData.IsMainPlayer)
+			{
+				InteractType type = InteractType.None;
+				Ray3? value = null;
+				if (playerInput.Interact.HasValue)
+				{
+					type |= InteractType.Interact;
+					value = playerInput.Interact.Value;
+				}
+				if (playerInput.Hit.HasValue)
+				{
+					type |= InteractType.Hit;
+					if (value == null) value = playerInput.Hit.Value;
+				}
+				switch (ComponentMiner.Event)
+                {
+					case ComponentMiner.DigEvent.BeginDig:
+						type |= InteractType.Dig;
+						value = playerInput.Dig.Value;
+						break;
+					case ComponentMiner.DigEvent.EndDig:
+						type |= InteractType.Dig | InteractType.EndDig;
+						value = playerInput.Dig.Value;
+						break;
+					case ComponentMiner.DigEvent.CancelDig:
+						type |= InteractType.EndDig;
+						break;
+					case ComponentMiner.DigEvent.BeginAim:
+						type |= InteractType.Aim;
+						value = playerInput.Aim.Value;
+						break;
+					case ComponentMiner.DigEvent.EndAim:
+						type |= InteractType.Aim | InteractType.EndAim;
+						value = playerInput.Aim.Value;
+						break;
+                    case ComponentMiner.DigEvent.CancelAim:
+                        type |= InteractType.EndAim;
+                        value = playerInput.Aim.Value;
+                        break;
+                }
+				if (flag && type != InteractType.None || ComponentMiner.Event != ComponentMiner.DigEvent.None)
+				{
+					ComponentMiner.ResetEvent();
+					CommonLib.Net.SendPackage(PackageFlag.Interact, w =>
+					{
+						w.Put((byte)type);
+						if (value.HasValue) w.PutRay3(value.Value);
+					});
+				}
+			}
+
+			ResetInteract(InteractType.Hit | InteractType.Interact);
+			if (pendingInteract.Item1.HasFlag(InteractType.EndDig))
+            {
+				ResetInteract(InteractType.Dig | InteractType.EndDig);
+            }
+			if (pendingInteract.Item1.HasFlag(InteractType.EndAim))
+            {
+				ResetInteract(InteractType.Aim | InteractType.EndAim);
+            }
+
 			if (!playerInput.PickBlockType.HasValue || flag)
 			{
 				return;
@@ -460,18 +628,16 @@ namespace Game
 			ComponentOuterClothingModel = base.Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
 			Guid = valuesDictionary.GetValue<string>("PlayerGuid");
-			if (CommonLib.MType < 2)
-			{
-				SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
-				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault(d => d.PlayerIndex == playerIndex);
-			}
-			else
+
+			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
+			if (CommonLib.WorkType == WorkType.Client)
             {
-				PlayerData = ProjectNet.subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
-			}
-			if (PlayerData == null)
-				throw new Exception($"Player data not found for guid {Guid}");
-		}
+				subsystemPlayers.MakePlayerOnline(Guid);
+            }
+			PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
+            if (PlayerData == null)
+                throw new Exception($"Player data not found for guid {Guid}");
+        }
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{

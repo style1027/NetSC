@@ -133,8 +133,7 @@ namespace Game
 
 		public float? GetSurfaceHeight(int x, int y, int z)
 		{
-			FluidBlock surfaceFluidBlock;
-			return GetSurfaceHeight(x, y, z, out surfaceFluidBlock);
+            return GetSurfaceHeight(x, y, z, out _);
 		}
 
 		public Vector2? CalculateFlowSpeed(int x, int y, int z, out FluidBlock surfaceBlock, out float? surfaceHeight)
@@ -160,7 +159,7 @@ namespace Game
 					int num7 = (num3 == num) ? FluidBlock.GetLevel(Terrain.ExtractData(cellValue3)) : level;
 					int num8 = (num4 == num) ? FluidBlock.GetLevel(Terrain.ExtractData(cellValue4)) : level;
 					int num9 = (num5 == num) ? FluidBlock.GetLevel(Terrain.ExtractData(cellValue5)) : level;
-					Vector2 vector = default(Vector2);
+					Vector2 vector = default;
 					vector.X = MathUtils.Sign(level - num6) - MathUtils.Sign(level - num7);
 					vector.Y = MathUtils.Sign(level - num8) - MathUtils.Sign(level - num9);
 					Vector2 v = vector;
@@ -190,9 +189,7 @@ namespace Game
 
 		public Vector2? CalculateFlowSpeed(int x, int y, int z)
 		{
-			FluidBlock surfaceBlock;
-			float? surfaceHeight;
-			return CalculateFlowSpeed(x, y, z, out surfaceBlock, out surfaceHeight);
+            return CalculateFlowSpeed(x, y, z, out _, out _);
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

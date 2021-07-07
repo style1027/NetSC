@@ -378,10 +378,12 @@ namespace Game
 			Point3 point = new Point3(x, y, z);
 			if (!m_fireData.ContainsKey(point))
 			{
-				FireData fireData = new FireData();
-				fireData.Point = point;
-				fireData.FireExpandability = expandability;
-				InitializeFireDataTimes(fireData);
+                FireData fireData = new FireData
+                {
+                    Point = point,
+                    FireExpandability = expandability
+                };
+                InitializeFireDataTimes(fireData);
 				m_fireData[point] = fireData;
 			}
 		}
@@ -433,6 +435,8 @@ namespace Game
 
 		public void QueueBurnAway(int x, int y, int z, float expandability)
 		{
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return;
+
 			Point3 key = new Point3(x, y, z);
 			if (!m_toBurnAway.ContainsKey(key))
 			{

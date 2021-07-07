@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,53 +16,70 @@ namespace Game.NetWork
         void Pull(BinaryReader r);
     }
 
-    public class NetData<T> : IUpdateable
+    public abstract class NetData<T> : IUpdateable
     {
+        private double lastUpdateTime;
+
         protected T target;
         Func<T, T, float, T> lerp;
         protected Func<T> getter;
         protected Action<T> setter;
 
-        public T Value
+        public T Target => target;
+
+		public T Value => getter();
+
+		public double SetValue(T target)
         {
-            get
-            {
-                return getter();
-            }
-            set
-            {
-                target = value;
-            }
+            this.target = target;
+            var lt = lastUpdateTime;
+            lastUpdateTime = Time.RealTime;
+            return lastUpdateTime - lt;
         }
 
         public UpdateOrder UpdateOrder => UpdateOrder.Input;
+
+        public abstract void Update(float dt);
 
         public NetData(Func<T, T, float, T> lerp, Func<T> getter, Action<T> setter)
         {
             this.lerp = lerp;
             this.getter = getter;
             this.setter = setter;
-            target = getter();
+            ClearTarget();
         }
 
-        public void ClearTarget()
+		public void SetToTarget() => setter(target);
+
+		public void ClearTarget() => target = getter();
+
+		public void LerpToTarget(float percent)
         {
-            target = getter();
+            setter(lerp(getter(), target, percent));
         }
 
-        public void Update(float dt)
+		public override int GetHashCode() => target.GetHashCode();
+
+		public override bool Equals(object obj) => target.Equals(obj);
+	}
+
+    public class NetVector2 : NetData<Vector2>
+    {
+        public NetVector2(Func<Vector2> getter, Action<Vector2> setter) : base(Vector2.Lerp, getter, setter)
         {
-            setter(lerp(getter(), target, 0.1f));
         }
 
-        public override int GetHashCode()
+        public override void Update(float dt)
         {
-            return target.GetHashCode();
-        }
-
-        public override bool Equals(object obj)
-        {
-            return target.Equals(obj);
+            float dist = Vector2.DistanceSquared(target, getter());
+            if (dist > 100f || dist < 0.001f)
+            {
+                SetToTarget();
+            }
+            else
+            {
+                LerpToTarget(0.4f);
+            }
         }
     }
 
@@ -72,16 +89,16 @@ namespace Game.NetWork
         {
         }
 
-        public new void Update(float dt)
+        public override void Update(float dt)
         {
             float dist = Vector3.DistanceSquared(target, getter());
-            if (dist > 100f || dist < 0.01f)
+            if (dist > 100f || dist < 0.001f)
             {
-                target = getter();
+                SetToTarget();
             }
             else
             {
-                base.Update(dt);
+                LerpToTarget(0.1f);
             }
         }
     }
@@ -91,25 +108,30 @@ namespace Game.NetWork
         public NetQuaternion(Func<Quaternion> getter, Action<Quaternion> setter) : base(Quaternion.Lerp, getter, setter)
         {
         }
+
+        public override void Update(float dt)
+        {
+            LerpToTarget(0.1f);
+        }
     }
 
-    public class NetFloat : NetData<float>
+    public class NetFloat : NetData<float>, IUpdateable
     {
         public NetFloat(Func<float> getter, Action<float> setter) : base(MathUtils.Lerp, getter, setter)
         {
         }
 
-        public new void Update(float dt)
+        public override void Update(float dt)
         {
             float val = getter();
             float dist = target * target + val * val;
             if (dist < 0.0001f)
             {
-                target = val;
+                SetToTarget();
             }
             else
             {
-                base.Update(dt);
+                LerpToTarget(0.1f);
             }
         }
     }
@@ -128,12 +150,12 @@ namespace Game.NetWork
 
         public void PushAll(BinaryWriter w)
         {
-            byte[] header = new byte[(Count / 8) + 1];
+            byte[] header = new byte[(Count >> 3) + 1];
             for (int i = 0; i < Count; i++)
             {
                 if (netValues[i].IsDirty)
                 {
-                    header[i / 8] |= (byte)(1 << (i % 8));
+                    header[i >> 3] |= (byte)(1 << (i & 7));
                 }
             }
             w.Write((short)Count);
@@ -141,7 +163,7 @@ namespace Game.NetWork
 
             for (int i = 0; i < Count; i++)
             {
-                if ((header[i / 8] & (1 << (i % 8))) != 0)
+                if ((header[i >> 3] & (1 << (i & 7))) != 0)
                 {
                     netValues[i].Push(w);
                 }
@@ -151,7 +173,7 @@ namespace Game.NetWork
         public void PullAll(BinaryReader r)
         {
             int count = r.ReadInt16();
-            byte[] header = r.ReadBytes((count / 8) + 1);
+            _ = r.ReadBytes((count >> 3) + 1);
             for (int i = 0; i < count; i++)
             {
 

@@ -134,7 +134,7 @@ namespace Game
 
 		public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain, ComponentMiner componentMiner, int value, TerrainRaycastResult raycastResult)
 		{
-			return default(BlockPlacementData);
+			return default;
 		}
 
 		public override BlockMesh GetSignSurfaceBlockMesh(int data)

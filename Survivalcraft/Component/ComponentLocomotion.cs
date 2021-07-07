@@ -138,6 +138,8 @@ namespace Game
 			set;
 		}
 
+		public NetVector2 netLookAngles;
+
 		public Vector2 LookAngles
 		{
 			get
@@ -310,15 +312,34 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Locomotion;
 
+		private SubsystemPlayers m_subsystemPlayers;
+
 		public virtual void Update(float dt)
 		{
-			//if (CommonLib.MType == 2)
-   //         {
-			//	LookAngles = netData.Get<Vector2>(0);
-			//	LookOrder = netData.Get<Vector2>(1);
-			//	WalkOrder = netData.Get<Vector2?>(2);
-			//	TurnOrder = netData.Get<Vector2>(3);
-			//}
+			var player = Entity.FindComponent<ComponentPlayer>();
+			bool flag = CommonLib.WorkType == WorkType.Client && (player == null || !player.PlayerData.IsMainPlayer) &&
+				m_subsystemPlayers.MainPlayer?.ComponentBody.ParentBody != m_componentCreature.ComponentBody;
+			if (flag)
+			{
+                netLookAngles.Update(dt);
+            }
+
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				if (player != null && !player.PlayerData.IsMainPlayer || m_componentCreature.ComponentBody.ChildBodies.Any(b =>
+					{
+						var pd = b.Entity.FindComponent<ComponentPlayer>()?.PlayerData;
+						return pd != null && !pd.IsMainPlayer;
+					}))
+				{
+#if !NOGUI
+					netLookAngles.Update(dt);
+#else
+					netLookAngles.SetToTarget();
+#endif
+				}
+			}
+
 			SlipSpeed = null;
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
 			{
@@ -401,8 +422,11 @@ namespace Game
 				{
 					num2 += VrLookOrder.Value.X;
 				}
-				if(m_componentCreature.ComponentBody.IsPlayer||CommonLib.MType<2)m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
-				LookAngles += LookSpeed * LookOrder * dt;
+				if (!flag)
+                {
+					m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
+					LookAngles += LookSpeed * LookOrder * dt;
+				}
 				if (VrLookOrder.HasValue)
 				{
 					LookAngles = new Vector2(LookAngles.X, VrLookOrder.Value.Y);
@@ -438,7 +462,8 @@ namespace Game
 			JumpOrder = 0f;
 			VrMoveOrder = null;
 			VrLookOrder = null;
-			LookOrder = new Vector2(m_lookAutoLevelX ? (-10f * LookAngles.X / LookSpeed) : 0f, m_lookAutoLevelY ? (-10f * LookAngles.Y / LookSpeed) : 0f);
+			if (!flag)
+				LookOrder = new Vector2(m_lookAutoLevelX ? (-10f * LookAngles.X / LookSpeed) : 0f, m_lookAutoLevelY ? (-10f * LookAngles.Y / LookSpeed) : 0f);
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
@@ -447,6 +472,7 @@ namespace Game
 			m_subsystemNoise = base.Project.FindSubsystem<SubsystemNoise>(throwOnError: true);
 			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(true);
 			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
 			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>();
 			m_componentLevel = base.Entity.FindComponent<ComponentLevel>();
@@ -474,6 +500,8 @@ namespace Game
 				FlySpeed *= m_random.Float(0.85f, 1f);
 				SwimSpeed *= m_random.Float(0.85f, 1f);
 			}
+
+			netLookAngles = new NetVector2(() => LookAngles, (v) => LookAngles = v);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

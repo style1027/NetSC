@@ -119,7 +119,7 @@ namespace Game
 				break;
 			}
 			int data = SetRightHanded(SetOpen(SetRotation(0, num5), open: false), rightHanded);
-			BlockPlacementData result = default(BlockPlacementData);
+			BlockPlacementData result = default;
 			result.Value = Terrain.ReplaceData(Terrain.ReplaceContents(0, BlockIndex), data);
 			result.CellFace = raycastResult.CellFace;
 			return result;

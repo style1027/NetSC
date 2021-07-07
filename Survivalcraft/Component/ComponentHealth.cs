@@ -123,30 +123,54 @@ namespace Game
 		{
 			NetHeal(amount);
 		}
-		public void NetHeal(float amount) {
+		
+		public void NetHeal(float amount)
+		{
 			if (amount > 0f)
 			{
 				Health = MathUtils.Min(Health + amount, 1f);
 			}
 
 		}
+
+		public static void RecieveInjure(Package p, SubsystemBodies bodies)
+        {
+			var r = p.Reader;
+			var cid = r.GetInt();
+			var fromId = r.GetInt();
+			float health = r.GetFloat();
+			string cause = r.GetString();
+
+			var c = bodies.FindBodyByCreatureID(cid)?.Entity.FindComponent<ComponentCreature>();
+			var fromC = bodies.FindBodyByCreatureID(fromId)?.Entity.FindComponent<ComponentCreature>();
+			if (c != null)
+            {
+				c.ComponentHealth.NetInjure(c.ComponentHealth.Health - health, fromC, cause);
+            }
+        }
+
 		public void Injure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
 		{
 			//客户端不接受处理
 			//只接受服务器返回来的Injure行为
-			if (!(amount > 0f) || (!ignoreInvulnerability && IsInvulnerable) || CommonLib.MType == 2)
+			if (!(amount > 0f) || (!ignoreInvulnerability && IsInvulnerable) || CommonLib.WorkType == WorkType.Client)
 			{
 				return;
 			}
-			int cid = m_componentCreature.ComponentBody.CreatetureID;
-			int fromID =(attacker == null ? 0 : attacker.ComponentBody.CreatetureID);
-			if (CommonLib.MType < 2) {
-				NetInjure(amount, attacker, cause);
-				// TODO: injure
-				//CommonLib.SendOpratePackage(CommonLib.SerializeInjure(attacker != null,fromID, cid, amount, cause, Health <= 0.0001f), CommonLib.PackageFlag.Injure);
-			}
+            int cid = m_componentCreature.ComponentBody.CreatureID;
+            int fromID = (attacker == null ? 0 : attacker.ComponentBody.CreatureID);
+
+            NetInjure(amount, attacker, cause);
+			CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
+			{
+				w.Put(cid);
+				w.Put(fromID);
+				w.Put(Health);
+				w.Put(cause);
+			});
 		}
-		public void NetInjure(float amount, ComponentCreature attacker, string cause,bool dead=false)
+
+		public void NetInjure(float amount, ComponentCreature attacker, string cause)
 		{
 			if (Health > 0f)
 			{
@@ -159,8 +183,7 @@ namespace Game
 					m_componentCreature.PlayerStats.TotalHealthLost += MathUtils.Min(amount, Health);
 				}
 				Health = MathUtils.Max(Health - amount, 0f);
-				if (dead) Health = 0f;
-				if (Health <= 0f)
+				if (Health == 0f)
 				{
 					CauseOfDeath = cause;
 					if (m_componentCreature.PlayerStats != null)
@@ -194,17 +217,13 @@ namespace Game
 								componentPlayer.PlayerStats.AirCreatureKills++;
 							}
 							int num = (int)MathUtils.Ceiling(m_componentCreature.ComponentHealth.AttackResilience / 12f);
-							if (CommonLib.MType < 2)
+							if (CommonLib.WorkType < WorkType.Client)
 							{
 								for (int i = 0; i < num; i++)
 								{
 									Vector2 vector = m_random.Vector2(2.5f, 3.5f);
-									Pickable pickable = m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
-									//服务器处理经验掉落发送到客户端
-									// TODO: pickable add
-									//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, pickable.Value, pickable.Count, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), pickable.CreationTime), CommonLib.PackageFlag.Pickable);
+									m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
 								}
-
 							}
 						}
 					}
@@ -269,7 +288,7 @@ namespace Game
 			}
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
 			{
-				if (CommonLib.MType < 2) Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
+				if (CommonLib.WorkType == WorkType.Client) Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
 				float num2 = 1.1f + 0.1f * (float)MathUtils.Sin(12.0 * m_subsystemTime.GameTime);
 				m_redScreenFactor = MathUtils.Max(m_redScreenFactor, num2 * 1.5f * m_componentCreature.ComponentBody.ImmersionFactor);
 			}
@@ -281,12 +300,29 @@ namespace Game
 				{
 					num4 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if (CommonLib.MType < 2) Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 2));
+				if (CommonLib.WorkType != WorkType.Client)
+                {
+					if (m_componentPlayer == null || m_componentPlayer.PlayerData.IsMainPlayer)
+					{
+						Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 2));
+					}
+				}
+				else
+                {
+					if (m_componentPlayer != null && m_componentPlayer.PlayerData.IsMainPlayer)
+					{
+						if (!IsInvulnerable)
+                        {
+							NetInjure(num4, null, LanguageControl.Get(fName, 2));
+							CommonLib.Net.SendPackage(PackageFlag.ClientInjure, w => w.Put(num4));
+						}
+					}
+                }
 			}
 			m_wasStanding = (m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null);
 			if ((position.Y < 0f || position.Y > 296f) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))
 			{
-				if (CommonLib.MType < 2) Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, 3));
+				if (CommonLib.WorkType != WorkType.Client) Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, 3));
 				m_componentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, "4"), Color.White, blinking: true, playNotificationSound: false);
 			}
 			bool num5 = m_subsystemTime.PeriodicGameTimeEvent(1.0, 0.0);
@@ -297,7 +333,7 @@ namespace Game
 				{
 					num6 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if (CommonLib.MType < 2) Injure(num6, null, ignoreInvulnerability: false, LanguageControl.Get(fName, "5"));
+				if (CommonLib.WorkType != WorkType.Client) Injure(num6, null, ignoreInvulnerability: false, LanguageControl.Get(fName, "5"));
 			}
 			if (num5 && (m_componentOnFire.IsOnFire || m_componentOnFire.TouchesFire))
 			{
@@ -306,11 +342,11 @@ namespace Game
 				{
 					num7 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if(CommonLib.MType < 2) Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, "5"));
+				if(CommonLib.WorkType != WorkType.Client) Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, "5"));
 			}
 			if (num5 && CanStrand && m_componentCreature.ComponentBody.ImmersionFactor < 0.25f && (m_componentCreature.ComponentBody.StandingOnValue != 0 || m_componentCreature.ComponentBody.StandingOnBody != null))
 			{
-				if (CommonLib.MType < 2) Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, "6"));
+				if (CommonLib.WorkType != WorkType.Client) Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, "6"));
 			}
 			HealthChange = Health - m_lastHealth;
 			m_lastHealth = Health;
@@ -342,7 +378,7 @@ namespace Game
 				float x = m_componentCreature.ComponentBody.BoxSize.X;
 				m_subsystemParticles.AddParticleSystem(new KillParticleSystem(m_subsystemTerrain, position2, x));
 				Vector3 position3 = (m_componentCreature.ComponentBody.BoundingBox.Min + m_componentCreature.ComponentBody.BoundingBox.Max) / 2f;
-				if (CommonLib.MType < 2) {
+				if (CommonLib.WorkType != WorkType.Client) {
 					foreach (IInventory item in Entity.FindComponents<IInventory>())
 					{
 						item.DropAllItems(position3);

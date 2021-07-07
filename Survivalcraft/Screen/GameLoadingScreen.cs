@@ -45,7 +45,12 @@ namespace Game
 					}
 				}
 			}, null);
-			m_stateMachine.AddState("Loading", null, delegate
+			m_stateMachine.AddState("Loading", delegate
+			{
+				spawnDialog.LargeMessage = "下载Project和材质";
+				spawnDialog.Progress = 0.4f;
+			},
+			delegate
 			{
 				if (m_serverEndPoint != null)
 				{
@@ -66,10 +71,15 @@ namespace Game
 					ScreensManager.SwitchScreen("Game");
 				}
 			}, null);
-			m_stateMachine.AddState("WaitMType2", null, delegate
+			m_stateMachine.AddState("WaitMType2", delegate
 			{
-				if (CommonLib.MType == 2)
+				spawnDialog.LargeMessage = "等待服务器回应";
+				spawnDialog.Progress = 0.6f;
+			}, delegate
+			{
+				if (CommonLib.GetCurrentWorkType() == WorkType.Client)
 				{
+					CommonLib.UpdateWorkType();
 					GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
 					m_projectXmlData = null;
 					GC.Collect();
@@ -89,10 +99,14 @@ namespace Game
 			switch (p.Flag)
             {
 				case PackageFlag.NetProject:
-					m_projectXmlData = CommonLib.Decompress(p.Data);
+					m_projectXmlData = p.Reader.GetRemainingBytes();
 					break;
 				case PackageFlag.BlockTexture:
-					CommonLib.DeSerializeTexture2D(p.Data);
+					var bs = p.Reader.GetRemainingBytes();
+					if (bs.Length > 0)
+                    {
+						CommonLib.BlockTexture = Engine.Graphics.Texture2D.Load(new System.IO.MemoryStream(bs));
+                    }
 					m_recievedTexture = true;
 					break;
             }

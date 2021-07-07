@@ -370,7 +370,7 @@ namespace Game
 				Point3 delta = new Point3((point5.X - location.X) / 2, -location.Y, (point5.Z - location.Z) / 2);
 				design.Shift(delta);
 			}
-			design = TryAddDesign(design);
+            _ = TryAddDesign(design);
 		}
 
 		public void SwitchToNextState(int x, int y, int z, bool playSound)
@@ -415,6 +415,7 @@ namespace Game
 				m_subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(x, y, z), 2f, autoDelay: true);
 			}
 		}
+
 		/// <summary>
 		/// 遍历背包方块，如果不存在，则让它为null
 		/// </summary>

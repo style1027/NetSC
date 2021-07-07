@@ -88,7 +88,7 @@ namespace Game
 			m_openHeap.Clear();
 			OpenStorage.Clear();
 			ClosedStorage.Clear();
-			Node node = NewNode(start, default(T), 0f, 0f);
+			Node node = NewNode(start, default, 0f, 0f);
 			OpenStorage.Set(start, node);
 			HeapEnqueue(node);
 			Node node2 = null;
@@ -172,8 +172,8 @@ namespace Game
 				return result;
 			}
 			m_openHeap.Array[0] = m_openHeap.Array[m_openHeap.Count - 1];
-			int num = --m_openHeap.Count;
-			HeapifyFromPosToEnd(0);
+            _ = --m_openHeap.Count;
+            HeapifyFromPosToEnd(0);
 			return result;
 		}
 

@@ -87,11 +87,7 @@ namespace Game
 
 		public void Draw(Camera camera, int drawOrder)
 		{
-			if (CommonLib.MType > 0)
-			{
-				if (!m_componentMiner.DigCellFace.HasValue && m_componentMiner.DigProgress <= 0f && (m_componentMiner.NetDigProgress <= 0f || m_componentMiner.NetDigProgress >= 1f)) return;
-			}
-			else if (!m_componentMiner.DigCellFace.HasValue || !(m_componentMiner.DigProgress > 0f) || !(m_componentMiner.DigTime > 0.2f))
+			if (!m_componentMiner.DigCellFace.HasValue || !(m_componentMiner.DigProgress > 0f) || !(m_componentMiner.DigTime > 0.2f))
 			{
 				return;
 			}
@@ -100,10 +96,6 @@ namespace Game
 			if ((progress = m_componentMiner.DigProgress) > 0f)
 			{
 				point = m_componentMiner.DigCellFace.Value.Point;
-			}
-			else if ((progress = m_componentMiner.NetDigProgress) > 0f && m_componentMiner.NetDigCellFace != null)
-			{
-				point = m_componentMiner.NetDigCellFace.Value.Point;
 			}
 			else return;
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
@@ -116,7 +108,7 @@ namespace Game
 				m_point = point;
 				m_value = cellValue;
 				m_vertices.Clear();
-				CracksVertex item = default(CracksVertex);
+				CracksVertex item = default;
 				for (int i = 0; i < m_geometry.SubsetOpaque.Vertices.Count; i++)
 				{
 					TerrainVertex terrainVertex = m_geometry.SubsetOpaque.Vertices.Array[i];

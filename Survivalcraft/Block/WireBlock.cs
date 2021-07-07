@@ -109,7 +109,7 @@ namespace Game
 				}
 				else
 				{
-					array[i] = default(BoundingBox);
+					array[i] = default;
 				}
 			}
 			return array;
@@ -144,12 +144,12 @@ namespace Game
 			BlockPlacementData result;
 			if (num2 != wireFacesBitmask || !(block is WireBlock))
 			{
-				result = default(BlockPlacementData);
+				result = default;
 				result.Value = SetWireFacesBitmask(value, num2);
 				result.CellFace = raycastResult.CellFace;
 				return result;
 			}
-			result = default(BlockPlacementData);
+			result = default;
 			return result;
 		}
 
@@ -157,7 +157,7 @@ namespace Game
 		{
 			int wireFacesBitmask = GetWireFacesBitmask(value);
 			wireFacesBitmask &= ~(1 << raycastResult.CollisionBoxIndex);
-			BlockPlacementData result = default(BlockPlacementData);
+			BlockPlacementData result = default;
 			result.Value = SetWireFacesBitmask(value, wireFacesBitmask);
 			result.CellFace = raycastResult.CellFace;
 			return result;

@@ -1,6 +1,7 @@
 using Engine;
 using Game.NetWork;
 using GameEntitySystem;
+using LiteNetLib.Utils;
 using System.Collections.Generic;
 using System.Linq;
 using TemplatesDatabase;
@@ -52,6 +53,8 @@ namespace Game
 			{
 			}
 		}
+
+		public byte Generation { get; set; }
 
 		public void FillSlots()
 		{
@@ -179,7 +182,7 @@ namespace Game
 					if (processInventoryItemCapacity > 0)
 					{
 						int processedValue, processedCount;
-						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out processedValue, out processedCount);
+						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out _, out _);
 						return;
 					}
 				}
@@ -194,8 +197,10 @@ namespace Game
 		public void DropAllItems(Vector3 position)
 		{
 		}
-		public void AddNetSlotItems(int slotIndex, int value, int count)
+
+		public bool AddNetSlotItems(int slotIndex, int value, int count)
 		{
+			return false;
 		}
 
 		public int RemoveNetSlotItems(int slotIndex, int count)
@@ -212,6 +217,15 @@ namespace Game
         }
 
         public void DropNetAllItems(Vector3 position)
+        {
+        }
+
+        public bool NetChangeSlot(int index, NetDataReader r, bool force)
+        {
+			return false;
+        }
+
+        public void WriteSlotState(NetDataWriter w, int index)
         {
         }
     }

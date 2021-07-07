@@ -270,9 +270,7 @@ namespace Game
 				return;
 			}
 			Ray3 ray = new Ray3(new Vector3(particle.Position.X - (float)Point.X, 1f, particle.Position.Z - (float)Point.Y), -Vector3.UnitY);
-			int nearestBoxIndex;
-			BoundingBox nearestBox;
-			float? num = block.Raycast(ray, m_subsystemWeather.SubsystemTerrain, m_topmostValue, useInteractionBoxes: false, out nearestBoxIndex, out nearestBox);
+            float? num = block.Raycast(ray, m_subsystemWeather.SubsystemTerrain, m_topmostValue, useInteractionBoxes: false, out _, out _);
 			if (num.HasValue)
 			{
 				particle.YLimit -= num.Value;

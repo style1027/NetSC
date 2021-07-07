@@ -32,6 +32,8 @@ namespace Game
 			m_subsystemPlayers.PlayerAdded += PlayersChanged;
 			m_subsystemPlayers.PlayerRemoved += PlayersChanged;
 			UpdatePlayersPanel();
+			m_addPlayerButton.IsVisible = CommonLib.WorkType == WorkType.Local;
+			m_screenLayoutButton.IsVisible = CommonLib.WorkType == WorkType.Local;
 		}
 
 		public override void Leave()
@@ -47,14 +49,15 @@ namespace Game
 		{
 			if (m_addPlayerButton.IsClicked)
 			{
-				if (CommonLib.MType > 0)
+				if (CommonLib.WorkType != WorkType.Local)
 				{
 					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) =>
 					{
 						DialogsManager.HideAllDialogs();
 					}));
 				}
-				else {
+				else
+				{
 					SubsystemGameInfo subsystemGameInfo = m_subsystemPlayers.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 					if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
 					{

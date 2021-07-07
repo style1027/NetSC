@@ -128,7 +128,8 @@ namespace Game
 				m_playButton.IsVisible = false;
 				m_addAnotherButton.IsVisible = false;
 			}
-			m_addAnotherButton.IsVisible &= CommonLib.MType == CommonLib.MType_Local;
+			m_addAnotherButton.IsVisible &= CommonLib.WorkType == WorkType.Local;
+			m_deleteButton.IsVisible &= CommonLib.WorkType != WorkType.Client;
 		}
 
 		public override void Leave()
@@ -144,7 +145,7 @@ namespace Game
 				if (m_playerData.SubsystemPlayers.FindPlayerData(p => p.IsMainPlayer) != null)
                 {
 					DialogsManager.HideAllDialogs();
-					ScreensManager.SwitchScreen("Game");
+					ScreensManager.SwitchScreen("Game", WorkType.Client);
 				}
 				return;
             }
@@ -218,7 +219,7 @@ namespace Game
 			}
 			if (m_addButton.IsClicked && VerifyName())
 			{
-				if (CommonLib.MType > 0)
+				if (CommonLib.WorkType > 0)
 				{
 					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) =>
 					{
@@ -233,7 +234,7 @@ namespace Game
 			}
 			if (m_deleteButton.IsClicked)
 			{
-				if (CommonLib.MType==1)
+				if (CommonLib.WorkType == WorkType.Server)
 				{
 					DialogsManager.ShowDialog(this,new MessageDialog("确定操作","你确定要踢出这个玩家吗?","确定","取消",(a)=> {
 						var client = CommonLib.Net.GetClientByGUID(m_playerData.PlayerGUID);
@@ -241,7 +242,7 @@ namespace Game
 						else DialogsManager.HideAllDialogs();
 					}));
 				}
-				else if (CommonLib.MType==2)
+				else if (CommonLib.WorkType == WorkType.Client)
 				{
 					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) => {
 						DialogsManager.HideAllDialogs();
@@ -264,10 +265,9 @@ namespace Game
 			{
 				if (m_mode == Mode.Initial)
                 {
-					m_playerData.PlayerGUID = SettingsManager.UserId;
-					if (CommonLib.MType == CommonLib.MType_Client)
+					if (CommonLib.WorkType == WorkType.Client)
                     {
-						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.CreatePlayer, CommonLib.SerializePlayerData(m_playerData)));
+						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.CreatePlayer, w => w.Put(CommonLib.SerializePlayerData(m_playerData))));
 						DialogsManager.ShowDialog(this, m_fetchingPlayerDialog);
 					}
 					else
@@ -295,6 +295,14 @@ namespace Game
 				{
 					ScreensManager.SwitchScreen("Players", m_playerData.SubsystemPlayers);
 				}
+				if (CommonLib.WorkType == WorkType.Client && m_mode == Mode.Edit)
+                {
+					CommonLib.Net.SendPackage(PackageFlag.ChangePlayerDataRequest, w =>
+					{
+						w.Put(m_playerData.Name);
+						w.Put(m_playerData.CharacterSkinName);
+					});
+                }
 			}
 			m_nameWasInvalid = false;
 		}

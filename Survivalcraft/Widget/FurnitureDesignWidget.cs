@@ -177,7 +177,7 @@ namespace Game
 				if (m_dragStartPoint.HasValue)
 				{
 					Vector2 vector = ScreenToWidget(base.Input.Press.Value) - ScreenToWidget(m_dragStartPoint.Value);
-					Vector2 vector2 = default(Vector2);
+					Vector2 vector2 = default;
 					vector2.Y = -0.01f * vector.X;
 					vector2.X = 0.01f * vector.Y;
 					if (Time.FrameDuration > 0f)

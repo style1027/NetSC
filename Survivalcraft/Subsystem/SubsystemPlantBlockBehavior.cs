@@ -72,7 +72,7 @@ namespace Game
 		}
 		public void NetOnPoll(int value, int x, int y, int z, int pollPass)
 		{
-			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0 || y <= 0 || y >= 255 || CommonLib.MType == 2)
+			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0 || y <= 0 || y >= 255 || CommonLib.WorkType == WorkType.Client)
 			{
 				return;
 			}
@@ -104,7 +104,7 @@ namespace Game
 		}
 		public override void OnPoll(int value, int x, int y, int z, int pollPass)
 		{
-			//CommonLib.SendOpratePackage(CommonLib.SerializeSubssytemPlantOnPoll(value, x, y, z, pollPass), CommonLib.PackageFlag.SubsystemPlantOnPoll,false);
+			//CommonLib.SendOpratePackage(CommonLib.SerializeSubssytemPlantOnPoll(value, x, y, z, pollPass), PackageFlag.SubsystemPlantOnPoll,false);
 			NetOnPoll(value,x,y,z,pollPass);
 		}
 
@@ -129,7 +129,7 @@ namespace Game
 		}
 		public void Update(float dt)
 		{
-			if (CommonLib.MType == 2) return;
+			if (CommonLib.WorkType == WorkType.Client) return;
 			if (m_subsystemTime.PeriodicGameTimeEvent(30.0, 0.0))
 			{
 				NetUpdate();
@@ -224,7 +224,7 @@ namespace Game
 						data4 = RyeBlock.SetIsWild(data4, isWild: true);
 					}
 					int value4 = Terrain.ReplaceData(value, data4);
-					value3 = (m_toReplace[new Point3(x, y, z)] = new Replacement
+                    _ = (m_toReplace[new Point3(x, y, z)] = new Replacement
 					{
 						Value = value4,
 						RequiredValue = value
@@ -314,7 +314,7 @@ namespace Game
 						data4 = CottonBlock.SetIsWild(data4, isWild: true);
 					}
 					int value4 = Terrain.ReplaceData(value, data4);
-					value3 = (m_toReplace[new Point3(x, y, z)] = new Replacement
+                    _ = (m_toReplace[new Point3(x, y, z)] = new Replacement
 					{
 						Value = value4,
 						RequiredValue = value
@@ -390,23 +390,23 @@ namespace Game
 					data3 = BasePumpkinBlock.SetIsDead(data3, isDead: true);
 				}
 				int value2 = Terrain.ReplaceData(value, data3);
-				Replacement value3 = m_toReplace[new Point3(x, y, z)] = new Replacement
-				{
-					Value = value2,
-					RequiredValue = value
-				};
-				if (num == 168 && size + 1 == 7)
+                _ = m_toReplace[new Point3(x, y, z)] = new Replacement
+                {
+                    Value = value2,
+                    RequiredValue = value
+                };
+                if (num == 168 && size + 1 == 7)
 				{
 					int data4 = SoilBlock.SetNitrogen(data2, MathUtils.Max(num2 - 3, 0));
 					int value4 = Terrain.ReplaceData(cellValueFast, data4);
 					Dictionary<Point3, Replacement> toReplace = m_toReplace;
 					Point3 key = new Point3(x, y - 1, z);
-					value3 = new Replacement
-					{
-						Value = value4,
-						RequiredValue = cellValueFast
-					};
-					toReplace[key] = value3;
+                    var value3 = new Replacement
+                    {
+                        Value = value4,
+                        RequiredValue = cellValueFast
+                    };
+                    toReplace[key] = value3;
 				}
 			}
 		}

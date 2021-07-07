@@ -68,38 +68,40 @@ namespace Game
 			public MovingBlockSet()
 			{
 				TerrainGeometrySubset terrainGeometrySubset = new TerrainGeometrySubset(Vertices, Indices);
-				Geometry = new TerrainGeometry();
-				Geometry.SubsetOpaque = terrainGeometrySubset;
-				Geometry.SubsetAlphaTest = terrainGeometrySubset;
-				Geometry.SubsetTransparent = terrainGeometrySubset;
-				Geometry.OpaqueSubsetsByFace = new TerrainGeometrySubset[6]
-				{
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset
-				};
-				Geometry.AlphaTestSubsetsByFace = new TerrainGeometrySubset[6]
-				{
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset
-				};
-				Geometry.TransparentSubsetsByFace = new TerrainGeometrySubset[6]
-				{
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset,
-					terrainGeometrySubset
-				};
-			}
+                Geometry = new TerrainGeometry
+                {
+                    SubsetOpaque = terrainGeometrySubset,
+                    SubsetAlphaTest = terrainGeometrySubset,
+                    SubsetTransparent = terrainGeometrySubset,
+                    OpaqueSubsetsByFace = new TerrainGeometrySubset[6]
+                {
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset
+                },
+                    AlphaTestSubsetsByFace = new TerrainGeometrySubset[6]
+                {
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset
+                },
+                    TransparentSubsetsByFace = new TerrainGeometrySubset[6]
+                {
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset
+                }
+                };
+            }
 
 			public void UpdateBox()
 			{
@@ -116,7 +118,7 @@ namespace Game
 				}
 				else
 				{
-					Box = default(Box);
+					Box = default;
 				}
 			}
 
@@ -285,7 +287,7 @@ namespace Game
 			}
 			if (movingBlockSet != null)
 			{
-				MovingBlocksRaycastResult value = default(MovingBlocksRaycastResult);
+				MovingBlocksRaycastResult value = default;
 				value.Ray = ray;
 				value.Distance = num;
 				value.MovingBlockSet = movingBlockSet;
@@ -439,7 +441,7 @@ namespace Game
 				}, StringSplitOptions.RemoveEmptyEntries);
 				foreach (string obj2 in array)
 				{
-					MovingBlock item = default(MovingBlock);
+					MovingBlock item = default;
 					string[] array2 = obj2.Split(new char[1]
 					{
 						','
@@ -533,11 +535,11 @@ namespace Game
 
 		public void TerrainCollision(MovingBlockSet movingBlockSet)
 		{
-			Point3 point = default(Point3);
+			Point3 point = default;
 			point.X = (int)MathUtils.Floor((float)movingBlockSet.Box.Left + movingBlockSet.Position.X);
 			point.Y = (int)MathUtils.Floor((float)movingBlockSet.Box.Top + movingBlockSet.Position.Y);
 			point.Z = (int)MathUtils.Floor((float)movingBlockSet.Box.Near + movingBlockSet.Position.Z);
-			Point3 point2 = default(Point3);
+			Point3 point2 = default;
 			point2.X = (int)MathUtils.Ceiling((float)movingBlockSet.Box.Right + movingBlockSet.Position.X);
 			point2.Y = (int)MathUtils.Ceiling((float)movingBlockSet.Box.Bottom + movingBlockSet.Position.Y);
 			point2.Z = (int)MathUtils.Ceiling((float)movingBlockSet.Box.Far + movingBlockSet.Position.Z);
@@ -558,7 +560,7 @@ namespace Game
 
 		public void GenerateGeometry(MovingBlockSet movingBlockSet)
 		{
-			Point3 point = default(Point3);
+			Point3 point = default;
 			point.X = ((movingBlockSet.CurrentVelocity.X > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.X)) : (point.X = (int)MathUtils.Ceiling(movingBlockSet.Position.X)));
 			point.Y = ((movingBlockSet.CurrentVelocity.Y > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.Y)) : (point.Y = (int)MathUtils.Ceiling(movingBlockSet.Position.Y)));
 			point.Z = ((movingBlockSet.CurrentVelocity.Z > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.Z)) : (point.Z = (int)MathUtils.Ceiling(movingBlockSet.Position.Z)));

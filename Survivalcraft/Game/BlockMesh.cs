@@ -341,7 +341,7 @@ namespace Game
 				if (!dictionary.ContainsKey(num))
 				{
 					dictionary.Add(num, (ushort)Vertices.Count);
-					BlockMeshVertex item = default(BlockMeshVertex);
+					BlockMeshVertex item = default;
 					item.Position = Vector3.Transform(vertexData[num].Position, matrix);
 					item.TextureCoordinates = vertexData[num].TextureCoordinate;
 					Vector3 vector = Vector3.Normalize(Vector3.TransformNormal(flipNormals ? (-vertexData[num].Normal) : vertexData[num].Normal, matrix));
@@ -460,9 +460,11 @@ namespace Game
 
 		public void GenerateSidesData()
 		{
-			Sides = new DynamicArray<sbyte>();
-			Sides.Count = Indices.Count / 3;
-			for (int i = 0; i < Sides.Count; i++)
+            Sides = new DynamicArray<sbyte>
+            {
+                Count = Indices.Count / 3
+            };
+            for (int i = 0; i < Sides.Count; i++)
 			{
 				int num = Indices.Array[3 * i];
 				int num2 = Indices.Array[3 * i + 1];

@@ -25,7 +25,7 @@ namespace Game
 				{
 					string entityTemplateName = bodyRaycastResult.Value.ComponentBody.Entity.ValuesDictionary.DatabaseObject.Name + "_Saddled";
 					Entity entity = DatabaseManager.CreateEntity(base.Project, entityTemplateName, throwIfNotFound: false);
-					if (entity != null)
+					if (entity != null && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 					{
 						ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
 						componentBody.Position = bodyRaycastResult.Value.ComponentBody.Position;

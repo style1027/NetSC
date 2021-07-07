@@ -18,33 +18,35 @@ namespace Game
 		public LabelWidget m_instructionsLabel;
 
 		public Random m_random = new Random();
+		
 		public static string fName = "CrossbowWidget";
+
 		public CrossbowWidget(IInventory inventory, int slotIndex)
 		{
-			m_inventory = inventory;
-			m_slotIndex = slotIndex;
-			XElement node = ContentManager.Get<XElement>("Widgets/CrossbowWidget");
-			LoadContents(this, node);
-			m_inventoryGrid = Children.Find<GridPanelWidget>("InventoryGrid");
-			m_inventorySlotWidget = Children.Find<InventorySlotWidget>("InventorySlot");
-			m_instructionsLabel = Children.Find<LabelWidget>("InstructionsLabel");
-			for (int i = 0; i < m_inventoryGrid.RowsCount; i++)
-			{
-				for (int j = 0; j < m_inventoryGrid.ColumnsCount; j++)
-				{
-					InventorySlotWidget widget = new InventorySlotWidget();
-					m_inventoryGrid.Children.Add(widget);
-					m_inventoryGrid.SetWidgetCell(widget, new Point2(j, i));
-				}
-			}
-			int num = 10;
-			foreach (Widget child in m_inventoryGrid.Children)
-			{
-				(child as InventorySlotWidget)?.AssignInventorySlot(inventory, num++);
-			}
-			m_inventorySlotWidget.AssignInventorySlot(inventory, slotIndex);
-			m_inventorySlotWidget.CustomViewMatrix = Matrix.CreateLookAt(new Vector3(0f, 1f, 0.2f), new Vector3(0f, 0f, 0.2f), -Vector3.UnitZ);
-		}
+            m_inventory = inventory;
+            m_slotIndex = slotIndex;
+            XElement node = ContentManager.Get<XElement>("Widgets/CrossbowWidget");
+            LoadContents(this, node);
+            m_inventoryGrid = Children.Find<GridPanelWidget>("InventoryGrid");
+            m_inventorySlotWidget = Children.Find<InventorySlotWidget>("InventorySlot");
+            m_instructionsLabel = Children.Find<LabelWidget>("InstructionsLabel");
+            for (int i = 0; i < m_inventoryGrid.RowsCount; i++)
+            {
+                for (int j = 0; j < m_inventoryGrid.ColumnsCount; j++)
+                {
+                    InventorySlotWidget widget = new InventorySlotWidget();
+                    m_inventoryGrid.Children.Add(widget);
+                    m_inventoryGrid.SetWidgetCell(widget, new Point2(j, i));
+                }
+            }
+            int num = 10;
+            foreach (Widget child in m_inventoryGrid.Children)
+            {
+                (child as InventorySlotWidget)?.AssignInventorySlot(inventory, num++);
+            }
+            m_inventorySlotWidget.AssignInventorySlot(inventory, slotIndex);
+            m_inventorySlotWidget.CustomViewMatrix = Matrix.CreateLookAt(new Vector3(0f, 1f, 0.2f), new Vector3(0f, 0f, 0.2f), -Vector3.UnitZ);
+        }
 
 		public override void Update()
 		{

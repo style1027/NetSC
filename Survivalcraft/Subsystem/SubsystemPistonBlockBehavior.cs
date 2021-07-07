@@ -73,10 +73,14 @@ namespace Game
 				int num = Terrain.ReplaceData(value, newData);
 				if (num != value)
 				{
-					// TODO: edit
-					//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.Piston, true, slotIndex, num, new CellFace(), num, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
-					inventory.RemoveSlotItems(slotIndex, count);
-					inventory.AddSlotItems(slotIndex, num, 1);
+					if (CommonLib.WorkType == WorkType.Client)
+					{
+						CommonLib.SendEditItemRequest(EditableItemType.Piston, true, slotIndex, default, newData);
+					}
+					else
+					{
+						CommonLib.PerformEditItem(Project, EditableItemType.Piston, (slotIndex, inventory), newData);
+					}
 				}
 			}));
 			return true;
@@ -90,15 +94,13 @@ namespace Game
 			{
 				if (newData != data && base.SubsystemTerrain.Terrain.GetCellContents(x, y, z) == contents)
 				{
-					int value2 = Terrain.ReplaceData(value, newData);
-					base.SubsystemTerrain.ChangeCell(x, y, z, value2);
-					SubsystemElectricity subsystemElectricity = base.Project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
-					ElectricElement electricElement = subsystemElectricity.GetElectricElement(x, y, z, 0);
-					// TODO: edit
-					//CommonLib.SendOpratePackage(CommonLib.SerializeEditableItem(CommonLib.EditableItemType.Piston, false, 0, value2, new CellFace(x, y, z, 0), value2, componentPlayer.PlayerData.PlayerGUID), CommonLib.PackageFlag.EditableItem);
-					if (electricElement != null)
+					if (CommonLib.WorkType == WorkType.Client)
 					{
-						subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
+						CommonLib.SendEditItemRequest(EditableItemType.Piston, false, 0, new CellFace(x, y, z, 0), newData);
+					}
+					else
+					{
+						CommonLib.PerformEditItem(Project, EditableItemType.Piston, new CellFace(x, y, z, 0), newData);
 					}
 				}
 			}));

@@ -113,10 +113,8 @@ namespace Game
 			string[] array2 = v2.Split('.');
 			for (int i = 0; i < MathUtils.Min(array.Length, array2.Length); i++)
 			{
-				int result;
-				int result2;
-				int num = (!int.TryParse(array[i], out result) || !int.TryParse(array2[i], out result2)) ? string.CompareOrdinal(array[i], array2[i]) : (result - result2);
-				if (num != 0)
+                int num = (!int.TryParse(array[i], out int result) || !int.TryParse(array2[i], out int result2)) ? string.CompareOrdinal(array[i], array2[i]) : (result - result2);
+                if (num != 0)
 				{
 					return num;
 				}

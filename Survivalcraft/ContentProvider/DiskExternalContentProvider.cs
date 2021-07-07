@@ -49,9 +49,11 @@ namespace Game
 
         public void Upload(string path, Stream stream, CancellableProgress progress, Action<string> success, Action<Exception> failure)
         {
-            SaveFileDialog saveFileDialog1 = new SaveFileDialog();
-            saveFileDialog1.Filter = "Survivalcraft World|*.scworld";
-            saveFileDialog1.Title = "Save an Survivalcraft World File";
+            SaveFileDialog saveFileDialog1 = new SaveFileDialog
+            {
+                Filter = "Survivalcraft World|*.scworld",
+                Title = "Save an Survivalcraft World File"
+            };
             saveFileDialog1.ShowDialog();
             try
             {

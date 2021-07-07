@@ -99,7 +99,7 @@ namespace Game
 						if (!dictionary.ContainsKey(num))
 						{
 							dictionary.Add(num, (ushort)dynamicArray.Count);
-							InstancedVertex item = default(InstancedVertex);
+							InstancedVertex item = default;
 							SourceModelVertex sourceModelVertex = vertexData[num];
 							item.X = sourceModelVertex.X;
 							item.Y = sourceModelVertex.Y;
@@ -121,10 +121,12 @@ namespace Game
 					}
 				}
 			}
-			InstancedModelData instancedModelData = new InstancedModelData();
-			instancedModelData.VertexBuffer = new VertexBuffer(InstancedModelData.VertexDeclaration, dynamicArray.Count);
-			instancedModelData.IndexBuffer = new IndexBuffer(IndexFormat.SixteenBits, dynamicArray2.Count);
-			instancedModelData.VertexBuffer.SetData(dynamicArray.Array, 0, dynamicArray.Count);
+            InstancedModelData instancedModelData = new InstancedModelData
+            {
+                VertexBuffer = new VertexBuffer(InstancedModelData.VertexDeclaration, dynamicArray.Count),
+                IndexBuffer = new IndexBuffer(IndexFormat.SixteenBits, dynamicArray2.Count)
+            };
+            instancedModelData.VertexBuffer.SetData(dynamicArray.Array, 0, dynamicArray.Count);
 			instancedModelData.IndexBuffer.SetData(dynamicArray2.Array, 0, dynamicArray2.Count);
 			return instancedModelData;
 		}

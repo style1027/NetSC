@@ -290,9 +290,8 @@ namespace Game
 				int x = Terrain.ToCell(viewPosition.X);
 				int y = Terrain.ToCell(viewPosition.Y);
 				int z = Terrain.ToCell(viewPosition.Z);
-				FluidBlock surfaceFluidBlock;
-				float? surfaceHeight = m_subsystemFluidBlockBehavior.GetSurfaceHeight(x, y, z, out surfaceFluidBlock);
-				if (surfaceHeight.HasValue)
+                float? surfaceHeight = m_subsystemFluidBlockBehavior.GetSurfaceHeight(x, y, z, out FluidBlock surfaceFluidBlock);
+                if (surfaceHeight.HasValue)
 				{
 					if (surfaceFluidBlock is WaterBlock)
 					{
@@ -625,7 +624,7 @@ namespace Game
 		{
 			if (color.A > 0)
 			{
-				Vector3 vector = default(Vector3);
+				Vector3 vector = default;
 				vector.X = 0f - MathUtils.Sin(angle);
 				vector.Y = 0f - MathUtils.Cos(angle);
 				vector.Z = 0f;
@@ -749,8 +748,8 @@ namespace Game
 			StarVertex[] array = new StarVertex[600];
 			for (int i = 0; i < 150; i++)
 			{
-				Vector3 v;
-				do
+                Vector3 v;
+                do
 				{
 					v = new Vector3(random.Float(-1f, 1f), random.Float(-1f, 1f), random.Float(-1f, 1f));
 				}
@@ -766,25 +765,25 @@ namespace Game
 				Vector3 position2 = v2 + s * (vector - v3);
 				Vector3 position3 = v2 + s * (vector + v3);
 				Vector3 position4 = v2 + s * (-vector + v3);
-				StarVertex starVertex = array[i * 4] = new StarVertex
-				{
-					Position = position,
-					TextureCoordinate = new Vector2(0f, 0f),
-					Color = color
-				};
-				starVertex = (array[i * 4 + 1] = new StarVertex
+                _ = array[i * 4] = new StarVertex
+                {
+                    Position = position,
+                    TextureCoordinate = new Vector2(0f, 0f),
+                    Color = color
+                };
+                _ = (array[i * 4 + 1] = new StarVertex
 				{
 					Position = position2,
 					TextureCoordinate = new Vector2(1f, 0f),
 					Color = color
 				});
-				starVertex = (array[i * 4 + 2] = new StarVertex
+                _ = (array[i * 4 + 2] = new StarVertex
 				{
 					Position = position3,
 					TextureCoordinate = new Vector2(1f, 1f),
 					Color = color
 				});
-				starVertex = (array[i * 4 + 3] = new StarVertex
+                _ = (array[i * 4 + 3] = new StarVertex
 				{
 					Position = position4,
 					TextureCoordinate = new Vector2(0f, 1f),

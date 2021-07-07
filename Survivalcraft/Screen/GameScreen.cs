@@ -9,7 +9,8 @@ namespace Game
 	public class GameScreen : Screen
 	{
 		public double m_lastAutosaveTime;
-		public int m_initial_MType;
+
+		private bool addedUpdateables = false;
 
 		public GameScreen()
 		{
@@ -24,18 +25,44 @@ namespace Game
 
 		public override void Enter(object[] parameters)
 		{
+			if (parameters.Length > 0)
+            {
+				CommonLib.WorkType = (WorkType)parameters[0];
+            }
+			else
+            {
+				CommonLib.WorkType = CommonLib.GetCurrentWorkType();
+            }
 			if (GameManager.Project != null)
 			{
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Unmute();
+
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
+					Window.Frame -= CommonLib.Net.Update;
+				}
+				else if (CommonLib.WorkType == WorkType.Server)
+				{
+					Window.Frame -= CommonLib.Net.Update;
+				}
 			}
 			MusicManager.CurrentMix = MusicManager.Mix.None;
-			m_initial_MType = CommonLib.MType;
 		}
 
 		public override void Leave()
 		{
 			if (GameManager.Project != null)
 			{
+				if (CommonLib.WorkType == WorkType.Server)
+				{
+					Window.Frame += CommonLib.Net.Update;
+				}
+				else if (CommonLib.WorkType == WorkType.Client)
+				{
+					Window.Frame += CommonLib.Net.Update;
+				}
+				
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Mute();
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 			}
@@ -45,14 +72,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_initial_MType == 2 && CommonLib.MType != 2)
+			if (!CommonLib.IsWorkTypeValid() && ScreensManager.CurrentScreen == this)
             {
-				AsyncDispatcher.Dispatch(() =>
-				{
-					DialogsManager.HideAllDialogs();
-					ScreensManager.SwitchScreen("MainMenu");
-					DialogsManager.ShowDialog(null, new AlertDialog("出错了", "与服务器断开连接", "确定", null, DialogsManager.HideAllDialogs));
-				});
+				DialogsManager.HideAllDialogs();
+				ScreensManager.SwitchScreen("MainMenu");
+				DialogsManager.ShowDialog(null, new AlertDialog("出错了", "与服务器断开连接", "确定", null, DialogsManager.HideAllDialogs));
             }
 			if (GameManager.Project != null)
 			{

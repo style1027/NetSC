@@ -3,6 +3,7 @@ using Engine.Graphics;
 using Engine.Serialization;
 using Game.NetWork;
 using GameEntitySystem;
+using LiteNetLib.Utils;
 using System.Collections.Generic;
 using System.Linq;
 using TemplatesDatabase;
@@ -133,6 +134,8 @@ namespace Game
 			}
 		}
 
+		public byte Generation { get; set; }
+
 		public ReadOnlyList<int> GetClothes(ClothingSlot slot)
 		{
 			return new ReadOnlyList<int>(m_clothes[slot]);
@@ -204,6 +207,7 @@ namespace Game
 				{
 					LeastInsulatedSlot = ClothingSlot.Feet;
 				}
+				ComponentInventoryBase.OnSlotChanged(this, (int)slot);
 			}
 		}
 
@@ -281,6 +285,7 @@ namespace Game
 			Id = valuesDictionary.GetValue("Id", -1);
 			if (Id == -1)
 				Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId();
+			Generation = valuesDictionary.GetValue("Generation", (byte)0);
 			Display.DeviceReset += Display_DeviceReset;
 		}
 
@@ -293,6 +298,7 @@ namespace Game
 			valuesDictionary2.SetValue("Legs", HumanReadableConverter.ValuesListToString(';', m_clothes[ClothingSlot.Legs].ToArray()));
 			valuesDictionary2.SetValue("Feet", HumanReadableConverter.ValuesListToString(';', m_clothes[ClothingSlot.Feet].ToArray()));
 			valuesDictionary.SetValue("Id", Id);
+			valuesDictionary.SetValue("Generation", Generation);
 		}
 
 		public override void Dispose()
@@ -364,8 +370,8 @@ namespace Game
 							ClothingData clothingData2 = ClothingBlock.GetClothingData(Terrain.ExtractData(value2));
 							float num2 = (m_componentVitalStats.Wetness > 0f) ? (10f * clothingData2.Sturdiness) : (20f * clothingData2.Sturdiness);
 							double num3 = MathUtils.Floor(m_lastTotalElapsedGameTime.Value / (double)num2);
-							if (MathUtils.Floor(m_subsystemGameInfo.TotalElapsedGameTime / (double)num2) > num3 && m_random.Float(0f, 1f) < 0.75f)
-							{
+                            if (MathUtils.Floor(m_subsystemGameInfo.TotalElapsedGameTime / (double)num2) > num3 && m_random.Float(0f, 1f) < 0.75f)
+                            {
 								m_clothesList[i] = BlocksManager.DamageItem(value2, 1);
 								flag2 = true;
 							}
@@ -469,6 +475,7 @@ namespace Game
 			// TODO: slot items
 			//CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
+
 		public void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
 			if (processCount != 1)
@@ -497,10 +504,8 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			// TODO: remove slot item
-			//CommonLib.SendOpratePackage(CommonLib.SerializeInventoryRemove(Id, slotIndex, count), CommonLib.PackageFlag.InventoryRemove);
-			RemoveNetSlotItems(slotIndex,count);
-			return 0;
+			count = RemoveNetSlotItems(slotIndex, count);
+			return count;
 		}
 
 		public void DropAllItems(Vector3 position)
@@ -614,9 +619,9 @@ namespace Game
 			}
 		}
 
-        public void AddNetSlotItems(int slotIndex, int value, int count)
+        public bool AddNetSlotItems(int slotIndex, int value, int count)
         {
-
+			return false;
 		}
 
         public int RemoveNetSlotItems(int slotIndex, int count)
@@ -644,6 +649,28 @@ namespace Game
 
         public void DropNetAllItems(Vector3 position)
         {
+		}
+
+		public bool NetChangeSlot(int index, NetDataReader r, bool force)
+        {
+			ClothingSlot s = (ClothingSlot)index;
+			var clothes = r.GetIntArray();
+			var generation = r.GetByte();
+			if (force || generation == (byte)((Generation + 1) & 255))
+			{
+				SetClothes(s, clothes);
+				Generation = generation;
+				return true;
+			}
+			return false;
+		}
+
+        public void WriteSlotState(NetDataWriter w, int index)
+        {
+			w.Put(Id);
+			w.Put((ushort)index);
+			w.PutArray(GetClothes((ClothingSlot)index).ToArray());
+			w.Put(Generation);
         }
     }
 }

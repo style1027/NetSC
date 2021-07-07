@@ -21,10 +21,10 @@ namespace Game
 		public static string fName = "NetPlayScreen";
 		
 		public enum ConnectState
-        {
+		{
+			Unavaliable,
 			Checking,
-			Avaliable,
-			Unavaliable
+			Avaliable
         }
 
 		public class Connect
@@ -37,19 +37,15 @@ namespace Game
 			public long usedTime;
 			public GameMode gameMode;
 
-            public override int GetHashCode()
-            {
-                return ip.GetHashCode();
-            }
-            
+			public override int GetHashCode() => ip.GetHashCode();
+
 			public override bool Equals(object obj)
             {
-				Connect connect = (Connect)obj;
-				if (connect == null) return false;
-                return connect.ip == ip;
-            }
+				var connect = (Connect)obj;
+				return connect != null && connect.ip == ip;
+			}
 
-            public override string ToString()
+			public override string ToString()
             {
 				return $"{name} | {ip}";
             }
@@ -65,14 +61,18 @@ namespace Game
 			Children.Find<ButtonWidget>("NewWorld").Text="删除服务器";
 			Children.Find<ButtonWidget>("Play").Text = "添加服务器";
 			Children.Find<ButtonWidget>("Properties").Text = "刷新列表";
-			m_worldsListWidget.ItemWidgetFactory += (obj)=>
+			m_worldsListWidget.ItemWidgetFactory += (obj) =>
 			{
-				Connect connect = (Connect)obj;
-				StackPanelWidget stackPanelWidget = new StackPanelWidget() { Direction=LayoutDirection.Vertical};
-				LabelWidget labelWidget = new LabelWidget();
-				labelWidget.Name = "line1";
-				LabelWidget labelWidget2 = new LabelWidget();
-				labelWidget2.Name = "line2";
+				var connect = (Connect)obj;
+				var stackPanelWidget = new StackPanelWidget() { Direction=LayoutDirection.Vertical};
+				var labelWidget = new LabelWidget
+				{
+					Name = "line1"
+				};
+				var labelWidget2 = new LabelWidget
+				{
+					Name = "line2"
+				};
 				switch (connect.state)
 				{
 					case ConnectState.Avaliable:
@@ -97,14 +97,9 @@ namespace Game
 			m_worldsListWidget.ScrollSpeed = 0f;
 			m_worldsListWidget.ItemClicked += delegate (object item)
 			{
-				if (item is Connect && m_worldsListWidget.SelectedItem != null)
+				if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 				{
-					Connect connect = (Connect)item;
-					AlertDialog alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", () => {
-
-						DialogsManager.HideAllDialogs();
-
-					}, () => {
+					var alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", DialogsManager.HideAllDialogs, () => {
 						if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
                         {
 							DialogsManager.HideAllDialogs();
@@ -123,6 +118,10 @@ namespace Game
 		public void UpdateList()
 		{
 			m_worldsListWidget.ClearItems();
+			ModsManager.modSettings.connects.Sort((c1, c2) =>
+			{
+				return (int)c2.state - (int)c1.state;
+			});
 			foreach (Connect connect in ModsManager.modSettings.connects)
 			{
 				m_worldsListWidget.AddItem(connect);
@@ -142,13 +141,15 @@ namespace Game
 				c.state = ConnectState.Checking;
 				if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
 				{
-					Stopwatch s = Stopwatch.StartNew();
+					var s = Stopwatch.StartNew();
 					listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
 					{
 						if (ep.Address.Equals(cep.Address))
 						{
-							Package p = Package.MakePackage(null, r);
-							CommonLib.DeSerializeServerInfo(p.Data, c);
+							var p = new Package(null, r);
+							c.version = r.GetString();
+							c.playerCount = r.GetByte();
+							c.gameMode = (GameMode)r.GetByte();
 							c.state = ConnectState.Avaliable;
 							c.usedTime = s.ElapsedMilliseconds;
 						}
@@ -156,7 +157,7 @@ namespace Game
 
 					while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
 					{
-						var res = net.SendUnconnectedMessage(new Package(PackageFlag.ServerInfoRequest, null, null).Serialize(), cep);
+						net.SendUnconnectedMessage(new Package(null, PackageFlag.ServerInfoRequest).Writer, cep);
 						Thread.Sleep(200);
 					}
 				}
@@ -187,25 +188,18 @@ namespace Game
 			UpdateList();
 		}
 
-		public override void Enter(object[] parameters)
-		{
-			RefreshConnects();
-		}
+		public override void Enter(object[] parameters) => RefreshConnects();
 
-        public override void Update()
+		public override void Update()
 		{
-			bool flag = false;
 			for (int i = runningTasks.Count - 1; i >= 0; i--)
             {
 				if (runningTasks[i].IsCompleted)
                 {
 					runningTasks.RemoveAt(i);
-					flag = true;
+					UpdateList();
+					break;
                 }
-            }
-			if (flag)
-            {
-				UpdateList();
             }
 
 			Children.Find<ButtonWidget>("NewWorld").IsEnabled = m_worldsListWidget.SelectedItem != null;
@@ -229,7 +223,7 @@ namespace Game
 			if (Children.Find<ButtonWidget>("Play").IsClicked)
 			{
 				DialogsManager.ShowDialog(null,new AddServerDialog((name,ip)=> {
-                    Connect connect = new Connect
+                    var connect = new Connect
                     {
                         name = name,
                         ip = ip
@@ -239,7 +233,7 @@ namespace Game
 					UpdateList();
 				}));
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen("MainMenu");
 				m_worldsListWidget.SelectedItem = null;

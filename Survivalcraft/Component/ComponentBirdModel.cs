@@ -98,7 +98,11 @@ namespace Game
 			{
 				m_peckPhase = MathUtils.Remainder(MathUtils.Min(m_peckPhase + m_peckAnimationSpeed * dt, 1f), 1f);
 			}
-			base.FeedOrder = false;
+			if (CommonLib.WorkType != WorkType.Client)
+            {
+				base.LastFeedOrder = FeedOrder;
+				base.FeedOrder = false;
+			}
 			base.Update(dt);
 		}
 
@@ -107,7 +111,7 @@ namespace Game
 			float num = 0f;
 			if (m_hasWings)
 			{
-				if(CommonLib.MType<2)num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (FlyPhase + 0.75f));
+				if(CommonLib.WorkType != WorkType.Client) num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (FlyPhase + 0.75f));
 				else num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (FlyPhase + 0.75f));
 				if (m_componentCreature.ComponentBody.StandingOnValue.HasValue)
 				{

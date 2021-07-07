@@ -133,7 +133,7 @@ namespace Game
 			{
 				return;
 			}
-			Ray3 ray = default(Ray3);
+			Ray3 ray = default;
 			float num;
 			if (m_highlightRaycastResult is TerrainRaycastResult)
 			{
@@ -315,7 +315,7 @@ namespace Game
 				BoundingBox? boundingBox = null;
 				for (int i = 0; i < customCollisionBoxes.Length; i++)
 				{
-					if (customCollisionBoxes[i] != default(BoundingBox))
+					if (customCollisionBoxes[i] != default)
 					{
 						boundingBox = (boundingBox.HasValue ? BoundingBox.Union(boundingBox.Value, customCollisionBoxes[i]) : customCollisionBoxes[i]);
 					}

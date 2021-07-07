@@ -55,7 +55,7 @@ namespace Game
 				bool num = m_componentCreature.Entity.FindComponent<ComponentOnFire>()?.IsOnFire ?? false;
 				m_lootDropped = true;
 				
-				if (CommonLib.MType < 2) {
+				if (CommonLib.WorkType != WorkType.Client) {
 					foreach (Loot item in num ? m_lootOnFireList : m_lootList)
 					{
 						if (m_random.Float(0f, 1f) < item.Probability)
@@ -64,11 +64,11 @@ namespace Game
 							for (int i = 0; i < num2; i++)
 							{
 								Vector3 position = (m_componentCreature.ComponentBody.BoundingBox.Min + m_componentCreature.ComponentBody.BoundingBox.Max) / 2f;
-								Pickable pickable = m_subsystemPickables.AddPickable(item.Value, 1, position, null, null);
-								//服务器处理动物死亡掉落物品，发送到客户端
-								// TODO: add pickable
-								//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, pickable.Value, pickable.Count, m_componentCreature.ComponentBody.Position, Vector3.Zero, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
-							}
+                                _ = m_subsystemPickables.AddPickable(item.Value, 1, position, null, null);
+                                //服务器处理动物死亡掉落物品，发送到客户端
+                                // TODO: add pickable
+                                //CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id, pickable.Value, pickable.Count, m_componentCreature.ComponentBody.Position, Vector3.Zero, pickable.CreationTime), CommonLib.PackageFlag.Pickable);
+                            }
 						}
 					}
 
@@ -97,7 +97,7 @@ namespace Game
 			if (array.Length >= 3)
 			{
 				int v = CraftingRecipesManager.DecodeResult(array[0]);
-				Loot result = default(Loot);
+				Loot result = default;
 				result.Value = v; 
 				result.MinCount = int.Parse(array[1], CultureInfo.InvariantCulture);
 				result.MaxCount = int.Parse(array[2], CultureInfo.InvariantCulture);

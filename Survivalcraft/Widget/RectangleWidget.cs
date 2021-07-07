@@ -162,9 +162,9 @@ namespace Game
 				{
 					SamplerState samplerState = (!TextureWrap) ? (TextureLinearFilter ? SamplerState.LinearClamp : SamplerState.PointClamp) : (TextureLinearFilter ? SamplerState.LinearWrap : SamplerState.PointWrap);
 					TexturedBatch2D texturedBatch2D = dc.PrimitivesRenderer2D.TexturedBatch(Subtexture.Texture, useAlphaTest: false, 0, depthStencilState, null, null, samplerState);
-					Vector2 zero = default(Vector2);
+					Vector2 zero = default;
 					Vector2 texCoord;
-					Vector2 texCoord2 = default(Vector2);
+					Vector2 texCoord2 = default;
 					Vector2 texCoord3;
 					if (TextureWrap)
 					{

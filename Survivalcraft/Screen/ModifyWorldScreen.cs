@@ -95,21 +95,23 @@ namespace Game
 			if (m_deleteButton.IsClicked)
 			{
 				MessageDialog dialog = null;
-				dialog = new MessageDialog(LanguageControl.Get(fName,1), LanguageControl.Get(fName, 2), LanguageControl.Get("Usual", "yes"), LanguageControl.Get("Usual", "no"), delegate(MessageDialogButton button)
-				{
-					if (button == MessageDialogButton.Button1)
-					{
-						WorldsManager.DeleteWorld(m_directoryName);
-						ScreensManager.SwitchScreen("Play");
-						DialogsManager.HideDialog(dialog);
-					}
-					else
-					{
-						DialogsManager.HideDialog(dialog);
-					}
-				});
-				dialog.AutoHide = false;
-				DialogsManager.ShowDialog(null, dialog);
+                dialog = new MessageDialog(LanguageControl.Get(fName, 1), LanguageControl.Get(fName, 2), LanguageControl.Get("Usual", "yes"), LanguageControl.Get("Usual", "no"), delegate (MessageDialogButton button)
+                 {
+                     if (button == MessageDialogButton.Button1)
+                     {
+                         WorldsManager.DeleteWorld(m_directoryName);
+                         ScreensManager.SwitchScreen("Play");
+                         DialogsManager.HideDialog(dialog);
+                     }
+                     else
+                     {
+                         DialogsManager.HideDialog(dialog);
+                     }
+                 })
+                {
+                    AutoHide = false
+                };
+                DialogsManager.ShowDialog(null, dialog);
 			}
 			if (m_uploadButton.IsClicked && flag2 && !flag)
 			{

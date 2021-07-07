@@ -64,9 +64,8 @@ namespace Game
 		{
 			try
 			{
-				int Desc;
-				return InternetGetConnectedState(out Desc, 0);
-			}
+                return InternetGetConnectedState(out int Desc, 0);
+            }
 			catch (Exception e)
 			{
 				Log.Warning(ExceptionManager.MakeFullErrorMessage("Could not check internet connection availability.", e));
@@ -76,8 +75,8 @@ namespace Game
 
 		public static void Get(string address, Dictionary<string, string> parameters, Dictionary<string, string> headers, CancellableProgress progress, Action<byte[]> success, Action<Exception> failure)
 		{
-			MemoryStream targetStream = default(MemoryStream);
-			Exception e = default(Exception);
+			MemoryStream targetStream = default;
+			Exception e = default;
 			Task.Run(async delegate
 			{
 				try
@@ -226,8 +225,8 @@ namespace Game
 
 		public static void PutOrPost(bool isPost, string address, Dictionary<string, string> parameters, Dictionary<string, string> headers, Stream data, CancellableProgress progress, Action<byte[]> success, Action<Exception> failure)
 		{
-			byte[] responseData = default(byte[]);
-			Exception e = default(Exception);
+			byte[] responseData = default;
+			Exception e = default;
 			Task.Run(async delegate
 			{
 				try

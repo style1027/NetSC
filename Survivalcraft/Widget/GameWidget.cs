@@ -75,12 +75,12 @@ namespace Game
 			set;
 		}
 		public SubsystemTime subsystemTime;
-		public NetMessageWidget messageWidget = new NetMessageWidget();
+		public NetMessageWidget messageWidget;
 		public BitmapButtonWidget bitmapButtonWidget;
 		public GameWidget(PlayerData playerData, int gameViewIndex)
 		{
 			PlayerData = playerData;
-			messageWidget.PlayerData = playerData;
+			messageWidget = new NetMessageWidget(playerData);
 			GameWidgetIndex = gameViewIndex;
 			SubsystemGameWidgets = playerData.SubsystemGameWidgets;
 			subsystemTime = SubsystemGameWidgets.Project.FindSubsystem<SubsystemTime>();
@@ -133,10 +133,14 @@ namespace Game
 		}
         public override void MeasureOverride(Vector2 parentAvailableSize)
         {
-			if (CommonLib.MType > 0) {
+#if NOGUI
+			IsVisible = false;
+#else
+			if (CommonLib.WorkType != WorkType.Local) {
 				IsVisible = PlayerData.IsMainPlayer;
 			}
-            base.MeasureOverride(parentAvailableSize);
+#endif
+			base.MeasureOverride(parentAvailableSize);
         }
         public override void Update()
 		{
@@ -148,7 +152,7 @@ namespace Game
 					messageWidget.canvasWidget.Size = messageWidget.Size;
 				}
 			}
-			if (messageWidget.NeedShow&&subsystemTime.PeriodicGameTimeEvent(6.0,0)) {
+			if (messageWidget.NeedShow && subsystemTime.PeriodicGameTimeEvent(6.0,0)) {
 				messageWidget.NeedShow = false;
 				messageWidget.IsVisible = false;
 				messageWidget.Size = new Vector2(300,30);
@@ -167,43 +171,30 @@ namespace Game
 
 		public WidgetInputDevice DetermineInputDevices()
 		{
-			if (PlayerData.SubsystemPlayers.PlayersData.Count > 0 && (PlayerData.IsMainPlayer))
-			{
-				WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
-				foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)
-				{
-					if (playersDatum != PlayerData)
-					{
-						widgetInputDevice |= playersDatum.InputDevice;
-					}
-				}
-				return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
-			}
-			if (CommonLib.MType == CommonLib.MType_Local && PlayerData == PlayerData.SubsystemPlayers.PlayersData[0]){
-				WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
-				foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)
-				{
-					if (playersDatum != PlayerData)
-					{
-						widgetInputDevice |= playersDatum.InputDevice;
-					}
-				}
-				return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
-
-			}
-
-
-			WidgetInputDevice widgetInputDevice2 = WidgetInputDevice.None;
-			foreach (PlayerData playersDatum2 in PlayerData.SubsystemPlayers.PlayersData)
-			{
-				if (playersDatum2 == PlayerData)
-				{
-					break;
-				}
-				widgetInputDevice2 |= playersDatum2.InputDevice;
-			}
-			return (PlayerData.InputDevice & ~widgetInputDevice2) | WidgetInputDevice.Touch;
-		}
+            if (PlayerData.SubsystemPlayers.PlayersData.Count > 0 && PlayerData.IsMainPlayer ||
+				CommonLib.WorkType == WorkType.Local && PlayerData == PlayerData.SubsystemPlayers.PlayersData[0])
+            {
+                WidgetInputDevice widgetInputDevice = WidgetInputDevice.None;
+                foreach (PlayerData playersDatum in PlayerData.SubsystemPlayers.PlayersData)
+                {
+                    if (playersDatum != PlayerData)
+                    {
+                        widgetInputDevice |= playersDatum.InputDevice;
+                    }
+                }
+                return (WidgetInputDevice.All & ~widgetInputDevice) | WidgetInputDevice.Touch | PlayerData.InputDevice;
+            }
+            WidgetInputDevice widgetInputDevice2 = WidgetInputDevice.None;
+            foreach (PlayerData playersDatum2 in PlayerData.SubsystemPlayers.PlayersData)
+            {
+                if (playersDatum2 == PlayerData)
+                {
+                    break;
+                }
+                widgetInputDevice2 |= playersDatum2.InputDevice;
+            }
+            return (PlayerData.InputDevice & ~widgetInputDevice2) | WidgetInputDevice.Touch;
+        }
 
 		public bool IsCameraAllowed(Camera camera)
 		{

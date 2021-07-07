@@ -34,7 +34,7 @@
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;CHUNK_TIMER</DefineConstants>
+    <DefineConstants>DEBUG;NET_STAT</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -389,14 +389,21 @@
     <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
+    <Compile Include="NetWork\ComponentNetworkTag.cs" />
+    <Compile Include="NetWork\Enums\SoundContent.cs" />
+    <Compile Include="NetWork\Enums\EditableItemType.cs" />
+    <Compile Include="NetWork\Enums\InteractType.cs" />
+    <Compile Include="NetWork\Enums\ProjectileTailInfo.cs" />
     <Compile Include="NetWork\NetData.cs" />
     <Compile Include="NetWork\NetNode.cs" />
     <Compile Include="NetWork\NetUserManager.cs" />
     <Compile Include="NetWork\Package.cs" />
-    <Compile Include="NetWork\PackageFlag.cs" />
+    <Compile Include="NetWork\Enums\PackageFlag.cs" />
     <Compile Include="NetWork\Project\ProjectNet.cs" />
+    <Compile Include="NetWork\Serialization\SerializationManager.cs" />
     <Compile Include="NetWork\Subsystems\SubsystemInventories.cs" />
     <Compile Include="NetWork\TerrainSerializerNet.cs" />
+    <Compile Include="NetWork\Enums\WorkType.cs" />
     <Compile Include="Screen\BestiaryDescriptionScreen.cs" />
     <Compile Include="Screen\BestiaryScreen.cs" />
     <Compile Include="Screen\CommunityContentScreen.cs" />
@@ -1066,9 +1073,7 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="NetWork\Data\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
       <Visible>False</Visible>
