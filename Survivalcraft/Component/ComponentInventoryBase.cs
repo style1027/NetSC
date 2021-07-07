@@ -222,8 +222,6 @@ namespace Game
 			}
 			processedValue = value;
 			processedCount = count;
-			// TODO: process
-			//CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
 
 		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)

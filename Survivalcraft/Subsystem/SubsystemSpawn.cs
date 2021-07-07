@@ -267,8 +267,8 @@ namespace Game
 					}
 				}
 			}
-			if (CommonLib.WorkType != WorkType.Client) {
-
+			if (CommonLib.WorkType != WorkType.Client)
+			{
 				foreach (ComponentSpawn item in list)
 				{
 					Point2 point = Terrain.ToChunk(item.ComponentFrame.Position.XZ);
@@ -280,9 +280,6 @@ namespace Game
 					});
 					item.Despawn();
 				}
-				//if(list.Count>0)
-					// TODO: spawn
-					//CommonLib.SendOpratePackage(CommonLib.SerializeDeSpawnEntity(list),CommonLib.PackageFlag.DeSpawnEntity);
 			}
 		}
 		public void NetDespawn(int CreatureID) {
@@ -309,8 +306,6 @@ namespace Game
 					componentCreature.ConstantSpawn = data.ConstantSpawn;
 				}
 				Project.AddEntity(entity);
-				// TODO: spawn entity
-				//CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(componentBody.CreatetureID, data, componentBody.Rotation), CommonLib.PackageFlag.SpawnEntity);
 				return entity;
 			}
 			catch (Exception ex)

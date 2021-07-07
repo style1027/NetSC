@@ -260,9 +260,7 @@ namespace Game
 						int num3 = MathUtils.Clamp(design.Resolution, 4, 8);
 						Matrix matrix = componentMiner.ComponentCreature.ComponentBody.Matrix;
 						Vector3 position = matrix.Translation + 1f * matrix.Forward + 1f * Vector3.UnitY;
-						Pickable pickable = m_subsystemPickables.AddPickable(value, num3, position, null, null);
-						// TODO: add pickable
-						//CommonLib.SendOpratePackage(CommonLib.SerializePickableAdd(pickable.Id,pickable.Value,pickable.Count,position,null,pickable.CreationTime),CommonLib.PackageFlag.Pickable);
+						m_subsystemPickables.AddPickable(value, num3, position, null, null);
 						componentMiner.DamageActiveTool(1);
 						componentMiner.Poke(forceRestart: false);
 						for (int i = 0; i < 3; i++)

@@ -41,6 +41,8 @@ namespace Game.NetWork
         MountRequest,
         DismountRequest,
         ClientAddMessage,
+        ChangeDispenserRequest,
+        ChangeTimeOfDayRequest,
 
         // server
         DiscoveryReply,
@@ -87,5 +89,6 @@ namespace Game.NetWork
         AddMessage,
         AddSandMovingBlocks,
         AddPistonMovingBlocks
+        ChangeTimeOfDay
     }
 }

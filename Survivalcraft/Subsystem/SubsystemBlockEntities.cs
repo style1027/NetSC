@@ -21,11 +21,6 @@ namespace Game
 			if (CommonLib.WorkType != WorkType.Client)
 			{
                 _ = CreateBlockEntityLogic(EntityName, point);
-                //int cid = 0;
-                //if (inventoryBase != null) cid = inventoryBase.Id;
-                //CommonLib.SendOpratePackage(CommonLib.SerializeBlockEntity(EntityName,point,inventoryBase!=null,cid),CommonLib.PackageFlag.BlockEntity);
-                // TODO: block entity
-                //CommonLib.SendOpratePackage(CommonLib.SerializeEntityResponse(e), CommonLib.PackageFlag.RequestEntityResponse);
             }
 		}
 

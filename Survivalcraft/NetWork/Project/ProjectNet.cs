@@ -714,6 +714,32 @@ namespace Game.NetWork
 						FindSubsystem<SubsystemGameWidgets>().AddMessage(p.Reader.GetString(), p.FromClientID);
 						break;
                     }
+				case PackageFlag.ChangeDispenserRequest:
+                    {
+						var point = p.Reader.GetPoint3();
+						var flags = p.Reader.GetByte();
+						var value = subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
+						if (Terrain.ExtractContents(value) == DispenserBlock.Index)
+                        {
+							var data = Terrain.ExtractData(value);
+							data = DispenserBlock.SetMode(data, (flags & 1) != 0 ? DispenserBlock.Mode.Shoot : DispenserBlock.Mode.Dispense);
+							data = DispenserBlock.SetAcceptsDrops(data, (flags & (1 << 1)) != 0);
+							subsystemTerrain.ChangeCell(point.X, point.Y, point.Z, Terrain.ReplaceData(value, data));
+                        }
+						break;
+                    }
+				case PackageFlag.ChangeTimeOfDayRequest:
+                    {
+						byte type = p.Reader.GetByte();
+						subsystemTimeOfDay.TimeOfDayOffset += subsystemTimeOfDay.GetTimeOfDayOffset(type);
+						var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeTimeOfDay, w => w.Put(type));
+						foreach (var peer in CommonLib.Net.Peers)
+                        {
+							if (peer.state != Client.State.Playing || peer.ID == p.FromClientID) continue;
+							CommonLib.Net.SendPackage(reply, peer);
+                        }
+						break;
+					}
 			}
         }
 
@@ -992,6 +1018,11 @@ namespace Game.NetWork
 				case PackageFlag.AddSandMovingBlocks:
 					{
 						FindSubsystem<SubsystemCollapsingBlockBehavior>().RecieveSandFall(p);
+						break;
+					}
+				case PackageFlag.ChangeTimeOfDay:
+					{
+						subsystemTimeOfDay.TimeOfDayOffset += subsystemTimeOfDay.GetTimeOfDayOffset(p.Reader.GetByte());
 						break;
 					}
 			}

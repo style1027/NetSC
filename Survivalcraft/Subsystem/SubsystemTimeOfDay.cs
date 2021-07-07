@@ -52,6 +52,23 @@ namespace Game
 			set;
 		}
 
+		public double GetTimeOfDayOffset(byte type)
+        {
+			switch (type)
+            {
+				case 0:
+					return MathUtils.Remainder(MathUtils.Remainder(0.25f, 1f) - TimeOfDay, 1f);
+				case 1:
+					return MathUtils.Remainder(MathUtils.Remainder(0.5f, 1f) - TimeOfDay, 1f);
+				case 2:
+					return MathUtils.Remainder(MathUtils.Remainder(0.75f, 1f) - TimeOfDay, 1f);
+				case 3:
+					return MathUtils.Remainder(MathUtils.Remainder(1f, 1f) - TimeOfDay, 1f);
+				default:
+					return TimeOfDayOffset;
+			}
+		}
+
 		public double CalculateDay(double totalElapsedGameTime)
 		{
 			return (totalElapsedGameTime + (TimeOfDayOffset + 0.30000001192092896) * DayDuration) / DayDuration;

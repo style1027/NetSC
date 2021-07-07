@@ -472,8 +472,6 @@ namespace Game
 				list.Add(value);
 				SetClothes(clothingData.Slot, list);
 			}
-			// TODO: slot items
-			//CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
 
 		public void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)

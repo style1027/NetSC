@@ -105,7 +105,9 @@ namespace Game
 			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			base.Load(valuesDictionary);
 		}
-		public void NetUpdate() {
+		
+		public void NetUpdate()
+		{
 			foreach (KeyValuePair<Point3, int> item in m_toUpdate)
 			{
 				if (Terrain.ExtractContents(item.Value) == 8)
@@ -137,8 +139,6 @@ namespace Game
 			{
 				if (CommonLib.WorkType == WorkType.Server)
 				{
-					// TODO: grass
-					//CommonLib.SendOpratePackage(null,CommonLib.PackageFlag.SubsystemGrass);
 					NetUpdate();
 				}
 			}
