@@ -153,9 +153,6 @@ namespace Game
 			var pick = m_pickables.FirstOrDefault(p => p.Id == id);
 			if (pick != null && !pick.ToRemove)
             {
-				// TODO: pickable remove
-				//var p = CommonLib.Net.MakePackage(CommonLib.PackageFlag.Pickable, CommonLib.SerializePickableAdd(pick.Id, pick.Value, pick.Count, pick.Position, pick.Velocity, pick.CreationTime));
-				//CommonLib.Net.SendPackage(p, c);
 				ProjectNet.SendAddPickable(pick, c);
             }
         }
@@ -302,8 +299,6 @@ namespace Game
 														pickable.ToRemove = true;
 														m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
 													}
-													// TODO: pickable remove
-													//CommonLib.SendOpratePackage(CommonLib.SerializeRequestPickableRemove(pickable), CommonLib.PackageFlag.RequestPickableRemove);
 												}
 											}
 											else if (!pickable.StuckMatrix.HasValue)

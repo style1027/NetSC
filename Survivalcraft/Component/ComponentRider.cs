@@ -95,8 +95,6 @@ namespace Game
 		{
 			if (!m_isAnimating && Mount == null)
 			{
-				// TODO: mount
-				//CommonLib.SendOpratePackage(CommonLib.SerializeComponentMount(ComponentCreature.ComponentBody.CreatetureID,componentMount.ComponentBody.CreatetureID,true),CommonLib.PackageFlag.ComponentMount);
 				if (CommonLib.WorkType == WorkType.Client)
 					CommonLib.Net.SendPackage(PackageFlag.MountRequest, w =>
 					{

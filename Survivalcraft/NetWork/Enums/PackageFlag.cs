@@ -40,6 +40,7 @@ namespace Game.NetWork
         MountRequest,
         DismountRequest,
         ClientAddMessage,
+        ChangeDispenserRequest,
 
         // server
         AddClient,

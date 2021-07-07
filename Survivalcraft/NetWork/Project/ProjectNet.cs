@@ -690,6 +690,20 @@ namespace Game.NetWork
 						FindSubsystem<SubsystemGameWidgets>().AddMessage(p.Reader.GetString(), p.FromClientID);
 						break;
                     }
+				case PackageFlag.ChangeDispenserRequest:
+                    {
+						var point = p.Reader.GetPoint3();
+						var flags = p.Reader.GetByte();
+						var value = subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
+						if (Terrain.ExtractContents(value) == DispenserBlock.Index)
+                        {
+							var data = Terrain.ExtractData(value);
+							data = DispenserBlock.SetMode(data, (flags & 1) != 0 ? DispenserBlock.Mode.Shoot : DispenserBlock.Mode.Dispense);
+							data = DispenserBlock.SetAcceptsDrops(data, (flags & (1 << 1)) != 0);
+							subsystemTerrain.ChangeCell(point.X, point.Y, point.Z, Terrain.ReplaceData(value, data));
+                        }
+						break;
+                    }
 			}
         }
 
