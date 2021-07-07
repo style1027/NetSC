@@ -65,53 +65,94 @@ namespace Game.NetWork
 
     public class NetVector2 : NetData<Vector2>
     {
-        public NetVector2(Func<Vector2> getter, Action<Vector2> setter) : base(Vector2.Lerp, getter, setter)
+        private float turnSpeed;
+
+        public NetVector2(Func<Vector2> getter, Action<Vector2> setter, float turnSpeed) : base(Vector2.Lerp, getter, setter)
         {
+            this.turnSpeed = turnSpeed;
         }
 
         public override void Update(float dt)
         {
-            float dist = Vector2.DistanceSquared(target, getter());
+            var oldVal = getter();
+            float dist = Vector2.DistanceSquared(target, oldVal);
             if (dist > 100f || dist < 0.001f)
             {
                 SetToTarget();
             }
             else
             {
-                LerpToTarget(0.4f);
+                setter(oldVal + (target - oldVal) * turnSpeed * dt);
             }
         }
     }
 
     public class NetVector3 : NetData<Vector3>
     {
+        private float walkSpeed = 1f;
+
+        public void SetWalkSpeed(float f)
+        {
+            walkSpeed = f;
+        }
+
         public NetVector3(Func<Vector3> getter, Action<Vector3> setter) : base(Vector3.Lerp, getter, setter)
         {
         }
 
         public override void Update(float dt)
         {
-            float dist = Vector3.DistanceSquared(target, getter());
+            var oldVal = getter();
+            float dist = Vector3.DistanceSquared(target, oldVal);
             if (dist > 100f || dist < 0.001f)
             {
                 SetToTarget();
             }
             else
             {
-                LerpToTarget(0.1f);
+                setter(oldVal + (target - oldVal) * walkSpeed * dt);
             }
         }
     }
 
     public class NetQuaternion : NetData<Quaternion>
     {
+        private float turnSpeed = 1f;
+
+        public void SetTurnSpeed(float f)
+        {
+            turnSpeed = f;
+        }
+
         public NetQuaternion(Func<Quaternion> getter, Action<Quaternion> setter) : base(Quaternion.Lerp, getter, setter)
         {
         }
 
         public override void Update(float dt)
         {
-            LerpToTarget(0.1f);
+            var rotation = getter();
+			float from = MathUtils.Atan2(2f * rotation.Y * rotation.W - 2f * rotation.X * rotation.Z, 1f - 2f * rotation.Y * rotation.Y - 2f * rotation.Z * rotation.Z);
+            float to = MathUtils.Atan2(2f * target.Y * target.W - 2f * target.X * target.Z, 1f - 2f * target.Y * target.Y - 2f * target.Z * target.Z);
+            var dist = MathUtils.Abs(from - to);
+            if (dist > MathUtils.PI)
+            {
+                if (from < to)
+                {
+                    to -= MathUtils.PI * 2;
+                }
+                else
+                {
+                    to += MathUtils.PI * 2;
+                }
+            }
+            if (dist < MathUtils.DegToRad(1f))
+            {
+                SetToTarget();
+            }
+            else
+            {
+                setter(Quaternion.CreateFromAxisAngle(Vector3.UnitY, from + (to - from) * turnSpeed * dt));
+            }
         }
     }
 

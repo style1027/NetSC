@@ -333,12 +333,12 @@ namespace Game
 					}))
 				{
 #if !NOGUI
-					netLookAngles.Update(dt);
+                    netLookAngles.Update(dt);
 #else
 					netLookAngles.SetToTarget();
 #endif
-				}
-			}
+                }
+            }
 
 			SlipSpeed = null;
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
@@ -501,7 +501,12 @@ namespace Game
 				SwimSpeed *= m_random.Float(0.85f, 1f);
 			}
 
-			netLookAngles = new NetVector2(() => LookAngles, (v) => LookAngles = v);
+			netLookAngles = new NetVector2(() => LookAngles, (v) => LookAngles = v, LookSpeed);
+			AsyncDispatcher.Dispatch(() =>
+			{
+				m_componentCreature.ComponentBody.netPosition.SetWalkSpeed(WalkSpeed);
+				m_componentCreature.ComponentBody.netRotation.SetTurnSpeed(TurnSpeed);
+			});
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

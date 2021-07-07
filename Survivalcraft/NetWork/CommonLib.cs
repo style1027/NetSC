@@ -75,12 +75,37 @@ namespace Game.NetWork
             }
         }
 
+        public static void StartServer()
+        {
+            Net.OnUnconnectedRecieve += ReplyServerInfo;
+            Net.OnBroadcastRecieve += ReplyDiscoveryRequest;
+#if NOGUI
+            Net.StartServer(SettingsManager.ServerPort, null);
+#else
+            Net.StartServer(SettingsManager.ServerPort, SettingsManager.DiscoveryBroadcastPort);
+#endif
+        }
+
         public static void ReplyServerInfo(IPEndPoint ep, Package p)
         {
             if (p.Flag == PackageFlag.ServerInfoRequest && WorkType == WorkType.Server && GameManager.Project != null)
             {
                 Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlag.ServerInfoReply, w =>
                 {
+                    w.Put(ProjectNet.Server_Version);
+                    w.Put((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
+                    w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
+                }).Writer, ep);
+            }
+        }
+
+        public static void ReplyDiscoveryRequest(IPEndPoint ep, Package p)
+        {
+            if (p.Flag == PackageFlag.DiscoveryRequest && WorkType == WorkType.Server && GameManager.Project != null)
+            {
+                Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlag.DiscoveryReply, w =>
+                {
+                    w.Put(GameManager.WorldInfo.WorldSettings.Name);
                     w.Put(ProjectNet.Server_Version);
                     w.Put((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
                     w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);

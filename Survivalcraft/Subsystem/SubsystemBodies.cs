@@ -202,6 +202,8 @@ namespace Game
 
             public void Update(float dt)
 			{
+				var visibilityDistSqr = bodies.Project.FindSubsystem<SubsystemSky>().VisibilityRange;
+				visibilityDistSqr *= visibilityDistSqr;
 				foreach (var cb in bodies.Bodies)
 				{
 					var pack = MakeBodyPackage(cb);
@@ -213,7 +215,9 @@ namespace Game
 						if (cp != null)
 						{
 							var playerPos = cp.ComponentBody.Position;
-							if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(GetNetUpdateFrequency(Vector3.DistanceSquared(cp.ComponentBody.Position, cb.Position)), 0) &&
+							var distSqr = Vector3.DistanceSquared(cp.ComponentBody.Position, cb.Position);
+							if (distSqr < visibilityDistSqr &&
+								ProjectNet.subsystemTime.PeriodicGameTimeEvent(GetNetUpdateFrequency(distSqr), 0) &&
 								cb.Entity.FindComponent<ComponentPlayer>()?.Guid != peer.GUID &&
 								cb != cp.ComponentBody.ParentBody)
 							{

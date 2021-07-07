@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using TemplatesDatabase;
 
+using Game.NetWork;
+
 namespace Game
 {
 	public class SubsystemCollapsingBlockBehavior : SubsystemBlockBehavior
@@ -75,6 +77,42 @@ namespace Game
 			}
 		}
 
+		public static void SendSandFall(Point3 position, List<MovingBlock> movingBlocks)
+		{
+			if (movingBlocks.Count > 0)
+			{
+				CommonLib.Net.SendPackage(PackageFlag.AddSandMovingBlocks, w =>
+				{
+					w.PutTerrainPoint3(position);
+					w.Put((byte)movingBlocks.Count);
+					foreach (var mb in movingBlocks)
+					{
+						w.Put(mb.Value);
+					}
+				});
+			}
+		}
+
+		public void RecieveSandFall(Package p)
+		{
+			var r = p.Reader;
+			var pos = r.GetTerrainPoint3();
+			var count = r.GetByte();
+			List<MovingBlock> list = new List<MovingBlock>();
+			for (int i = 0; i < count; i++)
+            {
+				var mb = new MovingBlock
+				{
+					Offset = new Point3(0, i, 0),
+					Value = r.GetInt()
+				};
+				list.Add(mb);
+				var pos2 = mb.Offset + pos;
+				SubsystemTerrain.ChangeCellNet(pos2.X, pos2.Y, pos2.Z, 0, false);
+			}
+			m_subsystemMovingBlocks.AddMovingBlockSet(new Vector3(pos), new Vector3(pos.X, -list.Count - 1, pos.Z), 0f, 10f, 0.7f, new Vector2(0f), list, "CollapsingBlock", null, testCollision: true);
+		}
+
 		public void TryCollapseColumn(Point3 p)
 		{
 			if (p.Y <= 0)
@@ -107,6 +145,7 @@ namespace Game
 					Point3 point = p + item.Offset;
 					base.SubsystemTerrain.ChangeCell(point.X, point.Y, point.Z, 0);
 				}
+				if (CommonLib.WorkType == WorkType.Server) SendSandFall(p, list);
 			}
 		}
 

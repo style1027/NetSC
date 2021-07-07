@@ -126,6 +126,23 @@ namespace Game.NetWork
             point.Z = r.GetInt();
             return point;
         }
+
+        public static void PutTerrainPoint3(this NetDataWriter w, Point3 point)
+        {
+            w.Put(point.X);
+            w.Put((byte)point.Y);
+            w.Put(point.Z);
+        }
+
+        public static Point3 GetTerrainPoint3(this NetDataReader r)
+        {
+            Point3 point = Point3.Zero;
+            point.X = r.GetInt();
+            point.Y = r.GetByte();
+            point.Z = r.GetInt();
+            return point;
+        }
+
         public static void PutQuaternion(this NetDataWriter w, Quaternion quaternion)
         {
             w.PutSmallFloat(quaternion.X);

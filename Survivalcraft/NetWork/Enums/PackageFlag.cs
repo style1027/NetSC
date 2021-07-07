@@ -15,6 +15,7 @@ namespace Game.NetWork
         //Hello,
         //PlayerEntityRequest,
         //BodyEntityRequest,
+        DiscoveryRequest,
         ClientKnowPlayer,
         ServerInfoRequest,
         ChunkRequest,
@@ -44,6 +45,7 @@ namespace Game.NetWork
         ChangeTimeOfDayRequest,
 
         // server
+        DiscoveryReply,
         AddClient,
         RemoveClient,
         AddPlayer,
@@ -85,6 +87,8 @@ namespace Game.NetWork
         Mount,
         Dismount,
         AddMessage,
+        AddSandMovingBlocks,
+        AddPistonMovingBlocks,
         ChangeTimeOfDay
     }
 }
