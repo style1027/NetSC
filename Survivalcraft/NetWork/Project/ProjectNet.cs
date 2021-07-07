@@ -401,8 +401,8 @@ namespace Game.NetWork
 			flag |= c.ComponentCreatureModel.LastFeedOrder ? (1 << 1) : 0;
 			w.Put((byte)flag);
             var lookAnagles = c.ComponentLocomotion.LookAngles;
-            w.PutSmallFloat(lookAnagles.X / MathUtils.DegToRad(280f));
-            w.PutSmallFloat(lookAnagles.Y / MathUtils.DegToRad(164f));
+            w.Put((sbyte)(lookAnagles.X / MathUtils.DegToRad(280f) * 128f));
+            w.Put((sbyte)(lookAnagles.Y / MathUtils.DegToRad(164f) * 128f));
             //w.PutVector2(c.ComponentLocomotion.LookAngles);
             WriteBody(w, c.ComponentBody);
 		}
@@ -414,8 +414,8 @@ namespace Game.NetWork
 			c.ComponentCreatureModel.FeedOrder = (flag & (1 << 1)) != 0;
 			var angles = new Vector2
 			{
-				X = r.GetSmallFloat() * (MathUtils.DegToRad(140f) * 2),
-				Y = r.GetSmallFloat() * (MathUtils.DegToRad(82f) * 2)
+				X = r.GetSByte() * (MathUtils.DegToRad(140f) * 2) / 128f,
+				Y = r.GetSByte() * (MathUtils.DegToRad(82f) * 2) / 128f
 			};
 			c.ComponentLocomotion.netLookAngles.SetValue(angles);
 			//c.ComponentLocomotion.netLookAngles.SetValue(r.GetVector2());
@@ -425,8 +425,11 @@ namespace Game.NetWork
 		public static void WriteBody(NetDataWriter w, ComponentBody b)
 		{
 			w.PutVector3(b.Position);
-			var ypr = b.Rotation.ToYawPitchRoll();
-			w.PutSmallFloat(ypr.X / MathUtils.DegToRad(180f));
+			var rotation = b.Rotation;
+			float num2 = MathUtils.Atan2(2f * rotation.Y * rotation.W - 2f * rotation.X * rotation.Z, 1f - 2f * rotation.Y * rotation.Y - 2f * rotation.Z * rotation.Z);
+			w.Put((sbyte)(num2 / MathUtils.DegToRad(180f) * 128f));
+			//var ypr = b.Rotation.ToYawPitchRoll();
+			//w.PutSmallFloat(ypr.X / MathUtils.DegToRad(180f));
 			//w.PutSmallFloat(ypr.Y / MathUtils.DegToRad(180f));
 			//w.PutSmallFloat(ypr.Z / MathUtils.DegToRad(180f));
 			//w.PutQuaternion(b.Rotation);
@@ -440,17 +443,16 @@ namespace Game.NetWork
 			var curr_pos = r.GetVector3();
 			body.netPosition.SetValue(curr_pos);
             body.Velocity = (curr_pos - prev_pos) / dt;
-			Vector3 ypr = new Vector3
-			{
-				X = r.GetSmallFloat() * MathUtils.DegToRad(180f),
-				Y = 0,
-				Z = 0
+			body.netRotation.SetValue(Quaternion.CreateFromAxisAngle(Vector3.UnitY, r.GetSByte() * MathUtils.DegToRad(180f) / 128f));
+			//Vector3 ypr = new Vector3
+			//{
+				//X = r.GetSmallFloat() * MathUtils.DegToRad(180f),
 				//Y = r.GetSmallFloat() * MathUtils.DegToRad(180f),
 				//Z = r.GetSmallFloat() * MathUtils.DegToRad(180f)
-			};
-			body.netRotation.SetValue(Quaternion.CreateFromYawPitchRoll(ypr.X, ypr.Y, ypr.Z));
-            //body.netRotation.SetValue(r.GetQuaternion());
-        }
+			//};
+			//body.netRotation.SetValue(Quaternion.CreateFromYawPitchRoll(ypr.X, ypr.Y, ypr.Z));
+			//body.netRotation.SetValue(r.GetQuaternion());
+		}
 
 		private float GetBodyFrequency(ComponentBody cb, string guid)
         {
