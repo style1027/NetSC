@@ -837,26 +837,22 @@ namespace Game.NetWork
                     }
 				case PackageFlag.Sneeze:
                     {
-						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
-						if (mp != null) mp.ComponentFlu.SneezeNet();
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.SneezeNet());
 						break;
 					}
 				case PackageFlag.Cough:
 					{
-						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
-						if (mp != null) mp.ComponentFlu.CoughNet();
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.CoughNet());
 						break;
 					}
 				case PackageFlag.Puke:
                     {
-						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
-						if (mp != null) mp.ComponentSickness.PukeNet();
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.PukeNet());
 						break;
 					}
 				case PackageFlag.StartSickness:
                     {
-						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
-						if (mp != null) mp.ComponentSickness.StartSicknessNet();
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.StartSicknessNet());
 						break;
 					}
 				case PackageFlag.StartFlu:
