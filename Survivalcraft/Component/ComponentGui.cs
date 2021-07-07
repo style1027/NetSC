@@ -713,41 +713,50 @@ namespace Game
 			}
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && (m_timeOfDayButtonWidget.IsClicked || playerInput.TimeOfDay))
 			{
-				if (CommonLib.WorkType == WorkType.Client)
+				float num2 = MathUtils.Remainder(0.25f, 1f);
+				float num3 = MathUtils.Remainder(0.5f, 1f);
+				float num4 = MathUtils.Remainder(0.75f, 1f);
+				float num5 = MathUtils.Remainder(1f, 1f);
+				float num6 = MathUtils.Remainder(num2 - m_subsystemTimeOfDay.TimeOfDay, 1f);
+				float num7 = MathUtils.Remainder(num3 - m_subsystemTimeOfDay.TimeOfDay, 1f);
+				float num8 = MathUtils.Remainder(num4 - m_subsystemTimeOfDay.TimeOfDay, 1f);
+				float num9 = MathUtils.Remainder(num5 - m_subsystemTimeOfDay.TimeOfDay, 1f);
+				float num10 = MathUtils.Min(num6, num7, num8, num9);
+				byte? type = null;
+				if (num6 == num10)
 				{
-					DisplaySmallMessage("只有服主才可使用此功能",Color.White,false,false);
+					m_subsystemTimeOfDay.TimeOfDayOffset += num6;
+					DisplaySmallMessage(LanguageControl.Get(fName, 15), Color.White, blinking: false, playNotificationSound: false);
+					type = 0;
 				}
-				else {
-					float num2 = MathUtils.Remainder(0.25f, 1f);
-					float num3 = MathUtils.Remainder(0.5f, 1f);
-					float num4 = MathUtils.Remainder(0.75f, 1f);
-					float num5 = MathUtils.Remainder(1f, 1f);
-					float num6 = MathUtils.Remainder(num2 - m_subsystemTimeOfDay.TimeOfDay, 1f);
-					float num7 = MathUtils.Remainder(num3 - m_subsystemTimeOfDay.TimeOfDay, 1f);
-					float num8 = MathUtils.Remainder(num4 - m_subsystemTimeOfDay.TimeOfDay, 1f);
-					float num9 = MathUtils.Remainder(num5 - m_subsystemTimeOfDay.TimeOfDay, 1f);
-					float num10 = MathUtils.Min(num6, num7, num8, num9);
-					if (num6 == num10)
+				else if (num7 == num10)
+				{
+					m_subsystemTimeOfDay.TimeOfDayOffset += num7;
+					DisplaySmallMessage(LanguageControl.Get(fName, 16), Color.White, blinking: false, playNotificationSound: false);
+					type = 1;
+				}
+				else if (num8 == num10)
+				{
+					m_subsystemTimeOfDay.TimeOfDayOffset += num8;
+					DisplaySmallMessage(LanguageControl.Get(fName, 17), Color.White, blinking: false, playNotificationSound: false);
+					type = 2;
+				}
+				else if (num9 == num10)
+				{
+					m_subsystemTimeOfDay.TimeOfDayOffset += num9;
+					DisplaySmallMessage(LanguageControl.Get(fName, 18), Color.White, blinking: false, playNotificationSound: false);
+					type = 3;
+				}
+				if (type.HasValue)
+                {
+					if (CommonLib.WorkType == WorkType.Client)
 					{
-						m_subsystemTimeOfDay.TimeOfDayOffset += num6;
-						DisplaySmallMessage(LanguageControl.Get(fName, 15), Color.White, blinking: false, playNotificationSound: false);
+						CommonLib.Net.SendPackage(PackageFlag.ChangeTimeOfDayRequest, w => w.Put(type.Value));
 					}
-					else if (num7 == num10)
+					else
 					{
-						m_subsystemTimeOfDay.TimeOfDayOffset += num7;
-						DisplaySmallMessage(LanguageControl.Get(fName, 16), Color.White, blinking: false, playNotificationSound: false);
+						CommonLib.Net.SendPackage(PackageFlag.ChangeTimeOfDay, w => w.Put(type.Value));
 					}
-					else if (num8 == num10)
-					{
-						m_subsystemTimeOfDay.TimeOfDayOffset += num8;
-						DisplaySmallMessage(LanguageControl.Get(fName, 17), Color.White, blinking: false, playNotificationSound: false);
-					}
-					else if (num9 == num10)
-					{
-						m_subsystemTimeOfDay.TimeOfDayOffset += num9;
-						DisplaySmallMessage(LanguageControl.Get(fName, 18), Color.White, blinking: false, playNotificationSound: false);
-					}
-
 				}
 			}
 			if (ModalPanelWidget != null)

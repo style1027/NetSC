@@ -155,18 +155,15 @@ namespace Game
 			}
 		}
 
-		public void CreateEntity(SpawnEntityData spawnEntityData,ComponentMiner componentMiner,SubsystemAudio subsystemAudio) {
+		public void CreateEntity(SpawnEntityData spawnEntityData,ComponentMiner componentMiner,SubsystemAudio subsystemAudio)
+		{
 			if (CommonLib.WorkType != WorkType.Client)
 			{
-				CreateEntityLogic(spawnEntityData,componentMiner,subsystemAudio,out ComponentFrame componentFrame);
-				int cid = 0;
-				Quaternion quaternion = default;
-				if (componentFrame != null) { _ = componentFrame.Rotation; _ = componentFrame.CreatureID; }
-				// TODO: create entity
-				//CommonLib.SendOpratePackage(CommonLib.SerializeSpawnEntity(cid,spawnEntityData,quaternion),CommonLib.PackageFlag.SpawnEntity);
+				CreateEntityLogic(spawnEntityData,componentMiner,subsystemAudio,out ComponentFrame _);
 			}
 		}
-		public void CreateEntityLogic(SpawnEntityData spawnEntityData, ComponentMiner componentMiner, SubsystemAudio subsystemAudio,out ComponentFrame componentFrame)
+
+		public void CreateEntityLogic(SpawnEntityData spawnEntityData, ComponentMiner componentMiner, SubsystemAudio subsystemAudio, out ComponentFrame componentFrame)
 		{
 			Entity entity = DatabaseManager.CreateEntity(base.Project, spawnEntityData.TemplateName, throwIfNotFound: true);
 			componentFrame = entity.FindComponent<ComponentFrame>();

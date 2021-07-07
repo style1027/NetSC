@@ -41,6 +41,7 @@ namespace Game.NetWork
         DismountRequest,
         ClientAddMessage,
         ChangeDispenserRequest,
+        ChangeTimeOfDayRequest,
 
         // server
         AddClient,
@@ -83,6 +84,7 @@ namespace Game.NetWork
         SetOnFire,
         Mount,
         Dismount,
-        AddMessage
+        AddMessage,
+        ChangeTimeOfDay
     }
 }

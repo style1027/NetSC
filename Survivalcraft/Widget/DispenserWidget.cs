@@ -85,7 +85,6 @@ namespace Game
 				m_subsystemTerrain.ChangeCell(m_componentBlockEntity.Coordinates.X, m_componentBlockEntity.Coordinates.Y, m_componentBlockEntity.Coordinates.Z, value);
 			}
 			DispenserBlock.Mode mode = DispenserBlock.GetMode(data);
-            // TODO: dispenser mode change
             if (flag && CommonLib.WorkType == WorkType.Client)
             {
 				CommonLib.Net.SendPackage(PackageFlag.ChangeDispenserRequest, w =>

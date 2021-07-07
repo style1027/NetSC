@@ -704,6 +704,18 @@ namespace Game.NetWork
                         }
 						break;
                     }
+				case PackageFlag.ChangeTimeOfDayRequest:
+                    {
+						byte type = p.Reader.GetByte();
+						subsystemTimeOfDay.TimeOfDayOffset += subsystemTimeOfDay.GetTimeOfDayOffset(type);
+						var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeTimeOfDay, w => w.Put(type));
+						foreach (var peer in CommonLib.Net.Peers)
+                        {
+							if (peer.state != Client.State.Playing || peer.ID == p.FromClientID) continue;
+							CommonLib.Net.SendPackage(reply, peer);
+                        }
+						break;
+					}
 			}
         }
 
@@ -973,7 +985,12 @@ namespace Game.NetWork
 						string msg = p.Reader.GetString();
 						FindSubsystem<SubsystemGameWidgets>().AddMessage(msg, id);
 						break;
-                    }
+					}
+				case PackageFlag.ChangeTimeOfDay:
+					{
+						subsystemTimeOfDay.TimeOfDayOffset += subsystemTimeOfDay.GetTimeOfDayOffset(p.Reader.GetByte());
+						break;
+					}
 			}
         }
 
