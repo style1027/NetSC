@@ -217,10 +217,13 @@ namespace Game
 
 		public void MakeLightningStrike(Vector3 targetPosition)
 		{
-			// TODO: lightning strike
-			//CommonLib.SendOpratePackage(CommonLib.SerializeMakeLightningStrike(targetPosition),CommonLib.PackageFlag.MakeLightningStrike);
-			NetMakeLightingStrike(targetPosition);
+			if (CommonLib.WorkType == WorkType.Server)
+            {
+				CommonLib.Net.SendPackage(PackageFlag.MakeLightning, w => w.PutVector3(targetPosition));
+			}
+            NetMakeLightingStrike(targetPosition);
 		}
+
 		public void NetMakeLightingStrike(Vector3 targetPosition) {
 			if (m_lightningStrikePosition.HasValue || !(m_subsystemTime.GameTime - m_lastLightningStrikeTime > 1.0))
 			{

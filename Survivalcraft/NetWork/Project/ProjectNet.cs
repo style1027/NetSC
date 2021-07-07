@@ -740,6 +740,18 @@ namespace Game.NetWork
                         }
 						break;
 					}
+				case PackageFlag.MakeLightningRequest:
+                    {
+						var pos = p.Reader.GetVector3();
+						subsystemSky.NetMakeLightingStrike(pos);
+						var reply = CommonLib.Net.MakePackage(PackageFlag.MakeLightning, w => w.PutVector3(pos));
+						foreach (var peer in CommonLib.Net.Peers)
+						{
+							if (peer.state != Client.State.Playing || peer.ID == p.FromClientID) continue;
+							CommonLib.Net.SendPackage(reply, peer);
+						}
+						break;
+                    }
 			}
         }
 
@@ -1023,6 +1035,12 @@ namespace Game.NetWork
 				case PackageFlag.ChangeTimeOfDay:
 					{
 						subsystemTimeOfDay.TimeOfDayOffset += subsystemTimeOfDay.GetTimeOfDayOffset(p.Reader.GetByte());
+						break;
+					}
+				case PackageFlag.MakeLightning:
+					{
+						var pos = p.Reader.GetVector3();
+						subsystemSky.NetMakeLightingStrike(pos);
 						break;
 					}
 			}

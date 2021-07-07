@@ -43,6 +43,7 @@ namespace Game.NetWork
         ClientAddMessage,
         ChangeDispenserRequest,
         ChangeTimeOfDayRequest,
+        MakeLightningRequest,
 
         // server
         DiscoveryReply,
@@ -89,6 +90,7 @@ namespace Game.NetWork
         AddMessage,
         AddSandMovingBlocks,
         AddPistonMovingBlocks,
-        ChangeTimeOfDay
+        ChangeTimeOfDay,
+        MakeLightning,
     }
 }
