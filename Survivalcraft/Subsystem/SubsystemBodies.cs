@@ -49,6 +49,8 @@ namespace Game
 
 		public byte GenerateCreatureId()
         {
+			if (m_idToBodyMap.Count == byte.MaxValue)
+				throw new Exception("动物数量达到上限（" + byte.MaxValue + "）");
 			byte result = (byte) m_random.Int(1, byte.MaxValue);
 			while (m_idToBodyMap.ContainsKey(result) || result == 0)
 				result++;
@@ -275,6 +277,10 @@ namespace Game
 				m_componentBodiesByArea.Add(point, value);
 			}
 			value.Add(componentBody);
+			if (m_idToBodyMap.ContainsKey(componentBody.CreatureID) || componentBody.CreatureID == 0)
+            {
+				componentBody.CreatureID = GenerateCreatureId();
+            }
 			m_idToBodyMap[componentBody.CreatureID] = componentBody;
 			componentBody.PositionChanged += ComponentBody_PositionChanged;
 		}

@@ -74,16 +74,14 @@ namespace Game
 		{
 			Position = valuesDictionary.GetValue<Vector3>("Position");
 			Rotation = valuesDictionary.GetValue<Quaternion>("Rotation");
-			CreatureID = valuesDictionary.GetValue<byte>("CreatetureID", CreatureID);
-			if (CreatureID == 0)
-				CreatureID = Project.FindSubsystem<SubsystemBodies>().GenerateCreatureId();
+			CreatureID = (byte) (valuesDictionary.GetValue<int>("CreatetureID", 0) & byte.MaxValue);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			valuesDictionary.SetValue("Position", Position);
 			valuesDictionary.SetValue("Rotation", Rotation);
-			valuesDictionary.SetValue("CreatetureID", CreatureID);
+			valuesDictionary.SetValue("CreatetureID", (int) CreatureID);
 		}
 	}
 }

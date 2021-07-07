@@ -504,8 +504,14 @@ namespace Game
 			netLookAngles = new NetVector2(() => LookAngles, (v) => LookAngles = v, LookSpeed);
 			AsyncDispatcher.Dispatch(() =>
 			{
-				m_componentCreature.ComponentBody.netPosition.SetWalkSpeed(WalkSpeed);
-				m_componentCreature.ComponentBody.netRotation.SetTurnSpeed(TurnSpeed);
+				if (!m_componentCreature.Entity.IsAddedToProject) return true;
+
+				if (m_componentCreature.ComponentBody.netPosition != null)
+                {
+					m_componentCreature.ComponentBody.netPosition.SetWalkSpeed(WalkSpeed);
+					m_componentCreature.ComponentBody.netRotation.SetTurnSpeed(TurnSpeed);
+				}
+				return false;
 			});
 		}
 
