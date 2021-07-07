@@ -88,7 +88,7 @@ namespace Game.NetWork
         Dismount,
         AddMessage,
         AddSandMovingBlocks,
-        AddPistonMovingBlocks
+        AddPistonMovingBlocks,
         ChangeTimeOfDay
     }
 }
