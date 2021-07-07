@@ -277,7 +277,8 @@ namespace Game
 			inv.Generation++;
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				if (Terrain.ExtractContents(inv.GetSlotValue(index)) == CrossbowBlock.Index)
+				if (Terrain.ExtractContents(inv.GetSlotValue(index)) == CrossbowBlock.Index ||
+					inv is ComponentClothing)
 				{
 					var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlotRequest,
 						w => inv.WriteSlotState(w, index));

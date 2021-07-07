@@ -35,19 +35,21 @@ namespace Game
 
 		public event Action<PlayerData> PlayerRemoved;
 
-		private ComponentPlayer m_mainPlayer;
+		private PlayerData m_mainPlayer;
 
-		public ComponentPlayer MainPlayer
+		public PlayerData MainPlayerData
 		{
 			get
             {
 				if (m_mainPlayer == null)
                 {
-					m_mainPlayer = ComponentPlayers.FirstOrDefault(p => p.PlayerData.IsMainPlayer);
+					m_mainPlayer = PlayersData.FirstOrDefault(p => p.IsMainPlayer);
 				}
 				return m_mainPlayer;
 			}
 		}
+
+		public ComponentPlayer MainPlayer => MainPlayerData?.ComponentPlayer;
 
 		private IUpdateable m_sendPlayerInputUpdatable;
 

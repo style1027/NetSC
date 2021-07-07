@@ -440,6 +440,22 @@ namespace Game.NetWork
 			return SubsystemBodies.GetNetUpdateFrequency(float.PositiveInfinity);
         }
 
+		private IEnumerator<bool> UpdateChunkWork(TerrainChunk chunk, Client c)
+        {
+			while (chunk.ThreadState < TerrainChunkState.InvalidLight)
+			{
+				subsystemTerrain.TerrainUpdater.UpdateChunkSingleStepLogic(chunk, subsystemSky.SkyLightValue);
+				yield return false;
+			}
+			//sentChunks[p.FromClient].Add(chunk1.Coords);
+			CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
+			{
+				w.PutPoint2(chunk.Coords);
+				w.PutTerrainChunk(chunk);
+			}, c);
+			yield return true;
+		}
+
         private void OnServerRecievePackage(Package p)
         {
 			switch (p.Flag)
@@ -485,22 +501,7 @@ namespace Game.NetWork
 						}
 						else
                         {
-							System.Threading.ThreadPool.QueueUserWorkItem((state) =>
-							{
-								while (chunk.ThreadState < TerrainChunkState.InvalidLight)
-								{
-									subsystemTerrain.TerrainUpdater.UpdateChunkSingleStepLogic(chunk, subsystemSky.SkyLightValue);
-								}
-								AsyncDispatcher.Dispatch(() =>
-								{
-									//sentChunks[p.FromClient].Add(chunk1.Coords);
-									CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
-									{
-										w.PutPoint2(chunk.Coords);
-										w.PutTerrainChunk(chunk);
-									}, p.FromClient);
-								});
-							});
+							AsyncDispatcher.Dispatch(UpdateChunkWork(chunk, p.FromClient));
 						}
 						break;
                     }
@@ -740,20 +741,16 @@ namespace Game.NetWork
 					{
 						var pos = p.Reader.GetPoint2();
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (chunk == null)
-                        {
-							chunk = subsystemTerrain.Terrain.AllocateChunk(pos.X, pos.Y);
-                        }
-						if (!chunk.IsLoaded)
+						if (chunk != null)
 						{
-							p.Reader.GetTerrainChunk(chunk);
-							chunk.IsLoaded = true;
-							chunk.ModificationCounter = 1;
-							if (chunk.State > TerrainChunkState.InvalidContents1)
-                            {
-								chunk.State = TerrainChunkState.InvalidContents1;
-								chunk.WasDowngraded = true;
-                            }
+							if (!chunk.IsLoaded)
+							{
+								p.Reader.GetTerrainChunk(chunk);
+								chunk.IsLoaded = true;
+								chunk.ModificationCounter = 1;
+
+								subsystemTerrain.TerrainUpdater.DowngradeChunkNeighborhoodState(pos, 1, TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);
+							}
 						}
 						else
                         {
@@ -840,26 +837,22 @@ namespace Game.NetWork
                     }
 				case PackageFlag.Sneeze:
                     {
-						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
-						if (mp != null) mp.ComponentFlu.SneezeNet();
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.SneezeNet());
 						break;
 					}
 				case PackageFlag.Cough:
 					{
-						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
-						if (mp != null) mp.ComponentFlu.CoughNet();
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.CoughNet());
 						break;
 					}
 				case PackageFlag.Puke:
                     {
-						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
-						if (mp != null) mp.ComponentSickness.PukeNet();
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.PukeNet());
 						break;
 					}
 				case PackageFlag.StartSickness:
                     {
-						var mp = subsystemPlayers.ComponentPlayers.FirstOrDefault(pl => pl.PlayerData.IsMainPlayer);
-						if (mp != null) mp.ComponentSickness.StartSicknessNet();
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.StartSicknessNet());
 						break;
 					}
 				case PackageFlag.StartFlu:
