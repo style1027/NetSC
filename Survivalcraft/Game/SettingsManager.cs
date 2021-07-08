@@ -74,7 +74,7 @@ namespace Game
 				if (value != m_resolutionMode)
 				{
 					m_resolutionMode = value;
-                    SettingsManager.SettingChanged?.Invoke("ResolutionMode");
+                    SettingChanged?.Invoke("ResolutionMode");
                 }
 			}
 		}
@@ -316,8 +316,8 @@ namespace Game
 
 		public static string UserId
 		{
-			get;
-			set;
+			get { return ScpboxAccessToken; }
+			set { }
 		}
 
 		public static string LastLaunchedVersion
@@ -477,7 +477,6 @@ namespace Game
 			MotdUpdatePeriodHours = 12.0;
 			MotdLastUpdateTime = DateTime.MinValue;
 			MotdLastDownloadedData = string.Empty;
-			UserId = string.Empty;
 			LastLaunchedVersion = string.Empty;
 			CommunityContentMode = CommunityContentMode.Normal;
 			MultithreadedTerrainUpdate = true;
@@ -496,7 +495,6 @@ namespace Game
 #endif
 			DiscoveryBroadcastPort = 28888;
 			LoadSettings();
-			if (string.IsNullOrEmpty(UserId)) UserId = Guid.NewGuid().ToString().Substring(0,8);
 			VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");
 			_ = 0;
 			if (VersionsManager.CompareVersions(LastLaunchedVersion, "2.1") < 0)
