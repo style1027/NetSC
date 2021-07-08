@@ -436,7 +436,13 @@ namespace Game
         {
 			get;
 			set;
-        }
+		}
+
+		public static int ConcurrentChunkLoadingCount
+		{
+			get;
+			set;
+		}
 
 		public static event Action<string> SettingChanged;
 
@@ -495,6 +501,7 @@ namespace Game
 			ServerPort = 28887;
 #endif
 			DiscoveryBroadcastPort = 28888;
+			ConcurrentChunkLoadingCount = 16;
 			LoadSettings();
 			if (string.IsNullOrEmpty(UserId)) UserId = Guid.NewGuid().ToString().Substring(0,8);
 			VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");
