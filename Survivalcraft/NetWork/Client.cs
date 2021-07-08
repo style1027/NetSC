@@ -39,7 +39,7 @@ namespace Game.NetWork
 
 		public static bool operator ==(Client a, Client b)
         {
-            return a is null && b is null || a != null && b != null && a.ID == b.ID;
+            return a is null && b is null || !(a is null) && !(b is null) && a.ID == b.ID;
         }
 
 		public static bool operator !=(Client a, Client b) => !(a == b);

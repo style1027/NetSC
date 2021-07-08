@@ -1096,6 +1096,7 @@ namespace Game.NetWork
 							var vdict = CommonLib.ReadVDict(p.Reader.GetString());
 							var furniture = new FurnitureDesign(0, subsystemTerrain, vdict);
 							FindSubsystem<SubsystemFurnitureBlockBehavior>().AddDesign(index, furniture);
+							FindPlayerPanel<FurnitureInventoryPanel>()?.Invalidate();
 						}
 						break;
 					}
