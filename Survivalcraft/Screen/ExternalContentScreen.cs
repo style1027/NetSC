@@ -192,7 +192,11 @@ namespace Game
 		{
 			if (string.IsNullOrEmpty(path))
 			{
+#if ANDROID
 				path = Storage.GetSystemPath("android:SurvivalCraft2.2/files");
+#else
+				path = "files";
+#endif
 			}
 			path = path.Replace("\\", "/");
 			if (path != m_path)
