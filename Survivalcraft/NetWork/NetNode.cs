@@ -47,6 +47,9 @@ namespace Game.NetWork
 
         private readonly NetManager broadcastNetManager;
 
+        private Dictionary<byte, string> clientsToRemove = new Dictionary<byte, string>();
+        private bool isStopping;
+
 #if NET_STAT
         private const double showNetStatPeriod = 5.0;
         private const int topPackageFlagToShow = 5;
@@ -123,8 +126,21 @@ namespace Game.NetWork
             clients[c.ID] = c;
         }
 
-        // 删除客户
         public void RemoveClient(Client c, string reason = null)
+        {
+            if (clientsToRemove.ContainsKey(c.ID))
+            {
+                if (string.IsNullOrEmpty(reason))
+                    clientsToRemove[c.ID] += reason;
+            }
+            else
+            {
+                clientsToRemove[c.ID] = reason ?? string.Empty;
+            }
+        }
+
+        // 删除客户
+        public void RemoveClientImmediate(Client c, string reason = null)
         {
             if (c == Self)
             {
@@ -134,7 +150,7 @@ namespace Game.NetWork
             }
             if (c.peer != null && c.peer.ConnectionState != ConnectionState.Disconnected)
             {
-                if (reason == null)
+                if (string.IsNullOrEmpty(reason))
                     c.peer.Disconnect();
                 else
                     c.peer.Disconnect(NetDataWriter.FromString(reason));
@@ -537,7 +553,7 @@ namespace Game.NetWork
 
                 if (CurrentStage == Stage.Connected && useFrameUpdate)
                 {
-                    Window.Closed += Stop;
+                    Window.Closed += StopImmediate;
                     Window.Frame += Update;
                     listener.NetworkReceiveEvent += NetworkReceiveEvent;
                     listener.ConnectionRequestEvent += ConnectionRequestEvent;
@@ -557,6 +573,11 @@ namespace Game.NetWork
 
         public void Stop()
         {
+            isStopping = true;
+        }
+
+        public void StopImmediate()
+        {
             try
             {
                 netManager.Stop(true);
@@ -569,7 +590,7 @@ namespace Game.NetWork
             finally
             {
                 CurrentStage = Stage.NotConnected;
-                Window.Closed -= Stop;
+                Window.Closed -= StopImmediate;
                 Window.Frame -= Update;
                 listener.ClearConnectionRequestEvent();
                 listener.ClearNetworkReceiveUnconnectedEvent();
@@ -587,36 +608,48 @@ namespace Game.NetWork
 
         public void Update()
         {
-            netManager.PollEvents();
-            if (broadcastNetManager.IsRunning)
-                broadcastNetManager.PollEvents();
+            foreach (var pair in clientsToRemove)
+            {
+                var c = GetClientByID(pair.Key);
+                RemoveClientImmediate(c, pair.Value);
+            }
+            if (isStopping)
+            {
+                StopImmediate();
+            }
+            else
+            {
+                netManager.PollEvents();
+                if (broadcastNetManager.IsRunning)
+                    broadcastNetManager.PollEvents();
 #if NET_STAT
 
-            if (Time.PeriodicEvent(showNetStatPeriod, 0))
-            {
-                Log.Information($"[Net Status] Upload: {(netManager.Statistics.BytesSent - lastBytesSent) / showNetStatPeriod}\t" +
-                    $"Download: {(netManager.Statistics.BytesReceived - lastBytesRecieved) / showNetStatPeriod}\t" +
-                    $"Packet Loss: {netManager.Statistics.PacketLossPercent}%");
-                lastBytesSent = netManager.Statistics.BytesSent;
-                lastBytesRecieved = netManager.Statistics.BytesReceived;
-                List<(long, PackageFlag)> list = new List<(long, PackageFlag)>();
-                foreach (var pair in communicationByType)
+                if (Time.PeriodicEvent(showNetStatPeriod, 0))
                 {
-                    list.Add((pair.Value, pair.Key));
-                }
-                var count = Math.Min(topPackageFlagToShow, list.Count);
-                if (count > 0)
-                {
-                    list.Sort((e1, e2) => (int)(e2.Item1 - e1.Item1));
-                    Log.Information($"top {count} packages:");
-                    for (int i = 0; i < count; i++)
+                    Log.Information($"[Net Status] Upload: {(netManager.Statistics.BytesSent - lastBytesSent) / showNetStatPeriod}\t" +
+                        $"Download: {(netManager.Statistics.BytesReceived - lastBytesRecieved) / showNetStatPeriod}\t" +
+                        $"Packet Loss: {netManager.Statistics.PacketLossPercent}%");
+                    lastBytesSent = netManager.Statistics.BytesSent;
+                    lastBytesRecieved = netManager.Statistics.BytesReceived;
+                    List<(long, PackageFlag)> list = new List<(long, PackageFlag)>();
+                    foreach (var pair in communicationByType)
                     {
-                        Log.Information($"{list[i].Item2} with {list[i].Item1} bytes");
+                        list.Add((pair.Value, pair.Key));
                     }
+                    var count = Math.Min(topPackageFlagToShow, list.Count);
+                    if (count > 0)
+                    {
+                        list.Sort((e1, e2) => (int)(e2.Item1 - e1.Item1));
+                        Log.Information($"top {count} packages:");
+                        for (int i = 0; i < count; i++)
+                        {
+                            Log.Information($"{list[i].Item2} with {list[i].Item1} bytes");
+                        }
+                    }
+                    communicationByType.Clear();
                 }
-                communicationByType.Clear();
-            }
 #endif
+            }
         }
     }
 }
