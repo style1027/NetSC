@@ -153,7 +153,6 @@ namespace Game
 			var pick = m_pickables.FirstOrDefault(p => p.Id == id);
 			if (pick != null && !pick.ToRemove)
             {
-				Log.Information("adding pickable again: " + pick.Id);
 				ProjectNet.SendAddPickable(pick, c);
             }
         }

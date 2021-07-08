@@ -79,7 +79,7 @@ namespace Game
 				w.PutVector3(p.Position);
 				w.PutVector3(p.Velocity);
 				w.PutVector3(p.AngularVelocity);
-				w.Put(p.Owner == null ? -1 : p.Owner.ComponentBody.CreatureID);
+				w.Put(p.Owner == null ? (byte)0 : p.Owner.ComponentBody.CreatureID);
 				ProjectileTailInfo tailInfo = p.TrailOffset == Vector3.Zero ? ProjectileTailInfo.IsOffsetZero : ProjectileTailInfo.None;
 				if (p.TrailParticleSystem is SmokeTrailParticleSystem s)
                 {
@@ -113,7 +113,7 @@ namespace Game
 			var position = r.GetVector3();
 			var velocity = r.GetVector3();
 			var angularVelocity = r.GetVector3();
-			var cid = r.GetInt();
+			var cid = r.GetByte();
 			var owner = m_subsystemBodies.FindBodyByCreatureID(cid)?.Entity.FindComponent<ComponentCreature>();
 			var tailInfo = (ProjectileTailInfo)r.GetByte();
 

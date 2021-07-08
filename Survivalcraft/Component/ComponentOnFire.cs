@@ -61,7 +61,7 @@ namespace Game
 			NetWork.CommonLib.Net.SendPackage(NetWork.PackageFlag.SetOnFire, w =>
 			{
 				w.Put(ComponentBody.CreatureID);
-				w.Put(attacker != null ? attacker.ComponentBody.CreatureID : 0);
+				w.Put(attacker != null ? attacker.ComponentBody.CreatureID : (byte)0);
 				w.Put(duration);
 			});
 		}

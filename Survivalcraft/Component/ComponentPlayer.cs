@@ -136,11 +136,6 @@ namespace Game
 
 		private (InteractType, Ray3) pendingInteract;
 
-		public override void OnEntityAdded()
-		{
-			ComponentBody.CreatureID = PlayerData.CreatureID;
-		}
-
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public void RecieveAimAxisAngle(Package p)
