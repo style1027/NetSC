@@ -412,7 +412,7 @@ namespace Game
 				else
 				{
 					Log.Information("waiting on chunk " + tup.Item1);
-					SetUpdateLocation(0, new Vector2(tup.Item1.X * 16f + 8f, tup.Item1.Y * 16f + 8f), 0f, 32f);
+					SetUpdateLocation(0, new Vector2(tup.Item1.X * 16f + 6f, tup.Item1.Y * 16f + 6f), 0f, -8f);
 					break;
 				}
 			}
@@ -678,7 +678,6 @@ namespace Game
 				if (CommonLib.WorkType == WorkType.Client && terrainChunk.ThreadState == TerrainChunkState.InvalidContents1 &&
                         m_requestedChunks.Contains(terrainChunk.Coords))
                 {
-                    //Log.Information("waiting on " + terrainChunk.Coords);
                     continue;
                 }
 				if (terrainChunk.ThreadState >= TerrainChunkState.Valid)
@@ -698,7 +697,7 @@ namespace Game
 						}
 						else if (terrainChunk.ThreadState < TerrainChunkState.InvalidVertices1 && num2 <= MathUtils.Sqr(array[j].ContentDistance))
 						{
-							desiredState = TerrainChunkState.InvalidVertices1;
+							desiredState = array[j].ContentDistance < 0 ? TerrainChunkState.InvalidLight : TerrainChunkState.InvalidVertices1;
 							num = num2;
 							result = terrainChunk;
 						}

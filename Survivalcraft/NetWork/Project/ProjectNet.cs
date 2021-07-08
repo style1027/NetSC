@@ -863,7 +863,7 @@ namespace Game.NetWork
 						}
 						else
                         {
-							Log.Information("skipping chunk at: " + chunk.Coords);
+							Log.Information("skipping chunk at: " + pos);
                         }
 						break;
 					}
