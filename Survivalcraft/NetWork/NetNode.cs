@@ -269,9 +269,10 @@ namespace Game.NetWork
         {
             if (CurrentStage == Stage.NotConnected) return;
             var fromClient = peer.Tag as Client;
+            Package p = null;
             try
             {
-                var p = new Package(fromClient, reader);
+                p = new Package(fromClient, reader);
                 if (!IsServer && peer.Id != Server.peer.Id) return;
 
 #if NET_STAT
@@ -317,7 +318,16 @@ namespace Game.NetWork
             {
                 Log.Error(e);
                 if (fromClient != null)
-                    RemoveClient(fromClient, e.ToString());
+                {
+                    if (p != null)
+                    {
+                        RemoveClient(fromClient, "error on recieving " + p.Flag + ":\n" + e.ToString());
+                    }
+                    else
+                    {
+                        RemoveClient(fromClient, e.ToString());
+                    }
+                }
             }
             finally
             {

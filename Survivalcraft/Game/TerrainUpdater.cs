@@ -411,6 +411,7 @@ namespace Game
 				}
 				else
 				{
+					Log.Information("waiting on chunk " + tup.Item1);
 					SetUpdateLocation(0, new Vector2(tup.Item1.X * 16f + 8f, tup.Item1.Y * 16f + 8f), 0f, 32f);
 					break;
 				}
