@@ -328,13 +328,12 @@ namespace Game.NetWork
             {
 				AsyncDispatcher.Dispatch(() =>
 				{
-					if (!e.IsAddedToProject) return true;
+					if (!e.IsAddedToProject || to.peer.ConnectionState == LiteNetLib.ConnectionState.Disconnected) return true;
 					if (to.KnowsPlayer(pl.Guid))
                     {
 						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
 						return true;
 					}
-					Log.Information($"waiting on {to.GUID} to know player {pl.Guid}");
 					return false;
 				});
             }
