@@ -534,11 +534,7 @@ namespace Game.NetWork
 						//int index = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid).PlayerIndex;
 
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-                        if (chunk == null)
-                        {
-                            chunk = subsystemTerrain.Terrain.AllocateChunk(pos.X, pos.Y);
-						}
-						if (chunk.State >= TerrainChunkState.InvalidLight)
+						if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
                         {
 							CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
 							{
@@ -548,7 +544,14 @@ namespace Game.NetWork
 						}
 						else
                         {
-							AsyncDispatcher.Dispatch(UpdateChunkWork(chunk, p.FromClient));
+							subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, TerrainChunkState.InvalidLight, (c) =>
+							{
+								CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
+								{
+									w.PutPoint2(pos);
+									w.PutTerrainChunk(c);
+								}, p.FromClient);
+							});
 						}
 						break;
                     }

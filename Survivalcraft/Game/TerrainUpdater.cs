@@ -207,6 +207,8 @@ namespace Game
 
 		public HashSet<Point2> m_requestedChunks = new HashSet<Point2>();
 
+		public Queue<(Point2, TerrainChunkState, Action<TerrainChunk>)> m_chunksToLoad = new Queue<(Point2, TerrainChunkState, Action<TerrainChunk>)>();
+
 		public TerrainUpdater(SubsystemTerrain subsystemTerrain)
 		{
 			m_subsystemTerrain = subsystemTerrain;
@@ -239,6 +241,11 @@ namespace Game
 		{
 			m_synchronousUpdateFrame = Time.FrameIndex;
 		}
+
+		public void QueueChunkToLoad(Point2 point, TerrainChunkState desireState, Action<TerrainChunk> callback)
+        {
+			m_chunksToLoad.Enqueue((point, desireState, callback));
+        }
 
 		public void SetUpdateLocation(int locationIndex, Vector2 center, float visibilityDistance, float contentDistance)
 		{
@@ -389,6 +396,23 @@ namespace Game
 				{
 					terrainChunk.AreBehaviorsNotified = true;
 					NotifyBlockBehaviors(terrainChunk);
+				}
+			}
+
+			while (m_chunksToLoad.Count > 0)
+			{
+				var tup = m_chunksToLoad.Peek();
+				var chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(tup.Item1.X, tup.Item1.Y);
+				if (chunk != null && chunk.State >= tup.Item2)
+				{
+					tup.Item3?.Invoke(chunk);
+					RemoveUpdateLocation(0);
+					m_chunksToLoad.Dequeue();
+				}
+				else
+				{
+					SetUpdateLocation(0, new Vector2(tup.Item1.X * 16f + 8f, tup.Item1.Y * 16f + 8f), 0f, 32f);
+					break;
 				}
 			}
 		}
