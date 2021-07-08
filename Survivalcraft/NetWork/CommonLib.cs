@@ -82,7 +82,7 @@ namespace Game.NetWork
 #if NOGUI
             Net.StartServer(SettingsManager.ServerPort, null);
 #else
-            Net.StartServer(SettingsManager.ServerPort, SettingsManager.DiscoveryBroadcastPort);
+            Net.StartServer(SettingsManager.ServerPort, SettingsManager.DefaultBroadcastPort);
 #endif
         }
 
@@ -130,7 +130,7 @@ namespace Game.NetWork
         {
             if (Uri.TryCreate("http://" + ip, UriKind.Absolute, out Uri uri))
             {
-                int port = uri.IsDefaultPort ? 8080 : uri.Port;
+                int port = uri.IsDefaultPort ? SettingsManager.DefaultServerPort : uri.Port;
                 if (IPAddress.TryParse(ip, out IPAddress addr))
                 {
                     ep = new IPEndPoint(addr, port);
