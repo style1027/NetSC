@@ -15,9 +15,10 @@ namespace Game.NetWork
             Playing
         }
 
-        public byte ID;
+        public readonly byte ID;
+        public readonly string GUID;
 
-        public string GUID;
+        public bool IsConnected => peer != null && peer.ConnectionState != ConnectionState.Disconnected;
 
         public double lastRecived = 0;
         public State state = State.Joining;
