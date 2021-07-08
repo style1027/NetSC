@@ -271,6 +271,17 @@ namespace Game.NetWork
 			}
 		}
 
+		public T FindPlayerPanel<T>() where T : class
+        {
+			var panel = subsystemPlayers.MainPlayer.ComponentGui.ModalPanelWidget;
+			if (panel is CreativeInventoryWidget ci)
+            {
+				var t = ci.m_panelContainer.Children.Find<T>();
+				if (t != null) return t;
+            }
+			return panel as T;
+        }
+
 		public static void SendAddPickable(Pickable pick, Client to)
         {
 			CommonLib.Net.SendPackage(PackageFlag.AddPickable, w =>
@@ -753,6 +764,27 @@ namespace Game.NetWork
 						}
 						break;
                     }
+				case PackageFlag.AddFurnitureRequest:
+                    {
+						var vdict = CommonLib.ReadVDict(p.Reader.GetString());
+						var furniture = new FurnitureDesign(0, subsystemTerrain, vdict);
+						furniture = FindSubsystem<SubsystemFurnitureBlockBehavior>().TryAddDesign(furniture);
+						if (furniture == null)
+						{
+							CommonLib.Net.SendPackage(PackageFlag.AddFurniture, w => w.Put(-1), p.FromClient);
+						}
+						break;
+                    }
+				case PackageFlag.NewFurnitureSetRequest:
+				case PackageFlag.DeleteFurnitureSetRequest:
+				case PackageFlag.RenameFurnitureSetRequest:
+				case PackageFlag.MoveFurnitureSetRequest:
+				case PackageFlag.ImportFurnitureSetRequest:
+				case PackageFlag.AddToFurnitureSetRequest:
+                    {
+						FurnitureInventoryPanel.RecieveFurniturePacket(p, FindSubsystem<SubsystemFurnitureBlockBehavior>(), FindPlayerPanel<FurnitureInventoryPanel>());
+						break;
+                    }
 			}
         }
 
@@ -1051,7 +1083,31 @@ namespace Game.NetWork
 						var playSound = p.Reader.GetBool();
 						PlayerAction(cid, pl => pl.ComponentLevel.AddExperience(count, playSound));
 						break;
-                    }
+					}
+				case PackageFlag.AddFurniture:
+					{
+						int index = p.Reader.GetInt();
+						if (index == -1)
+                        {
+							subsystemPlayers.MainPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(SubsystemFurnitureBlockBehavior.fName, 3), Color.White, blinking: true, playNotificationSound: false);
+						}
+                        else
+                        {
+							var vdict = CommonLib.ReadVDict(p.Reader.GetString());
+							var furniture = new FurnitureDesign(0, subsystemTerrain, vdict);
+							FindSubsystem<SubsystemFurnitureBlockBehavior>().AddDesign(index, furniture);
+						}
+						break;
+					}
+				case PackageFlag.NewFurnitureSet:
+				case PackageFlag.DeleteFurnitureSet:
+				case PackageFlag.RenameFurnitureSet:
+				case PackageFlag.MoveFurnitureSet:
+				case PackageFlag.AddToFurnitureSet:
+					{
+						FurnitureInventoryPanel.RecieveFurniturePacket(p, FindSubsystem<SubsystemFurnitureBlockBehavior>(), FindPlayerPanel<FurnitureInventoryPanel>());
+						break;
+					}
 			}
         }
 

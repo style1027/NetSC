@@ -462,6 +462,15 @@ namespace Game.NetWork
             }
         }
 
+        public void SendToAllExcept(Package p, Client except, bool sendToNotReady = false, DeliveryMethod? method = null)
+        {
+            foreach (Client c in Peers)
+            {
+                if (c == except) continue;
+                if (sendToNotReady || c.state == Client.State.Playing) SendPackage(p, c, method);
+            }
+        }
+
         public void SendPackageToAll(Package p, bool sendToNotReady = false, DeliveryMethod? method = null)
         {
             foreach (Client c in Peers)
