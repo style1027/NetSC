@@ -328,7 +328,7 @@ namespace Game.NetWork
             {
 				AsyncDispatcher.Dispatch(() =>
 				{
-					if (!e.IsAddedToProject || to.IsConnected) return true;
+					if (!e.IsAddedToProject || !to.IsConnected) return true;
 					if (to.KnowsPlayer(pl.Guid))
                     {
 						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
