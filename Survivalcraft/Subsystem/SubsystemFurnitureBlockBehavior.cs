@@ -101,7 +101,7 @@ namespace Game
 		public FurnitureDesign TryAddDesignChain(FurnitureDesign design, bool garbageCollectIfNeeded)
 		{
 			FurnitureDesign furnitureDesign = FindMatchingDesignChain(design);
-			if (furnitureDesign != null)
+			if (furnitureDesign != null || CommonLib.WorkType == WorkType.Client)
 			{
 				return furnitureDesign;
 			}
@@ -240,9 +240,16 @@ namespace Game
 			{
 				if (result)
 				{
+					if (CommonLib.WorkType == WorkType.Client)
+                    {
+						CommonLib.Net.SendPackage(PackageFlag.AddFurnitureRequest, w =>
+						{
+							var dict = design.Save();
+							w.Put(CommonLib.SerializeVDict(dict));
+						});
+						return;
+                    }
 					design = TryAddDesign(design);
-					// TODO: add furniture
-					//CommonLib.SendOpratePackage(CommonLib.SerializeFurnitureDesign(design,start,direction),CommonLib.PackageFlag.FurnitureDesign);
 					if (design == null)
 					{
 						componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,3), Color.White, blinking: true, playNotificationSound: false);
@@ -281,94 +288,6 @@ namespace Game
 			{
 				DialogsManager.ShowDialog(componentMiner.ComponentPlayer.GuiWidget, dialog);
 			}
-		}
-
-		public void ScanNetDesign(CellFace start, Vector3 direction)
-		{
-			FurnitureDesign design = null;
-			FurnitureDesign furnitureDesign = null;
-			Dictionary<Point3, int> valuesDictionary = new Dictionary<Point3, int>();
-			Point3 point = start.Point;
-			Point3 point2 = start.Point;
-			int startValue = base.SubsystemTerrain.Terrain.GetCellValue(start.Point.X, start.Point.Y, start.Point.Z);
-			int num = Terrain.ExtractContents(startValue);
-			if (BlocksManager.Blocks[num] is FurnitureBlock)
-			{
-				int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(startValue));
-				furnitureDesign = GetDesign(designIndex);
-
-				design = furnitureDesign.Clone();
-				design.LinkedDesign = null;
-				design.InteractionMode = FurnitureInteractionMode.None;
-				valuesDictionary.Add(start.Point, startValue);
-			}
-			else
-			{
-				Stack<Point3> val = new Stack<Point3>();
-				val.Push(start.Point);
-				while (val.Count > 0)
-				{
-					Point3 key = val.Pop();
-					if (valuesDictionary.ContainsKey(key))
-					{
-						continue;
-					}
-					int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
-
-					if (IsValueAllowed(cellValue))
-					{
-						if (key.X < point.X)
-						{
-							point.X = key.X;
-						}
-						if (key.Y < point.Y)
-						{
-							point.Y = key.Y;
-						}
-						if (key.Z < point.Z)
-						{
-							point.Z = key.Z;
-						}
-						if (key.X > point2.X)
-						{
-							point2.X = key.X;
-						}
-						if (key.Y > point2.Y)
-						{
-							point2.Y = key.Y;
-						}
-						if (key.Z > point2.Z)
-						{
-							point2.Z = key.Z;
-						}
-						valuesDictionary[key] = cellValue;
-						val.Push(new Point3(key.X - 1, key.Y, key.Z));
-						val.Push(new Point3(key.X + 1, key.Y, key.Z));
-						val.Push(new Point3(key.X, key.Y - 1, key.Z));
-						val.Push(new Point3(key.X, key.Y + 1, key.Z));
-						val.Push(new Point3(key.X, key.Y, key.Z - 1));
-						val.Push(new Point3(key.X, key.Y, key.Z + 1));
-					}
-				}
-
-				design = new FurnitureDesign(base.SubsystemTerrain);
-				Point3 point3 = point2 - point;
-				int num2 = MathUtils.Max(MathUtils.Max(point3.X, point3.Y, point3.Z) + 1, 2);
-				int[] array = new int[num2 * num2 * num2];
-				foreach (KeyValuePair<Point3, int> item in valuesDictionary)
-				{
-					Point3 point4 = item.Key - point;
-					array[point4.X + point4.Y * num2 + point4.Z * num2 * num2] = item.Value;
-				}
-				design.SetValues(num2, array);
-				int steps = (start.Face > 3) ? CellFace.Vector3ToFace(direction, 3) : CellFace.OppositeFace(start.Face);
-				design.Rotate(1, steps);
-				Point3 location = design.Box.Location;
-				Point3 point5 = new Point3(design.Resolution) - (design.Box.Location + design.Box.Size);
-				Point3 delta = new Point3((point5.X - location.X) / 2, -location.Y, (point5.Z - location.Z) / 2);
-				design.Shift(delta);
-			}
-            _ = TryAddDesign(design);
 		}
 
 		public void SwitchToNextState(int x, int y, int z, bool playSound)
@@ -418,9 +337,9 @@ namespace Game
 		/// 遍历背包方块，如果不存在，则让它为null
 		/// </summary>
 		public void GarbageCollectDesigns()
-		{			
-			//GarbageCollectDesigns(m_subsystemItemsScanner.ScanItems());
-		}
+		{
+	        GarbageCollectDesigns(m_subsystemItemsScanner.ScanItems());
+        }
 
 		public FurnitureSet NewFurnitureSet(string name, string importedFrom)
 		{
@@ -599,8 +518,8 @@ namespace Game
 					}
 				}
 			}
-			//m_subsystemItemsScanner.ItemsScanned += GarbageCollectDesigns;
-		}
+            m_subsystemItemsScanner.ItemsScanned += GarbageCollectDesigns;
+        }
 
 		public override void Save(ValuesDictionary valuesDictionary)
 		{
@@ -633,6 +552,15 @@ namespace Game
 			m_furnitureDesigns[index] = design;
 			design.Index = index;
 			design.m_terrainUseCount = 0;
+
+			if (CommonLib.WorkType == WorkType.Server)
+            {
+				CommonLib.Net.SendPackage(PackageFlag.AddFurniture, w =>
+				{
+					w.Put(design.Index);
+					w.Put(CommonLib.SerializeVDict(design.Save()));
+				});
+            }
 		}
 
 		public void AddTerrainFurniture(int value)
@@ -661,6 +589,8 @@ namespace Game
 
 		public void GarbageCollectDesigns(ReadOnlyList<ScannedItemData> allExistingItems)
 		{
+			if (CommonLib.WorkType == WorkType.Client) return;
+
 			for (int i = 0; i < m_furnitureDesigns.Length; i++)
 			{
 				if (m_furnitureDesigns[i] != null)
@@ -696,6 +626,7 @@ namespace Game
 			{
 				if (m_furnitureDesigns[k] != null && !m_furnitureDesigns[k].m_gcUsed && m_furnitureDesigns[k].FurnitureSet == null)
 				{
+					if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.SendPackage(PackageFlag.RemoveFurniture, w => w.Put(k));
 					m_furnitureDesigns[k].Index = -1;
 					m_furnitureDesigns[k] = null;
 				}

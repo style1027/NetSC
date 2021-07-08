@@ -31,6 +31,14 @@ namespace Game
 			{
 				m_furnitureInventoryPanel.SubsystemFurnitureBlockBehavior.AddToFurnitureSet(furnitureDesign, m_furnitureSet);
 				m_furnitureInventoryPanel.Invalidate();
+				if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
+                {
+					NetWork.CommonLib.Net.SendPackage(NetWork.PackageFlag.AddToFurnitureSetRequest, FurnitureInventoryPanel.WriteAddToFurnitureSet(furnitureDesign, m_furnitureSet));
+				}
+				else if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+                {
+					NetWork.CommonLib.Net.SendPackage(NetWork.PackageFlag.AddToFurnitureSet, FurnitureInventoryPanel.WriteAddToFurnitureSet(furnitureDesign, m_furnitureSet));
+                }
 			}
 		}
 

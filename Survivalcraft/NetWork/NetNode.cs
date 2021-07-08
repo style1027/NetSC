@@ -25,6 +25,8 @@ namespace Game.NetWork
         public Client Self { get; private set; }
         public Client Server { get; private set; }
 
+        public string DisconnectError { get; private set; }
+
         public Stage CurrentStage { get; private set; } = Stage.NotConnected;
         public bool IsConnected => CurrentStage == Stage.Connected;
         public bool IsServer => CurrentStage == Stage.Connected && Self == Server;
@@ -124,21 +126,27 @@ namespace Game.NetWork
         // 删除客户
         public void RemoveClient(Client c, string reason = null)
         {
-            if (c == Self || c == Server)
+            if (c == Self)
             {
                 // 如果是自己，停止服务器
                 Stop();
                 return;
             }
+            if (c.peer != null && c.peer.ConnectionState != ConnectionState.Disconnected)
+            {
+                if (reason == null)
+                    c.peer.Disconnect();
+                else
+                    c.peer.Disconnect(NetDataWriter.FromString(reason));
+            }
+            if (c == Server)
+            {
+                AsyncDispatcher.Dispatch((Action)Stop);
+                CurrentStage = Stage.NotConnected;
+                return;
+            }
             if (clients.ContainsKey(c.ID))
             {
-                if (c.peer != null && c.peer.ConnectionState != ConnectionState.Disconnected)
-                {
-                    if (reason == null)
-                        c.peer.Disconnect();
-                    else
-                        c.peer.Disconnect(NetDataWriter.FromString(reason));
-                }
                 clients.Remove(c.ID);
                 SendPackageToAll(MakePackage(PackageFlag.RemoveClient, f => f.Put(c.ID)), true, DeliveryMethod.ReliableUnordered);
                 if (c.state != Client.State.NotConnected)
@@ -243,6 +251,13 @@ namespace Game.NetWork
         private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
         {
             Log.Information($"{peer.EndPoint} disconnected, reason: " + disconnectInfo.Reason);
+            if (disconnectInfo.AdditionalData != null)
+            {
+                Log.Information("----Additional message----");
+                DisconnectError = disconnectInfo.AdditionalData.GetString();
+                Log.Information(DisconnectError);
+                Log.Information("----End of message----");
+            }
             RemoveClient(peer.Tag as Client);
             if (peer == pendingPeer)
             {
@@ -252,6 +267,7 @@ namespace Game.NetWork
 
         private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
         {
+            if (CurrentStage == Stage.NotConnected) return;
             var fromClient = peer.Tag as Client;
             try
             {
@@ -300,7 +316,8 @@ namespace Game.NetWork
             catch (Exception e)
             {
                 Log.Error(e);
-                if (fromClient != null) RemoveClient(fromClient);
+                if (fromClient != null)
+                    RemoveClient(fromClient, e.ToString());
             }
             finally
             {
@@ -310,6 +327,7 @@ namespace Game.NetWork
 
         private void UnconnectedReceiveEvent(IPEndPoint remoteEndPoint, NetPacketReader reader, UnconnectedMessageType messageType)
         {
+            if (CurrentStage == Stage.NotConnected) return;
             try
             {
                 var p = new Package(null, reader);
@@ -458,7 +476,16 @@ namespace Game.NetWork
             {
                 Log.Error(e);
                 //Log.Information(e.StackTrace);
-                RemoveClient(to);
+                RemoveClient(to, e.ToString());
+            }
+        }
+
+        public void SendToAllExcept(Package p, Client except, bool sendToNotReady = false, DeliveryMethod? method = null)
+        {
+            foreach (Client c in Peers)
+            {
+                if (c == except) continue;
+                if (sendToNotReady || c.state == Client.State.Playing) SendPackage(p, c, method);
             }
         }
 
@@ -522,7 +549,7 @@ namespace Game.NetWork
         {
             try
             {
-                if (netManager.IsRunning) netManager.Stop(true);
+                netManager.Stop(true);
                 if (broadcastNetManager.IsRunning) broadcastNetManager.Stop();
             }
             catch (Exception e)
@@ -554,7 +581,7 @@ namespace Game.NetWork
             if (broadcastNetManager.IsRunning)
                 broadcastNetManager.PollEvents();
 #if NET_STAT
-            
+
             if (Time.PeriodicEvent(showNetStatPeriod, 0))
             {
                 Log.Information($"[Net Status] Upload: {(netManager.Statistics.BytesSent - lastBytesSent) / showNetStatPeriod}\t" +
