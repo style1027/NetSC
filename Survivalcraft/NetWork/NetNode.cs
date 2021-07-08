@@ -251,10 +251,10 @@ namespace Game.NetWork
         private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
         {
             Log.Information($"{peer.EndPoint} disconnected, reason: " + disconnectInfo.Reason);
-            if (disconnectInfo.AdditionalData != null)
+            if (disconnectInfo.AdditionalData != null && disconnectInfo.AdditionalData.TryGetString(out string str))
             {
                 Log.Information("----Additional message----");
-                DisconnectError = disconnectInfo.AdditionalData.GetString();
+                DisconnectError = str;
                 Log.Information(DisconnectError);
                 Log.Information("----End of message----");
             }

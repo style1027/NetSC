@@ -74,7 +74,17 @@ namespace Game
             {
 				DialogsManager.HideAllDialogs();
 				ScreensManager.SwitchScreen("MainMenu");
-				DialogsManager.ShowDialog(null, new AlertDialog("出错了", "与服务器断开连接", "确定", null, DialogsManager.HideAllDialogs));
+				if (CommonLib.Net.DisconnectError != null)
+                {
+					DialogsManager.ShowDialog(null, new AlertDialog("出错了", CommonLib.Net.DisconnectError, "确定", "复制信息", DialogsManager.HideAllDialogs, delegate
+					{
+						ClipboardManager.ClipboardString = CommonLib.Net.DisconnectError;
+					}));
+				}
+				else
+                {
+					DialogsManager.ShowDialog(null, new AlertDialog("出错了", "与服务器断开连接", "确定", null, DialogsManager.HideAllDialogs));
+				}
             }
 			if (GameManager.Project != null)
 			{
