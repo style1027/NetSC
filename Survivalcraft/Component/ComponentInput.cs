@@ -27,19 +27,18 @@ namespace Game
 
         public PlayerInput PlayerInput => m_playerInput;
 
-
-
-
         public bool IsControlledByTouch
         {
             get;
             set;
         } = true;
+
         public bool IsControlledByVr
         {
             get;
             set;
         }
+
         public bool AllowHandleInput { get; set; } = true;
 
         public IInventory SplitSourceInventory
@@ -70,6 +69,8 @@ namespace Game
         public void Update(float dt)
         {
             m_playerInput = default(PlayerInput);
+            if (NetWork.CommonLib.WorkType != NetWork.WorkType.Local && !m_componentPlayer.PlayerData.IsMainPlayer)
+                return;
             UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
             UpdateInputFromGamepad(m_componentPlayer.GameWidget.Input);
             UpdateInputFromWidgets(m_componentPlayer.GameWidget.Input);

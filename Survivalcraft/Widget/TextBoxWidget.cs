@@ -289,9 +289,20 @@ namespace Game
                 HasFocus = (HitTestGlobal(Input.Click.Value.Start) == this && HitTestGlobal(Input.Click.Value.End) == this);
                 if (GameManager.Project != null)
                 {
-                    foreach (ComponentPlayer componentPlayer in GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers)
+                    if (NetWork.CommonLib.WorkType == NetWork.WorkType.Local)
                     {
-                        componentPlayer.ComponentInput.AllowHandleInput = !HasFocus;
+                        foreach (ComponentPlayer componentPlayer in GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers)
+                        {
+                            componentPlayer.ComponentInput.AllowHandleInput = !HasFocus;
+                        }
+                    }
+                    else
+                    {
+                        var p = GameManager.Project.FindSubsystem<SubsystemPlayers>().MainPlayer;
+                        if (p != null)
+                        {
+                            p.ComponentInput.AllowHandleInput = !HasFocus;
+                        }
                     }
                 }
             }
