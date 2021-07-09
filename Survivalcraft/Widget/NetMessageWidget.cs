@@ -19,9 +19,14 @@ namespace Game
         public LabelWidget Hint = new LabelWidget() { FontScale=0.5f,VerticalAlignment=WidgetAlignment.Center,Text="输入...",Color=new Color(125,125,125),Margin=new Vector2(5,0)};
         public BevelledButtonWidget Button = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Far,VerticalAlignment=WidgetAlignment.Center, FontScale = 0.5f, Text = "发送" };
 
+        //更多内容选项
+        public CanvasWidget MoreCanvas = new CanvasWidget() {IsVisible=false };
+
+
         public NetMessageWidget(PlayerData playerData) {
             PlayerData = playerData;
             Size = new Vector2(330,150);
+            MoreCanvas.Size = new Vector2(330,150);
             canvas_msglist.Size = new Vector2(Size.X, 90);
             canvas_inputerea.Size = new Vector2(Size.X,48);
             Bevelled.Size = new Vector2(Size.X-60,36);

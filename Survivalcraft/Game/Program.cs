@@ -35,6 +35,7 @@ namespace Game
 		{
 			CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
+			SimpleTextParse.Test();
 #if TRACE
 			Log.RemoveAllLogSinks();
 			Log.AddLogSink(new GameLogSink());
