@@ -1038,6 +1038,7 @@
     <Compile Include="Widget\PlayerModelWidget.cs" />
     <Compile Include="Widget\PlayerWidget.cs" />
     <Compile Include="Widget\RectangleWidget.cs" />
+    <Compile Include="Widget\ResizableListWidget.cs" />
     <Compile Include="Widget\ScrollPanelWidget.cs" />
     <Compile Include="Widget\ShortInventoryWidget.cs" />
     <Compile Include="Widget\SliderWidget.cs" />
