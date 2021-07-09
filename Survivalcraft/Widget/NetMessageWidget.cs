@@ -18,6 +18,11 @@ namespace Game
         public TextBoxWidget BoxWidget = new TextBoxWidget() { FontScale = 0.5f ,Margin=new Vector2(5,0)};
         public LabelWidget Hint = new LabelWidget() { FontScale=0.5f,VerticalAlignment=WidgetAlignment.Center,Text="输入...",Color=new Color(125,125,125),Margin=new Vector2(5,0)};
         public BevelledButtonWidget Button = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Far,VerticalAlignment=WidgetAlignment.Center, FontScale = 0.5f, Text = "发送" };
+        public BevelledButtonWidget ButtonMore = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center, FontScale = 0.5f, Text = "+" };
+
+        public ListPanelWidget HLine = new ListPanelWidget() { Direction=LayoutDirection.Horizontal};
+        public ListPanelWidget VLine = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
+
 
         //更多内容选项
         public CanvasWidget MoreCanvas = new CanvasWidget() {IsVisible=false };
@@ -29,37 +34,45 @@ namespace Game
             MoreCanvas.Size = new Vector2(330,150);
             canvas_msglist.Size = new Vector2(Size.X, 90);
             canvas_inputerea.Size = new Vector2(Size.X,48);
-            Bevelled.Size = new Vector2(Size.X-60,36);
+            Bevelled.Size = new Vector2(Size.X-120,36);
             BoxWidget.Size = Bevelled.Size;
             Button.Size = new Vector2(60, 48);
+            ButtonMore.Size = new Vector2(48,48);
+            ButtonMore.Margin = new Vector2(66,0f);
             HorizontalAlignment = WidgetAlignment.Center;
             VerticalAlignment = WidgetAlignment.Near;
+            MoreCanvas.Children.Add(VLine);            
             Children.Add(rectangleWidget);
             Children.Add(canvas_inputerea);
             canvas_inputerea.Children.Add(Bevelled);
             canvas_inputerea.Children.Add(BoxWidget);
             canvas_inputerea.Children.Add(Hint);
             canvas_inputerea.Children.Add(Button);
+            canvas_inputerea.Children.Add(ButtonMore);
             Children.Add(canvas_msglist);
+            Children.Add(MoreCanvas);
             canvas_msglist.Children.Add(msglist);
             msglist.ScrollPosition = 0f;
             msglist.SelectedIndex = 0;
             msglist.ItemSize = 30;
+            VLine.ItemWidgetFactory = (obj) => {
+                int id = (int)obj;
+                RectangleWidget rectangle = new RectangleWidget();
+                rectangle.Size = new Vector2(24f);
+                rectangle.TextureLinearFilter = false;
+                rectangle.OutlineThickness = 1f;
+                rectangle.Subtexture = new Subtexture(ContentManager.Get<Engine.Graphics.Texture2D>("Textures/emojis/"+id), Vector2.Zero,Vector2.One);
+                return rectangle;
+            };
             msglist.ItemWidgetFactory += (obj) => {
                 string s = obj as string;
-                LabelWidget labelWidget = new LabelWidget() { FontScale = 0.6f, Text = (string)obj, Size = new Vector2(Size.X, 20), WordWrap = true };
-                Color color = Color.White;
-                if (s.StartsWith("[Server]"))
-                {
-                    color = Color.Red;
-                }
-                labelWidget.Color = color;
-                var canvas = new CanvasWidget() { Size = new Vector2(Size.X, 20) };
-                canvas.Children.Add();
-                return canvas;
+                return SimpleTextParse.Parse(s);
             };
             m_subsystemGameWidgets = playerData.SubsystemGameWidgets;
             m_subsystemGameWidgets.OnMessageRecieved += AddNetMsg;
+            for (int i=10;i<=90;i++) {
+                VLine.AddItem(i);
+            }
         }
 
         private void AddNetMsg(string msg)
@@ -82,6 +95,10 @@ namespace Game
 
         public override void Update()
         {
+            if (ButtonMore.IsClicked) {
+                MoreCanvas.IsVisible = true;
+            
+            }
             if (Button.IsClicked)
             {
                 if (!string.IsNullOrEmpty(BoxWidget.Text))
