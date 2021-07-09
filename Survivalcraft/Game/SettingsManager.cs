@@ -293,7 +293,13 @@ namespace Game
 			get;
 			set;
 		}
-		public static string ScpboxAccessToken { get; set; }
+		
+		public static string ScpboxAccessToken
+		{
+			get;
+			set;
+		}
+
 		public static bool MotdUseBackupUrl
 		{
 			get;
@@ -318,11 +324,11 @@ namespace Game
 			set;
 		}
 
-		public static string UserId
-		{
-			get { return ScpboxAccessToken; }
-			set { }
-		}
+		public static string OfflineToken
+        {
+			get;
+			set;
+        }
 
 		public static string LastLaunchedVersion
 		{
@@ -498,6 +504,7 @@ namespace Game
 			ServerPort = DefaultServerPort;
 #endif
 			ConcurrentChunkLoadingCount = 16;
+			OfflineToken = new Guid().ToString("N");
 			LoadSettings();
 			VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");
 			_ = 0;

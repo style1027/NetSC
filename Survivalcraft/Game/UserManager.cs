@@ -13,7 +13,7 @@ namespace Game
 		{
 			get
 			{
-				return GetUser(SettingsManager.UserId) ?? GetUsers().FirstOrDefault();
+				return GetUsers().FirstOrDefault();
 			}
 			set
 			{

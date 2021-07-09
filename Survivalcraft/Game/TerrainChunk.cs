@@ -66,6 +66,7 @@ namespace Game
 		public int[] Shafts = new int[256];
 
 		public long StartTime;
+
 		public TerrainChunk(Terrain terrain, int x, int z)
 		{
 			Terrain = terrain;
