@@ -804,7 +804,7 @@ namespace Game
 					if (chunk.IsLoaded)
 					{
 #if CHUNK_TIMER
-							Log.Information($"Serialize chunk time: {CommonLib.GetMicroSeconds() - chunk.StartTime} ms");
+						Log.Information($"Serialize chunk time: {CommonLib.GetMicroSeconds() - chunk.StartTime} ms");
 #endif
 						for (int i = 0; i < 16; i++)
 						{
@@ -819,7 +819,50 @@ namespace Game
 						chunk.ThreadState = TerrainChunkState.InvalidLight;
 						chunk.WasUpgraded = true;
 					}
+					else
+                    {
+						double realTime17 = Time.RealTime;
+						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass1(chunk);
+						chunk.ThreadState = TerrainChunkState.InvalidContents2;
+						chunk.WasUpgraded = true;
+						double realTime18 = Time.RealTime;
+						m_statistics.ContentsCount1++;
+						m_statistics.ContentsTime1 += realTime18 - realTime17;
+					}
 					break;
+				case TerrainChunkState.InvalidContents2:
+					{
+						double realTime15 = Time.RealTime;
+						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass2(chunk);
+						chunk.ThreadState = TerrainChunkState.InvalidContents3;
+						chunk.WasUpgraded = true;
+						double realTime16 = Time.RealTime;
+						m_statistics.ContentsCount2++;
+						m_statistics.ContentsTime2 += realTime16 - realTime15;
+						break;
+					}
+				case TerrainChunkState.InvalidContents3:
+					{
+						double realTime13 = Time.RealTime;
+						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass3(chunk);
+						chunk.ThreadState = TerrainChunkState.InvalidContents4;
+						chunk.WasUpgraded = true;
+						double realTime14 = Time.RealTime;
+						m_statistics.ContentsCount3++;
+						m_statistics.ContentsTime3 += realTime14 - realTime13;
+						break;
+					}
+				case TerrainChunkState.InvalidContents4:
+					{
+						double realTime7 = Time.RealTime;
+						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass4(chunk);
+						chunk.ThreadState = TerrainChunkState.InvalidLight;
+						chunk.WasUpgraded = true;
+						double realTime8 = Time.RealTime;
+						m_statistics.ContentsCount4++;
+						m_statistics.ContentsTime4 += realTime8 - realTime7;
+						break;
+					}
 				case TerrainChunkState.InvalidLight:
 					{
 						double realTime3 = Time.RealTime;
