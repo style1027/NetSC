@@ -43,7 +43,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "110udp1";
+		public const string Server_Version = "110udp2";
 
 		//public static Dictionary<Client, HashSet<Point2>> sentChunks = new Dictionary<Client, HashSet<Point2>>();
 
@@ -147,7 +147,7 @@ namespace Game.NetWork
 							case Client.State.Connected:
                                 {
 									Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject, w => w.Put(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
-									CommonLib.Net.SendPackage(projP, c);
+									CommonLib.Net.Send(projP, c);
 									Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, w =>
 									{
 										if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
@@ -158,7 +158,7 @@ namespace Game.NetWork
 											}
 										}
 									});
-									CommonLib.Net.SendPackage(blockTexP, c);
+									CommonLib.Net.Send(blockTexP, c);
 
 									//sentChunks[c] = new HashSet<Point2>();
 									break;
@@ -271,6 +271,17 @@ namespace Game.NetWork
 			}
 		}
 
+		public T FindPlayerPanel<T>() where T : class
+        {
+			var panel = subsystemPlayers.MainPlayer.ComponentGui.ModalPanelWidget;
+			if (panel is CreativeInventoryWidget ci)
+            {
+				var t = ci.m_panelContainer.Children.Find<T>();
+				if (t != null) return t;
+            }
+			return panel as T;
+        }
+
 		public static void SendAddPickable(Pickable pick, Client to)
         {
 			CommonLib.Net.SendPackage(PackageFlag.AddPickable, w =>
@@ -311,19 +322,18 @@ namespace Game.NetWork
 			var pl = e.FindComponent<ComponentPlayer>();
 			if (pl == null)
             {
-				CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
 			}
 			else
             {
 				AsyncDispatcher.Dispatch(() =>
 				{
-					if (!e.IsAddedToProject) return true;
+					if (!e.IsAddedToProject || !to.IsConnected) return true;
 					if (to.KnowsPlayer(pl.Guid))
                     {
-						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+						CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
 						return true;
 					}
-					Log.Information($"waiting on {to.GUID} to know player {pl.Guid}");
 					return false;
 				});
             }
@@ -331,7 +341,7 @@ namespace Game.NetWork
 
         public static void SendPlayerInput(ComponentPlayer cp)
         {
-			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w => WritePlayerInput(w, cp)));
+			CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w => WritePlayerInput(w, cp)));
         }
 
 		public static void WritePlayerInput(NetDataWriter w, ComponentPlayer cp)
@@ -392,6 +402,18 @@ namespace Game.NetWork
             }
 			cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
 			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
+			if (cp.ComponentLocomotion.IsCreativeFlyEnabled)
+            {
+				cp.ComponentBody.netPosition.SetWalkSpeed(cp.ComponentLocomotion.FlySpeed);
+            }
+            else if (cp.ComponentBody.IsSneaking)
+            {
+				cp.ComponentBody.netPosition.SetWalkSpeed(cp.ComponentLocomotion.WalkSpeed * 0.66f);
+            }
+			else
+            {
+				cp.ComponentBody.netPosition.SetWalkSpeed(cp.ComponentLocomotion.WalkSpeed);
+			}
 			ReadCreature(r, cp, dt);
 		}
 
@@ -493,7 +515,7 @@ namespace Game.NetWork
 						var pd2 = subsystemPlayers.FindPlayerData(pdd => pdd.PlayerGUID == pd.PlayerGUID);
 						if (pd2 != null)
 						{
-							CommonLib.Net.SendPackageToAll(
+							CommonLib.Net.SendToAll(
 								CommonLib.Net.MakePackage(PackageFlag.AddPlayer, w =>
 								{
 									w.Put(pd2.PlayerIndex);
@@ -512,11 +534,7 @@ namespace Game.NetWork
 						//int index = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid).PlayerIndex;
 
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-                        if (chunk == null)
-                        {
-                            chunk = subsystemTerrain.Terrain.AllocateChunk(pos.X, pos.Y);
-						}
-						if (chunk.State >= TerrainChunkState.InvalidLight)
+						if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
                         {
 							CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
 							{
@@ -526,7 +544,14 @@ namespace Game.NetWork
 						}
 						else
                         {
-							AsyncDispatcher.Dispatch(UpdateChunkWork(chunk, p.FromClient));
+							subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, TerrainChunkState.InvalidLight, (c) =>
+							{
+								CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
+								{
+									w.PutPoint2(pos);
+									w.PutTerrainChunk(c);
+								}, p.FromClient);
+							});
 						}
 						break;
                     }
@@ -684,11 +709,7 @@ namespace Game.NetWork
 						{
 							EditSignDialog.WriteSignData(w, pos, data.Lines, data.Colors, data.Url);
 						});
-						foreach (var peer in CommonLib.Net.Peers)
-                        {
-							if (peer.ID == p.FromClientID) return;
-							CommonLib.Net.SendPackage(p, peer);
-                        }
+						CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
 						break;
 					}
 				case PackageFlag.MountRequest:
@@ -734,11 +755,7 @@ namespace Game.NetWork
 						byte type = p.Reader.GetByte();
 						subsystemTimeOfDay.TimeOfDayOffset += subsystemTimeOfDay.GetTimeOfDayOffset(type);
 						var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeTimeOfDay, w => w.Put(type));
-						foreach (var peer in CommonLib.Net.Peers)
-                        {
-							if (peer.state != Client.State.Playing || peer.ID == p.FromClientID) continue;
-							CommonLib.Net.SendPackage(reply, peer);
-                        }
+						CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
 						break;
 					}
 				case PackageFlag.MakeLightningRequest:
@@ -746,11 +763,28 @@ namespace Game.NetWork
 						var pos = p.Reader.GetVector3();
 						subsystemSky.NetMakeLightingStrike(pos);
 						var reply = CommonLib.Net.MakePackage(PackageFlag.MakeLightning, w => w.PutVector3(pos));
-						foreach (var peer in CommonLib.Net.Peers)
+						CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
+						break;
+                    }
+				case PackageFlag.AddFurnitureRequest:
+                    {
+						var vdict = CommonLib.ReadVDict(p.Reader.GetString());
+						var furniture = new FurnitureDesign(0, subsystemTerrain, vdict);
+						furniture = FindSubsystem<SubsystemFurnitureBlockBehavior>().TryAddDesign(furniture);
+						if (furniture == null)
 						{
-							if (peer.state != Client.State.Playing || peer.ID == p.FromClientID) continue;
-							CommonLib.Net.SendPackage(reply, peer);
+							CommonLib.Net.SendPackage(PackageFlag.AddFurniture, w => w.Put(-1), p.FromClient);
 						}
+						break;
+                    }
+				case PackageFlag.NewFurnitureSetRequest:
+				case PackageFlag.DeleteFurnitureSetRequest:
+				case PackageFlag.RenameFurnitureSetRequest:
+				case PackageFlag.MoveFurnitureSetRequest:
+				case PackageFlag.ImportFurnitureSetRequest:
+				case PackageFlag.AddToFurnitureSetRequest:
+                    {
+						FurnitureInventoryPanel.RecieveFurniturePacket(p, FindSubsystem<SubsystemFurnitureBlockBehavior>(), FindPlayerPanel<FurnitureInventoryPanel>());
 						break;
                     }
 			}
@@ -817,7 +851,7 @@ namespace Game.NetWork
 						}
 						else
                         {
-							Log.Information("skipping chunk at: " + chunk.Coords);
+							Log.Information("skipping chunk at: " + pos);
                         }
 						break;
 					}
@@ -1051,7 +1085,32 @@ namespace Game.NetWork
 						var playSound = p.Reader.GetBool();
 						PlayerAction(cid, pl => pl.ComponentLevel.AddExperience(count, playSound));
 						break;
-                    }
+					}
+				case PackageFlag.AddFurniture:
+					{
+						int index = p.Reader.GetInt();
+						if (index == -1)
+                        {
+							subsystemPlayers.MainPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(SubsystemFurnitureBlockBehavior.fName, 3), Color.White, blinking: true, playNotificationSound: false);
+						}
+                        else
+                        {
+							var vdict = CommonLib.ReadVDict(p.Reader.GetString());
+							var furniture = new FurnitureDesign(0, subsystemTerrain, vdict);
+							FindSubsystem<SubsystemFurnitureBlockBehavior>().AddDesign(index, furniture);
+							FindPlayerPanel<FurnitureInventoryPanel>()?.Invalidate();
+						}
+						break;
+					}
+				case PackageFlag.NewFurnitureSet:
+				case PackageFlag.DeleteFurnitureSet:
+				case PackageFlag.RenameFurnitureSet:
+				case PackageFlag.MoveFurnitureSet:
+				case PackageFlag.AddToFurnitureSet:
+					{
+						FurnitureInventoryPanel.RecieveFurniturePacket(p, FindSubsystem<SubsystemFurnitureBlockBehavior>(), FindPlayerPanel<FurnitureInventoryPanel>());
+						break;
+					}
 			}
         }
 
@@ -1124,7 +1183,7 @@ namespace Game.NetWork
 
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
+				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
 				var sUpdate = FindSubsystem<SubsystemUpdate>();
                 sUpdate.AddUpdateable(FindSubsystem<SubsystemPlayers>().SendPlayerInputUpdatable);
                 sUpdate.AddUpdateable(netPollEvent);

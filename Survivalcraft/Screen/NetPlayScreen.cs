@@ -127,6 +127,7 @@ namespace Game
 
 		public void UpdateList()
 		{
+			var selected = (Connect) m_worldsListWidget.SelectedItem;
 			m_worldsListWidget.ClearItems();
 			var list = new List<Connect>(localConnects);
 			list.AddRange(ModsManager.modSettings.connects);
@@ -138,6 +139,7 @@ namespace Game
 			{
 				m_worldsListWidget.AddItem(connect);
 			}
+			m_worldsListWidget.SelectedItem = selected;
 		}
 
 		private static void DiscoverLocalServers(Action<Connect> found, Action end)
@@ -149,12 +151,14 @@ namespace Game
 			try
 			{
 				net.UnconnectedMessagesEnabled = true;
+				net.IPv6Enabled = IPv6Mode.Disabled;
 				net.Start();
 				Window.Frame += update;
 
 				var s = Stopwatch.StartNew();
 				listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
 				{
+					if (ep.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return;
 					var p = new Package(null, r);
 					Connect c = new Connect();
 					c.ip = ep.Address.ToString() + ":" + ep.Port;
@@ -169,7 +173,7 @@ namespace Game
 
 				while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
 				{
-					net.SendBroadcast(new Package(null, PackageFlag.DiscoveryRequest).Writer, SettingsManager.DiscoveryBroadcastPort);
+					net.SendBroadcast(new Package(null, PackageFlag.DiscoveryRequest).Writer, SettingsManager.DefaultBroadcastPort);
 					Thread.Sleep(500);
 				}
 			}
@@ -311,7 +315,8 @@ namespace Game
 			Children.Find<LabelWidget>("TopBar.Label").Text = "服务器列表(" + ModsManager.modSettings.connects.Count+")" + (lookingForServer ? "[寻找本地游戏中...]" : "");
 			if (Children.Find<ButtonWidget>("Play").IsClicked)
 			{
-				DialogsManager.ShowDialog(null,new AddServerDialog((name,ip)=> {
+				DialogsManager.ShowDialog(null,new AddServerDialog((name,ip)=>
+				{
                     var connect = new Connect
                     {
                         name = name,

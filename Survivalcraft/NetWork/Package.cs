@@ -37,6 +37,12 @@ namespace Game.NetWork
             Writer = new NetDataWriter();
             Writer.Put((byte)flag);
         }
+
+        public Package GetReadOnly()
+        {
+            return new Package(FromClient, new NetDataReader(Writer));
+        }
+
         /*public RenderTarget2D ReadRenderTarget2D()
         {
             using (MemoryStream stream = new MemoryStream(ReadBytes())) {

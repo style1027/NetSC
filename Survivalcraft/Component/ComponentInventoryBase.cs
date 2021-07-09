@@ -280,7 +280,7 @@ namespace Game
 				{
 					var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlotRequest,
 						w => inv.WriteSlotState(w, index));
-					CommonLib.Net.SendPackage(package);
+					CommonLib.Net.Send(package);
 				}
 				inv.Generation--;
 			}
@@ -288,7 +288,7 @@ namespace Game
             {
 				var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot,
 					w => inv.WriteSlotState(w, index));
-				CommonLib.Net.SendPackage(package);
+				CommonLib.Net.Send(package);
 			}
 		}
 
@@ -310,15 +310,11 @@ namespace Game
 					var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot, w => inv.WriteSlotState(w, slotIndex));
 					if (flag)
                     {
-						foreach (var c in CommonLib.Net.Peers)
-                        {
-							if (c.ID == p.FromClientID || c.state == Client.State.Playing) continue;
-							CommonLib.Net.SendPackage(reply, c);
-                        }
+						CommonLib.Net.SendToAllExcept(reply, p.FromClient);
                     }
 					else
                     {
-						CommonLib.Net.SendPackage(reply, p.FromClient);
+						CommonLib.Net.Send(reply, p.FromClient);
                     }
                 }
             }

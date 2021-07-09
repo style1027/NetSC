@@ -207,6 +207,21 @@ namespace Game
 
 		public HashSet<Point2> m_requestedChunks = new HashSet<Point2>();
 
+		private LinkedList<ChunkToLoad> m_chunksToLoad = new LinkedList<ChunkToLoad>();
+
+		private class ChunkToLoad
+        {
+			public Point2 pos;
+			public Action<TerrainChunk> callback;
+			public bool isInRange;
+
+            public ChunkToLoad(Point2 pos, Action<TerrainChunk> callback)
+            {
+                this.pos = pos;
+                this.callback = callback;
+            }
+        }
+
 		public TerrainUpdater(SubsystemTerrain subsystemTerrain)
 		{
 			m_subsystemTerrain = subsystemTerrain;
@@ -239,6 +254,11 @@ namespace Game
 		{
 			m_synchronousUpdateFrame = Time.FrameIndex;
 		}
+
+		public void QueueChunkToLoad(Point2 point, TerrainChunkState desireState, Action<TerrainChunk> callback)
+        {
+			m_chunksToLoad.AddLast(new ChunkToLoad(point, callback));
+        }
 
 		public void SetUpdateLocation(int locationIndex, Vector2 center, float visibilityDistance, float contentDistance)
 		{
@@ -359,10 +379,16 @@ namespace Game
 								m_updateParameters.Locations.Remove(pendingLocation.Key);
 							}
 						}
-						if (AllocateAndFreeChunks(m_updateParameters.Locations.Values.ToArray()))
+						var locations = m_updateParameters.Locations.Values.ToArray();
+						if (AllocateAndFreeChunks(locations))
 						{
 							m_updateParameters.Chunks = m_terrain.AllocatedChunks;
 						}
+						for (var node = m_chunksToLoad.First; node != null; node = node.Next)
+                        {
+							var tup = node.Value;
+							tup.isInRange = IsChunkInRange(new Vector2(tup.pos.X * 16f + 8f, tup.pos.Y * 16f + 8f), locations);
+                        }
 						m_pendingLocations.Clear();
 					}
 					finally
@@ -390,6 +416,31 @@ namespace Game
 					terrainChunk.AreBehaviorsNotified = true;
 					NotifyBlockBehaviors(terrainChunk);
 				}
+			}
+
+			int updateCount = MathUtils.Min(SettingsManager.ConcurrentChunkLoadingCount, m_chunksToLoad.Count);
+			int num = 0;
+			var first = m_chunksToLoad.First;
+			while (num < updateCount)
+			{
+				if (first == null) break;
+				var tup = first.Value;
+				var chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(tup.pos.X, tup.pos.Y);
+				if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
+				{
+					tup.callback?.Invoke(chunk);
+					RemoveUpdateLocation(-1 - num);
+					m_chunksToLoad.Remove(first);
+				}
+				else
+				{
+					if (!tup.isInRange)
+					{
+						SetUpdateLocation(-1 - num, new Vector2(tup.pos.X * 16f + 8f, tup.pos.Y * 16f + 6f), -1f, 16f);
+					}
+					num++;
+				}
+				first = first.Next;
 			}
 		}
 
@@ -653,7 +704,6 @@ namespace Game
 				if (CommonLib.WorkType == WorkType.Client && terrainChunk.ThreadState == TerrainChunkState.InvalidContents1 &&
                         m_requestedChunks.Contains(terrainChunk.Coords))
                 {
-                    //Log.Information("waiting on " + terrainChunk.Coords);
                     continue;
                 }
 				if (terrainChunk.ThreadState >= TerrainChunkState.Valid)
@@ -673,7 +723,7 @@ namespace Game
 						}
 						else if (terrainChunk.ThreadState < TerrainChunkState.InvalidVertices1 && num2 <= MathUtils.Sqr(array[j].ContentDistance))
 						{
-							desiredState = TerrainChunkState.InvalidVertices1;
+							desiredState = array[j].VisibilityDistance < 0 ? TerrainChunkState.InvalidLight : TerrainChunkState.InvalidVertices1;
 							num = num2;
 							result = terrainChunk;
 						}
@@ -719,7 +769,7 @@ namespace Game
 			if (!m_requestedChunks.Contains(coords))
             {
 				m_requestedChunks.Add(coords);
-				CommonLib.Net.SendPackage(
+				CommonLib.Net.Send(
 					CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(coords)));
 			}
 		}

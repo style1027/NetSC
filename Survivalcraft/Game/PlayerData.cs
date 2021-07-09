@@ -360,13 +360,13 @@ namespace Game
 				HideSpawnDialog();
 			}, delegate
 			{
-				if (CommonLib.WorkType == WorkType.Server && !IsMainPlayer && ComponentPlayer != null)
-				{
+                if (CommonLib.WorkType == WorkType.Server && !IsMainPlayer && ComponentPlayer != null)
+                {
                     // 服务器加载区块
-                    m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, m_subsystemSky.VisibilityRange, 64f);
+                    m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, 0f, 64f);
                     //m_subsystemTerrain.TerrainUpdater.PrepareForDrawing(GameWidget.ActiveCamera);
                 }
-				if (ComponentPlayer == null)
+                if (ComponentPlayer == null)
 				{
 					m_stateMachine.TransitionTo("PrepareSpawn");
 				}

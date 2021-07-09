@@ -376,6 +376,7 @@ namespace Game
 
 		public int Paint(SubsystemTerrain terrain, int value, int? color)
 		{
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return value;
 			int data = Terrain.ExtractData(value);
 			int designIndex = GetDesignIndex(data);
 			FurnitureDesign design = terrain.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);

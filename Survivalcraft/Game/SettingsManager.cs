@@ -11,6 +11,10 @@ namespace Game
 {
 	public static class SettingsManager
 	{
+		public const int DefaultServerPort = 28887;
+
+		public const int DefaultBroadcastPort = 28888;
+
 		public const string m_settingsFileName = "app:/Settings.xml";
 
 		public static float m_soundsVolume;
@@ -432,11 +436,11 @@ namespace Game
 			set;
         }
 
-		public static int DiscoveryBroadcastPort
-        {
+		public static int ConcurrentChunkLoadingCount
+		{
 			get;
 			set;
-        }
+		}
 
 		public static event Action<string> SettingChanged;
 
@@ -488,12 +492,12 @@ namespace Game
 			GuiSize = GuiSize.Smallest;
 			HorizontalCreativeFlight = true;
 			TerrainMipmapsEnabled = true;
-#if NOGUI
+#if !NOGUI
 			ServerPort = 0;
 #else
-			ServerPort = 28887;
+			ServerPort = DefaultServerPort;
 #endif
-			DiscoveryBroadcastPort = 28888;
+			ConcurrentChunkLoadingCount = 16;
 			LoadSettings();
 			VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");
 			_ = 0;

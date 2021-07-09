@@ -234,7 +234,7 @@ namespace Game
 								cb.Entity.FindComponent<ComponentPlayer>()?.Guid != peer.GUID &&
 								cb != cp.ComponentBody.ParentBody)
 							{
-								CommonLib.Net.SendPackage(pack, peer);
+								CommonLib.Net.Send(pack, peer);
 							}
 						}
 					}

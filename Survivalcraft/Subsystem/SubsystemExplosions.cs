@@ -209,7 +209,7 @@ namespace Game
 					w.Put((byte)b.Y);
 					w.Put(intensity);
 				}
-				CommonLib.Net.SendPackage(pack);
+				CommonLib.Net.Send(pack);
 			}
 			m_explosionCells.Clear();
         }
@@ -230,7 +230,6 @@ namespace Game
 
 		public bool TryExplodeBlock(int x, int y, int z, int value)
 		{
-			if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(x, y, z))) return false;
 			if (CommonLib.WorkType != WorkType.Client)
 			{
 				return TryNetExplodeBlock(x, y, z, value);

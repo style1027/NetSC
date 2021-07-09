@@ -44,6 +44,13 @@ namespace Game.NetWork
         ChangeDispenserRequest,
         ChangeTimeOfDayRequest,
         MakeLightningRequest,
+        AddFurnitureRequest,
+        NewFurnitureSetRequest,
+        DeleteFurnitureSetRequest,
+        RenameFurnitureSetRequest,
+        MoveFurnitureSetRequest,
+        ImportFurnitureSetRequest,
+        AddToFurnitureSetRequest,
 
         // server
         DiscoveryReply,
@@ -93,5 +100,12 @@ namespace Game.NetWork
         ChangeTimeOfDay,
         MakeLightning,
         AddExperience,
+        AddFurniture,
+        RemoveFurniture,
+        NewFurnitureSet,
+        DeleteFurnitureSet,
+        RenameFurnitureSet,
+        MoveFurnitureSet,
+        AddToFurnitureSet,
     }
 }
