@@ -413,7 +413,7 @@ namespace Game
 					var pack = CommonLib.Net.MakePackage(PackageFlag.NewFurnitureSetRequest, w => w.Put(s));
 					if (CommonLib.WorkType == WorkType.Client)
                     {
-						CommonLib.Net.SendPackage(pack);
+						CommonLib.Net.Send(pack);
                     }
 					RecieveFurniturePacket(pack.GetReadOnly(), SubsystemFurnitureBlockBehavior, this);
 				}
@@ -435,7 +435,7 @@ namespace Game
 				});
 				if (CommonLib.WorkType == WorkType.Client)
 				{
-					CommonLib.Net.SendPackage(pack);
+					CommonLib.Net.Send(pack);
 				}
 				RecieveFurniturePacket(pack.GetReadOnly(), SubsystemFurnitureBlockBehavior, this);
 			}
@@ -458,7 +458,7 @@ namespace Game
 						});
 						if (CommonLib.WorkType == WorkType.Client)
 						{
-							CommonLib.Net.SendPackage(pack);
+							CommonLib.Net.Send(pack);
 						}
 						RecieveFurniturePacket(pack.GetReadOnly(), SubsystemFurnitureBlockBehavior, this);
 					}
@@ -478,7 +478,7 @@ namespace Game
 				});
 				if (CommonLib.WorkType == WorkType.Client)
 				{
-					CommonLib.Net.SendPackage(pack);
+					CommonLib.Net.Send(pack);
 				}
 				RecieveFurniturePacket(pack.GetReadOnly(), SubsystemFurnitureBlockBehavior, this);
 			}
@@ -512,7 +512,7 @@ namespace Game
 				FurnitureSet furnitureSet = SubsystemFurnitureBlockBehavior.NewFurnitureSet(FurniturePacksManager.GetDisplayName(text), text);
 				if (CommonLib.WorkType == WorkType.Server)
                 {
-					CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.NewFurnitureSet, w =>
+					CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.NewFurnitureSet, w =>
 					{
 						w.Put(furnitureSet.Name);
 						w.Put(furnitureSet.ImportedFrom);

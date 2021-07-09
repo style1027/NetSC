@@ -769,7 +769,7 @@ namespace Game
 			if (!m_requestedChunks.Contains(coords))
             {
 				m_requestedChunks.Add(coords);
-				CommonLib.Net.SendPackage(
+				CommonLib.Net.Send(
 					CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(coords)));
 			}
 		}

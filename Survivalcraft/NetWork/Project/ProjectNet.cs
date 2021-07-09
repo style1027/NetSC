@@ -147,7 +147,7 @@ namespace Game.NetWork
 							case Client.State.Connected:
                                 {
 									Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject, w => w.Put(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
-									CommonLib.Net.SendPackage(projP, c);
+									CommonLib.Net.Send(projP, c);
 									Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, w =>
 									{
 										if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
@@ -158,7 +158,7 @@ namespace Game.NetWork
 											}
 										}
 									});
-									CommonLib.Net.SendPackage(blockTexP, c);
+									CommonLib.Net.Send(blockTexP, c);
 
 									//sentChunks[c] = new HashSet<Point2>();
 									break;
@@ -322,7 +322,7 @@ namespace Game.NetWork
 			var pl = e.FindComponent<ComponentPlayer>();
 			if (pl == null)
             {
-				CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
 			}
 			else
             {
@@ -331,7 +331,7 @@ namespace Game.NetWork
 					if (!e.IsAddedToProject || !to.IsConnected) return true;
 					if (to.KnowsPlayer(pl.Guid))
                     {
-						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+						CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
 						return true;
 					}
 					return false;
@@ -341,7 +341,7 @@ namespace Game.NetWork
 
         public static void SendPlayerInput(ComponentPlayer cp)
         {
-			CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w => WritePlayerInput(w, cp)));
+			CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.PlayerInput, w => WritePlayerInput(w, cp)));
         }
 
 		public static void WritePlayerInput(NetDataWriter w, ComponentPlayer cp)
@@ -515,7 +515,7 @@ namespace Game.NetWork
 						var pd2 = subsystemPlayers.FindPlayerData(pdd => pdd.PlayerGUID == pd.PlayerGUID);
 						if (pd2 != null)
 						{
-							CommonLib.Net.SendPackageToAll(
+							CommonLib.Net.SendToAll(
 								CommonLib.Net.MakePackage(PackageFlag.AddPlayer, w =>
 								{
 									w.Put(pd2.PlayerIndex);
@@ -709,11 +709,7 @@ namespace Game.NetWork
 						{
 							EditSignDialog.WriteSignData(w, pos, data.Lines, data.Colors, data.Url);
 						});
-						foreach (var peer in CommonLib.Net.Peers)
-                        {
-							if (peer.ID == p.FromClientID) return;
-							CommonLib.Net.SendPackage(p, peer);
-                        }
+						CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
 						break;
 					}
 				case PackageFlag.MountRequest:
@@ -762,7 +758,7 @@ namespace Game.NetWork
 						foreach (var peer in CommonLib.Net.Peers)
                         {
 							if (peer.state != Client.State.Playing || peer.ID == p.FromClientID) continue;
-							CommonLib.Net.SendPackage(reply, peer);
+							CommonLib.Net.Send(reply, peer);
                         }
 						break;
 					}
@@ -774,7 +770,7 @@ namespace Game.NetWork
 						foreach (var peer in CommonLib.Net.Peers)
 						{
 							if (peer.state != Client.State.Playing || peer.ID == p.FromClientID) continue;
-							CommonLib.Net.SendPackage(reply, peer);
+							CommonLib.Net.Send(reply, peer);
 						}
 						break;
                     }
@@ -1195,7 +1191,7 @@ namespace Game.NetWork
 
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
+				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
 				var sUpdate = FindSubsystem<SubsystemUpdate>();
                 sUpdate.AddUpdateable(FindSubsystem<SubsystemPlayers>().SendPlayerInputUpdatable);
                 sUpdate.AddUpdateable(netPollEvent);

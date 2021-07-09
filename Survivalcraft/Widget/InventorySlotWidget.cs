@@ -548,7 +548,7 @@ namespace Game
                     w.Put(targetInventory.Id);
                     w.Put((ushort)targetSlotIndex);
                 });
-                CommonLib.Net.SendPackage(package);
+                CommonLib.Net.Send(package);
             }
 
             int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
@@ -580,7 +580,7 @@ namespace Game
                     w.Put(targetInventory.Id);
                     w.Put((ushort)targetSlotIndex);
                 });
-                CommonLib.Net.SendPackage(package);
+                CommonLib.Net.Send(package);
             }
 
             int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);

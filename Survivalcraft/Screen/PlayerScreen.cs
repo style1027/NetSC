@@ -267,7 +267,7 @@ namespace Game
                 {
 					if (CommonLib.WorkType == WorkType.Client)
                     {
-						CommonLib.Net.SendPackage(CommonLib.Net.MakePackage(PackageFlag.CreatePlayer, w => w.Put(CommonLib.SerializePlayerData(m_playerData))));
+						CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.CreatePlayer, w => w.Put(CommonLib.SerializePlayerData(m_playerData))));
 						DialogsManager.ShowDialog(this, m_fetchingPlayerDialog);
 					}
 					else

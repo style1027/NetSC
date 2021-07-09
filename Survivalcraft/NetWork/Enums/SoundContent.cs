@@ -70,13 +70,7 @@ namespace Game.NetWork
 				w.Put(miner.ComponentCreature.ComponentBody.CreatureID);
 			});
 			var guid = miner.ComponentPlayer?.Guid;
-			foreach (Client peer in CommonLib.Net.Peers)
-            {
-				if (peer.GUID != guid && peer.state == Client.State.Playing)
-                {
-					CommonLib.Net.SendPackage(package, peer);
-                }
-            }
+			CommonLib.Net.SendToAllExcept(package, CommonLib.Net.GetClientByGUID(guid));
         }
 
 		public static void SendDigBlockSound(ComponentMiner miner, int value, Point3 position)
@@ -89,11 +83,7 @@ namespace Game.NetWork
 				w.Put(value);
 				w.PutTerrainPoint3(position);
 			});
-			foreach (var peer in CommonLib.Net.Peers)
-            {
-				if (peer.ID == cid || peer.state != Client.State.Playing) continue;
-				CommonLib.Net.SendPackage(package, peer);
-            }
+			CommonLib.Net.SendToAllExcept(package, cid);
 		}
 
 		public static void PlaySoundContent(SoundContent content, NetDataReader r, Project project)

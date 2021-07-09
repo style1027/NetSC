@@ -189,7 +189,7 @@ namespace Game
 					w.Put(Terrain.GetCellValueFast(b.X, b.Y, b.Z));
                 }
 			});
-			CommonLib.Net.SendPackage(pack);
+			CommonLib.Net.Send(pack);
 			return pack.Writer.Length;
 		}
 

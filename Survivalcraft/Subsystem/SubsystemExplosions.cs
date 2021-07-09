@@ -209,7 +209,7 @@ namespace Game
 					w.Put((byte)b.Y);
 					w.Put(intensity);
 				}
-				CommonLib.Net.SendPackage(pack);
+				CommonLib.Net.Send(pack);
 			}
 			m_explosionCells.Clear();
         }
