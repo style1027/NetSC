@@ -609,6 +609,7 @@ namespace Game.NetWork
             }
         }
 
+#if NET_STAT
         public void CollectNetStat(uint cycles)
         {
             if (netStatCycles == 0)
@@ -617,6 +618,7 @@ namespace Game.NetWork
             }
             netStatCycles = cycles;
         }
+#endif
 
         public void Update()
         {

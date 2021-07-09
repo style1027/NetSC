@@ -755,11 +755,7 @@ namespace Game.NetWork
 						byte type = p.Reader.GetByte();
 						subsystemTimeOfDay.TimeOfDayOffset += subsystemTimeOfDay.GetTimeOfDayOffset(type);
 						var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeTimeOfDay, w => w.Put(type));
-						foreach (var peer in CommonLib.Net.Peers)
-                        {
-							if (peer.state != Client.State.Playing || peer.ID == p.FromClientID) continue;
-							CommonLib.Net.Send(reply, peer);
-                        }
+						CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
 						break;
 					}
 				case PackageFlag.MakeLightningRequest:
@@ -767,11 +763,7 @@ namespace Game.NetWork
 						var pos = p.Reader.GetVector3();
 						subsystemSky.NetMakeLightingStrike(pos);
 						var reply = CommonLib.Net.MakePackage(PackageFlag.MakeLightning, w => w.PutVector3(pos));
-						foreach (var peer in CommonLib.Net.Peers)
-						{
-							if (peer.state != Client.State.Playing || peer.ID == p.FromClientID) continue;
-							CommonLib.Net.Send(reply, peer);
-						}
+						CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
 						break;
                     }
 				case PackageFlag.AddFurnitureRequest:

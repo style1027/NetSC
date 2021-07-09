@@ -196,16 +196,17 @@ namespace Game.NetWork
                 Value = r.GetInt()
             };
         }
+
         public static void PutBlockPlaceMentData(this NetDataWriter w, BlockPlacementData blockPlacementData)
         {
             w.PutCellFace(blockPlacementData.CellFace);
             w.Put(blockPlacementData.Value);
         }
+
         public static BlockPlacementData GetBlockPlaceMentData(this NetDataReader r)
         {
             return new BlockPlacementData() { CellFace = r.GetCellFace(), Value = r.GetInt() };
         }
-
 
         public static void PutTerrainChunk(this NetDataWriter w, TerrainChunk chunk)
         {
