@@ -47,7 +47,7 @@ namespace Game.NetWork
 
         private readonly NetManager broadcastNetManager;
 
-        private Dictionary<byte, string> clientsToRemove = new Dictionary<byte, string>();
+        private Dictionary<Client, string> clientsToRemove = new Dictionary<Client, string>();
         private bool isStopping;
 
 #if NET_STAT
@@ -126,14 +126,14 @@ namespace Game.NetWork
 
         public void RemoveClient(Client c, string reason = null)
         {
-            if (clientsToRemove.ContainsKey(c.ID))
+            if (clientsToRemove.ContainsKey(c))
             {
                 if (string.IsNullOrEmpty(reason))
-                    clientsToRemove[c.ID] += '\n' + reason;
+                    clientsToRemove[c] += '\n' + reason;
             }
             else
             {
-                clientsToRemove[c.ID] = reason ?? string.Empty;
+                clientsToRemove[c] = reason ?? string.Empty;
             }
         }
 
@@ -374,7 +374,7 @@ namespace Game.NetWork
             if (request.Data.GetString() == "Magic")
             {
                 string userId = request.Data.GetString();
-                if (userId.Length == 8)
+                if (userId.Length == SettingsManager.UserIdLength)
                 {
                     pendingPeer = request.Accept();
                     CreateClient(pendingPeer, userId);
@@ -406,6 +406,7 @@ namespace Game.NetWork
 
             try
             {
+                isStopping = false;
 				Self = new Client(0, CommonLib.UserId)
 				{
 					knowsClients = true,
@@ -524,6 +525,7 @@ namespace Game.NetWork
         {
             try
             {
+                isStopping = false;
                 clients.Clear();
                 Log.Information($"connecting to server at {ep.Address}");
                 netManager.Start();
@@ -611,8 +613,7 @@ namespace Game.NetWork
         {
             foreach (var pair in clientsToRemove)
             {
-                var c = GetClientByID(pair.Key);
-                RemoveClientImmediate(c, pair.Value);
+                RemoveClientImmediate(pair.Key, pair.Value);
             }
             if (isStopping)
             {
@@ -643,10 +644,22 @@ namespace Game.NetWork
                     else
                     {
                         List<(long, PackageFlag)> list = new List<(long, PackageFlag)>();
+                        long send = 0, recieve = 0;
                         foreach (var pair in communicationByType)
                         {
                             list.Add((pair.Value, pair.Key));
+                            if (IsServer == CommonLib.IsServerPackage(pair.Key))
+                            {
+                                send += pair.Value;
+                            }
+                            else
+                            {
+                                recieve += pair.Value;
+                            }
                         }
+
+                        Log.Information($"[Net Status] Upload: {(send) / showNetStatPeriod} Bps \tDownload: {(recieve) / showNetStatPeriod} Bps");
+
                         var count = Math.Min(topPackageFlagToShow, list.Count);
                         if (count > 0)
                         {
@@ -654,7 +667,7 @@ namespace Game.NetWork
                             Log.Information($"top {count} packages:");
                             for (int i = 0; i < count; i++)
                             {
-                                Log.Information($"{list[i].Item2} with {list[i].Item1} bytes ({list[i].Item1 / showNetStatPeriod} bytes per scound)");
+                                Log.Information($"{list[i].Item2} with\t{list[i].Item1} bytes\t({list[i].Item1 / showNetStatPeriod} Bps)");
                             }
                         }
                         communicationByType.Clear();

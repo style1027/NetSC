@@ -11,6 +11,8 @@ namespace Game
 {
 	public static class SettingsManager
 	{
+		public const int UserIdLength = 32;
+
 		public const int DefaultServerPort = 28887;
 
 		public const int DefaultBroadcastPort = 28888;
@@ -504,7 +506,7 @@ namespace Game
 			ServerPort = DefaultServerPort;
 #endif
 			ConcurrentChunkLoadingCount = 16;
-			OfflineToken = new Guid().ToString("N");
+			OfflineToken = Guid.NewGuid().ToString("N");
 			LoadSettings();
 			VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");
 			_ = 0;
