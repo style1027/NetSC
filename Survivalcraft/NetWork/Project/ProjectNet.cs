@@ -669,19 +669,16 @@ namespace Game.NetWork
 						PlayerAction(p.Guid, pl =>
 						{
 							float amount = p.Reader.GetFloat();
-							pl.ComponentHealth.NetInjure(amount, null, "Crushed");
-							foreach (var peer in CommonLib.Net.Peers)
-                            {
-								if (peer.ID == p.FromClientID || peer.state != Client.State.Playing) continue;
-
-								CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
-								{
-									w.Put(pl.ComponentBody.CreatureID);
-									w.Put((byte)0);
-									w.Put(amount);
-									w.Put("Crushed");
-								});
-							}
+							var reason = LanguageControl.Get(ComponentHealth.fName, 2);
+							pl.ComponentHealth.NetInjure(amount, null, reason);
+							var reply = CommonLib.Net.MakePackage(PackageFlag.Injure, w =>
+							{
+								w.Put(pl.ComponentBody.CreatureID);
+								w.Put((byte)0);
+								w.Put(amount);
+								w.Put(reason);
+							});
+							CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
 						});
 						break;
                     }

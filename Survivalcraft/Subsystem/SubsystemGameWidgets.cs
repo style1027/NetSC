@@ -56,15 +56,12 @@ namespace Game
             }
 			else if (CommonLib.WorkType == WorkType.Server)
             {
-				foreach (var peer in CommonLib.Net.Peers)
-                {
-					if (peer.ID == cid || peer.state != Client.State.Playing) continue;
-					CommonLib.Net.SendPackage(PackageFlag.AddMessage, w =>
-					{
-						w.Put(cid ?? 255);
-						w.Put(msg);
-					}, peer);
-				}
+				var reply = CommonLib.Net.MakePackage(PackageFlag.AddMessage, w =>
+				{
+					w.Put(cid ?? 255);
+					w.Put(msg);
+				});
+				CommonLib.Net.SendToAllExcept(reply, cid);
 			}
 			if (cid.HasValue)
             {
