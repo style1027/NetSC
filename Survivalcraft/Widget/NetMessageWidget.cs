@@ -8,7 +8,7 @@ namespace Game
     {
         public const int MaxMassageCount = 200;
         public BevelledRectangleWidget rectangleWidget = new BevelledRectangleWidget() { CenterColor=new Color(0,0,0,75),BevelColor=Color.White,BevelSize=1f};
-        public ResizableListWidget msgList = new ResizableListWidget { Direction = LayoutDirection.Vertical };
+        public ListPanelWidget msglist = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
         public CanvasWidget canvas_msglist = new CanvasWidget { HorizontalAlignment = WidgetAlignment.Center };
         public PlayerData PlayerData { get; private set; }
         public SubsystemGameWidgets m_subsystemGameWidgets;
@@ -26,7 +26,8 @@ namespace Game
         //更多内容选项
         public CanvasWidget MoreCanvas = new CanvasWidget() {IsVisible=false };
 
-        public NetMessageWidget(PlayerData playerData) {
+        public NetMessageWidget(PlayerData playerData)
+        {
             PlayerData = playerData;
             Size = new Vector2(660,240);
             MoreCanvas.Size = new Vector2(660,240);
@@ -75,9 +76,9 @@ namespace Game
 
         private void AddNetMsg(string msg)
         {
-            if (msgList.Items.Count > MaxMassageCount) msgList.RemoveItemAt(0);
-            msgList.AddItem(msg);
-            msgList.ScrollToPosition(msgList.Items.Count - 1);
+            if (msglist.Items.Count > MaxMassageCount) msglist.RemoveItemAt(0);
+            msglist.AddItem(msg);
+            msglist.ScrollToPosition(msglist.Items.Count - 1);
             PlayerData.ComponentPlayer?.ComponentGui.DisplaySmallMessage(msg, Color.White, true, false);
         }
 
