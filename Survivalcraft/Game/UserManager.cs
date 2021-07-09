@@ -17,7 +17,6 @@ namespace Game
 			}
 			set
 			{
-				SettingsManager.UserId = ((value != null) ? value.UniqueId : string.Empty);
 			}
 		}
 

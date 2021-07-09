@@ -1,8 +1,6 @@
 using Engine;
 using GameEntitySystem;
 using System;
-using System.Runtime.CompilerServices;
-using System.Threading;
 using TemplatesDatabase;
 
 namespace Game
@@ -74,7 +72,7 @@ namespace Game
 		{
 			Position = valuesDictionary.GetValue<Vector3>("Position");
 			Rotation = valuesDictionary.GetValue<Quaternion>("Rotation");
-			CreatureID = (byte) (valuesDictionary.GetValue<int>("CreatetureID", 0) & byte.MaxValue);
+			CreatureID = (byte) (valuesDictionary.GetValue("CreatetureID", 0) & byte.MaxValue);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

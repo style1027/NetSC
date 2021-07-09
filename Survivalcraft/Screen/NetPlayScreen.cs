@@ -26,6 +26,9 @@ namespace Game
 			Checking,
 			Avaliable
         }
+		public class ServerList {
+			public List<Connect> list;
+		}
 
 		public class Connect
 		{
@@ -34,6 +37,7 @@ namespace Game
 			public string version;
 			public byte playerCount;
 			public ConnectState state;
+			public long ValidTime;
 			public long usedTime;
 			public GameMode gameMode;
 
@@ -101,7 +105,9 @@ namespace Game
 			m_worldsListWidget.ScrollSpeed = 0f;
 			m_worldsListWidget.ItemClicked += delegate (object item)
 			{
-				if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
+				if (SettingsManager.UserId == string.Empty) {
+					DialogsManager.ShowDialog(this,new AlertDialog("提示","请先登陆社区!","是", null, DialogsManager.HideAllDialogs));
+				}else if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 				{
 					var alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", DialogsManager.HideAllDialogs, () => {
 						if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
@@ -242,10 +248,22 @@ namespace Game
 			}
 			localConnects.Clear();
 			lookingForServer = true;
+			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "serverlist", null, null, new CancellableProgress(), (data) => {
+				Stream stream = ModsManager.BytesToStream(data);
+				StreamReader streamReader = new StreamReader(stream);
+				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
+				foreach (Connect c in connects.list)
+				{
+					c.state = ConnectState.Checking;
+					localConnects.Add(c);
+					runningTasks.Add(Task.Run(() => CheckConnect(c)));
+				}
+				UpdateList();
+			}, (exp) => { });
 			Task.Run(() => DiscoverLocalServers(c =>
 			{
 				if (localConnects.All(c2 => c2.name != c.name))
-                {
+				{
 					localConnects.Add(c);
 					UpdateList();
 				}

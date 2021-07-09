@@ -1,6 +1,7 @@
 ﻿// Game.ModsManager
 using Engine;
 using Game;
+using SimpleJson;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -131,8 +132,75 @@ public static class ModsManager
 			mmodSettings.languageType = LanguageControl.LanguageType.zh_CN;
 		}
 		modSettings = mmodSettings;
-
 	}
+	public static object JsonObjectToT(Type t, JsonObject obj)
+	{
+		Type outtype = t;
+		object res = Activator.CreateInstance(t);
+		foreach (var c in obj)
+		{
+			FieldInfo field = outtype.GetField(c.Key, BindingFlags.Public | BindingFlags.Instance);
+			if (field == null) continue;
+			if (c.Value is JsonArray)
+			{
+				JsonArray jsonArray = c.Value as JsonArray;
+				Type[] types = field.FieldType.GetGenericArguments();
+				var list1 = Activator.CreateInstance(typeof(List<>).MakeGenericType(types));
+				foreach (var item in jsonArray)
+				{
+					Type type = list1.GetType();
+					MethodInfo methodInfo = type.GetMethod("Add");
+					if (types.Length == 1)
+					{
+						string tn = types[0].Name.ToLower();
+						switch (tn)
+						{
+							case "int32":
+								int.TryParse(item.ToString(), out int r);
+								methodInfo.Invoke(list1, new object[] { r });
+								break;
+							case "int64":
+								long.TryParse(item.ToString(), out long r1);
+								methodInfo.Invoke(list1, new object[] { r1 });
+								break;
+							case "single":
+								float.TryParse(item.ToString(), out float r2);
+								methodInfo.Invoke(list1, new object[] { r2 });
+								break;
+							case "double":
+								double.TryParse(item.ToString(), out double r3);
+								methodInfo.Invoke(list1, new object[] { r3 });
+								break;
+							case "bool":
+								bool.TryParse(item.ToString(), out bool r4);
+								methodInfo.Invoke(list1, new object[] { r4 });
+								break;
+							default:
+								if (item is JsonObject) methodInfo.Invoke(list1, new object[] { JsonObjectToT(types[0],(JsonObject)item) });
+								break;
+						}
+					}
+				}
+				if (list1 != null)
+				{
+					field.SetValue(res, list1);
+				}
+			}
+			else
+			{
+				field.SetValue(res, c.Value);
+			}
+		}
+		return res;
+	}
+
+
+	public static T DeserializeJson<T>(string text) where T : class
+	{
+		JsonObject obj = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(text, typeof(JsonObject));
+		return JsonObjectToT(typeof(T), obj) as T;
+	}
+
 	public static void Modify(XElement dst, XElement src, string attr1 = null, string attr2 = null, XName type = null)
 	{
 		List<XElement> list = new List<XElement>();

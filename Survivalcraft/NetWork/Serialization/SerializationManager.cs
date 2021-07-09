@@ -274,6 +274,21 @@ namespace Game.NetWork
         {
             w.PutBytesWithLength(ModsManager.StreamToBytes(s));
         }
+        public static void PutValuesDictionary(this NetDataWriter w, TemplatesDatabase.ValuesDictionary values)
+        {
+            w.PutBytesWithLength(values.DatabaseObject.Guid.ToByteArray());
+            w.Put(values.DatabaseObject.Name);
+            w.Put(CommonLib.SerializeVDict(values));
+        }
+        public static TemplatesDatabase.ValuesDictionary GetValuesDictionary(this NetDataReader r)
+        {
+            TemplatesDatabase.DatabaseObjectType type = DatabaseManager.GameDatabase.Database.FindDatabaseObjectType(r.GetString(), true);
+            byte[] guid = r.GetBytesWithLength();
+            TemplatesDatabase.DatabaseObject databaseObject = DatabaseManager.GameDatabase.Database.FindDatabaseObject(new Guid(guid),type,true);
+            TemplatesDatabase.ValuesDictionary values = CommonLib.ReadVDict(r.GetString());
+            values.DatabaseObject = databaseObject;
+            return values;
+        }
 
         public static void PutColor(this NetDataWriter w, Color color)
         {

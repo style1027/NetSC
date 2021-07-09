@@ -532,18 +532,12 @@ namespace Game.NetWork
             try
             {
                 clients.Clear();
-
                 Log.Information($"connecting to server at {ep.Address}");
                 netManager.Start();
                 var connData = new NetDataWriter();
                 connData.Put("Magic");
-                if (SettingsManager.UserId.Length != 8)
-                {
-                    SettingsManager.UserId = SettingsManager.UserId.Substring(0, 8);
-                }
                 connData.Put(SettingsManager.UserId);
                 netManager.Connect(ep, connData);
-
                 CurrentStage = Stage.WaitForClientList;
                 listener.NetworkReceiveEvent += WaitForClientList;
                 var time = Stopwatch.StartNew();
