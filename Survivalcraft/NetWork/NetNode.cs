@@ -227,7 +227,7 @@ namespace Game.NetWork
                 peer.Tag = Server;
                 foreach (var c in clients.Values)
                 {
-                    if (c.GUID == SettingsManager.UserId)
+                    if (c.GUID == CommonLib.UserId)
                         Self = c;
                 }
                 if (Self == null) throw new Exception("cannot find self in client infos");
@@ -237,13 +237,6 @@ namespace Game.NetWork
             {
                 Log.Error(e);
                 Stop();
-                if (CommonLib.ReadyToPlay)
-                {
-                    AsyncDispatcher.Dispatch(() => {
-                        ScreensManager.SwitchScreen("MainMenu");
-                        DialogsManager.ShowDialog(null, new AlertDialog("连接断开", "与服务器的连接已断开", "确定", null, () => DialogsManager.HideAllDialogs()));
-                    });
-                }
             }
         }
 
@@ -413,7 +406,7 @@ namespace Game.NetWork
 
             try
             {
-				Self = new Client(0, SettingsManager.UserId)
+				Self = new Client(0, CommonLib.UserId)
 				{
 					knowsClients = true,
 					state = Client.State.Connected
@@ -536,7 +529,7 @@ namespace Game.NetWork
                 netManager.Start();
                 var connData = new NetDataWriter();
                 connData.Put("Magic");
-                connData.Put(SettingsManager.UserId);
+                connData.Put(CommonLib.UserId);
                 netManager.Connect(ep, connData);
                 CurrentStage = Stage.WaitForClientList;
                 listener.NetworkReceiveEvent += WaitForClientList;

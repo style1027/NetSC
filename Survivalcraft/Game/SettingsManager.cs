@@ -323,11 +323,11 @@ namespace Game
 			set;
 		}
 
-		public static string UserId
-		{
+		public static string OfflineToken
+        {
 			get;
 			set;
-		}
+        }
 
 		public static string LastLaunchedVersion
 		{
@@ -469,7 +469,6 @@ namespace Game
 			BlocksTextureFileName = string.Empty;
 			LookControlMode = LookControlMode.EntireScreen;
 			FlipVerticalAxis = false;
-			UserId = Guid.NewGuid().ToString();
 			MoveSensitivity = 0.5f;
 			LookSensitivity = 0.5f;
 			GamepadDeadZone = 0.16f;
@@ -504,6 +503,7 @@ namespace Game
 			ServerPort = DefaultServerPort;
 #endif
 			ConcurrentChunkLoadingCount = 16;
+			OfflineToken = new Guid().ToString("N");
 			LoadSettings();
 			VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");
 			_ = 0;
