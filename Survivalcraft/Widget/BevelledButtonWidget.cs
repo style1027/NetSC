@@ -13,6 +13,7 @@ namespace Game
 		public LabelWidget m_labelWidget;
 
 		public ClickableWidget m_clickableWidget;
+
 		public float FontScale {
 			get { return m_labelWidget.FontScale; }
 			set { m_labelWidget.FontScale = value; }

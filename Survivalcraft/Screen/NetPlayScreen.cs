@@ -105,9 +105,7 @@ namespace Game
 			m_worldsListWidget.ScrollSpeed = 0f;
 			m_worldsListWidget.ItemClicked += delegate (object item)
 			{
-				if (SettingsManager.UserId == string.Empty) {
-					DialogsManager.ShowDialog(this,new AlertDialog("提示","请先登陆社区!","是", null, DialogsManager.HideAllDialogs));
-				}else if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
+				if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 				{
 					var alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", DialogsManager.HideAllDialogs, () => {
 						if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))

@@ -293,7 +293,12 @@ namespace Game
 			get;
 			set;
 		}
-		public static string ScpboxAccessToken { get; set; }
+		public static string ScpboxAccessToken
+		{
+			get; 
+			set;
+		}
+
 		public static bool MotdUseBackupUrl
 		{
 			get;
@@ -320,8 +325,8 @@ namespace Game
 
 		public static string UserId
 		{
-			get { return ScpboxAccessToken; }
-			set { }
+			get;
+			set;
 		}
 
 		public static string LastLaunchedVersion
@@ -464,6 +469,7 @@ namespace Game
 			BlocksTextureFileName = string.Empty;
 			LookControlMode = LookControlMode.EntireScreen;
 			FlipVerticalAxis = false;
+			UserId = Guid.NewGuid().ToString();
 			MoveSensitivity = 0.5f;
 			LookSensitivity = 0.5f;
 			GamepadDeadZone = 0.16f;
