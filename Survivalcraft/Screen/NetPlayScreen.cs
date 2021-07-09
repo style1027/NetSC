@@ -170,7 +170,7 @@ namespace Game
 			try
 			{
 				net.UnconnectedMessagesEnabled = true;
-				net.IPv6Enabled = IPv6Mode.Disabled;
+				//net.IPv6Enabled = IPv6Mode.Disabled;
 				net.Start();
 				Window.Frame += update;
 

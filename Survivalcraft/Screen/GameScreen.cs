@@ -52,17 +52,16 @@ namespace Game
 		{
 			if (GameManager.Project != null)
 			{
-				if (CommonLib.WorkType == WorkType.Server)
-				{
-					Window.Frame += CommonLib.Net.Update;
-				}
-				else if (CommonLib.WorkType == WorkType.Client)
-				{
-					Window.Frame += CommonLib.Net.Update;
-				}
-				
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Mute();
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
+			}
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				Window.Frame += CommonLib.Net.Update;
+			}
+			else if (CommonLib.WorkType == WorkType.Client)
+			{
+				Window.Frame += CommonLib.Net.Update;
 			}
 			ShowHideCursors(show: true);
 			MusicManager.CurrentMix = MusicManager.Mix.Menu;

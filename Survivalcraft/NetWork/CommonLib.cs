@@ -61,6 +61,11 @@ namespace Game.NetWork
             }
         }
 
+        public static bool IsServerPackage(PackageFlag flag)
+        {
+            return flag >= PackageFlag.DiscoveryReply;
+        }
+
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
         {
             switch (flag)
