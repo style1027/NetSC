@@ -10,19 +10,11 @@ namespace Game
 {
 	public class SubsystemTerrain : Subsystem, IDrawable, IUpdateable
 	{
-
-		public class UserOwnChunk
-		{
-			public string owner;
-			public Point2 chunk;
-			public UserOwnChunk(string a,Point2 b) { owner = a;chunk = b; }
-		}
-
+#if NOGUI
+		public static bool TerrainRenderingEnabled = false;
+#else
 		public static bool TerrainRenderingEnabled = true;
-
-		public static Dictionary<string, List<Point2>> UserChunks = new Dictionary<string, List<Point2>>();
-
-		public static int MaxCanOwnChunkNum = 9;
+#endif
 
 		public Dictionary<Point3, bool> m_modifiedCells = new Dictionary<Point3, bool>();
 
@@ -402,23 +394,6 @@ namespace Game
 			return null;
 		}
 
-		public static List<Point2> GetAllUserOwnChunks(string Guid) {
-			if (UserChunks.TryGetValue(Guid,out List<Point2> chunks)) {
-				return chunks;
-			}
-			return new List<Point2>();
-		}
-		public static bool IsChunkHasOwner(Point2 coords,out string owner) {
-			foreach (KeyValuePair<string, List<Point2>> item in UserChunks) {
-				List<Point2> chunks = item.Value;
-				if (chunks.Contains(coords)) {
-					owner = item.Key;
-					return true;
-				}
-			}
-			owner = "";
-			return false;
-		}
 		public List<TerrainChunk> GetVisibleChunks(Vector3 viewPosition, Vector3 viewDirection)
 		{
 			Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
@@ -444,27 +419,6 @@ namespace Game
 				}
 			}
 			return list;
-		}
-		
-		public List<UserOwnChunk> GetVisibleUserOwnChunks(PlayerData playerData)
-		{
-			List<UserOwnChunk> userOwnChunks = new List<UserOwnChunk>();
-			List<TerrainChunk> terrainChunks = GetVisibleChunks(playerData.GameWidget.ActiveCamera.ViewPosition, playerData.GameWidget.ActiveCamera.ViewPosition);
-			foreach (KeyValuePair<string,List<Point2>> items in UserChunks) {
-				List<Point2> points = items.Value;
-				for (int j=0;j<terrainChunks.Count;j++) {
-					if (points.Contains(terrainChunks[j].Coords)) { userOwnChunks.Add(new UserOwnChunk( items.Key,terrainChunks[j].Origin)); break; }
-				}
-			}
-			return userOwnChunks;
-		}
-		
-		public static bool IsChunkAllowToModify(Vector3 vector, string fromPlayer = "")
-		{
-			Point2 point = Terrain.ToChunk(new Vector2(vector.X, vector.Z));
-			bool flag = IsChunkHasOwner(point, out string owner);
-			if (flag && owner != fromPlayer) return false;
-			return true;
 		}
 
 		public void ChangeCellNet(int x, int y, int z, int value, bool updateModificationCounter = true)
@@ -573,20 +527,6 @@ namespace Game
 					TerrainRenderer.DrawTransparent(camera);
 				}
 			}
-			if (CommonLib.WorkType != WorkType.Local)
-			{
-				PlayerData playerData = ProjectNet.subsystemPlayers.PlayersData.Where(t => t.IsMainPlayer == true).FirstOrDefault();
-				Color color = Color.Red;
-				FlatBatch3D flatBatch3D = primitivesRenderer.FlatBatch();
-				List<UserOwnChunk> chunks = GetVisibleUserOwnChunks(playerData);
-				for (int i = 0; i < chunks.Count; i++)
-				{
-					Point2 chunk = chunks[i].chunk;
-					if (playerData.PlayerGUID==chunks[i].owner) color = Color.Green;
-					flatBatch3D.QueueBoundingBox(new BoundingBox(new Vector3(chunk.X, 0, chunk.Y), new Vector3((chunk.X + 16), 256, (chunk.Y + 16))), color);
-				}
-				primitivesRenderer.Flush(camera.ViewProjectionMatrix);
-			}
 		}
 
 		public void Update(float dt)
@@ -641,18 +581,6 @@ namespace Game
 					TerrainContentsGenerator = new TerrainContentsGenerator22(this);
 				}
 			}
-
-			//加载用户拥有的区块
-			UserChunks.Clear();
-			foreach (ValuesDictionary valuePairs in valuesDictionary.GetValue<ValuesDictionary>("UserChunks").Values)
-			{
-				List<Point2> points = new List<Point2>();
-				UserChunks.Add(valuePairs.GetValue<string>("PlayerGuid"), points);
-				foreach (Point2 point2 in valuePairs.GetValue<ValuesDictionary>("Chunks").Values)
-				{
-					points.Add(point2);
-				}
-			}
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary)
@@ -670,21 +598,6 @@ namespace Game
 			{
 				TerrainUpdater.UpdateEvent.Set();
 			}
-
-			ValuesDictionary values1 = new ValuesDictionary();
-			int i = 0;
-			foreach (KeyValuePair<string, List<Point2>> pairs in UserChunks) {
-				ValuesDictionary pairs1 = new ValuesDictionary();
-				ValuesDictionary pairs2 = new ValuesDictionary();
-				values1.SetValue(i++.ToString(),pairs1);
-				pairs1.SetValue("PlayerGuid",pairs.Key);
-				for (int j=0;j<pairs.Value.Count;j++) {
-					pairs2.SetValue(j.ToString(),pairs.Value[j]);
-				}
-				pairs1.SetValue("Chunks",pairs2);
-			}
-			valuesDictionary.SetValue("UserChunks",values1);
-
 		}
 
 		public override void Dispose()

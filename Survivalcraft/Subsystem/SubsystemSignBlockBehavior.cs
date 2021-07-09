@@ -91,66 +91,18 @@ namespace Game
 			50
 		};
 
-		public override int[] HandledBlocks => new int[5]
+		public override int[] HandledBlocks => new int[]
 		{
-			23,
 			97,
 			98,
 			210,
 			211
 		};
 
-
-
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public int[] DrawOrders => m_drawOrders;
-        public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
-        {
 
-
-			if (componentMiner.ActiveBlockValue==23)
-			{
-				string guid = componentMiner.ComponentPlayer.PlayerData.PlayerGUID;
-				TerrainChunk terrainChunk = ProjectNet.subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(ray.Position.X), Terrain.ToCell(ray.Position.Z));
-
-				bool IsChunkHasOwner = SubsystemTerrain.IsChunkHasOwner(terrainChunk.Coords, out string owner);
-
-				if (!IsChunkHasOwner || owner == guid)
-				{
-					List<Point2> chunks = SubsystemTerrain.GetAllUserOwnChunks(guid);
-					bool ChunkExists = chunks.Contains(terrainChunk.Coords);
-					if (!ChunkExists)
-					{
-						if (chunks.Count < SubsystemTerrain.MaxCanOwnChunkNum)
-						{
-
-							if (!SubsystemTerrain.UserChunks.ContainsKey(guid))
-							{
-								SubsystemTerrain.UserChunks.Add(guid, chunks);
-							}
-							chunks.Add(terrainChunk.Coords);
-							// TODO: own chunk
-							//CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid, terrainChunk.Coords, false), CommonLib.PackageFlag.SetOwnChunk);
-							componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("成功圈地，剩余可圈数:" + (SubsystemTerrain.MaxCanOwnChunkNum - chunks.Count), Color.Blue, false, true);
-						}else {
-							componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("圈地数量已达到上限" + (SubsystemTerrain.MaxCanOwnChunkNum - chunks.Count), Color.Yellow, false, true);
-						}
-					}
-					else if (ChunkExists)
-					{
-						// TODO: own chunk
-						//CommonLib.SendOpratePackage(CommonLib.SerializeOwnChunk(guid, terrainChunk.Coords, true), CommonLib.PackageFlag.SetOwnChunk);
-						chunks.Remove(terrainChunk.Coords);
-						componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("取消圈地，剩余可圈数:" + (SubsystemTerrain.MaxCanOwnChunkNum - chunks.Count), Color.Red, false, true);
-					}
-				}
-				else {
-					componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("此地已被其他人捷足先登", Color.Yellow, false, true);
-				}
-			}
-			return base.OnUse(ray, componentMiner);
-        }
         public SignData GetSignData(Point3 point)
 		{
 			if (m_textsByPoint.TryGetValue(point, out TextData value))

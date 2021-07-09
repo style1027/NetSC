@@ -230,7 +230,6 @@ namespace Game
 
 		public bool TryExplodeBlock(int x, int y, int z, int value)
 		{
-			if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(x, y, z))) return false;
 			if (CommonLib.WorkType != WorkType.Client)
 			{
 				return TryNetExplodeBlock(x, y, z, value);

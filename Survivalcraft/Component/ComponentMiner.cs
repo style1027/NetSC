@@ -208,8 +208,6 @@ namespace Game
 				}
 				if (m_digProgress >= 1f)
 				{
-					if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(raycastResult.CellFace.Point), ComponentPlayer.PlayerData.PlayerGUID)) return false;
-
 					DigCellFace = null;
 					if (flag)
 					{
@@ -265,7 +263,6 @@ namespace Game
 		public bool Place(TerrainRaycastResult raycastResult, int value)
 		{
 			int num = Terrain.ExtractContents(value);
-			if (!SubsystemTerrain.IsChunkAllowToModify(new Vector3(raycastResult.CellFace.Point), ComponentPlayer.PlayerData.PlayerGUID)) return false;
 			if (BlocksManager.Blocks[num].IsPlaceable)
 			{
 				Block block = BlocksManager.Blocks[num];
