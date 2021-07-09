@@ -107,18 +107,39 @@ namespace Game
 			{
 				if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 				{
-					var alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", DialogsManager.HideAllDialogs, () => {
-						if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
-                        {
-							DialogsManager.HideAllDialogs();
-							ScreensManager.SwitchScreen("GameLoading", null, null, ep);
-						}
-						else
+					CommonLib.IsOfflineMode = false;
+					if (CommonLib.UserId == string.Empty)
+					{
+						DialogsManager.ShowDialog(this, new AlertDialog("提示", "未登录社区，是否使用离线模式", "是", "否", DialogsManager.HideAllDialogs, () =>
 						{
-							DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, DialogsManager.HideAllDialogs));
-						}
-					});
-					DialogsManager.ShowDialog(null, alertDialog);
+							CommonLib.IsOfflineMode = true;
+							if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
+							{
+								DialogsManager.HideAllDialogs();
+								ScreensManager.SwitchScreen("GameLoading", null, null, ep);
+							}
+							else
+							{
+								DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, DialogsManager.HideAllDialogs));
+							}
+						}));
+					}
+					else
+                    {
+						var alertDialog = new AlertDialog("提示", "是否连接服务器（社区账号已登录）", "是", "否", DialogsManager.HideAllDialogs, () =>
+						{
+							if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
+							{
+								DialogsManager.HideAllDialogs();
+								ScreensManager.SwitchScreen("GameLoading", null, null, ep);
+							}
+							else
+							{
+								DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败（无法解析ip地址）", "确定", null, DialogsManager.HideAllDialogs));
+							}
+						});
+						DialogsManager.ShowDialog(this, alertDialog);
+					}
 				}
 			};
 		}
@@ -149,7 +170,7 @@ namespace Game
 			try
 			{
 				net.UnconnectedMessagesEnabled = true;
-				net.IPv6Enabled = IPv6Mode.Disabled;
+				//net.IPv6Enabled = IPv6Mode.Disabled;
 				net.Start();
 				Window.Frame += update;
 

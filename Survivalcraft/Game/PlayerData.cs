@@ -26,7 +26,7 @@ namespace Game
 
 		public bool IsDead;
 
-		public string PlayerGUID = SettingsManager.UserId;
+		public string PlayerGUID = CommonLib.UserId;
 
 		public byte? ClientId => CommonLib.Net.GetClientByGUID(PlayerGUID)?.ID;
 
@@ -54,7 +54,7 @@ namespace Game
 
 		public float m_progress;
 
-		public bool IsMainPlayer => PlayerGUID == SettingsManager.UserId;
+		public bool IsMainPlayer => PlayerGUID == CommonLib.UserId;
 
 		public int PlayerIndex
 		{
@@ -499,7 +499,7 @@ namespace Game
 			LastSpawnTime = valuesDictionary.GetValue("LastSpawnTime", 0.0);
 			SpawnsCount = valuesDictionary.GetValue("SpawnsCount", 0);
 			Name = valuesDictionary.GetValue("Name", "Walter");
-			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", SettingsManager.UserId);
+			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", CommonLib.UserId);
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);

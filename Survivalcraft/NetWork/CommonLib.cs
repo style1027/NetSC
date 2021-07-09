@@ -21,9 +21,14 @@ namespace Game.NetWork
         public const int DISCONNECT_TIMEOUT = 3000;
 
         public static NetNode Net = new NetNode();
+
         public static bool ReadyToPlay = false;
 
         public static Texture2D BlockTexture;
+
+        public static bool IsOfflineMode = false;
+
+        public static string UserId => IsOfflineMode ? SettingsManager.OfflineToken : SettingsManager.ScpboxAccessToken;
 
         public static WorkType WorkType { get; internal set; }
 
@@ -54,6 +59,11 @@ namespace Game.NetWork
                 }
                 return null;
             }
+        }
+
+        public static bool IsServerPackage(PackageFlag flag)
+        {
+            return flag >= PackageFlag.DiscoveryReply;
         }
 
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)

@@ -107,7 +107,8 @@ namespace Game
                     m_hasFocus = value;
                     if (value)
                     {
-                        if (Text == string.Empty) {
+                        if (Text == string.Empty)
+                        {
                             //清空之前的输入
                             KeyboardInput.GetInput();
                         }
@@ -202,14 +203,14 @@ namespace Game
                     CaretPosition--;
                     Text=Text.Remove(CaretPosition, 1);
                 }
-                else {
+                else
+                {
                     string inputString = KeyboardInput.GetInput();
                     if (!string.IsNullOrEmpty(inputString))
                     {
                         //fixed me 读取了后怎么清空
                         EnterText(inputString);
                     }
-
                 }
             }
 #endif
@@ -286,13 +287,23 @@ namespace Game
             {
                 //处理电脑键盘输入时会处理成游戏输入
                 HasFocus = (HitTestGlobal(Input.Click.Value.Start) == this && HitTestGlobal(Input.Click.Value.End) == this);
-                if (HasFocus && GameManager.Project != null)
+                if (GameManager.Project != null)
                 {
-                    foreach (ComponentPlayer componentPlayer in GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers)
+                    if (NetWork.CommonLib.WorkType == NetWork.WorkType.Local)
                     {
-                        componentPlayer.ComponentInput.AllowHandleInput = !HasFocus;
+                        foreach (ComponentPlayer componentPlayer in GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers)
+                        {
+                            componentPlayer.ComponentInput.AllowHandleInput = !HasFocus;
+                        }
                     }
-
+                    else
+                    {
+                        var p = GameManager.Project.FindSubsystem<SubsystemPlayers>().MainPlayer;
+                        if (p != null)
+                        {
+                            p.ComponentInput.AllowHandleInput = !HasFocus;
+                        }
+                    }
                 }
             }
         }
