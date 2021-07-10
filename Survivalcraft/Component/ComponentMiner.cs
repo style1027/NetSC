@@ -127,6 +127,8 @@ namespace Game
 
 		public DigEvent Event { get; set; }
 
+		private Point3? DugCell;
+
 		public void ResetEvent()
         {
 			Event = DigEvent.None;
@@ -195,9 +197,10 @@ namespace Game
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
 			if (flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f))
 			{
-				if (CommonLib.WorkType == WorkType.Client && m_digProgress >= (num3 - 0.1f) / num3)
+				if (CommonLib.WorkType == WorkType.Client && m_digProgress >= (num3 - 0.1f) / num3 && DugCell != DigCellFace.Value.Point)
                 {
 					Event = DigEvent.EndDig;
+					DugCell = DigCellFace.Value.Point;
 				}
 				if (m_digProgress >= 1f)
 				{
