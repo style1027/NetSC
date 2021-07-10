@@ -248,7 +248,7 @@ namespace Game
 						projectile.Light = m_subsystemTerrain.Terrain.GetCellLightFast(x, num2, z);
 					}
 					m_drawBlockEnvironmentData.Light = projectile.Light;
-					m_drawBlockEnvironmentData.BillboardDirection = (block.AlignToVelocity ? null : new Vector3?(camera.ViewDirection));
+					m_drawBlockEnvironmentData.BillboardDirection = block.AlignToVelocity ? null : new Vector3?(camera.ViewDirection);
 					m_drawBlockEnvironmentData.InWorldMatrix.Translation = position;
 					Matrix matrix;
 					if (block.AlignToVelocity)

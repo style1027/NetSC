@@ -99,7 +99,7 @@ namespace Game
 					m_rotation = 0f;
 				}
 			}
-			m_modelWidget.ModelMatrix = ((m_rotation != 0f) ? Matrix.CreateRotationY(m_rotation) : Matrix.Identity);
+			m_modelWidget.ModelMatrix = (m_rotation != 0f) ? Matrix.CreateRotationY(m_rotation) : Matrix.Identity;
 		}
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
@@ -107,8 +107,8 @@ namespace Game
 			m_modelWidget.Model = OuterClothing ? CharacterSkinsManager.GetOuterClothingModel(PlayerClass) : CharacterSkinsManager.GetPlayerModel(PlayerClass);
             if (CameraShot == Shot.Body)
 			{
-				m_modelWidget.ViewPosition = ((PlayerClass == PlayerClass.Male) ? new Vector3(0f, 1.46f, -3.2f) : new Vector3(0f, 1.39f, -3.04f));
-				m_modelWidget.ViewTarget = ((PlayerClass == PlayerClass.Male) ? new Vector3(0f, 0.9f, 0f) : new Vector3(0f, 0.86f, 0f));
+				m_modelWidget.ViewPosition = (PlayerClass == PlayerClass.Male) ? new Vector3(0f, 1.46f, -3.2f) : new Vector3(0f, 1.39f, -3.04f);
+				m_modelWidget.ViewTarget = (PlayerClass == PlayerClass.Male) ? new Vector3(0f, 0.9f, 0f) : new Vector3(0f, 0.86f, 0f);
 				m_modelWidget.ViewFov = 0.57f;
 			}
 			else
@@ -117,8 +117,8 @@ namespace Game
 				{
 					throw new InvalidOperationException("Unknown shot.");
 				}
-				m_modelWidget.ViewPosition = ((PlayerClass == PlayerClass.Male) ? new Vector3(0f, 1.5f, -1.05f) : new Vector3(0f, 1.43f, -1f));
-				m_modelWidget.ViewTarget = ((PlayerClass == PlayerClass.Male) ? new Vector3(0f, 1.5f, 0f) : new Vector3(0f, 1.43f, 0f));
+				m_modelWidget.ViewPosition = (PlayerClass == PlayerClass.Male) ? new Vector3(0f, 1.5f, -1.05f) : new Vector3(0f, 1.43f, -1f);
+				m_modelWidget.ViewTarget = (PlayerClass == PlayerClass.Male) ? new Vector3(0f, 1.5f, 0f) : new Vector3(0f, 1.43f, 0f);
 				m_modelWidget.ViewFov = 0.57f;
 			}
 			m_modelWidget.TextureOverride = OuterClothing

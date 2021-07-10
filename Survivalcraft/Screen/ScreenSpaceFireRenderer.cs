@@ -88,8 +88,8 @@ namespace Game
 					particle.Speed = (0f - m_random.Float(0.75f, 1.25f)) * ParticleSpeed;
 					particle.AnimationTime = m_random.Float(0f, ParticleAnimationOffset);
 					particle.TimeToLive = MathUtils.Lerp(MinTimeToLive, MaxTimeToLive, m_random.Float(0f, 1f));
-					particle.FlipX = (m_random.Int(0, 1) == 0);
-					particle.FlipY = (m_random.Int(0, 1) == 0);
+					particle.FlipX = m_random.Int(0, 1) == 0;
+					particle.FlipY = m_random.Int(0, 1) == 0;
 					m_toGenerate -= 1f;
 				}
 			}

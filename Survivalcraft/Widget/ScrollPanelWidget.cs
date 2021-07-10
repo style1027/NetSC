@@ -38,7 +38,7 @@ namespace Game
 			{
 				if (child.IsVisible)
 				{
-					num = ((Direction != 0) ? MathUtils.Max(num, child.ParentDesiredSize.Y + 2f * child.Margin.Y) : MathUtils.Max(num, child.ParentDesiredSize.X + 2f * child.Margin.X));
+					num = (Direction != 0) ? MathUtils.Max(num, child.ParentDesiredSize.Y + 2f * child.Margin.Y) : MathUtils.Max(num, child.ParentDesiredSize.X + 2f * child.Margin.X);
 				}
 			}
 			return num;
@@ -196,7 +196,7 @@ namespace Game
 			bool found = false;
 			HitTestGlobal(position, delegate(Widget widget)
 			{
-				found = (widget.IsChildWidgetOf(this) || widget == this);
+				found = widget.IsChildWidgetOf(this) || widget == this;
 				return true;
 			});
 			return found;

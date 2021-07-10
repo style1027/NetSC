@@ -254,7 +254,7 @@ namespace Game
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
-            IsDrawRequired = (!string.IsNullOrEmpty(Text) && Color.A != 0);
+            IsDrawRequired = !string.IsNullOrEmpty(Text) && Color.A != 0;
 			if (TextOrientation == TextOrientation.Horizontal)
 			{
 				UpdateLines(parentAvailableSize.X, parentAvailableSize.Y);

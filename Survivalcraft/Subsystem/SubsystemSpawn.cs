@@ -276,7 +276,7 @@ namespace Game
 					{
 						TemplateName = item.Entity.ValuesDictionary.DatabaseObject.Name,
 						Position = item.ComponentFrame.Position,
-						ConstantSpawn = (item.ComponentCreature?.ConstantSpawn ?? false)
+						ConstantSpawn = item.ComponentCreature?.ConstantSpawn ?? false
 					});
 					item.Despawn();
 				}

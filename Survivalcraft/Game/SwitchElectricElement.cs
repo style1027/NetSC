@@ -9,7 +9,7 @@ namespace Game
 		public SwitchElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace, int value)
 			: base(subsystemElectricity, cellFace)
 		{
-			m_voltage = (SwitchBlock.GetLeverState(value) ? 1 : 0);
+			m_voltage = SwitchBlock.GetLeverState(value) ? 1 : 0;
 		}
 
 		public override float GetOutputVoltage(int face)

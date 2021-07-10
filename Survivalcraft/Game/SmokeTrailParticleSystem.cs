@@ -42,7 +42,7 @@ namespace Game
             Texture = ContentManager.Get<Texture2D>("Textures/FireParticle");
             TextureSlotsCount = 3;
 			m_textureSlotMultiplier = m_random.Float(1.1f, 1.9f);
-			m_textureSlotOffset = ((m_random.Float(0f, 1f) < 0.33f) ? 3 : 0);
+			m_textureSlotOffset = (m_random.Float(0f, 1f) < 0.33f) ? 3 : 0;
 			m_color = color;
 		}
 

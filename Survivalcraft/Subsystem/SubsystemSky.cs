@@ -769,24 +769,24 @@ namespace Game
                     TextureCoordinate = new Vector2(0f, 0f),
                     Color = color
                 };
-                _ = (array[i * 4 + 1] = new StarVertex
+                _ = array[i * 4 + 1] = new StarVertex
 				{
 					Position = position2,
 					TextureCoordinate = new Vector2(1f, 0f),
 					Color = color
-				});
-                _ = (array[i * 4 + 2] = new StarVertex
+				};
+                _ = array[i * 4 + 2] = new StarVertex
 				{
 					Position = position3,
 					TextureCoordinate = new Vector2(1f, 1f),
 					Color = color
-				});
-                _ = (array[i * 4 + 3] = new StarVertex
+				};
+                _ = array[i * 4 + 3] = new StarVertex
 				{
 					Position = position4,
 					TextureCoordinate = new Vector2(0f, 1f),
 					Color = color
-				});
+				};
 			}
 			m_starsVertexBuffer.SetData(array, 0, array.Length);
 			ushort[] array2 = new ushort[900];

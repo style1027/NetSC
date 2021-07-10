@@ -83,7 +83,7 @@ namespace Game
 				NewScreen = screen,
 				OldScreen = CurrentScreen,
 				Parameters = parameters,
-				Speed = ((CurrentScreen == null) ? float.MaxValue : 4f)
+				Speed = (CurrentScreen == null) ? float.MaxValue : 4f
 			};
 			if (CurrentScreen != null)
 			{

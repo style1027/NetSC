@@ -76,7 +76,7 @@ namespace Game
 				if (!m_ignoreSelectionChanged && ComponentFurnitureInventory.FurnitureSet != m_furnitureSetList.SelectedItem as FurnitureSet)
 				{
 					ComponentFurnitureInventory.PageIndex = 0;
-					ComponentFurnitureInventory.FurnitureSet = (m_furnitureSetList.SelectedItem as FurnitureSet);
+					ComponentFurnitureInventory.FurnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
 					if (ComponentFurnitureInventory.FurnitureSet == null)
 					{
 						m_furnitureSetList.SelectedIndex = 0;
@@ -98,10 +98,10 @@ namespace Game
 			{
 				AssignInventorySlots();
 			}
-			m_creativeInventoryWidget.PageUpButton.IsEnabled = (ComponentFurnitureInventory.PageIndex > 0);
-			m_creativeInventoryWidget.PageDownButton.IsEnabled = (ComponentFurnitureInventory.PageIndex < m_pagesCount - 1);
-			m_creativeInventoryWidget.PageLabel.Text = ((m_pagesCount > 0) ? $"{ComponentFurnitureInventory.PageIndex + 1}/{m_pagesCount}" : string.Empty);
-			m_moreButton.IsEnabled = (ComponentFurnitureInventory.FurnitureSet != null);
+			m_creativeInventoryWidget.PageUpButton.IsEnabled = ComponentFurnitureInventory.PageIndex > 0;
+			m_creativeInventoryWidget.PageDownButton.IsEnabled = ComponentFurnitureInventory.PageIndex < m_pagesCount - 1;
+			m_creativeInventoryWidget.PageLabel.Text = (m_pagesCount > 0) ? $"{ComponentFurnitureInventory.PageIndex + 1}/{m_pagesCount}" : string.Empty;
+			m_moreButton.IsEnabled = ComponentFurnitureInventory.FurnitureSet != null;
 			if (Input.Scroll.HasValue)
 			{
 				Widget widget = HitTestGlobal(Input.Scroll.Value.XY);
@@ -115,7 +115,7 @@ namespace Game
 			{
 				int num = ++ComponentFurnitureInventory.PageIndex;
 			}
-			ComponentFurnitureInventory.PageIndex = ((m_pagesCount > 0) ? MathUtils.Clamp(ComponentFurnitureInventory.PageIndex, 0, m_pagesCount - 1) : 0);
+			ComponentFurnitureInventory.PageIndex = (m_pagesCount > 0) ? MathUtils.Clamp(ComponentFurnitureInventory.PageIndex, 0, m_pagesCount - 1) : 0;
 			if (m_addButton.IsClicked)
 			{
 				List<Tuple<string, Action>> list = new List<Tuple<string, Action>>();
@@ -296,7 +296,7 @@ namespace Game
 							if (fip != null)
 							{
 								if (fip.ComponentFurnitureInventory.FurnitureSet?.Name == name)
-									fip.ComponentFurnitureInventory.FurnitureSet = ((num > 0) ? fb.FurnitureSets[num - 1] : null);
+									fip.ComponentFurnitureInventory.FurnitureSet = (num > 0) ? fb.FurnitureSets[num - 1] : null;
 								fip.Invalidate();
 							}
 						}

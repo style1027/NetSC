@@ -46,7 +46,7 @@ namespace Game
 			bool flag = false;
 			if (m_visible || m_age < 2f)
 			{
-				m_toGenerate += (IsStopped ? 0f : (5f * dt));
+				m_toGenerate += IsStopped ? 0f : (5f * dt);
 				for (int i = 0; i < Particles.Length; i++)
 				{
 					Particle particle = Particles[i];
@@ -74,8 +74,8 @@ namespace Game
 						particle.Speed = m_random.Float(0.45f, 0.55f) * m_size / 0.15f;
 						particle.Time = 0f;
 						particle.TimeToLive = m_random.Float(0.5f, 2f);
-						particle.FlipX = (m_random.Int(0, 1) == 0);
-						particle.FlipY = (m_random.Int(0, 1) == 0);
+						particle.FlipX = m_random.Int(0, 1) == 0;
+						particle.FlipY = m_random.Int(0, 1) == 0;
 						m_toGenerate -= 1f;
 					}
 				}

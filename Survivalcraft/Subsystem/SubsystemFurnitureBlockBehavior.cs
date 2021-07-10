@@ -351,7 +351,7 @@ namespace Game
 			while (FurnitureSets.FirstOrDefault((FurnitureSet fs) => fs.Name == name) != null)
 			{
 				num++;
-				name = ((num > 0) ? (name + num.ToString(CultureInfo.InvariantCulture)) : name);
+				name = (num > 0) ? (name + num.ToString(CultureInfo.InvariantCulture)) : name;
 			}
 			FurnitureSet furnitureSet = new FurnitureSet
 			{
@@ -595,7 +595,7 @@ namespace Game
 			{
 				if (m_furnitureDesigns[i] != null)
 				{
-					m_furnitureDesigns[i].m_gcUsed = (m_furnitureDesigns[i].m_terrainUseCount > 0);
+					m_furnitureDesigns[i].m_gcUsed = m_furnitureDesigns[i].m_terrainUseCount > 0;
 				}
 			}
 			foreach (ScannedItemData item in allExistingItems)

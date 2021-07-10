@@ -486,7 +486,7 @@ namespace Game
 				List<FurnitureDesign> list3 = list.Select((FurnitureDesign d) => d.Clone()).ToList();
 				for (int k = 0; k < list3.Count; k++)
 				{
-					list3[k].InteractionMode = ((num3 == 0) ? FurnitureInteractionMode.Multistate : FurnitureInteractionMode.ConnectedMultistate);
+					list3[k].InteractionMode = (num3 == 0) ? FurnitureInteractionMode.Multistate : FurnitureInteractionMode.ConnectedMultistate;
 					list3[k].LinkedDesign = list3[(k + 1) % list3.Count];
 				}
 				FurnitureDesign furnitureDesign4 = terrain.SubsystemFurnitureBlockBehavior.TryAddDesignChain(list3[0], garbageCollectIfNeeded: true);
@@ -584,9 +584,9 @@ namespace Game
 
 		public static int SetDesignIndex(int data, int designIndex, int shadowStrengthFactor, bool isLightEmitter)
 		{
-			data = ((data & -4093) | ((designIndex & 0x3FF) << 2));
-			data = ((data & -12289) | ((shadowStrengthFactor & 3) << 12));
-			data = ((data & -16385) | ((isLightEmitter ? 1 : 0) << 14));
+			data = (data & -4093) | ((designIndex & 0x3FF) << 2);
+			data = (data & -12289) | ((shadowStrengthFactor & 3) << 12);
+			data = (data & -16385) | ((isLightEmitter ? 1 : 0) << 14);
 			return data;
 		}
 

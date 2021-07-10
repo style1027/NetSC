@@ -229,7 +229,7 @@ namespace Game
 					m_speedOrderBlocked = false;
 				}
 				componentSteedBehavior.TurnOrder = playerInput.Move.X;
-				componentSteedBehavior.JumpOrder = (playerInput.Jump ? 1 : 0);
+				componentSteedBehavior.JumpOrder = playerInput.Jump ? 1 : 0;
                 ComponentLocomotion.LookOrder = new Vector2(playerInput.Look.X, 0f);
 			}
 			else if (componentBoat != null)
@@ -237,12 +237,12 @@ namespace Game
 				componentBoat.TurnOrder = playerInput.Move.X;
 				componentBoat.MoveOrder = playerInput.Move.Z;
                 ComponentLocomotion.LookOrder = new Vector2(playerInput.Look.X, 0f);
-                ComponentCreatureModel.RowLeftOrder = (playerInput.Move.X < -0.2f || playerInput.Move.Z > 0.2f);
-                ComponentCreatureModel.RowRightOrder = (playerInput.Move.X > 0.2f || playerInput.Move.Z > 0.2f);
+                ComponentCreatureModel.RowLeftOrder = playerInput.Move.X < -0.2f || playerInput.Move.Z > 0.2f;
+                ComponentCreatureModel.RowRightOrder = playerInput.Move.X > 0.2f || playerInput.Move.Z > 0.2f;
 			}
 			else
 			{
-                ComponentLocomotion.WalkOrder = (ComponentBody.IsSneaking ? (0.66f * new Vector2(playerInput.SneakMove.X, playerInput.SneakMove.Z)) : new Vector2(playerInput.Move.X, playerInput.Move.Z));
+                ComponentLocomotion.WalkOrder = ComponentBody.IsSneaking ? (0.66f * new Vector2(playerInput.SneakMove.X, playerInput.SneakMove.Z)) : new Vector2(playerInput.Move.X, playerInput.Move.Z);
                 ComponentLocomotion.FlyOrder = new Vector3(0f, playerInput.Move.Y, 0f);
                 ComponentLocomotion.TurnOrder = playerInput.Look * new Vector2(1f, 0f);
                 ComponentLocomotion.JumpOrder = MathUtils.Max(playerInput.Jump ? 1 : 0, ComponentLocomotion.JumpOrder);

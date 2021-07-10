@@ -282,7 +282,7 @@ namespace Game
 				if (m_componentMiner != null)
 				{
 					float num10 = MathUtils.Sin(MathUtils.Sqrt(m_componentMiner.PokingPhase) * (float)Math.PI);
-					num9 = ((m_componentMiner.ActiveBlockValue == 0) ? (1f * num10) : (0.3f + 1f * num10));
+					num9 = (m_componentMiner.ActiveBlockValue == 0) ? (1f * num10) : (0.3f + 1f * num10);
 				}
 				float num11 = (m_punchPhase != 0f) ? ((0f - MathUtils.DegToRad(90f)) * MathUtils.Sin((float)Math.PI * 2f * MathUtils.Sigmoid(m_punchPhase, 4f))) : 0f;
 				float num12 = ((m_punchCounter & 1) == 0) ? num11 : 0f;

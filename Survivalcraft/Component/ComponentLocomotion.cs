@@ -617,7 +617,7 @@ namespace Game
 						int value2 = m_componentPlayer.ComponentClothing.GetClothes(ClothingSlot.Feet).LastOrDefault();
 						if (Terrain.ExtractContents(value2) == 203)
 						{
-							flag = (ClothingBlock.GetClothingData(Terrain.ExtractData(value2)).MovementSpeedFactor > 1f);
+							flag = ClothingBlock.GetClothingData(Terrain.ExtractData(value2)).MovementSpeedFactor > 1f;
 						}
 						if (!flag && vector2.LengthSquared() / velocity.LengthSquared() > 0.99f && WalkOrder.Value.LengthSquared() > 0.99f)
 						{
@@ -647,7 +647,7 @@ namespace Game
 					m_swimBurstRemaining -= dt;
 				}
 				velocity += MathUtils.Saturate(num5 * AccelerationFactor * dt) * (v6 - velocity);
-				m_componentCreature.ComponentBody.IsGravityEnabled = (MathUtils.Abs(value4.Y) <= 0.07f);
+				m_componentCreature.ComponentBody.IsGravityEnabled = MathUtils.Abs(value4.Y) <= 0.07f;
 				m_componentCreature.ComponentBody.IsWaterDragEnabled = false;
 				m_componentCreature.ComponentBody.IsGroundDragEnabled = false;
 				m_swimming = true;

@@ -97,7 +97,7 @@ namespace Game
 					{
 						particle.Velocity.Y += -9.81f * dt;
 					}
-					particle.Velocity *= ((particle.HighDampingFactor > 0f) ? (num2 * particle.HighDampingFactor) : num);
+					particle.Velocity *= (particle.HighDampingFactor > 0f) ? (num2 * particle.HighDampingFactor) : num;
 					particle.Color = m_color * MathUtils.Saturate(1.5f * particle.TimeToLive * particle.Alpha);
 				}
 				else

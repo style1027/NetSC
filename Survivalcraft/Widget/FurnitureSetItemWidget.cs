@@ -20,7 +20,7 @@ namespace Game
 			LoadContents(this, node);
 			LabelWidget labelWidget = Children.Find<LabelWidget>("FurnitureSetItem.Name");
 			LabelWidget labelWidget2 = Children.Find<LabelWidget>("FurnitureSetItem.DesignsCount");
-			labelWidget.Text = ((furnitureSet == null) ? "Uncategorized" : furnitureSet.Name);
+			labelWidget.Text = (furnitureSet == null) ? "Uncategorized" : furnitureSet.Name;
 			labelWidget2.Text = $"{CountFurnitureDesigns()} design(s)";
 		}
 
@@ -44,7 +44,7 @@ namespace Game
 
 		public void DragOver(Widget dragWidget, object data)
 		{
-			m_highlighted = (GetFurnitureDesign(data) != null);
+			m_highlighted = GetFurnitureDesign(data) != null;
 		}
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)

@@ -286,7 +286,7 @@ namespace Game
 				num34 += meterTemperature * meterInsulation;
 				num35 += meterInsulation;
 			}
-			temperature = ((num35 > 0f) ? (num34 / num35) : meterTemperature);
+			temperature = (num35 > 0f) ? (num34 / num35) : meterTemperature;
 			temperatureFlux = num35 - meterInsulation;
 		}
 

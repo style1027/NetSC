@@ -133,23 +133,23 @@ namespace Game
 			{
 				if (heatLevel < craftingRecipe.RequiredHeatLevel)
 				{
-					craftingRecipe = ((!(heatLevel > 0f)) ? new CraftingRecipe
+					craftingRecipe = (!(heatLevel > 0f)) ? new CraftingRecipe
 					{
 						Message = LanguageControl.Get(fName,0)
 					} : new CraftingRecipe
 					{
 						Message = LanguageControl.Get(fName,1)
-					});
+					};
 				}
 				else if (playerLevel < craftingRecipe.RequiredPlayerLevel)
 				{
-					craftingRecipe = ((!(craftingRecipe.RequiredHeatLevel > 0f)) ? new CraftingRecipe
+					craftingRecipe = (!(craftingRecipe.RequiredHeatLevel > 0f)) ? new CraftingRecipe
 					{
 						Message = String.Format(LanguageControl.Get(fName,2), craftingRecipe.RequiredPlayerLevel)
 					} : new CraftingRecipe
 					{
 						Message = String.Format(LanguageControl.Get(fName,3), craftingRecipe.RequiredPlayerLevel)
-					});
+					};
 				}
 			}
 			return craftingRecipe;
@@ -170,7 +170,7 @@ namespace Game
 		{
 			string[] array = ingredient.Split(new char[] { ':' }, StringSplitOptions.None);
 			craftingId = array[0];
-			data = ((array.Length >= 2) ? new int?(int.Parse(array[1], CultureInfo.InvariantCulture)) : null);
+			data = (array.Length >= 2) ? new int?(int.Parse(array[1], CultureInfo.InvariantCulture)) : null;
 		}
 
 		public static bool MatchRecipe(string[] requiredIngredients, string[] actualIngredients)

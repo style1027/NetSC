@@ -238,12 +238,12 @@ namespace Game
 				else
 				{
 					m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(5f, 45f);
-					m_lightningIntensity = ((m_random.Float(0f, 1f) < 0.5f) ? m_random.Float(0.33f, 1f) : 0f);
+					m_lightningIntensity = (m_random.Float(0f, 1f) < 0.5f) ? m_random.Float(0.33f, 1f) : 0f;
 				}
 				m_precipitationEndTime = m_precipitationStartTime + 60f * m_random.Float(3f, 6f);
 			}
 			float num = (float)MathUtils.Max(0.0, MathUtils.Min(m_subsystemGameInfo.TotalElapsedGameTime - m_precipitationStartTime, m_precipitationEndTime - m_subsystemGameInfo.TotalElapsedGameTime));
-			GlobalPrecipitationIntensity = (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled ? MathUtils.Saturate(num * 0.04f) : 0f);
+			GlobalPrecipitationIntensity = m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled ? MathUtils.Saturate(num * 0.04f) : 0f;
 			if (GlobalPrecipitationIntensity == 1f && SubsystemTime.PeriodicGameTimeEvent(1.0, 0.0))
 			{
 				TerrainChunk[] allocatedChunks = SubsystemTerrain.Terrain.AllocatedChunks;

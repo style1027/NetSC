@@ -790,7 +790,7 @@ namespace Game
 						SetupVertex(vector7.X, vector7.Y, vector7.Z, color9, vector14.X, vector14.Y, ref array[count + 4]);
 						SetupVertex(vector8.X, vector8.Y, vector8.Z, color10, vector15.X, vector15.Y, ref array[count + 5]);
 						int count2 = subset.Indices.Count;
-						subset.Indices.Count += ((connectorDirection == ElectricConnectorDirection.In) ? 15 : 12);
+						subset.Indices.Count += (connectorDirection == ElectricConnectorDirection.In) ? 15 : 12;
 						ushort[] array2 = subset.Indices.Array;
 						array2[count2] = (ushort)count;
 						array2[count2 + 1] = (ushort)(count + 5);
@@ -1019,9 +1019,9 @@ namespace Game
 		{
 			int hashCode = Vector3.Round(2f * position).GetHashCode();
 			Vector3 result = default;
-			result.X = ((normal.X == 0f) ? ((float)(double)(MathUtils.Hash((uint)hashCode) % 255u) / 255f - 0.5f) : 0f);
-			result.Y = ((normal.Y == 0f) ? ((float)(double)(MathUtils.Hash((uint)(hashCode + 1)) % 255u) / 255f - 0.5f) : 0f);
-			result.Z = ((normal.Z == 0f) ? ((float)(double)(MathUtils.Hash((uint)(hashCode + 2)) % 255u) / 255f - 0.5f) : 0f);
+			result.X = (normal.X == 0f) ? ((float)(double)(MathUtils.Hash((uint)hashCode) % 255u) / 255f - 0.5f) : 0f;
+			result.Y = (normal.Y == 0f) ? ((float)(double)(MathUtils.Hash((uint)(hashCode + 1)) % 255u) / 255f - 0.5f) : 0f;
+			result.Z = (normal.Z == 0f) ? ((float)(double)(MathUtils.Hash((uint)(hashCode + 2)) % 255u) / 255f - 0.5f) : 0f;
 			return result;
 		}
 

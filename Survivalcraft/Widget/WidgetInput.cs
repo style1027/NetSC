@@ -643,7 +643,7 @@ namespace Game
 				{
 					Tap = value;
 					m_mouseDownPoint = value;
-					m_mouseDownButton = ((!IsMouseButtonDownOnce(MouseButton.Left)) ? MouseButton.Right : MouseButton.Left);
+					m_mouseDownButton = (!IsMouseButtonDownOnce(MouseButton.Left)) ? MouseButton.Right : MouseButton.Left;
 					m_mouseDragTime = Time.FrameStartTime;
 				}
 				if (!IsMouseButtonDown(MouseButton.Left) && m_mouseDownPoint.HasValue && m_mouseDownButton == MouseButton.Left)
@@ -679,7 +679,7 @@ namespace Game
 					if (Vector2.Distance(m_mouseDownPoint.Value, value) > SettingsManager.MinimumDragDistance * Widget.GlobalScale)
 					{
 						m_mouseDragInProgress = true;
-						DragMode = ((!IsMouseButtonDown(MouseButton.Left)) ? DragMode.SingleItem : DragMode.AllItems);
+						DragMode = (!IsMouseButtonDown(MouseButton.Left)) ? DragMode.SingleItem : DragMode.AllItems;
 						Drag = m_mouseDownPoint.Value;
 					}
 					else if (Time.FrameStartTime - m_mouseDragTime > SettingsManager.MinimumHoldDuration)

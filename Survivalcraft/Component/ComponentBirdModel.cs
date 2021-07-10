@@ -117,7 +117,7 @@ namespace Game
 			}
 			else
 			{
-				num2 = (num3 = 0f - MathUtils.DegToRad(60f));
+				num2 = num3 = 0f - MathUtils.DegToRad(60f);
 			}
 			Vector3 vector = m_componentCreature.ComponentBody.Rotation.ToYawPitchRoll();
 			if (m_componentCreature.ComponentHealth.Health > 0f)
@@ -197,7 +197,7 @@ namespace Game
 				m_wing1Bone = null;
 				m_wing2Bone = null;
 			}
-			m_hasWings = (m_wing1Bone != null && m_wing2Bone != null);
+			m_hasWings = m_wing1Bone != null && m_wing2Bone != null;
 		}
 	}
 }

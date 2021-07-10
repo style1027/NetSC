@@ -67,14 +67,14 @@ namespace Game
 					obj.Children.Find<LabelWidget>("CommunityContentItem.Text").Text = communityContentEntry.Name;
 					obj.Children.Find<LabelWidget>("CommunityContentItem.Details").Text = $"{ExternalContentManager.GetEntryTypeDescription(communityContentEntry.Type)} {DataSizeFormatter.Format(communityContentEntry.Size)}";
 					obj.Children.Find<StarRatingWidget>("CommunityContentItem.Rating").Rating = communityContentEntry.RatingsAverage;
-					obj.Children.Find<StarRatingWidget>("CommunityContentItem.Rating").IsVisible = (communityContentEntry.RatingsAverage > 0f);
+					obj.Children.Find<StarRatingWidget>("CommunityContentItem.Rating").IsVisible = communityContentEntry.RatingsAverage > 0f;
 					obj.Children.Find<LabelWidget>("CommunityContentItem.ExtraText").Text = communityContentEntry.ExtraText;
 					return obj;
 				}
 				XElement node3 = ContentManager.Get<XElement>("Widgets/CommunityContentItemMore");
 				ContainerWidget containerWidget = (ContainerWidget)LoadWidget(this, node3, null);
 				m_moreLink = containerWidget.Children.Find<LinkWidget>("CommunityContentItemMore.Link");
-				m_moreLink.Tag = (item as string);
+				m_moreLink.Tag = item as string;
 				return containerWidget;
 			};
 			m_listPanel.SelectionChanged += delegate
@@ -96,8 +96,8 @@ namespace Game
 		public override void Update()
 		{
 			CommunityContentEntry communityContentEntry = m_listPanel.SelectedItem as CommunityContentEntry;
-			m_downloadButton.IsEnabled = (communityContentEntry != null);
-			m_deleteButton.IsEnabled = (UserManager.ActiveUser != null && communityContentEntry != null && communityContentEntry.UserId == UserManager.ActiveUser.UniqueId);
+			m_downloadButton.IsEnabled = communityContentEntry != null;
+			m_deleteButton.IsEnabled = UserManager.ActiveUser != null && communityContentEntry != null && communityContentEntry.UserId == UserManager.ActiveUser.UniqueId;
 			m_orderLabel.Text = GetOrderDisplayName(m_order);
 			m_filterLabel.Text = GetFilterDisplayName(m_filter);
 			if (m_changeOrderButton.IsClicked)

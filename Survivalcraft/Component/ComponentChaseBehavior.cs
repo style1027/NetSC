@@ -184,7 +184,7 @@ namespace Game
 				}
 				else if (m_autoChaseSuppressionTime <= 0f && (m_target == null || ScoreTarget(m_target) <= 0f) && m_componentCreature.ComponentHealth.Health > 0.4f)
 				{
-					m_range = ((m_subsystemSky.SkyLightIntensity < 0.2f) ? m_nightChaseRange : m_dayChaseRange);
+					m_range = (m_subsystemSky.SkyLightIntensity < 0.2f) ? m_nightChaseRange : m_dayChaseRange;
 					ComponentCreature componentCreature = FindTarget();
 					if (componentCreature != null)
 					{
@@ -281,7 +281,7 @@ namespace Game
 						int maxPathfindingPositions = 0;
 						if (m_isPersistent)
 						{
-							maxPathfindingPositions = (m_subsystemTime.FixedTimeStep.HasValue ? 1500 : 500);
+							maxPathfindingPositions = m_subsystemTime.FixedTimeStep.HasValue ? 1500 : 500;
 						}
 						BoundingBox boundingBox = m_componentCreature.ComponentBody.BoundingBox;
 						BoundingBox boundingBox2 = m_target.ComponentBody.BoundingBox;

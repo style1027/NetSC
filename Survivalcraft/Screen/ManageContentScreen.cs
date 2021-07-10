@@ -141,8 +141,8 @@ public class ManageContentScreen : Screen
 	public override void Update()
 	{
 		ListItem selectedItem = (ListItem)m_contentList.SelectedItem;
-		m_deleteButton.IsEnabled = (selectedItem != null && !selectedItem.IsBuiltIn);
-		m_uploadButton.IsEnabled = (selectedItem != null && !selectedItem.IsBuiltIn);
+		m_deleteButton.IsEnabled = selectedItem != null && !selectedItem.IsBuiltIn;
+		m_uploadButton.IsEnabled = selectedItem != null && !selectedItem.IsBuiltIn;
 		m_filterLabel.Text = GetFilterDisplayName(m_filter);
 		if (m_deleteButton.IsClicked)
 		{

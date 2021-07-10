@@ -482,7 +482,7 @@ namespace Game
 				float num4 = 1f;
 				if (ImmersionFluidBlock.FrictionFactor != 1f)
 				{
-					num4 = ((SimplexNoise.Noise((float)MathUtils.Remainder(6.0 * Time.FrameStartTime + GetHashCode() % 1000, 1000.0)) > 0.5f) ? ImmersionFluidBlock.FrictionFactor : 1f);
+					num4 = (SimplexNoise.Noise((float)MathUtils.Remainder(6.0 * Time.FrameStartTime + GetHashCode() % 1000, 1000.0)) > 0.5f) ? ImmersionFluidBlock.FrictionFactor : 1f;
 				}
 				float f = MathUtils.Saturate(WaterDrag.X * num4 * ImmersionFactor * dt);
 				float f2 = MathUtils.Saturate(WaterDrag.Y * num4 * dt);
@@ -506,7 +506,7 @@ namespace Game
 			if (m_parentBody != null)
 			{
 				Vector3 v = Vector3.Transform(ParentBodyPositionOffset, m_parentBody.Rotation) + m_parentBody.Position - position;
-				m_velocity = ((dt > 0f) ? (v / dt) : Vector3.Zero);
+				m_velocity = (dt > 0f) ? (v / dt) : Vector3.Zero;
                 Rotation = ParentBodyRotationOffset * m_parentBody.Rotation;
 			}
 			StandingOnValue = null;

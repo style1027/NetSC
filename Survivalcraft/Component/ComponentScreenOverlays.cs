@@ -224,7 +224,7 @@ namespace Game
 			Vector3 v2 = -0.2f * Vector3.UnitZ - 0.5f * (vector + vector2);
 			if (!m_light.HasValue || Time.PeriodicEvent(0.05000000074505806, 0.0))
 			{
-				m_light = (LightingManager.CalculateSmoothLight(m_subsystemTerrain, camera.ViewPosition) ?? m_light ?? 1f);
+				m_light = LightingManager.CalculateSmoothLight(m_subsystemTerrain, camera.ViewPosition) ?? m_light ?? 1f;
 			}
 			Color color = Color.MultiplyColorOnly(Color.White, m_light.Value);
 			m_random.Seed(0);

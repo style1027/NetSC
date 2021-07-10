@@ -158,7 +158,7 @@ namespace Game
 				return;
 			}
             byte cid = m_componentCreature.ComponentBody.CreatureID;
-            byte fromID = (attacker == null ? (byte)0 : attacker.ComponentBody.CreatureID);
+            byte fromID = attacker == null ? (byte)0 : attacker.ComponentBody.CreatureID;
 
             NetInjure(amount, attacker, cause);
 			CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
@@ -305,7 +305,7 @@ namespace Game
 					}
                 }
 			}
-			m_wasStanding = (m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null);
+			m_wasStanding = m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null;
 			if ((position.Y < 0f || position.Y > 296f) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))
 			{
 				if (CommonLib.WorkType != WorkType.Client) Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, 3));
@@ -399,7 +399,7 @@ namespace Game
 			Air = valuesDictionary.GetValue<float>("Air");
 			AirCapacity = valuesDictionary.GetValue<float>("AirCapacity");
 			double value = valuesDictionary.GetValue<double>("DeathTime");
-			DeathTime = ((value >= 0.0) ? new double?(value) : null);
+			DeathTime = (value >= 0.0) ? new double?(value) : null;
 			CauseOfDeath = valuesDictionary.GetValue<string>("CauseOfDeath");
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && Entity.FindComponent<ComponentPlayer>() != null)
 			{

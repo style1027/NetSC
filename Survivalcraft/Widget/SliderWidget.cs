@@ -213,7 +213,7 @@ namespace Game
 			{
 				m_dragStartPoint = null;
 			}
-			IsSliding = (m_dragStartPoint.HasValue && IsEnabledGlobal && IsVisibleGlobal);
+			IsSliding = m_dragStartPoint.HasValue && IsEnabledGlobal && IsVisibleGlobal;
 			if (m_dragStartPoint.HasValue)
 			{
                 Input.Clear();

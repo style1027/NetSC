@@ -66,8 +66,8 @@ namespace Game
 						particle.Time = 0f;
 						particle.Size = Vector2.Zero;
 						particle.TimeToLive = m_random.Float(0.3f, 1f);
-						particle.FlipX = (m_random.Int(0, 1) == 0);
-						particle.FlipY = (m_random.Int(0, 1) == 0);
+						particle.FlipX = m_random.Int(0, 1) == 0;
+						particle.FlipY = m_random.Int(0, 1) == 0;
 						m_toGenerate -= 1f;
 					}
 				}

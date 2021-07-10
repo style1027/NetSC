@@ -110,7 +110,7 @@ namespace Game
 			{
 				ParsePoints();
 			}
-            IsDrawRequired = (Color.A > 0 && Width > 0f);
+            IsDrawRequired = Color.A > 0 && Width > 0f;
 		}
 
 		public void ParsePoints()

@@ -423,21 +423,21 @@ namespace Game
 			{
 				m_largeMessageWidget.IsVisible = false;
 			}
-			ControlsContainerWidget.IsVisible = (m_componentPlayer.PlayerData.IsReadyForPlaying && m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled && componentSleep.SleepFactor <= 0f);
-			m_moveRectangleContainerWidget.IsVisible = (!SettingsManager.HideMoveLookPads && componentInput.IsControlledByTouch);
-			m_lookRectangleContainerWidget.IsVisible = (!SettingsManager.HideMoveLookPads && componentInput.IsControlledByTouch && (SettingsManager.LookControlMode != LookControlMode.EntireScreen || SettingsManager.MoveControlMode != MoveControlMode.Buttons));
-			m_lookPadContainerWidget.IsVisible = (SettingsManager.LookControlMode != LookControlMode.SplitTouch);
+			ControlsContainerWidget.IsVisible = m_componentPlayer.PlayerData.IsReadyForPlaying && m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled && componentSleep.SleepFactor <= 0f;
+			m_moveRectangleContainerWidget.IsVisible = !SettingsManager.HideMoveLookPads && componentInput.IsControlledByTouch;
+			m_lookRectangleContainerWidget.IsVisible = !SettingsManager.HideMoveLookPads && componentInput.IsControlledByTouch && (SettingsManager.LookControlMode != LookControlMode.EntireScreen || SettingsManager.MoveControlMode != MoveControlMode.Buttons);
+			m_lookPadContainerWidget.IsVisible = SettingsManager.LookControlMode != LookControlMode.SplitTouch;
 			MoveRoseWidget.IsVisible = componentInput.IsControlledByTouch;
 			m_moreContentsWidget.IsVisible = m_moreButtonWidget.IsChecked;
-			HealthBarWidget.IsVisible = (gameMode != GameMode.Creative);
-			FoodBarWidget.IsVisible = (gameMode != 0 && worldSettings.AreAdventureSurvivalMechanicsEnabled);
-			TemperatureBarWidget.IsVisible = (gameMode != 0 && worldSettings.AreAdventureSurvivalMechanicsEnabled);
-			LevelLabelWidget.IsVisible = (gameMode != 0 && worldSettings.AreAdventureSurvivalMechanicsEnabled);
-			m_creativeFlyButtonWidget.IsVisible = (gameMode == GameMode.Creative);
-			m_timeOfDayButtonWidget.IsVisible = (gameMode == GameMode.Creative);
-			m_lightningButtonWidget.IsVisible = (gameMode == GameMode.Creative);
-			m_moveButtonsContainerWidget.IsVisible = (SettingsManager.MoveControlMode == MoveControlMode.Buttons);
-			m_movePadContainerWidget.IsVisible = (SettingsManager.MoveControlMode == MoveControlMode.Pad);
+			HealthBarWidget.IsVisible = gameMode != GameMode.Creative;
+			FoodBarWidget.IsVisible = gameMode != 0 && worldSettings.AreAdventureSurvivalMechanicsEnabled;
+			TemperatureBarWidget.IsVisible = gameMode != 0 && worldSettings.AreAdventureSurvivalMechanicsEnabled;
+			LevelLabelWidget.IsVisible = gameMode != 0 && worldSettings.AreAdventureSurvivalMechanicsEnabled;
+			m_creativeFlyButtonWidget.IsVisible = gameMode == GameMode.Creative;
+			m_timeOfDayButtonWidget.IsVisible = gameMode == GameMode.Creative;
+			m_lightningButtonWidget.IsVisible = gameMode == GameMode.Creative;
+			m_moveButtonsContainerWidget.IsVisible = SettingsManager.MoveControlMode == MoveControlMode.Buttons;
+			m_movePadContainerWidget.IsVisible = SettingsManager.MoveControlMode == MoveControlMode.Pad;
 			if (SettingsManager.LeftHandedLayout)
 			{
 				m_moveContainerWidget.HorizontalAlignment = WidgetAlignment.Far;

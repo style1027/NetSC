@@ -49,7 +49,7 @@ namespace Game
 					particle.IsActive = true;
 					particle.Position = position;
 					particle.Size = new Vector2(0.2f * particleSize);
-					particle.TimeToLive = ((shape == FireworksBlock.Shape.SmallBurst) ? m_random.Float(0.5f, 2f) : m_random.Float(1f, 3f));
+					particle.TimeToLive = (shape == FireworksBlock.Shape.SmallBurst) ? m_random.Float(0.5f, 2f) : m_random.Float(1f, 3f);
 					particle.Velocity = m_random.Vector3(0.5f, 1f);
 					particle.Velocity *= ((shape == FireworksBlock.Shape.SmallBurst) ? 16 : 26) * particle.Velocity.LengthSquared();
 					particle.TextureSlot = m_random.Int(0, 3);
@@ -159,11 +159,11 @@ namespace Game
 						obj3.Position = position;
 						obj3.Size = new Vector2(0.25f);
 						obj3.TimeToLive = m_random.Float(0.5f, 2.5f);
-						obj3.Velocity = ((shape == FireworksBlock.Shape.ShortTrails) ? (25f * v3) : (35f * v3));
+						obj3.Velocity = (shape == FireworksBlock.Shape.ShortTrails) ? (25f * v3) : (35f * v3);
 						obj3.TextureSlot = m_random.Int(0, 3);
 						obj3.FadeRate = m_random.Float(1f, 3f);
 						obj3.BaseColor = m_color * m_random.Float(0.5f, 1f);
-						obj3.GenerationFrequency = ((shape == FireworksBlock.Shape.ShortTrails) ? 1.9f : 2.1f);
+						obj3.GenerationFrequency = (shape == FireworksBlock.Shape.ShortTrails) ? 1.9f : 2.1f;
 						obj3.RotationSpeed = m_random.Float(-40f, 40f);
 					}
 				}
@@ -213,7 +213,7 @@ namespace Game
 				{
 					Vector3 position = particle.Position += particle.Velocity * dt;
 					particle.Velocity.Y += -9.81f * dt;
-					particle.Velocity *= (particle.HighDamping ? num : num2);
+					particle.Velocity *= particle.HighDamping ? num : num2;
 					particle.Color = particle.BaseColor * MathUtils.Min(particle.FadeRate * particle.TimeToLive, 1f);
 					particle.Rotation += particle.RotationSpeed * dt;
 					if (!particle.HighDamping && m_random.Float(0f, 1f) < m_flickering)

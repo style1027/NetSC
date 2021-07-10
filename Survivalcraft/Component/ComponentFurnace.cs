@@ -97,7 +97,7 @@ namespace Game
 				CraftingRecipe craftingRecipe = FindSmeltingRecipe(heatLevel);
 				if (craftingRecipe != m_smeltingRecipe)
 				{
-					m_smeltingRecipe = ((craftingRecipe != null && craftingRecipe.ResultValue != 0) ? craftingRecipe : null);
+					m_smeltingRecipe = (craftingRecipe != null && craftingRecipe.ResultValue != 0) ? craftingRecipe : null;
 					m_smeltingProgress = 0f;
 				}
 			}

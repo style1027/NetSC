@@ -294,7 +294,7 @@ namespace Game
 			SubsystemGameInfo subsystemGameInfo = subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_worldSettings = subsystemGameInfo.WorldSettings;
 			m_seed = subsystemGameInfo.WorldSeed;
-			m_islandSize = ((m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island) ? new Vector2?(m_worldSettings.IslandSize) : null);
+			m_islandSize = (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island) ? new Vector2?(m_worldSettings.IslandSize) : null;
 			Random random = new Random(m_seed);
 			float num = m_islandSize.HasValue ? MathUtils.Min(m_islandSize.Value.X, m_islandSize.Value.Y) : float.MaxValue;
 			m_oceanCorner = new Vector2(-200f, -200f);
@@ -710,7 +710,7 @@ namespace Game
 									}
 									else
 									{
-										value = ((!flag) ? ((!(num30 < num35)) ? 67 : 3) : ((!(num30 < num34)) ? ((!(num30 < num35)) ? 67 : 3) : 4));
+										value = (!flag) ? ((!(num30 < num35)) ? 67 : 3) : ((!(num30 < num34)) ? ((!(num30 < num35)) ? 67 : 3) : 4);
 									}
 									chunk.SetCellValueFast(num36 + num38, value);
 									num30 += num29;
@@ -751,13 +751,13 @@ namespace Game
 							int num7;
 							if (num5 == 4)
 							{
-								num7 = ((temperature > 4 && temperature < 7) ? 6 : 7);
+								num7 = (temperature > 4 && temperature < 7) ? 6 : 7;
 							}
 							else
 							{
 								int num8 = temperature / 4;
 								int num9 = (num4 + 1 < 255) ? chunk.GetCellContentsFast(i, num4 + 1, j) : 0;
-								num7 = ((num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4)) ? 62 : (((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1) ? 66 : ((num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0) ? 2 : 72)));
+								num7 = (num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4)) ? 62 : (((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1) ? 66 : ((num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0) ? 2 : 72));
 							}
 							int num10;
 							if (num7 == 62)
@@ -1533,7 +1533,7 @@ namespace Game
 			{
 				int num2 = i % 3 - 1;
 				int num3 = i / 3 - 1;
-				random.Seed(m_seed + (x + num2) + 850 * (y + num3));
+				random.Seed(m_seed + x + num2 + 850 * (y + num3));
 				if (random.Bool(0.2f))
 				{
 					num = MathUtils.Max(num, 0.025f);
@@ -1639,7 +1639,7 @@ namespace Game
 								if (num6 > 1 && (num8 == 2 || num8 == 7 || num8 == 72 || num8 == 3))
 								{
 									int x3 = (!random.Bool(0.1f)) ? 1 : 2;
-									x3 = (flag ? MathUtils.Min(x3, num6 - 1) : MathUtils.Min(x3, num6));
+									x3 = flag ? MathUtils.Min(x3, num6 - 1) : MathUtils.Min(x3, num6);
 									for (int k = 0; k < x3; k++)
 									{
 										chunk.SetCellValueFast(x2, num7 + 1 + k, z, Terrain.MakeBlockValue(233));

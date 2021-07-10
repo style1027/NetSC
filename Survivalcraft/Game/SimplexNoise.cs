@@ -609,7 +609,7 @@ namespace Game
 
 		public static float Hash(int x)
 		{
-			x = ((x << 13) ^ x);
+			x = (x << 13) ^ x;
 			return ((x * (x * x * 15731 + 789221) + 1376312589) & 0x7FFFFFFF) / 2.14748365E+09f;
 		}
 

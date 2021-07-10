@@ -94,7 +94,7 @@ namespace Game
 				SettingsManager.WindowMode = SettingsManager.WindowMode == Engine.WindowMode.Fullscreen ? Engine.WindowMode.Resizable : Engine.WindowMode.Fullscreen;
             }
 
-			Window.PresentationInterval = ((!VrManager.IsVrStarted) ? SettingsManager.PresentationInterval : 0);
+			Window.PresentationInterval = (!VrManager.IsVrStarted) ? SettingsManager.PresentationInterval : 0;
 			try
 			{
 				if (ExceptionManager.Error == null)

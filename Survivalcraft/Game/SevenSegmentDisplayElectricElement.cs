@@ -81,7 +81,7 @@ namespace Game
 				m_glowPoints[i].Size = 1.35f;
 				m_glowPoints[i].FarSize = 1.35f;
 				m_glowPoints[i].FarDistance = 1f;
-				m_glowPoints[i].Type = ((m_sizes[i].X > m_sizes[i].Y) ? GlowPointType.HorizontalRectangle : GlowPointType.VerticalRectangle);
+				m_glowPoints[i].Type = (m_sizes[i].X > m_sizes[i].Y) ? GlowPointType.HorizontalRectangle : GlowPointType.VerticalRectangle;
 			}
 		}
 

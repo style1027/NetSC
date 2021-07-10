@@ -110,7 +110,7 @@ namespace Game
 			set
 			{
 				int num = m_items.IndexOf(value);
-				SelectedIndex = ((num >= 0) ? new int?(num) : null);
+				SelectedIndex = (num >= 0) ? new int?(num) : null;
 			}
 		}
 
@@ -125,12 +125,12 @@ namespace Game
 		public ListPanelWidget()
 		{
 			SelectionColor = Color.Gray;
-			ItemWidgetFactory = ((object item) => new LabelWidget
+			ItemWidgetFactory = (object item) => new LabelWidget
 			{
-				Text = ((item != null) ? item.ToString() : string.Empty),
+				Text = (item != null) ? item.ToString() : string.Empty,
 				HorizontalAlignment = WidgetAlignment.Center,
 				VerticalAlignment = WidgetAlignment.Center
-			});
+			};
 			ItemSize = 48f;
 		}
 

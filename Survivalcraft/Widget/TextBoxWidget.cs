@@ -233,7 +233,7 @@ namespace Game
 			}
 			if (Input.Click.HasValue)
 			{
-				HasFocus = (HitTestGlobal(Input.Click.Value.Start) == this && HitTestGlobal(Input.Click.Value.End) == this);
+				HasFocus = HitTestGlobal(Input.Click.Value.Start) == this && HitTestGlobal(Input.Click.Value.End) == this;
 			}
 		}
 
@@ -296,7 +296,7 @@ namespace Game
 					{
 						string text = Text;
 						text = text.Remove(CaretPosition, s.Length);
-                        _ = (Text = text.Insert(CaretPosition, s));
+                        _ = Text = text.Insert(CaretPosition, s);
 					}
 					else
 					{

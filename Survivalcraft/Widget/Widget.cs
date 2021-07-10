@@ -279,7 +279,7 @@ namespace Game
 			set
 			{
 				m_layoutTransform = value;
-				m_isLayoutTransformIdentity = (value == Matrix.Identity);
+				m_isLayoutTransformIdentity = value == Matrix.Identity;
 			}
 		}
 
@@ -292,7 +292,7 @@ namespace Game
 			set
 			{
 				m_renderTransform = value;
-				m_isRenderTransformIdentity = (value == Matrix.Identity);
+				m_isRenderTransformIdentity = value == Matrix.Identity;
 			}
 		}
 

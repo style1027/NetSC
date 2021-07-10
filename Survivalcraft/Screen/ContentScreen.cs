@@ -24,7 +24,7 @@ namespace Game
 
 		public override void Update()
 		{
-			m_communityContentButton.IsEnabled = (SettingsManager.CommunityContentMode != CommunityContentMode.Disabled);
+			m_communityContentButton.IsEnabled = SettingsManager.CommunityContentMode != CommunityContentMode.Disabled;
 			if (m_externalContentButton.IsClicked)
 			{
 				ScreensManager.SwitchScreen("ExternalContent");

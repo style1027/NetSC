@@ -170,7 +170,7 @@ namespace Game
 					});
 				}
 			}
-			showDebris = (dropValues.Count > 0);
+			showDebris = dropValues.Count > 0;
 		}
 
 		public override IEnumerable<int> GetCreativeValues()
@@ -220,7 +220,7 @@ namespace Game
 		{
 			int num = Terrain.ExtractData(value);
 			num &= -64;
-			num |= (bitmask & 0x3F);
+			num |= bitmask & 0x3F;
 			return Terrain.ReplaceData(Terrain.ReplaceContents(value, 133), num);
 		}
 

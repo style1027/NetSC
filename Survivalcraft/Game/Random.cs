@@ -68,7 +68,7 @@ namespace Game
 			uint s = m_s0;
 			uint s2 = m_s1;
 			s2 ^= s;
-			m_s0 = (RotateLeft(s, 26) ^ s2 ^ (s2 << 9));
+			m_s0 = RotateLeft(s, 26) ^ s2 ^ (s2 << 9);
 			m_s1 = RotateLeft(s2, 13);
 			return RotateLeft((uint)((int)s * -1640531525), 5) * 5;
 		}

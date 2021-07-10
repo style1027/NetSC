@@ -177,7 +177,7 @@ namespace Game
 			{
 				bool flag = i % 2 == 0;
 				float num3 = 0.5f * i;
-                float num4 = ((!FlipDirection) ? MathUtils.Clamp((Value - num3 / BarsCount) * BarsCount, 0f, 1f) : MathUtils.Clamp((Value - (BarsCount - num3 - 1f) / BarsCount) * BarsCount, 0f, 1f));
+                float num4 = (!FlipDirection) ? MathUtils.Clamp((Value - num3 / BarsCount) * BarsCount, 0f, 1f) : MathUtils.Clamp((Value - (BarsCount - num3 - 1f) / BarsCount) * BarsCount, 0f, 1f);
                 if (!BarBlending)
 				{
 					num4 = MathUtils.Ceiling(num4);

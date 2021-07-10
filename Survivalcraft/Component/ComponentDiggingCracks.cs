@@ -12,7 +12,7 @@ namespace Game
 		{
 			public Geometry()
 			{
-				TerrainGeometrySubset terrainGeometrySubset = SubsetTransparent = (SubsetAlphaTest = (SubsetOpaque = new TerrainGeometrySubset()));
+				TerrainGeometrySubset terrainGeometrySubset = SubsetTransparent = SubsetAlphaTest = SubsetOpaque = new TerrainGeometrySubset();
 				OpaqueSubsetsByFace = new TerrainGeometrySubset[6]
 				{
 					terrainGeometrySubset,

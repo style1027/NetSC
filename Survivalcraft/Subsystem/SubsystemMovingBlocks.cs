@@ -109,8 +109,8 @@ namespace Game
 				Point3? point2 = null;
 				foreach (MovingBlock block in Blocks)
 				{
-					point = (point.HasValue ? Point3.Min(point.Value, block.Offset) : block.Offset);
-					point2 = (point2.HasValue ? Point3.Max(point2.Value, block.Offset) : block.Offset);
+					point = point.HasValue ? Point3.Min(point.Value, block.Offset) : block.Offset;
+					point2 = point2.HasValue ? Point3.Max(point2.Value, block.Offset) : block.Offset;
 				}
 				Box = point.HasValue
                     ? new Box(point.Value.X, point.Value.Y, point.Value.Z, point2.Value.X - point.Value.X + 1, point2.Value.Y - point.Value.Y + 1, point2.Value.Z - point.Value.Z + 1)
@@ -556,9 +556,9 @@ namespace Game
 		public void GenerateGeometry(MovingBlockSet movingBlockSet)
 		{
 			Point3 point = default;
-			point.X = ((movingBlockSet.CurrentVelocity.X > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.X)) : (point.X = (int)MathUtils.Ceiling(movingBlockSet.Position.X)));
-			point.Y = ((movingBlockSet.CurrentVelocity.Y > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.Y)) : (point.Y = (int)MathUtils.Ceiling(movingBlockSet.Position.Y)));
-			point.Z = ((movingBlockSet.CurrentVelocity.Z > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.Z)) : (point.Z = (int)MathUtils.Ceiling(movingBlockSet.Position.Z)));
+			point.X = (movingBlockSet.CurrentVelocity.X > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.X)) : (point.X = (int)MathUtils.Ceiling(movingBlockSet.Position.X));
+			point.Y = (movingBlockSet.CurrentVelocity.Y > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.Y)) : (point.Y = (int)MathUtils.Ceiling(movingBlockSet.Position.Y));
+			point.Z = (movingBlockSet.CurrentVelocity.Z > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.Z)) : (point.Z = (int)MathUtils.Ceiling(movingBlockSet.Position.Z));
 			if (!(point != movingBlockSet.GeometryGenerationPosition))
 			{
 				return;

@@ -66,7 +66,7 @@ namespace Game
 			m_slider3.Granularity = 1f;
 			m_slider3.MinValue = 0f;
 			m_slider3.MaxValue = 3f;
-			m_panel2.IsVisible = (m_mode != PistonMode.Pushing);
+			m_panel2.IsVisible = m_mode != PistonMode.Pushing;
 			UpdateControls();
 		}
 

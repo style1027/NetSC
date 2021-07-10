@@ -50,7 +50,7 @@ namespace Game
 			for (int i = 0; i < BlocksManager.Blocks.Length; i++)
 			{
 				Block block = BlocksManager.Blocks[i];
-				m_theSameFluidsByIndex[i] = (block.GetType().GetTypeInfo() == typeInfo || block.GetType().GetTypeInfo().IsSubclassOf(typeInfo.AsType()));
+				m_theSameFluidsByIndex[i] = block.GetType().GetTypeInfo() == typeInfo || block.GetType().GetTypeInfo().IsSubclassOf(typeInfo.AsType());
 			}
 		}
 

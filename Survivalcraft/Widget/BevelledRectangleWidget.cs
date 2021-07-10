@@ -93,7 +93,7 @@ namespace Game
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
-            IsDrawRequired = (BevelColor.A != 0 || CenterColor.A != 0);
+            IsDrawRequired = BevelColor.A != 0 || CenterColor.A != 0;
             DesiredSize = Size;
 		}
 

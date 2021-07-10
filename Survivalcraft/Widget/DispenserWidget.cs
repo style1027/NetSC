@@ -93,8 +93,8 @@ namespace Game
 					w.Put((byte)((mode == DispenserBlock.Mode.Shoot ? 1 : 0) | (DispenserBlock.GetAcceptsDrops(data) ? (1 << 1) : 0)));
 				});
 			}
-            m_dispenseButton.IsChecked = (mode == DispenserBlock.Mode.Dispense);
-			m_shootButton.IsChecked = (mode == DispenserBlock.Mode.Shoot);
+            m_dispenseButton.IsChecked = mode == DispenserBlock.Mode.Dispense;
+			m_shootButton.IsChecked = mode == DispenserBlock.Mode.Shoot;
 			m_acceptsDropsBox.IsChecked = DispenserBlock.GetAcceptsDrops(data);
 			if (!m_componentDispenser.IsAddedToProject)
 			{

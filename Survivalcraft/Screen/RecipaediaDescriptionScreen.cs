@@ -53,8 +53,8 @@ namespace Game
 
 		public override void Update()
 		{
-			m_leftButtonWidget.IsEnabled = (m_index > 0);
-			m_rightButtonWidget.IsEnabled = (m_index < m_valuesList.Count - 1);
+			m_leftButtonWidget.IsEnabled = m_index > 0;
+			m_rightButtonWidget.IsEnabled = m_index < m_valuesList.Count - 1;
 			if (m_leftButtonWidget.IsClicked || Input.Left)
 			{
 				m_index = MathUtils.Max(m_index - 1, 0);
@@ -92,7 +92,7 @@ namespace Game
 			}
 			if (block.GetRotPeriod(value) > 0)
 			{
-				dictionary.Add(LanguageControl.Get(fName, 7),string.Format(LanguageControl.Get(fName, 25), $"{(2 * block.GetRotPeriod(value) * 60f / 1200f):0.0}") );
+				dictionary.Add(LanguageControl.Get(fName, 7),string.Format(LanguageControl.Get(fName, 25), $"{2 * block.GetRotPeriod(value) * 60f / 1200f:0.0}") );
 			}
 			if (block.DigMethod != 0)
 			{

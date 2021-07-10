@@ -106,7 +106,7 @@ namespace Game
 				{
 					int num3 = (num2 == 104) ? Terrain.ExtractData(cellValue2) : 0;
 					int num4 = CellFace.OppositeFace(i);
-					num3 |= ((1 << num4) & 0xF);
+					num3 |= (1 << num4) & 0xF;
 					cellValue = Terrain.ReplaceData(Terrain.ReplaceContents(0, 104), num3);
 					AddFire(x + point.X, y + point.Y, z + point.Z, fireExpandability);
                     SubsystemTerrain.ChangeCell(x + point.X, y + point.Y, z + point.Z, cellValue);

@@ -68,7 +68,7 @@ namespace Game
 				}
 				if (m_componentCreature.ComponentHealth.HealthChange < 0f)
 				{
-					m_importanceLevel = ((m_componentCreature.ComponentHealth.Health < 0.33f) ? 300 : 100);
+					m_importanceLevel = (m_componentCreature.ComponentHealth.Health < 0.33f) ? 300 : 100;
 				}
 				else if (m_attacker != null && Vector3.DistanceSquared(m_attacker.Position, m_componentCreature.ComponentBody.Position) < 25f)
 				{

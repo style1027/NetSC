@@ -657,7 +657,7 @@ namespace Game
 					int num3 = 0;
 					while (num3 < Resolution)
 					{
-						num2 = ((m_values[num] == 0) ? (num2 + 1) : 0);
+						num2 = (m_values[num] == 0) ? (num2 + 1) : 0;
 						array[num] = (byte)num2;
 						num3++;
 						num++;
@@ -899,30 +899,30 @@ namespace Game
                                     TextureCoordinates = new Vector2(x5, y5),
                                     IsEmissive = isEmissive
                                 };
-                                _ = (array2[count + 1] = new BlockMeshVertex
+                                _ = array2[count + 1] = new BlockMeshVertex
 								{
 									Position = new Vector3(x2, y2, z2) / m_resolution,
 									Color = color,
 									Face = (byte)num,
 									TextureCoordinates = new Vector2(x6, y5),
 									IsEmissive = isEmissive
-								});
-                                _ = (array2[count + 2] = new BlockMeshVertex
+								};
+                                _ = array2[count + 2] = new BlockMeshVertex
 								{
 									Position = new Vector3(x3, y3, z3) / m_resolution,
 									Color = color,
 									Face = (byte)num,
 									TextureCoordinates = new Vector2(x6, y6),
 									IsEmissive = isEmissive
-								});
-                                _ = (array2[count + 3] = new BlockMeshVertex
+								};
+                                _ = array2[count + 3] = new BlockMeshVertex
 								{
 									Position = new Vector3(x4, y4, z4) / m_resolution,
 									Color = color,
 									Face = (byte)num,
 									TextureCoordinates = new Vector2(x5, y6),
 									IsEmissive = isEmissive
-								});
+								};
 								int count2 = blockMesh3.Indices.Count;
 								blockMesh3.Indices.Count += 6;
 								ushort[] array3 = blockMesh3.Indices.Array;
@@ -1006,9 +1006,9 @@ namespace Game
 					for (int n = 0; n < list2.Count; n++)
 					{
 						Vector3 vector2 = list2[n].Size();
-						flag |= (vector2.X >= 0.6f && vector2.Y >= 0.6f);
-						flag |= (vector2.X >= 0.6f && vector2.Z >= 0.6f);
-						flag |= (vector2.Y >= 0.6f && vector2.Z >= 0.6f);
+						flag |= vector2.X >= 0.6f && vector2.Y >= 0.6f;
+						flag |= vector2.X >= 0.6f && vector2.Z >= 0.6f;
+						flag |= vector2.Y >= 0.6f && vector2.Z >= 0.6f;
 					}
 					float minSize = flag ? 0.0625f : 0.6f;
 					for (int num2 = 0; num2 < list2.Count; num2++)

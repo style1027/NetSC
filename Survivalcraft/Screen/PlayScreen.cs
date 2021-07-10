@@ -101,8 +101,8 @@ namespace Game
 				m_worldsListWidget.SelectedItem = null;
 			}
 			Children.Find<LabelWidget>("TopBar.Label").Text = string.Format(LanguageControl.GetContentWidgets(fName, 6), m_worldsListWidget.Items.Count);
-			Children.Find("Play").IsEnabled = (m_worldsListWidget.SelectedItem != null);
-			Children.Find("Properties").IsEnabled = (m_worldsListWidget.SelectedItem != null);
+			Children.Find("Play").IsEnabled = m_worldsListWidget.SelectedItem != null;
+			Children.Find("Properties").IsEnabled = m_worldsListWidget.SelectedItem != null;
 			if (Children.Find<ButtonWidget>("Play").IsClicked && m_worldsListWidget.SelectedItem != null)
 			{
 #if NOGUI

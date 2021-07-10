@@ -98,7 +98,7 @@ namespace Game
 				result.Value = v; 
 				result.MinCount = int.Parse(array[1], CultureInfo.InvariantCulture);
 				result.MaxCount = int.Parse(array[2], CultureInfo.InvariantCulture);
-				result.Probability = ((array.Length >= 4) ? float.Parse(array[3], CultureInfo.InvariantCulture) : 1f);
+				result.Probability = (array.Length >= 4) ? float.Parse(array[3], CultureInfo.InvariantCulture) : 1f;
 				return result;
 			}
 			throw new InvalidOperationException("Invalid loot string.");

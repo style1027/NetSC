@@ -210,7 +210,7 @@ namespace Game
 				float num = componentModel.Opacity.HasValue ? componentModel.Opacity.Value : 1f;
 				modelShader.InstancesCount = componentModel.AbsoluteBoneTransformsForCamera.Length;
 				modelShader.MaterialColor = new Vector4(v * num, num);
-				modelShader.EmissionColor = (componentModel.EmissionColor.HasValue ? componentModel.EmissionColor.Value : Vector4.Zero);
+				modelShader.EmissionColor = componentModel.EmissionColor.HasValue ? componentModel.EmissionColor.Value : Vector4.Zero;
 				modelShader.AmbientLightColor = new Vector3(LightingManager.LightAmbient * modelsDatum.Light);
 				modelShader.DiffuseLightColor1 = new Vector3(modelsDatum.Light);
 				modelShader.DiffuseLightColor2 = new Vector3(modelsDatum.Light);
@@ -248,7 +248,7 @@ namespace Game
 			else
 			{
 				Matrix? boneTransform = modelData.ComponentModel.GetBoneTransform(modelData.ComponentModel.Model.RootBone.Index);
-				p = ((!boneTransform.HasValue) ? Vector3.Zero : (boneTransform.Value.Translation + new Vector3(0f, 0.9f, 0f)));
+				p = (!boneTransform.HasValue) ? Vector3.Zero : (boneTransform.Value.Translation + new Vector3(0f, 0.9f, 0f));
 			}
 			return LightingManager.CalculateSmoothLight(m_subsystemTerrain, p);
 		}

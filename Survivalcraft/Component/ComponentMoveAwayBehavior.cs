@@ -37,7 +37,7 @@ namespace Game
 			m_componentCreature.ComponentBody.CollidedWithBody += delegate(ComponentBody body)
 			{
 				m_target = body;
-				m_isFast = (MathUtils.Max(body.Velocity.Length(), m_componentCreature.ComponentBody.Velocity.Length()) > 3f);
+				m_isFast = MathUtils.Max(body.Velocity.Length(), m_componentCreature.ComponentBody.Velocity.Length()) > 3f;
 			};
 			m_stateMachine.AddState("Inactive", delegate
 			{

@@ -76,7 +76,7 @@ namespace Game
 			Node node3;
 			while (true)
 			{
-				node3 = ((m_openHeap.Count > 0) ? HeapDequeue() : null);
+				node3 = (m_openHeap.Count > 0) ? HeapDequeue() : null;
 				if (node3 == null || num >= maxPositionsToCheck)
 				{
 					if (node2 != null)

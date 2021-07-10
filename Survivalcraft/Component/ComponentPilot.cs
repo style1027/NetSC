@@ -124,7 +124,7 @@ namespace Game
 						{
 							m_stuckCount++;
 						}
-						IsStuck = (m_stuckCount >= 4);
+						IsStuck = m_stuckCount >= 4;
 					}
 					if (m_componentCreature.ComponentLocomotion.FlySpeed > 0f && (num > 9f || vector.Y > 0.5f || vector.Y < -1.5f || (!m_componentCreature.ComponentBody.StandingOnValue.HasValue && m_componentCreature.ComponentBody.ImmersionFactor == 0f)) && m_componentCreature.ComponentBody.ImmersionFactor < 1f)
 					{

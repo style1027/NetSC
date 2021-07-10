@@ -144,7 +144,7 @@ namespace Game
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
-            IsDrawRequired = (Model != null);
+            IsDrawRequired = Model != null;
             DesiredSize = Size;
 		}
 

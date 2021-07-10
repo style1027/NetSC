@@ -314,7 +314,7 @@ namespace Game
 				{
 					if (customCollisionBoxes[i] != default)
 					{
-						boundingBox = (boundingBox.HasValue ? BoundingBox.Union(boundingBox.Value, customCollisionBoxes[i]) : customCollisionBoxes[i]);
+						boundingBox = boundingBox.HasValue ? BoundingBox.Union(boundingBox.Value, customCollisionBoxes[i]) : customCollisionBoxes[i];
 					}
 				}
 				if (!boundingBox.HasValue)

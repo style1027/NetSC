@@ -39,7 +39,7 @@ namespace Game
 			m_detailsLabel.Text += "\n";
 			m_detailsLabel.Text = string.Format(LanguageControl.Get(fName,1), m_detailsLabel.Text, PlayerScreen.GetDeviceDisplayName(m_playerData.InputDevice));
 			m_detailsLabel.Text += "\n";
-			m_detailsLabel.Text += ((m_playerData.LastSpawnTime >= 0.0) ? string.Format(LanguageControl.Get(fName,2),$"{ (subsystemGameInfo.TotalElapsedGameTime - m_playerData.LastSpawnTime) / 1200.0:N1}") : LanguageControl.Get(fName,3));
+			m_detailsLabel.Text += (m_playerData.LastSpawnTime >= 0.0) ? string.Format(LanguageControl.Get(fName,2),$"{ (subsystemGameInfo.TotalElapsedGameTime - m_playerData.LastSpawnTime) / 1200.0:N1}") : LanguageControl.Get(fName,3);
 			if (m_playerData.IsMainPlayer)
 			{
 				m_nameLabel.Color = Engine.Color.Green;
