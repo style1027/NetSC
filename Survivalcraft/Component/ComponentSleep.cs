@@ -27,7 +27,9 @@ namespace Game
 		public float m_sleepFactor;
 
 		public bool m_allowManualWakeUp;
+
 		public static string fName = "ComponentSleep";
+		
 		public float m_minWetness;
 
 		public float m_messageFactor;
@@ -41,6 +43,7 @@ namespace Game
 		public bool CanSleep(out string reason)
 		{
 			Block block = m_componentPlayer.ComponentBody.StandingOnValue.HasValue ? BlocksManager.Blocks[Terrain.ExtractContents(m_componentPlayer.ComponentBody.StandingOnValue.Value)] : null;
+
 			if (block == null || m_componentPlayer.ComponentBody.ImmersionDepth > 0f)
 			{
 				reason = LanguageControl.Get(fName,1);
@@ -84,8 +87,8 @@ namespace Game
 			NetSleep(allowManualWakeup);
 			byte? cid = m_componentPlayer.PlayerData.ClientId;
 			if (cid.HasValue)
-            {
-				CommonLib.Net.SendPackage(allowManualWakeup ? PackageFlag.SleepAllowWakeUp : PackageFlag.Sleep, w => w.Put(cid.Value));
+            {//直接发送睡眠包改为可接收原因的睡眠包
+				CommonLib.Net.SendPackage(allowManualWakeup ? PackageFlag.SleepAllowWakeUp : PackageFlag.Sleep, w => { w.Put(cid.Value); w.Put(true);});
 			}
 		}
 

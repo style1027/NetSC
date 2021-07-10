@@ -88,6 +88,10 @@ namespace Game
         private void AddNetMsg(string msg)
         {
             if (msglist.Items.Count > MaxMassageCount) msglist.RemoveItemAt(0);
+            //系统消息标红
+            if (msg.StartsWith("[Server]")) {
+                msg = "<color=red>[Server]</color>" + msg.Substring(8, msg.Length - 8);
+            }
             msglist.AddItem(msg);
             msglist.ScrollToPosition(msglist.Items.Count - 1);
             PlayerData.ComponentPlayer?.ComponentGui.DisplaySmallMessage(msg, Color.White, true, false);

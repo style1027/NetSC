@@ -629,9 +629,21 @@ namespace Game.NetWork
 						PlayerAction(p.Guid, pl => pl.RecieveInteract(p));
 						break;
                     }
-				case PackageFlag.SleepRequest:
+				case PackageFlag.SleepRequest://服务器响应Sleep请求,由于是点击Sleep按钮发生，所以需要判断CanSleep
                     {
-						PlayerAction(p.Guid, pl => pl.ComponentSleep.Sleep(true));
+						PlayerAction(p.Guid, pl => {
+							if (!pl.ComponentSleep.CanSleep(out string reason))
+							{
+								byte? cid = pl.PlayerData.ClientId;
+								if (cid.HasValue)
+								{//直接发送睡眠包改为可接收原因的睡眠包
+									CommonLib.Net.SendPackage(PackageFlag.SleepAllowWakeUp, w => { w.Put(cid.Value); w.Put(false); w.Put(reason); });
+								}
+							}
+							else {
+								pl.ComponentSleep.Sleep(true);
+							}
+						});
 						break;
                     }
 				case PackageFlag.WakeUpRequest:
@@ -955,13 +967,33 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.Sleep:
-                    {
-						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSleep.NetSleep(false));
-						break;
+					{
+
+						PlayerAction(p.Reader.GetByte(), pl =>
+						{
+
+							if (p.Reader.GetBool() == false)
+							{
+								pl.ComponentGui.DisplaySmallMessage(p.Reader.GetString(), Color.White, blinking: false, playNotificationSound: false);
+							}
+							else pl.ComponentSleep.NetSleep(false);
+
+						});
+
+					break;
                     }
 				case PackageFlag.SleepAllowWakeUp:
                     {
-						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSleep.NetSleep(true));
+						PlayerAction(p.Reader.GetByte(), pl =>
+						{
+
+							if (p.Reader.GetBool() == false)
+							{
+								pl.ComponentGui.DisplaySmallMessage(p.Reader.GetString(), Color.White, blinking: false, playNotificationSound: false);
+							}
+							else pl.ComponentSleep.NetSleep(true);
+
+						});
 						break;
 					}
 				case PackageFlag.WakeUp:
