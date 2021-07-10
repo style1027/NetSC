@@ -1,5 +1,3 @@
-#define desktop
-
 using Engine;
 using Engine.Graphics;
 using Engine.Input;
@@ -195,7 +193,7 @@ namespace Game
         }
         public override void Update()
         {
-#if desktop
+#if DESKTOP
             if (m_hasFocus)
             {
                 if (KeyboardInput.DeletePressed&&CaretPosition>0)
@@ -214,7 +212,7 @@ namespace Game
                 }
             }
 #endif
-#if android
+#if ANDROID
             if (m_hasFocus)
             {
                 if (base.Input.LastChar.HasValue && !base.Input.IsKeyDown(Key.Control) && !char.IsControl(base.Input.LastChar.Value))
