@@ -125,9 +125,29 @@ namespace Game
 			CancelAim
         }
 
-		public DigEvent Event { get; set; }
+		private DigEvent m_event;
 
-		private Point3? DugCell;
+		public DigEvent Event
+		{
+            get
+            {
+				return m_event;
+            }
+            set
+			{
+				m_event = value;
+				if (m_event == DigEvent.BeginDig || m_event == DigEvent.CancelDig)
+                {
+					m_cellIsDug = false;
+                }
+				else if (m_event == DigEvent.EndDig)
+                {
+					m_cellIsDug = true;
+                }
+            }
+		}
+
+		private bool m_cellIsDug;
 
 		public void ResetEvent()
         {
@@ -197,12 +217,11 @@ namespace Game
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
 			if (flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f))
 			{
-				if (CommonLib.WorkType == WorkType.Client && m_digProgress >= (num3 - 0.1f) / num3 && DugCell != DigCellFace.Value.Point)
+				if (CommonLib.WorkType == WorkType.Client && m_digProgress >= (num3 - 0.1f) / num3 && !m_cellIsDug)
                 {
 					Event = DigEvent.EndDig;
-					DugCell = DigCellFace.Value.Point;
 				}
-				if (m_digProgress >= 1f)
+				if (m_digProgress >= 1f && ComponentPlayer.PlayerData.IsMainPlayer)
 				{
 					DigCellFace = null;
 					if (flag)
@@ -219,19 +238,16 @@ namespace Game
 						return true;
 					}
 
-					if (ComponentPlayer.PlayerData.IsMainPlayer)
-                    {
-						BlockPlacementData digValue = block.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
-						m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, noDrop: false, noParticleSystem: false);
-						m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
-						SoundContentHelper.SendDigBlockSound(this, cellValue, cellFace.Point);
-						DamageActiveTool(1);
-						if (ComponentCreature.PlayerStats != null)
-						{
-							ComponentCreature.PlayerStats.BlocksDug++;
-						}
-						result = true;
+					BlockPlacementData digValue = block.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
+					m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, noDrop: false, noParticleSystem: false);
+					m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
+					SoundContentHelper.SendDigBlockSound(this, cellValue, cellFace.Point);
+					DamageActiveTool(1);
+					if (ComponentCreature.PlayerStats != null)
+					{
+						ComponentCreature.PlayerStats.BlocksDug++;
 					}
+					result = true;
 				}
 				else
 				{

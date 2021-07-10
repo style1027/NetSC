@@ -155,7 +155,7 @@ namespace Game.NetWork
             }
             if (c == Server)
             {
-                AsyncDispatcher.Dispatch((Action)Stop);
+                Stop();
                 CurrentStage = Stage.NotConnected;
                 return;
             }

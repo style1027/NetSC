@@ -503,6 +503,15 @@ namespace Game.NetWork
 			yield return true;
 		}
 
+		private void SendChunk(Point2 pos, TerrainChunk chunk, Client client)
+        {
+			CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
+			{
+				w.PutPoint2(pos);
+				if (chunk != null) w.PutTerrainChunk(chunk);
+			}, client);
+		}
+
         private void OnServerRecievePackage(Package p)
         {
 			switch (p.Flag)
@@ -533,42 +542,29 @@ namespace Game.NetWork
 						var pos = p.Reader.GetPoint2();
 						//int index = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid).PlayerIndex;
 
+						var flag = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
 						if (chunk == null)
                         {
-							if (subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos))
+							if (flag)
                             {
 								subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, (c) =>
 								{
-									CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
-									{
-										w.PutPoint2(pos);
-										w.PutTerrainChunk(c);
-									}, p.FromClient);
+									SendChunk(pos, c, p.FromClient);
 								});
 							}
 							else
                             {
-								CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
-								{
-									w.PutPoint2(pos);
-								}, p.FromClient);
+								SendChunk(pos, null, p.FromClient);
 							}
 						}
-						else if (chunk.State >= TerrainChunkState.InvalidLight && chunk.ModificationCounter > 0)
+						else if (chunk.State >= TerrainChunkState.InvalidLight && (flag || chunk.ModificationCounter > 0))
                         {
-							CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
-							{
-								w.PutPoint2(pos);
-								w.PutTerrainChunk(chunk);
-							}, p.FromClient);
+							SendChunk(pos, chunk, p.FromClient);
 						}
 						else
 						{
-							CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
-							{
-								w.PutPoint2(pos);
-							}, p.FromClient);
+							SendChunk(pos, null, p.FromClient);
 						}
 						break;
                     }
@@ -1109,16 +1105,6 @@ namespace Game.NetWork
 						FindSubsystem<SubsystemGameWidgets>().AddMessage(msg, id);
 						break;
                     }
-				case PackageFlag.AddPistonMovingBlocks:
-                    {
-						FindSubsystem<SubsystemPistonBlockBehavior>().RecieveMovePoiston(p);
-						break;
-					}
-				case PackageFlag.AddSandMovingBlocks:
-					{
-						FindSubsystem<SubsystemCollapsingBlockBehavior>().RecieveSandFall(p);
-						break;
-					}
 				case PackageFlag.ChangeTimeOfDay:
 					{
 						subsystemTimeOfDay.TimeOfDayOffset += subsystemTimeOfDay.GetTimeOfDayOffset(p.Reader.GetByte());

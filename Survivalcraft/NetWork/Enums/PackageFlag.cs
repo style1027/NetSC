@@ -96,8 +96,6 @@ namespace Game.NetWork
         Mount,
         Dismount,
         AddMessage,
-        AddSandMovingBlocks,
-        AddPistonMovingBlocks,
         ChangeTimeOfDay,
         MakeLightning,
         AddExperience,
