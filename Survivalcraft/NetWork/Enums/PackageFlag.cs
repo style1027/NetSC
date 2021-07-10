@@ -81,6 +81,7 @@ namespace Game.NetWork
         Sneeze,
         Cough,
         StartSickness,
+        EndSickness,
         Puke,
         Eat,
         Sleep,

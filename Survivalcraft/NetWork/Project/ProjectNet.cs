@@ -961,6 +961,11 @@ namespace Game.NetWork
 						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.StartSicknessNet());
 						break;
 					}
+				case PackageFlag.EndSickness:
+					{
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.EndSickness());
+						break;
+					}
 				case PackageFlag.StartFlu:
 					{
 						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.StartFluNet());
