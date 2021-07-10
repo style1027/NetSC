@@ -12,41 +12,17 @@ namespace Game
 
 		public string[] m_killVerbs;
 
-		public ComponentBody ComponentBody
-		{
-			get;
-			set;
-		}
+		public ComponentBody ComponentBody { get; set; }
 
-		public ComponentHealth ComponentHealth
-		{
-			get;
-			set;
-		}
+		public ComponentHealth ComponentHealth { get; set; }
 
-		public ComponentSpawn ComponentSpawn
-		{
-			get;
-			set;
-		}
+		public ComponentSpawn ComponentSpawn { get; set; }
 
-		public ComponentCreatureModel ComponentCreatureModel
-		{
-			get;
-			set;
-		}
+		public ComponentCreatureModel ComponentCreatureModel { get; set; }
 
-		public ComponentCreatureSounds ComponentCreatureSounds
-		{
-			get;
-			set;
-		}
+		public ComponentCreatureSounds ComponentCreatureSounds { get; set; }
 
-		public ComponentLocomotion ComponentLocomotion
-		{
-			get;
-			set;
-		}
+		public ComponentLocomotion ComponentLocomotion { get; set; }
 
 		public PlayerStats PlayerStats
 		{
@@ -61,23 +37,11 @@ namespace Game
 			}
 		}
 
-		public bool ConstantSpawn
-		{
-			get;
-			set;
-		}
+		public bool ConstantSpawn { get; set; }
 
-		public CreatureCategory Category
-		{
-			get;
-			set;
-		}
+		public CreatureCategory Category { get; set; }
 
-		public string DisplayName
-		{
-			get;
-			set;
-		}
+		public string DisplayName { get; set; }
 
 		public ReadOnlyList<string> KillVerbs => new ReadOnlyList<string>(m_killVerbs);
 

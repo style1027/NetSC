@@ -6,23 +6,11 @@ namespace Game
 {
 	public class ComponentMount : Component
 	{
-		public ComponentBody ComponentBody
-		{
-			get;
-			set;
-		}
+		public ComponentBody ComponentBody { get; set; }
 
-		public Vector3 MountOffset
-		{
-			get;
-			set;
-		}
+		public Vector3 MountOffset { get; set; }
 
-		public Vector3 DismountOffset
-		{
-			get;
-			set;
-		}
+		public Vector3 DismountOffset { get; set; }
 
 		public ComponentRider Rider
 		{

@@ -29,11 +29,7 @@ namespace Game
 
 		public DynamicArray<byte> Data = new DynamicArray<byte>();
 
-		public byte LastOutput
-		{
-			get;
-			set;
-		}
+		public byte LastOutput { get; set; }
 
 		public byte Read(int address)
 		{

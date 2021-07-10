@@ -44,15 +44,10 @@ namespace Game
 			}
 			if (m_subsystemTime.PeriodicGameTimeEvent(1.0, m_periodicEventOffset))
 			{
-				if (m_subsystemGameInfo.TotalElapsedGameTime < m_stubbornEndTime && m_componentEatPickableBehavior.Satiation <= 0f && m_componentMount.Rider != null)
-				{
-					m_importanceLevel = 210f;
-				}
-				else
-				{
-					m_importanceLevel = 0f;
-				}
-			}
+				m_importanceLevel = m_subsystemGameInfo.TotalElapsedGameTime < m_stubbornEndTime && m_componentEatPickableBehavior.Satiation <= 0f && m_componentMount.Rider != null
+                    ? 210f
+                    : 0f;
+            }
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)

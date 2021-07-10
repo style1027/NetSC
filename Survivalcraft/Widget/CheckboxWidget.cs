@@ -22,17 +22,9 @@ namespace Game
 
 		public bool IsTapped => m_clickableWidget.IsTapped;
 
-		public bool IsChecked
-		{
-			get;
-			set;
-		}
+		public bool IsChecked { get; set; }
 
-		public bool IsAutoCheckingEnabled
-		{
-			get;
-			set;
-		}
+		public bool IsAutoCheckingEnabled { get; set; }
 
 		public string Text
 		{
@@ -70,11 +62,7 @@ namespace Game
 			}
 		}
 
-		public Color Color
-		{
-			get;
-			set;
-		}
+		public Color Color { get; set; }
 
 		public Vector2 CheckboxSize
 		{

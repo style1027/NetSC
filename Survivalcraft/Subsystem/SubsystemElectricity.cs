@@ -243,35 +243,15 @@ namespace Game
 
 		public const float CircuitStepDuration = 0.01f;
 
-		public SubsystemTime SubsystemTime
-		{
-			get;
-			set;
-		}
+		public SubsystemTime SubsystemTime { get; set; }
 
-		public SubsystemTerrain SubsystemTerrain
-		{
-			get;
-			set;
-		}
+		public SubsystemTerrain SubsystemTerrain { get; set; }
 
-		public SubsystemAudio SubsystemAudio
-		{
-			get;
-			set;
-		}
+		public SubsystemAudio SubsystemAudio { get; set; }
 
-		public int FrameStartCircuitStep
-		{
-			get;
-			set;
-		}
+		public int FrameStartCircuitStep { get; set; }
 
-		public int CircuitStep
-		{
-			get;
-			set;
-		}
+		public int CircuitStep { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

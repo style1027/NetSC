@@ -28,29 +28,13 @@ namespace Game
 
 		public float m_debrisScale;
 
-		public float Hitpoints
-		{
-			get;
-			set;
-		}
+		public float Hitpoints { get; set; }
 
-		public float HitpointsChange
-		{
-			get;
-			set;
-		}
+		public float HitpointsChange { get; set; }
 
-		public float AttackResilience
-		{
-			get;
-			set;
-		}
+		public float AttackResilience { get; set; }
 
-		public string DamageSoundName
-		{
-			get;
-			set;
-		}
+		public string DamageSoundName { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

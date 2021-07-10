@@ -20,11 +20,7 @@ namespace Game
 
 		public double m_creationTime;
 
-		public float Heading
-		{
-			get;
-			set;
-		}
+		public float Heading { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

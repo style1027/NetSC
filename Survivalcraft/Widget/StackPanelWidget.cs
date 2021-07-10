@@ -8,17 +8,9 @@ namespace Game
 
 		public int m_fillCount;
 
-		public LayoutDirection Direction
-		{
-			get;
-			set;
-		}
+		public LayoutDirection Direction { get; set; }
 
-		public bool IsInverted
-		{
-			get;
-			set;
-		}
+		public bool IsInverted { get; set; }
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
@@ -60,24 +52,13 @@ namespace Game
 			}
 			if (Direction == LayoutDirection.Horizontal)
 			{
-				if (m_fillCount == 0)
-				{
-                    DesiredSize = new Vector2(m_fixedSize, num);
-				}
-				else
-				{
-                    DesiredSize = new Vector2(float.PositiveInfinity, num);
-				}
-			}
-			else if (m_fillCount == 0)
-			{
-                DesiredSize = new Vector2(num, m_fixedSize);
-			}
+				DesiredSize = m_fillCount == 0 ? new Vector2(m_fixedSize, num) : new Vector2(float.PositiveInfinity, num);
+            }
 			else
-			{
-                DesiredSize = new Vector2(num, float.PositiveInfinity);
-			}
-		}
+            {
+                DesiredSize = m_fillCount == 0 ? new Vector2(num, m_fixedSize) : new Vector2(num, float.PositiveInfinity);
+            }
+        }
 
 		public override void ArrangeOverride()
 		{

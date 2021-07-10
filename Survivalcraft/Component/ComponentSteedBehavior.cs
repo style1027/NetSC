@@ -47,29 +47,13 @@ namespace Game
 
 		public double m_lastNotBlockedTime;
 
-		public int SpeedOrder
-		{
-			get;
-			set;
-		}
+		public int SpeedOrder { get; set; }
 
-		public float TurnOrder
-		{
-			get;
-			set;
-		}
+		public float TurnOrder { get; set; }
 
-		public float JumpOrder
-		{
-			get;
-			set;
-		}
+		public float JumpOrder { get; set; }
 
-		public bool WasOrderIssued
-		{
-			get;
-			set;
-		}
+		public bool WasOrderIssued { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

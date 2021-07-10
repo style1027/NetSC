@@ -45,15 +45,11 @@ namespace Game
 					{
 						zero.Y = i * (float)Math.PI / 2f;
 					}
-					else if (i == 4)
-					{
-						zero.X = -(float)Math.PI / 2f;
-					}
 					else
-					{
-						zero.X = (float)Math.PI / 2f;
-					}
-					Matrix m = Matrix.CreateRotationX((float)Math.PI / 2f) * Matrix.CreateRotationZ(0.3f + 2f * j) * Matrix.CreateTranslation(m_offsets[j].X, m_offsets[j].Y, -0.49f) * Matrix.CreateRotationX(zero.X) * Matrix.CreateRotationY(zero.Y) * Matrix.CreateTranslation(0.5f, 0.5f, 0.5f);
+                    {
+                        zero.X = i == 4 ? -(float)Math.PI / 2f : (float)Math.PI / 2f;
+                    }
+                    Matrix m = Matrix.CreateRotationX((float)Math.PI / 2f) * Matrix.CreateRotationZ(0.3f + 2f * j) * Matrix.CreateTranslation(m_offsets[j].X, m_offsets[j].Y, -0.49f) * Matrix.CreateRotationX(zero.X) * Matrix.CreateRotationY(zero.Y) * Matrix.CreateTranslation(0.5f, 0.5f, 0.5f);
 					int num2 = 4 * i + j;
 					m_blockMeshes[num2] = new BlockMesh();
 					m_blockMeshes[num2].AppendModelMeshPart(model.FindMesh("Starfish").MeshParts[0], boneAbsoluteTransform * m, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);

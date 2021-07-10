@@ -276,15 +276,8 @@ namespace Game
 			m_inventory = inventory;
 			m_slotIndex = slotIndex;
 			m_subsystemTerrain = inventory?.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			if (inventory is Component)
-			{
-				m_componentPlayer = ((Component)inventory).Entity.FindComponent<ComponentPlayer>();
-			}
-			else
-			{
-				m_componentPlayer = null;
-			}
-			m_blockIconWidget.DrawBlockEnvironmentData.SubsystemTerrain = m_subsystemTerrain;
+			m_componentPlayer = inventory is Component ? ((Component)inventory).Entity.FindComponent<ComponentPlayer>() : null;
+            m_blockIconWidget.DrawBlockEnvironmentData.SubsystemTerrain = m_subsystemTerrain;
 		}
 
 		public override void Update()

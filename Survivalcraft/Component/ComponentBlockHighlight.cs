@@ -56,11 +56,7 @@ namespace Game
 			2000
 		};
 
-		public Point3? NearbyEditableCell
-		{
-			get;
-			set;
-		}
+		public Point3? NearbyEditableCell { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.BlockHighlight;
 

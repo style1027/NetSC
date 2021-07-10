@@ -9,29 +9,13 @@ namespace Game
 
 		public bool m_textureLinearFilter;
 
-		public Vector2 Size
-		{
-			get;
-			set;
-		}
+		public Vector2 Size { get; set; }
 
-		public float BevelSize
-		{
-			get;
-			set;
-		}
+		public float BevelSize { get; set; }
 
-		public float DirectionalLight
-		{
-			get;
-			set;
-		}
+		public float DirectionalLight { get; set; }
 
-		public float AmbientLight
-		{
-			get;
-			set;
-		}
+		public float AmbientLight { get; set; }
 
 		public Texture2D Texture
 		{
@@ -48,11 +32,7 @@ namespace Game
 			}
 		}
 
-		public float TextureScale
-		{
-			get;
-			set;
-		}
+		public float TextureScale { get; set; }
 
 		public bool TextureLinearFilter
 		{
@@ -69,23 +49,11 @@ namespace Game
 			}
 		}
 
-		public Color CenterColor
-		{
-			get;
-			set;
-		}
+		public Color CenterColor { get; set; }
 
-		public Color BevelColor
-		{
-			get;
-			set;
-		}
+		public Color BevelColor { get; set; }
 
-		public Color ShadowColor
-		{
-			get;
-			set;
-		}
+		public Color ShadowColor { get; set; }
 
 		public BevelledRectangleWidget()
 		{

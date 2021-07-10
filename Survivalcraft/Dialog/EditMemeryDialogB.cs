@@ -98,11 +98,7 @@ namespace Game
         {
             return SaveString(saveLastOutput: true);
         }
-        public byte LastOutput
-        {
-            get;
-            set;
-        }
+        public byte LastOutput { get; set; }
         public string SaveString(bool saveLastOutput)
         {
             StringBuilder stringBuilder = new StringBuilder();

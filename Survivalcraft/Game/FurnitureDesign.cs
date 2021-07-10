@@ -392,15 +392,8 @@ namespace Game
 				int num = m_values[i];
 				int num2 = Terrain.ExtractContents(num);
 				IPaintableBlock paintableBlock = BlocksManager.Blocks[num2] as IPaintableBlock;
-				if (paintableBlock != null)
-				{
-					array[i] = paintableBlock.Paint(null, num, color);
-				}
-				else
-				{
-					array[i] = num;
-				}
-			}
+				array[i] = paintableBlock != null ? paintableBlock.Paint(null, num, color) : num;
+            }
 			SetValues(Resolution, array);
 		}
 

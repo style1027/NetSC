@@ -24,11 +24,7 @@ namespace Game
 
 		public double m_stoppedTime;
 
-		public ComponentBody SummonTarget
-		{
-			get;
-			set;
-		}
+		public ComponentBody SummonTarget { get; set; }
 
 		public bool IsEnabled => m_isEnabled;
 

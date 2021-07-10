@@ -49,24 +49,15 @@ namespace Game
 			}
 		}
 
-		public float? FixedTimeStep
-		{
-			get;
-			set;
-		}
+		public float? FixedTimeStep { get; set; }
 
 		public void NextFrame()
 		{
 			m_prevGameTimeDelta = m_gameTimeDelta;
-			if (!FixedTimeStep.HasValue)
-			{
-				m_gameTimeDelta = MathUtils.Min(Time.FrameDuration * m_gameTimeFactor, 0.1f);
-			}
-			else
-			{
-				m_gameTimeDelta = MathUtils.Min(FixedTimeStep.Value * m_gameTimeFactor, 0.1f);
-			}
-			m_gameTime += m_gameTimeDelta;
+			m_gameTimeDelta = !FixedTimeStep.HasValue
+                ? MathUtils.Min(Time.FrameDuration * m_gameTimeFactor, 0.1f)
+                : MathUtils.Min(FixedTimeStep.Value * m_gameTimeFactor, 0.1f);
+            m_gameTime += m_gameTimeDelta;
 			int num = 0;
 			while (num < m_delayedExecutionsRequests.Count)
 			{

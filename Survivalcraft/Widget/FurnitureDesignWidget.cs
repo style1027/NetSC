@@ -27,23 +27,11 @@ namespace Game
 
 		public static bool DrawDebugFurniture;
 
-		public Vector2 Size
-		{
-			get;
-			set;
-		}
+		public Vector2 Size { get; set; }
 
-		public ViewMode Mode
-		{
-			get;
-			set;
-		}
+		public ViewMode Mode { get; set; }
 
-		public FurnitureDesign Design
-		{
-			get;
-			set;
-		}
+		public FurnitureDesign Design { get; set; }
 
 		public FurnitureDesignWidget()
 		{

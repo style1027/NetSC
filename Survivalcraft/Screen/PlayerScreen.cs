@@ -96,15 +96,8 @@ namespace Game
 		public override void Enter(object[] parameters)
 		{
 			m_mode = (Mode)parameters[0];
-			if (m_mode == Mode.Edit)
-			{
-				m_playerData = (PlayerData)parameters[1];
-			}
-			else
-			{
-				m_playerData = new PlayerData((Project)parameters[1]);
-			}
-			if (m_mode == Mode.Initial)
+			m_playerData = m_mode == Mode.Edit ? (PlayerData)parameters[1] : new PlayerData((Project)parameters[1]);
+            if (m_mode == Mode.Initial)
 			{
 				m_playerClassButton.IsEnabled = true;
 				m_addButton.IsVisible = false;

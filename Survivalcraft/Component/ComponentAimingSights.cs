@@ -22,11 +22,7 @@ namespace Game
 			2000
 		};
 
-		public bool IsSightsVisible
-		{
-			get;
-			set;
-		}
+		public bool IsSightsVisible { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Reset;
 

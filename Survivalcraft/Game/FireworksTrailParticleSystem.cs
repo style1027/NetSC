@@ -18,17 +18,9 @@ namespace Game
 
 		public Vector3? m_lastPosition;
 
-		public Vector3 Position
-		{
-			get;
-			set;
-		}
+		public Vector3 Position { get; set; }
 
-		public bool IsStopped
-		{
-			get;
-			set;
-		}
+		public bool IsStopped { get; set; }
 
 		public FireworksTrailParticleSystem()
 			: base(60)

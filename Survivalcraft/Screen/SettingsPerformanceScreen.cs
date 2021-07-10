@@ -164,14 +164,9 @@ namespace Game
 				m_visibilityRangeWarningLabel.Text = LanguageControl.Get(fName, 7);
 			}
 			m_viewAnglesButton.Text =LanguageControl.Get("ViewAngleMode" , SettingsManager.ViewAngleMode.ToString());
-			if (SettingsManager.TerrainMipmapsEnabled) {
-				m_terrainMipmapsButton.Text = LanguageControl.Get("Usual","enable");
-			}
-			else {
-				m_terrainMipmapsButton.Text = LanguageControl.Get("Usual", "disable");
-			}
-			
-			m_skyRenderingModeButton.Text =LanguageControl.Get("SkyRenderingMode" , SettingsManager.SkyRenderingMode.ToString());
+			m_terrainMipmapsButton.Text = SettingsManager.TerrainMipmapsEnabled ? LanguageControl.Get("Usual","enable") : LanguageControl.Get("Usual", "disable");
+
+            m_skyRenderingModeButton.Text =LanguageControl.Get("SkyRenderingMode" , SettingsManager.SkyRenderingMode.ToString());
 			m_objectShadowsButton.Text = SettingsManager.ObjectsShadowsEnabled ? LanguageControl.Get("Usual", "enable") : LanguageControl.Get("Usual", "disable");
 			m_framerateLimitSlider.Value = (m_presentationIntervals.IndexOf(SettingsManager.PresentationInterval) >= 0) ? m_presentationIntervals.IndexOf(SettingsManager.PresentationInterval) : (m_presentationIntervals.Count - 1);
 			m_framerateLimitSlider.Text = (SettingsManager.PresentationInterval != 0) ? string.Format(LanguageControl.Get(fName,8), SettingsManager.PresentationInterval) : LanguageControl.Get(fName,9);

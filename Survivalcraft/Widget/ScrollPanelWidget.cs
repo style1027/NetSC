@@ -13,23 +13,11 @@ namespace Game
 
 		public float m_scrollAreaLength;
 
-		public virtual LayoutDirection Direction
-		{
-			get;
-			set;
-		}
+		public virtual LayoutDirection Direction { get; set; }
 
-		public virtual float ScrollPosition
-		{
-			get;
-			set;
-		}
+		public virtual float ScrollPosition { get; set; }
 
-		public virtual float ScrollSpeed
-		{
-			get;
-			set;
-		}
+		public virtual float ScrollSpeed { get; set; }
 
 		public ScrollPanelWidget()
 		{

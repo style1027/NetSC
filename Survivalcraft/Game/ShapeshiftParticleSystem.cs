@@ -20,23 +20,11 @@ namespace Game
 
 		public float m_toGenerate;
 
-		public bool Stopped
-		{
-			get;
-			set;
-		}
+		public bool Stopped { get; set; }
 
-		public Vector3 Position
-		{
-			get;
-			set;
-		}
+		public Vector3 Position { get; set; }
 
-		public BoundingBox BoundingBox
-		{
-			get;
-			set;
-		}
+		public BoundingBox BoundingBox { get; set; }
 
 		public ShapeshiftParticleSystem()
 			: base(40)

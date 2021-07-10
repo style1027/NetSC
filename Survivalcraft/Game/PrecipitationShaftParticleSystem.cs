@@ -73,11 +73,7 @@ namespace Game
 
 		public bool m_needsInitialize;
 
-		public Point2 Point
-		{
-			get;
-			set;
-		}
+		public Point2 Point { get; set; }
 
 		public PrecipitationShaftParticleSystem(GameWidget gameWidget, SubsystemWeather subsystemWeather, Random random, Point2 point, PrecipitationType precipitationType)
 		{

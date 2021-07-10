@@ -57,107 +57,39 @@ namespace Game
 
 		public bool m_isVrCursorVisible = true;
 
-		public bool Any
-		{
-			get;
-			set;
-		}
+		public bool Any { get; set; }
 
-		public bool Ok
-		{
-			get;
-			set;
-		}
+		public bool Ok { get; set; }
 
-		public bool Cancel
-		{
-			get;
-			set;
-		}
+		public bool Cancel { get; set; }
 
-		public bool Back
-		{
-			get;
-			set;
-		}
+		public bool Back { get; set; }
 
-		public bool Left
-		{
-			get;
-			set;
-		}
+		public bool Left { get; set; }
 
-		public bool Right
-		{
-			get;
-			set;
-		}
+		public bool Right { get; set; }
 
-		public bool Up
-		{
-			get;
-			set;
-		}
+		public bool Up { get; set; }
 
-		public bool Down
-		{
-			get;
-			set;
-		}
+		public bool Down { get; set; }
 
-		public Vector2? Press
-		{
-			get;
-			set;
-		}
+		public Vector2? Press { get; set; }
 
-		public Vector2? Tap
-		{
-			get;
-			set;
-		}
+		public Vector2? Tap { get; set; }
 
-		public Segment2? Click
-		{
-			get;
-			set;
-		}
+		public Segment2? Click { get; set; }
 
-		public Segment2? SpecialClick
-		{
-			get;
-			set;
-		}
+		public Segment2? SpecialClick { get; set; }
 
-		public Vector2? Drag
-		{
-			get;
-			set;
-		}
+		public Vector2? Drag { get; set; }
 
-		public DragMode DragMode
-		{
-			get;
-			set;
-		}
+		public DragMode DragMode { get; set; }
 
-		public Vector2? Hold
-		{
-			get;
-			set;
-		}
+		public Vector2? Hold { get; set; }
 
-		public float HoldTime
-		{
-			get;
-			set;
-		}
+		public float HoldTime { get; set; }
 
-		public Vector3? Scroll
-		{
-			get;
-			set;
-		}
+		public Vector3? Scroll { get; set; }
 
 		public Key? LastKey
 		{
@@ -343,11 +275,7 @@ namespace Game
 			}
 		}
 
-		public Matrix? VrQuadMatrix
-		{
-			get;
-			set;
-		}
+		public Matrix? VrQuadMatrix { get; set; }
 
 		public bool IsVrCursorVisible
 		{
@@ -369,11 +297,7 @@ namespace Game
 			}
 		}
 
-		public Vector2? VrCursorPosition
-		{
-			get;
-			set;
-		}
+		public Vector2? VrCursorPosition { get; set; }
 
 		public static WidgetInput EmptyInput
 		{
@@ -383,11 +307,7 @@ namespace Game
 
 		public Widget Widget => m_widget;
 
-		public WidgetInputDevice Devices
-		{
-			get;
-			set;
-		}
+		public WidgetInputDevice Devices { get; set; }
 
 		public bool IsKeyDown(Key key)
 		{

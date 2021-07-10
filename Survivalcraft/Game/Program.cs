@@ -16,17 +16,9 @@ namespace Game
 
 		public static List<Uri> m_urisToHandle = new List<Uri>();
 
-		public static float LastFrameTime
-		{
-			get;
-			set;
-		}
+		public static float LastFrameTime { get; set; }
 
-		public static float LastCpuFrameTime
-		{
-			get;
-			set;
-		}
+		public static float LastCpuFrameTime { get; set; }
 
 		public static event Action<Uri> HandleUri;
 
@@ -99,15 +91,8 @@ namespace Game
 			m_frameBeginTime = realTime;
 			if (Engine.Input.Keyboard.IsKeyDown(Engine.Input.Key.F11))
 			{
-				if (SettingsManager.WindowMode == Engine.WindowMode.Fullscreen)
-				{
-					SettingsManager.WindowMode = Engine.WindowMode.Resizable;
-				}
-				else
-				{
-					SettingsManager.WindowMode = Engine.WindowMode.Fullscreen;
-				}
-			}
+				SettingsManager.WindowMode = SettingsManager.WindowMode == Engine.WindowMode.Fullscreen ? Engine.WindowMode.Resizable : Engine.WindowMode.Fullscreen;
+            }
 
 			Window.PresentationInterval = ((!VrManager.IsVrStarted) ? SettingsManager.PresentationInterval : 0);
 			try

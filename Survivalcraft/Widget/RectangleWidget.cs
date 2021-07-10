@@ -13,17 +13,9 @@ namespace Game
 
 		public bool m_depthWriteEnabled;
 
-		public Vector2 Size
-		{
-			get;
-			set;
-		}
+		public Vector2 Size { get; set; }
 
-		public float Depth
-		{
-			get;
-			set;
-		}
+		public float Depth { get; set; }
 
 		public bool DepthWriteEnabled
 		{
@@ -85,47 +77,19 @@ namespace Game
 			}
 		}
 
-		public bool FlipHorizontal
-		{
-			get;
-			set;
-		}
+		public bool FlipHorizontal { get; set; }
 
-		public bool FlipVertical
-		{
-			get;
-			set;
-		}
+		public bool FlipVertical { get; set; }
 
-		public Color FillColor
-		{
-			get;
-			set;
-		}
+		public Color FillColor { get; set; }
 
-		public Color OutlineColor
-		{
-			get;
-			set;
-		}
+		public Color OutlineColor { get; set; }
 
-		public float OutlineThickness
-		{
-			get;
-			set;
-		}
+		public float OutlineThickness { get; set; }
 
-		public Vector2 Texcoord1
-		{
-			get;
-			set;
-		}
+		public Vector2 Texcoord1 { get; set; }
 
-		public Vector2 Texcoord2
-		{
-			get;
-			set;
-		}
+		public Vector2 Texcoord2 { get; set; }
 
 		public RectangleWidget()
 		{

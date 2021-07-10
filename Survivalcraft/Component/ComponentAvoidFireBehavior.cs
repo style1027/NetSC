@@ -85,15 +85,8 @@ namespace Game
 							m_ignoreFireUntil = m_subsystemTime.GameTime + 20.0;
 						}
 						Vector3.Distance(m_target.Value, m_componentCreature.ComponentBody.Position);
-						if (m_subsystemTime.GameTime < m_ignoreFireUntil)
-						{
-							m_importanceLevel = 0f;
-						}
-						else
-						{
-							m_importanceLevel = ((targetScore > 0.5f) ? 250f : m_random.Float(1f, 5f));
-						}
-					}
+						m_importanceLevel = m_subsystemTime.GameTime < m_ignoreFireUntil ? 0f : (targetScore > 0.5f) ? 250f : m_random.Float(1f, 5f);
+                    }
 					else
 					{
 						m_importanceLevel = 0f;

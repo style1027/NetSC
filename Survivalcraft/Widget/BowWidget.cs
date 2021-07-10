@@ -47,15 +47,10 @@ namespace Game
 			int slotValue = m_inventory.GetSlotValue(m_slotIndex);
 			int slotCount = m_inventory.GetSlotCount(m_slotIndex);
 			int num = Terrain.ExtractContents(slotValue);
-			if (!BowBlock.GetArrowType(Terrain.ExtractData(slotValue)).HasValue)
-			{
-				m_instructionsLabel.Text = LanguageControl.Get(fName, 0);
-			}
-			else
-			{
-				m_instructionsLabel.Text = LanguageControl.Get(fName, 1);
-			}
-			if (num != 191 || slotCount == 0)
+			m_instructionsLabel.Text = !BowBlock.GetArrowType(Terrain.ExtractData(slotValue)).HasValue
+                ? LanguageControl.Get(fName, 0)
+                : LanguageControl.Get(fName, 1);
+            if (num != 191 || slotCount == 0)
 			{
                 ParentWidget.Children.Remove(this);
 			}

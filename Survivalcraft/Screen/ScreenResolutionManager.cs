@@ -5,11 +5,7 @@ namespace Game
 {
 	public static class ScreenResolutionManager
 	{
-		public static float ApproximateScreenDpi
-		{
-			get;
-			set;
-		}
+		public static float ApproximateScreenDpi { get; set; }
 
 		public static float ApproximateScreenInches => MathUtils.Sqrt(Window.ScreenSize.X * Window.ScreenSize.X + Window.ScreenSize.Y * Window.ScreenSize.Y) / ApproximateScreenDpi;
 

@@ -30,17 +30,9 @@ namespace Game
 
 		public float m_digInTailPhase;
 
-		public float? BendOrder
-		{
-			get;
-			set;
-		}
+		public float? BendOrder { get; set; }
 
-		public float DigInOrder
-		{
-			get;
-			set;
-		}
+		public float DigInOrder { get; set; }
 
 		public override void Update(float dt)
 		{

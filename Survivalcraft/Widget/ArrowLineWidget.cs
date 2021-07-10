@@ -48,11 +48,7 @@ namespace Game
 			}
 		}
 
-		public Color Color
-		{
-			get;
-			set;
-		}
+		public Color Color { get; set; }
 
 		public string PointsString
 		{

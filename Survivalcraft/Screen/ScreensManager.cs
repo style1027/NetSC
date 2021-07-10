@@ -39,25 +39,13 @@ namespace Game
 
 		public static float DebugUiScale = 1f;
 
-		public static ContainerWidget RootWidget
-		{
-			get;
-			set;
-		}
+		public static ContainerWidget RootWidget { get; set; }
 
 		public static bool IsAnimating => m_animationData != null;
 
-		public static Screen CurrentScreen
-		{
-			get;
-			set;
-		}
+		public static Screen CurrentScreen { get; set; }
 
-		public static Screen PreviousScreen
-		{
-			get;
-			set;
-		}
+		public static Screen PreviousScreen { get; set; }
 		public static Action Initialize1;
 		public static Action Initialized;
 

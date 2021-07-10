@@ -134,14 +134,7 @@ namespace Game
 					m_componentCreature.ComponentCreatureSounds.PlayFootstepSound(1f);
 				}
 			}
-			if (FeedOrder)
-			{
-				m_feedFactor = MathUtils.Min(m_feedFactor + 2f * dt, 1f);
-			}
-			else
-			{
-				m_feedFactor = MathUtils.Max(m_feedFactor - 2f * dt, 0f);
-			}
+			m_feedFactor = FeedOrder ? MathUtils.Min(m_feedFactor + 2f * dt, 1f) : MathUtils.Max(m_feedFactor - 2f * dt, 0f);
             IsAttackHitMoment = false;
 			if (AttackOrder)
 			{

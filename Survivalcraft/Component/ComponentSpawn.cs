@@ -10,49 +10,21 @@ namespace Game
 	{
 		public SubsystemGameInfo m_subsystemGameInfo;
 
-		public ComponentFrame ComponentFrame
-		{
-			get;
-			set;
-		}
+		public ComponentFrame ComponentFrame { get; set; }
 
-		public ComponentCreature ComponentCreature
-		{
-			get;
-			set;
-		}
+		public ComponentCreature ComponentCreature { get; set; }
 
-		public bool AutoDespawn
-		{
-			get;
-			set;
-		}
+		public bool AutoDespawn { get; set; }
 
 		public bool IsDespawning => DespawnTime.HasValue;
 
-		public double SpawnTime
-		{
-			get;
-			set;
-		}
+		public double SpawnTime { get; set; }
 
-		public double? DespawnTime
-		{
-			get;
-			set;
-		}
+		public double? DespawnTime { get; set; }
 
-		public float SpawnDuration
-		{
-			get;
-			set;
-		}
+		public float SpawnDuration { get; set; }
 
-		public float DespawnDuration
-		{
-			get;
-			set;
-		}
+		public float DespawnDuration { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

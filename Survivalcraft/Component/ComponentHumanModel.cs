@@ -84,15 +84,10 @@ namespace Game
 
 		public override void Update(float dt)
 		{
-			if (m_componentCreature.ComponentBody.IsSneaking)
-			{
-				m_sneakFactor = MathUtils.Min(m_sneakFactor + 2f * dt, 1f);
-			}
-			else
-			{
-				m_sneakFactor = MathUtils.Max(m_sneakFactor - 2f * dt, 0f);
-			}
-			if ((m_componentSleep != null && m_componentSleep.IsSleeping) || m_componentCreature.ComponentHealth.Health <= 0f)
+			m_sneakFactor = m_componentCreature.ComponentBody.IsSneaking
+                ? MathUtils.Min(m_sneakFactor + 2f * dt, 1f)
+                : MathUtils.Max(m_sneakFactor - 2f * dt, 0f);
+            if ((m_componentSleep != null && m_componentSleep.IsSleeping) || m_componentCreature.ComponentHealth.Health <= 0f)
 			{
 				m_lieDownFactorEye = MathUtils.Min(m_lieDownFactorEye + 1f * dt, 1f);
 				m_lieDownFactorModel = MathUtils.Min(m_lieDownFactorModel + 3f * dt, 1f);
@@ -126,15 +121,10 @@ namespace Game
 				float num2 = 0.5f * MathUtils.Floor(2f * MovementAnimationPhase);
 				if (MovementAnimationPhase != num2)
 				{
-					if (MovementAnimationPhase - num2 > 0.25f)
-					{
-                        MovementAnimationPhase = MathUtils.Min(MovementAnimationPhase + 2f * dt, num2 + 0.5f);
-					}
-					else
-					{
-                        MovementAnimationPhase = MathUtils.Max(MovementAnimationPhase - 2f * dt, num2);
-					}
-				}
+					MovementAnimationPhase = MovementAnimationPhase - num2 > 0.25f
+                        ? MathUtils.Min(MovementAnimationPhase + 2f * dt, num2 + 0.5f)
+                        : MathUtils.Max(MovementAnimationPhase - 2f * dt, num2);
+                }
 			}
 			if (flag2)
 			{

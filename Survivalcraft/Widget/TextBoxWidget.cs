@@ -42,17 +42,9 @@ namespace Game
 			}
 		}
 
-		public string Title
-		{
-			get;
-			set;
-		}
+		public string Title { get; set; }
 
-		public string Description
-		{
-			get;
-			set;
-		}
+		public string Description { get; set; }
 
 		public string Text
 		{
@@ -88,11 +80,7 @@ namespace Game
 			}
 		}
 
-		public bool OverwriteMode
-		{
-			get;
-			set;
-		}
+		public bool OverwriteMode { get; set; }
 
 		public bool HasFocus
 		{
@@ -133,29 +121,13 @@ namespace Game
 			}
 		}
 
-		public float FontScale
-		{
-			get;
-			set;
-		}
+		public float FontScale { get; set; }
 
-		public Vector2 FontSpacing
-		{
-			get;
-			set;
-		}
+		public Vector2 FontSpacing { get; set; }
 
-		public Color Color
-		{
-			get;
-			set;
-		}
+		public Color Color { get; set; }
 
-		public bool TextureLinearFilter
-		{
-			get;
-			set;
-		}
+		public bool TextureLinearFilter { get; set; }
 
 		public int CaretPosition
 		{
@@ -273,15 +245,10 @@ namespace Game
 				DesiredSize = m_size.Value;
 				return;
 			}
-			if (Text.Length == 0)
-			{
-				DesiredSize = Font.MeasureText(" ", new Vector2(FontScale), FontSpacing);
-			}
-			else
-			{
-				DesiredSize = Font.MeasureText(Text, new Vector2(FontScale), FontSpacing);
-			}
-			DesiredSize += new Vector2(1f * FontScale * Font.Scale, 0f);
+			DesiredSize = Text.Length == 0
+                ? Font.MeasureText(" ", new Vector2(FontScale), FontSpacing)
+                : Font.MeasureText(Text, new Vector2(FontScale), FontSpacing);
+            DesiredSize += new Vector2(1f * FontScale * Font.Scale, 0f);
 		}
 
 		public override void Draw(DrawContext dc)
@@ -340,15 +307,8 @@ namespace Game
 			}
 			else if (m_text.Length + s.Length <= MaximumLength)
 			{
-				if (CaretPosition < m_text.Length)
-				{
-					Text = Text.Insert(CaretPosition, s);
-				}
-				else
-				{
-					Text = m_text + s;
-				}
-				CaretPosition += s.Length;
+				Text = CaretPosition < m_text.Length ? Text.Insert(CaretPosition, s) : m_text + s;
+                CaretPosition += s.Length;
 			}
 		}
 	}

@@ -30,17 +30,9 @@ namespace Game
 
 		public Color m_color;
 
-		public Vector3 Position
-		{
-			get;
-			set;
-		}
+		public Vector3 Position { get; set; }
 
-		public bool IsStopped
-		{
-			get;
-			set;
-		}
+		public bool IsStopped { get; set; }
 
 		public SmokeTrailParticleSystem(int particlesCount, float size, float maxDuration, Color color)
 			: base(particlesCount)

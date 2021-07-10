@@ -63,14 +63,9 @@ namespace Game
 					num = ((m_direction != 0) ? MathUtils.Max(num, child2.ParentDesiredSize.X + 2f * child2.Margin.X) : MathUtils.Max(num, child2.ParentDesiredSize.Y + 2f * child2.Margin.Y));
 				}
 			}
-			if (m_direction == LayoutDirection.Horizontal)
-			{
-                DesiredSize = new Vector2(float.PositiveInfinity, num);
-			}
-			else
-			{
-                DesiredSize = new Vector2(num, float.PositiveInfinity);
-			}
-		}
+			DesiredSize = m_direction == LayoutDirection.Horizontal
+                ? new Vector2(float.PositiveInfinity, num)
+                : new Vector2(num, float.PositiveInfinity);
+        }
 	}
 }

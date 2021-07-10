@@ -134,15 +134,8 @@ namespace Game
 
 		public void Poke(bool forceRestart)
 		{
-			if (forceRestart)
-			{
-				PokingPhase = 0.0001f;
-			}
-			else
-			{
-				PokingPhase = MathUtils.Max(0.0001f, PokingPhase);
-			}
-		}
+			PokingPhase = forceRestart ? 0.0001f : MathUtils.Max(0.0001f, PokingPhase);
+        }
 
 		public void EndDig(TerrainRaycastResult raycastResult)
         {
@@ -722,15 +715,8 @@ namespace Game
 				PokingPhase += num * m_subsystemTime.GameTimeDelta;
 				if (PokingPhase > 1f)
 				{
-					if (DigCellFace.HasValue)
-					{
-						PokingPhase = MathUtils.Remainder(PokingPhase, 1f);
-					}
-					else
-					{
-						PokingPhase = 0f;
-					}
-				}
+					PokingPhase = DigCellFace.HasValue ? MathUtils.Remainder(PokingPhase, 1f) : 0f;
+                }
 			}
 			if (DigCellFace.HasValue && Time.FrameIndex - m_lastDigFrameIndex > 1 && ComponentPlayer.PlayerData.IsMainPlayer)
 			{
@@ -751,15 +737,10 @@ namespace Game
 			m_subsystemBlockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
 			ComponentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
 			ComponentPlayer = Entity.FindComponent<ComponentPlayer>();
-			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && ComponentPlayer != null)
-			{
-				Inventory = Entity.FindComponent<ComponentCreativeInventory>();
-			}
-			else
-			{
-				Inventory = Entity.FindComponent<ComponentInventory>();
-			}
-			AttackPower = valuesDictionary.GetValue<float>("AttackPower");
+			Inventory = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && ComponentPlayer != null
+                ? Entity.FindComponent<ComponentCreativeInventory>()
+                : (IInventory)Entity.FindComponent<ComponentInventory>();
+            AttackPower = valuesDictionary.GetValue<float>("AttackPower");
 		}
 
 		public static bool IsBlockPlacingAllowed(ComponentBody componentBody)

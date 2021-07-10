@@ -15,66 +15,26 @@ namespace Game
 
 		public Matrix[] m_absoluteBoneTransforms;
 
-		public Vector2 Size
-		{
-			get;
-			set;
-		}
+		public Vector2 Size { get; set; }
 
-		public Color Color
-		{
-			get;
-			set;
-		}
+		public Color Color { get; set; }
 
-		public bool UseAlphaThreshold
-		{
-			get;
-			set;
-		}
+		public bool UseAlphaThreshold { get; set; }
 
-		public bool IsPerspective
-		{
-			get;
-			set;
-		}
+		public bool IsPerspective { get; set; }
 
-		public Vector3 OrthographicFrustumSize
-		{
-			get;
-			set;
-		}
+		public Vector3 OrthographicFrustumSize { get; set; }
 
-		public Vector3 ViewPosition
-		{
-			get;
-			set;
-		}
+		public Vector3 ViewPosition { get; set; }
 
-		public Vector3 ViewTarget
-		{
-			get;
-			set;
-		}
+		public Vector3 ViewTarget { get; set; }
 
-		public float ViewFov
-		{
-			get;
-			set;
-		}
+		public float ViewFov { get; set; }
 
-		public Matrix ModelMatrix
-		{
-			get;
-			set;
-		} = Matrix.Identity;
+		public Matrix ModelMatrix { get; set; } = Matrix.Identity;
 
 
-		public Vector3 AutoRotationVector
-		{
-			get;
-			set;
-		}
+		public Vector3 AutoRotationVector { get; set; }
 
 		public Model Model
 		{
@@ -101,11 +61,7 @@ namespace Game
 			}
 		}
 
-		public Texture2D TextureOverride
-		{
-			get;
-			set;
-		}
+		public Texture2D TextureOverride { get; set; }
 
 		public ModelWidget()
 		{

@@ -18,23 +18,11 @@ namespace Game
 
 		public float m_boundingSphereRadius;
 
-		public float? Opacity
-		{
-			get;
-			set;
-		}
+		public float? Opacity { get; set; }
 
-		public Vector3? DiffuseColor
-		{
-			get;
-			set;
-		}
+		public Vector3? DiffuseColor { get; set; }
 
-		public Vector4? EmissionColor
-		{
-			get;
-			set;
-		}
+		public Vector4? EmissionColor { get; set; }
 
 		public Model Model
 		{
@@ -48,47 +36,19 @@ namespace Game
 			}
 		}
 
-		public Texture2D TextureOverride
-		{
-			get;
-			set;
-		}
+		public Texture2D TextureOverride { get; set; }
 
-		public bool CastsShadow
-		{
-			get;
-			set;
-		}
+		public bool CastsShadow { get; set; }
 
-		public int PrepareOrder
-		{
-			get;
-			set;
-		}
+		public int PrepareOrder { get; set; }
 
-		public virtual ModelRenderingMode RenderingMode
-		{
-			get;
-			set;
-		}
+		public virtual ModelRenderingMode RenderingMode { get; set; }
 
-		public int[] MeshDrawOrders
-		{
-			get;
-			set;
-		}
+		public int[] MeshDrawOrders { get; set; }
 
-		public bool IsVisibleForCamera
-		{
-			get;
-			set;
-		}
+		public bool IsVisibleForCamera { get; set; }
 
-		public Matrix[] AbsoluteBoneTransformsForCamera
-		{
-			get;
-			set;
-		}
+		public Matrix[] AbsoluteBoneTransformsForCamera { get; set; }
 
 		public Matrix? GetBoneTransform(int boneIndex)
 		{

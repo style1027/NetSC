@@ -20,23 +20,11 @@ namespace Game
 
 		public bool m_visible;
 
-		public bool IsStopped
-		{
-			get;
-			set;
-		}
+		public bool IsStopped { get; set; }
 
-		public Vector3 Position
-		{
-			get;
-			set;
-		}
+		public Vector3 Position { get; set; }
 
-		public float Radius
-		{
-			get;
-			set;
-		}
+		public float Radius { get; set; }
 
 		public OnFireParticleSystem()
 			: base(25)

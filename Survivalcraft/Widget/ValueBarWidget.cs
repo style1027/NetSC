@@ -48,23 +48,11 @@ namespace Game
 			}
 		}
 
-		public bool FlipDirection
-		{
-			get;
-			set;
-		}
+		public bool FlipDirection { get; set; }
 
-		public Vector2 BarSize
-		{
-			get;
-			set;
-		}
+		public Vector2 BarSize { get; set; }
 
-		public float Spacing
-		{
-			get;
-			set;
-		}
+		public float Spacing { get; set; }
 
 		public Color LitBarColor
 		{
@@ -102,17 +90,9 @@ namespace Game
 			}
 		}
 
-		public bool BarBlending
-		{
-			get;
-			set;
-		}
+		public bool BarBlending { get; set; }
 
-		public bool HalfBars
-		{
-			get;
-			set;
-		}
+		public bool HalfBars { get; set; }
 
 		public Subtexture BarSubtexture
 		{
@@ -285,14 +265,9 @@ namespace Game
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
             IsDrawRequired = true;
-			if (m_layoutDirection == LayoutDirection.Horizontal)
-			{
-                DesiredSize = new Vector2((BarSize.X + Spacing) * BarsCount, BarSize.Y);
-			}
-			else
-			{
-                DesiredSize = new Vector2(BarSize.X, (BarSize.Y + Spacing) * BarsCount);
-			}
-		}
+			DesiredSize = m_layoutDirection == LayoutDirection.Horizontal
+                ? new Vector2((BarSize.X + Spacing) * BarsCount, BarSize.Y)
+                : new Vector2(BarSize.X, (BarSize.Y + Spacing) * BarsCount);
+        }
 	}
 }

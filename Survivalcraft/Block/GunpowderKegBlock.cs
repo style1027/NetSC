@@ -15,11 +15,7 @@ namespace Game
 
 		public bool m_isIncendiary;
 
-		public Vector3 FuseOffset
-		{
-			get;
-			set;
-		}
+		public Vector3 FuseOffset { get; set; }
 
 		public GunpowderKegBlock(string modelName, bool isIncendiary)
 		{

@@ -6,11 +6,7 @@ namespace Game
 {
 	public class SubsystemBlocksTexture : Subsystem
 	{
-		public Texture2D BlocksTexture
-		{
-			get;
-			set;
-		}
+		public Texture2D BlocksTexture { get; set; }
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{

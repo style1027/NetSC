@@ -48,15 +48,8 @@ namespace Game
 			m_voltage = CalculateVoltage();
 			if (IsSignalHigh(m_voltage) != IsSignalHigh(voltage))
 			{
-				if (IsSignalHigh(m_voltage))
-				{
-					m_glowPoint.Color = m_color;
-				}
-				else
-				{
-					m_glowPoint.Color = Color.Transparent;
-				}
-			}
+				m_glowPoint.Color = IsSignalHigh(m_voltage) ? m_color : Color.Transparent;
+            }
 			return false;
 		}
 

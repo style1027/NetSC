@@ -20,23 +20,11 @@ namespace Game
 
 		public float m_toGenerate;
 
-		public Vector3 Position
-		{
-			get;
-			set;
-		}
+		public Vector3 Position { get; set; }
 
-		public Vector3 Direction
-		{
-			get;
-			set;
-		}
+		public Vector3 Direction { get; set; }
 
-		public bool IsStopped
-		{
-			get;
-			set;
-		}
+		public bool IsStopped { get; set; }
 
 		public PukeParticleSystem(SubsystemTerrain terrain)
 			: base(80)

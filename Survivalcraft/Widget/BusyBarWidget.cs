@@ -15,17 +15,9 @@ namespace Game
 
 		public double m_lastBoxesStepTime;
 
-		public Color LitBarColor
-		{
-			get;
-			set;
-		}
+		public Color LitBarColor { get; set; }
 
-		public Color UnlitBarColor
-		{
-			get;
-			set;
-		}
+		public Color UnlitBarColor { get; set; }
 
 		public BusyBarWidget()
 		{

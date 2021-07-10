@@ -27,11 +27,7 @@ namespace Game
 
 		public Vector2 lastActualSize = new Vector2(-1f);
 
-		public Func<object, Widget> ItemWidgetFactory
-		{
-			get;
-			set;
-		}
+		public Func<object, Widget> ItemWidgetFactory { get; set; }
 
 		public override LayoutDirection Direction
 		{
@@ -120,11 +116,7 @@ namespace Game
 
 		public ReadOnlyList<object> Items => new ReadOnlyList<object>(m_items);
 
-		public Color SelectionColor
-		{
-			get;
-			set;
-		}
+		public Color SelectionColor { get; set; }
 
 		public event Action<object> ItemClicked;
 

@@ -10,35 +10,15 @@ namespace Game
 
 		public SubsystemTime m_subsystemTime;
 
-		public WorldSettings WorldSettings
-		{
-			get;
-			set;
-		}
+		public WorldSettings WorldSettings { get; set; }
 
-		public string DirectoryName
-		{
-			get;
-			set;
-		}
+		public string DirectoryName { get; set; }
 
-		public double TotalElapsedGameTime
-		{
-			get;
-			set;
-		}
+		public double TotalElapsedGameTime { get; set; }
 
-		public float TotalElapsedGameTimeDelta
-		{
-			get;
-			set;
-		}
+		public float TotalElapsedGameTimeDelta { get; set; }
 
-		public int WorldSeed
-		{
-			get;
-			set;
-		}
+		public int WorldSeed { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

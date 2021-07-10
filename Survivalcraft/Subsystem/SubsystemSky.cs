@@ -646,15 +646,10 @@ namespace Game
 		{
 			VisibilityRange = SettingsManager.VisibilityRange;
 			SkyLightIntensity = CalculateLightIntensity(m_subsystemTimeOfDay.TimeOfDay);
-			if (MoonPhase == 4)
-			{
-				SkyLightValue = m_lightValuesMoonless[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))];
-			}
-			else
-			{
-				SkyLightValue = m_lightValuesNormal[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))];
-			}
-		}
+			SkyLightValue = MoonPhase == 4
+                ? m_lightValuesMoonless[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))]
+                : m_lightValuesNormal[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))];
+        }
 
 		public float CalculateLightIntensity(float timeOfDay)
 		{

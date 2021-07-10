@@ -266,26 +266,12 @@ namespace Game
 			if (BreathingMode == BreathingMode.Air)
 			{
 				int cellContents = m_subsystemTerrain.Terrain.GetCellContents(Terrain.ToCell(position.X), Terrain.ToCell(m_componentCreature.ComponentCreatureModel.EyePosition.Y), Terrain.ToCell(position.Z));
-				if (BlocksManager.Blocks[cellContents] is FluidBlock || position.Y > 259f)
-				{
-					Air = MathUtils.Saturate(Air - dt / AirCapacity);
-				}
-				else
-				{
-					Air = 1f;
-				}
-			}
+				Air = BlocksManager.Blocks[cellContents] is FluidBlock || position.Y > 259f ? MathUtils.Saturate(Air - dt / AirCapacity) : 1f;
+            }
 			else if (BreathingMode == BreathingMode.Water)
 			{
-				if (m_componentCreature.ComponentBody.ImmersionFactor > 0.25f)
-				{
-					Air = 1f;
-				}
-				else
-				{
-					Air = MathUtils.Saturate(Air - dt / AirCapacity);
-				}
-			}
+				Air = m_componentCreature.ComponentBody.ImmersionFactor > 0.25f ? 1f : MathUtils.Saturate(Air - dt / AirCapacity);
+            }
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
 			{
 				if (CommonLib.WorkType == WorkType.Client) Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));

@@ -19,23 +19,11 @@ namespace Game
 
 		public int Id { get; private set; }
 
-		public int OpenSlotsCount
-		{
-			get;
-			set;
-		}
+		public int OpenSlotsCount { get; set; }
 
-		public int CategoryIndex
-		{
-			get;
-			set;
-		}
+		public int CategoryIndex { get; set; }
 
-		public int PageIndex
-		{
-			get;
-			set;
-		}
+		public int PageIndex { get; set; }
 
 		//Project IInventory.Project => base.Project;
 

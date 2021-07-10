@@ -17,23 +17,11 @@ namespace Game
 
 		public static BuildConfiguration BuildConfiguration => BuildConfiguration.Release;
 
-		public static string Version
-		{
-			get;
-			set;
-		}
+		public static string Version { get; set; }
 
-		public static string SerializationVersion
-		{
-			get;
-			set;
-		}
+		public static string SerializationVersion { get; set; }
 
-		public static string LastLaunchedVersion
-		{
-			get;
-			set;
-		}
+		public static string LastLaunchedVersion { get; set; }
 
 		static VersionsManager()
 		{

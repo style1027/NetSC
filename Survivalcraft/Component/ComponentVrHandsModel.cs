@@ -39,17 +39,9 @@ namespace Game
 			1
 		};
 
-		public Vector3 ItemOffsetOrder
-		{
-			get;
-			set;
-		}
+		public Vector3 ItemOffsetOrder { get; set; }
 
-		public Vector3 ItemRotationOrder
-		{
-			get;
-			set;
-		}
+		public Vector3 ItemRotationOrder { get; set; }
 
 		public int[] DrawOrders => m_drawOrders;
 

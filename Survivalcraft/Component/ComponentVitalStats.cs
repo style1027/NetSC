@@ -626,15 +626,13 @@ namespace Game
 			{
 				m_componentPlayer.ComponentGui.TemperatureBarWidget.BarSubtexture = ContentManager.Get<Subtexture>("Textures/Atlas/Temperature2");
 			}
-			else if (m_environmentTemperature > 2f)
-			{
-				m_componentPlayer.ComponentGui.TemperatureBarWidget.BarSubtexture = ContentManager.Get<Subtexture>("Textures/Atlas/Temperature1");
-			}
 			else
-			{
-				m_componentPlayer.ComponentGui.TemperatureBarWidget.BarSubtexture = ContentManager.Get<Subtexture>("Textures/Atlas/Temperature0");
-			}
-		}
+            {
+                m_componentPlayer.ComponentGui.TemperatureBarWidget.BarSubtexture = m_environmentTemperature > 2f
+                    ? ContentManager.Get<Subtexture>("Textures/Atlas/Temperature1")
+                    : ContentManager.Get<Subtexture>("Textures/Atlas/Temperature0");
+            }
+        }
 
 		public void UpdateWetness()
 		{

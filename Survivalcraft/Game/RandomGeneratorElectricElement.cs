@@ -14,15 +14,8 @@ namespace Game
 			: base(subsystemElectricity, cellFace)
 		{
 			float? num = SubsystemElectricity.ReadPersistentVoltage(CellFaces[0].Point);
-			if (num.HasValue)
-			{
-				m_voltage = num.Value;
-			}
-			else
-			{
-				m_voltage = GetRandomVoltage();
-			}
-		}
+			m_voltage = num.HasValue ? num.Value : GetRandomVoltage();
+        }
 
 		public override float GetOutputVoltage(int face)
 		{

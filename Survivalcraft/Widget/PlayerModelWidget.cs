@@ -42,53 +42,21 @@ namespace Game
 			}
 		}
 
-		public Shot CameraShot
-		{
-			get;
-			set;
-		}
+		public Shot CameraShot { get; set; }
 
-		public int AnimateHeadSeed
-		{
-			get;
-			set;
-		}
+		public int AnimateHeadSeed { get; set; }
 
-		public int AnimateHandsSeed
-		{
-			get;
-			set;
-		}
+		public int AnimateHandsSeed { get; set; }
 
-		public bool OuterClothing
-		{
-			get;
-			set;
-		}
+		public bool OuterClothing { get; set; }
 
-		public PlayerClass PlayerClass
-		{
-			get;
-			set;
-		}
+		public PlayerClass PlayerClass { get; set; }
 
-		public string CharacterSkinName
-		{
-			get;
-			set;
-		}
+		public string CharacterSkinName { get; set; }
 
-		public Texture2D CharacterSkinTexture
-		{
-			get;
-			set;
-		}
+		public Texture2D CharacterSkinTexture { get; set; }
 
-		public Texture2D OuterClothingTexture
-		{
-			get;
-			set;
-		}
+		public Texture2D OuterClothingTexture { get; set; }
 
 		public PlayerModelWidget()
 		{
@@ -136,15 +104,8 @@ namespace Game
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
-			if (OuterClothing)
-			{
-				m_modelWidget.Model = CharacterSkinsManager.GetOuterClothingModel(PlayerClass);
-			}
-			else
-			{
-				m_modelWidget.Model = CharacterSkinsManager.GetPlayerModel(PlayerClass);
-			}
-			if (CameraShot == Shot.Body)
+			m_modelWidget.Model = OuterClothing ? CharacterSkinsManager.GetOuterClothingModel(PlayerClass) : CharacterSkinsManager.GetPlayerModel(PlayerClass);
+            if (CameraShot == Shot.Body)
 			{
 				m_modelWidget.ViewPosition = ((PlayerClass == PlayerClass.Male) ? new Vector3(0f, 1.46f, -3.2f) : new Vector3(0f, 1.39f, -3.04f));
 				m_modelWidget.ViewTarget = ((PlayerClass == PlayerClass.Male) ? new Vector3(0f, 0.9f, 0f) : new Vector3(0f, 0.86f, 0f));
@@ -160,15 +121,10 @@ namespace Game
 				m_modelWidget.ViewTarget = ((PlayerClass == PlayerClass.Male) ? new Vector3(0f, 1.5f, 0f) : new Vector3(0f, 1.43f, 0f));
 				m_modelWidget.ViewFov = 0.57f;
 			}
-			if (OuterClothing)
-			{
-				m_modelWidget.TextureOverride = OuterClothingTexture;
-			}
-			else
-			{
-				m_modelWidget.TextureOverride = ((CharacterSkinName != null) ? CharacterSkinsCache.GetTexture(CharacterSkinName) : CharacterSkinTexture);
-			}
-			if (AnimateHeadSeed != 0)
+			m_modelWidget.TextureOverride = OuterClothing
+                ? OuterClothingTexture
+                : (CharacterSkinName != null) ? CharacterSkinsCache.GetTexture(CharacterSkinName) : CharacterSkinTexture;
+            if (AnimateHeadSeed != 0)
 			{
 				int num = (AnimateHeadSeed < 0) ? GetHashCode() : AnimateHeadSeed;
 				float num2 = (float)MathUtils.Remainder(Time.FrameStartTime + 1000.0 * num, 10000.0);

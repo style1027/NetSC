@@ -9,11 +9,7 @@ namespace Game
 
 		public float m_timeOffset;
 
-		public Texture2D Texture
-		{
-			get;
-			set;
-		}
+		public Texture2D Texture { get; set; }
 
 		public PanoramaWidget()
 		{

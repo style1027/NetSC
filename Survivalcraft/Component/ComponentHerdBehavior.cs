@@ -28,11 +28,7 @@ namespace Game
 
 		public bool m_autoNearbyCreaturesHelp;
 
-		public string HerdName
-		{
-			get;
-			set;
-		}
+		public string HerdName { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

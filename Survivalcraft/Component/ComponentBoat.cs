@@ -18,23 +18,11 @@ namespace Game
 
 		public float m_turnSpeed;
 
-		public float MoveOrder
-		{
-			get;
-			set;
-		}
+		public float MoveOrder { get; set; }
 
-		public float TurnOrder
-		{
-			get;
-			set;
-		}
+		public float TurnOrder { get; set; }
 
-		public float Health
-		{
-			get;
-			set;
-		}
+		public float Health { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

@@ -47,15 +47,11 @@ namespace Game
 				{
 					m_filter = LogType.Warning;
 				}
-				else if (m_filter < LogType.Error)
-				{
-					m_filter = LogType.Error;
-				}
 				else
-				{
-					m_filter = LogType.Debug;
-				}
-				PopulateList();
+                {
+                    m_filter = m_filter < LogType.Error ? LogType.Error : LogType.Debug;
+                }
+                PopulateList();
 			}
 			if (Input.Cancel || m_closeButton.IsClicked)
 			{

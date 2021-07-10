@@ -9,35 +9,15 @@ namespace Game
 
 		public int m_value;
 
-		public DrawBlockEnvironmentData DrawBlockEnvironmentData
-		{
-			get;
-			set;
-		}
+		public DrawBlockEnvironmentData DrawBlockEnvironmentData { get; set; }
 
-		public Vector2 Size
-		{
-			get;
-			set;
-		}
+		public Vector2 Size { get; set; }
 
-		public float Depth
-		{
-			get;
-			set;
-		}
+		public float Depth { get; set; }
 
-		public Color Color
-		{
-			get;
-			set;
-		}
+		public Color Color { get; set; }
 
-		public Matrix? CustomViewMatrix
-		{
-			get;
-			set;
-		}
+		public Matrix? CustomViewMatrix { get; set; }
 
 		public int Value
 		{
@@ -92,11 +72,7 @@ namespace Game
 			}
 		}
 
-		public float Scale
-		{
-			get;
-			set;
-		}
+		public float Scale { get; set; }
 
 		public BlockIconWidget()
 		{
@@ -112,15 +88,10 @@ namespace Game
 		public override void Draw(DrawContext dc)
 		{
 			Block obj = BlocksManager.Blocks[Contents];
-			if (DrawBlockEnvironmentData.SubsystemTerrain != null)
-			{
-				_ = DrawBlockEnvironmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture;
-			}
-			else
-			{
-				_ = BlocksTexturesManager.DefaultBlocksTexture;
-			}
-			Viewport viewport = Display.Viewport;
+			_ = DrawBlockEnvironmentData.SubsystemTerrain != null
+                ? DrawBlockEnvironmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture
+                : BlocksTexturesManager.DefaultBlocksTexture;
+            Viewport viewport = Display.Viewport;
 			float num = MathUtils.Min(ActualSize.X, ActualSize.Y) * Scale;
 			Matrix m = Matrix.CreateOrthographic(3.6f, 3.6f, -10f - 1f * Depth, 10f - 1f * Depth);
 			Matrix m2 = MatrixUtils.CreateScaleTranslation(num, 0f - num, ActualSize.X / 2f, ActualSize.Y / 2f) * GlobalTransform * MatrixUtils.CreateScaleTranslation(2f / viewport.Width, -2f / viewport.Height, -1f, 1f);

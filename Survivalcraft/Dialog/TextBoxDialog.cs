@@ -15,11 +15,7 @@ namespace Game
 
 		public ButtonWidget m_cancelButtonWidget;
 
-		public bool AutoHide
-		{
-			get;
-			set;
-		}
+		public bool AutoHide { get; set; }
 
 		public TextBoxDialog(string title, string text, int maximumLength, Action<string> handler)
 		{

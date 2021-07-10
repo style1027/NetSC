@@ -15,29 +15,13 @@ namespace Game
 
 		public Random m_random = new Random();
 
-		public SubsystemAudio SubsystemAudio
-		{
-			get;
-			set;
-		}
+		public SubsystemAudio SubsystemAudio { get; set; }
 
-		public float FireSoundVolume
-		{
-			get;
-			set;
-		}
+		public float FireSoundVolume { get; set; }
 
-		public float WaterSoundVolume
-		{
-			get;
-			set;
-		}
+		public float WaterSoundVolume { get; set; }
 
-		public float MagmaSoundVolume
-		{
-			get;
-			set;
-		}
+		public float MagmaSoundVolume { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

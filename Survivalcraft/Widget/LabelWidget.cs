@@ -27,17 +27,13 @@ namespace Game
 
 		public List<string> m_lines = new List<string>();
 
-		public Vector2? m_linesSize;
+		public Vector2? m_linesSize; //TODO: Use Vector2.Zero instead of null
 
-		public float? m_linesAvailableWidth;
+        public float? m_linesAvailableWidth;
 
 		public float? m_linesAvailableHeight;
 
-		public Vector2 Size
-		{
-			get;
-			set;
-		} = new Vector2(-1f);
+		public Vector2 Size { get; set; } = new Vector2(-1f);
 
 
 		public string Text
@@ -53,9 +49,8 @@ namespace Game
 					if (value.StartsWith("[") && value.EndsWith("]"))
 					{
 						string[] xp = value.Substring(1, value.Length - 2).Split(new char[] { ':' });
-						if (xp.Length > 1) m_text = LanguageControl.GetContentWidgets(xp[0], xp[1]);
-						else m_text = value;
-					}
+						m_text = xp.Length > 1 ? LanguageControl.GetContentWidgets(xp[0], xp[1]) : value;
+                    }
 					else
 					{
 						m_text = LanguageControl.Get("Usual", value);
@@ -65,11 +60,7 @@ namespace Game
 			}
 		}
 
-		public TextAnchor TextAnchor
-		{
-			get;
-			set;
-		}
+		public TextAnchor TextAnchor { get; set; }
 
 		public TextOrientation TextOrientation
 		{
@@ -183,23 +174,11 @@ namespace Game
 			}
 		}
 
-		public Color Color
-		{
-			get;
-			set;
-		}
+		public Color Color { get; set; }
 
-		public bool DropShadow
-		{
-			get;
-			set;
-		}
+		public bool DropShadow { get; set; }
 
-		public bool TextureLinearFilter
-		{
-			get;
-			set;
-		}
+		public bool TextureLinearFilter { get; set; }
 
 		public LabelWidget()
 		{

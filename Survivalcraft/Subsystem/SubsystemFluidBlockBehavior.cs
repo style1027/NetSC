@@ -26,23 +26,11 @@ namespace Game
 
 		public bool m_generateSources;
 
-		public SubsystemTime SubsystemTime
-		{
-			get;
-			set;
-		}
+		public SubsystemTime SubsystemTime { get; set; }
 
-		public SubsystemAudio SubsystemAudio
-		{
-			get;
-			set;
-		}
+		public SubsystemAudio SubsystemAudio { get; set; }
 
-		public SubsystemAmbientSounds SubsystemAmbientSounds
-		{
-			get;
-			set;
-		}
+		public SubsystemAmbientSounds SubsystemAmbientSounds { get; set; }
 
 		public SubsystemFluidBlockBehavior(FluidBlock fluidBlock, bool generateSources)
 		{

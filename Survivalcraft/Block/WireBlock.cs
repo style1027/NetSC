@@ -103,15 +103,8 @@ namespace Game
 			BoundingBox[] array = new BoundingBox[6];
 			for (int i = 0; i < 6; i++)
 			{
-				if (WireExistsOnFace(value, i))
-				{
-					array[i] = m_collisionBoxesByFace[i];
-				}
-				else
-				{
-					array[i] = default;
-				}
-			}
+				array[i] = WireExistsOnFace(value, i) ? m_collisionBoxesByFace[i] : default;
+            }
 			return array;
 		}
 

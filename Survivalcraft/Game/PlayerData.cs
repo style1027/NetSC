@@ -461,15 +461,8 @@ namespace Game
 			string[] array = CharacterSkinsManager.CharacterSkinsNames.Where((string n) => CharacterSkinsManager.IsBuiltIn(n) && CharacterSkinsManager.GetPlayerClass(n) == m_playerClass).ToArray();
 			string[] second = SubsystemPlayers.PlayersData.Select((PlayerData pd) => pd.CharacterSkinName).ToArray();
 			string[] array2 = array.Except(second).ToArray();
-			if (array2.Length != 0)
-			{
-				CharacterSkinName = array2[random.Int(0, array2.Length - 1)];
-			}
-			else
-			{
-				CharacterSkinName = array[random.Int(0, array.Length - 1)];
-			}
-		}
+			CharacterSkinName = array2.Length != 0 ? array2[random.Int(0, array2.Length - 1)] : array[random.Int(0, array.Length - 1)];
+        }
 
 		public void ResetName()
 		{

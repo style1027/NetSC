@@ -31,15 +31,8 @@ namespace Game
 			{
 				bool num = m_componentCreature.ComponentBody.ImmersionFactor >= 1f;
 				bool flag = m_subsystemSky.ViewUnderWaterDepth > 0f;
-				if (num == flag)
-				{
-					RenderingMode = ModelRenderingMode.TransparentAfterWater;
-				}
-				else
-				{
-					RenderingMode = ModelRenderingMode.TransparentBeforeWater;
-				}
-			}
+				RenderingMode = num == flag ? ModelRenderingMode.TransparentAfterWater : ModelRenderingMode.TransparentBeforeWater;
+            }
 			else
 			{
 				RenderingMode = ModelRenderingMode.AlphaThreshold;

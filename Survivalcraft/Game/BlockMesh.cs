@@ -492,15 +492,11 @@ namespace Game
 				{
 					Sides.Array[i] = 4;
 				}
-				else if (IsNear(position.Y, position2.Y, position3.Y, 0f))
-				{
-					Sides.Array[i] = 5;
-				}
 				else
-				{
-					Sides.Array[i] = -1;
-				}
-			}
+                {
+                    Sides.Array[i] = IsNear(position.Y, position2.Y, position3.Y, 0f) ? (sbyte)5 : (sbyte)-1;
+                }
+            }
 		}
 
 		public void Trim()

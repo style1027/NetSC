@@ -62,15 +62,11 @@ namespace Game
 				{
 					m_instructionsLabel.Text = LanguageControl.Get(fName, 0);
 				}
-				else if (!arrowType.HasValue)
-				{
-					m_instructionsLabel.Text = LanguageControl.Get(fName, 1);
-				}
 				else
-				{
-					m_instructionsLabel.Text = LanguageControl.Get(fName, 2);
-				}
-				if ((draw < 15 || !arrowType.HasValue) && Input.Tap.HasValue && HitTestGlobal(Input.Tap.Value) == m_inventorySlotWidget)
+                {
+                    m_instructionsLabel.Text = !arrowType.HasValue ? LanguageControl.Get(fName, 1) : LanguageControl.Get(fName, 2);
+                }
+                if ((draw < 15 || !arrowType.HasValue) && Input.Tap.HasValue && HitTestGlobal(Input.Tap.Value) == m_inventorySlotWidget)
 				{
 					Vector2 vector = m_inventorySlotWidget.ScreenToWidget(Input.Press.Value);
 					float num2 = vector.Y - DrawToPosition(draw);

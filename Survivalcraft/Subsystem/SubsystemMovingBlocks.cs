@@ -112,15 +112,10 @@ namespace Game
 					point = (point.HasValue ? Point3.Min(point.Value, block.Offset) : block.Offset);
 					point2 = (point2.HasValue ? Point3.Max(point2.Value, block.Offset) : block.Offset);
 				}
-				if (point.HasValue)
-				{
-					Box = new Box(point.Value.X, point.Value.Y, point.Value.Z, point2.Value.X - point.Value.X + 1, point2.Value.Y - point.Value.Y + 1, point2.Value.Z - point.Value.Z + 1);
-				}
-				else
-				{
-					Box = default;
-				}
-			}
+				Box = point.HasValue
+                    ? new Box(point.Value.X, point.Value.Y, point.Value.Z, point2.Value.X - point.Value.X + 1, point2.Value.Y - point.Value.Y + 1, point2.Value.Z - point.Value.Z + 1)
+                    : default;
+            }
 
 			public BoundingBox BoundingBox(bool extendToFillCells)
 			{

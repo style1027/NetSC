@@ -38,11 +38,7 @@ namespace Game
 		public NetFloat netFlyPhase;
 
 
-		public float FlyPhase
-		{
-			get;
-			set;
-		}
+		public float FlyPhase { get; set; }
 
 		public override void Update(float dt)
 		{
@@ -56,15 +52,10 @@ namespace Game
 				float num2 = MathUtils.Floor(MovementAnimationPhase);
 				if (MovementAnimationPhase != num2)
 				{
-					if (MovementAnimationPhase - num2 > 0.5f)
-					{
-                        MovementAnimationPhase = MathUtils.Min(MovementAnimationPhase + 2f * dt, num2 + 1f);
-					}
-					else
-					{
-                        MovementAnimationPhase = MathUtils.Max(MovementAnimationPhase - 2f * dt, num2);
-					}
-				}
+					MovementAnimationPhase = MovementAnimationPhase - num2 > 0.5f
+                        ? MathUtils.Min(MovementAnimationPhase + 2f * dt, num2 + 1f)
+                        : MathUtils.Max(MovementAnimationPhase - 2f * dt, num2);
+                }
 			}
             float num3 = (0f - m_walkBobHeight) * MathUtils.Sqr(MathUtils.Sin((float)Math.PI * 2f * MovementAnimationPhase));
             float num4 = MathUtils.Min(12f * m_subsystemTime.GameTimeDelta, 1f);

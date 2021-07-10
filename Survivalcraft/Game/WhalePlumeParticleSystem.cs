@@ -24,17 +24,9 @@ namespace Game
 
 		public float m_toGenerate;
 
-		public bool IsStopped
-		{
-			get;
-			set;
-		}
+		public bool IsStopped { get; set; }
 
-		public Vector3 Position
-		{
-			get;
-			set;
-		}
+		public Vector3 Position { get; set; }
 
 		public WhalePlumeParticleSystem(SubsystemTerrain terrain, float size, float duration)
 			: base(100)

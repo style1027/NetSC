@@ -16,11 +16,7 @@ namespace Game
 
 		public ButtonWidget m_button2Widget;
 
-		public bool AutoHide
-		{
-			get;
-			set;
-		}
+		public bool AutoHide { get; set; }
 
 		public MessageDialog(string largeMessage, string smallMessage, string button1Text, string button2Text, Vector2 size, Action<MessageDialogButton> handler)
 		{

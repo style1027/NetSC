@@ -9,23 +9,11 @@ namespace Game
 
 		public float m_rating;
 
-		public float StarSize
-		{
-			get;
-			set;
-		}
+		public float StarSize { get; set; }
 
-		public Color ForeColor
-		{
-			get;
-			set;
-		}
+		public Color ForeColor { get; set; }
 
-		public Color BackColor
-		{
-			get;
-			set;
-		}
+		public Color BackColor { get; set; }
 
 		public float Rating
 		{

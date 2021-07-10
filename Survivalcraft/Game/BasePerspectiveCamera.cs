@@ -146,15 +146,13 @@ namespace Game
 					{
 						m_viewportSize = new Vector2(viewWidget.ScalingRenderTargetSize.Value);
 					}
-					else if (!Eye.HasValue)
-					{
-						m_viewportSize = new Vector2(viewWidget.ActualSize.X * viewWidget.GlobalTransform.Right.Length(), viewWidget.ActualSize.Y * viewWidget.GlobalTransform.Up.Length());
-					}
 					else
-					{
-						m_viewportSize = new Vector2(VrManager.VrRenderTarget.Width, VrManager.VrRenderTarget.Height);
-					}
-				}
+                    {
+                        m_viewportSize = !Eye.HasValue
+                            ? (Vector2?)new Vector2(viewWidget.ActualSize.X * viewWidget.GlobalTransform.Right.Length(), viewWidget.ActualSize.Y * viewWidget.GlobalTransform.Up.Length())
+                            : (Vector2?)new Vector2(VrManager.VrRenderTarget.Width, VrManager.VrRenderTarget.Height);
+                    }
+                }
 				return m_viewportSize.Value;
 			}
 		}

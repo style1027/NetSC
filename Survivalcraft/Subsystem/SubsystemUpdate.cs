@@ -38,11 +38,7 @@ namespace Game
 
 		public int UpdateablesCount => m_updateables.Count;
 
-		public int UpdatesPerFrame
-		{
-			get;
-			set;
-		}
+		public int UpdatesPerFrame { get; set; }
 
 		public void Update()
 		{

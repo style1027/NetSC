@@ -38,11 +38,7 @@ namespace Game
 			}
 		}
 
-		public int TextureSlotsCount
-		{
-			get;
-			set;
-		}
+		public int TextureSlotsCount { get; set; }
 
 		public ParticleSystem(int particlesCount)
 		{

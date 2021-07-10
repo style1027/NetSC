@@ -42,53 +42,21 @@ namespace Game
 
 		public static bool DrawPilotDestination;
 
-		public Vector3? Destination
-		{
-			get;
-			set;
-		}
+		public Vector3? Destination { get; set; }
 
-		public float Speed
-		{
-			get;
-			set;
-		}
+		public float Speed { get; set; }
 
-		public float Range
-		{
-			get;
-			set;
-		}
+		public float Range { get; set; }
 
-		public bool IgnoreHeightDifference
-		{
-			get;
-			set;
-		}
+		public bool IgnoreHeightDifference { get; set; }
 
-		public bool RaycastDestination
-		{
-			get;
-			set;
-		}
+		public bool RaycastDestination { get; set; }
 
-		public bool TakeRisks
-		{
-			get;
-			set;
-		}
+		public bool TakeRisks { get; set; }
 
-		public ComponentBody DoNotAvoidBody
-		{
-			get;
-			set;
-		}
+		public ComponentBody DoNotAvoidBody { get; set; }
 
-		public bool IsStuck
-		{
-			get;
-			set;
-		}
+		public bool IsStuck { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -197,15 +165,8 @@ namespace Game
 						{
 							IsStuck = true;
 						}
-						if (num2 < 1f && vector.Y < -0.1f)
-						{
-							m_componentCreature.ComponentBody.IsSmoothRiseEnabled = false;
-						}
-						else
-						{
-							m_componentCreature.ComponentBody.IsSmoothRiseEnabled = true;
-						}
-						if (num2 < 1f && (vector.Y < -0.5f || vector.Y > 1f))
+						m_componentCreature.ComponentBody.IsSmoothRiseEnabled = num2 >= 1f || vector.Y >= -0.1f;
+                        if (num2 < 1f && (vector.Y < -0.5f || vector.Y > 1f))
 						{
 							if (vector.Y > 0f && m_random.Float(0f, 1f) < 0.05f)
 							{

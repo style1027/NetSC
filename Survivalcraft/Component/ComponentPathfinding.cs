@@ -42,59 +42,23 @@ namespace Game
 
 		public static bool DrawPathfinding;
 
-		public Vector3? Destination
-		{
-			get;
-			set;
-		}
+		public Vector3? Destination { get; set; }
 
-		public float Range
-		{
-			get;
-			set;
-		}
+		public float Range { get; set; }
 
-		public float Speed
-		{
-			get;
-			set;
-		}
+		public float Speed { get; set; }
 
-		public int MaxPathfindingPositions
-		{
-			get;
-			set;
-		}
+		public int MaxPathfindingPositions { get; set; }
 
-		public bool UseRandomMovements
-		{
-			get;
-			set;
-		}
+		public bool UseRandomMovements { get; set; }
 
-		public bool IgnoreHeightDifference
-		{
-			get;
-			set;
-		}
+		public bool IgnoreHeightDifference { get; set; }
 
-		public bool RaycastDestination
-		{
-			get;
-			set;
-		}
+		public bool RaycastDestination { get; set; }
 
-		public ComponentBody DoNotAvoidBody
-		{
-			get;
-			set;
-		}
+		public ComponentBody DoNotAvoidBody { get; set; }
 
-		public bool IsStuck
-		{
-			get;
-			set;
-		}
+		public bool IsStuck { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 

@@ -52,15 +52,8 @@ namespace Game
 			if (m_voltage != voltage)
 			{
 				int num = (int)MathUtils.Round(m_voltage * 15f);
-				if (num >= 8)
-				{
-					m_glowPoint.Color = LedBlock.LedColors[MathUtils.Clamp(num - 8, 0, 7)];
-				}
-				else
-				{
-					m_glowPoint.Color = Color.Transparent;
-				}
-			}
+				m_glowPoint.Color = num >= 8 ? LedBlock.LedColors[MathUtils.Clamp(num - 8, 0, 7)] : Color.Transparent;
+            }
 			return false;
 		}
 	}

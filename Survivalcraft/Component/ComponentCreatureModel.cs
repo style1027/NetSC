@@ -22,99 +22,39 @@ namespace Game
 
 		public Random m_random = new Random();
 
-		public float Bob
-		{
-			get;
-			set;
-		}
+		public float Bob { get; set; }
 
-		public float MovementAnimationPhase
-		{
-			get;
-			set;
-		}
+		public float MovementAnimationPhase { get; set; }
 
-		public float DeathPhase
-		{
-			get;
-			set;
-		}
+		public float DeathPhase { get; set; }
 
-		public Vector3 DeathCauseOffset
-		{
-			get;
-			set;
-		}
+		public Vector3 DeathCauseOffset { get; set; }
 
-		public Vector3? LookAtOrder
-		{
-			get;
-			set;
-		}
+		public Vector3? LookAtOrder { get; set; }
 
-		public bool LookRandomOrder
-		{
-			get;
-			set;
-		}
+		public bool LookRandomOrder { get; set; }
 
-		public float HeadShakeOrder
-		{
-			get;
-			set;
-		}
+		public float HeadShakeOrder { get; set; }
 
-		public bool AttackOrder
-		{
-			get;
-			set;
-		}
+		public bool AttackOrder { get; set; }
 
 		public bool LastAttackOrder;
 
-		public bool FeedOrder
-		{
-			get;
-			set;
-		}
+		public bool FeedOrder { get; set; }
 
 		public bool LastFeedOrder;
 
-		public bool RowLeftOrder
-		{
-			get;
-			set;
-		}
+		public bool RowLeftOrder { get; set; }
 
-		public bool RowRightOrder
-		{
-			get;
-			set;
-		}
+		public bool RowRightOrder { get; set; }
 
-		public float AimHandAngleOrder
-		{
-			get;
-			set;
-		}
+		public float AimHandAngleOrder { get; set; }
 
-		public Vector3 InHandItemOffsetOrder
-		{
-			get;
-			set;
-		}
+		public Vector3 InHandItemOffsetOrder { get; set; }
 
-		public Vector3 InHandItemRotationOrder
-		{
-			get;
-			set;
-		}
+		public Vector3 InHandItemRotationOrder { get; set; }
 
-		public bool IsAttackHitMoment
-		{
-			get;
-			set;
-		}
+		public bool IsAttackHitMoment { get; set; }
 
 		public Vector3 EyePosition
 		{
@@ -169,15 +109,8 @@ namespace Game
 			{
 				bool num = m_componentCreature.ComponentBody.ImmersionFactor >= 1f;
 				bool flag = m_subsystemSky.ViewUnderWaterDepth > 0f;
-				if (num == flag)
-				{
-					RenderingMode = ModelRenderingMode.TransparentAfterWater;
-				}
-				else
-				{
-					RenderingMode = ModelRenderingMode.TransparentBeforeWater;
-				}
-			}
+				RenderingMode = num == flag ? ModelRenderingMode.TransparentAfterWater : ModelRenderingMode.TransparentBeforeWater;
+            }
 			else
 			{
 				RenderingMode = ModelRenderingMode.Solid;

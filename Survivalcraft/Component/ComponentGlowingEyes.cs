@@ -17,17 +17,9 @@ namespace Game
 
 		public static int[] m_drawOrders = new int[1];
 
-		public Vector3 GlowingEyesOffset
-		{
-			get;
-			set;
-		}
+		public Vector3 GlowingEyesOffset { get; set; }
 
-		public Color GlowingEyesColor
-		{
-			get;
-			set;
-		}
+		public Color GlowingEyesColor { get; set; }
 
 		public int[] DrawOrders => m_drawOrders;
 

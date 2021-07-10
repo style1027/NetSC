@@ -497,15 +497,11 @@ namespace Game
 			{
 				m_componentPlayer.ComponentGui.HealthBarWidget.LitBarColor = new Color(166, 175, 103);
 			}
-			else if (m_componentPlayer.ComponentFlu.HasFlu)
-			{
-				m_componentPlayer.ComponentGui.HealthBarWidget.LitBarColor = new Color(0, 48, 255);
-			}
 			else
-			{
-				m_componentPlayer.ComponentGui.HealthBarWidget.LitBarColor = new Color(224, 24, 0);
-			}
-		}
+            {
+                m_componentPlayer.ComponentGui.HealthBarWidget.LitBarColor = m_componentPlayer.ComponentFlu.HasFlu ? new Color(0, 48, 255) : new Color(224, 24, 0);
+            }
+        }
 
 		public void HandleInput()
 		{
@@ -565,26 +561,17 @@ namespace Game
 				{
 					ModalPanelWidget = null;
 				}
-				else if (m_componentPlayer.ComponentMiner.Inventory is ComponentCreativeInventory)
-				{
-					ModalPanelWidget = new CreativeInventoryWidget(m_componentPlayer.Entity);
-				}
 				else
-				{
-					ModalPanelWidget = new FullInventoryWidget(m_componentPlayer.ComponentMiner.Inventory, m_componentPlayer.Entity.FindComponent<ComponentCraftingTable>(throwOnError: true));
-				}
-			}
+                {
+                    ModalPanelWidget = m_componentPlayer.ComponentMiner.Inventory is ComponentCreativeInventory
+                        ? new CreativeInventoryWidget(m_componentPlayer.Entity)
+                        : (Widget)new FullInventoryWidget(m_componentPlayer.ComponentMiner.Inventory, m_componentPlayer.Entity.FindComponent<ComponentCraftingTable>(throwOnError: true));
+                }
+            }
 			if (playerInput.ToggleClothing || m_clothingButtonWidget.IsClicked)
 			{
-				if (IsClothingVisible())
-				{
-					ModalPanelWidget = null;
-				}
-				else
-				{
-					ModalPanelWidget = new ClothingWidget(m_componentPlayer);
-				}
-			}
+				ModalPanelWidget = IsClothingVisible() ? null : (Widget)new ClothingWidget(m_componentPlayer);
+            }
 			if (m_sneakButtonWidget.IsClicked || playerInput.ToggleSneak)
 			{
 				bool isSneaking = m_componentPlayer.ComponentBody.IsSneaking;

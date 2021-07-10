@@ -40,53 +40,21 @@ namespace Game
 			1101
 		};
 
-		public float BlackoutFactor
-		{
-			get;
-			set;
-		}
+		public float BlackoutFactor { get; set; }
 
-		public float RedoutFactor
-		{
-			get;
-			set;
-		}
+		public float RedoutFactor { get; set; }
 
-		public float GreenoutFactor
-		{
-			get;
-			set;
-		}
+		public float GreenoutFactor { get; set; }
 
-		public string FloatingMessage
-		{
-			get;
-			set;
-		}
+		public string FloatingMessage { get; set; }
 
-		public float FloatingMessageFactor
-		{
-			get;
-			set;
-		}
+		public float FloatingMessageFactor { get; set; }
 
-		public string Message
-		{
-			get;
-			set;
-		}
+		public string Message { get; set; }
 
-		public float MessageFactor
-		{
-			get;
-			set;
-		}
+		public float MessageFactor { get; set; }
 
-		public float IceFactor
-		{
-			get;
-			set;
-		}
+		public float IceFactor { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Reset;
 

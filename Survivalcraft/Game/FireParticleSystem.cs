@@ -28,11 +28,7 @@ namespace Game
 
 		public float m_age;
 
-		public bool IsStopped
-		{
-			get;
-			set;
-		}
+		public bool IsStopped { get; set; }
 
 		public FireParticleSystem(Vector3 position, float size, float maxVisibilityDistance)
 			: base(10)
