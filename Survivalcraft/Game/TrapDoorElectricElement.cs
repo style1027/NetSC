@@ -11,20 +11,20 @@ namespace Game
 		public TrapDoorElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: base(subsystemElectricity, cellFace)
 		{
-			m_lastChangeCircuitStep = base.SubsystemElectricity.CircuitStep;
+			m_lastChangeCircuitStep = SubsystemElectricity.CircuitStep;
 			m_needsReset = true;
 		}
 
 		public override bool Simulate()
 		{
-			int num = base.SubsystemElectricity.CircuitStep - m_lastChangeCircuitStep;
+			int num = SubsystemElectricity.CircuitStep - m_lastChangeCircuitStep;
 			float voltage = (CalculateHighInputsCount() > 0) ? 1 : 0;
-			if (ElectricElement.IsSignalHigh(voltage) != ElectricElement.IsSignalHigh(m_voltage))
+			if (IsSignalHigh(voltage) != IsSignalHigh(m_voltage))
 			{
-				m_lastChangeCircuitStep = base.SubsystemElectricity.CircuitStep;
+				m_lastChangeCircuitStep = SubsystemElectricity.CircuitStep;
 			}
 			m_voltage = voltage;
-			if (!ElectricElement.IsSignalHigh(m_voltage))
+			if (!IsSignalHigh(m_voltage))
 			{
 				m_needsReset = false;
 			}
@@ -32,16 +32,16 @@ namespace Game
 			{
 				if (num >= 10)
 				{
-					if (ElectricElement.IsSignalHigh(m_voltage))
+					if (IsSignalHigh(m_voltage))
 					{
-						CellFace cellFace = base.CellFaces[0];
-						int data = Terrain.ExtractData(base.SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z));
-						base.SubsystemElectricity.Project.FindSubsystem<SubsystemTrapdoorBlockBehavior>(throwOnError: true).OpenCloseTrapdoor(cellFace.X, cellFace.Y, cellFace.Z, !TrapdoorBlock.GetOpen(data));
+						CellFace cellFace = CellFaces[0];
+						int data = Terrain.ExtractData(SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z));
+                        SubsystemElectricity.Project.FindSubsystem<SubsystemTrapdoorBlockBehavior>(throwOnError: true).OpenCloseTrapdoor(cellFace.X, cellFace.Y, cellFace.Z, !TrapdoorBlock.GetOpen(data));
 					}
 				}
 				else
 				{
-					base.SubsystemElectricity.QueueElectricElementForSimulation(this, base.SubsystemElectricity.CircuitStep + 10 - num);
+                    SubsystemElectricity.QueueElectricElementForSimulation(this, SubsystemElectricity.CircuitStep + 10 - num);
 				}
 			}
 			return false;

@@ -43,18 +43,18 @@ namespace Game
 			if (m_subsystemTime.GameTime >= m_nextUpdateTime)
 			{
 				m_dt = m_random.Float(0.4f, 0.6f) + MathUtils.Min((float)(m_subsystemTime.GameTime - m_nextUpdateTime), 0.1f);
-				m_nextUpdateTime = m_subsystemTime.GameTime + (double)m_dt;
+				m_nextUpdateTime = m_subsystemTime.GameTime + m_dt;
 				m_stateMachine.Update();
 			}
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_subsystemBodies = base.Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
-			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			m_componentPathfinding = base.Entity.FindComponent<ComponentPathfinding>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
+			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			m_componentPathfinding = Entity.FindComponent<ComponentPathfinding>(throwOnError: true);
 			m_dayRange = valuesDictionary.GetValue<float>("DayRange");
 			m_nightRange = valuesDictionary.GetValue<float>("NightRange");
 			m_stateMachine.AddState("Inactive", delegate

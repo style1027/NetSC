@@ -20,11 +20,11 @@ namespace Game
 
 		public override void OnAdded()
 		{
-			CellFace cellFace = base.CellFaces[0];
-			int data = Terrain.ExtractData(base.SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z));
+			CellFace cellFace = CellFaces[0];
+			int data = Terrain.ExtractData(SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z));
 			int mountingFace = FourLedBlock.GetMountingFace(data);
 			m_color = LedBlock.LedColors[FourLedBlock.GetColor(data)];
-			Vector3 v = new Vector3((float)cellFace.X + 0.5f, (float)cellFace.Y + 0.5f, (float)cellFace.Z + 0.5f);
+			Vector3 v = new Vector3(cellFace.X + 0.5f, cellFace.Y + 0.5f, cellFace.Z + 0.5f);
 			Vector3 vector = CellFace.FaceToVector3(mountingFace);
 			Vector3 vector2 = (mountingFace < 4) ? Vector3.UnitY : Vector3.UnitX;
 			Vector3 right = Vector3.Cross(vector, vector2);
@@ -49,7 +49,7 @@ namespace Game
 		{
 			float voltage = m_voltage;
 			m_voltage = 0f;
-			foreach (ElectricConnection connection in base.Connections)
+			foreach (ElectricConnection connection in Connections)
 			{
 				if (connection.ConnectorType != ElectricConnectorType.Output && connection.NeighborConnectorType != 0)
 				{
@@ -59,15 +59,8 @@ namespace Game
 			if (m_voltage != voltage)
 			{
 				int num = (int)MathUtils.Round(m_voltage * 15f);
-				if (num >= 8)
-				{
-					m_glowPoint.Color = LedBlock.LedColors[MathUtils.Clamp(num - 8, 0, 7)];
-				}
-				else
-				{
-					m_glowPoint.Color = Color.Transparent;
-				}
-			}
+				m_glowPoint.Color = num >= 8 ? LedBlock.LedColors[MathUtils.Clamp(num - 8, 0, 7)] : Color.Transparent;
+            }
 			return false;
 		}
 	}

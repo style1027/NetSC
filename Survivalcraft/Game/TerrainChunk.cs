@@ -73,7 +73,7 @@ namespace Game
 			Coords = new Point2(x, z);
 			Origin = new Point2(x * 16, z * 16);
 			BoundingBox = new BoundingBox(new Vector3(Origin.X, 0f, Origin.Y), new Vector3(Origin.X + 16, 256f, Origin.Y + 16));
-			Center = new Vector2((float)Origin.X + 8f, (float)Origin.Y + 8f);
+			Center = new Vector2(Origin.X + 8f, Origin.Y + 8f);
 		}
 
 		public void Dispose()

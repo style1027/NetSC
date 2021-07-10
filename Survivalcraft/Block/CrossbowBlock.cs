@@ -28,7 +28,7 @@ namespace Game
 			blockMesh2.AppendModelMeshPart(model.FindMesh("StringTensed").MeshParts[0], boneAbsoluteTransform5 * Matrix.CreateTranslation(0f, 0f, 0f), makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
 			for (int i = 0; i < 16; i++)
 			{
-				float factor = (float)i / 15f;
+				float factor = i / 15f;
 				m_standaloneBlockMeshes[i] = new BlockMesh();
 				m_standaloneBlockMeshes[i].AppendBlockMesh(blockMesh);
 				m_standaloneBlockMeshes[i].BlendBlockMesh(blockMesh2, factor);

@@ -117,8 +117,8 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemPlayers = base.Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
-			SubsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
+			SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_subsystemPlayers.PlayerAdded += delegate(PlayerData playerData)
 			{
 				AddGameWidgetForPlayer(playerData);

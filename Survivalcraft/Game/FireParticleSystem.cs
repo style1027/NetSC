@@ -28,11 +28,7 @@ namespace Game
 
 		public float m_age;
 
-		public bool IsStopped
-		{
-			get;
-			set;
-		}
+		public bool IsStopped { get; set; }
 
 		public FireParticleSystem(Vector3 position, float size, float maxVisibilityDistance)
 			: base(10)
@@ -40,8 +36,8 @@ namespace Game
 			m_position = position;
 			m_size = size;
 			m_maxVisibilityDistance = maxVisibilityDistance;
-			base.Texture = ContentManager.Get<Texture2D>("Textures/FireParticle");
-			base.TextureSlotsCount = 3;
+            Texture = ContentManager.Get<Texture2D>("Textures/FireParticle");
+            TextureSlotsCount = 3;
 		}
 
 		public override bool Simulate(float dt)
@@ -50,10 +46,10 @@ namespace Game
 			bool flag = false;
 			if (m_visible || m_age < 2f)
 			{
-				m_toGenerate += (IsStopped ? 0f : (5f * dt));
-				for (int i = 0; i < base.Particles.Length; i++)
+				m_toGenerate += IsStopped ? 0f : (5f * dt);
+				for (int i = 0; i < Particles.Length; i++)
 				{
-					Particle particle = base.Particles[i];
+					Particle particle = Particles[i];
 					if (particle.IsActive)
 					{
 						flag = true;
@@ -78,8 +74,8 @@ namespace Game
 						particle.Speed = m_random.Float(0.45f, 0.55f) * m_size / 0.15f;
 						particle.Time = 0f;
 						particle.TimeToLive = m_random.Float(0.5f, 2f);
-						particle.FlipX = (m_random.Int(0, 1) == 0);
-						particle.FlipY = (m_random.Int(0, 1) == 0);
+						particle.FlipX = m_random.Int(0, 1) == 0;
+						particle.FlipY = m_random.Int(0, 1) == 0;
 						m_toGenerate -= 1f;
 					}
 				}

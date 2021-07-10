@@ -6,23 +6,11 @@ namespace Game
 {
 	public class ComponentMount : Component
 	{
-		public ComponentBody ComponentBody
-		{
-			get;
-			set;
-		}
+		public ComponentBody ComponentBody { get; set; }
 
-		public Vector3 MountOffset
-		{
-			get;
-			set;
-		}
+		public Vector3 MountOffset { get; set; }
 
-		public Vector3 DismountOffset
-		{
-			get;
-			set;
-		}
+		public Vector3 DismountOffset { get; set; }
 
 		public ComponentRider Rider
 		{
@@ -42,7 +30,7 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			ComponentBody = base.Entity.FindComponent<ComponentBody>(throwOnError: true);
+			ComponentBody = Entity.FindComponent<ComponentBody>(throwOnError: true);
 			MountOffset = valuesDictionary.GetValue<Vector3>("MountOffset");
 			DismountOffset = valuesDictionary.GetValue<Vector3>("DismountOffset");
 		}

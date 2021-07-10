@@ -15,11 +15,7 @@ namespace Game
 
 		public ButtonWidget m_cancelButtonWidget;
 
-		public bool AutoHide
-		{
-			get;
-			set;
-		}
+		public bool AutoHide { get; set; }
 
 		public TextBoxDialog(string title, string text, int maximumLength, Action<string> handler)
 		{
@@ -31,9 +27,9 @@ namespace Game
 			m_okButtonWidget = Children.Find<ButtonWidget>("TextBoxDialog.OkButton");
 			m_cancelButtonWidget = Children.Find<ButtonWidget>("TextBoxDialog.CancelButton");
 			m_titleWidget.IsVisible = !string.IsNullOrEmpty(title);
-			m_titleWidget.Text = (title ?? string.Empty);
+			m_titleWidget.Text = title ?? string.Empty;
 			m_textBoxWidget.MaximumLength = maximumLength;
-			m_textBoxWidget.Text = (text ?? string.Empty);
+			m_textBoxWidget.Text = text ?? string.Empty;
 			m_textBoxWidget.HasFocus = true;
 			m_textBoxWidget.Enter += delegate
 			{
@@ -44,11 +40,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (base.Input.Cancel)
+			if (Input.Cancel)
 			{
 				Dismiss(null);
 			}
-			else if (base.Input.Ok)
+			else if (Input.Ok)
 			{
 				Dismiss(m_textBoxWidget.Text);
 			}

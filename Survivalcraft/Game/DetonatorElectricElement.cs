@@ -11,7 +11,7 @@ namespace Game
 
 		public void Detonate()
 		{
-			CellFace cellFace = base.CellFaces[0];
+			CellFace cellFace = CellFaces[0];
 			int value = Terrain.MakeBlockValue(147);
 			SubsystemElectricity.Project.FindSubsystem<SubsystemExplosions>().TryExplodeBlock(cellFace.X, cellFace.Y, cellFace.Z, value);
 		}

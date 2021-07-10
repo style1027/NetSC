@@ -24,12 +24,12 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			base.Load(valuesDictionary);
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemItemsScanner = base.Project.FindSubsystem<SubsystemItemsScanner>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemItemsScanner = Project.FindSubsystem<SubsystemItemsScanner>(throwOnError: true);
 			m_lastRotTime = valuesDictionary.GetValue<double>("LastRotTime");
 			m_rotStep = valuesDictionary.GetValue<int>("RotStep");
 			m_subsystemItemsScanner.ItemsScanned += ItemsScanned;
-			m_isRotEnabled = (m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Adventure);
+			m_isRotEnabled = m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Adventure;
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary)
@@ -49,8 +49,8 @@ namespace Game
 				if (rotPeriod > 0 && pollPass % rotPeriod == 0)
 				{
 					int num2 = block.GetDamage(value) + 1;
-					value = ((num2 > 1) ? block.GetDamageDestructionValue(value) : block.SetDamage(value, num2));
-					base.SubsystemTerrain.ChangeCell(x, y, z, value);
+					value = (num2 > 1) ? block.GetDamageDestructionValue(value) : block.SetDamage(value, num2);
+                    SubsystemTerrain.ChangeCell(x, y, z, value);
 				}
 			}
 		}
@@ -93,7 +93,7 @@ namespace Game
 					}
 				}
 				m_rotStep += num;
-				m_lastRotTime += (float)num * 60f;
+				m_lastRotTime += num * 60f;
 			}
 		}
 	}

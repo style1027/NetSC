@@ -114,7 +114,7 @@ namespace Game
 		}
 
 		public SortedMultiCollection(int capacity)
-			: this(capacity, (IComparer<TKey>)null)
+			: this(capacity, null)
 		{
 			capacity = Math.Max(capacity, 4);
 			m_array = new KeyValuePair<TKey, TValue>[capacity];

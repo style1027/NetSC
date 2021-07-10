@@ -22,11 +22,7 @@ namespace Game
 			2000
 		};
 
-		public bool IsSightsVisible
-		{
-			get;
-			set;
-		}
+		public bool IsSightsVisible { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Reset;
 
@@ -91,7 +87,7 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>(throwOnError: true);
+			m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
 		}
 	}
 }

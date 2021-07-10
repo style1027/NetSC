@@ -272,7 +272,7 @@ namespace Game
 
 		public virtual void GetDropValues(SubsystemTerrain subsystemTerrain, int oldValue, int newValue, int toolLevel, List<BlockDropValue> dropValues, out bool showDebris)
 		{
-			showDebris = (DestructionDebrisScale > 0f);
+			showDebris = DestructionDebrisScale > 0f;
 			if (toolLevel < RequiredToolLevel)
 			{
 				return;
@@ -281,7 +281,7 @@ namespace Game
 			if (DefaultDropContent != 0)
 			{
 				int num = (int)DefaultDropCount;
-				if (Random.Bool(DefaultDropCount - (float)num))
+				if (Random.Bool(DefaultDropCount - num))
 				{
 					num++;
 				}
@@ -296,7 +296,7 @@ namespace Game
 				}
 			}
 			int num2 = (int)DefaultExperienceCount;
-			if (Random.Bool(DefaultExperienceCount - (float)num2))
+			if (Random.Bool(DefaultExperienceCount - num2))
 			{
 				num2++;
 			}
@@ -428,8 +428,7 @@ namespace Game
 		{
 			float? result = null;
 			nearestBoxIndex = 0;
-			nearestBox = default;
-			BoundingBox[] array = useInteractionBoxes ? GetCustomInteractionBoxes(subsystemTerrain, value) : GetCustomCollisionBoxes(subsystemTerrain, value);
+            BoundingBox[] array = useInteractionBoxes ? GetCustomInteractionBoxes(subsystemTerrain, value) : GetCustomCollisionBoxes(subsystemTerrain, value);
 			for (int i = 0; i < array.Length; i++)
 			{
 				float? num = ray.Intersection(array[i]);

@@ -22,17 +22,9 @@ namespace Game
 
 		public bool IsTapped => m_clickableWidget.IsTapped;
 
-		public bool IsChecked
-		{
-			get;
-			set;
-		}
+		public bool IsChecked { get; set; }
 
-		public bool IsAutoCheckingEnabled
-		{
-			get;
-			set;
-		}
+		public bool IsAutoCheckingEnabled { get; set; }
 
 		public string Text
 		{
@@ -70,11 +62,7 @@ namespace Game
 			}
 		}
 
-		public Color Color
-		{
-			get;
-			set;
-		}
+		public Color Color { get; set; }
 
 		public Vector2 CheckboxSize
 		{
@@ -110,12 +98,12 @@ namespace Game
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
-			bool isEnabledGlobal = base.IsEnabledGlobal;
-			m_labelWidget.Color = (isEnabledGlobal ? Color : new Color(112, 112, 112));
+			bool isEnabledGlobal = IsEnabledGlobal;
+			m_labelWidget.Color = isEnabledGlobal ? Color : new Color(112, 112, 112);
 			m_rectangleWidget.FillColor = new Color(0, 0, 0, 128);
-			m_rectangleWidget.OutlineColor = (isEnabledGlobal ? new Color(128, 128, 128) : new Color(112, 112, 112));
+			m_rectangleWidget.OutlineColor = isEnabledGlobal ? new Color(128, 128, 128) : new Color(112, 112, 112);
 			m_tickWidget.IsVisible = IsChecked;
-			m_tickWidget.FillColor = (isEnabledGlobal ? Color : new Color(112, 112, 112));
+			m_tickWidget.FillColor = isEnabledGlobal ? Color : new Color(112, 112, 112);
 			m_tickWidget.OutlineColor = Color.Transparent;
 			m_tickWidget.Subtexture = TickSubtexture;
 			base.MeasureOverride(parentAvailableSize);

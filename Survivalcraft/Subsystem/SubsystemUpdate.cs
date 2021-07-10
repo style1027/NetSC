@@ -38,11 +38,7 @@ namespace Game
 
 		public int UpdateablesCount => m_updateables.Count;
 
-		public int UpdatesPerFrame
-		{
-			get;
-			set;
-		}
+		public int UpdatesPerFrame { get; set; }
 
 		public void Update()
 		{
@@ -111,8 +107,8 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			foreach (IUpdateable item in base.Project.FindSubsystems<IUpdateable>())
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			foreach (IUpdateable item in Project.FindSubsystems<IUpdateable>())
 			{
 				AddUpdateable(item);
 			}

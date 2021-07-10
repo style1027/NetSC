@@ -118,10 +118,10 @@ namespace Game
 			}
 			m_moveControlModeButton.Text = LanguageControl.Get("MoveControlMode" ,SettingsManager.MoveControlMode.ToString());
 			m_lookControlModeButton.Text = LanguageControl.Get("LookControlMode" , SettingsManager.LookControlMode.ToString());
-			m_leftHandedLayoutButton.Text = (SettingsManager.LeftHandedLayout ? LanguageControl.Get("Usual","on") : LanguageControl.Get("Usual","off"));
-			m_flipVerticalAxisButton.Text = (SettingsManager.FlipVerticalAxis ? LanguageControl.Get("Usual", "on") : LanguageControl.Get("Usual", "off"));
-			m_autoJumpButton.Text = (SettingsManager.AutoJump ? LanguageControl.Get("Usual", "on") : LanguageControl.Get("Usual", "off"));
-			m_horizontalCreativeFlightButton.Text = (SettingsManager.HorizontalCreativeFlight ? LanguageControl.Get("Usual", "on") : LanguageControl.Get("Usual", "off"));
+			m_leftHandedLayoutButton.Text = SettingsManager.LeftHandedLayout ? LanguageControl.Get("Usual","on") : LanguageControl.Get("Usual","off");
+			m_flipVerticalAxisButton.Text = SettingsManager.FlipVerticalAxis ? LanguageControl.Get("Usual", "on") : LanguageControl.Get("Usual", "off");
+			m_autoJumpButton.Text = SettingsManager.AutoJump ? LanguageControl.Get("Usual", "on") : LanguageControl.Get("Usual", "off");
+			m_horizontalCreativeFlightButton.Text = SettingsManager.HorizontalCreativeFlight ? LanguageControl.Get("Usual", "on") : LanguageControl.Get("Usual", "off");
 			m_moveSensitivitySlider.Value = SettingsManager.MoveSensitivity;
 			m_moveSensitivitySlider.Text = MathUtils.Round(SettingsManager.MoveSensitivity * 10f).ToString();
 			m_lookSensitivitySlider.Value = SettingsManager.LookSensitivity;
@@ -138,7 +138,7 @@ namespace Game
 			m_holdDurationSlider.Text = $"{MathUtils.Round(1000f * SettingsManager.MinimumHoldDuration)}ms";
 			m_dragDistanceSlider.Value = SettingsManager.MinimumDragDistance;
 			m_dragDistanceSlider.Text = $"{MathUtils.Round(SettingsManager.MinimumDragDistance)} "+LanguageControl.Get(fName,2);
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
 			}

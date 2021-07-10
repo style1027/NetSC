@@ -64,23 +64,11 @@ namespace Game
 			}
 		}
 
-		public Subtexture NormalSubtexture
-		{
-			get;
-			set;
-		}
+		public Subtexture NormalSubtexture { get; set; }
 
-		public Subtexture ClickedSubtexture
-		{
-			get;
-			set;
-		}
+		public Subtexture ClickedSubtexture { get; set; }
 
-		public override Color Color
-		{
-			get;
-			set;
-		}
+		public override Color Color { get; set; }
 
 		public BitmapButtonWidget()
 		{
@@ -96,18 +84,11 @@ namespace Game
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
-			bool isEnabledGlobal = base.IsEnabledGlobal;
-			m_labelWidget.Color = (isEnabledGlobal ? Color : new Color(112, 112, 112));
-			m_imageWidget.FillColor = (isEnabledGlobal ? Color : new Color(112, 112, 112));
-			if (m_clickableWidget.IsPressed || IsChecked)
-			{
-				m_rectangleWidget.Subtexture = ClickedSubtexture;
-			}
-			else
-			{
-				m_rectangleWidget.Subtexture = NormalSubtexture;
-			}
-			base.MeasureOverride(parentAvailableSize);
+			bool isEnabledGlobal = IsEnabledGlobal;
+			m_labelWidget.Color = isEnabledGlobal ? Color : new Color(112, 112, 112);
+			m_imageWidget.FillColor = isEnabledGlobal ? Color : new Color(112, 112, 112);
+			m_rectangleWidget.Subtexture = m_clickableWidget.IsPressed || IsChecked ? ClickedSubtexture : NormalSubtexture;
+            base.MeasureOverride(parentAvailableSize);
 		}
 	}
 }

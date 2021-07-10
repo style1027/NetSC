@@ -158,7 +158,7 @@ namespace Game
 				return;
 			}
             byte cid = m_componentCreature.ComponentBody.CreatureID;
-            byte fromID = (attacker == null ? (byte)0 : attacker.ComponentBody.CreatureID);
+            byte fromID = attacker == null ? (byte)0 : attacker.ComponentBody.CreatureID;
 
             NetInjure(amount, attacker, cause);
 			CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
@@ -266,26 +266,12 @@ namespace Game
 			if (BreathingMode == BreathingMode.Air)
 			{
 				int cellContents = m_subsystemTerrain.Terrain.GetCellContents(Terrain.ToCell(position.X), Terrain.ToCell(m_componentCreature.ComponentCreatureModel.EyePosition.Y), Terrain.ToCell(position.Z));
-				if (BlocksManager.Blocks[cellContents] is FluidBlock || position.Y > 259f)
-				{
-					Air = MathUtils.Saturate(Air - dt / AirCapacity);
-				}
-				else
-				{
-					Air = 1f;
-				}
-			}
+				Air = BlocksManager.Blocks[cellContents] is FluidBlock || position.Y > 259f ? MathUtils.Saturate(Air - dt / AirCapacity) : 1f;
+            }
 			else if (BreathingMode == BreathingMode.Water)
 			{
-				if (m_componentCreature.ComponentBody.ImmersionFactor > 0.25f)
-				{
-					Air = 1f;
-				}
-				else
-				{
-					Air = MathUtils.Saturate(Air - dt / AirCapacity);
-				}
-			}
+				Air = m_componentCreature.ComponentBody.ImmersionFactor > 0.25f ? 1f : MathUtils.Saturate(Air - dt / AirCapacity);
+            }
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
 			{
 				if (CommonLib.WorkType == WorkType.Client) Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
@@ -319,7 +305,7 @@ namespace Game
 					}
                 }
 			}
-			m_wasStanding = (m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null);
+			m_wasStanding = m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null;
 			if ((position.Y < 0f || position.Y > 296f) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))
 			{
 				if (CommonLib.WorkType != WorkType.Client) Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, 3));
@@ -386,7 +372,7 @@ namespace Game
 				}
 				DeathTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			}
-			if (Health <= 0f && CorpseDuration > 0f && m_subsystemGameInfo.TotalElapsedGameTime - DeathTime > (double)CorpseDuration)
+			if (Health <= 0f && CorpseDuration > 0f && m_subsystemGameInfo.TotalElapsedGameTime - DeathTime > CorpseDuration)
 			{
 				m_componentCreature.ComponentSpawn.Despawn();
 			}
@@ -394,15 +380,15 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemTimeOfDay = base.Project.FindSubsystem<SubsystemTimeOfDay>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemPickables = base.Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
-			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>();
-			m_componentOnFire = base.Entity.FindComponent<ComponentOnFire>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemTimeOfDay = Project.FindSubsystem<SubsystemTimeOfDay>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
+			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			m_componentPlayer = Entity.FindComponent<ComponentPlayer>();
+			m_componentOnFire = Entity.FindComponent<ComponentOnFire>(throwOnError: true);
 			AttackResilience = valuesDictionary.GetValue<float>("AttackResilience");
 			FallResilience = valuesDictionary.GetValue<float>("FallResilience");
 			FireResilience = valuesDictionary.GetValue<float>("FireResilience");
@@ -413,9 +399,9 @@ namespace Game
 			Air = valuesDictionary.GetValue<float>("Air");
 			AirCapacity = valuesDictionary.GetValue<float>("AirCapacity");
 			double value = valuesDictionary.GetValue<double>("DeathTime");
-			DeathTime = ((value >= 0.0) ? new double?(value) : null);
+			DeathTime = (value >= 0.0) ? new double?(value) : null;
 			CauseOfDeath = valuesDictionary.GetValue<string>("CauseOfDeath");
-			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && base.Entity.FindComponent<ComponentPlayer>() != null)
+			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && Entity.FindComponent<ComponentPlayer>() != null)
 			{
 				IsInvulnerable = true;
 			}

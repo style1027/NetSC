@@ -60,7 +60,7 @@ namespace Game
 
 		public static void List(string cursor, string userFilter, string typeFilter, string moderationFilter, string sortOrder, CancellableProgress progress, Action<List<CommunityContentEntry>, string> success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			if (!WebManager.IsInternetConnectionAvailable())
 			{
 				failure(new InvalidOperationException("Internet connection is unavailable."));
@@ -115,7 +115,7 @@ namespace Game
 
 		public static void Download(string address, string name, ExternalContentType type, string userId, CancellableProgress progress, Action success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			if (!WebManager.IsInternetConnectionAvailable())
 			{
 				failure(new InvalidOperationException("Internet connection is unavailable."));
@@ -160,7 +160,7 @@ namespace Game
 
 		public static void Publish(string address, string name, ExternalContentType type, string userId, CancellableProgress progress, Action success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			if (MarketplaceManager.IsTrialMode)
 			{
 				failure(new InvalidOperationException("Cannot publish links in trial mode."));
@@ -227,7 +227,7 @@ namespace Game
 
 		public static void Delete(string address, string userId, CancellableProgress progress, Action success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			if (!WebManager.IsInternetConnectionAvailable())
 			{
 				failure(new InvalidOperationException("Internet connection is unavailable."));
@@ -268,7 +268,7 @@ namespace Game
 
 		public static void VerifyLinkContent(string address, string name, ExternalContentType type, CancellableProgress progress, Action<byte[]> success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			WebManager.Get(address, null, null, progress, delegate (byte[] data)
 			{
 				ExternalContentManager.ImportExternalContent(new MemoryStream(data), type, "__Temp", delegate (string downloadedName)
@@ -281,7 +281,7 @@ namespace Game
 
 		public static void Feedback(string address, string feedback, string feedbackParameter, string hash, long size, string userId, CancellableProgress progress, Action success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			if (!WebManager.IsInternetConnectionAvailable())
 			{
 				failure(new InvalidOperationException("Internet connection is unavailable."));

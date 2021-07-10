@@ -56,11 +56,7 @@ namespace Game
 			2000
 		};
 
-		public Point3? NearbyEditableCell
-		{
-			get;
-			set;
-		}
+		public Point3? NearbyEditableCell { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.BlockHighlight;
 
@@ -120,10 +116,10 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemAnimatedTextures = base.Project.FindSubsystem<SubsystemAnimatedTextures>(throwOnError: true);
-			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemAnimatedTextures = Project.FindSubsystem<SubsystemAnimatedTextures>(throwOnError: true);
+			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
 			m_shader = ContentManager.Get<Shader>("Shaders/Highlight");
 		}
 
@@ -133,36 +129,37 @@ namespace Game
 			{
 				return;
 			}
-			Ray3 ray = default;
-			float num;
-			if (m_highlightRaycastResult is TerrainRaycastResult)
-			{
-				TerrainRaycastResult obj = (TerrainRaycastResult)m_highlightRaycastResult;
-				ray = obj.Ray;
-				num = MathUtils.Min(obj.Distance, 2f);
-			}
-			else if (m_highlightRaycastResult is BodyRaycastResult)
-			{
-				BodyRaycastResult obj2 = (BodyRaycastResult)m_highlightRaycastResult;
-				ray = obj2.Ray;
-				num = MathUtils.Min(obj2.Distance, 2f);
-			}
-			else if (m_highlightRaycastResult is MovingBlocksRaycastResult)
-			{
-				MovingBlocksRaycastResult obj3 = (MovingBlocksRaycastResult)m_highlightRaycastResult;
-				ray = obj3.Ray;
-				num = MathUtils.Min(obj3.Distance, 2f);
-			}
-			else
-			{
-				if (!(m_highlightRaycastResult is Ray3))
-				{
-					return;
-				}
-				ray = (Ray3)m_highlightRaycastResult;
-				num = 2f;
-			}
-			Color color = Color.White * 0.5f;
+
+            float num;
+            Ray3 ray;
+            if (m_highlightRaycastResult is TerrainRaycastResult)
+            {
+                TerrainRaycastResult obj = (TerrainRaycastResult)m_highlightRaycastResult;
+                ray = obj.Ray;
+                num = MathUtils.Min(obj.Distance, 2f);
+            }
+            else if (m_highlightRaycastResult is BodyRaycastResult)
+            {
+                BodyRaycastResult obj2 = (BodyRaycastResult)m_highlightRaycastResult;
+                ray = obj2.Ray;
+                num = MathUtils.Min(obj2.Distance, 2f);
+            }
+            else if (m_highlightRaycastResult is MovingBlocksRaycastResult)
+            {
+                MovingBlocksRaycastResult obj3 = (MovingBlocksRaycastResult)m_highlightRaycastResult;
+                ray = obj3.Ray;
+                num = MathUtils.Min(obj3.Distance, 2f);
+            }
+            else
+            {
+                if (!(m_highlightRaycastResult is Ray3))
+                {
+                    return;
+                }
+                ray = (Ray3)m_highlightRaycastResult;
+                num = 2f;
+            }
+            Color color = Color.White * 0.5f;
 			Color color2 = Color.Lerp(color, Color.Transparent, MathUtils.Saturate(num / 2f));
 			FlatBatch3D flatBatch3D = m_primitivesRenderer3D.FlatBatch();
 			flatBatch3D.QueueLine(ray.Position, ray.Position + ray.Direction * num, color, color2);
@@ -317,7 +314,7 @@ namespace Game
 				{
 					if (customCollisionBoxes[i] != default)
 					{
-						boundingBox = (boundingBox.HasValue ? BoundingBox.Union(boundingBox.Value, customCollisionBoxes[i]) : customCollisionBoxes[i]);
+						boundingBox = boundingBox.HasValue ? BoundingBox.Union(boundingBox.Value, customCollisionBoxes[i]) : customCollisionBoxes[i];
 					}
 				}
 				if (!boundingBox.HasValue)

@@ -19,7 +19,7 @@ namespace Game
 			MaxLevel = maxLevel;
 			for (int i = 0; i < 16; i++)
 			{
-				float num = 0.875f * MathUtils.Saturate(1f - (float)i / (float)MaxLevel);
+				float num = 0.875f * MathUtils.Saturate(1f - i / (float)MaxLevel);
 				m_heightByLevel[i] = num;
 				m_boundingBoxesByLevel[i] = new BoundingBox[1]
 				{
@@ -50,7 +50,7 @@ namespace Game
 			for (int i = 0; i < BlocksManager.Blocks.Length; i++)
 			{
 				Block block = BlocksManager.Blocks[i];
-				m_theSameFluidsByIndex[i] = (block.GetType().GetTypeInfo() == typeInfo || block.GetType().GetTypeInfo().IsSubclassOf(typeInfo.AsType()));
+				m_theSameFluidsByIndex[i] = block.GetType().GetTypeInfo() == typeInfo || block.GetType().GetTypeInfo().IsSubclassOf(typeInfo.AsType());
 			}
 		}
 

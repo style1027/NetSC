@@ -12,11 +12,7 @@ namespace Game
 
 		public bool m_autoHideOnCancel;
 
-		public CancellableProgress Progress
-		{
-			get;
-			set;
-		}
+		public CancellableProgress Progress { get; set; }
 
 		public string LargeMessage
 		{
@@ -26,7 +22,7 @@ namespace Game
 			}
 			set
 			{
-				m_largeLabelWidget.Text = (value ?? string.Empty);
+				m_largeLabelWidget.Text = value ?? string.Empty;
 				m_largeLabelWidget.IsVisible = !string.IsNullOrEmpty(value);
 			}
 		}
@@ -39,7 +35,7 @@ namespace Game
 			}
 			set
 			{
-				m_smallLabelWidget.Text = (value ?? string.Empty);
+				m_smallLabelWidget.Text = value ?? string.Empty;
 			}
 		}
 
@@ -69,15 +65,8 @@ namespace Game
 
 		public override void Update()
 		{
-			if (Progress.Completed > 0f && Progress.Total > 0f)
-			{
-				SmallMessage = $"{Progress.Completed / Progress.Total * 100f:0}%";
-			}
-			else
-			{
-				SmallMessage = string.Empty;
-			}
-			if (m_cancelButtonWidget.IsClicked)
+			SmallMessage = Progress.Completed > 0f && Progress.Total > 0f ? $"{Progress.Completed / Progress.Total * 100f:0}%" : string.Empty;
+            if (m_cancelButtonWidget.IsClicked)
 			{
 				Progress.Cancel();
 				if (m_autoHideOnCancel)
@@ -85,9 +74,9 @@ namespace Game
 					DialogsManager.HideDialog(this);
 				}
 			}
-			if (base.Input.Cancel)
+			if (Input.Cancel)
 			{
-				base.Input.Clear();
+                Input.Clear();
 			}
 		}
 	}

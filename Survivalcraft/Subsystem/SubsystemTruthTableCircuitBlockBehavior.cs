@@ -21,15 +21,8 @@ namespace Game
 			int count = inventory.GetSlotCount(slotIndex);
 			int id = Terrain.ExtractData(value);
 			TruthTableData truthTableData = GetItemData(id);
-			if (truthTableData != null)
-			{
-				truthTableData = (TruthTableData)truthTableData.Copy();
-			}
-			else
-			{
-				truthTableData = new TruthTableData();
-			}
-			DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditTruthTableDialog(truthTableData, delegate
+			truthTableData = truthTableData != null ? (TruthTableData)truthTableData.Copy() : new TruthTableData();
+            DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditTruthTableDialog(truthTableData, delegate
 			{
 				if (CommonLib.WorkType == WorkType.Client)
 				{

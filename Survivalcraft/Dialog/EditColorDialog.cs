@@ -35,13 +35,13 @@ namespace Game
 				VerticalAlignment = WidgetAlignment.Center,
 				Children = 
 				{
-					(Widget)new RectangleWidget
-					{
-						FillColor = new Color(0, 0, 0, 255),
-						OutlineColor = new Color(128, 128, 128, 128),
-						OutlineThickness = 2f
-					}
-				}
+                    new RectangleWidget
+                    {
+                        FillColor = new Color(0, 0, 0, 255),
+                        OutlineColor = new Color(128, 128, 128, 128),
+                        OutlineThickness = 2f
+                    }
+                }
 			};
 			WidgetsList children2 = obj.Children;
 			StackPanelWidget obj2 = new StackPanelWidget
@@ -51,16 +51,16 @@ namespace Game
 				HorizontalAlignment = WidgetAlignment.Center,
 				Children = 
 				{
-					(Widget)new LabelWidget
-					{
-						Text = "Edit Color",
-						HorizontalAlignment = WidgetAlignment.Center
-					},
-					(Widget)new CanvasWidget
-					{
-						Size = new Vector2(0f, 1f / 0f)
-					}
-				}
+                    new LabelWidget
+                    {
+                        Text = "Edit Color",
+                        HorizontalAlignment = WidgetAlignment.Center
+                    },
+                    new CanvasWidget
+                    {
+                        Size = new Vector2(0f, 1f / 0f)
+                    }
+                }
 			};
 			WidgetsList children3 = obj2.Children;
 			StackPanelWidget obj3 = new StackPanelWidget
@@ -81,18 +81,18 @@ namespace Game
 				Margin = new Vector2(0f, 10f),
 				Children = 
 				{
-					(Widget)new LabelWidget
-					{
-						Text = "Red:",
-						Color = Color.Gray,
-						VerticalAlignment = WidgetAlignment.Center,
-						Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
-					},
-					(Widget)new CanvasWidget
-					{
-						Size = new Vector2(10f, 0f)
-					}
-				}
+                    new LabelWidget
+                    {
+                        Text = "Red:",
+                        Color = Color.Gray,
+                        VerticalAlignment = WidgetAlignment.Center,
+                        Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
+                    },
+                    new CanvasWidget
+                    {
+                        Size = new Vector2(10f, 0f)
+                    }
+                }
 			};
 			WidgetsList children6 = obj5.Children;
 			SliderWidget obj6 = new SliderWidget
@@ -116,18 +116,18 @@ namespace Game
 				Margin = new Vector2(0f, 10f),
 				Children = 
 				{
-					(Widget)new LabelWidget
-					{
-						Text = "Green:",
-						Color = Color.Gray,
-						VerticalAlignment = WidgetAlignment.Center,
-						Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
-					},
-					(Widget)new CanvasWidget
-					{
-						Size = new Vector2(10f, 0f)
-					}
-				}
+                    new LabelWidget
+                    {
+                        Text = "Green:",
+                        Color = Color.Gray,
+                        VerticalAlignment = WidgetAlignment.Center,
+                        Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
+                    },
+                    new CanvasWidget
+                    {
+                        Size = new Vector2(10f, 0f)
+                    }
+                }
 			};
 			WidgetsList children8 = obj7.Children;
 			SliderWidget obj8 = new SliderWidget
@@ -151,18 +151,18 @@ namespace Game
 				Margin = new Vector2(0f, 10f),
 				Children = 
 				{
-					(Widget)new LabelWidget
-					{
-						Text = "Blue:",
-						Color = Color.Gray,
-						VerticalAlignment = WidgetAlignment.Center,
-						Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
-					},
-					(Widget)new CanvasWidget
-					{
-						Size = new Vector2(10f, 0f)
-					}
-				}
+                    new LabelWidget
+                    {
+                        Text = "Blue:",
+                        Color = Color.Gray,
+                        VerticalAlignment = WidgetAlignment.Center,
+                        Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
+                    },
+                    new CanvasWidget
+                    {
+                        Size = new Vector2(10f, 0f)
+                    }
+                }
 			};
 			WidgetsList children10 = obj9.Children;
 			SliderWidget obj10 = new SliderWidget
@@ -283,7 +283,7 @@ namespace Game
 			{
 				Dismiss(m_color);
 			}
-			if (base.Input.Cancel || m_cancelButton.IsClicked)
+			if (Input.Cancel || m_cancelButton.IsClicked)
 			{
 				Dismiss(null);
 			}
@@ -293,9 +293,9 @@ namespace Game
 		public void UpdateControls()
 		{
 			m_rectangle.CenterColor = m_color;
-			m_sliderR.Value = (int)m_color.R;
-			m_sliderG.Value = (int)m_color.G;
-			m_sliderB.Value = (int)m_color.B;
+			m_sliderR.Value = m_color.R;
+			m_sliderG.Value = m_color.G;
+			m_sliderB.Value = m_color.B;
 			m_label.Text = GetColorString();
 		}
 

@@ -21,15 +21,8 @@ namespace Game
 			int count = inventory.GetSlotCount(slotIndex);
 			int id = Terrain.ExtractData(value);
 			MemoryBankData memoryBankData = GetItemData(id);
-			if (memoryBankData != null)
-			{
-				memoryBankData = (MemoryBankData)memoryBankData.Copy();
-			}
-			else
-			{
-				memoryBankData = new MemoryBankData();
-			}
-			DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditMemeryDialogB(memoryBankData, delegate ()
+			memoryBankData = memoryBankData != null ? (MemoryBankData)memoryBankData.Copy() : new MemoryBankData();
+            DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditMemeryDialogB(memoryBankData, delegate ()
 			{
 				if (CommonLib.WorkType == WorkType.Client)
 				{

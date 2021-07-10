@@ -468,17 +468,17 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemNoise = base.Project.FindSubsystem<SubsystemNoise>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemNoise = Project.FindSubsystem<SubsystemNoise>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(true);
-			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>();
-			m_componentLevel = base.Entity.FindComponent<ComponentLevel>();
-			m_componentClothing = base.Entity.FindComponent<ComponentClothing>();
-			m_componentMount = base.Entity.FindComponent<ComponentMount>();
-			m_componentRider = base.Entity.FindComponent<ComponentRider>();
+			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			m_componentPlayer = Entity.FindComponent<ComponentPlayer>();
+			m_componentLevel = Entity.FindComponent<ComponentLevel>();
+			m_componentClothing = Entity.FindComponent<ComponentClothing>();
+			m_componentMount = Entity.FindComponent<ComponentMount>();
+			m_componentRider = Entity.FindComponent<ComponentRider>();
 			IsCreativeFlyEnabled = valuesDictionary.GetValue<bool>("IsCreativeFlyEnabled");
 			AccelerationFactor = valuesDictionary.GetValue<float>("AccelerationFactor");
 			WalkSpeed = valuesDictionary.GetValue<float>("WalkSpeed");
@@ -494,7 +494,7 @@ namespace Game
 			m_minFrictionFactor = valuesDictionary.GetValue<float>("MinFrictionFactor");
 			m_lookAutoLevelX = valuesDictionary.GetValue<bool>("LookAutoLevelX");
 			m_lookAutoLevelY = valuesDictionary.GetValue<bool>("LookAutoLevelY");
-			if (base.Entity.FindComponent<ComponentPlayer>() == null)
+			if (Entity.FindComponent<ComponentPlayer>() == null)
 			{
 				WalkSpeed *= m_random.Float(0.85f, 1f);
 				FlySpeed *= m_random.Float(0.85f, 1f);
@@ -617,7 +617,7 @@ namespace Game
 						int value2 = m_componentPlayer.ComponentClothing.GetClothes(ClothingSlot.Feet).LastOrDefault();
 						if (Terrain.ExtractContents(value2) == 203)
 						{
-							flag = (ClothingBlock.GetClothingData(Terrain.ExtractData(value2)).MovementSpeedFactor > 1f);
+							flag = ClothingBlock.GetClothingData(Terrain.ExtractData(value2)).MovementSpeedFactor > 1f;
 						}
 						if (!flag && vector2.LengthSquared() / velocity.LengthSquared() > 0.99f && WalkOrder.Value.LengthSquared() > 0.99f)
 						{
@@ -647,7 +647,7 @@ namespace Game
 					m_swimBurstRemaining -= dt;
 				}
 				velocity += MathUtils.Saturate(num5 * AccelerationFactor * dt) * (v6 - velocity);
-				m_componentCreature.ComponentBody.IsGravityEnabled = (MathUtils.Abs(value4.Y) <= 0.07f);
+				m_componentCreature.ComponentBody.IsGravityEnabled = MathUtils.Abs(value4.Y) <= 0.07f;
 				m_componentCreature.ComponentBody.IsWaterDragEnabled = false;
 				m_componentCreature.ComponentBody.IsGroundDragEnabled = false;
 				m_swimming = true;

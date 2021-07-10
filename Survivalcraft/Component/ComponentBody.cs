@@ -74,9 +74,9 @@ namespace Game
 
 		public static bool DrawBodiesBounds;
 
-		public const float SleepThresholdSpeed = 1E-05f;
+		public const float SleepThresholdSpeed = 1E-05f,
 
-		public const float MaxSpeed = 25f;
+		                   MaxSpeed = 25f;
 
 		public Vector3 BoxSize
 		{
@@ -225,7 +225,7 @@ namespace Game
 			get
 			{
 				Vector3 boxSize = BoxSize;
-				Vector3 position = base.Position;
+				Vector3 position = Position;
 				return new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f), position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f));
 			}
 		}
@@ -292,7 +292,7 @@ namespace Game
 				{
 					for (int k = -2; k <= 2; k++)
 					{
-						Vector3 item = new Vector3(0.25f * (float)i, 0.25f * (float)j, 0.25f * (float)k);
+						Vector3 item = new Vector3(0.25f * i, 0.25f * j, 0.25f * k);
 						list.Add(item);
 					}
 				}
@@ -327,14 +327,14 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			base.Load(valuesDictionary, idToEntityMap);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemBodies = base.Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
-			m_subsystemMovingBlocks = base.Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true);
-			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
-			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
-			m_subsystemBlockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
-			m_subsystemFluidBlockBehavior = base.Project.FindSubsystem<SubsystemFluidBlockBehavior>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
+			m_subsystemMovingBlocks = Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true);
+			m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
+			m_subsystemBlockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
+			m_subsystemFluidBlockBehavior = Project.FindSubsystem<SubsystemFluidBlockBehavior>(throwOnError: true);
 			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(true);
 			BoxSize = valuesDictionary.GetValue<Vector3>("BoxSize");
 			Mass = valuesDictionary.GetValue<float>("Mass");
@@ -345,7 +345,7 @@ namespace Game
 			WaterTurnSpeed = valuesDictionary.GetValue<float>("WaterTurnSpeed");
 			Velocity = valuesDictionary.GetValue<Vector3>("Velocity");
 			MaxSmoothRiseHeight = valuesDictionary.GetValue<float>("MaxSmoothRiseHeight");
-			ParentBody = valuesDictionary.GetValue<EntityReference>("ParentBody").GetComponent<ComponentBody>(base.Entity, idToEntityMap, throwIfNotFound: false);
+			ParentBody = valuesDictionary.GetValue<EntityReference>("ParentBody").GetComponent<ComponentBody>(Entity, idToEntityMap, throwIfNotFound: false);
 			ParentBodyPositionOffset = valuesDictionary.GetValue<Vector3>("ParentBodyPositionOffset");
 			ParentBodyRotationOffset = valuesDictionary.GetValue<Quaternion>("ParentBodyRotationOffset");
 			IsSmoothRiseEnabled = true;
@@ -436,7 +436,7 @@ namespace Game
 					return;
 				}
 			}
-			Vector3 position = base.Position;
+			Vector3 position = Position;
 			//当超出区块，速度变为0
 			TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
 			if (chunkAtCell == null || chunkAtCell.State <= TerrainChunkState.InvalidContents4)
@@ -450,14 +450,14 @@ namespace Game
 			FindMovingBlocksCollisionBoxes(position, m_movingBlocksCollisionBoxes);
 			if (!MoveToFreeSpace())
 			{
-				ComponentHealth componentHealth = base.Entity.FindComponent<ComponentHealth>();
+				ComponentHealth componentHealth = Entity.FindComponent<ComponentHealth>();
 				if (componentHealth != null)
 				{
 					if (CommonLib.WorkType != WorkType.Client) componentHealth.Injure(1f, null, ignoreInvulnerability: true, "Crushed");
 				}
 				else
 				{
-					base.Project.RemoveEntity(base.Entity, disposeEntity: true);
+                    Project.RemoveEntity(Entity, disposeEntity: true);
 				}
 				return;
 			}
@@ -482,7 +482,7 @@ namespace Game
 				float num4 = 1f;
 				if (ImmersionFluidBlock.FrictionFactor != 1f)
 				{
-					num4 = ((SimplexNoise.Noise((float)MathUtils.Remainder(6.0 * Time.FrameStartTime + (double)(GetHashCode() % 1000), 1000.0)) > 0.5f) ? ImmersionFluidBlock.FrictionFactor : 1f);
+					num4 = (SimplexNoise.Noise((float)MathUtils.Remainder(6.0 * Time.FrameStartTime + GetHashCode() % 1000, 1000.0)) > 0.5f) ? ImmersionFluidBlock.FrictionFactor : 1f;
 				}
 				float f = MathUtils.Saturate(WaterDrag.X * num4 * ImmersionFactor * dt);
 				float f2 = MathUtils.Saturate(WaterDrag.Y * num4 * dt);
@@ -499,15 +499,15 @@ namespace Game
 					}
 					if (WaterSwayAngle > 0f)
 					{
-						Rotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitX, WaterSwayAngle * (float)MathUtils.Sin((double)(200f / Mass) * m_subsystemTime.GameTime));
+						Rotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitX, WaterSwayAngle * (float)MathUtils.Sin(200f / Mass * m_subsystemTime.GameTime));
 					}
 				}
 			}
 			if (m_parentBody != null)
 			{
 				Vector3 v = Vector3.Transform(ParentBodyPositionOffset, m_parentBody.Rotation) + m_parentBody.Position - position;
-				m_velocity = ((dt > 0f) ? (v / dt) : Vector3.Zero);
-				base.Rotation = ParentBodyRotationOffset * m_parentBody.Rotation;
+				m_velocity = (dt > 0f) ? (v / dt) : Vector3.Zero;
+                Rotation = ParentBodyRotationOffset * m_parentBody.Rotation;
 			}
 			StandingOnValue = null;
 			StandingOnBody = null;
@@ -556,7 +556,7 @@ namespace Game
 
 		public void UpdateImmersionData()
 		{
-			Vector3 position = base.Position;
+			Vector3 position = Position;
 			int x = Terrain.ToCell(position.X);
 			int y = Terrain.ToCell(position.Y + 0.01f);
 			int z = Terrain.ToCell(position.Z);
@@ -579,7 +579,7 @@ namespace Game
 		public bool MoveToFreeSpace()
 		{
 			Vector3 boxSize = BoxSize;
-			Vector3 position = base.Position;
+			Vector3 position = Position;
 			for (int i = 0; i < m_freeSpaceOffsets.Length; i++)
 			{
 				Vector3? vector = null;
@@ -669,7 +669,7 @@ namespace Game
 				}
 				if (vector.HasValue)
 				{
-					base.Position = vector.Value;
+                    Position = vector.Value;
 					return true;
 				}
 			}
@@ -678,12 +678,12 @@ namespace Game
 
 		public void MoveWithCollision(float dt, Vector3 move)
 		{
-			Vector3 position = base.Position;
+			Vector3 position = Position;
 			bool isSmoothRising = IsSmoothRiseEnabled && MaxSmoothRiseHeight > 0f && HandleSmoothRise(ref move, position, dt);
 			HandleAxisCollision(1, move.Y, ref position, isSmoothRising);
 			HandleAxisCollision(0, move.X, ref position, isSmoothRising);
 			HandleAxisCollision(2, move.Z, ref position, isSmoothRising);
-			base.Position = position;
+            Position = position;
 		}
 
 		public bool HandleSmoothRise(ref Vector3 move, Vector3 position, float dt)
@@ -932,8 +932,8 @@ namespace Game
 			{
 				return;
 			}
-			bool num4 = position.X < (float)num + 0.5f;
-			bool flag = position.Z < (float)num3 + 0.5f;
+			bool num4 = position.X < num + 0.5f;
+			bool flag = position.Z < num3 + 0.5f;
 			CollisionBox item;
 			if (num4)
 			{
@@ -946,7 +946,7 @@ namespace Game
 					{
 						item = new CollisionBox
 						{
-							Box = new BoundingBox(new Vector3(num, num2, (float)num3 + overhang.Y), new Vector3(num + 1, num2 + 1, num3 + 1)),
+							Box = new BoundingBox(new Vector3(num, num2, num3 + overhang.Y), new Vector3(num + 1, num2 + 1, num3 + 1)),
 							BlockValue = 0
 						};
 						result.Add(item);
@@ -955,7 +955,7 @@ namespace Game
 					{
 						item = new CollisionBox
 						{
-							Box = new BoundingBox(new Vector3((float)num + overhang.X, num2, num3), new Vector3(num + 1, num2 + 1, num3 + 1)),
+							Box = new BoundingBox(new Vector3(num + overhang.X, num2, num3), new Vector3(num + 1, num2 + 1, num3 + 1)),
 							BlockValue = 0
 						};
 						result.Add(item);
@@ -964,7 +964,7 @@ namespace Game
 					{
 						item = new CollisionBox
 						{
-							Box = new BoundingBox(new Vector3((float)num + overhang.X, num2, (float)num3 + overhang.Y), new Vector3(num + 1, num2 + 1, num3 + 1)),
+							Box = new BoundingBox(new Vector3(num + overhang.X, num2, num3 + overhang.Y), new Vector3(num + 1, num2 + 1, num3 + 1)),
 							BlockValue = 0
 						};
 						result.Add(item);
@@ -979,7 +979,7 @@ namespace Game
 					{
 						item = new CollisionBox
 						{
-							Box = new BoundingBox(new Vector3(num, num2, num3), new Vector3(num + 1, num2 + 1, (float)(num3 + 1) - overhang.Y)),
+							Box = new BoundingBox(new Vector3(num, num2, num3), new Vector3(num + 1, num2 + 1, num3 + 1 - overhang.Y)),
 							BlockValue = 0
 						};
 						result.Add(item);
@@ -988,7 +988,7 @@ namespace Game
 					{
 						item = new CollisionBox
 						{
-							Box = new BoundingBox(new Vector3((float)num + overhang.X, num2, num3), new Vector3(num + 1, num2 + 1, num3 + 1)),
+							Box = new BoundingBox(new Vector3(num + overhang.X, num2, num3), new Vector3(num + 1, num2 + 1, num3 + 1)),
 							BlockValue = 0
 						};
 						result.Add(item);
@@ -997,7 +997,7 @@ namespace Game
 					{
 						item = new CollisionBox
 						{
-							Box = new BoundingBox(new Vector3((float)num + overhang.X, num2, num3), new Vector3(num + 1, num2 + 1, (float)(num3 + 1) - overhang.Y)),
+							Box = new BoundingBox(new Vector3(num + overhang.X, num2, num3), new Vector3(num + 1, num2 + 1, num3 + 1 - overhang.Y)),
 							BlockValue = 0
 						};
 						result.Add(item);
@@ -1013,7 +1013,7 @@ namespace Game
 				{
 					item = new CollisionBox
 					{
-						Box = new BoundingBox(new Vector3(num, num2, (float)num3 + overhang.Y), new Vector3(num + 1, num2 + 1, num3 + 1)),
+						Box = new BoundingBox(new Vector3(num, num2, num3 + overhang.Y), new Vector3(num + 1, num2 + 1, num3 + 1)),
 						BlockValue = 0
 					};
 					result.Add(item);
@@ -1022,7 +1022,7 @@ namespace Game
 				{
 					item = new CollisionBox
 					{
-						Box = new BoundingBox(new Vector3(num, num2, num3), new Vector3((float)(num + 1) - overhang.X, num2 + 1, num3 + 1)),
+						Box = new BoundingBox(new Vector3(num, num2, num3), new Vector3(num + 1 - overhang.X, num2 + 1, num3 + 1)),
 						BlockValue = 0
 					};
 					result.Add(item);
@@ -1031,7 +1031,7 @@ namespace Game
 				{
 					item = new CollisionBox
 					{
-						Box = new BoundingBox(new Vector3(num, num2, (float)num3 + overhang.Y), new Vector3((float)(num + 1) - overhang.X, num2 + 1, num3 + 1)),
+						Box = new BoundingBox(new Vector3(num, num2, num3 + overhang.Y), new Vector3(num + 1 - overhang.X, num2 + 1, num3 + 1)),
 						BlockValue = 0
 					};
 					result.Add(item);
@@ -1046,7 +1046,7 @@ namespace Game
 				{
 					item = new CollisionBox
 					{
-						Box = new BoundingBox(new Vector3(num, num2, num3), new Vector3(num + 1, num2 + 1, (float)(num3 + 1) - overhang.Y)),
+						Box = new BoundingBox(new Vector3(num, num2, num3), new Vector3(num + 1, num2 + 1, num3 + 1 - overhang.Y)),
 						BlockValue = 0
 					};
 					result.Add(item);
@@ -1055,7 +1055,7 @@ namespace Game
 				{
 					item = new CollisionBox
 					{
-						Box = new BoundingBox(new Vector3(num, num2, num3), new Vector3((float)(num + 1) - overhang.X, num2 + 1, num3 + 1)),
+						Box = new BoundingBox(new Vector3(num, num2, num3), new Vector3(num + 1 - overhang.X, num2 + 1, num3 + 1)),
 						BlockValue = 0
 					};
 					result.Add(item);
@@ -1064,7 +1064,7 @@ namespace Game
 				{
 					item = new CollisionBox
 					{
-						Box = new BoundingBox(new Vector3(num, num2, num3), new Vector3((float)(num + 1) - overhang.X, num2 + 1, (float)(num3 + 1) - overhang.Y)),
+						Box = new BoundingBox(new Vector3(num, num2, num3), new Vector3(num + 1 - overhang.X, num2 + 1, num3 + 1 - overhang.Y)),
 						BlockValue = 0
 					};
 					result.Add(item);

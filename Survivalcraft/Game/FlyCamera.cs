@@ -37,7 +37,7 @@ namespace Game
 		{
 			Vector3 vector = Vector3.Zero;
 			Vector2 vector2 = Vector2.Zero;
-			ComponentInput componentInput = base.GameWidget.PlayerData.ComponentPlayer?.ComponentInput;
+			ComponentInput componentInput = GameWidget.PlayerData.ComponentPlayer?.ComponentInput;
 			if (componentInput != null)
 			{
 				vector = componentInput.PlayerInput.CameraMove * new Vector3(1f, 0f, 1f);

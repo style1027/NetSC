@@ -98,11 +98,7 @@ namespace Game
         {
             return SaveString(saveLastOutput: true);
         }
-        public byte LastOutput
-        {
-            get;
-            set;
-        }
+        public byte LastOutput { get; set; }
         public string SaveString(bool saveLastOutput)
         {
             StringBuilder stringBuilder = new StringBuilder();
@@ -219,7 +215,7 @@ namespace Game
                             AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
                             if (!isSetPos)
                             {
-                                Write(clickpos, (byte)0);//写入数据
+                                Write(clickpos, 0);//写入数据
                                 lastvalue = 0;
                                 clickpos += 1;//自动加1
                                 if (clickpos >= 255)

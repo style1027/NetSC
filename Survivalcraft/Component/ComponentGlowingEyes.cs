@@ -17,25 +17,17 @@ namespace Game
 
 		public static int[] m_drawOrders = new int[1];
 
-		public Vector3 GlowingEyesOffset
-		{
-			get;
-			set;
-		}
+		public Vector3 GlowingEyesOffset { get; set; }
 
-		public Color GlowingEyesColor
-		{
-			get;
-			set;
-		}
+		public Color GlowingEyesColor { get; set; }
 
 		public int[] DrawOrders => m_drawOrders;
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemGlow = base.Project.FindSubsystem<SubsystemGlow>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_componentCreatureModel = base.Entity.FindComponent<ComponentCreatureModel>(throwOnError: true);
+			m_subsystemGlow = Project.FindSubsystem<SubsystemGlow>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_componentCreatureModel = Entity.FindComponent<ComponentCreatureModel>(throwOnError: true);
 			GlowingEyesOffset = valuesDictionary.GetValue<Vector3>("GlowingEyesOffset");
 			GlowingEyesColor = valuesDictionary.GetValue<Color>("GlowingEyesColor");
 		}

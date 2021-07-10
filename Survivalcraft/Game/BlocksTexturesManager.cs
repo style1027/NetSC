@@ -11,11 +11,7 @@ namespace Game
 	{
 		public static List<string> m_blockTextureNames = new List<string>();
 
-		public static Texture2D DefaultBlocksTexture
-		{
-			get;
-			set;
-		}
+		public static Texture2D DefaultBlocksTexture { get; set; }
 
 		public static ReadOnlyList<string> BlockTexturesNames => new ReadOnlyList<string>(m_blockTextureNames);
 
@@ -122,7 +118,7 @@ namespace Game
 				if (!string.IsNullOrEmpty(fileName))
 				{
 					Storage.DeleteFile(fileName);
-					BlocksTexturesManager.BlocksTextureDeleted?.Invoke(name);
+                    BlocksTextureDeleted?.Invoke(name);
 				}
 			}
 			catch (Exception e)

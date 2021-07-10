@@ -96,21 +96,14 @@ namespace Game
 		public override void Enter(object[] parameters)
 		{
 			m_mode = (Mode)parameters[0];
-			if (m_mode == Mode.Edit)
-			{
-				m_playerData = (PlayerData)parameters[1];
-			}
-			else
-			{
-				m_playerData = new PlayerData((Project)parameters[1]);
-			}
-			if (m_mode == Mode.Initial)
+			m_playerData = m_mode == Mode.Edit ? (PlayerData)parameters[1] : new PlayerData((Project)parameters[1]);
+            if (m_mode == Mode.Initial)
 			{
 				m_playerClassButton.IsEnabled = true;
 				m_addButton.IsVisible = false;
 				m_deleteButton.IsVisible = false;
 				m_playButton.IsVisible = true;
-				m_addAnotherButton.IsVisible = (m_playerData.SubsystemPlayers.PlayersData.Count < 3);
+				m_addAnotherButton.IsVisible = m_playerData.SubsystemPlayers.PlayersData.Count < 3;
 			}
 			else if (m_mode == Mode.Add)
 			{
@@ -124,7 +117,7 @@ namespace Game
 			{
 				m_playerClassButton.IsEnabled = false;
 				m_addButton.IsVisible = false;
-				m_deleteButton.IsVisible = (m_playerData.SubsystemPlayers.PlayersData.Count > 1);
+				m_deleteButton.IsVisible = m_playerData.SubsystemPlayers.PlayersData.Count > 1;
 				m_playButton.IsVisible = false;
 				m_addAnotherButton.IsVisible = false;
 			}
@@ -170,7 +163,7 @@ namespace Game
 			m_descriptionLabel.Text = dy;
 			if (m_playerClassButton.IsClicked)
 			{
-				m_playerData.PlayerClass = ((m_playerData.PlayerClass == PlayerClass.Male) ? PlayerClass.Female : PlayerClass.Male);
+				m_playerData.PlayerClass = (m_playerData.PlayerClass == PlayerClass.Male) ? PlayerClass.Female : PlayerClass.Male;
 				m_playerData.RandomizeCharacterSkin();
 				if (m_playerData.IsDefaultName)
 				{
@@ -184,7 +177,7 @@ namespace Game
 				ListSelectionDialog dialog = new ListSelectionDialog(LanguageControl.Get(fName,1), items, 64f, delegate(object item)
 				{
 					XElement node = ContentManager.Get<XElement>("Widgets/CharacterSkinItem");
-					ContainerWidget obj = (ContainerWidget)Widget.LoadWidget(this, node, null);
+					ContainerWidget obj = (ContainerWidget)LoadWidget(this, node, null);
 					Texture2D texture = m_characterSkinsCache.GetTexture((string)item);
 					obj.Children.Find<LabelWidget>("CharacterSkinItem.Text").Text = CharacterSkinsManager.GetDisplayName((string)item);
 					obj.Children.Find<LabelWidget>("CharacterSkinItem.Details").Text = $"{texture.Width}x{texture.Height}";
@@ -282,7 +275,7 @@ namespace Game
 				m_playerData.SubsystemPlayers.AddPlayerData(m_playerData);
 				ScreensManager.SwitchScreen("Player", Mode.Initial, m_playerData.SubsystemPlayers.Project);
 			}
-			if ((base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked) && VerifyName())
+			if ((Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked) && VerifyName())
 			{
 				if (m_mode == Mode.Initial)
 				{

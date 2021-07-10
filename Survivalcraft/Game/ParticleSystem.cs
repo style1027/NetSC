@@ -38,11 +38,7 @@ namespace Game
 			}
 		}
 
-		public int TextureSlotsCount
-		{
-			get;
-			set;
-		}
+		public int TextureSlotsCount { get; set; }
 
 		public ParticleSystem(int particlesCount)
 		{
@@ -69,7 +65,7 @@ namespace Game
 			m_front[2] = Vector3.UnitY;
 			m_right[2] = Vector3.UnitX;
 			m_up[2] = Vector3.UnitZ;
-			float s = 1f / (float)TextureSlotsCount;
+			float s = 1f / TextureSlotsCount;
 			for (int i = 0; i < m_particles.Length; i++)
 			{
 				Particle particle = m_particles[i];

@@ -26,35 +26,15 @@ namespace Game
 
 		public DynamicArray<T> m_neighbors = new DynamicArray<T>();
 
-		public float PathCost
-		{
-			get;
-			set;
-		}
+		public float PathCost { get; set; }
 
-		public DynamicArray<T> Path
-		{
-			get;
-			set;
-		}
+		public DynamicArray<T> Path { get; set; }
 
-		public IAStarWorld<T> World
-		{
-			get;
-			set;
-		}
+		public IAStarWorld<T> World { get; set; }
 
-		public IAStarStorage<T> OpenStorage
-		{
-			get;
-			set;
-		}
+		public IAStarStorage<T> OpenStorage { get; set; }
 
-		public IAStarStorage<T> ClosedStorage
-		{
-			get;
-			set;
-		}
+		public IAStarStorage<T> ClosedStorage { get; set; }
 
 		public void BuildPathFromEndNode(Node startNode, Node endNode)
 		{
@@ -96,7 +76,7 @@ namespace Game
 			Node node3;
 			while (true)
 			{
-				node3 = ((m_openHeap.Count > 0) ? HeapDequeue() : null);
+				node3 = (m_openHeap.Count > 0) ? HeapDequeue() : null;
 				if (node3 == null || num >= maxPositionsToCheck)
 				{
 					if (node2 != null)

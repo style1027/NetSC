@@ -273,7 +273,7 @@ namespace Game
 			int num3 = Terrain.ToCell(targetPosition.Y);
 			int z = Terrain.ToCell(targetPosition.Z);
 			float pressure = (m_random.Float(0f, 1f) < 0.2f) ? 39 : 19;
-			base.Project.FindSubsystem<SubsystemExplosions>(throwOnError: true).AddExplosion(x, num3 + 1, z, pressure, isIncendiary: false, noExplosionSound: true);
+            Project.FindSubsystem<SubsystemExplosions>(throwOnError: true).AddExplosion(x, num3 + 1, z, pressure, isIncendiary: false, noExplosionSound: true);
 
 		}
 
@@ -310,7 +310,7 @@ namespace Game
 					int seasonalHumidity = m_subsystemTerrain.Terrain.GetSeasonalHumidity(x, z);
 					int temperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z) + SubsystemWeather.GetTemperatureAdjustmentAtHeight(y);
 					Color c = BlockColorsMap.WaterColorsMap.Lookup(temperature, seasonalHumidity);
-					float num = MathUtils.Lerp(1f, 0.5f, (float)seasonalHumidity / 15f);
+					float num = MathUtils.Lerp(1f, 0.5f, seasonalHumidity / 15f);
 					float num2 = MathUtils.Lerp(1f, 0.2f, MathUtils.Saturate(0.075f * (ViewUnderWaterDepth - 2f)));
 					float num3 = MathUtils.Lerp(0.33f, 1f, SkyLightIntensity);
 					m_viewFogRange.X = 0f;
@@ -373,14 +373,14 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemTimeOfDay = base.Project.FindSubsystem<SubsystemTimeOfDay>(throwOnError: true);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemWeather = base.Project.FindSubsystem<SubsystemWeather>(throwOnError: true);
-			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
-			m_subsystemBodies = base.Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
-			m_subsystemFluidBlockBehavior = base.Project.FindSubsystem<SubsystemFluidBlockBehavior>(throwOnError: true);
+			m_subsystemTimeOfDay = Project.FindSubsystem<SubsystemTimeOfDay>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemWeather = Project.FindSubsystem<SubsystemWeather>(throwOnError: true);
+			m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
+			m_subsystemFluidBlockBehavior = Project.FindSubsystem<SubsystemFluidBlockBehavior>(throwOnError: true);
 			m_sunTexture = ContentManager.Get<Texture2D>("Textures/Sun");
 			m_glowTexture = ContentManager.Get<Texture2D>("Textures/SkyGlow");
 			m_cloudsTexture = ContentManager.Get<Texture2D>("Textures/Clouds");
@@ -514,7 +514,7 @@ namespace Game
 			Vector3 unitY = Vector3.UnitY;
 			Vector3 v = Vector3.Normalize(Vector3.Cross(camera.ViewDirection, unitY));
 			Viewport viewport = Display.Viewport;
-			float num = Vector4.Transform(new Vector4(value, 1f), camera.ViewProjectionMatrix).W * 2f / ((float)viewport.Width * camera.ProjectionMatrix.M11);
+			float num = Vector4.Transform(new Vector4(value, 1f), camera.ViewProjectionMatrix).W * 2f / (viewport.Width * camera.ProjectionMatrix.M11);
 			for (int i = 0; i < (int)(m_lightningStrikeBrightness * 30f); i++)
 			{
 				float s = m_random.NormalFloat(0f, 1f * num);
@@ -568,7 +568,7 @@ namespace Game
 			m_cloudsLayerColors[3] = Color.Transparent;
 			double gameTime = m_subsystemTime.GameTime;
 			Vector3 viewPosition = camera.ViewPosition;
-			Vector2 v = new Vector2((float)MathUtils.Remainder(0.0020000000949949026 * gameTime - (double)(viewPosition.X / 1900f * 1.75f), 1.0) + viewPosition.X / 1900f * 1.75f, (float)MathUtils.Remainder(0.0020000000949949026 * gameTime - (double)(viewPosition.Z / 1900f * 1.75f), 1.0) + viewPosition.Z / 1900f * 1.75f);
+			Vector2 v = new Vector2((float)MathUtils.Remainder(0.0020000000949949026 * gameTime - viewPosition.X / 1900f * 1.75f, 1.0) + viewPosition.X / 1900f * 1.75f, (float)MathUtils.Remainder(0.0020000000949949026 * gameTime - viewPosition.Z / 1900f * 1.75f, 1.0) + viewPosition.Z / 1900f * 1.75f);
 			TexturedBatch3D texturedBatch3D = m_primitivesRenderer3d.TexturedBatch(m_cloudsTexture, useAlphaTest: false, 2, DepthStencilState.DepthRead, null, BlendState.AlphaBlend, SamplerState.LinearWrap);
 			DynamicArray<VertexPositionColorTexture> triangleVertices = texturedBatch3D.TriangleVertices;
 			DynamicArray<ushort> triangleIndices = texturedBatch3D.TriangleIndices;
@@ -586,8 +586,8 @@ namespace Game
 					int num4 = MathUtils.Max(MathUtils.Abs(num2), MathUtils.Abs(num3));
 					float num5 = m_cloudsLayerRadii[num4];
 					float num6 = (num4 > 0) ? (num5 / MathUtils.Sqrt(num2 * num2 + num3 * num3)) : 0f;
-					float num7 = (float)num2 * num6;
-					float num8 = (float)num3 * num6;
+					float num7 = num2 * num6;
+					float num8 = num3 * num6;
 					float y = MathUtils.Lerp(600f, 60f, num5 * num5);
 					Vector3 position = new Vector3(viewPosition.X + num7 * 1900f, y, viewPosition.Z + num8 * 1900f);
 					Vector2 texCoord = new Vector2(position.X, position.Z) / 1900f * 1.75f - v;
@@ -646,15 +646,10 @@ namespace Game
 		{
 			VisibilityRange = SettingsManager.VisibilityRange;
 			SkyLightIntensity = CalculateLightIntensity(m_subsystemTimeOfDay.TimeOfDay);
-			if (MoonPhase == 4)
-			{
-				SkyLightValue = m_lightValuesMoonless[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))];
-			}
-			else
-			{
-				SkyLightValue = m_lightValuesNormal[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))];
-			}
-		}
+			SkyLightValue = MoonPhase == 4
+                ? m_lightValuesMoonless[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))]
+                : m_lightValuesNormal[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))];
+        }
 
 		public float CalculateLightIntensity(float timeOfDay)
 		{
@@ -678,7 +673,7 @@ namespace Game
 			direction = Vector3.Normalize(direction);
 			Vector2 vector = Vector2.Normalize(new Vector2(direction.X, direction.Z));
 			float s = CalculateLightIntensity(timeOfDay);
-			float f = (float)temperature / 15f;
+			float f = temperature / 15f;
 			Vector3 v = new Vector3(0.65f, 0.68f, 0.7f) * s;
 			Vector3 v2 = Vector3.Lerp(new Vector3(0.28f, 0.38f, 0.52f), new Vector3(0.15f, 0.3f, 0.56f), f);
 			Vector3 v3 = Vector3.Lerp(new Vector3(0.7f, 0.79f, 0.88f), new Vector3(0.64f, 0.77f, 0.91f), f);
@@ -702,11 +697,11 @@ namespace Game
 		{
 			for (int i = 0; i < 8; i++)
 			{
-				float x = (float)Math.PI / 2f * MathUtils.Sqr((float)i / 7f);
+				float x = (float)Math.PI / 2f * MathUtils.Sqr(i / 7f);
 				for (int j = 0; j < 10; j++)
 				{
 					int num = j + i * 10;
-					float x2 = (float)Math.PI * 2f * (float)j / 10f;
+					float x2 = (float)Math.PI * 2f * j / 10f;
 					float num2 = 1800f * MathUtils.Cos(x);
 					skyDome.Vertices[num].Position.X = num2 * MathUtils.Sin(x2);
 					skyDome.Vertices[num].Position.Z = num2 * MathUtils.Cos(x2);
@@ -774,24 +769,24 @@ namespace Game
                     TextureCoordinate = new Vector2(0f, 0f),
                     Color = color
                 };
-                _ = (array[i * 4 + 1] = new StarVertex
+                _ = array[i * 4 + 1] = new StarVertex
 				{
 					Position = position2,
 					TextureCoordinate = new Vector2(1f, 0f),
 					Color = color
-				});
-                _ = (array[i * 4 + 2] = new StarVertex
+				};
+                _ = array[i * 4 + 2] = new StarVertex
 				{
 					Position = position3,
 					TextureCoordinate = new Vector2(1f, 1f),
 					Color = color
-				});
-                _ = (array[i * 4 + 3] = new StarVertex
+				};
+                _ = array[i * 4 + 3] = new StarVertex
 				{
 					Position = position4,
 					TextureCoordinate = new Vector2(0f, 1f),
 					Color = color
-				});
+				};
 			}
 			m_starsVertexBuffer.SetData(array, 0, array.Length);
 			ushort[] array2 = new ushort[900];

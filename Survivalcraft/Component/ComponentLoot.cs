@@ -50,7 +50,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (!m_lootDropped && m_componentCreature.ComponentHealth.DeathTime.HasValue && m_subsystemGameInfo.TotalElapsedGameTime >= m_componentCreature.ComponentHealth.DeathTime.Value + (double)m_componentCreature.ComponentHealth.CorpseDuration)
+			if (!m_lootDropped && m_componentCreature.ComponentHealth.DeathTime.HasValue && m_subsystemGameInfo.TotalElapsedGameTime >= m_componentCreature.ComponentHealth.DeathTime.Value + m_componentCreature.ComponentHealth.CorpseDuration)
 			{
 				bool num = m_componentCreature.Entity.FindComponent<ComponentOnFire>()?.IsOnFire ?? false;
 				m_lootDropped = true;
@@ -75,9 +75,9 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemPickables = base.Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
-			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
+			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
 			m_lootDropped = valuesDictionary.GetValue<bool>("LootDropped");
 			m_lootList = ParseLootList(valuesDictionary.GetValue<ValuesDictionary>("Loot"));
 			m_lootOnFireList = ParseLootList(valuesDictionary.GetValue<ValuesDictionary>("LootOnFire"));
@@ -98,7 +98,7 @@ namespace Game
 				result.Value = v; 
 				result.MinCount = int.Parse(array[1], CultureInfo.InvariantCulture);
 				result.MaxCount = int.Parse(array[2], CultureInfo.InvariantCulture);
-				result.Probability = ((array.Length >= 4) ? float.Parse(array[3], CultureInfo.InvariantCulture) : 1f);
+				result.Probability = (array.Length >= 4) ? float.Parse(array[3], CultureInfo.InvariantCulture) : 1f;
 				return result;
 			}
 			throw new InvalidOperationException("Invalid loot string.");

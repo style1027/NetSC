@@ -54,8 +54,8 @@ namespace Game
 				int num2 = (int)MathUtils.Floor(y);
 				int num3 = (int)MathUtils.Ceiling(x);
 				int num4 = (int)MathUtils.Ceiling(y);
-				float f = x - (float)num;
-				float f2 = y - (float)num2;
+				float f = x - num;
+				float f2 = y - num2;
 				float x2 = m_data[num + num2 * m_sizeX];
 				float x3 = m_data[num3 + num2 * m_sizeX];
 				float x4 = m_data[num + num4 * m_sizeX];
@@ -124,9 +124,9 @@ namespace Game
 				int num4 = (int)MathUtils.Ceiling(y);
 				int num5 = (int)MathUtils.Floor(z);
 				int num6 = (int)MathUtils.Ceiling(z);
-				float f = x - (float)num;
-				float f2 = y - (float)num3;
-				float f3 = z - (float)num5;
+				float f = x - num;
+				float f2 = y - num3;
+				float f3 = z - num5;
 				float x2 = m_data[num + num3 * m_sizeX + num5 * m_sizeX * m_sizeY];
 				float x3 = m_data[num2 + num3 * m_sizeX + num5 * m_sizeX * m_sizeY];
 				float x4 = m_data[num + num4 * m_sizeX + num5 * m_sizeX * m_sizeY];
@@ -294,7 +294,7 @@ namespace Game
 			SubsystemGameInfo subsystemGameInfo = subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_worldSettings = subsystemGameInfo.WorldSettings;
 			m_seed = subsystemGameInfo.WorldSeed;
-			m_islandSize = ((m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island) ? new Vector2?(m_worldSettings.IslandSize) : null);
+			m_islandSize = (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island) ? new Vector2?(m_worldSettings.IslandSize) : null;
 			Random random = new Random(m_seed);
 			float num = m_islandSize.HasValue ? MathUtils.Min(m_islandSize.Value.X, m_islandSize.Value.Y) : float.MaxValue;
 			m_oceanCorner = new Vector2(-200f, -200f);
@@ -348,13 +348,13 @@ namespace Game
 						float x;
 						if (k == 0)
 						{
-							num2 = m_oceanCorner.Y + (float)i;
-							x = CalculateOceanShoreX(num2) + (float)j;
+							num2 = m_oceanCorner.Y + i;
+							x = CalculateOceanShoreX(num2) + j;
 						}
 						else
 						{
-							x = m_oceanCorner.X + (float)i;
-							num2 = CalculateOceanShoreZ(x) + (float)j;
+							x = m_oceanCorner.X + i;
+							num2 = CalculateOceanShoreZ(x) + j;
 						}
 						float num3 = ScoreSpawnPosition(Terrain.ToCell(x), Terrain.ToCell(num2));
 						if (num3 > num)
@@ -650,10 +650,10 @@ namespace Game
 					for (int m = 0; m < grid3d.SizeY; m++)
 					{
 						int num9 = m * 8;
-						float num10 = TGTurbulenceStrength * num8 * MathUtils.Saturate(num7 - (float)num9) * (2f * SimplexNoise.OctavedNoise(num5, num9, num6, TGTurbulenceFreq, TGTurbulenceOctaves, 4f, TGTurbulencePersistence) - 1f);
-						float num11 = (float)num9 + num10;
+						float num10 = TGTurbulenceStrength * num8 * MathUtils.Saturate(num7 - num9) * (2f * SimplexNoise.OctavedNoise(num5, num9, num6, TGTurbulenceFreq, TGTurbulenceOctaves, 4f, TGTurbulencePersistence) - 1f);
+						float num11 = num9 + num10;
 						float num12 = num7 - num11;
-						num12 += MathUtils.Max(4f * (TGDensityBias - (float)num9), 0f);
+						num12 += MathUtils.Max(4f * (TGDensityBias - num9), 0f);
 						grid3d.Set(k, m, l, num12);
 					}
 				}
@@ -692,7 +692,7 @@ namespace Game
 								float num33 = grid2d2.Get(num31, num32);
 								int temperatureFast = chunk.GetTemperatureFast(x3, z3);
 								int humidityFast = chunk.GetHumidityFast(x3, z3);
-								float f = num33 - 0.01f * (float)humidityFast;
+								float f = num33 - 0.01f * humidityFast;
 								float num34 = MathUtils.Lerp(100f, 0f, f);
 								float num35 = MathUtils.Lerp(300f, 30f, f);
 								bool flag = (temperatureFast > 8 && humidityFast < 8 && num33 < 0.97f) || (MathUtils.Abs(x4) < 16f && num33 < 0.97f);
@@ -710,7 +710,7 @@ namespace Game
 									}
 									else
 									{
-										value = ((!flag) ? ((!(num30 < num35)) ? 67 : 3) : ((!(num30 < num34)) ? ((!(num30 < num35)) ? 67 : 3) : 4));
+										value = (!flag) ? ((!(num30 < num35)) ? 67 : 3) : ((!(num30 < num34)) ? ((!(num30 < num35)) ? 67 : 3) : 4);
 									}
 									chunk.SetCellValueFast(num36 + num38, value);
 									num30 += num29;
@@ -751,23 +751,23 @@ namespace Game
 							int num7;
 							if (num5 == 4)
 							{
-								num7 = ((temperature > 4 && temperature < 7) ? 6 : 7);
+								num7 = (temperature > 4 && temperature < 7) ? 6 : 7;
 							}
 							else
 							{
 								int num8 = temperature / 4;
 								int num9 = (num4 + 1 < 255) ? chunk.GetCellContentsFast(i, num4 + 1, j) : 0;
-								num7 = ((num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4)) ? 62 : (((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1) ? 66 : ((num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0) ? 2 : 72)));
+								num7 = (num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4)) ? 62 : (((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1) ? 66 : ((num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0) ? 2 : 72));
 							}
 							int num10;
 							if (num7 == 62)
 							{
-								num10 = (int)MathUtils.Clamp(1f * (float)(-temperature), 1f, 7f);
+								num10 = (int)MathUtils.Clamp(1f * -temperature, 1f, 7f);
 							}
 							else
 							{
-								float num11 = MathUtils.Saturate(((float)num4 - 100f) * 0.05f);
-								float f = MathUtils.Saturate(MathUtils.Saturate((num6 - 0.9f) / 0.1f) - MathUtils.Saturate(((float)humidity - 3f) / 12f) + TGSurfaceMultiplier * num11);
+								float num11 = MathUtils.Saturate((num4 - 100f) * 0.05f);
+								float f = MathUtils.Saturate(MathUtils.Saturate((num6 - 0.9f) / 0.1f) - MathUtils.Saturate((humidity - 3f) / 12f) + TGSurfaceMultiplier * num11);
 								int min = (int)MathUtils.Lerp(4f, 0f, f);
 								int max = (int)MathUtils.Lerp(7f, 0f, f);
 								num10 = MathUtils.Min(random.Int(min, max), num4);
@@ -1032,8 +1032,8 @@ namespace Game
 						list2[random.Int(0, list2.Count - 1)].PaintFastAvoidWater(chunk, Terrain.ToCell(cavePoint.Position.X), Terrain.ToCell(cavePoint.Position.Y), Terrain.ToCell(cavePoint.Position.Z));
 						cavePoint.Position += 2f * cavePoint.Direction;
 						cavePoint.StepsTaken += 2;
-						float num9 = cavePoint.Position.X - (float)num6;
-						float num10 = cavePoint.Position.Z - (float)num7;
+						float num9 = cavePoint.Position.X - num6;
+						float num10 = cavePoint.Position.Z - num7;
 						if (random.Bool(0.5f))
 						{
 							Vector3 v3 = Vector3.Normalize(random.Vector3(1f));
@@ -1074,7 +1074,7 @@ namespace Game
 						}
 						if (random.Bool(0.33f))
 						{
-							cavePoint.BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count);
+							cavePoint.BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * m_caveBrushesByType.Count);
 						}
 						if (random.Bool(0.06f) && list.Count < 12 && cavePoint.StepsTaken > 20 && cavePoint.Position.Y < 58f)
 						{
@@ -1082,7 +1082,7 @@ namespace Game
 							{
 								Position = cavePoint.Position,
 								Direction = Vector3.Normalize(random.Vector3(1f, 1f) * new Vector3(1f, 0.33f, 1f)),
-								BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count),
+								BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * m_caveBrushesByType.Count),
 								Length = random.Int(40, 180)
 							});
 						}
@@ -1289,7 +1289,7 @@ namespace Game
 					int num = i + chunk.Origin.X;
 					int num2 = j + chunk.Origin.Y;
 					float num3 = 2 + (int)(4f * SimplexNoise.OctavedNoise(num, num2, 0.1f, 1, 1f, 1f));
-					for (int k = 0; (float)k < num3; k++)
+					for (int k = 0; k < num3; k++)
 					{
 						chunk.SetCellValueFast(i, k, j, value);
 					}
@@ -1533,7 +1533,7 @@ namespace Game
 			{
 				int num2 = i % 3 - 1;
 				int num3 = i / 3 - 1;
-				random.Seed(m_seed + (x + num2) + 850 * (y + num3));
+				random.Seed(m_seed + x + num2 + 850 * (y + num3));
 				if (random.Bool(0.2f))
 				{
 					num = MathUtils.Max(num, 0.025f);
@@ -1639,7 +1639,7 @@ namespace Game
 								if (num6 > 1 && (num8 == 2 || num8 == 7 || num8 == 72 || num8 == 3))
 								{
 									int x3 = (!random.Bool(0.1f)) ? 1 : 2;
-									x3 = (flag ? MathUtils.Min(x3, num6 - 1) : MathUtils.Min(x3, num6));
+									x3 = flag ? MathUtils.Min(x3, num6 - 1) : MathUtils.Min(x3, num6);
 									for (int k = 0; k < x3; k++)
 									{
 										chunk.SetCellValueFast(x2, num7 + 1 + k, z, Terrain.MakeBlockValue(233));
@@ -2022,7 +2022,7 @@ namespace Game
 								if (CalculateOceanShoreDistance(num, num2) > -20f)
 								{
 									float num5 = 1 + (int)(2f * MathUtils.Sqr(SimplexNoise.OctavedNoise(num, num2, 0.2f, 1, 2f, 1f)));
-									for (int k = 0; (float)k < num5; k++)
+									for (int k = 0; k < num5; k++)
 									{
 										if (num3 - k > 0)
 										{
@@ -2382,7 +2382,7 @@ namespace Game
 					Vector2 vector15 = random.Vector2(0f, num66);
 					float num71 = vector15.Length();
 					int num72 = random.Int(3, 4);
-					int sizeY = 1 + (int)MathUtils.Lerp(MathUtils.Max(num66 / 3, 2.5f) * num68, 0f, num71 / (float)num66) + random.Int(0, 1);
+					int sizeY = 1 + (int)MathUtils.Lerp(MathUtils.Max(num66 / 3, 2.5f) * num68, 0f, num71 / num66) + random.Int(0, 1);
 					terrainBrush15.AddBox((int)MathUtils.Floor(vector15.X), 0, (int)MathUtils.Floor(vector15.Y), num72, sizeY, num72, 0);
 					terrainBrush15.AddBox((int)MathUtils.Floor(vector15.X), -num67, (int)MathUtils.Floor(vector15.Y), num72, num67, num72, 18);
 				}
@@ -2408,8 +2408,8 @@ namespace Game
 					Vector2 vector16 = random.Vector2(0f, num74);
 					float num79 = vector16.Length();
 					int num80 = random.Int(3, 4);
-					int sizeY2 = 1 + (int)MathUtils.Lerp(MathUtils.Max(num74 / 3, 2.5f) * num76, 0f, num79 / (float)num74) + random.Int(0, 1);
-					int num81 = 1 + (int)MathUtils.Lerp(num75, 0f, num79 / (float)num74) + random.Int(0, 1);
+					int sizeY2 = 1 + (int)MathUtils.Lerp(MathUtils.Max(num74 / 3, 2.5f) * num76, 0f, num79 / num74) + random.Int(0, 1);
+					int num81 = 1 + (int)MathUtils.Lerp(num75, 0f, num79 / num74) + random.Int(0, 1);
 					terrainBrush16.AddBox((int)MathUtils.Floor(vector16.X), 0, (int)MathUtils.Floor(vector16.Y), num80, sizeY2, num80, 0);
 					terrainBrush16.AddBox((int)MathUtils.Floor(vector16.X), -num81, (int)MathUtils.Floor(vector16.Y), num80, num81, num80, 92);
 				}

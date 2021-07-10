@@ -31,7 +31,7 @@ namespace Game
 		{
 			if (parentWidget == null)
 			{
-				parentWidget = (ScreensManager.CurrentScreen ?? ScreensManager.RootWidget);
+				parentWidget = ScreensManager.CurrentScreen ?? ScreensManager.RootWidget;
 			}
 			foreach (Dialog dialog in m_dialogs)
 			{
@@ -51,7 +51,7 @@ namespace Game
 				{
 					if (parentWidget == null)
 					{
-						parentWidget = (ScreensManager.CurrentScreen ?? ScreensManager.RootWidget);
+						parentWidget = ScreensManager.CurrentScreen ?? ScreensManager.RootWidget;
 					}
 					dialog.WidgetsHierarchyInput = null;
 					m_dialogs.Add(dialog);

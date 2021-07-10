@@ -27,17 +27,13 @@ namespace Game
 
 		public List<string> m_lines = new List<string>();
 
-		public Vector2? m_linesSize;
+		public Vector2? m_linesSize; //TODO: Use Vector2.Zero instead of null
 
-		public float? m_linesAvailableWidth;
+        public float? m_linesAvailableWidth;
 
 		public float? m_linesAvailableHeight;
 
-		public Vector2 Size
-		{
-			get;
-			set;
-		} = new Vector2(-1f);
+		public Vector2 Size { get; set; } = new Vector2(-1f);
 
 
 		public string Text
@@ -53,9 +49,8 @@ namespace Game
 					if (value.StartsWith("[") && value.EndsWith("]"))
 					{
 						string[] xp = value.Substring(1, value.Length - 2).Split(new char[] { ':' });
-						if (xp.Length > 1) m_text = LanguageControl.GetContentWidgets(xp[0], xp[1]);
-						else m_text = value;
-					}
+						m_text = xp.Length > 1 ? LanguageControl.GetContentWidgets(xp[0], xp[1]) : value;
+                    }
 					else
 					{
 						m_text = LanguageControl.Get("Usual", value);
@@ -65,11 +60,7 @@ namespace Game
 			}
 		}
 
-		public TextAnchor TextAnchor
-		{
-			get;
-			set;
-		}
+		public TextAnchor TextAnchor { get; set; }
 
 		public TextOrientation TextOrientation
 		{
@@ -183,23 +174,11 @@ namespace Game
 			}
 		}
 
-		public Color Color
-		{
-			get;
-			set;
-		}
+		public Color Color { get; set; }
 
-		public bool DropShadow
-		{
-			get;
-			set;
-		}
+		public bool DropShadow { get; set; }
 
-		public bool TextureLinearFilter
-		{
-			get;
-			set;
-		}
+		public bool TextureLinearFilter { get; set; }
 
 		public LabelWidget()
 		{
@@ -221,27 +200,27 @@ namespace Game
 				float num = 0f;
 				if ((TextAnchor & TextAnchor.VerticalCenter) != 0)
 				{
-					float num2 = Font.GlyphHeight * FontScale * Font.Scale + (float)(m_lines.Count - 1) * ((Font.GlyphHeight + Font.Spacing.Y) * FontScale * Font.Scale + FontSpacing.Y);
-					num = (base.ActualSize.Y - num2) / 2f;
+					float num2 = Font.GlyphHeight * FontScale * Font.Scale + (m_lines.Count - 1) * ((Font.GlyphHeight + Font.Spacing.Y) * FontScale * Font.Scale + FontSpacing.Y);
+					num = (ActualSize.Y - num2) / 2f;
 				}
 				else if ((TextAnchor & TextAnchor.Bottom) != 0)
 				{
-					float num3 = Font.GlyphHeight * FontScale * Font.Scale + (float)(m_lines.Count - 1) * ((Font.GlyphHeight + Font.Spacing.Y) * FontScale * Font.Scale + FontSpacing.Y);
-					num = base.ActualSize.Y - num3;
+					float num3 = Font.GlyphHeight * FontScale * Font.Scale + (m_lines.Count - 1) * ((Font.GlyphHeight + Font.Spacing.Y) * FontScale * Font.Scale + FontSpacing.Y);
+					num = ActualSize.Y - num3;
 				}
 				TextAnchor anchor = TextAnchor & ~(TextAnchor.VerticalCenter | TextAnchor.Bottom);
-				Color color = Color * base.GlobalColorTransform;
+				Color color = Color * GlobalColorTransform;
 				float num4 = CalculateLineHeight();
 				foreach (string line in m_lines)
 				{
 					float x = 0f;
 					if ((TextAnchor & TextAnchor.HorizontalCenter) != 0)
 					{
-						x = base.ActualSize.X / 2f;
+						x = ActualSize.X / 2f;
 					}
 					else if ((TextAnchor & TextAnchor.Right) != 0)
 					{
-						x = base.ActualSize.X;
+						x = ActualSize.X;
 					}
 					bool flag = true;
 					Vector2 vector = Vector2.Zero;
@@ -255,7 +234,7 @@ namespace Game
 					}
 					else if (TextOrientation == TextOrientation.VerticalLeft)
 					{
-						vector = new Vector2(x, base.ActualSize.Y + num);
+						vector = new Vector2(x, ActualSize.Y + num);
 						angle = MathUtils.DegToRad(-90f);
 						flag = true;
 					}
@@ -269,22 +248,22 @@ namespace Game
 					}
 					num += num4;
 				}
-				fontBatch2D.TransformTriangles(base.GlobalTransform, count);
+				fontBatch2D.TransformTriangles(GlobalTransform, count);
 			}
 		}
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
-			base.IsDrawRequired = (!string.IsNullOrEmpty(Text) && Color.A != 0);
+            IsDrawRequired = !string.IsNullOrEmpty(Text) && Color.A != 0;
 			if (TextOrientation == TextOrientation.Horizontal)
 			{
 				UpdateLines(parentAvailableSize.X, parentAvailableSize.Y);
-				base.DesiredSize = new Vector2((Size.X < 0f) ? m_linesSize.Value.X : Size.X, (Size.Y < 0f) ? m_linesSize.Value.Y : Size.Y);
+                DesiredSize = new Vector2((Size.X < 0f) ? m_linesSize.Value.X : Size.X, (Size.Y < 0f) ? m_linesSize.Value.Y : Size.Y);
 			}
 			else if (TextOrientation == TextOrientation.VerticalLeft)
 			{
 				UpdateLines(parentAvailableSize.Y, parentAvailableSize.X);
-				base.DesiredSize = new Vector2((Size.X < 0f) ? m_linesSize.Value.Y : Size.X, (Size.Y < 0f) ? m_linesSize.Value.X : Size.Y);
+                DesiredSize = new Vector2((Size.X < 0f) ? m_linesSize.Value.Y : Size.X, (Size.Y < 0f) ? m_linesSize.Value.X : Size.Y);
 			}
 		}
 

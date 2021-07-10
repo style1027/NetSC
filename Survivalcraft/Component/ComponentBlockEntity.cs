@@ -6,11 +6,7 @@ namespace Game
 {
 	public class ComponentBlockEntity : Component
 	{
-		public Point3 Coordinates
-		{
-			get;
-			set;
-		}
+		public Point3 Coordinates { get; set; }
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{

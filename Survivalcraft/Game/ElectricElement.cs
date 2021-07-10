@@ -5,23 +5,11 @@ namespace Game
 {
 	public abstract class ElectricElement
 	{
-		public SubsystemElectricity SubsystemElectricity
-		{
-			get;
-			set;
-		}
+		public SubsystemElectricity SubsystemElectricity { get; set; }
 
-		public ReadOnlyList<CellFace> CellFaces
-		{
-			get;
-			set;
-		}
+		public ReadOnlyList<CellFace> CellFaces { get; set; }
 
-		public List<ElectricConnection> Connections
-		{
-			get;
-			set;
-		}
+		public List<ElectricConnection> Connections { get; set; }
 
 		public ElectricElement(SubsystemElectricity subsystemElectricity, IEnumerable<CellFace> cellFaces)
 		{

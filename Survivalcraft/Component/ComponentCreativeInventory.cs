@@ -19,23 +19,11 @@ namespace Game
 
 		public int Id { get; private set; }
 
-		public int OpenSlotsCount
-		{
-			get;
-			set;
-		}
+		public int OpenSlotsCount { get; set; }
 
-		public int CategoryIndex
-		{
-			get;
-			set;
-		}
+		public int CategoryIndex { get; set; }
 
-		public int PageIndex
-		{
-			get;
-			set;
-		}
+		public int PageIndex { get; set; }
 
 		//Project IInventory.Project => base.Project;
 
@@ -74,7 +62,7 @@ namespace Game
 				}
 				m_visibleSlotsCount = value;
 				ActiveSlotIndex = ActiveSlotIndex;
-				ComponentFrame componentFrame = base.Entity.FindComponent<ComponentFrame>();
+				ComponentFrame componentFrame = Entity.FindComponent<ComponentFrame>();
 				if (componentFrame != null)
 				{
 					Vector3 position = componentFrame.Position + new Vector3(0f, 0.5f, 0f);
@@ -188,7 +176,7 @@ namespace Game
 			int slotValue = GetSlotValue(slotIndex);
 			if (slotCount > 0 && slotValue != 0)
 			{
-				SubsystemBlockBehavior[] blockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true).GetBlockBehaviors(Terrain.ExtractContents(slotValue));
+				SubsystemBlockBehavior[] blockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true).GetBlockBehaviors(Terrain.ExtractContents(slotValue));
 				for (int i = 0; i < blockBehaviors.Length; i++)
 				{
 					int processInventoryItemCapacity = blockBehaviors[i].GetProcessInventoryItemCapacity(this, slotIndex, value);
@@ -253,7 +241,7 @@ namespace Game
 			int slotValue = GetSlotValue(slotIndex);
 			if (slotCount > 0 && slotValue != 0)
 			{
-				SubsystemBlockBehavior[] blockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true).GetBlockBehaviors(Terrain.ExtractContents(slotValue));
+				SubsystemBlockBehavior[] blockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true).GetBlockBehaviors(Terrain.ExtractContents(slotValue));
 				foreach (SubsystemBlockBehavior subsystemBlockBehavior in blockBehaviors)
 				{
 					int processInventoryItemCapacity = subsystemBlockBehavior.GetProcessInventoryItemCapacity(this, slotIndex, value);
@@ -284,7 +272,7 @@ namespace Game
 			int slotValue = GetSlotValue(slotIndex);
 			if (slotCount > 0 && slotValue != 0)
 			{
-				SubsystemBlockBehavior[] blockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true).GetBlockBehaviors(Terrain.ExtractContents(slotValue));
+				SubsystemBlockBehavior[] blockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true).GetBlockBehaviors(Terrain.ExtractContents(slotValue));
 				foreach (SubsystemBlockBehavior subsystemBlockBehavior in blockBehaviors)
 				{
 					int processInventoryItemCapacity = subsystemBlockBehavior.GetProcessInventoryItemCapacity(this, slotIndex, value);

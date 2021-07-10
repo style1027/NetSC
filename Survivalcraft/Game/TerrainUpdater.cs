@@ -297,7 +297,7 @@ namespace Game
 					for (int j = point.Y; j <= point2.Y; j++)
 					{
 						TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(i, j);
-						float num5 = Vector2.DistanceSquared(v2: new Vector2(((float)i + 0.5f) * 16f, ((float)j + 0.5f) * 16f), v1: value.Center);
+						float num5 = Vector2.DistanceSquared(v2: new Vector2((i + 0.5f) * 16f, (j + 0.5f) * 16f), v1: value.Center);
 						if (num5 <= num3)
 						{
 							if (chunkAtCoords == null || chunkAtCoords.State < TerrainChunkState.Valid)
@@ -326,7 +326,7 @@ namespace Game
 				{
 					return 1f;
 				}
-				return (float)num / (float)(num2 + num);
+				return num / (float)(num2 + num);
 			}
 			return 0f;
 		}
@@ -557,7 +557,7 @@ namespace Game
 				{
 					for (int l = point.Y; l <= point2.Y; l++)
 					{
-						Vector2 chunkCenter = new Vector2(((float)k + 0.5f) * 16f, ((float)l + 0.5f) * 16f);
+						Vector2 chunkCenter = new Vector2((k + 0.5f) * 16f, (l + 0.5f) * 16f);
 						TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(k, l);
 						if (chunkAtCoords == null)
 						{
@@ -1084,8 +1084,7 @@ namespace Game
 				{
 					int num = 0;
 					int num2 = 255;
-					int num3 = 0;
-					int num4 = 255;
+                    int num4 = 255;
 					int num5 = TerrainChunk.CalculateCellIndex(i, 255, j);
 					while (num4 >= 0)
 					{
@@ -1140,8 +1139,8 @@ namespace Game
 							num5--;
 						}
 					}
-					num3 = num4 + 1;
-					while (num4 >= num2)
+                    int num3 = num4 + 1;
+                    while (num4 >= num2)
 					{
 						int cellValueFast4 = chunk.GetCellValueFast(num5);
 						cellValueFast4 = Terrain.ReplaceLight(cellValueFast4, 0);

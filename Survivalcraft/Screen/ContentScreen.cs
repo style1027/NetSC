@@ -24,7 +24,7 @@ namespace Game
 
 		public override void Update()
 		{
-			m_communityContentButton.IsEnabled = (SettingsManager.CommunityContentMode != CommunityContentMode.Disabled);
+			m_communityContentButton.IsEnabled = SettingsManager.CommunityContentMode != CommunityContentMode.Disabled;
 			if (m_externalContentButton.IsClicked)
 			{
 				ScreensManager.SwitchScreen("ExternalContent");
@@ -41,7 +41,7 @@ namespace Game
 			{
 				ScreensManager.SwitchScreen("ManageContent");
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen("MainMenu");
 			}

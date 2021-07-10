@@ -96,7 +96,7 @@ namespace Game
 			foreach (KeyValuePair<int, Block> current2 in dictionary)
 			{
 				m_blocks[current2.Key] = current2.Value;//添加普通方块
-				m_fluidBlocks[current2.Key] = (current2.Value as FluidBlock);//添加流体方块
+				m_fluidBlocks[current2.Key] = current2.Value as FluidBlock;//添加流体方块
 			}
 
 			for (num = 0; num < m_blocks.Length; num++)
@@ -169,7 +169,7 @@ namespace Game
 
 		public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer, int value, Vector3 size, ref Matrix matrix, Color color, Color topColor, DrawBlockEnvironmentData environmentData)
 		{
-			environmentData = (environmentData ?? m_defaultEnvironmentData);
+			environmentData = environmentData ?? m_defaultEnvironmentData;
 			Texture2D texture = (environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture;
 			TexturedBatch3D texturedBatch3D = primitivesRenderer.TexturedBatch(texture, useAlphaTest: true, 0, null, RasterizerState.CullCounterClockwiseScissor, null, SamplerState.PointClamp);
 			float s = LightingManager.LightIntensityByLightValue[environmentData.Light];
@@ -217,7 +217,7 @@ namespace Game
 
 		public static void DrawFlatBlock(PrimitivesRenderer3D primitivesRenderer, int value, float size, ref Matrix matrix, Texture2D texture, Color color, bool isEmissive, DrawBlockEnvironmentData environmentData)
 		{
-			environmentData = (environmentData ?? m_defaultEnvironmentData);
+			environmentData = environmentData ?? m_defaultEnvironmentData;
 			if (!isEmissive)
 			{
 				float s = LightingManager.LightIntensityByLightValue[environmentData.Light];
@@ -257,7 +257,7 @@ namespace Game
 			}
 			else
 			{
-				texture = ((environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture);
+				texture = (environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture;
 				vector2 = m_slotTexCoords[block.GetFaceTextureSlot(-1, value)];
 			}
 			TexturedBatch3D texturedBatch3D = primitivesRenderer.TexturedBatch(texture, useAlphaTest: true, 0, null, RasterizerState.CullCounterClockwiseScissor, null, SamplerState.PointClamp);
@@ -270,21 +270,21 @@ namespace Game
 
 		public static void DrawMeshBlock(PrimitivesRenderer3D primitivesRenderer, BlockMesh blockMesh, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 		{
-			environmentData = (environmentData ?? m_defaultEnvironmentData);
+			environmentData = environmentData ?? m_defaultEnvironmentData;
 			Texture2D texture = (environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture;
 			DrawMeshBlock(primitivesRenderer, blockMesh, texture, Color.White, size, ref matrix, environmentData);
 		}
 
 		public static void DrawMeshBlock(PrimitivesRenderer3D primitivesRenderer, BlockMesh blockMesh, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 		{
-			environmentData = (environmentData ?? m_defaultEnvironmentData);
+			environmentData = environmentData ?? m_defaultEnvironmentData;
 			Texture2D texture = (environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture;
 			DrawMeshBlock(primitivesRenderer, blockMesh, texture, color, size, ref matrix, environmentData);
 		}
 
 		public static void DrawMeshBlock(PrimitivesRenderer3D primitivesRenderer, BlockMesh blockMesh, Texture2D texture, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 		{
-			environmentData = (environmentData ?? m_defaultEnvironmentData);
+			environmentData = environmentData ?? m_defaultEnvironmentData;
 			float num = LightingManager.LightIntensityByLightValue[environmentData.Light];
 			Vector4 v = new Vector4(color);
 			v.X *= num;
@@ -329,7 +329,7 @@ namespace Game
 					triangleVertices.Array[count4++] = new VertexPositionColorTexture(blockMeshVertex.Position, blockMeshVertex.Color, blockMeshVertex.TextureCoordinates);
 					continue;
 				}
-				Color color2 = new Color((byte)((float)(int)blockMeshVertex.Color.R * v.X), (byte)((float)(int)blockMeshVertex.Color.G * v.Y), (byte)((float)(int)blockMeshVertex.Color.B * v.Z), (byte)((float)(int)blockMeshVertex.Color.A * v.W));
+				Color color2 = new Color((byte)(blockMeshVertex.Color.R * v.X), (byte)(blockMeshVertex.Color.G * v.Y), (byte)(blockMeshVertex.Color.B * v.Z), (byte)(blockMeshVertex.Color.A * v.W));
 				triangleVertices.Array[count4++] = new VertexPositionColorTexture(blockMeshVertex.Position, color2, blockMeshVertex.TextureCoordinates);
 			}
 			DynamicArray<ushort> triangleIndices = texturedBatch3D.TriangleIndices;
@@ -412,7 +412,7 @@ namespace Game
 						if (text2.StartsWith("#"))
 						{
 							string refTypeName = text2.Substring(1);
-							obj = ((!string.IsNullOrEmpty(refTypeName)) ? ((object)(m_blocks.FirstOrDefault((Block v) => v.GetType().Name == refTypeName) ?? throw new InvalidOperationException(string.Format(LanguageControl.Get("BlocksManager", 6), refTypeName))).BlockIndex) : ((object)block.BlockIndex));
+							obj = (!string.IsNullOrEmpty(refTypeName)) ? (m_blocks.FirstOrDefault((Block v) => v.GetType().Name == refTypeName) ?? throw new InvalidOperationException(string.Format(LanguageControl.Get("BlocksManager", 6), refTypeName))).BlockIndex : ((object)block.BlockIndex);
 						}
 						else
 						{
@@ -436,10 +436,10 @@ namespace Game
 		{
 			int num = slot % 16;
 			int num2 = slot / 16;
-			float x = ((float)num + 0.001f) / 16f;
-			float y = ((float)num2 + 0.001f) / 16f;
-			float z = ((float)(num + 1) - 0.001f) / 16f;
-			float w = ((float)(num2 + 1) - 0.001f) / 16f;
+			float x = (num + 0.001f) / 16f;
+			float y = (num2 + 0.001f) / 16f;
+			float z = (num + 1 - 0.001f) / 16f;
+			float w = (num2 + 1 - 0.001f) / 16f;
 			return new Vector4(x, y, z, w);
 		}
 	}

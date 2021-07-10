@@ -14,7 +14,7 @@ namespace Game
 		public static void Initialize()
 		{
 			ModsManager.Initialize();
-			ContentCache.AddPackage("app:/Content.pak", Encoding.UTF8.GetBytes(ContentManager.Pad()), new byte[1] { 63 });
+			ContentCache.AddPackage("app:/Content.pak", Encoding.UTF8.GetBytes(Pad()), new byte[1] { 63 });
 #if Mod
 			List<FileEntry> list = ModsManager.GetEntries(".pak");
 			foreach (FileEntry fileEntry in list)

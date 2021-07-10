@@ -38,7 +38,7 @@ namespace Game
 		{
 			if (Terrain.ExtractContents(newValue) != 64 && Terrain.ExtractContents(newValue) != 65)
 			{
-				ComponentBlockEntity blockEntity = base.SubsystemTerrain.Project.FindSubsystem<SubsystemBlockEntities>(throwOnError: true).GetBlockEntity(x, y, z);
+				ComponentBlockEntity blockEntity = SubsystemTerrain.Project.FindSubsystem<SubsystemBlockEntities>(throwOnError: true).GetBlockEntity(x, y, z);
 				if (blockEntity != null)
 				{
 					Vector3 position = new Vector3(x, y, z) + new Vector3(0.5f);
@@ -46,7 +46,7 @@ namespace Game
 					{
 						item.DropAllItems(position);
 					}
-					base.SubsystemTerrain.Project.RemoveEntity(blockEntity.Entity, disposeEntity: true);
+                    SubsystemTerrain.Project.RemoveEntity(blockEntity.Entity, disposeEntity: true);
 				}
 			}
 			if (Terrain.ExtractContents(value) == 65)
@@ -81,7 +81,7 @@ namespace Game
 
 		public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
 		{
-			ComponentBlockEntity blockEntity = base.SubsystemTerrain.Project.FindSubsystem<SubsystemBlockEntities>(throwOnError: true).GetBlockEntity(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
+			ComponentBlockEntity blockEntity = SubsystemTerrain.Project.FindSubsystem<SubsystemBlockEntities>(throwOnError: true).GetBlockEntity(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
 			if (blockEntity != null && componentMiner.ComponentPlayer != null)
 			{
 				ComponentFurnace componentFurnace = blockEntity.Entity.FindComponent<ComponentFurnace>(throwOnError: true);
@@ -100,7 +100,7 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			base.Load(valuesDictionary);
-			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
+			m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
 			m_subsystemBlockEntities = Project.FindSubsystem<SubsystemBlockEntities>();
 		}
 

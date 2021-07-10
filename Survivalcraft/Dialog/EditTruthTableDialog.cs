@@ -72,7 +72,7 @@ namespace Game
 				{
 					m_tmpTruthTableData.Data[i] = (byte)((m_tmpTruthTableData.Data[i] == 0) ? 15 : 0);
 				}
-				m_lineCheckboxes[i].IsChecked = (m_tmpTruthTableData.Data[i] > 0);
+				m_lineCheckboxes[i].IsChecked = m_tmpTruthTableData.Data[i] > 0;
 			}
 			if (m_linearPanel.IsVisible)
 			{
@@ -97,7 +97,7 @@ namespace Game
 				m_truthTableData.Data = m_tmpTruthTableData.Data;
 				Dismiss(result: true);
 			}
-			if (base.Input.Cancel || m_cancelButton.IsClicked)
+			if (Input.Cancel || m_cancelButton.IsClicked)
 			{
 				Dismiss(result: false);
 			}

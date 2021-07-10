@@ -92,7 +92,7 @@ namespace Game
 			int data = Terrain.ExtractData(value);
 			DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditPistonDialog(data, delegate(int newData)
 			{
-				if (newData != data && base.SubsystemTerrain.Terrain.GetCellContents(x, y, z) == contents)
+				if (newData != data && SubsystemTerrain.Terrain.GetCellContents(x, y, z) == contents)
 				{
 					if (CommonLib.WorkType == WorkType.Client)
 					{
@@ -173,10 +173,10 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			base.Load(valuesDictionary);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
-			m_subsystemMovingBlocks = base.Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			m_subsystemMovingBlocks = Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true);
 			m_subsystemMovingBlocks.Stopped += MovingBlocksStopped;
 			m_subsystemMovingBlocks.CollidedWithTerrain += MovingBlocksCollidedWithTerrain;
 		}
@@ -256,16 +256,16 @@ namespace Game
 						{
 							num = MathUtils.Min(num, block.Offset.X * p.X + block.Offset.Y * p.Y + block.Offset.Z * p.Z);
 						}
-						float num2 = movingBlockSet.Position.X * (float)p.X + movingBlockSet.Position.Y * (float)p.Y + movingBlockSet.Position.Z * (float)p.Z;
+						float num2 = movingBlockSet.Position.X * p.X + movingBlockSet.Position.Y * p.Y + movingBlockSet.Position.Z * p.Z;
 						float num3 = point.X * p.X + point.Y * p.Y + point.Z * p.Z;
 						if (num2 > num3)
 						{
-							if ((float)num + num2 - num3 > 1f)
+							if (num + num2 - num3 > 1f)
 							{
 								movingBlockSet.SetBlock(p * (num - 1), Terrain.MakeBlockValue(238, 0, PistonHeadBlock.SetFace(PistonHeadBlock.SetIsShaft(PistonHeadBlock.SetMode(0, mode), isShaft: true), face)));
 							}
 						}
-						else if (num2 < num3 && (float)num + num2 - num3 <= 0f)
+						else if (num2 < num3 && num + num2 - num3 <= 0f)
 						{
 							movingBlockSet.SetBlock(p * num, 0);
 						}
@@ -565,14 +565,14 @@ namespace Game
 			int num2 = point.X * point2.X + point.Y * point2.Y + point.Z * point2.Z;
 			if (num > num2)
 			{
-				if (IsBlockBlocking(base.SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z)))
+				if (IsBlockBlocking(SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z)))
 				{
 					movingBlockSet.Stop();
 				}
 				else
 				{
 					if (CommonLib.WorkType == WorkType.Client) SubsystemTerrain.ChangeCellNet(p.X, p.Y, p.Z, 0, false);
-					else base.SubsystemTerrain.DestroyCell(0, p.X, p.Y, p.Z, 0, noDrop: false, noParticleSystem: false);
+					else SubsystemTerrain.DestroyCell(0, p.X, p.Y, p.Z, 0, noDrop: false, noParticleSystem: false);
 				}
 			}
 		}

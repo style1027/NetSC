@@ -279,7 +279,7 @@ namespace Game
 			set
 			{
 				m_layoutTransform = value;
-				m_isLayoutTransformIdentity = (value == Matrix.Identity);
+				m_isLayoutTransformIdentity = value == Matrix.Identity;
 			}
 		}
 
@@ -292,7 +292,7 @@ namespace Game
 			set
 			{
 				m_renderTransform = value;
-				m_isRenderTransformIdentity = (value == Matrix.Identity);
+				m_isRenderTransformIdentity = value == Matrix.Identity;
 			}
 		}
 
@@ -338,17 +338,9 @@ namespace Game
 
 		public Color GlobalColorTransform => m_globalColorTransform;
 
-		public virtual string Name
-		{
-			get;
-			set;
-		}
+		public virtual string Name { get; set; }
 
-		public object Tag
-		{
-			get;
-			set;
-		}
+		public object Tag { get; set; }
 
 		public virtual bool IsVisible
 		{
@@ -388,11 +380,7 @@ namespace Game
 			}
 		}
 
-		public virtual bool IsHitTestVisible
-		{
-			get;
-			set;
-		}
+		public virtual bool IsHitTestVisible { get; set; }
 
 		public bool IsVisibleGlobal
 		{
@@ -426,29 +414,13 @@ namespace Game
 			}
 		}
 
-		public bool ClampToBounds
-		{
-			get;
-			set;
-		}
+		public bool ClampToBounds { get; set; }
 
-		public virtual Vector2 Margin
-		{
-			get;
-			set;
-		}
+		public virtual Vector2 Margin { get; set; }
 
-		public virtual WidgetAlignment HorizontalAlignment
-		{
-			get;
-			set;
-		}
+		public virtual WidgetAlignment HorizontalAlignment { get; set; }
 
-		public virtual WidgetAlignment VerticalAlignment
-		{
-			get;
-			set;
-		}
+		public virtual WidgetAlignment VerticalAlignment { get; set; }
 
 		public Vector2 ActualSize => m_actualSize;
 
@@ -466,31 +438,15 @@ namespace Game
 
 		public Vector2 ParentDesiredSize => m_parentDesiredSize;
 
-		public bool IsUpdateEnabled
-		{
-			get;
-			set;
-		} = true;
+		public bool IsUpdateEnabled { get; set; } = true;
 
 
-		public bool IsDrawEnabled
-		{
-			get;
-			set;
-		} = true;
+		public bool IsDrawEnabled { get; set; } = true;
 
 
-		public bool IsDrawRequired
-		{
-			get;
-			set;
-		}
+		public bool IsDrawRequired { get; set; }
 
-		public bool IsOverdrawRequired
-		{
-			get;
-			set;
-		}
+		public bool IsOverdrawRequired { get; set; }
 
 		public XElement Style
 		{
@@ -500,11 +456,7 @@ namespace Game
 			}
 		}
 
-		public ContainerWidget ParentWidget
-		{
-			get;
-			set;
-		}
+		public ContainerWidget ParentWidget { get; set; }
 
 		public Widget RootWidget
 		{
@@ -694,27 +646,16 @@ namespace Game
 			m_actualSize.X = (num * parentActualSize.X + num3 * parentActualSize.Y) / (num + num3);
 			m_actualSize.Y = (num2 * parentActualSize.X + num4 * parentActualSize.Y) / (num2 + num4);
 			m_parentOffset = -TransformBoundsToParent(m_actualSize).Min;
-			if (ParentWidget != null)
-			{
-				m_globalColorTransform = ParentWidget.m_globalColorTransform * m_colorTransform;
-			}
-			else
-			{
-				m_globalColorTransform = m_colorTransform;
-			}
-			if (m_isRenderTransformIdentity)
+			m_globalColorTransform = ParentWidget != null ? ParentWidget.m_globalColorTransform * m_colorTransform : m_colorTransform;
+            if (m_isRenderTransformIdentity)
 			{
 				m_globalTransform = m_layoutTransform;
 			}
-			else if (m_isLayoutTransformIdentity)
-			{
-				m_globalTransform = m_renderTransform;
-			}
 			else
-			{
-				m_globalTransform = m_renderTransform * m_layoutTransform;
-			}
-			m_globalTransform.M41 += position.X + m_parentOffset.X;
+            {
+                m_globalTransform = m_isLayoutTransformIdentity ? m_renderTransform : m_renderTransform * m_layoutTransform;
+            }
+            m_globalTransform.M41 += position.X + m_parentOffset.X;
 			m_globalTransform.M42 += position.Y + m_parentOffset.Y;
 			if (ParentWidget != null)
 			{

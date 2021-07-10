@@ -392,15 +392,8 @@ namespace Game
 				int num = m_values[i];
 				int num2 = Terrain.ExtractContents(num);
 				IPaintableBlock paintableBlock = BlocksManager.Blocks[num2] as IPaintableBlock;
-				if (paintableBlock != null)
-				{
-					array[i] = paintableBlock.Paint(null, num, color);
-				}
-				else
-				{
-					array[i] = num;
-				}
-			}
+				array[i] = paintableBlock != null ? paintableBlock.Paint(null, num, color) : num;
+            }
 			SetValues(Resolution, array);
 		}
 
@@ -475,7 +468,7 @@ namespace Game
 				{
 					for (int k = 0; k < m_resolution; k++)
 					{
-						Vector3 vector = RotatePoint(new Vector3(k, j, i) - new Vector3((float)m_resolution / 2f - 0.5f), axis, steps) + new Vector3((float)m_resolution / 2f - 0.5f);
+						Vector3 vector = RotatePoint(new Vector3(k, j, i) - new Vector3(m_resolution / 2f - 0.5f), axis, steps) + new Vector3(m_resolution / 2f - 0.5f);
 						Point3 point = new Point3((int)MathUtils.Round(vector.X), (int)MathUtils.Round(vector.Y), (int)MathUtils.Round(vector.Z));
 						if (point.X >= 0 && point.X < m_resolution && point.Y >= 0 && point.Y < m_resolution && point.Z >= 0 && point.Z < m_resolution)
 						{
@@ -496,7 +489,7 @@ namespace Game
 				{
 					for (int k = 0; k < m_resolution; k++)
 					{
-						Vector3 vector = MirrorPoint(new Vector3(k, j, i) - new Vector3((float)m_resolution / 2f - 0.5f), axis) + new Vector3((float)m_resolution / 2f - 0.5f);
+						Vector3 vector = MirrorPoint(new Vector3(k, j, i) - new Vector3(m_resolution / 2f - 0.5f), axis) + new Vector3(m_resolution / 2f - 0.5f);
 						Point3 point = new Point3((int)MathUtils.Round(vector.X), (int)MathUtils.Round(vector.Y), (int)MathUtils.Round(vector.Z));
 						if (point.X >= 0 && point.X < m_resolution && point.Y >= 0 && point.Y < m_resolution && point.Z >= 0 && point.Z < m_resolution)
 						{
@@ -664,7 +657,7 @@ namespace Game
 					int num3 = 0;
 					while (num3 < Resolution)
 					{
-						num2 = ((m_values[num] == 0) ? (num2 + 1) : 0);
+						num2 = (m_values[num] == 0) ? (num2 + 1) : 0;
 						array[num] = (byte)num2;
 						num3++;
 						num++;
@@ -723,7 +716,7 @@ namespace Game
 			{
 				for (int j = 0; j < Resolution; j++)
 				{
-					float x = (float)(j + 1) / (float)Resolution;
+					float x = (j + 1) / (float)Resolution;
 					for (int k = 0; k < Resolution; k++)
 					{
 						if (!IsValueTransparent(m_values[num++]))
@@ -738,7 +731,7 @@ namespace Game
 			{
 				num2 += array[l];
 			}
-			num2 /= (float)(Resolution * Resolution);
+			num2 /= Resolution * Resolution;
 			float num3 = 1.5f;
 			m_shadowStrengthFactor = (int)MathUtils.Clamp(MathUtils.Round(num2 * 3f * num3), 0f, 3f);
 		}
@@ -841,23 +834,23 @@ namespace Game
 							if (!(point6 == Point2.Zero))
 							{
 								MarkUsed(array, new Point2(n, m), point6);
-								float num8 = 0.0005f * (float)m_resolution;
-								float num9 = (float)n - num8;
-								float num10 = (float)(n + point6.X) + num8;
-								float num11 = (float)m - num8;
-								float num12 = (float)(m + point6.Y) + num8;
-								float x = (float)(j * point.X) + num11 * (float)point3.X + num9 * (float)point2.X + (float)point4.X;
-								float y = (float)(j * point.Y) + num11 * (float)point3.Y + num9 * (float)point2.Y + (float)point4.Y;
-								float z = (float)(j * point.Z) + num11 * (float)point3.Z + num9 * (float)point2.Z + (float)point4.Z;
-								float x2 = (float)(j * point.X) + num11 * (float)point3.X + num10 * (float)point2.X + (float)point4.X;
-								float y2 = (float)(j * point.Y) + num11 * (float)point3.Y + num10 * (float)point2.Y + (float)point4.Y;
-								float z2 = (float)(j * point.Z) + num11 * (float)point3.Z + num10 * (float)point2.Z + (float)point4.Z;
-								float x3 = (float)(j * point.X) + num12 * (float)point3.X + num10 * (float)point2.X + (float)point4.X;
-								float y3 = (float)(j * point.Y) + num12 * (float)point3.Y + num10 * (float)point2.Y + (float)point4.Y;
-								float z3 = (float)(j * point.Z) + num12 * (float)point3.Z + num10 * (float)point2.Z + (float)point4.Z;
-								float x4 = (float)(j * point.X) + num12 * (float)point3.X + num9 * (float)point2.X + (float)point4.X;
-								float y4 = (float)(j * point.Y) + num12 * (float)point3.Y + num9 * (float)point2.Y + (float)point4.Y;
-								float z4 = (float)(j * point.Z) + num12 * (float)point3.Z + num9 * (float)point2.Z + (float)point4.Z;
+								float num8 = 0.0005f * m_resolution;
+								float num9 = n - num8;
+								float num10 = n + point6.X + num8;
+								float num11 = m - num8;
+								float num12 = m + point6.Y + num8;
+								float x = j * point.X + num11 * point3.X + num9 * point2.X + point4.X;
+								float y = j * point.Y + num11 * point3.Y + num9 * point2.Y + point4.Y;
+								float z = j * point.Z + num11 * point3.Z + num9 * point2.Z + point4.Z;
+								float x2 = j * point.X + num11 * point3.X + num10 * point2.X + point4.X;
+								float y2 = j * point.Y + num11 * point3.Y + num10 * point2.Y + point4.Y;
+								float z2 = j * point.Z + num11 * point3.Z + num10 * point2.Z + point4.Z;
+								float x3 = j * point.X + num12 * point3.X + num10 * point2.X + point4.X;
+								float y3 = j * point.Y + num12 * point3.Y + num10 * point2.Y + point4.Y;
+								float z3 = j * point.Z + num12 * point3.Z + num10 * point2.Z + point4.Z;
+								float x4 = j * point.X + num12 * point3.X + num9 * point2.X + point4.X;
+								float y4 = j * point.Y + num12 * point3.Y + num9 * point2.Y + point4.Y;
+								float z4 = j * point.Z + num12 * point3.Z + num9 * point2.Z + point4.Z;
 								BlockMesh blockMesh3 = blockMesh;
 								int num13 = Terrain.ExtractContents(value2);
 								Block block = BlocksManager.Blocks[num13];
@@ -894,10 +887,10 @@ namespace Game
 								int count = blockMesh3.Vertices.Count;
 								blockMesh3.Vertices.Count += 4;
 								BlockMeshVertex[] array2 = blockMesh3.Vertices.Array;
-								float x5 = (((float)n + 0.01f) / (float)m_resolution + (float)num15) / 16f;
-								float x6 = (((float)(n + point6.X) - 0.01f) / (float)m_resolution + (float)num15) / 16f;
-								float y5 = (((float)m + 0.01f) / (float)m_resolution + (float)num16) / 16f;
-								float y6 = (((float)(m + point6.Y) - 0.01f) / (float)m_resolution + (float)num16) / 16f;
+								float x5 = ((n + 0.01f) / m_resolution + num15) / 16f;
+								float x6 = ((n + point6.X - 0.01f) / m_resolution + num15) / 16f;
+								float y5 = ((m + 0.01f) / m_resolution + num16) / 16f;
+								float y6 = ((m + point6.Y - 0.01f) / m_resolution + num16) / 16f;
                                 _ = array2[count] = new BlockMeshVertex
                                 {
                                     Position = new Vector3(x, y, z) / m_resolution,
@@ -906,30 +899,30 @@ namespace Game
                                     TextureCoordinates = new Vector2(x5, y5),
                                     IsEmissive = isEmissive
                                 };
-                                _ = (array2[count + 1] = new BlockMeshVertex
+                                _ = array2[count + 1] = new BlockMeshVertex
 								{
 									Position = new Vector3(x2, y2, z2) / m_resolution,
 									Color = color,
 									Face = (byte)num,
 									TextureCoordinates = new Vector2(x6, y5),
 									IsEmissive = isEmissive
-								});
-                                _ = (array2[count + 2] = new BlockMeshVertex
+								};
+                                _ = array2[count + 2] = new BlockMeshVertex
 								{
 									Position = new Vector3(x3, y3, z3) / m_resolution,
 									Color = color,
 									Face = (byte)num,
 									TextureCoordinates = new Vector2(x6, y6),
 									IsEmissive = isEmissive
-								});
-                                _ = (array2[count + 3] = new BlockMeshVertex
+								};
+                                _ = array2[count + 3] = new BlockMeshVertex
 								{
 									Position = new Vector3(x4, y4, z4) / m_resolution,
 									Color = color,
 									Face = (byte)num,
 									TextureCoordinates = new Vector2(x5, y6),
 									IsEmissive = isEmissive
-								});
+								};
 								int count2 = blockMesh3.Indices.Count;
 								blockMesh3.Indices.Count += 6;
 								ushort[] array3 = blockMesh3.Indices.Array;
@@ -972,7 +965,7 @@ namespace Game
 			m_collisionBoxesByRotation = new BoundingBox[4][];
 			for (int j = 0; j < 4; j++)
 			{
-				Matrix m = Matrix.CreateTranslation(-0.5f, 0f, -0.5f) * Matrix.CreateRotationY((float)j * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
+				Matrix m = Matrix.CreateTranslation(-0.5f, 0f, -0.5f) * Matrix.CreateRotationY(j * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
 				m_collisionBoxesByRotation[j] = new BoundingBox[list.Count];
 				for (int k = 0; k < list.Count; k++)
 				{
@@ -1013,9 +1006,9 @@ namespace Game
 					for (int n = 0; n < list2.Count; n++)
 					{
 						Vector3 vector2 = list2[n].Size();
-						flag |= (vector2.X >= 0.6f && vector2.Y >= 0.6f);
-						flag |= (vector2.X >= 0.6f && vector2.Z >= 0.6f);
-						flag |= (vector2.Y >= 0.6f && vector2.Z >= 0.6f);
+						flag |= vector2.X >= 0.6f && vector2.Y >= 0.6f;
+						flag |= vector2.X >= 0.6f && vector2.Z >= 0.6f;
+						flag |= vector2.Y >= 0.6f && vector2.Z >= 0.6f;
 					}
 					float minSize = flag ? 0.0625f : 0.6f;
 					for (int num2 = 0; num2 < list2.Count; num2++)
@@ -1029,7 +1022,7 @@ namespace Game
 					m_interactionBoxesByRotation = new BoundingBox[4][];
 					for (int num3 = 0; num3 < 4; num3++)
 					{
-						Matrix m2 = Matrix.CreateTranslation(-0.5f, 0f, -0.5f) * Matrix.CreateRotationY((float)num3 * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
+						Matrix m2 = Matrix.CreateTranslation(-0.5f, 0f, -0.5f) * Matrix.CreateRotationY(num3 * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
 						m_interactionBoxesByRotation[num3] = new BoundingBox[list2.Count];
 						for (int num4 = 0; num4 < list2.Count; num4++)
 						{
@@ -1094,7 +1087,7 @@ namespace Game
 			m_torchPointsByRotation = new BoundingBox[4][];
 			for (int m = 0; m < 4; m++)
 			{
-				Matrix m2 = Matrix.CreateTranslation(-0.5f, 0f, -0.5f) * Matrix.CreateRotationY((float)m * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
+				Matrix m2 = Matrix.CreateTranslation(-0.5f, 0f, -0.5f) * Matrix.CreateRotationY(m * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
 				m_torchPointsByRotation[m] = new BoundingBox[list.Count];
 				for (int n = 0; n < list.Count; n++)
 				{

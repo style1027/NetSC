@@ -5,17 +5,9 @@ namespace Game
 {
 	public abstract class Camera
 	{
-		public GameWidget GameWidget
-		{
-			get;
-			set;
-		}
+		public GameWidget GameWidget { get; set; }
 
-		public VrEye? Eye
-		{
-			get;
-			set;
-		}
+		public VrEye? Eye { get; set; }
 
 		public abstract Vector3 ViewPosition
 		{

@@ -167,7 +167,7 @@ namespace Game
 #if !NOGUI
 			if (m_playersData.Count == 0 || m_playersData.All(p => !p.IsMainPlayer))
             {
-                ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, base.Project);
+                ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, Project);
             }
 #endif
 			foreach (PlayerData playersDatum in m_playersData)
@@ -198,7 +198,7 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_nextPlayerIndex = valuesDictionary.GetValue<int>("NextPlayerIndex");
 			GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
 			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Players"))

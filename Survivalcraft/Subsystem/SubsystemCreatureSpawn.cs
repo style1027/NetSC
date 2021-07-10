@@ -114,13 +114,13 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemSpawn = base.Project.FindSubsystem<SubsystemSpawn>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_subsystemBodies = base.Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
-			m_subsystemViews = base.Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemSpawn = Project.FindSubsystem<SubsystemSpawn>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
+			m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
 			InitializeCreatureTypes();
 			m_subsystemSpawn.SpawningChunk += delegate(SpawnChunk chunk)
 			{
@@ -158,7 +158,7 @@ namespace Game
 
 		public void CreateEntityLogic(SpawnEntityData spawnEntityData, ComponentMiner componentMiner, SubsystemAudio subsystemAudio, out ComponentFrame componentFrame)
 		{
-			Entity entity = DatabaseManager.CreateEntity(base.Project, spawnEntityData.TemplateName, throwIfNotFound: true);
+			Entity entity = DatabaseManager.CreateEntity(Project, spawnEntityData.TemplateName, throwIfNotFound: true);
 			componentFrame = entity.FindComponent<ComponentFrame>();
 			componentFrame.Position = spawnEntityData.Position;
 			componentFrame.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
@@ -181,7 +181,7 @@ namespace Game
 					int topHeight3 = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
 					return (humidity26 > 8 && temperature38 > 4 && num97 > 30f && point.Y >= topHeight3 && (BlocksManager.Blocks[num98] is LeavesBlock || num98 == 18 || num98 == 8 || num98 == 2)) ? 2.5f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Duck", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Duck", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Raven", SpawnLocationType.Surface, randomSpawn: true, constantSpawn: false)
 			{
@@ -194,7 +194,7 @@ namespace Game
 					int topHeight2 = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
 					return ((humidity25 <= 8 || temperature37 <= 4) && num95 > 30f && point.Y >= topHeight2 && (BlocksManager.Blocks[num96] is LeavesBlock || num96 == 62 || num96 == 8 || num96 == 2 || num96 == 7)) ? 2.5f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Raven", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Raven", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Seagull", SpawnLocationType.Surface, randomSpawn: true, constantSpawn: false)
 			{
@@ -205,7 +205,7 @@ namespace Game
 					int topHeight = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
 					return (num93 > -100f && num93 < 40f && point.Y >= topHeight && (num94 == 18 || num94 == 7 || num94 == 6 || num94 == 62)) ? 2.5f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Seagull", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Seagull", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Wildboar", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -216,7 +216,7 @@ namespace Game
 					int num92 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num91 > 20f && humidity24 > 8 && point.Y < 80 && (num92 == 8 || num92 == 2)) ? 0.25f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wildboar", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wildboar", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Brown Cattle", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -264,7 +264,7 @@ namespace Game
 					int num82 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num81 > 20f && humidity21 > 8 && temperature34 < 4 && point.Y < 70 && (num82 == 8 || num82 == 2)) ? 0.01f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bull_White", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bull_White", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Gray Wolves", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -275,7 +275,7 @@ namespace Game
 					int num80 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num79 > 40f && humidity20 >= 8 && point.Y < 100 && (num80 == 8 || num80 == 2)) ? 0.075f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wolf_Gray", point, m_random.Int(1, 3)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wolf_Gray", point, m_random.Int(1, 3)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Coyotes", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -287,7 +287,7 @@ namespace Game
 					int num78 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num77 > 40f && temperature33 > 8 && humidity19 < 8 && humidity19 >= 2 && point.Y < 100 && num78 == 7) ? 0.075f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wolf_Coyote", point, m_random.Int(1, 3)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wolf_Coyote", point, m_random.Int(1, 3)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Brown Bears", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -299,7 +299,7 @@ namespace Game
 					int num76 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num75 > 40f && humidity18 >= 4 && temperature32 >= 8 && point.Y < 110 && (num76 == 8 || num76 == 2 || num76 == 3)) ? 0.1f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Brown", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Brown", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Black Bears", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -311,7 +311,7 @@ namespace Game
 					int num74 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num73 > 40f && humidity17 >= 4 && temperature31 < 8 && point.Y < 120 && (num74 == 8 || num74 == 2 || num74 == 3)) ? 0.1f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Black", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Black", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Polar Bears", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -322,7 +322,7 @@ namespace Game
 					int num72 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num71 > -40f && temperature30 < 8 && point.Y < 80 && num72 == 62) ? 0.1f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Polar", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Polar", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Horses", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -371,7 +371,7 @@ namespace Game
 					int num67 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num66 > 20f && temperature27 > 8 && humidity15 < 8 && point.Y < 80 && num67 == 7) ? 0.05f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Camel", point, m_random.Int(1, 2)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Camel", point, m_random.Int(1, 2)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Donkeys", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -382,7 +382,7 @@ namespace Game
 					int num65 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num64 > 20f && temperature26 > 6 && point.Y < 120 && (num65 == 8 || num65 == 2 || num65 == 3 || num65 == 7)) ? 0.05f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Donkey", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Donkey", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Giraffes", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -394,7 +394,7 @@ namespace Game
 					int num63 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num62 > 20f && temperature25 > 8 && humidity14 > 7 && point.Y < 75 && (num63 == 8 || num63 == 2 || num63 == 3)) ? 0.03f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Giraffe", point, m_random.Int(1, 2)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Giraffe", point, m_random.Int(1, 2)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Rhinos", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -406,7 +406,7 @@ namespace Game
 					int num61 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num60 > 40f && temperature24 > 8 && humidity13 > 7 && point.Y < 75 && (num61 == 8 || num61 == 2 || num61 == 3)) ? 0.04f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Rhino", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Rhino", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Tigers", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -417,7 +417,7 @@ namespace Game
 					int num59 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num58 > 40f && humidity12 > 8 && point.Y < 80 && (num59 == 8 || num59 == 2 || num59 == 3 || num59 == 7)) ? 0.025f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Tiger", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Tiger", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("White Tigers", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -429,7 +429,7 @@ namespace Game
 					int num57 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num56 > 40f && temperature23 < 2 && point.Y < 90 && (num57 == 8 || num57 == 2 || num57 == 3 || num57 == 7 || num57 == 62)) ? 0.025f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Tiger_White", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Tiger_White", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Lions", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -440,7 +440,7 @@ namespace Game
 					int num55 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num54 > 40f && temperature22 > 8 && point.Y < 80 && (num55 == 8 || num55 == 2 || num55 == 3 || num55 == 7)) ? 0.05f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Lion", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Lion", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Jaguars", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -452,7 +452,7 @@ namespace Game
 					int num53 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num52 > 40f && humidity11 > 8 && temperature21 > 8 && point.Y < 100 && (num53 == 8 || num53 == 2 || num53 == 3 || num53 == 7 || num53 == 12)) ? 0.04f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Jaguar", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Jaguar", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Leopards", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -464,7 +464,7 @@ namespace Game
 					int num51 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num50 > 40f && temperature20 > 8 && point.Y < 120 && (num51 == 8 || num51 == 2 || num51 == 3 || num51 == 7 || num51 == 12)) ? 0.04f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Leopard", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Leopard", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Zebras", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -476,7 +476,7 @@ namespace Game
 					int num49 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num48 > 20f && temperature19 > 8 && humidity10 > 7 && point.Y < 80 && (num49 == 8 || num49 == 2 || num49 == 3)) ? 0.05f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Zebra", point, m_random.Int(1, 2)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Zebra", point, m_random.Int(1, 2)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Gnus", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -487,7 +487,7 @@ namespace Game
 					int num47 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num46 > 20f && temperature18 > 8 && point.Y < 80 && (num47 == 8 || num47 == 2 || num47 == 3)) ? 0.05f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Gnu", point, m_random.Int(1, 2)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Gnu", point, m_random.Int(1, 2)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Reindeers", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -497,7 +497,7 @@ namespace Game
 					int num45 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (temperature17 < 3 && point.Y < 90 && (num45 == 8 || num45 == 2 || num45 == 3 || num45 == 62)) ? 0.05f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Reindeer", point, m_random.Int(1, 3)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Reindeer", point, m_random.Int(1, 3)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Mooses", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -507,7 +507,7 @@ namespace Game
 					int num44 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (temperature16 < 7 && point.Y < 90 && (num44 == 8 || num44 == 2 || num44 == 3 || num44 == 62)) ? 0.1f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Moose", point, m_random.Int(1, 1)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Moose", point, m_random.Int(1, 1)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Bisons", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -518,7 +518,7 @@ namespace Game
 					int num43 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (temperature15 < 10 && humidity9 < 12 && point.Y < 80 && (num43 == 8 || num43 == 2 || num43 == 3 || num43 == 62)) ? 0.1f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bison", point, m_random.Int(1, 4)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bison", point, m_random.Int(1, 4)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Ostriches", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -530,7 +530,7 @@ namespace Game
 					int num42 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num41 > 20f && temperature14 > 8 && humidity8 < 8 && point.Y < 75 && (num42 == 8 || num42 == 2 || num42 == 7)) ? 0.05f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Ostrich", point, m_random.Int(1, 2)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Ostrich", point, m_random.Int(1, 2)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Cassowaries", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -542,7 +542,7 @@ namespace Game
 					int num40 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num39 > 20f && temperature13 > 8 && humidity7 < 12 && point.Y < 75 && (num40 == 8 || num40 == 2 || num40 == 7)) ? 0.05f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Cassowary", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Cassowary", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Hyenas", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
 			{
@@ -553,7 +553,7 @@ namespace Game
 					int num38 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num37 > 40f && temperature12 > 8 && point.Y < 80 && (num38 == 8 || num38 == 2 || num38 == 7)) ? 0.05f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Hyena", point, m_random.Int(1, 2)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Hyena", point, m_random.Int(1, 2)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Cave Bears", SpawnLocationType.Cave, randomSpawn: false, constantSpawn: false)
 			{
@@ -575,7 +575,7 @@ namespace Game
 					int num35 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num35 == 3 || num35 == 67 || num35 == 4 || num35 == 66 || num35 == 2 || num35 == 7) ? 0.25f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Tiger", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Tiger", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Cave Lions", SpawnLocationType.Cave, randomSpawn: false, constantSpawn: false)
 			{
@@ -586,7 +586,7 @@ namespace Game
 					int num34 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return ((num34 == 3 || num34 == 67 || num34 == 4 || num34 == 66 || num34 == 2 || num34 == 7) && temperature11 > 8 && humidity6 < 8) ? 0.25f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Lion", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Lion", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Cave Jaguars", SpawnLocationType.Cave, randomSpawn: false, constantSpawn: false)
 			{
@@ -595,7 +595,7 @@ namespace Game
 					int num33 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num33 == 3 || num33 == 67 || num33 == 4 || num33 == 66 || num33 == 2 || num33 == 7) ? 0.5f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Jaguar", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Jaguar", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Cave Leopards", SpawnLocationType.Cave, randomSpawn: false, constantSpawn: false)
 			{
@@ -604,7 +604,7 @@ namespace Game
 					int num32 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return (num32 == 3 || num32 == 67 || num32 == 4 || num32 == 66 || num32 == 2 || num32 == 7) ? 0.25f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Leopard", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Leopard", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Cave Hyenas", SpawnLocationType.Cave, randomSpawn: false, constantSpawn: false)
 			{
@@ -614,11 +614,11 @@ namespace Game
 					int num31 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					return ((num31 == 3 || num31 == 67 || num31 == 4 || num31 == 66 || num31 == 2 || num31 == 7) && temperature10 > 8) ? 1f : 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Hyena", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Hyena", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Bull Sharks", SpawnLocationType.Water, randomSpawn: false, constantSpawn: false)
 			{
-				SpawnSuitabilityFunction = ((CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < -2f)) ? 0f : 0.4f),
+				SpawnSuitabilityFunction = (CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < -2f)) ? 0f : 0.4f,
 				SpawnFunction = delegate(CreatureType creatureType, Point3 point)
 				{
 					string templateName10 = "Shark_Bull";
@@ -627,7 +627,7 @@ namespace Game
 			});
 			m_creatureTypes.Add(new CreatureType("Tiger Sharks", SpawnLocationType.Water, randomSpawn: false, constantSpawn: false)
 			{
-				SpawnSuitabilityFunction = ((CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < -5f)) ? 0f : 0.3f),
+				SpawnSuitabilityFunction = (CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < -5f)) ? 0f : 0.3f,
 				SpawnFunction = delegate(CreatureType creatureType, Point3 point)
 				{
 					string templateName9 = "Shark_Tiger";
@@ -636,7 +636,7 @@ namespace Game
 			});
 			m_creatureTypes.Add(new CreatureType("Great White Sharks", SpawnLocationType.Water, randomSpawn: false, constantSpawn: false)
 			{
-				SpawnSuitabilityFunction = ((CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < -20f)) ? 0f : 0.2f),
+				SpawnSuitabilityFunction = (CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < -20f)) ? 0f : 0.2f,
 				SpawnFunction = delegate(CreatureType creatureType, Point3 point)
 				{
 					string templateName8 = "Shark_GreatWhite";
@@ -645,7 +645,7 @@ namespace Game
 			});
 			m_creatureTypes.Add(new CreatureType("Barracudas", SpawnLocationType.Water, randomSpawn: false, constantSpawn: false)
 			{
-				SpawnSuitabilityFunction = ((CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < -2f)) ? 0f : 0.5f),
+				SpawnSuitabilityFunction = (CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < -2f)) ? 0f : 0.5f,
 				SpawnFunction = delegate(CreatureType creatureType, Point3 point)
 				{
 					string templateName7 = "Barracuda";
@@ -654,7 +654,7 @@ namespace Game
 			});
 			m_creatureTypes.Add(new CreatureType("Bass_Sea", SpawnLocationType.Water, randomSpawn: false, constantSpawn: false)
 			{
-				SpawnSuitabilityFunction = ((CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < -2f)) ? 0f : 1f),
+				SpawnSuitabilityFunction = (CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < -2f)) ? 0f : 1f,
 				SpawnFunction = delegate(CreatureType creatureType, Point3 point)
 				{
 					string templateName6 = "Bass_Sea";
@@ -677,7 +677,7 @@ namespace Game
 			});
 			m_creatureTypes.Add(new CreatureType("Rays", SpawnLocationType.Water, randomSpawn: false, constantSpawn: false)
 			{
-				SpawnSuitabilityFunction = ((CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < 10f)) ? 1f : 0.5f),
+				SpawnSuitabilityFunction = (CreatureType creatureType, Point3 point) => (!(m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z) < 10f)) ? 1f : 0.5f,
 				SpawnFunction = delegate(CreatureType creatureType, Point3 point)
 				{
 					int num27 = 0;
@@ -777,7 +777,7 @@ namespace Game
 					}
 					return 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wolf_Gray", point, m_random.Int(1, 3)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wolf_Gray", point, m_random.Int(1, 3)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Constant Coyotes", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: true)
 			{
@@ -797,7 +797,7 @@ namespace Game
 					}
 					return 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wolf_Coyote", point, m_random.Int(1, 3)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wolf_Coyote", point, m_random.Int(1, 3)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Constant Brown Bears", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: true)
 			{
@@ -817,7 +817,7 @@ namespace Game
 					}
 					return 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Brown", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Brown", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Constant Black Bears", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: true)
 			{
@@ -837,7 +837,7 @@ namespace Game
 					}
 					return 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Black", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Black", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Constant Polar Bears", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: true)
 			{
@@ -856,7 +856,7 @@ namespace Game
 					}
 					return 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Black", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Bear_Black", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Constant Tigers", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: true)
 			{
@@ -875,7 +875,7 @@ namespace Game
 					}
 					return 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Tiger", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Tiger", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Constant Lions", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: true)
 			{
@@ -894,7 +894,7 @@ namespace Game
 					}
 					return 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Lion", point, m_random.Int(1, 2)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Lion", point, m_random.Int(1, 2)).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Constant Jaguars", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: true)
 			{
@@ -914,7 +914,7 @@ namespace Game
 					}
 					return 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Jaguar", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Jaguar", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Constant Leopards", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: true)
 			{
@@ -933,7 +933,7 @@ namespace Game
 					}
 					return 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Leopard", point, 1).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Leopard", point, 1).Count
 			});
 			m_creatureTypes.Add(new CreatureType("Constant Hyenas", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: true)
 			{
@@ -952,7 +952,7 @@ namespace Game
 					}
 					return 0f;
 				},
-				SpawnFunction = ((CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Hyena", point, m_random.Int(1, 2)).Count)
+				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Hyena", point, m_random.Int(1, 2)).Count
 			});
 		}
 
@@ -1044,7 +1044,7 @@ namespace Game
 				Point3? point2 = ProcessSpawnPoint(spawnPoint, creatureType.SpawnLocationType);
 				if (point2.HasValue && creatureType.SpawnSuitabilityFunction(creatureType, point2.Value) > 0f)
 				{
-					Vector3 position = new Vector3((float)point2.Value.X + m_random.Float(0.4f, 0.6f), (float)point2.Value.Y + 1.1f, (float)point2.Value.Z + m_random.Float(0.4f, 0.6f));
+					Vector3 position = new Vector3(point2.Value.X + m_random.Float(0.4f, 0.6f), point2.Value.Y + 1.1f, point2.Value.Z + m_random.Float(0.4f, 0.6f));
 					Entity entity = SpawnCreature(templateName, position, creatureType.ConstantSpawn);
 					if (entity != null)
 					{
@@ -1061,7 +1061,7 @@ namespace Game
 		{
 			try
 			{
-				Entity entity = DatabaseManager.CreateEntity(base.Project, templateName, throwIfNotFound: true);
+				Entity entity = DatabaseManager.CreateEntity(Project, templateName, throwIfNotFound: true);
 				ComponentBody componentBody = entity.FindComponent<ComponentBody>();
 				componentBody.Position = position;
 				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));

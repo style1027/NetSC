@@ -29,7 +29,7 @@ namespace Game
 			{
 				HelpTopic helpTopic3 = (HelpTopic)item;
 				XElement node2 = ContentManager.Get<XElement>("Widgets/HelpTopicItem");
-				ContainerWidget obj = (ContainerWidget)Widget.LoadWidget(this, node2, null);
+				ContainerWidget obj = (ContainerWidget)LoadWidget(this, node2, null);
 				obj.Children.Find<LabelWidget>("HelpTopicItem.Title").Text = helpTopic3.Title;
 				return obj;
 			};
@@ -103,7 +103,7 @@ namespace Game
 			{
 				ScreensManager.SwitchScreen("Bestiary");
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen(m_previousScreen);
 			}

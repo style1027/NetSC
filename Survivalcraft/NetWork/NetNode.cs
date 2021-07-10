@@ -658,7 +658,7 @@ namespace Game.NetWork
                             }
                         }
 
-                        Log.Information($"[Net Status] Upload: {(send) / showNetStatPeriod} Bps \tDownload: {(recieve) / showNetStatPeriod} Bps");
+                        Log.Information($"[Net Status] Upload: {send / showNetStatPeriod} Bps \tDownload: {recieve / showNetStatPeriod} Bps");
 
                         var count = Math.Min(topPackageFlagToShow, list.Count);
                         if (count > 0)

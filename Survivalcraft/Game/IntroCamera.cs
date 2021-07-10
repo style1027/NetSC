@@ -8,29 +8,13 @@ namespace Game
 
 		public override bool IsEntityControlEnabled => false;
 
-		public Vector3 CameraPosition
-		{
-			get;
-			set;
-		}
+		public Vector3 CameraPosition { get; set; }
 
-		public Vector3 TargetPosition
-		{
-			get;
-			set;
-		}
+		public Vector3 TargetPosition { get; set; }
 
-		public Vector3 TargetCameraPosition
-		{
-			get;
-			set;
-		}
+		public Vector3 TargetCameraPosition { get; set; }
 
-		public float Speed
-		{
-			get;
-			set;
-		}
+		public float Speed { get; set; }
 
 		public IntroCamera(GameWidget gameWidget)
 			: base(gameWidget)

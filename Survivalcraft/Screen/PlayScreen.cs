@@ -27,13 +27,12 @@ namespace Game
 			{
 				WorldInfo worldInfo = (WorldInfo)item;
 				XElement node2 = ContentManager.Get<XElement>("Widgets/SavedWorldItem");
-				ContainerWidget containerWidget = (ContainerWidget)Widget.LoadWidget(this, node2, null);
+				ContainerWidget containerWidget = (ContainerWidget)LoadWidget(this, node2, null);
 				LabelWidget labelWidget = containerWidget.Children.Find<LabelWidget>("WorldItem.Name");
 				LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("WorldItem.Details");
 				containerWidget.Tag = worldInfo;
-				if(!worldInfo.IsNetProject)labelWidget.Text = worldInfo.WorldSettings.Name;
-				else labelWidget.Text = worldInfo.WorldSettings.Name+"[联机档]";
-				labelWidget2.Text = string.Format("{0} | {1:dd MMM yyyy HH:mm} | {2} | {3} | {4}", DataSizeFormatter.Format(worldInfo.Size),
+				labelWidget.Text = !worldInfo.IsNetProject ? worldInfo.WorldSettings.Name : worldInfo.WorldSettings.Name+"[联机档]";
+                labelWidget2.Text = string.Format("{0} | {1:dd MMM yyyy HH:mm} | {2} | {3} | {4}", DataSizeFormatter.Format(worldInfo.Size),
 					worldInfo.LastSaveTime.ToLocalTime(),
 					(worldInfo.PlayerInfos.Count > 1) ? string.Format(LanguageControl.GetContentWidgets(fName, 9), worldInfo.PlayerInfos.Count) : string.Format(LanguageControl.GetContentWidgets(fName, 10), 1),
 					LanguageControl.Get("GameMode", worldInfo.WorldSettings.GameMode.ToString()),
@@ -102,8 +101,8 @@ namespace Game
 				m_worldsListWidget.SelectedItem = null;
 			}
 			Children.Find<LabelWidget>("TopBar.Label").Text = string.Format(LanguageControl.GetContentWidgets(fName, 6), m_worldsListWidget.Items.Count);
-			Children.Find("Play").IsEnabled = (m_worldsListWidget.SelectedItem != null);
-			Children.Find("Properties").IsEnabled = (m_worldsListWidget.SelectedItem != null);
+			Children.Find("Play").IsEnabled = m_worldsListWidget.SelectedItem != null;
+			Children.Find("Properties").IsEnabled = m_worldsListWidget.SelectedItem != null;
 			if (Children.Find<ButtonWidget>("Play").IsClicked && m_worldsListWidget.SelectedItem != null)
 			{
 #if NOGUI
@@ -114,7 +113,6 @@ namespace Game
 					CommonLib.StartServer();
 					if (CommonLib.Net.IsServer)
 					{
-						CommonLib.UpdateWorkType();
 						Play(m_worldsListWidget.SelectedItem);
 					}
 					else
@@ -142,7 +140,7 @@ namespace Game
 				WorldInfo worldInfo = (WorldInfo)m_worldsListWidget.SelectedItem;
 				ScreensManager.SwitchScreen("ModifyWorld", worldInfo.DirectoryName, worldInfo.WorldSettings);
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen("MainMenu");
 				m_worldsListWidget.SelectedItem = null;
@@ -155,10 +153,10 @@ namespace Game
 			WorldInfo worldInfo = (WorldInfo)item;
 			List<ModInfo> modInfos = new List<ModInfo>();
 			string moddatapath = Storage.CombinePaths(worldInfo.DirectoryName, "mod.dat");
-			Stream stream1;
-			if(!Storage.FileExists(moddatapath))stream1 = Storage.OpenFile(moddatapath, OpenFileMode.CreateOrOpen);
-			else stream1= Storage.OpenFile(moddatapath, OpenFileMode.ReadWrite);
-			if (stream1.Length == 0)
+			Stream stream1 = !Storage.FileExists(moddatapath)
+                ? Storage.OpenFile(moddatapath, OpenFileMode.CreateOrOpen)
+                : Storage.OpenFile(moddatapath, OpenFileMode.ReadWrite);
+            if (stream1.Length == 0)
 			{
 				SaveLoadedModInfo(stream1);
 			}
@@ -220,7 +218,6 @@ namespace Game
 					}
 					if (CommonLib.GetCurrentWorkType() == WorkType.Server)
 					{
-						CommonLib.UpdateWorkType();
 						ScreensManager.SwitchScreen("GameLoading", item, null);
 					}
 					else

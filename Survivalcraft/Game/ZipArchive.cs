@@ -325,7 +325,7 @@ namespace Game
 					stream.Write(array, 0, num2);
 					for (uint num3 = 0u; num3 < num2; num3++)
 					{
-						_zfe.Crc32 = (CrcTable[(_zfe.Crc32 ^ array[num3]) & 0xFF] ^ (_zfe.Crc32 >> 8));
+						_zfe.Crc32 = CrcTable[(_zfe.Crc32 ^ array[num3]) & 0xFF] ^ (_zfe.Crc32 >> 8);
 					}
 				}
 			}

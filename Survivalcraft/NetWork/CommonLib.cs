@@ -26,15 +26,26 @@ namespace Game.NetWork
 
         public static Texture2D BlockTexture;
 
-        public static bool IsOfflineMode = false;
+        public static bool IsOfflineMode;
 
         public static string UserId => IsOfflineMode ? SettingsManager.OfflineToken : SettingsManager.ScpboxAccessToken;
 
-        public static WorkType WorkType { get; internal set; }
+        private static WorkType m_workType;
 
-        public static void UpdateWorkType()
+        public static WorkType WorkType
         {
-            WorkType = GetCurrentWorkType();
+            get
+            {
+                return m_workType;
+            }
+            set
+            {
+                if (value != WorkType.Client)
+                {
+                    IsOfflineMode = true;
+                }
+                m_workType = value;
+            }
         }
 
         public static bool IsWorkTypeValid()
@@ -87,6 +98,7 @@ namespace Game.NetWork
 
         public static void StartServer()
         {
+            IsOfflineMode = true;
             Net.OnUnconnectedRecieve += ReplyServerInfo;
             Net.OnBroadcastRecieve += ReplyDiscoveryRequest;
 #if NOGUI

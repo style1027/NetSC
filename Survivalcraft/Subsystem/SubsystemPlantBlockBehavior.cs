@@ -41,8 +41,8 @@ namespace Game
 
 		public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
 		{
-			int num = Terrain.ExtractContents(base.SubsystemTerrain.Terrain.GetCellValue(x, y, z));
-			int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
+			int num = Terrain.ExtractContents(SubsystemTerrain.Terrain.GetCellValue(x, y, z));
+			int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z);
 			int num2 = Terrain.ExtractContents(cellValue);
 			switch (num)
 			{
@@ -50,22 +50,22 @@ namespace Game
 			case 244:
 				if (num2 != 8 && num2 != 2 && num2 != 168)
 				{
-					base.SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
+                        SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 				}
 				break;
 			case 132:
 			{
 				Block block = BlocksManager.Blocks[num2];
-				if (block.IsFaceTransparent(base.SubsystemTerrain, 4, cellValue) && !(block is FenceBlock))
+				if (block.IsFaceTransparent(SubsystemTerrain, 4, cellValue) && !(block is FenceBlock))
 				{
-					base.SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
+                            SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 				}
 				break;
 			}
 			default:
 				if (num2 != 8 && num2 != 2 && num2 != 7 && num2 != 168)
 				{
-					base.SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
+                        SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 				}
 				break;
 			}
@@ -111,17 +111,17 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			base.Load(valuesDictionary);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 		}
 		public void NetUpdate() {
 
 			foreach (KeyValuePair<Point3, Replacement> item in m_toReplace)
 			{
 				Point3 key = item.Key;
-				if (Terrain.ReplaceLight(base.SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z), 0) == Terrain.ReplaceLight(item.Value.RequiredValue, 0))
+				if (Terrain.ReplaceLight(SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z), 0) == Terrain.ReplaceLight(item.Value.RequiredValue, 0))
 				{
-					base.SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, item.Value.Value);
+                    SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, item.Value.Value);
 				}
 			}
 			m_toReplace.Clear();
@@ -139,7 +139,7 @@ namespace Game
 		public void GrowTallGrass(int value, int x, int y, int z, int pollPass)
 		{
 			int data = Terrain.ExtractData(value);
-			if (TallGrassBlock.GetIsSmall(data) && Terrain.ExtractLight(base.SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) >= 9)
+			if (TallGrassBlock.GetIsSmall(data) && Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) >= 9)
 			{
 				int data2 = TallGrassBlock.SetIsSmall(data, isSmall: false);
 				int value2 = Terrain.ReplaceData(value, data2);
@@ -154,7 +154,7 @@ namespace Game
 		public void GrowFlower(int value, int x, int y, int z, int pollPass)
 		{
 			int data = Terrain.ExtractData(value);
-			if (FlowerBlock.GetIsSmall(data) && Terrain.ExtractLight(base.SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) >= 9)
+			if (FlowerBlock.GetIsSmall(data) && Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) >= 9)
 			{
 				int data2 = FlowerBlock.SetIsSmall(data, isSmall: false);
 				int value2 = Terrain.ReplaceData(value, data2);
@@ -168,7 +168,7 @@ namespace Game
 
 		public void GrowRye(int value, int x, int y, int z, int pollPass)
 		{
-			if (Terrain.ExtractLight(base.SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) < 9)
+			if (Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) < 9)
 			{
 				return;
 			}
@@ -196,7 +196,7 @@ namespace Game
 				}
 				return;
 			}
-			int cellValueFast = base.SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
+			int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
 			if (Terrain.ExtractContents(cellValueFast) == 168)
 			{
 				int data3 = Terrain.ExtractData(cellValueFast);
@@ -222,11 +222,11 @@ namespace Game
 						data4 = RyeBlock.SetIsWild(data4, isWild: true);
 					}
 					int value4 = Terrain.ReplaceData(value, data4);
-                    _ = (m_toReplace[new Point3(x, y, z)] = new Replacement
+                    _ = m_toReplace[new Point3(x, y, z)] = new Replacement
 					{
 						Value = value4,
 						RequiredValue = value
-					});
+					};
 					if (size + 1 == 7)
 					{
 						int data5 = SoilBlock.SetNitrogen(data3, MathUtils.Max(nitrogen - 1, 0));
@@ -258,7 +258,7 @@ namespace Game
 
 		public void GrowCotton(int value, int x, int y, int z, int pollPass)
 		{
-			if (Terrain.ExtractLight(base.SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) < 9)
+			if (Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) < 9)
 			{
 				return;
 			}
@@ -286,7 +286,7 @@ namespace Game
 				}
 				return;
 			}
-			int cellValueFast = base.SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
+			int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
 			if (Terrain.ExtractContents(cellValueFast) == 168)
 			{
 				int data3 = Terrain.ExtractData(cellValueFast);
@@ -312,11 +312,11 @@ namespace Game
 						data4 = CottonBlock.SetIsWild(data4, isWild: true);
 					}
 					int value4 = Terrain.ReplaceData(value, data4);
-                    _ = (m_toReplace[new Point3(x, y, z)] = new Replacement
+                    _ = m_toReplace[new Point3(x, y, z)] = new Replacement
 					{
 						Value = value4,
 						RequiredValue = value
-					});
+					};
 					if (size + 1 == 2)
 					{
 						int data5 = SoilBlock.SetNitrogen(data3, MathUtils.Max(nitrogen - 1, 0));
@@ -348,7 +348,7 @@ namespace Game
 
 		public void GrowPumpkin(int value, int x, int y, int z, int pollPass)
 		{
-			if (Terrain.ExtractLight(base.SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) < 9)
+			if (Terrain.ExtractLight(SubsystemTerrain.Terrain.GetCellValueFast(x, y + 1, z)) < 9)
 			{
 				return;
 			}
@@ -358,7 +358,7 @@ namespace Game
 			{
 				return;
 			}
-			int cellValueFast = base.SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
+			int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y - 1, z);
 			int num = Terrain.ExtractContents(cellValueFast);
 			int data2 = Terrain.ExtractData(cellValueFast);
 			bool flag = num == 168 && SoilBlock.GetHydration(data2);

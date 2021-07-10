@@ -32,7 +32,7 @@ namespace Game
 				Matrix identity = Matrix.Identity;
 				identity *= Matrix.CreateTranslation(0f, -0.0625f, 0.4375f) * Matrix.CreateRotationX(open ? (-(float)Math.PI / 2f) : 0f) * Matrix.CreateTranslation(0f, 0.0625f, -0.4375f);
 				identity *= Matrix.CreateRotationZ(upsideDown ? ((float)Math.PI) : 0f);
-				identity *= Matrix.CreateRotationY((float)rotation * (float)Math.PI / 2f);
+				identity *= Matrix.CreateRotationY(rotation * (float)Math.PI / 2f);
 				identity *= Matrix.CreateTranslation(new Vector3(0.5f, upsideDown ? 1 : 0, 0.5f));
 				m_blockMeshesByData[i].AppendModelMeshPart(model.FindMesh("Trapdoor").MeshParts[0], boneAbsoluteTransform * identity, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
 				m_blockMeshesByData[i].GenerateSidesData();
@@ -66,7 +66,7 @@ namespace Game
 			if (raycastResult.CellFace.Face < 4)
 			{
 				rotation = raycastResult.CellFace.Face;
-				upsideDown = (raycastResult.HitPoint().Y - (float)raycastResult.CellFace.Y > 0.5f);
+				upsideDown = raycastResult.HitPoint().Y - raycastResult.CellFace.Y > 0.5f;
 			}
 			else
 			{
@@ -75,8 +75,8 @@ namespace Game
 				float num2 = Vector3.Dot(forward, Vector3.UnitX);
 				float num3 = Vector3.Dot(forward, -Vector3.UnitZ);
 				float num4 = Vector3.Dot(forward, -Vector3.UnitX);
-				rotation = ((num == MathUtils.Max(num, num2, num3, num4)) ? 2 : ((num2 == MathUtils.Max(num, num2, num3, num4)) ? 3 : ((num3 != MathUtils.Max(num, num2, num3, num4)) ? ((num4 == MathUtils.Max(num, num2, num3, num4)) ? 1 : 0) : 0)));
-				upsideDown = (raycastResult.CellFace.Face == 5);
+				rotation = (num == MathUtils.Max(num, num2, num3, num4)) ? 2 : ((num2 == MathUtils.Max(num, num2, num3, num4)) ? 3 : ((num3 != MathUtils.Max(num, num2, num3, num4)) ? ((num4 == MathUtils.Max(num, num2, num3, num4)) ? 1 : 0) : 0));
+				upsideDown = raycastResult.CellFace.Face == 5;
 			}
 			int data = SetOpen(SetRotation(SetUpsideDown(0, upsideDown), rotation), open: false);
 			BlockPlacementData result = default;

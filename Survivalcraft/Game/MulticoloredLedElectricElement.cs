@@ -19,12 +19,12 @@ namespace Game
 		public override void OnAdded()
 		{
 			m_glowPoint = m_subsystemGlow.AddGlowPoint();
-			CellFace cellFace = base.CellFaces[0];
-			int mountingFace = MulticoloredLedBlock.GetMountingFace(Terrain.ExtractData(base.SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z)));
-			Vector3 v = new Vector3((float)cellFace.X + 0.5f, (float)cellFace.Y + 0.5f, (float)cellFace.Z + 0.5f);
+			CellFace cellFace = CellFaces[0];
+			int mountingFace = MulticoloredLedBlock.GetMountingFace(Terrain.ExtractData(SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z)));
+			Vector3 v = new Vector3(cellFace.X + 0.5f, cellFace.Y + 0.5f, cellFace.Z + 0.5f);
 			m_glowPoint.Position = v - 0.4375f * CellFace.FaceToVector3(mountingFace);
 			m_glowPoint.Forward = CellFace.FaceToVector3(mountingFace);
-			m_glowPoint.Up = ((mountingFace < 4) ? Vector3.UnitY : Vector3.UnitX);
+			m_glowPoint.Up = (mountingFace < 4) ? Vector3.UnitY : Vector3.UnitX;
 			m_glowPoint.Right = Vector3.Cross(m_glowPoint.Forward, m_glowPoint.Up);
 			m_glowPoint.Color = Color.Transparent;
 			m_glowPoint.Size = 0.0324f;
@@ -42,7 +42,7 @@ namespace Game
 		{
 			float voltage = m_voltage;
 			m_voltage = 0f;
-			foreach (ElectricConnection connection in base.Connections)
+			foreach (ElectricConnection connection in Connections)
 			{
 				if (connection.ConnectorType != ElectricConnectorType.Output && connection.NeighborConnectorType != 0)
 				{
@@ -52,15 +52,8 @@ namespace Game
 			if (m_voltage != voltage)
 			{
 				int num = (int)MathUtils.Round(m_voltage * 15f);
-				if (num >= 8)
-				{
-					m_glowPoint.Color = LedBlock.LedColors[MathUtils.Clamp(num - 8, 0, 7)];
-				}
-				else
-				{
-					m_glowPoint.Color = Color.Transparent;
-				}
-			}
+				m_glowPoint.Color = num >= 8 ? LedBlock.LedColors[MathUtils.Clamp(num - 8, 0, 7)] : Color.Transparent;
+            }
 			return false;
 		}
 	}

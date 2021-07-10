@@ -57,11 +57,11 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			m_componentPathfinding = base.Entity.FindComponent<ComponentPathfinding>(throwOnError: true);
-			m_subsystemCampfireBlockBehavior = base.Project.FindSubsystem<SubsystemCampfireBlockBehavior>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			m_componentPathfinding = Entity.FindComponent<ComponentPathfinding>(throwOnError: true);
+			m_subsystemCampfireBlockBehavior = Project.FindSubsystem<SubsystemCampfireBlockBehavior>(throwOnError: true);
 			m_dayRange = valuesDictionary.GetValue<float>("DayRange");
 			m_nightRange = valuesDictionary.GetValue<float>("NightRange");
 			m_periodicEventOffset = m_random.Float(0f, 10f);
@@ -85,15 +85,8 @@ namespace Game
 							m_ignoreFireUntil = m_subsystemTime.GameTime + 20.0;
 						}
 						Vector3.Distance(m_target.Value, m_componentCreature.ComponentBody.Position);
-						if (m_subsystemTime.GameTime < m_ignoreFireUntil)
-						{
-							m_importanceLevel = 0f;
-						}
-						else
-						{
-							m_importanceLevel = ((targetScore > 0.5f) ? 250f : m_random.Float(1f, 5f));
-						}
-					}
+						m_importanceLevel = m_subsystemTime.GameTime < m_ignoreFireUntil ? 0f : (targetScore > 0.5f) ? 250f : m_random.Float(1f, 5f);
+                    }
 					else
 					{
 						m_importanceLevel = 0f;

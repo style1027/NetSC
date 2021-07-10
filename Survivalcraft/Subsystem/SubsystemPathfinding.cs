@@ -107,8 +107,8 @@ namespace Game
 					{
 						return;
 					}
-					y = (float)num3 + blockWalkingHeight;
-					num = (float)num3 + blockWalkingHeight;
+					y = num3 + blockWalkingHeight;
+					num = num3 + blockWalkingHeight;
 				}
 				else
 				{
@@ -136,8 +136,8 @@ namespace Game
 				}
 				int num8 = (dx == 0 || dz == 0) ? 2 : 3;
 				Vector3 vector = new Vector3(p.X, num + 0.01f, p.Z);
-				Vector3 v = new Vector3((float)num2 + 0.5f, num + 0.01f, (float)num4 + 0.5f);
-				Vector3 v2 = 1f / (float)num8 * (v - vector);
+				Vector3 v = new Vector3(num2 + 0.5f, num + 0.01f, num4 + 0.5f);
+				Vector3 v2 = 1f / num8 * (v - vector);
 				for (int i = 1; i <= num8; i++)
 				{
 					Vector3 v3 = vector + i * v2;
@@ -147,7 +147,7 @@ namespace Game
 						return;
 					}
 				}
-				neighbors.Add(new Vector3((float)num2 + 0.5f, y, (float)num4 + 0.5f));
+				neighbors.Add(new Vector3(num2 + 0.5f, y, num4 + 0.5f));
 			}
 
 			public float GetBlockWalkingHeight(Block block, int value)
@@ -257,10 +257,10 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
             World world = new World
             {
-                SubsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true)
+                SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true)
             };
             m_astar.OpenStorage = new Storage();
 			m_astar.ClosedStorage = new Storage();
@@ -273,7 +273,7 @@ namespace Game
 			lock (m_requests)
 			{
 				m_requests.Clear();
-				m_requests.Enqueue((Request)null);
+				m_requests.Enqueue(null);
 				Monitor.Pulse(m_requests);
 			}
 		}

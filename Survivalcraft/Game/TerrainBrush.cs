@@ -196,9 +196,9 @@ namespace Game
 				if (flag)
 				{
 					flag = false;
-					min.X = (max.X = value.X);
-					min.Y = (max.Y = value.Y);
-					min.Z = (max.Z = value.Z);
+					min.X = max.X = value.X;
+					min.Y = max.Y = value.Y;
+					min.Z = max.Z = value.Z;
 				}
 				else
 				{

@@ -5,41 +5,17 @@ namespace Game
 {
 	public class ClearWidget : Widget
 	{
-		public Color Color
-		{
-			get;
-			set;
-		}
+		public Color Color { get; set; }
 
-		public float Depth
-		{
-			get;
-			set;
-		}
+		public float Depth { get; set; }
 
-		public int Stencil
-		{
-			get;
-			set;
-		}
+		public int Stencil { get; set; }
 
-		public bool ClearColor
-		{
-			get;
-			set;
-		}
+		public bool ClearColor { get; set; }
 
-		public bool ClearDepth
-		{
-			get;
-			set;
-		}
+		public bool ClearDepth { get; set; }
 
-		public bool ClearStencil
-		{
-			get;
-			set;
-		}
+		public bool ClearStencil { get; set; }
 
 		public ClearWidget()
 		{
@@ -54,7 +30,7 @@ namespace Game
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
-			base.IsDrawRequired = true;
+            IsDrawRequired = true;
 		}
 
 		public override void Draw(DrawContext dc)

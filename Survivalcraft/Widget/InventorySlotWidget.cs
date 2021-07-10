@@ -132,7 +132,7 @@ namespace Game
 			{
 				if (m_gameWidget == null)
 				{
-					for (ContainerWidget parentWidget = base.ParentWidget; parentWidget != null; parentWidget = parentWidget.ParentWidget)
+					for (ContainerWidget parentWidget = ParentWidget; parentWidget != null; parentWidget = parentWidget.ParentWidget)
 					{
 						GameWidget gameWidget = parentWidget as GameWidget;
 						if (gameWidget != null)
@@ -152,7 +152,7 @@ namespace Game
 			{
 				if (m_dragHostWidget == null)
 				{
-					m_dragHostWidget = ((GameWidget != null) ? GameWidget.Children.Find<DragHostWidget>(throwIfNotFound: false) : null);
+					m_dragHostWidget = (GameWidget != null) ? GameWidget.Children.Find<DragHostWidget>(throwIfNotFound: false) : null;
 				}
 				return m_dragHostWidget;
 			}
@@ -160,7 +160,7 @@ namespace Game
 
 		public InventorySlotWidget()
 		{
-			base.Size = new Vector2(72f, 72f);
+            Size = new Vector2(72f, 72f);
 			WidgetsList children = Children;
 			Widget[] array = new Widget[7];
 			BevelledRectangleWidget obj = new BevelledRectangleWidget
@@ -276,15 +276,8 @@ namespace Game
 			m_inventory = inventory;
 			m_slotIndex = slotIndex;
 			m_subsystemTerrain = inventory?.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			if (inventory is Component)
-			{
-				m_componentPlayer = ((Component)inventory).Entity.FindComponent<ComponentPlayer>();
-			}
-			else
-			{
-				m_componentPlayer = null;
-			}
-			m_blockIconWidget.DrawBlockEnvironmentData.SubsystemTerrain = m_subsystemTerrain;
+			m_componentPlayer = inventory is Component ? ((Component)inventory).Entity.FindComponent<ComponentPlayer>() : null;
+            m_blockIconWidget.DrawBlockEnvironmentData.SubsystemTerrain = m_subsystemTerrain;
 		}
 
 		public override void Update()
@@ -293,7 +286,7 @@ namespace Game
 			{
 				return;
 			}
-			WidgetInput input = base.Input;
+			WidgetInput input = Input;
 			ComponentPlayer viewPlayer = GetViewPlayer();
 			int slotValue = m_inventory.GetSlotValue(m_slotIndex);
 			int num = Terrain.ExtractContents(slotValue);
@@ -313,9 +306,9 @@ namespace Game
 			if (input.SpecialClick.HasValue && HitTestGlobal(input.SpecialClick.Value.Start) == this && HitTestGlobal(input.SpecialClick.Value.End) == this)
 			{
 				IInventory inventory = null;
-				foreach (InventorySlotWidget item in ((ContainerWidget)base.RootWidget).AllChildren.OfType<InventorySlotWidget>())
+				foreach (InventorySlotWidget item in ((ContainerWidget)RootWidget).AllChildren.OfType<InventorySlotWidget>())
 				{
-					if (item.m_inventory != null && item.m_inventory != m_inventory && item.Input == base.Input && item.IsEnabledGlobal && item.IsVisibleGlobal)
+					if (item.m_inventory != null && item.m_inventory != m_inventory && item.Input == Input && item.IsEnabledGlobal && item.IsVisibleGlobal)
 					{
 						inventory = item.m_inventory;
 						break;
@@ -381,12 +374,12 @@ namespace Game
 				}
 				int num3 = (dragMode != 0) ? 1 : slotCount;
 				SubsystemTerrain subsystemTerrain = m_inventory.Project.FindSubsystem<SubsystemTerrain>();
-				ContainerWidget containerWidget = (ContainerWidget)Widget.LoadWidget(null, ContentManager.Get<XElement>("Widgets/InventoryDragWidget"), null);
+				ContainerWidget containerWidget = (ContainerWidget)LoadWidget(null, ContentManager.Get<XElement>("Widgets/InventoryDragWidget"), null);
 				containerWidget.Children.Find<BlockIconWidget>("InventoryDragWidget.Icon").Value = Terrain.ReplaceLight(slotValue, 15);
 				containerWidget.Children.Find<BlockIconWidget>("InventoryDragWidget.Icon").DrawBlockEnvironmentData.SubsystemTerrain = subsystemTerrain;
 				containerWidget.Children.Find<LabelWidget>("InventoryDragWidget.Name").Text = block.GetDisplayName(subsystemTerrain, slotValue);
 				containerWidget.Children.Find<LabelWidget>("InventoryDragWidget.Count").Text = num3.ToString();
-				containerWidget.Children.Find<LabelWidget>("InventoryDragWidget.Count").IsVisible = (!(m_inventory is ComponentCreativeInventory) && !(m_inventory is ComponentFurnitureInventory));
+				containerWidget.Children.Find<LabelWidget>("InventoryDragWidget.Count").IsVisible = !(m_inventory is ComponentCreativeInventory) && !(m_inventory is ComponentFurnitureInventory);
 				DragHostWidget.BeginDrag(containerWidget, new InventoryDragData
 				{
 					Inventory = m_inventory,
@@ -408,7 +401,7 @@ namespace Game
 				int num = m_inventory.GetSlotCount(m_slotIndex);
 				if (!flag && m_dragMode.HasValue)
 				{
-					num = ((m_dragMode.Value != 0) ? MathUtils.Max(num - 1, 0) : 0);
+					num = (m_dragMode.Value != 0) ? MathUtils.Max(num - 1, 0) : 0;
 				}
 				m_rectangleWidget.IsVisible = true;
 				if (num > 0)
@@ -424,16 +417,16 @@ namespace Game
 						m_countWidget.Text = num.ToString();
 						m_lastCount = num;
 					}
-					m_countWidget.IsVisible = (num > 1 && !flag);
-					m_editOverlayWidget.IsVisible = (!HideEditOverlay && block.IsEditable);
-					m_interactiveOverlayWidget.IsVisible = (!HideInteractiveOverlay && ((m_subsystemTerrain != null) ? block.IsInteractive(m_subsystemTerrain, slotValue) : block.DefaultIsInteractive));
-					m_foodOverlayWidget.IsVisible = (!HideFoodOverlay && block.GetRotPeriod(slotValue) > 0);
-					m_foodOverlayWidget.FillColor = (flag2 ? new Color(128, 64, 0) : new Color(160, 160, 160));
+					m_countWidget.IsVisible = num > 1 && !flag;
+					m_editOverlayWidget.IsVisible = !HideEditOverlay && block.IsEditable;
+					m_interactiveOverlayWidget.IsVisible = !HideInteractiveOverlay && ((m_subsystemTerrain != null) ? block.IsInteractive(m_subsystemTerrain, slotValue) : block.DefaultIsInteractive);
+					m_foodOverlayWidget.IsVisible = !HideFoodOverlay && block.GetRotPeriod(slotValue) > 0;
+					m_foodOverlayWidget.FillColor = flag2 ? new Color(128, 64, 0) : new Color(160, 160, 160);
 					if (!flag && !HideHealthBar && block.Durability >= 0)
 					{
 						int damage = block.GetDamage(slotValue);
 						m_healthBarWidget.IsVisible = true;
-						m_healthBarWidget.Value = (float)(block.Durability - damage) / (float)block.Durability;
+						m_healthBarWidget.Value = (block.Durability - damage) / (float)block.Durability;
 					}
 					else
 					{
@@ -476,7 +469,7 @@ namespace Game
 				m_foodOverlayWidget.IsVisible = false;
 				m_splitLabelWidget.IsVisible = false;
 			}
-			base.IsDrawRequired = (m_inventoryDragData != null);
+            IsDrawRequired = m_inventoryDragData != null;
 			base.MeasureOverride(parentAvailableSize);
 		}
 
@@ -487,13 +480,13 @@ namespace Game
 				int slotValue = m_inventoryDragData.Inventory.GetSlotValue(m_inventoryDragData.SlotIndex);
 				if (m_inventory.GetSlotProcessCapacity(m_slotIndex, slotValue) >= 0 || m_inventory.GetSlotCapacity(m_slotIndex, slotValue) > 0)
 				{
-					float num = 80f * base.GlobalTransform.Right.Length();
-					Vector2 center = Vector2.Transform(base.ActualSize / 2f, base.GlobalTransform);
+					float num = 80f * GlobalTransform.Right.Length();
+					Vector2 center = Vector2.Transform(ActualSize / 2f, GlobalTransform);
 					FlatBatch2D flatBatch2D = dc.PrimitivesRenderer2D.FlatBatch(100);
-					flatBatch2D.QueueEllipse(center, new Vector2(num), 0f, new Color(0, 0, 0, 96) * base.GlobalColorTransform, 64);
-					flatBatch2D.QueueEllipse(center, new Vector2(num - 0.5f), 0f, new Color(0, 0, 0, 64) * base.GlobalColorTransform, 64);
-					flatBatch2D.QueueEllipse(center, new Vector2(num + 0.5f), 0f, new Color(0, 0, 0, 48) * base.GlobalColorTransform, 64);
-					flatBatch2D.QueueDisc(center, new Vector2(num), 0f, new Color(0, 0, 0, 48) * base.GlobalColorTransform, 64);
+					flatBatch2D.QueueEllipse(center, new Vector2(num), 0f, new Color(0, 0, 0, 96) * GlobalColorTransform, 64);
+					flatBatch2D.QueueEllipse(center, new Vector2(num - 0.5f), 0f, new Color(0, 0, 0, 64) * GlobalColorTransform, 64);
+					flatBatch2D.QueueEllipse(center, new Vector2(num + 0.5f), 0f, new Color(0, 0, 0, 48) * GlobalColorTransform, 64);
+					flatBatch2D.QueueDisc(center, new Vector2(num), 0f, new Color(0, 0, 0, 48) * GlobalColorTransform, 64);
 				}
 			}
 			m_inventoryDragData = null;
@@ -501,7 +494,7 @@ namespace Game
 
 		public void DragOver(Widget dragWidget, object data)
 		{
-			m_inventoryDragData = (data as InventoryDragData);
+			m_inventoryDragData = data as InventoryDragData;
 		}
 
 		public void DragDrop(Widget dragWidget, object data)

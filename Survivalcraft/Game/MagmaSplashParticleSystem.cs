@@ -27,8 +27,8 @@ namespace Game
 		{
 			m_subsystemTerrain = terrain;
 			m_position = position;
-			base.Texture = ContentManager.Get<Texture2D>("Textures/MagmaSplashParticle");
-			base.TextureSlotsCount = 2;
+            Texture = ContentManager.Get<Texture2D>("Textures/MagmaSplashParticle");
+            TextureSlotsCount = 2;
 			int num = Terrain.ToCell(position.X);
 			int num2 = Terrain.ToCell(position.Y);
 			int num3 = Terrain.ToCell(position.Z);
@@ -44,14 +44,14 @@ namespace Game
 			white *= num4;
 			white.A = 255;
 			float num5 = large ? 1.5f : 1f;
-			for (int i = 0; i < base.Particles.Length; i++)
+			for (int i = 0; i < Particles.Length; i++)
 			{
-				Particle obj = base.Particles[i];
+				Particle obj = Particles[i];
 				obj.IsActive = true;
 				obj.Position = position;
 				obj.Color = white;
 				obj.Size = new Vector2(0.2f * num5);
-				obj.TimeToLive = (obj.Duration = m_random.Float(0.5f, 3.5f));
+				obj.TimeToLive = obj.Duration = m_random.Float(0.5f, 3.5f);
 				Vector3 v = 4f * m_random.Float(0.1f, 1f) * Vector3.Normalize(new Vector3(m_random.Float(-1f, 1f), 0f, m_random.Float(-1f, 1f)));
 				obj.Velocity = num5 * (v + new Vector3(0f, m_random.Float(0f, 4f), 0f));
 			}
@@ -63,9 +63,9 @@ namespace Game
 			float num = MathUtils.Pow(0.015f, dt);
 			m_time += dt;
 			bool flag = false;
-			for (int i = 0; i < base.Particles.Length; i++)
+			for (int i = 0; i < Particles.Length; i++)
 			{
-				Particle particle = base.Particles[i];
+				Particle particle = Particles[i];
 				if (!particle.IsActive)
 				{
 					continue;
@@ -77,8 +77,8 @@ namespace Game
 				particle.Color *= MathUtils.Saturate(particle.TimeToLive);
 				particle.TimeToLive -= dt;
 				particle.TextureSlot = (int)(3.99f * particle.TimeToLive / particle.Duration);
-				particle.FlipX = (m_random.Sign() > 0);
-				particle.FlipY = (m_random.Sign() > 0);
+				particle.FlipX = m_random.Sign() > 0;
+				particle.FlipY = m_random.Sign() > 0;
 				if (particle.TimeToLive <= 0f || particle.Size.X <= 0f)
 				{
 					particle.IsActive = false;

@@ -243,35 +243,15 @@ namespace Game
 
 		public const float CircuitStepDuration = 0.01f;
 
-		public SubsystemTime SubsystemTime
-		{
-			get;
-			set;
-		}
+		public SubsystemTime SubsystemTime { get; set; }
 
-		public SubsystemTerrain SubsystemTerrain
-		{
-			get;
-			set;
-		}
+		public SubsystemTerrain SubsystemTerrain { get; set; }
 
-		public SubsystemAudio SubsystemAudio
-		{
-			get;
-			set;
-		}
+		public SubsystemAudio SubsystemAudio { get; set; }
 
-		public int FrameStartCircuitStep
-		{
-			get;
-			set;
-		}
+		public int FrameStartCircuitStep { get; set; }
 
-		public int CircuitStep
-		{
-			get;
-			set;
-		}
+		public int CircuitStep { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -457,9 +437,9 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			SubsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			SubsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			SubsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			SubsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			SubsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
 			string[] array = valuesDictionary.GetValue<string>("VoltagesByCell").Split(new char[1]
 			{
 				';'
