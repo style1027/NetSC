@@ -51,12 +51,12 @@ public class ManageContentScreen : Screen
 		m_filterLabel = Children.Find<LabelWidget>("Filter");
 		m_contentList.ItemWidgetFactory = delegate (object obj)
 		{
-			ListItem listItem = (ListItem)obj;
+			var listItem = (ListItem)obj;
 			ContainerWidget containerWidget;
 			if (listItem.Type == ExternalContentType.BlocksTexture)
 			{
 				XElement node2 = ContentManager.Get<XElement>("Widgets/BlocksTextureItem");
-				containerWidget = (ContainerWidget)Widget.LoadWidget(this, node2, null);
+				containerWidget = (ContainerWidget)LoadWidget(this, node2, null);
 				RectangleWidget rectangleWidget = containerWidget.Children.Find<RectangleWidget>("BlocksTextureItem.Icon");
 				LabelWidget labelWidget = containerWidget.Children.Find<LabelWidget>("BlocksTextureItem.Text");
 				LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("BlocksTextureItem.Details");
@@ -81,7 +81,7 @@ public class ManageContentScreen : Screen
 					if (listItem.Type == ExternalContentType.FurniturePack)
 					{
 						XElement node3 = ContentManager.Get<XElement>("Widgets/FurniturePackItem");
-						containerWidget = (ContainerWidget)Widget.LoadWidget(this, node3, null);
+						containerWidget = (ContainerWidget)LoadWidget(this, node3, null);
 						LabelWidget labelWidget3 = containerWidget.Children.Find<LabelWidget>("FurniturePackItem.Text");
 						LabelWidget labelWidget4 = containerWidget.Children.Find<LabelWidget>("FurniturePackItem.Details");
 						labelWidget3.Text = listItem.DisplayName;
@@ -105,7 +105,7 @@ public class ManageContentScreen : Screen
 					throw new InvalidOperationException(LanguageControl.Get(fName, 10));
 				}
 				XElement node4 = ContentManager.Get<XElement>("Widgets/CharacterSkinItem");
-				containerWidget = (ContainerWidget)Widget.LoadWidget(this, node4, null);
+				containerWidget = (ContainerWidget)LoadWidget(this, node4, null);
 				PlayerModelWidget playerModelWidget = containerWidget.Children.Find<PlayerModelWidget>("CharacterSkinItem.Model");
 				LabelWidget labelWidget5 = containerWidget.Children.Find<LabelWidget>("CharacterSkinItem.Text");
 				LabelWidget labelWidget6 = containerWidget.Children.Find<LabelWidget>("CharacterSkinItem.Details");
@@ -140,9 +140,9 @@ public class ManageContentScreen : Screen
 
 	public override void Update()
 	{
-		ListItem selectedItem = (ListItem)m_contentList.SelectedItem;
-		m_deleteButton.IsEnabled = (selectedItem != null && !selectedItem.IsBuiltIn);
-		m_uploadButton.IsEnabled = (selectedItem != null && !selectedItem.IsBuiltIn);
+		var selectedItem = (ListItem)m_contentList.SelectedItem;
+		m_deleteButton.IsEnabled = selectedItem != null && !selectedItem.IsBuiltIn;
+		m_uploadButton.IsEnabled = selectedItem != null && !selectedItem.IsBuiltIn;
 		m_filterLabel.Text = GetFilterDisplayName(m_filter);
 		if (m_deleteButton.IsClicked)
 		{
@@ -162,12 +162,14 @@ public class ManageContentScreen : Screen
 		}
 		if (m_changeFilterButton.IsClicked)
 		{
-			List<ExternalContentType> list = new List<ExternalContentType>();
-			list.Add(ExternalContentType.Unknown);
-			list.Add(ExternalContentType.BlocksTexture);
-			list.Add(ExternalContentType.CharacterSkin);
-			list.Add(ExternalContentType.FurniturePack);
-			DialogsManager.ShowDialog(null, new ListSelectionDialog(LanguageControl.Get(fName, 7), list, 60f, (object item) => GetFilterDisplayName((ExternalContentType)item), delegate (object item)
+            var list = new List<ExternalContentType>
+            {
+                ExternalContentType.Unknown,
+                ExternalContentType.BlocksTexture,
+                ExternalContentType.CharacterSkin,
+                ExternalContentType.FurniturePack
+            };
+            DialogsManager.ShowDialog(null, new ListSelectionDialog(LanguageControl.Get(fName, 7), list, 60f, (object item) => GetFilterDisplayName((ExternalContentType)item), delegate (object item)
 			{
 				if ((ExternalContentType)item != m_filter)
 				{
@@ -176,7 +178,7 @@ public class ManageContentScreen : Screen
 				}
 			}));
 		}
-		if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+		if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 		{
 			ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
 		}
@@ -185,7 +187,7 @@ public class ManageContentScreen : Screen
 	public void UpdateList()
 	{
 		WorldsManager.UpdateWorldsList();
-		List<ListItem> list = new List<ListItem>();
+		var list = new List<ListItem>();
 		if (m_filter == ExternalContentType.BlocksTexture || m_filter == ExternalContentType.Unknown)
 		{
 			BlocksTexturesManager.UpdateBlocksTexturesList();

@@ -12,47 +12,23 @@ namespace Game
 
 		public string[] m_killVerbs;
 
-		public ComponentBody ComponentBody
-		{
-			get;
-			set;
-		}
+		public ComponentBody ComponentBody { get; set; }
 
-		public ComponentHealth ComponentHealth
-		{
-			get;
-			set;
-		}
+		public ComponentHealth ComponentHealth { get; set; }
 
-		public ComponentSpawn ComponentSpawn
-		{
-			get;
-			set;
-		}
+		public ComponentSpawn ComponentSpawn { get; set; }
 
-		public ComponentCreatureModel ComponentCreatureModel
-		{
-			get;
-			set;
-		}
+		public ComponentCreatureModel ComponentCreatureModel { get; set; }
 
-		public ComponentCreatureSounds ComponentCreatureSounds
-		{
-			get;
-			set;
-		}
+		public ComponentCreatureSounds ComponentCreatureSounds { get; set; }
 
-		public ComponentLocomotion ComponentLocomotion
-		{
-			get;
-			set;
-		}
+		public ComponentLocomotion ComponentLocomotion { get; set; }
 
 		public PlayerStats PlayerStats
 		{
 			get
 			{
-				ComponentPlayer componentPlayer = this as ComponentPlayer;
+				var componentPlayer = this as ComponentPlayer;
 				if (componentPlayer != null)
 				{
 					return m_subsystemPlayerStats.GetPlayerStats(componentPlayer.PlayerData.PlayerIndex);
@@ -61,35 +37,23 @@ namespace Game
 			}
 		}
 
-		public bool ConstantSpawn
-		{
-			get;
-			set;
-		}
+		public bool ConstantSpawn { get; set; }
 
-		public CreatureCategory Category
-		{
-			get;
-			set;
-		}
+		public CreatureCategory Category { get; set; }
 
-		public string DisplayName
-		{
-			get;
-			set;
-		}
+		public string DisplayName { get; set; }
 
 		public ReadOnlyList<string> KillVerbs => new ReadOnlyList<string>(m_killVerbs);
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			ComponentBody = base.Entity.FindComponent<ComponentBody>(throwOnError: true);
-			ComponentHealth = base.Entity.FindComponent<ComponentHealth>(throwOnError: true);
-			ComponentSpawn = base.Entity.FindComponent<ComponentSpawn>(throwOnError: true);
-			ComponentCreatureSounds = base.Entity.FindComponent<ComponentCreatureSounds>(throwOnError: true);
-			ComponentCreatureModel = base.Entity.FindComponent<ComponentCreatureModel>(throwOnError: true);
-			ComponentLocomotion = base.Entity.FindComponent<ComponentLocomotion>(throwOnError: true);
-			m_subsystemPlayerStats = base.Project.FindSubsystem<SubsystemPlayerStats>(throwOnError: true);
+			ComponentBody = Entity.FindComponent<ComponentBody>(throwOnError: true);
+			ComponentHealth = Entity.FindComponent<ComponentHealth>(throwOnError: true);
+			ComponentSpawn = Entity.FindComponent<ComponentSpawn>(throwOnError: true);
+			ComponentCreatureSounds = Entity.FindComponent<ComponentCreatureSounds>(throwOnError: true);
+			ComponentCreatureModel = Entity.FindComponent<ComponentCreatureModel>(throwOnError: true);
+			ComponentLocomotion = Entity.FindComponent<ComponentLocomotion>(throwOnError: true);
+			m_subsystemPlayerStats = Project.FindSubsystem<SubsystemPlayerStats>(throwOnError: true);
 			ConstantSpawn = valuesDictionary.GetValue<bool>("ConstantSpawn");
 			Category = valuesDictionary.GetValue<CreatureCategory>("Category");
 			DisplayName = valuesDictionary.GetValue<string>("DisplayName");

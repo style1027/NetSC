@@ -26,6 +26,9 @@ namespace Game
 			Checking,
 			Avaliable
         }
+		public class ServerList {
+			public List<Connect> list;
+		}
 
 		public class Connect
 		{
@@ -34,6 +37,7 @@ namespace Game
 			public string version;
 			public byte playerCount;
 			public ConnectState state;
+			public long ValidTime;
 			public long usedTime;
 			public GameMode gameMode;
 
@@ -103,18 +107,39 @@ namespace Game
 			{
 				if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 				{
-					var alertDialog = new AlertDialog("提示", "是否连接服务器", "是", "否", DialogsManager.HideAllDialogs, () => {
-						if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
-                        {
-							DialogsManager.HideAllDialogs();
-							ScreensManager.SwitchScreen("GameLoading", null, null, ep);
-						}
-						else
+					CommonLib.IsOfflineMode = false;
+					if (CommonLib.UserId == string.Empty)
+					{
+						DialogsManager.ShowDialog(this, new AlertDialog("提示", "未登录社区，是否使用离线模式", "是", "否", DialogsManager.HideAllDialogs, () =>
 						{
-							DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, DialogsManager.HideAllDialogs));
-						}
-					});
-					DialogsManager.ShowDialog(null, alertDialog);
+							CommonLib.IsOfflineMode = true;
+							if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
+							{
+								DialogsManager.HideAllDialogs();
+								ScreensManager.SwitchScreen("GameLoading", null, null, ep);
+							}
+							else
+							{
+								DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, DialogsManager.HideAllDialogs));
+							}
+						}));
+					}
+					else
+                    {
+						var alertDialog = new AlertDialog("提示", "是否连接服务器（社区账号已登录）", "是", "否", DialogsManager.HideAllDialogs, () =>
+						{
+							if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
+							{
+								DialogsManager.HideAllDialogs();
+								ScreensManager.SwitchScreen("GameLoading", null, null, ep);
+							}
+							else
+							{
+								DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败（无法解析ip地址）", "确定", null, DialogsManager.HideAllDialogs));
+							}
+						});
+						DialogsManager.ShowDialog(this, alertDialog);
+					}
 				}
 			};
 		}
@@ -145,7 +170,7 @@ namespace Game
 			try
 			{
 				net.UnconnectedMessagesEnabled = true;
-				net.IPv6Enabled = IPv6Mode.Disabled;
+				//net.IPv6Enabled = IPv6Mode.Disabled;
 				net.Start();
 				Window.Frame += update;
 
@@ -154,7 +179,7 @@ namespace Game
 				{
 					if (ep.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return;
 					var p = new Package(null, r);
-					Connect c = new Connect();
+					var c = new Connect();
 					c.ip = ep.Address.ToString() + ":" + ep.Port;
 					c.name = "[本地] " + r.GetString();
 					c.version = r.GetString();
@@ -242,10 +267,22 @@ namespace Game
 			}
 			localConnects.Clear();
 			lookingForServer = true;
+			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "serverlist", null, null, new CancellableProgress(), (data) => {
+				Stream stream = ModsManager.BytesToStream(data);
+				var streamReader = new StreamReader(stream);
+				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
+				foreach (Connect c in connects.list)
+				{
+					c.state = ConnectState.Checking;
+					localConnects.Add(c);
+					runningTasks.Add(Task.Run(() => CheckConnect(c)));
+				}
+				UpdateList();
+			}, (exp) => { });
 			Task.Run(() => DiscoverLocalServers(c =>
 			{
 				if (localConnects.All(c2 => c2.name != c.name))
-                {
+				{
 					localConnects.Add(c);
 					UpdateList();
 				}

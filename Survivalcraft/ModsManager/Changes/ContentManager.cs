@@ -14,7 +14,7 @@ namespace Game
 		public static void Initialize()
 		{
 			ModsManager.Initialize();
-			ContentCache.AddPackage("app:/Content.pak", Encoding.UTF8.GetBytes(ContentManager.Pad()), new byte[1] { 63 });
+			ContentCache.AddPackage("app:/Content.pak", Encoding.UTF8.GetBytes(Pad()), new byte[1] { 63 });
 #if Mod
 			List<FileEntry> list = ModsManager.GetEntries(".pak");
 			foreach (FileEntry fileEntry in list)
@@ -76,7 +76,7 @@ namespace Game
 		{
 			string text = string.Empty;
 			string text2 = "0123456789abdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-			Random random = new Random(171);
+			var random = new Random(171);
 			for (int i = 0; i < 229; i++)
 			{
 				text += text2[random.Int(text2.Length)].ToString();

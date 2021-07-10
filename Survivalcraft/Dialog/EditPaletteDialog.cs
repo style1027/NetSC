@@ -31,31 +31,31 @@ namespace Game
 			m_cancelButton = Children.Find<ButtonWidget>("EditPaletteDialog.Cancel");
 			for (int i = 0; i < 16; i++)
 			{
-				StackPanelWidget obj = new StackPanelWidget
+				var obj = new StackPanelWidget
 				{
 					Direction = LayoutDirection.Horizontal,
 					Children = 
 					{
-						(Widget)new CanvasWidget
-						{
-							Size = new Vector2(32f, 60f),
-							Children = 
-							{
-								(Widget)new LabelWidget
-								{
-									Text = (i + 1).ToString() + ".",
-									Color = Color.Gray,
-									HorizontalAlignment = WidgetAlignment.Far,
-									VerticalAlignment = WidgetAlignment.Center,
-									Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
-								}
-							}
-						},
-						(Widget)new CanvasWidget
-						{
-							Size = new Vector2(10f, 0f)
-						}
-					}
+                        new CanvasWidget
+                        {
+                            Size = new Vector2(32f, 60f),
+                            Children =
+                            {
+                                new LabelWidget
+                                {
+                                    Text = (i + 1).ToString() + ".",
+                                    Color = Color.Gray,
+                                    HorizontalAlignment = WidgetAlignment.Far,
+                                    VerticalAlignment = WidgetAlignment.Center,
+                                    Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
+                                }
+                            }
+                        },
+                        new CanvasWidget
+                        {
+                            Size = new Vector2(10f, 0f)
+                        }
+                    }
 				};
 				obj.Children.Add(m_labels[i] = new LinkWidget
 				{
@@ -103,7 +103,7 @@ namespace Game
 			{
 				m_labels[j].Text = m_tmpPalette.Names[j];
 				m_rectangles[j].CenterColor = m_tmpPalette.Colors[j];
-				m_resetButtons[j].IsEnabled = (m_tmpPalette.Colors[j] != WorldPalette.DefaultColors[j] || m_tmpPalette.Names[j] != LanguageControl.Get("WorldPalette", j));
+				m_resetButtons[j].IsEnabled = m_tmpPalette.Colors[j] != WorldPalette.DefaultColors[j] || m_tmpPalette.Names[j] != LanguageControl.Get("WorldPalette", j);
 			}
 			for (int k = 0; k < 16; k++)
 			{
@@ -146,7 +146,7 @@ namespace Game
 				m_tmpPalette.CopyTo(m_palette);
 				Dismiss();
 			}
-			if (base.Input.Cancel || m_cancelButton.IsClicked)
+			if (Input.Cancel || m_cancelButton.IsClicked)
 			{
 				Dismiss();
 			}

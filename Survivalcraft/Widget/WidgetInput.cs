@@ -57,107 +57,39 @@ namespace Game
 
 		public bool m_isVrCursorVisible = true;
 
-		public bool Any
-		{
-			get;
-			set;
-		}
+		public bool Any { get; set; }
 
-		public bool Ok
-		{
-			get;
-			set;
-		}
+		public bool Ok { get; set; }
 
-		public bool Cancel
-		{
-			get;
-			set;
-		}
+		public bool Cancel { get; set; }
 
-		public bool Back
-		{
-			get;
-			set;
-		}
+		public bool Back { get; set; }
 
-		public bool Left
-		{
-			get;
-			set;
-		}
+		public bool Left { get; set; }
 
-		public bool Right
-		{
-			get;
-			set;
-		}
+		public bool Right { get; set; }
 
-		public bool Up
-		{
-			get;
-			set;
-		}
+		public bool Up { get; set; }
 
-		public bool Down
-		{
-			get;
-			set;
-		}
+		public bool Down { get; set; }
 
-		public Vector2? Press
-		{
-			get;
-			set;
-		}
+		public Vector2? Press { get; set; }
 
-		public Vector2? Tap
-		{
-			get;
-			set;
-		}
+		public Vector2? Tap { get; set; }
 
-		public Segment2? Click
-		{
-			get;
-			set;
-		}
+		public Segment2? Click { get; set; }
 
-		public Segment2? SpecialClick
-		{
-			get;
-			set;
-		}
+		public Segment2? SpecialClick { get; set; }
 
-		public Vector2? Drag
-		{
-			get;
-			set;
-		}
+		public Vector2? Drag { get; set; }
 
-		public DragMode DragMode
-		{
-			get;
-			set;
-		}
+		public DragMode DragMode { get; set; }
 
-		public Vector2? Hold
-		{
-			get;
-			set;
-		}
+		public Vector2? Hold { get; set; }
 
-		public float HoldTime
-		{
-			get;
-			set;
-		}
+		public float HoldTime { get; set; }
 
-		public Vector3? Scroll
-		{
-			get;
-			set;
-		}
+		public Vector3? Scroll { get; set; }
 
 		public Key? LastKey
 		{
@@ -343,11 +275,7 @@ namespace Game
 			}
 		}
 
-		public Matrix? VrQuadMatrix
-		{
-			get;
-			set;
-		}
+		public Matrix? VrQuadMatrix { get; set; }
 
 		public bool IsVrCursorVisible
 		{
@@ -369,11 +297,7 @@ namespace Game
 			}
 		}
 
-		public Vector2? VrCursorPosition
-		{
-			get;
-			set;
-		}
+		public Vector2? VrCursorPosition { get; set; }
 
 		public static WidgetInput EmptyInput
 		{
@@ -383,11 +307,7 @@ namespace Game
 
 		public Widget Widget => m_widget;
 
-		public WidgetInputDevice Devices
-		{
-			get;
-			set;
-		}
+		public WidgetInputDevice Devices { get; set; }
 
 		public bool IsKeyDown(Key key)
 		{
@@ -723,7 +643,7 @@ namespace Game
 				{
 					Tap = value;
 					m_mouseDownPoint = value;
-					m_mouseDownButton = ((!IsMouseButtonDownOnce(MouseButton.Left)) ? MouseButton.Right : MouseButton.Left);
+					m_mouseDownButton = (!IsMouseButtonDownOnce(MouseButton.Left)) ? MouseButton.Right : MouseButton.Left;
 					m_mouseDragTime = Time.FrameStartTime;
 				}
 				if (!IsMouseButtonDown(MouseButton.Left) && m_mouseDownPoint.HasValue && m_mouseDownButton == MouseButton.Left)
@@ -743,7 +663,7 @@ namespace Game
 				}
 				if (MouseWheelMovement != 0)
 				{
-					Scroll = new Vector3(value, (float)MouseWheelMovement / 120f);
+					Scroll = new Vector3(value, MouseWheelMovement / 120f);
 				}
 				if (m_mouseHoldInProgress && m_mouseDownPoint.HasValue)
 				{
@@ -759,10 +679,10 @@ namespace Game
 					if (Vector2.Distance(m_mouseDownPoint.Value, value) > SettingsManager.MinimumDragDistance * Widget.GlobalScale)
 					{
 						m_mouseDragInProgress = true;
-						DragMode = ((!IsMouseButtonDown(MouseButton.Left)) ? DragMode.SingleItem : DragMode.AllItems);
+						DragMode = (!IsMouseButtonDown(MouseButton.Left)) ? DragMode.SingleItem : DragMode.AllItems;
 						Drag = m_mouseDownPoint.Value;
 					}
-					else if (Time.FrameStartTime - m_mouseDragTime > (double)SettingsManager.MinimumHoldDuration)
+					else if (Time.FrameStartTime - m_mouseDragTime > SettingsManager.MinimumHoldDuration)
 					{
 						m_mouseHoldInProgress = true;
 					}
@@ -860,7 +780,7 @@ namespace Game
 					Drag = m_padDownPoint.Value;
 					DragMode = DragMode.AllItems;
 				}
-				else if (Time.FrameStartTime - m_padDragTime > (double)SettingsManager.MinimumHoldDuration)
+				else if (Time.FrameStartTime - m_padDragTime > SettingsManager.MinimumHoldDuration)
 				{
 					Hold = m_padDownPoint.Value;
 					HoldTime = (float)(Time.FrameStartTime - m_padDragTime);
@@ -868,9 +788,9 @@ namespace Game
 			}
 			if (IsPadCursorVisible)
 			{
-				Vector2 v = Vector2.Transform(PadCursorPosition, Widget.InvertedGlobalTransform);
+				var v = Vector2.Transform(PadCursorPosition, Widget.InvertedGlobalTransform);
 				Vector2 padStickPosition = GetPadStickPosition(GamePadStick.Left, SettingsManager.GamepadDeadZone);
-				Vector2 v2 = new Vector2(padStickPosition.X, 0f - padStickPosition.Y);
+				var v2 = new Vector2(padStickPosition.X, 0f - padStickPosition.Y);
 				v2 = 1200f * SettingsManager.GamepadCursorSpeed * v2.LengthSquared() * Vector2.Normalize(v2) * Time.FrameDuration;
 				v += v2;
 				PadCursorPosition = Vector2.Transform(v, Widget.GlobalTransform);
@@ -919,7 +839,7 @@ namespace Game
 									Hold = m_touchStartPoint;
 									HoldTime = (float)(Time.FrameStartTime - m_touchStartTime);
 								}
-								else if (Time.FrameStartTime - m_touchStartTime > (double)SettingsManager.MinimumHoldDuration)
+								else if (Time.FrameStartTime - m_touchStartTime > SettingsManager.MinimumHoldDuration)
 								{
 									m_touchHoldInProgress = true;
 								}
@@ -948,8 +868,8 @@ namespace Game
 			{
 				Matrix value = VrQuadMatrix.Value;
 				Matrix controllerMatrix = VrManager.GetControllerMatrix(VrController.Right);
-				Plane plane = new Plane(value.Translation, value.Translation + value.Right, value.Translation + value.Up);
-				Ray3 ray = new Ray3(controllerMatrix.Translation, controllerMatrix.Forward);
+				var plane = new Plane(value.Translation, value.Translation + value.Right, value.Translation + value.Up);
+				var ray = new Ray3(controllerMatrix.Translation, controllerMatrix.Forward);
 				float? num = ray.Intersection(plane);
 				if (num.HasValue)
 				{
@@ -1050,7 +970,7 @@ namespace Game
 					Drag = m_vrDownPoint.Value;
 					DragMode = DragMode.AllItems;
 				}
-				else if (Time.FrameStartTime - m_vrDragTime > (double)SettingsManager.MinimumHoldDuration)
+				else if (Time.FrameStartTime - m_vrDragTime > SettingsManager.MinimumHoldDuration)
 				{
 					Hold = m_vrDownPoint.Value;
 					HoldTime = (float)(Time.FrameStartTime - m_vrDragTime);

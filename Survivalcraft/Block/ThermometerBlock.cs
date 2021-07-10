@@ -28,7 +28,7 @@ namespace Game
 			m_fluidMesh.AppendModelMeshPart(model.FindMesh("Fluid").MeshParts[0], boneAbsoluteTransform2, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
 			for (int i = 0; i < 4; i++)
 			{
-				m_matricesByData[i] = Matrix.CreateScale(1.5f) * Matrix.CreateTranslation(0.95f, 0.15f, 0.5f) * Matrix.CreateTranslation(-0.5f, 0f, -0.5f) * Matrix.CreateRotationY((float)(i + 1) * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
+				m_matricesByData[i] = Matrix.CreateScale(1.5f) * Matrix.CreateTranslation(0.95f, 0.15f, 0.5f) * Matrix.CreateTranslation(-0.5f, 0f, -0.5f) * Matrix.CreateRotationY((i + 1) * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
 				m_collisionBoxesByData[i] = new BoundingBox[1]
 				{
 					m_caseMesh.CalculateBoundingBox(m_matricesByData[i])
@@ -99,7 +99,7 @@ namespace Game
 			if (num < m_matricesByData.Length)
 			{
 				int num2 = (generator.SubsystemMetersBlockBehavior != null) ? generator.SubsystemMetersBlockBehavior.GetThermometerReading(x, y, z) : 8;
-				float y2 = MathUtils.Lerp(1f, 4f, (float)num2 / 15f);
+				float y2 = MathUtils.Lerp(1f, 4f, num2 / 15f);
 				Matrix matrix = m_matricesByData[num];
 				Matrix value2 = Matrix.CreateTranslation(0f, 0f - m_fluidBottomPosition, 0f) * Matrix.CreateScale(1f, y2, 1f) * Matrix.CreateTranslation(0f, m_fluidBottomPosition, 0f) * matrix;
 				generator.GenerateMeshVertices(this, x, y, z, m_caseMesh, Color.White, matrix, geometry.SubsetOpaque);
@@ -116,8 +116,8 @@ namespace Game
 				Vector3 translation = environmentData.InWorldMatrix.Translation;
 				int num2 = Terrain.ToCell(translation.X);
 				int num3 = Terrain.ToCell(translation.Z);
-				float f = translation.X - (float)num2;
-				float f2 = translation.Z - (float)num3;
+				float f = translation.X - num2;
+				float f2 = translation.Z - num3;
 				float x = environmentData.SubsystemTerrain.Terrain.GetSeasonalTemperature(num2, num3);
 				float x2 = environmentData.SubsystemTerrain.Terrain.GetSeasonalTemperature(num2, num3 + 1);
 				float x3 = environmentData.SubsystemTerrain.Terrain.GetSeasonalTemperature(num2 + 1, num3);

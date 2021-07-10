@@ -29,7 +29,7 @@ namespace Game
 			{
 				if (m_listPanel.SelectedItem == item)
 				{
-					DialogsManager.ShowDialog(base.ParentWidget, new MessageDialog("Log Item", item.ToString(), "OK", null, null));
+					DialogsManager.ShowDialog(ParentWidget, new MessageDialog("Log Item", item.ToString(), "OK", null, null));
 				}
 			};
 			PopulateList();
@@ -47,17 +47,13 @@ namespace Game
 				{
 					m_filter = LogType.Warning;
 				}
-				else if (m_filter < LogType.Error)
-				{
-					m_filter = LogType.Error;
-				}
 				else
-				{
-					m_filter = LogType.Debug;
-				}
-				PopulateList();
+                {
+                    m_filter = m_filter < LogType.Error ? LogType.Error : LogType.Debug;
+                }
+                PopulateList();
 			}
-			if (base.Input.Cancel || m_closeButton.IsClicked)
+			if (Input.Cancel || m_closeButton.IsClicked)
 			{
 				DialogsManager.HideDialog(this);
 			}
@@ -123,7 +119,7 @@ namespace Game
 				}
 				m_listPanel.AddItem(item);
 			}
-			m_listPanel.ScrollPosition = (float)m_listPanel.Items.Count * m_listPanel.ItemSize;
+			m_listPanel.ScrollPosition = m_listPanel.Items.Count * m_listPanel.ItemSize;
 		}
 	}
 }

@@ -39,7 +39,7 @@ namespace Game
 				}
 				m_visibleSlotsCount = value;
 				ActiveSlotIndex = ActiveSlotIndex;
-				ComponentFrame componentFrame = base.Entity.FindComponent<ComponentFrame>();
+				ComponentFrame componentFrame = Entity.FindComponent<ComponentFrame>();
 				if (componentFrame != null)
 				{
 					Vector3 position = componentFrame.Position + new Vector3(0f, 0.5f, 0f);

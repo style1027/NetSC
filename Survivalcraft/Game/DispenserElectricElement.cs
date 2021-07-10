@@ -23,18 +23,18 @@ namespace Game
 				new CellFace(point.X, point.Y, point.Z, 5)
 			})
 		{
-			m_subsystemBlockEntities = base.SubsystemElectricity.Project.FindSubsystem<SubsystemBlockEntities>(throwOnError: true);
+			m_subsystemBlockEntities = SubsystemElectricity.Project.FindSubsystem<SubsystemBlockEntities>(throwOnError: true);
 		}
 
 		public override bool Simulate()
 		{
 			if (CalculateHighInputsCount() > 0)
 			{
-				if (m_isDispenseAllowed && (!m_lastDispenseTime.HasValue || base.SubsystemElectricity.SubsystemTime.GameTime - m_lastDispenseTime > 0.1))
+				if (m_isDispenseAllowed && (!m_lastDispenseTime.HasValue || SubsystemElectricity.SubsystemTime.GameTime - m_lastDispenseTime > 0.1))
 				{
 					m_isDispenseAllowed = false;
-					m_lastDispenseTime = base.SubsystemElectricity.SubsystemTime.GameTime;
-					m_subsystemBlockEntities.GetBlockEntity(base.CellFaces[0].Point.X, base.CellFaces[0].Point.Y, base.CellFaces[0].Point.Z)?.Entity.FindComponent<ComponentDispenser>()?.Dispense();
+					m_lastDispenseTime = SubsystemElectricity.SubsystemTime.GameTime;
+					m_subsystemBlockEntities.GetBlockEntity(CellFaces[0].Point.X, CellFaces[0].Point.Y, CellFaces[0].Point.Z)?.Entity.FindComponent<ComponentDispenser>()?.Dispense();
 				}
 			}
 			else

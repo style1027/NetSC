@@ -17,25 +17,17 @@ namespace Game
 
 		public static int[] m_drawOrders = new int[1];
 
-		public Vector3 GlowingEyesOffset
-		{
-			get;
-			set;
-		}
+		public Vector3 GlowingEyesOffset { get; set; }
 
-		public Color GlowingEyesColor
-		{
-			get;
-			set;
-		}
+		public Color GlowingEyesColor { get; set; }
 
 		public int[] DrawOrders => m_drawOrders;
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemGlow = base.Project.FindSubsystem<SubsystemGlow>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_componentCreatureModel = base.Entity.FindComponent<ComponentCreatureModel>(throwOnError: true);
+			m_subsystemGlow = Project.FindSubsystem<SubsystemGlow>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_componentCreatureModel = Entity.FindComponent<ComponentCreatureModel>(throwOnError: true);
 			GlowingEyesOffset = valuesDictionary.GetValue<Vector3>("GlowingEyesOffset");
 			GlowingEyesColor = valuesDictionary.GetValue<Color>("GlowingEyesColor");
 		}
@@ -71,7 +63,7 @@ namespace Game
 			}
 			Matrix matrix = m_componentCreatureModel.AbsoluteBoneTransformsForCamera[modelBone.Index];
 			matrix *= camera.InvertedViewMatrix;
-			Vector3 vector = Vector3.Normalize(matrix.Up);
+			var vector = Vector3.Normalize(matrix.Up);
 			float num = Vector3.Dot(matrix.Translation - camera.ViewPosition, camera.ViewDirection);
 			if (num > 0f)
 			{
@@ -83,7 +75,7 @@ namespace Game
 				num3 *= MathUtils.Saturate((1f - num2 - 0.5f) / 0.5f);
 				if (num3 > 0.25f)
 				{
-					Vector3 vector2 = Vector3.Normalize(matrix.Right);
+					var vector2 = Vector3.Normalize(matrix.Right);
 					Vector3 vector3 = -Vector3.Normalize(matrix.Forward);
 					Color color = GlowingEyesColor * num3;
 					m_eyeGlowPoints[0].Position = translation + vector2 * GlowingEyesOffset.X + vector3 * GlowingEyesOffset.Y + vector * GlowingEyesOffset.Z;

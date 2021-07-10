@@ -12,16 +12,16 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemWeather = base.Project.FindSubsystem<SubsystemWeather>(throwOnError: true);
+			m_subsystemWeather = Project.FindSubsystem<SubsystemWeather>(throwOnError: true);
 			base.Load(valuesDictionary);
 		}
 
 		public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
 		{
-			int cellContents = base.SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
+			int cellContents = SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
 			if (BlocksManager.Blocks[cellContents].IsTransparent)
 			{
-				base.SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
+                SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 			}
 		}
 
@@ -32,7 +32,7 @@ namespace Game
 				PrecipitationShaftInfo precipitationShaftInfo = m_subsystemWeather.GetPrecipitationShaftInfo(x, z);
 				if (precipitationShaftInfo.Intensity > 0f && y >= precipitationShaftInfo.YLimit - 1)
 				{
-					base.SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: true, noParticleSystem: false);
+                    SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: true, noParticleSystem: false);
 				}
 			}
 		}

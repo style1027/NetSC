@@ -20,17 +20,17 @@ namespace Game
             succ = succd;
             canvasWidget.Children.Add(rectangleWidget);
 
-            CanvasWidget canvasWidget2 = new CanvasWidget() { Size=new Vector2(1000,50)};
-            CanvasWidget canvasWidget3 = new CanvasWidget() { Size = new Vector2(1000, 50) };
-            StackPanelWidget stackPanelWidget = new StackPanelWidget() { Direction=LayoutDirection.Horizontal,HorizontalAlignment=WidgetAlignment.Center};
+            var canvasWidget2 = new CanvasWidget() { Size=new Vector2(1000,50)};
+            var canvasWidget3 = new CanvasWidget() { Size = new Vector2(1000, 50) };
+            var stackPanelWidget = new StackPanelWidget() { Direction=LayoutDirection.Horizontal,HorizontalAlignment=WidgetAlignment.Center};
             stackPanelWidget.Children.Add(new LabelWidget() {Text="名称",Margin=new Vector2(15,2)});
             stackPanelWidget.Children.Add(EditText(new Vector2(400,40),"name"));
 
-            StackPanelWidget stackPanelWidget2 = new StackPanelWidget() { Direction = LayoutDirection.Horizontal,HorizontalAlignment=WidgetAlignment.Center };
+            var stackPanelWidget2 = new StackPanelWidget() { Direction = LayoutDirection.Horizontal,HorizontalAlignment=WidgetAlignment.Center };
             stackPanelWidget2.Children.Add(new LabelWidget() { Text = "I P ", Margin = new Vector2(15, 2) });
             stackPanelWidget2.Children.Add(EditText(new Vector2(400, 40),"ip"));
 
-            StackPanelWidget stackPanelWidget3 = new StackPanelWidget() { Direction = LayoutDirection.Horizontal,VerticalAlignment=WidgetAlignment.Far,HorizontalAlignment=WidgetAlignment.Center };
+            var stackPanelWidget3 = new StackPanelWidget() { Direction = LayoutDirection.Horizontal,VerticalAlignment=WidgetAlignment.Far,HorizontalAlignment=WidgetAlignment.Center };
             stackPanelWidget3.Children.Add(add);
             stackPanelWidget3.Children.Add(cancel);
             canvasWidget2.Children.Add(stackPanelWidget);
@@ -46,10 +46,10 @@ namespace Game
             ip1 = Children.Find<TextBoxWidget>("ip");
         }
         public Widget EditText(Vector2 size,string name) {
-            CanvasWidget canvasWidget = new CanvasWidget() { Size=size, HorizontalAlignment = WidgetAlignment.Center };
-            RectangleWidget rectangle = new RectangleWidget() { OutlineColor=Color.White};
+            var canvasWidget = new CanvasWidget() { Size=size, HorizontalAlignment = WidgetAlignment.Center };
+            var rectangle = new RectangleWidget() { OutlineColor=Color.White};
             canvasWidget.Children.Add(rectangle);
-            TextBoxWidget textBoxWidget = new TextBoxWidget() {Name=name,Size=size,HorizontalAlignment = WidgetAlignment.Center};
+            var textBoxWidget = new TextBoxWidget() {Name=name,Size=size,HorizontalAlignment = WidgetAlignment.Center};
             canvasWidget.Children.Add(textBoxWidget);
             return canvasWidget;
         }

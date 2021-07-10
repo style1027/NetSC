@@ -35,10 +35,10 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			m_componentFishModel = base.Entity.FindComponent<ComponentFishModel>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			m_componentFishModel = Entity.FindComponent<ComponentFishModel>(throwOnError: true);
 			m_stateMachine.AddState("Inactive", null, delegate
 			{
 				if (IsOutOfWater())
@@ -94,7 +94,7 @@ namespace Game
 			{
 				Vector2 vector = m_random.Vector2(1f, 1f);
 				float y = 0.2f * m_random.Float(-0.8f, 1f);
-				Vector3 v = Vector3.Normalize(new Vector3(vector.X, y, vector.Y));
+				var v = Vector3.Normalize(new Vector3(vector.X, y, vector.Y));
 				Vector3 vector2 = m_componentCreature.ComponentBody.Position + m_random.Float(8f, 16f) * v;
 				TerrainRaycastResult? terrainRaycastResult = m_subsystemTerrain.Raycast(m_componentCreature.ComponentBody.Position, vector2, useInteractionBoxes: false, skipAirBlocks: false, delegate(int value, float d)
 				{

@@ -97,7 +97,7 @@ namespace Game
 				CraftingRecipe craftingRecipe = FindSmeltingRecipe(heatLevel);
 				if (craftingRecipe != m_smeltingRecipe)
 				{
-					m_smeltingRecipe = ((craftingRecipe != null && craftingRecipe.ResultValue != 0) ? craftingRecipe : null);
+					m_smeltingRecipe = (craftingRecipe != null && craftingRecipe.ResultValue != 0) ? craftingRecipe : null;
 					m_smeltingProgress = 0f;
 				}
 			}
@@ -163,9 +163,9 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			base.Load(valuesDictionary, idToEntityMap);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemExplosions = base.Project.FindSubsystem<SubsystemExplosions>(throwOnError: true);
-			m_componentBlockEntity = base.Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemExplosions = Project.FindSubsystem<SubsystemExplosions>(throwOnError: true);
+			m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 			m_furnaceSize = SlotsCount - 3;
 			if (m_furnaceSize < 1 || m_furnaceSize > 3)
 			{
@@ -204,9 +204,8 @@ namespace Game
 				}
 				ComponentPlayer componentPlayer = FindInteractingPlayer();
 				float playerLevel = componentPlayer?.PlayerData.Level ?? 1f;
-				CraftingRecipe craftingRecipe = null;
-				craftingRecipe = CraftingRecipesManager.FindMatchingRecipe(m_subsystemTerrain, m_matchedIngredients, heatLevel, playerLevel);
-				if (craftingRecipe != null && craftingRecipe.ResultValue != 0)
+                CraftingRecipe craftingRecipe = CraftingRecipesManager.FindMatchingRecipe(m_subsystemTerrain, m_matchedIngredients, heatLevel, playerLevel);
+                if (craftingRecipe != null && craftingRecipe.ResultValue != 0)
 				{
 					if (craftingRecipe.RequiredHeatLevel <= 0f)
 					{

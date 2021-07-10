@@ -49,7 +49,7 @@ namespace Game
 					newDisplayName = XmlUtils.GetAttributeValue<string>(item, "DisplayName");
 
 				}
-				ClothingData clothingData = new ClothingData
+				var clothingData = new ClothingData
 				{
 					Index = ClothIndex,
 					DisplayIndex = ClothIndex,
@@ -74,7 +74,7 @@ namespace Game
 			}
 
 			Model playerModel = CharacterSkinsManager.GetPlayerModel(PlayerClass.Male);
-			Matrix[] array = new Matrix[playerModel.Bones.Count];
+			var array = new Matrix[playerModel.Bones.Count];
 			playerModel.CopyAbsoluteBoneTransformsTo(array);
 			int index = playerModel.FindBone("Hand1").Index;
 			int index2 = playerModel.FindBone("Hand2").Index;
@@ -93,7 +93,7 @@ namespace Game
 				}
 			}
 			Model outerClothingModel = CharacterSkinsManager.GetOuterClothingModel(PlayerClass.Male);
-			Matrix[] array2 = new Matrix[outerClothingModel.Bones.Count];
+			var array2 = new Matrix[outerClothingModel.Bones.Count];
 			outerClothingModel.CopyAbsoluteBoneTransformsTo(array2);
 			int index3 = outerClothingModel.FindBone("Leg1").Index;
 			int index4 = outerClothingModel.FindBone("Leg2").Index;
@@ -153,7 +153,7 @@ namespace Game
 		public override int SetDamage(int value, int damage)
 		{
 			int num = Terrain.ExtractData(value);
-			num = ((num & -3841) | ((damage & 0xF) << 8));
+			num = (num & -3841) | ((damage & 0xF) << 8);
 			return Terrain.ReplaceData(value, num);
 		}
 
@@ -181,7 +181,7 @@ namespace Game
 			{
 				return null;
 			}
-			List<string> list = ingredients.Where((string i) => !string.IsNullOrEmpty(i)).ToList();
+			var list = ingredients.Where((string i) => !string.IsNullOrEmpty(i)).ToList();
 			if (list.Count == 2)
 			{
 				int num = 0;

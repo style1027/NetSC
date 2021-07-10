@@ -13,11 +13,10 @@ namespace Game
 		{
 			get
 			{
-				return GetUser(SettingsManager.UserId) ?? GetUsers().FirstOrDefault();
+				return GetUsers().FirstOrDefault();
 			}
 			set
 			{
-				SettingsManager.UserId = ((value != null) ? value.UniqueId : string.Empty);
 			}
 		}
 

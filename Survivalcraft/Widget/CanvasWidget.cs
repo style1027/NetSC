@@ -7,11 +7,7 @@ namespace Game
 	{
 		public Dictionary<Widget, Vector2> m_positions = new Dictionary<Widget, Vector2>();
 
-		public Vector2 Size
-		{
-			get;
-			set;
-		} = new Vector2(-1f);
+		public Vector2 Size { get; set; } = new Vector2(-1f);
 
 
 		public static void SetPosition(Widget widget, Vector2 position)
@@ -77,7 +73,7 @@ namespace Game
 			{
 				desiredSize.Y = Size.Y;
 			}
-			base.DesiredSize = desiredSize;
+            DesiredSize = desiredSize;
 		}
 
 		public override void ArrangeOverride()
@@ -90,27 +86,17 @@ namespace Game
 					if (widgetPosition.HasValue)
 					{
 						Vector2 zero = Vector2.Zero;
-						if (!float.IsPositiveInfinity(child.ParentDesiredSize.X))
-						{
-							zero.X = child.ParentDesiredSize.X;
-						}
-						else
-						{
-							zero.X = MathUtils.Max(base.ActualSize.X - widgetPosition.Value.X, 0f);
-						}
-						if (!float.IsPositiveInfinity(child.ParentDesiredSize.Y))
-						{
-							zero.Y = child.ParentDesiredSize.Y;
-						}
-						else
-						{
-							zero.Y = MathUtils.Max(base.ActualSize.Y - widgetPosition.Value.Y, 0f);
-						}
-						child.Arrange(widgetPosition.Value, zero);
+						zero.X = !float.IsPositiveInfinity(child.ParentDesiredSize.X)
+                            ? child.ParentDesiredSize.X
+                            : MathUtils.Max(ActualSize.X - widgetPosition.Value.X, 0f);
+                        zero.Y = !float.IsPositiveInfinity(child.ParentDesiredSize.Y)
+                            ? child.ParentDesiredSize.Y
+                            : MathUtils.Max(ActualSize.Y - widgetPosition.Value.Y, 0f);
+                        child.Arrange(widgetPosition.Value, zero);
 					}
 					else
 					{
-						ContainerWidget.ArrangeChildWidgetInCell(Vector2.Zero, base.ActualSize, child);
+                        ArrangeChildWidgetInCell(Vector2.Zero, ActualSize, child);
 					}
 				}
 			}

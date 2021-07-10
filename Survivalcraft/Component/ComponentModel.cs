@@ -18,23 +18,11 @@ namespace Game
 
 		public float m_boundingSphereRadius;
 
-		public float? Opacity
-		{
-			get;
-			set;
-		}
+		public float? Opacity { get; set; }
 
-		public Vector3? DiffuseColor
-		{
-			get;
-			set;
-		}
+		public Vector3? DiffuseColor { get; set; }
 
-		public Vector4? EmissionColor
-		{
-			get;
-			set;
-		}
+		public Vector4? EmissionColor { get; set; }
 
 		public Model Model
 		{
@@ -48,47 +36,19 @@ namespace Game
 			}
 		}
 
-		public Texture2D TextureOverride
-		{
-			get;
-			set;
-		}
+		public Texture2D TextureOverride { get; set; }
 
-		public bool CastsShadow
-		{
-			get;
-			set;
-		}
+		public bool CastsShadow { get; set; }
 
-		public int PrepareOrder
-		{
-			get;
-			set;
-		}
+		public int PrepareOrder { get; set; }
 
-		public virtual ModelRenderingMode RenderingMode
-		{
-			get;
-			set;
-		}
+		public virtual ModelRenderingMode RenderingMode { get; set; }
 
-		public int[] MeshDrawOrders
-		{
-			get;
-			set;
-		}
+		public int[] MeshDrawOrders { get; set; }
 
-		public bool IsVisibleForCamera
-		{
-			get;
-			set;
-		}
+		public bool IsVisibleForCamera { get; set; }
 
-		public Matrix[] AbsoluteBoneTransformsForCamera
-		{
-			get;
-			set;
-		}
+		public Matrix[] AbsoluteBoneTransformsForCamera { get; set; }
 
 		public Matrix? GetBoneTransform(int boneIndex)
 		{
@@ -107,7 +67,7 @@ namespace Game
 
 		public virtual void CalculateIsVisible(Camera camera)
 		{
-			if (camera.GameWidget.IsEntityFirstPersonTarget(base.Entity))
+			if (camera.GameWidget.IsEntityFirstPersonTarget(Entity))
 			{
 				IsVisibleForCamera = false;
 				return;
@@ -117,7 +77,7 @@ namespace Game
 			vector.Y *= m_subsystemSky.VisibilityRangeYMultiplier;
 			if (vector.LengthSquared() < num)
 			{
-				BoundingSphere sphere = new BoundingSphere(m_componentFrame.Position, m_boundingSphereRadius);
+				var sphere = new BoundingSphere(m_componentFrame.Position, m_boundingSphereRadius);
 				IsVisibleForCamera = camera.ViewFrustum.Intersection(sphere);
 			}
 			else
@@ -136,13 +96,13 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_componentFrame = base.Entity.FindComponent<ComponentFrame>(throwOnError: true);
+			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_componentFrame = Entity.FindComponent<ComponentFrame>(throwOnError: true);
 			string value = valuesDictionary.GetValue<string>("ModelName");
 			Model = ContentManager.Get<Model>(value);
 			CastsShadow = valuesDictionary.GetValue<bool>("CastsShadow");
 			string value2 = valuesDictionary.GetValue<string>("TextureOverride");
-			TextureOverride = (string.IsNullOrEmpty(value2) ? null : ContentManager.Get<Texture2D>(value2));
+			TextureOverride = string.IsNullOrEmpty(value2) ? null : ContentManager.Get<Texture2D>(value2);
 			PrepareOrder = valuesDictionary.GetValue<int>("PrepareOrder");
 			m_boundingSphereRadius = valuesDictionary.GetValue<float>("BoundingSphereRadius");
 		}

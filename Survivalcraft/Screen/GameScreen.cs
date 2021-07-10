@@ -14,7 +14,7 @@ namespace Game
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/GameScreen");
 			LoadContents(this, node);
-			base.IsDrawRequired = true;
+            IsDrawRequired = true;
 			Window.Deactivated += delegate
 			{
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: false);
@@ -23,15 +23,7 @@ namespace Game
 
 		public override void Enter(object[] parameters)
 		{
-			if (parameters.Length > 0)
-            {
-				CommonLib.WorkType = (WorkType)parameters[0];
-            }
-			else
-            {
-				CommonLib.WorkType = CommonLib.GetCurrentWorkType();
-            }
-			if (GameManager.Project != null)
+            if (GameManager.Project != null)
 			{
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Unmute();
 
@@ -52,17 +44,16 @@ namespace Game
 		{
 			if (GameManager.Project != null)
 			{
-				if (CommonLib.WorkType == WorkType.Server)
-				{
-					Window.Frame += CommonLib.Net.Update;
-				}
-				else if (CommonLib.WorkType == WorkType.Client)
-				{
-					Window.Frame += CommonLib.Net.Update;
-				}
-				
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Mute();
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
+			}
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				Window.Frame += CommonLib.Net.Update;
+			}
+			else if (CommonLib.WorkType == WorkType.Client)
+			{
+				Window.Frame += CommonLib.Net.Update;
 			}
 			ShowHideCursors(show: true);
 			MusicManager.CurrentMix = MusicManager.Mix.Menu;
@@ -102,7 +93,7 @@ namespace Game
 				}
 				GameManager.UpdateProject();
 			}
-			ShowHideCursors(GameManager.Project == null || DialogsManager.HasDialogs(this) || DialogsManager.HasDialogs(base.RootWidget) || ScreensManager.CurrentScreen != this);
+			ShowHideCursors(GameManager.Project == null || DialogsManager.HasDialogs(this) || DialogsManager.HasDialogs(RootWidget) || ScreensManager.CurrentScreen != this);
 		}
 
 		public override void Draw(DrawContext dc)
@@ -115,9 +106,9 @@ namespace Game
 
 		public void ShowHideCursors(bool show)
 		{
-			base.Input.IsMouseCursorVisible = show;
-			base.Input.IsPadCursorVisible = show;
-			base.Input.IsVrCursorVisible = show;
+            Input.IsMouseCursorVisible = show;
+            Input.IsPadCursorVisible = show;
+            Input.IsVrCursorVisible = show;
 		}
 	}
 }

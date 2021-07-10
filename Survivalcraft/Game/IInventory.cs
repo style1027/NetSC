@@ -20,23 +20,11 @@ namespace Game
 			get;
 		}
 
-		int VisibleSlotsCount
-		{
-			get;
-			set;
-		}
+		int VisibleSlotsCount { get; set; }
 
-		int ActiveSlotIndex
-		{
-			get;
-			set;
-		}
+		int ActiveSlotIndex { get; set; }
 
-		byte Generation
-        {
-			get;
-			set;
-        }
+		byte Generation { get; set; }
 
 		bool NetChangeSlot(int index, LiteNetLib.Utils.NetDataReader r, bool force);
 		void WriteSlotState(LiteNetLib.Utils.NetDataWriter w, int index);

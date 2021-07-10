@@ -66,7 +66,7 @@ namespace Game
 			m_slider3.Granularity = 1f;
 			m_slider3.MinValue = 0f;
 			m_slider3.MaxValue = 3f;
-			m_panel2.IsVisible = (m_mode != PistonMode.Pushing);
+			m_panel2.IsVisible = m_mode != PistonMode.Pushing;
 			UpdateControls();
 		}
 
@@ -89,7 +89,7 @@ namespace Game
 				int value = PistonBlock.SetMaxExtension(PistonBlock.SetPullCount(PistonBlock.SetSpeed(m_data, m_speed), m_pullCount), m_maxExtension);
 				Dismiss(value);
 			}
-			if (base.Input.Cancel || m_cancelButton.IsClicked)
+			if (Input.Cancel || m_cancelButton.IsClicked)
 			{
 				Dismiss(null);
 			}

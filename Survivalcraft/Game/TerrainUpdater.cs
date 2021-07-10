@@ -299,7 +299,7 @@ namespace Game
 					for (int j = point.Y; j <= point2.Y; j++)
 					{
 						TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(i, j);
-						float num5 = Vector2.DistanceSquared(v2: new Vector2(((float)i + 0.5f) * 16f, ((float)j + 0.5f) * 16f), v1: value.Center);
+						float num5 = Vector2.DistanceSquared(v2: new Vector2((i + 0.5f) * 16f, (j + 0.5f) * 16f), v1: value.Center);
 						if (num5 <= num3)
 						{
 							if (chunkAtCoords == null || chunkAtCoords.State < TerrainChunkState.Valid)
@@ -328,7 +328,7 @@ namespace Game
 				{
 					return 1f;
 				}
-				return (float)num / (float)(num2 + num);
+				return num / (float)(num2 + num);
 			}
 			return 0f;
 		}
@@ -559,7 +559,7 @@ namespace Game
 				{
 					for (int l = point.Y; l <= point2.Y; l++)
 					{
-						Vector2 chunkCenter = new Vector2(((float)k + 0.5f) * 16f, ((float)l + 0.5f) * 16f);
+						var chunkCenter = new Vector2((k + 0.5f) * 16f, (l + 0.5f) * 16f);
 						TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(k, l);
 						if (chunkAtCoords == null)
 						{
@@ -742,9 +742,9 @@ namespace Game
 		public List<TerrainChunk> DetermineSynchronousUpdateChunks(Vector3 viewPosition, Vector3 viewDirection)
 		{
             //if (CommonLib.WorkType == WorkType.Client) return new List<TerrainChunk>();
-            Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
-			Vector3 v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
-			Vector3[] obj = new Vector3[6]
+            var vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
+			var v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
+			var obj = new Vector3[6]
 			{
 				viewPosition,
 				viewPosition + 6f * viewDirection,
@@ -753,7 +753,7 @@ namespace Game
 				viewPosition + 6f * viewDirection - 2f * v,
 				viewPosition + 6f * viewDirection + 2f * v
 			};
-			List<TerrainChunk> list = new List<TerrainChunk>();
+			var list = new List<TerrainChunk>();
 			Vector3[] array = obj;
 			for (int i = 0; i < array.Length; i++)
 			{
@@ -1130,8 +1130,7 @@ namespace Game
 				{
 					int num = 0;
 					int num2 = 255;
-					int num3 = 0;
-					int num4 = 255;
+                    int num4 = 255;
 					int num5 = TerrainChunk.CalculateCellIndex(i, 255, j);
 					while (num4 >= 0)
 					{
@@ -1186,8 +1185,8 @@ namespace Game
 							num5--;
 						}
 					}
-					num3 = num4 + 1;
-					while (num4 >= num2)
+                    int num3 = num4 + 1;
+                    while (num4 >= num2)
 					{
 						int cellValueFast4 = chunk.GetCellValueFast(num5);
 						cellValueFast4 = Terrain.ReplaceLight(cellValueFast4, 0);

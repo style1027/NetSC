@@ -10,35 +10,15 @@ namespace Game
 
 		public SubsystemTime m_subsystemTime;
 
-		public WorldSettings WorldSettings
-		{
-			get;
-			set;
-		}
+		public WorldSettings WorldSettings { get; set; }
 
-		public string DirectoryName
-		{
-			get;
-			set;
-		}
+		public string DirectoryName { get; set; }
 
-		public double TotalElapsedGameTime
-		{
-			get;
-			set;
-		}
+		public double TotalElapsedGameTime { get; set; }
 
-		public float TotalElapsedGameTimeDelta
-		{
-			get;
-			set;
-		}
+		public float TotalElapsedGameTimeDelta { get; set; }
 
-		public int WorldSeed
-		{
-			get;
-			set;
-		}
+		public int WorldSeed { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -67,7 +47,7 @@ namespace Game
 					};
 				}
 			}
-			SubsystemPlayers subsystemPlayers = base.Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
+			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
 			foreach (PlayerData playersDatum in subsystemPlayers.PlayersData)
 			{
 				if (!CharacterSkinsManager.IsBuiltIn(playersDatum.CharacterSkinName))
@@ -81,7 +61,7 @@ namespace Game
 					};
 				}
 			}
-			SubsystemFurnitureBlockBehavior subsystemFurnitureBlockBehavior = base.Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true);
+			SubsystemFurnitureBlockBehavior subsystemFurnitureBlockBehavior = Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true);
 			foreach (FurnitureSet furnitureSet in subsystemFurnitureBlockBehavior.FurnitureSets)
 			{
 				if (furnitureSet.ImportedFrom != null)
@@ -99,7 +79,7 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			WorldSettings = new WorldSettings();
 			WorldSettings.Load(valuesDictionary);
 			DirectoryName = valuesDictionary.GetValue<string>("WorldDirectoryName");
@@ -117,9 +97,9 @@ namespace Game
 		public void Update(float dt)
 		{
 			TotalElapsedGameTime += dt;
-			TotalElapsedGameTimeDelta = (m_lastTotalElapsedGameTime.HasValue ? ((float)(TotalElapsedGameTime - m_lastTotalElapsedGameTime.Value)) : 0f);
+			TotalElapsedGameTimeDelta = m_lastTotalElapsedGameTime.HasValue ? ((float)(TotalElapsedGameTime - m_lastTotalElapsedGameTime.Value)) : 0f;
 			m_lastTotalElapsedGameTime = TotalElapsedGameTime;
-			if (m_subsystemTime.GameTime >= 600.0 && m_subsystemTime.GameTime - (double)m_subsystemTime.GameTimeDelta < 600.0 && UserManager.ActiveUser != null)
+			if (m_subsystemTime.GameTime >= 600.0 && m_subsystemTime.GameTime - m_subsystemTime.GameTimeDelta < 600.0 && UserManager.ActiveUser != null)
 			{
 				foreach (ActiveExternalContentInfo item in GetActiveExternalContent())
 				{

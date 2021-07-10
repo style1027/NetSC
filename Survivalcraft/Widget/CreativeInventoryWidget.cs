@@ -58,12 +58,12 @@ namespace Game
 			m_pageDownButton = Children.Find<ButtonWidget>("PageDownButton");
 			m_pageLabel = Children.Find<LabelWidget>("PageLabel");
 			m_panelContainer = Children.Find<ContainerWidget>("PanelContainer");
-			CreativeInventoryPanel creativeInventoryPanel = new CreativeInventoryPanel(this)
+			var creativeInventoryPanel = new CreativeInventoryPanel(this)
 			{
 				IsVisible = false
 			};
 			m_panelContainer.Children.Add(creativeInventoryPanel);
-			FurnitureInventoryPanel furnitureInventoryPanel = new FurnitureInventoryPanel(this)
+			var furnitureInventoryPanel = new FurnitureInventoryPanel(this)
 			{
 				IsVisible = false
 			};
@@ -110,11 +110,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_categoryLeftButton.IsClicked || base.Input.Left)
+			if (m_categoryLeftButton.IsClicked || Input.Left)
 			{
 				int num = --m_componentCreativeInventory.CategoryIndex;
 			}
-			if (m_categoryRightButton.IsClicked || base.Input.Right)
+			if (m_categoryRightButton.IsClicked || Input.Right)
 			{
 				int num = ++m_componentCreativeInventory.CategoryIndex;
 			}
@@ -140,8 +140,8 @@ namespace Game
 			}
 			m_componentCreativeInventory.CategoryIndex = MathUtils.Clamp(m_componentCreativeInventory.CategoryIndex, 0, m_categories.Count - 1);
 			m_categoryButton.Text = m_categories[m_componentCreativeInventory.CategoryIndex].Name;
-			m_categoryLeftButton.IsEnabled = (m_componentCreativeInventory.CategoryIndex > 0);
-			m_categoryRightButton.IsEnabled = (m_componentCreativeInventory.CategoryIndex < m_categories.Count - 1);
+			m_categoryLeftButton.IsEnabled = m_componentCreativeInventory.CategoryIndex > 0;
+			m_categoryRightButton.IsEnabled = m_componentCreativeInventory.CategoryIndex < m_categories.Count - 1;
 			if (m_componentCreativeInventory.CategoryIndex != m_activeCategoryIndex)
 			{
 				foreach (Category category in m_categories)

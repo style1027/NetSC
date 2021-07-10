@@ -17,11 +17,7 @@ namespace Game
 
 		public ButtonWidget m_button2Widget;
 
-		public bool AutoHide
-		{
-			get;
-			set;
-		}
+		public bool AutoHide { get; set; }
 
 		public AlertDialog(string largeMessage, string smallMessage, string button1Text, string button2Text, Action dismiss = null, Action ok = null)
 		{
@@ -33,20 +29,20 @@ namespace Game
 			}
 			XElement node = ContentManager.Get<XElement>("Dialogs/MessageDialog");
 			LoadContents(this, node);
-			Vector2 size = new Vector2(-1f);
-			base.Size = new Vector2((size.X >= 0f) ? size.X : base.Size.X, (size.Y >= 0f) ? size.Y : base.Size.Y);
+			var size = new Vector2(-1f);
+            Size = new Vector2((size.X >= 0f) ? size.X : Size.X, (size.Y >= 0f) ? size.Y : Size.Y);
 			m_largeLabelWidget = Children.Find<LabelWidget>("MessageDialog.LargeLabel");
 			m_smallLabelWidget = Children.Find<LabelWidget>("MessageDialog.SmallLabel");
 			m_button1Widget = Children.Find<ButtonWidget>("MessageDialog.Button1");
 			m_button2Widget = Children.Find<ButtonWidget>("MessageDialog.Button2");
 			m_largeLabelWidget.IsVisible = !string.IsNullOrEmpty(largeMessage);
-			m_largeLabelWidget.Text = (largeMessage ?? string.Empty);
+			m_largeLabelWidget.Text = largeMessage ?? string.Empty;
 			m_smallLabelWidget.IsVisible = !string.IsNullOrEmpty(smallMessage);
-			m_smallLabelWidget.Text = (smallMessage ?? string.Empty);
+			m_smallLabelWidget.Text = smallMessage ?? string.Empty;
 			m_button1Widget.IsVisible = !string.IsNullOrEmpty(button1Text);
-			m_button1Widget.Text = (button1Text ?? string.Empty);
+			m_button1Widget.Text = button1Text ?? string.Empty;
 			m_button2Widget.IsVisible = !string.IsNullOrEmpty(button2Text);
-			m_button2Widget.Text = (button2Text ?? string.Empty);
+			m_button2Widget.Text = button2Text ?? string.Empty;
 			if (!m_button1Widget.IsVisible && !m_button2Widget.IsVisible)
 			{
 				throw new InvalidOperationException("MessageDialog must have at least one button.");
@@ -56,7 +52,7 @@ namespace Game
 
 		public override void Update()
 		{
-			if (base.Input.Cancel)
+			if (Input.Cancel)
 			{
 				if (m_button2Widget.IsVisible)
 				{

@@ -82,11 +82,11 @@ namespace Game
 			m_nameTextBox.Text = m_worldSettings.Name;
 			m_seedLabel.Text = m_worldSettings.Seed;
 			m_gameModeButton.Text =LanguageControl.Get("GameMode" , m_worldSettings.GameMode.ToString());
-			m_gameModeButton.IsEnabled = (m_worldSettings.GameMode != GameMode.Cruel);
+			m_gameModeButton.IsEnabled = m_worldSettings.GameMode != GameMode.Cruel;
 			m_errorLabel.IsVisible = !flag2;
 			m_descriptionLabel.IsVisible = flag2;
-			m_uploadButton.IsEnabled = (flag2 && !flag);
-			m_applyButton.IsEnabled = (flag2 && flag);
+			m_uploadButton.IsEnabled = flag2 && !flag;
+			m_applyButton.IsEnabled = flag2 && flag;
 			m_descriptionLabel.Text = StringsManager.GetString("GameMode." + m_worldSettings.GameMode.ToString() + ".Description");
 			if (m_worldOptionsButton.IsClicked)
 			{
@@ -126,7 +126,7 @@ namespace Game
 				WorldsManager.ChangeWorld(m_directoryName, m_worldSettings);
 				ScreensManager.SwitchScreen("Play");
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				if (flag)
 				{
@@ -154,16 +154,16 @@ namespace Game
 			foreach (KeyValuePair<string, object> item in d1)
 			{
 				object value = d2.GetValue<object>(item.Key, null);
-				ValuesDictionary valuesDictionary = value as ValuesDictionary;
+				var valuesDictionary = value as ValuesDictionary;
 				if (valuesDictionary != null)
 				{
-					ValuesDictionary valuesDictionary2 = item.Value as ValuesDictionary;
+					var valuesDictionary2 = item.Value as ValuesDictionary;
 					if (valuesDictionary2 == null || !CompareValueDictionaries(valuesDictionary, valuesDictionary2))
 					{
 						return false;
 					}
 				}
-				else if (!object.Equals(value, item.Value))
+				else if (!Equals(value, item.Value))
 				{
 					return false;
 				}

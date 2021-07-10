@@ -21,15 +21,31 @@ namespace Game.NetWork
         public const int DISCONNECT_TIMEOUT = 3000;
 
         public static NetNode Net = new NetNode();
+
         public static bool ReadyToPlay = false;
 
         public static Texture2D BlockTexture;
 
-        public static WorkType WorkType { get; internal set; }
+        public static bool IsOfflineMode;
 
-        public static void UpdateWorkType()
+        public static string UserId => IsOfflineMode ? SettingsManager.OfflineToken : SettingsManager.ScpboxAccessToken;
+
+        private static WorkType m_workType;
+
+        public static WorkType WorkType
         {
-            WorkType = GetCurrentWorkType();
+            get
+            {
+                return m_workType;
+            }
+            set
+            {
+                if (value != WorkType.Client)
+                {
+                    IsOfflineMode = true;
+                }
+                m_workType = value;
+            }
         }
 
         public static bool IsWorkTypeValid()
@@ -56,6 +72,11 @@ namespace Game.NetWork
             }
         }
 
+        public static bool IsServerPackage(PackageFlag flag)
+        {
+            return flag >= PackageFlag.DiscoveryReply;
+        }
+
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
         {
             switch (flag)
@@ -77,6 +98,7 @@ namespace Game.NetWork
 
         public static void StartServer()
         {
+            IsOfflineMode = true;
             Net.OnUnconnectedRecieve += ReplyServerInfo;
             Net.OnBroadcastRecieve += ReplyDiscoveryRequest;
 #if NOGUI
@@ -467,7 +489,7 @@ namespace Game.NetWork
                     }
                 case EditableItemType.TruthTable:
                     {
-                        TruthTableData truthTableData = new TruthTableData();
+                        var truthTableData = new TruthTableData();
                         truthTableData.Data = r.GetBytesWithLength();
                         result = truthTableData;
                         break;
@@ -674,7 +696,7 @@ namespace Game.NetWork
         {
             var r = package.Reader;
             byte flag = r.GetByte();
-            EditableItemType editableItemType = (EditableItemType)(flag & 127);
+            var editableItemType = (EditableItemType)(flag & 127);
             bool isEditAsItem = (flag & 128) != 0;
             int slotIndex = 0;
             CellFace cellFace = default;

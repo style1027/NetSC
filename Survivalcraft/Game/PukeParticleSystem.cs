@@ -20,30 +20,18 @@ namespace Game
 
 		public float m_toGenerate;
 
-		public Vector3 Position
-		{
-			get;
-			set;
-		}
+		public Vector3 Position { get; set; }
 
-		public Vector3 Direction
-		{
-			get;
-			set;
-		}
+		public Vector3 Direction { get; set; }
 
-		public bool IsStopped
-		{
-			get;
-			set;
-		}
+		public bool IsStopped { get; set; }
 
 		public PukeParticleSystem(SubsystemTerrain terrain)
 			: base(80)
 		{
 			m_subsystemTerrain = terrain;
-			base.Texture = ContentManager.Get<Texture2D>("Textures/PukeParticle");
-			base.TextureSlotsCount = 3;
+            Texture = ContentManager.Get<Texture2D>("Textures/PukeParticle");
+            TextureSlotsCount = 3;
 		}
 
 		public override bool Simulate(float dt)
@@ -69,13 +57,13 @@ namespace Game
 			{
 				IsStopped = true;
 			}
-			float num6 = MathUtils.Saturate(1.3f * SimplexNoise.Noise(3f * m_duration + (float)(GetHashCode() % 100)) - 0.3f);
+			float num6 = MathUtils.Saturate(1.3f * SimplexNoise.Noise(3f * m_duration + GetHashCode() % 100) - 0.3f);
 			float num7 = 30f * num6;
 			m_toGenerate += num7 * dt;
 			bool flag = false;
-			for (int i = 0; i < base.Particles.Length; i++)
+			for (int i = 0; i < Particles.Length; i++)
 			{
-				Particle particle = base.Particles[i];
+				Particle particle = Particles[i];
 				if (particle.IsActive)
 				{
 					flag = true;

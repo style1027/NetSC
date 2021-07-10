@@ -127,6 +127,8 @@ namespace Game
 
 		public DigEvent Event { get; set; }
 
+		private Point3? DugCell;
+
 		public void ResetEvent()
         {
 			Event = DigEvent.None;
@@ -134,15 +136,8 @@ namespace Game
 
 		public void Poke(bool forceRestart)
 		{
-			if (forceRestart)
-			{
-				PokingPhase = 0.0001f;
-			}
-			else
-			{
-				PokingPhase = MathUtils.Max(0.0001f, PokingPhase);
-			}
-		}
+			PokingPhase = forceRestart ? 0.0001f : MathUtils.Max(0.0001f, PokingPhase);
+        }
 
 		public void EndDig(TerrainRaycastResult raycastResult)
         {
@@ -190,7 +185,7 @@ namespace Game
                 }
             }
 			float num3 = CalculateDigTime(cellValue, num2);
-			m_digProgress = ((num3 > 0f) ? MathUtils.Saturate((float)(m_subsystemTime.GameTime - m_digStartTime) / num3) : 1f);
+			m_digProgress = (num3 > 0f) ? MathUtils.Saturate((float)(m_subsystemTime.GameTime - m_digStartTime) / num3) : 1f;
 			if (!CanUseTool(activeBlockValue))
 			{
 				m_digProgress = 0f;
@@ -202,9 +197,10 @@ namespace Game
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
 			if (flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f))
 			{
-				if (CommonLib.WorkType == WorkType.Client && m_digProgress >= (num3 - 0.1f) / num3)
+				if (CommonLib.WorkType == WorkType.Client && m_digProgress >= (num3 - 0.1f) / num3 && DugCell != DigCellFace.Value.Point)
                 {
 					Event = DigEvent.EndDig;
+					DugCell = DigCellFace.Value.Point;
 				}
 				if (m_digProgress >= 1f)
 				{
@@ -241,7 +237,7 @@ namespace Game
 				{
 					m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 1f);
 					BlockDebrisParticleSystem particleSystem = block.CreateDebrisParticleSystem(m_subsystemTerrain, raycastResult.HitPoint(0.1f), cellValue, 0.35f);
-					base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
+                    Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 				}
 			}
 			return result;
@@ -273,7 +269,7 @@ namespace Game
 					int num2 = placementData.CellFace.X + point.X;
 					int num3 = placementData.CellFace.Y + point.Y;
 					int num4 = placementData.CellFace.Z + point.Z;
-					if (num3 > 0 && num3 < 255 && ((IsBlockPlacingAllowed(ComponentCreature.ComponentBody)) || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Harmless))
+					if (num3 > 0 && num3 < 255 && (IsBlockPlacingAllowed(ComponentCreature.ComponentBody) || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Harmless))
 					{
 						bool flag = false;
 						if (block.IsCollidable)
@@ -433,8 +429,8 @@ namespace Game
 						w.PutVector3(hitPoint + 0.75f * hitDirection);
 						w.PutVector3(1f * hitDirection + ComponentCreature.ComponentBody.Velocity);
 					});
-					HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + ComponentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(fName, 2));
-					base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
+					var particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + ComponentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(fName, 2));
+                    Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 				}
 			}
 			if (ComponentCreature.PlayerStats != null)
@@ -483,10 +479,10 @@ namespace Game
 			float reach = (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) ? SettingsManager.CreativeReach : 5f;
 			Vector3 creaturePosition = ComponentCreature.ComponentCreatureModel.EyePosition;
 			Vector3 start = ray.Position;
-			Vector3 direction = Vector3.Normalize(ray.Direction);
+			var direction = Vector3.Normalize(ray.Direction);
 			Vector3 end = ray.Position + direction * 15f;
 			Point3 startCell = Terrain.ToCell(start);
-			BodyRaycastResult? bodyRaycastResult = m_subsystemBodies.Raycast(start, end, 0.35f, (ComponentBody body, float distance) => (Vector3.DistanceSquared(start + distance * direction, creaturePosition) <= reach * reach && body.Entity != base.Entity && !body.IsChildOfBody(ComponentCreature.ComponentBody) && !ComponentCreature.ComponentBody.IsChildOfBody(body) && Vector3.Dot(Vector3.Normalize(body.BoundingBox.Center() - start), direction) > 0.7f) ? true : false);
+			BodyRaycastResult? bodyRaycastResult = m_subsystemBodies.Raycast(start, end, 0.35f, (ComponentBody body, float distance) => Vector3.DistanceSquared(start + distance * direction, creaturePosition) <= reach * reach && body.Entity != Entity && !body.IsChildOfBody(ComponentCreature.ComponentBody) && !ComponentCreature.ComponentBody.IsChildOfBody(body) && Vector3.Dot(Vector3.Normalize(body.BoundingBox.Center() - start), direction) > 0.7f);
 			MovingBlocksRaycastResult? movingBlocksRaycastResult = m_subsystemMovingBlocks.Raycast(start, end, extendToFillCells: true);
 			TerrainRaycastResult? terrainRaycastResult = m_subsystemTerrain.Raycast(start, end, useInteractionBoxes: true, skipAirBlocks: true, delegate (int value, float distance)
 			{
@@ -536,20 +532,12 @@ namespace Game
 
 		public T? Raycast<T>(Ray3 ray, RaycastMode mode, bool raycastTerrain = true, bool raycastBodies = true, bool raycastMovingBlocks = true) where T : struct
 		{
-			object obj = Raycast(ray, mode, raycastTerrain, raycastBodies, raycastMovingBlocks);
-			if (!(obj is T))
-			{
-				return null;
-			}
-			return (T)obj;
-		}
+            return Raycast(ray, mode, raycastTerrain, raycastBodies, raycastMovingBlocks) is T t ? (T?)t : null;
+        }
 
-		public void RemoveActiveTool(int removeCount)
+        public void RemoveActiveTool(int removeCount)
 		{
-			if (Inventory != null)
-			{
-				Inventory.RemoveSlotItems(Inventory.ActiveSlotIndex, removeCount);
-			}
+			Inventory?.RemoveSlotItems(Inventory.ActiveSlotIndex, removeCount);
 		}
 
 		public void DamageActiveTool(int damageCount)
@@ -583,7 +571,7 @@ namespace Game
 			if (!r.EndOfData)
             {
 				string text2 = (0f - r.GetFloat()).ToString("0", CultureInfo.InvariantCulture);
-				HitValueParticleSystem particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, text2);
+				var particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, text2);
 				project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 			}
 		}
@@ -591,7 +579,7 @@ namespace Game
 		public static void RecieveAttackMissResult(Package p, Project project)
 		{
 			var r = p.Reader;
-			HitValueParticleSystem particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, LanguageControl.Get(fName, 2));
+			var particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, LanguageControl.Get(fName, 2));
 			project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 		}
 
@@ -626,28 +614,8 @@ namespace Game
 						cause = string.Format(LanguageControl.Get(fName, 4), attackerName, LanguageControl.Get(fName, str));
 					}
 					else
-					{
-						switch (s_random.Int(0, 5))
-						{
-							case 0:
-								cause = LanguageControl.Get(fName, 5);
-								break;
-							case 1:
-								cause = LanguageControl.Get(fName, 6);
-								break;
-							case 2:
-								cause = LanguageControl.Get(fName, 7);
-								break;
-							case 3:
-								cause = LanguageControl.Get(fName, 8);
-								break;
-							case 4:
-								cause = LanguageControl.Get(fName, 9);
-								break;
-							default:
-								cause = LanguageControl.Get(fName, 10);
-								break;
-						}
+                    {
+                        cause = LanguageControl.Get(fName, 5 + s_random.Int(0, 5));
 					}
 					float health = componentHealth.Health;
 					componentHealth.Injure(num, attacker, true, cause);
@@ -671,7 +639,7 @@ namespace Game
 						if (attacker is ComponentPlayer && num2 > 0f)
 						{
 							string text2 = (-num2).ToString("0", CultureInfo.InvariantCulture);
-							HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + attacker.ComponentBody.Velocity, Color.White, text2);
+							var particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + attacker.ComponentBody.Velocity, Color.White, text2);
 							target.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 						}
 					}
@@ -722,15 +690,8 @@ namespace Game
 				PokingPhase += num * m_subsystemTime.GameTimeDelta;
 				if (PokingPhase > 1f)
 				{
-					if (DigCellFace.HasValue)
-					{
-						PokingPhase = MathUtils.Remainder(PokingPhase, 1f);
-					}
-					else
-					{
-						PokingPhase = 0f;
-					}
-				}
+					PokingPhase = DigCellFace.HasValue ? MathUtils.Remainder(PokingPhase, 1f) : 0f;
+                }
 			}
 			if (DigCellFace.HasValue && Time.FrameIndex - m_lastDigFrameIndex > 1 && ComponentPlayer.PlayerData.IsMainPlayer)
 			{
@@ -741,25 +702,20 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemBodies = base.Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
-			m_subsystemMovingBlocks = base.Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true);
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
-			m_subsystemSoundMaterials = base.Project.FindSubsystem<SubsystemSoundMaterials>(throwOnError: true);
-			m_subsystemBlockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
-			ComponentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			ComponentPlayer = base.Entity.FindComponent<ComponentPlayer>();
-			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && ComponentPlayer != null)
-			{
-				Inventory = base.Entity.FindComponent<ComponentCreativeInventory>();
-			}
-			else
-			{
-				Inventory = base.Entity.FindComponent<ComponentInventory>();
-			}
-			AttackPower = valuesDictionary.GetValue<float>("AttackPower");
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
+			m_subsystemMovingBlocks = Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			m_subsystemSoundMaterials = Project.FindSubsystem<SubsystemSoundMaterials>(throwOnError: true);
+			m_subsystemBlockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
+			ComponentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			ComponentPlayer = Entity.FindComponent<ComponentPlayer>();
+			Inventory = m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && ComponentPlayer != null
+                ? Entity.FindComponent<ComponentCreativeInventory>()
+                : (IInventory)Entity.FindComponent<ComponentInventory>();
+            AttackPower = valuesDictionary.GetValue<float>("AttackPower");
 		}
 
 		public static bool IsBlockPlacingAllowed(ComponentBody componentBody)
@@ -771,27 +727,19 @@ namespace Game
 			}
 
             ComponentLocomotion componentLocomotion = componentBody.Entity.FindComponent<ComponentLocomotion>();
-			if (componentLocomotion != null && componentLocomotion.LadderValue.HasValue)
-			{
-				return true;
-			}
-			return false;
-		}
+            return componentLocomotion != null && componentLocomotion.LadderValue.HasValue;
+        }
 
-		public float CalculateDigTime(int digValue, int toolContents)
+        public float CalculateDigTime(int digValue, int toolContents)
 		{
 			Block block = BlocksManager.Blocks[toolContents];
 			Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(digValue)];
 			float digResilience = block2.DigResilience;
 			if (ComponentPlayer != null && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative)
 			{
-				if (digResilience < float.PositiveInfinity)
-				{
-					return 0f;
-				}
-				return float.PositiveInfinity;
-			}
-			if (ComponentPlayer != null && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
+                return digResilience < float.PositiveInfinity ? 0f : float.PositiveInfinity;
+            }
+            if (ComponentPlayer != null && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
 			{
 				float num = 0f;
 				if (block2.DigMethod == BlockDigMethod.Shovel && block.ShovelPower >= 2f)
@@ -833,8 +781,7 @@ namespace Game
 		{
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
-				Block block = BlocksManager.Blocks[Terrain.ExtractContents(toolValue)];
-				if (ComponentPlayer != null && ComponentPlayer.PlayerData.Level < block.PlayerLevelRequired)
+                if (ComponentPlayer != null && ComponentPlayer.PlayerData.Level < BlocksManager.Blocks[Terrain.ExtractContents(toolValue)].PlayerLevelRequired)
 				{
 					return false;
 				}

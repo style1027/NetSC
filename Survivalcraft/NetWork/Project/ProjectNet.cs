@@ -76,7 +76,7 @@ namespace Game.NetWork
 						{
 							throw ex.InnerException;
 						}
-						Subsystem subsystem = obj as Subsystem;
+						var subsystem = obj as Subsystem;
 						if (subsystem == null)
 						{
 							throw new InvalidOperationException($"Type \"{value2}\" cannot be used as a subsystem because it does not inherit from Subsystem class.");
@@ -259,8 +259,8 @@ namespace Game.NetWork
 		{
 			try
 			{
-				Entity entity = new Entity(this, valuesDictionary);
-				IdToEntityMap idToEntityMap = new IdToEntityMap(new Dictionary<int, Entity>());
+				var entity = new Entity(this, valuesDictionary);
+				var idToEntityMap = new IdToEntityMap(new Dictionary<int, Entity>());
 				entity.publicLoadEntity(valuesDictionary, idToEntityMap);
 				return entity;
 			}
@@ -598,7 +598,7 @@ namespace Game.NetWork
                         int sid = p.Reader.GetInt();
                         int sindex = p.Reader.GetUShort();
 						byte flag = p.Reader.GetByte();
-                        DragMode dragMode = (DragMode)(flag & 127);
+                        var dragMode = (DragMode)(flag & 127);
 						bool processingOnly = (flag & 128) != 0;
                         int tid = p.Reader.GetInt();
                         int tindex = p.Reader.GetUShort();
@@ -646,9 +646,21 @@ namespace Game.NetWork
 						PlayerAction(p.Guid, pl => pl.RecieveInteract(p));
 						break;
                     }
-				case PackageFlag.SleepRequest:
+				case PackageFlag.SleepRequest://服务器响应Sleep请求,由于是点击Sleep按钮发生，所以需要判断CanSleep
                     {
-						PlayerAction(p.Guid, pl => pl.ComponentSleep.Sleep(true));
+						PlayerAction(p.Guid, pl => {
+							if (!pl.ComponentSleep.CanSleep(out string reason))
+							{
+								byte? cid = pl.PlayerData.ClientId;
+								if (cid.HasValue)
+								{//直接发送睡眠包改为可接收原因的睡眠包
+									CommonLib.Net.SendPackage(PackageFlag.SleepAllowWakeUp, w => { w.Put(cid.Value); w.Put(false); w.Put(reason); });
+								}
+							}
+							else {
+								pl.ComponentSleep.Sleep(true);
+							}
+						});
 						break;
                     }
 				case PackageFlag.WakeUpRequest:
@@ -967,19 +979,44 @@ namespace Game.NetWork
 						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.StartSicknessNet());
 						break;
 					}
+				case PackageFlag.EndSickness:
+					{
+						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.EndSickness());
+						break;
+					}
 				case PackageFlag.StartFlu:
 					{
 						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.StartFluNet());
 						break;
 					}
 				case PackageFlag.Sleep:
-                    {
-						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSleep.NetSleep(false));
-						break;
+					{
+
+						PlayerAction(p.Reader.GetByte(), pl =>
+						{
+
+							if (p.Reader.GetBool() == false)
+							{
+								pl.ComponentGui.DisplaySmallMessage(p.Reader.GetString(), Color.White, blinking: false, playNotificationSound: false);
+							}
+							else pl.ComponentSleep.NetSleep(false);
+
+						});
+
+					break;
                     }
 				case PackageFlag.SleepAllowWakeUp:
                     {
-						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSleep.NetSleep(true));
+						PlayerAction(p.Reader.GetByte(), pl =>
+						{
+
+							if (p.Reader.GetBool() == false)
+							{
+								pl.ComponentGui.DisplaySmallMessage(p.Reader.GetString(), Color.White, blinking: false, playNotificationSound: false);
+							}
+							else pl.ComponentSleep.NetSleep(true);
+
+						});
 						break;
 					}
 				case PackageFlag.WakeUp:
@@ -1185,7 +1222,7 @@ namespace Game.NetWork
 
 		public void Load(Dictionary<string, Subsystem> dictionary, ProjectData projectData)
 		{
-			Dictionary<Subsystem, bool> loadedSubsystems = new Dictionary<Subsystem, bool>();
+			var loadedSubsystems = new Dictionary<Subsystem, bool>();
 			foreach (Subsystem value3 in dictionary.Values)
 			{
 				LoadSubsystem(value3, dictionary, loadedSubsystems, 0);
@@ -1213,10 +1250,10 @@ namespace Game.NetWork
 
 		public List<Entity> LoadEntities(EntityDataList entityDataList, IEnumerable<PlayerData> playersData)
 		{
-			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
-			List<EntityData> tmpList = new List<EntityData>();
-			Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
-			IdToEntityMap idToEntityMap = new IdToEntityMap(dictionary);
+			var list = new List<Entity>(entityDataList.EntitiesData.Count);
+			var tmpList = new List<EntityData>();
+			var dictionary = new Dictionary<int, Entity>();
+			var idToEntityMap = new IdToEntityMap(dictionary);
 			foreach (EntityData entitiesDatum in entityDataList.EntitiesData)
 			{
 				if (entitiesDatum.ValuesDictionary.Keys.Contains("Player"))
@@ -1238,7 +1275,7 @@ namespace Game.NetWork
 				}
 				try
 				{
-					Entity entity = new Entity(this, entitiesDatum.ValuesDictionary);
+					var entity = new Entity(this, entitiesDatum.ValuesDictionary);
 					list.Add(entity);
 					if (entitiesDatum.Id != 0)
 					{

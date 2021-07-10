@@ -14,9 +14,9 @@ namespace Game
 			int num = 47;
 			Model model = ContentManager.Get<Model>("Models/WoodenClub");
 			Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Handle").ParentBone);
-			BlockMesh blockMesh = new BlockMesh();
+			var blockMesh = new BlockMesh();
 			blockMesh.AppendModelMeshPart(model.FindMesh("Handle").MeshParts[0], boneAbsoluteTransform * Matrix.CreateTranslation(0f, -0.5f, 0f), makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
-			blockMesh.TransformTextureCoordinates(Matrix.CreateTranslation((float)(num % 16) / 16f, (float)(num / 16) / 16f, 0f));
+			blockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(num % 16 / 16f, num / 16 / 16f, 0f));
 			m_standaloneBlockMesh.AppendBlockMesh(blockMesh);
 			base.Initialize();
 		}

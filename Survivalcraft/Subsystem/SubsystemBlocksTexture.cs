@@ -6,11 +6,7 @@ namespace Game
 {
 	public class SubsystemBlocksTexture : Subsystem
 	{
-		public Texture2D BlocksTexture
-		{
-			get;
-			set;
-		}
+		public Texture2D BlocksTexture { get; set; }
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
@@ -26,7 +22,7 @@ namespace Game
 
 		public void LoadBlocksTexture()
 		{
-			SubsystemGameInfo subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			SubsystemGameInfo subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			BlocksTexture = BlocksTexturesManager.LoadTexture(subsystemGameInfo.WorldSettings.BlocksTextureName);
 		}
 

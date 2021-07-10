@@ -15,29 +15,13 @@ namespace Game
 
 		public Random m_random = new Random();
 
-		public SubsystemAudio SubsystemAudio
-		{
-			get;
-			set;
-		}
+		public SubsystemAudio SubsystemAudio { get; set; }
 
-		public float FireSoundVolume
-		{
-			get;
-			set;
-		}
+		public float FireSoundVolume { get; set; }
 
-		public float WaterSoundVolume
-		{
-			get;
-			set;
-		}
+		public float WaterSoundVolume { get; set; }
 
-		public float MagmaSoundVolume
-		{
-			get;
-			set;
-		}
+		public float MagmaSoundVolume { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -81,7 +65,7 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			SubsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			SubsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
 			m_fireSound = SubsystemAudio.CreateSound("Audio/Fire");
 			m_fireSound.IsLooped = true;
 			m_fireSound.Volume = 0f;

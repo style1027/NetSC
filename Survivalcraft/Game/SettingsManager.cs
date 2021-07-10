@@ -11,6 +11,8 @@ namespace Game
 {
 	public static class SettingsManager
 	{
+		public const int UserIdLength = 32;
+
 		public const int DefaultServerPort = 28887;
 
 		public const int DefaultBroadcastPort = 28888;
@@ -78,7 +80,7 @@ namespace Game
 				if (value != m_resolutionMode)
 				{
 					m_resolutionMode = value;
-                    SettingsManager.SettingChanged?.Invoke("ResolutionMode");
+                    SettingChanged?.Invoke("ResolutionMode");
                 }
 			}
 		}
@@ -168,7 +170,7 @@ namespace Game
 						Window.Position = m_resizableWindowPosition;
 						Window.Size = m_resizableWindowSize;
 					}
-					Engine.Window.WindowMode = value;
+                    Window.WindowMode = value;
 					m_windowMode = value;
 				}
 			}
@@ -293,7 +295,12 @@ namespace Game
 			get;
 			set;
 		}
-		public static string ScpboxAccessToken { get; set; }
+		public static string ScpboxAccessToken
+		{
+			get; 
+			set;
+		}
+
 		public static bool MotdUseBackupUrl
 		{
 			get;
@@ -318,11 +325,11 @@ namespace Game
 			set;
 		}
 
-		public static string UserId
-		{
+		public static string OfflineToken
+        {
 			get;
 			set;
-		}
+        }
 
 		public static string LastLaunchedVersion
 		{
@@ -481,14 +488,13 @@ namespace Game
 			MotdUpdatePeriodHours = 12.0;
 			MotdLastUpdateTime = DateTime.MinValue;
 			MotdLastDownloadedData = string.Empty;
-			UserId = string.Empty;
 			LastLaunchedVersion = string.Empty;
 			CommunityContentMode = CommunityContentMode.Normal;
 			MultithreadedTerrainUpdate = true;
 			NewYearCelebrationLastYear = 2015;
 			ScreenLayout1 = ScreenLayout.Single;
-			ScreenLayout2 = (((float)Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f) ? ScreenLayout.DoubleVertical : ScreenLayout.DoubleHorizontal);
-			ScreenLayout3 = (((float)Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f) ? ScreenLayout.TripleVertical : ScreenLayout.TripleHorizontal);
+			ScreenLayout2 = (Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f) ? ScreenLayout.DoubleVertical : ScreenLayout.DoubleHorizontal;
+			ScreenLayout3 = (Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f) ? ScreenLayout.TripleVertical : ScreenLayout.TripleHorizontal;
 			ScreenLayout4 = ScreenLayout.Quadruple;
 			GuiSize = GuiSize.Smallest;
 			HorizontalCreativeFlight = true;
@@ -499,8 +505,8 @@ namespace Game
 			ServerPort = DefaultServerPort;
 #endif
 			ConcurrentChunkLoadingCount = 16;
+			OfflineToken = Guid.NewGuid().ToString("N");
 			LoadSettings();
-			if (string.IsNullOrEmpty(UserId)) UserId = Guid.NewGuid().ToString().Substring(0,8);
 			VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");
 			_ = 0;
 			if (VersionsManager.CompareVersions(LastLaunchedVersion, "2.1") < 0)
@@ -571,7 +577,7 @@ namespace Game
 		{
 			try
 			{
-				XElement xElement = new XElement("Settings");
+				var xElement = new XElement("Settings");
 				foreach (PropertyInfo item in from pi in typeof(SettingsManager).GetRuntimeProperties()
 					where pi.GetMethod.IsStatic && pi.GetMethod.IsPublic && pi.SetMethod.IsPublic
 					select pi)

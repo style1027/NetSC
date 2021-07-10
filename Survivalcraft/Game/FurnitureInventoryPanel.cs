@@ -64,7 +64,7 @@ namespace Game
 			{
 				for (int j = 0; j < m_inventoryGrid.ColumnsCount; j++)
 				{
-					InventorySlotWidget widget = new InventorySlotWidget();
+					var widget = new InventorySlotWidget();
 					m_inventoryGrid.Children.Add(widget);
 					m_inventoryGrid.SetWidgetCell(widget, new Point2(j, i));
 				}
@@ -76,7 +76,7 @@ namespace Game
 				if (!m_ignoreSelectionChanged && ComponentFurnitureInventory.FurnitureSet != m_furnitureSetList.SelectedItem as FurnitureSet)
 				{
 					ComponentFurnitureInventory.PageIndex = 0;
-					ComponentFurnitureInventory.FurnitureSet = (m_furnitureSetList.SelectedItem as FurnitureSet);
+					ComponentFurnitureInventory.FurnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
 					if (ComponentFurnitureInventory.FurnitureSet == null)
 					{
 						m_furnitureSetList.SelectedIndex = 0;
@@ -98,14 +98,14 @@ namespace Game
 			{
 				AssignInventorySlots();
 			}
-			m_creativeInventoryWidget.PageUpButton.IsEnabled = (ComponentFurnitureInventory.PageIndex > 0);
-			m_creativeInventoryWidget.PageDownButton.IsEnabled = (ComponentFurnitureInventory.PageIndex < m_pagesCount - 1);
-			m_creativeInventoryWidget.PageLabel.Text = ((m_pagesCount > 0) ? $"{ComponentFurnitureInventory.PageIndex + 1}/{m_pagesCount}" : string.Empty);
-			m_moreButton.IsEnabled = (ComponentFurnitureInventory.FurnitureSet != null);
-			if (base.Input.Scroll.HasValue)
+			m_creativeInventoryWidget.PageUpButton.IsEnabled = ComponentFurnitureInventory.PageIndex > 0;
+			m_creativeInventoryWidget.PageDownButton.IsEnabled = ComponentFurnitureInventory.PageIndex < m_pagesCount - 1;
+			m_creativeInventoryWidget.PageLabel.Text = (m_pagesCount > 0) ? $"{ComponentFurnitureInventory.PageIndex + 1}/{m_pagesCount}" : string.Empty;
+			m_moreButton.IsEnabled = ComponentFurnitureInventory.FurnitureSet != null;
+			if (Input.Scroll.HasValue)
 			{
-				Widget widget = HitTestGlobal(base.Input.Scroll.Value.XY);
-				if (widget != null && widget.IsChildWidgetOf(m_inventoryGrid)) ComponentFurnitureInventory.PageIndex -= (int)base.Input.Scroll.Value.Z;
+				Widget widget = HitTestGlobal(Input.Scroll.Value.XY);
+				if (widget != null && widget.IsChildWidgetOf(m_inventoryGrid)) ComponentFurnitureInventory.PageIndex -= (int)Input.Scroll.Value.Z;
 			}
 			if (m_creativeInventoryWidget.PageUpButton.IsClicked)
 			{
@@ -115,67 +115,71 @@ namespace Game
 			{
 				int num = ++ComponentFurnitureInventory.PageIndex;
 			}
-			ComponentFurnitureInventory.PageIndex = ((m_pagesCount > 0) ? MathUtils.Clamp(ComponentFurnitureInventory.PageIndex, 0, m_pagesCount - 1) : 0);
+			ComponentFurnitureInventory.PageIndex = (m_pagesCount > 0) ? MathUtils.Clamp(ComponentFurnitureInventory.PageIndex, 0, m_pagesCount - 1) : 0;
 			if (m_addButton.IsClicked)
 			{
-				List<Tuple<string, Action>> list = new List<Tuple<string, Action>>();
-				list.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 6), delegate
-				{
-					if (SubsystemFurnitureBlockBehavior.FurnitureSets.Count < 32)
-					{
-						NewFurnitureSet();
-					}
-					else
-					{
-						DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new MessageDialog(LanguageControl.Get(fName, 24), LanguageControl.Get(fName, 25), LanguageControl.Get("Usual", "ok"), null, null));
-					}
-				}));
-				list.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 7), delegate
-				{
-					ImportFurnitureSet(SubsystemTerrain);
-				}));
-				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new ListSelectionDialog(LanguageControl.Get(fName, 8), list, 64f, (object t) => ((Tuple<string, Action>)t).Item1, delegate (object t)
+                var list = new List<Tuple<string, Action>>
+                {
+                    new Tuple<string, Action>(LanguageControl.Get(fName, 6), delegate
+                    {
+                        if (SubsystemFurnitureBlockBehavior.FurnitureSets.Count < 32)
+                        {
+                            NewFurnitureSet();
+                        }
+                        else
+                        {
+                            DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new MessageDialog(LanguageControl.Get(fName, 24), LanguageControl.Get(fName, 25), LanguageControl.Get("Usual", "ok"), null, null));
+                        }
+                    }),
+                    new Tuple<string, Action>(LanguageControl.Get(fName, 7), delegate
+                    {
+                        ImportFurnitureSet(SubsystemTerrain);
+                    })
+                };
+                DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new ListSelectionDialog(LanguageControl.Get(fName, 8), list, 64f, (object t) => ((Tuple<string, Action>)t).Item1, delegate (object t)
 				{
 					((Tuple<string, Action>)t).Item2();
 				}));
 			}
 			if (m_moreButton.IsClicked && ComponentFurnitureInventory.FurnitureSet != null)
 			{
-				List<Tuple<string, Action>> list2 = new List<Tuple<string, Action>>();
-				list2.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 9), delegate
-				{
-					RenameFurnitureSet();
-				}));
-				list2.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 28), delegate
-				{
-					if (SubsystemFurnitureBlockBehavior.GetFurnitureSetDesigns(ComponentFurnitureInventory.FurnitureSet).Count() > 0)
-					{
-						DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new MessageDialog(LanguageControl.Get("Usual", "warning"), LanguageControl.Get(fName, 26), LanguageControl.Get(fName, 27), LanguageControl.Get(fName, 28), delegate (MessageDialogButton b)
-						{
-							if (b == MessageDialogButton.Button1)
-							{
-								DeleteFurnitureSet();
-							}
-						}));
-					}
-					else
-					{
-						DeleteFurnitureSet();
-					}
-				}));
-				list2.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 11), delegate
-				{
-					MoveFurnitureSet(-1);
-				}));
-				list2.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 12), delegate
-				{
-					MoveFurnitureSet(1);
-				}));
-				list2.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 13), delegate
-				{
-					ExportFurnitureSet();
-				}));
-				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new ListSelectionDialog(LanguageControl.Get(fName, 14), list2, 64f, (object t) => ((Tuple<string, Action>)t).Item1, delegate (object t)
+                var list2 = new List<Tuple<string, Action>>
+                {
+                    new Tuple<string, Action>(LanguageControl.Get(fName, 9), delegate
+                    {
+                        RenameFurnitureSet();
+                    }),
+                    new Tuple<string, Action>(LanguageControl.Get(fName, 28), delegate
+                    {
+                        if (SubsystemFurnitureBlockBehavior.GetFurnitureSetDesigns(ComponentFurnitureInventory.FurnitureSet).Count() > 0)
+                        {
+                            DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new MessageDialog(LanguageControl.Get("Usual", "warning"), LanguageControl.Get(fName, 26), LanguageControl.Get(fName, 27), LanguageControl.Get(fName, 28), delegate (MessageDialogButton b)
+                            {
+                                if (b == MessageDialogButton.Button1)
+                                {
+                                    DeleteFurnitureSet();
+                                }
+                            }));
+                        }
+                        else
+                        {
+                            DeleteFurnitureSet();
+                        }
+                    }),
+                    new Tuple<string, Action>(LanguageControl.Get(fName, 11), delegate
+                    {
+                        MoveFurnitureSet(-1);
+                    }),
+                    new Tuple<string, Action>(LanguageControl.Get(fName, 12), delegate
+                    {
+                        MoveFurnitureSet(1);
+                    }),
+                    new Tuple<string, Action>(LanguageControl.Get(fName, 13), delegate
+                    {
+                        ExportFurnitureSet();
+                    })
+                };
+                DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new ListSelectionDialog(LanguageControl.Get(fName, 14), list2, 64f, (object t) => ((Tuple<string, Action>)t).Item1, delegate (object t)
 				{
 					((Tuple<string, Action>)t).Item2();
 				}));
@@ -217,7 +221,7 @@ namespace Game
 
 		public void AssignInventorySlots()
 		{
-			List<int> list = new List<int>();
+			var list = new List<int>();
 			for (int i = 0; i < ComponentFurnitureInventory.SlotsCount; i++)
 			{
 				int slotValue = ComponentFurnitureInventory.GetSlotValue(i);
@@ -232,7 +236,7 @@ namespace Game
 					}
 				}
 			}
-			List<InventorySlotWidget> list2 = new List<InventorySlotWidget>((from w in m_inventoryGrid.Children
+			var list2 = new List<InventorySlotWidget>((from w in m_inventoryGrid.Children
 																			 select w as InventorySlotWidget into w
 																			 where w != null
 																			 select w).Cast<InventorySlotWidget>());
@@ -296,7 +300,7 @@ namespace Game
 							if (fip != null)
 							{
 								if (fip.ComponentFurnitureInventory.FurnitureSet?.Name == name)
-									fip.ComponentFurnitureInventory.FurnitureSet = ((num > 0) ? fb.FurnitureSets[num - 1] : null);
+									fip.ComponentFurnitureInventory.FurnitureSet = (num > 0) ? fb.FurnitureSets[num - 1] : null;
 								fip.Invalidate();
 							}
 						}
@@ -426,7 +430,7 @@ namespace Game
 
 		public void DeleteFurnitureSet()
 		{
-			FurnitureSet furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
+			var furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
 			if (furnitureSet != null)
 			{
 				var pack = CommonLib.Net.MakePackage(PackageFlag.DeleteFurnitureSetRequest, w =>
@@ -443,11 +447,11 @@ namespace Game
 
 		public void RenameFurnitureSet()
 		{
-			FurnitureSet furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
+			var furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
 			if (furnitureSet != null)
 			{
 				ComponentPlayer componentPlayer = ComponentFurnitureInventory.Entity.FindComponent<ComponentPlayer>(throwOnError: true);
-				base.Input.EnterText(componentPlayer.GuiWidget, LanguageControl.Get(fName, 17), furnitureSet.Name, 20, delegate (string s)
+                Input.EnterText(componentPlayer.GuiWidget, LanguageControl.Get(fName, 17), furnitureSet.Name, 20, delegate (string s)
 				{
 					if (s != null)
 					{
@@ -468,7 +472,7 @@ namespace Game
 
 		public void MoveFurnitureSet(int move)
 		{
-			FurnitureSet furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
+			var furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
 			if (furnitureSet != null)
 			{
 				var pack = CommonLib.Net.MakePackage(PackageFlag.MoveFurnitureSetRequest, w =>
@@ -489,7 +493,7 @@ namespace Game
 			int num = 0;
 			int num2 = 0;
 			List<List<FurnitureDesign>> list = FurnitureDesign.ListChains(FurniturePacksManager.LoadFurniturePack(subsystemTerrain, text));
-			List<FurnitureDesign> list2 = new List<FurnitureDesign>();
+			var list2 = new List<FurnitureDesign>();
 			SubsystemFurnitureBlockBehavior.GarbageCollectDesigns();
 			foreach (List<FurnitureDesign> item in list)
 			{

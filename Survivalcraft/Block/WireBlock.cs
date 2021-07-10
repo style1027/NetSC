@@ -100,18 +100,11 @@ namespace Game
 
 		public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value)
 		{
-			BoundingBox[] array = new BoundingBox[6];
+			var array = new BoundingBox[6];
 			for (int i = 0; i < 6; i++)
 			{
-				if (WireExistsOnFace(value, i))
-				{
-					array[i] = m_collisionBoxesByFace[i];
-				}
-				else
-				{
-					array[i] = default;
-				}
-			}
+				array[i] = WireExistsOnFace(value, i) ? m_collisionBoxesByFace[i] : default;
+            }
 			return array;
 		}
 
@@ -177,7 +170,7 @@ namespace Game
 					});
 				}
 			}
-			showDebris = (dropValues.Count > 0);
+			showDebris = dropValues.Count > 0;
 		}
 
 		public override IEnumerable<int> GetCreativeValues()
@@ -227,7 +220,7 @@ namespace Game
 		{
 			int num = Terrain.ExtractData(value);
 			num &= -64;
-			num |= (bitmask & 0x3F);
+			num |= bitmask & 0x3F;
 			return Terrain.ReplaceData(Terrain.ReplaceContents(value, 133), num);
 		}
 

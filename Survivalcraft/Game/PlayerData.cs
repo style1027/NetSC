@@ -26,7 +26,7 @@ namespace Game
 
 		public bool IsDead;
 
-		public string PlayerGUID = SettingsManager.UserId;
+		public string PlayerGUID = CommonLib.UserId;
 
 		public byte? ClientId => CommonLib.Net.GetClientByGUID(PlayerGUID)?.ID;
 
@@ -54,7 +54,7 @@ namespace Game
 
 		public float m_progress;
 
-		public bool IsMainPlayer => PlayerGUID == SettingsManager.UserId;
+		public bool IsMainPlayer => PlayerGUID == CommonLib.UserId;
 
 		public int PlayerIndex
 		{
@@ -456,20 +456,13 @@ namespace Game
 
 		public void RandomizeCharacterSkin()
 		{
-			Random random = new Random();
+			var random = new Random();
 			CharacterSkinsManager.UpdateCharacterSkinsList();
 			string[] array = CharacterSkinsManager.CharacterSkinsNames.Where((string n) => CharacterSkinsManager.IsBuiltIn(n) && CharacterSkinsManager.GetPlayerClass(n) == m_playerClass).ToArray();
 			string[] second = SubsystemPlayers.PlayersData.Select((PlayerData pd) => pd.CharacterSkinName).ToArray();
 			string[] array2 = array.Except(second).ToArray();
-			if (array2.Length != 0)
-			{
-				CharacterSkinName = array2[random.Int(0, array2.Length - 1)];
-			}
-			else
-			{
-				CharacterSkinName = array[random.Int(0, array.Length - 1)];
-			}
-		}
+			CharacterSkinName = array2.Length != 0 ? array2[random.Int(0, array2.Length - 1)] : array[random.Int(0, array.Length - 1)];
+        }
 
 		public void ResetName()
 		{
@@ -499,7 +492,7 @@ namespace Game
 			LastSpawnTime = valuesDictionary.GetValue("LastSpawnTime", 0.0);
 			SpawnsCount = valuesDictionary.GetValue("SpawnsCount", 0);
 			Name = valuesDictionary.GetValue("Name", "Walter");
-			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", SettingsManager.UserId);
+			PlayerGUID = valuesDictionary.GetValue("PlayerGUID", CommonLib.UserId);
 			PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
@@ -625,10 +618,10 @@ namespace Game
 				}
 			}
 			Vector2 vector = ComponentIntro.FindOceanDirection(m_subsystemTerrain.TerrainContentsGenerator, new Vector2(x, z));
-			Vector3 vector2 = new Vector3(x, (float)num2 + 1.5f, z);
+			var vector2 = new Vector3(x, num2 + 1.5f, z);
 			for (int k = -1; k <= 1; k++)
 			{
-				Vector3 end = vector2 + new Vector3(30f * vector.X, 5f * (float)k, 30f * vector.Y);
+				Vector3 end = vector2 + new Vector3(30f * vector.X, 5f * k, 30f * vector.Y);
 				TerrainRaycastResult? terrainRaycastResult = m_subsystemTerrain.Raycast(vector2, end, useInteractionBoxes: false, skipAirBlocks: true, (int value, float distance) => Terrain.ExtractContents(value) != 0);
 				if (terrainRaycastResult.HasValue)
 				{
@@ -671,7 +664,7 @@ namespace Game
 			}
 			foreach (PlayerData playersDatum in SubsystemPlayers.PlayersData)
 			{
-				if (playersDatum != this && Vector3.DistanceSquared(playersDatum.SpawnPosition, new Vector3(x, y, z)) < (float)MathUtils.Sqr(2))
+				if (playersDatum != this && Vector3.DistanceSquared(playersDatum.SpawnPosition, new Vector3(x, y, z)) < MathUtils.Sqr(2))
 				{
 					num -= 1f;
 				}
@@ -706,8 +699,7 @@ namespace Game
 
 		public void SpawnPlayer(Vector3 position, SpawnMode spawnMode)
 		{
-			ComponentMount componentMount = null;
-			if (spawnMode != SpawnMode.Respawn && CheckIsPointInWater(Terrain.ToCell(position)))
+            if (spawnMode != SpawnMode.Respawn && CheckIsPointInWater(Terrain.ToCell(position)))
 			{
 				Entity entity = DatabaseManager.CreateEntity(m_project, "Boat", throwIfNotFound: true);
 				entity.FindComponent<ComponentBody>(throwOnError: true).Position = position;
@@ -782,7 +774,7 @@ namespace Game
 					value4 = MakeClothingValue(26, 6) + ";" + MakeClothingValue(29, 0);
 				}
 			}
-			ValuesDictionary overrides = new ValuesDictionary
+			var overrides = new ValuesDictionary
 			{
 				{
 					"Player",

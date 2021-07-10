@@ -12,14 +12,13 @@ namespace Game
 		{
 			if (SettingsManager.SoundsVolume > 0f)
 			{
-				float num = volume * SettingsManager.SoundsVolume;
-				if (num > MinAudibleVolume)
+                if (volume * SettingsManager.SoundsVolume > MinAudibleVolume)
 				{
 					try
 					{
-						new Sound(ContentManager.Get<SoundBuffer>(name), num, ToEnginePitch(pitch), pan, isLooped: false, disposeOnStop: true).Play();
+						new Sound(ContentManager.Get<SoundBuffer>(name), volume * SettingsManager.SoundsVolume, ToEnginePitch(pitch), pan, isLooped: false, disposeOnStop: true).Play();
 					}
-					catch (Exception)
+					catch
 					{
 					}
 				}

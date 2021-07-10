@@ -1,4 +1,4 @@
-﻿using Engine;
+using Engine;
 using SimpleJson;
 using System;
 using System.Collections.Generic;
@@ -37,7 +37,7 @@ namespace Game
 
 		public const string m_appSecret = "9aux67wg5z";
 
-		public const string m_redirectUri = "https://m.schub.top/com/";
+		public const string m_redirectUri = "https://m.schub.top";
 
 		public LoginProcessData m_loginProcessData;
 
@@ -122,22 +122,25 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				Dictionary<string, string> dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.ScpboxAccessToken);
-				dictionary.Add("Content-Type", "application/json");
-				JsonObject jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				jsonObject.Add("recursive", false);
-				jsonObject.Add("include_media_info", false);
-				jsonObject.Add("include_deleted", false);
-				jsonObject.Add("include_has_explicit_shared_members", false);
-				MemoryStream data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
-				WebManager.Post(m_redirectUri + "/com/files/list_folder", null, dictionary, data, progress, delegate (byte[] result)
+                var dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Content-Type", "application/json" }
+                };
+                var jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) },
+                    { "recursive", false },
+                    { "include_media_info", false },
+                    { "include_deleted", false },
+                    { "include_has_explicit_shared_members", false }
+                };
+                var data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
+                WebManager.Post(m_redirectUri + "/com/files/list_folder", null, dictionary, data, progress, delegate (byte[] result)
 				{
 					try
 					{
-						JsonObject jsonObject2 = (JsonObject)WebManager.JsonFromBytes(result);
-						success(JsonObjectToEntry(jsonObject2));
+                        success(JsonObjectToEntry((JsonObject)WebManager.JsonFromBytes(result)));
 					}
 					catch (Exception obj2)
 					{
@@ -159,12 +162,16 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				JsonObject jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				Dictionary<string, string> dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.ScpboxAccessToken);
-				dictionary.Add("Dropbox-API-Arg", jsonObject.ToString());
-				WebManager.Get(m_redirectUri + "/com/files/download", null, dictionary, progress, delegate (byte[] result)
+                var jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) }
+                };
+                var dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Dropbox-API-Arg", jsonObject.ToString() }
+                };
+                WebManager.Get(m_redirectUri + "/com/files/download", null, dictionary, progress, delegate (byte[] result)
 				{
 					success(new MemoryStream(result));
 				}, delegate (Exception error)
@@ -183,16 +190,20 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				JsonObject jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				jsonObject.Add("mode", "add");
-				jsonObject.Add("autorename", true);
-				jsonObject.Add("mute", false);
-				Dictionary<string, string> dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.ScpboxAccessToken);
-				dictionary.Add("Content-Type", "application/octet-stream");
-				dictionary.Add("Dropbox-API-Arg", jsonObject.ToString());
-				WebManager.Post(m_redirectUri + "/com/files/upload", null, dictionary, stream, progress, delegate
+                var jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) },
+                    { "mode", "add" },
+                    { "autorename", true },
+                    { "mute", false }
+                };
+                var dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Content-Type", "application/octet-stream" },
+                    { "Dropbox-API-Arg", jsonObject.ToString() }
+                };
+                WebManager.Post(m_redirectUri + "/com/files/upload", null, dictionary, stream, progress, delegate
 				{
 					success(null);
 				}, delegate (Exception error)
@@ -211,18 +222,22 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				Dictionary<string, string> dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.ScpboxAccessToken);
-				dictionary.Add("Content-Type", "application/json");
-				JsonObject jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				jsonObject.Add("short_url", false);
-				MemoryStream data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
+                var dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Content-Type", "application/json" }
+                };
+                var jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) },
+                    { "short_url", false }
+                };
+                var data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
 				WebManager.Post(m_redirectUri + "/com/sharing/create_shared_link", null, dictionary, data, progress, delegate (byte[] result)
 				{
 					try
 					{
-						JsonObject jsonObject2 = (JsonObject)WebManager.JsonFromBytes(result);
+						var jsonObject2 = (JsonObject)WebManager.JsonFromBytes(result);
 						success(JsonObjectToLinkAddress(jsonObject2));
 					}
 					catch (Exception obj2)
@@ -244,15 +259,15 @@ namespace Game
 		{
 			try
 			{
-				LoginDialog login = new LoginDialog();
+				var login = new LoginDialog();
 				login.succ = delegate (byte[] a) {
-					StreamReader streamReader = new StreamReader(new MemoryStream(a));
-					JsonObject json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
+					var streamReader = new StreamReader(new MemoryStream(a));
+					var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
 					int code = int.Parse(json["code"].ToString());
 					string msg = json["msg"].ToString();
 					if (code == 200)
 					{
-						JsonObject token = (JsonObject)json["data"];
+						var token = (JsonObject)json["data"];
 						SettingsManager.ScpboxAccessToken = token["accessToken"].ToString();
 						DialogsManager.HideAllDialogs();
 					}
@@ -276,7 +291,7 @@ namespace Game
 			{
 				LoginProcessData loginProcessData = m_loginProcessData;
 				m_loginProcessData = null;
-				TextBoxDialog dialog = new TextBoxDialog("输入用户登录Token:", "", 256, delegate (string s)
+				var dialog = new TextBoxDialog("输入用户登录Token:", "", 256, delegate (string s)
 				{
 					if (s != null)
 					{
@@ -284,22 +299,10 @@ namespace Game
 						{
 							WebManager.Post(m_redirectUri + "/com/oauth2/token", new Dictionary<string, string>
 							{
-								{
-									"code",
-									s.Trim()
-								},
-								{
-									"client_id",
-									"1unnzwkb8igx70k"
-								},
-								{
-									"client_secret",
-									"3i5u3j3141php7u"
-								},
-								{
-									"grant_type",
-									"authorization_code"
-								}
+								{ "code", s.Trim() },
+								{ "client_id", "1unnzwkb8igx70k" },
+								{ "client_secret", "3i5u3j3141php7u" },
+								{ "grant_type", "authorization_code" }
 							}, null, new MemoryStream(), loginProcessData.Progress, delegate (byte[] result)
 							{
 								SettingsManager.ScpboxAccessToken = ((IDictionary<string, object>)WebManager.JsonFromBytes(result))["access_token"].ToString();
@@ -309,9 +312,9 @@ namespace Game
 								loginProcessData.Fail(this, error);
 							});
 						}
-						catch (Exception error2)
+						catch (Exception err)
 						{
-							loginProcessData.Fail(this, error2);
+							loginProcessData.Fail(this, err);
 						}
 					}
 					else
@@ -371,20 +374,20 @@ namespace Game
 
 		internal static ExternalContentEntry JsonObjectToEntry(JsonObject jsonObject)
 		{
-			ExternalContentEntry externalContentEntry = new ExternalContentEntry();
+			var externalContentEntry = new ExternalContentEntry();
 			if (jsonObject.ContainsKey("entries"))
 			{
 				foreach (JsonObject item in (JsonArray)jsonObject["entries"])
 				{
-                    ExternalContentEntry externalContentEntry2 = new ExternalContentEntry
+                    var externalContentEntry2 = new ExternalContentEntry
                     {
                         Path = item["path_display"].ToString()
                     };
-                    externalContentEntry2.Type = ((item[".tag"].ToString() == "folder") ? ExternalContentType.Directory : ExternalContentManager.ExtensionToType(Storage.GetExtension(externalContentEntry2.Path)));
+                    externalContentEntry2.Type = (item[".tag"].ToString() == "folder") ? ExternalContentType.Directory : ExternalContentManager.ExtensionToType(Storage.GetExtension(externalContentEntry2.Path));
 					if (externalContentEntry2.Type != ExternalContentType.Directory)
 					{
-						externalContentEntry2.Time = (item.ContainsKey("server_modified") ? DateTime.Parse(item["server_modified"].ToString(), CultureInfo.InvariantCulture) : new DateTime(2000, 1, 1));
-						externalContentEntry2.Size = (item.ContainsKey("size") ? ((long)item["size"]) : 0);
+						externalContentEntry2.Time = item.ContainsKey("server_modified") ? DateTime.Parse(item["server_modified"].ToString(), CultureInfo.InvariantCulture) : new DateTime(2000, 1, 1);
+						externalContentEntry2.Size = item.ContainsKey("size") ? ((long)item["size"]) : 0;
 					}
 					externalContentEntry.ChildEntries.Add(externalContentEntry2);
 				}

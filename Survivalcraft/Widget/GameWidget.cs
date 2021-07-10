@@ -106,7 +106,7 @@ namespace Game
 
 		public T FindCamera<T>(bool throwOnError = true) where T : Camera
 		{
-			T val = (T)m_cameras.FirstOrDefault((Camera c) => c is T);
+			var val = (T)m_cameras.FirstOrDefault((Camera c) => c is T);
 			if (val != null || !throwOnError)
 			{
 				return val;
@@ -146,26 +146,15 @@ namespace Game
 		{
 			if (bitmapButtonWidget.IsClicked) {
 				messageWidget.IsVisible = !messageWidget.IsVisible;
-				if (messageWidget.IsVisible)
-				{
-					messageWidget.Size = new Vector2(300, 150);
-					messageWidget.canvasWidget.Size = messageWidget.Size;
-				}
-			}
-			if (messageWidget.NeedShow && subsystemTime.PeriodicGameTimeEvent(6.0,0)) {
-				messageWidget.NeedShow = false;
-				messageWidget.IsVisible = false;
-				messageWidget.Size = new Vector2(300,30);
-				messageWidget.canvasWidget.Size = messageWidget.Size;
 			}
 			WidgetInputDevice widgetInputDevice = DetermineInputDevices();
-			if (base.WidgetsHierarchyInput == null || base.WidgetsHierarchyInput.Devices != widgetInputDevice)
+			if (WidgetsHierarchyInput == null || WidgetsHierarchyInput.Devices != widgetInputDevice)
 			{
-				base.WidgetsHierarchyInput = new WidgetInput(widgetInputDevice);
+                WidgetsHierarchyInput = new WidgetInput(widgetInputDevice);
 			}
 			if (GuiWidget.ParentWidget == null)
 			{
-				Widget.UpdateWidgetsHierarchy(GuiWidget);
+                UpdateWidgetsHierarchy(GuiWidget);
 			}
 		}
 

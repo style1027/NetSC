@@ -22,7 +22,7 @@ namespace Game
 			public ProgressHttpContent(Stream sourceStream, CancellableProgress progress)
 			{
 				m_sourceStream = sourceStream;
-				m_progress = (progress ?? new CancellableProgress());
+				m_progress = progress ?? new CancellableProgress();
 			}
 
 			protected override bool TryComputeLength(out long length)
@@ -81,12 +81,12 @@ namespace Game
 			{
 				try
 				{
-					progress = (progress ?? new CancellableProgress());
+					progress = progress ?? new CancellableProgress();
 					if (!IsInternetConnectionAvailable())
 					{
 						throw new InvalidOperationException("Internet connection is unavailable.");
 					}
-					using (HttpClient client = new HttpClient())
+					using (var client = new HttpClient())
 					{
 						Uri requestUri = (parameters != null && parameters.Count > 0) ? new Uri(string.Format("{0}?{1}", new object[2]
 						{
@@ -106,7 +106,7 @@ namespace Game
 						responseMessage = await client.GetAsync(requestUri, HttpCompletionOption.ResponseHeadersRead, progress.CancellationToken);
 						await VerifyResponse(responseMessage);
 						long? contentLength = responseMessage.Content.Headers.ContentLength;
-						progress.Total = (contentLength ?? 0);
+						progress.Total = contentLength ?? 0;
 						using (Stream responseStream = await responseMessage.Content.ReadAsStreamAsync())
 						{
 							targetStream = new MemoryStream();
@@ -164,7 +164,7 @@ namespace Game
 
 		public static string UrlParametersToString(Dictionary<string, string> values)
 		{
-			StringBuilder stringBuilder = new StringBuilder();
+			var stringBuilder = new StringBuilder();
 			string value = string.Empty;
 			foreach (KeyValuePair<string, string> value2 in values)
 			{
@@ -192,7 +192,7 @@ namespace Game
 
 		public static Dictionary<string, string> UrlParametersFromString(string s)
 		{
-			Dictionary<string, string> dictionary = new Dictionary<string, string>();
+			var dictionary = new Dictionary<string, string>();
 			string[] array = s.Split(new char[1]
 			{
 				'&'
@@ -235,9 +235,9 @@ namespace Game
 					{
 						throw new InvalidOperationException("Internet connection is unavailable.");
 					}
-					using (HttpClient client = new HttpClient())
+					using (var client = new HttpClient())
 					{
-						Dictionary<string, string> dictionary = new Dictionary<string, string>();
+						var dictionary = new Dictionary<string, string>();
 						if (headers != null)
 						{
 							foreach (KeyValuePair<string, string> header in headers)
@@ -253,7 +253,7 @@ namespace Game
 							address,
 							UrlParametersToString(parameters)
 						})) : new Uri(address);
-						ProgressHttpContent content = new ProgressHttpContent(data, progress);
+						var content = new ProgressHttpContent(data, progress);
 						foreach (KeyValuePair<string, string> item in dictionary)
 						{
 							content.Headers.Add(item.Key, item.Value);

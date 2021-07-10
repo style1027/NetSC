@@ -2,41 +2,19 @@ namespace Game
 {
 	public class ClickableWidget : Widget
 	{
-		public string SoundName
-		{
-			get;
-			set;
-		}
+		public string SoundName { get; set; }
 
-		public bool IsPressed
-		{
-			get;
-			set;
-		}
+		public bool IsPressed { get; set; }
 
-		public bool IsClicked
-		{
-			get;
-			set;
-		}
+		public bool IsClicked { get; set; }
 
-		public bool IsTapped
-		{
-			get;
-			set;
-		}
+		public bool IsTapped { get; set; }
 
-		public bool IsChecked
-		{
-			get;
-			set;
-		}
+		public bool IsChecked { get; set; }
 
-		public bool IsAutoCheckingEnabled
-		{
-			get;
-			set;
-		}
+		public bool IsAutoCheckingEnabled { get; set; }
+
+		public System.Action OnClick;
 
 		public override void UpdateCeases()
 		{
@@ -48,7 +26,7 @@ namespace Game
 
 		public override void Update()
 		{
-			WidgetInput input = base.Input;
+			WidgetInput input = Input;
 			IsPressed = false;
 			IsTapped = false;
 			IsClicked = false;
@@ -63,6 +41,7 @@ namespace Game
 			if (input.Click.HasValue && HitTestGlobal(input.Click.Value.Start) == this && HitTestGlobal(input.Click.Value.End) == this)
 			{
 				IsClicked = true;
+				OnClick?.Invoke();
 				if (IsAutoCheckingEnabled)
 				{
 					IsChecked = !IsChecked;

@@ -18,23 +18,11 @@ namespace Game
 
 		public float m_turnSpeed;
 
-		public float MoveOrder
-		{
-			get;
-			set;
-		}
+		public float MoveOrder { get; set; }
 
-		public float TurnOrder
-		{
-			get;
-			set;
-		}
+		public float TurnOrder { get; set; }
 
-		public float Health
-		{
-			get;
-			set;
-		}
+		public float Health { get; set; }
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -92,11 +80,11 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
-			m_componentMount = base.Entity.FindComponent<ComponentMount>(throwOnError: true);
-			m_componentBody = base.Entity.FindComponent<ComponentBody>(throwOnError: true);
-			m_componentDamage = base.Entity.FindComponent<ComponentDamage>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			m_componentMount = Entity.FindComponent<ComponentMount>(throwOnError: true);
+			m_componentBody = Entity.FindComponent<ComponentBody>(throwOnError: true);
+			m_componentDamage = Entity.FindComponent<ComponentDamage>(throwOnError: true);
 		}
 	}
 }

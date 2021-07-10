@@ -57,8 +57,8 @@ namespace Game
 					m_craftingRecipeWidget.IsVisible = false;
 				}
 			}
-			m_prevRecipeButton.IsEnabled = (m_recipeIndex > 0);
-			m_nextRecipeButton.IsEnabled = (m_recipeIndex < m_craftingRecipes.Count - 1);
+			m_prevRecipeButton.IsEnabled = m_recipeIndex > 0;
+			m_nextRecipeButton.IsEnabled = m_recipeIndex < m_craftingRecipes.Count - 1;
 			if (m_prevRecipeButton.IsClicked)
 			{
 				m_recipeIndex = MathUtils.Max(m_recipeIndex - 1, 0);
@@ -67,7 +67,7 @@ namespace Game
 			{
 				m_recipeIndex = MathUtils.Min(m_recipeIndex + 1, m_craftingRecipes.Count - 1);
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
 			}

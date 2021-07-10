@@ -13,6 +13,7 @@ namespace Game
 		public LabelWidget m_labelWidget;
 
 		public ClickableWidget m_clickableWidget;
+
 		public float FontScale {
 			get { return m_labelWidget.FontScale; }
 			set { m_labelWidget.FontScale = value; }
@@ -79,11 +80,7 @@ namespace Game
 			}
 		}
 
-		public override Color Color
-		{
-			get;
-			set;
-		}
+		public override Color Color { get; set; }
 
 		public Color BevelColor
 		{
@@ -133,11 +130,7 @@ namespace Game
 			}
 		}
 
-		public float BevelSize
-		{
-			get;
-			set;
-		}
+		public float BevelSize { get; set; }
 
 		public BevelledButtonWidget()
 		{
@@ -155,18 +148,11 @@ namespace Game
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
-			bool isEnabledGlobal = base.IsEnabledGlobal;
-			m_labelWidget.Color = (isEnabledGlobal ? Color : new Color(112, 112, 112));
-			m_imageWidget.FillColor = (isEnabledGlobal ? Color : new Color(112, 112, 112));
-			if (m_clickableWidget.IsPressed || IsChecked)
-			{
-				m_rectangleWidget.BevelSize = -0.5f * BevelSize;
-			}
-			else
-			{
-				m_rectangleWidget.BevelSize = BevelSize;
-			}
-			base.MeasureOverride(parentAvailableSize);
+			bool isEnabledGlobal = IsEnabledGlobal;
+			m_labelWidget.Color = isEnabledGlobal ? Color : new Color(112, 112, 112);
+			m_imageWidget.FillColor = isEnabledGlobal ? Color : new Color(112, 112, 112);
+			m_rectangleWidget.BevelSize = m_clickableWidget.IsPressed || IsChecked ? -0.5f * BevelSize : BevelSize;
+            base.MeasureOverride(parentAvailableSize);
 		}
 	}
 }

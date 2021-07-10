@@ -27,12 +27,14 @@ namespace Game
 
 		public static void Initialize()
 		{
-			m_providers = new List<IExternalContentProvider>();
-			m_providers.Add(new SPMBoxExternalContentProvider());
-			m_providers.Add(new DiskExternalContentProvider());
-			m_providers.Add(new DropboxExternalContentProvider());
-			m_providers.Add(new TransferShExternalContentProvider());
-		}
+            m_providers = new List<IExternalContentProvider>
+            {
+                new SPMBoxExternalContentProvider(),
+                new DiskExternalContentProvider(),
+                new DropboxExternalContentProvider(),
+                new TransferShExternalContentProvider()
+            };
+        }
 
 		public static ExternalContentType ExtensionToType(string extension)
 		{
@@ -213,7 +215,7 @@ namespace Game
 			{
 				Action loginAction = delegate
 				{
-					CancellableBusyDialog busyDialog = new CancellableBusyDialog(LanguageControl.Get(fName, 5), autoHideOnCancel: true);
+					var busyDialog = new CancellableBusyDialog(LanguageControl.Get(fName, 5), autoHideOnCancel: true);
 					DialogsManager.ShowDialog(null, busyDialog);
 					provider.Login(busyDialog.Progress, delegate
 					{
@@ -259,7 +261,7 @@ namespace Game
 					{
 						ShowLoginUiIfNeeded(provider, showWarningDialog: true, delegate
 						{
-							CancellableBusyDialog busyDialog = new CancellableBusyDialog(LanguageControl.Get(fName, 10), autoHideOnCancel: false);
+							var busyDialog = new CancellableBusyDialog(LanguageControl.Get(fName, 10), autoHideOnCancel: false);
 							DialogsManager.ShowDialog(null, busyDialog);
 							Task.Run(delegate
 							{

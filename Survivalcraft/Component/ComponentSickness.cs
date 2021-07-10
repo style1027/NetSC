@@ -54,6 +54,9 @@ namespace Game
 			m_sicknessDuration = 900f;
 		}
 
+		public void EndSickness() {
+			m_sicknessDuration = 0f;
+		}
 		public void Puke()
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
@@ -67,7 +70,7 @@ namespace Game
 			m_pukeParticleSystem = new PukeParticleSystem(m_subsystemTerrain);
 			m_subsystemParticles.AddParticleSystem(m_pukeParticleSystem);
 			m_componentPlayer.ComponentCreatureSounds.PlayPukeSound();
-			base.Project.FindSubsystem<SubsystemNoise>(throwOnError: true).MakeNoise(m_componentPlayer.ComponentBody.Position, 0.25f, 10f);
+            Project.FindSubsystem<SubsystemNoise>(throwOnError: true).MakeNoise(m_componentPlayer.ComponentBody.Position, 0.25f, 10f);
 			m_greenoutDuration = 0.8f;
 			m_componentPlayer.PlayerStats.TimesPuked++;
 		}
@@ -112,6 +115,9 @@ namespace Game
 			if (m_sicknessDuration > 0f)
 			{
 				m_sicknessDuration = MathUtils.Max(m_sicknessDuration - dt, 0f);
+				if (m_sicknessDuration == 0f && CommonLib.WorkType == WorkType.Server) {
+					ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.EndSickness);
+				}
 				if (m_componentPlayer.ComponentHealth.Health > 0f && !m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(3.0, -0.0099999997764825821) && (!m_lastNauseaTime.HasValue || m_subsystemTime.GameTime - m_lastNauseaTime > 15.0))
 				{
 					NauseaEffect();
@@ -144,11 +150,11 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
-			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
+			m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
 			m_sicknessDuration = valuesDictionary.GetValue<float>("SicknessDuration");
 		}
 

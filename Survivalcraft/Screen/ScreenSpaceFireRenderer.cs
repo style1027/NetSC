@@ -35,65 +35,25 @@ namespace Game
 
 		public Texture2D m_texture;
 
-		public float ParticlesPerSecond
-		{
-			get;
-			set;
-		}
+		public float ParticlesPerSecond { get; set; }
 
-		public float ParticleSpeed
-		{
-			get;
-			set;
-		}
+		public float ParticleSpeed { get; set; }
 
-		public float MinTimeToLive
-		{
-			get;
-			set;
-		}
+		public float MinTimeToLive { get; set; }
 
-		public float MaxTimeToLive
-		{
-			get;
-			set;
-		}
+		public float MaxTimeToLive { get; set; }
 
-		public float ParticleSize
-		{
-			get;
-			set;
-		}
+		public float ParticleSize { get; set; }
 
-		public float ParticleAnimationPeriod
-		{
-			get;
-			set;
-		}
+		public float ParticleAnimationPeriod { get; set; }
 
-		public float ParticleAnimationOffset
-		{
-			get;
-			set;
-		}
+		public float ParticleAnimationOffset { get; set; }
 
-		public Vector2 Origin
-		{
-			get;
-			set;
-		}
+		public Vector2 Origin { get; set; }
 
-		public float Width
-		{
-			get;
-			set;
-		}
+		public float Width { get; set; }
 
-		public float CutoffPosition
-		{
-			get;
-			set;
-		}
+		public float CutoffPosition { get; set; }
 
 		public ScreenSpaceFireRenderer(int particlesCount)
 		{
@@ -128,8 +88,8 @@ namespace Game
 					particle.Speed = (0f - m_random.Float(0.75f, 1.25f)) * ParticleSpeed;
 					particle.AnimationTime = m_random.Float(0f, ParticleAnimationOffset);
 					particle.TimeToLive = MathUtils.Lerp(MinTimeToLive, MaxTimeToLive, m_random.Float(0f, 1f));
-					particle.FlipX = (m_random.Int(0, 1) == 0);
-					particle.FlipY = (m_random.Int(0, 1) == 0);
+					particle.FlipX = m_random.Int(0, 1) == 0;
+					particle.FlipY = m_random.Int(0, 1) == 0;
 					m_toGenerate -= 1f;
 				}
 			}
@@ -155,7 +115,7 @@ namespace Game
 			Vector2 corner = particle.Position - particle.Size / 2f;
 			Vector2 corner2 = particle.Position + particle.Size / 2f;
 			int textureSlot = particle.TextureSlot;
-			Vector2 v = new Vector2(textureSlot % 3, textureSlot / 3);
+			var v = new Vector2(textureSlot % 3, textureSlot / 3);
 			float num = 0f;
 			float num2 = 1f;
 			float num3 = 0f;

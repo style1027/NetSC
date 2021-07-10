@@ -15,12 +15,12 @@ namespace Game
 
 		public void Press()
 		{
-			if (!m_wasPressed && !ElectricElement.IsSignalHigh(m_voltage))
+			if (!m_wasPressed && !IsSignalHigh(m_voltage))
 			{
 				m_wasPressed = true;
-				CellFace cellFace = base.CellFaces[0];
-				base.SubsystemElectricity.SubsystemAudio.PlaySound("Audio/Click", 1f, 0f, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f, autoDelay: true);
-				base.SubsystemElectricity.QueueElectricElementForSimulation(this, base.SubsystemElectricity.CircuitStep + 1);
+				CellFace cellFace = CellFaces[0];
+                SubsystemElectricity.SubsystemAudio.PlaySound("Audio/Click", 1f, 0f, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f, autoDelay: true);
+                SubsystemElectricity.QueueElectricElementForSimulation(this, SubsystemElectricity.CircuitStep + 1);
 			}
 		}
 
@@ -36,7 +36,7 @@ namespace Game
 			{
 				m_wasPressed = false;
 				m_voltage = 1f;
-				base.SubsystemElectricity.QueueElectricElementForSimulation(this, base.SubsystemElectricity.CircuitStep + 10);
+                SubsystemElectricity.QueueElectricElementForSimulation(this, SubsystemElectricity.CircuitStep + 10);
 			}
 			else
 			{

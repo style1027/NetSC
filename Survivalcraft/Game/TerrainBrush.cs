@@ -172,7 +172,7 @@ namespace Game
 
 		public void Replace(int oldValue, int newValue)
 		{
-			Dictionary<int, Cell> dictionary = new Dictionary<int, Cell>();
+			var dictionary = new Dictionary<int, Cell>();
 			foreach (KeyValuePair<int, Cell> item in m_cellsDictionary)
 			{
 				Cell value = item.Value;
@@ -196,9 +196,9 @@ namespace Game
 				if (flag)
 				{
 					flag = false;
-					min.X = (max.X = value.X);
-					min.Y = (max.Y = value.Y);
-					min.Z = (max.Z = value.Z);
+					min.X = max.X = value.X;
+					min.Y = max.Y = value.Y;
+					min.Z = max.Z = value.Z;
 				}
 				else
 				{

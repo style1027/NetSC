@@ -94,7 +94,7 @@ namespace Game
 			m_startingPositionButton.Text =LanguageControl.Get("StartingPositionMode", m_worldSettings.StartingPositionMode.ToString());
 			m_playButton.IsVisible = flag;
 			m_errorLabel.IsVisible = !flag;
-			m_blankSeedLabel.IsVisible = (m_worldSettings.Seed.Length == 0 && !m_seedTextBox.HasFocus);
+			m_blankSeedLabel.IsVisible = m_worldSettings.Seed.Length == 0 && !m_seedTextBox.HasFocus;
 			m_descriptionLabel.Text = StringsManager.GetString("GameMode." + m_worldSettings.GameMode.ToString() + ".Description");
 			if (m_worldOptionsButton.IsClicked)
 			{
@@ -112,7 +112,6 @@ namespace Game
 					CommonLib.StartServer();
 					if (CommonLib.GetCurrentWorkType() == WorkType.Server)
 					{
-						CommonLib.UpdateWorkType();
 						ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
 					}
 					else
@@ -125,7 +124,7 @@ namespace Game
 					ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
 				}
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen("Play");
 			}

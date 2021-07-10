@@ -60,28 +60,30 @@ namespace Game
 
 		public static void List(string cursor, string userFilter, string typeFilter, string moderationFilter, string sortOrder, CancellableProgress progress, Action<List<CommunityContentEntry>, string> success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			if (!WebManager.IsInternetConnectionAvailable())
 			{
 				failure(new InvalidOperationException("Internet connection is unavailable."));
 				return;
 			}
-			Dictionary<string, string> dictionary = new Dictionary<string, string>();
-			dictionary.Add("Action", "list");
-			dictionary.Add("Cursor", cursor ?? string.Empty);
-			dictionary.Add("UserId", userFilter ?? string.Empty);
-			dictionary.Add("Type", typeFilter ?? string.Empty);
-			dictionary.Add("Moderation", moderationFilter ?? string.Empty);
-			dictionary.Add("SortOrder", sortOrder ?? string.Empty);
-			dictionary.Add("Platform", VersionsManager.Platform.ToString());
-			dictionary.Add("Version", VersionsManager.Version);
-			WebManager.Post(m_scResDirAddress, null, null, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] result)
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Action", "list" },
+                { "Cursor", cursor ?? string.Empty },
+                { "UserId", userFilter ?? string.Empty },
+                { "Type", typeFilter ?? string.Empty },
+                { "Moderation", moderationFilter ?? string.Empty },
+                { "SortOrder", sortOrder ?? string.Empty },
+                { "Platform", VersionsManager.Platform.ToString() },
+                { "Version", VersionsManager.Version }
+            };
+            WebManager.Post(m_scResDirAddress, null, null, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] result)
 			{
 				try
 				{
 					XElement xElement = XmlUtils.LoadXmlFromString(Encoding.UTF8.GetString(result, 0, result.Length), throwOnError: true);
 					string attributeValue = XmlUtils.GetAttributeValue<string>(xElement, "NextCursor");
-					List<CommunityContentEntry> list = new List<CommunityContentEntry>();
+					var list = new List<CommunityContentEntry>();
 					foreach (XElement item in xElement.Elements())
 					{
 						try
@@ -115,7 +117,7 @@ namespace Game
 
 		public static void Download(string address, string name, ExternalContentType type, string userId, CancellableProgress progress, Action success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			if (!WebManager.IsInternetConnectionAvailable())
 			{
 				failure(new InvalidOperationException("Internet connection is unavailable."));
@@ -160,7 +162,7 @@ namespace Game
 
 		public static void Publish(string address, string name, ExternalContentType type, string userId, CancellableProgress progress, Action success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			if (MarketplaceManager.IsTrialMode)
 			{
 				failure(new InvalidOperationException("Cannot publish links in trial mode."));
@@ -227,19 +229,21 @@ namespace Game
 
 		public static void Delete(string address, string userId, CancellableProgress progress, Action success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			if (!WebManager.IsInternetConnectionAvailable())
 			{
 				failure(new InvalidOperationException("Internet connection is unavailable."));
 				return;
 			}
-			Dictionary<string, string> dictionary = new Dictionary<string, string>();
-			dictionary.Add("Action", "delete");
-			dictionary.Add("UserId", userId);
-			dictionary.Add("Url", address);
-			dictionary.Add("Platform", VersionsManager.Platform.ToString());
-			dictionary.Add("Version", VersionsManager.Version);
-			WebManager.Post(m_scResDirAddress, null, null, WebManager.UrlParametersToStream(dictionary), progress, delegate
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Action", "delete" },
+                { "UserId", userId },
+                { "Url", address },
+                { "Platform", VersionsManager.Platform.ToString() },
+                { "Version", VersionsManager.Version }
+            };
+            WebManager.Post(m_scResDirAddress, null, null, WebManager.UrlParametersToStream(dictionary), progress, delegate
 			{
 				success();
 				AnalyticsManager.LogEvent("[CommunityContentManager] Delete Success", new AnalyticsParameter("Name", address), new AnalyticsParameter("User", userId));
@@ -268,7 +272,7 @@ namespace Game
 
 		public static void VerifyLinkContent(string address, string name, ExternalContentType type, CancellableProgress progress, Action<byte[]> success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			WebManager.Get(address, null, null, progress, delegate (byte[] data)
 			{
 				ExternalContentManager.ImportExternalContent(new MemoryStream(data), type, "__Temp", delegate (string downloadedName)
@@ -281,17 +285,19 @@ namespace Game
 
 		public static void Feedback(string address, string feedback, string feedbackParameter, string hash, long size, string userId, CancellableProgress progress, Action success, Action<Exception> failure)
 		{
-			progress = (progress ?? new CancellableProgress());
+			progress = progress ?? new CancellableProgress();
 			if (!WebManager.IsInternetConnectionAvailable())
 			{
 				failure(new InvalidOperationException("Internet connection is unavailable."));
 				return;
 			}
 
-			Dictionary<string, string> dictionary = new Dictionary<string, string>();
-			dictionary.Add("Action", "feedback");
-			dictionary.Add("Feedback", feedback);
-			if (feedbackParameter != null)
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Action", "feedback" },
+                { "Feedback", feedback }
+            };
+            if (feedbackParameter != null)
 			{
 				dictionary.Add("FeedbackParameter", feedbackParameter);
 			}
@@ -332,7 +338,7 @@ namespace Game
 
 		public static string CalculateContentHashString(byte[] data)
 		{
-			using (SHA1Managed sHA1Managed = new SHA1Managed())
+			using (var sHA1Managed = new SHA1Managed())
 			{
 				return Convert.ToBase64String(sHA1Managed.ComputeHash(data));
 			}
@@ -381,20 +387,20 @@ namespace Game
 		{
 			try
 			{
-				XElement xElement = new XElement("Cache");
-				XElement xElement2 = new XElement("Feedback");
+				var xElement = new XElement("Cache");
+				var xElement2 = new XElement("Feedback");
 				xElement.Add(xElement2);
 				foreach (string key in m_feedbackCache.Keys)
 				{
-					XElement xElement3 = new XElement("Item");
+					var xElement3 = new XElement("Item");
 					XmlUtils.SetAttributeValue(xElement3, "Key", key);
 					xElement2.Add(xElement3);
 				}
-				XElement xElement4 = new XElement("Content");
+				var xElement4 = new XElement("Content");
 				xElement.Add(xElement4);
 				foreach (KeyValuePair<string, string> item in m_idToAddressMap)
 				{
-					XElement xElement5 = new XElement("Item");
+					var xElement5 = new XElement("Item");
 					XmlUtils.SetAttributeValue(xElement5, "Path", item.Key);
 					XmlUtils.SetAttributeValue(xElement5, "Address", item.Value);
 					xElement4.Add(xElement5);

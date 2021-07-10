@@ -34,7 +34,7 @@ namespace Game
 					{
 						break;
 					}
-					num = ((num + 1) & 0xFFFF);
+					num = (num + 1) & 0xFFFF;
 				}
 				return terrainChunk;
 			}
@@ -43,7 +43,7 @@ namespace Game
 				int num = (x + (y << 8)) & 0xFFFF;
 				while (m_array[num] != null)
 				{
-					num = ((num + 1) & 0xFFFF);
+					num = (num + 1) & 0xFFFF;
 				}
 				m_array[num] = chunk;
 			}
@@ -62,7 +62,7 @@ namespace Game
 					{
 						break;
 					}
-					num = ((num + 1) & 0xFFFF);
+					num = (num + 1) & 0xFFFF;
 				}
 				m_array[num] = null;
 			}
@@ -177,7 +177,7 @@ namespace Game
 			{
 				throw new InvalidOperationException("Chunk already allocated.");
 			}
-			TerrainChunk terrainChunk = new TerrainChunk(this, chunkX, chunkZ);
+			var terrainChunk = new TerrainChunk(this, chunkX, chunkZ);
 			m_allocatedChunks.Add(terrainChunk);
 			m_allChunks.Add(chunkX, chunkZ, terrainChunk);
 			m_allocatedChunksArray = null;
