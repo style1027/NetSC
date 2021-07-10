@@ -8,17 +8,17 @@ namespace Game
     {
         public const int MaxMassageCount = 200;
         public BevelledRectangleWidget rectangleWidget = new BevelledRectangleWidget() { CenterColor=new Color(0,0,0,75),BevelColor=Color.White,BevelSize=1f};
-        public ListPanelWidget msglist = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
+        public ResizableListWidget msglist = new ResizableListWidget() { Direction = LayoutDirection.Vertical };
         public CanvasWidget canvas_msglist = new CanvasWidget { HorizontalAlignment = WidgetAlignment.Center };
         public PlayerData PlayerData { get; private set; }
         public SubsystemGameWidgets m_subsystemGameWidgets;
 
         public CanvasWidget canvas_inputerea = new CanvasWidget() { VerticalAlignment=WidgetAlignment.Far};
-        public BevelledButtonWidget ButtonMore = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center, FontScale = 0.5f, Text = "+" };
+        public BevelledButtonWidget ButtonMore = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "+" };
         public BevelledRectangleWidget Bevelled = new BevelledRectangleWidget() { CenterColor=new Color(0,0,0,124),BevelColor=Color.White,VerticalAlignment=WidgetAlignment.Center,BevelSize=2f};
         public TextBoxWidget BoxWidget = new TextBoxWidget() { FontScale = 1f ,Margin=new Vector2(5,0)};
         public LabelWidget Hint = new LabelWidget() { FontScale= 1f,VerticalAlignment=WidgetAlignment.Center,Text="输入...",Color=new Color(125,125,125),Margin=new Vector2(5,0)};
-        public BevelledButtonWidget Button = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment=WidgetAlignment.Center, Text = "发送" };
+        public BevelledButtonWidget Button = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment=WidgetAlignment.Far, Text = "发送" };
 
         public ListPanelWidget VLine = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
 
@@ -32,23 +32,31 @@ namespace Game
             canvas_msglist.Size = new Vector2(Size.X,180);
             MoreCanvas.Size = canvas_msglist.Size;
             canvas_msglist.Margin = new Vector2(5, 0);
-            canvas_inputerea.Size = new Vector2(Size.X,48);
+            canvas_inputerea.Size = new Vector2(Size.X-130,48);
             Bevelled.Size = new Vector2(Size.X-130,48);
             BoxWidget.Size = Bevelled.Size;
-            Button.Size = new Vector2(60,60);
-            ButtonMore.Size = new Vector2(48,60);
-            ButtonMore.Margin = new Vector2(66,0f);
+            Button.Size = new Vector2(94,60);
+            Button.Margin = new Vector2(-6f);
+            ButtonMore.Size = new Vector2(60,60);
+            ButtonMore.Margin = new Vector2(-6f);
+            //ButtonMore.Margin = new Vector2(66, 0f);
             HorizontalAlignment = WidgetAlignment.Center;
             VerticalAlignment = WidgetAlignment.Near;
             MoreCanvas.Children.Add(VLine);            
             Children.Add(rectangleWidget);
+
             canvas_inputerea.Children.Add(Bevelled);
             canvas_inputerea.Children.Add(BoxWidget);
             canvas_inputerea.Children.Add(Hint);
-            canvas_inputerea.Children.Add(Button);
-            canvas_inputerea.Children.Add(ButtonMore);
+            var stackP = new StackPanelWidget();
+            stackP.Margin = Vector2.Zero;
+            stackP.VerticalAlignment = WidgetAlignment.Far;
+            stackP.Direction = LayoutDirection.Horizontal;
+            stackP.Children.Add(canvas_inputerea);
+            stackP.Children.Add(ButtonMore);
+            stackP.Children.Add(Button);
             Children.Add(canvas_msglist);
-            Children.Add(canvas_inputerea);
+            Children.Add(stackP);
             Children.Add(MoreCanvas);
             canvas_msglist.Children.Add(msglist);
             msglist.ScrollPosition = 0f;
@@ -72,9 +80,11 @@ namespace Game
                     bitmap.Size = new Vector2(54f);
                     bitmap.NormalSubtexture = new Subtexture(ContentManager.Get<Engine.Graphics.Texture2D>("Textures/emojis/" + id), Vector2.Zero, Vector2.One);
                     bitmap.ClickedSubtexture = bitmap.NormalSubtexture;
-                    bitmap.m_clickableWidget.OnClick = () => {
-                        BoxWidget.Text += "<emoji>" + id + "</emoji>";
+                    bitmap.m_clickableWidget.OnClick = () =>
+                    {
                         MoreCanvas.IsVisible = false;
+                        BoxWidget.Text += "<emoji>" + id + "</emoji>";
+                        BoxWidget.HasFocus = false;
                     };
                     HLine.Children.Add(bitmap);
                 }
@@ -109,9 +119,9 @@ namespace Game
 
         public override void Update()
         {
-            if (ButtonMore.IsClicked) {
+            if (ButtonMore.IsClicked)
+            {
                 MoreCanvas.IsVisible = true;
-            
             }
             if (Button.IsClicked)
             {

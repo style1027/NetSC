@@ -56,6 +56,7 @@ namespace Game
         }
 
         public static Dictionary<string, Engine.Color> colorMap = new Dictionary<string, Engine.Color>();
+
         public static AutoCanvasWidget Parse(string text)
         {
             AutoCanvasWidget autoCanvasWidget = new AutoCanvasWidget();
@@ -172,14 +173,14 @@ namespace Game
                 }
                 foreach (Item item2 in items)
                 {
-                    LabelWidget labelWidget = new LabelWidget() { Text = item2.BeforeText, FontScale = 0.5f, WordWrap = true };
+                    LabelWidget labelWidget = new LabelWidget() { Text = item2.BeforeText, FontScale = 1f, WordWrap = true };
                     autoCanvasWidget.Add(labelWidget);
                     if (!string.IsNullOrEmpty(item2.Name))
                     {
                         switch (item2.Name)
                         {
                             case "color":
-                                LabelWidget labelWidget2 = new LabelWidget() { Text = item2.Content, Color = Engine.Color.White, FontScale = 0.5f, WordWrap = true };
+                                LabelWidget labelWidget2 = new LabelWidget() { Text = item2.Content, Color = Color.White, FontScale = 1f, WordWrap = true };
                                 if (colorMap.TryGetValue(item2.Value.ToLower(), out Engine.Color color))
                                 {
                                     labelWidget2.Color = color;
@@ -190,7 +191,8 @@ namespace Game
                                 int.TryParse(item2.Content, out int id);
                                 id = Engine.MathUtils.Clamp(id, 10, 90);
                                 RectangleWidget rectangle = new RectangleWidget();
-                                rectangle.Size = new Vector2(24f);
+                                rectangle.Size = new Vector2(28f);
+                                rectangle.VerticalAlignment = WidgetAlignment.Far;
                                 rectangle.TextureLinearFilter = true;
                                 rectangle.FillColor = Color.White;
                                 rectangle.OutlineColor = Color.Transparent;
