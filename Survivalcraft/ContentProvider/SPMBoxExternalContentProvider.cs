@@ -1,4 +1,4 @@
-﻿using Engine;
+using Engine;
 using SimpleJson;
 using System;
 using System.Collections.Generic;
@@ -122,22 +122,25 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				Dictionary<string, string> dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.ScpboxAccessToken);
-				dictionary.Add("Content-Type", "application/json");
-				JsonObject jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				jsonObject.Add("recursive", false);
-				jsonObject.Add("include_media_info", false);
-				jsonObject.Add("include_deleted", false);
-				jsonObject.Add("include_has_explicit_shared_members", false);
-				MemoryStream data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
-				WebManager.Post(m_redirectUri + "/com/files/list_folder", null, dictionary, data, progress, delegate (byte[] result)
+                Dictionary<string, string> dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Content-Type", "application/json" }
+                };
+                JsonObject jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) },
+                    { "recursive", false },
+                    { "include_media_info", false },
+                    { "include_deleted", false },
+                    { "include_has_explicit_shared_members", false }
+                };
+                MemoryStream data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
+                WebManager.Post(m_redirectUri + "/com/files/list_folder", null, dictionary, data, progress, delegate (byte[] result)
 				{
 					try
 					{
-						JsonObject jsonObject2 = (JsonObject)WebManager.JsonFromBytes(result);
-						success(JsonObjectToEntry(jsonObject2));
+                        success(JsonObjectToEntry((JsonObject)WebManager.JsonFromBytes(result)));
 					}
 					catch (Exception obj2)
 					{
@@ -159,12 +162,16 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				JsonObject jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				Dictionary<string, string> dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.ScpboxAccessToken);
-				dictionary.Add("Dropbox-API-Arg", jsonObject.ToString());
-				WebManager.Get(m_redirectUri + "/com/files/download", null, dictionary, progress, delegate (byte[] result)
+                JsonObject jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) }
+                };
+                Dictionary<string, string> dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Dropbox-API-Arg", jsonObject.ToString() }
+                };
+                WebManager.Get(m_redirectUri + "/com/files/download", null, dictionary, progress, delegate (byte[] result)
 				{
 					success(new MemoryStream(result));
 				}, delegate (Exception error)
@@ -183,16 +190,20 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				JsonObject jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				jsonObject.Add("mode", "add");
-				jsonObject.Add("autorename", true);
-				jsonObject.Add("mute", false);
-				Dictionary<string, string> dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.ScpboxAccessToken);
-				dictionary.Add("Content-Type", "application/octet-stream");
-				dictionary.Add("Dropbox-API-Arg", jsonObject.ToString());
-				WebManager.Post(m_redirectUri + "/com/files/upload", null, dictionary, stream, progress, delegate
+                JsonObject jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) },
+                    { "mode", "add" },
+                    { "autorename", true },
+                    { "mute", false }
+                };
+                Dictionary<string, string> dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Content-Type", "application/octet-stream" },
+                    { "Dropbox-API-Arg", jsonObject.ToString() }
+                };
+                WebManager.Post(m_redirectUri + "/com/files/upload", null, dictionary, stream, progress, delegate
 				{
 					success(null);
 				}, delegate (Exception error)
@@ -211,13 +222,17 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				Dictionary<string, string> dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.ScpboxAccessToken);
-				dictionary.Add("Content-Type", "application/json");
-				JsonObject jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				jsonObject.Add("short_url", false);
-				MemoryStream data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
+                Dictionary<string, string> dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Content-Type", "application/json" }
+                };
+                JsonObject jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) },
+                    { "short_url", false }
+                };
+                MemoryStream data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
 				WebManager.Post(m_redirectUri + "/com/sharing/create_shared_link", null, dictionary, data, progress, delegate (byte[] result)
 				{
 					try
@@ -309,9 +324,9 @@ namespace Game
 								loginProcessData.Fail(this, error);
 							});
 						}
-						catch (Exception error2)
+						catch (Exception err)
 						{
-							loginProcessData.Fail(this, error2);
+							loginProcessData.Fail(this, err);
 						}
 					}
 					else

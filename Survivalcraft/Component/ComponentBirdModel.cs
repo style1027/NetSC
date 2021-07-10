@@ -66,9 +66,8 @@ namespace Game
 					}
 				}
 			}
-			float num3 = 0f;
-			num3 = (0f - m_walkBobHeight) * MathUtils.Sqr(MathUtils.Sin((float)Math.PI * 2f * base.MovementAnimationPhase));
-			float num4 = MathUtils.Min(12f * m_subsystemTime.GameTimeDelta, 1f);
+            float num3 = (0f - m_walkBobHeight) * MathUtils.Sqr(MathUtils.Sin((float)Math.PI * 2f * MovementAnimationPhase));
+            float num4 = MathUtils.Min(12f * m_subsystemTime.GameTimeDelta, 1f);
 			base.Bob += num4 * (num3 - base.Bob);
 			if (m_hasWings)
 			{

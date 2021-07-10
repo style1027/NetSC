@@ -346,8 +346,7 @@ namespace Game
 					num27 = MathUtils.Abs(vector.Z - boundingBox.Max.Z);
 					if (num27 < num26)
 					{
-						num26 = num27;
-						face = 0;
+                        face = 0;
 					}
 					TerrainRaycastResult value = default;
 					value.Ray = ray;

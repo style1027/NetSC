@@ -428,8 +428,7 @@ namespace Game
 		{
 			float? result = null;
 			nearestBoxIndex = 0;
-			nearestBox = default;
-			BoundingBox[] array = useInteractionBoxes ? GetCustomInteractionBoxes(subsystemTerrain, value) : GetCustomCollisionBoxes(subsystemTerrain, value);
+            BoundingBox[] array = useInteractionBoxes ? GetCustomInteractionBoxes(subsystemTerrain, value) : GetCustomCollisionBoxes(subsystemTerrain, value);
 			for (int i = 0; i < array.Length; i++)
 			{
 				float? num = ray.Intersection(array[i]);

@@ -52,9 +52,8 @@ namespace Game
 				base.MovementAnimationPhase = 0f;
 				m_footstepsPhase = 0f;
 			}
-			float num2 = 0f;
-			num2 = (0f - m_walkBobHeight) * MathUtils.Sqr(MathUtils.Sin((float)Math.PI * 2f * base.MovementAnimationPhase));
-			float num3 = MathUtils.Min(12f * m_subsystemTime.GameTimeDelta, 1f);
+            float num2 = (0f - m_walkBobHeight) * MathUtils.Sqr(MathUtils.Sin((float)Math.PI * 2f * MovementAnimationPhase));
+            float num3 = MathUtils.Min(12f * m_subsystemTime.GameTimeDelta, 1f);
 			base.Bob += num3 * (num2 - base.Bob);
 			float num4 = MathUtils.Floor(m_footstepsPhase);
 			if (m_footstepsPhase > num4 && footstepsPhase <= num4)

@@ -122,27 +122,27 @@ namespace Game
 					float y = activeCamera.ViewPosition.Y;
 					float num2 = y - 5f;
 					float num3 = y + 5f;
-					float num4 = 0f;
-					float num5 = 0f;
-					if (m_lastViewY.HasValue)
-					{
-						if (y < m_lastViewY.Value)
-						{
-							num4 = num2;
-							num5 = m_lastViewY.Value - 5f;
-						}
-						else
-						{
-							num4 = m_lastViewY.Value + 5f;
-							num5 = num3;
-						}
-					}
-					else
-					{
-						num4 = num2;
-						num5 = num3;
-					}
-					float num6 = (num5 - num4) / 10f * (float)m_particles.Length * m_intensity;
+                    float num4;
+                    float num5;
+                    if (m_lastViewY.HasValue)
+                    {
+                        if (y < m_lastViewY.Value)
+                        {
+                            num4 = num2;
+                            num5 = m_lastViewY.Value - 5f;
+                        }
+                        else
+                        {
+                            num4 = m_lastViewY.Value + 5f;
+                            num5 = num3;
+                        }
+                    }
+                    else
+                    {
+                        num4 = num2;
+                        num5 = num3;
+                    }
+                    float num6 = (num5 - num4) / 10f * (float)m_particles.Length * m_intensity;
 					int num7 = (int)num6 + ((m_random.Float(0f, 1f) < num6 - (float)(int)num6) ? 1 : 0);
 					m_lastViewY = y;
 					m_toCreate += (float)m_particles.Length * m_intensity / 10f * m_averageSpeed * dt;

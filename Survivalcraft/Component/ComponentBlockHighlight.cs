@@ -133,36 +133,37 @@ namespace Game
 			{
 				return;
 			}
-			Ray3 ray = default;
-			float num;
-			if (m_highlightRaycastResult is TerrainRaycastResult)
-			{
-				TerrainRaycastResult obj = (TerrainRaycastResult)m_highlightRaycastResult;
-				ray = obj.Ray;
-				num = MathUtils.Min(obj.Distance, 2f);
-			}
-			else if (m_highlightRaycastResult is BodyRaycastResult)
-			{
-				BodyRaycastResult obj2 = (BodyRaycastResult)m_highlightRaycastResult;
-				ray = obj2.Ray;
-				num = MathUtils.Min(obj2.Distance, 2f);
-			}
-			else if (m_highlightRaycastResult is MovingBlocksRaycastResult)
-			{
-				MovingBlocksRaycastResult obj3 = (MovingBlocksRaycastResult)m_highlightRaycastResult;
-				ray = obj3.Ray;
-				num = MathUtils.Min(obj3.Distance, 2f);
-			}
-			else
-			{
-				if (!(m_highlightRaycastResult is Ray3))
-				{
-					return;
-				}
-				ray = (Ray3)m_highlightRaycastResult;
-				num = 2f;
-			}
-			Color color = Color.White * 0.5f;
+
+            float num;
+            Ray3 ray;
+            if (m_highlightRaycastResult is TerrainRaycastResult)
+            {
+                TerrainRaycastResult obj = (TerrainRaycastResult)m_highlightRaycastResult;
+                ray = obj.Ray;
+                num = MathUtils.Min(obj.Distance, 2f);
+            }
+            else if (m_highlightRaycastResult is BodyRaycastResult)
+            {
+                BodyRaycastResult obj2 = (BodyRaycastResult)m_highlightRaycastResult;
+                ray = obj2.Ray;
+                num = MathUtils.Min(obj2.Distance, 2f);
+            }
+            else if (m_highlightRaycastResult is MovingBlocksRaycastResult)
+            {
+                MovingBlocksRaycastResult obj3 = (MovingBlocksRaycastResult)m_highlightRaycastResult;
+                ray = obj3.Ray;
+                num = MathUtils.Min(obj3.Distance, 2f);
+            }
+            else
+            {
+                if (!(m_highlightRaycastResult is Ray3))
+                {
+                    return;
+                }
+                ray = (Ray3)m_highlightRaycastResult;
+                num = 2f;
+            }
+            Color color = Color.White * 0.5f;
 			Color color2 = Color.Lerp(color, Color.Transparent, MathUtils.Saturate(num / 2f));
 			FlatBatch3D flatBatch3D = m_primitivesRenderer3D.FlatBatch();
 			flatBatch3D.QueueLine(ray.Position, ray.Position + ray.Direction * num, color, color2);

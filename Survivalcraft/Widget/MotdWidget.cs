@@ -65,8 +65,8 @@ namespace Game
 				{
 					GotoLine((m_lastLineChangeTime != 0.0) ? (m_currentLineIndex + 1) : 0);
 				}
-				float num = 0f;
-				float num2 = (float)(realTime - m_lastLineChangeTime);
+
+                float num2 = (float)(realTime - m_lastLineChangeTime);
 				float num3 = (float)(m_lastLineChangeTime + (double)m_lines[m_currentLineIndex].Time - 0.33000001311302185 - realTime);
 				SetWidgetPosition(position: new Vector2((!(num2 < num3)) ? (base.ActualSize.X * (1f - MathUtils.PowSign(MathUtils.Sin(MathUtils.Saturate(1.5f * num3) * (float)Math.PI / 2f), 0.33f))) : (base.ActualSize.X * (MathUtils.PowSign(MathUtils.Sin(MathUtils.Saturate(1.5f * num2) * (float)Math.PI / 2f), 0.33f) - 1f)), 0f), widget: m_containerWidget);
 				m_containerWidget.Size = base.ActualSize;

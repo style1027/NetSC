@@ -108,20 +108,20 @@ namespace Game
 			{
 				if (base.Input.Press.HasValue)
 				{
-					float num2 = 0f;
-					Vector2 vector = ScreenToWidget(base.Input.Press.Value);
-					Vector2 vector2 = vector - m_lastDragPosition.Value;
-					if (Direction == LayoutDirection.Horizontal)
-					{
-						ScrollPosition += 0f - vector2.X;
-						num2 = vector2.X / Time.FrameDuration;
-					}
-					else
-					{
-						ScrollPosition += 0f - vector2.Y;
-						num2 = vector2.Y / Time.FrameDuration;
-					}
-					float num3 = (MathUtils.Abs(num2) < MathUtils.Abs(m_dragSpeed)) ? 20f : 16f;
+                    Vector2 vector = ScreenToWidget(base.Input.Press.Value);
+                    Vector2 vector2 = vector - m_lastDragPosition.Value;
+                    float num2;
+                    if (Direction == LayoutDirection.Horizontal)
+                    {
+                        ScrollPosition += 0f - vector2.X;
+                        num2 = vector2.X / Time.FrameDuration;
+                    }
+                    else
+                    {
+                        ScrollPosition += 0f - vector2.Y;
+                        num2 = vector2.Y / Time.FrameDuration;
+                    }
+                    float num3 = (MathUtils.Abs(num2) < MathUtils.Abs(m_dragSpeed)) ? 20f : 16f;
 					m_dragSpeed += MathUtils.Saturate(num3 * Time.FrameDuration) * (num2 - m_dragSpeed);
 					m_scrollBarAlpha = 4f;
 					m_lastDragPosition = vector;

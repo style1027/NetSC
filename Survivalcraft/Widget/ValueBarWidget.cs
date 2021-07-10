@@ -172,18 +172,18 @@ namespace Game
 		public override void Draw(DrawContext dc)
 		{
 			BaseBatch baseBatch = (BarSubtexture == null) ? ((BaseBatch)dc.PrimitivesRenderer2D.FlatBatch(0, DepthStencilState.None)) : ((BaseBatch)dc.PrimitivesRenderer2D.TexturedBatch(BarSubtexture.Texture, useAlphaTest: false, 0, DepthStencilState.None, null, null, TextureLinearFilter ? SamplerState.LinearClamp : SamplerState.PointClamp));
-			int num = 0;
-			int start = 0;
-			if (baseBatch is TexturedBatch2D)
-			{
-				num = ((TexturedBatch2D)baseBatch).TriangleVertices.Count;
-			}
-			else
-			{
-				start = ((FlatBatch2D)baseBatch).LineVertices.Count;
-				num = ((FlatBatch2D)baseBatch).TriangleVertices.Count;
-			}
-			Vector2 zero = Vector2.Zero;
+            int start = 0;
+            int num;
+            if (baseBatch is TexturedBatch2D)
+            {
+                num = ((TexturedBatch2D)baseBatch).TriangleVertices.Count;
+            }
+            else
+            {
+                start = ((FlatBatch2D)baseBatch).LineVertices.Count;
+                num = ((FlatBatch2D)baseBatch).TriangleVertices.Count;
+            }
+            Vector2 zero = Vector2.Zero;
 			if (m_layoutDirection == LayoutDirection.Horizontal)
 			{
 				zero.X += Spacing / 2f;
@@ -197,9 +197,8 @@ namespace Game
 			{
 				bool flag = i % 2 == 0;
 				float num3 = 0.5f * (float)i;
-				float num4 = 0f;
-				num4 = ((!FlipDirection) ? MathUtils.Clamp((Value - num3 / (float)BarsCount) * (float)BarsCount, 0f, 1f) : MathUtils.Clamp((Value - ((float)BarsCount - num3 - 1f) / (float)BarsCount) * (float)BarsCount, 0f, 1f));
-				if (!BarBlending)
+                float num4 = ((!FlipDirection) ? MathUtils.Clamp((Value - num3 / (float)BarsCount) * (float)BarsCount, 0f, 1f) : MathUtils.Clamp((Value - ((float)BarsCount - num3 - 1f) / (float)BarsCount) * (float)BarsCount, 0f, 1f));
+                if (!BarBlending)
 				{
 					num4 = MathUtils.Ceiling(num4);
 				}

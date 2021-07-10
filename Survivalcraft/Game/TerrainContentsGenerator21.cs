@@ -1047,8 +1047,8 @@ namespace Game
 							int min = (int)MathUtils.Lerp(4f, 0f, f);
 							int max = (int)MathUtils.Lerp(7f, 0f, f);
 							int num7 = MathUtils.Min(random.UniformInt(min, max), num4);
-							int num8 = 0;
-							if (num5 == 4)
+                            int num8;
+                            if (num5 == 4)
 							{
 								num8 = ((temperature > 4 && temperature < 7) ? 6 : 7);
 							}

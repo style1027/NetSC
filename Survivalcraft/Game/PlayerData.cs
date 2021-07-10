@@ -706,8 +706,7 @@ namespace Game
 
 		public void SpawnPlayer(Vector3 position, SpawnMode spawnMode)
 		{
-			ComponentMount componentMount = null;
-			if (spawnMode != SpawnMode.Respawn && CheckIsPointInWater(Terrain.ToCell(position)))
+            if (spawnMode != SpawnMode.Respawn && CheckIsPointInWater(Terrain.ToCell(position)))
 			{
 				Entity entity = DatabaseManager.CreateEntity(m_project, "Boat", throwIfNotFound: true);
 				entity.FindComponent<ComponentBody>(throwOnError: true).Position = position;

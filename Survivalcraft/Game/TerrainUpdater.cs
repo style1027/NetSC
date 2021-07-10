@@ -1084,8 +1084,7 @@ namespace Game
 				{
 					int num = 0;
 					int num2 = 255;
-					int num3 = 0;
-					int num4 = 255;
+                    int num4 = 255;
 					int num5 = TerrainChunk.CalculateCellIndex(i, 255, j);
 					while (num4 >= 0)
 					{
@@ -1140,8 +1139,8 @@ namespace Game
 							num5--;
 						}
 					}
-					num3 = num4 + 1;
-					while (num4 >= num2)
+                    int num3 = num4 + 1;
+                    while (num4 >= num2)
 					{
 						int cellValueFast4 = chunk.GetCellValueFast(num5);
 						cellValueFast4 = Terrain.ReplaceLight(cellValueFast4, 0);
