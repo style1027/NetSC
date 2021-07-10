@@ -193,94 +193,27 @@ namespace Game
         }
         public override void Update()
         {
-#if DESKTOP
             if (m_hasFocus)
             {
-                if (KeyboardInput.DeletePressed&&CaretPosition>0)
+                //处理文字删除
+                if (KeyboardInput.DeletePressed)
                 {
                     CaretPosition--;
-                    Text=Text.Remove(CaretPosition, 1);
-                }
-                else
-                {
-                    string inputString = KeyboardInput.GetInput();
-                    if (!string.IsNullOrEmpty(inputString))
-                    {
-                        //fixed me 读取了后怎么清空
-                        EnterText(inputString);
-                    }
-                }
-            }
-#endif
-#if ANDROID
-            if (m_hasFocus)
-            {
-                if (base.Input.LastChar.HasValue && !base.Input.IsKeyDown(Key.Control) && !char.IsControl(base.Input.LastChar.Value))
-                {
-                    EnterText(new string(base.Input.LastChar.Value, 1));
-                    base.Input.Clear();
-                }
-                if (base.Input.LastKey.HasValue)
-                {
-                    bool flag = false;
-                    Key value = base.Input.LastKey.Value;
-                    if (value == Key.V && base.Input.IsKeyDown(Key.Control))
-                    {
-                        EnterText(ClipboardManager.ClipboardString);
-                        flag = true;
-                    }
-                    else if (value == Key.BackSpace && CaretPosition > 0)
-                    {
-                        CaretPosition--;
+                    CaretPosition = Math.Max(0,CaretPosition);
+                    if (Text.Length > 0) {
                         Text = Text.Remove(CaretPosition, 1);
-                        flag = true;
                     }
-                    else
-                    {
-                        switch (value)
-                        {
-                            case Key.Delete:
-                                if (CaretPosition < m_text.Length)
-                                {
-                                    Text = Text.Remove(CaretPosition, 1);
-                                    flag = true;
-                                }
-                                break;
-                            case Key.LeftArrow:
-                                CaretPosition--;
-                                flag = true;
-                                break;
-                            case Key.RightArrow:
-                                CaretPosition++;
-                                flag = true;
-                                break;
-                            case Key.Home:
-                                CaretPosition = 0;
-                                flag = true;
-                                break;
-                            case Key.End:
-                                CaretPosition = m_text.Length;
-                                flag = true;
-                                break;
-                            case Key.Enter:
-                                flag = true;
-                                HasFocus = false;
-                                this.Enter?.Invoke(this);
-                                break;
-                            case Key.Escape:
-                                flag = true;
-                                HasFocus = false;
-                                this.Escape?.Invoke(this);
-                                break;
-                        }
-                    }
-                    if (flag)
-                    {
-                        base.Input.Clear();
-                    }
+                    float num = Font.CalculateCharacterPosition(Text, 0, new Vector2(FontScale), FontSpacing);
+                    m_scroll = num - base.ActualSize.X;
+                    m_scroll = MathUtils.Max(0, m_scroll);
+                }
+                //处理文字输入
+                string inputString = KeyboardInput.GetInput();
+                if (!string.IsNullOrEmpty(inputString))
+                {
+                    EnterText(inputString);
                 }
             }
-#endif
             if (Input.Click.HasValue)
             {
                 //处理电脑键盘输入时会处理成游戏输入
@@ -303,6 +236,23 @@ namespace Game
                         }
                     }
                 }
+            }
+
+            if (Input.IsKeyDownRepeat(Key.LeftArrow))
+            {
+                CaretPosition = MathUtils.Max(0, --CaretPosition);
+            }
+            if (Input.IsKeyDownRepeat(Key.RightArrow))
+            {
+                CaretPosition = MathUtils.Max(Text.Length, ++CaretPosition);
+            }
+            if (Input.IsKeyDownRepeat(Key.UpArrow))
+            {
+                CaretPosition = 0;
+            }
+            if (Input.IsKeyDownRepeat(Key.DownArrow))
+            {
+                CaretPosition = Text.Length;
             }
         }
 
