@@ -74,11 +74,11 @@ namespace Game
             {
 				DialogsManager.HideAllDialogs();
 				ScreensManager.SwitchScreen("MainMenu");
-				if (CommonLib.Net.DisconnectError != null)
+				if (CommonLib.Net.Error != null)
                 {
-					DialogsManager.ShowDialog(null, new AlertDialog("出错了", CommonLib.Net.DisconnectError, "确定", "复制信息", DialogsManager.HideAllDialogs, delegate
+					DialogsManager.ShowDialog(null, new AlertDialog("出错了", CommonLib.Net.Error, "确定", "复制信息", DialogsManager.HideAllDialogs, delegate
 					{
-						ClipboardManager.ClipboardString = CommonLib.Net.DisconnectError;
+						ClipboardManager.ClipboardString = CommonLib.Net.Error;
 					}));
 				}
 				else

@@ -205,7 +205,9 @@ namespace Game
 
 		public AutoResetEvent UpdateEvent => m_updateEvent;
 
-		public HashSet<Point2> m_requestedChunks = new HashSet<Point2>();
+		public readonly HashSet<Point2> m_requestedChunks = new HashSet<Point2>();
+
+		public readonly HashSet<Point2> m_recievedChunks = new HashSet<Point2>();
 
 		private LinkedList<ChunkToLoad> m_chunksToLoad = new LinkedList<ChunkToLoad>();
 
@@ -255,7 +257,7 @@ namespace Game
 			m_synchronousUpdateFrame = Time.FrameIndex;
 		}
 
-		public void QueueChunkToLoad(Point2 point, TerrainChunkState desireState, Action<TerrainChunk> callback)
+		public void QueueChunkToLoad(Point2 point, Action<TerrainChunk> callback)
         {
 			m_chunksToLoad.AddLast(new ChunkToLoad(point, callback));
         }
@@ -596,9 +598,10 @@ namespace Game
 					terrainChunk.State = terrainChunk.UpgradedState.Value;
 				}
 				terrainChunk.UpgradedState = null;
-				if (terrainChunk.IsLoaded && m_requestedChunks.Contains(terrainChunk.Coords))
+				if (m_recievedChunks.Contains(terrainChunk.Coords) && m_requestedChunks.Contains(terrainChunk.Coords))
 				{
 					m_requestedChunks.Remove(terrainChunk.Coords);
+					m_recievedChunks.Remove(terrainChunk.Coords);
 					result = true;
 				}
 			}

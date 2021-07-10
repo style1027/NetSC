@@ -534,7 +534,28 @@ namespace Game.NetWork
 						//int index = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid).PlayerIndex;
 
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
+						if (chunk == null)
+                        {
+							if (subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos))
+                            {
+								subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, (c) =>
+								{
+									CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
+									{
+										w.PutPoint2(pos);
+										w.PutTerrainChunk(c);
+									}, p.FromClient);
+								});
+							}
+							else
+                            {
+								CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
+								{
+									w.PutPoint2(pos);
+								}, p.FromClient);
+							}
+						}
+						else if (chunk.State >= TerrainChunkState.InvalidLight && chunk.ModificationCounter > 0)
                         {
 							CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
 							{
@@ -543,15 +564,11 @@ namespace Game.NetWork
 							}, p.FromClient);
 						}
 						else
-                        {
-							subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, TerrainChunkState.InvalidLight, (c) =>
+						{
+							CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
 							{
-								CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
-								{
-									w.PutPoint2(pos);
-									w.PutTerrainChunk(c);
-								}, p.FromClient);
-							});
+								w.PutPoint2(pos);
+							}, p.FromClient);
 						}
 						break;
                     }
@@ -835,9 +852,10 @@ namespace Game.NetWork
 					{
 						var pos = p.Reader.GetPoint2();
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
+						subsystemTerrain.TerrainUpdater.m_recievedChunks.Add(pos);
 						if (chunk != null)
 						{
-							if (!chunk.IsLoaded)
+							if (!p.Reader.EndOfData && !chunk.IsLoaded)
 							{
 								p.Reader.GetTerrainChunk(chunk);
 								chunk.IsLoaded = true;

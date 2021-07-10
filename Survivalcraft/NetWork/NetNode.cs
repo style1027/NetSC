@@ -25,7 +25,7 @@ namespace Game.NetWork
         public Client Self { get; private set; }
         public Client Server { get; private set; }
 
-        public string DisconnectError { get; private set; }
+        public string Error { get; private set; }
 
         public Stage CurrentStage { get; private set; } = Stage.NotConnected;
         public bool IsConnected => CurrentStage == Stage.Connected;
@@ -268,8 +268,8 @@ namespace Game.NetWork
             if (disconnectInfo.AdditionalData != null && disconnectInfo.AdditionalData.TryGetString(out string str))
             {
                 Log.Information("----Additional message----");
-                DisconnectError = str;
-                Log.Information(DisconnectError);
+                Error = str;
+                Log.Information(Error);
                 Log.Information("----End of message----");
             }
             RemoveClient(peer.Tag as Client);
