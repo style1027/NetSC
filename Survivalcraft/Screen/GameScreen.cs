@@ -23,7 +23,6 @@ namespace Game
 
 		public override void Enter(object[] parameters)
 		{
-			CommonLib.WorkType = parameters.Length > 0 ? (WorkType)parameters[0] : CommonLib.GetCurrentWorkType();
             if (GameManager.Project != null)
 			{
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Unmute();

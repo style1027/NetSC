@@ -113,7 +113,6 @@ namespace Game
 					CommonLib.StartServer();
 					if (CommonLib.Net.IsServer)
 					{
-						CommonLib.UpdateWorkType();
 						Play(m_worldsListWidget.SelectedItem);
 					}
 					else
@@ -219,7 +218,6 @@ namespace Game
 					}
 					if (CommonLib.GetCurrentWorkType() == WorkType.Server)
 					{
-						CommonLib.UpdateWorkType();
 						ScreensManager.SwitchScreen("GameLoading", item, null);
 					}
 					else

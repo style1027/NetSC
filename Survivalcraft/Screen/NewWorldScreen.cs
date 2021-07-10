@@ -112,7 +112,6 @@ namespace Game
 					CommonLib.StartServer();
 					if (CommonLib.GetCurrentWorkType() == WorkType.Server)
 					{
-						CommonLib.UpdateWorkType();
 						ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
 					}
 					else

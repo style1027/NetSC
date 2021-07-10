@@ -79,7 +79,6 @@ namespace Game
 			{
 				if (CommonLib.GetCurrentWorkType() == WorkType.Client)
 				{
-					CommonLib.UpdateWorkType();
 					GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
 					m_projectXmlData = null;
 					GC.Collect();
@@ -146,7 +145,8 @@ namespace Game
             {
 				m_worldSnapshotName = null;
 				m_serverEndPoint = (IPEndPoint)parameters[2];
-            }
+			}
+			CommonLib.WorkType = m_serverEndPoint != null ? WorkType.Client : CommonLib.GetCurrentWorkType();
 			m_stateMachine.TransitionTo("WaitingForFadeIn");
 			ProgressManager.UpdateProgress("Loading World", 0f);
 		}
