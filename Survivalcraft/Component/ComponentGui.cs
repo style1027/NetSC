@@ -216,8 +216,8 @@ namespace Game
 				LargeText = largeText,
 				SmallText = smallText,
 				Duration = duration,
-				StartTime = Time.RealTime + (double)delay
-			};
+				StartTime = Time.RealTime + delay
+            };
 		}
 
 		public void DisplaySmallMessage(string text, Color color, bool blinking, bool playNotificationSound)
@@ -411,10 +411,10 @@ namespace Game
 				labelWidget2.Text = m_message.SmallText;
 				labelWidget.IsVisible = !string.IsNullOrEmpty(m_message.LargeText);
 				labelWidget2.IsVisible = !string.IsNullOrEmpty(m_message.SmallText);
-				float num = (float)MathUtils.Min(MathUtils.Saturate(2.0 * (realTime - m_message.StartTime)), MathUtils.Saturate(2.0 * (m_message.StartTime + (double)m_message.Duration - realTime)));
+				float num = (float)MathUtils.Min(MathUtils.Saturate(2.0 * (realTime - m_message.StartTime)), MathUtils.Saturate(2.0 * (m_message.StartTime + m_message.Duration - realTime)));
 				labelWidget.Color = new Color(num, num, num, num);
 				labelWidget2.Color = new Color(num, num, num, num);
-				if (Time.RealTime > m_message.StartTime + (double)m_message.Duration)
+				if (Time.RealTime > m_message.StartTime + m_message.Duration)
 				{
 					m_message = null;
 				}
@@ -709,7 +709,7 @@ namespace Game
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && (m_lightningButtonWidget.IsClicked || playerInput.Lighting))
 			{
 				Matrix matrix = Matrix.CreateFromQuaternion(m_componentPlayer.ComponentCreatureModel.EyeRotation);
-				base.Project.FindSubsystem<SubsystemWeather>(throwOnError: true).ManualLightingStrike(m_componentPlayer.ComponentCreatureModel.EyePosition, matrix.Forward);
+                Project.FindSubsystem<SubsystemWeather>(throwOnError: true).ManualLightingStrike(m_componentPlayer.ComponentCreatureModel.EyePosition, matrix.Forward);
 			}
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && (m_timeOfDayButtonWidget.IsClicked || playerInput.TimeOfDay))
 			{

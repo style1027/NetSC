@@ -80,7 +80,7 @@ public static class ModsManager
 			}
 			catch (Exception arg)
 			{
-				ModsManager.ErrorHandler(enumerator.Current, arg);
+                ErrorHandler(enumerator.Current, arg);
 			}
 		}
 		return node;
@@ -212,7 +212,7 @@ public static class ModsManager
 			string text = current.Attribute(attr1)?.Value;
 			string text2 = current.Attribute(attr2)?.Value;
 			int num = (localName.Length >= 2 && localName[0] == 'r' && localName[1] == '-') ? (current.IsEmpty ? 2 : (-2)) : 0;
-			IEnumerator<XElement> enumerator2 = dst.DescendantsAndSelf((localName.Length == 2 && num != 0) ? type : ((XName)current.Name.LocalName.Substring(Math.Abs(num)))).GetEnumerator();
+			IEnumerator<XElement> enumerator2 = dst.DescendantsAndSelf((localName.Length == 2 && num != 0) ? type : current.Name.LocalName.Substring(Math.Abs(num))).GetEnumerator();
 			while (enumerator2.MoveNext())
 			{
 				XElement current2 = enumerator2.Current;
@@ -286,7 +286,7 @@ public static class ModsManager
 		GetAllFiles(ModsPath);//获取zip列表
 		GetSetting();//初始化设置
 		Log.AddLogMsg("初始化Setting");
-		LanguageControl.init(ModsManager.modSettings.languageType);
+		LanguageControl.init(modSettings.languageType);
 #if Mod
 		List<FileEntry> dlls = GetEntries(".dll");
 		int cnt = 0;

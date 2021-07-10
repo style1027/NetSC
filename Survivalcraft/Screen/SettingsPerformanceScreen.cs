@@ -177,7 +177,7 @@ namespace Game
 			m_framerateLimitSlider.Text = (SettingsManager.PresentationInterval != 0) ? string.Format(LanguageControl.Get(fName,8), SettingsManager.PresentationInterval) : LanguageControl.Get(fName,9);
 			m_displayFpsCounterButton.Text = (SettingsManager.DisplayFpsCounter ? LanguageControl.Get("Usual","yes") : LanguageControl.Get("Usual","no"));
 			m_displayFpsRibbonButton.Text = (SettingsManager.DisplayFpsRibbon ? LanguageControl.Get("Usual","yes") : LanguageControl.Get("Usual","no"));
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				bool flag = SettingsManager.VisibilityRange > 128;
 				if (SettingsManager.VisibilityRange > m_enterVisibilityRange && flag)

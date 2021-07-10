@@ -122,7 +122,7 @@ namespace Game
 				if (!string.IsNullOrEmpty(fileName))
 				{
 					Storage.DeleteFile(fileName);
-					BlocksTexturesManager.BlocksTextureDeleted?.Invoke(name);
+                    BlocksTextureDeleted?.Invoke(name);
 				}
 			}
 			catch (Exception e)

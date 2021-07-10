@@ -114,7 +114,7 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			SubsystemGameInfo subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			SubsystemGameInfo subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_colors = subsystemGameInfo.WorldSettings.Palette.Colors.ToArray();
 			m_names = subsystemGameInfo.WorldSettings.Palette.Names.ToArray();
 			m_fabricColors = CreateFabricColors(m_colors);

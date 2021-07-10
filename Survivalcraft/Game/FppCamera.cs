@@ -20,20 +20,20 @@ namespace Game
 
 		public override void Update(float dt)
 		{
-			if (base.GameWidget.Target != null)
+			if (GameWidget.Target != null)
 			{
-				if (!base.Eye.HasValue)
+				if (!Eye.HasValue)
 				{
-					Matrix matrix = Matrix.CreateFromQuaternion(base.GameWidget.Target.ComponentCreatureModel.EyeRotation);
-					matrix.Translation = base.GameWidget.Target.ComponentCreatureModel.EyePosition;
+					Matrix matrix = Matrix.CreateFromQuaternion(GameWidget.Target.ComponentCreatureModel.EyeRotation);
+					matrix.Translation = GameWidget.Target.ComponentCreatureModel.EyePosition;
 					SetupPerspectiveCamera(matrix.Translation, matrix.Forward, matrix.Up);
 					return;
 				}
 				Vector3 translation = VrManager.HmdMatrix.Translation;
-				Vector3 position = base.GameWidget.Target.ComponentBody.Position;
-				float y = position.Y + MathUtils.Clamp(translation.Y, 0.2f, base.GameWidget.Target.ComponentBody.BoxSize.Y - 0.1f);
+				Vector3 position = GameWidget.Target.ComponentBody.Position;
+				float y = position.Y + MathUtils.Clamp(translation.Y, 0.2f, GameWidget.Target.ComponentBody.BoxSize.Y - 0.1f);
 				Vector3 hmdMatrixYpr = VrManager.HmdMatrixYpr;
-				Vector3 vector = base.GameWidget.Target.ComponentCreatureModel.EyeRotation.ToYawPitchRoll();
+				Vector3 vector = GameWidget.Target.ComponentCreatureModel.EyeRotation.ToYawPitchRoll();
 				float radians = vector.X - hmdMatrixYpr.X;
 				Matrix identity = Matrix.Identity;
 				identity.Translation = new Vector3(position.X, y, position.Z);

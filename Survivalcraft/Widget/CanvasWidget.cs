@@ -77,7 +77,7 @@ namespace Game
 			{
 				desiredSize.Y = Size.Y;
 			}
-			base.DesiredSize = desiredSize;
+            DesiredSize = desiredSize;
 		}
 
 		public override void ArrangeOverride()
@@ -96,7 +96,7 @@ namespace Game
 						}
 						else
 						{
-							zero.X = MathUtils.Max(base.ActualSize.X - widgetPosition.Value.X, 0f);
+							zero.X = MathUtils.Max(ActualSize.X - widgetPosition.Value.X, 0f);
 						}
 						if (!float.IsPositiveInfinity(child.ParentDesiredSize.Y))
 						{
@@ -104,13 +104,13 @@ namespace Game
 						}
 						else
 						{
-							zero.Y = MathUtils.Max(base.ActualSize.Y - widgetPosition.Value.Y, 0f);
+							zero.Y = MathUtils.Max(ActualSize.Y - widgetPosition.Value.Y, 0f);
 						}
 						child.Arrange(widgetPosition.Value, zero);
 					}
 					else
 					{
-						ContainerWidget.ArrangeChildWidgetInCell(Vector2.Zero, base.ActualSize, child);
+                        ArrangeChildWidgetInCell(Vector2.Zero, ActualSize, child);
 					}
 				}
 			}

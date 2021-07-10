@@ -124,8 +124,8 @@ namespace Game
 
 			public BoundingBox BoundingBox(bool extendToFillCells)
 			{
-				Vector3 min = new Vector3(Position.X + (float)Box.Left, Position.Y + (float)Box.Top, Position.Z + (float)Box.Near);
-				Vector3 max = new Vector3(Position.X + (float)Box.Right, Position.Y + (float)Box.Bottom, Position.Z + (float)Box.Far);
+				Vector3 min = new Vector3(Position.X + Box.Left, Position.Y + Box.Top, Position.Z + Box.Near);
+				Vector3 max = new Vector3(Position.X + Box.Right, Position.Y + Box.Bottom, Position.Z + Box.Far);
 				if (extendToFillCells)
 				{
 					min.X = MathUtils.Floor(min.X);
@@ -259,7 +259,7 @@ namespace Game
 		{
 			foreach (MovingBlockSet movingBlockSet in m_movingBlockSets)
 			{
-				if (movingBlockSet.Id == id && object.Equals(movingBlockSet.Tag, tag))
+				if (movingBlockSet.Id == id && Equals(movingBlockSet.Tag, tag))
 				{
 					return movingBlockSet;
 				}
@@ -419,10 +419,10 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_subsystemAnimatedTextures = base.Project.FindSubsystem<SubsystemAnimatedTextures>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_subsystemAnimatedTextures = Project.FindSubsystem<SubsystemAnimatedTextures>(throwOnError: true);
 			m_shader = ContentManager.Get<Shader>("Shaders/AlphaTested");
 			foreach (ValuesDictionary value9 in valuesDictionary.GetValue<ValuesDictionary>("MovingBlockSets").Values)
 			{
@@ -536,13 +536,13 @@ namespace Game
 		public void TerrainCollision(MovingBlockSet movingBlockSet)
 		{
 			Point3 point = default;
-			point.X = (int)MathUtils.Floor((float)movingBlockSet.Box.Left + movingBlockSet.Position.X);
-			point.Y = (int)MathUtils.Floor((float)movingBlockSet.Box.Top + movingBlockSet.Position.Y);
-			point.Z = (int)MathUtils.Floor((float)movingBlockSet.Box.Near + movingBlockSet.Position.Z);
+			point.X = (int)MathUtils.Floor(movingBlockSet.Box.Left + movingBlockSet.Position.X);
+			point.Y = (int)MathUtils.Floor(movingBlockSet.Box.Top + movingBlockSet.Position.Y);
+			point.Z = (int)MathUtils.Floor(movingBlockSet.Box.Near + movingBlockSet.Position.Z);
 			Point3 point2 = default;
-			point2.X = (int)MathUtils.Ceiling((float)movingBlockSet.Box.Right + movingBlockSet.Position.X);
-			point2.Y = (int)MathUtils.Ceiling((float)movingBlockSet.Box.Bottom + movingBlockSet.Position.Y);
-			point2.Z = (int)MathUtils.Ceiling((float)movingBlockSet.Box.Far + movingBlockSet.Position.Z);
+			point2.X = (int)MathUtils.Ceiling(movingBlockSet.Box.Right + movingBlockSet.Position.X);
+			point2.Y = (int)MathUtils.Ceiling(movingBlockSet.Box.Bottom + movingBlockSet.Position.Y);
+			point2.Z = (int)MathUtils.Ceiling(movingBlockSet.Box.Far + movingBlockSet.Position.Z);
 			for (int i = point.X; i < point2.X; i++)
 			{
 				for (int j = point.Z; j < point2.Z; j++)
@@ -575,7 +575,7 @@ namespace Game
 			{
 				int x = 2;
 				x = (int)MathUtils.NextPowerOf2((uint)x);
-				m_blockGeometryGenerator = new BlockGeometryGenerator(new Terrain(), m_subsystemTerrain, null, base.Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true), null, base.Project.FindSubsystem<SubsystemPalette>(throwOnError: true));
+				m_blockGeometryGenerator = new BlockGeometryGenerator(new Terrain(), m_subsystemTerrain, null, Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true), null, Project.FindSubsystem<SubsystemPalette>(throwOnError: true));
 				for (int i = 0; i < x; i++)
 				{
 					for (int j = 0; j < x; j++)

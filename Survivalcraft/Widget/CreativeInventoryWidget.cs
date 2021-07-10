@@ -110,11 +110,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_categoryLeftButton.IsClicked || base.Input.Left)
+			if (m_categoryLeftButton.IsClicked || Input.Left)
 			{
 				int num = --m_componentCreativeInventory.CategoryIndex;
 			}
-			if (m_categoryRightButton.IsClicked || base.Input.Right)
+			if (m_categoryRightButton.IsClicked || Input.Right)
 			{
 				int num = ++m_componentCreativeInventory.CategoryIndex;
 			}

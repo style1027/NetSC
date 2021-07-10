@@ -19,7 +19,7 @@ namespace Game
 
 		public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
 		{
-			int cellValueFast = base.SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
+			int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
 			switch (Terrain.ExtractContents(cellValueFast))
 			{
 			case 31:
@@ -28,19 +28,19 @@ namespace Game
 				int x2 = x - point.X;
 				int y2 = y - point.Y;
 				int z2 = z - point.Z;
-				int cellContents2 = base.SubsystemTerrain.Terrain.GetCellContents(x2, y2, z2);
+				int cellContents2 = SubsystemTerrain.Terrain.GetCellContents(x2, y2, z2);
 				if (!BlocksManager.Blocks[cellContents2].IsCollidable)
 				{
-					base.SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
+                            SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 				}
 				break;
 			}
 			case 132:
 			{
-				int cellContents = base.SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
+				int cellContents = SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
 				if (!BlocksManager.Blocks[cellContents].IsCollidable)
 				{
-					base.SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
+                            SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 				}
 				break;
 			}
@@ -87,7 +87,7 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			base.Load(valuesDictionary);
-			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
+			m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
 		}
 
 		public void AddTorch(int value, int x, int y, int z)

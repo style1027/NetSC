@@ -46,7 +46,7 @@ namespace Game
 		{
 			if (!m_componentChest.IsAddedToProject)
 			{
-				base.ParentWidget.Children.Remove(this);
+                ParentWidget.Children.Remove(this);
 			}
 		}
 	}

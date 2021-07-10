@@ -132,7 +132,7 @@ namespace Game
 			{
 				if (m_gameWidget == null)
 				{
-					for (ContainerWidget parentWidget = base.ParentWidget; parentWidget != null; parentWidget = parentWidget.ParentWidget)
+					for (ContainerWidget parentWidget = ParentWidget; parentWidget != null; parentWidget = parentWidget.ParentWidget)
 					{
 						GameWidget gameWidget = parentWidget as GameWidget;
 						if (gameWidget != null)
@@ -160,7 +160,7 @@ namespace Game
 
 		public InventorySlotWidget()
 		{
-			base.Size = new Vector2(72f, 72f);
+            Size = new Vector2(72f, 72f);
 			WidgetsList children = Children;
 			Widget[] array = new Widget[7];
 			BevelledRectangleWidget obj = new BevelledRectangleWidget
@@ -293,7 +293,7 @@ namespace Game
 			{
 				return;
 			}
-			WidgetInput input = base.Input;
+			WidgetInput input = Input;
 			ComponentPlayer viewPlayer = GetViewPlayer();
 			int slotValue = m_inventory.GetSlotValue(m_slotIndex);
 			int num = Terrain.ExtractContents(slotValue);
@@ -313,9 +313,9 @@ namespace Game
 			if (input.SpecialClick.HasValue && HitTestGlobal(input.SpecialClick.Value.Start) == this && HitTestGlobal(input.SpecialClick.Value.End) == this)
 			{
 				IInventory inventory = null;
-				foreach (InventorySlotWidget item in ((ContainerWidget)base.RootWidget).AllChildren.OfType<InventorySlotWidget>())
+				foreach (InventorySlotWidget item in ((ContainerWidget)RootWidget).AllChildren.OfType<InventorySlotWidget>())
 				{
-					if (item.m_inventory != null && item.m_inventory != m_inventory && item.Input == base.Input && item.IsEnabledGlobal && item.IsVisibleGlobal)
+					if (item.m_inventory != null && item.m_inventory != m_inventory && item.Input == Input && item.IsEnabledGlobal && item.IsVisibleGlobal)
 					{
 						inventory = item.m_inventory;
 						break;
@@ -381,7 +381,7 @@ namespace Game
 				}
 				int num3 = (dragMode != 0) ? 1 : slotCount;
 				SubsystemTerrain subsystemTerrain = m_inventory.Project.FindSubsystem<SubsystemTerrain>();
-				ContainerWidget containerWidget = (ContainerWidget)Widget.LoadWidget(null, ContentManager.Get<XElement>("Widgets/InventoryDragWidget"), null);
+				ContainerWidget containerWidget = (ContainerWidget)LoadWidget(null, ContentManager.Get<XElement>("Widgets/InventoryDragWidget"), null);
 				containerWidget.Children.Find<BlockIconWidget>("InventoryDragWidget.Icon").Value = Terrain.ReplaceLight(slotValue, 15);
 				containerWidget.Children.Find<BlockIconWidget>("InventoryDragWidget.Icon").DrawBlockEnvironmentData.SubsystemTerrain = subsystemTerrain;
 				containerWidget.Children.Find<LabelWidget>("InventoryDragWidget.Name").Text = block.GetDisplayName(subsystemTerrain, slotValue);
@@ -433,7 +433,7 @@ namespace Game
 					{
 						int damage = block.GetDamage(slotValue);
 						m_healthBarWidget.IsVisible = true;
-						m_healthBarWidget.Value = (float)(block.Durability - damage) / (float)block.Durability;
+						m_healthBarWidget.Value = (block.Durability - damage) / (float)block.Durability;
 					}
 					else
 					{
@@ -476,7 +476,7 @@ namespace Game
 				m_foodOverlayWidget.IsVisible = false;
 				m_splitLabelWidget.IsVisible = false;
 			}
-			base.IsDrawRequired = (m_inventoryDragData != null);
+            IsDrawRequired = (m_inventoryDragData != null);
 			base.MeasureOverride(parentAvailableSize);
 		}
 
@@ -487,13 +487,13 @@ namespace Game
 				int slotValue = m_inventoryDragData.Inventory.GetSlotValue(m_inventoryDragData.SlotIndex);
 				if (m_inventory.GetSlotProcessCapacity(m_slotIndex, slotValue) >= 0 || m_inventory.GetSlotCapacity(m_slotIndex, slotValue) > 0)
 				{
-					float num = 80f * base.GlobalTransform.Right.Length();
-					Vector2 center = Vector2.Transform(base.ActualSize / 2f, base.GlobalTransform);
+					float num = 80f * GlobalTransform.Right.Length();
+					Vector2 center = Vector2.Transform(ActualSize / 2f, GlobalTransform);
 					FlatBatch2D flatBatch2D = dc.PrimitivesRenderer2D.FlatBatch(100);
-					flatBatch2D.QueueEllipse(center, new Vector2(num), 0f, new Color(0, 0, 0, 96) * base.GlobalColorTransform, 64);
-					flatBatch2D.QueueEllipse(center, new Vector2(num - 0.5f), 0f, new Color(0, 0, 0, 64) * base.GlobalColorTransform, 64);
-					flatBatch2D.QueueEllipse(center, new Vector2(num + 0.5f), 0f, new Color(0, 0, 0, 48) * base.GlobalColorTransform, 64);
-					flatBatch2D.QueueDisc(center, new Vector2(num), 0f, new Color(0, 0, 0, 48) * base.GlobalColorTransform, 64);
+					flatBatch2D.QueueEllipse(center, new Vector2(num), 0f, new Color(0, 0, 0, 96) * GlobalColorTransform, 64);
+					flatBatch2D.QueueEllipse(center, new Vector2(num - 0.5f), 0f, new Color(0, 0, 0, 64) * GlobalColorTransform, 64);
+					flatBatch2D.QueueEllipse(center, new Vector2(num + 0.5f), 0f, new Color(0, 0, 0, 48) * GlobalColorTransform, 64);
+					flatBatch2D.QueueDisc(center, new Vector2(num), 0f, new Color(0, 0, 0, 48) * GlobalColorTransform, 64);
 				}
 			}
 			m_inventoryDragData = null;

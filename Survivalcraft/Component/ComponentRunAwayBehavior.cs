@@ -59,12 +59,12 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemNoise = base.Project.FindSubsystem<SubsystemNoise>(throwOnError: true);
-			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			m_componentPathfinding = base.Entity.FindComponent<ComponentPathfinding>(throwOnError: true);
-			m_componentHerdBehavior = base.Entity.FindComponent<ComponentHerdBehavior>();
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemNoise = Project.FindSubsystem<SubsystemNoise>(throwOnError: true);
+			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			m_componentPathfinding = Entity.FindComponent<ComponentPathfinding>(throwOnError: true);
+			m_componentHerdBehavior = Entity.FindComponent<ComponentHerdBehavior>();
 			m_componentCreature.ComponentHealth.Attacked += delegate(ComponentCreature attacker)
 			{
 				RunAwayFrom(attacker.ComponentBody);
@@ -156,7 +156,7 @@ namespace Game
 					int cellContents = m_subsystemTerrain.Terrain.GetCellContents(num2, num4, num3);
 					if (BlocksManager.Blocks[cellContents].IsCollidable || cellContents == 18)
 					{
-						Vector3 vector = new Vector3((float)num2 + 0.5f, (float)num4 + 1.1f, (float)num3 + 0.5f);
+						Vector3 vector = new Vector3(num2 + 0.5f, num4 + 1.1f, num3 + 0.5f);
 						float num5 = ScoreSafePlace(position, vector, herdPosition, m_lastNoiseSourcePosition, cellContents);
 						if (num5 > num)
 						{

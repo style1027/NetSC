@@ -84,11 +84,11 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemPlayers = base.Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
-			m_subsystemViews = base.Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
+			m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Chunks"))
 			{
 				ValuesDictionary valuesDictionary2 = (ValuesDictionary)item.Value;
@@ -211,7 +211,7 @@ namespace Game
 				{
 					for (int j = point.Y; j <= point2.Y; j++)
 					{
-						Vector2 v2 = new Vector2(((float)i + 0.5f) * 16f, ((float)j + 0.5f) * 16f);
+						Vector2 v2 = new Vector2((i + 0.5f) * 16f, (j + 0.5f) * 16f);
 						if (Vector2.DistanceSquared(v, v2) < 1600f)
 						{
 							TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(v2.X), Terrain.ToCell(v2.Y));
@@ -297,7 +297,7 @@ namespace Game
 			if (CommonLib.WorkType == WorkType.Client) return null;
 			try
 			{
-				Entity entity = DatabaseManager.CreateEntity(base.Project, data.TemplateName, throwIfNotFound: true);
+				Entity entity = DatabaseManager.CreateEntity(Project, data.TemplateName, throwIfNotFound: true);
 				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
 				componentBody.Position = data.Position;
 				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));

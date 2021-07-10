@@ -24,7 +24,7 @@ namespace Game
 		public ReadOnlyList<ScannedItemData> ScanItems()
 		{
 			m_items.Clear();
-			foreach (Subsystem subsystem in base.Project.Subsystems)
+			foreach (Subsystem subsystem in Project.Subsystems)
 			{
 				IInventory inventory = subsystem as IInventory;
 				if (inventory != null)
@@ -32,7 +32,7 @@ namespace Game
 					ScanInventory(inventory, m_items);
 				}
 			}
-			foreach (Entity entity in base.Project.Entities)
+			foreach (Entity entity in Project.Entities)
 			{
 				foreach (Component component in entity.Components)
 				{
@@ -44,7 +44,7 @@ namespace Game
 				}
 			}
 			ScannedItemData item;
-			foreach (Pickable pickable in base.Project.FindSubsystem<SubsystemPickables>(throwOnError: true).Pickables)
+			foreach (Pickable pickable in Project.FindSubsystem<SubsystemPickables>(throwOnError: true).Pickables)
 			{
 				if (pickable.Count > 0 && pickable.Value != 0)
 				{
@@ -58,7 +58,7 @@ namespace Game
 					items.Add(item);
 				}
 			}
-			foreach (Projectile projectile in base.Project.FindSubsystem<SubsystemProjectiles>(throwOnError: true).Projectiles)
+			foreach (Projectile projectile in Project.FindSubsystem<SubsystemProjectiles>(throwOnError: true).Projectiles)
 			{
 				if (projectile.Value != 0)
 				{
@@ -72,7 +72,7 @@ namespace Game
 					items2.Add(item);
 				}
 			}
-			foreach (IMovingBlockSet movingBlockSet in base.Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true).MovingBlockSets)
+			foreach (IMovingBlockSet movingBlockSet in Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true).MovingBlockSets)
 			{
 				for (int i = 0; i < movingBlockSet.Blocks.Count; i++)
 				{

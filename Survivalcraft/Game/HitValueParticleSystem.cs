@@ -23,7 +23,7 @@ namespace Game
 			: base(1)
 		{
 			Random random = new Random();
-			Particle obj = base.Particles[0];
+			Particle obj = Particles[0];
 			obj.IsActive = true;
 			obj.Position = position;
 			obj.TimeToLive = 0.9f;
@@ -37,9 +37,9 @@ namespace Game
 			dt = MathUtils.Clamp(dt, 0f, 0.1f);
 			float num = MathUtils.Pow(0.1f, dt);
 			bool flag = false;
-			for (int i = 0; i < base.Particles.Length; i++)
+			for (int i = 0; i < Particles.Length; i++)
 			{
-				Particle particle = base.Particles[i];
+				Particle particle = Particles[i];
 				if (particle.IsActive)
 				{
 					flag = true;
@@ -69,9 +69,9 @@ namespace Game
 			Vector3 viewDirection = camera.ViewDirection;
 			Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
 			Vector3 v = -Vector3.Normalize(Vector3.Cross(vector, viewDirection));
-			for (int i = 0; i < base.Particles.Length; i++)
+			for (int i = 0; i < Particles.Length; i++)
 			{
-				Particle particle = base.Particles[i];
+				Particle particle = Particles[i];
 				if (particle.IsActive)
 				{
 					float num = Vector3.Distance(camera.ViewPosition, particle.Position);

@@ -124,35 +124,35 @@ namespace Game
 							VerticalAlignment = WidgetAlignment.Center,
 							Children = 
 							{
-								(Widget)new RectangleWidget
-								{
-									Size = new Vector2(98f, 56f),
-									Subtexture = ContentManager.Get<Subtexture>(name),
-									FillColor = Color.White,
-									OutlineColor = Color.Transparent,
-									Margin = new Vector2(10f, 0f)
-								},
-								(Widget)new StackPanelWidget
-								{
-									Direction = LayoutDirection.Vertical,
-									VerticalAlignment = WidgetAlignment.Center,
-									Margin = new Vector2(10f, 0f),
-									Children = 
-									{
-										(Widget)new LabelWidget
-										{
-											Text = StringsManager.GetString("ScreenLayout." + str + ".Name"),
-											Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
-										},
-										(Widget)new LabelWidget
-										{
-											Text = StringsManager.GetString("ScreenLayout." + str + ".Description"),
-											Font = ContentManager.Get<BitmapFont>("Fonts/Pericles"),
-											Color = Color.Gray
-										}
-									}
-								}
-							}
+                                new RectangleWidget
+                                {
+                                    Size = new Vector2(98f, 56f),
+                                    Subtexture = ContentManager.Get<Subtexture>(name),
+                                    FillColor = Color.White,
+                                    OutlineColor = Color.Transparent,
+                                    Margin = new Vector2(10f, 0f)
+                                },
+                                new StackPanelWidget
+                                {
+                                    Direction = LayoutDirection.Vertical,
+                                    VerticalAlignment = WidgetAlignment.Center,
+                                    Margin = new Vector2(10f, 0f),
+                                    Children =
+                                    {
+                                        new LabelWidget
+                                        {
+                                            Text = StringsManager.GetString("ScreenLayout." + str + ".Name"),
+                                            Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
+                                        },
+                                        new LabelWidget
+                                        {
+                                            Text = StringsManager.GetString("ScreenLayout." + str + ".Description"),
+                                            Font = ContentManager.Get<BitmapFont>("Fonts/Pericles"),
+                                            Color = Color.Gray
+                                        }
+                                    }
+                                }
+                            }
 						};
 					}, delegate(object o)
 					{
@@ -178,7 +178,7 @@ namespace Game
 					}));
 				}
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen("Game");
 			}

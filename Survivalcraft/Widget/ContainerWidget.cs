@@ -59,7 +59,7 @@ namespace Game
 		{
 			foreach (Widget child in Children)
 			{
-				ArrangeChildWidgetInCell(Vector2.Zero, base.ActualSize, child);
+				ArrangeChildWidgetInCell(Vector2.Zero, ActualSize, child);
 			}
 		}
 

@@ -114,13 +114,13 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemSpawn = base.Project.FindSubsystem<SubsystemSpawn>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_subsystemBodies = base.Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
-			m_subsystemViews = base.Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemSpawn = Project.FindSubsystem<SubsystemSpawn>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
+			m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
 			InitializeCreatureTypes();
 			m_subsystemSpawn.SpawningChunk += delegate(SpawnChunk chunk)
 			{
@@ -158,7 +158,7 @@ namespace Game
 
 		public void CreateEntityLogic(SpawnEntityData spawnEntityData, ComponentMiner componentMiner, SubsystemAudio subsystemAudio, out ComponentFrame componentFrame)
 		{
-			Entity entity = DatabaseManager.CreateEntity(base.Project, spawnEntityData.TemplateName, throwIfNotFound: true);
+			Entity entity = DatabaseManager.CreateEntity(Project, spawnEntityData.TemplateName, throwIfNotFound: true);
 			componentFrame = entity.FindComponent<ComponentFrame>();
 			componentFrame.Position = spawnEntityData.Position;
 			componentFrame.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
@@ -1044,7 +1044,7 @@ namespace Game
 				Point3? point2 = ProcessSpawnPoint(spawnPoint, creatureType.SpawnLocationType);
 				if (point2.HasValue && creatureType.SpawnSuitabilityFunction(creatureType, point2.Value) > 0f)
 				{
-					Vector3 position = new Vector3((float)point2.Value.X + m_random.Float(0.4f, 0.6f), (float)point2.Value.Y + 1.1f, (float)point2.Value.Z + m_random.Float(0.4f, 0.6f));
+					Vector3 position = new Vector3(point2.Value.X + m_random.Float(0.4f, 0.6f), point2.Value.Y + 1.1f, point2.Value.Z + m_random.Float(0.4f, 0.6f));
 					Entity entity = SpawnCreature(templateName, position, creatureType.ConstantSpawn);
 					if (entity != null)
 					{
@@ -1061,7 +1061,7 @@ namespace Game
 		{
 			try
 			{
-				Entity entity = DatabaseManager.CreateEntity(base.Project, templateName, throwIfNotFound: true);
+				Entity entity = DatabaseManager.CreateEntity(Project, templateName, throwIfNotFound: true);
 				ComponentBody componentBody = entity.FindComponent<ComponentBody>();
 				componentBody.Position = position;
 				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));

@@ -48,12 +48,12 @@ namespace Game
 		{
 			if (m_assignedCategoryIndex >= 0)
 			{
-				if (base.Input.Scroll.HasValue)
+				if (Input.Scroll.HasValue)
 				{
-					Widget widget = HitTestGlobal(base.Input.Scroll.Value.XY);
+					Widget widget = HitTestGlobal(Input.Scroll.Value.XY);
 					if (widget != null && widget.IsChildWidgetOf(m_inventoryGrid))
 					{
-						m_componentCreativeInventory.PageIndex -= (int)base.Input.Scroll.Value.Z;
+						m_componentCreativeInventory.PageIndex -= (int)Input.Scroll.Value.Z;
 					}
 				}
 				if (m_creativeInventoryWidget.PageDownButton.IsClicked)

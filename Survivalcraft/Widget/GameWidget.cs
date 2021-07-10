@@ -159,13 +159,13 @@ namespace Game
 				messageWidget.canvasWidget.Size = messageWidget.Size;
 			}
 			WidgetInputDevice widgetInputDevice = DetermineInputDevices();
-			if (base.WidgetsHierarchyInput == null || base.WidgetsHierarchyInput.Devices != widgetInputDevice)
+			if (WidgetsHierarchyInput == null || WidgetsHierarchyInput.Devices != widgetInputDevice)
 			{
-				base.WidgetsHierarchyInput = new WidgetInput(widgetInputDevice);
+                WidgetsHierarchyInput = new WidgetInput(widgetInputDevice);
 			}
 			if (GuiWidget.ParentWidget == null)
 			{
-				Widget.UpdateWidgetsHierarchy(GuiWidget);
+                UpdateWidgetsHierarchy(GuiWidget);
 			}
 		}
 

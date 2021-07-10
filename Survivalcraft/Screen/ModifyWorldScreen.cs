@@ -126,7 +126,7 @@ namespace Game
 				WorldsManager.ChangeWorld(m_directoryName, m_worldSettings);
 				ScreensManager.SwitchScreen("Play");
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				if (flag)
 				{
@@ -163,7 +163,7 @@ namespace Game
 						return false;
 					}
 				}
-				else if (!object.Equals(value, item.Value))
+				else if (!Equals(value, item.Value))
 				{
 					return false;
 				}

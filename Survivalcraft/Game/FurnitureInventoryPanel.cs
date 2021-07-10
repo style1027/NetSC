@@ -102,10 +102,10 @@ namespace Game
 			m_creativeInventoryWidget.PageDownButton.IsEnabled = (ComponentFurnitureInventory.PageIndex < m_pagesCount - 1);
 			m_creativeInventoryWidget.PageLabel.Text = ((m_pagesCount > 0) ? $"{ComponentFurnitureInventory.PageIndex + 1}/{m_pagesCount}" : string.Empty);
 			m_moreButton.IsEnabled = (ComponentFurnitureInventory.FurnitureSet != null);
-			if (base.Input.Scroll.HasValue)
+			if (Input.Scroll.HasValue)
 			{
-				Widget widget = HitTestGlobal(base.Input.Scroll.Value.XY);
-				if (widget != null && widget.IsChildWidgetOf(m_inventoryGrid)) ComponentFurnitureInventory.PageIndex -= (int)base.Input.Scroll.Value.Z;
+				Widget widget = HitTestGlobal(Input.Scroll.Value.XY);
+				if (widget != null && widget.IsChildWidgetOf(m_inventoryGrid)) ComponentFurnitureInventory.PageIndex -= (int)Input.Scroll.Value.Z;
 			}
 			if (m_creativeInventoryWidget.PageUpButton.IsClicked)
 			{
@@ -447,7 +447,7 @@ namespace Game
 			if (furnitureSet != null)
 			{
 				ComponentPlayer componentPlayer = ComponentFurnitureInventory.Entity.FindComponent<ComponentPlayer>(throwOnError: true);
-				base.Input.EnterText(componentPlayer.GuiWidget, LanguageControl.Get(fName, 17), furnitureSet.Name, 20, delegate (string s)
+                Input.EnterText(componentPlayer.GuiWidget, LanguageControl.Get(fName, 17), furnitureSet.Name, 20, delegate (string s)
 				{
 					if (s != null)
 					{

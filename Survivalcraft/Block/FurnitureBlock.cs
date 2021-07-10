@@ -96,7 +96,7 @@ namespace Game
 		{
 			for (int i = 0; i < 4; i++)
 			{
-				m_matrices[i] = Matrix.CreateTranslation(new Vector3(-0.5f, 0f, -0.5f)) * Matrix.CreateRotationY((float)i * (float)Math.PI / 2f) * Matrix.CreateTranslation(new Vector3(0.5f, 0f, 0.5f));
+				m_matrices[i] = Matrix.CreateTranslation(new Vector3(-0.5f, 0f, -0.5f)) * Matrix.CreateRotationY(i * (float)Math.PI / 2f) * Matrix.CreateTranslation(new Vector3(0.5f, 0f, 0.5f));
 			}
 			base.Initialize();
 		}
@@ -151,9 +151,9 @@ namespace Game
 				return;
 			}
 			Vector3 v = default;
-			v.X = -0.5f * (float)(design.Box.Left + design.Box.Right) / (float)design.Resolution;
-			v.Y = -0.5f * (float)(design.Box.Top + design.Box.Bottom) / (float)design.Resolution;
-			v.Z = -0.5f * (float)(design.Box.Near + design.Box.Far) / (float)design.Resolution;
+			v.X = -0.5f * (design.Box.Left + design.Box.Right) / design.Resolution;
+			v.Y = -0.5f * (design.Box.Top + design.Box.Bottom) / design.Resolution;
+			v.Z = -0.5f * (design.Box.Near + design.Box.Far) / design.Resolution;
 			Matrix matrix2 = Matrix.CreateTranslation(v * size) * matrix;
 			FurnitureGeometry geometry = design.Geometry;
 			for (int i = 0; i < 6; i++)
@@ -362,7 +362,7 @@ namespace Game
 				FurnitureDesign design = environmentData.SubsystemTerrain.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
 				if (design != null)
 				{
-					float num = (float)design.Resolution / (float)MathUtils.Max(design.Box.Width, design.Box.Height, design.Box.Depth);
+					float num = design.Resolution / (float)MathUtils.Max(design.Box.Width, design.Box.Height, design.Box.Depth);
 					return DefaultIconViewScale * num;
 				}
 			}

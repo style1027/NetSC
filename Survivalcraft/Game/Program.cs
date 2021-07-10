@@ -118,7 +118,7 @@ namespace Game
 					{
 						Uri obj = m_urisToHandle[0];
 						m_urisToHandle.RemoveAt(0);
-						Program.HandleUri?.Invoke(obj);
+                        HandleUri?.Invoke(obj);
 					}
 					PerformanceManager.Update();
 					MotdManager.Update();

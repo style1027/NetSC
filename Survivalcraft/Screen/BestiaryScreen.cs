@@ -23,7 +23,7 @@ namespace Game
 			{
 				BestiaryCreatureInfo bestiaryCreatureInfo2 = (BestiaryCreatureInfo)item;
 				XElement node2 = ContentManager.Get<XElement>("Widgets/BestiaryItem");
-				ContainerWidget obj = (ContainerWidget)Widget.LoadWidget(this, node2, null);
+				ContainerWidget obj = (ContainerWidget)LoadWidget(this, node2, null);
 				ModelWidget modelWidget = obj.Children.Find<ModelWidget>("BestiaryItem.Model");
 				SetupBestiaryModelWidget(bestiaryCreatureInfo2, modelWidget, (m_creaturesList.Items.IndexOf(item) % 2 == 0) ? new Vector3(-1f, 0f, -1f) : new Vector3(1f, 0f, -1f), autoRotate: false, autoAspect: false);
 				obj.Children.Find<LabelWidget>("BestiaryItem.Text").Text = bestiaryCreatureInfo2.DisplayName;
@@ -122,7 +122,7 @@ namespace Game
 
 		public override void Update()
 		{
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen(m_previousScreen);
 			}

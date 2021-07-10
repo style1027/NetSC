@@ -184,7 +184,7 @@ namespace Game
 				ListSelectionDialog dialog = new ListSelectionDialog(LanguageControl.Get(fName,1), items, 64f, delegate(object item)
 				{
 					XElement node = ContentManager.Get<XElement>("Widgets/CharacterSkinItem");
-					ContainerWidget obj = (ContainerWidget)Widget.LoadWidget(this, node, null);
+					ContainerWidget obj = (ContainerWidget)LoadWidget(this, node, null);
 					Texture2D texture = m_characterSkinsCache.GetTexture((string)item);
 					obj.Children.Find<LabelWidget>("CharacterSkinItem.Text").Text = CharacterSkinsManager.GetDisplayName((string)item);
 					obj.Children.Find<LabelWidget>("CharacterSkinItem.Details").Text = $"{texture.Width}x{texture.Height}";
@@ -282,7 +282,7 @@ namespace Game
 				m_playerData.SubsystemPlayers.AddPlayerData(m_playerData);
 				ScreensManager.SwitchScreen("Player", Mode.Initial, m_playerData.SubsystemPlayers.Project);
 			}
-			if ((base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked) && VerifyName())
+			if ((Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked) && VerifyName())
 			{
 				if (m_mode == Mode.Initial)
 				{

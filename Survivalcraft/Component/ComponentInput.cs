@@ -156,9 +156,9 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_componentGui = base.Entity.FindComponent<ComponentGui>(throwOnError: true);
-			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_componentGui = Entity.FindComponent<ComponentGui>(throwOnError: true);
+			m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
 			subsystemTimeOfDay = Project.FindSubsystem<SubsystemTimeOfDay>();
 		}
 
@@ -185,8 +185,8 @@ namespace Game
 				{
 					Point2 mouseMovement = input.MouseMovement;
 					int mouseWheelMovement = input.MouseWheelMovement;
-					zero.X = 0.02f * (float)mouseMovement.X / Time.FrameDuration / 60f;
-					zero.Y = -0.02f * (float)mouseMovement.Y / Time.FrameDuration / 60f;
+					zero.X = 0.02f * mouseMovement.X / Time.FrameDuration / 60f;
+					zero.Y = -0.02f * mouseMovement.Y / Time.FrameDuration / 60f;
 					num = mouseWheelMovement / 120;
 					if (mouseMovement != Point2.Zero)
 					{

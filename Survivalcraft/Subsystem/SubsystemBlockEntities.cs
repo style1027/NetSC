@@ -26,12 +26,12 @@ namespace Game
 
 		public Entity CreateBlockEntityLogic(string EntityName, Point3 point)
 		{
-			DatabaseObject databaseObject = base.Project.GameDatabase.Database.FindDatabaseObject(EntityName, base.Project.GameDatabase.EntityTemplateType, throwIfNotFound: true);
+			DatabaseObject databaseObject = Project.GameDatabase.Database.FindDatabaseObject(EntityName, Project.GameDatabase.EntityTemplateType, throwIfNotFound: true);
 			ValuesDictionary valuesDictionary = new ValuesDictionary();
 			valuesDictionary.PopulateFromDatabaseObject(databaseObject);
 			valuesDictionary.GetValue<ValuesDictionary>("BlockEntity").SetValue("Coordinates", point);
-			Entity entity = base.Project.CreateEntity(valuesDictionary);
-			base.Project.AddEntity(entity);
+			Entity entity = Project.CreateEntity(valuesDictionary);
+            Project.AddEntity(entity);
 			return entity;
 		}
 

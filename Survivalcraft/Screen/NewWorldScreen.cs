@@ -125,7 +125,7 @@ namespace Game
 					ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
 				}
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen("Play");
 			}

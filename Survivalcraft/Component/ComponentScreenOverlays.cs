@@ -163,11 +163,11 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_componentGui = base.Entity.FindComponent<ComponentGui>(throwOnError: true);
-			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_componentGui = Entity.FindComponent<ComponentGui>(throwOnError: true);
+			m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
 		}
 
 		public void DrawOverlay(Camera camera, Color color, float innerFactor, float outerFactor)
@@ -245,8 +245,8 @@ namespace Game
 						{
 							num4 += m_random.Float(-0.4f, 0.4f);
 						}
-						float x = num3 / (float)point.X;
-						float y = num4 / (float)point.Y;
+						float x = num3 / point.X;
+						float y = num4 / point.Y;
 						m_iceVertices[i + j * (point.X + 1)] = new Vector2(x, y);
 					}
 				}
@@ -268,7 +268,7 @@ namespace Game
 			{
 				for (int l = 0; l < point.Y; l++)
 				{
-					float num5 = (new Vector2((float)(2 * k) / vector3.X - 1f, (float)(2 * l) / vector3.Y - 1f) * v).Length() / num2;
+					float num5 = (new Vector2(2 * k / vector3.X - 1f, 2 * l / vector3.Y - 1f) * v).Length() / num2;
 					if (1f - num5 + m_random.Float(0f, 0.05f) < num)
 					{
 						Vector2 v4 = m_iceVertices[k + l * (point.X + 1)];

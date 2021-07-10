@@ -117,12 +117,12 @@ namespace Game
 				m_blockMeshes[i] = new BlockMesh();
 				m_blockMeshes[i].AppendBlockMesh(blockMesh);
 				m_blockMeshes[i].AppendBlockMesh(blockMesh2);
-				m_blockMeshes[i].TransformTextureCoordinates(Matrix.CreateTranslation((float)(DefaultTextureSlot % 16) / 16f, (float)(DefaultTextureSlot / 16) / 16f, 0f));
+				m_blockMeshes[i].TransformTextureCoordinates(Matrix.CreateTranslation(DefaultTextureSlot % 16 / 16f, DefaultTextureSlot / 16 / 16f, 0f));
 				m_blockMeshes[i].GenerateSidesData();
 				m_coloredBlockMeshes[i] = new BlockMesh();
 				m_coloredBlockMeshes[i].AppendBlockMesh(blockMesh);
 				m_coloredBlockMeshes[i].AppendBlockMesh(blockMesh2);
-				m_coloredBlockMeshes[i].TransformTextureCoordinates(Matrix.CreateTranslation((float)(m_coloredTextureSlot % 16) / 16f, (float)(m_coloredTextureSlot / 16) / 16f, 0f));
+				m_coloredBlockMeshes[i].TransformTextureCoordinates(Matrix.CreateTranslation(m_coloredTextureSlot % 16 / 16f, m_coloredTextureSlot / 16 / 16f, 0f));
 				m_coloredBlockMeshes[i].GenerateSidesData();
 				m_collisionBoxes[i] = list.ToArray();
 			}
@@ -139,8 +139,8 @@ namespace Game
 				m_standaloneBlockMesh.AppendModelMeshPart(model.FindMesh("Planks").MeshParts[0], boneAbsoluteTransform2 * Matrix.CreateRotationY((float)Math.PI) * Matrix.CreateTranslation(0.5f, -0.5f, 0f), makeEmissive: false, flipWindingOrder: true, doubleSided: false, flipNormals: true, Color.White);
 			}
 			m_standaloneColoredBlockMesh.AppendBlockMesh(m_standaloneBlockMesh);
-			m_standaloneBlockMesh.TransformTextureCoordinates(Matrix.CreateTranslation((float)(DefaultTextureSlot % 16) / 16f, (float)(DefaultTextureSlot / 16) / 16f, 0f));
-			m_standaloneColoredBlockMesh.TransformTextureCoordinates(Matrix.CreateTranslation((float)(m_coloredTextureSlot % 16) / 16f, (float)(m_coloredTextureSlot / 16) / 16f, 0f));
+			m_standaloneBlockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(DefaultTextureSlot % 16 / 16f, DefaultTextureSlot / 16 / 16f, 0f));
+			m_standaloneColoredBlockMesh.TransformTextureCoordinates(Matrix.CreateTranslation(m_coloredTextureSlot % 16 / 16f, m_coloredTextureSlot / 16 / 16f, 0f));
 			base.Initialize();
 		}
 

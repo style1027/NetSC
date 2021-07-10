@@ -49,7 +49,7 @@ namespace Game
 			{
 				ExternalContentEntry externalContentEntry2 = (ExternalContentEntry)item;
 				XElement node2 = ContentManager.Get<XElement>("Widgets/ExternalContentItem");
-				ContainerWidget containerWidget = (ContainerWidget)Widget.LoadWidget(this, node2, null);
+				ContainerWidget containerWidget = (ContainerWidget)LoadWidget(this, node2, null);
 				string fileName = Storage.GetFileName(externalContentEntry2.Path);
 				string text = m_downloadedFiles.ContainsKey(externalContentEntry2.Path) ? LanguageControl.Get(fName, 11) : string.Empty;
 				string text2 = (externalContentEntry2.Type != ExternalContentType.Directory) ? $"{ExternalContentManager.GetEntryTypeDescription(externalContentEntry2.Type)} | {DataSizeFormatter.Format(externalContentEntry2.Size)} | {externalContentEntry2.Time:dd-MMM-yyyy HH:mm}{text}" : ExternalContentManager.GetEntryTypeDescription(externalContentEntry2.Type);
@@ -182,7 +182,7 @@ namespace Game
 					});
 				}
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen("Content");
 			}

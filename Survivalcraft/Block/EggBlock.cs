@@ -94,7 +94,7 @@ namespace Game
 					identity.M22 = 0f;
 				}
 				identity *= Matrix.CreateScale(0.0625f * eggType.ScaleUV.X, 0.0625f * eggType.ScaleUV.Y, 1f);
-				identity *= Matrix.CreateTranslation((float)(eggType.TextureSlot % 16) / 16f, (float)(eggType.TextureSlot / 16) / 16f, 0f);
+				identity *= Matrix.CreateTranslation(eggType.TextureSlot % 16 / 16f, eggType.TextureSlot / 16 / 16f, 0f);
 				eggType.BlockMesh.TransformTextureCoordinates(identity);
 			}
 			base.Initialize();

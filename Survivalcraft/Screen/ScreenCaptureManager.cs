@@ -31,9 +31,9 @@ namespace Game
 							{
 								num = MathUtils.Max(Window.ScreenSize.X, Window.ScreenSize.Y);
 								height = MathUtils.Min(Window.ScreenSize.X, Window.ScreenSize.Y);
-								float num2 = (float)num / (float)height;
+								float num2 = num / (float)height;
 								num = MathUtils.Min(num, 2048);
-								height = (int)MathUtils.Round((float)num / num2);
+								height = (int)MathUtils.Round(num / num2);
 								break;
 							}
 						case ScreenshotSize.FullHD:

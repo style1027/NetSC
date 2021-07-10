@@ -36,26 +36,26 @@ namespace Game
 					Direction = LayoutDirection.Horizontal,
 					Children = 
 					{
-						(Widget)new CanvasWidget
-						{
-							Size = new Vector2(32f, 60f),
-							Children = 
-							{
-								(Widget)new LabelWidget
-								{
-									Text = (i + 1).ToString() + ".",
-									Color = Color.Gray,
-									HorizontalAlignment = WidgetAlignment.Far,
-									VerticalAlignment = WidgetAlignment.Center,
-									Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
-								}
-							}
-						},
-						(Widget)new CanvasWidget
-						{
-							Size = new Vector2(10f, 0f)
-						}
-					}
+                        new CanvasWidget
+                        {
+                            Size = new Vector2(32f, 60f),
+                            Children =
+                            {
+                                new LabelWidget
+                                {
+                                    Text = (i + 1).ToString() + ".",
+                                    Color = Color.Gray,
+                                    HorizontalAlignment = WidgetAlignment.Far,
+                                    VerticalAlignment = WidgetAlignment.Center,
+                                    Font = ContentManager.Get<BitmapFont>("Fonts/Pericles")
+                                }
+                            }
+                        },
+                        new CanvasWidget
+                        {
+                            Size = new Vector2(10f, 0f)
+                        }
+                    }
 				};
 				obj.Children.Add(m_labels[i] = new LinkWidget
 				{
@@ -146,7 +146,7 @@ namespace Game
 				m_tmpPalette.CopyTo(m_palette);
 				Dismiss();
 			}
-			if (base.Input.Cancel || m_cancelButton.IsClicked)
+			if (Input.Cancel || m_cancelButton.IsClicked)
 			{
 				Dismiss();
 			}

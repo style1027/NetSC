@@ -457,9 +457,9 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			SubsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			SubsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			SubsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			SubsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			SubsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
 			string[] array = valuesDictionary.GetValue<string>("VoltagesByCell").Split(new char[1]
 			{
 				';'

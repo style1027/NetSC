@@ -299,22 +299,10 @@ namespace Game
 						{
 							WebManager.Post(m_redirectUri + "/com/oauth2/token", new Dictionary<string, string>
 							{
-								{
-									"code",
-									s.Trim()
-								},
-								{
-									"client_id",
-									"1unnzwkb8igx70k"
-								},
-								{
-									"client_secret",
-									"3i5u3j3141php7u"
-								},
-								{
-									"grant_type",
-									"authorization_code"
-								}
+								{ "code", s.Trim() },
+								{ "client_id", "1unnzwkb8igx70k" },
+								{ "client_secret", "3i5u3j3141php7u" },
+								{ "grant_type", "authorization_code" }
 							}, null, new MemoryStream(), loginProcessData.Progress, delegate (byte[] result)
 							{
 								SettingsManager.ScpboxAccessToken = ((IDictionary<string, object>)WebManager.JsonFromBytes(result))["access_token"].ToString();

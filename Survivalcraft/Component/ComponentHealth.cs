@@ -386,7 +386,7 @@ namespace Game
 				}
 				DeathTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			}
-			if (Health <= 0f && CorpseDuration > 0f && m_subsystemGameInfo.TotalElapsedGameTime - DeathTime > (double)CorpseDuration)
+			if (Health <= 0f && CorpseDuration > 0f && m_subsystemGameInfo.TotalElapsedGameTime - DeathTime > CorpseDuration)
 			{
 				m_componentCreature.ComponentSpawn.Despawn();
 			}
@@ -394,15 +394,15 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemTimeOfDay = base.Project.FindSubsystem<SubsystemTimeOfDay>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemPickables = base.Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
-			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>();
-			m_componentOnFire = base.Entity.FindComponent<ComponentOnFire>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemTimeOfDay = Project.FindSubsystem<SubsystemTimeOfDay>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
+			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			m_componentPlayer = Entity.FindComponent<ComponentPlayer>();
+			m_componentOnFire = Entity.FindComponent<ComponentOnFire>(throwOnError: true);
 			AttackResilience = valuesDictionary.GetValue<float>("AttackResilience");
 			FallResilience = valuesDictionary.GetValue<float>("FallResilience");
 			FireResilience = valuesDictionary.GetValue<float>("FireResilience");
@@ -415,7 +415,7 @@ namespace Game
 			double value = valuesDictionary.GetValue<double>("DeathTime");
 			DeathTime = ((value >= 0.0) ? new double?(value) : null);
 			CauseOfDeath = valuesDictionary.GetValue<string>("CauseOfDeath");
-			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && base.Entity.FindComponent<ComponentPlayer>() != null)
+			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && Entity.FindComponent<ComponentPlayer>() != null)
 			{
 				IsInvulnerable = true;
 			}

@@ -32,8 +32,8 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			m_componentPathfinding = base.Entity.FindComponent<ComponentPathfinding>(throwOnError: true);
+			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			m_componentPathfinding = Entity.FindComponent<ComponentPathfinding>(throwOnError: true);
 			m_componentCreature.ComponentBody.CollidedWithBody += delegate(ComponentBody body)
 			{
 				m_target = body;

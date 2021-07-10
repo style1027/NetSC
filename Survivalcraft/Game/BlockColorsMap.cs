@@ -32,8 +32,8 @@ namespace Game
 			{
 				for (int j = 0; j < 16; j++)
 				{
-					float f = MathUtils.Saturate((float)i / 8f);
-					float f2 = MathUtils.Saturate((float)(j - 4) / 10f);
+					float f = MathUtils.Saturate(i / 8f);
+					float f2 = MathUtils.Saturate((j - 4) / 10f);
 					Color c = Color.Lerp(th11, th21, f);
 					Color c2 = Color.Lerp(th12, th22, f);
 					Color color = Color.Lerp(c, c2, f2);

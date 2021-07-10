@@ -37,7 +37,7 @@ namespace Game
 			set
 			{
 				m_message = value;
-                MotdManager.MessageOfTheDayUpdated?.Invoke();
+                MessageOfTheDayUpdated?.Invoke();
             }
 		}
 

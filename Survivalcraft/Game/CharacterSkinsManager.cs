@@ -167,7 +167,7 @@ namespace Game
 				if (!string.IsNullOrEmpty(fileName))
 				{
 					Storage.DeleteFile(fileName);
-					CharacterSkinsManager.CharacterSkinDeleted?.Invoke(name);
+                    CharacterSkinDeleted?.Invoke(name);
 				}
 			}
 			catch (Exception e)

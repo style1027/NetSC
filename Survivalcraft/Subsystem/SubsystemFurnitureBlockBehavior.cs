@@ -141,7 +141,7 @@ namespace Game
 			Dictionary<Point3, int> valuesDictionary = new Dictionary<Point3, int>();
 			Point3 point = start.Point;
 			Point3 point2 = start.Point;
-			int startValue = base.SubsystemTerrain.Terrain.GetCellValue(start.Point.X, start.Point.Y, start.Point.Z);
+			int startValue = SubsystemTerrain.Terrain.GetCellValue(start.Point.X, start.Point.Y, start.Point.Z);
 			int num = Terrain.ExtractContents(startValue);
 			if (BlocksManager.Blocks[num] is FurnitureBlock)
 			{
@@ -168,7 +168,7 @@ namespace Game
 					{
 						continue;
 					}
-					int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
+					int cellValue = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
 					if (IsValueDisallowed(cellValue))
 					{
 						componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,1), Color.White, blinking: true, playNotificationSound: false);
@@ -219,7 +219,7 @@ namespace Game
 					componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,0), Color.White, blinking: true, playNotificationSound: false);
 					return;
 				}
-				design = new FurnitureDesign(base.SubsystemTerrain);
+				design = new FurnitureDesign(SubsystemTerrain);
 				Point3 point3 = point2 - point;
 				int num2 = MathUtils.Max(MathUtils.Max(point3.X, point3.Y, point3.Z) + 1, 2);
 				int[] array = new int[num2 * num2 * num2];
@@ -260,7 +260,7 @@ namespace Game
 						{
 							foreach (KeyValuePair<Point3, int> item2 in valuesDictionary)
 							{
-								base.SubsystemTerrain.DestroyCell(0, item2.Key.X, item2.Key.Y, item2.Key.Z, 0, noDrop: true, noParticleSystem: true);
+                                SubsystemTerrain.DestroyCell(0, item2.Key.X, item2.Key.Y, item2.Key.Z, 0, noDrop: true, noParticleSystem: true);
 							}
 						}
 						int value = Terrain.MakeBlockValue(227, 0, FurnitureBlock.SetDesignIndex(0, design.Index, design.ShadowStrengthFactor, design.IsLightEmitter));
@@ -272,7 +272,7 @@ namespace Game
 						componentMiner.Poke(forceRestart: false);
 						for (int i = 0; i < 3; i++)
 						{
-							Time.QueueTimeDelayedExecution(Time.FrameStartTime + (double)((float)i * 0.25f), delegate
+							Time.QueueTimeDelayedExecution(Time.FrameStartTime + i * 0.25f, delegate
 							{
 								m_subsystemSoundMaterials.PlayImpactSound(startValue, new Vector3(start.Point), 1f);
 							});
@@ -303,7 +303,7 @@ namespace Game
 				{
 					continue;
 				}
-				int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(item.X, item.Y, item.Z);
+				int cellValue = SubsystemTerrain.Terrain.GetCellValue(item.X, item.Y, item.Z);
 				if (Terrain.ExtractContents(cellValue) != 227)
 				{
 					continue;
@@ -315,7 +315,7 @@ namespace Game
 				{
 					int data2 = FurnitureBlock.SetDesignIndex(data, design.LinkedDesign.Index, design.LinkedDesign.ShadowStrengthFactor, design.LinkedDesign.IsLightEmitter);
 					int value = Terrain.ReplaceData(cellValue, data2);
-					base.SubsystemTerrain.ChangeCell(item.X, item.Y, item.Z, value);
+                    SubsystemTerrain.ChangeCell(item.X, item.Y, item.Z, value);
 					if (design.InteractionMode == FurnitureInteractionMode.ConnectedMultistate)
 					{
 						list.Add(new Point3(item.X - 1, item.Y, item.Z));
@@ -469,7 +469,7 @@ namespace Game
 
 		public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
 		{
-			int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
+			int cellValue = SubsystemTerrain.Terrain.GetCellValue(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
 			if (Terrain.ExtractContents(cellValue) == 227)
 			{
 				int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(cellValue));
@@ -486,14 +486,14 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			base.Load(valuesDictionary);
-			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
-			m_subsystemSoundMaterials = base.Project.FindSubsystem<SubsystemSoundMaterials>(throwOnError: true);
-			m_subsystemItemsScanner = base.Project.FindSubsystem<SubsystemItemsScanner>(throwOnError: true);
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemPickables = base.Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
-			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
+			m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			m_subsystemSoundMaterials = Project.FindSubsystem<SubsystemSoundMaterials>(throwOnError: true);
+			m_subsystemItemsScanner = Project.FindSubsystem<SubsystemItemsScanner>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
+			m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
 			ValuesDictionary value = valuesDictionary.GetValue<ValuesDictionary>("FurnitureDesigns");
-			foreach (FurnitureDesign item in LoadFurnitureDesigns(base.SubsystemTerrain, value))
+			foreach (FurnitureDesign item in LoadFurnitureDesigns(SubsystemTerrain, value))
 			{
 				m_furnitureDesigns[item.Index] = item;
 			}

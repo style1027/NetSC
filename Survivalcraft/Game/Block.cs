@@ -281,7 +281,7 @@ namespace Game
 			if (DefaultDropContent != 0)
 			{
 				int num = (int)DefaultDropCount;
-				if (Random.Bool(DefaultDropCount - (float)num))
+				if (Random.Bool(DefaultDropCount - num))
 				{
 					num++;
 				}
@@ -296,7 +296,7 @@ namespace Game
 				}
 			}
 			int num2 = (int)DefaultExperienceCount;
-			if (Random.Bool(DefaultExperienceCount - (float)num2))
+			if (Random.Bool(DefaultExperienceCount - num2))
 			{
 				num2++;
 			}

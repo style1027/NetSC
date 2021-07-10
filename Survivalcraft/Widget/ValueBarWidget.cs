@@ -171,7 +171,7 @@ namespace Game
 
 		public override void Draw(DrawContext dc)
 		{
-			BaseBatch baseBatch = (BarSubtexture == null) ? ((BaseBatch)dc.PrimitivesRenderer2D.FlatBatch(0, DepthStencilState.None)) : ((BaseBatch)dc.PrimitivesRenderer2D.TexturedBatch(BarSubtexture.Texture, useAlphaTest: false, 0, DepthStencilState.None, null, null, TextureLinearFilter ? SamplerState.LinearClamp : SamplerState.PointClamp));
+			BaseBatch baseBatch = (BarSubtexture == null) ? dc.PrimitivesRenderer2D.FlatBatch(0, DepthStencilState.None) : ((BaseBatch)dc.PrimitivesRenderer2D.TexturedBatch(BarSubtexture.Texture, useAlphaTest: false, 0, DepthStencilState.None, null, null, TextureLinearFilter ? SamplerState.LinearClamp : SamplerState.PointClamp));
             int start = 0;
             int num;
             if (baseBatch is TexturedBatch2D)
@@ -196,8 +196,8 @@ namespace Game
 			for (int i = 0; i < 2 * BarsCount; i += num2)
 			{
 				bool flag = i % 2 == 0;
-				float num3 = 0.5f * (float)i;
-                float num4 = ((!FlipDirection) ? MathUtils.Clamp((Value - num3 / (float)BarsCount) * (float)BarsCount, 0f, 1f) : MathUtils.Clamp((Value - ((float)BarsCount - num3 - 1f) / (float)BarsCount) * (float)BarsCount, 0f, 1f));
+				float num3 = 0.5f * i;
+                float num4 = ((!FlipDirection) ? MathUtils.Clamp((Value - num3 / BarsCount) * BarsCount, 0f, 1f) : MathUtils.Clamp((Value - (BarsCount - num3 - 1f) / BarsCount) * BarsCount, 0f, 1f));
                 if (!BarBlending)
 				{
 					num4 = MathUtils.Ceiling(num4);
@@ -206,9 +206,9 @@ namespace Game
 				Color c = LitBarColor;
 				if (LitBarColor2 != Color.Transparent && BarsCount > 1)
 				{
-					c = Color.Lerp(LitBarColor, LitBarColor2, num3 / (float)(BarsCount - 1));
+					c = Color.Lerp(LitBarColor, LitBarColor2, num3 / (BarsCount - 1));
 				}
-				Color color = Color.Lerp(UnlitBarColor, c, num4) * s * base.GlobalColorTransform;
+				Color color = Color.Lerp(UnlitBarColor, c, num4) * s * GlobalColorTransform;
 				if (HalfBars)
 				{
 					if (flag)
@@ -272,26 +272,26 @@ namespace Game
 			}
 			if (baseBatch is TexturedBatch2D)
 			{
-				((TexturedBatch2D)baseBatch).TransformTriangles(base.GlobalTransform, num);
+				((TexturedBatch2D)baseBatch).TransformTriangles(GlobalTransform, num);
 			}
 			else
 			{
-				((FlatBatch2D)baseBatch).TransformLines(base.GlobalTransform, start);
-				((FlatBatch2D)baseBatch).TransformTriangles(base.GlobalTransform, num);
+				((FlatBatch2D)baseBatch).TransformLines(GlobalTransform, start);
+				((FlatBatch2D)baseBatch).TransformTriangles(GlobalTransform, num);
 			}
 			m_flashCount = MathUtils.Max(m_flashCount - 4f * Time.FrameDuration, 0f);
 		}
 
 		public override void MeasureOverride(Vector2 parentAvailableSize)
 		{
-			base.IsDrawRequired = true;
+            IsDrawRequired = true;
 			if (m_layoutDirection == LayoutDirection.Horizontal)
 			{
-				base.DesiredSize = new Vector2((BarSize.X + Spacing) * (float)BarsCount, BarSize.Y);
+                DesiredSize = new Vector2((BarSize.X + Spacing) * BarsCount, BarSize.Y);
 			}
 			else
 			{
-				base.DesiredSize = new Vector2(BarSize.X, (BarSize.Y + Spacing) * (float)BarsCount);
+                DesiredSize = new Vector2(BarSize.X, (BarSize.Y + Spacing) * BarsCount);
 			}
 		}
 	}

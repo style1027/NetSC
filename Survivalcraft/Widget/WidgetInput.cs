@@ -743,7 +743,7 @@ namespace Game
 				}
 				if (MouseWheelMovement != 0)
 				{
-					Scroll = new Vector3(value, (float)MouseWheelMovement / 120f);
+					Scroll = new Vector3(value, MouseWheelMovement / 120f);
 				}
 				if (m_mouseHoldInProgress && m_mouseDownPoint.HasValue)
 				{
@@ -762,7 +762,7 @@ namespace Game
 						DragMode = ((!IsMouseButtonDown(MouseButton.Left)) ? DragMode.SingleItem : DragMode.AllItems);
 						Drag = m_mouseDownPoint.Value;
 					}
-					else if (Time.FrameStartTime - m_mouseDragTime > (double)SettingsManager.MinimumHoldDuration)
+					else if (Time.FrameStartTime - m_mouseDragTime > SettingsManager.MinimumHoldDuration)
 					{
 						m_mouseHoldInProgress = true;
 					}
@@ -860,7 +860,7 @@ namespace Game
 					Drag = m_padDownPoint.Value;
 					DragMode = DragMode.AllItems;
 				}
-				else if (Time.FrameStartTime - m_padDragTime > (double)SettingsManager.MinimumHoldDuration)
+				else if (Time.FrameStartTime - m_padDragTime > SettingsManager.MinimumHoldDuration)
 				{
 					Hold = m_padDownPoint.Value;
 					HoldTime = (float)(Time.FrameStartTime - m_padDragTime);
@@ -919,7 +919,7 @@ namespace Game
 									Hold = m_touchStartPoint;
 									HoldTime = (float)(Time.FrameStartTime - m_touchStartTime);
 								}
-								else if (Time.FrameStartTime - m_touchStartTime > (double)SettingsManager.MinimumHoldDuration)
+								else if (Time.FrameStartTime - m_touchStartTime > SettingsManager.MinimumHoldDuration)
 								{
 									m_touchHoldInProgress = true;
 								}
@@ -1050,7 +1050,7 @@ namespace Game
 					Drag = m_vrDownPoint.Value;
 					DragMode = DragMode.AllItems;
 				}
-				else if (Time.FrameStartTime - m_vrDragTime > (double)SettingsManager.MinimumHoldDuration)
+				else if (Time.FrameStartTime - m_vrDragTime > SettingsManager.MinimumHoldDuration)
 				{
 					Hold = m_vrDownPoint.Value;
 					HoldTime = (float)(Time.FrameStartTime - m_vrDragTime);

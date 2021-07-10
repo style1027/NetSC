@@ -116,8 +116,8 @@ namespace Game
 					item.X = terrainVertex.X;
 					item.Y = terrainVertex.Y;
 					item.Z = terrainVertex.Z;
-					item.Tx = (float)terrainVertex.Tx / 32767f * 16f;
-					item.Ty = (float)terrainVertex.Ty / 32767f * 16f;
+					item.Tx = terrainVertex.Tx / 32767f * 16f;
+					item.Ty = terrainVertex.Ty / 32767f * 16f;
 					item.Color = new Color(b, b, b, (byte)128);
 					m_vertices.Add(item);
 				}
@@ -144,9 +144,9 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_componentMiner = base.Entity.FindComponent<ComponentMiner>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_componentMiner = Entity.FindComponent<ComponentMiner>(throwOnError: true);
 			m_shader = ContentManager.Get<Shader>("Shaders/AlphaTested");
 			m_textures = new Texture2D[8];
 			for (int i = 0; i < 8; i++)

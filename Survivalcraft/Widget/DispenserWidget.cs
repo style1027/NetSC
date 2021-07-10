@@ -98,7 +98,7 @@ namespace Game
 			m_acceptsDropsBox.IsChecked = DispenserBlock.GetAcceptsDrops(data);
 			if (!m_componentDispenser.IsAddedToProject)
 			{
-				base.ParentWidget.Children.Remove(this);
+                ParentWidget.Children.Remove(this);
 			}
 		}
 	}

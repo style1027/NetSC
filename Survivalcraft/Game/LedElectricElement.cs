@@ -21,11 +21,11 @@ namespace Game
 		public override void OnAdded()
 		{
 			m_glowPoint = m_subsystemGlow.AddGlowPoint();
-			CellFace cellFace = base.CellFaces[0];
-			int data = Terrain.ExtractData(base.SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z));
+			CellFace cellFace = CellFaces[0];
+			int data = Terrain.ExtractData(SubsystemElectricity.SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z));
 			int mountingFace = LedBlock.GetMountingFace(data);
 			m_color = LedBlock.LedColors[LedBlock.GetColor(data)];
-			Vector3 v = new Vector3((float)cellFace.X + 0.5f, (float)cellFace.Y + 0.5f, (float)cellFace.Z + 0.5f);
+			Vector3 v = new Vector3(cellFace.X + 0.5f, cellFace.Y + 0.5f, cellFace.Z + 0.5f);
 			m_glowPoint.Position = v - 0.4375f * CellFace.FaceToVector3(mountingFace);
 			m_glowPoint.Forward = CellFace.FaceToVector3(mountingFace);
 			m_glowPoint.Up = ((mountingFace < 4) ? Vector3.UnitY : Vector3.UnitX);
@@ -46,9 +46,9 @@ namespace Game
 		{
 			float voltage = m_voltage;
 			m_voltage = CalculateVoltage();
-			if (ElectricElement.IsSignalHigh(m_voltage) != ElectricElement.IsSignalHigh(voltage))
+			if (IsSignalHigh(m_voltage) != IsSignalHigh(voltage))
 			{
-				if (ElectricElement.IsSignalHigh(m_voltage))
+				if (IsSignalHigh(m_voltage))
 				{
 					m_glowPoint.Color = m_color;
 				}

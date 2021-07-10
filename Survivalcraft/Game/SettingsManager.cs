@@ -170,7 +170,7 @@ namespace Game
 						Window.Position = m_resizableWindowPosition;
 						Window.Size = m_resizableWindowSize;
 					}
-					Engine.Window.WindowMode = value;
+                    Window.WindowMode = value;
 					m_windowMode = value;
 				}
 			}
@@ -494,8 +494,8 @@ namespace Game
 			MultithreadedTerrainUpdate = true;
 			NewYearCelebrationLastYear = 2015;
 			ScreenLayout1 = ScreenLayout.Single;
-			ScreenLayout2 = (((float)Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f) ? ScreenLayout.DoubleVertical : ScreenLayout.DoubleHorizontal);
-			ScreenLayout3 = (((float)Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f) ? ScreenLayout.TripleVertical : ScreenLayout.TripleHorizontal);
+			ScreenLayout2 = ((Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f) ? ScreenLayout.DoubleVertical : ScreenLayout.DoubleHorizontal);
+			ScreenLayout3 = ((Window.ScreenSize.X / (float)Window.ScreenSize.Y > 1.33333337f) ? ScreenLayout.TripleVertical : ScreenLayout.TripleHorizontal);
 			ScreenLayout4 = ScreenLayout.Quadruple;
 			GuiSize = GuiSize.Smallest;
 			HorizontalCreativeFlight = true;

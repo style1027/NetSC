@@ -138,15 +138,15 @@ namespace Game
 			double num2 = MathUtils.Floor(num / period) * period;
 			if (num >= num2)
 			{
-				return num - (double)GameTimeDelta < num2;
+				return num - GameTimeDelta < num2;
 			}
 			return false;
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemPlayers = base.Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
-			m_subsystemUpdate = base.Project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
+			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
+			m_subsystemUpdate = Project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
 		}
 	}
 }

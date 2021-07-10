@@ -76,7 +76,7 @@ namespace Game
 				DeleteWorldContents(directoryName, null);
 				Storage.DeleteDirectory(directoryName);
 			}
-			WorldsManager.WorldDeleted?.Invoke(directoryName);
+            WorldDeleted?.Invoke(directoryName);
 		}
 
 		public static void RepairWorldIfNeeded(string directoryName)

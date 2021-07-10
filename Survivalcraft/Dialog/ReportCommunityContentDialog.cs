@@ -91,7 +91,7 @@ namespace Game
 			if (m_reportButton.IsClicked)
 			{
 				DialogsManager.HideDialog(this);
-				DialogsManager.ShowDialog(base.ParentWidget, new MessageDialog("Are you sure?", "Reporting offensive content is a serious matter. Please make sure you checked the right box. Do not report content which is not offensive.", "Proceed", "Cancel", delegate(MessageDialogButton b)
+				DialogsManager.ShowDialog(ParentWidget, new MessageDialog("Are you sure?", "Reporting offensive content is a serious matter. Please make sure you checked the right box. Do not report content which is not offensive.", "Proceed", "Cancel", delegate(MessageDialogButton b)
 				{
 					if (b == MessageDialogButton.Button1)
 					{
@@ -105,7 +105,7 @@ namespace Game
 							}
 						}
 						CancellableBusyDialog busyDialog = new CancellableBusyDialog("Sending Report", autoHideOnCancel: false);
-						DialogsManager.ShowDialog(base.ParentWidget, busyDialog);
+						DialogsManager.ShowDialog(ParentWidget, busyDialog);
 						CommunityContentManager.Report(m_address, m_userId, report, busyDialog.Progress, delegate
 						{
 							DialogsManager.HideDialog(busyDialog);
@@ -116,7 +116,7 @@ namespace Game
 					}
 				}));
 			}
-			if (base.Input.Cancel || m_cancelButton.IsClicked)
+			if (Input.Cancel || m_cancelButton.IsClicked)
 			{
 				DialogsManager.HideDialog(this);
 			}

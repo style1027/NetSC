@@ -135,7 +135,7 @@ namespace Game
 
 		public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
 		{
-			int cellValueFast = base.SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
+			int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
 			int num = Terrain.ExtractContents(cellValueFast);
 			int data = Terrain.ExtractData(cellValueFast);
 			Block block = BlocksManager.Blocks[num];
@@ -145,18 +145,18 @@ namespace Game
 				int x2 = x - point.X;
 				int y2 = y - point.Y;
 				int z2 = z - point.Z;
-				int cellContents = base.SubsystemTerrain.Terrain.GetCellContents(x2, y2, z2);
+				int cellContents = SubsystemTerrain.Terrain.GetCellContents(x2, y2, z2);
 				if (!BlocksManager.Blocks[cellContents].IsCollidable)
 				{
-					base.SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
+                    SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 				}
 			}
 			else if (block is PostedSignBlock)
 			{
-				int num2 = PostedSignBlock.GetHanging(data) ? base.SubsystemTerrain.Terrain.GetCellContents(x, y + 1, z) : base.SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
+				int num2 = PostedSignBlock.GetHanging(data) ? SubsystemTerrain.Terrain.GetCellContents(x, y + 1, z) : SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
 				if (!BlocksManager.Blocks[num2].IsCollidable)
 				{
-					base.SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
+                    SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
 				}
 			}
 		}
@@ -200,9 +200,9 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			base.Load(valuesDictionary);
-			m_subsystemViews = base.Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
-			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
+			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			foreach (ValuesDictionary value11 in valuesDictionary.GetValue<ValuesDictionary>("Texts").Values)
 			{
 				Point3 value = value11.GetValue<Point3>("Point");

@@ -57,7 +57,7 @@ namespace Game
 			}
 			if (num != 191 || slotCount == 0)
 			{
-				base.ParentWidget.Children.Remove(this);
+                ParentWidget.Children.Remove(this);
 			}
 		}
 	}

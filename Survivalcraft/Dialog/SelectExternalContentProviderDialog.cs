@@ -12,7 +12,7 @@ namespace Game
 			{
 				IExternalContentProvider externalContentProvider = (IExternalContentProvider)item;
 				XElement node = ContentManager.Get<XElement>("Widgets/SelectExternalContentProviderItem");
-				ContainerWidget obj = (ContainerWidget)Widget.LoadWidget(null, node, null);
+				ContainerWidget obj = (ContainerWidget)LoadWidget(null, node, null);
 				obj.Children.Find<LabelWidget>("SelectExternalContentProvider.Text").Text = externalContentProvider.DisplayName;
 				obj.Children.Find<LabelWidget>("SelectExternalContentProvider.Details").Text = externalContentProvider.Description;
 				return obj;
@@ -21,7 +21,7 @@ namespace Game
 				selectionHandler((IExternalContentProvider)item);
 			})
 		{
-			base.ContentSize = new Vector2(700f, base.ContentSize.Y);
+            ContentSize = new Vector2(700f, ContentSize.Y);
 		}
 	}
 }

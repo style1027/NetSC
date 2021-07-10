@@ -27,7 +27,7 @@ namespace Game
 			{
 				WorldInfo worldInfo = (WorldInfo)item;
 				XElement node2 = ContentManager.Get<XElement>("Widgets/SavedWorldItem");
-				ContainerWidget containerWidget = (ContainerWidget)Widget.LoadWidget(this, node2, null);
+				ContainerWidget containerWidget = (ContainerWidget)LoadWidget(this, node2, null);
 				LabelWidget labelWidget = containerWidget.Children.Find<LabelWidget>("WorldItem.Name");
 				LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("WorldItem.Details");
 				containerWidget.Tag = worldInfo;
@@ -142,7 +142,7 @@ namespace Game
 				WorldInfo worldInfo = (WorldInfo)m_worldsListWidget.SelectedItem;
 				ScreensManager.SwitchScreen("ModifyWorld", worldInfo.DirectoryName, worldInfo.WorldSettings);
 			}
-			if (base.Input.Back || base.Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen("MainMenu");
 				m_worldsListWidget.SelectedItem = null;

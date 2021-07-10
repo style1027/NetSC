@@ -57,11 +57,11 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			m_componentPathfinding = base.Entity.FindComponent<ComponentPathfinding>(throwOnError: true);
-			m_subsystemCampfireBlockBehavior = base.Project.FindSubsystem<SubsystemCampfireBlockBehavior>(throwOnError: true);
+			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			m_componentPathfinding = Entity.FindComponent<ComponentPathfinding>(throwOnError: true);
+			m_subsystemCampfireBlockBehavior = Project.FindSubsystem<SubsystemCampfireBlockBehavior>(throwOnError: true);
 			m_dayRange = valuesDictionary.GetValue<float>("DayRange");
 			m_nightRange = valuesDictionary.GetValue<float>("NightRange");
 			m_periodicEventOffset = m_random.Float(0f, 10f);

@@ -96,7 +96,7 @@ namespace Game
 				XElement xElement = new XElement("FurnitureDesigns");
 				valuesDictionary.Save(xElement);
 				MemoryStream memoryStream2 = new MemoryStream();
-				xElement.Save((Stream)memoryStream2);
+				xElement.Save(memoryStream2);
 				memoryStream2.Position = 0L;
 				zipArchive.AddStream("FurnitureDesigns.xml", memoryStream2);
 			}
@@ -109,7 +109,7 @@ namespace Game
 			try
 			{
 				Storage.DeleteFile(GetFileName(name));
-				FurniturePacksManager.FurniturePackDeleted?.Invoke(name);
+                FurniturePackDeleted?.Invoke(name);
 			}
 			catch (Exception e)
 			{
@@ -154,7 +154,7 @@ namespace Game
 				MemoryStream memoryStream = new MemoryStream();
 				zipArchive.ExtractFile(list[0], memoryStream);
 				memoryStream.Position = 0L;
-				XElement overridesNode = XElement.Load((Stream)memoryStream);
+				XElement overridesNode = XElement.Load(memoryStream);
 				ValuesDictionary valuesDictionary = new ValuesDictionary();
 				valuesDictionary.ApplyOverrides(overridesNode);
 				return SubsystemFurnitureBlockBehavior.LoadFurnitureDesigns(subsystemTerrain, valuesDictionary);

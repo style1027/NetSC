@@ -329,7 +329,7 @@ namespace Game
 					triangleVertices.Array[count4++] = new VertexPositionColorTexture(blockMeshVertex.Position, blockMeshVertex.Color, blockMeshVertex.TextureCoordinates);
 					continue;
 				}
-				Color color2 = new Color((byte)((float)(int)blockMeshVertex.Color.R * v.X), (byte)((float)(int)blockMeshVertex.Color.G * v.Y), (byte)((float)(int)blockMeshVertex.Color.B * v.Z), (byte)((float)(int)blockMeshVertex.Color.A * v.W));
+				Color color2 = new Color((byte)(blockMeshVertex.Color.R * v.X), (byte)(blockMeshVertex.Color.G * v.Y), (byte)(blockMeshVertex.Color.B * v.Z), (byte)(blockMeshVertex.Color.A * v.W));
 				triangleVertices.Array[count4++] = new VertexPositionColorTexture(blockMeshVertex.Position, color2, blockMeshVertex.TextureCoordinates);
 			}
 			DynamicArray<ushort> triangleIndices = texturedBatch3D.TriangleIndices;
@@ -412,7 +412,7 @@ namespace Game
 						if (text2.StartsWith("#"))
 						{
 							string refTypeName = text2.Substring(1);
-							obj = ((!string.IsNullOrEmpty(refTypeName)) ? ((object)(m_blocks.FirstOrDefault((Block v) => v.GetType().Name == refTypeName) ?? throw new InvalidOperationException(string.Format(LanguageControl.Get("BlocksManager", 6), refTypeName))).BlockIndex) : ((object)block.BlockIndex));
+							obj = ((!string.IsNullOrEmpty(refTypeName)) ? (m_blocks.FirstOrDefault((Block v) => v.GetType().Name == refTypeName) ?? throw new InvalidOperationException(string.Format(LanguageControl.Get("BlocksManager", 6), refTypeName))).BlockIndex : ((object)block.BlockIndex));
 						}
 						else
 						{
@@ -436,10 +436,10 @@ namespace Game
 		{
 			int num = slot % 16;
 			int num2 = slot / 16;
-			float x = ((float)num + 0.001f) / 16f;
-			float y = ((float)num2 + 0.001f) / 16f;
-			float z = ((float)(num + 1) - 0.001f) / 16f;
-			float w = ((float)(num2 + 1) - 0.001f) / 16f;
+			float x = (num + 0.001f) / 16f;
+			float y = (num2 + 0.001f) / 16f;
+			float z = (num + 1 - 0.001f) / 16f;
+			float w = (num2 + 1 - 0.001f) / 16f;
 			return new Vector4(x, y, z, w);
 		}
 	}

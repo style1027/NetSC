@@ -85,9 +85,9 @@ namespace Game
 					DialogsManager.HideDialog(this);
 				}
 			}
-			if (base.Input.Cancel)
+			if (Input.Cancel)
 			{
-				base.Input.Clear();
+                Input.Clear();
 			}
 		}
 	}

@@ -54,7 +54,7 @@ namespace Game
 		{
 			if (!m_componentCraftingTable.IsAddedToProject)
 			{
-				base.ParentWidget.Children.Remove(this);
+                ParentWidget.Children.Remove(this);
 			}
 		}
 	}
