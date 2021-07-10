@@ -386,8 +386,9 @@
     <Compile Include="Block\WoodenTrapdoorBlock.cs" />
     <Compile Include="Block\XorGateBlock.cs" />
     <Compile Include="Dialog\AlertDialog.cs" />
-    <Compile Include="ModsManager\AutoCanvasWidget.cs" />
-    <Compile Include="ModsManager\ColorTextParse.cs" />
+    <Compile Include="Widget\AutoCanvasWidget.cs" />
+    <Compile Include="NetWork\ColorTextParse.cs" />
+    <Compile Include="NetWork\NetInventory.cs" />
     <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />

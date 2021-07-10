@@ -20,7 +20,6 @@ namespace Game
         public LabelWidget Hint = new LabelWidget() { FontScale= 1f,VerticalAlignment=WidgetAlignment.Center,Text="输入...",Color=new Color(125,125,125),Margin=new Vector2(5,0)};
         public BevelledButtonWidget Button = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment=WidgetAlignment.Center, Text = "发送" };
 
-        public ListPanelWidget HLine = new ListPanelWidget() { Direction=LayoutDirection.Horizontal};
         public ListPanelWidget VLine = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
 
         //更多内容选项
@@ -30,8 +29,8 @@ namespace Game
         {
             PlayerData = playerData;
             Size = new Vector2(660,240);
-            MoreCanvas.Size = new Vector2(660,240);
             canvas_msglist.Size = new Vector2(Size.X,180);
+            MoreCanvas.Size = canvas_msglist.Size;
             canvas_msglist.Margin = new Vector2(5, 0);
             canvas_inputerea.Size = new Vector2(Size.X,48);
             Bevelled.Size = new Vector2(Size.X-130,48);
@@ -49,29 +48,41 @@ namespace Game
             canvas_inputerea.Children.Add(Button);
             canvas_inputerea.Children.Add(ButtonMore);
             Children.Add(canvas_msglist);
+            Children.Add(canvas_inputerea);
             Children.Add(MoreCanvas);
             canvas_msglist.Children.Add(msglist);
             msglist.ScrollPosition = 0f;
             msglist.SelectedIndex = 0;
-            msglist.ItemSize = 30;
             VLine.ItemWidgetFactory = (obj) => {
-                int id = (int)obj;
-                RectangleWidget rectangle = new RectangleWidget();
-                rectangle.Size = new Vector2(24f);
-                rectangle.TextureLinearFilter = false;
-                rectangle.OutlineThickness = 1f;
-                rectangle.Subtexture = new Subtexture(ContentManager.Get<Engine.Graphics.Texture2D>("Textures/emojis/"+id), Vector2.Zero,Vector2.One);
-                return rectangle;
+                return obj as Widget;
             };
             msglist.ItemWidgetFactory += (obj) => {
                 string s = obj as string;
                 return SimpleTextParse.Parse(s);
             };
+
+            for (int i = 1; i < 9; i++)
+            {
+                StackPanelWidget HLine = new StackPanelWidget() { Direction = LayoutDirection.Horizontal };
+                for (int j = 0; j < 11; j++)
+                {
+                    int id = j + i * 10;
+                    if (id > 90) break;
+                    BitmapButtonWidget bitmap = new BitmapButtonWidget();
+                    bitmap.Size = new Vector2(54f);
+                    bitmap.NormalSubtexture = new Subtexture(ContentManager.Get<Engine.Graphics.Texture2D>("Textures/emojis/" + id), Vector2.Zero, Vector2.One);
+                    bitmap.ClickedSubtexture = bitmap.NormalSubtexture;
+                    bitmap.m_clickableWidget.OnClick = () => {
+                        BoxWidget.Text += "<emoji>" + id + "</emoji>";
+                        MoreCanvas.IsVisible = false;
+                    };
+                    HLine.Children.Add(bitmap);
+                }
+                VLine.AddItem(HLine);
+            }
+
             m_subsystemGameWidgets = playerData.SubsystemGameWidgets;
             m_subsystemGameWidgets.OnMessageRecieved += AddNetMsg;
-            for (int i=10;i<=90;i++) {
-                VLine.AddItem(i);
-            }
         }
 
         private void AddNetMsg(string msg)

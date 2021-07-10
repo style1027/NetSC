@@ -38,6 +38,8 @@ namespace Game
 			set;
 		}
 
+		public System.Action OnClick;
+
 		public override void UpdateCeases()
 		{
 			base.UpdateCeases();
@@ -63,6 +65,7 @@ namespace Game
 			if (input.Click.HasValue && HitTestGlobal(input.Click.Value.Start) == this && HitTestGlobal(input.Click.Value.End) == this)
 			{
 				IsClicked = true;
+				OnClick?.Invoke();
 				if (IsAutoCheckingEnabled)
 				{
 					IsChecked = !IsChecked;
