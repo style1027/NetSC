@@ -12,7 +12,7 @@ namespace Game
 
 		public SubsystemStairsBlockBehavior()
 		{
-			List<int> list = new List<int>();
+			var list = new List<int>();
 			list.AddRange(from b in BlocksManager.Blocks
 				where b is StairsBlock
 				select b.BlockIndex);

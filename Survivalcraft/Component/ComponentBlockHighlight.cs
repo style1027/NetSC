@@ -11,8 +11,8 @@ namespace Game
 		{
 			public Geometry()
 			{
-				TerrainGeometrySubset terrainGeometrySubset = new TerrainGeometrySubset();
-				TerrainGeometrySubset[] array = new TerrainGeometrySubset[6]
+				var terrainGeometrySubset = new TerrainGeometrySubset();
+				var array = new TerrainGeometrySubset[6]
 				{
 					terrainGeometrySubset,
 					terrainGeometrySubset,
@@ -74,7 +74,7 @@ namespace Game
 				{
 					return;
 				}
-				TerrainRaycastResult terrainRaycastResult = (TerrainRaycastResult)m_highlightRaycastResult;
+				var terrainRaycastResult = (TerrainRaycastResult)m_highlightRaycastResult;
 				if (terrainRaycastResult.Distance < 3f)
 				{
 					Point3 point = terrainRaycastResult.CellFace.Point;
@@ -134,19 +134,19 @@ namespace Game
             Ray3 ray;
             if (m_highlightRaycastResult is TerrainRaycastResult)
             {
-                TerrainRaycastResult obj = (TerrainRaycastResult)m_highlightRaycastResult;
+                var obj = (TerrainRaycastResult)m_highlightRaycastResult;
                 ray = obj.Ray;
                 num = MathUtils.Min(obj.Distance, 2f);
             }
             else if (m_highlightRaycastResult is BodyRaycastResult)
             {
-                BodyRaycastResult obj2 = (BodyRaycastResult)m_highlightRaycastResult;
+                var obj2 = (BodyRaycastResult)m_highlightRaycastResult;
                 ray = obj2.Ray;
                 num = MathUtils.Min(obj2.Distance, 2f);
             }
             else if (m_highlightRaycastResult is MovingBlocksRaycastResult)
             {
-                MovingBlocksRaycastResult obj3 = (MovingBlocksRaycastResult)m_highlightRaycastResult;
+                var obj3 = (MovingBlocksRaycastResult)m_highlightRaycastResult;
                 ray = obj3.Ray;
                 num = MathUtils.Min(obj3.Distance, 2f);
             }
@@ -160,7 +160,7 @@ namespace Game
                 num = 2f;
             }
             Color color = Color.White * 0.5f;
-			Color color2 = Color.Lerp(color, Color.Transparent, MathUtils.Saturate(num / 2f));
+			var color2 = Color.Lerp(color, Color.Transparent, MathUtils.Saturate(num / 2f));
 			FlatBatch3D flatBatch3D = m_primitivesRenderer3D.FlatBatch();
 			flatBatch3D.QueueLine(ray.Position, ray.Position + ray.Direction * num, color, color2);
 			flatBatch3D.Flush(camera.ViewProjectionMatrix);
@@ -170,25 +170,25 @@ namespace Game
 		{
 			if (camera.Eye.HasValue && m_highlightRaycastResult is TerrainRaycastResult)
 			{
-				TerrainRaycastResult terrainRaycastResult = (TerrainRaycastResult)m_highlightRaycastResult;
+				var terrainRaycastResult = (TerrainRaycastResult)m_highlightRaycastResult;
 				Vector3 vector = terrainRaycastResult.HitPoint();
 				Vector3 vector2 = (!(BlocksManager.Blocks[Terrain.ExtractContents(terrainRaycastResult.Value)] is CrossBlock)) ? CellFace.FaceToVector3(terrainRaycastResult.CellFace.Face) : (-terrainRaycastResult.Ray.Direction);
 				float num = Vector3.Distance(camera.ViewPosition, vector);
 				float s = 0.03f + MathUtils.Min(0.008f * num, 0.04f);
 				float s2 = 0.01f * num;
 				Vector3 v = (MathUtils.Abs(Vector3.Dot(vector2, Vector3.UnitY)) < 0.5f) ? Vector3.UnitY : Vector3.UnitX;
-				Vector3 vector3 = Vector3.Normalize(Vector3.Cross(vector2, v));
-				Vector3 v2 = Vector3.Normalize(Vector3.Cross(vector2, vector3));
+				var vector3 = Vector3.Normalize(Vector3.Cross(vector2, v));
+				var v2 = Vector3.Normalize(Vector3.Cross(vector2, vector3));
 				Subtexture subtexture = ContentManager.Get<Subtexture>("Textures/Atlas/Reticle");
 				TexturedBatch3D texturedBatch3D = m_primitivesRenderer3D.TexturedBatch(subtexture.Texture, useAlphaTest: false, 0, DepthStencilState.DepthRead, null, null, SamplerState.LinearClamp);
 				Vector3 p = vector + s * (-vector3 + v2) + s2 * vector2;
 				Vector3 p2 = vector + s * (vector3 + v2) + s2 * vector2;
 				Vector3 p3 = vector + s * (vector3 - v2) + s2 * vector2;
 				Vector3 p4 = vector + s * (-vector3 - v2) + s2 * vector2;
-				Vector2 texCoord = new Vector2(subtexture.TopLeft.X, subtexture.TopLeft.Y);
-				Vector2 texCoord2 = new Vector2(subtexture.BottomRight.X, subtexture.TopLeft.Y);
-				Vector2 texCoord3 = new Vector2(subtexture.BottomRight.X, subtexture.BottomRight.Y);
-				Vector2 texCoord4 = new Vector2(subtexture.TopLeft.X, subtexture.BottomRight.Y);
+				var texCoord = new Vector2(subtexture.TopLeft.X, subtexture.TopLeft.Y);
+				var texCoord2 = new Vector2(subtexture.BottomRight.X, subtexture.TopLeft.Y);
+				var texCoord3 = new Vector2(subtexture.BottomRight.X, subtexture.BottomRight.Y);
+				var texCoord4 = new Vector2(subtexture.TopLeft.X, subtexture.BottomRight.Y);
 				texturedBatch3D.QueueQuad(p, p2, p3, p4, texCoord, texCoord2, texCoord3, texCoord4, Color.White);
 				texturedBatch3D.Flush(camera.ViewProjectionMatrix);
 			}
@@ -214,7 +214,7 @@ namespace Game
 				float x = m_subsystemSky.ViewFogRange.X;
 				float y = m_subsystemSky.ViewFogRange.Y;
 				Vector3 viewPosition = camera.ViewPosition;
-				Vector3 v = new Vector3(MathUtils.Floor(viewPosition.X), 0f, MathUtils.Floor(viewPosition.Z));
+				var v = new Vector3(MathUtils.Floor(viewPosition.X), 0f, MathUtils.Floor(viewPosition.Z));
 				Matrix value = Matrix.CreateTranslation(v - viewPosition) * camera.ViewMatrix.OrientationMatrix * camera.ProjectionMatrix;
 				Display.BlendState = BlendState.NonPremultiplied;
 				Display.DepthStencilState = DepthStencilState.Default;
@@ -306,7 +306,7 @@ namespace Game
 		{
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
 			BoundingBox[] customCollisionBoxes = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)].GetCustomCollisionBoxes(m_subsystemTerrain, cellValue);
-			Vector3 vector = new Vector3(point.X, point.Y, point.Z);
+			var vector = new Vector3(point.X, point.Y, point.Z);
 			if (customCollisionBoxes.Length != 0)
 			{
 				BoundingBox? boundingBox = null;

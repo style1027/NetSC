@@ -262,7 +262,7 @@ namespace Game
 				Log.Warning("Terrain raycast too long, trimming.");
 				end = start + 1000f * Vector3.Normalize(end - start);
 			}
-			Ray3 ray = new Ray3(start, Vector3.Normalize(end - start));
+			var ray = new Ray3(start, Vector3.Normalize(end - start));
 			float x = start.X;
 			float y = start.Y;
 			float z = start.Z;
@@ -299,7 +299,7 @@ namespace Game
 				int num24 = Terrain.ExtractContents(cellValue);
 				if (num24 != 0 || !skipAirBlocks)
 				{
-					Ray3 ray2 = new Ray3(ray.Position - new Vector3(num2, num3, num4), ray.Direction);
+					var ray2 = new Ray3(ray.Position - new Vector3(num2, num3, num4), ray.Direction);
                     float? num25 = BlocksManager.Blocks[num24].Raycast(ray2, this, cellValue, useInteractionBoxes, out int nearestBoxIndex, out BoundingBox nearestBox);
                     if (num25.HasValue && (!num23.HasValue || num25.Value < num23.Value))
 					{
@@ -395,9 +395,9 @@ namespace Game
 
 		public List<TerrainChunk> GetVisibleChunks(Vector3 viewPosition, Vector3 viewDirection)
 		{
-			Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
-			Vector3 v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
-			Vector3[] obj = new Vector3[6]
+			var vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
+			var v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
+			var obj = new Vector3[6]
 			{
 				viewPosition,
 				viewPosition + 6f * viewDirection,
@@ -406,7 +406,7 @@ namespace Game
 				viewPosition + 6f * viewDirection - 2f * v,
 				viewPosition + 6f * viewDirection + 2f * v
 			};
-			List<TerrainChunk> list = new List<TerrainChunk>();
+			var list = new List<TerrainChunk>();
 			Vector3[] array = obj;
 			for (int i = 0; i < array.Length; i++)
 			{

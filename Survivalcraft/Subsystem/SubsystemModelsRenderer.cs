@@ -144,7 +144,7 @@ namespace Game
 		{
 			foreach (ComponentModel item in entity.FindComponents<ComponentModel>())
 			{
-				ModelData value = new ModelData
+				var value = new ModelData
 				{
 					ComponentModel = item,
 					ComponentBody = item.Entity.FindComponent<ComponentBody>(),

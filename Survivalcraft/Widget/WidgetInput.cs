@@ -788,9 +788,9 @@ namespace Game
 			}
 			if (IsPadCursorVisible)
 			{
-				Vector2 v = Vector2.Transform(PadCursorPosition, Widget.InvertedGlobalTransform);
+				var v = Vector2.Transform(PadCursorPosition, Widget.InvertedGlobalTransform);
 				Vector2 padStickPosition = GetPadStickPosition(GamePadStick.Left, SettingsManager.GamepadDeadZone);
-				Vector2 v2 = new Vector2(padStickPosition.X, 0f - padStickPosition.Y);
+				var v2 = new Vector2(padStickPosition.X, 0f - padStickPosition.Y);
 				v2 = 1200f * SettingsManager.GamepadCursorSpeed * v2.LengthSquared() * Vector2.Normalize(v2) * Time.FrameDuration;
 				v += v2;
 				PadCursorPosition = Vector2.Transform(v, Widget.GlobalTransform);
@@ -868,8 +868,8 @@ namespace Game
 			{
 				Matrix value = VrQuadMatrix.Value;
 				Matrix controllerMatrix = VrManager.GetControllerMatrix(VrController.Right);
-				Plane plane = new Plane(value.Translation, value.Translation + value.Right, value.Translation + value.Up);
-				Ray3 ray = new Ray3(controllerMatrix.Translation, controllerMatrix.Forward);
+				var plane = new Plane(value.Translation, value.Translation + value.Right, value.Translation + value.Up);
+				var ray = new Ray3(controllerMatrix.Translation, controllerMatrix.Forward);
 				float? num = ray.Intersection(plane);
 				if (num.HasValue)
 				{

@@ -45,7 +45,7 @@ namespace Game
 				{
 					if (connection.ConnectorType == ElectricConnectorType.Input)
 					{
-						DelayGateElectricElement delayGateElectricElement = connection.NeighborElectricElement as DelayGateElectricElement;
+						var delayGateElectricElement = connection.NeighborElectricElement as DelayGateElectricElement;
 						if (delayGateElectricElement != null)
 						{
 							count++;

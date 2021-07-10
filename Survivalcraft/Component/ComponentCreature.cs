@@ -28,7 +28,7 @@ namespace Game
 		{
 			get
 			{
-				ComponentPlayer componentPlayer = this as ComponentPlayer;
+				var componentPlayer = this as ComponentPlayer;
 				if (componentPlayer != null)
 				{
 					return m_subsystemPlayerStats.GetPlayerStats(componentPlayer.PlayerData.PlayerIndex);

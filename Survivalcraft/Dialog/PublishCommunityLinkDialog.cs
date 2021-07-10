@@ -70,7 +70,7 @@ namespace Game
 			}
 			else if (m_publishButtonWidget.IsClicked)
 			{
-				CancellableBusyDialog busyDialog = new CancellableBusyDialog("Publishing", autoHideOnCancel: false);
+				var busyDialog = new CancellableBusyDialog("Publishing", autoHideOnCancel: false);
 				DialogsManager.ShowDialog(ParentWidget, busyDialog);
 				CommunityContentManager.Publish(text, text2, m_type, m_user, busyDialog.Progress, delegate
 				{

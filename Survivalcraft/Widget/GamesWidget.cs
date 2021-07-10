@@ -23,7 +23,7 @@ namespace Game
 			{
 				for (int i = 0; i < Children.Count; i++)
 				{
-					GameWidget gameWidget = (GameWidget)Children[i];
+					var gameWidget = (GameWidget)Children[i];
 					gameWidget.IsVisible = gameWidget.PlayerData.IsMainPlayer;
 					if (gameWidget.IsVisible)
 					{
@@ -241,14 +241,14 @@ namespace Game
 				{
 					if (SettingsManager.ScreenLayout2 == ScreenLayout.DoubleVertical || SettingsManager.ScreenLayout2 == ScreenLayout.DoubleOpposite)
 					{
-						Vector2 c = new Vector2(ActualSize.X / 2f - m_spacing / 2f, -100f);
-						Vector2 c2 = new Vector2(ActualSize.X / 2f + m_spacing / 2f, ActualSize.Y + 100f);
+						var c = new Vector2(ActualSize.X / 2f - m_spacing / 2f, -100f);
+						var c2 = new Vector2(ActualSize.X / 2f + m_spacing / 2f, ActualSize.Y + 100f);
 						BevelledRectangleWidget.QueueBevelledRectangle(null, flatBatch2D, c, c2, 0f, m_bevel, color, color, Color.Transparent, num, directionalLight, 0f);
 					}
 					if (SettingsManager.ScreenLayout2 == ScreenLayout.DoubleHorizontal)
 					{
-						Vector2 c3 = new Vector2(-100f, ActualSize.Y / 2f - m_spacing / 2f);
-						Vector2 c4 = new Vector2(ActualSize.X + 100f, ActualSize.Y / 2f + m_spacing / 2f);
+						var c3 = new Vector2(-100f, ActualSize.Y / 2f - m_spacing / 2f);
+						var c4 = new Vector2(ActualSize.X + 100f, ActualSize.Y / 2f + m_spacing / 2f);
 						BevelledRectangleWidget.QueueBevelledRectangle(null, flatBatch2D, c3, c4, 0f, m_bevel, color, color, Color.Transparent, num, directionalLight, 0f);
 					}
 				}

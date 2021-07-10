@@ -77,7 +77,7 @@ namespace Game
 			vector.Y *= m_subsystemSky.VisibilityRangeYMultiplier;
 			if (vector.LengthSquared() < num)
 			{
-				BoundingSphere sphere = new BoundingSphere(m_componentFrame.Position, m_boundingSphereRadius);
+				var sphere = new BoundingSphere(m_componentFrame.Position, m_boundingSphereRadius);
 				IsVisibleForCamera = camera.ViewFrustum.Intersection(sphere);
 			}
 			else

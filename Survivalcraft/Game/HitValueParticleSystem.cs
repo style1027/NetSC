@@ -22,7 +22,7 @@ namespace Game
 		public HitValueParticleSystem(Vector3 position, Vector3 velocity, Color color, string text)
 			: base(1)
 		{
-			Random random = new Random();
+			var random = new Random();
 			Particle obj = Particles[0];
 			obj.IsActive = true;
 			obj.Position = position;
@@ -67,7 +67,7 @@ namespace Game
 				m_batch = SubsystemParticles.PrimitivesRenderer.FontBatch(ContentManager.Get<BitmapFont>("Fonts/Pericles"), 0, DepthStencilState.None);
 			}
 			Vector3 viewDirection = camera.ViewDirection;
-			Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
+			var vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
 			Vector3 v = -Vector3.Normalize(Vector3.Cross(vector, viewDirection));
 			for (int i = 0; i < Particles.Length; i++)
 			{

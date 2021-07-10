@@ -285,14 +285,14 @@ namespace Game
 
 		static ComponentBody()
 		{
-			List<Vector3> list = new List<Vector3>();
+			var list = new List<Vector3>();
 			for (int i = -2; i <= 2; i++)
 			{
 				for (int j = -2; j <= 2; j++)
 				{
 					for (int k = -2; k <= 2; k++)
 					{
-						Vector3 item = new Vector3(0.25f * i, 0.25f * j, 0.25f * k);
+						var item = new Vector3(0.25f * i, 0.25f * j, 0.25f * k);
 						list.Add(item);
 					}
 				}
@@ -364,7 +364,7 @@ namespace Game
 			{
 				valuesDictionary.SetValue("Velocity", Velocity);
 			}
-			EntityReference value = EntityReference.FromId(ParentBody, entityToIdMap);
+			var value = EntityReference.FromId(ParentBody, entityToIdMap);
 			if (!value.IsNullOrEmpty())
 			{
 				valuesDictionary.SetValue("ParentBody", value);
@@ -588,7 +588,7 @@ namespace Game
 				{
 					continue;
 				}
-				BoundingBox box = new BoundingBox(vector2 - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f), vector2 + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f));
+				var box = new BoundingBox(vector2 - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f), vector2 + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f));
 				box.Min += new Vector3(0.01f, MaxSmoothRiseHeight + 0.01f, 0.01f);
 				box.Max -= new Vector3(0.01f);
 				m_collisionBoxes.Clear();
@@ -608,7 +608,7 @@ namespace Game
 					float num4 = num * num;
 					float num5 = num2 * num2;
 					float num6 = num3 * num3;
-					List<Vector3> list = new List<Vector3>();
+					var list = new List<Vector3>();
 					if (num4 <= num5 && num4 <= num6)
 					{
 						list.Add(vector2 + new Vector3(num, 0f, 0f));
@@ -689,7 +689,7 @@ namespace Game
 		public bool HandleSmoothRise(ref Vector3 move, Vector3 position, float dt)
 		{
 			Vector3 boxSize = BoxSize;
-			BoundingBox box = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f), position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f));
+			var box = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f), position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f));
 			box.Min += new Vector3(0.04f, 0f, 0.04f);
 			box.Max -= new Vector3(0.04f, 0f, 0.04f);
 			m_collisionBoxes.Clear();
@@ -733,7 +733,7 @@ namespace Game
 				v = new Vector3(0.04f, 0.04f, 0f);
 				break;
 			}
-			BoundingBox boundingBox = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f) + v, position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f) - v);
+			var boundingBox = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f) + v, position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f) - v);
 			FindTerrainCollisionBoxes(boundingBox, m_collisionBoxes);
 			m_collisionBoxes.AddRange(m_movingBlocksCollisionBoxes);
 			float num;
@@ -748,7 +748,7 @@ namespace Game
 			{
 				num = CalculatePushBack(boundingBox, axis, m_collisionBoxes, out pushingCollisionBox);
 			}
-			BoundingBox box = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f) + v, position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f) - v);
+			var box = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f) + v, position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f) - v);
             float num2 = CalculatePushBack(box, axis, m_bodiesCollisionBoxes, out CollisionBox pushingCollisionBox2);
             if (MathUtils.Abs(num) > MathUtils.Abs(num2))
 			{
@@ -763,7 +763,7 @@ namespace Game
 					for (int i = 0; i < blockBehaviors.Length; i++)
 					{
 						Vector3 vector = (pushingCollisionBox.Box.Min + pushingCollisionBox.Box.Max) / 2f;
-						CellFace cellFace = CellFace.FromAxisAndDirection(Terrain.ToCell(vector.X), Terrain.ToCell(vector.Y), Terrain.ToCell(vector.Z), axis, 0f - GetVectorComponent(m_velocity, axis));
+						var cellFace = CellFace.FromAxisAndDirection(Terrain.ToCell(vector.X), Terrain.ToCell(vector.Y), Terrain.ToCell(vector.Z), axis, 0f - GetVectorComponent(m_velocity, axis));
 						blockBehaviors[i].OnCollide(cellFace, GetVectorComponent(m_velocity, axis), this);
 					}
 				}
@@ -843,7 +843,7 @@ namespace Game
 		public void FindMovingBlocksCollisionBoxes(Vector3 position, DynamicArray<CollisionBox> result)
 		{
 			Vector3 boxSize = BoxSize;
-			BoundingBox boundingBox = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f), position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f));
+			var boundingBox = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f), position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f));
 			boundingBox.Min -= new Vector3(1f);
 			boundingBox.Max += new Vector3(1f);
 			m_movingBlockSets.Clear();
@@ -905,7 +905,7 @@ namespace Game
 							if (block.IsCollidable)
 							{
 								BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, cellValueFast);
-								Vector3 v = new Vector3(i, num2, j);
+								var v = new Vector3(i, num2, j);
 								for (int k = 0; k < customCollisionBoxes.Length; k++)
 								{
 									result.Add(new CollisionBox

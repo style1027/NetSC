@@ -380,7 +380,7 @@ namespace Game
 
 		public void Set(int x, int y, int z, int value)
 		{
-			Point3 key = new Point3(x, y, z);
+			var key = new Point3(x, y, z);
 			if (!m_toSet.ContainsKey(key))
 			{
 				m_toSet[key] = value;

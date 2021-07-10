@@ -429,7 +429,7 @@ namespace Game
 						w.PutVector3(hitPoint + 0.75f * hitDirection);
 						w.PutVector3(1f * hitDirection + ComponentCreature.ComponentBody.Velocity);
 					});
-					HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + ComponentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(fName, 2));
+					var particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + ComponentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(fName, 2));
                     Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 				}
 			}
@@ -479,10 +479,10 @@ namespace Game
 			float reach = (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) ? SettingsManager.CreativeReach : 5f;
 			Vector3 creaturePosition = ComponentCreature.ComponentCreatureModel.EyePosition;
 			Vector3 start = ray.Position;
-			Vector3 direction = Vector3.Normalize(ray.Direction);
+			var direction = Vector3.Normalize(ray.Direction);
 			Vector3 end = ray.Position + direction * 15f;
 			Point3 startCell = Terrain.ToCell(start);
-			BodyRaycastResult? bodyRaycastResult = m_subsystemBodies.Raycast(start, end, 0.35f, (ComponentBody body, float distance) => (Vector3.DistanceSquared(start + distance * direction, creaturePosition) <= reach * reach && body.Entity != Entity && !body.IsChildOfBody(ComponentCreature.ComponentBody) && !ComponentCreature.ComponentBody.IsChildOfBody(body) && Vector3.Dot(Vector3.Normalize(body.BoundingBox.Center() - start), direction) > 0.7f) ? true : false);
+			BodyRaycastResult? bodyRaycastResult = m_subsystemBodies.Raycast(start, end, 0.35f, (ComponentBody body, float distance) => Vector3.DistanceSquared(start + distance * direction, creaturePosition) <= reach * reach && body.Entity != Entity && !body.IsChildOfBody(ComponentCreature.ComponentBody) && !ComponentCreature.ComponentBody.IsChildOfBody(body) && Vector3.Dot(Vector3.Normalize(body.BoundingBox.Center() - start), direction) > 0.7f);
 			MovingBlocksRaycastResult? movingBlocksRaycastResult = m_subsystemMovingBlocks.Raycast(start, end, extendToFillCells: true);
 			TerrainRaycastResult? terrainRaycastResult = m_subsystemTerrain.Raycast(start, end, useInteractionBoxes: true, skipAirBlocks: true, delegate (int value, float distance)
 			{
@@ -579,7 +579,7 @@ namespace Game
 			if (!r.EndOfData)
             {
 				string text2 = (0f - r.GetFloat()).ToString("0", CultureInfo.InvariantCulture);
-				HitValueParticleSystem particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, text2);
+				var particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, text2);
 				project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 			}
 		}
@@ -587,7 +587,7 @@ namespace Game
 		public static void RecieveAttackMissResult(Package p, Project project)
 		{
 			var r = p.Reader;
-			HitValueParticleSystem particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, LanguageControl.Get(fName, 2));
+			var particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, LanguageControl.Get(fName, 2));
 			project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 		}
 
@@ -667,7 +667,7 @@ namespace Game
 						if (attacker is ComponentPlayer && num2 > 0f)
 						{
 							string text2 = (-num2).ToString("0", CultureInfo.InvariantCulture);
-							HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + attacker.ComponentBody.Velocity, Color.White, text2);
+							var particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + attacker.ComponentBody.Velocity, Color.White, text2);
 							target.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 						}
 					}

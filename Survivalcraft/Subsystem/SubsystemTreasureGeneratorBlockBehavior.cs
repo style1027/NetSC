@@ -76,8 +76,8 @@ namespace Game
 
 		static SubsystemTreasureGeneratorBlockBehavior()
 		{
-			TreasureData[] array = new TreasureData[61];
-			TreasureData treasureData = new TreasureData
+			var array = new TreasureData[61];
+			var treasureData = new TreasureData
 			{
 				Value = 79,
 				Probability = 4f,

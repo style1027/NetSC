@@ -123,7 +123,7 @@ namespace Game
 				}
 			}
 			Vector3 viewPosition = camera.ViewPosition;
-			Vector3 v = new Vector3(MathUtils.Floor(viewPosition.X), 0f, MathUtils.Floor(viewPosition.Z));
+			var v = new Vector3(MathUtils.Floor(viewPosition.X), 0f, MathUtils.Floor(viewPosition.Z));
 			Matrix value = Matrix.CreateTranslation(v - viewPosition) * camera.ViewMatrix.OrientationMatrix * camera.ProjectionMatrix;
 			DynamicArray<ushort> indices = m_geometry.SubsetOpaque.Indices;
 			float x = m_subsystemSky.ViewFogRange.X;

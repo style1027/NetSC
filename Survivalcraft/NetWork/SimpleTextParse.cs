@@ -59,7 +59,7 @@ namespace Game
 
         public static AutoCanvasWidget Parse(string text)
         {
-            AutoCanvasWidget autoCanvasWidget = new AutoCanvasWidget();
+            var autoCanvasWidget = new AutoCanvasWidget();
             autoCanvasWidget.Size = new Vector2(660, 180);
             try
             {
@@ -68,7 +68,7 @@ namespace Game
                 bool EnterEnd = false;
                 bool EnterEndEnd = false;
                 int BP = 0;
-                List<Item> items = new List<Item>();
+                var items = new List<Item>();
                 Item item = null;
                 for (int i = 0; i < text.Length; i++)
                 {
@@ -173,14 +173,14 @@ namespace Game
                 }
                 foreach (Item item2 in items)
                 {
-                    LabelWidget labelWidget = new LabelWidget() { Text = item2.BeforeText, FontScale = 1f, WordWrap = true };
+                    var labelWidget = new LabelWidget() { Text = item2.BeforeText, FontScale = 1f, WordWrap = true };
                     autoCanvasWidget.Add(labelWidget);
                     if (!string.IsNullOrEmpty(item2.Name))
                     {
                         switch (item2.Name)
                         {
                             case "color":
-                                LabelWidget labelWidget2 = new LabelWidget() { Text = item2.Content, Color = Color.White, FontScale = 1f, WordWrap = true };
+                                var labelWidget2 = new LabelWidget() { Text = item2.Content, Color = Color.White, FontScale = 1f, WordWrap = true };
                                 if (colorMap.TryGetValue(item2.Value.ToLower(), out Engine.Color color))
                                 {
                                     labelWidget2.Color = color;
@@ -190,7 +190,7 @@ namespace Game
                             case "emoji":
                                 int.TryParse(item2.Content, out int id);
                                 id = Engine.MathUtils.Clamp(id, 10, 90);
-                                RectangleWidget rectangle = new RectangleWidget();
+                                var rectangle = new RectangleWidget();
                                 rectangle.Size = new Vector2(28f);
                                 rectangle.VerticalAlignment = WidgetAlignment.Far;
                                 rectangle.TextureLinearFilter = true;
@@ -201,7 +201,7 @@ namespace Game
                                 break;
                             case "block":
                                 int.TryParse(item2.Content, out int id2);
-                                BlockIconWidget block = new BlockIconWidget();
+                                var block = new BlockIconWidget();
                                 block.Size = new Vector2(24f);
                                 block.Value = id2;
                                 autoCanvasWidget.Children.Add(block);
@@ -223,7 +223,7 @@ namespace Game
         static SimpleTextParse()
         {
             Type type = typeof(Engine.Color);
-            Engine.Color color = new Engine.Color();
+            var color = new Engine.Color();
             foreach (System.Reflection.FieldInfo fieldInfo in type.GetFields())
             {
                 if (fieldInfo.IsStatic)

@@ -530,7 +530,7 @@ namespace Game
 			{
 				return;
 			}
-			ComponentCreativeInventory componentCreativeInventory = ComponentMiner.Inventory as ComponentCreativeInventory;
+			var componentCreativeInventory = ComponentMiner.Inventory as ComponentCreativeInventory;
 			if (componentCreativeInventory == null)
 			{
 				return;
@@ -552,7 +552,7 @@ namespace Game
 			}
 			if (num5 == 0 && !block2.IsNonDuplicable)
 			{
-				List<BlockDropValue> list = new List<BlockDropValue>();
+				var list = new List<BlockDropValue>();
 				block2.GetDropValues(m_subsystemTerrain, value3, 0, int.MaxValue, list, out bool _);
 				if (list.Count > 0 && list[0].Count > 0)
 				{

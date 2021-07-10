@@ -26,7 +26,7 @@ namespace Game
 			m_items.Clear();
 			foreach (Subsystem subsystem in Project.Subsystems)
 			{
-				IInventory inventory = subsystem as IInventory;
+				var inventory = subsystem as IInventory;
 				if (inventory != null)
 				{
 					ScanInventory(inventory, m_items);
@@ -36,7 +36,7 @@ namespace Game
 			{
 				foreach (Component component in entity.Components)
 				{
-					IInventory inventory2 = component as IInventory;
+					var inventory2 = component as IInventory;
 					if (inventory2 != null)
 					{
 						ScanInventory(inventory2, m_items);
@@ -94,7 +94,7 @@ namespace Game
 		{
 			if (itemData.Container is IInventory)
 			{
-				IInventory obj = (IInventory)itemData.Container;
+				var obj = (IInventory)itemData.Container;
 				obj.RemoveNetSlotItems(itemData.IndexInContainer, itemData.Count);
 				int slotCapacity = obj.GetSlotCapacity(itemData.IndexInContainer, newValue);
 				obj.AddNetSlotItems(itemData.IndexInContainer, newValue, MathUtils.Min(itemData.Count, slotCapacity));
@@ -107,7 +107,7 @@ namespace Game
 			}
 			if (itemData.Container is IMovingBlockSet)
 			{
-				IMovingBlockSet obj2 = (IMovingBlockSet)itemData.Container;
+				var obj2 = (IMovingBlockSet)itemData.Container;
 				MovingBlock movingBlock = obj2.Blocks.ElementAt(itemData.IndexInContainer);
 				obj2.SetBlock(movingBlock.Offset, newValue);
 				return true;

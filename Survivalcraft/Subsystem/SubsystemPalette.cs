@@ -122,10 +122,10 @@ namespace Game
 
 		public static Color[] CreateFabricColors(Color[] colors)
 		{
-			Color[] array = new Color[16];
+			var array = new Color[16];
 			for (int i = 0; i < 16; i++)
 			{
-				Vector3 rgb = new Vector3(colors[i]);
+				var rgb = new Vector3(colors[i]);
 				Vector3 hsv = Color.RgbToHsv(rgb);
 				hsv.Y *= 0.85f;
 				rgb = Color.HsvToRgb(hsv);

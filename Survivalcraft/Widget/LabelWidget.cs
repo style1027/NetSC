@@ -229,7 +229,7 @@ namespace Game
 					{
 						vector = new Vector2(x, num);
 						angle = 0f;
-						_ = Display.ScissorRectangle;
+						//_ = Display.ScissorRectangle;
 						flag = true;
 					}
 					else if (TextOrientation == TextOrientation.VerticalLeft)
@@ -285,7 +285,7 @@ namespace Game
 			}
 			availableWidth += 0.1f;
 			m_lines.Clear();
-			string[] array = (Text ?? string.Empty).Split(new string[] { "\n"}, StringSplitOptions.None);
+			string[] array = (Text ?? string.Empty).Split(new[] { '\n' }, StringSplitOptions.None);
 			string text = "...";
 			float x = Font.MeasureText(text, new Vector2(FontScale), FontSpacing).X;
 			if (WordWrap)

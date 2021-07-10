@@ -27,7 +27,7 @@ namespace Game
 			IEnumerable<XElement> source2 = source1.Descendants("Recipe");
 			foreach (XElement item in source2)
 			{
-				CraftingRecipe craftingRecipe = new CraftingRecipe();
+				var craftingRecipe = new CraftingRecipe();
 				string attributeValue = XmlUtils.GetAttributeValue<string>(item, "Result");				
 				string desc = XmlUtils.GetAttributeValue<string>(item, "Description");
 				if (desc.StartsWith("[") && desc.EndsWith("]")) {
@@ -53,7 +53,7 @@ namespace Game
 				{
 					throw new InvalidOperationException($"In Recipe for \"{attributeValue2}\" RemainsCount is larger than max stacking of remains block.");
 				}
-				Dictionary<char, string> dictionary = new Dictionary<char, string>();
+				var dictionary = new Dictionary<char, string>();
 				foreach (XAttribute item2 in from a in item.Attributes()
 											 where a.Name.LocalName.Length == 1 && char.IsLower(a.Name.LocalName[0])
 											 select a)
@@ -182,7 +182,7 @@ namespace Game
 				{
 					for (int k = -3; k <= 3; k++)
 					{
-						bool flip = (i != 0) ? true : false;
+						bool flip = i != 0;
 						if (!TransformRecipe(array, requiredIngredients, k, j, flip))
 						{
 							continue;

@@ -49,7 +49,7 @@ namespace Game
 
 		public ComponentMount FindNearestMount()
 		{
-			Vector2 point = new Vector2(ComponentCreature.ComponentBody.Position.X, ComponentCreature.ComponentBody.Position.Z);
+			var point = new Vector2(ComponentCreature.ComponentBody.Position.X, ComponentCreature.ComponentBody.Position.Z);
 			m_componentBodies.Clear();
 			m_subsystemBodies.FindBodiesAroundPoint(point, 2.5f, m_componentBodies);
 			float num = 0f;

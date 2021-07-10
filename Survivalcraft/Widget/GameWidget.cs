@@ -106,7 +106,7 @@ namespace Game
 
 		public T FindCamera<T>(bool throwOnError = true) where T : Camera
 		{
-			T val = (T)m_cameras.FirstOrDefault((Camera c) => c is T);
+			var val = (T)m_cameras.FirstOrDefault((Camera c) => c is T);
 			if (val != null || !throwOnError)
 			{
 				return val;

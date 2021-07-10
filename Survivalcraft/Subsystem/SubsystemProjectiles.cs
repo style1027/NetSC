@@ -147,7 +147,7 @@ namespace Game
 
 		public Projectile AddProjectileNet(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
 		{
-            Projectile projectile = new Projectile
+            var projectile = new Projectile
             {
                 Value = value,
                 Position = position,
@@ -174,11 +174,11 @@ namespace Game
 
 			int num = Terrain.ExtractContents(value);
 			Block block = BlocksManager.Blocks[num];
-			Vector3 v = Vector3.Normalize(velocity);
+			var v = Vector3.Normalize(velocity);
 			Vector3 vector = position;
 			if (owner != null)
 			{
-				Ray3 ray = new Ray3(position + v * 5f, -v);
+				var ray = new Ray3(position + v * 5f, -v);
 				BoundingBox boundingBox = owner.ComponentBody.BoundingBox;
 				boundingBox.Min -= new Vector3(0.4f);
 				boundingBox.Max += new Vector3(0.4f);
@@ -377,7 +377,7 @@ namespace Game
 							}
 							if (block.IsStickable && num2 > 10f && m_random.Bool(block2.ProjectileStickProbability))
 							{
-								Vector3 v3 = Vector3.Normalize(projectile.Velocity);
+								var v3 = Vector3.Normalize(projectile.Velocity);
 								float s = MathUtils.Lerp(0.1f, 0.2f, MathUtils.Saturate((num2 - 15f) / 20f));
 								vector2 = position + terrainRaycastResult.Value.Distance * Vector3.Normalize(projectile.Velocity) + v3 * s;
 							}
@@ -526,7 +526,7 @@ namespace Game
 			m_subsystemFireBlockBehavior = Project.FindSubsystem<SubsystemFireBlockBehavior>(throwOnError: true);
 			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Projectiles").Values.Where((object v) => v is ValuesDictionary))
 			{
-                Projectile projectile = new Projectile
+                var projectile = new Projectile
                 {
                     Value = item.GetValue<int>("Value"),
                     Position = item.GetValue<Vector3>("Position"),
@@ -539,12 +539,12 @@ namespace Game
 
 		public override void Save(ValuesDictionary valuesDictionary)
 		{
-			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+			var valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Projectiles", valuesDictionary2);
 			int num = 0;
 			foreach (Projectile projectile in m_projectiles)
 			{
-				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+				var valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary2.SetValue(num.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				valuesDictionary3.SetValue("Value", projectile.Value);
 				valuesDictionary3.SetValue("Position", projectile.Position);

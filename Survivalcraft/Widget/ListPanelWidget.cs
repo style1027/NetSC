@@ -242,12 +242,12 @@ namespace Game
 			{
 				if (Direction == LayoutDirection.Horizontal)
 				{
-					Vector2 vector = new Vector2(num * ItemSize - ScrollPosition, 0f);
+					var vector = new Vector2(num * ItemSize - ScrollPosition, 0f);
                     ArrangeChildWidgetInCell(vector, vector + new Vector2(ItemSize, ActualSize.Y), child);
 				}
 				else
 				{
-					Vector2 vector2 = new Vector2(0f, num * ItemSize - ScrollPosition);
+					var vector2 = new Vector2(0f, num * ItemSize - ScrollPosition);
                     ArrangeChildWidgetInCell(vector2, vector2 + new Vector2(ActualSize.X, ItemSize), child);
 				}
 				num++;

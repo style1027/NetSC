@@ -199,7 +199,7 @@ namespace Game
 						bool flag = m_subsystemSky.SkyLightIntensity >= 0.1f;
 						float maxRange = flag ? (m_dayChaseRange + 6f) : (m_nightChaseRange + 6f);
 						float maxChaseTime = flag ? (m_dayChaseTime * m_random.Float(0.75f, 1f)) : (m_nightChaseTime * m_random.Float(0.75f, 1f));
-						Attack(componentCreature, maxRange, maxChaseTime, (!flag) ? true : false);
+						Attack(componentCreature, maxRange, maxChaseTime, !flag);
 					}
 				}
 			}, null);
@@ -422,7 +422,7 @@ namespace Game
 		{
 			Vector3 vector = m_componentCreature.ComponentBody.BoundingBox.Center();
 			Vector3 v = target.BoundingBox.Center();
-			Ray3 ray = new Ray3(vector, Vector3.Normalize(v - vector));
+			var ray = new Ray3(vector, Vector3.Normalize(v - vector));
 			BodyRaycastResult? bodyRaycastResult = m_componentMiner.Raycast<BodyRaycastResult>(ray, RaycastMode.Interaction);
 			if (bodyRaycastResult.HasValue && bodyRaycastResult.Value.Distance < 1.75f && (bodyRaycastResult.Value.ComponentBody == target || bodyRaycastResult.Value.ComponentBody.IsChildOfBody(target) || target.IsChildOfBody(bodyRaycastResult.Value.ComponentBody) || target.StandingOnBody == bodyRaycastResult.Value.ComponentBody))
 			{

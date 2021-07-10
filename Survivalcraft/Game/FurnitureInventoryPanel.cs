@@ -64,7 +64,7 @@ namespace Game
 			{
 				for (int j = 0; j < m_inventoryGrid.ColumnsCount; j++)
 				{
-					InventorySlotWidget widget = new InventorySlotWidget();
+					var widget = new InventorySlotWidget();
 					m_inventoryGrid.Children.Add(widget);
 					m_inventoryGrid.SetWidgetCell(widget, new Point2(j, i));
 				}
@@ -118,7 +118,7 @@ namespace Game
 			ComponentFurnitureInventory.PageIndex = (m_pagesCount > 0) ? MathUtils.Clamp(ComponentFurnitureInventory.PageIndex, 0, m_pagesCount - 1) : 0;
 			if (m_addButton.IsClicked)
 			{
-				List<Tuple<string, Action>> list = new List<Tuple<string, Action>>();
+				var list = new List<Tuple<string, Action>>();
 				list.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 6), delegate
 				{
 					if (SubsystemFurnitureBlockBehavior.FurnitureSets.Count < 32)
@@ -141,7 +141,7 @@ namespace Game
 			}
 			if (m_moreButton.IsClicked && ComponentFurnitureInventory.FurnitureSet != null)
 			{
-				List<Tuple<string, Action>> list2 = new List<Tuple<string, Action>>();
+				var list2 = new List<Tuple<string, Action>>();
 				list2.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 9), delegate
 				{
 					RenameFurnitureSet();
@@ -217,7 +217,7 @@ namespace Game
 
 		public void AssignInventorySlots()
 		{
-			List<int> list = new List<int>();
+			var list = new List<int>();
 			for (int i = 0; i < ComponentFurnitureInventory.SlotsCount; i++)
 			{
 				int slotValue = ComponentFurnitureInventory.GetSlotValue(i);
@@ -232,7 +232,7 @@ namespace Game
 					}
 				}
 			}
-			List<InventorySlotWidget> list2 = new List<InventorySlotWidget>((from w in m_inventoryGrid.Children
+			var list2 = new List<InventorySlotWidget>((from w in m_inventoryGrid.Children
 																			 select w as InventorySlotWidget into w
 																			 where w != null
 																			 select w).Cast<InventorySlotWidget>());
@@ -426,7 +426,7 @@ namespace Game
 
 		public void DeleteFurnitureSet()
 		{
-			FurnitureSet furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
+			var furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
 			if (furnitureSet != null)
 			{
 				var pack = CommonLib.Net.MakePackage(PackageFlag.DeleteFurnitureSetRequest, w =>
@@ -443,7 +443,7 @@ namespace Game
 
 		public void RenameFurnitureSet()
 		{
-			FurnitureSet furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
+			var furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
 			if (furnitureSet != null)
 			{
 				ComponentPlayer componentPlayer = ComponentFurnitureInventory.Entity.FindComponent<ComponentPlayer>(throwOnError: true);
@@ -468,7 +468,7 @@ namespace Game
 
 		public void MoveFurnitureSet(int move)
 		{
-			FurnitureSet furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
+			var furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
 			if (furnitureSet != null)
 			{
 				var pack = CommonLib.Net.MakePackage(PackageFlag.MoveFurnitureSetRequest, w =>
@@ -489,7 +489,7 @@ namespace Game
 			int num = 0;
 			int num2 = 0;
 			List<List<FurnitureDesign>> list = FurnitureDesign.ListChains(FurniturePacksManager.LoadFurniturePack(subsystemTerrain, text));
-			List<FurnitureDesign> list2 = new List<FurnitureDesign>();
+			var list2 = new List<FurnitureDesign>();
 			SubsystemFurnitureBlockBehavior.GarbageCollectDesigns();
 			foreach (List<FurnitureDesign> item in list)
 			{

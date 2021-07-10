@@ -24,7 +24,7 @@ namespace Game
 			{
 				if (!Eye.HasValue)
 				{
-					Matrix matrix = Matrix.CreateFromQuaternion(GameWidget.Target.ComponentCreatureModel.EyeRotation);
+					var matrix = Matrix.CreateFromQuaternion(GameWidget.Target.ComponentCreatureModel.EyeRotation);
 					matrix.Translation = GameWidget.Target.ComponentCreatureModel.EyePosition;
 					SetupPerspectiveCamera(matrix.Translation, matrix.Forward, matrix.Up);
 					return;

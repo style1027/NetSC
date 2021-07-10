@@ -527,12 +527,12 @@ namespace Game
 			m_componentCreature.ComponentBody.IsWaterDragEnabled = true;
 			Vector3 velocity = m_componentCreature.ComponentBody.Velocity;
 			Vector3 right = m_componentCreature.ComponentBody.Matrix.Right;
-			Vector3 vector = Vector3.Transform(m_componentCreature.ComponentBody.Matrix.Forward, Quaternion.CreateFromAxisAngle(right, LookAngles.Y));
+			var vector = Vector3.Transform(m_componentCreature.ComponentBody.Matrix.Forward, Quaternion.CreateFromAxisAngle(right, LookAngles.Y));
 			if (WalkSpeed > 0f && WalkOrder.HasValue)
 			{
 				if (IsCreativeFlyEnabled)
 				{
-					Vector3 v = new Vector3(WalkOrder.Value.X, 0f, WalkOrder.Value.Y);
+					var v = new Vector3(WalkOrder.Value.X, 0f, WalkOrder.Value.Y);
 					if (FlyOrder.HasValue)
 					{
 						v += FlyOrder.Value;

@@ -289,7 +289,7 @@ namespace Game
             if (Input.Click.HasValue)
             {
                 //处理电脑键盘输入时会处理成游戏输入
-                HasFocus = (HitTestGlobal(Input.Click.Value.Start) == this && HitTestGlobal(Input.Click.Value.End) == this);
+                HasFocus = HitTestGlobal(Input.Click.Value.Start) == this && HitTestGlobal(Input.Click.Value.End) == this;
                 if (GameManager.Project != null)
                 {
                     if (NetWork.CommonLib.WorkType == NetWork.WorkType.Local)
@@ -352,7 +352,7 @@ namespace Game
             Color color = Color * base.GlobalColorTransform;
             if (!string.IsNullOrEmpty(m_text))
             {
-                Vector2 position = new Vector2(0f - m_scroll, base.ActualSize.Y / 2f);
+                var position = new Vector2(0f - m_scroll, base.ActualSize.Y / 2f);
                 SamplerState samplerState = TextureLinearFilter ? SamplerState.LinearClamp : SamplerState.PointClamp;
                 FontBatch2D fontBatch2D = dc.PrimitivesRenderer2D.FontBatch(Font, 1, DepthStencilState.None, null, null, samplerState);
                 int count = fontBatch2D.TriangleVertices.Count;
@@ -392,7 +392,7 @@ namespace Game
                     {
                         string text = Text;
                         text = text.Remove(CaretPosition, s.Length);
-                        text = (Text = text.Insert(CaretPosition, s));
+                        text = Text = text.Insert(CaretPosition, s);
                     }
                     else
                     {

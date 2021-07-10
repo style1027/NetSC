@@ -113,7 +113,7 @@ namespace Game
 
 		public Pickable CreateNetPickable(ushort? id, int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
-            Pickable pickable = new Pickable
+            var pickable = new Pickable
             {
                 Value = value,
                 Count = count,
@@ -175,7 +175,7 @@ namespace Game
 		{
 			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			m_drawBlockEnvironmentData.SubsystemTerrain = m_subsystemTerrain;
-			Matrix matrix = Matrix.CreateRotationY((float)MathUtils.Remainder(totalElapsedGameTime, 6.2831854820251465));
+			var matrix = Matrix.CreateRotationY((float)MathUtils.Remainder(totalElapsedGameTime, 6.2831854820251465));
 			float num = MathUtils.Min(m_subsystemSky.VisibilityRange, 30f);
 			foreach (Pickable pickable in m_pickables)
 			{
@@ -545,7 +545,7 @@ namespace Game
 			{
 				try
                 {
-                    Pickable pickable = new Pickable
+                    var pickable = new Pickable
                     {
                         Value = item.GetValue<int>("Value"),
                         Id = item.GetValue<ushort>("Id"),
@@ -568,13 +568,13 @@ namespace Game
 
 		public override void Save(ValuesDictionary valuesDictionary)
 		{
-			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+			var valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Pickables", valuesDictionary2);
 			int num = 0;
 			valuesDictionary.SetValue("NextID", nextId);
 			foreach (Pickable pickable in m_pickables)
 			{
-				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+				var valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary2.SetValue(num.ToString(), valuesDictionary3);
 				valuesDictionary3.SetValue("Value", pickable.Value);
 				valuesDictionary3.SetValue("Id", pickable.Id);

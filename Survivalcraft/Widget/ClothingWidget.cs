@@ -32,7 +32,7 @@ namespace Game
 			m_outerClothingModelWidget = Children.Find<PlayerModelWidget>("OuterClothingModel");
 			for (int i = 0; i < 4; i++)
 			{
-				InventorySlotWidget inventorySlotWidget = new InventorySlotWidget();
+				var inventorySlotWidget = new InventorySlotWidget();
 				float y = float.PositiveInfinity;
 				if (i == 0)
 				{
@@ -59,7 +59,7 @@ namespace Game
 			{
 				for (int k = 0; k < m_inventoryGrid.ColumnsCount; k++)
 				{
-					InventorySlotWidget inventorySlotWidget2 = new InventorySlotWidget();
+					var inventorySlotWidget2 = new InventorySlotWidget();
 					inventorySlotWidget2.AssignInventorySlot(componentPlayer.ComponentMiner.Inventory, num++);
 					m_inventoryGrid.Children.Add(inventorySlotWidget2);
 					m_inventoryGrid.SetWidgetCell(inventorySlotWidget2, new Point2(k, j));

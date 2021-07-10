@@ -76,7 +76,7 @@ namespace Game.NetWork
 						{
 							throw ex.InnerException;
 						}
-						Subsystem subsystem = obj as Subsystem;
+						var subsystem = obj as Subsystem;
 						if (subsystem == null)
 						{
 							throw new InvalidOperationException($"Type \"{value2}\" cannot be used as a subsystem because it does not inherit from Subsystem class.");
@@ -259,8 +259,8 @@ namespace Game.NetWork
 		{
 			try
 			{
-				Entity entity = new Entity(this, valuesDictionary);
-				IdToEntityMap idToEntityMap = new IdToEntityMap(new Dictionary<int, Entity>());
+				var entity = new Entity(this, valuesDictionary);
+				var idToEntityMap = new IdToEntityMap(new Dictionary<int, Entity>());
 				entity.publicLoadEntity(valuesDictionary, idToEntityMap);
 				return entity;
 			}
@@ -581,7 +581,7 @@ namespace Game.NetWork
                         int sid = p.Reader.GetInt();
                         int sindex = p.Reader.GetUShort();
 						byte flag = p.Reader.GetByte();
-                        DragMode dragMode = (DragMode)(flag & 127);
+                        var dragMode = (DragMode)(flag & 127);
 						bool processingOnly = (flag & 128) != 0;
                         int tid = p.Reader.GetInt();
                         int tindex = p.Reader.GetUShort();
@@ -1204,7 +1204,7 @@ namespace Game.NetWork
 
 		public void Load(Dictionary<string, Subsystem> dictionary, ProjectData projectData)
 		{
-			Dictionary<Subsystem, bool> loadedSubsystems = new Dictionary<Subsystem, bool>();
+			var loadedSubsystems = new Dictionary<Subsystem, bool>();
 			foreach (Subsystem value3 in dictionary.Values)
 			{
 				LoadSubsystem(value3, dictionary, loadedSubsystems, 0);
@@ -1232,10 +1232,10 @@ namespace Game.NetWork
 
 		public List<Entity> LoadEntities(EntityDataList entityDataList, IEnumerable<PlayerData> playersData)
 		{
-			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
-			List<EntityData> tmpList = new List<EntityData>();
-			Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
-			IdToEntityMap idToEntityMap = new IdToEntityMap(dictionary);
+			var list = new List<Entity>(entityDataList.EntitiesData.Count);
+			var tmpList = new List<EntityData>();
+			var dictionary = new Dictionary<int, Entity>();
+			var idToEntityMap = new IdToEntityMap(dictionary);
 			foreach (EntityData entitiesDatum in entityDataList.EntitiesData)
 			{
 				if (entitiesDatum.ValuesDictionary.Keys.Contains("Player"))
@@ -1257,7 +1257,7 @@ namespace Game.NetWork
 				}
 				try
 				{
-					Entity entity = new Entity(this, entitiesDatum.ValuesDictionary);
+					var entity = new Entity(this, entitiesDatum.ValuesDictionary);
 					list.Add(entity);
 					if (entitiesDatum.Id != 0)
 					{

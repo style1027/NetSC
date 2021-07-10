@@ -27,7 +27,7 @@ namespace Game
 		public Entity CreateBlockEntityLogic(string EntityName, Point3 point)
 		{
 			DatabaseObject databaseObject = Project.GameDatabase.Database.FindDatabaseObject(EntityName, Project.GameDatabase.EntityTemplateType, throwIfNotFound: true);
-			ValuesDictionary valuesDictionary = new ValuesDictionary();
+			var valuesDictionary = new ValuesDictionary();
 			valuesDictionary.PopulateFromDatabaseObject(databaseObject);
 			valuesDictionary.GetValue<ValuesDictionary>("BlockEntity").SetValue("Coordinates", point);
 			Entity entity = Project.CreateEntity(valuesDictionary);

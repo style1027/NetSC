@@ -489,7 +489,7 @@ namespace Game.NetWork
                     }
                 case EditableItemType.TruthTable:
                     {
-                        TruthTableData truthTableData = new TruthTableData();
+                        var truthTableData = new TruthTableData();
                         truthTableData.Data = r.GetBytesWithLength();
                         result = truthTableData;
                         break;
@@ -696,7 +696,7 @@ namespace Game.NetWork
         {
             var r = package.Reader;
             byte flag = r.GetByte();
-            EditableItemType editableItemType = (EditableItemType)(flag & 127);
+            var editableItemType = (EditableItemType)(flag & 127);
             bool isEditAsItem = (flag & 128) != 0;
             int slotIndex = 0;
             CellFace cellFace = default;

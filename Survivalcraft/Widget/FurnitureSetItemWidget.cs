@@ -67,7 +67,7 @@ namespace Game
 
 		public FurnitureDesign GetFurnitureDesign(object dragData)
 		{
-			InventoryDragData inventoryDragData = dragData as InventoryDragData;
+			var inventoryDragData = dragData as InventoryDragData;
 			if (inventoryDragData != null)
 			{
 				int slotValue = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);

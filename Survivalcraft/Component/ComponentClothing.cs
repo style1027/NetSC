@@ -216,7 +216,7 @@ namespace Game
 			float num = m_random.Float(0f, 1f);
 			ClothingSlot slot = (num < 0.1f) ? ClothingSlot.Feet : ((num < 0.3f) ? ClothingSlot.Legs : ((num < 0.9f) ? ClothingSlot.Torso : ClothingSlot.Head));
 			float num2 = ((ClothingBlock)BlocksManager.Blocks[203]).Durability + 1;
-			List<int> list = new List<int>(GetClothes(slot));
+			var list = new List<int>(GetClothes(slot));
 			for (int i = 0; i < list.Count; i++)
 			{
 				int value = list[i];
@@ -291,7 +291,7 @@ namespace Game
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
-			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+			var valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Clothes", valuesDictionary2);
 			valuesDictionary2.SetValue("Head", HumanReadableConverter.ValuesListToString(';', m_clothes[ClothingSlot.Head].ToArray()));
 			valuesDictionary2.SetValue("Torso", HumanReadableConverter.ValuesListToString(';', m_clothes[ClothingSlot.Torso].ToArray()));
@@ -468,7 +468,7 @@ namespace Game
 			if (block is ClothingBlock)
 			{
 				ClothingData clothingData = ClothingBlock.GetClothingData(Terrain.ExtractData(value));
-				List<int> list = new List<int>(GetClothes(clothingData.Slot));
+				var list = new List<int>(GetClothes(clothingData.Slot));
 				list.Add(value);
 				SetClothes(clothingData.Slot, list);
 			}
@@ -493,7 +493,7 @@ namespace Game
 			if (block is ClothingBlock)
 			{
 				ClothingData clothingData = ClothingBlock.GetClothingData(Terrain.ExtractData(value));
-				List<int> list = new List<int>(GetClothes(clothingData.Slot));
+				var list = new List<int>(GetClothes(clothingData.Slot));
 				list.Add(value);
 				SetClothes(clothingData.Slot, list);
 			}
@@ -508,7 +508,7 @@ namespace Game
 
 		public void DropAllItems(Vector3 position)
 		{
-			Random random = new Random();
+			var random = new Random();
 			SubsystemPickables subsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
 			for (int i = 0; i < SlotsCount; i++)
 			{
@@ -626,7 +626,7 @@ namespace Game
         {
 			if (count == 1)
 			{
-				List<int> list = new List<int>(GetClothes((ClothingSlot)slotIndex));
+				var list = new List<int>(GetClothes((ClothingSlot)slotIndex));
 				if (list.Count > 0)
 				{
 					list.RemoveAt(list.Count - 1);
@@ -651,7 +651,7 @@ namespace Game
 
 		public bool NetChangeSlot(int index, NetDataReader r, bool force)
         {
-			ClothingSlot s = (ClothingSlot)index;
+			var s = (ClothingSlot)index;
 			var clothes = r.GetIntArray();
 			var generation = r.GetByte();
 			if (force || generation == (byte)((Generation + 1) & 255))

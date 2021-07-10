@@ -45,7 +45,7 @@ namespace Game
 				int num = Terrain.ExtractContents(value);
 				Block block = BlocksManager.Blocks[num];
 				XElement node2 = ContentManager.Get<XElement>("Widgets/RecipaediaItem");
-				ContainerWidget obj = (ContainerWidget)LoadWidget(this, node2, null);
+				var obj = (ContainerWidget)LoadWidget(this, node2, null);
 				obj.Children.Find<BlockIconWidget>("RecipaediaItem.Icon").Value = value;
 				obj.Children.Find<LabelWidget>("RecipaediaItem.Text").Text = block.GetDisplayName(null, value);
 				obj.Children.Find<LabelWidget>("RecipaediaItem.Details").Text = block.GetDescription(value);

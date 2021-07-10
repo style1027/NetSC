@@ -53,7 +53,7 @@ namespace Game
 			BitmapFont font = ContentManager.Get<BitmapFont>("Fonts/Pericles");
 			BitmapFont font2 = ContentManager.Get<BitmapFont>("Fonts/Pericles");
 			Color white = Color.White;
-			StackPanelWidget stackPanelWidget = new StackPanelWidget
+			var stackPanelWidget = new StackPanelWidget
 			{
 				Direction = LayoutDirection.Vertical,
 				HorizontalAlignment = WidgetAlignment.Center
@@ -227,7 +227,7 @@ namespace Game
 		{
 			if (Children.Find<ButtonWidget>("More").IsClicked)
 			{
-				List<Tuple<string, Action>> list = new List<Tuple<string, Action>>();
+				var list = new List<Tuple<string, Action>>();
 				if (m_adventureRestartExists && GameManager.WorldInfo.WorldSettings.GameMode == GameMode.Adventure)
 				{
 					list.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 82), delegate
@@ -247,7 +247,7 @@ namespace Game
 					{
 						DialogsManager.ShowDialog(ParentWidget, new ListSelectionDialog(LanguageControl.Get(fName, 86), GetRateableItems(), 60f, (object o) => ((ActiveExternalContentInfo)o).DisplayName, delegate (object o)
 						{
-							ActiveExternalContentInfo activeExternalContentInfo = (ActiveExternalContentInfo)o;
+							var activeExternalContentInfo = (ActiveExternalContentInfo)o;
 							DialogsManager.ShowDialog(ParentWidget, new RateCommunityContentDialog(activeExternalContentInfo.Address, activeExternalContentInfo.DisplayName, UserManager.ActiveUser.UniqueId));
 						}));
 					}));
@@ -278,7 +278,7 @@ namespace Game
 						DialogsManager.ShowDialog(ParentWidget, new GamepadHelpDialog());
 					}));
 				}
-				ListSelectionDialog dialog = new ListSelectionDialog(LanguageControl.Get(fName, 92), list, 60f, (object t) => ((Tuple<string, Action>)t).Item1, delegate (object t)
+				var dialog = new ListSelectionDialog(LanguageControl.Get(fName, 92), list, 60f, (object t) => ((Tuple<string, Action>)t).Item1, delegate (object t)
 				{
 					((Tuple<string, Action>)t).Item2();
 				});

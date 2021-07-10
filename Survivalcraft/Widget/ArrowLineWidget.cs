@@ -116,7 +116,7 @@ namespace Game
 		public void ParsePoints()
 		{
 			m_parsingPending = false;
-			List<Vector2> list = new List<Vector2>();
+			var list = new List<Vector2>();
 			string[] array = m_pointsString.Split(new string[] { ";"}, StringSplitOptions.None);
 			foreach (string data in array)
 			{
@@ -129,7 +129,7 @@ namespace Game
 				{
 					Vector2 vector = list[j - 1];
 					Vector2 vector2 = list[j];
-					Vector2 vector3 = Vector2.Normalize(vector2 - vector);
+					var vector3 = Vector2.Normalize(vector2 - vector);
 					Vector2 vector4 = vector3;
 					Vector2 v = vector3;
 					if (j >= 2)
@@ -140,8 +140,8 @@ namespace Game
 					{
 						v = Vector2.Normalize(list[j + 1] - vector2);
 					}
-					Vector2 v2 = Vector2.Perpendicular(vector4);
-					Vector2 v3 = Vector2.Perpendicular(vector3);
+					var v2 = Vector2.Perpendicular(vector4);
+					var v3 = Vector2.Perpendicular(vector3);
 					float num = (float)Math.PI - Vector2.Angle(vector4, vector3);
 					float s = 0.5f * Width / MathUtils.Tan(num / 2f);
 					Vector2 v4 = 0.5f * v2 * Width - vector4 * s;

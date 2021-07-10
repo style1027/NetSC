@@ -557,7 +557,7 @@ namespace Game
 				{
 					for (int l = point.Y; l <= point2.Y; l++)
 					{
-						Vector2 chunkCenter = new Vector2((k + 0.5f) * 16f, (l + 0.5f) * 16f);
+						var chunkCenter = new Vector2((k + 0.5f) * 16f, (l + 0.5f) * 16f);
 						TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(k, l);
 						if (chunkAtCoords == null)
 						{
@@ -739,9 +739,9 @@ namespace Game
 		public List<TerrainChunk> DetermineSynchronousUpdateChunks(Vector3 viewPosition, Vector3 viewDirection)
 		{
             //if (CommonLib.WorkType == WorkType.Client) return new List<TerrainChunk>();
-            Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
-			Vector3 v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
-			Vector3[] obj = new Vector3[6]
+            var vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
+			var v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
+			var obj = new Vector3[6]
 			{
 				viewPosition,
 				viewPosition + 6f * viewDirection,
@@ -750,7 +750,7 @@ namespace Game
 				viewPosition + 6f * viewDirection - 2f * v,
 				viewPosition + 6f * viewDirection + 2f * v
 			};
-			List<TerrainChunk> list = new List<TerrainChunk>();
+			var list = new List<TerrainChunk>();
 			Vector3[] array = obj;
 			for (int i = 0; i < array.Length; i++)
 			{

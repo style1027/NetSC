@@ -73,7 +73,7 @@ namespace Game
 
 		public Dictionary<string, string> GetBlockProperties(int value)
 		{
-			Dictionary<string, string> dictionary = new Dictionary<string, string>();
+			var dictionary = new Dictionary<string, string>();
 			int num = Terrain.ExtractContents(value);
 			Block block = BlocksManager.Blocks[num];
 			if (block.DefaultEmittedLightAmount > 0)

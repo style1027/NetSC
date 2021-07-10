@@ -68,7 +68,7 @@ namespace Game
 			if (blockEntity != null)
 			{
 				ComponentChest inventory = blockEntity.Entity.FindComponent<ComponentChest>(throwOnError: true);
-				Pickable pickable = worldItem as Pickable;
+				var pickable = worldItem as Pickable;
 				int num = pickable?.Count ?? 1;
 				int num2 = ComponentInventoryBase.AcquireItems(inventory, worldItem.Value, num);
 				if (num2 < num)

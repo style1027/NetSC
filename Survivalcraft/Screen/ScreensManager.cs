@@ -108,7 +108,7 @@ namespace Game
             {
                 WidgetsHierarchyInput = new WidgetInput()
             };
-            LoadingScreen loadingScreen = new LoadingScreen();
+            var loadingScreen = new LoadingScreen();
 			AddScreen("Loading", loadingScreen);
 			loadingScreen.AddLoadAction(delegate
 			{
@@ -250,7 +250,7 @@ namespace Game
 		{
 			if (VrManager.IsVrStarted)
 			{
-				Point2 point = new Point2(Display.Viewport.Width, Display.Viewport.Height);
+				var point = new Point2(Display.Viewport.Width, Display.Viewport.Height);
 				if (MathUtils.Max(point.X, point.Y) == 0)
 				{
 					point = new Point2(1500, 1000);
@@ -276,8 +276,8 @@ namespace Game
 						DrawVrBackground();
 						DrawVrQuad();
 						Matrix hmdMatrix = VrManager.HmdMatrix;
-						Matrix m = Matrix.Invert(VrManager.GetEyeToHeadTransform(vrEye));
-						Matrix m2 = Matrix.Invert(hmdMatrix);
+						var m = Matrix.Invert(VrManager.GetEyeToHeadTransform(vrEye));
+						var m2 = Matrix.Invert(hmdMatrix);
 						Matrix projectionMatrix = VrManager.GetProjectionMatrix(vrEye, 0.1f, 1024f);
 						m_pr3.Flush(m2 * m * projectionMatrix);
 						VrManager.SubmitEyeTexture(vrEye, VrManager.VrRenderTarget);
@@ -380,7 +380,7 @@ namespace Game
 					m_vrQuadPosition += v * MathUtils.Min(0.75f * MathUtils.Pow(MathUtils.Max(num2 - 0.15f * num, 0f), 0.33f) * Time.FrameDuration, 1f);
 					m_vrQuadPosition += v2 * MathUtils.Min(1.5f * MathUtils.Pow(MathUtils.Max(num3 - 0.05f * num, 0f), 0.33f) * Time.FrameDuration, 1f);
 				}
-				Vector2 vector2 = new Vector2(m_uiRenderTarget.Width / (float)m_uiRenderTarget.Height, 1f);
+				var vector2 = new Vector2(m_uiRenderTarget.Width / (float)m_uiRenderTarget.Height, 1f);
 				vector2 /= MathUtils.Max(vector2.X, vector2.Y);
 				vector2 *= 7.5f;
 				m_vrQuadMatrix.Forward = Vector3.Normalize(hmdMatrix.Translation - m_vrQuadPosition);
@@ -452,9 +452,9 @@ namespace Game
 				break;
 			}
 			num *= DebugUiScale;
-			Vector2 vector = new Vector2(Display.Viewport.Width, Display.Viewport.Height);
+			var vector = new Vector2(Display.Viewport.Width, Display.Viewport.Height);
 			float num2 = vector.X / num;
-			Vector2 availableSize = new Vector2(num, num / vector.X * vector.Y);
+			var availableSize = new Vector2(num, num / vector.X * vector.Y);
 			float num3 = num * 9f / 16f;
 			if (vector.Y / num2 < num3)
 			{

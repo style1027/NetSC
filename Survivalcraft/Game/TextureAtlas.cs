@@ -36,7 +36,7 @@ namespace Game
 						break;
 					}
 					string key = prefix + array2[0];
-					Rectangle value = new Rectangle
+					var value = new Rectangle
 					{
 						Left = int.Parse(array2[1], CultureInfo.InvariantCulture),
 						Top = int.Parse(array2[2], CultureInfo.InvariantCulture),

@@ -82,7 +82,7 @@ namespace Game
 				value = Math.Max(Math.Max(4, m_count), value);
 				if (value != m_array.Length)
 				{
-					KeyValuePair<TKey, TValue>[] array = new KeyValuePair<TKey, TValue>[value];
+					var array = new KeyValuePair<TKey, TValue>[value];
 					Array.Copy(m_array, array, m_count);
 					m_array = array;
 				}

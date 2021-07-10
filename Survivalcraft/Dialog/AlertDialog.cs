@@ -29,7 +29,7 @@ namespace Game
 			}
 			XElement node = ContentManager.Get<XElement>("Dialogs/MessageDialog");
 			LoadContents(this, node);
-			Vector2 size = new Vector2(-1f);
+			var size = new Vector2(-1f);
             Size = new Vector2((size.X >= 0f) ? size.X : Size.X, (size.Y >= 0f) ? size.Y : Size.Y);
 			m_largeLabelWidget = Children.Find<LabelWidget>("MessageDialog.LargeLabel");
 			m_smallLabelWidget = Children.Find<LabelWidget>("MessageDialog.SmallLabel");

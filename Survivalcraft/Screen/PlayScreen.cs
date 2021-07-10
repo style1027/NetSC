@@ -25,9 +25,9 @@ namespace Game
 			ListPanelWidget worldsListWidget = m_worldsListWidget;
 			worldsListWidget.ItemWidgetFactory = (Func<object, Widget>)Delegate.Combine(worldsListWidget.ItemWidgetFactory, (Func<object, Widget>)delegate (object item)
 			{
-				WorldInfo worldInfo = (WorldInfo)item;
+				var worldInfo = (WorldInfo)item;
 				XElement node2 = ContentManager.Get<XElement>("Widgets/SavedWorldItem");
-				ContainerWidget containerWidget = (ContainerWidget)LoadWidget(this, node2, null);
+				var containerWidget = (ContainerWidget)LoadWidget(this, node2, null);
 				LabelWidget labelWidget = containerWidget.Children.Find<LabelWidget>("WorldItem.Name");
 				LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("WorldItem.Details");
 				containerWidget.Tag = worldInfo;
@@ -56,13 +56,13 @@ namespace Game
 
 		public override void Enter(object[] parameters)
 		{
-			BusyDialog dialog = new BusyDialog(LanguageControl.GetContentWidgets(fName, 5), null);
+			var dialog = new BusyDialog(LanguageControl.GetContentWidgets(fName, 5), null);
 			DialogsManager.ShowDialog(null, dialog);
 			Task.Run(delegate
 			{
-				WorldInfo selectedItem = (WorldInfo)m_worldsListWidget.SelectedItem;
+				var selectedItem = (WorldInfo)m_worldsListWidget.SelectedItem;
 				WorldsManager.UpdateWorldsList();
-				List<WorldInfo> worldInfos = new List<WorldInfo>(WorldsManager.WorldInfos);
+				var worldInfos = new List<WorldInfo>(WorldsManager.WorldInfos);
 				worldInfos.Sort((WorldInfo w1, WorldInfo w2) => DateTime.Compare(w2.LastSaveTime, w1.LastSaveTime));
 				Dispatcher.Dispatch(delegate
 				{
@@ -81,7 +81,7 @@ namespace Game
 		}
 		public static void SaveLoadedModInfo(Stream stream)
 		{
-			BinaryWriter binaryWriter = new BinaryWriter(stream);
+			var binaryWriter = new BinaryWriter(stream);
 			binaryWriter.Write(1);//版本标识
 			binaryWriter.Write(ModsManager.LoadedMods.Count);//加载的mod数量
 			foreach (ModInfo modInfo in ModsManager.LoadedMods)
@@ -108,7 +108,7 @@ namespace Game
 #if NOGUI
 				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器\n\n服务器地址 "+CommonLib.GetInnerIp()+":"+SettingsManager.ServerPort,"是","否",() => { DialogsManager.HideAllDialogs();},()=> {
 #else
-				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器","是","否",() => { DialogsManager.HideAllDialogs();},()=> {
+				var alertDialog = new AlertDialog("提示","是否创建服务器","是","否",() => { DialogsManager.HideAllDialogs();},()=> {
 #endif
 					CommonLib.StartServer();
 					if (CommonLib.Net.IsServer)
@@ -137,7 +137,7 @@ namespace Game
 			}
 			if (Children.Find<ButtonWidget>("Properties").IsClicked && m_worldsListWidget.SelectedItem != null)
 			{
-				WorldInfo worldInfo = (WorldInfo)m_worldsListWidget.SelectedItem;
+				var worldInfo = (WorldInfo)m_worldsListWidget.SelectedItem;
 				ScreensManager.SwitchScreen("ModifyWorld", worldInfo.DirectoryName, worldInfo.WorldSettings);
 			}
 			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
@@ -150,8 +150,8 @@ namespace Game
 		public void Play(object item)
 		{
 			DialogsManager.HideAllDialogs();
-			WorldInfo worldInfo = (WorldInfo)item;
-			List<ModInfo> modInfos = new List<ModInfo>();
+			var worldInfo = (WorldInfo)item;
+			var modInfos = new List<ModInfo>();
 			string moddatapath = Storage.CombinePaths(worldInfo.DirectoryName, "mod.dat");
 			Stream stream1 = !Storage.FileExists(moddatapath)
                 ? Storage.OpenFile(moddatapath, OpenFileMode.CreateOrOpen)
@@ -162,7 +162,7 @@ namespace Game
 			}
 			else
 			{
-				BinaryReader binaryReader = new BinaryReader(stream1);
+				var binaryReader = new BinaryReader(stream1);
 				if (binaryReader.BaseStream.Length > 0 && binaryReader.ReadInt32() != ModChunkVer)
 				{
 					SaveLoadedModInfo(stream1);
@@ -172,7 +172,7 @@ namespace Game
 					int count = binaryReader.ReadInt32();
 					for (int i = 0; i < count; i++)
 					{
-                        ModInfo modInfo = new ModInfo
+                        var modInfo = new ModInfo
                         {
                             Name = binaryReader.ReadString(),
                             Version = binaryReader.ReadUInt32(),
@@ -198,7 +198,7 @@ namespace Game
 			}
 			if (modInfos.Count > 0)
 			{
-				AlertDialog messageDialog = new AlertDialog("该存档缺少下列Mod，是否继续?", text, "继续", "取消", () => {
+				var messageDialog = new AlertDialog("该存档缺少下列Mod，是否继续?", text, "继续", "取消", () => {
 					DialogsManager.HideAllDialogs();
 				}, () => {
 					stream1 = Storage.OpenFile(moddatapath, OpenFileMode.ReadWrite);

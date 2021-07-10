@@ -98,7 +98,7 @@ namespace Game
 			var r = p.Reader;
 			var pos = r.GetTerrainPoint3();
 			var count = r.GetByte();
-			List<MovingBlock> list = new List<MovingBlock>();
+			var list = new List<MovingBlock>();
 			for (int i = 0; i < count; i++)
             {
 				var mb = new MovingBlock
@@ -124,7 +124,7 @@ namespace Game
 			{
 				return;
 			}
-			List<MovingBlock> list = new List<MovingBlock>();
+			var list = new List<MovingBlock>();
 			for (int i = p.Y; i < 256; i++)
 			{
 				int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(p.X, i, p.Z);

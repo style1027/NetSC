@@ -141,11 +141,11 @@ namespace Game
 		public void DrawOverlay(Camera camera, Color color, float innerFactor, float outerFactor)
 		{
 			Vector2 viewportSize = camera.ViewportSize;
-			Vector2 vector = new Vector2(0f, 0f);
-			Vector2 vector2 = new Vector2(viewportSize.X, 0f);
-			Vector2 vector3 = new Vector2(viewportSize.X, viewportSize.Y);
-			Vector2 vector4 = new Vector2(0f, viewportSize.Y);
-			Vector2 p = new Vector2(viewportSize.X / 2f, viewportSize.Y / 2f);
+			var vector = new Vector2(0f, 0f);
+			var vector2 = new Vector2(viewportSize.X, 0f);
+			var vector3 = new Vector2(viewportSize.X, viewportSize.Y);
+			var vector4 = new Vector2(0f, viewportSize.Y);
+			var p = new Vector2(viewportSize.X / 2f, viewportSize.Y / 2f);
 			Color color2 = color * outerFactor;
 			Color color3 = color * innerFactor;
 			FlatBatch2D flatBatch2D = m_primitivesRenderer2D.FlatBatch(0, DepthStencilState.None, null, BlendState.AlphaBlend);
@@ -162,11 +162,11 @@ namespace Game
 		{
 			Vector2 viewportSize = camera.ViewportSize;
 			float num = viewportSize.X / viewportSize.Y;
-			Vector2 vector = new Vector2(0f, 0f);
-			Vector2 vector2 = new Vector2(viewportSize.X, 0f);
-			Vector2 vector3 = new Vector2(viewportSize.X, viewportSize.Y);
-			Vector2 vector4 = new Vector2(0f, viewportSize.Y);
-			Vector2 p = new Vector2(viewportSize.X / 2f, viewportSize.Y / 2f);
+			var vector = new Vector2(0f, 0f);
+			var vector2 = new Vector2(viewportSize.X, 0f);
+			var vector3 = new Vector2(viewportSize.X, viewportSize.Y);
+			var vector4 = new Vector2(0f, viewportSize.Y);
+			var p = new Vector2(viewportSize.X / 2f, viewportSize.Y / 2f);
 			offset.X = MathUtils.Remainder(offset.X, 1f);
 			offset.Y = MathUtils.Remainder(offset.Y, 1f);
 			Vector2 vector5 = new Vector2(0f, 0f) + offset;
@@ -193,7 +193,7 @@ namespace Game
 			float num = camera.Eye.HasValue ? MathUtils.Pow(factor, 0.4f) : factor;
 			Vector2 v = camera.Eye.HasValue ? viewportSize : new Vector2(1f);
 			float num2 = v.Length();
-			Point2 point = new Point2((int)MathUtils.Round(12f * viewportSize.X / viewportSize.Y), (int)MathUtils.Round(12f));
+			var point = new Point2((int)MathUtils.Round(12f * viewportSize.X / viewportSize.Y), (int)MathUtils.Round(12f));
 			if (m_iceVertices == null || m_cellsCount != point)
 			{
 				m_cellsCount = point;
@@ -226,12 +226,12 @@ namespace Game
 			{
 				m_light = LightingManager.CalculateSmoothLight(m_subsystemTerrain, camera.ViewPosition) ?? m_light ?? 1f;
 			}
-			Color color = Color.MultiplyColorOnly(Color.White, m_light.Value);
+			var color = Color.MultiplyColorOnly(Color.White, m_light.Value);
 			m_random.Seed(0);
 			Texture2D texture = ContentManager.Get<Texture2D>("Textures/IceOverlay");
 			TexturedBatch3D texturedBatch3D = m_primitivesRenderer3D.TexturedBatch(texture, useAlphaTest: false, 0, DepthStencilState.None, RasterizerState.CullNoneScissor, BlendState.AlphaBlend, SamplerState.PointWrap);
-			Vector2 v3 = new Vector2(viewportSize.X / viewportSize.Y, 1f);
-			Vector2 vector3 = new Vector2(point.X - 1, point.Y - 1);
+			var v3 = new Vector2(viewportSize.X / viewportSize.Y, 1f);
+			var vector3 = new Vector2(point.X - 1, point.Y - 1);
 			for (int k = 0; k < point.X; k++)
 			{
 				for (int l = 0; l < point.Y; l++)
@@ -289,7 +289,7 @@ namespace Game
 			BitmapFont font = ContentManager.Get<BitmapFont>("Fonts/Pericles");
 			if (!camera.Eye.HasValue)
 			{
-				Vector2 position = new Vector2(camera.ViewportSize.X / 2f, camera.ViewportSize.Y - 25f);
+				var position = new Vector2(camera.ViewportSize.X / 2f, camera.ViewportSize.Y - 25f);
 				FontBatch2D fontBatch2D = m_primitivesRenderer2D.FontBatch(font, 0, DepthStencilState.None, null, BlendState.AlphaBlend);
 				int count = fontBatch2D.TriangleVertices.Count;
 				fontBatch2D.QueueText(message, position, 0f, Color.Gray * factor, TextAnchor.HorizontalCenter | TextAnchor.Bottom, Vector2.One * camera.GameWidget.GlobalScale, Vector2.Zero);

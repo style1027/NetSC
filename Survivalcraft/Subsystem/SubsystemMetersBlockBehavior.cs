@@ -71,7 +71,7 @@ namespace Game
 
 		public override void OnChunkDiscarding(TerrainChunk chunk)
 		{
-			List<Point3> list = new List<Point3>();
+			var list = new List<Point3>();
 			foreach (Point3 key in m_thermometersByPoint.Keys)
 			{
 				if (key.X >= chunk.Origin.X && key.X < chunk.Origin.X + 16 && key.Z >= chunk.Origin.Y && key.Z < chunk.Origin.Y + 16)
@@ -298,7 +298,7 @@ namespace Game
 
 		public void SimulateThermometer(int x, int y, int z, bool invalidateTerrainOnChange)
 		{
-			Point3 key = new Point3(x, y, z);
+			var key = new Point3(x, y, z);
 			if (!m_thermometersByPoint.ContainsKey(key))
 			{
 				return;

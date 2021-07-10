@@ -62,7 +62,7 @@ namespace Game
 			int num2 = chunk.Origin.Y - 16;
 			int num3 = chunk.Origin.X + 32;
 			int num4 = chunk.Origin.Y + 32;
-			List<Point3> list = new List<Point3>();
+			var list = new List<Point3>();
 			foreach (Point3 item in m_leavesToCheck)
 			{
 				if (item.X >= num && item.X < num3 && item.Z >= num2 && item.Z < num4)

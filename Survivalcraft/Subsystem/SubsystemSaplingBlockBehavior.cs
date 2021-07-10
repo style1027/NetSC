@@ -74,7 +74,7 @@ namespace Game
 
 		public override void Save(ValuesDictionary valuesDictionary)
 		{
-			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+			var valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Saplings", valuesDictionary2);
 			int num = 0;
 			foreach (SaplingData value in m_saplings.Values)

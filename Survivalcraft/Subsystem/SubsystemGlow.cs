@@ -25,7 +25,7 @@ namespace Game
 
 		public GlowPoint AddGlowPoint()
 		{
-			GlowPoint glowPoint = new GlowPoint();
+			var glowPoint = new GlowPoint();
 			m_glowPoints.Add(glowPoint, value: true);
 			return glowPoint;
 		}

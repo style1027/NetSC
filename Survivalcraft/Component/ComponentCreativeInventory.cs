@@ -117,13 +117,13 @@ namespace Game
 			valuesDictionary.SetValue("CategoryIndex", CategoryIndex);
 			valuesDictionary.SetValue("PageIndex", PageIndex);
 			valuesDictionary.SetValue("Id", Id);
-			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+			var valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Slots", valuesDictionary2);
 			for (int i = 0; i < OpenSlotsCount; i++)
 			{
 				if (m_slots[i] != 0)
 				{
-					ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+					var valuesDictionary3 = new ValuesDictionary();
 					valuesDictionary2.SetValue("Slot" + i.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 					valuesDictionary3.SetValue("Contents", m_slots[i]);
 				}

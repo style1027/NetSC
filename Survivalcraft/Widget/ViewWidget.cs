@@ -107,7 +107,7 @@ namespace Game
 
 		public void DragDrop(Widget dragWidget, object data)
 		{
-			InventoryDragData inventoryDragData = data as InventoryDragData;
+			var inventoryDragData = data as InventoryDragData;
 			Vector2 screenPos = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
 			Vector3 worldPos = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(screenPos.X, screenPos.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
 			if (inventoryDragData != null && GameManager.Project != null)
@@ -136,7 +136,7 @@ namespace Game
 			float num = (SettingsManager.ResolutionMode == ResolutionMode.Low) ? 0.5f : ((SettingsManager.ResolutionMode != ResolutionMode.Medium) ? 1f : 0.75f);
 			float num2 = GlobalTransform.Right.Length();
 			float num3 = GlobalTransform.Up.Length();
-			Vector2 vector = new Vector2(ActualSize.X * num2, ActualSize.Y * num3);
+			var vector = new Vector2(ActualSize.X * num2, ActualSize.Y * num3);
 			Point2 point = default;
 			point.X = (int)MathUtils.Round(vector.X * num);
 			point.Y = (int)MathUtils.Round(vector.Y * num);

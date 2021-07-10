@@ -963,7 +963,7 @@ namespace Game
 				foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
 				{
 					int num = 48;
-					Vector2 v = new Vector2(gameWidget.ActiveCamera.ViewPosition.X, gameWidget.ActiveCamera.ViewPosition.Z);
+					var v = new Vector2(gameWidget.ActiveCamera.ViewPosition.X, gameWidget.ActiveCamera.ViewPosition.Z);
 					if (CountCreaturesInArea(v - new Vector2(60f), v + new Vector2(60f), constantSpawn: false) >= num)
 					{
 						break;
@@ -1030,7 +1030,7 @@ namespace Game
 
 		public List<Entity> SpawnCreatures(CreatureType creatureType, string templateName, Point3 point, int count)
 		{
-			List<Entity> list = new List<Entity>();
+			var list = new List<Entity>();
 			int num = 0;
 			while (count > 0 && num < 50)
 			{
@@ -1044,7 +1044,7 @@ namespace Game
 				Point3? point2 = ProcessSpawnPoint(spawnPoint, creatureType.SpawnLocationType);
 				if (point2.HasValue && creatureType.SpawnSuitabilityFunction(creatureType, point2.Value) > 0f)
 				{
-					Vector3 position = new Vector3(point2.Value.X + m_random.Float(0.4f, 0.6f), point2.Value.Y + 1.1f, point2.Value.Z + m_random.Float(0.4f, 0.6f));
+					var position = new Vector3(point2.Value.X + m_random.Float(0.4f, 0.6f), point2.Value.Y + 1.1f, point2.Value.Z + m_random.Float(0.4f, 0.6f));
 					Entity entity = SpawnCreature(templateName, position, creatureType.ConstantSpawn);
 					if (entity != null)
 					{
@@ -1118,12 +1118,12 @@ namespace Game
 			{
 				for (int i = 0; i < 30; i++)
 				{
-					Point3 point = new Point3(x, num + i, z);
+					var point = new Point3(x, num + i, z);
 					if (TestSpawnPoint(point, spawnLocationType))
 					{
 						return point;
 					}
-					Point3 point2 = new Point3(x, num - i, z);
+					var point2 = new Point3(x, num - i, z);
 					if (TestSpawnPoint(point2, spawnLocationType))
 					{
 						return point2;

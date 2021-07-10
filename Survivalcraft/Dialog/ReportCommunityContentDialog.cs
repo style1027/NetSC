@@ -70,7 +70,7 @@ namespace Game
 				Text = "Excessive Swearing",
 				Tag = "swearing"
 			});
-			Random random = new Random();
+			var random = new Random();
 			m_reasonWidgetsList.RandomShuffle((int max) => random.Int(0, max - 1));
 			m_reasonWidgetsList.Add(new CheckboxWidget
 			{
@@ -104,7 +104,7 @@ namespace Game
 								break;
 							}
 						}
-						CancellableBusyDialog busyDialog = new CancellableBusyDialog("Sending Report", autoHideOnCancel: false);
+						var busyDialog = new CancellableBusyDialog("Sending Report", autoHideOnCancel: false);
 						DialogsManager.ShowDialog(ParentWidget, busyDialog);
 						CommunityContentManager.Report(m_address, m_userId, report, busyDialog.Progress, delegate
 						{

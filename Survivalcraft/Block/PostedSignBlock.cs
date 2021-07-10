@@ -51,9 +51,9 @@ namespace Game
 					m *= Matrix.CreateScale(1f, -1f, 1f) * Matrix.CreateTranslation(0f, 1f, 0f);
 				}
 				m_directions[i] = m.Forward;
-				BlockMesh blockMesh = new BlockMesh();
+				var blockMesh = new BlockMesh();
 				blockMesh.AppendModelMeshPart(model.FindMesh("Sign").MeshParts[0], boneAbsoluteTransform * m, makeEmissive: false, hanging, doubleSided: false, flipNormals: false, Color.White);
-				BlockMesh blockMesh2 = new BlockMesh();
+				var blockMesh2 = new BlockMesh();
 				blockMesh2.AppendModelMeshPart(model.FindMesh("Post").MeshParts[0], boneAbsoluteTransform2 * m, makeEmissive: false, hanging, doubleSided: false, flipNormals: false, Color.White);
 				m_blockMeshes[i] = new BlockMesh();
 				m_blockMeshes[i].AppendBlockMesh(blockMesh);

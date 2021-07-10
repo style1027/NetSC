@@ -203,7 +203,7 @@ namespace Game
 			GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
 			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Players"))
 			{
-				PlayerData playerData = new PlayerData(Project);
+				var playerData = new PlayerData(Project);
 				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
 				m_playersData.Add(playerData);
@@ -223,11 +223,11 @@ namespace Game
 		{
 			valuesDictionary.SetValue("NextPlayerIndex", m_nextPlayerIndex);
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
-			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+			var valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Players", valuesDictionary2);
 			foreach (PlayerData playersDatum in m_playersData.Concat(m_offlinePlayers))
 			{
-				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+				var valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				playersDatum.Save(valuesDictionary3);
 			}

@@ -158,8 +158,8 @@ namespace Game
 
 		public override void OnChunkDiscarding(TerrainChunk chunk)
 		{
-			BoundingBox boundingBox = new BoundingBox(chunk.BoundingBox.Min - new Vector3(16f), chunk.BoundingBox.Max + new Vector3(16f));
-			DynamicArray<IMovingBlockSet> dynamicArray = new DynamicArray<IMovingBlockSet>();
+			var boundingBox = new BoundingBox(chunk.BoundingBox.Min - new Vector3(16f), chunk.BoundingBox.Max + new Vector3(16f));
+			var dynamicArray = new DynamicArray<IMovingBlockSet>();
 			m_subsystemMovingBlocks.FindMovingBlocks(boundingBox, extendToFillCells: false, dynamicArray);
 			foreach (IMovingBlockSet item in dynamicArray)
 			{
@@ -243,7 +243,7 @@ namespace Game
 			{
 				if (movingBlockSet.Id == "Piston")
 				{
-					Point3 point = (Point3)movingBlockSet.Tag;
+					var point = (Point3)movingBlockSet.Tag;
 					int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
 					if (Terrain.ExtractContents(cellValue) == 237)
 					{
@@ -554,7 +554,7 @@ namespace Game
 			{
 				return;
 			}
-			Point3 point = (Point3)movingBlockSet.Tag;
+			var point = (Point3)movingBlockSet.Tag;
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
 			if (Terrain.ExtractContents(cellValue) != 237)
 			{
@@ -583,7 +583,7 @@ namespace Game
 			{
 				return;
 			}
-			Point3 key = (Point3)movingBlockSet.Tag;
+			var key = (Point3)movingBlockSet.Tag;
 			if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z)) == 237)
 			{
 				if (!m_actions.TryGetValue(key, out QueuedAction value))

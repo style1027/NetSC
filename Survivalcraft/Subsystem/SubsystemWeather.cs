@@ -176,7 +176,7 @@ namespace Game
 			RainColor = new Color(b, b, b);
 			byte b2 = (byte)(255f * MathUtils.Lerp(0.15f, 1f, SubsystemSky.SkyLightIntensity));
 			SnowColor = new Color(b2, b2, b2);
-			Vector2 vector = new Vector2(camera.ViewPosition.X, camera.ViewPosition.Z);
+			var vector = new Vector2(camera.ViewPosition.X, camera.ViewPosition.Z);
 			Point2 point = Terrain.ToCell(vector);
             m_lastShaftsUpdatePositions.TryGetValue(camera.GameWidget, out Vector2? value);
             if (value.HasValue && !(Vector2.DistanceSquared(value.Value, vector) > 1f))
@@ -206,10 +206,10 @@ namespace Game
 				{
 					if (MathUtils.Sqr(i + 0.5f - vector.X) + MathUtils.Sqr(j + 0.5f - vector.Y) <= num2)
 					{
-						Point2 point2 = new Point2(i, j);
+						var point2 = new Point2(i, j);
 						if (!activeShafts.ContainsKey(point2))
 						{
-							PrecipitationShaftParticleSystem precipitationShaftParticleSystem = new PrecipitationShaftParticleSystem(camera.GameWidget, this, m_random, point2, GetPrecipitationShaftInfo(point2.X, point2.Y).Type);
+							var precipitationShaftParticleSystem = new PrecipitationShaftParticleSystem(camera.GameWidget, this, m_random, point2, GetPrecipitationShaftInfo(point2.X, point2.Y).Type);
 							m_subsystemParticles.AddParticleSystem(precipitationShaftParticleSystem);
 							activeShafts.Add(point2, precipitationShaftParticleSystem);
 						}

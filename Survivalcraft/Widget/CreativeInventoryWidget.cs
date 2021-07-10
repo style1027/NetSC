@@ -58,12 +58,12 @@ namespace Game
 			m_pageDownButton = Children.Find<ButtonWidget>("PageDownButton");
 			m_pageLabel = Children.Find<LabelWidget>("PageLabel");
 			m_panelContainer = Children.Find<ContainerWidget>("PanelContainer");
-			CreativeInventoryPanel creativeInventoryPanel = new CreativeInventoryPanel(this)
+			var creativeInventoryPanel = new CreativeInventoryPanel(this)
 			{
 				IsVisible = false
 			};
 			m_panelContainer.Children.Add(creativeInventoryPanel);
-			FurnitureInventoryPanel furnitureInventoryPanel = new FurnitureInventoryPanel(this)
+			var furnitureInventoryPanel = new FurnitureInventoryPanel(this)
 			{
 				IsVisible = false
 			};

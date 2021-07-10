@@ -27,15 +27,15 @@ namespace Game
 			VersionsManager.UpgradeWorld(worldInfo.DirectoryName);
 			using (Stream stream = Storage.OpenFile(Storage.CombinePaths(worldInfo.DirectoryName, "Project.xml"), OpenFileMode.Read))
 			{
-				ValuesDictionary valuesDictionary = new ValuesDictionary();
-				ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+				var valuesDictionary = new ValuesDictionary();
+				var valuesDictionary2 = new ValuesDictionary();
 				valuesDictionary.SetValue("GameInfo", valuesDictionary2);
 				valuesDictionary2.SetValue("WorldDirectoryName", worldInfo.DirectoryName);
-				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+				var valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary.SetValue("Views", valuesDictionary3);
 				valuesDictionary3.SetValue("GamesWidget", gamesWidget);
 				XElement projectNode = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
-				ProjectData projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
+				var projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
 				m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 				m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
 			}
@@ -47,16 +47,16 @@ namespace Game
 		public static void LoadNetProject(byte[] data, ContainerWidget gameWidget)
 		{
 			DisposeProject();
-			MemoryStream memoryStream = new MemoryStream(data);
-			ValuesDictionary valuesDictionary = new ValuesDictionary();
-			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+			var memoryStream = new MemoryStream(data);
+			var valuesDictionary = new ValuesDictionary();
+			var valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("GameInfo", valuesDictionary2);
 			valuesDictionary2.SetValue("WorldDirectoryName", "");
-			ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+			var valuesDictionary3 = new ValuesDictionary();
 			valuesDictionary.SetValue("Views", valuesDictionary3);
 			valuesDictionary3.SetValue("GamesWidget", gameWidget);
 			XElement projectNode = XmlUtils.LoadXmlFromStream(memoryStream, System.Text.Encoding.UTF8, throwOnError: true);
-			ProjectData projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
+			var projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
 			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
 			Log.Information("loaded net project");
@@ -88,7 +88,7 @@ namespace Game
 						if (!string.IsNullOrEmpty(subsystemGameInfo.DirectoryName))
 						{
 							WorldsManager.MakeQuickWorldBackup(subsystemGameInfo.DirectoryName);
-							XElement xElement = new XElement("Project");
+							var xElement = new XElement("Project");
 							projectData.Save(xElement);
 							XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
 							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.WorkType == WorkType.Server);

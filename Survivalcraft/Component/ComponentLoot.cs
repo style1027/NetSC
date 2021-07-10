@@ -39,7 +39,7 @@ namespace Game
 
 		public static List<Loot> ParseLootList(ValuesDictionary lootVd)
 		{
-			List<Loot> list = new List<Loot>();
+			var list = new List<Loot>();
 			foreach (string value in lootVd.Values)
 			{
 				list.Add(ParseLoot(value));

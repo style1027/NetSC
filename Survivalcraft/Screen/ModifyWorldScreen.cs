@@ -154,10 +154,10 @@ namespace Game
 			foreach (KeyValuePair<string, object> item in d1)
 			{
 				object value = d2.GetValue<object>(item.Key, null);
-				ValuesDictionary valuesDictionary = value as ValuesDictionary;
+				var valuesDictionary = value as ValuesDictionary;
 				if (valuesDictionary != null)
 				{
-					ValuesDictionary valuesDictionary2 = item.Value as ValuesDictionary;
+					var valuesDictionary2 = item.Value as ValuesDictionary;
 					if (valuesDictionary2 == null || !CompareValueDictionaries(valuesDictionary, valuesDictionary2))
 					{
 						return false;

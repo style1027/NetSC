@@ -270,7 +270,7 @@ namespace Game
 			valuesDictionary.SetValue("Sleep", Sleep);
 			valuesDictionary.SetValue("Temperature", Temperature);
 			valuesDictionary.SetValue("Wetness", Wetness);
-			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+			var valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Satiation", valuesDictionary2);
 			foreach (KeyValuePair<int, float> item in m_satiation)
 			{

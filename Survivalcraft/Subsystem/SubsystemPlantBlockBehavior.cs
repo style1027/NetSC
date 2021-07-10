@@ -186,7 +186,7 @@ namespace Game
 					int data2 = RyeBlock.SetSize(RyeBlock.SetIsWild(data, isWild: true), size + 1);
 					int value2 = Terrain.ReplaceData(value, data2);
 					Dictionary<Point3, Replacement> toReplace = m_toReplace;
-					Point3 key = new Point3(x, y, z);
+					var key = new Point3(x, y, z);
 					value3 = new Replacement
 					{
 						Value = value2,
@@ -232,7 +232,7 @@ namespace Game
 						int data5 = SoilBlock.SetNitrogen(data3, MathUtils.Max(nitrogen - 1, 0));
 						int value5 = Terrain.ReplaceData(cellValueFast, data5);
 						Dictionary<Point3, Replacement> toReplace2 = m_toReplace;
-						Point3 key2 = new Point3(x, y - 1, z);
+						var key2 = new Point3(x, y - 1, z);
 						value3 = new Replacement
 						{
 							Value = value5,
@@ -246,7 +246,7 @@ namespace Game
 			{
 				int value6 = Terrain.ReplaceData(value, RyeBlock.SetIsWild(data, isWild: true));
 				Dictionary<Point3, Replacement> toReplace3 = m_toReplace;
-				Point3 key3 = new Point3(x, y, z);
+				var key3 = new Point3(x, y, z);
 				value3 = new Replacement
 				{
 					Value = value6,
@@ -276,7 +276,7 @@ namespace Game
 					int data2 = CottonBlock.SetSize(CottonBlock.SetIsWild(data, isWild: true), size + 1);
 					int value2 = Terrain.ReplaceData(value, data2);
 					Dictionary<Point3, Replacement> toReplace = m_toReplace;
-					Point3 key = new Point3(x, y, z);
+					var key = new Point3(x, y, z);
 					value3 = new Replacement
 					{
 						Value = value2,
@@ -322,7 +322,7 @@ namespace Game
 						int data5 = SoilBlock.SetNitrogen(data3, MathUtils.Max(nitrogen - 1, 0));
 						int value5 = Terrain.ReplaceData(cellValueFast, data5);
 						Dictionary<Point3, Replacement> toReplace2 = m_toReplace;
-						Point3 key2 = new Point3(x, y - 1, z);
+						var key2 = new Point3(x, y - 1, z);
 						value3 = new Replacement
 						{
 							Value = value5,
@@ -336,7 +336,7 @@ namespace Game
 			{
 				int value6 = Terrain.ReplaceData(value, CottonBlock.SetIsWild(data, isWild: true));
 				Dictionary<Point3, Replacement> toReplace3 = m_toReplace;
-				Point3 key3 = new Point3(x, y, z);
+				var key3 = new Point3(x, y, z);
 				value3 = new Replacement
 				{
 					Value = value6,
@@ -398,7 +398,7 @@ namespace Game
 					int data4 = SoilBlock.SetNitrogen(data2, MathUtils.Max(num2 - 3, 0));
 					int value4 = Terrain.ReplaceData(cellValueFast, data4);
 					Dictionary<Point3, Replacement> toReplace = m_toReplace;
-					Point3 key = new Point3(x, y - 1, z);
+					var key = new Point3(x, y - 1, z);
                     var value3 = new Replacement
                     {
                         Value = value4,

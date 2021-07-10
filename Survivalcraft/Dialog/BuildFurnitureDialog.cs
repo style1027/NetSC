@@ -114,7 +114,7 @@ namespace Game
 			m_buildButton.IsEnabled = m_isValid;
 			if (m_nameButton.IsClicked)
 			{
-				List<Tuple<string, Action>> list = new List<Tuple<string, Action>>();
+				var list = new List<Tuple<string, Action>>();
 				if (m_sourceDesign != null)
 				{
 					list.Add(new Tuple<string, Action>(LanguageControl.Get(fName, 7), delegate

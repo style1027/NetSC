@@ -577,7 +577,7 @@ namespace Game
 		{
 			try
 			{
-				XElement xElement = new XElement("Settings");
+				var xElement = new XElement("Settings");
 				foreach (PropertyInfo item in from pi in typeof(SettingsManager).GetRuntimeProperties()
 					where pi.GetMethod.IsStatic && pi.GetMethod.IsPublic && pi.SetMethod.IsPublic
 					select pi)

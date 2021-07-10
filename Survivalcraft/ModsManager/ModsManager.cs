@@ -87,7 +87,7 @@ public static class ModsManager
 	}
 	public static void SaveSettings()
 	{
-		XElement xElement = new XElement("Settings");
+		var xElement = new XElement("Settings");
 		XElement la = XmlUtils.AddElement(xElement, "Set");
 		la.SetAttributeValue("Name", "Language");
 		la.SetAttributeValue("Value", (int)modSettings.languageType);
@@ -104,7 +104,7 @@ public static class ModsManager
 	}
 	public static void GetSetting()
 	{
-		ModSettings mmodSettings = new ModSettings();
+		var mmodSettings = new ModSettings();
 		if (Storage.FileExists(ModsSetPath))
 		{
 			using (Stream stream = Storage.OpenFile(ModsSetPath, OpenFileMode.Read))
@@ -143,7 +143,7 @@ public static class ModsManager
 			if (field == null) continue;
 			if (c.Value is JsonArray)
 			{
-				JsonArray jsonArray = c.Value as JsonArray;
+				var jsonArray = c.Value as JsonArray;
 				Type[] types = field.FieldType.GetGenericArguments();
 				var list1 = Activator.CreateInstance(typeof(List<>).MakeGenericType(types));
 				foreach (var item in jsonArray)
@@ -209,7 +209,7 @@ public static class ModsManager
 
 	public static void Modify(XElement dst, XElement src, string attr1 = null, string attr2 = null, XName type = null)
 	{
-		List<XElement> list = new List<XElement>();
+		var list = new List<XElement>();
 		IEnumerator<XElement> enumerator = src.Elements().GetEnumerator();
 		while (enumerator.MoveNext())
 		{
@@ -320,7 +320,7 @@ public static class ModsManager
 			{
 				if (ms == ".zip" || ms == ".scmod")
 				{
-					ZipArchive zipArchive = ZipArchive.Open(stream, true);
+					var zipArchive = ZipArchive.Open(stream, true);
 					zip_filelist.Add(item, zipArchive);
 				}
 			}
@@ -333,7 +333,7 @@ public static class ModsManager
 		}
 	}
 	public static List<FileEntry> GetEntries(string ext) {//获取制定后缀的文件集
-		List<FileEntry> fileEntries = new List<FileEntry>();
+		var fileEntries = new List<FileEntry>();
 		foreach (FileEntry fileEntry1 in quickAddModsFileList) {
 			if(Storage.GetExtension(fileEntry1.Filename)==ext)fileEntries.Add(fileEntry1);
 		}
@@ -345,9 +345,9 @@ public static class ModsManager
 					string fn = zipArchiveEntry.FilenameInZip;
 					if (Storage.GetExtension(fn) == ext)
 					{
-						MemoryStream stream = new MemoryStream();
+						var stream = new MemoryStream();
 						zipArchive.ExtractFile(zipArchiveEntry, stream);
-                        FileEntry fileEntry = new FileEntry
+                        var fileEntry = new FileEntry
                         {
                             Filename = fn
                         };
@@ -399,8 +399,8 @@ public static class ModsManager
 		stream.Seek(0, SeekOrigin.Begin);
 
 		// 把 byte[] 写入文件 
-		FileStream fs = new FileStream(fileName, FileMode.Create);
-		BinaryWriter bw = new BinaryWriter(fs);
+		var fs = new FileStream(fileName, FileMode.Create);
+		var bw = new BinaryWriter(fs);
 		bw.Write(bytes);
 		bw.Close();
 		fs.Close();
@@ -412,7 +412,7 @@ public static class ModsManager
 	public static Stream FileToStream(string fileName)
 	{
 		// 打开文件 
-		FileStream fileStream = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+		var fileStream = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
 		// 读取文件的 byte[] 
 		byte[] bytes = new byte[fileStream.Length];
 		fileStream.Read(bytes, 0, bytes.Length);
@@ -429,7 +429,7 @@ public static class ModsManager
 		Type[] types = asm.GetTypes();
 		for (int i = 0; i < types.Length; i++)
 		{
-			PluginLoaderAttribute pluginLoaderAttribute = (PluginLoaderAttribute)Attribute.GetCustomAttribute(types[i], typeFromHandle);
+			var pluginLoaderAttribute = (PluginLoaderAttribute)Attribute.GetCustomAttribute(types[i], typeFromHandle);
 			if (pluginLoaderAttribute != null)
 			{
 				MethodInfo method;
@@ -446,12 +446,12 @@ public static class ModsManager
 	public static string GetMd5(string input)
 	{
 		// Create a new instance of the MD5CryptoServiceProvider object.
-		MD5 md5Hasher = MD5.Create();
+		var md5Hasher = MD5.Create();
 		// Convert the input string to a byte array and compute the hash.
 		byte[] data = md5Hasher.ComputeHash(Encoding.Default.GetBytes(input));
 		// Create a new Stringbuilder to collect the bytes
 		// and create a string.
-		StringBuilder sBuilder = new StringBuilder();
+		var sBuilder = new StringBuilder();
 		// Loop through each byte of the hashed data
 		// and format each one as a hexadecimal string.
 		for (int i = 0; i < data.Length; i++)

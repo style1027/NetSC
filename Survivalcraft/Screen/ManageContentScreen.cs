@@ -51,7 +51,7 @@ public class ManageContentScreen : Screen
 		m_filterLabel = Children.Find<LabelWidget>("Filter");
 		m_contentList.ItemWidgetFactory = delegate (object obj)
 		{
-			ListItem listItem = (ListItem)obj;
+			var listItem = (ListItem)obj;
 			ContainerWidget containerWidget;
 			if (listItem.Type == ExternalContentType.BlocksTexture)
 			{
@@ -140,7 +140,7 @@ public class ManageContentScreen : Screen
 
 	public override void Update()
 	{
-		ListItem selectedItem = (ListItem)m_contentList.SelectedItem;
+		var selectedItem = (ListItem)m_contentList.SelectedItem;
 		m_deleteButton.IsEnabled = selectedItem != null && !selectedItem.IsBuiltIn;
 		m_uploadButton.IsEnabled = selectedItem != null && !selectedItem.IsBuiltIn;
 		m_filterLabel.Text = GetFilterDisplayName(m_filter);
@@ -162,7 +162,7 @@ public class ManageContentScreen : Screen
 		}
 		if (m_changeFilterButton.IsClicked)
 		{
-			List<ExternalContentType> list = new List<ExternalContentType>();
+			var list = new List<ExternalContentType>();
 			list.Add(ExternalContentType.Unknown);
 			list.Add(ExternalContentType.BlocksTexture);
 			list.Add(ExternalContentType.CharacterSkin);
@@ -185,7 +185,7 @@ public class ManageContentScreen : Screen
 	public void UpdateList()
 	{
 		WorldsManager.UpdateWorldsList();
-		List<ListItem> list = new List<ListItem>();
+		var list = new List<ListItem>();
 		if (m_filter == ExternalContentType.BlocksTexture || m_filter == ExternalContentType.Unknown)
 		{
 			BlocksTexturesManager.UpdateBlocksTexturesList();

@@ -118,7 +118,7 @@ namespace Game
 
 		public LineData ParseLine(MotdManager.Line line)
 		{
-            LineData lineData = new LineData
+            var lineData = new LineData
             {
                 Time = line.Time
             };
@@ -132,7 +132,7 @@ namespace Game
 				{
 					throw new InvalidOperationException("Invalid MOTD line.");
 				}
-				StackPanelWidget stackPanelWidget = new StackPanelWidget
+				var stackPanelWidget = new StackPanelWidget
 				{
 					Direction = LayoutDirection.Vertical,
 					HorizontalAlignment = WidgetAlignment.Center,
@@ -144,7 +144,7 @@ namespace Game
 					string text = array[i].Trim();
 					if (!string.IsNullOrEmpty(text))
 					{
-						LabelWidget widget = new LabelWidget
+						var widget = new LabelWidget
 						{
 							Text = text,
 							Font = ContentManager.Get<BitmapFont>("Fonts/Pericles"),

@@ -50,7 +50,7 @@ namespace Game
 			}
 			float num = MathUtils.Pow(0.001f, dt);
 			float num2 = MathUtils.Lerp(4f, 10f, MathUtils.Saturate(2f * m_time / m_duration));
-			Vector3 v = new Vector3(0f, 1f, 2f);
+			var v = new Vector3(0f, 1f, 2f);
 			bool flag = false;
 			for (int i = 0; i < Particles.Length; i++)
 			{

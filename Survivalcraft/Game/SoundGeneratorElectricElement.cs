@@ -145,7 +145,7 @@ namespace Game
 				if (num5 != 0f && !string.IsNullOrEmpty(text2))
 				{
 					CellFace cellFace = CellFaces[0];
-					Vector3 position = new Vector3(cellFace.X, cellFace.Y, cellFace.Z);
+					var position = new Vector3(cellFace.X, cellFace.Y, cellFace.Z);
 					float volume = num2 / 15f;
 					float pitch = MathUtils.Clamp(MathUtils.Log(num5) / MathUtils.Log(2f), -1f, 1f);
 					float minDistance = 0.5f + 5f * num2 / 15f;
@@ -157,7 +157,7 @@ namespace Game
 					{
 						m_subsystemParticles.AddParticleSystem(m_particleSystem);
 					}
-					Vector3 hsv = new Vector3(22.5f * num + m_random.Float(0f, 22f), 0.5f + num2 / 30f, 1f);
+					var hsv = new Vector3(22.5f * num + m_random.Float(0f, 22f), 0.5f + num2 / 30f, 1f);
 					m_particleSystem.AddNote(new Color(Color.HsvToRgb(hsv)));
 				}
 			}

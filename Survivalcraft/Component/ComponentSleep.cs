@@ -69,7 +69,7 @@ namespace Game
 				for (int j = -1; j <= 1; j++)
 				{
 					Vector3 start = m_componentPlayer.ComponentBody.Position + new Vector3(i, 1f, j);
-					Vector3 end = new Vector3(start.X, 255f, start.Z);
+					var end = new Vector3(start.X, 255f, start.Z);
 					if (!m_subsystemTerrain.Raycast(start, end, useInteractionBoxes: false, skipAirBlocks: true, (int value, float distance) => Terrain.ExtractContents(value) != 0).HasValue)
 					{
 						reason = LanguageControl.Get(fName, 5);

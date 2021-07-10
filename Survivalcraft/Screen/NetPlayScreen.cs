@@ -179,7 +179,7 @@ namespace Game
 				{
 					if (ep.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return;
 					var p = new Package(null, r);
-					Connect c = new Connect();
+					var c = new Connect();
 					c.ip = ep.Address.ToString() + ":" + ep.Port;
 					c.name = "[本地] " + r.GetString();
 					c.version = r.GetString();
@@ -269,7 +269,7 @@ namespace Game
 			lookingForServer = true;
 			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "serverlist", null, null, new CancellableProgress(), (data) => {
 				Stream stream = ModsManager.BytesToStream(data);
-				StreamReader streamReader = new StreamReader(stream);
+				var streamReader = new StreamReader(stream);
 				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
 				foreach (Connect c in connects.list)
 				{

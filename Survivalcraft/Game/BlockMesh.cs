@@ -46,10 +46,10 @@ namespace Game
 
 		public void AppendImageExtrusion(Image image, Rectangle bounds, Vector3 size, Color color)
 		{
-			BlockMesh blockMesh = new BlockMesh();
+			var blockMesh = new BlockMesh();
 			DynamicArray<BlockMeshVertex> vertices = blockMesh.Vertices;
 			DynamicArray<ushort> indices = blockMesh.Indices;
-			BlockMeshVertex item = new BlockMeshVertex
+			var item = new BlockMeshVertex
 			{
 				Position = new Vector3(bounds.Left, bounds.Top, -1f),
 				TextureCoordinates = new Vector2(bounds.Left, bounds.Top)
@@ -334,7 +334,7 @@ namespace Game
 			}
 			InternalVertex[] vertexData = GetVertexData<InternalVertex>(vertexBuffer);
 			ushort[] indexData = GetIndexData<ushort>(indexBuffer);
-			Dictionary<ushort, ushort> dictionary = new Dictionary<ushort, ushort>();
+			var dictionary = new Dictionary<ushort, ushort>();
 			for (int i = meshPart.StartIndex; i < meshPart.StartIndex + meshPart.IndicesCount; i++)
 			{
 				ushort num = indexData[i];
@@ -344,7 +344,7 @@ namespace Game
 					BlockMeshVertex item = default;
 					item.Position = Vector3.Transform(vertexData[num].Position, matrix);
 					item.TextureCoordinates = vertexData[num].TextureCoordinate;
-					Vector3 vector = Vector3.Normalize(Vector3.TransformNormal(flipNormals ? (-vertexData[num].Normal) : vertexData[num].Normal, matrix));
+					var vector = Vector3.Normalize(Vector3.TransformNormal(flipNormals ? (-vertexData[num].Normal) : vertexData[num].Normal, matrix));
 					if (makeEmissive)
 					{
 						item.IsEmissive = true;
@@ -520,8 +520,8 @@ namespace Game
 			{
 				throw new InvalidOperationException("VertexBuffer data size is not a whole multiply of target type size.");
 			}
-			T[] array2 = new T[array.Length / Utilities.SizeOf<T>()];
-			GCHandle gCHandle = GCHandle.Alloc(array2, GCHandleType.Pinned);
+			var array2 = new T[array.Length / Utilities.SizeOf<T>()];
+			var gCHandle = GCHandle.Alloc(array2, GCHandleType.Pinned);
 			try
 			{
 				Marshal.Copy(array, 0, gCHandle.AddrOfPinnedObject(), Utilities.SizeOf<T>() * array2.Length);
@@ -544,8 +544,8 @@ namespace Game
 			{
 				throw new InvalidOperationException("IndexBuffer data size is not a whole multiply of target type size.");
 			}
-			T[] array2 = new T[array.Length / Utilities.SizeOf<T>()];
-			GCHandle gCHandle = GCHandle.Alloc(array2, GCHandleType.Pinned);
+			var array2 = new T[array.Length / Utilities.SizeOf<T>()];
+			var gCHandle = GCHandle.Alloc(array2, GCHandleType.Pinned);
 			try
 			{
 				Marshal.Copy(array, 0, gCHandle.AddrOfPinnedObject(), Utilities.SizeOf<T>() * array2.Length);

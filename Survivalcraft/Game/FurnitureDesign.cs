@@ -391,7 +391,7 @@ namespace Game
 			{
 				int num = m_values[i];
 				int num2 = Terrain.ExtractContents(num);
-				IPaintableBlock paintableBlock = BlocksManager.Blocks[num2] as IPaintableBlock;
+				var paintableBlock = BlocksManager.Blocks[num2] as IPaintableBlock;
 				array[i] = paintableBlock != null ? paintableBlock.Paint(null, num, color) : num;
             }
 			SetValues(Resolution, array);
@@ -469,7 +469,7 @@ namespace Game
 					for (int k = 0; k < m_resolution; k++)
 					{
 						Vector3 vector = RotatePoint(new Vector3(k, j, i) - new Vector3(m_resolution / 2f - 0.5f), axis, steps) + new Vector3(m_resolution / 2f - 0.5f);
-						Point3 point = new Point3((int)MathUtils.Round(vector.X), (int)MathUtils.Round(vector.Y), (int)MathUtils.Round(vector.Z));
+						var point = new Point3((int)MathUtils.Round(vector.X), (int)MathUtils.Round(vector.Y), (int)MathUtils.Round(vector.Z));
 						if (point.X >= 0 && point.X < m_resolution && point.Y >= 0 && point.Y < m_resolution && point.Z >= 0 && point.Z < m_resolution)
 						{
 							array[point.X + point.Y * m_resolution + point.Z * m_resolution * m_resolution] = m_values[k + j * m_resolution + i * m_resolution * m_resolution];
@@ -490,7 +490,7 @@ namespace Game
 					for (int k = 0; k < m_resolution; k++)
 					{
 						Vector3 vector = MirrorPoint(new Vector3(k, j, i) - new Vector3(m_resolution / 2f - 0.5f), axis) + new Vector3(m_resolution / 2f - 0.5f);
-						Point3 point = new Point3((int)MathUtils.Round(vector.X), (int)MathUtils.Round(vector.Y), (int)MathUtils.Round(vector.Z));
+						var point = new Point3((int)MathUtils.Round(vector.X), (int)MathUtils.Round(vector.Y), (int)MathUtils.Round(vector.Z));
 						if (point.X >= 0 && point.X < m_resolution && point.Y >= 0 && point.Y < m_resolution && point.Z >= 0 && point.Z < m_resolution)
 						{
 							array[point.X + point.Y * m_resolution + point.Z * m_resolution * m_resolution] = m_values[k + j * m_resolution + i * m_resolution * m_resolution];
@@ -503,7 +503,7 @@ namespace Game
 
 		public ValuesDictionary Save()
 		{
-			StringBuilder stringBuilder = new StringBuilder();
+			var stringBuilder = new StringBuilder();
 			int num = m_values[0];
 			int num2 = 1;
 			for (int i = 1; i < m_values.Length; i++)
@@ -526,7 +526,7 @@ namespace Game
 			stringBuilder.Append('*');
 			stringBuilder.Append(num.ToString(CultureInfo.InvariantCulture));
 			stringBuilder.Append(',');
-			ValuesDictionary valuesDictionary = new ValuesDictionary();
+			var valuesDictionary = new ValuesDictionary();
 			if (!string.IsNullOrEmpty(Name))
 			{
 				valuesDictionary.SetValue("Name", Name);
@@ -586,7 +586,7 @@ namespace Game
 
 		public FurnitureDesign Clone()
 		{
-			FurnitureDesign furnitureDesign = new FurnitureDesign(m_subsystemTerrain);
+			var furnitureDesign = new FurnitureDesign(m_subsystemTerrain);
 			furnitureDesign.SetValues(Resolution, m_values);
 			furnitureDesign.Name = Name;
 			furnitureDesign.LinkedDesign = LinkedDesign;
@@ -597,7 +597,7 @@ namespace Game
 		public List<FurnitureDesign> CloneChain()
 		{
 			List<FurnitureDesign> list = ListChain();
-			List<FurnitureDesign> list2 = new List<FurnitureDesign>(list.Count);
+			var list2 = new List<FurnitureDesign>(list.Count);
 			for (int i = 0; i < list.Count; i++)
 			{
 				list2.Add(list[i].Clone());
@@ -617,8 +617,8 @@ namespace Game
 		public List<FurnitureDesign> ListChain()
 		{
 			FurnitureDesign furnitureDesign = this;
-			HashSet<FurnitureDesign> hashSet = new HashSet<FurnitureDesign>();
-			List<FurnitureDesign> list = new List<FurnitureDesign>();
+			var hashSet = new HashSet<FurnitureDesign>();
+			var list = new List<FurnitureDesign>();
 			do
 			{
 				hashSet.Add(furnitureDesign);
@@ -631,8 +631,8 @@ namespace Game
 
 		public static List<List<FurnitureDesign>> ListChains(IEnumerable<FurnitureDesign> designs)
 		{
-			List<List<FurnitureDesign>> list = new List<List<FurnitureDesign>>();
-			List<FurnitureDesign> list2 = new List<FurnitureDesign>(designs);
+			var list = new List<List<FurnitureDesign>>();
+			var list2 = new List<FurnitureDesign>(designs);
 			while (list2.Count > 0)
 			{
 				List<FurnitureDesign> list3 = list2[0].ListChain();
@@ -792,11 +792,11 @@ namespace Game
 						point5 = new Point3(m_resolution - 1, m_resolution - 1, m_resolution - 1);
 						break;
 				}
-				BlockMesh blockMesh = new BlockMesh();
-				BlockMesh blockMesh2 = new BlockMesh();
+				var blockMesh = new BlockMesh();
+				var blockMesh2 = new BlockMesh();
 				for (int j = 0; j < m_resolution; j++)
 				{
-					Cell[] array = new Cell[m_resolution * m_resolution];
+					var array = new Cell[m_resolution * m_resolution];
 					for (int k = 0; k < m_resolution; k++)
 					{
 						for (int l = 0; l < m_resolution; l++)
@@ -857,7 +857,7 @@ namespace Game
 								int num14 = block.GetFaceTextureSlot(i, value2);
 								bool isEmissive = false;
 								Color color = Color.White;
-								IPaintableBlock paintableBlock = block as IPaintableBlock;
+								var paintableBlock = block as IPaintableBlock;
 								if (paintableBlock != null)
 								{
 									int? paintColor = paintableBlock.GetPaintColor(value2);
@@ -954,7 +954,7 @@ namespace Game
 		public void CreateCollisionAndInteractionBoxes()
 		{
 			Subdivision subdivision = CreateBoundingBoxesHelper(Box, 0, CreatePrecedingEmptySpacesArray());
-			List<BoundingBox> list = new List<BoundingBox>(subdivision.Boxes.Count);
+			var list = new List<BoundingBox>(subdivision.Boxes.Count);
 			for (int i = 0; i < subdivision.Boxes.Count; i++)
 			{
 				Box box = subdivision.Boxes[i];
@@ -969,13 +969,13 @@ namespace Game
 				m_collisionBoxesByRotation[j] = new BoundingBox[list.Count];
 				for (int k = 0; k < list.Count; k++)
 				{
-					Vector3 v = Vector3.Transform(list[k].Min, m);
-					Vector3 v2 = Vector3.Transform(list[k].Max, m);
-					BoundingBox boundingBox = new BoundingBox(Vector3.Min(v, v2), Vector3.Max(v, v2));
+					var v = Vector3.Transform(list[k].Min, m);
+					var v2 = Vector3.Transform(list[k].Max, m);
+					var boundingBox = new BoundingBox(Vector3.Min(v, v2), Vector3.Max(v, v2));
 					m_collisionBoxesByRotation[j][k] = boundingBox;
 				}
 			}
-			List<BoundingBox> list2 = new List<BoundingBox>(list);
+			var list2 = new List<BoundingBox>(list);
 			while (true)
 			{
 				int num = 0;
@@ -1026,9 +1026,9 @@ namespace Game
 						m_interactionBoxesByRotation[num3] = new BoundingBox[list2.Count];
 						for (int num4 = 0; num4 < list2.Count; num4++)
 						{
-							Vector3 v3 = Vector3.Transform(list2[num4].Min, m2);
-							Vector3 v4 = Vector3.Transform(list2[num4].Max, m2);
-							BoundingBox boundingBox2 = new BoundingBox(Vector3.Min(v3, v4), Vector3.Max(v3, v4));
+							var v3 = Vector3.Transform(list2[num4].Min, m2);
+							var v4 = Vector3.Transform(list2[num4].Max, m2);
+							var boundingBox2 = new BoundingBox(Vector3.Min(v3, v4), Vector3.Max(v3, v4));
 							m_interactionBoxesByRotation[num3][num4] = boundingBox2;
 						}
 					}
@@ -1045,7 +1045,7 @@ namespace Game
 
 		public void CreateTorchPoints()
 		{
-			List<BoundingBox> list = new List<BoundingBox>();
+			var list = new List<BoundingBox>();
 			for (int i = 0; i < Resolution; i++)
 			{
 				for (int j = 0; j < Resolution; j++)
@@ -1057,7 +1057,7 @@ namespace Game
 						{
 							continue;
 						}
-						BoundingBox boundingBox = new BoundingBox(new Vector3(k, j, i) / Resolution, new Vector3(k + 1, j + 1, i + 1) / Resolution);
+						var boundingBox = new BoundingBox(new Vector3(k, j, i) / Resolution, new Vector3(k + 1, j + 1, i + 1) / Resolution);
 						int num2 = -1;
 						for (int l = 0; l < list.Count; l++)
 						{
@@ -1091,8 +1091,8 @@ namespace Game
 				m_torchPointsByRotation[m] = new BoundingBox[list.Count];
 				for (int n = 0; n < list.Count; n++)
 				{
-					Vector3 v = Vector3.Transform(list[n].Min, m2);
-					Vector3 v2 = Vector3.Transform(list[n].Max, m2);
+					var v = Vector3.Transform(list[n].Min, m2);
+					var v2 = Vector3.Transform(list[n].Max, m2);
 					m_torchPointsByRotation[m][n] = new BoundingBox(Vector3.Min(v, v2), Vector3.Max(v, v2));
 				}
 			}
@@ -1100,7 +1100,7 @@ namespace Game
 
 		public void CalculateMainValue()
 		{
-			Dictionary<int, int> dictionary = new Dictionary<int, int>();
+			var dictionary = new Dictionary<int, int>();
 			for (int i = 0; i < Resolution; i++)
 			{
 				for (int j = 0; j < Resolution; j++)
@@ -1293,7 +1293,7 @@ namespace Game
 					if (j == num || surface[j + i * m_resolution].Value != value)
 					{
 						num = j;
-						Point2 point = new Point2(num - start.X, i - start.Y + 1);
+						var point = new Point2(num - start.X, i - start.Y + 1);
 						if (point.X * point.Y > result.X * result.Y)
 						{
 							result = point;

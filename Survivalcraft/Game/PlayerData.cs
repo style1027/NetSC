@@ -456,7 +456,7 @@ namespace Game
 
 		public void RandomizeCharacterSkin()
 		{
-			Random random = new Random();
+			var random = new Random();
 			CharacterSkinsManager.UpdateCharacterSkinsList();
 			string[] array = CharacterSkinsManager.CharacterSkinsNames.Where((string n) => CharacterSkinsManager.IsBuiltIn(n) && CharacterSkinsManager.GetPlayerClass(n) == m_playerClass).ToArray();
 			string[] second = SubsystemPlayers.PlayersData.Select((PlayerData pd) => pd.CharacterSkinName).ToArray();
@@ -618,7 +618,7 @@ namespace Game
 				}
 			}
 			Vector2 vector = ComponentIntro.FindOceanDirection(m_subsystemTerrain.TerrainContentsGenerator, new Vector2(x, z));
-			Vector3 vector2 = new Vector3(x, num2 + 1.5f, z);
+			var vector2 = new Vector3(x, num2 + 1.5f, z);
 			for (int k = -1; k <= 1; k++)
 			{
 				Vector3 end = vector2 + new Vector3(30f * vector.X, 5f * k, 30f * vector.Y);
@@ -774,7 +774,7 @@ namespace Game
 					value4 = MakeClothingValue(26, 6) + ";" + MakeClothingValue(29, 0);
 				}
 			}
-			ValuesDictionary overrides = new ValuesDictionary
+			var overrides = new ValuesDictionary
 			{
 				{
 					"Player",

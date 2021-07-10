@@ -174,10 +174,10 @@ namespace Game
 			{
 				CharacterSkinsManager.UpdateCharacterSkinsList();
 				IEnumerable<string> items = CharacterSkinsManager.CharacterSkinsNames.Where((string n) => CharacterSkinsManager.GetPlayerClass(n) == m_playerData.PlayerClass || !CharacterSkinsManager.GetPlayerClass(n).HasValue);
-				ListSelectionDialog dialog = new ListSelectionDialog(LanguageControl.Get(fName,1), items, 64f, delegate(object item)
+				var dialog = new ListSelectionDialog(LanguageControl.Get(fName,1), items, 64f, delegate(object item)
 				{
 					XElement node = ContentManager.Get<XElement>("Widgets/CharacterSkinItem");
-					ContainerWidget obj = (ContainerWidget)LoadWidget(this, node, null);
+					var obj = (ContainerWidget)LoadWidget(this, node, null);
 					Texture2D texture = m_characterSkinsCache.GetTexture((string)item);
 					obj.Children.Find<LabelWidget>("CharacterSkinItem.Text").Text = CharacterSkinsManager.GetDisplayName((string)item);
 					obj.Children.Find<LabelWidget>("CharacterSkinItem.Details").Text = $"{texture.Width}x{texture.Height}";
@@ -199,7 +199,7 @@ namespace Game
 			{
 				DialogsManager.ShowDialog(null, new ListSelectionDialog(LanguageControl.Get(fName,2), m_inputDevices, 56f, (object d) => GetDeviceDisplayName((WidgetInputDevice)d), delegate(object d)
 				{
-					WidgetInputDevice widgetInputDevice = (WidgetInputDevice)d;
+					var widgetInputDevice = (WidgetInputDevice)d;
 					m_playerData.InputDevice = widgetInputDevice;
 					foreach (PlayerData playersDatum in m_playerData.SubsystemPlayers.PlayersData)
 					{

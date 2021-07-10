@@ -112,9 +112,9 @@ namespace Game
 			DepthStencilState depthStencilState = DepthWriteEnabled ? DepthStencilState.DepthWrite : DepthStencilState.None;
 			Matrix m = GlobalTransform;
 			Vector2 v = Vector2.Zero;
-			Vector2 v2 = new Vector2(ActualSize.X, 0f);
+			var v2 = new Vector2(ActualSize.X, 0f);
 			Vector2 v3 = ActualSize;
-			Vector2 v4 = new Vector2(0f, ActualSize.Y);
+			var v4 = new Vector2(0f, ActualSize.Y);
 			Vector2.Transform(ref v, ref m, out Vector2 result);
 			Vector2.Transform(ref v2, ref m, out Vector2 result2);
 			Vector2.Transform(ref v3, ref m, out Vector2 result3);
@@ -167,7 +167,7 @@ namespace Game
 			if (color2.A != 0 && OutlineThickness > 0f)
 			{
 				FlatBatch2D flatBatch2D = dc.PrimitivesRenderer2D.FlatBatch(1, depthStencilState);
-				Vector2 vector = Vector2.Normalize(GlobalTransform.Right.XY);
+				var vector = Vector2.Normalize(GlobalTransform.Right.XY);
 				Vector2 v5 = -Vector2.Normalize(GlobalTransform.Up.XY);
 				int num = (int)MathUtils.Max(MathUtils.Round(OutlineThickness * GlobalTransform.Right.Length()), 1f);
 				for (int i = 0; i < num; i++)

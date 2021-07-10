@@ -150,7 +150,7 @@ namespace Game
 
 		public Sound CreateSound(string name)
 		{
-			Sound sound = new Sound(ContentManager.Get<SoundBuffer>(name));
+			var sound = new Sound(ContentManager.Get<SoundBuffer>(name));
 			m_sounds.Add(sound);
 			return sound;
 		}

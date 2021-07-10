@@ -137,7 +137,7 @@ namespace Game
 
 		public static void Draw()
 		{
-			Vector2 scale = new Vector2(MathUtils.Round(MathUtils.Clamp(ScreensManager.RootWidget.GlobalScale, 1f, 4f)));
+			var scale = new Vector2(MathUtils.Round(MathUtils.Clamp(ScreensManager.RootWidget.GlobalScale, 1f, 4f)));
 			Viewport viewport = Display.Viewport;
 			if (SettingsManager.DisplayFpsCounter)
 			{

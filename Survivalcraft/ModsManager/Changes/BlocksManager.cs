@@ -35,7 +35,7 @@ namespace Game
 			{
 				return getBlockTypes();
 			}
-			List<TypeInfo> list = new List<TypeInfo>();
+			var list = new List<TypeInfo>();
 			list.AddRange(typeof(BlocksManager).Assembly.DefinedTypes);
 			ReadOnlyList<Assembly>.Enumerator enumerator = TypeCache.LoadedAssemblies.GetEnumerator();
 			while (enumerator.MoveNext())
@@ -70,7 +70,7 @@ namespace Game
 			}
 			CalculateSlotTexCoordTables();
 			int num = 0;
-			Dictionary<int, Block> dictionary = new Dictionary<int, Block>();
+			var dictionary = new Dictionary<int, Block>();
 			IEnumerable<TypeInfo> jl = GetBlockTypes();
 			foreach (TypeInfo blockType in jl)
 			{
@@ -82,7 +82,7 @@ namespace Game
 						throw new InvalidOperationException($"Block type \"{blockType.FullName}\" does not have static field Index of type int.");
 					}
 					int num2 = (int)fieldInfo.GetValue(null);
-					Block block = (Block)Activator.CreateInstance(blockType.AsType());
+					var block = (Block)Activator.CreateInstance(blockType.AsType());
 					dictionary[block.BlockIndex = num2] = block;
 					if (num2 > num)
 					{
@@ -113,7 +113,7 @@ namespace Game
 			foreach (FileEntry file in blocklist)
 			{
 				file.Stream.Position = 0L;
-				StreamReader reader = new StreamReader(file.Stream);
+				var reader = new StreamReader(file.Stream);
 				string text = reader.ReadToEnd();
 				LoadBlocksData(text);
 			}
@@ -286,7 +286,7 @@ namespace Game
 		{
 			environmentData = environmentData ?? m_defaultEnvironmentData;
 			float num = LightingManager.LightIntensityByLightValue[environmentData.Light];
-			Vector4 v = new Vector4(color);
+			var v = new Vector4(color);
 			v.X *= num;
 			v.Y *= num;
 			v.Z *= num;
@@ -315,7 +315,7 @@ namespace Game
 				BlockMeshVertex blockMeshVertex = array[i];
 				if (flag2)
 				{
-					Vector4 v2 = new Vector4(blockMeshVertex.Position, 1f);
+					var v2 = new Vector4(blockMeshVertex.Position, 1f);
 					Vector4.Transform(ref v2, ref m, out v2);
 					float num2 = 1f / v2.W;
 					blockMeshVertex.Position = new Vector3(v2.X * num2, v2.Y * num2, v2.Z * num2);
@@ -329,7 +329,7 @@ namespace Game
 					triangleVertices.Array[count4++] = new VertexPositionColorTexture(blockMeshVertex.Position, blockMeshVertex.Color, blockMeshVertex.TextureCoordinates);
 					continue;
 				}
-				Color color2 = new Color((byte)(blockMeshVertex.Color.R * v.X), (byte)(blockMeshVertex.Color.G * v.Y), (byte)(blockMeshVertex.Color.B * v.Z), (byte)(blockMeshVertex.Color.A * v.W));
+				var color2 = new Color((byte)(blockMeshVertex.Color.R * v.X), (byte)(blockMeshVertex.Color.G * v.Y), (byte)(blockMeshVertex.Color.B * v.Z), (byte)(blockMeshVertex.Color.A * v.W));
 				triangleVertices.Array[count4++] = new VertexPositionColorTexture(blockMeshVertex.Position, color2, blockMeshVertex.TextureCoordinates);
 			}
 			DynamicArray<ushort> triangleIndices = texturedBatch3D.TriangleIndices;
@@ -359,7 +359,7 @@ namespace Game
 
 		public static void LoadBlocksData(string data)
 		{
-			Dictionary<Block, bool> dictionary = new Dictionary<Block, bool>();
+			var dictionary = new Dictionary<Block, bool>();
 			data = data.Replace("\r", string.Empty);
 			string[] array = data.Split(new char[1]
 			{
@@ -390,7 +390,7 @@ namespace Game
 					throw new InvalidOperationException(string.Format( LanguageControl.Get("BlocksManager", 3), typeName));
 				}
 				dictionary.Add(block, value: true);
-				Dictionary<string, FieldInfo> dictionary2 = new Dictionary<string, FieldInfo>();
+				var dictionary2 = new Dictionary<string, FieldInfo>();
 				foreach (FieldInfo runtimeField in block.GetType().GetRuntimeFields())
 				{
 					if (runtimeField.IsPublic && !runtimeField.IsStatic)

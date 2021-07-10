@@ -119,7 +119,7 @@ namespace Game
 		 
 		public void SetSignData(Point3 point, string[] lines, Color[] colors, string url)
 		{
-            TextData textData = new TextData
+            var textData = new TextData
             {
                 Point = point
             };
@@ -164,7 +164,7 @@ namespace Game
 		public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
 		{
 			AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
-			Point3 point = new Point3(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
+			var point = new Point3(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
 			{
 				SignData signData = GetSignData(point);
@@ -182,7 +182,7 @@ namespace Game
 
 		public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
 		{
-			Point3 key = new Point3(x, y, z);
+			var key = new Point3(x, y, z);
 			m_textsByPoint.Remove(key);
 			m_lastUpdatePositions.Clear();
 		}
@@ -236,11 +236,11 @@ namespace Game
 		{
 			base.Save(valuesDictionary);
 			int num = 0;
-			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+			var valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Texts", valuesDictionary2);
 			foreach (TextData value in m_textsByPoint.Values)
 			{
-				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+				var valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary3.SetValue("Point", value.Point);
 				if (!string.IsNullOrEmpty(value.Lines[0]))
 				{
@@ -318,8 +318,8 @@ namespace Game
 			{
 				return;
 			}
-			List<string> list = new List<string>();
-			List<Color> list2 = new List<Color>();
+			var list = new List<string>();
+			var list2 = new List<Color>();
 			for (int i = 0; i < textData.Lines.Length; i++)
 			{
 				if (!string.IsNullOrEmpty(textData.Lines[i]))
@@ -449,7 +449,7 @@ namespace Game
 					{
 						int cellValue = m_subsystemTerrain.Terrain.GetCellValue(nearText.Point.X, nearText.Point.Y, nearText.Point.Z);
 						int num = Terrain.ExtractContents(cellValue);
-						SignBlock signBlock = BlocksManager.Blocks[num] as SignBlock;
+						var signBlock = BlocksManager.Blocks[num] as SignBlock;
 						if (signBlock != null)
 						{
 							int data = Terrain.ExtractData(cellValue);
@@ -462,9 +462,9 @@ namespace Game
 									nearText.Light = Terrain.ExtractLight(cellValue);
 								}
 								float num2 = LightingManager.LightIntensityByLightValue[nearText.Light];
-								Color color = new Color(num2, num2, num2);
+								var color = new Color(num2, num2, num2);
 								Vector3 signSurfaceNormal = signBlock.GetSignSurfaceNormal(data);
-								Vector3 vector = new Vector3(nearText.Point.X, nearText.Point.Y, nearText.Point.Z);
+								var vector = new Vector3(nearText.Point.X, nearText.Point.Y, nearText.Point.Z);
 								float num3 = Vector3.Dot(camera.ViewPosition - (vector + new Vector3(0.5f)), signSurfaceNormal);
 								Vector3 v = MathUtils.Max(0.01f * num3, 0.005f) * signSurfaceNormal;
 								for (int i = 0; i < signSurfaceBlockMesh.Indices.Count / 3; i++)

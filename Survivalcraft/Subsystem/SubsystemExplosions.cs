@@ -99,7 +99,7 @@ namespace Game
 
 			public Dictionary<Point3, T> ToDictionary()
 			{
-				Dictionary<Point3, T> dictionary = new Dictionary<Point3, T>();
+				var dictionary = new Dictionary<Point3, T>();
 				for (int i = 0; i < m_data.Length; i++)
 				{
 					T[] array = m_data[i];
@@ -331,10 +331,10 @@ namespace Game
 		{
 			float num = MathUtils.Max(0.13f * MathUtils.Pow(pressure, 0.5f), 1f);
 			m_subsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(0));
-			SparseSpatialArray<bool> processed = new SparseSpatialArray<bool>(x, y, z, outside: true);
-			List<ProcessPoint> list = new List<ProcessPoint>();
-			List<ProcessPoint> list2 = new List<ProcessPoint>();
-			List<ProcessPoint> list3 = new List<ProcessPoint>();
+			var processed = new SparseSpatialArray<bool>(x, y, z, outside: true);
+			var list = new List<ProcessPoint>();
+			var list2 = new List<ProcessPoint>();
+			var list3 = new List<ProcessPoint>();
 			TryAddPoint(x, y, z, -1, pressure, isIncendiary, list, processed);
 			int num2 = 0;
 			int num3 = 0;
@@ -434,7 +434,7 @@ namespace Game
 					{
 						CalculateImpulseAndDamage(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), 60f, 2f * num4, out Vector3 impulse, out float _);
 						bool flag2 = false;
-						List<BlockDropValue> list = new List<BlockDropValue>();
+						var list = new List<BlockDropValue>();
 						block.GetDropValues(m_subsystemTerrain, cellValue, newValue, 0, list, out bool _);
 						if (list.Count == 0)
 						{
@@ -524,7 +524,7 @@ namespace Game
 				{
 					if (CommonLib.WorkType == WorkType.Server)
                     {
-						Point2 chunk = new Point2(item.Key.X >> 4, item.Key.Z >> 4);
+						var chunk = new Point2(item.Key.X >> 4, item.Key.Z >> 4);
 						if (!m_explosionCells.ContainsKey(chunk))
                         {
 							m_explosionCells.Add(chunk, new List<(Point3, float)>());
@@ -606,7 +606,7 @@ namespace Game
 					projectile2.Velocity += (impulse3 + new Vector3(0f, 0.1f * impulse3.Length(), 0f)) * m_random.Float(0.75f, 1f);
 				}
 			}
-			Vector3 position = new Vector3(point.X, point.Y, point.Z);
+			var position = new Vector3(point.X, point.Y, point.Z);
 			float delay = m_subsystemAudio.CalculateDelay(num);
 			if (num2 > 1000000f)
 			{

@@ -100,7 +100,7 @@ namespace Game
 			set
 			{
 				int num = m_items.IndexOf(value);
-				SelectedIndex = ((num >= 0) ? new int?(num) : null);
+				SelectedIndex = (num >= 0) ? new int?(num) : null;
 			}
 		}
 
@@ -119,12 +119,12 @@ namespace Game
 		public ResizableListWidget()
 		{
 			SelectionColor = Color.Gray;
-			ItemWidgetFactory = ((object item) => new LabelWidget
+			ItemWidgetFactory = (object item) => new LabelWidget
 			{
-				Text = ((item != null) ? item.ToString() : string.Empty),
+				Text = (item != null) ? item.ToString() : string.Empty,
 				HorizontalAlignment = WidgetAlignment.Center,
 				VerticalAlignment = WidgetAlignment.Center
-			});
+			};
 		}
 
 		public void AddItem(object item)
@@ -269,12 +269,12 @@ namespace Game
 				var itemPos = GetItemPosition(num);
 				if (Direction == LayoutDirection.Horizontal)
 				{
-					Vector2 vector = new Vector2(itemPos - ScrollPosition, 0f);
+					var vector = new Vector2(itemPos - ScrollPosition, 0f);
 					ContainerWidget.ArrangeChildWidgetInCell(vector, vector + new Vector2(itemSize, base.ActualSize.Y), child);
 				}
 				else
 				{
-					Vector2 vector2 = new Vector2(0f, itemPos - ScrollPosition);
+					var vector2 = new Vector2(0f, itemPos - ScrollPosition);
 					ContainerWidget.ArrangeChildWidgetInCell(vector2, vector2 + new Vector2(base.ActualSize.X, itemSize), child);
 				}
 				num++;

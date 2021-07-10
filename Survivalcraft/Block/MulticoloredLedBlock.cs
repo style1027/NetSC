@@ -42,7 +42,7 @@ namespace Game
 
 		public override IEnumerable<CraftingRecipe> GetProceduralCraftingRecipes()
 		{
-			CraftingRecipe craftingRecipe = new CraftingRecipe
+			var craftingRecipe = new CraftingRecipe
 			{
 				ResultCount = 4,
 				ResultValue = Terrain.MakeBlockValue(254, 0, 0),

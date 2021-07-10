@@ -86,7 +86,7 @@ namespace Game
 			}
 			else if (m_downloadButtonWidget.IsClicked)
 			{
-				CancellableBusyDialog busyDialog = new CancellableBusyDialog("Downloading", autoHideOnCancel: false);
+				var busyDialog = new CancellableBusyDialog("Downloading", autoHideOnCancel: false);
 				DialogsManager.ShowDialog(ParentWidget, busyDialog);
 				WebManager.Get(text, null, null, busyDialog.Progress, delegate(byte[] data)
 				{

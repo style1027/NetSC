@@ -31,7 +31,7 @@ namespace Game
 			m_cancelButton = Children.Find<ButtonWidget>("EditPaletteDialog.Cancel");
 			for (int i = 0; i < 16; i++)
 			{
-				StackPanelWidget obj = new StackPanelWidget
+				var obj = new StackPanelWidget
 				{
 					Direction = LayoutDirection.Horizontal,
 					Children = 

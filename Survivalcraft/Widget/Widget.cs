@@ -61,7 +61,7 @@ namespace Game
 				}
 				if (flag || !widget.ClampToBounds)
 				{
-					ContainerWidget containerWidget = widget as ContainerWidget;
+					var containerWidget = widget as ContainerWidget;
 					if (containerWidget != null)
 					{
 						foreach (Widget child in containerWidget.Children)
@@ -484,7 +484,7 @@ namespace Game
 			{
 				throw new NotImplementedException("Node property specification not implemented.");
 			}
-			Widget widget = Activator.CreateInstance(FindTypeFromXmlName(node.Name.LocalName, node.Name.NamespaceName)) as Widget;
+			var widget = Activator.CreateInstance(FindTypeFromXmlName(node.Name.LocalName, node.Name.NamespaceName)) as Widget;
 			if (widget == null)
 			{
 				throw new Exception($"Type \"{node.Name.LocalName}\" is not a Widget.");
@@ -564,7 +564,7 @@ namespace Game
 		{
 			if (node.HasElements)
 			{
-				ContainerWidget containerWidget = this as ContainerWidget;
+				var containerWidget = this as ContainerWidget;
 				if (containerWidget == null)
 				{
 					throw new Exception($"Type \"{node.Name.LocalName}\" is not a ContainerWidget, but it contains child widgets.");
@@ -824,7 +824,7 @@ namespace Game
 		{
 			if (!string.IsNullOrEmpty(namespaceName))
 			{
-				Uri uri = new Uri(namespaceName);
+				var uri = new Uri(namespaceName);
 				if (uri.Scheme == "runtime-namespace")
 				{
 					return TypeCache.FindType(uri.AbsolutePath + "." + name, skipSystemAssemblies: false, throwIfNotFound: true);
@@ -838,7 +838,7 @@ namespace Game
 		{
 			if (widget != null && widget.IsVisible && (!widget.ClampToBounds || widget.HitTest(point)))
 			{
-				ContainerWidget containerWidget = widget as ContainerWidget;
+				var containerWidget = widget as ContainerWidget;
 				if (containerWidget != null)
 				{
 					WidgetsList children = containerWidget.Children;
@@ -870,7 +870,7 @@ namespace Game
 				widget.WidgetsHierarchyInput.Update();
 				isMouseCursorVisible |= widget.WidgetsHierarchyInput.IsMouseCursorVisible;
 			}
-			ContainerWidget containerWidget = widget as ContainerWidget;
+			var containerWidget = widget as ContainerWidget;
 			if (containerWidget != null)
 			{
 				WidgetsList children = containerWidget.Children;

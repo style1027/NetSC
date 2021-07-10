@@ -32,7 +32,7 @@ namespace Game
 			{
 				for (int j = 0; j < m_inventoryGrid.ColumnsCount; j++)
 				{
-					InventorySlotWidget widget = new InventorySlotWidget
+					var widget = new InventorySlotWidget
 					{
 						HideEditOverlay = true,
 						HideInteractiveOverlay = true,
@@ -97,7 +97,7 @@ namespace Game
 				int num5 = m_componentCreativeInventory.PageIndex * num4;
 				foreach (Widget child in m_inventoryGrid.Children)
 				{
-					InventorySlotWidget inventorySlotWidget = child as InventorySlotWidget;
+					var inventorySlotWidget = child as InventorySlotWidget;
 					if (inventorySlotWidget != null)
 					{
 						if (num5 < m_slotIndices.Count)

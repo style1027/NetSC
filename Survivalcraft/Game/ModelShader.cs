@@ -203,7 +203,7 @@ namespace Game
 
 		public static ShaderMacro[] PrepareShaderMacros(bool useAlphaThreshold, int maxInstancesCount)
 		{
-			List<ShaderMacro> list = new List<ShaderMacro>();
+			var list = new List<ShaderMacro>();
 			if (useAlphaThreshold)
 			{
 				list.Add(new ShaderMacro("ALPHATESTED"));

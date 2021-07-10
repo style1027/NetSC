@@ -214,7 +214,7 @@ namespace Game.NetWork
         {
             try
             {
-                PackageFlag flag = (PackageFlag)reader.GetByte();
+                var flag = (PackageFlag)reader.GetByte();
                 if (flag != PackageFlag.ClientList) Log.Information("unexpected message: " + flag);
                 byte count = reader.GetByte();
                 for (int i = 0; i < count; i++)
@@ -643,7 +643,7 @@ namespace Game.NetWork
                     }
                     else
                     {
-                        List<(long, PackageFlag)> list = new List<(long, PackageFlag)>();
+                        var list = new List<(long, PackageFlag)>();
                         long send = 0, recieve = 0;
                         foreach (var pair in communicationByType)
                         {

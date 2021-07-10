@@ -71,12 +71,12 @@ namespace Game
 
             for (int i = 1; i < 9; i++)
             {
-                StackPanelWidget HLine = new StackPanelWidget() { Direction = LayoutDirection.Horizontal };
+                var HLine = new StackPanelWidget() { Direction = LayoutDirection.Horizontal };
                 for (int j = 0; j < 11; j++)
                 {
                     int id = j + i * 10;
                     if (id > 90) break;
-                    BitmapButtonWidget bitmap = new BitmapButtonWidget();
+                    var bitmap = new BitmapButtonWidget();
                     bitmap.Size = new Vector2(54f);
                     bitmap.NormalSubtexture = new Subtexture(ContentManager.Get<Engine.Graphics.Texture2D>("Textures/emojis/" + id), Vector2.Zero, Vector2.One);
                     bitmap.ClickedSubtexture = bitmap.NormalSubtexture;

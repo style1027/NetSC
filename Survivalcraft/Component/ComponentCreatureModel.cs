@@ -150,7 +150,7 @@ namespace Game
 			if (LookRandomOrder)
 			{
 				Matrix matrix = m_componentCreature.ComponentBody.Matrix;
-				Vector3 v = Vector3.Normalize(m_randomLookPoint - m_componentCreature.ComponentCreatureModel.EyePosition);
+				var v = Vector3.Normalize(m_randomLookPoint - m_componentCreature.ComponentCreatureModel.EyePosition);
 				if (m_random.Float(0f, 1f) < 0.25f * dt || Vector3.Dot(matrix.Forward, v) < 0.2f)
 				{
 					float s = m_random.Float(-5f, 5f);

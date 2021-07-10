@@ -65,7 +65,7 @@ namespace Game
 			int color = 0;
 			while (color < 8)
 			{
-				CraftingRecipe craftingRecipe = new CraftingRecipe
+				var craftingRecipe = new CraftingRecipe
 				{
 					ResultCount = 4,
 					ResultValue = Terrain.MakeBlockValue(152, 0, SetColor(0, color)),

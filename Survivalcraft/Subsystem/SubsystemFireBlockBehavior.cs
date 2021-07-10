@@ -330,7 +330,7 @@ namespace Game
 
 		public override void OnChunkDiscarding(TerrainChunk chunk)
 		{
-			List<Point3> list = new List<Point3>();
+			var list = new List<Point3>();
 			foreach (Point3 key in m_fireData.Keys)
 			{
 				if (key.X >= chunk.Origin.X && key.X < chunk.Origin.X + 16 && key.Z >= chunk.Origin.Y && key.Z < chunk.Origin.Y + 16)
@@ -375,10 +375,10 @@ namespace Game
 
 		public void AddFire(int x, int y, int z, float expandability)
 		{
-			Point3 point = new Point3(x, y, z);
+			var point = new Point3(x, y, z);
 			if (!m_fireData.ContainsKey(point))
 			{
-                FireData fireData = new FireData
+                var fireData = new FireData
                 {
                     Point = point,
                     FireExpandability = expandability
@@ -390,7 +390,7 @@ namespace Game
 
 		public void RemoveFire(int x, int y, int z)
 		{
-			Point3 key = new Point3(x, y, z);
+			var key = new Point3(x, y, z);
 			m_fireData.Remove(key);
 		}
 
@@ -437,7 +437,7 @@ namespace Game
 		{
 			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return;
 
-			Point3 key = new Point3(x, y, z);
+			var key = new Point3(x, y, z);
 			if (!m_toBurnAway.ContainsKey(key))
 			{
 				m_toBurnAway.Add(key, expandability);

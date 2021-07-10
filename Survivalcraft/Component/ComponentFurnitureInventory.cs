@@ -169,9 +169,8 @@ namespace Game
 		}
 		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
 		{
-			int slotCount = GetSlotCount(slotIndex);
-			int slotValue = GetSlotValue(slotIndex);
-			if (slotCount > 0 && slotValue != 0)
+            int slotValue = GetSlotValue(slotIndex);
+			if (GetSlotCount(slotIndex) > 0 && slotValue != 0)
 			{
 				SubsystemBlockBehavior[] blockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true).GetBlockBehaviors(Terrain.ExtractContents(slotValue));
 				foreach (SubsystemBlockBehavior subsystemBlockBehavior in blockBehaviors)
@@ -179,7 +178,6 @@ namespace Game
 					int processInventoryItemCapacity = subsystemBlockBehavior.GetProcessInventoryItemCapacity(this, slotIndex, value);
 					if (processInventoryItemCapacity > 0)
 					{
-						int processedValue, processedCount;
 						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out _, out _);
 						return;
 					}

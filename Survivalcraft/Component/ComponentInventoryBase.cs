@@ -103,7 +103,7 @@ namespace Game
 				ComponentBlockEntity componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>();
 				if (componentBlockEntity != null)
 				{
-					Vector3 position = new Vector3(componentBlockEntity.Coordinates);
+					var position = new Vector3(componentBlockEntity.Coordinates);
 					componentPlayer = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true).FindNearestPlayer(position);
 				}
 			}
@@ -136,7 +136,7 @@ namespace Game
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
-			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
+			var valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Slots", valuesDictionary2);
 			valuesDictionary.SetValue("Id", Id);
 			for (int i = 0; i < m_slots.Count; i++)
@@ -144,7 +144,7 @@ namespace Game
 				Slot slot = m_slots[i];
 				if (slot.Count > 0)
 				{
-					ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+					var valuesDictionary3 = new ValuesDictionary();
 					valuesDictionary2.SetValue("Slot" + i.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 					valuesDictionary3.SetValue("Contents", slot.Value);
 					valuesDictionary3.SetValue("Count", slot.Count);

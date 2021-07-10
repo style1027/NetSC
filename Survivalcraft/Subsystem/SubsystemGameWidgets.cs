@@ -173,7 +173,7 @@ namespace Game
 
 		public void AddGameWidgetForPlayer(PlayerData playerData)
 		{
-			GameWidget gameWidget = new GameWidget(playerData, playerData.PlayerIndex);
+			var gameWidget = new GameWidget(playerData, playerData.PlayerIndex);
 			m_gameWidgets.Add(gameWidget);
 			GamesWidget.Children.Add(gameWidget);
 			if (playerData.IsMainPlayer)

@@ -43,7 +43,7 @@ namespace Game
 				int data = SpikedPlankBlock.SetSpikesState(Terrain.ExtractData(cellValue), extend);
 				int value = Terrain.ReplaceData(cellValue, data);
                 SubsystemTerrain.ChangeCell(x, y, z, value);
-				Vector3 vector = new Vector3(x, y, z);
+				var vector = new Vector3(x, y, z);
 				float num2 = m_subsystemAudio.CalculateListenerDistance(vector);
 				if (!m_closestSoundToPlay.HasValue || num2 < m_subsystemAudio.CalculateListenerDistance(m_closestSoundToPlay.Value))
 				{
