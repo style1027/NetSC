@@ -295,10 +295,9 @@ namespace Game
 			get;
 			set;
 		}
-		
 		public static string ScpboxAccessToken
 		{
-			get;
+			get; 
 			set;
 		}
 

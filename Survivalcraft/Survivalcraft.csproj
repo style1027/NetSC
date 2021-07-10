@@ -386,6 +386,9 @@
     <Compile Include="Block\WoodenTrapdoorBlock.cs" />
     <Compile Include="Block\XorGateBlock.cs" />
     <Compile Include="Dialog\AlertDialog.cs" />
+    <Compile Include="Widget\AutoCanvasWidget.cs" />
+    <Compile Include="NetWork\SimpleTextParse.cs" />
+    <Compile Include="NetWork\NetInventory.cs" />
     <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
@@ -1038,6 +1041,7 @@
     <Compile Include="Widget\PlayerModelWidget.cs" />
     <Compile Include="Widget\PlayerWidget.cs" />
     <Compile Include="Widget\RectangleWidget.cs" />
+    <Compile Include="Widget\ResizableListWidget.cs" />
     <Compile Include="Widget\ScrollPanelWidget.cs" />
     <Compile Include="Widget\ShortInventoryWidget.cs" />
     <Compile Include="Widget\SliderWidget.cs" />

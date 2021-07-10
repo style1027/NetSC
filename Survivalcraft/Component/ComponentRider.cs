@@ -101,10 +101,9 @@ namespace Game
 						w.Put(ComponentCreature.ComponentBody.CreatureID);
 						w.Put(componentMount.ComponentBody.CreatureID);
 					});
-				else StartNetMounting(componentMount);//只能服务器执行操作
-
-				if (CommonLib.WorkType == WorkType.Server)
-                {
+				else
+				{
+					StartNetMounting(componentMount);
 					CommonLib.Net.SendPackage(PackageFlag.Mount, w =>
 					{
 						w.Put(ComponentCreature.ComponentBody.CreatureID);

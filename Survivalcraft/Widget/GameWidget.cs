@@ -146,17 +146,6 @@ namespace Game
 		{
 			if (bitmapButtonWidget.IsClicked) {
 				messageWidget.IsVisible = !messageWidget.IsVisible;
-				if (messageWidget.IsVisible)
-				{
-					messageWidget.Size = new Vector2(300, 150);
-					messageWidget.canvasWidget.Size = messageWidget.Size;
-				}
-			}
-			if (messageWidget.NeedShow && subsystemTime.PeriodicGameTimeEvent(6.0,0)) {
-				messageWidget.NeedShow = false;
-				messageWidget.IsVisible = false;
-				messageWidget.Size = new Vector2(300,30);
-				messageWidget.canvasWidget.Size = messageWidget.Size;
 			}
 			WidgetInputDevice widgetInputDevice = DetermineInputDevices();
 			if (WidgetsHierarchyInput == null || WidgetsHierarchyInput.Devices != widgetInputDevice)

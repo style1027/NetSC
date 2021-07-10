@@ -151,7 +151,7 @@ namespace Game
 			}
 			if (ScrollPosition > num4)
 			{
-				if (!m_lastDragPosition.HasValue)
+				if (!m_lastDragPosition.HasValue && !float.IsPositiveInfinity(ScrollPosition))
 				{
 					ScrollPosition = MathUtils.Max(ScrollPosition + 6f * Time.FrameDuration * (num4 - ScrollPosition - 5f), num4);
 				}

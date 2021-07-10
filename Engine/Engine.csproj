@@ -143,6 +143,7 @@
     <Compile Include="Engine.Input\GamePadTrigger.cs" />
     <Compile Include="Engine.Input\Key.cs" />
     <Compile Include="Engine.Input\Keyboard.cs" />
+    <Compile Include="Engine.Input\KeyboardInput.cs" />
     <Compile Include="Engine.Input\Mouse.cs" />
     <Compile Include="Engine.Input\MouseButton.cs" />
     <Compile Include="Engine.Input\MouseButtonEvent.cs" />

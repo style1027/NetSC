@@ -197,8 +197,14 @@ public static class ModsManager
 
 	public static T DeserializeJson<T>(string text) where T : class
 	{
-		JsonObject obj = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(text, typeof(JsonObject));
-		return JsonObjectToT(typeof(T), obj) as T;
+		object obj = SimpleJson.SimpleJson.DeserializeObject(text);
+		if (obj is JsonObject)
+		{
+			return JsonObjectToT(typeof(T), obj as JsonObject) as T;
+		}
+		else {//暂不支持jsonarray的解析
+			return obj as T;
+		}
 	}
 
 	public static void Modify(XElement dst, XElement src, string attr1 = null, string attr2 = null, XName type = null)
