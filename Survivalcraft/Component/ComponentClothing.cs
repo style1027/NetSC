@@ -370,8 +370,8 @@ namespace Game
 							ClothingData clothingData2 = ClothingBlock.GetClothingData(Terrain.ExtractData(value2));
 							float num2 = (m_componentVitalStats.Wetness > 0f) ? (10f * clothingData2.Sturdiness) : (20f * clothingData2.Sturdiness);
 							double num3 = MathUtils.Floor(m_lastTotalElapsedGameTime.Value / num2);
-                            if (MathUtils.Floor(m_subsystemGameInfo.TotalElapsedGameTime / num2) > num3 && m_random.Float(0f, 1f) < 0.75f)
-                            {
+							if (MathUtils.Floor(m_subsystemGameInfo.TotalElapsedGameTime / num2) > num3 && m_random.Float(0f, 1f) < 0.75f)
+							{
 								m_clothesList[i] = BlocksManager.DamageItem(value2, 1);
 								flag2 = true;
 							}
@@ -468,9 +468,11 @@ namespace Game
 			if (block is ClothingBlock)
 			{
 				ClothingData clothingData = ClothingBlock.GetClothingData(Terrain.ExtractData(value));
-				var list = new List<int>(GetClothes(clothingData.Slot));
-				list.Add(value);
-				SetClothes(clothingData.Slot, list);
+                var list = new List<int>(GetClothes(clothingData.Slot))
+                {
+                    value
+                };
+                SetClothes(clothingData.Slot, list);
 			}
 		}
 
@@ -493,9 +495,11 @@ namespace Game
 			if (block is ClothingBlock)
 			{
 				ClothingData clothingData = ClothingBlock.GetClothingData(Terrain.ExtractData(value));
-				var list = new List<int>(GetClothes(clothingData.Slot));
-				list.Add(value);
-				SetClothes(clothingData.Slot, list);
+                var list = new List<int>(GetClothes(clothingData.Slot))
+                {
+                    value
+                };
+                SetClothes(clothingData.Slot, list);
 			}
 
 		}

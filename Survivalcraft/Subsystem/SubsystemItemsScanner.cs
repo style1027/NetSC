@@ -92,27 +92,25 @@ namespace Game
 
 		public bool TryModifyItem(ScannedItemData itemData, int newValue)
 		{
-			if (itemData.Container is IInventory)
-			{
-				var obj = (IInventory)itemData.Container;
-				obj.RemoveNetSlotItems(itemData.IndexInContainer, itemData.Count);
-				int slotCapacity = obj.GetSlotCapacity(itemData.IndexInContainer, newValue);
-				obj.AddNetSlotItems(itemData.IndexInContainer, newValue, MathUtils.Min(itemData.Count, slotCapacity));
-				return true;
-			}
-			if (itemData.Container is WorldItem)
+            if (itemData.Container is IInventory obj)
+            {
+                obj.RemoveNetSlotItems(itemData.IndexInContainer, itemData.Count);
+                int slotCapacity = obj.GetSlotCapacity(itemData.IndexInContainer, newValue);
+                obj.AddNetSlotItems(itemData.IndexInContainer, newValue, MathUtils.Min(itemData.Count, slotCapacity));
+                return true;
+            }
+            if (itemData.Container is WorldItem)
 			{
 				((WorldItem)itemData.Container).Value = newValue;
 				return true;
 			}
-			if (itemData.Container is IMovingBlockSet)
-			{
-				var obj2 = (IMovingBlockSet)itemData.Container;
-				MovingBlock movingBlock = obj2.Blocks.ElementAt(itemData.IndexInContainer);
-				obj2.SetBlock(movingBlock.Offset, newValue);
-				return true;
-			}
-			return false;
+            if (itemData.Container is IMovingBlockSet obj2)
+            {
+                MovingBlock movingBlock = obj2.Blocks.ElementAt(itemData.IndexInContainer);
+                obj2.SetBlock(movingBlock.Offset, newValue);
+                return true;
+            }
+            return false;
 		}
 
 		public void Update(float dt)

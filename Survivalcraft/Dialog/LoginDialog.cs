@@ -61,9 +61,11 @@ namespace Game
         {
             if (btna.IsClicked)
             {
-                var par = new Dictionary<string, string>();
-                par.Add("user", txa.Text);
-                par.Add("pass", txb.Text);
+                var par = new Dictionary<string, string>
+                {
+                    { "user", txa.Text },
+                    { "pass", txb.Text }
+                };
                 WebManager.Post(SPMBoxExternalContentProvider.m_redirectUri + "/com/api/login", par, null, new MemoryStream(), new CancellableProgress(), succ, fail);
             }
             if (btnb.IsClicked)

@@ -680,9 +680,11 @@ namespace Game
 
 		public void ScanWireDomain(CellFace startCellFace, Dictionary<CellFace, bool> visited, Dictionary<CellFace, bool> result)
 		{
-			var dynamicArray = new DynamicArray<CellFace>();
-			dynamicArray.Add(startCellFace);
-			while (dynamicArray.Count > 0)
+            var dynamicArray = new DynamicArray<CellFace>
+            {
+                startCellFace
+            };
+            while (dynamicArray.Count > 0)
 			{
 				CellFace key = dynamicArray.Array[--dynamicArray.Count];
 				if (visited.ContainsKey(key))

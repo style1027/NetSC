@@ -162,12 +162,14 @@ public class ManageContentScreen : Screen
 		}
 		if (m_changeFilterButton.IsClicked)
 		{
-			var list = new List<ExternalContentType>();
-			list.Add(ExternalContentType.Unknown);
-			list.Add(ExternalContentType.BlocksTexture);
-			list.Add(ExternalContentType.CharacterSkin);
-			list.Add(ExternalContentType.FurniturePack);
-			DialogsManager.ShowDialog(null, new ListSelectionDialog(LanguageControl.Get(fName, 7), list, 60f, (object item) => GetFilterDisplayName((ExternalContentType)item), delegate (object item)
+            var list = new List<ExternalContentType>
+            {
+                ExternalContentType.Unknown,
+                ExternalContentType.BlocksTexture,
+                ExternalContentType.CharacterSkin,
+                ExternalContentType.FurniturePack
+            };
+            DialogsManager.ShowDialog(null, new ListSelectionDialog(LanguageControl.Get(fName, 7), list, 60f, (object item) => GetFilterDisplayName((ExternalContentType)item), delegate (object item)
 			{
 				if ((ExternalContentType)item != m_filter)
 				{

@@ -93,7 +93,7 @@ namespace Game
 			m_lastCoughTime = m_subsystemTime.GameTime;
 			m_coughDuration = 4f;
 			m_componentPlayer.ComponentCreatureSounds.PlayCoughSound();
-            Project.FindSubsystem<SubsystemNoise>(throwOnError: true).MakeNoise(m_componentPlayer.ComponentBody.Position, 0.25f, 10f);
+			Project.FindSubsystem<SubsystemNoise>(throwOnError: true).MakeNoise(m_componentPlayer.ComponentBody.Position, 0.25f, 10f);
 		}
 
 		public void Update(float dt)

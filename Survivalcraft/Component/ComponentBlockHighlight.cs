@@ -132,21 +132,18 @@ namespace Game
 
             float num;
             Ray3 ray;
-            if (m_highlightRaycastResult is TerrainRaycastResult)
+            if (m_highlightRaycastResult is TerrainRaycastResult obj)
             {
-                var obj = (TerrainRaycastResult)m_highlightRaycastResult;
                 ray = obj.Ray;
                 num = MathUtils.Min(obj.Distance, 2f);
             }
-            else if (m_highlightRaycastResult is BodyRaycastResult)
+            else if (m_highlightRaycastResult is BodyRaycastResult obj2)
             {
-                var obj2 = (BodyRaycastResult)m_highlightRaycastResult;
                 ray = obj2.Ray;
                 num = MathUtils.Min(obj2.Distance, 2f);
             }
-            else if (m_highlightRaycastResult is MovingBlocksRaycastResult)
+            else if (m_highlightRaycastResult is MovingBlocksRaycastResult obj3)
             {
-                var obj3 = (MovingBlocksRaycastResult)m_highlightRaycastResult;
                 ray = obj3.Ray;
                 num = MathUtils.Min(obj3.Distance, 2f);
             }

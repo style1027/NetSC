@@ -293,9 +293,11 @@ namespace Game
 		public void SwitchToNextState(int x, int y, int z, bool playSound)
 		{
 			var hashSet = new HashSet<Point3>();
-			var list = new List<Point3>();
-			list.Add(new Point3(x, y, z));
-			int num = 0;
+            var list = new List<Point3>
+            {
+                new Point3(x, y, z)
+            };
+            int num = 0;
 			while (num < list.Count && num < 4096)
 			{
 				Point3 item = list[num++];

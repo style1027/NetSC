@@ -121,16 +121,20 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				var dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.DropboxAccessToken);
-				dictionary.Add("Content-Type", "application/json");
-				var jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				jsonObject.Add("recursive", false);
-				jsonObject.Add("include_media_info", false);
-				jsonObject.Add("include_deleted", false);
-				jsonObject.Add("include_has_explicit_shared_members", false);
-				var data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
+                var dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.DropboxAccessToken },
+                    { "Content-Type", "application/json" }
+                };
+                var jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) },
+                    { "recursive", false },
+                    { "include_media_info", false },
+                    { "include_deleted", false },
+                    { "include_has_explicit_shared_members", false }
+                };
+                var data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
 				WebManager.Post("https://api.dropboxapi.com/2/files/list_folder", null, dictionary, data, progress, delegate(byte[] result)
 				{
 					try
@@ -158,12 +162,16 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				var jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				var dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.DropboxAccessToken);
-				dictionary.Add("Dropbox-API-Arg", jsonObject.ToString());
-				WebManager.Get("https://content.dropboxapi.com/2/files/download", null, dictionary, progress, delegate(byte[] result)
+                var jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) }
+                };
+                var dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.DropboxAccessToken },
+                    { "Dropbox-API-Arg", jsonObject.ToString() }
+                };
+                WebManager.Get("https://content.dropboxapi.com/2/files/download", null, dictionary, progress, delegate(byte[] result)
 				{
 					success(new MemoryStream(result));
 				}, delegate(Exception error)
@@ -182,16 +190,20 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				var jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				jsonObject.Add("mode", "add");
-				jsonObject.Add("autorename", true);
-				jsonObject.Add("mute", false);
-				var dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.DropboxAccessToken);
-				dictionary.Add("Content-Type", "application/octet-stream");
-				dictionary.Add("Dropbox-API-Arg", jsonObject.ToString());
-				WebManager.Post("https://content.dropboxapi.com/2/files/upload", null, dictionary, stream, progress, delegate
+                var jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) },
+                    { "mode", "add" },
+                    { "autorename", true },
+                    { "mute", false }
+                };
+                var dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.DropboxAccessToken },
+                    { "Content-Type", "application/octet-stream" },
+                    { "Dropbox-API-Arg", jsonObject.ToString() }
+                };
+                WebManager.Post("https://content.dropboxapi.com/2/files/upload", null, dictionary, stream, progress, delegate
 				{
 					success(null);
 				}, delegate(Exception error)
@@ -210,13 +222,17 @@ namespace Game
 			try
 			{
 				VerifyLoggedIn();
-				var dictionary = new Dictionary<string, string>();
-				dictionary.Add("Authorization", "Bearer " + SettingsManager.DropboxAccessToken);
-				dictionary.Add("Content-Type", "application/json");
-				var jsonObject = new JsonObject();
-				jsonObject.Add("path", NormalizePath(path));
-				jsonObject.Add("short_url", false);
-				var data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
+                var dictionary = new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer " + SettingsManager.DropboxAccessToken },
+                    { "Content-Type", "application/json" }
+                };
+                var jsonObject = new JsonObject
+                {
+                    { "path", NormalizePath(path) },
+                    { "short_url", false }
+                };
+                var data = new MemoryStream(Encoding.UTF8.GetBytes(jsonObject.ToString()));
 				WebManager.Post("https://api.dropboxapi.com/2/sharing/create_shared_link", null, dictionary, data, progress, delegate(byte[] result)
 				{
 					try
@@ -244,11 +260,13 @@ namespace Game
 			try
 			{
 				m_loginProcessData.IsTokenFlow = true;
-				var dictionary = new Dictionary<string, string>();
-				dictionary.Add("response_type", "token");
-				dictionary.Add("client_id", "1unnzwkb8igx70k");
-				dictionary.Add("redirect_uri", "com.candyrufusgames.survivalcraft2://redirect");
-				WebBrowserManager.LaunchBrowser("https://www.dropbox.com/oauth2/authorize?" + WebManager.UrlParametersToString(dictionary));
+                var dictionary = new Dictionary<string, string>
+                {
+                    { "response_type", "token" },
+                    { "client_id", "1unnzwkb8igx70k" },
+                    { "redirect_uri", "com.candyrufusgames.survivalcraft2://redirect" }
+                };
+                WebBrowserManager.LaunchBrowser("https://www.dropbox.com/oauth2/authorize?" + WebManager.UrlParametersToString(dictionary));
 			}
 			catch (Exception error)
 			{

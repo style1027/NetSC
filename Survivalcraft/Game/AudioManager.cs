@@ -18,7 +18,7 @@ namespace Game
 					{
 						new Sound(ContentManager.Get<SoundBuffer>(name), volume * SettingsManager.SoundsVolume, ToEnginePitch(pitch), pan, isLooped: false, disposeOnStop: true).Play();
 					}
-					catch (Exception)
+					catch
 					{
 					}
 				}

@@ -111,9 +111,11 @@ namespace Game
 			}
 			if (m_changeFilterButton.IsClicked)
 			{
-				var list = new List<object>();
-				list.Add(string.Empty);
-				foreach (ExternalContentType item in from ExternalContentType t in EnumUtils.GetEnumValues(typeof(ExternalContentType))
+                var list = new List<object>
+                {
+                    string.Empty
+                };
+                foreach (ExternalContentType item in from ExternalContentType t in EnumUtils.GetEnumValues(typeof(ExternalContentType))
 					where ExternalContentManager.IsEntryTypeDownloadSupported(t)
 					select t)
 				{

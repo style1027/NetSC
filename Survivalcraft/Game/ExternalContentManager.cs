@@ -27,12 +27,14 @@ namespace Game
 
 		public static void Initialize()
 		{
-			m_providers = new List<IExternalContentProvider>();
-			m_providers.Add(new SPMBoxExternalContentProvider());
-			m_providers.Add(new DiskExternalContentProvider());
-			m_providers.Add(new DropboxExternalContentProvider());
-			m_providers.Add(new TransferShExternalContentProvider());
-		}
+            m_providers = new List<IExternalContentProvider>
+            {
+                new SPMBoxExternalContentProvider(),
+                new DiskExternalContentProvider(),
+                new DropboxExternalContentProvider(),
+                new TransferShExternalContentProvider()
+            };
+        }
 
 		public static ExternalContentType ExtensionToType(string extension)
 		{

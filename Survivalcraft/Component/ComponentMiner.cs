@@ -532,20 +532,12 @@ namespace Game
 
 		public T? Raycast<T>(Ray3 ray, RaycastMode mode, bool raycastTerrain = true, bool raycastBodies = true, bool raycastMovingBlocks = true) where T : struct
 		{
-			object obj = Raycast(ray, mode, raycastTerrain, raycastBodies, raycastMovingBlocks);
-			if (!(obj is T))
-			{
-				return null;
-			}
-			return (T)obj;
-		}
+            return Raycast(ray, mode, raycastTerrain, raycastBodies, raycastMovingBlocks) is T t ? (T?)t : null;
+        }
 
-		public void RemoveActiveTool(int removeCount)
+        public void RemoveActiveTool(int removeCount)
 		{
-			if (Inventory != null)
-			{
-				Inventory.RemoveSlotItems(Inventory.ActiveSlotIndex, removeCount);
-			}
+			Inventory?.RemoveSlotItems(Inventory.ActiveSlotIndex, removeCount);
 		}
 
 		public void DamageActiveTool(int damageCount)
@@ -622,28 +614,8 @@ namespace Game
 						cause = string.Format(LanguageControl.Get(fName, 4), attackerName, LanguageControl.Get(fName, str));
 					}
 					else
-					{
-						switch (s_random.Int(0, 5))
-						{
-							case 0:
-								cause = LanguageControl.Get(fName, 5);
-								break;
-							case 1:
-								cause = LanguageControl.Get(fName, 6);
-								break;
-							case 2:
-								cause = LanguageControl.Get(fName, 7);
-								break;
-							case 3:
-								cause = LanguageControl.Get(fName, 8);
-								break;
-							case 4:
-								cause = LanguageControl.Get(fName, 9);
-								break;
-							default:
-								cause = LanguageControl.Get(fName, 10);
-								break;
-						}
+                    {
+                        cause = LanguageControl.Get(fName, 5 + s_random.Int(0, 5));
 					}
 					float health = componentHealth.Health;
 					componentHealth.Injure(num, attacker, true, cause);
@@ -755,27 +727,19 @@ namespace Game
 			}
 
             ComponentLocomotion componentLocomotion = componentBody.Entity.FindComponent<ComponentLocomotion>();
-			if (componentLocomotion != null && componentLocomotion.LadderValue.HasValue)
-			{
-				return true;
-			}
-			return false;
-		}
+            return componentLocomotion != null && componentLocomotion.LadderValue.HasValue;
+        }
 
-		public float CalculateDigTime(int digValue, int toolContents)
+        public float CalculateDigTime(int digValue, int toolContents)
 		{
 			Block block = BlocksManager.Blocks[toolContents];
 			Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(digValue)];
 			float digResilience = block2.DigResilience;
 			if (ComponentPlayer != null && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative)
 			{
-				if (digResilience < float.PositiveInfinity)
-				{
-					return 0f;
-				}
-				return float.PositiveInfinity;
-			}
-			if (ComponentPlayer != null && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
+                return digResilience < float.PositiveInfinity ? 0f : float.PositiveInfinity;
+            }
+            if (ComponentPlayer != null && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
 			{
 				float num = 0f;
 				if (block2.DigMethod == BlockDigMethod.Shovel && block.ShovelPower >= 2f)
@@ -817,8 +781,7 @@ namespace Game
 		{
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
-				Block block = BlocksManager.Blocks[Terrain.ExtractContents(toolValue)];
-				if (ComponentPlayer != null && ComponentPlayer.PlayerData.Level < block.PlayerLevelRequired)
+                if (ComponentPlayer != null && ComponentPlayer.PlayerData.Level < BlocksManager.Blocks[Terrain.ExtractContents(toolValue)].PlayerLevelRequired)
 				{
 					return false;
 				}

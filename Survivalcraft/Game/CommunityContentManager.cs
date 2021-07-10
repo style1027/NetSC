@@ -66,16 +66,18 @@ namespace Game
 				failure(new InvalidOperationException("Internet connection is unavailable."));
 				return;
 			}
-			var dictionary = new Dictionary<string, string>();
-			dictionary.Add("Action", "list");
-			dictionary.Add("Cursor", cursor ?? string.Empty);
-			dictionary.Add("UserId", userFilter ?? string.Empty);
-			dictionary.Add("Type", typeFilter ?? string.Empty);
-			dictionary.Add("Moderation", moderationFilter ?? string.Empty);
-			dictionary.Add("SortOrder", sortOrder ?? string.Empty);
-			dictionary.Add("Platform", VersionsManager.Platform.ToString());
-			dictionary.Add("Version", VersionsManager.Version);
-			WebManager.Post(m_scResDirAddress, null, null, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] result)
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Action", "list" },
+                { "Cursor", cursor ?? string.Empty },
+                { "UserId", userFilter ?? string.Empty },
+                { "Type", typeFilter ?? string.Empty },
+                { "Moderation", moderationFilter ?? string.Empty },
+                { "SortOrder", sortOrder ?? string.Empty },
+                { "Platform", VersionsManager.Platform.ToString() },
+                { "Version", VersionsManager.Version }
+            };
+            WebManager.Post(m_scResDirAddress, null, null, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] result)
 			{
 				try
 				{
@@ -233,13 +235,15 @@ namespace Game
 				failure(new InvalidOperationException("Internet connection is unavailable."));
 				return;
 			}
-			var dictionary = new Dictionary<string, string>();
-			dictionary.Add("Action", "delete");
-			dictionary.Add("UserId", userId);
-			dictionary.Add("Url", address);
-			dictionary.Add("Platform", VersionsManager.Platform.ToString());
-			dictionary.Add("Version", VersionsManager.Version);
-			WebManager.Post(m_scResDirAddress, null, null, WebManager.UrlParametersToStream(dictionary), progress, delegate
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Action", "delete" },
+                { "UserId", userId },
+                { "Url", address },
+                { "Platform", VersionsManager.Platform.ToString() },
+                { "Version", VersionsManager.Version }
+            };
+            WebManager.Post(m_scResDirAddress, null, null, WebManager.UrlParametersToStream(dictionary), progress, delegate
 			{
 				success();
 				AnalyticsManager.LogEvent("[CommunityContentManager] Delete Success", new AnalyticsParameter("Name", address), new AnalyticsParameter("User", userId));
@@ -288,10 +292,12 @@ namespace Game
 				return;
 			}
 
-			var dictionary = new Dictionary<string, string>();
-			dictionary.Add("Action", "feedback");
-			dictionary.Add("Feedback", feedback);
-			if (feedbackParameter != null)
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Action", "feedback" },
+                { "Feedback", feedback }
+            };
+            if (feedbackParameter != null)
 			{
 				dictionary.Add("FeedbackParameter", feedbackParameter);
 			}
