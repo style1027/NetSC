@@ -387,7 +387,7 @@
     <Compile Include="Block\XorGateBlock.cs" />
     <Compile Include="Dialog\AlertDialog.cs" />
     <Compile Include="Widget\AutoCanvasWidget.cs" />
-    <Compile Include="NetWork\ColorTextParse.cs" />
+    <Compile Include="NetWork\SimpleTextParse.cs" />
     <Compile Include="NetWork\NetInventory.cs" />
     <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
