@@ -509,7 +509,6 @@ namespace Game.NetWork
 			{
 				w.PutPoint2(pos);
 				if (chunk != null) w.PutTerrainChunk(chunk);
-				else throw new Exception("null");
 			}, client);
 		}
 
@@ -562,7 +561,11 @@ namespace Game.NetWork
 						//else
       //                  {
 						//}
-						if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
+						if (chunk == null && !flag)
+                        {
+							SendChunk(pos, null, p.FromClient);
+                        }
+						else if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
 						{
 							SendChunk(pos, chunk, p.FromClient);
 						}
@@ -870,7 +873,7 @@ namespace Game.NetWork
 						subsystemTerrain.TerrainUpdater.m_recievedChunks.Add(pos);
 						if (chunk != null)
 						{
-							if (p.Reader.EndOfData) throw new Exception("end of data");
+							//if (p.Reader.EndOfData) throw new Exception("end of data");
 							if (!p.Reader.EndOfData && !chunk.IsLoaded)
 							{
 								p.Reader.GetTerrainChunk(chunk);
