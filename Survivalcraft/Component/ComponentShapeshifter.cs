@@ -114,7 +114,7 @@ namespace Game
 
 		public void ComponentSpawn_Despawned(ComponentSpawn componentSpawn)
 		{
-			if (m_componentHealth.Health > 0f && !string.IsNullOrEmpty(m_spawnEntityTemplateName))
+			if (m_componentHealth.Health > 0f && !string.IsNullOrEmpty(m_spawnEntityTemplateName) && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
 				Entity entity = DatabaseManager.CreateEntity(Project, m_spawnEntityTemplateName, throwIfNotFound: true);
 				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);

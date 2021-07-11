@@ -120,7 +120,7 @@ namespace Game
 					}
 					else if (block.FuelHeatLevel > 0f)
 					{
-						if (CommonLib.WorkType != WorkType.Client) RemoveSlotItems(FuelSlotIndex, 1);
+						RemoveSlotItems(FuelSlotIndex, 1);
 						m_fireTimeRemaining = block.FuelFireDuration;
 						m_heatLevel = block.FuelHeatLevel;
 					}
@@ -138,13 +138,13 @@ namespace Game
 				{
 					for (int i = 0; i < m_furnaceSize; i++)
 					{
-						if (CommonLib.WorkType != WorkType.Client) RemoveSlotItems(i,1);
+						RemoveSlotItems(i,1);
 					}
-					if (CommonLib.WorkType != WorkType.Client) AddSlotItems(ResultSlotIndex, m_smeltingRecipe.ResultValue, m_smeltingRecipe.ResultCount);
+					AddSlotItems(ResultSlotIndex, m_smeltingRecipe.ResultValue, m_smeltingRecipe.ResultCount);
 
 					if (m_smeltingRecipe.RemainsValue != 0 && m_smeltingRecipe.RemainsCount > 0)
 					{
-						if (CommonLib.WorkType != WorkType.Client) AddSlotItems(RemainsSlotIndex, m_smeltingRecipe.RemainsValue, m_smeltingRecipe.RemainsCount);
+						AddSlotItems(RemainsSlotIndex, m_smeltingRecipe.RemainsValue, m_smeltingRecipe.RemainsCount);
 					}
 
 					m_smeltingRecipe = null;
@@ -153,7 +153,7 @@ namespace Game
 				}
 			}
 			TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(coordinates.X, coordinates.Z);
-			if (chunkAtCell != null && chunkAtCell.State == TerrainChunkState.Valid)
+			if (chunkAtCell != null && chunkAtCell.State >= TerrainChunkState.InvalidLight)
 			{
 				int cellValue = m_subsystemTerrain.Terrain.GetCellValue(coordinates.X, coordinates.Y, coordinates.Z);
 				m_subsystemTerrain.ChangeCell(coordinates.X, coordinates.Y, coordinates.Z, Terrain.ReplaceContents(cellValue, (m_heatLevel > 0f) ? 65 : 64));
