@@ -455,7 +455,7 @@ namespace Game
 						{
 							m_allowPistonHeadRemove = false;
 						}
-						data = PistonBlock.SetWaitingForTerrain(data, true);
+						if (CommonLib.WorkType == WorkType.Client) data = PistonBlock.SetWaitingForTerrain(data, true);
 						m_subsystemTerrain.ChangeCellNoSend(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, PistonBlock.SetIsExtended(data, isExtended: true)));
 						m_subsystemAudio.PlaySound("Audio/Piston", 1f, 0f, new Vector3(position), 2f, autoDelay: true);
 						//if (CommonLib.WorkType == WorkType.Server) SendMovePiston(position, length - num, m_movingBlocks, 0);
@@ -512,7 +512,8 @@ namespace Game
 						m_allowPistonHeadRemove = false;
 					}
 					m_subsystemAudio.PlaySound("Audio/Piston", 1f, 0f, new Vector3(position), 2f, autoDelay: true);
-					//if (CommonLib.WorkType == WorkType.Server) SendMovePiston(position, length - num, m_movingBlocks, length == 0 ? 1 : 2);
+					if (CommonLib.WorkType == WorkType.Client) data = PistonBlock.SetWaitingForTerrain(data, true);
+					m_subsystemTerrain.Terrain.SetCellValueFast(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, data));
 				}
 				return false;
 			}
@@ -551,13 +552,12 @@ namespace Game
 						}
 					}
 				}
+				data = PistonBlock.SetWaitingForTerrain(data, false);
 				if (flag)
 				{
 					data = PistonBlock.SetIsExtended(data, isExtended);
 					m_subsystemTerrain.ChangeCell(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, data));
 				}
-				Log.Information("update piston");
-				data = PistonBlock.SetWaitingForTerrain(data, false);
 				m_subsystemTerrain.SendCell(position, Terrain.MakeBlockValue(237, 0, data));
 			}
 		}

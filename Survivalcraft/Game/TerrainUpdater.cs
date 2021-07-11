@@ -605,6 +605,11 @@ namespace Game
 					result = true;
 				}
 			}
+			foreach (var pos in m_recievedChunks)
+            {
+				m_requestedChunks.Remove(pos);
+            }
+			m_recievedChunks.Clear();
 			return result;
 		}
 
