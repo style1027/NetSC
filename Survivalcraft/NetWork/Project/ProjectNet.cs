@@ -558,9 +558,19 @@ namespace Game.NetWork
 								SendChunk(pos, null, p.FromClient);
 							}
 						}
-						else if (chunk.State >= TerrainChunkState.InvalidLight && (flag || chunk.ModificationCounter > 0))
+						else if (flag || chunk.ModificationCounter > 0)
                         {
-							SendChunk(pos, chunk, p.FromClient);
+							if (chunk.State >= TerrainChunkState.InvalidLight)
+                            {
+								SendChunk(pos, chunk, p.FromClient);
+							}
+							else
+                            {
+								subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, (c) =>
+								{
+									SendChunk(pos, c, p.FromClient);
+								});
+							}
 						}
 						else
 						{

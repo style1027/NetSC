@@ -297,11 +297,11 @@ namespace Game
 					FluidBlock fluidBlock = BlocksManager.FluidBlocks[cellContents];
 					if (fluidBlock != null && !fluidBlock.IsTheSameFluid(contents5))
 					{
-                        SubsystemTerrain.DestroyCellNoSend(0, x2, y2, z2, value, noDrop: false, noParticleSystem: false);
+                        SubsystemTerrain.DestroyCell(0, x2, y2, z2, value, noDrop: false, noParticleSystem: false);
 					}
 					else
 					{
-                        SubsystemTerrain.ChangeCellNoSend(x2, y2, z2, value);
+                        SubsystemTerrain.ChangeCell(x2, y2, z2, value);
 					}
 				}
 				m_toSet.Clear();
