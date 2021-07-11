@@ -360,6 +360,24 @@ namespace Game
   //          m_subsystemMovingBlocks.AddMovingBlockSet(origin, dest, speed2, 0f, 0f, smoothness2, m_movingBlocks, "Piston", position, true);
   //      }
 
+		public void SendResetPiston(Point3 pos, int data)
+        {
+			CommonLib.Net.SendPackage(PackageFlag.ResetPiston, w =>
+			{
+				w.PutTerrainPoint3(pos);
+				w.Put(data);
+			});
+        }
+
+		public void RecieveResetPiston(Package p)
+        {
+			var pos = p.Reader.GetTerrainPoint3();
+			var data = p.Reader.GetInt();
+
+			StopPiston(pos);
+			m_subsystemTerrain.ChangeCellNet(pos.X, pos.Y, pos.Z, Terrain.MakeBlockValue(237, 0, data));
+		}
+
 		public bool MovePiston(Point3 position, int length)
 		{
 			Terrain terrain = m_subsystemTerrain.Terrain;
@@ -553,12 +571,9 @@ namespace Game
 				if (flag)
 				{
 					data = PistonBlock.SetIsExtended(data, isExtended);
-					m_subsystemTerrain.ChangeCell(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, data));
+					m_subsystemTerrain.ChangeCellNoSend(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, data));
 				}
-				Time.QueueFrameCountDelayedExecution(2, delegate
-				{
-					m_subsystemTerrain.SendCell(position, Terrain.MakeBlockValue(237, 0, data));
-				});
+				SendResetPiston(position, data);
 			}
 		}
 

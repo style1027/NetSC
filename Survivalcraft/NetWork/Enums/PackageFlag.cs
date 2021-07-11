@@ -106,5 +106,6 @@ namespace Game.NetWork
         RenameFurnitureSet,
         MoveFurnitureSet,
         AddToFurnitureSet,
+        ResetPiston,
     }
 }

@@ -544,35 +544,21 @@ namespace Game.NetWork
 
 						var flag = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						//if (chunk == null)
-      //                  {
-						//	if (flag)
-      //                      {
-						//		subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, (c) =>
-						//		{
-						//			SendChunk(pos, c, p.FromClient);
-						//		});
-						//	}
-						//	else
-      //                      {
-						//		SendChunk(pos, null, p.FromClient);
-						//	}
-						//}
-						//else
-      //                  {
-						//}
 						if (chunk == null && !flag)
                         {
+							Log.Information("sending nothing chunk for " + pos);
 							SendChunk(pos, null, p.FromClient);
                         }
 						else if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
 						{
+							Log.Information("sending loaded chunk for " + pos);
 							SendChunk(pos, chunk, p.FromClient);
 						}
 						else
 						{
 							subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, (c) =>
 							{
+								Log.Information("sending generated chunk for " + pos);
 								SendChunk(pos, c, p.FromClient);
 							});
 						}
@@ -1160,6 +1146,11 @@ namespace Game.NetWork
 						FurnitureInventoryPanel.RecieveFurniturePacket(p, FindSubsystem<SubsystemFurnitureBlockBehavior>(), FindPlayerPanel<FurnitureInventoryPanel>());
 						break;
 					}
+				case PackageFlag.ResetPiston:
+                    {
+						FindSubsystem<SubsystemPistonBlockBehavior>().RecieveResetPiston(p);
+						break;
+                    }
 			}
         }
 
