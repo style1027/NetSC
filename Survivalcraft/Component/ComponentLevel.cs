@@ -440,7 +440,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (m_subsystemTime.PeriodicGameTimeEvent(180.0, 179.0))
+			if (m_subsystemTime.PeriodicGameTimeEvent(180.0, 179.0) && NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
 			{
 				AddExperience(1, playSound: false);
 			}
