@@ -632,10 +632,10 @@ namespace Game.NetWork
                 netManager.PollEvents();
                 if (broadcastNetManager.IsRunning)
                     broadcastNetManager.PollEvents();
+#if NET_STAT
 #if DESKTOP
                 netStatCycles = 1;
 #endif
-#if NET_STAT
                 if (Time.PeriodicEvent(showNetStatPeriod, 0) && netStatCycles > 0)
                 {
                     //Log.Information($"[Net Status] Upload: {(netManager.Statistics.BytesSent - lastBytesSent) / showNetStatPeriod}\t" +

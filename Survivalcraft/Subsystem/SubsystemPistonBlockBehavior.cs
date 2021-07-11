@@ -364,16 +364,13 @@ namespace Game
 		{
 			Terrain terrain = m_subsystemTerrain.Terrain;
 			int data = Terrain.ExtractData(terrain.GetCellValue(position.X, position.Y, position.Z));
-
-            if (CommonLib.WorkType == WorkType.Client)
+			
+			if (CommonLib.WorkType == WorkType.Client && PistonBlock.GetWaitingForTerrain(data))
             {
-                if (PistonBlock.GetWaitingForTerrain(data))
-                {
-                    return true;
-                }
-            }
+                return true;
+			}
 
-            int face = PistonBlock.GetFace(data);
+			int face = PistonBlock.GetFace(data);
 			PistonMode mode = PistonBlock.GetMode(data);
 			int maxExtension = PistonBlock.GetMaxExtension(data);
 			int pullCount = PistonBlock.GetPullCount(data);
@@ -558,7 +555,10 @@ namespace Game
 					data = PistonBlock.SetIsExtended(data, isExtended);
 					m_subsystemTerrain.ChangeCell(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, data));
 				}
-				m_subsystemTerrain.SendCell(position, Terrain.MakeBlockValue(237, 0, data));
+				Time.QueueFrameCountDelayedExecution(2, delegate
+				{
+					m_subsystemTerrain.SendCell(position, Terrain.MakeBlockValue(237, 0, data));
+				});
 			}
 		}
 
