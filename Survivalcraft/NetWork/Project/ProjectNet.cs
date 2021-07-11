@@ -864,7 +864,7 @@ namespace Game.NetWork
 							{
 								p.Reader.GetTerrainChunk(chunk);
 								chunk.IsLoaded = true;
-								chunk.AreBehaviorsNotified = false;
+								//chunk.AreBehaviorsNotified = false;
 								chunk.ModificationCounter = 1;
 
 								subsystemTerrain.TerrainUpdater.DowngradeChunkNeighborhoodState(pos, 1, TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);

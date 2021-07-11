@@ -809,6 +809,7 @@ namespace Game
 						break;
 					}
 				case TerrainChunkState.InvalidContents1:
+					if (m_requestedChunks.Contains(chunk.Coords)) break;
 					if (chunk.IsLoaded)
 					{
 #if CHUNK_TIMER
