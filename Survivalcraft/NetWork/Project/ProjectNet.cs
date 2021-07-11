@@ -546,19 +546,19 @@ namespace Game.NetWork
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
 						if (chunk == null && !flag)
                         {
-							Log.Information("sending nothing chunk for " + pos);
+							// Log.Information("sending nothing chunk for " + pos);
 							SendChunk(pos, null, p.FromClient);
                         }
 						else if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
 						{
-							Log.Information("sending loaded chunk for " + pos);
+							// Log.Information("sending loaded chunk for " + pos);
 							SendChunk(pos, chunk, p.FromClient);
 						}
 						else
 						{
 							subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, (c) =>
 							{
-								Log.Information("sending generated chunk for " + pos);
+								// Log.Information("sending generated chunk for " + pos);
 								SendChunk(pos, c, p.FromClient);
 							});
 						}
