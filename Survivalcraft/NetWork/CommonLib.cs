@@ -153,7 +153,7 @@ namespace Game.NetWork
             if (Uri.TryCreate("http://" + ip, UriKind.Absolute, out Uri uri))
             {
                 int port = uri.IsDefaultPort ? SettingsManager.DefaultServerPort : uri.Port;
-                if (IPAddress.TryParse(ip, out IPAddress addr))
+                if (IPAddress.TryParse(uri.Host, out IPAddress addr))
                 {
                     ep = new IPEndPoint(addr, port);
                     return true;

@@ -173,7 +173,7 @@ namespace Game
 
 		public void AddGameWidgetForPlayer(PlayerData playerData)
 		{
-			var gameWidget = new GameWidget(playerData, playerData.PlayerIndex);
+			var gameWidget = CommonLib.WorkType == WorkType.Client ? new GameWidget(playerData, 0) : new GameWidget(playerData, playerData.PlayerIndex);
 			m_gameWidgets.Add(gameWidget);
 			GamesWidget.Children.Add(gameWidget);
 			if (playerData.IsMainPlayer)
