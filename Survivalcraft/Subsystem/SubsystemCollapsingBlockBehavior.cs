@@ -110,8 +110,7 @@ namespace Game
 				foreach (MovingBlock item in list)
 				{
 					Point3 point = p + item.Offset;
-					SubsystemTerrain.ChangeCellNet(point.X, point.Y, point.Z, 0);
-					SubsystemTerrain.NotSendCell(point.X, point.Y, point.Z);
+					SubsystemTerrain.ChangeCellNoSend(point.X, point.Y, point.Z, 0);
 				}
 			}
 		}
