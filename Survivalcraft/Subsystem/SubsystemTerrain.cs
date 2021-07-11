@@ -231,7 +231,8 @@ namespace Game
 					for (int k = 0; k < blockBehaviors.Length; k++)
 					{
 						if (CommonLib.WorkType != WorkType.Client ||
-							blockBehaviors[k] is SubsystemCollapsingBlockBehavior)
+							blockBehaviors[k] is SubsystemCollapsingBlockBehavior ||
+							blockBehaviors[k] is SubsystemFurnaceBlockBehavior)
 						{
 							blockBehaviors[k].OnNeighborBlockChanged(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z, point.X, point.Y, point.Z);
 						}
