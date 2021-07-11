@@ -139,9 +139,14 @@ namespace Game
         }
 
 		// 数据包大小：13 * 方块数量 （bytes）
-		private void SendCell(Point3 b)
+		public void SendCell(Point3 b)
         {
 			int value = Terrain.GetCellValueFast(b.X, b.Y, b.Z);
+			SendCell(b, value);
+        }
+
+		public void SendCell(Point3 b, int value)
+        {
 			CommonLib.Net.SendPackage(PackageFlag.ChangeCell, w =>
 			{
 				w.Put(b.X);
@@ -149,7 +154,7 @@ namespace Game
 				w.Put(b.Z);
 				w.Put(value);
 			});
-        }
+		}
 
 		public void RecieveCell(Package p)
         {

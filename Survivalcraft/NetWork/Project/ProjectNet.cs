@@ -558,7 +558,7 @@ namespace Game.NetWork
 								SendChunk(pos, null, p.FromClient);
 							}
 						}
-						else if (flag || chunk.ModificationCounter > 0)
+						else
                         {
 							if (chunk.State >= TerrainChunkState.InvalidLight)
                             {
@@ -571,10 +571,6 @@ namespace Game.NetWork
 									SendChunk(pos, c, p.FromClient);
 								});
 							}
-						}
-						else
-						{
-							SendChunk(pos, null, p.FromClient);
 						}
 						break;
                     }

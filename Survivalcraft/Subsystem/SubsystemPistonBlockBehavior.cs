@@ -364,7 +364,16 @@ namespace Game
 		{
 			Terrain terrain = m_subsystemTerrain.Terrain;
 			int data = Terrain.ExtractData(terrain.GetCellValue(position.X, position.Y, position.Z));
-			int face = PistonBlock.GetFace(data);
+
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                if (PistonBlock.GetWaitingForTerrain(data))
+                {
+                    return true;
+                }
+            }
+
+            int face = PistonBlock.GetFace(data);
 			PistonMode mode = PistonBlock.GetMode(data);
 			int maxExtension = PistonBlock.GetMaxExtension(data);
 			int pullCount = PistonBlock.GetPullCount(data);
@@ -446,6 +455,7 @@ namespace Game
 						{
 							m_allowPistonHeadRemove = false;
 						}
+						data = PistonBlock.SetWaitingForTerrain(data, true);
 						m_subsystemTerrain.ChangeCellNoSend(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, PistonBlock.SetIsExtended(data, isExtended: true)));
 						m_subsystemAudio.PlaySound("Audio/Piston", 1f, 0f, new Vector3(position), 2f, autoDelay: true);
 						//if (CommonLib.WorkType == WorkType.Server) SendMovePiston(position, length - num, m_movingBlocks, 0);
@@ -515,13 +525,14 @@ namespace Game
 			if (movingBlockSet != null)
 			{
 				m_subsystemMovingBlocks.RemoveMovingBlockSet(movingBlockSet);
-                //if (CommonLib.WorkType == WorkType.Client) return;
+                if (CommonLib.WorkType == WorkType.Client) return;
 
-				int cellValue = m_subsystemTerrain.Terrain.GetCellValue(position.X, position.Y, position.Z);
+                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(position.X, position.Y, position.Z);
 				int num = Terrain.ExtractContents(cellValue);
 				int data = Terrain.ExtractData(cellValue);
 				bool flag = num == 237;
 				bool isExtended = false;
+
 				foreach (MovingBlock block in movingBlockSet.Blocks)
 				{
 					int x = Terrain.ToCell(MathUtils.Round(movingBlockSet.Position.X)) + block.Offset.X;
@@ -532,7 +543,7 @@ namespace Game
 						int num2 = Terrain.ExtractContents(block.Value);
 						if (flag || num2 != 238)
 						{
-							m_subsystemTerrain.DestroyCellNoSend(0, x, y, z, block.Value, noDrop: false, noParticleSystem: false);
+							m_subsystemTerrain.DestroyCell(0, x, y, z, block.Value, noDrop: false, noParticleSystem: false);
 							if (num2 == 238)
 							{
 								isExtended = true;
@@ -542,8 +553,12 @@ namespace Game
 				}
 				if (flag)
 				{
-					m_subsystemTerrain.ChangeCellNoSend(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, PistonBlock.SetIsExtended(data, isExtended)));
+					data = PistonBlock.SetIsExtended(data, isExtended);
+					m_subsystemTerrain.ChangeCell(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, data));
 				}
+				Log.Information("update piston");
+				data = PistonBlock.SetWaitingForTerrain(data, false);
+				m_subsystemTerrain.SendCell(position, Terrain.MakeBlockValue(237, 0, data));
 			}
 		}
 
@@ -570,7 +585,7 @@ namespace Game
 				}
 				else
 				{
-					SubsystemTerrain.DestroyCellNoSend(0, p.X, p.Y, p.Z, 0, noDrop: false, noParticleSystem: false);
+					SubsystemTerrain.DestroyCell(0, p.X, p.Y, p.Z, 0, noDrop: false, noParticleSystem: false);
 				}
 			}
 		}
