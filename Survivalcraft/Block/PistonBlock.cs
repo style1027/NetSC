@@ -216,5 +216,15 @@ namespace Game
 		{
 			return (data & -12289) | ((speed & 3) << 12);
 		}
+
+		public static bool GetWaitingForTerrain(int data)
+        {
+			return (data >> 14) != 0;
+        }
+
+		public static int SetWaitingForTerrain(int data, bool value)
+        {
+			return (data & ~(1 << 14)) | ((value ? 1 : 0) << 14);
+		}
 	}
 }

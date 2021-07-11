@@ -57,7 +57,7 @@ namespace Game
 					//CommonLib.NetWorkClient.CheckConnection();
 					if (!CommonLib.Net.IsConnected)
                     {
-						throw new Exception("与服务器连接断开");
+						throw new Exception(CommonLib.Net.Error ?? "与服务器连接断开");
 					}
 					if (m_recievedTexture && m_projectXmlData != null)
                     {

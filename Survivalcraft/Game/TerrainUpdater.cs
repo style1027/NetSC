@@ -205,7 +205,9 @@ namespace Game
 
 		public AutoResetEvent UpdateEvent => m_updateEvent;
 
-		public HashSet<Point2> m_requestedChunks = new HashSet<Point2>();
+		public readonly HashSet<Point2> m_requestedChunks = new HashSet<Point2>();
+
+		public readonly HashSet<Point2> m_recievedChunks = new HashSet<Point2>();
 
 		private LinkedList<ChunkToLoad> m_chunksToLoad = new LinkedList<ChunkToLoad>();
 
@@ -255,7 +257,7 @@ namespace Game
 			m_synchronousUpdateFrame = Time.FrameIndex;
 		}
 
-		public void QueueChunkToLoad(Point2 point, TerrainChunkState desireState, Action<TerrainChunk> callback)
+		public void QueueChunkToLoad(Point2 point, Action<TerrainChunk> callback)
         {
 			m_chunksToLoad.AddLast(new ChunkToLoad(point, callback));
         }
@@ -596,12 +598,18 @@ namespace Game
 					terrainChunk.State = terrainChunk.UpgradedState.Value;
 				}
 				terrainChunk.UpgradedState = null;
-				if (terrainChunk.IsLoaded && m_requestedChunks.Contains(terrainChunk.Coords))
+				if (m_recievedChunks.Contains(terrainChunk.Coords) && m_requestedChunks.Contains(terrainChunk.Coords))
 				{
 					m_requestedChunks.Remove(terrainChunk.Coords);
+					m_recievedChunks.Remove(terrainChunk.Coords);
 					result = true;
 				}
 			}
+			foreach (var pos in m_recievedChunks)
+            {
+				m_requestedChunks.Remove(pos);
+            }
+			m_recievedChunks.Clear();
 			return result;
 		}
 
@@ -804,7 +812,7 @@ namespace Game
 					if (chunk.IsLoaded)
 					{
 #if CHUNK_TIMER
-							Log.Information($"Serialize chunk time: {CommonLib.GetMicroSeconds() - chunk.StartTime} ms");
+						Log.Information($"Serialize chunk time: {CommonLib.GetMicroSeconds() - chunk.StartTime} ms");
 #endif
 						for (int i = 0; i < 16; i++)
 						{
@@ -819,7 +827,50 @@ namespace Game
 						chunk.ThreadState = TerrainChunkState.InvalidLight;
 						chunk.WasUpgraded = true;
 					}
+					else
+                    {
+						double realTime17 = Time.RealTime;
+						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass1(chunk);
+						chunk.ThreadState = TerrainChunkState.InvalidContents2;
+						chunk.WasUpgraded = true;
+						double realTime18 = Time.RealTime;
+						m_statistics.ContentsCount1++;
+						m_statistics.ContentsTime1 += realTime18 - realTime17;
+					}
 					break;
+				case TerrainChunkState.InvalidContents2:
+					{
+						double realTime15 = Time.RealTime;
+						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass2(chunk);
+						chunk.ThreadState = TerrainChunkState.InvalidContents3;
+						chunk.WasUpgraded = true;
+						double realTime16 = Time.RealTime;
+						m_statistics.ContentsCount2++;
+						m_statistics.ContentsTime2 += realTime16 - realTime15;
+						break;
+					}
+				case TerrainChunkState.InvalidContents3:
+					{
+						double realTime13 = Time.RealTime;
+						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass3(chunk);
+						chunk.ThreadState = TerrainChunkState.InvalidContents4;
+						chunk.WasUpgraded = true;
+						double realTime14 = Time.RealTime;
+						m_statistics.ContentsCount3++;
+						m_statistics.ContentsTime3 += realTime14 - realTime13;
+						break;
+					}
+				case TerrainChunkState.InvalidContents4:
+					{
+						double realTime7 = Time.RealTime;
+						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass4(chunk);
+						chunk.ThreadState = TerrainChunkState.InvalidLight;
+						chunk.WasUpgraded = true;
+						double realTime8 = Time.RealTime;
+						m_statistics.ContentsCount4++;
+						m_statistics.ContentsTime4 += realTime8 - realTime7;
+						break;
+					}
 				case TerrainChunkState.InvalidLight:
 					{
 						double realTime3 = Time.RealTime;

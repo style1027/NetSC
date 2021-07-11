@@ -54,7 +54,7 @@ namespace Game
 				}
 				else if (IsCollapseDestructibleBlock(cellValue))
 				{
-                    SubsystemTerrain.DestroyCell(0, p.X, p.Y, p.Z, 0, noDrop: false, noParticleSystem: false);
+					SubsystemTerrain.DestroyCell(0, p.X, p.Y, p.Z, 0, noDrop: false, noParticleSystem: false);
 				}
 			}
 		}
@@ -63,11 +63,14 @@ namespace Game
 		{
 			if (movingBlockSet.Id == "CollapsingBlock")
 			{
-				Point3 p = Terrain.ToCell(MathUtils.Round(movingBlockSet.Position.X), MathUtils.Round(movingBlockSet.Position.Y), MathUtils.Round(movingBlockSet.Position.Z));
-				foreach (MovingBlock block in movingBlockSet.Blocks)
-				{
-					Point3 point = p + block.Offset;
-                    SubsystemTerrain.DestroyCell(0, point.X, point.Y, point.Z, block.Value, noDrop: false, noParticleSystem: false);
+				if (CommonLib.WorkType != WorkType.Client)
+                {
+					Point3 p = Terrain.ToCell(MathUtils.Round(movingBlockSet.Position.X), MathUtils.Round(movingBlockSet.Position.Y), MathUtils.Round(movingBlockSet.Position.Z));
+					foreach (MovingBlock block in movingBlockSet.Blocks)
+					{
+						Point3 point = p + block.Offset;
+						SubsystemTerrain.DestroyCell(0, point.X, point.Y, point.Z, block.Value, noDrop: false, noParticleSystem: false);
+					}
 				}
 				m_subsystemMovingBlocks.RemoveMovingBlockSet(movingBlockSet);
 				if (movingBlockSet.Blocks.Count > 0)
@@ -75,42 +78,6 @@ namespace Game
 					m_subsystemSoundMaterials.PlayImpactSound(movingBlockSet.Blocks[0].Value, movingBlockSet.Position, 1f);
 				}
 			}
-		}
-
-		public static void SendSandFall(Point3 position, List<MovingBlock> movingBlocks)
-		{
-			if (movingBlocks.Count > 0)
-			{
-				CommonLib.Net.SendPackage(PackageFlag.AddSandMovingBlocks, w =>
-				{
-					w.PutTerrainPoint3(position);
-					w.Put((byte)movingBlocks.Count);
-					foreach (var mb in movingBlocks)
-					{
-						w.Put(mb.Value);
-					}
-				});
-			}
-		}
-
-		public void RecieveSandFall(Package p)
-		{
-			var r = p.Reader;
-			var pos = r.GetTerrainPoint3();
-			var count = r.GetByte();
-			var list = new List<MovingBlock>();
-			for (int i = 0; i < count; i++)
-            {
-				var mb = new MovingBlock
-				{
-					Offset = new Point3(0, i, 0),
-					Value = r.GetInt()
-				};
-				list.Add(mb);
-				var pos2 = mb.Offset + pos;
-				SubsystemTerrain.ChangeCellNet(pos2.X, pos2.Y, pos2.Z, 0, false);
-			}
-			m_subsystemMovingBlocks.AddMovingBlockSet(new Vector3(pos), new Vector3(pos.X, -list.Count - 1, pos.Z), 0f, 10f, 0.7f, new Vector2(0f), list, "CollapsingBlock", null, testCollision: true);
 		}
 
 		public void TryCollapseColumn(Point3 p)
@@ -143,9 +110,9 @@ namespace Game
 				foreach (MovingBlock item in list)
 				{
 					Point3 point = p + item.Offset;
-                    SubsystemTerrain.ChangeCell(point.X, point.Y, point.Z, 0);
+					SubsystemTerrain.ChangeCellNet(point.X, point.Y, point.Z, 0);
+					SubsystemTerrain.NotSendCell(point.X, point.Y, point.Z);
 				}
-				if (CommonLib.WorkType == WorkType.Server) SendSandFall(p, list);
 			}
 		}
 

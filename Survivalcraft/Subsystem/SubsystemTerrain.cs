@@ -20,6 +20,8 @@ namespace Game
 
 		public DynamicArray<Point3> m_modifiedList = new DynamicArray<Point3>();
 
+		public DynamicArray<Point3> m_cellsToSend = new DynamicArray<Point3>();
+
 		public static Point3[] m_neighborOffsets = new Point3[7]
 		{
 			new Point3(0, 0, 0),
@@ -137,9 +139,14 @@ namespace Game
         }
 
 		// 数据包大小：13 * 方块数量 （bytes）
-		private void SendCell(Point3 b)
+		public void SendCell(Point3 b)
         {
 			int value = Terrain.GetCellValueFast(b.X, b.Y, b.Z);
+			SendCell(b, value);
+        }
+
+		public void SendCell(Point3 b, int value)
+        {
 			CommonLib.Net.SendPackage(PackageFlag.ChangeCell, w =>
 			{
 				w.Put(b.X);
@@ -147,7 +154,7 @@ namespace Game
 				w.Put(b.Z);
 				w.Put(value);
 			});
-        }
+		}
 
 		public void RecieveCell(Package p)
         {
@@ -209,23 +216,29 @@ namespace Game
 		public void ProcessModifiedCells()
 		{
 			m_modifiedList.Clear();
-			foreach (Point3 key in m_modifiedCells.Keys)
+			m_cellsToSend.Clear();
+			foreach (var pair in m_modifiedCells)
 			{
-				m_modifiedList.Add(key);
+				m_modifiedList.Add(pair.Key);
+				if (pair.Value) m_cellsToSend.Add(pair.Key);
+
 			}
 			m_modifiedCells.Clear();
 
-			if (CommonLib.WorkType != WorkType.Client)
-            {
-				for (int i = 0; i < m_modifiedList.Count; i++)
+			for (int i = 0; i < m_modifiedList.Count; i++)
+			{
+				Point3 point = m_modifiedList.Array[i];
+				for (int j = 0; j < m_neighborOffsets.Length; j++)
 				{
-					Point3 point = m_modifiedList.Array[i];
-					for (int j = 0; j < m_neighborOffsets.Length; j++)
+					Point3 point2 = m_neighborOffsets[j];
+					int cellContents = Terrain.GetCellContents(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z);
+					SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents);
+					for (int k = 0; k < blockBehaviors.Length; k++)
 					{
-						Point3 point2 = m_neighborOffsets[j];
-						int cellContents = Terrain.GetCellContents(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z);
-						SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents);
-						for (int k = 0; k < blockBehaviors.Length; k++)
+						if (CommonLib.WorkType != WorkType.Client ||
+							blockBehaviors[k] is SubsystemCollapsingBlockBehavior ||
+							blockBehaviors[k] is SubsystemFurnaceBlockBehavior ||
+							blockBehaviors[k] is SubsystemElectricBlockBehavior)
 						{
 							blockBehaviors[k].OnNeighborBlockChanged(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z, point.X, point.Y, point.Z);
 						}
@@ -233,25 +246,25 @@ namespace Game
 				}
 			}
 
-			if (CommonLib.WorkType == WorkType.Server && m_modifiedList.Count > 0)
+			if (CommonLib.WorkType == WorkType.Server && m_cellsToSend.Count > 0)
             {
-				(Point2 chunk, int count) = FindMajority(m_modifiedList.Select(b => Terrain.ToChunk(b.X, b.Z)));
+				(Point2 chunk, int count) = FindMajority(m_cellsToSend.Select(b => Terrain.ToChunk(b.X, b.Z)));
 				if (count > 1)
                 {
-					SendCellMulti(chunk, m_modifiedList.Where(b => Terrain.ToChunk(b.X, b.Z) == chunk));
-					foreach (var b in m_modifiedList.Where(b => Terrain.ToChunk(b.X, b.Z) != chunk))
+					SendCellMulti(chunk, m_cellsToSend.Where(b => Terrain.ToChunk(b.X, b.Z) == chunk));
+					foreach (var b in m_cellsToSend.Where(b => Terrain.ToChunk(b.X, b.Z) != chunk))
                     {
 						SendCell(b);
                     }
                 }
 				else
                 {
-					foreach (var b in m_modifiedList)
+					foreach (var b in m_cellsToSend)
                     {
 						SendCell(b);
                     }
                 }
-            }
+			}
 		}
 
 		public TerrainRaycastResult? Raycast(Vector3 start, Vector3 end, bool useInteractionBoxes, bool skipAirBlocks, Func<int, float, bool> action)
@@ -465,13 +478,69 @@ namespace Game
 			}
 		}
 
+		public void NotSendCell(int x, int y, int z)
+		{
+			var pos = new Point3(x, y, z);
+			if (m_modifiedCells.ContainsKey(pos))
+				m_modifiedCells[pos] = false;
+		}
+
+		public void ChangeCellNoSend(int x, int y, int z, int value, bool updateModificationCounter = true)
+        {
+			ChangeCellNet(x, y, z, value, updateModificationCounter);
+			NotSendCell(x, y, z);
+        }
+
+		public void DestroyCellNoSend(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)
+        {
+			DestroyCellEffect(toolLevel, x, y, z, newValue, noDrop, noParticleSystem);
+			ChangeCellNoSend(x, y, z, newValue);
+        }
+
 		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true)
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
 
 			ChangeCellNet(x, y, z, value, updateModificationCounter);
 		}
-		
+
+		public void DestroyCellEffect(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)
+		{
+			int cellValue = Terrain.GetCellValue(x, y, z);
+			int num = Terrain.ExtractContents(cellValue);
+			Block block = BlocksManager.Blocks[num];
+			if (num != 0)
+			{
+				bool showDebris = true;
+				if (!noDrop)
+				{
+					m_dropValues.Clear();
+					block.GetDropValues(this, cellValue, newValue, toolLevel, m_dropValues, out showDebris);
+					for (int i = 0; i < m_dropValues.Count; i++)
+					{
+						BlockDropValue dropValue = m_dropValues[i];
+						if (dropValue.Count > 0)
+						{
+							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(dropValue.Value));
+							for (int j = 0; j < blockBehaviors.Length; j++)
+							{
+								blockBehaviors[j].OnItemHarvested(x, y, z, cellValue, ref dropValue, ref newValue);
+							}
+							if (dropValue.Count > 0 && Terrain.ExtractContents(dropValue.Value) != 0)
+							{
+								Vector3 position = new Vector3(x, y, z) + new Vector3(0.5f);
+								m_subsystemPickables.AddPickable(dropValue.Value, dropValue.Count, position, null, null);
+							}
+						}
+					}
+				}
+				if (showDebris && !noParticleSystem && m_subsystemViews.CalculateDistanceFromNearestView(new Vector3(x, y, z)) < 16f)
+				{
+					m_subsystemParticles.AddParticleSystem(block.CreateDebrisParticleSystem(this, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), cellValue, 1f));
+				}
+			}
+		}
+
 		public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)
 		{
 			int cellValue = Terrain.GetCellValue(x, y, z);

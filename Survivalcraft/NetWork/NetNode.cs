@@ -25,7 +25,7 @@ namespace Game.NetWork
         public Client Self { get; private set; }
         public Client Server { get; private set; }
 
-        public string DisconnectError { get; private set; }
+        public string Error { get; private set; }
 
         public Stage CurrentStage { get; private set; } = Stage.NotConnected;
         public bool IsConnected => CurrentStage == Stage.Connected;
@@ -119,7 +119,7 @@ namespace Game.NetWork
             }
             foreach (int k in toRemove)
             {
-                RemoveClient(clients[k]);
+                RemoveClient(clients[k], "玩家从其他地方登录");
             }
             clients[c.ID] = c;
         }
@@ -155,7 +155,7 @@ namespace Game.NetWork
             }
             if (c == Server)
             {
-                AsyncDispatcher.Dispatch((Action)Stop);
+                Stop();
                 CurrentStage = Stage.NotConnected;
                 return;
             }
@@ -261,8 +261,8 @@ namespace Game.NetWork
             if (disconnectInfo.AdditionalData != null && disconnectInfo.AdditionalData.TryGetString(out string str))
             {
                 Log.Information("----Additional message----");
-                DisconnectError = str;
-                Log.Information(DisconnectError);
+                Error = str;
+                Log.Information(Error);
                 Log.Information("----End of message----");
             }
             RemoveClient(peer.Tag as Client);
@@ -376,20 +376,27 @@ namespace Game.NetWork
                 string userId = request.Data.GetString();
                 if (userId.Length == SettingsManager.UserIdLength)
                 {
-                    pendingPeer = request.Accept();
-                    CreateClient(pendingPeer, userId);
-
-                    var w = new NetDataWriter();
-                    w.Put((byte)PackageFlag.AddClient);
-                    w.Put(pendingClient.ID);
-                    w.Put(pendingClient.GUID);
-
-                    foreach (var c in clients.Values)
+                    if (userId == CommonLib.UserId)
                     {
-                        if (c != Self)
+                        request.Reject(NetDataWriter.FromString("客户端和服务器token相同"));
+                    }
+                    else
+                    {
+                        pendingPeer = request.Accept();
+                        CreateClient(pendingPeer, userId);
+
+                        var w = new NetDataWriter();
+                        w.Put((byte)PackageFlag.AddClient);
+                        w.Put(pendingClient.ID);
+                        w.Put(pendingClient.GUID);
+
+                        foreach (var c in clients.Values)
                         {
-                            c.knowsClients = false;
-                            c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
+                            if (c != Self)
+                            {
+                                c.knowsClients = false;
+                                c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
+                            }
                         }
                     }
                 }
@@ -615,6 +622,7 @@ namespace Game.NetWork
             {
                 RemoveClientImmediate(pair.Key, pair.Value);
             }
+            clientsToRemove.Clear();
             if (isStopping)
             {
                 StopImmediate();
@@ -624,10 +632,10 @@ namespace Game.NetWork
                 netManager.PollEvents();
                 if (broadcastNetManager.IsRunning)
                     broadcastNetManager.PollEvents();
+#if NET_STAT
 #if DESKTOP
                 netStatCycles = 1;
 #endif
-#if NET_STAT
                 if (Time.PeriodicEvent(showNetStatPeriod, 0) && netStatCycles > 0)
                 {
                     //Log.Information($"[Net Status] Upload: {(netManager.Statistics.BytesSent - lastBytesSent) / showNetStatPeriod}\t" +
