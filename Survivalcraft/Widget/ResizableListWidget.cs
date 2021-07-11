@@ -251,6 +251,30 @@ namespace Game
 			if (m_widgetsDirty)
 			{
 				m_widgetsDirty = false;
+				m_itemWidgetSize.Clear();
+				for (int i = 0; i < m_items.Count; i++)
+                {
+					Widget w;
+					if (m_widgetsByIndex.ContainsKey(i))
+					{
+						w = m_widgetsByIndex[i];
+					}
+					else
+					{
+						w = ItemWidgetFactory.Invoke(m_items[i]);
+						w.Measure(Vector2.Zero);
+					}
+					if (Direction == LayoutDirection.Horizontal)
+					{
+						w.Measure(new Vector2(0f, ActualSize.Y));
+					}
+					else
+					{
+						w.Measure(new Vector2(ActualSize.X, 0f));
+					}
+					var previous = m_itemWidgetSize.Count == 0 ? 0f : m_itemWidgetSize[m_itemWidgetSize.Count - 1];
+					m_itemWidgetSize.Add(previous + (Direction == LayoutDirection.Horizontal ? w.ParentDesiredSize.X : w.ParentDesiredSize.Y));
+				}
 				CreateListWidgets((Direction == LayoutDirection.Horizontal) ? base.ActualSize.X : base.ActualSize.Y);
 			}
 		}

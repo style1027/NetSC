@@ -31,7 +31,7 @@ namespace Game
                     child.Measure(new Vector2(parentAvailableSize.X, 0f));
                     currentLineHeight = MathUtils.Max(currentLineHeight, child.DesiredSize.Y);
 
-                    if (currentX + child.DesiredSize.X > MathUtils.Min(parentAvailableSize.X, DesiredSize.X))
+                    if (currentX + child.DesiredSize.X > parentAvailableSize.X)
                     {
                         currentY += currentLineHeight;
                         currentX = 0f;
