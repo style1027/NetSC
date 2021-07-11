@@ -10,6 +10,8 @@ namespace Game.NetWork
     {
         // 只用于握手
         ClientList,
+        // 拒绝客户端连接
+        ConnectionReject,
 
         // client
         //Hello,

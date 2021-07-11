@@ -215,27 +215,34 @@ namespace Game.NetWork
             try
             {
                 var flag = (PackageFlag)reader.GetByte();
-                if (flag != PackageFlag.ClientList) Log.Information("unexpected message: " + flag);
-                byte count = reader.GetByte();
-                for (int i = 0; i < count; i++)
+                if (flag == PackageFlag.ClientList)
                 {
-                    var id = reader.GetByte();
-                    AddClient(new Client(id, reader.GetString()));
+                    byte count = reader.GetByte();
+                    for (int i = 0; i < count; i++)
+                    {
+                        var id = reader.GetByte();
+                        AddClient(new Client(id, reader.GetString()));
+                    }
+                    Server = clients[0];
+                    Server.peer = peer;
+                    peer.Tag = Server;
+                    foreach (var c in clients.Values)
+                    {
+                        if (c.GUID == CommonLib.UserId)
+                            Self = c;
+                    }
+                    if (Self == null) throw new Exception("cannot find self in client infos");
+                    CurrentStage = Stage.Connected;
                 }
-                Server = clients[0];
-                Server.peer = peer;
-                peer.Tag = Server;
-                foreach (var c in clients.Values)
+                else
                 {
-                    if (c.GUID == CommonLib.UserId)
-                        Self = c;
+                    Log.Information("unexpected message: " + flag);
                 }
-                if (Self == null) throw new Exception("cannot find self in client infos");
-                CurrentStage = Stage.Connected;
             }
             catch (Exception e)
             {
                 Log.Error(e);
+                Error = e.ToString();
                 Stop();
             }
         }
@@ -348,7 +355,6 @@ namespace Game.NetWork
             try
             {
                 var p = new Package(null, reader);
-                Log.Information("recieve unconnect: " + p.Flag + ", " + messageType);
                 if (messageType == UnconnectedMessageType.BasicMessage)
                 {
                     OnUnconnectedRecieve?.Invoke(remoteEndPoint, p);
@@ -371,37 +377,49 @@ namespace Game.NetWork
         {
             if (pendingClient != null) return;
 
-            if (request.Data.GetString() == "Magic")
+            string error = null;
+            if (request.Data.TryGetString(out string magic) && magic == "Magic" &&
+                request.Data.TryGetString(out string userId) && userId.Length == SettingsManager.UserIdLength &&
+                request.Data.TryGetString(out string version))
             {
-                string userId = request.Data.GetString();
-                if (userId.Length == SettingsManager.UserIdLength)
+                if (userId == CommonLib.UserId)
                 {
-                    if (userId == CommonLib.UserId)
-                    {
-                        request.Reject(NetDataWriter.FromString("客户端和服务器token相同"));
-                    }
-                    else
-                    {
-                        pendingPeer = request.Accept();
-                        CreateClient(pendingPeer, userId);
+                    error = "客户端和服务器token相同";
+                }
+                else if (version != ProjectNet.Server_Version)
+                {
+                    error = "客户端和服务器版本不一致";
+                }
+                else
+                {
+                    pendingPeer = request.Accept();
+                    CreateClient(pendingPeer, userId);
 
-                        var w = new NetDataWriter();
-                        w.Put((byte)PackageFlag.AddClient);
-                        w.Put(pendingClient.ID);
-                        w.Put(pendingClient.GUID);
+                    var w = new NetDataWriter();
+                    w.Put((byte)PackageFlag.AddClient);
+                    w.Put(pendingClient.ID);
+                    w.Put(pendingClient.GUID);
 
-                        foreach (var c in clients.Values)
+                    foreach (var c in clients.Values)
+                    {
+                        if (c != Self)
                         {
-                            if (c != Self)
-                            {
-                                c.knowsClients = false;
-                                c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
-                            }
+                            c.knowsClients = false;
+                            c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
                         }
                     }
                 }
             }
-            Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected"));
+            error = error ?? "错误的连接请求";
+            Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + error));
+            if (pendingPeer == null)
+            {
+                request.Reject();
+                var w = new NetDataWriter();
+                w.Put((byte)PackageFlag.ConnectionReject);
+                w.Put(error);
+                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+            }
 
             DeliveryEvent(null, null);
         }
@@ -528,6 +546,21 @@ namespace Game.NetWork
             }
         }
 
+        private void HandleConnectionReject(IPEndPoint sender, NetDataReader reader, UnconnectedMessageType type)
+        {
+            try
+            {
+                if ((PackageFlag)reader.GetByte() == PackageFlag.ConnectionReject)
+                {
+                    Stop();
+                    Error = "[连接拒绝] " + reader.GetString();
+                }
+            }
+            catch
+            {
+            }
+        }
+
         public bool ConnectServer(IPEndPoint ep, bool useFrameUpdate = true)
         {
             try
@@ -539,16 +572,22 @@ namespace Game.NetWork
                 var connData = new NetDataWriter();
                 connData.Put("Magic");
                 connData.Put(CommonLib.UserId);
+                connData.Put(ProjectNet.Server_Version);
                 netManager.Connect(ep, connData);
                 CurrentStage = Stage.WaitForClientList;
                 listener.NetworkReceiveEvent += WaitForClientList;
+                listener.NetworkReceiveUnconnectedEvent += HandleConnectionReject;
                 var time = Stopwatch.StartNew();
                 while (CurrentStage == Stage.WaitForClientList && time.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
                 {
                     Update();
                     Thread.Sleep(50);
                 }
+                time.Stop();
                 listener.NetworkReceiveEvent -= WaitForClientList;
+                listener.NetworkReceiveUnconnectedEvent -= HandleConnectionReject;
+
+                if (time.ElapsedMilliseconds >= CommonLib.DISCONNECT_TIMEOUT) Error = "连接超时";
                 if (CurrentStage != Stage.Connected) CurrentStage = Stage.NotConnected;
 
                 if (CurrentStage == Stage.Connected && useFrameUpdate)
