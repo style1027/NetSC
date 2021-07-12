@@ -18,7 +18,7 @@ namespace Game.NetWork
 {
     public static class CommonLib
     {
-        public const int DISCONNECT_TIMEOUT = 3000;
+        public const int DISCONNECT_TIMEOUT = 30000;
 
         public static NetNode Net = new NetNode();
 

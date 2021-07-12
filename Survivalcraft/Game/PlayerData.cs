@@ -241,7 +241,7 @@ namespace Game
 			}, null);
 			m_stateMachine.AddState("MakePlayerOffline", null, delegate
 			{
-				SubsystemPlayers.MakePlayerOffline(this, false);
+				AsyncDispatcher.Dispatch(()=>SubsystemPlayers.MakePlayerOffline(this, false));
 			}, null);
 			m_stateMachine.AddState("PrepareSpawn", delegate
 			{
@@ -498,7 +498,6 @@ namespace Game
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
 			InputDevice = valuesDictionary.GetValue("InputDevice", InputDevice);
-
 			m_stateMachine.TransitionTo("FirstUpdate");
 		}
 

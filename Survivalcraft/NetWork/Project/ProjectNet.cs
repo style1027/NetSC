@@ -16,7 +16,6 @@ namespace Game.NetWork
 	public class ProjectNet : Project
 	{
 		Dictionary<string, Subsystem> dictionary = new Dictionary<string, Subsystem>();
-
 		public static SubsystemPlayers subsystemPlayers;
 		public static SubsystemTerrain subsystemTerrain;
 		public static SubsystemPlantBlockBehavior subsystemPlantBlockBehavior;
@@ -805,8 +804,31 @@ namespace Game.NetWork
 						FurnitureInventoryPanel.RecieveFurniturePacket(p, FindSubsystem<SubsystemFurnitureBlockBehavior>(), FindPlayerPanel<FurnitureInventoryPanel>());
 						break;
                     }
+				case PackageFlag.SetCharacterSkinsRequest: {
+						string name = p.Reader.GetString();
+						bool check = CharacterSkinsManager.GetFileName(name, out string filename);
+						CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsReply, w => { w.Put(check); w.Put(name); });
+						Log.Information("Check Skin");
+						break;
+					}
+				case PackageFlag.SendCharacterSkinsRequest: {
+						//服务器接受客户端的皮肤，并进行广播
+						string name = p.Reader.GetString();
+						byte[] data = p.Reader.GetBytesWithLength();
+						CharacterSkinsManager.NetRequests.Add(name);
+						Engine.Media.Image ic = Engine.Media.Image.Load(new System.IO.MemoryStream(data));
+						if (CharacterSkinsManager.NetCharacterSkinsCache.TryGetValue(name, out Engine.Media.Image image))
+						{
+							CharacterSkinsManager.NetCharacterSkinsCache[name] = ic;
+						}else {
+							CharacterSkinsManager.NetCharacterSkinsCache.Add(name,ic);
+						}
+						CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.SendCharacterSkinsReply, w => { w.Put(name); w.PutBytesWithLength(data); }), p.FromClient);
+						Log.Information("Boroad Skin");
+						break;
+					}
 			}
-        }
+		}
 
 		private void OnClientRecievePackage(Package p)
 		{
@@ -1152,8 +1174,46 @@ namespace Game.NetWork
 						FindSubsystem<SubsystemPistonBlockBehavior>().RecieveResetPiston(p);
 						break;
                     }
+				case PackageFlag.SetCharacterSkinsReply:
+					{
+						bool stat = p.Reader.GetBool();
+						string name = p.Reader.GetString();
+						if (CharacterSkinsManager.NetRequests.Contains(name)==false) {
+							if (stat == false && CharacterSkinsManager.GetFileName(name, out string filename) == true)
+							{
+								CommonLib.Net.SendPackage(PackageFlag.SendCharacterSkinsRequest, w => {
+									System.IO.Stream stream = Storage.OpenFile(filename, OpenFileMode.Read);
+									byte[] data = ModsManager.StreamToBytes(stream);
+									w.Put(name);
+									w.PutBytesWithLength(data);
+								});
+							}
+							Log.Information("Send Skin");
+						}
+						break;
+					}
+				case PackageFlag.SendCharacterSkinsReply:
+					{
+						string name = p.Reader.GetString();
+						byte[] data = p.Reader.GetRemainingBytes();
+						Engine.Media.Image ic = Engine.Media.Image.Load(new System.IO.MemoryStream(data));
+						if (CharacterSkinsManager.NetCharacterSkinsCache.TryGetValue(name, out Engine.Media.Image image))
+						{
+							CharacterSkinsManager.NetCharacterSkinsCache[name] = ic;
+						}
+						else
+						{
+							CharacterSkinsManager.NetCharacterSkinsCache.Add(name, ic);
+						}
+						CharacterSkinsManager.NetCharacterSkinsCache.Remove(name);
+						Log.Information("Recv Skin");
+						break;
+					}
+				default:
+					Log.Information("UnknowPackage "+p.Flag);
+					break;
 			}
-        }
+		}
 
 		public static void SendPlayerAction(ComponentPlayer cp, PackageFlag flag, Action<NetDataWriter> action = null)
         {

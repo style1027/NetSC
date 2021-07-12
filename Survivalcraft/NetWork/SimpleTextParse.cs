@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using Engine;
+using Engine.Graphics;
 namespace Game
 {
 
@@ -179,27 +178,27 @@ namespace Game
                     {
                         switch (item2.Name)
                         {
-                            case "color":
+                            case "c":
                                 var labelWidget2 = new LabelWidget() { Text = item2.Content, Color = Color.White, FontScale = 1f, WordWrap = true };
-                                if (colorMap.TryGetValue(item2.Value.ToLower(), out Engine.Color color))
+                                if (colorMap.TryGetValue(item2.Value.ToLower(), out Color color))
                                 {
                                     labelWidget2.Color = color;
                                 }
                                 autoCanvasWidget.Add(labelWidget2);
                                 break;
-                            case "emoji":
+                            case "em":
                                 int.TryParse(item2.Content, out int id);
-                                id = Engine.MathUtils.Clamp(id, 10, 90);
+                                id = MathUtils.Clamp(id, 10, 90);
                                 var rectangle = new RectangleWidget();
                                 rectangle.Size = new Vector2(28f);
                                 rectangle.VerticalAlignment = WidgetAlignment.Far;
                                 rectangle.TextureLinearFilter = true;
                                 rectangle.FillColor = Color.White;
                                 rectangle.OutlineColor = Color.Transparent;
-                                rectangle.Subtexture = new Subtexture(ContentManager.Get<Engine.Graphics.Texture2D>("Textures/emojis/" + id), Vector2.Zero, Vector2.One);
+                                rectangle.Subtexture = new Subtexture(ContentManager.Get<Texture2D>("Textures/emojis/" + id), Vector2.Zero, Vector2.One);
                                 autoCanvasWidget.Add(rectangle);
                                 break;
-                            case "block":
+                            case "b":
                                 int.TryParse(item2.Content, out int id2);
                                 var block = new BlockIconWidget();
                                 block.Size = new Vector2(24f);

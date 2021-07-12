@@ -53,6 +53,8 @@ namespace Game.NetWork
         MoveFurnitureSetRequest,
         ImportFurnitureSetRequest,
         AddToFurnitureSetRequest,
+        SetCharacterSkinsRequest,
+        SendCharacterSkinsRequest,
 
         // server
         DiscoveryReply,
@@ -109,5 +111,7 @@ namespace Game.NetWork
         MoveFurnitureSet,
         AddToFurnitureSet,
         ResetPiston,
+        SetCharacterSkinsReply,
+        SendCharacterSkinsReply
     }
 }

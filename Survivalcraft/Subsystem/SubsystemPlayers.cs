@@ -28,15 +28,10 @@ namespace Game
 			get;
 			set;
 		}
-
 		public UpdateOrder UpdateOrder => UpdateOrder.SubsystemPlayers;
-
 		public event Action<PlayerData> PlayerAdded;
-
 		public event Action<PlayerData> PlayerRemoved;
-
 		private PlayerData m_mainPlayer;
-
 		public PlayerData MainPlayerData
 		{
 			get
