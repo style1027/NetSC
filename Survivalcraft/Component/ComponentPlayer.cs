@@ -10,7 +10,7 @@ namespace Game
 {
 	public class ComponentPlayer : ComponentCreature, IUpdateable
 	{
-		public const float NetUpdateFrequency = 0.05f;
+		public const float NetUpdateFrequency = 0.1f;
 
 		public SubsystemGameInfo m_subsystemGameInfo;
 

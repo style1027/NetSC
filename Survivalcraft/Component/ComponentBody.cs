@@ -385,13 +385,11 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.WorkType == WorkType.Client)
+			bool flag = CommonLib.WorkType == WorkType.Client && !SubsystemPlayers.IsMainPlayer(Entity) && m_subsystemPlayers.MainPlayer?.ComponentBody.ParentBody != this;
+			if (flag)
 			{
-				if (!SubsystemPlayers.IsMainPlayer(Entity) && m_subsystemPlayers.MainPlayer?.ComponentBody.ParentBody != this)
-                {
-                    netPosition.Update(dt);
-                    netRotation.Update(dt);
-                }
+                netPosition.Update(dt);
+                netRotation.Update(dt);
 			}
 
 			if (CommonLib.WorkType == WorkType.Server)
@@ -457,10 +455,11 @@ namespace Game
 				}
 				else
 				{
-                    Project.RemoveEntity(Entity, disposeEntity: true);
+                    if (CommonLib.WorkType != WorkType.Client) Project.RemoveEntity(Entity, disposeEntity: true);
 				}
 				return;
 			}
+
 			if (IsGravityEnabled)
 			{
 				m_velocity.Y -= 10f * dt;
@@ -470,39 +469,44 @@ namespace Game
 					m_velocity.Y += 10f * (1f / Density * num) * dt;
 				}
 			}
-			float num2 = MathUtils.Saturate(AirDrag.X * dt);
-			float num3 = MathUtils.Saturate(AirDrag.Y * dt);
-			m_velocity.X *= 1f - num2;
-			m_velocity.Y *= 1f - num3;
-			m_velocity.Z *= 1f - num2;
-			if (IsWaterDragEnabled && ImmersionFactor > 0f && ImmersionFluidBlock != null)
+
+			if (!flag)
 			{
-				Vector2? vector = m_subsystemFluidBlockBehavior.CalculateFlowSpeed(Terrain.ToCell(position.X), Terrain.ToCell(position.Y), Terrain.ToCell(position.Z));
-				Vector3 vector2 = vector.HasValue ? new Vector3(vector.Value.X, 0f, vector.Value.Y) : Vector3.Zero;
-				float num4 = 1f;
-				if (ImmersionFluidBlock.FrictionFactor != 1f)
+				float num2 = MathUtils.Saturate(AirDrag.X * dt);
+				float num3 = MathUtils.Saturate(AirDrag.Y * dt);
+				m_velocity.X *= 1f - num2;
+				m_velocity.Y *= 1f - num3;
+				m_velocity.Z *= 1f - num2;
+				if (IsWaterDragEnabled && ImmersionFactor > 0f && ImmersionFluidBlock != null)
 				{
-					num4 = (SimplexNoise.Noise((float)MathUtils.Remainder(6.0 * Time.FrameStartTime + GetHashCode() % 1000, 1000.0)) > 0.5f) ? ImmersionFluidBlock.FrictionFactor : 1f;
-				}
-				float f = MathUtils.Saturate(WaterDrag.X * num4 * ImmersionFactor * dt);
-				float f2 = MathUtils.Saturate(WaterDrag.Y * num4 * dt);
-				m_velocity.X = MathUtils.Lerp(m_velocity.X, vector2.X, f);
-				m_velocity.Y = MathUtils.Lerp(m_velocity.Y, vector2.Y, f2);
-				m_velocity.Z = MathUtils.Lerp(m_velocity.Z, vector2.Z, f);
-				if (m_parentBody == null && vector.HasValue && !StandingOnValue.HasValue)
-				{
-					if (WaterTurnSpeed > 0f)
+					Vector2? vector = m_subsystemFluidBlockBehavior.CalculateFlowSpeed(Terrain.ToCell(position.X), Terrain.ToCell(position.Y), Terrain.ToCell(position.Z));
+					Vector3 vector2 = vector.HasValue ? new Vector3(vector.Value.X, 0f, vector.Value.Y) : Vector3.Zero;
+					float num4 = 1f;
+					if (ImmersionFluidBlock.FrictionFactor != 1f)
 					{
-						float s = MathUtils.Saturate(MathUtils.Lerp(1f, 0f, m_velocity.Length()));
-						Vector2 vector3 = Vector2.Normalize(vector.Value) * s;
-						Rotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitY, WaterTurnSpeed * (-1f * vector3.X + 0.71f * vector3.Y) * dt);
+						num4 = (SimplexNoise.Noise((float)MathUtils.Remainder(6.0 * Time.FrameStartTime + GetHashCode() % 1000, 1000.0)) > 0.5f) ? ImmersionFluidBlock.FrictionFactor : 1f;
 					}
-					if (WaterSwayAngle > 0f)
+					float f = MathUtils.Saturate(WaterDrag.X * num4 * ImmersionFactor * dt);
+					float f2 = MathUtils.Saturate(WaterDrag.Y * num4 * dt);
+					m_velocity.X = MathUtils.Lerp(m_velocity.X, vector2.X, f);
+					m_velocity.Y = MathUtils.Lerp(m_velocity.Y, vector2.Y, f2);
+					m_velocity.Z = MathUtils.Lerp(m_velocity.Z, vector2.Z, f);
+					if (m_parentBody == null && vector.HasValue && !StandingOnValue.HasValue)
 					{
-						Rotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitX, WaterSwayAngle * (float)MathUtils.Sin(200f / Mass * m_subsystemTime.GameTime));
+						if (WaterTurnSpeed > 0f)
+						{
+							float s = MathUtils.Saturate(MathUtils.Lerp(1f, 0f, m_velocity.Length()));
+							Vector2 vector3 = Vector2.Normalize(vector.Value) * s;
+							Rotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitY, WaterTurnSpeed * (-1f * vector3.X + 0.71f * vector3.Y) * dt);
+						}
+						if (WaterSwayAngle > 0f)
+						{
+							Rotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitX, WaterSwayAngle * (float)MathUtils.Sin(200f / Mass * m_subsystemTime.GameTime));
+						}
 					}
 				}
 			}
+
 			if (m_parentBody != null)
 			{
 				Vector3 v = Vector3.Transform(ParentBodyPositionOffset, m_parentBody.Rotation) + m_parentBody.Position - position;

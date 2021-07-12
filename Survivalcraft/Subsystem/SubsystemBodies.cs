@@ -31,19 +31,19 @@ namespace Game
         {
 			if (distanceSqr > 56 * 56)
             {
-				return 0.4f;
+				return 0.8f;
             }
 			else if (distanceSqr > 24 * 24)
             {
-				return 0.2f;
+				return 0.4f;
             }
 			else if (distanceSqr > 8 * 8)
             {
-				return 0.1f;
+				return 0.2f;
             }
 			else
             {
-				return 0.05f;
+				return 0.1f;
             }
 		}
 

@@ -78,7 +78,7 @@ namespace Game.NetWork
             float dist = Vector2.DistanceSquared(target, oldVal);
             if (dist > 100f || dist < 0.001f)
             {
-                SetToTarget();
+                ClearTarget();
             }
             else
             {
@@ -106,7 +106,7 @@ namespace Game.NetWork
             float dist = Vector3.DistanceSquared(target, oldVal);
             if (dist > 100f || dist < 0.001f)
             {
-                SetToTarget();
+                ClearTarget();
             }
             else
             {
@@ -147,7 +147,7 @@ namespace Game.NetWork
             }
             if (dist < MathUtils.DegToRad(1f))
             {
-                SetToTarget();
+                ClearTarget();
             }
             else
             {
@@ -168,7 +168,7 @@ namespace Game.NetWork
             float dist = target * target + val * val;
             if (dist < 0.0001f)
             {
-                SetToTarget();
+                ClearTarget();
             }
             else
             {
