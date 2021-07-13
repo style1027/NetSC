@@ -1,5 +1,7 @@
 # 生存战争2.2 API联机版
 
+[English](README_en.md)
+
 本项目旨在给生存战争（Survivalcraft）API版加入联机功能。
 
 ## 长期目标
