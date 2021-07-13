@@ -115,16 +115,35 @@ namespace Game.NetWork
 					{
 						DisableBehaviors(arg.Entity);
 					};
+					CommonLib.Net.OnRecieve += OnClientRecievePackage;
+					CommonLib.Net.OnClientStateChanged += (c) =>
+					{
+						switch (c.state)
+						{
+							case Client.State.NotConnected:
+								{
+									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
+									if (playerData != null && !playerData.IsMainPlayer)
+									{
+										subsystemPlayers.MakePlayerOffline(playerData);
+									}
+									CharacterSkinsManager.RemoveNetSkin(c);
+									//sentChunks.Remove(c);
+									break;
+								}
+						}
+					};
 				}
 
 				if (CommonLib.WorkType == WorkType.Server)
                 {
 					EntityAdded += (obj, arg) =>
 					{
+						Log.Information("Added Entity In Server");
 						foreach (var p in CommonLib.Net.Peers)
                         {
 							if (p.state == Client.State.Playing)
-                            {
+                            {								
 								SendEntity(arg.Entity, p);
 							}
                         }
@@ -170,7 +189,7 @@ namespace Game.NetWork
 									{
 										subsystemPlayers.MakePlayerOffline(playerData);
 									}
-
+									CharacterSkinsManager.RemoveNetSkin(c);
 									//sentChunks.Remove(c);
 									break;
 								}
@@ -184,27 +203,6 @@ namespace Game.NetWork
 									break;
                                 }
                         }
-					};
-				}
-				else if (CommonLib.WorkType == WorkType.Client)
-				{
-					CommonLib.Net.OnRecieve += OnClientRecievePackage;
-					CommonLib.Net.OnClientStateChanged += (c) =>
-					{
-						switch (c.state)
-						{
-							case Client.State.NotConnected:
-								{
-									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
-									if (playerData != null && !playerData.IsMainPlayer)
-									{
-										subsystemPlayers.MakePlayerOffline(playerData);
-									}
-
-									//sentChunks.Remove(c);
-									break;
-								}
-						}
 					};
 				}
 
@@ -862,6 +860,7 @@ namespace Game.NetWork
 						Log.Debug($"recieved {e.ValuesDictionary.DatabaseObject.Name} entity : {e.FindComponent<ComponentNetworkTag>().Id}");
 						Log.Debug($"total entities: {Entities.Count + 1}");
 #endif
+						Log.Information("Add Entity In CLient");
 						AddEntity(e);
 						break;
 					}

@@ -22,7 +22,9 @@ namespace Game
 
 		public double? DespawnTime { get; set; }
 
-		public float SpawnDuration { get; set; }
+		public float _SpawnDuration;
+
+		public float SpawnDuration { get { if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return 0; return _SpawnDuration; } set { _SpawnDuration = value; } }
 
 		public float DespawnDuration { get; set; }
 
