@@ -1143,6 +1143,11 @@ namespace Game.NetWork
 						FindSubsystem<SubsystemPistonBlockBehavior>().RecieveResetPiston(p);
 						break;
                     }
+				case PackageFlag.SyncGameTime:
+                    {
+						subsystemGameInfo.TotalElapsedGameTime = p.Reader.GetDouble();
+						break;
+                    }
 			}
         }
 

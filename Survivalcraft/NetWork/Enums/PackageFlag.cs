@@ -111,5 +111,6 @@ namespace Game.NetWork
         MoveFurnitureSet,
         AddToFurnitureSet,
         ResetPiston,
+        SyncGameTime,
     }
 }

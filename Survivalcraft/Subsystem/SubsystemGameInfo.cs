@@ -1,4 +1,5 @@
 using GameEntitySystem;
+using System;
 using System.Collections.Generic;
 using TemplatesDatabase;
 
@@ -110,6 +111,16 @@ namespace Game
 					});
 				}
 			}
+			if (m_subsystemTime.PeriodicGameTimeEvent(1.0, 0.0) && NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+            {
+				foreach (var peer in NetWork.CommonLib.Net.Peers)
+                {
+					NetWork.CommonLib.Net.SendPackage(NetWork.PackageFlag.SyncGameTime, w =>
+					{
+						w.Put(TotalElapsedGameTime);
+					}, peer);
+				}
+            }
 		}
 	}
 }
