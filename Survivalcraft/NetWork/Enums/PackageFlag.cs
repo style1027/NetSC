@@ -114,7 +114,7 @@ namespace Game.NetWork
         AddToFurnitureSet,
         ResetPiston,
         SetCharacterSkinsReply,
-        SendCharacterSkinsReply
+        SendCharacterSkinsReply,
         SyncGameTime,
     }
 }
