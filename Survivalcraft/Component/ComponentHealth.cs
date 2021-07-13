@@ -217,7 +217,8 @@ namespace Game
 								componentPlayer.PlayerStats.AirCreatureKills++;
 							}
 							int num = (int)MathUtils.Ceiling(m_componentCreature.ComponentHealth.AttackResilience / 12f);
-							if (CommonLib.WorkType < WorkType.Client)
+
+							if (CommonLib.WorkType != WorkType.Client)
 							{
 								for (int i = 0; i < num; i++)
 								{
@@ -274,7 +275,7 @@ namespace Game
             }
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
 			{
-				if (CommonLib.WorkType == WorkType.Client) Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
+				if (CommonLib.WorkType != WorkType.Client) Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
 				float num2 = 1.1f + 0.1f * (float)MathUtils.Sin(12.0 * m_subsystemTime.GameTime);
 				m_redScreenFactor = MathUtils.Max(m_redScreenFactor, num2 * 1.5f * m_componentCreature.ComponentBody.ImmersionFactor);
 			}
