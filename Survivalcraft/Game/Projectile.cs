@@ -23,5 +23,7 @@ namespace Game
 		public bool NoChunk;
 
 		public bool IsIncendiary;
+
+		public bool IsFireProjectile;
 	}
 }

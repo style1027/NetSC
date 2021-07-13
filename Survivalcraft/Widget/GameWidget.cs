@@ -152,8 +152,10 @@ namespace Game
         }
         public override void Update()
 		{
-			if (NetPlayerlistButton.IsClicked) NetPlayerList.IsVisible = !NetPlayerList.IsVisible;
-			NetPlayerlistButton.IsAutoCheckingEnabled = NetPlayerList.IsVisible;
+			if (NetPlayerlistButton.IsClicked) { 
+				NetPlayerList.IsVisible = !NetPlayerList.IsVisible;
+				NetPlayerlistButton.IsChecked = NetPlayerList.IsVisible;
+			}
 			if (bitmapButtonWidget.IsClicked) {
 				messageWidget.IsVisible = !messageWidget.IsVisible;
 			}

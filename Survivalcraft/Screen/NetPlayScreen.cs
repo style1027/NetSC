@@ -26,6 +26,7 @@ namespace Game
 			Checking,
 			Avaliable
         }
+
 		public class ServerList {
 			public List<Connect> list;
 		}
@@ -267,7 +268,7 @@ namespace Game
 			}
 			localConnects.Clear();
 			lookingForServer = true;
-			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "serverlist", null, null, new CancellableProgress(), (data) => {
+			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) => {
 				Stream stream = ModsManager.BytesToStream(data);
 				var streamReader = new StreamReader(stream);
 				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
