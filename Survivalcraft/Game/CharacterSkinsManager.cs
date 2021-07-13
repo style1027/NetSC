@@ -10,13 +10,19 @@ namespace Game
 {
 	public static class CharacterSkinsManager
 	{
+
+		public class NetCharacterSkin {
+			public Dictionary<string, Image> Cache = new Dictionary<string, Image>();
+			public int status;
+		}
+
 		public static List<string> m_characterSkinNames = new List<string>();
 
 		public static Dictionary<PlayerClass, Model> m_playerModels = new Dictionary<PlayerClass, Model>();
 
 		public static Dictionary<PlayerClass, Model> m_outerClothingModels = new Dictionary<PlayerClass, Model>();
-
-		public static Dictionary<string, Image> NetCharacterSkinsCache = new Dictionary<string, Image>();
+		
+		public static Dictionary<Client, NetCharacterSkin> NetCharacterSkinsCache = new Dictionary<Client, NetCharacterSkin>();
 
 		public static List<string> NetRequests = new List<string>();
 
@@ -34,6 +40,31 @@ namespace Game
 		public static bool IsBuiltIn(string name)
 		{
 			return name.StartsWith("$");
+		}
+
+		public static bool IsNetSkinContainsKey(string name,out Image image) {
+			foreach (NetCharacterSkin netCharacterSkin in NetCharacterSkinsCache.Values) {
+				if (netCharacterSkin.Cache.ContainsKey(name))
+				{
+					image = netCharacterSkin.Cache[name];
+					return true;
+				}
+			}
+			image = null;
+			return false;
+		}
+		public static void AddNetSkin(Client client,string name,Image image) {
+			if (IsNetSkinContainsKey(name, out Image image1))
+			{
+				image1 = image;
+			}
+			NetCharacterSkin netCharacterSkin = new NetCharacterSkin();
+			netCharacterSkin.Cache.Add(name, image);
+			NetCharacterSkinsCache.Add(client, netCharacterSkin);
+		}
+
+		public static void RemoveNetSkin(Client client) {
+			NetCharacterSkinsCache.Remove(client);
 		}
 
 		public static PlayerClass? GetPlayerClass(string name)
@@ -66,7 +97,7 @@ namespace Game
 			if (Storage.FileExists(filename)) {
 				return true;
 			}
-			if (NetCharacterSkinsCache.ContainsKey(name))
+			if (IsNetSkinContainsKey(name,out Image image))
 			{
 				filename = name;
 				return true;
@@ -133,7 +164,7 @@ namespace Game
 
 				if (GetFileName(name, out string fileName))
 				{
-					if (NetCharacterSkinsCache.TryGetValue(name, out Image image1))
+					if (IsNetSkinContainsKey(name, out Image image1))
 					{
 						image = Texture2D.Load(image1);
 					}
@@ -166,7 +197,7 @@ namespace Game
 			{
 
 			}else {
-				if (NetRequests.Contains(name) == false && Time.PeriodicEvent(2.0,1.5))
+				if (NetRequests.Contains(name) == false && Time.PeriodicEvent(3.0,1.5))
 				{
 					if (CommonLib.WorkType == WorkType.Client)
 					{

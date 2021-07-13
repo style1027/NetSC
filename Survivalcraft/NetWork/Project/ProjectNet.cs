@@ -10,7 +10,8 @@ using GameEntitySystem;
 using System.Diagnostics;
 using Engine.Graphics;
 using LiteNetLib.Utils;
-
+using Engine.Media;
+using System.IO;
 namespace Game.NetWork
 {
 	public class ProjectNet : Project
@@ -806,9 +807,17 @@ namespace Game.NetWork
                     }
 				case PackageFlag.SetCharacterSkinsRequest: {
 						string name = p.Reader.GetString();
-						bool check = CharacterSkinsManager.GetFileName(name, out string filename);
-						CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsReply, w => { w.Put(check); w.Put(name); });
-						Log.Information("Check Skin");
+						bool check = CharacterSkinsManager.IsNetSkinContainsKey(name, out Image image);
+						//如果服务器没有，则向所有客户端请求数据，如果有，则直接返回数据给客户端
+						CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsReply, w => {
+							w.Put(check); w.Put(name); 
+							if (check)
+							{
+								MemoryStream memoryStream = new MemoryStream();
+								Image.Save(image, memoryStream, ImageFileFormat.Png, true);
+								w.PutBytesWithLength(memoryStream.ToArray());
+							}
+						});
 						break;
 					}
 				case PackageFlag.SendCharacterSkinsRequest: {
@@ -817,14 +826,13 @@ namespace Game.NetWork
 						byte[] data = p.Reader.GetBytesWithLength();
 						CharacterSkinsManager.NetRequests.Add(name);
 						Engine.Media.Image ic = Engine.Media.Image.Load(new System.IO.MemoryStream(data));
-						if (CharacterSkinsManager.NetCharacterSkinsCache.TryGetValue(name, out Engine.Media.Image image))
+						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Engine.Media.Image image))
 						{
-							CharacterSkinsManager.NetCharacterSkinsCache[name] = ic;
+							image = ic;
 						}else {
-							CharacterSkinsManager.NetCharacterSkinsCache.Add(name,ic);
+							CharacterSkinsManager.AddNetSkin(p.FromClient, name, ic);
 						}
 						CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.SendCharacterSkinsReply, w => { w.Put(name); w.PutBytesWithLength(data); }), p.FromClient);
-						Log.Information("Boroad Skin");
 						break;
 					}
 			}
@@ -1179,16 +1187,21 @@ namespace Game.NetWork
 						bool stat = p.Reader.GetBool();
 						string name = p.Reader.GetString();
 						if (CharacterSkinsManager.NetRequests.Contains(name)==false) {
-							if (stat == false && CharacterSkinsManager.GetFileName(name, out string filename) == true)
-							{
+							bool check = CharacterSkinsManager.GetFileName(name, out string filename) == true;
+							if (stat == false && check)
+							{//客户端有且服务器没有，发送皮肤给服务器
 								CommonLib.Net.SendPackage(PackageFlag.SendCharacterSkinsRequest, w => {
-									System.IO.Stream stream = Storage.OpenFile(filename, OpenFileMode.Read);
+									Stream stream = Storage.OpenFile(filename, OpenFileMode.Read);
 									byte[] data = ModsManager.StreamToBytes(stream);
 									w.Put(name);
 									w.PutBytesWithLength(data);
 								});
 							}
-							Log.Information("Send Skin");
+							if (stat == true && check == false)
+							{//客户端没有且服务器有，接受皮肤
+								Image image = Image.Load(new MemoryStream(p.Reader.GetBytesWithLength()));
+								CharacterSkinsManager.AddNetSkin(p.FromClient, name, image);
+							}
 						}
 						break;
 					}
@@ -1197,21 +1210,17 @@ namespace Game.NetWork
 						string name = p.Reader.GetString();
 						byte[] data = p.Reader.GetRemainingBytes();
 						Engine.Media.Image ic = Engine.Media.Image.Load(new System.IO.MemoryStream(data));
-						if (CharacterSkinsManager.NetCharacterSkinsCache.TryGetValue(name, out Engine.Media.Image image))
+						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Engine.Media.Image image))
 						{
-							CharacterSkinsManager.NetCharacterSkinsCache[name] = ic;
+							image = ic;
 						}
 						else
 						{
-							CharacterSkinsManager.NetCharacterSkinsCache.Add(name, ic);
+							CharacterSkinsManager.AddNetSkin(p.FromClient, name, ic);
 						}
-						CharacterSkinsManager.NetCharacterSkinsCache.Remove(name);
-						Log.Information("Recv Skin");
+						CharacterSkinsManager.NetRequests.Remove(name);
 						break;
 					}
-				default:
-					Log.Information("UnknowPackage "+p.Flag);
-					break;
 			}
 		}
 

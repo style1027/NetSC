@@ -552,12 +552,6 @@ namespace Game
 					Log.Information("Apply Skin "+ m_componentPlayer.PlayerData.CharacterSkinName);
 					m_skinTexture = CharacterSkinsManager.LoadTexture(m_componentPlayer.PlayerData.CharacterSkinName);
 					m_skinTextureName = m_componentPlayer.PlayerData.CharacterSkinName;
-					m_innerClothedTexture = new RenderTarget2D(m_skinTexture.Width, m_skinTexture.Height, 1, ColorFormat.Rgba8888, DepthFormat.None);
-					m_componentHumanModel.TextureOverride = m_innerClothedTexture;
-					m_clothedTexturesValid = false;
-					m_outerClothedTexture = new RenderTarget2D(m_skinTexture.Width, m_skinTexture.Height, 1, ColorFormat.Rgba8888, DepthFormat.None);
-					m_componentOuterClothingModel.TextureOverride = m_outerClothedTexture;
-					m_clothedTexturesValid = false;
 					Utilities.Dispose(ref m_innerClothedTexture);
 					Utilities.Dispose(ref m_outerClothedTexture);
 				}
