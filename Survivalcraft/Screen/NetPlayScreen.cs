@@ -108,7 +108,7 @@ namespace Game
 				if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 				{
 					CommonLib.IsOfflineMode = false;
-					if (CommonLib.UserId == string.Empty)
+					if (SettingsManager.ScpboxAccessToken == null)
 					{
 						DialogsManager.ShowDialog(this, new AlertDialog("提示", "未登录社区，是否使用离线模式", "是", "否", DialogsManager.HideAllDialogs, () =>
 						{

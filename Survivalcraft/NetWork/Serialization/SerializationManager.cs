@@ -31,6 +31,17 @@ namespace Game.NetWork
             return null;
         }
 
+        public static void PutGuid(this NetDataWriter w, Guid guid)
+        {
+            w.Put(guid.ToByteArray());
+        }
+
+        public static Guid GetGuid(this NetDataReader r)
+        {
+            byte[] buffer = new byte[16];
+            r.GetBytes(buffer, 16);
+            return new Guid(buffer);
+        }
 
         public static void PutSmallFloat(this NetDataWriter w, float f)
         {
