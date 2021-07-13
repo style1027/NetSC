@@ -13,7 +13,7 @@ namespace Game.NetWork
         public readonly PackageFlag Flag;
         public readonly Client FromClient;
         public byte FromClientID => FromClient != null ? FromClient.ID : (byte)0;
-        public string Guid => FromClient != null ? FromClient.GUID : CommonLib.UserId;
+        public Guid Guid => FromClient != null ? FromClient.GUID : CommonLib.UserId;
         public bool IsReadOnly => Reader != null;
 
         public NetDataReader Reader { get; private set; }

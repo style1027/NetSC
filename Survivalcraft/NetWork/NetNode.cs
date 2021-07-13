@@ -92,7 +92,7 @@ namespace Game.NetWork
         }
 
         // 创建客户
-        private Client CreateClient(NetPeer peer, string guid)
+        private Client CreateClient(NetPeer peer, Guid guid)
         {
             if (!IsServer) throw new InvalidOperationException("creating client as non-server");
             var peers = new List<Client>(Peers);
@@ -194,7 +194,7 @@ namespace Game.NetWork
             return null;
         }
 
-		public Client GetClientByGUID(string guid)
+		public Client GetClientByGUID(Guid? guid)
         {
             return clients.Values.FirstOrDefault(c => c.GUID == guid);
         }
@@ -207,7 +207,7 @@ namespace Game.NetWork
             foreach (var c in clients.Values)
             {
                 writer.Put(c.ID);
-                writer.Put(c.GUID);
+                writer.PutGuid(c.GUID);
             }
             p.Send(writer, DeliveryMethod.ReliableUnordered);
         }
@@ -223,7 +223,7 @@ namespace Game.NetWork
                     for (int i = 0; i < count; i++)
                     {
                         var id = reader.GetByte();
-                        AddClient(new Client(id, reader.GetString()));
+                        AddClient(new Client(id, reader.GetGuid()));
                     }
                     Server = clients[0];
                     Server.peer = peer;
@@ -318,7 +318,7 @@ namespace Game.NetWork
                 {
                     if (p.Flag == PackageFlag.AddClient)
                     {
-                        AddClient(new Client(p.Reader.GetByte(), p.Reader.GetString()));
+                        AddClient(new Client(p.Reader.GetByte(), p.Reader.GetGuid()));
                         return;
                     }
                     else if (p.Flag == PackageFlag.RemoveClient)
@@ -380,50 +380,60 @@ namespace Game.NetWork
             if (pendingClient != null) return;
 
             string error = null;
-            if (request.Data.TryGetString(out string magic) && magic == "Magic" &&
-                request.Data.TryGetString(out string userId) && userId.Length == SettingsManager.UserIdLength &&
-                request.Data.TryGetString(out string version))
+            try
             {
-                if (userId == CommonLib.UserId)
+                var magic = request.Data.GetString();
+                var userId = request.Data.GetGuid();
+                var version = request.Data.GetString();
+                if (magic == "Magic")
                 {
-                    error = "客户端和服务器token相同";
-                }
-                else if (version != ProjectNet.Server_Version)
-                {
-                    error = "客户端和服务器版本不一致";
-                }
-                else
-                {
-                    pendingPeer = request.Accept();
-                    CreateClient(pendingPeer, userId);
-
-                    var w = new NetDataWriter();
-                    w.Put((byte)PackageFlag.AddClient);
-                    w.Put(pendingClient.ID);
-                    w.Put(pendingClient.GUID);
-
-                    foreach (var c in clients.Values)
+                    if (userId == CommonLib.UserId)
                     {
-                        if (c != Self)
+                        error = "客户端和服务器token相同";
+                    }
+                    else if (version != ProjectNet.Server_Version)
+                    {
+                        error = "客户端和服务器版本不一致";
+                    }
+                    else
+                    {
+                        pendingPeer = request.Accept();
+                        CreateClient(pendingPeer, userId);
+
+                        var w = new NetDataWriter();
+                        w.Put((byte)PackageFlag.AddClient);
+                        w.Put(pendingClient.ID);
+                        w.PutGuid(pendingClient.GUID);
+
+                        foreach (var c in clients.Values)
                         {
-                            c.knowsClients = false;
-                            c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
+                            if (c != Self)
+                            {
+                                c.knowsClients = false;
+                                c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
+                            }
                         }
                     }
                 }
             }
-            error = error ?? "错误的连接请求";
-            Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + error));
-            if (pendingPeer == null)
+            catch
             {
-                request.Reject();
-                var w = new NetDataWriter();
-                w.Put((byte)PackageFlag.ConnectionReject);
-                w.Put(error);
-                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
             }
+            finally
+            {
+                error = error ?? "错误的连接请求";
+                Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + error));
+                if (pendingPeer == null)
+                {
+                    request.Reject();
+                    var w = new NetDataWriter();
+                    w.Put((byte)PackageFlag.ConnectionReject);
+                    w.Put(error);
+                    netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+                }
 
-            DeliveryEvent(null, null);
+                DeliveryEvent(null, null);
+            }
         }
 
         public bool StartServer(int port, int? broadcastPort)
@@ -573,7 +583,7 @@ namespace Game.NetWork
                 netManager.Start();
                 var connData = new NetDataWriter();
                 connData.Put("Magic");
-                connData.Put(CommonLib.UserId);
+                connData.PutGuid(CommonLib.UserId);
                 connData.Put(ProjectNet.Server_Version);
                 netManager.Connect(ep, connData);
                 CurrentStage = Stage.WaitForClientList;

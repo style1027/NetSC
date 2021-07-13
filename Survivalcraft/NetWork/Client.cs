@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Net.Sockets;
 
 using LiteNetLib;
@@ -16,7 +17,7 @@ namespace Game.NetWork
         }
 
         public readonly byte ID;
-        public readonly string GUID;
+        public readonly Guid GUID;
 
         public bool IsConnected => peer != null && peer.ConnectionState != ConnectionState.Disconnected;
 
@@ -26,9 +27,9 @@ namespace Game.NetWork
 
         public NetPeer peer;
 
-        private HashSet<string> m_recievedPlayers = new HashSet<string>();
+        private HashSet<Guid> m_recievedPlayers = new HashSet<Guid>();
 
-        public Client(byte id, string guid)
+        public Client(byte id, Guid guid)
         {
             ID = id;
             GUID = guid;
@@ -47,12 +48,12 @@ namespace Game.NetWork
 
 		public override string ToString() => $"Client : {{ID : {ID}, GUID : {GUID}}}";
 
-        public void UpdateKnowsPlayer(string guid)
+        public void UpdateKnowsPlayer(Guid guid)
         {
             m_recievedPlayers.Add(guid);
         }
 
-        public bool KnowsPlayer(string guid)
+        public bool KnowsPlayer(Guid guid)
         {
             return m_recievedPlayers.Contains(guid);
         }

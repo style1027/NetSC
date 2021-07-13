@@ -484,7 +484,7 @@ namespace Game.NetWork
 			//body.netRotation.SetValue(r.GetQuaternion());
 		}
 
-		private float GetBodyFrequency(ComponentBody cb, string guid)
+		private float GetBodyFrequency(ComponentBody cb, Guid guid)
         {
 			var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(p => p.Guid == guid);
 			if (cp != null)
@@ -659,7 +659,7 @@ namespace Game.NetWork
 					}
 				case PackageFlag.ClientKnowPlayer:
                     {
-						var guid = p.Reader.GetString();
+						var guid = p.Reader.GetGuid();
 						p.FromClient.UpdateKnowsPlayer(guid);
 						break;
                     }
@@ -810,7 +810,7 @@ namespace Game.NetWork
 						var pd = CommonLib.DeseralizePlayerData(p.Reader.GetString());
 						pd.PlayerIndex = index;
 						subsystemPlayers.AddPlayerData(pd, true);
-						CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.Put(pd.PlayerGUID));
+						CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.PutGuid(pd.PlayerGUID));
 						break;
 					}
 				case PackageFlag.ChangePlayerData:
@@ -1167,7 +1167,7 @@ namespace Game.NetWork
 			if (guid != null) PlayerAction(guid, action);
         }
 
-		public void PlayerAction(string guid, Action<ComponentPlayer> action)
+		public void PlayerAction(Guid? guid, Action<ComponentPlayer> action)
         {
 			var pl = subsystemPlayers.ComponentPlayers.FirstOrDefault(pll => pll.Guid == guid);
 			if (pl != null) action(pl);
@@ -1240,10 +1240,27 @@ namespace Game.NetWork
                     if (CommonLib.WorkType == WorkType.Server)
                     {
                         ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
-                        //去掉没有Guid的玩家
-                        if (playersData.All(pd => pd.PlayerGUID != valuePairs.GetValue<string>("PlayerGuid")))
+						var guid = valuePairs.GetValue<object>("PlayerGuid", null);
+						if (guid is string str && Guid.TryParseExact(str, "N", out Guid res))
+						{
+							//去掉没有Guid的玩家
+							if (playersData.All(pd => pd.PlayerGUID != res))
+							{
+								continue;
+							}
+							valuePairs.SetValue("PlayerGuid", res);
+						}
+						else if (guid is Guid res2)
+						{
+							//去掉没有Guid的玩家
+							if (playersData.All(pd => pd.PlayerGUID != res2))
+							{
+								continue;
+							}
+						}
+						else
                         {
-                            continue;
+							continue;
                         }
                     }
                     else if (CommonLib.WorkType == WorkType.Client)

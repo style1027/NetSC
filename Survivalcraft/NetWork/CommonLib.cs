@@ -28,7 +28,7 @@ namespace Game.NetWork
 
         public static bool IsOfflineMode;
 
-        public static string UserId => IsOfflineMode ? SettingsManager.OfflineToken : SettingsManager.ScpboxAccessToken;
+        public static Guid UserId { get; private set; }
 
         private static WorkType m_workType;
 
@@ -45,6 +45,7 @@ namespace Game.NetWork
                     IsOfflineMode = true;
                 }
                 m_workType = value;
+                UserId = new Guid(IsOfflineMode ? SettingsManager.OfflineToken : SettingsManager.ScpboxAccessToken);
             }
         }
 
@@ -99,6 +100,7 @@ namespace Game.NetWork
         public static void StartServer()
         {
             IsOfflineMode = true;
+            WorkType = WorkType.Server;
             Net.OnUnconnectedRecieve += ReplyServerInfo;
             Net.OnBroadcastRecieve += ReplyDiscoveryRequest;
 #if NOGUI
@@ -631,7 +633,7 @@ namespace Game.NetWork
             }
         }
 
-        public static void RecieveEditItemRequest(Package package, string guid, Project project)
+        public static void RecieveEditItemRequest(Package package, Guid guid, Project project)
         {
             var r = package.Reader;
             byte flag = r.GetByte();
@@ -653,7 +655,7 @@ namespace Game.NetWork
             }
         }
 
-        public static void DeSerializeSetPlayerData(byte[] data, string PlayerGuid)
+        public static void DeSerializeSetPlayerData(byte[] data, Guid PlayerGuid)
         {
             var binaryReader = new BinaryReader(new MemoryStream(data));
             string nickname = binaryReader.ReadString();

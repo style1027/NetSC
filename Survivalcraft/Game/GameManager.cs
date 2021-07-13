@@ -65,7 +65,7 @@ namespace Game
             {
 				foreach (var pd in Project.FindSubsystem<SubsystemPlayers>().AllPlayersData)
 				{
-					CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.Put(pd.PlayerGUID));
+					CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.PutGuid(pd.PlayerGUID));
 				}
 			}
 		}

@@ -26,7 +26,7 @@ namespace Game
 
 		public bool IsDead;
 
-		public string PlayerGUID = CommonLib.UserId;
+		public Guid PlayerGUID = CommonLib.UserId;
 
 		public byte? ClientId => CommonLib.Net.GetClientByGUID(PlayerGUID)?.ID;
 
@@ -324,7 +324,7 @@ namespace Game
                     UpdateSpawnDialog(null, null, 0.5f + 0.5f * updateProgress, resetProgress: false);
                     if ((updateProgress >= 1f && Time.FrameStartTime - m_terrainWaitStartTime > 2.0) || Time.FrameStartTime - m_terrainWaitStartTime >= 15.0)
                     {
-                        if (ComponentPlayer == null || string.IsNullOrEmpty(ComponentPlayer.Guid))
+                        if (ComponentPlayer == null || ComponentPlayer.Guid == Guid.Empty)
                         {
                             if (CommonLib.WorkType != WorkType.Client)
 							{

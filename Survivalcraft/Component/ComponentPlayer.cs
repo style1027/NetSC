@@ -36,7 +36,7 @@ namespace Game
 
 		public bool m_isDigBlocked;
 
-		public string Guid;
+		public Guid Guid;
 
 		public PlayerData PlayerData
 		{
@@ -622,7 +622,7 @@ namespace Game
 			ComponentClothing = Entity.FindComponent<ComponentClothing>(throwOnError: true);
 			ComponentOuterClothingModel = Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
-			Guid = valuesDictionary.GetValue<string>("PlayerGuid");
+			Guid = valuesDictionary.GetValue("PlayerGuid", Guid.Empty);
 
 			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
 			if (CommonLib.WorkType == WorkType.Client)

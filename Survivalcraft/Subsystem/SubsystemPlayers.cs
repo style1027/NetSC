@@ -17,7 +17,7 @@ namespace Game
 		public SubsystemTime m_subsystemTime;
 		public List<PlayerData> m_playersData = new List<PlayerData>();
 		public List<PlayerData> m_offlinePlayers = new List<PlayerData>();
-		public Dictionary<string, EntityData> m_offlinePlayerEntities = new Dictionary<string, EntityData>();
+		public Dictionary<Guid, EntityData> m_offlinePlayerEntities = new Dictionary<Guid, EntityData>();
 		public List<ComponentPlayer> m_componentPlayers = new List<ComponentPlayer>();
 		public int m_nextPlayerIndex;
 		public ReadOnlyList<PlayerData> PlayersData => new ReadOnlyList<PlayerData>(m_playersData);
@@ -186,7 +186,7 @@ namespace Game
 
 		public bool FindPlayerByClient(Client client, out ComponentPlayer componentPlayer)
 		{
-			PlayerData playerData = m_playersData.Find(p=>p.PlayerGUID==client.GUID);
+			PlayerData playerData = m_playersData.Find(p => p.PlayerGUID==client.GUID);
 			if (playerData != null)
 			{
 				componentPlayer = playerData.ComponentPlayer;
@@ -203,8 +203,21 @@ namespace Game
 			GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
 			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Players"))
 			{
+				var vdict = (ValuesDictionary)item.Value;
+				var guid = vdict.GetValue<object>("PlayerGUID", null);
+				if (guid is string str)
+				{
+					if (Guid.TryParseExact(str, "N", out Guid res))
+					{
+						vdict.SetValue("PlayerGUID", res);
+					}
+					else
+                    {
+						continue;
+					}
+				}
 				var playerData = new PlayerData(Project);
-				playerData.Load((ValuesDictionary)item.Value);
+				playerData.Load(vdict);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
 				m_playersData.Add(playerData);
 			}
@@ -213,8 +226,15 @@ namespace Game
             {
 				foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
 				{
-					var entityData = new EntityData(Project.GameDatabase, (ValuesDictionary)item.Value);
-					m_offlinePlayerEntities.Add(item.Key, entityData);
+					if (Guid.TryParseExact(item.Key, "N", out Guid res))
+					{
+						var entityData = new EntityData(Project.GameDatabase, (ValuesDictionary)item.Value);
+						m_offlinePlayerEntities.Add(res, entityData);
+					}
+					else
+					{
+						continue;
+					}
 				}
 			}
 		}
@@ -237,7 +257,7 @@ namespace Game
 			foreach (var pair in m_offlinePlayerEntities)
             {
 				var dict = new ValuesDictionary();
-				offlines.SetValue(pair.Key, dict);
+				offlines.SetValue(pair.Key.ToString("N"), dict);
 				pair.Value.Save(dict);
             }
 		}
@@ -272,7 +292,7 @@ namespace Game
 			}
 		}
 
-		public void MakePlayerOnline(string playerGuid)
+		public void MakePlayerOnline(Guid playerGuid)
         {
 			var pd = m_offlinePlayers.FirstOrDefault(p => p.PlayerGUID == playerGuid);
 			if (pd != null)
