@@ -165,7 +165,8 @@ namespace Game.NetWork
                         {
 							case Client.State.Connected:
                                 {
-									Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject, w => w.Put(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
+									Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject, w =>
+										w.Put(CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project)))));
 									CommonLib.Net.Send(projP, c);
 									Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, w =>
 									{
@@ -533,7 +534,7 @@ namespace Game.NetWork
 
 						var flag = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (chunk == null && !flag || chunk != null && chunk.ModificationCounter == 0)
+						if (!flag && (chunk == null || chunk != null && chunk.ModificationCounter == 0))
                         {
 							// Log.Information("sending nothing chunk for " + pos);
 							SendChunk(pos, null, p.FromClient);

@@ -1,5 +1,7 @@
 # 生存战争2.2 API联机版
 
+[English](README_en.md)
+
 本项目旨在给生存战争（Survivalcraft）API版加入联机功能。
 
 ## 长期目标
@@ -13,7 +15,7 @@
 
 ## 代码贡献规范
 
-本项目的主分支是`main`分支，使用Visual Studio和udp分支的项目可以生成一个适用于Windows平台的可执行文件，可以运行API联机版。
+本项目的主分支是`main`分支，使用Visual Studio和`main`分支的项目可以生成一个适用于Windows平台的可执行文件，可以运行API联机版。
 
 除`main`分支外，还有`android_udp`和`linux_udp`分支，分别生成安卓版和无界面的版本（不依赖于OpenTK，可以在linux运行）
 
