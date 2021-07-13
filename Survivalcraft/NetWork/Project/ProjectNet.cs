@@ -10,13 +10,13 @@ using GameEntitySystem;
 using System.Diagnostics;
 using Engine.Graphics;
 using LiteNetLib.Utils;
-
+using Engine.Media;
+using System.IO;
 namespace Game.NetWork
 {
 	public class ProjectNet : Project
 	{
 		Dictionary<string, Subsystem> dictionary = new Dictionary<string, Subsystem>();
-
 		public static SubsystemPlayers subsystemPlayers;
 		public static SubsystemTerrain subsystemTerrain;
 		public static SubsystemPlantBlockBehavior subsystemPlantBlockBehavior;
@@ -115,6 +115,24 @@ namespace Game.NetWork
 					{
 						DisableBehaviors(arg.Entity);
 					};
+					CommonLib.Net.OnRecieve += OnClientRecievePackage;
+					CommonLib.Net.OnClientStateChanged += (c) =>
+					{
+						switch (c.state)
+						{
+							case Client.State.NotConnected:
+								{
+									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
+									if (playerData != null && !playerData.IsMainPlayer)
+									{
+										subsystemPlayers.MakePlayerOffline(playerData);
+									}
+									CharacterSkinsManager.RemoveNetSkin(c);
+									//sentChunks.Remove(c);
+									break;
+								}
+						}
+					};
 				}
 
 				if (CommonLib.WorkType == WorkType.Server)
@@ -124,7 +142,7 @@ namespace Game.NetWork
 						foreach (var p in CommonLib.Net.Peers)
                         {
 							if (p.state == Client.State.Playing)
-                            {
+                            {								
 								SendEntity(arg.Entity, p);
 							}
                         }
@@ -171,7 +189,7 @@ namespace Game.NetWork
 									{
 										subsystemPlayers.MakePlayerOffline(playerData);
 									}
-
+									CharacterSkinsManager.RemoveNetSkin(c);
 									//sentChunks.Remove(c);
 									break;
 								}
@@ -185,27 +203,6 @@ namespace Game.NetWork
 									break;
                                 }
                         }
-					};
-				}
-				else if (CommonLib.WorkType == WorkType.Client)
-				{
-					CommonLib.Net.OnRecieve += OnClientRecievePackage;
-					CommonLib.Net.OnClientStateChanged += (c) =>
-					{
-						switch (c.state)
-						{
-							case Client.State.NotConnected:
-								{
-									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
-									if (playerData != null && !playerData.IsMainPlayer)
-									{
-										subsystemPlayers.MakePlayerOffline(playerData);
-									}
-
-									//sentChunks.Remove(c);
-									break;
-								}
-						}
 					};
 				}
 
@@ -797,8 +794,38 @@ namespace Game.NetWork
 						FurnitureInventoryPanel.RecieveFurniturePacket(p, FindSubsystem<SubsystemFurnitureBlockBehavior>(), FindPlayerPanel<FurnitureInventoryPanel>());
 						break;
                     }
+				case PackageFlag.SetCharacterSkinsRequest: {
+						string name = p.Reader.GetString();
+						bool check = CharacterSkinsManager.IsNetSkinContainsKey(name, out Image image);
+						//如果服务器没有，则向所有客户端请求数据，如果有，则直接返回数据给客户端
+						CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsReply, w => {
+							w.Put(check); w.Put(name); 
+							if (check)
+							{
+								MemoryStream memoryStream = new MemoryStream();
+								Image.Save(image, memoryStream, ImageFileFormat.Png, true);
+								w.PutBytesWithLength(memoryStream.ToArray());
+							}
+						});
+						break;
+					}
+				case PackageFlag.SendCharacterSkinsRequest: {
+						//服务器接受客户端的皮肤，并进行广播
+						string name = p.Reader.GetString();
+						byte[] data = p.Reader.GetBytesWithLength();
+						CharacterSkinsManager.NetRequests.Add(name);
+						Engine.Media.Image ic = Engine.Media.Image.Load(new System.IO.MemoryStream(data));
+						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Engine.Media.Image image))
+						{
+							image = ic;
+						}else {
+							CharacterSkinsManager.AddNetSkin(p.FromClient, name, ic);
+						}
+						CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.SendCharacterSkinsReply, w => { w.Put(name); w.PutBytesWithLength(data); }), p.FromClient);
+						break;
+					}
 			}
-        }
+		}
 
 		private void OnClientRecievePackage(Package p)
 		{
@@ -857,7 +884,6 @@ namespace Game.NetWork
 								chunk.IsLoaded = true;
 								//chunk.AreBehaviorsNotified = false;
 								chunk.ModificationCounter = 1;
-
 								subsystemTerrain.TerrainUpdater.DowngradeChunkNeighborhoodState(pos, 1, TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);
 							}
 						}
@@ -1143,13 +1169,52 @@ namespace Game.NetWork
 						FindSubsystem<SubsystemPistonBlockBehavior>().RecieveResetPiston(p);
 						break;
                     }
+				case PackageFlag.SetCharacterSkinsReply:
+					{
+						bool stat = p.Reader.GetBool();
+						string name = p.Reader.GetString();
+						if (CharacterSkinsManager.NetRequests.Contains(name)==false) {
+							bool check = CharacterSkinsManager.GetFileName(name, out string filename) == true;
+							if (stat == false && check)
+							{//客户端有且服务器没有，发送皮肤给服务器
+								CommonLib.Net.SendPackage(PackageFlag.SendCharacterSkinsRequest, w => {
+									Stream stream = Storage.OpenFile(filename, OpenFileMode.Read);
+									byte[] data = ModsManager.StreamToBytes(stream);
+									w.Put(name);
+									w.PutBytesWithLength(data);
+								});
+							}
+							if (stat == true && check == false)
+							{//客户端没有且服务器有，接受皮肤
+								Image image = Image.Load(new MemoryStream(p.Reader.GetBytesWithLength()));
+								CharacterSkinsManager.AddNetSkin(p.FromClient, name, image);
+							}
+						}
+						break;
+					}
+				case PackageFlag.SendCharacterSkinsReply:
+					{
+						string name = p.Reader.GetString();
+						byte[] data = p.Reader.GetRemainingBytes();
+						Engine.Media.Image ic = Engine.Media.Image.Load(new System.IO.MemoryStream(data));
+						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Engine.Media.Image image))
+						{
+							image = ic;
+						}
+						else
+						{
+							CharacterSkinsManager.AddNetSkin(p.FromClient, name, ic);
+						}
+						CharacterSkinsManager.NetRequests.Remove(name);
+						break;
+					}
 				case PackageFlag.SyncGameTime:
                     {
 						subsystemGameInfo.TotalElapsedGameTime = p.Reader.GetDouble();
 						break;
                     }
 			}
-        }
+		}
 
 		public static void SendPlayerAction(ComponentPlayer cp, PackageFlag flag, Action<NetDataWriter> action = null)
         {

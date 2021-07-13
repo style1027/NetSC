@@ -1026,6 +1026,7 @@
     <Compile Include="Widget\GameWidget.cs" />
     <Compile Include="Widget\GridPanelWidget.cs" />
     <Compile Include="Widget\IDragTargetWidget.cs" />
+    <Compile Include="Widget\ImageWidget.cs" />
     <Compile Include="Widget\InventorySlotWidget.cs" />
     <Compile Include="Widget\LabelWidget.cs" />
     <Compile Include="Widget\LinkWidget.cs" />
@@ -1037,6 +1038,7 @@
     <Compile Include="Widget\MoveRoseWidget.cs" />
     <Compile Include="Widget\MusketWidget.cs" />
     <Compile Include="Widget\NetMessageWidget.cs" />
+    <Compile Include="Widget\NetPlayerListWidget.cs" />
     <Compile Include="Widget\PanoramaWidget.cs" />
     <Compile Include="Widget\PlayerModelWidget.cs" />
     <Compile Include="Widget\PlayerWidget.cs" />

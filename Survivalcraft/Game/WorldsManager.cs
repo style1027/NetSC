@@ -474,10 +474,12 @@ namespace Game
 						{
 							try
 							{
-								using (Stream source3 = Storage.OpenFile(CharacterSkinsManager.GetFileName(playerInfo.CharacterSkinName), OpenFileMode.Read))
-								{
-									string filenameInZip2 = Storage.CombinePaths("EmbeddedContent", Storage.GetFileNameWithoutExtension(playerInfo.CharacterSkinName) + ".scskin");
-									zipArchive.AddStream(filenameInZip2, source3);
+								if (CharacterSkinsManager.GetFileName(playerInfo.CharacterSkinName, out string filePath)) {
+									using (Stream source3 = Storage.OpenFile(filePath, OpenFileMode.Read))
+									{
+										string filenameInZip2 = Storage.CombinePaths("EmbeddedContent", Storage.GetFileNameWithoutExtension(playerInfo.CharacterSkinName) + ".scskin");
+										zipArchive.AddStream(filenameInZip2, source3);
+									}
 								}
 							}
 							catch (Exception ex2)

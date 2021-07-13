@@ -4,7 +4,7 @@ using Game.NetWork;
 
 namespace Game
 {
-    public class NetMessageWidget : CanvasWidget
+    public class NetMessageWidget : CanvasWidget,IDragTargetWidget
     {
         public const int MaxMassageCount = 200;
         public BevelledRectangleWidget rectangleWidget = new BevelledRectangleWidget() { CenterColor=new Color(0,0,0,75),BevelColor=Color.White,BevelSize=1f};
@@ -16,14 +16,14 @@ namespace Game
         public CanvasWidget canvas_inputerea = new CanvasWidget() { VerticalAlignment=WidgetAlignment.Far};
         public BevelledButtonWidget ButtonMore = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "+" };
         public BevelledRectangleWidget Bevelled = new BevelledRectangleWidget() { CenterColor=new Color(0,0,0,124),BevelColor=Color.White,VerticalAlignment=WidgetAlignment.Center,BevelSize=2f};
-        public TextBoxWidget BoxWidget = new TextBoxWidget() { FontScale = 1f ,Margin=new Vector2(5,0)};
+        public TextBoxWidget EditText = new TextBoxWidget() { FontScale = 1f ,Margin=new Vector2(5,0)};
         public LabelWidget Hint = new LabelWidget() { FontScale= 1f,VerticalAlignment=WidgetAlignment.Center,Text="输入...",Color=new Color(125,125,125),Margin=new Vector2(5,0)};
         public BevelledButtonWidget Button = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment=WidgetAlignment.Far, Text = "发送" };
 
         public ListPanelWidget VLine = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
 
         //更多内容选项
-        public CanvasWidget MoreCanvas = new CanvasWidget() {IsVisible=false };
+        public CanvasWidget MoreCanvas = new CanvasWidget() { IsVisible = false };
 
         public NetMessageWidget(PlayerData playerData)
         {
@@ -34,7 +34,7 @@ namespace Game
             canvas_msglist.Margin = new Vector2(5, 0);
             canvas_inputerea.Size = new Vector2(Size.X-130,48);
             Bevelled.Size = new Vector2(Size.X-130,48);
-            BoxWidget.Size = Bevelled.Size;
+            EditText.Size = Bevelled.Size;
             Button.Size = new Vector2(94,60);
             Button.Margin = new Vector2(-6f);
             ButtonMore.Size = new Vector2(60,60);
@@ -46,7 +46,7 @@ namespace Game
             Children.Add(rectangleWidget);
 
             canvas_inputerea.Children.Add(Bevelled);
-            canvas_inputerea.Children.Add(BoxWidget);
+            canvas_inputerea.Children.Add(EditText);
             canvas_inputerea.Children.Add(Hint);
             var stackP = new StackPanelWidget();
             stackP.Margin = Vector2.Zero;
@@ -59,8 +59,6 @@ namespace Game
             Children.Add(stackP);
             Children.Add(MoreCanvas);
             canvas_msglist.Children.Add(msglist);
-            msglist.ScrollPosition = 0f;
-            msglist.SelectedIndex = 0;
             VLine.ItemWidgetFactory = (obj) => {
                 return obj as Widget;
             };
@@ -82,9 +80,9 @@ namespace Game
                     bitmap.ClickedSubtexture = bitmap.NormalSubtexture;
                     bitmap.m_clickableWidget.OnClick = () =>
                     {
+                        EditText.Text += "<em>" + id + "</em>";
+                        EditText.HasFocus = false;
                         MoreCanvas.IsVisible = false;
-                        BoxWidget.Text += "<emoji>" + id + "</emoji>";
-                        BoxWidget.HasFocus = false;
                     };
                     HLine.Children.Add(bitmap);
                 }
@@ -100,10 +98,10 @@ namespace Game
             if (msglist.Items.Count > MaxMassageCount) msglist.RemoveItemAt(0);
             //系统消息标红
             if (msg.StartsWith("[Server]")) {
-                msg = "<color=red>[Server]</color>" + msg.Substring(8, msg.Length - 8);
+                msg = "<c=red>[Server]</c>" + msg.Substring(8, msg.Length - 8);
             }
             msglist.AddItem(msg);
-            msglist.ScrollToPosition(msglist.Items.Count - 1);
+            msglist.ScrollToItem(msg);
             PlayerData.ComponentPlayer?.ComponentGui.DisplaySmallMessage(msg, Color.White, true, false);
         }
 
@@ -121,17 +119,32 @@ namespace Game
         {
             if (ButtonMore.IsClicked)
             {
-                MoreCanvas.IsVisible = true;
+                MoreCanvas.IsVisible = !MoreCanvas.IsVisible;
             }
             if (Button.IsClicked)
             {
-                if (!string.IsNullOrEmpty(BoxWidget.Text))
+                if (!string.IsNullOrEmpty(EditText.Text))
                 {
-                    m_subsystemGameWidgets.AddMessage(BoxWidget.Text, CommonLib.Net.Self.ID);
-                    BoxWidget.Text = string.Empty;
+                    m_subsystemGameWidgets.AddMessage(EditText.Text, CommonLib.Net.Self.ID);
+                    EditText.Text = string.Empty;
                 }
             }
-            Hint.IsVisible = BoxWidget.Text == string.Empty;
+            Hint.IsVisible = EditText.Text == string.Empty;
+        }
+
+        public void DragOver(Widget dragWidget, object data)
+        {
+
+
+        }
+
+        public void DragDrop(Widget dragWidget, object data)
+        {
+            var inventoryDragData = data as InventoryDragData;
+            if (inventoryDragData != null) {
+                int value = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
+                EditText.Text += $"<b>{value}</b>";            
+            }
         }
     }
 }

@@ -546,12 +546,16 @@ namespace Game
 
 		public void UpdateRenderTargets()
 		{
-			if (m_skinTexture == null || m_componentPlayer.PlayerData.CharacterSkinName != m_skinTextureName)
+			if (m_skinTexture == null|| m_componentPlayer.PlayerData.CharacterSkinName != m_skinTextureName)
 			{
-				m_skinTexture = CharacterSkinsManager.LoadTexture(m_componentPlayer.PlayerData.CharacterSkinName);
-				m_skinTextureName = m_componentPlayer.PlayerData.CharacterSkinName;
-				Utilities.Dispose(ref m_innerClothedTexture);
-				Utilities.Dispose(ref m_outerClothedTexture);
+				if (CharacterSkinsManager.GetFileName(m_componentPlayer.PlayerData.CharacterSkinName,out string filename)) {
+					Log.Information("Apply Skin "+ m_componentPlayer.PlayerData.CharacterSkinName);
+					m_skinTexture = CharacterSkinsManager.LoadTexture(m_componentPlayer.PlayerData.CharacterSkinName);
+					m_skinTextureName = m_componentPlayer.PlayerData.CharacterSkinName;
+					Utilities.Dispose(ref m_innerClothedTexture);
+					Utilities.Dispose(ref m_outerClothedTexture);
+				}
+				if (m_skinTexture==null) m_skinTexture = CharacterSkinsManager.LoadTexture(m_componentPlayer.PlayerData.CharacterSkinName);
 			}
 			if (m_innerClothedTexture == null || m_innerClothedTexture.Width != m_skinTexture.Width || m_innerClothedTexture.Height != m_skinTexture.Height)
 			{

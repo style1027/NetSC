@@ -77,19 +77,27 @@ namespace Game
 		public SubsystemTime subsystemTime;
 		public NetMessageWidget messageWidget;
 		public BitmapButtonWidget bitmapButtonWidget;
+		public NetPlayerListWidget NetPlayerList;
+		public BitmapButtonWidget NetPlayerlistButton;
 		public GameWidget(PlayerData playerData, int gameViewIndex)
 		{
 			PlayerData = playerData;
 			messageWidget = new NetMessageWidget(playerData);
+			NetPlayerList = new NetPlayerListWidget(playerData);
 			GameWidgetIndex = gameViewIndex;
 			SubsystemGameWidgets = playerData.SubsystemGameWidgets;
 			subsystemTime = SubsystemGameWidgets.Project.FindSubsystem<SubsystemTime>();
 			LoadContents(this, ContentManager.Get<XElement>("Widgets/GameWidget"));
 			bitmapButtonWidget=Children.Find<BitmapButtonWidget>("MsgButton");
+			NetPlayerlistButton = Children.Find<BitmapButtonWidget>("PlayerlistButton");
+			CanvasWidget canvas = Children.Find<CanvasWidget>("Gui");
+
 			bitmapButtonWidget.Text = "";
-			if (CommonLib.Net.IsConnected)
+			if (CommonLib.Net.IsConnected&&playerData.IsMainPlayer)
 			{
-				Children.Add(messageWidget);
+				NetPlayerList.Margin = new Vector2(68,5);
+				canvas.Children.Add(messageWidget);
+				canvas.Children.Add(NetPlayerList);
 			}
 			messageWidget.IsVisible = false;
 			ViewWidget = Children.Find<ViewWidget>("View");
@@ -144,6 +152,10 @@ namespace Game
         }
         public override void Update()
 		{
+			if (NetPlayerlistButton.IsClicked) { 
+				NetPlayerList.IsVisible = !NetPlayerList.IsVisible;
+				NetPlayerlistButton.IsChecked = NetPlayerList.IsVisible;
+			}
 			if (bitmapButtonWidget.IsClicked) {
 				messageWidget.IsVisible = !messageWidget.IsVisible;
 			}

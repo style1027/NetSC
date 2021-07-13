@@ -72,33 +72,34 @@ namespace Game
 		private Queue<Projectile> m_queuedProjectiles = new Queue<Projectile>();
 
 		private void SendAddProjectile(Projectile p)
-        {
+		{
 			CommonLib.Net.SendPackage(PackageFlag.AddProjectile, w =>
 			{
 				w.Put(p.Value);
 				w.PutVector3(p.Position);
 				w.PutVector3(p.Velocity);
 				w.PutVector3(p.AngularVelocity);
+				w.Put(p.IsFireProjectile);
 				w.Put(p.Owner == null ? (byte)0 : p.Owner.ComponentBody.CreatureID);
 				ProjectileTailInfo tailInfo = p.TrailOffset == Vector3.Zero ? ProjectileTailInfo.IsOffsetZero : ProjectileTailInfo.None;
 				if (p.TrailParticleSystem is SmokeTrailParticleSystem s)
-                {
+				{
 					tailInfo |= ProjectileTailInfo.Smoke;
 					w.Put((byte)tailInfo);
 					w.Put((byte)s.m_particles.Length);
 					w.Put(s.m_size);
 					w.Put(s.m_maxDuration);
 					w.PutColor(s.m_color);
-                }
+				}
 				else if (p.TrailParticleSystem is FireworksParticleSystem)
-                {
+				{
 					tailInfo |= ProjectileTailInfo.Fireworks;
 					w.Put((byte)tailInfo);
 				}
 				else
-                {
+				{
 					w.Put((byte)tailInfo);
-                }
+				}
 				if (!tailInfo.HasFlag(ProjectileTailInfo.IsOffsetZero) && tailInfo != ProjectileTailInfo.None)
 				{
 					w.PutVector3(p.TrailOffset);
@@ -107,19 +108,19 @@ namespace Game
 		}
 
 		public void RecieveAddProjectile(Package p)
-        {
+		{
 			var r = p.Reader;
 			var value = r.GetInt();
 			var position = r.GetVector3();
 			var velocity = r.GetVector3();
 			var angularVelocity = r.GetVector3();
+			var IsFireProjectile = r.GetBool();
 			var cid = r.GetByte();
 			var owner = m_subsystemBodies.FindBodyByCreatureID(cid)?.Entity.FindComponent<ComponentCreature>();
 			var tailInfo = (ProjectileTailInfo)r.GetByte();
-
-			var proj = AddProjectileNet(value, position, velocity, angularVelocity, owner);
+			var proj = IsFireProjectile ? FireProjectileNet(value, position, velocity, angularVelocity, owner) : AddProjectileNet(value, position, velocity, angularVelocity, owner);
 			if (tailInfo.HasFlag(ProjectileTailInfo.Smoke))
-            {
+			{
 				int pCount = r.GetByte();
 				float size = r.GetFloat();
 				float duration = r.GetFloat();
@@ -131,47 +132,55 @@ namespace Game
 			{
 				Vector3 tailOffset = tailInfo.HasFlag(ProjectileTailInfo.IsOffsetZero) ? Vector3.Zero : r.GetVector3();
 				AddTrail(proj, tailOffset, new FireworksTrailParticleSystem());
-            }
-        }
+			}
+		}
 
 		public Projectile AddProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
-        {
-            if (CommonLib.WorkType == WorkType.Client) return null;
+		{
+			if (CommonLib.WorkType == WorkType.Client) return null;
 			var proj = AddProjectileNet(value, position, velocity, angularVelocity, owner);
 			if (CommonLib.WorkType == WorkType.Server)
-            {
+			{
 				m_queuedProjectiles.Enqueue(proj);
-            }
+			}
 			return proj;
 		}
 
 		public Projectile AddProjectileNet(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
 		{
-            var projectile = new Projectile
-            {
-                Value = value,
-                Position = position,
-                Velocity = velocity,
-                Rotation = Vector3.Zero,
-                AngularVelocity = angularVelocity,
-                CreationTime = m_subsystemGameInfo.TotalElapsedGameTime,
-                IsInWater = IsWater(position),
-                Owner = owner,
-                ProjectileStoppedAction = ProjectileStoppedAction.TurnIntoPickable
-            };
-            m_projectiles.Add(projectile);
-            this.ProjectileAdded?.Invoke(projectile);
-            if (owner != null && owner.PlayerStats != null)
+			var projectile = new Projectile
+			{
+				Value = value,
+				Position = position,
+				Velocity = velocity,
+				Rotation = Vector3.Zero,
+				AngularVelocity = angularVelocity,
+				CreationTime = m_subsystemGameInfo.TotalElapsedGameTime,
+				IsInWater = IsWater(position),
+				Owner = owner,
+				ProjectileStoppedAction = ProjectileStoppedAction.TurnIntoPickable
+			};
+			m_projectiles.Add(projectile);
+			this.ProjectileAdded?.Invoke(projectile);
+			if (owner != null && owner.PlayerStats != null)
 			{
 				owner.PlayerStats.RangedAttacks++;
 			}
 			return projectile;
 		}
+		public Projectile FireProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner) {
+			if (CommonLib.WorkType == WorkType.Client) return null;
+			var proj = FireProjectileNet(value, position, velocity, angularVelocity, owner);
+			proj.IsFireProjectile = true;
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				m_queuedProjectiles.Enqueue(proj);
+			}
+			return proj;
 
-		public Projectile FireProjectile(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
+		}
+		public Projectile FireProjectileNet(int value, Vector3 position, Vector3 velocity, Vector3 angularVelocity, ComponentCreature owner)
 		{
-			if (CommonLib.WorkType == WorkType.Client) return new Projectile();
-
 			int num = Terrain.ExtractContents(value);
 			Block block = BlocksManager.Blocks[num];
 			var v = Vector3.Normalize(velocity);
@@ -195,7 +204,7 @@ namespace Game
 			Vector3 end = vector + v * block.ProjectileTipOffset;
 			if (!m_subsystemTerrain.Raycast(position, end, useInteractionBoxes: false, skipAirBlocks: true, (int testValue, float distance) => BlocksManager.Blocks[Terrain.ExtractContents(testValue)].IsCollidable).HasValue)
 			{
-				Projectile projectile = AddProjectile(value, vector, velocity, angularVelocity, owner);
+				Projectile projectile = AddProjectileNet(value, vector, velocity, angularVelocity, owner);
 				SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(num);
 				for (int i = 0; i < blockBehaviors.Length; i++)
 				{

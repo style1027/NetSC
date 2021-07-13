@@ -1,6 +1,7 @@
 using System;
 using System.Net;
 using System.Xml.Linq;
+using Engine;
 using Game.NetWork;
 namespace Game
 {
@@ -108,7 +109,8 @@ namespace Game
                     }
 					m_recievedTexture = true;
 					break;
-            }
+
+			}
         }
 
         public override void Update()

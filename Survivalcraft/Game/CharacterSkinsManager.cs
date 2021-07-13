@@ -5,16 +5,26 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using TemplatesDatabase;
-
+using Game.NetWork;
 namespace Game
 {
 	public static class CharacterSkinsManager
 	{
+
+		public class NetCharacterSkin {
+			public Dictionary<string, Image> Cache = new Dictionary<string, Image>();
+			public int status;
+		}
+
 		public static List<string> m_characterSkinNames = new List<string>();
 
 		public static Dictionary<PlayerClass, Model> m_playerModels = new Dictionary<PlayerClass, Model>();
 
 		public static Dictionary<PlayerClass, Model> m_outerClothingModels = new Dictionary<PlayerClass, Model>();
+		
+		public static Dictionary<Client, NetCharacterSkin> NetCharacterSkinsCache = new Dictionary<Client, NetCharacterSkin>();
+
+		public static List<string> NetRequests = new List<string>();
 
 		public static ReadOnlyList<string> CharacterSkinsNames => new ReadOnlyList<string>(m_characterSkinNames);
 
@@ -32,6 +42,31 @@ namespace Game
 			return name.StartsWith("$");
 		}
 
+		public static bool IsNetSkinContainsKey(string name,out Image image) {
+			foreach (NetCharacterSkin netCharacterSkin in NetCharacterSkinsCache.Values) {
+				if (netCharacterSkin.Cache.ContainsKey(name))
+				{
+					image = netCharacterSkin.Cache[name];
+					return true;
+				}
+			}
+			image = null;
+			return false;
+		}
+		public static void AddNetSkin(Client client,string name,Image image) {
+			if (IsNetSkinContainsKey(name, out Image image1))
+			{
+				image1 = image;
+			}
+			NetCharacterSkin netCharacterSkin = new NetCharacterSkin();
+			netCharacterSkin.Cache.Add(name, image);
+			NetCharacterSkinsCache.Add(client, netCharacterSkin);
+		}
+
+		public static void RemoveNetSkin(Client client) {
+			NetCharacterSkinsCache.Remove(client);
+		}
+
 		public static PlayerClass? GetPlayerClass(string name)
 		{
 			name = name.ToLower();
@@ -45,14 +80,29 @@ namespace Game
 			}
 			return null;
 		}
-
-		public static string GetFileName(string name)
+		/// <summary>
+		/// 返回文件的绝对路径
+		/// </summary>
+		/// <param name="name"></param>
+		/// <param name="filename"></param>
+		/// <returns></returns>
+		public static bool GetFileName(string name,out string filename)
 		{
 			if (IsBuiltIn(name))
 			{
-				return null;
+				filename = null;
+				return false;
 			}
-			return Storage.CombinePaths(CharacterSkinsDirectoryName, name);
+			filename = Storage.CombinePaths(CharacterSkinsDirectoryName, name);
+			if (Storage.FileExists(filename)) {
+				return true;
+			}
+			if (IsNetSkinContainsKey(name,out Image image))
+			{
+				filename = name;
+				return true;
+			}
+			return false;
 		}
 
 		public static string GetDisplayName(string name)
@@ -96,8 +146,7 @@ namespace Game
 		{
 			try
 			{
-				string fileName = GetFileName(name);
-				if (!string.IsNullOrEmpty(fileName))
+				if (GetFileName(name,out string fileName))
 				{
 					return Storage.GetFileLastWriteTime(fileName);
 				}
@@ -108,35 +157,60 @@ namespace Game
 			return new DateTime(2000, 1, 1);
 		}
 
-		public static Texture2D LoadTexture(string name)
-		{
-			Texture2D texture2D = null;
+		public static bool GetChatacterSkinImage(string name,out Texture2D image) {
+			image = null;
 			try
 			{
-				string fileName = GetFileName(name);
-				if (!string.IsNullOrEmpty(fileName))
+
+				if (GetFileName(name, out string fileName))
 				{
-					using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read))
+					if (IsNetSkinContainsKey(name, out Image image1))
 					{
-						ValidateCharacterSkin(stream);
-						stream.Position = 0L;
-						texture2D = Texture2D.Load(stream);
+						image = Texture2D.Load(image1);
 					}
+					else if (Storage.FileExists(fileName))
+					{
+						using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read))
+						{
+							ValidateCharacterSkin(stream);
+							stream.Position = 0L;
+							image = Texture2D.Load(stream);
+						}
+					}
+					else return false;
 				}
 				else
 				{
-					texture2D = ContentManager.Get<Texture2D>("Textures/Creatures/Human" + name.Substring(1).Replace(" ", ""));
+					image = (Texture2D)ContentManager.Get("Textures/Creatures/Human" + name.Substring(1).Replace(" ", ""));
 				}
+				return true;
 			}
 			catch (Exception ex)
 			{
-				Log.Warning($"Could not load character skin \"{name}\". Reason: {ex.Message}.");
+				return false;
 			}
-			if (texture2D == null)
+		}
+
+		public static Texture2D LoadTexture(string name)
+		{
+			if (GetChatacterSkinImage(name, out Texture2D image))
 			{
-				texture2D = ContentManager.Get<Texture2D>("Textures/Creatures/HumanMale1");
+
+			}else {
+				if (NetRequests.Contains(name) == false && Time.PeriodicEvent(3.0,1.5))
+				{
+					if (CommonLib.WorkType == WorkType.Client)
+					{
+						CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsRequest, w => w.Put(name));
+					}
+					if (CommonLib.WorkType == WorkType.Server)
+					{
+						CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsReply, w => { w.Put(false); w.Put(name); });
+					}
+					Log.Information(CommonLib.WorkType + " Request Skin " + name);
+				}
 			}
-			return texture2D;
+			return image;
 		}
 
 		public static string ImportCharacterSkin(string name, Stream stream)
@@ -152,19 +226,20 @@ namespace Game
 			}
 			ValidateCharacterSkin(stream);
 			stream.Position = 0L;
-			using (Stream destination = Storage.OpenFile(GetFileName(name), OpenFileMode.Create))
-			{
-				stream.CopyTo(destination);
-				return name;
+			if (GetFileName(name, out string fileName)) {
+				using (Stream destination = Storage.OpenFile(fileName, OpenFileMode.Create))
+				{
+					stream.CopyTo(destination);
+				}
 			}
+			return name;
 		}
 
 		public static void DeleteCharacterSkin(string name)
 		{
 			try
 			{
-				string fileName = GetFileName(name);
-				if (!string.IsNullOrEmpty(fileName))
+				if (GetFileName(name, out string fileName))
 				{
 					Storage.DeleteFile(fileName);
                     CharacterSkinDeleted?.Invoke(name);

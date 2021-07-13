@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -54,6 +54,8 @@ namespace Game.NetWork
         MoveFurnitureSetRequest,
         ImportFurnitureSetRequest,
         AddToFurnitureSetRequest,
+        SetCharacterSkinsRequest,
+        SendCharacterSkinsRequest,
 
         // server
         DiscoveryReply,
@@ -111,6 +113,8 @@ namespace Game.NetWork
         MoveFurnitureSet,
         AddToFurnitureSet,
         ResetPiston,
+        SetCharacterSkinsReply,
+        SendCharacterSkinsReply
         SyncGameTime,
     }
 }

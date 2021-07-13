@@ -42,7 +42,7 @@ namespace Game
 			object obj = Get(name);
 			if (!type.GetTypeInfo().IsAssignableFrom(obj.GetType().GetTypeInfo()))
 			{
-				throw new InvalidOperationException(string.Format(LanguageControl.Get("ContentManager", "1"),name,obj.GetType().FullName,type.FullName));
+				throw new InvalidOperationException(string.Format(LanguageControl.Get("ContentManager", 1),name,obj.GetType().FullName,type.FullName));
 			}
 			return obj;
 		}

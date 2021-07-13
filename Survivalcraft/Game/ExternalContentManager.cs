@@ -296,8 +296,7 @@ namespace Game
 									}
 									else if (type == ExternalContentType.CharacterSkin)
 									{
-										sourcePath = CharacterSkinsManager.GetFileName(name);
-										if (sourcePath == null)
+										if (!CharacterSkinsManager.GetFileName(name, out sourcePath)==false)
 										{
 											throw new InvalidOperationException(LanguageControl.Get(fName, 11));
 										}

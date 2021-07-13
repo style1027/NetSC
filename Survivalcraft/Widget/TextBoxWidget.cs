@@ -1,8 +1,8 @@
+using System;
 using Engine;
 using Engine.Graphics;
 using Engine.Input;
 using Engine.Media;
-using System;
 
 namespace Game
 {
@@ -183,6 +183,8 @@ namespace Game
 
         public event Action<TextBoxWidget> FocusLost;
 
+        public bool MoveNextFlag;
+
         public TextBoxWidget()
         {
             base.ClampToBounds = true;
@@ -195,7 +197,7 @@ namespace Game
         }
         public override void Update()
         {
-            if (m_hasFocus)
+            if (HasFocus)
             {
 #if DESKTOP
                 //处理文字删除
@@ -309,28 +311,65 @@ namespace Game
                     }
                 }
             }
+            if (HasFocus)
+            { //处理复制粘贴事件
+                if (Input.IsKeyDown(Key.Control))
+                {
+                    if (Input.IsKeyDownOnce(Key.V))
+                    {
+                        Text += ClipboardManager.ClipboardString;
+                    }
+                    else if (Input.IsKeyDownOnce(Key.C))
+                    {
+                        ClipboardManager.ClipboardString = Text;
+                    }
+                    else if (Input.IsKeyDownOnce(Key.X)) { ClipboardManager.ClipboardString = Text; Text = string.Empty; }
+                }
+                if (Input.IsKeyDownOnce(Key.Tab)) {
+                    MoveNext(ScreensManager.CurrentScreen.Children);
+                }
 
-            if (Input.IsKeyDownRepeat(Key.LeftArrow))
-            {
-                CaretPosition = MathUtils.Max(0, --CaretPosition);
-            }
-            if (Input.IsKeyDownRepeat(Key.RightArrow))
-            {
-                CaretPosition = MathUtils.Max(Text.Length, ++CaretPosition);
-            }
-            if (Input.IsKeyDownRepeat(Key.UpArrow))
-            {
-                CaretPosition = 0;
-            }
-            if (Input.IsKeyDownRepeat(Key.DownArrow))
-            {
-                CaretPosition = Text.Length;
+                if (Input.IsKeyDownRepeat(Key.LeftArrow))
+                {
+                    CaretPosition = MathUtils.Max(0, --CaretPosition);
+                }
+                if (Input.IsKeyDownRepeat(Key.RightArrow))
+                {
+                    CaretPosition = MathUtils.Max(Text.Length, ++CaretPosition);
+                }
+                if (Input.IsKeyDownRepeat(Key.UpArrow))
+                {
+                    CaretPosition = 0;
+                }
+                if (Input.IsKeyDownRepeat(Key.DownArrow))
+                {
+                    CaretPosition = Text.Length;
+                }
             }
         }
-
+        public void MoveNext(WidgetsList widgets) {
+            foreach (Widget widget in widgets)
+            {
+                if (widget is TextBoxWidget)
+                {
+                    if (MoveNextFlag == false && widget == this) MoveNextFlag = true;
+                    else if(MoveNextFlag)
+                    {
+                        TextBoxWidget textBox = widget as TextBoxWidget;
+                        textBox.HasFocus = true;
+                        HasFocus = false;
+                        MoveNextFlag = false;
+                    }
+                }
+                if (widget is ContainerWidget) {
+                    ContainerWidget container = widget as ContainerWidget;
+                    MoveNext(container.Children);
+                }
+            }
+        }
         public override void MeasureOverride(Vector2 parentAvailableSize)
         {
-            base.IsDrawRequired = true;
+            IsDrawRequired = true;
             if (m_size.HasValue)
             {
                 base.DesiredSize = m_size.Value;
