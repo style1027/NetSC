@@ -157,7 +157,7 @@ public static class ModsManager
 		GetAllFiles(ModsPath);//获取zip列表
 		GetSetting();//初始化设置
 		Log.AddLogMsg("初始化Setting");
-		LanguageControl.init(modSettings.languageType);
+		LanguageControl.Initialize(modSettings.languageType);
 	}
 	public static void GetAllFiles(string path) {//获取zip包列表，变成ZipArchive
 		foreach (string item in Storage.ListFileNames(path)) {

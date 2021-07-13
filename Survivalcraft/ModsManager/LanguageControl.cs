@@ -1,53 +1,24 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using Engine;
 using SimpleJson;
-
+using System.Collections.Generic;
+using System.IO;
+using System;
 namespace Game
 {
     public static class LanguageControl
     {
         public static Dictionary<string, Dictionary<string, string>> items = new Dictionary<string, Dictionary<string, string>>();
         public static Dictionary<string, Dictionary<string, Dictionary<string, string>>> items2 = new Dictionary<string, Dictionary<string, Dictionary<string, string>>>();
-
         public enum LanguageType
         {
             zh_CN,
             en_US,
             ot_OT
         }
-        public static void init(LanguageType languageType)
+        public static void Initialize(LanguageType languageType)
         {
-            string name = "app:lang/" + languageType.ToString() + ".json";
-            List<FileEntry> langs = ModsManager.GetEntries(".json");
-
-            try
-            {//没有找到文件,加载默认
-                loadJson(Storage.OpenFile(name, OpenFileMode.Read)); // 需要释放句柄？
-                foreach (FileEntry entry in langs)
-                {
-                    string filename = Storage.GetFileName(entry.Filename);
-                    if (filename.StartsWith(languageType.ToString())) 
-                    { //加载该语言包
-                        loadJson(entry.Stream); break;
-                    }
-                }
-            }
-            catch
-            {
-                loadJson(Storage.OpenFile("app:lang/" + LanguageType.zh_CN.ToString() + ".json", OpenFileMode.Read));
-                foreach (FileEntry entry in langs)
-                {
-                    string filename = Storage.GetFileName(entry.Filename);
-                    if (filename.StartsWith(LanguageType.zh_CN.ToString()))
-                    { //加载该语言包
-                        loadJson(entry.Stream); break;
-                    }
-                }
-
-            }
+            items.Clear();
+            items2.Clear();
         }
         public static void loadJson(Stream stream)
         {
@@ -103,7 +74,7 @@ namespace Game
                         {//有Blocks级
                             foreach (var dn in values2)
                             {
-                                if (!ma.TryGetValue(dn.Key, out _))
+                                if (!ma.TryGetValue(dn.Key, out var mb))
                                 { //不存在Blocks:0
                                     ma.Add(dn.Key, dn.Value);
                                 }
@@ -129,7 +100,7 @@ namespace Game
                 if (item.TryGetValue(key, out string value))
                 {
                     if (string.IsNullOrEmpty(value)) return key;
-                    return value;
+                    else return value;
                 }
             }
             return key;
@@ -145,12 +116,12 @@ namespace Game
                 }
                 else if (ma.TryGetValue(hn[0] + ":0", out Dictionary<string, string> mbc))
                 {
-                    if (hn[0] == "ClothingBlock") return "";
+                    if (hn[0] == "ClothingBlock") return string.Empty;
                     if (mbc.TryGetValue(prop, out string mc)) return mc;
                 }
 
             }
-            return "";
+            return string.Empty;
         }
         public static string GetContentWidgets(string name, string prop)
         {
@@ -159,7 +130,7 @@ namespace Game
                 if (ma.TryGetValue(name, out Dictionary<string, string> mb))
                     if (mb.TryGetValue(prop, out string mc)) return mc;
             }
-            return "";
+            return string.Empty;
         }
         public static string GetContentWidgets(string name, int pos)
         {
@@ -175,7 +146,7 @@ namespace Game
                     if (mb.TryGetValue(prop, out string mc)) return mc;
                 }
             }
-            return "";
+            return string.Empty;
         }
         public static string GetFireworks(string name, string prop)
         {
@@ -184,7 +155,7 @@ namespace Game
                 if (ma.TryGetValue(name, out Dictionary<string, string> mb))
                     if (mb.TryGetValue(prop, out string mc)) return mc;
             }
-            return "";
+            return string.Empty;
         }
 
     }
