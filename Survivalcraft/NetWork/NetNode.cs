@@ -64,10 +64,10 @@ namespace Game.NetWork
         public NetNode()
         {
             listener = new EventBasedNetListener();
-			netManager = new NetManager(listener)
-			{
-				MaxConnectAttempts = 6,
-				DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT,
+            netManager = new NetManager(listener)
+            {
+                MaxConnectAttempts = 6,
+                DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT,
 				UnconnectedMessagesEnabled = true,
                 UseSafeMtu = true,
                 UpdateTime = 25

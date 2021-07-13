@@ -18,7 +18,7 @@ namespace Game.NetWork
 {
     public static class CommonLib
     {
-        public const int DISCONNECT_TIMEOUT = 3000;
+        public const int DISCONNECT_TIMEOUT = 5000;
 
         public static NetNode Net = new NetNode();
 
@@ -191,6 +191,7 @@ namespace Game.NetWork
         {
             var xElement = new XElement("Project");
             project.Save().Save(xElement);
+            xElement.Element("Entities").Remove();
             return xElement.ToString();
         }
 

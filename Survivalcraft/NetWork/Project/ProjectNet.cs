@@ -146,7 +146,8 @@ namespace Game.NetWork
                         {
 							case Client.State.Connected:
                                 {
-									Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject, w => w.Put(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project))));
+									Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject, w =>
+										w.Put(CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project)))));
 									CommonLib.Net.Send(projP, c);
 									Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, w =>
 									{

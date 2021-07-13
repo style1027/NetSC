@@ -79,7 +79,7 @@ namespace Game
 			{
 				if (CommonLib.GetCurrentWorkType() == WorkType.Client)
 				{
-					GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+					GameManager.LoadNetProject(CommonLib.Decompress(m_projectXmlData), ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
 					m_projectXmlData = null;
 					GC.Collect();
 					ScreensManager.SwitchScreen("Game");
