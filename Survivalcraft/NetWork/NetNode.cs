@@ -68,7 +68,9 @@ namespace Game.NetWork
 			{
 				MaxConnectAttempts = 6,
 				DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT,
-				UnconnectedMessagesEnabled = true
+				UnconnectedMessagesEnabled = true,
+                UseSafeMtu = true,
+                UpdateTime = 25
 			};
             var broadcastListener = new EventBasedNetListener();
             broadcastListener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;

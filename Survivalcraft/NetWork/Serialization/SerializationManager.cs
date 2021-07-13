@@ -1,7 +1,11 @@
 ﻿using Engine;
 using LiteNetLib.Utils;
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Xml.Linq;
+
+using GameEntitySystem;
 
 namespace Game.NetWork
 {
@@ -233,6 +237,54 @@ namespace Game.NetWork
                     terrainChunk.SetCellValueFast(i, br.ReadInt32());
                 }
             }
+        }
+
+        public static void PutEntity(this NetDataWriter w, Entity entity)
+        {
+            var elem = new XElement("Values");
+            var data = GameManager.Project.SaveEntities(new Entity[] { entity });
+            data.EntitiesData[0].Save(elem);
+            var tag = entity.FindComponent<ComponentNetworkTag>();
+            if (tag != null)
+            {
+                elem.SetAttributeValue("NetworkId", tag.Id.ToString());
+            }
+            else
+            {
+                throw new Exception("sending entity without network id");
+            }
+            string str = XmlUtilities.XmlUtils.SaveXmlToString(elem, true);
+            using (var ms = new MemoryStream())
+            {
+                var cs = CommonLib.StreamCompress(ms);
+                var bw = new BinaryWriter(cs);
+                bw.Write(str);
+                cs.Close();
+                w.PutBytesWithLength(ms.GetBuffer(), 0, (int)ms.Position);
+            }
+        }
+
+        public static Entity GetEntity(this NetDataReader r)
+        {
+            string str;
+            using (var ms = new MemoryStream(r.GetBytesWithLength()))
+            {
+                var br = new BinaryReader(CommonLib.StreamDecompress(ms));
+                str = br.ReadString();
+            }
+            Entity entity;
+            var elem = XmlUtilities.XmlUtils.LoadXmlFromString(str, true);
+            var data = new EntityDataList
+            {
+                EntitiesData = new List<EntityData>(1)
+            };
+            data.EntitiesData.Add(new EntityData(DatabaseManager.GameDatabase, elem));
+            entity = GameManager.Project.LoadEntities(data)[0];
+            if (elem.Attribute("NetworkId") != null)
+            {
+                SubsystemInventories.AddNetworkTag(entity, ushort.Parse(elem.Attribute("NetworkId").Value));
+            }
+            return entity;
         }
 
         public static void PutCellFaceNullable(this NetDataWriter w, CellFace? cellFace)

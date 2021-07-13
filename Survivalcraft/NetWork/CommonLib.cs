@@ -272,67 +272,6 @@ namespace Game.NetWork
             return pd;
         }
 
-        public static string SerializeEntity(Entity entity)
-        {
-            var elem = new XElement("Values");
-            var data = GameManager.Project.SaveEntities(new Entity[] { entity });
-            data.EntitiesData[0].Save(elem);
-            var tag = entity.FindComponent<ComponentNetworkTag>();
-            if (tag != null)
-            {
-                elem.SetAttributeValue("NetworkId", tag.Id.ToString());
-            }
-            else
-            {
-                throw new Exception("sending entity without network id");
-            }
-            return XmlUtilities.XmlUtils.SaveXmlToString(elem, true);
-        }
-
-        public static Entity DeserializeEntity(string str)
-        {
-            var elem = XmlUtilities.XmlUtils.LoadXmlFromString(str, true);
-			var data = new EntityDataList
-			{
-				EntitiesData = new List<EntityData>(1)
-			};
-			data.EntitiesData.Add(new EntityData(DatabaseManager.GameDatabase, elem));
-            var entity = GameManager.Project.LoadEntities(data)[0];
-            if (elem.Attribute("NetworkId") != null)
-            {
-                SubsystemInventories.AddNetworkTag(entity, ushort.Parse(elem.Attribute("NetworkId").Value));
-            }
-            return entity;
-        }
-
-        public static void WriteTerrainChunk(BinaryWriter binaryWriter, TerrainChunk chunk)
-        {
-            var s = StreamCompress(binaryWriter.BaseStream);
-            var w = new BinaryWriter(s);
-            for (int i = 0; i < 65535; i++)
-            {
-                w.Write(chunk.Cells[i]);
-            }
-            for (int i = 0; i < 256; i++)
-            {
-                w.Write(chunk.Shafts[i]);
-            }
-            s.Close();
-        }
-
-        public static void ReadTerrainChunk(BinaryReader binaryReader, TerrainChunk terrainChunk)
-        {
-			var r = new BinaryReader(StreamDecompress(binaryReader.BaseStream));
-            for (int i = 0; i < 65535; i++)
-            {
-                terrainChunk.SetCellValueFast(i, r.ReadInt32());
-            }
-            for (int i = 0; i < 256; i++)
-            {
-                terrainChunk.Shafts[i] = r.ReadInt32();
-            }
-        }
-
 		/// <summary>
 		/// 获取时间戳，单位0.1ms
 		/// </summary>

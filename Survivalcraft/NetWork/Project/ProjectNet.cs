@@ -322,7 +322,7 @@ namespace Game.NetWork
 			var pl = e.FindComponent<ComponentPlayer>();
 			if (pl == null)
             {
-				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+				CommonLib.Net.SendPackage(PackageFlag.AddEntity, w => w.PutEntity(e), to);
 			}
 			else
             {
@@ -331,7 +331,7 @@ namespace Game.NetWork
 					if (!e.IsAddedToProject || !to.IsConnected) return true;
 					if (to.KnowsPlayer(pl.Guid))
                     {
-						CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+						CommonLib.Net.SendPackage(PackageFlag.AddEntity, w => w.PutEntity(e), to);
 						return true;
 					}
 					return false;
@@ -353,7 +353,9 @@ namespace Game.NetWork
 			flags |= cp.ComponentBody.ParentBody != null ? (1 << 3) : 0;
 			flags |= (cp.ComponentMiner.Inventory.ActiveSlotIndex & 15) << 4;
 			w.Put((byte)flags);
-			w.PutVector2(cp.ComponentLocomotion.LookAngles);
+			var lookAngles = cp.ComponentLocomotion.LookAngles;
+			w.Put((sbyte)(lookAngles.X / MathUtils.DegToRad(280f) * 128f));
+			w.Put((sbyte)(lookAngles.Y / MathUtils.DegToRad(164f) * 128f));
 			WriteBody(w, cp.ComponentBody.ParentBody ?? cp.ComponentBody);
 		}
 
@@ -367,7 +369,12 @@ namespace Game.NetWork
 			}
 			cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
 			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
-			cp.ComponentLocomotion.netLookAngles.SetValue(r.GetVector2());
+			var angles = new Vector2
+			{
+				X = r.GetSByte() * (MathUtils.DegToRad(140f) * 2) / 128f,
+				Y = r.GetSByte() * (MathUtils.DegToRad(82f) * 2) / 128f
+			};
+			cp.ComponentLocomotion.netLookAngles.SetValue(angles);
 			if ((flags & (1 << 3)) != 0)
 			{
 				if (cp.ComponentBody.ParentBody != null)
@@ -423,9 +430,9 @@ namespace Game.NetWork
 			flag |= c.ComponentCreatureModel.LastAttackOrder ? 1 : 0;
 			flag |= c.ComponentCreatureModel.LastFeedOrder ? (1 << 1) : 0;
 			w.Put((byte)flag);
-            var lookAnagles = c.ComponentLocomotion.LookAngles;
-            w.Put((sbyte)(lookAnagles.X / MathUtils.DegToRad(280f) * 128f));
-            w.Put((sbyte)(lookAnagles.Y / MathUtils.DegToRad(164f) * 128f));
+            var lookAngles = c.ComponentLocomotion.LookAngles;
+            w.Put((sbyte)(lookAngles.X / MathUtils.DegToRad(280f) * 128f));
+            w.Put((sbyte)(lookAngles.Y / MathUtils.DegToRad(164f) * 128f));
             //w.PutVector2(c.ComponentLocomotion.LookAngles);
             WriteBody(w, c.ComponentBody);
 		}
@@ -487,22 +494,6 @@ namespace Game.NetWork
 			return SubsystemBodies.GetNetUpdateFrequency(float.PositiveInfinity);
         }
 
-		private IEnumerator<bool> UpdateChunkWork(TerrainChunk chunk, Client c)
-        {
-			while (chunk.ThreadState < TerrainChunkState.InvalidLight)
-			{
-				subsystemTerrain.TerrainUpdater.UpdateChunkSingleStepLogic(chunk, subsystemSky.SkyLightValue);
-				yield return false;
-			}
-			//sentChunks[p.FromClient].Add(chunk1.Coords);
-			CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
-			{
-				w.PutPoint2(chunk.Coords);
-				w.PutTerrainChunk(chunk);
-			}, c);
-			yield return true;
-		}
-
 		private void SendChunk(Point2 pos, TerrainChunk chunk, Client client)
         {
 			CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
@@ -544,7 +535,7 @@ namespace Game.NetWork
 
 						var flag = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (chunk == null && !flag)
+						if (chunk == null && !flag || chunk != null && chunk.ModificationCounter == 0)
                         {
 							// Log.Information("sending nothing chunk for " + pos);
 							SendChunk(pos, null, p.FromClient);
@@ -866,8 +857,7 @@ namespace Game.NetWork
                     }
 				case PackageFlag.AddEntity:
 					{
-						var e = CommonLib.DeserializeEntity(p.Reader.GetString());
-                        var frame = e.FindComponent<ComponentFrame>();
+						var e = p.Reader.GetEntity();
 #if ENTITY_STAT
 						Log.Debug($"recieved {e.ValuesDictionary.DatabaseObject.Name} entity : {e.FindComponent<ComponentNetworkTag>().Id}");
 						Log.Debug($"total entities: {Entities.Count + 1}");

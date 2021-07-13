@@ -180,7 +180,6 @@ namespace GameEntitySystem
 
 		public void RemoveEntity(Entity entity, bool disposeEntity)
 		{
-			if (entity == null) return;
 			if (entity.Project != this)
 			{
 				throw new Exception("Entity does not belong to this project.");
