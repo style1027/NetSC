@@ -508,22 +508,11 @@ namespace Game
 		
 		public void RemoveNetPickable(int Id, bool playPickupSound)
 		{
-			//Pickable pickable = m_pickablesToRemove.Where(p => p.Id == Id).FirstOrDefault();
-			//Pickable pickable2 = m_pickables.Where(p => p.Id == Id).FirstOrDefault();
-			//if (pickable != null) {
-			//	m_pickablesToRemove.Remove(pickable);
-			//	PickableRemoved?.Invoke(pickable);
-			//}
-			//if (pickable2 != null) {
-			//	m_pickables.Remove(pickable2);
-			//	PickableRemoved?.Invoke(pickable2);
-			//}
 			Pickable pick = m_pickables.Where(p => p.Id == Id).FirstOrDefault();
 			if (pick != null)
 			{
 				pick.ToRemove = true;
-				if (playPickupSound)
-					m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pick.Position, 2f, autoDelay: false);
+				if (playPickupSound)m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pick.Position, 2f, autoDelay: false);
 			}
 		}
 

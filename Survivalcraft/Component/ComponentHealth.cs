@@ -310,7 +310,7 @@ namespace Game
 			if ((position.Y < 0f || position.Y > 296f) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))
 			{
 				if (CommonLib.WorkType != WorkType.Client) Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, 3));
-				m_componentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, "4"), Color.White, blinking: true, playNotificationSound: false);
+				m_componentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 4), Color.White, blinking: true, playNotificationSound: false);
 			}
 			bool num5 = m_subsystemTime.PeriodicGameTimeEvent(1.0, 0.0);
 			if (num5 && Air == 0f)
@@ -320,7 +320,7 @@ namespace Game
 				{
 					num6 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if (CommonLib.WorkType != WorkType.Client) Injure(num6, null, ignoreInvulnerability: false, LanguageControl.Get(fName, "5"));
+				if (CommonLib.WorkType != WorkType.Client) Injure(num6, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 7));
 			}
 			if (num5 && (m_componentOnFire.IsOnFire || m_componentOnFire.TouchesFire))
 			{
@@ -329,11 +329,11 @@ namespace Game
 				{
 					num7 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if(CommonLib.WorkType != WorkType.Client) Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, "5"));
+				if(CommonLib.WorkType != WorkType.Client) Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, 5));
 			}
 			if (num5 && CanStrand && m_componentCreature.ComponentBody.ImmersionFactor < 0.25f && (m_componentCreature.ComponentBody.StandingOnValue != 0 || m_componentCreature.ComponentBody.StandingOnBody != null))
 			{
-				if (CommonLib.WorkType != WorkType.Client) Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, "6"));
+				if (CommonLib.WorkType != WorkType.Client) Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 6));
 			}
 			HealthChange = Health - m_lastHealth;
 			m_lastHealth = Health;

@@ -15,22 +15,17 @@ namespace Game
 {
 	public class NetPlayScreen : Screen
 	{
-		public static int ModChunkVer = 1;
 		public ListPanelWidget m_worldsListWidget;
-		public static int MaxWorlds = 300;
-		public static string fName = "NetPlayScreen";
-		
+		public static string fName = "NetPlayScreen";		
 		public enum ConnectState
 		{
 			Unavaliable,
 			Checking,
 			Avaliable
         }
-
 		public class ServerList {
 			public List<Connect> list;
 		}
-
 		public class Connect
 		{
 			public string name;
@@ -55,13 +50,10 @@ namespace Game
 				return $"{name} | {ip}";
             }
         }
-
 		List<Task> runningTasks = new List<Task>();
-
 		bool lookingForServer;
 		bool firstEnter = true;
 		List<Connect> localConnects = new List<Connect>();
-
 		public NetPlayScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
@@ -144,7 +136,6 @@ namespace Game
 				}
 			};
 		}
-
 		public void UpdateList()
 		{
 			var selected = (Connect) m_worldsListWidget.SelectedItem;
@@ -161,7 +152,6 @@ namespace Game
 			}
 			m_worldsListWidget.SelectedItem = selected;
 		}
-
 		private static void DiscoverLocalServers(Action<Connect> found, Action end)
 		{
 			var listener = new EventBasedNetListener();
@@ -208,7 +198,6 @@ namespace Game
 				end?.Invoke();
 			}
 		}
-
 		private static void CheckConnect(Connect c)
 		{
 			var listener = new EventBasedNetListener();
@@ -258,7 +247,6 @@ namespace Game
 				Window.Frame -= update;
             }
 		}
-
 		private void RefreshConnects()
         {
 			foreach (Connect c in ModsManager.modSettings.connects)
@@ -293,7 +281,6 @@ namespace Game
 			}));
 			UpdateList();
 		}
-
 		public override void Enter(object[] parameters)
         {
 			if (firstEnter)
@@ -302,7 +289,6 @@ namespace Game
 				RefreshConnects();
             }
         }
-
 		public override void Update()
 		{
 			for (int i = runningTasks.Count - 1; i >= 0; i--)

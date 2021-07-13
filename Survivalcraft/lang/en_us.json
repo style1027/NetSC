@@ -2,6 +2,16 @@
 	"Language": {
 		"Name": "English"
 	},
+	"DiskExternalContentProvider": {
+		"DisplayName": "disk",
+		"Description": "No login required; Save to disk"
+
+	},
+	"MemoryBankBlockBehavior": {
+		"1": "Select Editor Type",
+		"2": "original",
+		"3": "api version"
+	},
 	"ContentManager": {
 		"1": "Content \"{0}\" has type {1}, requested type was {2}"
 	},
@@ -20,11 +30,11 @@
 		"9": "Are you sure?",
 		"10": "Invalid item type."
 	},
-	"SubsystemFurnitureBlockBehavior":{
-		"0":"Unsuitable block found",
-		"1":"Unsuitable block found",
-		"2":"Furniture design is too large",
-		"3":"Too many different furniture designs"	
+	"SubsystemFurnitureBlockBehavior": {
+		"0": "Unsuitable block found",
+		"1": "Unsuitable block found",
+		"2": "Furniture design is too large",
+		"3": "Too many different furniture designs"
 	},
 	"ExternalContentManager": {
 		"1": "Name empty.",
@@ -46,7 +56,8 @@
 		"World": "World",
 		"Blocks Texture": "Blocks Texture",
 		"Character Skin": "Character Skin",
-		"Furniture Pack": "Furniture Pack"
+		"Furniture Pack": "Furniture Pack",
+		"Mod": "Mod"
 	},
 	"ComponentHealth": {
 		"1": "Burned by magma",
@@ -54,46 +65,47 @@
 		"3": "Left the world",
 		"4": "Come back!",
 		"5": "Burned to death",
-		"6": "Stranded on land"
+		"6": "Stranded on land",
+		"7": "Suffocated"
 	},
 	"PlayerWidget": {
 		"1": "{0} Controlled by {1}",
 		"2": "In game for {0} days",
 		"3": "Never spawned yet"
 	},
-	"CrossbowWidget":{
-		"0":"Pull",
-		"1":"Load bolt",
-		"2":"Ready to fire"
+	"CrossbowWidget": {
+		"0": "Pull",
+		"1": "Load bolt",
+		"2": "Ready to fire"
 	},
-	"SubsystemMusketBlockBehavior":{
-		"0":"Load gunpowder first",
-		"1":"No bullet, blind shot fired"
+	"SubsystemMusketBlockBehavior": {
+		"0": "Load gunpowder first",
+		"1": "No bullet, blind shot fired"
 	},
-	"BowWidget":{
-		"0":"Load arrow",
-		"1":"Ready to fire"
+	"BowWidget": {
+		"0": "Load arrow",
+		"1": "Ready to fire"
 	},
 
-	"SubsystemBowBlockBehavior":{
-		"0":"Load an arrow first"
+	"SubsystemBowBlockBehavior": {
+		"0": "Load an arrow first"
 	},
-	"CraftingRecipesManager":{
-		"0":"Use a furnace to smelt this item",
-		"1":"Need more heat to smelt this item, use better fuel",
-		"2":"You must be level {0} to craft this item",
-		"3":"You must be level {0} to smelt this item"
-	
+	"CraftingRecipesManager": {
+		"0": "Use a furnace to smelt this item",
+		"1": "Need more heat to smelt this item, use better fuel",
+		"2": "You must be level {0} to craft this item",
+		"3": "You must be level {0} to smelt this item"
+
 	},
-	"SubsystemCrossbowBlockBehavior":{
-		"0":"Draw the crossbow first",
-		"1":"Load a bolt first"
+	"SubsystemCrossbowBlockBehavior": {
+		"0": "Draw the crossbow first",
+		"1": "Load a bolt first"
 	},
-	"MusketWidget":{
-		"0":"Load gunpowder",
-		"1":"Load cotton wad",
-		"2":"Load bullet",
-		"3":"Ready to fire"
+	"MusketWidget": {
+		"0": "Load gunpowder",
+		"1": "Load cotton wad",
+		"2": "Load bullet",
+		"3": "Ready to fire"
 	},
 	"PlayerData": {
 		"1": "Cannot change player class when player data already exists.",
@@ -137,8 +149,37 @@
 		"9": "Name Modified Furniture",
 		"10": "Rename Furniture",
 		"11": "Name Furniture"
-
 	},
+	"EditAdjustableDelayGateDialog": {
+		"1": "{0} seconds"
+	},
+	"EditBatteryDialog": {
+		"1": "Low",
+		"2": "High"
+	},
+	"EditColorDialog": {
+		"1": "Edit Color",
+		"2": "Red:",
+		"3": "Green:",
+		"4": "Blue:",
+		"5": "Enter Color",
+		"6": "Invalid Color",
+		"7": "Use R,G,B or #HEX notation, e.g. 255,92,13 or #FF5C0D"
+	},
+	"EditPaletteDialog": {
+		"1": "Reset",
+		"2": "Edit Color Name",
+		"3": "Invalid name"
+	},
+	"EditPistonDialog": {
+		"1": "{0} blocks"
+	},
+	"EditTruthTableDialog": {
+		"1": "Table",
+		"2": "Linear"
+	},
+
+
 	"FurnitureInventoryPanel": {
 		"1": "{0} design(s) added. ",
 		"2": "{0} design(s) were already present in the world and were skipped. ",
@@ -330,7 +371,7 @@
 		"length unit": "meters\n",
 		"speed unit": "km/h\n",
 		"weight unit": "kg\n",
-		"weight": "weight\n",
+		"weight": "weight:\n",
 		"range": "{0} to {1}"
 	},
 	"CommunityContentScreen": {
@@ -419,16 +460,8 @@
 		"SplitTouch": "SplitTouch"
 	},
 	"SettingsUiScreen": {
-		"1": "Adjust User Interface Settings",
-		"2": "Language:",
-		"3": "Window Mode:",
-		"4": "UI Size:",
-		"5": "UI Vertical Flip:",
-		"6": "Hide Move/Look Pads:",
-		"7": "Show UI in screenshots:",
-		"8": "Show logo in screenshots:",
-		"9": "Screenshot resolution:",
-		"10": "Community Content:"
+		"1": "Message",
+		"2": "Do you want apply this setting?"
 	},
 	"EnvironmentBehaviorMode": {
 		"Living": "Living",
@@ -478,31 +511,31 @@
 		"11": "The game may crash randomly if your device does not have enough memory to handle the visibility range you selected."
 	},
 	"RecipaediaDescriptionScreen": {
-		"1": "Luminosity",
-		"2": "Fuel Value",
-		"3": "Is Stackable",
-		"4": "Yes (up to {0})",
-		"5": "Is Flammable",
-		"6": "Nutrition",
-		"7": "Max Storage Time",
-		"8": "Digging Method",
-		"9": "Digging Resilience",
-		"10": "Explosion Resilience",
-		"11": "Explosive Power",
-		"12": "Melee Power",
-		"13": "Melee Hit Ratio",
-		"14": "Projectile Power",
-		"15": "Shoveling",
-		"16": "Hacking",
-		"17": "Quarrying",
-		"18": "Durability",
-		"19": "Experience Orbs",
-		"20": "Can Be Dyed",
-		"21": "Armor Protection",
-		"22": "Armor Durability",
-		"23": "Insulation",
-		"24": "Movement Speed",
-		"25": "{0} days"
+		"Luminosity": "Luminosity",
+		"Fuel Value": "Fuel Value",
+		"Is Stackable": "Is Stackable",
+		"Is Flammable": "Is Flammable",
+		"Nutrition": "Nutrition",
+		"Max Storage Time": "Max Storage Time",
+		"Digging Method": "Digging Method",
+		"Digging Resilience": "Digging Resilience",
+		"Explosion Resilience": "Explosion Resilience",
+		"Explosive Power": "Explosive Power",
+		"Melee Power": "Melee Power",
+		"Melee Hit Ratio": "Melee Hit Ratio",
+		"Projectile Power": "Projectile Power",
+		"Shoveling": "Shoveling",
+		"Hacking": "Hacking",
+		"Quarrying": "Quarrying",
+		"Durability": "Durability",
+		"Experience Orbs": "Experience Orbs",
+		"Can Be Dyed": "Can Be Dyed",
+		"Armor Protection": "Armor Protection",
+		"Armor Durability": "Armor Durability",
+		"Insulation": "Insulation",
+		"Movement Speed": "Movement Speed",
+		"1": "Yes (up to {0})",
+		"2": "{0} days"
 	},
 	"ComponentVitalStats": {
 		"1": "You feel too sick to eat this",
@@ -645,7 +678,9 @@
 		"15": "Dawn",
 		"16": "Noon",
 		"17": "Dusk",
-		"18": "Midnight"
+		"18": "Midnight",
+		"19": "Debug camera"
+
 	},
 	"ComponentFlu": {
 		"1": "Get warm, you will get flu!",
@@ -692,6 +727,7 @@
 		"unknown": "Unknown",
 		"yes": "Yes",
 		"no": "No",
+		"exist": "exist",
 		"none": "None",
 		"nothing": "Nothing",
 		"ok": "Ok",
@@ -2520,11 +2556,8 @@
 			"7": "Too many worlds",
 			"8": "A maximum of {0} worlds is allowed on a device. Delete some to make space for new ones.",
 			"9": "{0} players",
-			"10": "{0} player",
-			"11":"The world is missing the following mods. Do you want to continue?",
-			"12":"continue",
-			"13":"cancel",
-			"14":"version"
+			"10": "{0} player"
+
 		},
 		"PlayerScreen": {
 			"1": "Setup Player",
@@ -2590,7 +2623,8 @@
 			"12": "Creative Mode Dig Speed:",
 			"13": "Creative Mode Reach:",
 			"14": "Minimum Hold Duration:",
-			"15": "Minimum Drag Distance:"
+			"15": "Minimum Drag Distance:",
+			"16": "Introduction:"
 		},
 		"SettingsGraphicsScreen": {
 			"1": "Adjust Graphics Settings",
@@ -2806,24 +2840,24 @@
 			"12": "Speed",
 			"13": "Hunger",
 			"14": "Insulation",
-			"15":"",
-			"16":"Affects melee attack power, digging speed, throwing range, and bow range.",
-			"17":"Affects damage received from attacks, falls, fire, and asphyxiation.",
-			"18":"Affects movement speed on foot, swimming speed, jump height and stamina regeneration.",
-			"19":"Affects how quickly eaten food is depleted.",
+			"15": "",
+			"16": "Affects melee attack power, digging speed, throwing range, and bow range.",
+			"17": "Affects damage received from attacks, falls, fire, and asphyxiation.",
+			"18": "Affects movement speed on foot, swimming speed, jump height and stamina regeneration.",
+			"19": "Affects how quickly eaten food is depleted.",
 			"Strength": "Strength",
-			"Resilience":"Resilience",
-			"Speed":"Speed",
-			"Hunger":"Hunger",
-			"Choked":"Choked"
+			"Resilience": "Resilience",
+			"Speed": "Speed",
+			"Hunger": "Hunger",
+			"Choked": "Choked"
 		},
-		"EditMemeryDialogB":{
-		"0":"Edit MemoryBank",
-		"1":"Clear",
-		"2":"Transposition",
-		"3":"Input All:",
-		"4":"Save",
-		"5":"Cancel"
+		"EditMemeryDialogB": {
+			"0": "Edit MemoryBank",
+			"1": "Clear",
+			"2": "Transposition",
+			"3": "Input All:",
+			"4": "Save",
+			"5": "Cancel"
 		},
 
 
