@@ -183,6 +183,8 @@ namespace Game
 
         public event Action<TextBoxWidget> FocusLost;
 
+        public bool MoveNextFlag;
+
         public TextBoxWidget()
         {
             base.ClampToBounds = true;
@@ -323,6 +325,9 @@ namespace Game
                     }
                     else if (Input.IsKeyDownOnce(Key.X)) { ClipboardManager.ClipboardString = Text; Text = string.Empty; }
                 }
+                if (Input.IsKeyDownOnce(Key.Tab)) {
+                    MoveNext(ScreensManager.CurrentScreen.Children);
+                }
 
                 if (Input.IsKeyDownRepeat(Key.LeftArrow))
                 {
@@ -342,7 +347,26 @@ namespace Game
                 }
             }
         }
-
+        public void MoveNext(WidgetsList widgets) {
+            foreach (Widget widget in widgets)
+            {
+                if (widget is TextBoxWidget)
+                {
+                    if (MoveNextFlag == false && widget == this) MoveNextFlag = true;
+                    else if(MoveNextFlag)
+                    {
+                        TextBoxWidget textBox = widget as TextBoxWidget;
+                        textBox.HasFocus = true;
+                        HasFocus = false;
+                        MoveNextFlag = false;
+                    }
+                }
+                if (widget is ContainerWidget) {
+                    ContainerWidget container = widget as ContainerWidget;
+                    MoveNext(container.Children);
+                }
+            }
+        }
         public override void MeasureOverride(Vector2 parentAvailableSize)
         {
             IsDrawRequired = true;
