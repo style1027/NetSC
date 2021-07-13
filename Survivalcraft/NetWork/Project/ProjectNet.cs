@@ -535,7 +535,7 @@ namespace Game.NetWork
 
 						var flag = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (chunk == null && !flag || chunk != null && chunk.ModificationCounter == 0)
+						if (!flag && (chunk == null || chunk != null && chunk.ModificationCounter == 0))
                         {
 							// Log.Information("sending nothing chunk for " + pos);
 							SendChunk(pos, null, p.FromClient);
