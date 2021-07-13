@@ -33,7 +33,7 @@ namespace Game
 				Initialize1();
 				return;
 			}
-			IEnumerator<XElement> enumerator = ModsManager.CombineXml(ContentManager.Get<XElement>("Clothes"), ModsManager.GetEntries(".clo"), "Index", "Clothes").Elements().GetEnumerator();
+			IEnumerator<XElement> enumerator = ContentManager.Get<XElement>("Clothes").Elements().GetEnumerator();
 			while (enumerator.MoveNext())
 			{
 				XElement item = enumerator.Current;

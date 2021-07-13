@@ -23,7 +23,6 @@ namespace Game
 				Initialize1(); return;
 			}
 			XElement source1 = ContentManager.Get<XElement>("CraftingRecipes");
-			ModsManager.CombineXml(source1, ModsManager.GetEntries(".cr"), "Description", "Result", "Recipes");
 			IEnumerable<XElement> source2 = source1.Descendants("Recipe");
 			foreach (XElement item in source2)
 			{

@@ -35,7 +35,6 @@ namespace Game
 			{
 				XElement node = ContentManager.Get<XElement>("Database");
 				ContentManager.Dispose("Database");
-				ModsManager.CombineXml(node, ModsManager.GetEntries(".xdb"), "Guid", "Name");
 				m_gameDatabase = new GameDatabase(XmlDatabaseSerializer.LoadDatabase(node));
 				foreach (DatabaseObject explicitNestingChild in GameDatabase.Database.Root.GetExplicitNestingChildren(GameDatabase.EntityTemplateType, directChildrenOnly: false))
 				{

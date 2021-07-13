@@ -139,7 +139,6 @@ namespace Game.NetWork
                 {
 					EntityAdded += (obj, arg) =>
 					{
-						Log.Information("Added Entity In Server");
 						foreach (var p in CommonLib.Net.Peers)
                         {
 							if (p.state == Client.State.Playing)
@@ -861,7 +860,6 @@ namespace Game.NetWork
 						Log.Debug($"recieved {e.ValuesDictionary.DatabaseObject.Name} entity : {e.FindComponent<ComponentNetworkTag>().Id}");
 						Log.Debug($"total entities: {Entities.Count + 1}");
 #endif
-						Log.Information("Add Entity In CLient");
 						AddEntity(e);
 						break;
 					}
@@ -886,7 +884,6 @@ namespace Game.NetWork
 								chunk.IsLoaded = true;
 								//chunk.AreBehaviorsNotified = false;
 								chunk.ModificationCounter = 1;
-
 								subsystemTerrain.TerrainUpdater.DowngradeChunkNeighborhoodState(pos, 1, TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);
 							}
 						}

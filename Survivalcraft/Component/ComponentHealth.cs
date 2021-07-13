@@ -2,9 +2,6 @@ using Engine;
 using Game.NetWork;
 using GameEntitySystem;
 using System;
-using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using System.Threading;
 using TemplatesDatabase;
 
 namespace Game
@@ -34,6 +31,7 @@ namespace Game
 		public bool m_wasStanding;
 
 		public float m_redScreenFactor;
+
 		public static string fName = "ComponentHealth";
 
 		public Random m_random = new Random();
