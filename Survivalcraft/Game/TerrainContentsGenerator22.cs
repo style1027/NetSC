@@ -1204,44 +1204,44 @@ namespace Game
 						{
 							continue;
 						}
-						Point3 point2 = (point.X != 0) ? new Point3(0, 0, 1) : new Point3(1, 0, 0);
-						TreeType? treeType = PlantsManager.GenerateRandomTreeType(random, num3 + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num9), humidity, num9, 2f);
-						if (treeType.HasValue)
-						{
-							int treeTrunkValue = PlantsManager.GetTreeTrunkValue(treeType.Value);
-							treeTrunkValue = Terrain.ReplaceData(treeTrunkValue, WoodBlock.SetCutFace(Terrain.ExtractData(treeTrunkValue), (point.X != 0) ? 1 : 0));
-							int treeLeavesValue = PlantsManager.GetTreeLeavesValue(treeType.Value);
-							for (int m = 0; m < num10; m++)
-							{
-								int num13 = num7 + point.X * m;
-								int num14 = num8 + point.Z * m;
-								terrain.SetCellValueFast(num13, num9, num14, treeTrunkValue);
-								if (m > num10 / 2)
-								{
-									if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)].IsCollidable)
-									{
-										terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeLeavesValue);
-									}
-									if (random.Bool(0.05f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)].IsCollidable)
-									{
-										terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeTrunkValue);
-									}
-									if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)].IsCollidable)
-									{
-										terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeLeavesValue);
-									}
-									if (random.Bool(0.05f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)].IsCollidable)
-									{
-										terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeTrunkValue);
-									}
-									if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13, num9 + 1, num14)].IsCollidable)
-									{
-										terrain.SetCellValueFast(num13, num9 + 1, num14, treeLeavesValue);
-									}
-								}
-							}
-						}
-						num6++;
+                        Point3 point2 = (point.X != 0) ? new Point3(0, 0, 1) : new Point3(1, 0, 0);
+                        TreeType? treeType = PlantsManager.GenerateRandomTreeType(random, num3 + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num9), humidity, num9, 2f);
+                        if (treeType.HasValue)
+                        {
+                            int treeTrunkValue = PlantsManager.GetTreeTrunkValue(treeType.Value);
+                            treeTrunkValue = Terrain.ReplaceData(treeTrunkValue, WoodBlock.SetCutFace(Terrain.ExtractData(treeTrunkValue), (point.X != 0) ? 1 : 0));
+                            int treeLeavesValue = PlantsManager.GetTreeLeavesValue(treeType.Value);
+                            for (int m = 0; m < num10; m++)
+                            {
+                                int num13 = num7 + point.X * m;
+                                int num14 = num8 + point.Z * m;
+                                terrain.SetCellValueFast(num13, num9, num14, treeTrunkValue);
+                                if (m > num10 / 2)
+                                {
+                                    if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)].IsCollidable)
+                                    {
+                                        terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeLeavesValue);
+                                    }
+                                    if (random.Bool(0.05f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)].IsCollidable)
+                                    {
+                                        terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeTrunkValue);
+                                    }
+                                    if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)].IsCollidable)
+                                    {
+                                        terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeLeavesValue);
+                                    }
+                                    if (random.Bool(0.05f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)].IsCollidable)
+                                    {
+                                        terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeTrunkValue);
+                                    }
+                                    if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13, num9 + 1, num14)].IsCollidable)
+                                    {
+                                        terrain.SetCellValueFast(num13, num9 + 1, num14, treeLeavesValue);
+                                    }
+                                }
+                            }
+                        }
+                        num6++;
 					}
 					int num15 = (int)(5f * num4);
 					int num16 = 0;

@@ -87,6 +87,7 @@ namespace Game
                     }
                     else
                     {
+                        Engine.Log.Information("removing entity as client: " + entity.ValuesDictionary.DatabaseObject.Name);
                         Project.RemoveEntity(entity, true);
                         return;
                     }

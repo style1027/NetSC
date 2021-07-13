@@ -322,7 +322,7 @@ namespace Game.NetWork
 			var pl = e.FindComponent<ComponentPlayer>();
 			if (pl == null)
             {
-				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+				CommonLib.Net.SendPackage(PackageFlag.AddEntity, w => w.PutEntity(e), to);
 			}
 			else
             {
@@ -331,7 +331,7 @@ namespace Game.NetWork
 					if (!e.IsAddedToProject || !to.IsConnected) return true;
 					if (to.KnowsPlayer(pl.Guid))
                     {
-						CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.AddEntity, w => w.Put(CommonLib.SerializeEntity(e))), to);
+						CommonLib.Net.SendPackage(PackageFlag.AddEntity, w => w.PutEntity(e), to);
 						return true;
 					}
 					return false;
@@ -494,22 +494,6 @@ namespace Game.NetWork
 			return SubsystemBodies.GetNetUpdateFrequency(float.PositiveInfinity);
         }
 
-		private IEnumerator<bool> UpdateChunkWork(TerrainChunk chunk, Client c)
-        {
-			while (chunk.ThreadState < TerrainChunkState.InvalidLight)
-			{
-				subsystemTerrain.TerrainUpdater.UpdateChunkSingleStepLogic(chunk, subsystemSky.SkyLightValue);
-				yield return false;
-			}
-			//sentChunks[p.FromClient].Add(chunk1.Coords);
-			CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
-			{
-				w.PutPoint2(chunk.Coords);
-				w.PutTerrainChunk(chunk);
-			}, c);
-			yield return true;
-		}
-
 		private void SendChunk(Point2 pos, TerrainChunk chunk, Client client)
         {
 			CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
@@ -551,7 +535,7 @@ namespace Game.NetWork
 
 						var flag = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (chunk == null && !flag)
+						if (chunk == null && !flag || chunk != null && chunk.ModificationCounter == 0)
                         {
 							// Log.Information("sending nothing chunk for " + pos);
 							SendChunk(pos, null, p.FromClient);
@@ -843,8 +827,7 @@ namespace Game.NetWork
                     }
 				case PackageFlag.AddEntity:
 					{
-						var e = CommonLib.DeserializeEntity(p.Reader.GetString());
-                        var frame = e.FindComponent<ComponentFrame>();
+						var e = p.Reader.GetEntity();
 #if ENTITY_STAT
 						Log.Debug($"recieved {e.ValuesDictionary.DatabaseObject.Name} entity : {e.FindComponent<ComponentNetworkTag>().Id}");
 						Log.Debug($"total entities: {Entities.Count + 1}");
