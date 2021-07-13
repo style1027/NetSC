@@ -30,8 +30,14 @@ namespace Game
             m_providers = new List<IExternalContentProvider>
             {
                 new SPMBoxExternalContentProvider(),
-                new DiskExternalContentProvider(),
-                new DropboxExternalContentProvider(),
+#if DESKTOP
+				new DiskExternalContentProvider(),
+#endif
+#if ANDROID
+				new AndroidSdCardExternalContentProvider(),
+#endif
+
+				new DropboxExternalContentProvider(),
                 new TransferShExternalContentProvider()
             };
         }

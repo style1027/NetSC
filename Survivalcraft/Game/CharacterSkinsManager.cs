@@ -27,8 +27,12 @@ namespace Game
 		public static List<string> NetRequests = new List<string>();
 
 		public static ReadOnlyList<string> CharacterSkinsNames => new ReadOnlyList<string>(m_characterSkinNames);
-
+#if DESKTOP
 		public static string CharacterSkinsDirectoryName => "app:/CharacterSkins";
+#endif
+#if ANDROID
+		public static string CharacterSkinsDirectoryName => "config:/CharacterSkins";
+#endif
 
 		public static event Action<string> CharacterSkinDeleted;
 
