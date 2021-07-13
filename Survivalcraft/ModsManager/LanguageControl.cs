@@ -19,6 +19,8 @@ namespace Game
         {
             items.Clear();
             items2.Clear();
+            string name = "app:lang/" + ModsManager.modSettings.languageType.ToString() + ".json";
+            LanguageControl.loadJson(Storage.OpenFile(name, OpenFileMode.Read));
         }
         public static void loadJson(Stream stream)
         {
