@@ -1208,6 +1208,11 @@ namespace Game.NetWork
 						CharacterSkinsManager.NetRequests.Remove(name);
 						break;
 					}
+				case PackageFlag.SyncGameTime:
+                    {
+						subsystemGameInfo.TotalElapsedGameTime = p.Reader.GetDouble();
+						break;
+                    }
 			}
 		}
 
