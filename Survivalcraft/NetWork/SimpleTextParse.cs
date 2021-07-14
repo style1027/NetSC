@@ -179,7 +179,7 @@ namespace Game
                         switch (item2.Name)
                         {
                             case "c":
-                                var labelWidget2 = new LabelWidget() { Text = item2.Content, Color = Color.White, FontScale = 1f, WordWrap = true };
+                                var labelWidget2 = new LabelWidget() { Text = item2.Content, Color = Color.White, FontScale = 1f, WordWrap = true ,VerticalAlignment=WidgetAlignment.Center};
                                 if (colorMap.TryGetValue(item2.Value.ToLower(), out Color color))
                                 {
                                     labelWidget2.Color = color;
@@ -197,7 +197,7 @@ namespace Game
                                 var rectangle = new RectangleWidget();
                                 rectangle.Size = new Vector2(28f);
                                 rectangle.VerticalAlignment = WidgetAlignment.Far;
-                                rectangle.TextureLinearFilter = true;
+                                rectangle.HorizontalAlignment = WidgetAlignment.Center;
                                 rectangle.FillColor = Color.White;
                                 rectangle.OutlineColor = Color.Transparent;
                                 rectangle.Subtexture = new Subtexture(ContentManager.Get<Texture2D>("Textures/emojis/" + id), Vector2.Zero, Vector2.One);
@@ -219,7 +219,7 @@ namespace Game
                 }
             }
             catch  {
-                autoCanvasWidget.Children.Add(new LabelWidget() { FontScale = 1f, Text = text, WordWrap = true });
+                autoCanvasWidget.Children.Add(new LabelWidget() { FontScale = 1f, Text = text, WordWrap = true ,HorizontalAlignment=WidgetAlignment.Center});
             }
             return autoCanvasWidget;
         }

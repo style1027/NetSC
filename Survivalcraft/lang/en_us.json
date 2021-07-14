@@ -2545,7 +2545,10 @@
 			"8": "Options...",
 			"9": "Error: invalid world name!",
 			"10": "Setup Players",
-			"11": "Create Server"
+			"11": "Create Server",
+			"12": "Room Password",
+			"13": "Max Players Limit"
+
 		},
 		"PlayScreen": {
 			"1": "Existing Worlds",
