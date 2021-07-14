@@ -114,7 +114,7 @@ namespace Game
 								DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", "", 16, (obj) =>
 								{
 									connect.Password = obj;
-									if (connect.Password != connect.ServerPassword)
+									if (connect.HasPassword && connect.Password != connect.ServerPassword)
 									{
 										DialogsManager.ShowDialog(this, new MessageDialog("提示", "密码输入错误", "确定", "取消", btn => { DialogsManager.HideAllDialogs(); }));
 									}
@@ -131,14 +131,15 @@ namespace Game
                     {
 						var alertDialog = new AlertDialog("提示", "是否连接服务器（社区账号已登录）", "是", "否", DialogsManager.HideAllDialogs, () =>
 						{
-							if (connect.HasPassword)
+							if (connect.HasPassword && connect.Password != connect.ServerPassword)
 							{
 								DialogsManager.HideAllDialogs();
 								DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", "", 16, (obj) =>
 								{
 									connect.Password = obj;
-									if (connect.Password != connect.ServerPassword) {
-										DialogsManager.ShowDialog(this,new MessageDialog("提示", "密码输入错误","确定","取消", btn => { DialogsManager.HideAllDialogs(); }));
+									if (connect.Password != connect.ServerPassword)
+									{
+										DialogsManager.ShowDialog(this, new MessageDialog("提示", "密码输入错误", "确定", "取消", btn => { DialogsManager.HideAllDialogs(); }));
 									}
 									else ConnectTo(connect);
 								}));

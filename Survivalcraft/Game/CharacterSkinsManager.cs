@@ -256,11 +256,10 @@ namespace Game
 			}
 			ValidateCharacterSkin(stream);
 			stream.Position = 0L;
-			if (GetFileName(name, out string fileName)) {
-				using (Stream destination = Storage.OpenFile(fileName, OpenFileMode.Create))
-				{
-					stream.CopyTo(destination);
-				}
+			GetFileName(name, out string fileName);
+			using (Stream destination = Storage.OpenFile(fileName, OpenFileMode.Create))
+			{
+				stream.CopyTo(destination);
 			}
 			return name;
 		}

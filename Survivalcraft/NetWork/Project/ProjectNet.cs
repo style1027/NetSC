@@ -1193,7 +1193,7 @@ namespace Game.NetWork
 				case PackageFlag.SendCharacterSkinsReply:
 					{
 						string name = p.Reader.GetString();
-						byte[] data = p.Reader.GetRemainingBytes();
+						byte[] data = p.Reader.GetBytesWithLength();
 						Engine.Media.Image ic = Engine.Media.Image.Load(new System.IO.MemoryStream(data));
 						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Engine.Media.Image image))
 						{
