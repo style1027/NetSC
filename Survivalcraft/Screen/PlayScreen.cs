@@ -31,8 +31,8 @@ namespace Game
 				LabelWidget labelWidget = containerWidget.Children.Find<LabelWidget>("WorldItem.Name");
 				LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("WorldItem.Details");
 				containerWidget.Tag = worldInfo;
-				labelWidget.Text = !worldInfo.IsNetProject ? worldInfo.WorldSettings.Name : worldInfo.WorldSettings.Name+"[联机档]";
-                labelWidget2.Text = string.Format("{0} | {1:dd MMM yyyy HH:mm} | {2} | {3} | {4}", DataSizeFormatter.Format(worldInfo.Size),
+				labelWidget.Text = (worldInfo.WorldSettings.RunServer ? worldInfo.WorldSettings.Name + "[联机档]" : worldInfo.WorldSettings.Name);
+				labelWidget2.Text = string.Format("{0} | {1:dd MMM yyyy HH:mm} | {2} | {3} | {4}", DataSizeFormatter.Format(worldInfo.Size),
 					worldInfo.LastSaveTime.ToLocalTime(),
 					(worldInfo.PlayerInfos.Count > 1) ? string.Format(LanguageControl.GetContentWidgets(fName, 9), worldInfo.PlayerInfos.Count) : string.Format(LanguageControl.GetContentWidgets(fName, 10), 1),
 					LanguageControl.Get("GameMode", worldInfo.WorldSettings.GameMode.ToString()),
@@ -139,7 +139,7 @@ namespace Game
 			var worldInfo = (WorldInfo)item;
 			var modInfos = new List<ModInfo>();
 			string text = "";
-			if (worldInfo.IsNetProject)
+			if (worldInfo.WorldSettings.RunServer)
 			{
 				if (CommonLib.GetCurrentWorkType() != WorkType.Server)
 				{

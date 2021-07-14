@@ -49,7 +49,11 @@ namespace Game
 
 		public int SeaLevelOffset;
 
+		public string Password = string.Empty;
+
 		public string BlocksTextureName = string.Empty;
+
+		public bool RunServer = false;
 
 		public WorldPalette Palette = new WorldPalette();
 
@@ -90,6 +94,7 @@ namespace Game
 			TerrainGenerationMode = valuesDictionary.GetValue("TerrainGenerationMode", TerrainGenerationMode.Continent);
 			IslandSize = valuesDictionary.GetValue("IslandSize", new Vector2(200f, 200f));
 			TerrainLevel = valuesDictionary.GetValue("TerrainLevel", 64);
+			Password = valuesDictionary.GetValue("Password", string.Empty);
 			ShoreRoughness = valuesDictionary.GetValue("ShoreRoughness", 0f);
 			TerrainBlockIndex = valuesDictionary.GetValue("TerrainBlockIndex", 8);
 			TerrainOceanBlockIndex = valuesDictionary.GetValue("TerrainOceanBlockIndex", 18);
@@ -97,6 +102,7 @@ namespace Game
 			HumidityOffset = valuesDictionary.GetValue("HumidityOffset", 0f);
 			SeaLevelOffset = valuesDictionary.GetValue("SeaLevelOffset", 0);
 			BiomeSize = valuesDictionary.GetValue("BiomeSize", 1f);
+			RunServer = valuesDictionary.GetValue("RunServer", false);
 			BlocksTextureName = valuesDictionary.GetValue("BlockTextureName", string.Empty);
 			Palette = new WorldPalette(valuesDictionary.GetValue("Palette", new ValuesDictionary()));
 		}
@@ -113,6 +119,8 @@ namespace Game
 			valuesDictionary.SetValue("AreAdventureSurvivalMechanicsEnabled", AreAdventureSurvivalMechanicsEnabled);
 			valuesDictionary.SetValue("AreSupernaturalCreaturesEnabled", AreSupernaturalCreaturesEnabled);
 			valuesDictionary.SetValue("IsFriendlyFireEnabled", IsFriendlyFireEnabled);
+			valuesDictionary.SetValue("Password",Password);
+			valuesDictionary.SetValue("RunServer",RunServer);
 			if (!liveModifiableParametersOnly)
 			{
 				valuesDictionary.SetValue("WorldSeedString", Seed);

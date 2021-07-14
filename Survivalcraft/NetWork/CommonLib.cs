@@ -118,7 +118,10 @@ namespace Game.NetWork
                 {
                     w.Put(ProjectNet.Server_Version);
                     w.Put((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
+                    w.Put((byte)SubsystemPlayers.MaxPlayers);
                     w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
+                    w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));
+                    w.Put(ProjectNet.subsystemGameInfo.WorldSettings.Password);
                 }).Writer, ep);
             }
         }
@@ -132,7 +135,10 @@ namespace Game.NetWork
                     w.Put(GameManager.WorldInfo.WorldSettings.Name);
                     w.Put(ProjectNet.Server_Version);
                     w.Put((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
+                    w.Put((byte)SubsystemPlayers.MaxPlayers);
                     w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
+                    w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));
+                    w.Put(ProjectNet.subsystemGameInfo.WorldSettings.Password);
                 }).Writer, ep);
             }
         }
@@ -284,60 +290,6 @@ namespace Game.NetWork
 #if CHUNK_TIMER
 		static System.Diagnostics.Stopwatch chunkStopwatch = new System.Diagnostics.Stopwatch();
 #endif
-
-
-        public static byte[] SerializeString(string msg)
-        {
-            var memoryStream = new MemoryStream();
-            var binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write((byte)98);
-            binaryWriter.Write((byte)76);
-            binaryWriter.Write((byte)54);
-            binaryWriter.Write((byte)32);
-            binaryWriter.Write(msg);
-            return memoryStream.ToArray();
-        }
-        public static string DeSerializeString(byte[] data)
-        {
-			var binaryReader = new BinaryReader(new MemoryStream(data));
-            try
-            {
-                if (binaryReader.ReadByte() == 98 && binaryReader.ReadByte() == 76 && binaryReader.ReadByte() == 54 && binaryReader.ReadByte() == 32) return binaryReader.ReadString();
-                return "";
-            }
-            catch
-            {
-                return "";
-            }
-        }
-
-        public static byte[] SerializeServerInfo()
-        {
-            var memoryStream = new MemoryStream();
-            var binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(ProjectNet.Server_Version);
-            binaryWriter.Write((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
-            binaryWriter.Write((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
-            return memoryStream.ToArray();
-        }
-
-        public static void DeSerializeServerInfo(byte[] data, NetPlayScreen.Connect connect)
-        {
-			var binaryReader = new BinaryReader(new MemoryStream(data));
-            connect.version = binaryReader.ReadString();
-            connect.playerCount = binaryReader.ReadByte();
-            connect.gameMode = (GameMode)binaryReader.ReadByte();
-        }
-
-        public static byte[] SerializeSetPlayerData(string nickname, string CharacterSkinName, PlayerClass playerClass)
-        {
-            var memoryStream = new MemoryStream();
-            var binaryWriter = new BinaryWriter(memoryStream);
-            binaryWriter.Write(nickname);
-            binaryWriter.Write(CharacterSkinName);
-            binaryWriter.Write((byte)playerClass);
-            return memoryStream.ToArray();
-        }
 
         public static void SendEditItemRequest(EditableItemType editableItemType, bool isEditAsItem, int slotIndex, CellFace cellFace, object obj)
         {

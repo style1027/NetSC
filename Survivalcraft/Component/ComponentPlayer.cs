@@ -622,17 +622,29 @@ namespace Game
 			ComponentClothing = Entity.FindComponent<ComponentClothing>(throwOnError: true);
 			ComponentOuterClothingModel = Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
-			Guid = valuesDictionary.GetValue("PlayerGuid", Guid.Empty);
-
+			try {
+				Guid = valuesDictionary.GetValue("PlayerGuid", Guid.Empty);
+			}
+			catch {
+				Guid = Guid.Empty;
+			}
 			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
 			if (CommonLib.WorkType == WorkType.Client)
             {
 				subsystemPlayers.MakePlayerOnline(Guid);
             }
-			PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
-            if (PlayerData == null)
-                throw new Exception($"Player data not found for guid {Guid}");
-        }
+			if (ProjectNet.subsystemGameInfo.WorldSettings.RunServer)
+			{
+				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == Guid);
+			}
+			else {
+				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerIndex == playerIndex);
+				Guid = PlayerData.PlayerGUID;
+			}
+			if (PlayerData == null)
+				throw new Exception($"Player data not found for guid {Guid}");
+
+		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{

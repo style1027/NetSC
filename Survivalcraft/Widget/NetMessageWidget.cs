@@ -29,7 +29,7 @@ namespace Game
         {
             PlayerData = playerData;
             Size = new Vector2(660,240);
-            canvas_msglist.Size = new Vector2(Size.X,180);
+            canvas_msglist.Size = new Vector2(Size.X,188);
             MoreCanvas.Size = canvas_msglist.Size;
             canvas_msglist.Margin = new Vector2(5, 0);
             canvas_inputerea.Size = new Vector2(Size.X-130,48);

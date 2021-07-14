@@ -13,9 +13,7 @@ namespace Game
 {
 	public static class CommunityContentManager
 	{
-		public const string m_cacheFilename = "app:/CommunityContentCache.xml";
-
-		public const string m_scResDirAddress = "http://m.schub.top/com/list";
+		public const string m_scResDirAddress = "https://m.schub.top/com/list";
 
 		public static Dictionary<string, string> m_idToAddressMap = new Dictionary<string, string>();
 

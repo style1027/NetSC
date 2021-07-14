@@ -36,7 +36,10 @@ namespace Game
 			public long ValidTime;
 			public long usedTime;
 			public GameMode gameMode;
-
+			public bool HasPassword;
+			public byte maxCount;
+			public string ServerPassword = string.Empty;
+			public string Password = string.Empty;
 			public override int GetHashCode() => ip.GetHashCode();
 
 			public override bool Equals(object obj)
@@ -79,7 +82,7 @@ namespace Game
 					case ConnectState.Avaliable:
 						labelWidget.Text = $"{connect} ({connect.usedTime:0} ms)";
 						labelWidget.Color = Color.LightGreen;
-						labelWidget2.Text = $"{connect.version} | {connect.playerCount}个玩家 | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}";
+						labelWidget2.Text = $"{connect.version} | 玩家{connect.playerCount}/{connect.maxCount} | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}";
 						break;
 					case ConnectState.Checking:
 						labelWidget.Text = $"{connect} （检查连接中...）";
@@ -106,14 +109,22 @@ namespace Game
 						DialogsManager.ShowDialog(this, new AlertDialog("提示", "未登录社区，是否使用离线模式", "是", "否", DialogsManager.HideAllDialogs, () =>
 						{
 							CommonLib.IsOfflineMode = true;
-							if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
+							if (connect.HasPassword)
 							{
 								DialogsManager.HideAllDialogs();
-								ScreensManager.SwitchScreen("GameLoading", null, null, ep);
+								DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", "", 16, (obj) =>
+								{
+									connect.Password = obj;
+									if (connect.HasPassword && connect.Password != connect.ServerPassword)
+									{
+										DialogsManager.ShowDialog(this, new MessageDialog("提示", "密码输入错误", "确定", "取消", btn => { DialogsManager.HideAllDialogs(); }));
+									}
+									else ConnectTo(connect);
+								}));
 							}
-							else
-							{
-								DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, DialogsManager.HideAllDialogs));
+							else {
+								ConnectTo(connect);
+
 							}
 						}));
 					}
@@ -121,14 +132,22 @@ namespace Game
                     {
 						var alertDialog = new AlertDialog("提示", "是否连接服务器（社区账号已登录）", "是", "否", DialogsManager.HideAllDialogs, () =>
 						{
-							if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
+							if (connect.HasPassword && connect.Password != connect.ServerPassword)
 							{
 								DialogsManager.HideAllDialogs();
-								ScreensManager.SwitchScreen("GameLoading", null, null, ep);
+								DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", "", 16, (obj) =>
+								{
+									connect.Password = obj;
+									if (connect.Password != connect.ServerPassword)
+									{
+										DialogsManager.ShowDialog(this, new MessageDialog("提示", "密码输入错误", "确定", "取消", btn => { DialogsManager.HideAllDialogs(); }));
+									}
+									else ConnectTo(connect);
+								}));
 							}
 							else
 							{
-								DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败（无法解析ip地址）", "确定", null, DialogsManager.HideAllDialogs));
+								ConnectTo(connect);
 							}
 						});
 						DialogsManager.ShowDialog(this, alertDialog);
@@ -136,6 +155,19 @@ namespace Game
 				}
 			};
 		}
+
+		public void ConnectTo(Connect connect) {
+			if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
+			{
+				DialogsManager.HideAllDialogs();
+				ScreensManager.SwitchScreen("GameLoading", null, null, ep);
+			}
+			else
+			{
+				DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, DialogsManager.HideAllDialogs));
+			}
+		}
+
 		public void UpdateList()
 		{
 			var selected = (Connect) m_worldsListWidget.SelectedItem;
@@ -175,7 +207,10 @@ namespace Game
 					c.name = "[本地] " + r.GetString();
 					c.version = r.GetString();
 					c.playerCount = r.GetByte();
+					c.maxCount = r.GetByte();
 					c.gameMode = (GameMode)r.GetByte();
+					c.HasPassword = r.GetBool();
+					c.ServerPassword = r.GetString();
 					c.state = ConnectState.Avaliable;
 					c.usedTime = s.ElapsedMilliseconds;
 					found(c);
@@ -219,7 +254,10 @@ namespace Game
 							var p = new Package(null, r);
 							c.version = r.GetString();
 							c.playerCount = r.GetByte();
+							c.maxCount = r.GetByte();
 							c.gameMode = (GameMode)r.GetByte();
+							c.HasPassword = r.GetBool();
+							c.ServerPassword = r.GetString();
 							c.state = ConnectState.Avaliable;
 							c.usedTime = s.ElapsedMilliseconds;
 						}

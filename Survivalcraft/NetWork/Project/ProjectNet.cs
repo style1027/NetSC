@@ -43,9 +43,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "110udp4";
-
-		//public static Dictionary<Client, HashSet<Point2>> sentChunks = new Dictionary<Client, HashSet<Point2>>();
+		public const string Server_Version = "110udp5";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -531,7 +529,7 @@ namespace Game.NetWork
 						var pos = p.Reader.GetPoint2();
 						//int index = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid).PlayerIndex;
 
-						var flag = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos);
+						var flag = subsystemTerrain.TerrainSerializer.IsChunkGenerated(pos,out string readFile);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
 						if (!flag && (chunk == null || chunk != null && chunk.ModificationCounter == 0))
                         {
@@ -824,6 +822,61 @@ namespace Game.NetWork
 						CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.SendCharacterSkinsReply, w => { w.Put(name); w.PutBytesWithLength(data); }), p.FromClient);
 						break;
 					}
+				case PackageFlag.AddFriendReuqest: {
+						byte from = p.Reader.GetByte();
+						byte to = p.Reader.GetByte();
+						bool JoinOrQuit = p.Reader.GetBool();
+						PlayerData main = subsystemPlayers.m_playersData.Find(x => x.IsMainPlayer == true);
+						if (main != null && main.ClientId.HasValue && to == main.ClientId.Value)
+						{
+							PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
+							PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
+							if (fromp != null && top != null)
+							{
+								if (JoinOrQuit == false)
+								{
+									DialogsManager.ShowDialog(null, new MessageDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", (btn) =>
+									{
+										DialogsManager.HideAllDialogs();
+										CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(JoinOrQuit); w.Put(from); w.Put(to); w.Put(btn == MessageDialogButton.Button1); });
+									}));
+								}else {
+									CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(JoinOrQuit); w.Put(from); w.Put(to); w.Put(true); });
+								}
+							}
+						}
+						else {//等待客户端确认
+							CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => {
+								w.Put(JoinOrQuit);
+								w.Put(from);
+								w.Put(to);
+							});
+						}
+						break;
+					}
+				case PackageFlag.AddFriendReply: {
+						//处理结果
+						byte from = p.Reader.GetByte();
+						byte to = p.Reader.GetByte();
+						bool result = p.Reader.GetBool();
+						PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
+						PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
+						if (fromp != null && top != null)
+						{
+							if (result == false)
+							{
+								fromp.Friends.Add(top.PlayerGUID);
+								top.Friends.Add(fromp.PlayerGUID);
+							}
+							else
+							{
+								fromp.Friends.Remove(top.PlayerGUID);
+								top.Friends.Remove(fromp.PlayerGUID);
+							}
+							CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result); });
+						}
+						break;
+					}
 			}
 		}
 
@@ -842,17 +895,17 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.ChangePlayerData:
-                    {
+					{
 						byte cid = p.Reader.GetByte();
 						var guid = CommonLib.Net.GetClientByID(cid)?.GUID;
 						var pd = subsystemPlayers.PlayersData.FirstOrDefault(pdd => pdd.PlayerGUID == guid);
 						if (pd != null)
-                        {
+						{
 							pd.Name = p.Reader.GetString();
 							pd.CharacterSkinName = p.Reader.GetString();
-                        }
+						}
 						break;
-                    }
+					}
 				case PackageFlag.AddEntity:
 					{
 						var e = p.Reader.GetEntity();
@@ -864,12 +917,12 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.RemoveEntity:
-                    {
+					{
 						var id = p.Reader.GetUShort();
 						var e = inventories.FindEntityById(id);
 						if (e != null) RemoveEntity(e, true);
 						break;
-                    }
+					}
 				case PackageFlag.ChunkReply:
 					{
 						var pos = p.Reader.GetPoint2();
@@ -888,51 +941,51 @@ namespace Game.NetWork
 							}
 						}
 						else
-                        {
+						{
 							Log.Information("skipping chunk at: " + pos);
-                        }
+						}
 						break;
 					}
 				case PackageFlag.AddPickable:
-                    {
+					{
 						Pickable pick = RecieveAddPickable(p);
 						AsyncDispatcher.Dispatch(() =>
 						{
 							subsystemPickables.AddNetPickable(ref pick, p.FromClient);
 						});
 						break;
-                    }
+					}
 				case PackageFlag.RemovePickable:
-                    {
+					{
 						subsystemPickables.RemoveNetPickable(p.Reader.GetUShort());
 						break;
-                    }
+					}
 				case PackageFlag.ChangeBody:
-                    {
+					{
 						var r = p.Reader;
 						var id = r.GetByte();
 						var body = subsystemBodies.FindBodyByCreatureID(id);
 						if (body != null)
-                        {
-                            var c = body.Entity.FindComponent<ComponentCreature>();
+						{
+							var c = body.Entity.FindComponent<ComponentCreature>();
 							var dt = GetBodyFrequency(body, CommonLib.Net.Self.GUID);
 
 							if (c != null)
-                            {
+							{
 								if (c is ComponentPlayer player)
-                                {
+								{
 									ReadPlayer(r, player, dt);
-                                }
+								}
 								else
-                                {
+								{
 									ReadCreature(r, c, dt);
 								}
-                            }
-                            else
-                            {
-                                ReadBody(r, body, dt);
-                            }
-                        }
+							}
+							else
+							{
+								ReadBody(r, body, dt);
+							}
+						}
 						break;
 					}
 				case PackageFlag.ChangeInventorySlot:
@@ -941,37 +994,37 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.ChangeCell:
-                    {
+					{
 						subsystemTerrain.RecieveCell(p);
 						break;
-                    }
+					}
 				case PackageFlag.ChangeCellMulti:
-                    {
+					{
 						subsystemTerrain.RecieveCellMulti(p);
 						break;
-                    }
+					}
 				case PackageFlag.AddProjectile:
-                    {
+					{
 						subsystemProjectiles.RecieveAddProjectile(p);
 						break;
-                    }
+					}
 				case PackageFlag.Injure:
-                    {
+					{
 						ComponentHealth.RecieveInjure(p, subsystemBodies);
 						break;
-                    }
+					}
 				case PackageFlag.AttackResult:
-                    {
+					{
 						ComponentMiner.RecieveAttackResult(p, this);
 						break;
-                    }
+					}
 				case PackageFlag.AttackMissResult:
-                    {
+					{
 						ComponentMiner.RecieveAttackMissResult(p, this);
 						break;
-                    }
+					}
 				case PackageFlag.Sneeze:
-                    {
+					{
 						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.SneezeNet());
 						break;
 					}
@@ -981,12 +1034,12 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.Puke:
-                    {
+					{
 						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.PukeNet());
 						break;
 					}
 				case PackageFlag.StartSickness:
-                    {
+					{
 						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.StartSicknessNet());
 						break;
 					}
@@ -1014,10 +1067,10 @@ namespace Game.NetWork
 
 						});
 
-					break;
-                    }
+						break;
+					}
 				case PackageFlag.SleepAllowWakeUp:
-                    {
+					{
 						PlayerAction(p.Reader.GetByte(), pl =>
 						{
 
@@ -1031,46 +1084,46 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.WakeUp:
-                    {
+					{
 						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSleep.NetWakeUp());
 						break;
-                    }
+					}
 				case PackageFlag.ExplodeCells:
-                    {
+					{
 						subsystemExplosions.RecieveExplodeCells(p);
 						break;
-                    }
+					}
 				case PackageFlag.AimHandAngle:
-                    {
+					{
 						PlayerAction(p.Reader.GetByte(), pl => pl.RecieveAimAxisAngle(p));
 						break;
-                    }
+					}
 				case PackageFlag.Eat:
-                    {
+					{
 						PlayerAction(p.Reader.GetByte(), pl =>
 						{
 							if (!pl.PlayerData.IsMainPlayer)
 								pl.ComponentVitalStats.EatNet(p.Reader.GetInt());
 						});
 						break;
-                    }
+					}
 				case PackageFlag.ChangeEditableItemData:
-                    {
+					{
 						CommonLib.RecieveChangeEditableItemData(p, this);
 						break;
-                    }
+					}
 				case PackageFlag.UpdateElectricBlock:
-                    {
+					{
 						CommonLib.RecieveUpdateElectricBlock(p, this);
 						break;
-                    }
+					}
 				case PackageFlag.PlayerImpulse:
-                    {
+					{
 						PlayerAction(CommonLib.Net.Self.GUID, pl => pl.ComponentBody.ApplyImpulse(p.Reader.GetVector3()));
 						break;
-                    }
+					}
 				case PackageFlag.Sound:
-                    {
+					{
 						SoundContentHelper.PlaySoundContent((SoundContent)p.Reader.GetByte(), p.Reader, this);
 						break;
 					}
@@ -1081,17 +1134,17 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.Mount:
-                    {
+					{
 						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentRider>();
 						var mount = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentMount>();
 						if (rider != null && mount != null)
-                        {
+						{
 							rider.StartNetMounting(mount);
-                        }
+						}
 						else
-                        {
+						{
 							Log.Information("mount failed");
-                        }
+						}
 						break;
 					}
 				case PackageFlag.Dismount:
@@ -1104,22 +1157,22 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.SetOnFire:
-                    {
+					{
 						var onFire = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentOnFire>();
 						var creature = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentCreature>();
 						if (onFire != null)
-                        {
+						{
 							onFire.SetOnFire(creature, p.Reader.GetFloat());
-                        }
+						}
 						break;
-                    }
+					}
 				case PackageFlag.AddMessage:
-                    {
+					{
 						byte id = p.Reader.GetByte();
 						string msg = p.Reader.GetString();
 						FindSubsystem<SubsystemGameWidgets>().AddMessage(msg, id);
 						break;
-                    }
+					}
 				case PackageFlag.ChangeTimeOfDay:
 					{
 						subsystemTimeOfDay.TimeOfDayOffset += subsystemTimeOfDay.GetTimeOfDayOffset(p.Reader.GetByte());
@@ -1132,7 +1185,7 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.AddExperience:
-                    {
+					{
 						var cid = p.Reader.GetByte();
 						var count = p.Reader.GetInt();
 						var playSound = p.Reader.GetBool();
@@ -1143,11 +1196,11 @@ namespace Game.NetWork
 					{
 						int index = p.Reader.GetInt();
 						if (index == -1)
-                        {
+						{
 							subsystemPlayers.MainPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(SubsystemFurnitureBlockBehavior.fName, 3), Color.White, blinking: true, playNotificationSound: false);
 						}
-                        else
-                        {
+						else
+						{
 							var vdict = CommonLib.ReadVDict(p.Reader.GetString());
 							var furniture = new FurnitureDesign(0, subsystemTerrain, vdict);
 							FindSubsystem<SubsystemFurnitureBlockBehavior>().AddDesign(index, furniture);
@@ -1165,19 +1218,21 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.ResetPiston:
-                    {
+					{
 						FindSubsystem<SubsystemPistonBlockBehavior>().RecieveResetPiston(p);
 						break;
-                    }
+					}
 				case PackageFlag.SetCharacterSkinsReply:
 					{
 						bool stat = p.Reader.GetBool();
 						string name = p.Reader.GetString();
-						if (CharacterSkinsManager.NetRequests.Contains(name)==false) {
+						if (CharacterSkinsManager.NetRequests.Contains(name) == false)
+						{
 							bool check = CharacterSkinsManager.GetFileName(name, out string filename) == true;
 							if (stat == false && check)
 							{//客户端有且服务器没有，发送皮肤给服务器
-								CommonLib.Net.SendPackage(PackageFlag.SendCharacterSkinsRequest, w => {
+								CommonLib.Net.SendPackage(PackageFlag.SendCharacterSkinsRequest, w =>
+								{
 									Stream stream = Storage.OpenFile(filename, OpenFileMode.Read);
 									byte[] data = ModsManager.StreamToBytes(stream);
 									w.Put(name);
@@ -1195,7 +1250,7 @@ namespace Game.NetWork
 				case PackageFlag.SendCharacterSkinsReply:
 					{
 						string name = p.Reader.GetString();
-						byte[] data = p.Reader.GetRemainingBytes();
+						byte[] data = p.Reader.GetBytesWithLength();
 						Engine.Media.Image ic = Engine.Media.Image.Load(new System.IO.MemoryStream(data));
 						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Engine.Media.Image image))
 						{
@@ -1209,28 +1264,83 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.SyncGameTime:
-                    {
+					{
 						subsystemGameInfo.TotalElapsedGameTime = p.Reader.GetDouble();
 						break;
-                    }
+					}
+				case PackageFlag.AddFriendReuqest:
+					{
+						byte from = p.Reader.GetByte();
+						byte to = p.Reader.GetByte();
+						bool JoinOrQuit = p.Reader.GetBool();
+						PlayerData main = subsystemPlayers.m_playersData.Find(x => x.IsMainPlayer == true);
+						if (main != null && main.ClientId.HasValue)
+						{
+							if (to == main.ClientId.Value)
+							{
+								PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
+								PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
+								if (top != null && fromp != null)
+								{
+									if (JoinOrQuit == false)
+									{
+										DialogsManager.ShowDialog(null, new MessageDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", (btn) =>
+										{
+											DialogsManager.HideAllDialogs();
+											CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(btn == MessageDialogButton.Button1); });
+										}));
+									}
+									else {
+										fromp.Friends.Remove(top.PlayerGUID);
+										top.Friends.Remove(fromp.PlayerGUID);
+									}
+								}
+							}
+						}
+						break;
+					}
+				case PackageFlag.AddFriendReply:
+					{
+						//处理结果
+						byte from = p.Reader.GetByte();
+						byte to = p.Reader.GetByte();
+						bool result = p.Reader.GetBool();
+						PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
+						PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
+						if (fromp != null && top != null)
+						{
+							if (result == false)
+							{
+								fromp.Friends.Add(top.PlayerGUID);
+								top.Friends.Add(fromp.PlayerGUID);
+							}
+							else
+							{
+								fromp.Friends.Remove(top.PlayerGUID);
+								top.Friends.Remove(fromp.PlayerGUID);
+							}
+							CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result); });
+						}
+						break;
+					}
 			}
 		}
 
 		public static void SendPlayerAction(ComponentPlayer cp, PackageFlag flag, Action<NetDataWriter> action = null)
-        {
+		{
 			var cid = cp.PlayerData.ClientId;
 			if (cid.HasValue)
-            {
-                if (action == null)
-                    CommonLib.Net.SendPackage(flag, w => w.Put(cid.Value));
-                else
-                    CommonLib.Net.SendPackage(flag, w =>
-                    {
-                        w.Put(cid.Value);
-                        action(w);
-                    });
-            }
-        }
+			{
+				if (action == null)
+					CommonLib.Net.SendPackage(flag, w => w.Put(cid.Value));
+				else
+					CommonLib.Net.SendPackage(flag, w =>
+					{
+						w.Put(cid.Value);
+						action(w);
+					});
+			}
+		}
 
 		public void PlayerAction(byte cid, Action<ComponentPlayer> action)
         {

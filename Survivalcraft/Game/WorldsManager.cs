@@ -16,8 +16,6 @@ namespace Game
 
 		public static ReadOnlyList<string> m_newWorldNames;
 
-		public static string WorldsDirectoryName = "app:/Worlds";
-
 		public const int MaxAllowedWorlds = 30;
 
 		public static ReadOnlyList<string> NewWorldNames => m_newWorldNames;
@@ -28,7 +26,7 @@ namespace Game
 
 		public static void Initialize()
 		{
-			Storage.CreateDirectory(WorldsDirectoryName);
+			Storage.CreateDirectory(ModsManager.WorldsDirectoryName);
 			string text = ContentManager.Get<string>("NewWorldNames");
 			m_newWorldNames = new ReadOnlyList<string>(text.Split(new char[2]
 			{
@@ -123,12 +121,33 @@ namespace Game
 
 		public static void MakeQuickWorldBackup(string directoryName)
 		{
-			string text = Storage.CombinePaths(directoryName, "Project.xml");
-			if (Storage.FileExists(text))
-			{
-				string destinationPath = Storage.CombinePaths(directoryName, "Project.bak");
-				Storage.CopyFile(text, destinationPath);
+			string dir = Storage.CombinePaths(ModsManager.ModsPath, "Backup");
+			if (Storage.DirectoryExists(dir) == false) Storage.CreateDirectory(dir);
+			IEnumerable<string> vs = Storage.ListFileNames(dir);
+			if (vs.Count() > 30) {
+				string nm = Storage.CombinePaths(directoryName, vs.GetEnumerator().Current);
+				Storage.DeleteFile(nm);
 			}
+			string file = Storage.CombinePaths(dir,$"{DateTime.Now.Year}{DateTime.Now.Month}{DateTime.Now.Day}{DateTime.Now.Hour}{DateTime.Now.Minute}.zip");
+			using (Stream stream = Storage.OpenFile(file, OpenFileMode.CreateOrOpen)) {
+				ZipArchive zipArchive = ZipArchive.Create(stream);
+				CompressDir(zipArchive, directoryName, directoryName);
+				zipArchive.Close();
+			}
+		}
+
+		public static void CompressDir(ZipArchive zipArchive,string fixPath, string filename) {
+			foreach (string diritem in Storage.ListDirectoryNames(filename)) {
+				CompressDir(zipArchive, fixPath, Storage.CombinePaths(filename, diritem));
+			}
+			foreach (string f in Storage.ListFileNames(filename)) {
+				string name = Storage.CombinePaths(filename,f);
+				string[] s = name.Split(new string[] { fixPath }, StringSplitOptions.None);
+				if(s.Length==2)
+				zipArchive.AddStream(s[1],Storage.OpenFile(name,OpenFileMode.Read));
+			
+			}
+		
 		}
 
 		public static bool SnapshotExists(string directoryName, string snapshotName)
@@ -168,9 +187,9 @@ namespace Game
 		public static void UpdateWorldsList()
 		{
 			m_worldInfos.Clear();
-			foreach (string item in Storage.ListDirectoryNames(WorldsDirectoryName))
+			foreach (string item in Storage.ListDirectoryNames(ModsManager.WorldsDirectoryName))
 			{
-				WorldInfo worldInfo = GetWorldInfo(Storage.CombinePaths(WorldsDirectoryName, item));
+				WorldInfo worldInfo = GetWorldInfo(Storage.CombinePaths(ModsManager.WorldsDirectoryName, item));
 				if (worldInfo != null)
 				{
 					m_worldInfos.Add(worldInfo);
@@ -238,7 +257,6 @@ namespace Game
 						{
 							XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
 							worldInfo.SerializationVersion = XmlUtils.GetAttributeValue(xElement, "Version", "1.0");
-							worldInfo.IsNetProject = XmlUtils.GetAttributeValue(xElement,"NetProject",false);
 							VersionsManager.UpgradeProjectXml(xElement);
 							XElement gameInfoNode = GetGameInfoNode(xElement);
 							var valuesDictionary = new ValuesDictionary();
@@ -366,18 +384,7 @@ namespace Game
 
 		public static string GetUnusedWorldDirectoryName()
 		{
-			string text = Storage.CombinePaths(WorldsDirectoryName, "World");
-			for (int i = 0; i < 1000; i++)
-			{
-				string arg = Storage.CombinePaths(Storage.GetDirectoryName(text), Storage.GetFileNameWithoutExtension(text));
-				string extension = Storage.GetExtension(text);
-				string text2 = $"{arg}{((i > 0) ? i.ToString() : string.Empty)}{extension}";
-				if (!Storage.DirectoryExists(text2) && !Storage.FileExists(text2))
-				{
-					return text2;
-				}
-			}
-			throw new InvalidOperationException($"Out of filenames for root \"{text}\".");
+			return Storage.CombinePaths(ModsManager.WorldsDirectoryName, ModsManager.GetMd5($"{DateTime.Now.Year}{DateTime.Now.Month}{DateTime.Now.Day}{DateTime.Now.Hour}{DateTime.Now.Minute}{DateTime.Now.Second}"));
 		}
 
 		public static void RecursiveEnumerateDirectory(string directoryName, List<string> files, List<string> directories, Func<string, bool> filesFilter)

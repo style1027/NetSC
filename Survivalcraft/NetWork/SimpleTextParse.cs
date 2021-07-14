@@ -184,6 +184,11 @@ namespace Game
                                 {
                                     labelWidget2.Color = color;
                                 }
+                                else {
+                                    Engine.Serialization.HumanReadableConverter.TryConvertFromString(typeof(Color),item2.Content,out object result);                                    
+                                    Color color1 = (Color)result;
+                                    labelWidget2.Color = color1;
+                                }
                                 autoCanvasWidget.Add(labelWidget2);
                                 break;
                             case "em":
@@ -214,7 +219,7 @@ namespace Game
                 }
             }
             catch  {
-                autoCanvasWidget.Children.Add(new LabelWidget() { FontScale = 0.5f, Text = text, WordWrap = true });
+                autoCanvasWidget.Children.Add(new LabelWidget() { FontScale = 1f, Text = text, WordWrap = true });
             }
             return autoCanvasWidget;
         }

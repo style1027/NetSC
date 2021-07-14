@@ -10,17 +10,35 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
 using XmlUtilities;
-
+using System.IO.Compression;
 public static class ModsManager
 {
-	public static Action Initialized;
-
-	public static Func<XElement, IEnumerable<FileEntry>, string, string, string, XElement> CombineXml1;
-
-	public static string ModsPath = "app:/NetMods";
-
-	public static string ModsSetPath = "app:/ModSettings.xml";
-
+#if DESKTOP
+    public static string ModsPath = "app:/NetMods";
+    public static string userDataPath = "app:UserId.dat";
+    public static string CharacterSkinsDirectoryName = "app:/CharacterSkins";
+    public static string FurniturePacksDirectoryName = "app:/FurniturePacks";
+    public static string BlockTexturesDirectoryName = "app:/TexturePacks";
+    public static string WorldsDirectoryName = "app:/Worlds";
+    public static string communityContentCachePath = "app:CommunityContentCache.xml";
+    public static string ModsSetPath = "app:ModSettings.xml";
+    public static string SettingPath = "app:Settings.xml";
+    public static string logPath = "app:/Logs";
+#endif
+#if ANDROID
+    public static string baseDir = EngineActivity.basePath;
+    public static string screenCapturePath = Storage.CombinePaths(baseDir , "ScreenCapture");
+    public static string ModsPath = baseDir + "/NetMods";
+    public static string userDataPath = "config:UserId.dat";
+    public static string FurniturePacksDirectoryName => "config:/FurniturePacks";
+    public static string CharacterSkinsDirectoryName => "config:/CharacterSkins";
+    public static string BlockTexturesDirectoryName => "config:/TexturePacks";
+    public static string WorldsDirectoryName = "config:/Worlds";
+    public static string communityContentCachePath = "config:CommunityContentCache.xml";
+    public static string ModsSetPath = "config:ModSettings.xml";
+    public static string SettingPath = "android:Settings.xml";
+    public static string logPath = "android:/Logs";
+#endif
 	public static string path;//移动端mods数据文件夹
 
 	public class ModSettings
@@ -42,6 +60,7 @@ public static class ModsManager
 			XElement lc = XmlUtils.AddElement(xElement, "Server");
 			lc.SetAttributeValue("IP",connect.ip);
 			lc.SetAttributeValue("NAME", connect.name);
+			lc.SetAttributeValue("PASS", connect.Password);
 		}
 		using (Stream stream = Storage.OpenFile("app:/ModSettings.xml", OpenFileMode.Create))
 		{
@@ -65,7 +84,7 @@ public static class ModsManager
 							mmodSettings.languageType = (LanguageControl.LanguageType)int.Parse(item.Attribute("Value").Value);
 						}
 						if (item.Attribute("IP") != null) {
-							mmodSettings.connects.Add(new NetPlayScreen.Connect(){ip= item.Attribute("IP").Value,name= item.Attribute("NAME").Value });
+							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP").Value, name = item.Attribute("NAME").Value, Password = item.Attribute("Pass").Value });
 						}
 					}
 
@@ -281,5 +300,42 @@ public static class ModsManager
 			sBuilder.Append(data[i].ToString("x2"));
 		}
 		return sBuilder.ToString();
+	}
+	public static void StreamCompress(Stream input, MemoryStream data)
+	{
+		byte[] dat = data.ToArray();
+		using (var stream = new GZipStream(input, CompressionMode.Compress))
+		{
+			stream.Write(dat, 0, dat.Length);
+		}
+	}
+	public static Stream StreamDecompress(Stream input)
+	{
+		var outStream = new MemoryStream();
+		using (var zipStream = new GZipStream(input, CompressionMode.Decompress))
+		{
+			zipStream.CopyTo(outStream);
+			zipStream.Close();
+			outStream.Seek(0, SeekOrigin.Begin);
+			return outStream;
+		}
+	}
+	public static bool FindElement(XElement xElement, Func<XElement, bool> func, out XElement elementout)
+	{
+		foreach (XElement element in xElement.Elements())
+		{
+			if (func(element))
+			{
+				elementout = element;
+				return true;
+			}
+			if (FindElement(element, func, out XElement element1))
+			{
+				elementout = element1;
+				return true;
+			}
+		}
+		elementout = null;
+		return false;
 	}
 }

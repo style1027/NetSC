@@ -394,9 +394,12 @@ namespace Game.NetWork
                     else if (version != ProjectNet.Server_Version)
                     {
                         error = "客户端和服务器版本不一致";
+                    }else if (ProjectNet.subsystemPlayers.PlayersData.Count >= SubsystemPlayers.MaxPlayers)
+                    {
+                        error = "在线人数达到最大，拒绝加入";
                     }
                     else
-                    {
+                    {                        
                         pendingPeer = request.Accept();
                         CreateClient(pendingPeer, userId);
 

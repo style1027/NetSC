@@ -17,8 +17,6 @@ namespace Game
 
 		public ComponentPathfinding m_componentPathfinding;
 
-		public StateMachine m_stateMachine = new StateMachine();
-
 		public Dictionary<Pickable, bool> m_pickables = new Dictionary<Pickable, bool>();
 
 		public Random m_random = new Random();

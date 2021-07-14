@@ -9,8 +9,6 @@ namespace Game
 
 		public ComponentCreature m_componentCreature;
 
-		public StateMachine m_stateMachine = new StateMachine();
-
 		public Random m_random = new Random();
 
 		public float m_lookAroundTime;

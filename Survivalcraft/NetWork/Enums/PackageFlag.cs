@@ -56,7 +56,7 @@ namespace Game.NetWork
         AddToFurnitureSetRequest,
         SetCharacterSkinsRequest,
         SendCharacterSkinsRequest,
-
+        AddFriendReuqest,
         // server
         DiscoveryReply,
         AddClient,
@@ -116,5 +116,6 @@ namespace Game.NetWork
         SetCharacterSkinsReply,
         SendCharacterSkinsReply,
         SyncGameTime,
+        AddFriendReply
     }
 }

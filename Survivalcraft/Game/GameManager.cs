@@ -87,11 +87,9 @@ namespace Game
 					{
 						if (!string.IsNullOrEmpty(subsystemGameInfo.DirectoryName))
 						{
-							WorldsManager.MakeQuickWorldBackup(subsystemGameInfo.DirectoryName);
 							var xElement = new XElement("Project");
 							projectData.Save(xElement);
 							XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
-							XmlUtils.SetAttributeValue(xElement, "NetProject", CommonLib.WorkType == WorkType.Server);
 							Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
 							using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
 							{
