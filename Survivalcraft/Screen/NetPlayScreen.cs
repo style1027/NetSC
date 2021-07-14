@@ -114,8 +114,7 @@ namespace Game
 								DialogsManager.HideAllDialogs();
 								DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", "", 16, (obj) =>
 								{
-									Connect connect1 = localConnects.Find(x=>x.ip==connect.ip&&x.gameMode==connect.gameMode);
-									connect1.Password = obj;
+									connect.Password = obj;
 									if (connect.HasPassword && connect.Password != connect.ServerPassword)
 									{
 										DialogsManager.ShowDialog(this, new MessageDialog("提示", "密码输入错误", "确定", "取消", btn => { DialogsManager.HideAllDialogs(); }));
@@ -158,6 +157,17 @@ namespace Game
 		}
 
 		public void ConnectTo(Connect connect) {
+
+			Connect connect1 = localConnects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
+			//如果本地没有，则保存到本地
+			if (connect1 == null)
+			{
+				localConnects.Add(connect);
+			}
+			else {
+				connect1.ServerPassword = connect.ServerPassword;
+			}
+
 			if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
 			{
 				DialogsManager.HideAllDialogs();
@@ -299,8 +309,11 @@ namespace Game
 				Stream stream = ModsManager.BytesToStream(data);
 				var streamReader = new StreamReader(stream);
 				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
+
 				foreach (Connect c in connects.list)
 				{
+					Connect connect1 = localConnects.Find(x => x.ip == c.ip && x.gameMode == c.gameMode);
+					if (connect1 != null) continue;
 					c.state = ConnectState.Checking;
 					localConnects.Add(c);
 					runningTasks.Add(Task.Run(() => CheckConnect(c)));
