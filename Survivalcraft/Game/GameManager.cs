@@ -87,7 +87,6 @@ namespace Game
 					{
 						if (!string.IsNullOrEmpty(subsystemGameInfo.DirectoryName))
 						{
-							WorldsManager.MakeQuickWorldBackup(subsystemGameInfo.DirectoryName);
 							var xElement = new XElement("Project");
 							projectData.Save(xElement);
 							XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);

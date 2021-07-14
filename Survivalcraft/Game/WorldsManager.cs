@@ -121,12 +121,33 @@ namespace Game
 
 		public static void MakeQuickWorldBackup(string directoryName)
 		{
-			string text = Storage.CombinePaths(directoryName, "Project.xml");
-			if (Storage.FileExists(text))
-			{
-				string destinationPath = Storage.CombinePaths(directoryName, "Project.bak");
-				Storage.CopyFile(text, destinationPath);
+			string dir = Storage.CombinePaths(ModsManager.ModsPath, "Backup");
+			if (Storage.DirectoryExists(dir) == false) Storage.CreateDirectory(dir);
+			IEnumerable<string> vs = Storage.ListFileNames(dir);
+			if (vs.Count() > 30) {
+				string nm = Storage.CombinePaths(directoryName, vs.GetEnumerator().Current);
+				Storage.DeleteFile(nm);
 			}
+			string file = Storage.CombinePaths(dir,$"{DateTime.Now.Year}{DateTime.Now.Month}{DateTime.Now.Day}{DateTime.Now.Hour}{DateTime.Now.Minute}.zip");
+			using (Stream stream = Storage.OpenFile(file, OpenFileMode.CreateOrOpen)) {
+				ZipArchive zipArchive = ZipArchive.Create(stream);
+				CompressDir(zipArchive, directoryName, directoryName);
+				zipArchive.Close();
+			}
+		}
+
+		public static void CompressDir(ZipArchive zipArchive,string fixPath, string filename) {
+			foreach (string diritem in Storage.ListDirectoryNames(filename)) {
+				CompressDir(zipArchive, fixPath, Storage.CombinePaths(filename, diritem));
+			}
+			foreach (string f in Storage.ListFileNames(filename)) {
+				string name = Storage.CombinePaths(filename,f);
+				string[] s = name.Split(new string[] { fixPath }, StringSplitOptions.None);
+				if(s.Length==2)
+				zipArchive.AddStream(s[1],Storage.OpenFile(name,OpenFileMode.Read));
+			
+			}
+		
 		}
 
 		public static bool SnapshotExists(string directoryName, string snapshotName)

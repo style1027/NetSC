@@ -14,9 +14,12 @@ namespace Game
             PlayerData Player;
             PlayerData Main;
             LabelWidget labelWidget = new LabelWidget() { FontScale = 0.7f };
+            BevelledButtonWidget addf = new BevelledButtonWidget() { Text = "+", Size = new Vector2(30f), VerticalAlignment = WidgetAlignment.Center, HorizontalAlignment = WidgetAlignment.Far, BevelColor = Color.White, CenterColor = Color.Transparent, BevelSize = 1f };
             LabelWidget distance = new LabelWidget() { FontScale = 0.7f ,HorizontalAlignment=WidgetAlignment.Far };
             ImageWidget PlayerDirectionImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Far,VerticalAlignment=WidgetAlignment.Center };
             RectangleWidget Rectangle = new RectangleWidget() { FillColor=Color.White,OutlineThickness=0f,VerticalAlignment=WidgetAlignment.Far};
+            double LastSendTime = 0f;
+
             public PlayerItemWidget(PlayerData playerData,PlayerData main) {
                 Size = new Vector2(220,30);
                 Player = playerData;
@@ -28,11 +31,13 @@ namespace Game
                 Children.Add(labelWidget);
                 Children.Add(PlayerDirectionImage);
                 Children.Add(distance);
+                Children.Add(addf);
                 Children.Add(Rectangle);
                 labelWidget.Text=Player.Name;
                 distance.Color = Color.Yellow;
-                distance.Margin = new Vector2(30f,0f);
                 PlayerDirectionImage.Margin = new Vector2(5f, 0f);
+                distance.Margin = new Vector2(30f,0f);
+                addf.Margin = new Vector2(55f,0f);
             }
 
             public float GetAngle(Vector3 direction, Vector3 start, Vector3 desc) {
@@ -43,10 +48,45 @@ namespace Game
             public override void Update()
             {
                 if (Player.ComponentPlayer == null || Main.ComponentPlayer == null) return;
-                float dis = Vector3.Distance(Main.ComponentPlayer.ComponentBody.Position,Player.ComponentPlayer.ComponentBody.Position);
-                float angle = GetAngle(Main.ComponentPlayer.GameWidget.ActiveCamera.ViewDirection, Main.ComponentPlayer.ComponentBody.Position, Player.ComponentPlayer.ComponentBody.Position);
-                distance.Text = $"{dis:0.0}m";
-                PlayerDirectionImage.RotateAngle = angle;
+                if (addf.IsClicked) {
+                    string opr = "邀请或加入";
+                    bool IsInGroup = Main.Friends.Contains(Player.PlayerGUID);
+                    if (IsInGroup) {
+                        opr = "退出";
+                    }
+                    DialogsManager.ShowDialog(null, new MessageDialog("提示", "是否" + opr + "<" + Player.Name + ">的队伍?", "是", "否", (btn) => {
+                        DialogsManager.HideAllDialogs();
+                        if (btn == MessageDialogButton.Button1)
+                        {
+                            int time = (int)(Time.RealTime - LastSendTime);
+
+                            if (Time.RealTime>=30 && time <= 30)
+                            {
+                                DialogsManager.ShowDialog(null, new MessageDialog("提示", "你已经发送过请求了，" + time + "s后可再次发送", "确定", "取消", (obj) => { DialogsManager.HideAllDialogs(); }));
+                            }
+                            else
+                            {
+                                CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => { w.Put(Main.ClientId.Value); w.Put(Player.ClientId.Value);w.Put(IsInGroup); LastSendTime = Time.RealTime; });
+                                DialogsManager.ShowDialog(null, new MessageDialog("提示", "请求已发送", "确定", "取消", (obj) => { DialogsManager.HideAllDialogs(); }));
+                            }
+                        }
+                    }));
+                }
+                if (Main.Friends.Contains(Player.PlayerGUID))
+                {
+                    addf.Text = "-";
+                    PlayerDirectionImage.IsVisible = true;
+                    distance.IsVisible = true;
+                    float dis = Vector3.Distance(Main.ComponentPlayer.ComponentBody.Position, Player.ComponentPlayer.ComponentBody.Position);
+                    float angle = GetAngle(Main.ComponentPlayer.GameWidget.ActiveCamera.ViewDirection, Main.ComponentPlayer.ComponentBody.Position, Player.ComponentPlayer.ComponentBody.Position);
+                    distance.Text = $"{dis:0.0}m";
+                    PlayerDirectionImage.RotateAngle = angle;
+                }
+                else {
+                    addf.Text = "+";
+                    distance.IsVisible = false;
+                    PlayerDirectionImage.IsVisible = false;
+                }
             }
         }
         public ListPanelWidget players = new ListPanelWidget() { Direction=LayoutDirection.Vertical};

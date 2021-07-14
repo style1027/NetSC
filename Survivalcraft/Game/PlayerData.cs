@@ -54,6 +54,8 @@ namespace Game
 
 		public float m_progress;
 
+		public List<Guid> Friends = new List<Guid>();
+
 		public bool IsMainPlayer => PlayerGUID == CommonLib.UserId;
 
 		public int PlayerIndex
@@ -432,6 +434,7 @@ namespace Game
 				}
 			}, null);
 		}
+
 		public void NetRestart()
 		{
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
@@ -504,6 +507,11 @@ namespace Game
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
 			InputDevice = valuesDictionary.GetValue("InputDevice", InputDevice);
 			m_stateMachine.TransitionTo("FirstUpdate");
+			ValuesDictionary pairs = valuesDictionary.GetValue("Friends",new ValuesDictionary());
+			foreach (Guid guid in pairs.Values) {
+				Friends.Add(guid);
+			}
+
 		}
 
 		public void Save(ValuesDictionary valuesDictionary)
@@ -518,6 +526,12 @@ namespace Game
 			valuesDictionary.SetValue("Level", Level);
 			valuesDictionary.SetValue("CharacterSkinName", CharacterSkinName);
 			valuesDictionary.SetValue("InputDevice", InputDevice);
+			ValuesDictionary friends = new ValuesDictionary();
+			int i = 0;
+			foreach (Guid guid in Friends) {
+				friends.SetValue(i++.ToString(),guid);
+			}
+			valuesDictionary.SetValue("Friends",friends);
 		}
 
 		public void OnEntityAdded(Entity entity)
