@@ -254,6 +254,19 @@ public static class ModsManager
 		Stream stream = new MemoryStream(bytes);
 		return stream;
 	}
+	public static void DeleteDirectory(string fixPath, string filename)
+	{
+		foreach (string diritem in Storage.ListDirectoryNames(filename))
+		{
+			DeleteDirectory(fixPath, Storage.CombinePaths(filename, diritem));
+		}
+		foreach (string f in Storage.ListFileNames(filename))
+		{
+			string name = Storage.CombinePaths(filename, f);
+			Storage.DeleteFile(name);
+		}
+		Storage.DeleteDirectory(fixPath);
+	}
 
 	/// <summary> 
 	/// 将 Stream 写入文件 

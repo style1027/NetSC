@@ -13,7 +13,7 @@ namespace Game
 	public static class GameManager
 	{
 		public static WorldInfo m_worldInfo;
-
+		public static double m_lastAutoBackupTime;
 		public static Project m_project;
 		public static SubsystemUpdate m_subsystemUpdate;
 		public static ManualResetEvent m_saveCompleted = new ManualResetEvent(initialState: true);
@@ -95,6 +95,10 @@ namespace Game
 							{
 								XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
 							}
+						}
+						if (realTime - m_lastAutoBackupTime > 1200) {
+							m_lastAutoBackupTime = realTime;
+							WorldsManager.MakeQuickWorldBackup(GameManager.m_worldInfo.DirectoryName);
 						}
 					}
 					catch (Exception ex)

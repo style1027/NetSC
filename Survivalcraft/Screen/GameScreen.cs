@@ -9,7 +9,6 @@ namespace Game
 	public class GameScreen : Screen
 	{
 		public double m_lastAutosaveTime;
-		public double m_lastAutoBackupTime;
 
 		public GameScreen()
 		{
@@ -85,13 +84,6 @@ namespace Game
 				{
 					m_lastAutosaveTime = realTime;
 					GameManager.SaveProject(waitForCompletion: false, showErrorDialog: true);
-				}
-				if (realTime - m_lastAutoBackupTime > 1200.0)
-				{
-					m_lastAutoBackupTime = realTime;
-					System.Threading.Tasks.Task.Run(() => {
-						WorldsManager.MakeQuickWorldBackup(GameManager.m_worldInfo.DirectoryName);
-					});
 				}
 				GameManager.UpdateProject();
 			}

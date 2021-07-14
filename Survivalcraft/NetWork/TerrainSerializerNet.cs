@@ -13,7 +13,7 @@ namespace Game.NetWork
 		}
 		public override void Dispose()
 		{
-			Storage.DeleteDirectory(DirectoryName);
+			ModsManager.DeleteDirectory(DirectoryName, DirectoryName);
 		}
 
 	}

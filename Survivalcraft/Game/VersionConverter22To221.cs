@@ -21,21 +21,13 @@ namespace Game
             string path = Storage.CombinePaths(directoryName, "Project.xml");
             string path2 = Storage.CombinePaths(directoryName, "Project.Old.xml");
             Storage.MoveFile(path, path2);
-            using (Stream stream = Storage.OpenFile(path2, OpenFileMode.Read))
-            {
-                XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
-                ConvertProjectXml(xElement);
-                using (Stream stream2 = Storage.OpenFile(path, OpenFileMode.Create))
-                {
-                    XmlUtils.SaveXmlToStream(xElement, stream2, null, throwOnError: true);
-                }
-            }
             var terrain = new Terrain();
+            var terrain2 = new Terrain();
             var terrainSerializer22 = new TerrainSerializer22(terrain, directoryName);
-            var terrainSerializer221 = new TerrainSerializer221(new Terrain(), directoryName);
+            var terrainSerializer221 = new TerrainSerializer221(terrain2, directoryName);
             foreach (var key in terrainSerializer22.m_chunkOffsets)
             {
-                var terrainChunk = new TerrainChunk(terrain, key.Key.X, key.Key.Y);
+                var terrainChunk = terrain.AllocateChunk(key.Key.X, key.Key.Y);
                 if (terrainSerializer22.LoadChunk(terrainChunk))
                 {
                     terrainChunk.State = TerrainChunkState.Valid;
@@ -45,6 +37,16 @@ namespace Game
             }
             terrainSerializer22.Dispose();
             terrainSerializer221.Dispose();
+
+            using (Stream stream = Storage.OpenFile(path2, OpenFileMode.Read))
+            {
+                XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
+                ConvertProjectXml(xElement);
+                using (Stream stream2 = Storage.OpenFile(path, OpenFileMode.Create))
+                {
+                    XmlUtils.SaveXmlToStream(xElement, stream2, null, throwOnError: true);
+                }
+            }
             Storage.DeleteFile(path2);
             Storage.DeleteFile(Storage.CombinePaths(directoryName, "Chunks32h.dat"));
             Storage.DeleteFile(Storage.CombinePaths(directoryName, "Project.bak"));
