@@ -158,11 +158,11 @@ namespace Game
 
 		public void ConnectTo(Connect connect) {
 
-			Connect connect1 = localConnects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
+			Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
 			//如果本地没有，则保存到本地
 			if (connect1 == null)
 			{
-				localConnects.Add(connect);
+				ModsManager.modSettings.connects.Add(connect);
 			}
 			else {
 				connect1.ServerPassword = connect.ServerPassword;

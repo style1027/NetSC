@@ -84,7 +84,7 @@ public static class ModsManager
 							mmodSettings.languageType = (LanguageControl.LanguageType)int.Parse(item.Attribute("Value").Value);
 						}
 						if (item.Attribute("IP") != null) {
-							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP").Value, name = item.Attribute("NAME").Value, Password = item.Attribute("Pass").Value });
+							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP")?.Value, name = item.Attribute("NAME")?.Value, Password = item.Attribute("Pass")?.Value });
 						}
 					}
 
