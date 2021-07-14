@@ -198,21 +198,8 @@ namespace Game
 			GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
 			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Players"))
 			{
-				var vdict = (ValuesDictionary)item.Value;
-				var guid = vdict.GetValue<object>("PlayerGUID", null);
-				if (guid is string str)
-				{
-					if (Guid.TryParseExact(str, "N", out Guid res))
-					{
-						vdict.SetValue("PlayerGUID", res);
-					}
-					else
-                    {
-						continue;
-					}
-				}
 				var playerData = new PlayerData(Project);
-				playerData.Load(vdict);
+				playerData.Load((ValuesDictionary)item.Value);
 				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
 				m_playersData.Add(playerData);
 			}

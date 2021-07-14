@@ -408,7 +408,12 @@ namespace Game
 				Level = MathUtils.Max(MathUtils.Floor(Level / 2f), 1f);
 			}, delegate
 			{
-				if (ComponentPlayer == null)
+				if (CommonLib.WorkType == WorkType.Client && !IsMainPlayer)
+				{
+					NetRestart();
+					m_stateMachine.TransitionTo("PrepareSpawn");
+				}
+				else if (ComponentPlayer == null)
 				{
 					if (IsDead && readyToRestart)
 					{
@@ -417,7 +422,7 @@ namespace Game
 						m_stateMachine.TransitionTo("PrepareSpawn");
 					}
 				}
-				else if (Time.RealTime - m_playerDeathTime.Value > 1.5 && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any || readyToRestart)
+				else if (IsMainPlayer && Time.RealTime - m_playerDeathTime.Value > 1.5 && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any || readyToRestart)
 				{
                     if (CommonLib.WorkType == WorkType.Client && IsMainPlayer)
                         CommonLib.Net.SendPackage(PackageFlag.Restart, null);

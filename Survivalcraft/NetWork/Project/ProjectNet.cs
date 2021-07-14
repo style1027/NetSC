@@ -1311,28 +1311,12 @@ namespace Game.NetWork
                     if (CommonLib.WorkType == WorkType.Server)
                     {
                         ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
-						var guid = valuePairs.GetValue<object>("PlayerGuid", null);
-						if (guid is string str && Guid.TryParseExact(str, "N", out Guid res))
+						var guid = valuePairs.GetValue<Guid>("PlayerGuid");
+						//去掉没有Guid的玩家
+						if (playersData.All(pd => pd.PlayerGUID != guid))
 						{
-							//去掉没有Guid的玩家
-							if (playersData.All(pd => pd.PlayerGUID != res))
-							{
-								continue;
-							}
-							valuePairs.SetValue("PlayerGuid", res);
-						}
-						else if (guid is Guid res2)
-						{
-							//去掉没有Guid的玩家
-							if (playersData.All(pd => pd.PlayerGUID != res2))
-							{
-								continue;
-							}
-						}
-						else
-                        {
 							continue;
-                        }
+						}
                     }
                     else if (CommonLib.WorkType == WorkType.Client)
                     {
