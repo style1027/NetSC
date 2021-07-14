@@ -823,9 +823,9 @@ namespace Game.NetWork
 						break;
 					}
 				case PackageFlag.AddFriendReuqest: {
+						bool JoinOrQuit = p.Reader.GetBool();
 						byte from = p.Reader.GetByte();
 						byte to = p.Reader.GetByte();
-						bool JoinOrQuit = p.Reader.GetBool();
 						PlayerData main = subsystemPlayers.m_playersData.Find(x => x.IsMainPlayer == true);
 						if (main != null && main.ClientId.HasValue && to == main.ClientId.Value)
 						{
@@ -837,11 +837,17 @@ namespace Game.NetWork
 								{
 									DialogsManager.ShowDialog(null, new MessageDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", (btn) =>
 									{
+										if (btn == MessageDialogButton.Button1) {
+											fromp.Friends.Add(top.PlayerGUID);
+											top.Friends.Add(fromp.PlayerGUID);
+										}
 										DialogsManager.HideAllDialogs();
-										CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(JoinOrQuit); w.Put(from); w.Put(to); w.Put(btn == MessageDialogButton.Button1); });
+										CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(btn == MessageDialogButton.Button1); w.Put(JoinOrQuit); });
 									}));
 								}else {
-									CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(JoinOrQuit); w.Put(from); w.Put(to); w.Put(true); });
+									fromp.Friends.Remove(top.PlayerGUID);
+									top.Friends.Remove(fromp.PlayerGUID);
+									CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => {  w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
 								}
 							}
 						}
@@ -859,11 +865,12 @@ namespace Game.NetWork
 						byte from = p.Reader.GetByte();
 						byte to = p.Reader.GetByte();
 						bool result = p.Reader.GetBool();
+						bool JoinOrResult = p.Reader.GetBool();
 						PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
 						PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
 						if (fromp != null && top != null)
 						{
-							if (result == false)
+							if (JoinOrResult == false && result == true)
 							{
 								fromp.Friends.Add(top.PlayerGUID);
 								top.Friends.Add(fromp.PlayerGUID);
@@ -873,7 +880,7 @@ namespace Game.NetWork
 								fromp.Friends.Remove(top.PlayerGUID);
 								top.Friends.Remove(fromp.PlayerGUID);
 							}
-							CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result); });
+							CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result);w.Put(JoinOrResult); });
 						}
 						break;
 					}
@@ -1270,9 +1277,9 @@ namespace Game.NetWork
 					}
 				case PackageFlag.AddFriendReuqest:
 					{
+						bool JoinOrQuit = p.Reader.GetBool();
 						byte from = p.Reader.GetByte();
 						byte to = p.Reader.GetByte();
-						bool JoinOrQuit = p.Reader.GetBool();
 						PlayerData main = subsystemPlayers.m_playersData.Find(x => x.IsMainPlayer == true);
 						if (main != null && main.ClientId.HasValue)
 						{
@@ -1287,12 +1294,14 @@ namespace Game.NetWork
 										DialogsManager.ShowDialog(null, new MessageDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", (btn) =>
 										{
 											DialogsManager.HideAllDialogs();
-											CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(btn == MessageDialogButton.Button1); });
+											CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(btn == MessageDialogButton.Button1); w.Put(JoinOrQuit); });
 										}));
 									}
-									else {
+									else
+									{
 										fromp.Friends.Remove(top.PlayerGUID);
 										top.Friends.Remove(fromp.PlayerGUID);
+										CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
 									}
 								}
 							}
@@ -1305,11 +1314,12 @@ namespace Game.NetWork
 						byte from = p.Reader.GetByte();
 						byte to = p.Reader.GetByte();
 						bool result = p.Reader.GetBool();
+						bool JoinOrQuit = p.Reader.GetBool();
 						PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
 						PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
 						if (fromp != null && top != null)
 						{
-							if (result == false)
+							if (JoinOrQuit == false && result)
 							{
 								fromp.Friends.Add(top.PlayerGUID);
 								top.Friends.Add(fromp.PlayerGUID);
@@ -1319,7 +1329,6 @@ namespace Game.NetWork
 								fromp.Friends.Remove(top.PlayerGUID);
 								top.Friends.Remove(fromp.PlayerGUID);
 							}
-							CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result); });
 						}
 						break;
 					}
