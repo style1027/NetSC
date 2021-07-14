@@ -109,12 +109,13 @@ namespace Game
 						DialogsManager.ShowDialog(this, new AlertDialog("提示", "未登录社区，是否使用离线模式", "是", "否", DialogsManager.HideAllDialogs, () =>
 						{
 							CommonLib.IsOfflineMode = true;
-							if (connect.HasPassword)
+							if (connect.HasPassword && connect.Password != connect.ServerPassword)
 							{
 								DialogsManager.HideAllDialogs();
 								DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", "", 16, (obj) =>
 								{
-									connect.Password = obj;
+									Connect connect1 = localConnects.Find(x=>x.ip==connect.ip&&x.gameMode==connect.gameMode);
+									connect1.Password = obj;
 									if (connect.HasPassword && connect.Password != connect.ServerPassword)
 									{
 										DialogsManager.ShowDialog(this, new MessageDialog("提示", "密码输入错误", "确定", "取消", btn => { DialogsManager.HideAllDialogs(); }));

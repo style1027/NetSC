@@ -838,15 +838,15 @@ namespace Game.NetWork
 									DialogsManager.ShowDialog(null, new MessageDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", (btn) =>
 									{
 										if (btn == MessageDialogButton.Button1) {
-											fromp.Friends.Add(top.PlayerGUID);
-											top.Friends.Add(fromp.PlayerGUID);
+											fromp.AddFriend(top.PlayerGUID);
+											top.AddFriend(fromp.PlayerGUID);
 										}
 										DialogsManager.HideAllDialogs();
 										CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(btn == MessageDialogButton.Button1); w.Put(JoinOrQuit); });
 									}));
 								}else {
-									fromp.Friends.Remove(top.PlayerGUID);
-									top.Friends.Remove(fromp.PlayerGUID);
+									fromp.RemoveFriend(top.PlayerGUID);
+									top.RemoveFriend(fromp.PlayerGUID);
 									CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => {  w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
 								}
 							}
@@ -872,13 +872,13 @@ namespace Game.NetWork
 						{
 							if (JoinOrResult == false && result == true)
 							{
-								fromp.Friends.Add(top.PlayerGUID);
-								top.Friends.Add(fromp.PlayerGUID);
+								fromp.AddFriend(top.PlayerGUID);
+								top.AddFriend(fromp.PlayerGUID);
 							}
 							else
 							{
-								fromp.Friends.Remove(top.PlayerGUID);
-								top.Friends.Remove(fromp.PlayerGUID);
+								fromp.RemoveFriend(top.PlayerGUID);
+								top.RemoveFriend(fromp.PlayerGUID);
 							}
 							CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result);w.Put(JoinOrResult); });
 						}
@@ -1321,13 +1321,13 @@ namespace Game.NetWork
 						{
 							if (JoinOrQuit == false && result)
 							{
-								fromp.Friends.Add(top.PlayerGUID);
-								top.Friends.Add(fromp.PlayerGUID);
+								fromp.AddFriend(top.PlayerGUID);
+								top.AddFriend(fromp.PlayerGUID);
 							}
 							else
 							{
-								fromp.Friends.Remove(top.PlayerGUID);
-								top.Friends.Remove(fromp.PlayerGUID);
+								fromp.RemoveFriend(top.PlayerGUID);
+								top.RemoveFriend(fromp.PlayerGUID);
 							}
 						}
 						break;

@@ -229,9 +229,13 @@ namespace Game.NetWork
             {
                 var cs = CommonLib.StreamCompress(ms);
                 var bw = new BinaryWriter(cs);
-                for (int i = 0; i < 65536; i++)
+                for (int i = 0; i < chunk.Cells.Length; i++)
                 {
-                    bw.Write(chunk.GetCellValueFast(i));
+                    bw.Write(chunk.Cells[i]);
+                }
+                for (int i = 0; i < chunk.Shafts.Length; i++)
+                {
+                    bw.Write(chunk.Shafts[i]);
                 }
                 cs.Close();
                 w.PutBytesWithLength(ms.GetBuffer(), 0, (int)ms.Position);
@@ -243,9 +247,13 @@ namespace Game.NetWork
             using (var ms = new MemoryStream(r.GetBytesWithLength()))
             {
                 var br = new BinaryReader(CommonLib.StreamDecompress(ms));
-                for (int i = 0; i < 65536; i++)
+                for (int i = 0; i < terrainChunk.Cells.Length; i++)
                 {
-                    terrainChunk.SetCellValueFast(i, br.ReadInt32());
+                    terrainChunk.Cells[i]= br.ReadInt32();
+                }
+                for (int i = 0; i < terrainChunk.Shafts.Length; i++)
+                {
+                    terrainChunk.Shafts[i] = br.ReadInt32();
                 }
             }
         }

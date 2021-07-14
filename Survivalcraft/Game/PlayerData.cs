@@ -208,6 +208,14 @@ namespace Game
 			}
 		}
 
+		public void AddFriend(Guid guid) {
+			if (Friends.Contains(guid) == false) Friends.Add(guid);
+		}
+		public void RemoveFriend(Guid guid)
+		{
+			if (Friends.Contains(guid) == true) Friends.Remove(guid);
+		}
+
 		public PlayerData(Project project)
 		{
 			m_project = project;
