@@ -51,7 +51,8 @@ namespace Game
                 if (addf.IsClicked) {
                     string opr = "邀请或加入";
                     bool IsInGroup = Main.Friends.Contains(Player.PlayerGUID);
-                    if (IsInGroup) {
+                    if (IsInGroup)
+                    {
                         opr = "退出";
                     }
                     DialogsManager.ShowDialog(null, new MessageDialog("提示", "是否" + opr + "<" + Player.Name + ">的队伍?", "是", "否", (btn) => {
@@ -66,6 +67,7 @@ namespace Game
                             }
                             else
                             {
+                                LastSendTime = Time.RealTime;
                                 CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => { w.Put(Main.ClientId.Value); w.Put(Player.ClientId.Value);w.Put(IsInGroup); LastSendTime = Time.RealTime; });
                                 DialogsManager.ShowDialog(null, new MessageDialog("提示", "请求已发送", "确定", "取消", (obj) => { DialogsManager.HideAllDialogs(); }));
                             }

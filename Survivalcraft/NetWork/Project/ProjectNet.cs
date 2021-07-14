@@ -841,8 +841,6 @@ namespace Game.NetWork
 										CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(JoinOrQuit); w.Put(from); w.Put(to); w.Put(btn == MessageDialogButton.Button1); });
 									}));
 								}else {
-									fromp.Friends.Remove(top.PlayerGUID);
-									top.Friends.Remove(fromp.PlayerGUID);
 									CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(JoinOrQuit); w.Put(from); w.Put(to); w.Put(true); });
 								}
 							}
@@ -865,9 +863,15 @@ namespace Game.NetWork
 						PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
 						if (fromp != null && top != null)
 						{
-							if (result) {
+							if (result == false)
+							{
 								fromp.Friends.Add(top.PlayerGUID);
 								top.Friends.Add(fromp.PlayerGUID);
+							}
+							else
+							{
+								fromp.Friends.Remove(top.PlayerGUID);
+								top.Friends.Remove(fromp.PlayerGUID);
 							}
 							CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result); });
 						}
@@ -1266,9 +1270,9 @@ namespace Game.NetWork
 					}
 				case PackageFlag.AddFriendReuqest:
 					{
-						bool JoinOrQuit = p.Reader.GetBool();
 						byte from = p.Reader.GetByte();
 						byte to = p.Reader.GetByte();
+						bool JoinOrQuit = p.Reader.GetBool();
 						PlayerData main = subsystemPlayers.m_playersData.Find(x => x.IsMainPlayer == true);
 						if (main != null && main.ClientId.HasValue)
 						{
@@ -1285,7 +1289,6 @@ namespace Game.NetWork
 											DialogsManager.HideAllDialogs();
 											CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(btn == MessageDialogButton.Button1); });
 										}));
-
 									}
 									else {
 										fromp.Friends.Remove(top.PlayerGUID);
@@ -1306,10 +1309,15 @@ namespace Game.NetWork
 						PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
 						if (fromp != null && top != null)
 						{
-							if (result)
+							if (result == false)
 							{
 								fromp.Friends.Add(top.PlayerGUID);
 								top.Friends.Add(fromp.PlayerGUID);
+							}
+							else
+							{
+								fromp.Friends.Remove(top.PlayerGUID);
+								top.Friends.Remove(fromp.PlayerGUID);
 							}
 							CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result); });
 						}
