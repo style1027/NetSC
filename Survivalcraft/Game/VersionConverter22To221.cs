@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using XmlUtilities;
-
+using System.Collections.Generic;
 namespace Game
 {
     public class VersionConverter22To221 : VersionConverter
@@ -47,6 +47,8 @@ namespace Game
             terrainSerializer221.Dispose();
             Storage.DeleteFile(path2);
             Storage.DeleteFile(Storage.CombinePaths(directoryName, "Chunks32h.dat"));
+            Storage.DeleteFile(Storage.CombinePaths(directoryName, "Project.bak"));
+            Storage.DeleteFile(Storage.CombinePaths(directoryName, "mod.dat"));
         }
     }
 }

@@ -38,8 +38,10 @@ namespace Game
 		public CheckboxWidget RunServer;
 
 		public UniformSpacingPanelWidget ServerConfigPanelWidget;
+		public UniformSpacingPanelWidget MaxPlayerConfigPanelWidget;
 
 		public TextBoxWidget Password;
+		public TextBoxWidget MaxPlayer;
 
 		public ModifyWorldScreen()
 		{
@@ -55,9 +57,11 @@ namespace Game
 			m_deleteButton = Children.Find<ButtonWidget>("Delete");
 			m_uploadButton = Children.Find<ButtonWidget>("Upload");
 
+			MaxPlayerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("MaxPlayerConfig");
 			ServerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("ServerConfig");
 			RunServer = Children.Find<CheckboxWidget>("RunServer");
 			Password = Children.Find<TextBoxWidget>("Password");
+			MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
 			m_nameTextBox.TextChanged += delegate
 			{
 				m_worldSettings.Name = m_nameTextBox.Text;
@@ -72,11 +76,15 @@ namespace Game
 				m_worldSettings = (WorldSettings)parameters[1];
 				m_originalWorldSettingsData.Clear();
 				m_worldSettings.Save(m_originalWorldSettingsData, liveModifiableParametersOnly: true);
+				RunServer.IsChecked = m_worldSettings.RunServer;
 			}
 		}
 
 		public override void Update()
 		{
+			int.TryParse(MaxPlayer.Text, out int reslut);
+			SubsystemPlayers.MaxPlayers = Engine.MathUtils.Max(reslut, 1);
+			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			if (m_gameModeButton.IsClicked && m_worldSettings.GameMode != GameMode.Cruel)
 			{

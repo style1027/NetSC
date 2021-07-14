@@ -37,6 +37,7 @@ namespace Game
 			public long usedTime;
 			public GameMode gameMode;
 			public bool HasPassword;
+			public byte maxCount;
 			public string ServerPassword = string.Empty;
 			public string Password = string.Empty;
 			public override int GetHashCode() => ip.GetHashCode();
@@ -81,7 +82,7 @@ namespace Game
 					case ConnectState.Avaliable:
 						labelWidget.Text = $"{connect} ({connect.usedTime:0} ms)";
 						labelWidget.Color = Color.LightGreen;
-						labelWidget2.Text = $"{connect.version} | {connect.playerCount}个玩家 | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}";
+						labelWidget2.Text = $"{connect.version} | 玩家{connect.playerCount}/{connect.maxCount} | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}";
 						break;
 					case ConnectState.Checking:
 						labelWidget.Text = $"{connect} （检查连接中...）";
@@ -206,6 +207,7 @@ namespace Game
 					c.name = "[本地] " + r.GetString();
 					c.version = r.GetString();
 					c.playerCount = r.GetByte();
+					c.maxCount = r.GetByte();
 					c.gameMode = (GameMode)r.GetByte();
 					c.HasPassword = r.GetBool();
 					c.ServerPassword = r.GetString();
@@ -252,6 +254,7 @@ namespace Game
 							var p = new Package(null, r);
 							c.version = r.GetString();
 							c.playerCount = r.GetByte();
+							c.maxCount = r.GetByte();
 							c.gameMode = (GameMode)r.GetByte();
 							c.HasPassword = r.GetBool();
 							c.ServerPassword = r.GetString();

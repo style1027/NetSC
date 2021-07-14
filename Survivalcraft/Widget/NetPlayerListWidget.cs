@@ -75,6 +75,7 @@ namespace Game
                 if (Main.Friends.Contains(Player.PlayerGUID))
                 {
                     addf.Text = "-";
+                    labelWidget.Color = Color.Green;
                     PlayerDirectionImage.IsVisible = true;
                     distance.IsVisible = true;
                     float dis = Vector3.Distance(Main.ComponentPlayer.ComponentBody.Position, Player.ComponentPlayer.ComponentBody.Position);
@@ -83,6 +84,7 @@ namespace Game
                     PlayerDirectionImage.RotateAngle = angle;
                 }
                 else {
+                    labelWidget.Color = Color.White;
                     addf.Text = "+";
                     distance.IsVisible = false;
                     PlayerDirectionImage.IsVisible = false;

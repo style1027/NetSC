@@ -384,18 +384,7 @@ namespace Game
 
 		public static string GetUnusedWorldDirectoryName()
 		{
-			string text = Storage.CombinePaths(ModsManager.WorldsDirectoryName, "World");
-			for (int i = 0; i < 1000; i++)
-			{
-				string arg = Storage.CombinePaths(Storage.GetDirectoryName(text), Storage.GetFileNameWithoutExtension(text));
-				string extension = Storage.GetExtension(text);
-				string text2 = $"{arg}{((i > 0) ? i.ToString() : string.Empty)}{extension}";
-				if (!Storage.DirectoryExists(text2) && !Storage.FileExists(text2))
-				{
-					return text2;
-				}
-			}
-			throw new InvalidOperationException($"Out of filenames for root \"{text}\".");
+			return Storage.CombinePaths(ModsManager.WorldsDirectoryName, ModsManager.GetMd5($"{DateTime.Now.Year}{DateTime.Now.Month}{DateTime.Now.Day}{DateTime.Now.Hour}{DateTime.Now.Minute}{DateTime.Now.Second}"));
 		}
 
 		public static void RecursiveEnumerateDirectory(string directoryName, List<string> files, List<string> directories, Func<string, bool> filesFilter)

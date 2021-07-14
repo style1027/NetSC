@@ -33,8 +33,10 @@ namespace Game
 		public CheckboxWidget RunServer;
 
 		public UniformSpacingPanelWidget ServerConfigPanelWidget;
+		public UniformSpacingPanelWidget MaxPlayerConfigPanelWidget;
 
 		public TextBoxWidget Password;
+		public TextBoxWidget MaxPlayer;
 
 		public NewWorldScreen()
 		{
@@ -50,8 +52,10 @@ namespace Game
 			m_errorLabel = Children.Find<LabelWidget>("Error");
 			m_playButton = Children.Find<ButtonWidget>("Play");
 			ServerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("ServerConfig");
+			MaxPlayerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("MaxPlayerConfig");
 			RunServer = Children.Find<CheckboxWidget>("RunServer");
 			Password = Children.Find<TextBoxWidget>("Password");
+			MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
 			m_nameTextBox.TextChanged += delegate
 			{
 				m_worldSettings.Name = m_nameTextBox.Text;
@@ -82,7 +86,7 @@ namespace Game
 		public override void Update()
 		{
 			ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
-
+			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			if (m_gameModeButton.IsClicked)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
@@ -121,6 +125,8 @@ namespace Game
 				}
 				if (RunServer.IsChecked)
 				{
+					int.TryParse(MaxPlayer.Text,out int reslut);
+					SubsystemPlayers.MaxPlayers = Engine.MathUtils.Max(reslut, 1);
 					CommonLib.StartServer();
 					if (CommonLib.GetCurrentWorkType() == WorkType.Server)
 					{

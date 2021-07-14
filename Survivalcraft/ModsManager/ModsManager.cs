@@ -320,4 +320,22 @@ public static class ModsManager
 			return outStream;
 		}
 	}
+	public static bool FindElement(XElement xElement, Func<XElement, bool> func, out XElement elementout)
+	{
+		foreach (XElement element in xElement.Elements())
+		{
+			if (func(element))
+			{
+				elementout = element;
+				return true;
+			}
+			if (FindElement(element, func, out XElement element1))
+			{
+				elementout = element1;
+				return true;
+			}
+		}
+		elementout = null;
+		return false;
+	}
 }
