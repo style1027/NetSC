@@ -50,7 +50,7 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Prefer32Bit>false</Prefer32Bit>
+    <Prefer32Bit>true</Prefer32Bit>
     <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
     <LangVersion>7.2</LangVersion>
   </PropertyGroup>
@@ -386,6 +386,9 @@
     <Compile Include="Block\WoodenTrapdoorBlock.cs" />
     <Compile Include="Block\XorGateBlock.cs" />
     <Compile Include="Dialog\AlertDialog.cs" />
+    <Compile Include="Game\Locker.cs" />
+    <Compile Include="Game\TerrainSerializer221.cs" />
+    <Compile Include="Game\VersionConverter22To221.cs" />
     <Compile Include="Widget\AutoCanvasWidget.cs" />
     <Compile Include="NetWork\SimpleTextParse.cs" />
     <Compile Include="NetWork\NetInventory.cs" />

@@ -12,8 +12,6 @@ namespace Game
 
 		public ComponentPathfinding m_componentPathfinding;
 
-		public StateMachine m_stateMachine = new StateMachine();
-
 		public float m_importanceLevel = 1f;
 
 		public Random m_random = new Random();

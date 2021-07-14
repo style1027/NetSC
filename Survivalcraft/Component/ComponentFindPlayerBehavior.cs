@@ -18,8 +18,6 @@ namespace Game
 
 		public ComponentPathfinding m_componentPathfinding;
 
-		public StateMachine m_stateMachine = new StateMachine();
-
 		public DynamicArray<ComponentBody> m_componentBodies = new DynamicArray<ComponentBody>();
 
 		public Random m_random = new Random();

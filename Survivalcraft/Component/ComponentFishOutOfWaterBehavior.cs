@@ -14,8 +14,6 @@ namespace Game
 
 		public ComponentFishModel m_componentFishModel;
 
-		public StateMachine m_stateMachine = new StateMachine();
-
 		public float m_importanceLevel;
 
 		public float m_outOfWaterTime;

@@ -40,7 +40,8 @@ namespace Game
                     currentX += child.DesiredSize.X;
                 }
             }
-            DesiredSize = new Vector2(DesiredSize.X, currentY + currentLineHeight);
+            DesiredSize = new Vector2(currentX, currentY + currentLineHeight);
+            Size = DesiredSize;
         }
 
         public override void ArrangeOverride()

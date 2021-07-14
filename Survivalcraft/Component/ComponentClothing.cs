@@ -548,7 +548,7 @@ namespace Game
 		{
 			if (m_skinTexture == null|| m_componentPlayer.PlayerData.CharacterSkinName != m_skinTextureName)
 			{
-				if (CharacterSkinsManager.GetFileName(m_componentPlayer.PlayerData.CharacterSkinName,out string filename)) {
+				if (CharacterSkinsManager.HasSkinRes(m_componentPlayer.PlayerData.CharacterSkinName)) {
 					Log.Information("Apply Skin "+ m_componentPlayer.PlayerData.CharacterSkinName);
 					m_skinTexture = CharacterSkinsManager.LoadTexture(m_componentPlayer.PlayerData.CharacterSkinName);
 					m_skinTextureName = m_componentPlayer.PlayerData.CharacterSkinName;

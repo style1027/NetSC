@@ -29,7 +29,13 @@ namespace Game
 		public Random m_random = new Random();
 
 		public WorldSettings m_worldSettings;
-		public CheckboxWidget checkboxWidget = new CheckboxWidget() { Name="CreateServer",Text="创建服务器",HorizontalAlignment=WidgetAlignment.Center,VerticalAlignment=WidgetAlignment.Center,Color=Engine.Color.Red};
+
+		public CheckboxWidget RunServer;
+
+		public UniformSpacingPanelWidget ServerConfigPanelWidget;
+
+		public TextBoxWidget Password;
+
 		public NewWorldScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/NewWorldScreen");
@@ -43,7 +49,9 @@ namespace Game
 			m_descriptionLabel = Children.Find<LabelWidget>("Description");
 			m_errorLabel = Children.Find<LabelWidget>("Error");
 			m_playButton = Children.Find<ButtonWidget>("Play");
-			Children.Add(checkboxWidget);
+			ServerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("ServerConfig");
+			RunServer = Children.Find<CheckboxWidget>("RunServer");
+			Password = Children.Find<TextBoxWidget>("Password");
 			m_nameTextBox.TextChanged += delegate
 			{
 				m_worldSettings.Name = m_nameTextBox.Text;
@@ -65,14 +73,16 @@ namespace Game
 				};
 			}
 #if NOGUI
-			checkboxWidget.IsChecked = true;
+			RunServer.IsChecked = true;
 #else
-			checkboxWidget.IsChecked = false;
+			RunServer.IsChecked = false;
 #endif
 		}
 
 		public override void Update()
 		{
+			ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
+
 			if (m_gameModeButton.IsClicked)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
@@ -102,12 +112,14 @@ namespace Game
 			}
 			if (m_playButton.IsClicked && WorldsManager.ValidateWorldName(m_nameTextBox.Text))
 			{
+				m_worldSettings.RunServer = RunServer.IsChecked;
+				m_worldSettings.Password = Password.Text;
 				WorldInfo worldInfo = WorldsManager.CreateWorld(m_worldSettings);
 				if (m_worldSettings.GameMode != GameMode.Creative)
 				{
 					m_worldSettings.ResetOptionsForNonCreativeMode();
 				}
-				if (checkboxWidget.IsChecked)
+				if (RunServer.IsChecked)
 				{
 					CommonLib.StartServer();
 					if (CommonLib.GetCurrentWorkType() == WorkType.Server)

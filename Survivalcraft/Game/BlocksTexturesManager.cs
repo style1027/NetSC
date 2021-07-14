@@ -15,13 +15,11 @@ namespace Game
 
 		public static ReadOnlyList<string> BlockTexturesNames => new ReadOnlyList<string>(m_blockTextureNames);
 
-		public static string BlockTexturesDirectoryName => "app:/TexturePacks";
-
 		public static event Action<string> BlocksTextureDeleted;
 
 		public static void Initialize()
 		{
-			Storage.CreateDirectory(BlockTexturesDirectoryName);
+			Storage.CreateDirectory(ModsManager.BlockTexturesDirectoryName);
 			DefaultBlocksTexture = ContentManager.Get<Texture2D>("Textures/Blocks");
 		}
 
@@ -36,7 +34,7 @@ namespace Game
 			{
 				return null;
 			}
-			return Storage.CombinePaths(BlockTexturesDirectoryName, name);
+			return Storage.CombinePaths(ModsManager.BlockTexturesDirectoryName, name);
 		}
 
 		public static string GetDisplayName(string name)
@@ -131,7 +129,7 @@ namespace Game
 		{
 			m_blockTextureNames.Clear();
 			m_blockTextureNames.Add(string.Empty);
-			foreach (string item in Storage.ListFileNames(BlockTexturesDirectoryName))
+			foreach (string item in Storage.ListFileNames(ModsManager.BlockTexturesDirectoryName))
 			{
 				m_blockTextureNames.Add(item);
 			}

@@ -43,9 +43,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "110udp4";
-
-		//public static Dictionary<Client, HashSet<Point2>> sentChunks = new Dictionary<Client, HashSet<Point2>>();
+		public const string Server_Version = "110udp5";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -531,7 +529,7 @@ namespace Game.NetWork
 						var pos = p.Reader.GetPoint2();
 						//int index = subsystemPlayers.FindPlayerData(pd => pd.PlayerGUID == p.Guid).PlayerIndex;
 
-						var flag = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos);
+						var flag = subsystemTerrain.TerrainSerializer.IsChunkGenerated(pos,out string readFile);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
 						if (!flag && (chunk == null || chunk != null && chunk.ModificationCounter == 0))
                         {

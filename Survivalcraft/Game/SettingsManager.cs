@@ -17,8 +17,6 @@ namespace Game
 
 		public const int DefaultBroadcastPort = 28888;
 
-		public const string m_settingsFileName = "app:/Settings.xml";
-
 		public static float m_soundsVolume;
 
 		public static float m_musicVolume;
@@ -534,9 +532,9 @@ namespace Game
 		{
 			try
 			{
-				if (Storage.FileExists("app:/Settings.xml"))
+				if (Storage.FileExists(ModsManager.SettingPath))
 				{
-					using (Stream stream = Storage.OpenFile("app:/Settings.xml", OpenFileMode.Read))
+					using (Stream stream = Storage.OpenFile(ModsManager.SettingPath, OpenFileMode.Read))
 					{
 						foreach (XElement item in XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true).Elements())
 						{
@@ -598,7 +596,7 @@ namespace Game
 						}));
 					}
 				}
-				using (Stream stream = Storage.OpenFile("app:/Settings.xml", OpenFileMode.Create))
+				using (Stream stream = Storage.OpenFile(ModsManager.SettingPath, OpenFileMode.Create))
 				{
 					XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
 				}

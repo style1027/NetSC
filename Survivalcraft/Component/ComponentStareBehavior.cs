@@ -16,8 +16,6 @@ namespace Game
 
 		public DynamicArray<ComponentBody> m_componentBodies = new DynamicArray<ComponentBody>();
 
-		public StateMachine m_stateMachine = new StateMachine();
-
 		public Random m_random = new Random();
 
 		public float m_importanceLevel;

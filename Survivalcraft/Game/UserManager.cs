@@ -26,15 +26,14 @@ namespace Game
 			string text;
 			try
 			{
-				string path = "app:/UserId.dat";
-				if (!Storage.FileExists(path))
+				if (!Storage.FileExists(ModsManager.userDataPath))
 				{
 					text = Guid.NewGuid().ToString();
-					Storage.WriteAllText(path, text);
+					Storage.WriteAllText(ModsManager.userDataPath, text);
 				}
 				else
 				{
-					text = Storage.ReadAllText(path);
+					text = Storage.ReadAllText(ModsManager.userDataPath);
 				}
 			}
 			catch (Exception)

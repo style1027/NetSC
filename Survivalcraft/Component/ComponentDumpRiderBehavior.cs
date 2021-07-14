@@ -15,8 +15,6 @@ namespace Game
 
 		public ComponentMount m_componentMount;
 
-		public StateMachine m_stateMachine = new StateMachine();
-
 		public float m_importanceLevel;
 
 		public bool m_isEnabled;

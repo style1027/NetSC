@@ -13,8 +13,6 @@ namespace Game
 
 		public static ReadOnlyList<string> FurniturePackNames => new ReadOnlyList<string>(m_furniturePackNames);
 
-		public static string FurniturePacksDirectoryName => "app:/FurniturePacks";
-
 		public static event Action<string> FurniturePackDeleted;
 
 		static FurniturePacksManager()
@@ -24,12 +22,12 @@ namespace Game
 
 		public static void Initialize()
 		{
-			Storage.CreateDirectory(FurniturePacksDirectoryName);
+			Storage.CreateDirectory(ModsManager.FurniturePacksDirectoryName);
 		}
 
 		public static string GetFileName(string name)
 		{
-			return Storage.CombinePaths(FurniturePacksDirectoryName, name);
+			return Storage.CombinePaths(ModsManager.FurniturePacksDirectoryName, name);
 		}
 
 		public static string GetDisplayName(string name)
@@ -120,7 +118,7 @@ namespace Game
 		public static void UpdateFurniturePacksList()
 		{
 			m_furniturePackNames.Clear();
-			foreach (string item in Storage.ListFileNames(FurniturePacksDirectoryName))
+			foreach (string item in Storage.ListFileNames(ModsManager.FurniturePacksDirectoryName))
 			{
 				if (Storage.GetExtension(item).ToLower() == ".scfpack")
 				{

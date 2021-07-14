@@ -17,8 +17,6 @@ namespace Game
 
 		public ComponentEatPickableBehavior m_componentEatPickableBehavior;
 
-		public StateMachine m_stateMachine = new StateMachine();
-
 		public float m_importanceLevel;
 
 		public bool m_isSaddled;

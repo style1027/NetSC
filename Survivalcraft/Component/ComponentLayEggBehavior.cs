@@ -23,8 +23,6 @@ namespace Game
 
 		public float m_layFrequency;
 
-		public StateMachine m_stateMachine = new StateMachine();
-
 		public float m_importanceLevel;
 
 		public float m_dt;

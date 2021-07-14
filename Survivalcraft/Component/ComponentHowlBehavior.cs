@@ -16,8 +16,6 @@ namespace Game
 
 		public ComponentPathfinding m_componentPathfinding;
 
-		public StateMachine m_stateMachine = new StateMachine();
-
 		public float m_importanceLevel;
 
 		public string m_howlSoundName;

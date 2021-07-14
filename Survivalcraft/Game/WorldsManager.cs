@@ -16,8 +16,6 @@ namespace Game
 
 		public static ReadOnlyList<string> m_newWorldNames;
 
-		public static string WorldsDirectoryName = "app:/Worlds";
-
 		public const int MaxAllowedWorlds = 30;
 
 		public static ReadOnlyList<string> NewWorldNames => m_newWorldNames;
@@ -28,7 +26,7 @@ namespace Game
 
 		public static void Initialize()
 		{
-			Storage.CreateDirectory(WorldsDirectoryName);
+			Storage.CreateDirectory(ModsManager.WorldsDirectoryName);
 			string text = ContentManager.Get<string>("NewWorldNames");
 			m_newWorldNames = new ReadOnlyList<string>(text.Split(new char[2]
 			{
@@ -168,9 +166,9 @@ namespace Game
 		public static void UpdateWorldsList()
 		{
 			m_worldInfos.Clear();
-			foreach (string item in Storage.ListDirectoryNames(WorldsDirectoryName))
+			foreach (string item in Storage.ListDirectoryNames(ModsManager.WorldsDirectoryName))
 			{
-				WorldInfo worldInfo = GetWorldInfo(Storage.CombinePaths(WorldsDirectoryName, item));
+				WorldInfo worldInfo = GetWorldInfo(Storage.CombinePaths(ModsManager.WorldsDirectoryName, item));
 				if (worldInfo != null)
 				{
 					m_worldInfos.Add(worldInfo);
@@ -238,7 +236,6 @@ namespace Game
 						{
 							XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
 							worldInfo.SerializationVersion = XmlUtils.GetAttributeValue(xElement, "Version", "1.0");
-							worldInfo.IsNetProject = XmlUtils.GetAttributeValue(xElement,"NetProject",false);
 							VersionsManager.UpgradeProjectXml(xElement);
 							XElement gameInfoNode = GetGameInfoNode(xElement);
 							var valuesDictionary = new ValuesDictionary();
@@ -366,7 +363,7 @@ namespace Game
 
 		public static string GetUnusedWorldDirectoryName()
 		{
-			string text = Storage.CombinePaths(WorldsDirectoryName, "World");
+			string text = Storage.CombinePaths(ModsManager.WorldsDirectoryName, "World");
 			for (int i = 0; i < 1000; i++)
 			{
 				string arg = Storage.CombinePaths(Storage.GetDirectoryName(text), Storage.GetFileNameWithoutExtension(text));
