@@ -847,9 +847,9 @@ namespace Game.NetWork
 						}
 						else {//等待客户端确认
 							CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => {
-								w.Put(JoinOrQuit);
 								w.Put(from);
 								w.Put(to);
+								w.Put(JoinOrQuit);
 							});
 						}
 						break;
