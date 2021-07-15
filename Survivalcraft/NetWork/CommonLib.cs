@@ -121,7 +121,6 @@ namespace Game.NetWork
                     w.Put((byte)SubsystemPlayers.MaxPlayers);
                     w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
                     w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));
-                    w.Put(ProjectNet.subsystemGameInfo.WorldSettings.Password);
                 }).Writer, ep);
             }
         }
@@ -138,7 +137,6 @@ namespace Game.NetWork
                     w.Put((byte)SubsystemPlayers.MaxPlayers);
                     w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
                     w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));
-                    w.Put(ProjectNet.subsystemGameInfo.WorldSettings.Password);
                 }).Writer, ep);
             }
         }

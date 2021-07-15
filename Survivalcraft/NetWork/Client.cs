@@ -18,7 +18,7 @@ namespace Game.NetWork
 
         public readonly byte ID;
         public readonly Guid GUID;
-
+        public bool Granted = false;
         public bool IsConnected => peer != null && peer.ConnectionState != ConnectionState.Disconnected;
 
         public double lastRecived = 0;
