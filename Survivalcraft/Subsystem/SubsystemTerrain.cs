@@ -93,7 +93,7 @@ namespace Game
 			set;
 		}
 
-		public TerrainSerializer221 TerrainSerializer
+		public TerrainSerializer22 TerrainSerializer
 		{
 			get;
 			set;
@@ -170,7 +170,7 @@ namespace Game
 			}
 			else
             {
-				TerrainSerializer.InvalidateChunk(x >> 4, z >> 4);
+				(TerrainSerializer as TerrainSerializerNet).InvalidateChunk(x >> 4, z >> 4);
 			}
 		}
 
@@ -209,8 +209,8 @@ namespace Game
 			}
 			else
             {
-				TerrainSerializer.InvalidateChunk(chunk.X, chunk.Y);
-            }
+				(TerrainSerializer as TerrainSerializerNet).InvalidateChunk(chunk.X, chunk.Y);
+			}
         }
 
 		public void ProcessModifiedCells()
@@ -617,7 +617,7 @@ namespace Game
 			TerrainRenderer = new TerrainRenderer(this);
 			TerrainUpdater = new TerrainUpdater(this);
 			TerrainSerializer = CommonLib.WorkType != WorkType.Client
-                ? new TerrainSerializer221(Terrain, SubsystemGameInfo.DirectoryName)
+                ? new TerrainSerializer22(Terrain, SubsystemGameInfo.DirectoryName)
                 : new TerrainSerializerNet(Terrain);
             BlockGeometryGenerator = new BlockGeometryGenerator(Terrain, this, Project.FindSubsystem<SubsystemElectricity>(throwOnError: true), SubsystemFurnitureBlockBehavior, Project.FindSubsystem<SubsystemMetersBlockBehavior>(throwOnError: true), SubsystemPalette);
 			if (string.CompareOrdinal(SubsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.1") <= 0)

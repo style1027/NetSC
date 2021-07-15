@@ -209,11 +209,7 @@ namespace Game
 			if (num >= 0 && num < m_items.Count)
 			{
 				float num2 = GetItemPosition(num);
-				//fixed me: ActualSize计算有问题
 				float num3 = (Direction == LayoutDirection.Horizontal) ? base.ActualSize.X : base.ActualSize.Y;
-				//暂时指哪里就滑到哪里，影响未知
-				ScrollPosition = num2;
-				/*
 				if (num2 < ScrollPosition)
 				{
 					ScrollPosition = num2;
@@ -226,7 +222,6 @@ namespace Game
 						ScrollPosition = num2 - num3 + itemSize;
 					}
 				}
-				*/
 			}
 		}
 

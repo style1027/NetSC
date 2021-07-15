@@ -99,22 +99,33 @@ namespace Game
 			};
 			m_worldsListWidget.ScrollPosition = 0f;
 			m_worldsListWidget.ScrollSpeed = 0f;
-			m_worldsListWidget.ItemClicked += OnItemClick;
-		}
-		public void OnItemClick(object item) {
-			if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
+			m_worldsListWidget.ItemClicked += delegate (object item)
 			{
-				CommonLib.IsOfflineMode = string.IsNullOrEmpty(SettingsManager.ScpboxAccessToken);
-				string tip = CommonLib.IsOfflineMode ? "未登录社区，将使用离线模式" : "是否连接服务器（已登录）";
-				DialogsManager.ShowDialog(this, new AlertDialog("提示", tip, "是", "否", DialogsManager.HideAllDialogs, () =>
+				if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 				{
-					if (connect.HasPassword)
+					CommonLib.IsOfflineMode = false;
+					if (string.IsNullOrEmpty(SettingsManager.ScpboxAccessToken))
 					{
-						Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
-						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", connect1.ServerPassword, 16, (pwd) =>
+						DialogsManager.ShowDialog(this, new AlertDialog("提示", "未登录社区，是否使用离线模式", "是", "否", DialogsManager.HideAllDialogs, () =>
 						{
-							if (string.IsNullOrEmpty(pwd) == false) ConnectTo(connect, pwd);
-							else DialogsManager.HideAllDialogs();
+							CommonLib.IsOfflineMode = true;
+							if (connect.HasPassword && connect.Password != connect.ServerPassword)
+							{
+								DialogsManager.HideAllDialogs();
+								DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", "", 16, (obj) =>
+								{
+									connect.Password = obj;
+									if (connect.HasPassword && connect.Password != connect.ServerPassword)
+									{
+										DialogsManager.ShowDialog(this, new MessageDialog("提示", "密码输入错误", "确定", "取消", btn => { DialogsManager.HideAllDialogs(); }));
+									}
+									else ConnectTo(connect);
+								}));
+							}
+							else
+							{
+								ConnectTo(connect);
+							}
 						}));
 					}
 					else
@@ -126,17 +137,17 @@ namespace Game
 			}
 		}
 
-		public void ConnectTo(Connect connect, string passwd = null)
+		public void ConnectTo(Connect connect)
 		{
 			Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
 			//如果本地没有，则保存到本地
 			if (connect1 == null)
 			{
-				ModsManager.modSettings.connects.Add(connect);
+				//ModsManager.modSettings.connects.Add(connect);
 			}
 			else
 			{
-				connect1.ServerPassword = passwd;
+				connect1.ServerPassword = connect.ServerPassword;
 			}
 
 			if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
@@ -349,7 +360,7 @@ namespace Game
                         ip = ip
                     };
                     ModsManager.modSettings.connects.Add(connect);
-					runningTasks.Add(Task.Run(() => CheckConnect(connect)));
+                    runningTasks.Add(Task.Run(() => CheckConnect(connect)));
 					UpdateList();
 				}));
 			}
@@ -359,5 +370,8 @@ namespace Game
 				m_worldsListWidget.SelectedItem = null;
 			}
 		}
-	}
+        public override void Leave()
+        {
+        }
+    }
 }
