@@ -7,14 +7,15 @@ namespace Game.NetWork
 {
 	public class TerrainSerializerNet : TerrainSerializer22
 	{
+		private string path=string.Empty;
 
 		public TerrainSerializerNet(Terrain terrain)
 		{
 			m_terrain = terrain;
 #if ANDROID
-			string path = Storage.CombinePaths("config:/", "NetChunks.tmp");
+			path = Storage.CombinePaths("config:/", "NetChunks.tmp");
 #else
-			string path = Storage.CombinePaths("app:/", "NetChunks.tmp");
+			path = Storage.CombinePaths("app:/", "NetChunks.tmp");
 #endif
 			if (!Storage.FileExists(path))
 			{
@@ -35,5 +36,10 @@ namespace Game.NetWork
 		{
 			m_chunkOffsets.Remove(new Point2(chunkX, chunkZ));
 		}
+		public override void Dispose()
+		{
+			Storage.DeleteFile(path);
+		}
+
 	}
 }
