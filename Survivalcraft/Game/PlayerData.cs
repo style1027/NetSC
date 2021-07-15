@@ -411,7 +411,7 @@ namespace Game
 					else
 					{
 						ComponentPlayer.ComponentGui.DisplayLargeMessage(LanguageControl.Get(fName, 6), string.Format(LanguageControl.Get(fName, 9), arg), 30f, 1.5f);
-						if (CommonLib.WorkType == WorkType.Server) SubsystemGameWidgets.AddMessage($"<c=red>[Server]</c> {Name} <c=red>{text}</c>");
+						if (CommonLib.WorkType == WorkType.Server) SubsystemGameWidgets.AddMessage($"{Name} <c=red>{text}</c>");
 					}
 					IsDead = true;
 				}

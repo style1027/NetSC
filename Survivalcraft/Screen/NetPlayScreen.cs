@@ -122,9 +122,9 @@ namespace Game
 									else ConnectTo(connect);
 								}));
 							}
-							else {
+							else
+							{
 								ConnectTo(connect);
-
 							}
 						}));
 					}
@@ -156,15 +156,16 @@ namespace Game
 			};
 		}
 
-		public void ConnectTo(Connect connect) {
-
+		public void ConnectTo(Connect connect)
+		{
 			Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
 			//如果本地没有，则保存到本地
 			if (connect1 == null)
 			{
-				ModsManager.modSettings.connects.Add(connect);
+				//ModsManager.modSettings.connects.Add(connect);
 			}
-			else {
+			else
+			{
 				connect1.ServerPassword = connect.ServerPassword;
 			}
 
@@ -381,7 +382,7 @@ namespace Game
                         ip = ip
                     };
                     ModsManager.modSettings.connects.Add(connect);
-					runningTasks.Add(Task.Run(() => CheckConnect(connect)));
+                    runningTasks.Add(Task.Run(() => CheckConnect(connect)));
 					UpdateList();
 				}));
 			}
@@ -391,5 +392,8 @@ namespace Game
 				m_worldsListWidget.SelectedItem = null;
 			}
 		}
-	}
+        public override void Leave()
+        {
+        }
+    }
 }

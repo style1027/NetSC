@@ -19,7 +19,6 @@ namespace Game
                 Storage.CreateDirectory(directoryName);
             }
             DirectoryName = directoryName;
-
         }
         public bool LoadChunk(TerrainChunk chunk)
         {
@@ -45,7 +44,6 @@ namespace Game
         }
         public virtual void Dispose()
         {
-
         }
         public bool IsChunkGenerated(Point2 point,out string readFile) {
             readFile = Storage.CombinePaths(DirectoryName, $"{Locker.Encrypt(point.ToString())}.dat");
