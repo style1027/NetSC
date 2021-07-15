@@ -157,7 +157,6 @@ namespace Game
 			}
             byte cid = m_componentCreature.ComponentBody.CreatureID;
             byte fromID = attacker == null ? (byte)0 : attacker.ComponentBody.CreatureID;
-
             NetInjure(amount, attacker, cause);
 			CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
 			{
@@ -282,21 +281,18 @@ namespace Game
 				{
 					num4 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if (m_componentPlayer == null || m_componentPlayer.PlayerData.IsMainPlayer)
+				if (m_componentPlayer == null)
 				{
 					Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 2));
 				}
 				else
 				{
-					if (m_componentPlayer != null && m_componentPlayer.PlayerData.IsMainPlayer)
+					if (!IsInvulnerable)
 					{
-						if (!IsInvulnerable)
-                        {
-							NetInjure(num4, null, LanguageControl.Get(fName, 2));
-							CommonLib.Net.SendPackage(PackageFlag.ClientInjure, w => w.Put(num4));
-						}
+						Injure(num4, null, false, LanguageControl.Get(fName, 2));
+						CommonLib.Net.SendPackage(PackageFlag.ClientInjure, w => w.Put(num4));
 					}
-                }
+				}
 			}
 			m_wasStanding = m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null;
 			if ((position.Y < 0f || position.Y > 296f) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))

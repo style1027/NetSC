@@ -1433,13 +1433,13 @@ namespace Game.NetWork
 			var idToEntityMap = new IdToEntityMap(dictionary);
 			foreach (EntityData entitiesDatum in entityDataList.EntitiesData)
 			{
-				if (entitiesDatum.ValuesDictionary.Keys.Contains("Player"))
+				var entity = new Entity(this, entitiesDatum.ValuesDictionary);
+				var player = entity.FindComponent<ComponentPlayer>();
+				if (player != null)
 				{
-                    if (CommonLib.WorkType == WorkType.Server)
+					if (CommonLib.WorkType == WorkType.Server)
                     {
-                        ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
-						var guid = valuePairs.GetValue<Guid>("PlayerGuid");
-						//去掉没有Guid的玩家
+						var guid = player.PlayerData.PlayerGUID;
 						if (playersData.All(pd => pd.PlayerGUID != guid))
 						{
 							continue;
@@ -1447,13 +1447,11 @@ namespace Game.NetWork
                     }
                     else if (CommonLib.WorkType == WorkType.Client)
                     {
-						//去掉所有玩家
 						continue;
 					}
 				}
 				try
 				{
-					var entity = new Entity(this, entitiesDatum.ValuesDictionary);
 					list.Add(entity);
 					if (entitiesDatum.Id != 0)
 					{
