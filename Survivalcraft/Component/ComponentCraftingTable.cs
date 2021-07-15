@@ -54,20 +54,26 @@ namespace Game
 					}
 					count = count / m_matchedRecipe.ResultCount * m_matchedRecipe.ResultCount;
 					num = base.RemoveSlotItems(slotIndex, count);
-					if (num > 0)
+					if (num > 0 && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 					{
 						for (int i = 0; i < 9; i++)
 						{
 							if (!string.IsNullOrEmpty(m_matchedIngredients[i]))
 							{
 								int index = i % 3 + m_craftingGridSize * (i / 3);
-								m_slots[index].Count = MathUtils.Max(m_slots[index].Count - num / m_matchedRecipe.ResultCount, 0);
+								int c = MathUtils.Max(m_slots[index].Count - num / m_matchedRecipe.ResultCount, 0);
+								if (c != m_slots[index].Count)
+                                {
+									m_slots[index].Count = c;
+									OnSlotChanged(this, index);
+								}
 							}
 						}
 						if (m_matchedRecipe.RemainsValue != 0 && m_matchedRecipe.RemainsCount > 0)
 						{
 							m_slots[RemainsSlotIndex].Value = m_matchedRecipe.RemainsValue;
 							m_slots[RemainsSlotIndex].Count += num / m_matchedRecipe.ResultCount * m_matchedRecipe.RemainsCount;
+							OnSlotChanged(this, RemainsSlotIndex);
 						}
 						ComponentPlayer componentPlayer = FindInteractingPlayer();
 						if (componentPlayer != null && componentPlayer.PlayerStats != null)

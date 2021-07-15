@@ -236,8 +236,7 @@ namespace Game
 					int processInventoryItemCapacity = subsystemBlockBehavior.GetProcessInventoryItemCapacity(this, slotIndex, value);
 					if (processInventoryItemCapacity > 0)
 					{
-						int processedValue,processedCount;
-						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out _, out _);
+                        subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out _, out _);
 						return;
 					}
 				}
@@ -282,11 +281,10 @@ namespace Game
 						w => inv.WriteSlotState(w, index));
 					CommonLib.Net.Send(package);
 				}
-				inv.Generation--;
 			}
-			else
+            else
             {
-				var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot,
+                var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot,
 					w => inv.WriteSlotState(w, index));
 				CommonLib.Net.Send(package);
 			}
