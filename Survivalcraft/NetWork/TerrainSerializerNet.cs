@@ -11,7 +11,11 @@ namespace Game.NetWork
 		public TerrainSerializerNet(Terrain terrain)
 		{
 			m_terrain = terrain;
+#if ANDROID
+			string path = Storage.CombinePaths("config:/", "NetChunks.tmp");
+#else
 			string path = Storage.CombinePaths("app:/", "NetChunks.tmp");
+#endif
 			if (!Storage.FileExists(path))
 			{
 				m_stream = Storage.OpenFile(path, OpenFileMode.Create);
