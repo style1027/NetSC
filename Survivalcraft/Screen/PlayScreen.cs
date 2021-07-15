@@ -151,7 +151,7 @@ namespace Game
 				}
 				else
 				{
-					DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => { DialogsManager.HideAllDialogs(); }));
+					DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => {  DialogsManager.HideAllDialogs(); }));
 				}
 			}
 			else

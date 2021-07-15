@@ -156,16 +156,15 @@ namespace Game.NetWork
 						}
 					};
 					CommonLib.Net.OnRecieve += OnServerRecievePackage;
+					CommonLib.Net.OnClientStateChanged += GrantClient;
 					CommonLib.Net.OnClientStateChanged += (c) =>
 					{
 						switch (c.state)
                         {
 							case Client.State.Connected:
                                 {
-									Package projP = CommonLib.Net.MakePackage(PackageFlag.NetProject, w =>
-										w.Put(CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project)))));
-									CommonLib.Net.Send(projP, c);
-									Package blockTexP = CommonLib.Net.MakePackage(PackageFlag.BlockTexture, w =>
+									CommonLib.Net.SendPackage(PackageFlag.NetProject, w => w.Put(CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project)))),c);
+									CommonLib.Net.SendPackage(PackageFlag.BlockTexture, w =>
 									{
 										if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
 										{
@@ -174,9 +173,7 @@ namespace Game.NetWork
 												w.Put(ModsManager.StreamToBytes(s));
 											}
 										}
-									});
-									CommonLib.Net.Send(blockTexP, c);
-
+									}, c);
 									//sentChunks[c] = new HashSet<Point2>();
 									break;
 								}
@@ -226,7 +223,18 @@ namespace Game.NetWork
 			}
 
 		}
-
+		public void GrantClient(Client client) {
+			if (client.state == Client.State.Playing) {
+				if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
+				{
+					CommonLib.Net.RemoveClientImmediate(client, "未经验证的服务器");
+				}
+				else if (string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password))
+				{
+					client.Granted = true;
+				}
+			}
+		}
 		public static void DisableBehaviors(Entity e)
         {
 			var subUpdate = e.Project.FindSubsystem<SubsystemUpdate>();
@@ -504,6 +512,12 @@ namespace Game.NetWork
 			switch (p.Flag)
             {
 				// server side
+				case PackageFlag.GrantedClient:
+					{
+						string pwd = p.Reader.GetString();
+						CommonLib.Net.SendPackage(PackageFlag.GrantedClient, w => { w.Put(pwd == subsystemGameInfo.WorldSettings.Password); }, p.FromClient);
+						break;
+					}
 				case PackageFlag.CreatePlayer:
 					{
 						var pd = CommonLib.DeseralizePlayerData(p.Reader.GetString());

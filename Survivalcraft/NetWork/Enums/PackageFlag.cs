@@ -57,6 +57,7 @@ namespace Game.NetWork
         SetCharacterSkinsRequest,
         SendCharacterSkinsRequest,
         AddFriendReuqest,
+        GrantedClient,
         // server
         DiscoveryReply,
         AddClient,
@@ -116,6 +117,7 @@ namespace Game.NetWork
         SetCharacterSkinsReply,
         SendCharacterSkinsReply,
         SyncGameTime,
-        AddFriendReply
+        AddFriendReply,
+        NeedGrant,
     }
 }

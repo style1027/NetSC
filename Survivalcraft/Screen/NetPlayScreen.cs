@@ -99,86 +99,56 @@ namespace Game
 			};
 			m_worldsListWidget.ScrollPosition = 0f;
 			m_worldsListWidget.ScrollSpeed = 0f;
-			m_worldsListWidget.ItemClicked += delegate (object item)
+			m_worldsListWidget.ItemClicked += OnItemClick;
+		}
+		public void OnItemClick(object item) {
+			if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 			{
-				if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
+				CommonLib.IsOfflineMode = string.IsNullOrEmpty(SettingsManager.ScpboxAccessToken);
+				string tip = CommonLib.IsOfflineMode ? "未登录社区，将使用离线模式" : "是否连接服务器（已登录）";
+				DialogsManager.ShowDialog(this, new AlertDialog("提示", tip, "是", "否", DialogsManager.HideAllDialogs, () =>
 				{
-					CommonLib.IsOfflineMode = false;
-					if (string.IsNullOrEmpty(SettingsManager.ScpboxAccessToken))
+					if (connect.HasPassword)
 					{
-						DialogsManager.ShowDialog(this, new AlertDialog("提示", "未登录社区，是否使用离线模式", "是", "否", DialogsManager.HideAllDialogs, () =>
+						Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
+						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", connect1.ServerPassword, 16, (pwd) =>
 						{
-							CommonLib.IsOfflineMode = true;
-							if (connect.HasPassword && connect.Password != connect.ServerPassword)
-							{
-								DialogsManager.HideAllDialogs();
-								DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", "", 16, (obj) =>
-								{
-									connect.Password = obj;
-									if (connect.HasPassword && connect.Password != connect.ServerPassword)
-									{
-										DialogsManager.ShowDialog(this, new MessageDialog("提示", "密码输入错误", "确定", "取消", btn => { DialogsManager.HideAllDialogs(); }));
-									}
-									else ConnectTo(connect);
-								}));
-							}
-							else {
-								ConnectTo(connect);
-
-							}
+							if (string.IsNullOrEmpty(pwd) == false) ConnectTo(connect, pwd);
+							else DialogsManager.HideAllDialogs();
 						}));
 					}
 					else
-                    {
-						var alertDialog = new AlertDialog("提示", "是否连接服务器（社区账号已登录）", "是", "否", DialogsManager.HideAllDialogs, () =>
-						{
-							if (connect.HasPassword && connect.Password != connect.ServerPassword)
-							{
-								DialogsManager.HideAllDialogs();
-								DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", "", 16, (obj) =>
-								{
-									connect.Password = obj;
-									if (connect.Password != connect.ServerPassword)
-									{
-										DialogsManager.ShowDialog(this, new MessageDialog("提示", "密码输入错误", "确定", "取消", btn => { DialogsManager.HideAllDialogs(); }));
-									}
-									else ConnectTo(connect);
-								}));
-							}
-							else
-							{
-								ConnectTo(connect);
-							}
-						});
-						DialogsManager.ShowDialog(this, alertDialog);
+					{
+						ConnectTo(connect);
+
 					}
-				}
-			};
+				}));
+			}
 		}
 
-		public void ConnectTo(Connect connect) {
-
+		public void ConnectTo(Connect connect, string passwd = null)
+		{
 			Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
 			//如果本地没有，则保存到本地
 			if (connect1 == null)
 			{
 				ModsManager.modSettings.connects.Add(connect);
 			}
-			else {
-				connect1.ServerPassword = connect.ServerPassword;
+			else
+			{
+				connect1.ServerPassword = passwd;
 			}
 
 			if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
 			{
 				DialogsManager.HideAllDialogs();
-				ScreensManager.SwitchScreen("GameLoading", null, null, ep);
+				ScreensManager.SwitchScreen("GameLoading", null, null, ep, passwd);
 			}
 			else
 			{
 				DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, DialogsManager.HideAllDialogs));
 			}
 		}
-
 		public void UpdateList()
 		{
 			var selected = (Connect) m_worldsListWidget.SelectedItem;
@@ -221,7 +191,6 @@ namespace Game
 					c.maxCount = r.GetByte();
 					c.gameMode = (GameMode)r.GetByte();
 					c.HasPassword = r.GetBool();
-					c.ServerPassword = r.GetString();
 					c.state = ConnectState.Avaliable;
 					c.usedTime = s.ElapsedMilliseconds;
 					found(c);
@@ -268,7 +237,6 @@ namespace Game
 							c.maxCount = r.GetByte();
 							c.gameMode = (GameMode)r.GetByte();
 							c.HasPassword = r.GetBool();
-							c.ServerPassword = r.GetString();
 							c.state = ConnectState.Avaliable;
 							c.usedTime = s.ElapsedMilliseconds;
 						}
@@ -309,10 +277,9 @@ namespace Game
 				Stream stream = ModsManager.BytesToStream(data);
 				var streamReader = new StreamReader(stream);
 				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
-
 				foreach (Connect c in connects.list)
 				{
-					Connect connect1 = localConnects.Find(x => x.ip == c.ip && x.gameMode == c.gameMode);
+					Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == c.ip && x.gameMode == c.gameMode);
 					if (connect1 != null) continue;
 					c.state = ConnectState.Checking;
 					localConnects.Add(c);
@@ -322,6 +289,8 @@ namespace Game
 			}, (exp) => { });
 			Task.Run(() => DiscoverLocalServers(c =>
 			{
+				Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == c.ip && x.gameMode == c.gameMode);
+				if (connect1 != null) return;
 				if (localConnects.All(c2 => c2.name != c.name))
 				{
 					localConnects.Add(c);
@@ -352,7 +321,6 @@ namespace Game
 					break;
                 }
             }
-
 			Children.Find<ButtonWidget>("NewWorld").IsEnabled = m_worldsListWidget.SelectedItem != null;
 			if (Children.Find<ButtonWidget>("NewWorld").IsClicked)
 			{
