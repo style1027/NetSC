@@ -512,12 +512,6 @@ namespace Game.NetWork
 			switch (p.Flag)
             {
 				// server side
-				case PackageFlag.GrantedClient:
-					{
-						string pwd = p.Reader.GetString();
-						CommonLib.Net.SendPackage(PackageFlag.GrantedClient, w => { w.Put(pwd == subsystemGameInfo.WorldSettings.Password); }, p.FromClient);
-						break;
-					}
 				case PackageFlag.CreatePlayer:
 					{
 						var pd = CommonLib.DeseralizePlayerData(p.Reader.GetString());

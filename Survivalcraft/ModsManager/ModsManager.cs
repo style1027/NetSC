@@ -60,9 +60,9 @@ public static class ModsManager
 			XElement lc = XmlUtils.AddElement(xElement, "Server");
 			lc.SetAttributeValue("IP",connect.ip);
 			lc.SetAttributeValue("NAME", connect.name);
-			lc.SetAttributeValue("PASS", connect.Password);
+			lc.SetAttributeValue("PASS", connect.ServerPassword);
 		}
-		using (Stream stream = Storage.OpenFile("app:/ModSettings.xml", OpenFileMode.Create))
+		using (Stream stream = Storage.OpenFile(ModsManager.SettingPath, OpenFileMode.Create))
 		{
 			XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
 		}
@@ -84,7 +84,7 @@ public static class ModsManager
 							mmodSettings.languageType = (LanguageControl.LanguageType)int.Parse(item.Attribute("Value").Value);
 						}
 						if (item.Attribute("IP") != null) {
-							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP")?.Value, name = item.Attribute("NAME")?.Value, Password = item.Attribute("Pass")?.Value });
+							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP")?.Value, name = item.Attribute("NAME")?.Value, ServerPassword = item.Attribute("Pass")?.Value });
 						}
 					}
 

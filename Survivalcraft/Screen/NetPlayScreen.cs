@@ -16,14 +16,15 @@ namespace Game
 	public class NetPlayScreen : Screen
 	{
 		public ListPanelWidget m_worldsListWidget;
-		public static string fName = "NetPlayScreen";		
+		public static string fName = "NetPlayScreen";
 		public enum ConnectState
 		{
 			Unavaliable,
 			Checking,
 			Avaliable
-        }
-		public class ServerList {
+		}
+		public class ServerList
+		{
 			public List<Connect> list;
 		}
 		public class Connect
@@ -39,20 +40,19 @@ namespace Game
 			public bool HasPassword;
 			public byte maxCount;
 			public string ServerPassword = string.Empty;
-			public string Password = string.Empty;
 			public override int GetHashCode() => ip.GetHashCode();
 
 			public override bool Equals(object obj)
-            {
+			{
 				var connect = (Connect)obj;
 				return connect != null && connect.ip == ip;
 			}
 
 			public override string ToString()
-            {
+			{
 				return $"{name} | {ip}";
-            }
-        }
+			}
+		}
 		List<Task> runningTasks = new List<Task>();
 		bool lookingForServer;
 		bool firstEnter = true;
@@ -62,13 +62,13 @@ namespace Game
 			XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
 			LoadContents(this, node);
 			m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
-			Children.Find<ButtonWidget>("NewWorld").Text="删除服务器";
+			Children.Find<ButtonWidget>("NewWorld").Text = "删除服务器";
 			Children.Find<ButtonWidget>("Play").Text = "添加服务器";
 			Children.Find<ButtonWidget>("Properties").Text = "刷新列表";
 			m_worldsListWidget.ItemWidgetFactory += (obj) =>
 			{
 				var connect = (Connect)obj;
-				var stackPanelWidget = new StackPanelWidget() { Direction=LayoutDirection.Vertical};
+				var stackPanelWidget = new StackPanelWidget() { Direction = LayoutDirection.Vertical };
 				var labelWidget = new LabelWidget
 				{
 					Name = "line1"
@@ -99,33 +99,27 @@ namespace Game
 			};
 			m_worldsListWidget.ScrollPosition = 0f;
 			m_worldsListWidget.ScrollSpeed = 0f;
-			m_worldsListWidget.ItemClicked += delegate (object item)
+			m_worldsListWidget.ItemClicked += OnItemClick;
+		}
+		public void OnItemClick(object item)
+		{
+			if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 			{
-				if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
+				CommonLib.IsOfflineMode = string.IsNullOrEmpty(SettingsManager.ScpboxAccessToken);
+				string tip = CommonLib.IsOfflineMode ? "未登录社区，将使用离线模式" : "是否连接服务器（已登录）";
+				DialogsManager.ShowDialog(this, new AlertDialog("提示", tip, "是", "否", DialogsManager.HideAllDialogs, () =>
 				{
-					CommonLib.IsOfflineMode = false;
-					if (string.IsNullOrEmpty(SettingsManager.ScpboxAccessToken))
+					if (connect.HasPassword)
 					{
-						DialogsManager.ShowDialog(this, new AlertDialog("提示", "未登录社区，是否使用离线模式", "是", "否", DialogsManager.HideAllDialogs, () =>
+						Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
+						string pwdx = string.Empty;
+						if (connect1 != null) {
+							pwdx = connect1.ServerPassword;
+						}
+						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", pwdx, 16, (pwd) =>
 						{
-							CommonLib.IsOfflineMode = true;
-							if (connect.HasPassword && connect.Password != connect.ServerPassword)
-							{
-								DialogsManager.HideAllDialogs();
-								DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", "", 16, (obj) =>
-								{
-									connect.Password = obj;
-									if (connect.HasPassword && connect.Password != connect.ServerPassword)
-									{
-										DialogsManager.ShowDialog(this, new MessageDialog("提示", "密码输入错误", "确定", "取消", btn => { DialogsManager.HideAllDialogs(); }));
-									}
-									else ConnectTo(connect);
-								}));
-							}
-							else
-							{
-								ConnectTo(connect);
-							}
+							if (string.IsNullOrEmpty(pwd) == false) ConnectTo(connect, pwd);
+							else DialogsManager.HideAllDialogs();
 						}));
 					}
 					else
@@ -137,17 +131,17 @@ namespace Game
 			}
 		}
 
-		public void ConnectTo(Connect connect)
+		public void ConnectTo(Connect connect, string passwd = null)
 		{
 			Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
 			//如果本地没有，则保存到本地
 			if (connect1 == null)
 			{
-				//ModsManager.modSettings.connects.Add(connect);
+				ModsManager.modSettings.connects.Add(connect);
 			}
 			else
 			{
-				connect1.ServerPassword = connect.ServerPassword;
+				connect1.ServerPassword = passwd;
 			}
 
 			if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
@@ -162,7 +156,7 @@ namespace Game
 		}
 		public void UpdateList()
 		{
-			var selected = (Connect) m_worldsListWidget.SelectedItem;
+			var selected = (Connect)m_worldsListWidget.SelectedItem;
 			m_worldsListWidget.ClearItems();
 			var list = new List<Connect>(localConnects);
 			list.AddRange(ModsManager.modSettings.connects);
@@ -230,7 +224,7 @@ namespace Game
 			var net = new NetManager(listener);
 			Action update = net.PollEvents;
 			try
-            {
+			{
 				net.UnconnectedMessagesEnabled = true;
 				net.Start();
 				Window.Frame += update;
@@ -265,20 +259,20 @@ namespace Game
 				}
 			}
 			catch (Exception e)
-            {
+			{
 				Log.Error(e);
 				c.state = ConnectState.Unavaliable;
 			}
 			finally
-            {
+			{
 				net.Stop();
 				Window.Frame -= update;
-            }
+			}
 		}
 		private void RefreshConnects()
-        {
+		{
 			foreach (Connect c in ModsManager.modSettings.connects)
-            {
+			{
 				c.state = ConnectState.Checking;
 				runningTasks.Add(Task.Run(() => CheckConnect(c)));
 			}
@@ -314,24 +308,24 @@ namespace Game
 			UpdateList();
 		}
 		public override void Enter(object[] parameters)
-        {
+		{
 			if (firstEnter)
-            {
+			{
 				firstEnter = false;
 				RefreshConnects();
-            }
-        }
+			}
+		}
 		public override void Update()
 		{
 			for (int i = runningTasks.Count - 1; i >= 0; i--)
-            {
+			{
 				if (runningTasks[i].IsCompleted)
-                {
+				{
 					runningTasks.RemoveAt(i);
 					UpdateList();
 					break;
-                }
-            }
+				}
+			}
 			Children.Find<ButtonWidget>("NewWorld").IsEnabled = m_worldsListWidget.SelectedItem != null;
 			if (Children.Find<ButtonWidget>("NewWorld").IsClicked)
 			{
@@ -342,25 +336,25 @@ namespace Game
 				}
 			}
 			if (Children.Find<ButtonWidget>("Properties").IsClicked)
-            {
+			{
 				foreach (Connect c in ModsManager.modSettings.connects)
-                {
+				{
 					c.state = ConnectState.Checking;
-                }
+				}
 				RefreshConnects();
-            }
-			Children.Find<LabelWidget>("TopBar.Label").Text = "服务器列表(" + ModsManager.modSettings.connects.Count+")" + (lookingForServer ? "[寻找本地游戏中...]" : "");
+			}
+			Children.Find<LabelWidget>("TopBar.Label").Text = "服务器列表(" + ModsManager.modSettings.connects.Count + ")" + (lookingForServer ? "[寻找本地游戏中...]" : "");
 			if (Children.Find<ButtonWidget>("Play").IsClicked)
 			{
-				DialogsManager.ShowDialog(null,new AddServerDialog((name,ip)=>
+				DialogsManager.ShowDialog(null, new AddServerDialog((name, ip) =>
 				{
-                    var connect = new Connect
-                    {
-                        name = name,
-                        ip = ip
-                    };
-                    ModsManager.modSettings.connects.Add(connect);
-                    runningTasks.Add(Task.Run(() => CheckConnect(connect)));
+					var connect = new Connect
+					{
+						name = name,
+						ip = ip
+					};
+					ModsManager.modSettings.connects.Add(connect);
+					runningTasks.Add(Task.Run(() => CheckConnect(connect)));
 					UpdateList();
 				}));
 			}
@@ -370,8 +364,5 @@ namespace Game
 				m_worldsListWidget.SelectedItem = null;
 			}
 		}
-        public override void Leave()
-        {
-        }
-    }
+	}
 }
