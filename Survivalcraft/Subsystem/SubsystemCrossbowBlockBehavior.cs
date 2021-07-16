@@ -115,15 +115,15 @@ namespace Game
 								inventory.RemoveSlotItems(activeSlotIndex, 1);
 								int value3 = Terrain.MakeBlockValue(num, 0, CrossbowBlock.SetDraw(data, 0));
 								inventory.AddSlotItems(activeSlotIndex, value3, 1);
+								componentMiner.DamageActiveTool(1);
 							}
 							if (draw > 0)
 							{
-								componentMiner.DamageActiveTool(1);
 								m_subsystemAudio.PlaySound("Audio/CrossbowBoing", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 3f, 0f);
 								NetWork.SoundContentHelper.SendAimSound(NetWork.SoundContent.CrossbowBoingSound, componentMiner, componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition);
 							}
 							m_aimStartTimes.Remove(componentMiner);
-							break;
+							return true;
 						}
 						}
 					}

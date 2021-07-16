@@ -177,20 +177,20 @@ namespace Game
 										m_subsystemAudio.PlaySound("Audio/HammerRelease", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
 									}
 									m_aimStartTimes.Remove(componentMiner);
-									break;
+									if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+									{
+										if (num2 != slotValue)
+										{
+											inventory.RemoveSlotItems(activeSlotIndex, 1);
+											inventory.AddSlotItems(activeSlotIndex, num2, 1);
+										}
+										if (num3 > 0)
+										{
+											componentMiner.DamageActiveTool(num3);
+										}
+									}
+									return true;
 								}
-						}
-					}
-					if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-                    {
-						if (num2 != slotValue)
-						{
-							inventory.RemoveSlotItems(activeSlotIndex, 1);
-							inventory.AddSlotItems(activeSlotIndex, num2, 1);
-						}
-						if (num3 > 0)
-						{
-							componentMiner.DamageActiveTool(num3);
 						}
 					}
 				}

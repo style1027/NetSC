@@ -289,7 +289,7 @@ namespace Game
 
 			var aim = PlayerData.IsMainPlayer ? playerInput.Aim : (pendingInteract.Item1.HasFlag(InteractType.Aim) ? (Ray3?)pendingInteract.Item2 : null);
 			float num2 = (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) ? 0.1f : 1.4f;
-			if (aim.HasValue && block.IsAimable && m_subsystemTime.GameTime - m_lastActionTime > num2 && !pendingInteract.Item1.HasFlag(InteractType.EndAim))
+			if (aim.HasValue && block.IsAimable && m_subsystemTime.GameTime - m_lastActionTime > num2)
 			{
 				if (!m_isAimBlocked)
 				{
@@ -305,6 +305,7 @@ namespace Game
 						m_aim = value;
 						if (ComponentMiner.Aim(value, AimState.InProgress))
 						{
+							Log.Information("aim canceled 1");
 							ComponentMiner.Aim(m_aim.Value, AimState.Cancelled);
 							m_aim = null;
 							m_isAimBlocked = true;
@@ -324,6 +325,7 @@ namespace Game
 					}
 					else if (m_aim.HasValue)
 					{
+						Log.Information("aim canceled 2");
 						ComponentMiner.Aim(m_aim.Value, AimState.Cancelled);
 						m_aim = null;
 						m_isAimBlocked = true;
@@ -338,12 +340,30 @@ namespace Game
 				{
 					playerInput.Aim = m_aim.Value;
                     if (PlayerData.IsMainPlayer)
-                        ComponentMiner.Aim(m_aim.Value, AimState.Completed);
+					{
+						if (ComponentMiner.Aim(m_aim.Value, AimState.Completed))
+							ComponentMiner.Event = ComponentMiner.DigEvent.EndAim;
+						else
+							ComponentMiner.Event = ComponentMiner.DigEvent.CancelAim;
+					}
                     else
-                        ComponentMiner.Aim(pendingInteract.Item2, AimState.Completed);
-                    m_aim = null;
+                    {
+						if (pendingInteract.Item1.HasFlag(InteractType.CancelAim))
+                        {
+							ComponentMiner.Aim(pendingInteract.Item2, AimState.Cancelled);
+							ComponentMiner.Event = ComponentMiner.DigEvent.CancelAim;
+							ResetInteract(InteractType.CancelAim);
+						}
+						else
+                        {
+							ComponentMiner.Aim(pendingInteract.Item2, AimState.Completed);
+							ComponentMiner.Event = ComponentMiner.DigEvent.EndAim;
+							ResetInteract(InteractType.EndAim);
+						}
+					}
+					m_aim = null;
 					m_lastActionTime = m_subsystemTime.GameTime;
-					ComponentMiner.Event = ComponentMiner.DigEvent.EndAim;
+					Log.Information("end aim: " + ComponentMiner.Event);
 				}
 			}
 			flag |= m_aim.HasValue;
@@ -501,7 +521,7 @@ namespace Game
 						value = playerInput.Aim.Value;
 						break;
                     case ComponentMiner.DigEvent.CancelAim:
-                        type |= InteractType.EndAim;
+                        type |= InteractType.Aim | InteractType.CancelAim;
                         value = playerInput.Aim.Value;
                         break;
                 }
@@ -521,9 +541,10 @@ namespace Game
             {
 				ResetInteract(InteractType.Dig | InteractType.EndDig);
             }
-			if (pendingInteract.Item1.HasFlag(InteractType.EndAim))
+			if ((pendingInteract.Item1 & (InteractType.EndAim | InteractType.CancelAim)) != 0)
             {
-				ResetInteract(InteractType.Aim | InteractType.EndAim);
+				Log.Information("reset aim: " + pendingInteract.Item1);
+				ResetInteract(InteractType.Aim);
             }
 
 			if (!playerInput.PickBlockType.HasValue || flag)
