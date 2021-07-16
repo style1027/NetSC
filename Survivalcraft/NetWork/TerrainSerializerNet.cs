@@ -38,6 +38,7 @@ namespace Game.NetWork
 		}
 		public override void Dispose()
 		{
+			base.Dispose();
 			Storage.DeleteFile(path);
 		}
 
