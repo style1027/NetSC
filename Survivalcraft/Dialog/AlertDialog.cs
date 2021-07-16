@@ -52,9 +52,10 @@ namespace Game
 			{
 				throw new InvalidOperationException("MessageDialog must have at least one button.");
 			}
+			m_smallLabelWidget.HorizontalAlignment = WidgetAlignment.Center;
 			scrollPanel.Children.Clear();
 			scrollPanel.Children.Add(CanvasWidget);
-			CanvasWidget.Children.Add(m_smallLabelWidget);
+			SetContent(smallMessage);
 			AutoHide = true;
 		}
 

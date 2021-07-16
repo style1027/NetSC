@@ -631,16 +631,20 @@ namespace Game.NetWork
 				case PackageFlag.SleepRequest://服务器响应Sleep请求,由于是点击Sleep按钮发生，所以需要判断CanSleep
                     {
 						PlayerAction(p.Guid, pl => {
+							byte? cid = pl.PlayerData.ClientId;
 							if (!pl.ComponentSleep.CanSleep(out string reason))
 							{
-								byte? cid = pl.PlayerData.ClientId;
 								if (cid.HasValue)
 								{//直接发送睡眠包改为可接收原因的睡眠包
 									CommonLib.Net.SendPackage(PackageFlag.SleepAllowWakeUp, w => { w.Put(cid.Value); w.Put(false); w.Put(reason); });
 								}
 							}
 							else {
-								pl.ComponentSleep.Sleep(true);
+								if (cid.HasValue) {
+									//服务器返回结果
+									pl.ComponentSleep.Sleep(true);
+									CommonLib.Net.SendPackage(PackageFlag.SleepAllowWakeUp, w => { w.Put(cid.Value); w.Put(true); });
+								}
 							}
 						});
 						break;
