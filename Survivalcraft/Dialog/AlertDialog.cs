@@ -20,6 +20,7 @@ namespace Game
 		public ScrollPanelWidget scrollPanel;
 
 		public CanvasWidget CanvasWidget = new CanvasWidget();
+
 		public bool AutoHide { get; set; }
 
 
@@ -36,6 +37,7 @@ namespace Game
 			LoadContents(this, node);
 			var size = new Vector2(-1f);
             Size = new Vector2((size.X >= 0f) ? size.X : Size.X, (size.Y >= 0f) ? size.Y : Size.Y);
+			CanvasWidget.Size = new Vector2(size.X,80f);
 			m_largeLabelWidget = Children.Find<LabelWidget>("MessageDialog.LargeLabel");
 			m_smallLabelWidget = Children.Find<LabelWidget>("MessageDialog.SmallLabel");
 			m_button1Widget = Children.Find<ButtonWidget>("MessageDialog.Button1");
@@ -53,8 +55,10 @@ namespace Game
 			{
 				throw new InvalidOperationException("MessageDialog must have at least one button.");
 			}
+			m_smallLabelWidget.HorizontalAlignment = WidgetAlignment.Center;
 			scrollPanel.Children.Clear();
 			scrollPanel.Children.Add(CanvasWidget);
+			SetContent(smallMessage);
 			AutoHide = true;
 		}
 		public void SetContent(Widget widget) {
