@@ -61,15 +61,14 @@ namespace Game
                         if (btn == MessageDialogButton.Button1)
                         {
                             int time = (int)(Time.RealTime - LastSendTime);
-
-                            if (Time.RealTime>=1 && time <= 1)
+                            if (Time.RealTime >= 8 && time <= 8)
                             {
-                                Main.ComponentPlayer?.ComponentGui.DisplaySmallMessage("你已经发送过请求了，" + (1 - time) + "s后可再次发送", Color.White, false, true);
+                                Main.ComponentPlayer?.ComponentGui.DisplaySmallMessage("你已经发送过请求了，" + (8 - time) + "s后可再次发送", Color.White, false, true);
                             }
                             else
                             {
                                 LastSendTime = Time.RealTime;
-                                CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => { w.Put(IsInGroup); w.Put(Main.ClientId.Value); w.Put(Player.ClientId.Value);LastSendTime = Time.RealTime; });
+                                CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => { w.Put(IsInGroup); w.Put(Main.ClientId.Value); w.Put(Player.ClientId.Value); LastSendTime = Time.RealTime; });
                                 Main.ComponentPlayer?.ComponentGui.DisplaySmallMessage(opr + "请求已发送", Color.White, false, true);
                             }
                         }

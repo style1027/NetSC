@@ -55,6 +55,7 @@ namespace Game
 		public float m_progress;
 
 		public List<Guid> Friends = new List<Guid>();
+		public List<Guid> BlackList = new List<Guid>();
 
 		public bool IsMainPlayer => PlayerGUID == CommonLib.UserId;
 

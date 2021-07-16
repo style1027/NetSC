@@ -839,19 +839,33 @@ namespace Game.NetWork
 						{
 							PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
 							PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
-							if (fromp != null && top != null)
+							if (fromp != null && top != null&&top.BlackList.Contains(fromp.PlayerGUID)==false)
 							{
 								if (JoinOrQuit == false)
 								{
-									DialogsManager.ShowDialog(null, new MessageDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", (btn) =>
-									{
-										if (btn == MessageDialogButton.Button1) {
-											fromp.AddFriend(top.PlayerGUID);
-											top.AddFriend(fromp.PlayerGUID);
-										}
+									CheckboxWidget checkbox = new CheckboxWidget() { Text = "不再接收此消息" ,HorizontalAlignment=WidgetAlignment.Center,Margin=new Vector2(0f,40f)};
+									AlertDialog alertDialog = new AlertDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", ()=> {
 										DialogsManager.HideAllDialogs();
-										CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(btn == MessageDialogButton.Button1); w.Put(JoinOrQuit); });
-									}));
+										if (checkbox.IsChecked)
+										{
+											top.BlackList.Add(fromp.PlayerGUID);
+										}
+										CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(false); w.Put(JoinOrQuit); });
+									}, () =>
+									 {
+										 DialogsManager.HideAllDialogs();
+										 if (checkbox.IsChecked)
+										 {
+											 top.BlackList.Add(fromp.PlayerGUID);
+										 }
+										 else {
+											 fromp.AddFriend(top.PlayerGUID);
+											 top.AddFriend(fromp.PlayerGUID);
+											 CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
+										 }
+									 });
+									alertDialog.SetContent(checkbox);
+									DialogsManager.ShowDialog(null, alertDialog);
 								}else {
 									fromp.RemoveFriend(top.PlayerGUID);
 									top.RemoveFriend(fromp.PlayerGUID);
@@ -1295,15 +1309,31 @@ namespace Game.NetWork
 							{
 								PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
 								PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
-								if (top != null && fromp != null)
+								if (top != null && fromp != null && top.BlackList.Contains(fromp.PlayerGUID)==false)
 								{
 									if (JoinOrQuit == false)
 									{
-										DialogsManager.ShowDialog(null, new MessageDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", (btn) =>
+										CheckboxWidget checkbox = new CheckboxWidget() {Size=new Vector2(40f), Text = "不再接收此消息", HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 40f) };
+										AlertDialog dialog = new AlertDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否",()=> {
+											if (checkbox.IsChecked)
+											{
+												top.BlackList.Add(fromp.PlayerGUID);
+											}
+											DialogsManager.HideAllDialogs();
+											CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(false); w.Put(JoinOrQuit); });
+										}, () =>
 										{
 											DialogsManager.HideAllDialogs();
-											CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(btn == MessageDialogButton.Button1); w.Put(JoinOrQuit); });
-										}));
+											if (checkbox.IsChecked)
+											{
+												top.BlackList.Add(fromp.PlayerGUID);
+											}
+											else {
+												CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
+											}
+										});
+										dialog.SetContent(checkbox);
+										DialogsManager.ShowDialog(null, dialog);
 									}
 									else
 									{
@@ -1439,7 +1469,7 @@ namespace Game.NetWork
 				{
 					if (CommonLib.WorkType == WorkType.Server)
                     {
-						var guid = player.PlayerData.PlayerGUID;
+						var guid = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player").GetValue<Guid>("PlayerGuid");
 						if (playersData.All(pd => pd.PlayerGUID != guid))
 						{
 							continue;
