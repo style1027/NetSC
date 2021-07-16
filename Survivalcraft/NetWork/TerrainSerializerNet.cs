@@ -35,5 +35,12 @@ namespace Game.NetWork
 		{
 			m_chunkOffsets.Remove(new Point2(chunkX, chunkZ));
 		}
+
+		public override void Dispose()
+		{
+			base.Dispose();
+			Storage.DeleteFile(path);
+		}
+
 	}
 }
