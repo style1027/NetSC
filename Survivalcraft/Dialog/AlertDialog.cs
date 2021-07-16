@@ -17,6 +17,9 @@ namespace Game
 
 		public ButtonWidget m_button2Widget;
 
+		public ScrollPanelWidget scrollPanel;
+
+		public CanvasWidget CanvasWidget = new CanvasWidget();
 		public bool AutoHide { get; set; }
 
 
@@ -37,6 +40,7 @@ namespace Game
 			m_smallLabelWidget = Children.Find<LabelWidget>("MessageDialog.SmallLabel");
 			m_button1Widget = Children.Find<ButtonWidget>("MessageDialog.Button1");
 			m_button2Widget = Children.Find<ButtonWidget>("MessageDialog.Button2");
+			scrollPanel = Children.Find<ScrollPanelWidget>(true);
 			m_largeLabelWidget.IsVisible = !string.IsNullOrEmpty(largeMessage);
 			m_largeLabelWidget.Text = largeMessage ?? string.Empty;
 			m_smallLabelWidget.IsVisible = !string.IsNullOrEmpty(smallMessage);
@@ -49,9 +53,21 @@ namespace Game
 			{
 				throw new InvalidOperationException("MessageDialog must have at least one button.");
 			}
+			scrollPanel.Children.Clear();
+			scrollPanel.Children.Add(CanvasWidget);
 			AutoHide = true;
 		}
-
+		public void SetContent(Widget widget) {
+			CanvasWidget.Children.Clear();
+			CanvasWidget.Children.Add(m_smallLabelWidget);
+			CanvasWidget.Children.Add(widget);
+		}
+		public void SetContent(string text)
+		{
+			CanvasWidget.Children.Clear();
+			m_smallLabelWidget.Text = text;
+			CanvasWidget.Children.Add(m_smallLabelWidget);
+		}
 		public override void Update()
 		{
 			if (Input.Cancel)
