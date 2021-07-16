@@ -281,16 +281,22 @@ namespace Game
 				{
 					num4 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if (m_componentPlayer == null)
+				if (CommonLib.WorkType != WorkType.Client)
 				{
-					Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 2));
+					if (m_componentPlayer == null || m_componentPlayer.PlayerData.IsMainPlayer)
+					{
+						Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 2));
+					}
 				}
 				else
 				{
-					if (!IsInvulnerable)
+					if (m_componentPlayer != null && m_componentPlayer.PlayerData.IsMainPlayer)
 					{
-						Injure(num4, null, false, LanguageControl.Get(fName, 2));
-						CommonLib.Net.SendPackage(PackageFlag.ClientInjure, w => w.Put(num4));
+						if (!IsInvulnerable)
+						{
+							NetInjure(num4, null, LanguageControl.Get(fName, 2));
+							CommonLib.Net.SendPackage(PackageFlag.ClientInjure, w => w.Put(num4));
+						}
 					}
 				}
 			}
