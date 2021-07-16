@@ -15,6 +15,7 @@ namespace Game.NetWork
         Aim = 4,
         Dig = 8,
         EndDig = 16,
-        EndAim = 32
+        EndAim = 32,
+        CancelAim = 64
     }
 }

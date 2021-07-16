@@ -66,7 +66,7 @@ namespace Game
 						NetWork.SoundContentHelper.SendAimSound(NetWork.SoundContent.ThrowSound, componentMiner, aim.Position);
 					}
 				}
-				break;
+				return true;
 			}
 			}
 			return false;

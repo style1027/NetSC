@@ -149,7 +149,7 @@ namespace Game
 								componentMiner.DamageActiveTool(damageCount);
 							}
 							m_aimStartTimes.Remove(componentMiner);
-							break;
+							return true;
 						}
 						}
 					}
