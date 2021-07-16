@@ -10,29 +10,34 @@ namespace Game
 {
     public class NetPlayerListWidget:CanvasWidget
     {
+        public static Subtexture Plus= TextureAtlasManager.GetSubtexture("Textures/Atlas/Plus");
+        public static Subtexture Reticle = TextureAtlasManager.GetSubtexture("Textures/Atlas/Reticle");
+        public static Subtexture Sleep = TextureAtlasManager.GetSubtexture("Textures/Atlas/Sleep");
         public class PlayerItemWidget : CanvasWidget {
             PlayerData Player;
             PlayerData Main;
+            Subtexture Arrow = TextureAtlasManager.GetSubtexture("Textures/Gui/Arrow");
             LabelWidget labelWidget = new LabelWidget() { FontScale = 0.7f };
             BitmapButtonWidget addf = new BitmapButtonWidget() { Size=new Vector2(20f),HorizontalAlignment=WidgetAlignment.Far,VerticalAlignment=WidgetAlignment.Center};
+            RectangleWidget addf_back = new RectangleWidget() {FillColor=Color.White, Size = new Vector2(20f), HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center };
             LabelWidget distance = new LabelWidget() { FontScale = 0.7f, VerticalAlignment = WidgetAlignment.Center, HorizontalAlignment = WidgetAlignment.Center };
             ImageWidget PlayerDirectionImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Far,VerticalAlignment=WidgetAlignment.Center };
             RectangleWidget Rectangle = new RectangleWidget() { FillColor=Color.White,OutlineThickness=0f,VerticalAlignment=WidgetAlignment.Far};
             double LastSendTime = 0f;
-
             public PlayerItemWidget(PlayerData playerData,PlayerData main) {
                 Size = new Vector2(220,30);
                 Player = playerData;
                 Main = main;
                 Rectangle.Size = new Vector2(220,1);
-                PlayerDirectionImage.Texture = ContentManager.Get<Texture2D>("Textures/Gui/Arrow");
+                PlayerDirectionImage.Texture = Arrow.Texture;
                 PlayerDirectionImage.Size = new Vector2(12f,16f);
                 PlayerDirectionImage.ColorTransForm = Color.LightGreen;
-                addf.NormalSubtexture = TextureAtlasManager.GetSubtexture("Textures/Atlas/Plus");
+                addf.NormalSubtexture = Plus;
                 addf.ClickedSubtexture = addf.NormalSubtexture;
                 Children.Add(labelWidget);
                 Children.Add(PlayerDirectionImage);
                 Children.Add(distance);
+                Children.Add(addf_back);
                 Children.Add(addf);
                 Children.Add(Rectangle);
                 labelWidget.Text=Player.Name;
@@ -61,35 +66,46 @@ namespace Game
                         if (btn == MessageDialogButton.Button1)
                         {
                             int time = (int)(Time.RealTime - LastSendTime);
-
-                            if (Time.RealTime>=1 && time <= 1)
+                            if (Time.RealTime >= 8 && time <= 8)
                             {
-                                Main.ComponentPlayer?.ComponentGui.DisplaySmallMessage("你已经发送过请求了，" + (1 - time) + "s后可再次发送", Color.White, false, true);
+                                Main.ComponentPlayer?.ComponentGui.DisplaySmallMessage("你已经发送过请求了，" + (8 - time) + "s后可再次发送", Color.White, false, true);
                             }
                             else
                             {
                                 LastSendTime = Time.RealTime;
-                                CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => { w.Put(IsInGroup); w.Put(Main.ClientId.Value); w.Put(Player.ClientId.Value);LastSendTime = Time.RealTime; });
+                                CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => { w.Put(IsInGroup); w.Put(Main.ClientId.Value); w.Put(Player.ClientId.Value); LastSendTime = Time.RealTime; });
                                 Main.ComponentPlayer?.ComponentGui.DisplaySmallMessage(opr + "请求已发送", Color.White, false, true);
                             }
                         }
                     }));
                 }
-                if (Main.Friends.Contains(Player.PlayerGUID))
+                if (Player.ComponentPlayer.ComponentSleep.IsSleeping)
                 {
-                    addf.NormalSubtexture = TextureAtlasManager.GetSubtexture("Textures/Atlas/Reticle");
-                    labelWidget.Color = Color.Green;
-                    PlayerDirectionImage.IsVisible = true;
-                    distance.IsVisible = true;
-                    float dis = Vector3.Distance(Main.ComponentPlayer.ComponentBody.Position, Player.ComponentPlayer.ComponentBody.Position);
-                    float angle = GetAngle(Main.ComponentPlayer.GameWidget.ActiveCamera.ViewDirection, Main.ComponentPlayer.ComponentBody.Position, Player.ComponentPlayer.ComponentBody.Position);
-                    distance.Text = $"{dis:0.0}m";
-                    PlayerDirectionImage.RotateAngle = angle;
-                }else {
-                    addf.NormalSubtexture = TextureAtlasManager.GetSubtexture("Textures/Atlas/Plus");
-                    labelWidget.Color = Color.White;
-                    distance.IsVisible = false;
+                    addf_back.IsVisible = true;
+                    addf.NormalSubtexture = Sleep;
+                    addf.Color = Color.SkyBlue;
                     PlayerDirectionImage.IsVisible = false;
+                }else {
+                    addf_back.IsVisible = false;
+                    addf.Color = Color.White;
+                    if (Main.Friends.Contains(Player.PlayerGUID))
+                    {
+                        addf.NormalSubtexture = Reticle;
+                        labelWidget.Color = Color.Green;
+                        PlayerDirectionImage.IsVisible = true;
+                        distance.IsVisible = true;
+                        float dis = Vector3.Distance(Main.ComponentPlayer.ComponentBody.Position, Player.ComponentPlayer.ComponentBody.Position);
+                        float angle = GetAngle(Main.ComponentPlayer.GameWidget.ActiveCamera.ViewDirection, Main.ComponentPlayer.ComponentBody.Position, Player.ComponentPlayer.ComponentBody.Position);
+                        distance.Text = $"{dis:0.0}m";
+                        PlayerDirectionImage.RotateAngle = angle;
+                    }
+                    else
+                    {
+                        addf.NormalSubtexture = Plus;
+                        labelWidget.Color = Color.White;
+                        distance.IsVisible = false;
+                        PlayerDirectionImage.IsVisible = false;
+                    }
                 }
             }
         }

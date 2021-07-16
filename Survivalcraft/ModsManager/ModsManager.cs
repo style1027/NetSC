@@ -22,13 +22,15 @@ public static class ModsManager
     public static string WorldsDirectoryName = "app:/Worlds";
     public static string communityContentCachePath = "app:CommunityContentCache.xml";
     public static string ModsSetPath = "app:ModSettings.xml";
-    public static string SettingPath = "app:Settings.xml";
+	public static string BackupPath = "app:/Backup";
+	public static string SettingPath = "app:Settings.xml";
     public static string logPath = "app:/Logs";
 #endif
 #if ANDROID
     public static string baseDir = EngineActivity.basePath;
     public static string screenCapturePath = Storage.CombinePaths(baseDir , "ScreenCapture");
     public static string ModsPath = baseDir + "/NetMods";
+	public static string BackupPath = baseDir +"/Backup";
     public static string userDataPath = "config:UserId.dat";
     public static string FurniturePacksDirectoryName => "config:/FurniturePacks";
     public static string CharacterSkinsDirectoryName => "config:/CharacterSkins";
@@ -59,10 +61,10 @@ public static class ModsManager
 		{
 			XElement lc = XmlUtils.AddElement(xElement, "Server");
 			lc.SetAttributeValue("IP",connect.ip);
-			lc.SetAttributeValue("NAME", connect.name);
-			lc.SetAttributeValue("PASS", connect.Password);
+			lc.SetAttributeValue("Name", connect.name);
+			lc.SetAttributeValue("Pass", connect.ServerPassword);
 		}
-		using (Stream stream = Storage.OpenFile("app:/ModSettings.xml", OpenFileMode.Create))
+		using (Stream stream = Storage.OpenFile(ModsManager.ModsSetPath, OpenFileMode.Create))
 		{
 			XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
 		}
@@ -84,7 +86,7 @@ public static class ModsManager
 							mmodSettings.languageType = (LanguageControl.LanguageType)int.Parse(item.Attribute("Value").Value);
 						}
 						if (item.Attribute("IP") != null) {
-							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP")?.Value, name = item.Attribute("NAME")?.Value, Password = item.Attribute("Pass")?.Value });
+							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP")?.Value, name = item.Attribute("Name")?.Value, ServerPassword = item.Attribute("Pass")?.Value });
 						}
 					}
 
@@ -173,66 +175,9 @@ public static class ModsManager
     public static void Initialize()
 	{
 		if (!Storage.DirectoryExists(ModsPath)) Storage.CreateDirectory(ModsPath);
-		GetAllFiles(ModsPath);//获取zip列表
 		GetSetting();//初始化设置
 		Log.AddLogMsg("初始化Setting");
 		LanguageControl.Initialize(modSettings.languageType);
-	}
-	public static void GetAllFiles(string path) {//获取zip包列表，变成ZipArchive
-		foreach (string item in Storage.ListFileNames(path)) {
-			string ms = Storage.GetExtension(item);
-			string ks = Storage.CombinePaths(path, item);
-			Stream stream = Storage.OpenFile(ks,OpenFileMode.Read);
-			quickAddModsFileList.Add(new FileEntry() { Stream=stream , Filename=item });
-			try
-			{
-				if (ms == ".zip" || ms == ".scmod")
-				{
-					var zipArchive = ZipArchive.Open(stream, true);
-					Archives.Add(item, zipArchive);
-				}
-			}
-			catch (Exception e) {
-				Log.Error("load file ["+ks+"] error."+e.ToString());
-			}
-		}
-		foreach (string dir in Storage.ListDirectoryNames(path)) {
-			GetAllFiles(Storage.CombinePaths(path,dir));
-		}
-	}
-	public static List<FileEntry> GetEntries(string ext) {//获取制定后缀的文件集
-		var fileEntries = new List<FileEntry>();
-		foreach (FileEntry fileEntry1 in quickAddModsFileList) {
-			if(Storage.GetExtension(fileEntry1.Filename)==ext)fileEntries.Add(fileEntry1);
-		}
-		if (Archives.Count > 0) {
-			foreach (ZipArchive zipArchive in Archives.Values)
-			{
-				foreach (ZipArchiveEntry zipArchiveEntry in zipArchive.ReadCentralDir())
-				{
-					string fn = zipArchiveEntry.FilenameInZip;
-					if (Storage.GetExtension(fn) == ext)
-					{
-						var stream = new MemoryStream();
-						zipArchive.ExtractFile(zipArchiveEntry, stream);
-                        var fileEntry = new FileEntry
-                        {
-                            Filename = fn
-                        };
-                        stream.Position = 0L;
-						fileEntry.Stream = stream;
-						fileEntries.Add(fileEntry);
-					}
-				}
-			}
-
-		}
-		return fileEntries;	
-	}
-	public static void LogException(FileEntry file, Exception ex)
-	{
-		Log.Warning("Loading \"" + file.Filename.Substring(path.Length + 1) + "\" failed: " + ex.ToString());
-		file.Stream.Close();
 	}
 	/// <summary> 
 	/// 将 Stream 转成 byte[] 

@@ -237,10 +237,6 @@ namespace Game
             }
 
         }
-
-        public static void Test()
-        {
-        }
     }
 
 

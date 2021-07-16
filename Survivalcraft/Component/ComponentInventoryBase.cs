@@ -236,8 +236,7 @@ namespace Game
 					int processInventoryItemCapacity = subsystemBlockBehavior.GetProcessInventoryItemCapacity(this, slotIndex, value);
 					if (processInventoryItemCapacity > 0)
 					{
-						int processedValue,processedCount;
-						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out _, out _);
+                        subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out _, out _);
 						return;
 					}
 				}
@@ -282,11 +281,10 @@ namespace Game
 						w => inv.WriteSlotState(w, index));
 					CommonLib.Net.Send(package);
 				}
-				inv.Generation--;
 			}
-			else
+            else
             {
-				var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot,
+                var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot,
 					w => inv.WriteSlotState(w, index));
 				CommonLib.Net.Send(package);
 			}
@@ -380,7 +378,7 @@ namespace Game
 		{
 			for (int i = 0; i < SlotsCount; i++)
 			{
-				DropNetSlotItems(i, position, m_random.Float(5f, 10f) * Vector3.Normalize(new Vector3(m_random.Float(-1f, 1f), m_random.Float(1f, 2f), m_random.Float(-1f, 1f))));
+				DropSlotItems(i, position, m_random.Float(5f, 10f) * Vector3.Normalize(new Vector3(m_random.Float(-1f, 1f), m_random.Float(1f, 2f), m_random.Float(-1f, 1f))));
 			}
 		}
 		public virtual void DropNetAllItems(Vector3 position)
