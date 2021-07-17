@@ -55,7 +55,7 @@ namespace Game
 				{
 					num = MathUtils.Saturate(MathUtils.Min(3f * (float)(realTime - m_messageStartTime), 1f * (float)(m_messageStartTime + m_duration - realTime)));
 				}
-				//m_labelWidget.Color = m_color * num;
+				m_labelWidget.ColorTransform = m_color * num;
 				m_labelWidget.IsVisible = true;
 				//m_labelWidget.Text = m_message;
 				if (realTime - m_messageStartTime > m_duration)
