@@ -731,8 +731,9 @@ namespace Game
 						}
 						else if (terrainChunk.ThreadState < TerrainChunkState.InvalidVertices1 && num2 <= MathUtils.Sqr(array[j].ContentDistance))
 						{
-							desiredState = array[j].VisibilityDistance < 0 ? TerrainChunkState.InvalidLight : TerrainChunkState.InvalidVertices1;
-							num = num2;
+                            //desiredState = array[j].VisibilityDistance < 0 ? TerrainChunkState.InvalidLight : TerrainChunkState.InvalidVertices1;
+                            desiredState = TerrainChunkState.InvalidVertices1;
+                            num = num2;
 							result = terrainChunk;
 						}
 					}
