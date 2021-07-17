@@ -94,6 +94,7 @@ namespace Game
 					if (draw == 15)
 					{
 						AudioManager.PlaySound("Audio/UI/ItemMoved", 1f, 0f, 0f);
+						ComponentInventoryBase.OnSlotChanged(m_inventory, m_slotIndex);
 						return;
 					}
 					SetDraw(0);
@@ -110,8 +111,8 @@ namespace Game
 		{
 			int data = Terrain.ExtractData(m_inventory.GetSlotValue(m_slotIndex));
 			int value = Terrain.MakeBlockValue(200, 0, CrossbowBlock.SetDraw(data, draw));
-			m_inventory.RemoveSlotItems(m_slotIndex, 1);
-			m_inventory.AddSlotItems(m_slotIndex, value, 1);
+			m_inventory.RemoveNetSlotItems(m_slotIndex, 1);
+			m_inventory.AddNetSlotItems(m_slotIndex, value, 1);
 		}
 
 		public static float DrawToPosition(int draw)
