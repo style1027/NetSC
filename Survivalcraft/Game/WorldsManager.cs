@@ -121,18 +121,34 @@ namespace Game
 
 		public static void MakeQuickWorldBackup(string directoryName)
 		{
-			string dir = Storage.CombinePaths(ModsManager.ModsPath, "Backup");
-			if (Storage.DirectoryExists(dir) == false) Storage.CreateDirectory(dir);
-			IEnumerable<string> vs = Storage.ListFileNames(dir);
-			if (vs.Count() > 30) {
-				string nm = Storage.CombinePaths(directoryName, vs.GetEnumerator().Current);
-				Storage.DeleteFile(nm);
-			}
-			string file = Storage.CombinePaths(dir,$"{DateTime.Now.Year}{DateTime.Now.Month}{DateTime.Now.Day}{DateTime.Now.Hour}{DateTime.Now.Minute}.zip");
-			using (Stream stream = Storage.OpenFile(file, OpenFileMode.CreateOrOpen)) {
-				ZipArchive zipArchive = ZipArchive.Create(stream);
-				CompressDir(zipArchive, directoryName, directoryName);
-				zipArchive.Close();
+			if (NetWork.ProjectNet.subsystemTerrain != null) {
+				string dir = ModsManager.BackupPath;
+				if (Storage.DirectoryExists(dir) == false) Storage.CreateDirectory(dir);
+				string[] vs = Storage.ListFileNames(dir).ToArray();
+				if (vs.Length > 20)
+				{
+					string nm = Storage.CombinePaths(dir, vs[0]);
+					Storage.DeleteFile(nm);
+				}
+				string file = Storage.CombinePaths(dir, $"{DateTime.Now.Year}{DateTime.Now.Month}{DateTime.Now.Day}{DateTime.Now.Hour}{DateTime.Now.Minute}.zip");
+				using (Stream stream = Storage.OpenFile(file, OpenFileMode.CreateOrOpen))
+				{
+					string copyP = Storage.CombinePaths(directoryName,"Chunk.tmp");
+					using (Stream copyS = Storage.OpenFile(copyP, OpenFileMode.CreateOrOpen)) {
+						using (Stream pstream = Storage.OpenFile(Storage.CombinePaths(directoryName, "Project.xml"), OpenFileMode.Read)) {
+							copyS.Position = 0L;
+							NetWork.ProjectNet.subsystemTerrain.TerrainSerializer.m_stream.Position = 0L;
+							NetWork.ProjectNet.subsystemTerrain.TerrainSerializer.m_stream.CopyTo(copyS);
+							copyS.Position = 0L;
+							ZipArchive zipArchive = ZipArchive.Create(stream);
+							zipArchive.AddStream("Chunks32h.dat", copyS);
+							zipArchive.AddStream("Project.xml", pstream);
+							zipArchive.Close();
+						}
+					}
+					Storage.DeleteFile(copyP);
+				}
+
 			}
 		}
 
