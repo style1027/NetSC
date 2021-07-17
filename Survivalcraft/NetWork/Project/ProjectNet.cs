@@ -338,6 +338,7 @@ namespace Game.NetWork
 
 		public static void WritePlayerInput(NetDataWriter w, ComponentPlayer cp)
         {
+			w.Put(cp.ComponentBody.Generation);
 			int flags = 0;
 			flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
 			flags |= cp.ComponentMiner.PokingPhase > 0 ? (1 << 1) : 0;
@@ -353,30 +354,35 @@ namespace Game.NetWork
 
 		public static void ReadPlayerInput(NetDataReader r, ComponentPlayer cp, float dt)
 		{
-			var flags = r.GetByte();
-			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 1) != 0;
-			if ((flags & (1 << 1)) != 0)
-			{
-				cp.ComponentMiner.Poke(false);
-			}
-			cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
-			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
-			var angles = new Vector2
-			{
-				X = r.GetSByte() * (MathUtils.DegToRad(140f) * 2) / 128f,
-				Y = r.GetSByte() * (MathUtils.DegToRad(82f) * 2) / 128f
-			};
-			cp.ComponentLocomotion.netLookAngles.SetValue(angles);
-			if ((flags & (1 << 3)) != 0)
-			{
-				if (cp.ComponentBody.ParentBody != null)
-                {
-					ReadBody(r, cp.ComponentBody.ParentBody, dt);
+			var gen = r.GetByte();
+			if (SubsystemBodies.IsGenerationLessThan(cp.ComponentBody.Generation, gen))
+            {
+				cp.ComponentBody.Generation = gen;
+				var flags = r.GetByte();
+				cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 1) != 0;
+				if ((flags & (1 << 1)) != 0)
+				{
+					cp.ComponentMiner.Poke(false);
 				}
-			}
-			else
-			{
-				ReadBody(r, cp.ComponentBody, dt);
+				cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
+				cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
+				var angles = new Vector2
+				{
+					X = r.GetSByte() * (MathUtils.DegToRad(140f) * 2) / 128f,
+					Y = r.GetSByte() * (MathUtils.DegToRad(82f) * 2) / 128f
+				};
+				cp.ComponentLocomotion.netLookAngles.SetValue(angles);
+				if ((flags & (1 << 3)) != 0)
+				{
+					if (cp.ComponentBody.ParentBody != null)
+					{
+						ReadBody(r, cp.ComponentBody.ParentBody, dt);
+					}
+				}
+				else
+				{
+					ReadBody(r, cp.ComponentBody, dt);
+				}
 			}
 		}
 
@@ -983,10 +989,13 @@ namespace Game.NetWork
 				case PackageFlag.ChangeBody:
 					{
 						var r = p.Reader;
+						var gen = r.GetByte();
 						var id = r.GetByte();
 						var body = subsystemBodies.FindBodyByCreatureID(id);
-						if (body != null)
+                        if (body != null && SubsystemBodies.IsGenerationLessThan(body.Generation, gen) && body.ParentBody == null)
+                            //if (body != null)
 						{
+							body.Generation = gen;
 							var c = body.Entity.FindComponent<ComponentCreature>();
 							var dt = GetBodyFrequency(body, CommonLib.Net.Self.GUID);
 

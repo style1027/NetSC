@@ -74,6 +74,7 @@ namespace Game
             {
 				if (Time.PeriodicEvent(ComponentPlayer.NetUpdateFrequency, dt) && players.MainPlayer != null)
                 {
+					players.MainPlayer.ComponentBody.Generation++;
 					ProjectNet.SendPlayerInput(players.MainPlayer);
                 }
 			}
