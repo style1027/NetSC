@@ -49,6 +49,7 @@ public static class ModsManager
 	public static ModSettings modSettings=new ModSettings();
 	public static Dictionary<string, ZipArchive> Archives = new Dictionary<string, ZipArchive>();
 	public static List<FileEntry> quickAddModsFileList = new List<FileEntry>();
+
 	public static void SaveSettings()
 	{
 		var xElement = new XElement("Settings");
@@ -60,13 +61,14 @@ public static class ModsManager
 			XElement lc = XmlUtils.AddElement(xElement, "Server");
 			lc.SetAttributeValue("IP",connect.ip);
 			lc.SetAttributeValue("NAME", connect.name);
-			lc.SetAttributeValue("PASS", connect.Password);
+			lc.SetAttributeValue("PASS", connect.savedPassword);
 		}
 		using (Stream stream = Storage.OpenFile("app:/ModSettings.xml", OpenFileMode.Create))
 		{
 			XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
 		}
 	}
+
 	public static void GetSetting()
 	{
 		var mmodSettings = new ModSettings();
@@ -83,8 +85,9 @@ public static class ModsManager
 						{
 							mmodSettings.languageType = (LanguageControl.LanguageType)int.Parse(item.Attribute("Value").Value);
 						}
-						if (item.Attribute("IP") != null) {
-							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP")?.Value, name = item.Attribute("NAME")?.Value, Password = item.Attribute("Pass")?.Value });
+						if (item.Attribute("IP") != null)
+						{
+							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP")?.Value, name = item.Attribute("NAME")?.Value, savedPassword = item.Attribute("PASS")?.Value });
 						}
 					}
 
@@ -98,6 +101,7 @@ public static class ModsManager
 		}
 		modSettings = mmodSettings;
 	}
+
 	public static object JsonObjectToT(Type t, JsonObject obj)
 	{
 		Type outtype = t;

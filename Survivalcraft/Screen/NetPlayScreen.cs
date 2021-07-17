@@ -56,6 +56,7 @@ namespace Game
 		bool lookingForServer;
 		bool firstEnter = true;
 		List<Connect> localConnects = new List<Connect>();
+
 		public NetPlayScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
@@ -100,7 +101,9 @@ namespace Game
 			m_worldsListWidget.ScrollSpeed = 0f;
 			m_worldsListWidget.ItemClicked += OnItemClick;
 		}
-		public void OnItemClick(object item) {
+
+		public void OnItemClick(object item)
+		{
 			if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 			{
 				CommonLib.IsOfflineMode = string.IsNullOrEmpty(SettingsManager.ScpboxAccessToken);
@@ -109,17 +112,15 @@ namespace Game
 				{
 					if (connect.HasPassword)
 					{
-						Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
-						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", connect1.savedPassword, 16, (pwd) =>
+						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", connect.savedPassword, 16, (pwd) =>
 						{
-							if (string.IsNullOrEmpty(pwd) == false) ConnectTo(connect, pwd);
+							if (!string.IsNullOrEmpty(pwd)) ConnectTo(connect, pwd);
 							else DialogsManager.HideAllDialogs();
 						}));
 					}
 					else
 					{
 						ConnectTo(connect);
-
 					}
 				}));
 			}
@@ -127,13 +128,9 @@ namespace Game
 
 		public void ConnectTo(Connect connect, string passwd = null)
 		{
-			Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
+			Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip);
 			//如果本地没有，则保存到本地
-			if (connect1 == null)
-			{
-				//ModsManager.modSettings.connects.Add(connect);
-			}
-			else
+			if (connect1 != null)
 			{
 				connect1.savedPassword = passwd;
 			}
@@ -148,6 +145,7 @@ namespace Game
 				DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, DialogsManager.HideAllDialogs));
 			}
 		}
+
 		public void UpdateList()
 		{
 			var selected = (Connect) m_worldsListWidget.SelectedItem;
@@ -164,6 +162,7 @@ namespace Game
 			}
 			m_worldsListWidget.SelectedItem = selected;
 		}
+
 		private static void DiscoverLocalServers(Action<Connect> found, Action end)
 		{
 			var listener = new EventBasedNetListener();
@@ -278,10 +277,10 @@ namespace Game
 				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
 				foreach (Connect c in connects.list)
 				{
-					Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == c.ip && x.gameMode == c.gameMode);
+					Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == c.ip);
 					if (connect1 != null) continue;
 					c.state = ConnectState.Checking;
-					localConnects.Add(c);
+					ModsManager.modSettings.connects.Add(c);
 					runningTasks.Add(Task.Run(() => CheckConnect(c)));
 				}
 				UpdateList();
