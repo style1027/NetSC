@@ -101,6 +101,11 @@ namespace Game
 			m_worldsListWidget.ScrollSpeed = 0f;
 			m_worldsListWidget.ItemClicked += OnItemClick;
 		}
+
+		public bool CheckConnectExists(Connect connect,out Connect found) {
+			found = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
+			return found != null;
+		}
 		public void OnItemClick(object item)
 		{
 			if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
@@ -111,10 +116,10 @@ namespace Game
 				{
 					if (connect.HasPassword)
 					{
-						Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
 						string pwdx = string.Empty;
-						if (connect1 != null) {
-							pwdx = connect1.ServerPassword;
+						if (CheckConnectExists(connect, out Connect found)) {
+							found.ServerPassword = connect.ServerPassword;
+							pwdx = found.ServerPassword;
 						}
 						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", pwdx, 16, (pwd) =>
 						{
@@ -133,17 +138,11 @@ namespace Game
 
 		public void ConnectTo(Connect connect, string passwd = null)
 		{
-			Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
 			//如果本地没有，则保存到本地
-			if (connect1 == null)
+			if (!CheckConnectExists(connect, out Connect found))
 			{
 				ModsManager.modSettings.connects.Add(connect);
 			}
-			else
-			{
-				connect1.ServerPassword = passwd;
-			}
-
 			if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
 			{
 				DialogsManager.HideAllDialogs();
@@ -284,19 +283,17 @@ namespace Game
 				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
 				foreach (Connect c in connects.list)
 				{
-					Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == c.ip && x.gameMode == c.gameMode);
-					if (connect1 != null) continue;
-					c.state = ConnectState.Checking;
-					localConnects.Add(c);
-					runningTasks.Add(Task.Run(() => CheckConnect(c)));
+					if (!CheckConnectExists(c, out Connect found)) {
+						c.state = ConnectState.Checking;
+						localConnects.Add(c);
+						runningTasks.Add(Task.Run(() => CheckConnect(c)));
+					}
 				}
 				UpdateList();
 			}, (exp) => { });
 			Task.Run(() => DiscoverLocalServers(c =>
 			{
-				Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == c.ip && x.gameMode == c.gameMode);
-				if (connect1 != null) return;
-				if (localConnects.All(c2 => c2.name != c.name))
+				if (!CheckConnectExists(c, out Connect found))
 				{
 					localConnects.Add(c);
 					UpdateList();
