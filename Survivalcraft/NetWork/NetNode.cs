@@ -702,7 +702,7 @@ namespace Game.NetWork
                 if (broadcastNetManager.IsRunning)
                     broadcastNetManager.PollEvents();
 #if NET_STAT
-#if DESKTOP
+#if DEBUG
                 netStatCycles = 1;
 #endif
                 if (Time.PeriodicEvent(showNetStatPeriod, 0) && netStatCycles > 0)
@@ -749,6 +749,8 @@ namespace Game.NetWork
                         }
                         communicationByType.Clear();
                         netStatCycles--;
+
+                        Log.Information($"Cycles left: {netStatCycles}");
                     }
                 }
 #endif
