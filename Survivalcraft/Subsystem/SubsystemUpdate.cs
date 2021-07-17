@@ -88,9 +88,16 @@ namespace Game
 					{
 						sortedUpdateable.Update(dt);
 					}
+#if DEBUG
 					catch (Exception e)
 					{
+						Log.Error(e);
 					}
+#else
+					catch
+					{
+					}
+#endif
 				}
 			}
 		}
