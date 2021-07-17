@@ -191,8 +191,8 @@ namespace Game
 			{
 				ComponentBody componentBody2 = ComponentCreature.ComponentBody;
 				ComponentBody parentBody = ComponentCreature.ComponentBody.ParentBody;
-				if (Vector3.DistanceSquared(parentBody.Position + Vector3.Transform(componentBody2.ParentBodyPositionOffset, parentBody.Rotation), componentBody2.Position) >
-					(CommonLib.WorkType == WorkType.Server && !SubsystemPlayers.IsMainPlayer(Entity) ? float.PositiveInfinity : 0.160000011f))
+				if ((CommonLib.WorkType != WorkType.Server || SubsystemPlayers.IsMainPlayer(Entity)) &&
+					Vector3.DistanceSquared(parentBody.Position + Vector3.Transform(componentBody2.ParentBodyPositionOffset, parentBody.Rotation), componentBody2.Position) > 0.160000011f)
 				{
 					m_outOfMountTime += dt;
 				}
