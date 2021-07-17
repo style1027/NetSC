@@ -398,33 +398,30 @@ namespace Game.NetWork
                     else if (version != ProjectNet.Server_Version)
                     {
                         error = "客户端和服务器版本不一致";
-                    }else if (ProjectNet.subsystemPlayers.PlayersData.Count >= SubsystemPlayers.MaxPlayers)
+                    }
+                    else if (ProjectNet.subsystemPlayers.PlayersData.Count >= SubsystemPlayers.MaxPlayers)
                     {
                         error = "在线人数达到最大，拒绝加入";
                     }
+                    else if (!string.IsNullOrEmpty(pwd2) && pwd != pwd2)
+                    {
+                        error = "密码验证错误";
+                    }
                     else
                     {
-                        if (string.IsNullOrEmpty(pwd2) == false && pwd != pwd2)
+                        pendingPeer = request.Accept();
+                        CreateClient(pendingPeer, userId);
+                        var w = new NetDataWriter();
+                        w.Put((byte)PackageFlag.AddClient);
+                        w.Put(pendingClient.ID);
+                        w.PutGuid(pendingClient.GUID);
+                        foreach (var c in clients.Values)
                         {
-                            error = "密码验证错误";
-                        }
-                        else {
-                            pendingPeer = request.Accept();
-                            CreateClient(pendingPeer, userId);
-                            var w = new NetDataWriter();
-                            w.Put((byte)PackageFlag.AddClient);
-                            w.Put(pendingClient.ID);
-                            w.PutGuid(pendingClient.GUID);
-                            pendingClient.Granted = true;
-                            foreach (var c in clients.Values)
+                            if (c != Self)
                             {
-                                if (c != Self)
-                                {
-                                    c.knowsClients = false;
-                                    c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
-                                }
+                                c.knowsClients = false;
+                                c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
                             }
-
                         }
                     }
                 }
@@ -593,7 +590,7 @@ namespace Game.NetWork
             }
         }
 
-        public bool ConnectServer(IPEndPoint ep,string passwd="", bool useFrameUpdate = true)
+        public bool ConnectServer(IPEndPoint ep, string passwd = null, bool useFrameUpdate = true)
         {
             try
             {
@@ -605,7 +602,7 @@ namespace Game.NetWork
                 connData.Put("Magic");
                 connData.PutGuid(CommonLib.UserId);
                 connData.Put(ProjectNet.Server_Version);
-                connData.Put(passwd);
+                connData.Put(passwd ?? string.Empty);
                 netManager.Connect(ep, connData);
                 CurrentStage = Stage.WaitForClientList;
                 listener.NetworkReceiveEvent += WaitForClientList;

@@ -156,7 +156,6 @@ namespace Game.NetWork
 						}
 					};
 					CommonLib.Net.OnRecieve += OnServerRecievePackage;
-					CommonLib.Net.OnClientStateChanged += GrantClient;
 					CommonLib.Net.OnClientStateChanged += (c) =>
 					{
 						switch (c.state)
@@ -223,18 +222,7 @@ namespace Game.NetWork
 			}
 
 		}
-		public void GrantClient(Client client) {
-			if (client.state == Client.State.Playing) {
-				if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
-				{
-					CommonLib.Net.RemoveClientImmediate(client, "未经验证的服务器");
-				}
-				else if (string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password))
-				{
-					client.Granted = true;
-				}
-			}
-		}
+
 		public static void DisableBehaviors(Entity e)
         {
 			var subUpdate = e.Project.FindSubsystem<SubsystemUpdate>();
@@ -512,12 +500,6 @@ namespace Game.NetWork
 			switch (p.Flag)
             {
 				// server side
-				case PackageFlag.GrantedClient:
-					{
-						string pwd = p.Reader.GetString();
-						CommonLib.Net.SendPackage(PackageFlag.GrantedClient, w => { w.Put(pwd == subsystemGameInfo.WorldSettings.Password); }, p.FromClient);
-						break;
-					}
 				case PackageFlag.CreatePlayer:
 					{
 						var pd = CommonLib.DeseralizePlayerData(p.Reader.GetString());

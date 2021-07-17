@@ -38,8 +38,7 @@ namespace Game
 			public GameMode gameMode;
 			public bool HasPassword;
 			public byte maxCount;
-			public string ServerPassword = string.Empty;
-			public string Password = string.Empty;
+			public string savedPassword = string.Empty;
 			public override int GetHashCode() => ip.GetHashCode();
 
 			public override bool Equals(object obj)
@@ -111,7 +110,7 @@ namespace Game
 					if (connect.HasPassword)
 					{
 						Connect connect1 = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
-						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", connect1.ServerPassword, 16, (pwd) =>
+						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", connect1.savedPassword, 16, (pwd) =>
 						{
 							if (string.IsNullOrEmpty(pwd) == false) ConnectTo(connect, pwd);
 							else DialogsManager.HideAllDialogs();
@@ -136,7 +135,7 @@ namespace Game
 			}
 			else
 			{
-				connect1.ServerPassword = passwd;
+				connect1.savedPassword = passwd;
 			}
 
 			if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
