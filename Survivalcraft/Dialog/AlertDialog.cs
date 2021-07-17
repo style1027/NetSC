@@ -17,9 +17,11 @@ namespace Game
 
 		public ButtonWidget m_button2Widget;
 
+		public ScrollPanelWidget scrollPanel;
+
+		public CanvasWidget CanvasWidget = new CanvasWidget();
+
 		public bool AutoHide { get; set; }
-
-
 
 		public AlertDialog(string largeMessage, string smallMessage, string button1Text, string button2Text, Action dismiss = null, Action ok = null)
 		{
@@ -32,11 +34,12 @@ namespace Game
 			XElement node = ContentManager.Get<XElement>("Dialogs/MessageDialog");
 			LoadContents(this, node);
 			var size = new Vector2(-1f);
-			Size = new Vector2((size.X >= 0f) ? size.X : Size.X, (size.Y >= 0f) ? size.Y : Size.Y);
+            Size = new Vector2((size.X >= 0f) ? size.X : Size.X, (size.Y >= 0f) ? size.Y : Size.Y);
 			m_largeLabelWidget = Children.Find<LabelWidget>("MessageDialog.LargeLabel");
 			m_smallLabelWidget = Children.Find<LabelWidget>("MessageDialog.SmallLabel");
 			m_button1Widget = Children.Find<ButtonWidget>("MessageDialog.Button1");
 			m_button2Widget = Children.Find<ButtonWidget>("MessageDialog.Button2");
+			scrollPanel = Children.Find<ScrollPanelWidget>(true);
 			m_largeLabelWidget.IsVisible = !string.IsNullOrEmpty(largeMessage);
 			m_largeLabelWidget.Text = largeMessage ?? string.Empty;
 			m_smallLabelWidget.IsVisible = !string.IsNullOrEmpty(smallMessage);
@@ -49,37 +52,48 @@ namespace Game
 			{
 				throw new InvalidOperationException("MessageDialog must have at least one button.");
 			}
+			scrollPanel.Children.Clear();
+			scrollPanel.Children.Add(CanvasWidget);
+			CanvasWidget.Children.Add(m_smallLabelWidget);
 			AutoHide = true;
+		}
+
+		public void SetContent(Widget widget)
+		{
+			CanvasWidget.Children.Clear();
+			CanvasWidget.Children.Add(m_smallLabelWidget);
+			CanvasWidget.Children.Add(widget);
+		}
+
+		public void SetContent(string text)
+		{
+			CanvasWidget.Children.Clear();
+			m_smallLabelWidget.Text = text;
+			CanvasWidget.Children.Add(m_smallLabelWidget);
 		}
 
 		public override void Update()
 		{
 			if (Input.Cancel)
 			{
-				if (m_button2Widget.IsVisible)
-				{
-					Dismiss(MessageDialogButton.Button2);
-				}
-				else
-				{
-					Dismiss(MessageDialogButton.Button1);
-				}
+				Dismiss();
 			}
 			else if (Input.Ok || m_button1Widget.IsClicked)
 			{
-				Ok(MessageDialogButton.Button1);
+				Ok();
 			}
 			else if (m_button2Widget.IsClicked)
 			{
-				Dismiss(MessageDialogButton.Button2);
+				Dismiss();
 			}
 		}
-		public void Ok(MessageDialogButton button)
+
+		public void Ok()
 		{
 			ok_handler?.Invoke();
 		}
 
-		public void Dismiss(MessageDialogButton button)
+		public void Dismiss()
 		{
 			if (AutoHide)
 			{

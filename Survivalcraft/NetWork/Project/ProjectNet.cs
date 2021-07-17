@@ -832,7 +832,7 @@ namespace Game.NetWork
 								if (JoinOrQuit == false)
 								{
 									CheckboxWidget checkbox = new CheckboxWidget() { Text = "不再接收此消息" ,HorizontalAlignment=WidgetAlignment.Center,Margin=new Vector2(0f,40f)};
-									AlertDialog alertDialog = new AlertDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", ()=> {
+									AlertDialog alertDialog = new AlertDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", () => {
 										DialogsManager.HideAllDialogs();
 										if (checkbox.IsChecked)
 										{
@@ -846,7 +846,8 @@ namespace Game.NetWork
 										 {
 											 top.BlackList.Add(fromp.PlayerGUID);
 										 }
-										 else {
+										 else
+										 {
 											 fromp.AddFriend(top.PlayerGUID);
 											 top.AddFriend(fromp.PlayerGUID);
 											 CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
@@ -854,7 +855,9 @@ namespace Game.NetWork
 									 });
 									alertDialog.SetContent(checkbox);
 									DialogsManager.ShowDialog(null, alertDialog);
-								}else {
+								}
+								else
+								{
 									fromp.RemoveFriend(top.PlayerGUID);
 									top.RemoveFriend(fromp.PlayerGUID);
 									CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => {  w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
