@@ -1196,7 +1196,7 @@ namespace Game.NetWork
 						var cid = p.Reader.GetByte();
 						var count = p.Reader.GetInt();
 						var playSound = p.Reader.GetBool();
-						PlayerAction(cid, pl => pl.ComponentLevel.AddExperience(count, playSound & subsystemPlayers.MainPlayerData?.ClientId == cid));
+						PlayerAction(cid, pl => pl.ComponentLevel.AddExperience(count, playSound && subsystemPlayers.MainPlayerData?.ClientId == cid));
 						break;
 					}
 				case PackageFlag.AddFurniture:
