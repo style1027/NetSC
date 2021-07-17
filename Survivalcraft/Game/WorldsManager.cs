@@ -135,14 +135,16 @@ namespace Game
 				{
 					string copyP = Storage.CombinePaths(directoryName,"Chunk.tmp");
 					using (Stream copyS = Storage.OpenFile(copyP, OpenFileMode.CreateOrOpen)) {
-						copyS.Position = 0L;
-						NetWork.ProjectNet.subsystemTerrain.TerrainSerializer.m_stream.Position = 0L;
-						NetWork.ProjectNet.subsystemTerrain.TerrainSerializer.m_stream.CopyTo(copyS);
-						copyS.Position = 0L;
-						ZipArchive zipArchive = ZipArchive.Create(stream);
-						zipArchive.AddStream("Chunks32h.dat", copyS);
-						zipArchive.AddStream("Project.xml", Storage.OpenFile(Storage.CombinePaths(directoryName, "Project.xml"), OpenFileMode.Read));
-						zipArchive.Close();
+						using (Stream pstream = Storage.OpenFile(Storage.CombinePaths(directoryName, "Project.xml"), OpenFileMode.Read)) {
+							copyS.Position = 0L;
+							NetWork.ProjectNet.subsystemTerrain.TerrainSerializer.m_stream.Position = 0L;
+							NetWork.ProjectNet.subsystemTerrain.TerrainSerializer.m_stream.CopyTo(copyS);
+							copyS.Position = 0L;
+							ZipArchive zipArchive = ZipArchive.Create(stream);
+							zipArchive.AddStream("Chunks32h.dat", copyS);
+							zipArchive.AddStream("Project.xml", pstream);
+							zipArchive.Close();
+						}
 					}
 					Storage.DeleteFile(copyP);
 				}
