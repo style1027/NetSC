@@ -862,8 +862,8 @@ namespace Game
 			var cb = entity2.FindComponent<ComponentBody>(true);
 			cb.Position = position;
 			cb.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, Vector2.Angle(v, -Vector2.UnitY));
-			cb.netPosition.ClearTarget();
-			cb.netRotation.ClearTarget();
+			cb.netPosition.Target = cb.Position;
+			cb.netRotation.Target = Vector2.Angle(v, -Vector2.UnitY);
 			m_project.AddEntity(entity2);
 			//if (componentMount != null)
 			//{

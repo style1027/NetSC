@@ -321,7 +321,7 @@ namespace Game
 				m_subsystemPlayers.MainPlayer?.ComponentBody.ParentBody != m_componentCreature.ComponentBody;
 			if (flag)
 			{
-                netLookAngles.Update(dt);
+                LookAngles += netLookAngles.Update(LookAngles, dt);
             }
 
 			if (CommonLib.WorkType == WorkType.Server)
@@ -333,11 +333,11 @@ namespace Game
 					}))
 				{
 #if !NOGUI
-                    netLookAngles.Update(dt);
+					LookAngles += netLookAngles.Update(LookAngles, dt);
 #else
-					netLookAngles.SetToTarget();
+					LookAngles = netLookAngles.Target;
 #endif
-                }
+				}
             }
 
 			SlipSpeed = null;
@@ -501,7 +501,7 @@ namespace Game
 				SwimSpeed *= m_random.Float(0.85f, 1f);
 			}
 
-			netLookAngles = new NetVector2(() => LookAngles, (v) => LookAngles = v, LookSpeed);
+			netLookAngles = new NetVector2(LookAngles, LookSpeed);
 			AsyncDispatcher.Dispatch(() =>
 			{
 				if (!m_componentCreature.Entity.IsAddedToProject) return true;

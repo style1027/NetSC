@@ -35,8 +35,6 @@ namespace Game
 
 		public float m_peckPhase;
 
-		public NetFloat netFlyPhase;
-
 
 		public float FlyPhase { get; set; }
 
@@ -171,7 +169,6 @@ namespace Game
 			m_walkAnimationSpeed = valuesDictionary.GetValue<float>("WalkAnimationSpeed");
 			m_peckAnimationSpeed = valuesDictionary.GetValue<float>("PeckAnimationSpeed");
 			m_walkBobHeight = valuesDictionary.GetValue<float>("WalkBobHeight");
-			netFlyPhase = new NetFloat(() => FlyPhase, (v) => FlyPhase = v);
 		}
 
 		public override void SetModel(Model model)

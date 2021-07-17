@@ -486,7 +486,7 @@ namespace Game.NetWork
             return CurrentStage == Stage.Connected;
         }
 
-        public void Send(Package p, Client to = null, DeliveryMethod? method = null)
+        public void Send(Package p, Client to = null, DeliveryMethod? method = null, byte? channel = null)
         {
             try
             {
@@ -504,7 +504,14 @@ namespace Game.NetWork
                     if (to.peer != null)
                     {
                         DeliveryMethod m = method ?? CommonLib.GetDeliveryMethod(p.Flag);
-                        to.peer.Send(p.Writer, m);
+                        if (channel.HasValue)
+                        {
+                            to.peer.Send(p.Writer, channel.Value, DeliveryMethod.Sequenced);
+                        }
+                        else
+                        {
+                            to.peer.Send(p.Writer, m);
+                        }
 #if NET_STAT
                         if (!communicationByType.ContainsKey(p.Flag))
                         {

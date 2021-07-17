@@ -353,8 +353,8 @@ namespace Game
 			IsGroundDragEnabled = true;
 			IsWaterDragEnabled = true;
 
-			netPosition = new NetVector3(() => Position, (p) => Position = p);
-			netRotation = new NetQuaternion(() => Rotation, (r) => Rotation = r);
+			netPosition = new NetVector3(Position);
+			netRotation = new NetQuaternion(Rotation);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -388,8 +388,9 @@ namespace Game
 			bool flag = CommonLib.WorkType == WorkType.Client && !SubsystemPlayers.IsMainPlayer(Entity) && m_subsystemPlayers.MainPlayer?.ComponentBody.ParentBody != this;
 			if (flag)
 			{
-                netPosition.Update(dt);
-                netRotation.Update(dt);
+                ApplyDirectMove(netPosition.Update(Position, dt));
+				float rot = NetQuaternion.ExtractOrientation(Rotation);
+				Rotation = NetQuaternion.SetOrientation(rot + netRotation.Update(rot, dt));
 			}
 
 			if (CommonLib.WorkType == WorkType.Server)
@@ -402,11 +403,12 @@ namespace Game
 					}))
 				{
 #if !NOGUI
-                    netPosition.Update(dt);
-                    netRotation.Update(dt);
+					ApplyDirectMove(netPosition.Update(Position, dt));
+					float rot = NetQuaternion.ExtractOrientation(Rotation);
+					Rotation = NetQuaternion.SetOrientation(rot + netRotation.Update(rot, dt));
 #else
-					netPosition.SetToTarget();
-					netRotation.SetToTarget();
+					Position = netPosition.Target;
+					Rotation = NetQuaternion.SetOrientation(netRotation.Target);
 #endif
 				}
 				if (player != null && !player.PlayerData.IsMainPlayer)

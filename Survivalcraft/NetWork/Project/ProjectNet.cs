@@ -469,7 +469,7 @@ namespace Game.NetWork
 			var curr_pos = r.GetVector3();
 			body.netPosition.SetValue(curr_pos);
             body.Velocity = (curr_pos - prev_pos) / dt;
-			body.netRotation.SetValue(Quaternion.CreateFromAxisAngle(Vector3.UnitY, r.GetSByte() * MathUtils.DegToRad(180f) / 128f));
+			body.netRotation.SetValue(r.GetSByte() * MathUtils.DegToRad(180f) / 128f);
 			//Vector3 ypr = new Vector3
 			//{
 				//X = r.GetSmallFloat() * MathUtils.DegToRad(180f),
