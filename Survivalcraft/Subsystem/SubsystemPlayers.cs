@@ -32,6 +32,7 @@ namespace Game
 		public event Action<PlayerData> PlayerAdded;
 		public event Action<PlayerData> PlayerRemoved;
 		private PlayerData m_mainPlayer;
+
 		public PlayerData MainPlayerData
 		{
 			get
