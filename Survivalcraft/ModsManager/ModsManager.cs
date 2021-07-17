@@ -14,21 +14,23 @@ using System.IO.Compression;
 public static class ModsManager
 {
 #if DESKTOP
-    public static string ModsPath = "app:/NetMods";
-    public static string userDataPath = "app:UserId.dat";
-    public static string CharacterSkinsDirectoryName = "app:/CharacterSkins";
-    public static string FurniturePacksDirectoryName = "app:/FurniturePacks";
-    public static string BlockTexturesDirectoryName = "app:/TexturePacks";
-    public static string WorldsDirectoryName = "app:/Worlds";
-    public static string communityContentCachePath = "app:CommunityContentCache.xml";
-    public static string ModsSetPath = "app:ModSettings.xml";
-    public static string SettingPath = "app:Settings.xml";
-    public static string logPath = "app:/Logs";
+	public static string ModsPath = "app:/NetMods";
+	public static string userDataPath = "app:UserId.dat";
+	public static string CharacterSkinsDirectoryName = "app:/CharacterSkins";
+	public static string FurniturePacksDirectoryName = "app:/FurniturePacks";
+	public static string BlockTexturesDirectoryName = "app:/TexturePacks";
+	public static string WorldsDirectoryName = "app:/Worlds";
+	public static string communityContentCachePath = "app:CommunityContentCache.xml";
+	public static string ModsSetPath = "app:ModSettings.xml";
+	public static string BackupPath = "app:/Backup";
+	public static string SettingPath = "app:Settings.xml";
+	public static string logPath = "app:/Logs";
 #endif
 #if ANDROID
     public static string baseDir = EngineActivity.basePath;
     public static string screenCapturePath = Storage.CombinePaths(baseDir , "ScreenCapture");
     public static string ModsPath = baseDir + "/NetMods";
+	public static string BackupPath = baseDir +"/Backup";
     public static string userDataPath = "config:UserId.dat";
     public static string FurniturePacksDirectoryName => "config:/FurniturePacks";
     public static string CharacterSkinsDirectoryName => "config:/CharacterSkins";
@@ -46,10 +48,9 @@ public static class ModsManager
 		public LanguageControl.LanguageType languageType;
 		public List<NetPlayScreen.Connect> connects = new List<NetPlayScreen.Connect>();
 	}
-	public static ModSettings modSettings=new ModSettings();
+	public static ModSettings modSettings = new ModSettings();
 	public static Dictionary<string, ZipArchive> Archives = new Dictionary<string, ZipArchive>();
 	public static List<FileEntry> quickAddModsFileList = new List<FileEntry>();
-
 	public static void SaveSettings()
 	{
 		var xElement = new XElement("Settings");
@@ -59,16 +60,15 @@ public static class ModsManager
 		foreach (NetPlayScreen.Connect connect in modSettings.connects)
 		{
 			XElement lc = XmlUtils.AddElement(xElement, "Server");
-			lc.SetAttributeValue("IP",connect.ip);
-			lc.SetAttributeValue("NAME", connect.name);
-			lc.SetAttributeValue("PASS", connect.savedPassword);
+			lc.SetAttributeValue("IP", connect.ip);
+			lc.SetAttributeValue("Name", connect.name);
+			lc.SetAttributeValue("Pass", connect.savedPassword);
 		}
-		using (Stream stream = Storage.OpenFile("app:/ModSettings.xml", OpenFileMode.Create))
+		using (Stream stream = Storage.OpenFile(ModsManager.ModsSetPath, OpenFileMode.Create))
 		{
 			XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
 		}
 	}
-
 	public static void GetSetting()
 	{
 		var mmodSettings = new ModSettings();
@@ -81,13 +81,13 @@ public static class ModsManager
 					foreach (XElement item in XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true).Elements())
 					{
 
-						if (item.Attribute("Name")!=null && item.Attribute("Name").Value == "Language")
+						if (item.Attribute("Name") != null && item.Attribute("Name").Value == "Language")
 						{
 							mmodSettings.languageType = (LanguageControl.LanguageType)int.Parse(item.Attribute("Value").Value);
 						}
 						if (item.Attribute("IP") != null)
 						{
-							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP")?.Value, name = item.Attribute("NAME")?.Value, savedPassword = item.Attribute("PASS")?.Value });
+							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP")?.Value, name = item.Attribute("Name")?.Value, savedPassword = item.Attribute("Pass")?.Value });
 						}
 					}
 
@@ -101,7 +101,6 @@ public static class ModsManager
 		}
 		modSettings = mmodSettings;
 	}
-
 	public static object JsonObjectToT(Type t, JsonObject obj)
 	{
 		Type outtype = t;
@@ -145,7 +144,7 @@ public static class ModsManager
 								methodInfo.Invoke(list1, new object[] { r4 });
 								break;
 							default:
-								if (item is JsonObject) methodInfo.Invoke(list1, new object[] { JsonObjectToT(types[0],(JsonObject)item) });
+								if (item is JsonObject) methodInfo.Invoke(list1, new object[] { JsonObjectToT(types[0], (JsonObject)item) });
 								break;
 						}
 					}
@@ -169,74 +168,18 @@ public static class ModsManager
 		{
 			return JsonObjectToT(typeof(T), obj as JsonObject) as T;
 		}
-		else {//暂不支持jsonarray的解析
+		else
+		{//暂不支持jsonarray的解析
 			return obj as T;
 		}
 	}
 
-    public static void Initialize()
+	public static void Initialize()
 	{
 		if (!Storage.DirectoryExists(ModsPath)) Storage.CreateDirectory(ModsPath);
-		GetAllFiles(ModsPath);//获取zip列表
 		GetSetting();//初始化设置
 		Log.AddLogMsg("初始化Setting");
 		LanguageControl.Initialize(modSettings.languageType);
-	}
-	public static void GetAllFiles(string path) {//获取zip包列表，变成ZipArchive
-		foreach (string item in Storage.ListFileNames(path)) {
-			string ms = Storage.GetExtension(item);
-			string ks = Storage.CombinePaths(path, item);
-			Stream stream = Storage.OpenFile(ks,OpenFileMode.Read);
-			quickAddModsFileList.Add(new FileEntry() { Stream=stream , Filename=item });
-			try
-			{
-				if (ms == ".zip" || ms == ".scmod")
-				{
-					var zipArchive = ZipArchive.Open(stream, true);
-					Archives.Add(item, zipArchive);
-				}
-			}
-			catch (Exception e) {
-				Log.Error("load file ["+ks+"] error."+e.ToString());
-			}
-		}
-		foreach (string dir in Storage.ListDirectoryNames(path)) {
-			GetAllFiles(Storage.CombinePaths(path,dir));
-		}
-	}
-	public static List<FileEntry> GetEntries(string ext) {//获取制定后缀的文件集
-		var fileEntries = new List<FileEntry>();
-		foreach (FileEntry fileEntry1 in quickAddModsFileList) {
-			if(Storage.GetExtension(fileEntry1.Filename)==ext)fileEntries.Add(fileEntry1);
-		}
-		if (Archives.Count > 0) {
-			foreach (ZipArchive zipArchive in Archives.Values)
-			{
-				foreach (ZipArchiveEntry zipArchiveEntry in zipArchive.ReadCentralDir())
-				{
-					string fn = zipArchiveEntry.FilenameInZip;
-					if (Storage.GetExtension(fn) == ext)
-					{
-						var stream = new MemoryStream();
-						zipArchive.ExtractFile(zipArchiveEntry, stream);
-                        var fileEntry = new FileEntry
-                        {
-                            Filename = fn
-                        };
-                        stream.Position = 0L;
-						fileEntry.Stream = stream;
-						fileEntries.Add(fileEntry);
-					}
-				}
-			}
-
-		}
-		return fileEntries;	
-	}
-	public static void LogException(FileEntry file, Exception ex)
-	{
-		Log.Warning("Loading \"" + file.Filename.Substring(path.Length + 1) + "\" failed: " + ex.ToString());
-		file.Stream.Close();
 	}
 	/// <summary> 
 	/// 将 Stream 转成 byte[] 
