@@ -533,22 +533,23 @@ namespace Game.NetWork
 
 						var flag = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (!flag && (chunk == null || chunk != null && chunk.ModificationCounter == 0))
-                        {
-							// Log.Information("sending nothing chunk for " + pos);
-							SendChunk(pos, null, p.FromClient);
-                        }
-						else if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
+						if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
 						{
 							// Log.Information("sending loaded chunk for " + pos);
-							SendChunk(pos, chunk, p.FromClient);
+							if (!flag && chunk.ModificationCounter == 0)
+								SendChunk(pos, null, p.FromClient);
+							else
+								SendChunk(pos, chunk, p.FromClient);
 						}
 						else
 						{
 							subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, (c) =>
 							{
 								// Log.Information("sending generated chunk for " + pos);
-								SendChunk(pos, c, p.FromClient);
+								if (!flag && c.ModificationCounter == 0)
+									SendChunk(pos, null, p.FromClient);
+								else
+									SendChunk(pos, c, p.FromClient);
 							});
 						}
 						break;
