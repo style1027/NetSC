@@ -824,8 +824,8 @@ namespace Game.NetWork
 						string name = p.Reader.GetString();
 						byte[] data = p.Reader.GetBytesWithLength();
 						CharacterSkinsManager.NetRequests.Add(name);
-						Engine.Media.Image ic = Engine.Media.Image.Load(new System.IO.MemoryStream(data));
-						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Engine.Media.Image image))
+						Engine.Media.Image ic = Engine.Media.Image.Load(new MemoryStream(data));
+						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Image image))
 						{
 							image = ic;
 						}else {

@@ -83,10 +83,12 @@ namespace Game
 			if (IsNetSkinContainsKey(name, out Image image1))
 			{
 				image1 = image;
+            }
+            else{
+				NetCharacterSkin netCharacterSkin = new NetCharacterSkin();
+				netCharacterSkin.Cache.Add(name, image);
+				NetCharacterSkinsCache.Add(client, netCharacterSkin);
 			}
-			NetCharacterSkin netCharacterSkin = new NetCharacterSkin();
-			netCharacterSkin.Cache.Add(name, image);
-			NetCharacterSkinsCache.Add(client, netCharacterSkin);
 		}
 
 		/// <summary>
