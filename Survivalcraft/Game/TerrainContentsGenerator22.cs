@@ -1124,126 +1124,126 @@ namespace Game
 					int humidity = CalculateHumidity(i * 16, j * 16);
 					int num3 = CalculateTemperature(i * 16, j * 16);
 					float num4 = MathUtils.Saturate((SimplexNoise.OctavedNoise(i, j, 0.1f, 2, 2f, 0.5f) - 0.25f) / 0.2f + (random.Bool(0.25f) ? 0.5f : 0f));
-					//int num5 = 0;
-					//if (num4 > 0.9f)
-					//{
-					//	num5 = random.Int(1, 2);
-					//}
-					//else if (num4 > 0.6f)
-					//{
-					//	num5 = random.Int(0, 1);
-					//}
-					//int num6 = 0;
-					//for (int k = 0; k < 12; k++)
-					//{
-					//	if (num6 >= num5)
-					//	{
-					//		break;
-					//	}
-					//	int num7 = i * 16 + random.Int(0, 15);
-					//	int num8 = j * 16 + random.Int(0, 15);
-					//	int num9 = terrain.CalculateTopmostCellHeight(num7, num8);
-					//	if (num9 < 66)
-					//	{
-					//		continue;
-					//	}
-					//	int cellContentsFast = terrain.GetCellContentsFast(num7, num9, num8);
-					//	if (cellContentsFast != 2 && cellContentsFast != 8)
-					//	{
-					//		continue;
-					//	}
-					//	num9++;
-					//	int num10 = random.Int(3, 7);
-					//	Point3 point = CellFace.FaceToPoint3(random.Int(0, 3));
-					//	if (point.X < 0 && num7 - num10 + 1 < 0)
-					//	{
-					//		point.X *= -1;
-					//	}
-					//	if (point.X > 0 && num7 + num10 - 1 > 15)
-					//	{
-					//		point.X *= -1;
-					//	}
-					//	if (point.Z < 0 && num8 - num10 + 1 < 0)
-					//	{
-					//		point.Z *= -1;
-					//	}
-					//	if (point.Z > 0 && num8 + num10 - 1 > 15)
-					//	{
-					//		point.Z *= -1;
-					//	}
-					//	bool flag = true;
-					//	bool flag2 = false;
-					//	bool flag3 = false;
-					//	for (int l = 0; l < num10; l++)
-					//	{
-					//		int num11 = num7 + point.X * l;
-					//		int num12 = num8 + point.Z * l;
-					//		if (num11 < x + 1 || num11 >= num - 1 || num12 < y + 1 || num12 >= num2 - 1)
-					//		{
-					//			flag = false;
-					//			break;
-					//		}
-					//		if (BlocksManager.Blocks[terrain.GetCellContentsFast(num11, num9, num12)].IsCollidable)
-					//		{
-					//			flag = false;
-					//			break;
-					//		}
-					//		if (BlocksManager.Blocks[terrain.GetCellContentsFast(num11, num9 - 1, num12)].IsCollidable)
-					//		{
-					//			if (l <= MathUtils.Max(num10 / 2, 0))
-					//			{
-					//				flag2 = true;
-					//			}
-					//			if (l >= MathUtils.Min(num10 / 2 + 1, num10 - 1))
-					//			{
-					//				flag3 = true;
-					//			}
-					//		}
-					//	}
-					//	if (!((flag && flag2) & flag3))
-					//	{
-					//		continue;
-					//	}
-     //                   Point3 point2 = (point.X != 0) ? new Point3(0, 0, 1) : new Point3(1, 0, 0);
-     //                   TreeType? treeType = PlantsManager.GenerateRandomTreeType(random, num3 + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num9), humidity, num9, 2f);
-     //                   if (treeType.HasValue)
-     //                   {
-     //                       int treeTrunkValue = PlantsManager.GetTreeTrunkValue(treeType.Value);
-     //                       treeTrunkValue = Terrain.ReplaceData(treeTrunkValue, WoodBlock.SetCutFace(Terrain.ExtractData(treeTrunkValue), (point.X != 0) ? 1 : 0));
-     //                       int treeLeavesValue = PlantsManager.GetTreeLeavesValue(treeType.Value);
-     //                       for (int m = 0; m < num10; m++)
-     //                       {
-     //                           int num13 = num7 + point.X * m;
-     //                           int num14 = num8 + point.Z * m;
-     //                           terrain.SetCellValueFast(num13, num9, num14, treeTrunkValue);
-     //                           if (m > num10 / 2)
-     //                           {
-     //                               if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)].IsCollidable)
-     //                               {
-     //                                   terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeLeavesValue);
-     //                               }
-     //                               if (random.Bool(0.05f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)].IsCollidable)
-     //                               {
-     //                                   terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeTrunkValue);
-     //                               }
-     //                               if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)].IsCollidable)
-     //                               {
-     //                                   terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeLeavesValue);
-     //                               }
-     //                               if (random.Bool(0.05f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)].IsCollidable)
-     //                               {
-     //                                   terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeTrunkValue);
-     //                               }
-     //                               if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13, num9 + 1, num14)].IsCollidable)
-     //                               {
-     //                                   terrain.SetCellValueFast(num13, num9 + 1, num14, treeLeavesValue);
-     //                               }
-     //                           }
-     //                       }
-     //                   }
-     //                   num6++;
-					//}
-					int num15 = (int)(5f * num4);
+                    int num5 = 0;
+                    if (num4 > 0.9f)
+                    {
+                        num5 = random.Int(1, 2);
+                    }
+                    else if (num4 > 0.6f)
+                    {
+                        num5 = random.Int(0, 1);
+                    }
+                    int num6 = 0;
+                    for (int k = 0; k < 12; k++)
+                    {
+                        if (num6 >= num5)
+                        {
+                            break;
+                        }
+                        int num7 = i * 16 + random.Int(0, 15);
+                        int num8 = j * 16 + random.Int(0, 15);
+                        int num9 = terrain.CalculateTopmostCellHeight(num7, num8);
+                        if (num9 < 66)
+                        {
+                            continue;
+                        }
+                        int cellContentsFast = terrain.GetCellContentsFast(num7, num9, num8);
+                        if (cellContentsFast != 2 && cellContentsFast != 8)
+                        {
+                            continue;
+                        }
+                        num9++;
+                        int num10 = random.Int(3, 7);
+                        Point3 point = CellFace.FaceToPoint3(random.Int(0, 3));
+                        if (point.X < 0 && num7 - num10 + 1 < 0)
+                        {
+                            point.X *= -1;
+                        }
+                        if (point.X > 0 && num7 + num10 - 1 > 15)
+                        {
+                            point.X *= -1;
+                        }
+                        if (point.Z < 0 && num8 - num10 + 1 < 0)
+                        {
+                            point.Z *= -1;
+                        }
+                        if (point.Z > 0 && num8 + num10 - 1 > 15)
+                        {
+                            point.Z *= -1;
+                        }
+                        bool flag = true;
+                        bool flag2 = false;
+                        bool flag3 = false;
+                        for (int l = 0; l < num10; l++)
+                        {
+                            int num11 = num7 + point.X * l;
+                            int num12 = num8 + point.Z * l;
+                            if (num11 < x + 1 || num11 >= num - 1 || num12 < y + 1 || num12 >= num2 - 1)
+                            {
+                                flag = false;
+                                break;
+                            }
+                            if (BlocksManager.Blocks[terrain.GetCellContentsFast(num11, num9, num12)].IsCollidable)
+                            {
+                                flag = false;
+                                break;
+                            }
+                            if (BlocksManager.Blocks[terrain.GetCellContentsFast(num11, num9 - 1, num12)].IsCollidable)
+                            {
+                                if (l <= MathUtils.Max(num10 / 2, 0))
+                                {
+                                    flag2 = true;
+                                }
+                                if (l >= MathUtils.Min(num10 / 2 + 1, num10 - 1))
+                                {
+                                    flag3 = true;
+                                }
+                            }
+                        }
+                        if (!((flag && flag2) & flag3))
+                        {
+                            continue;
+                        }
+                        Point3 point2 = (point.X != 0) ? new Point3(0, 0, 1) : new Point3(1, 0, 0);
+                        TreeType? treeType = PlantsManager.GenerateRandomTreeType(random, num3 + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num9), humidity, num9, 2f);
+                        if (treeType.HasValue)
+                        {
+                            int treeTrunkValue = PlantsManager.GetTreeTrunkValue(treeType.Value);
+                            treeTrunkValue = Terrain.ReplaceData(treeTrunkValue, WoodBlock.SetCutFace(Terrain.ExtractData(treeTrunkValue), (point.X != 0) ? 1 : 0));
+                            int treeLeavesValue = PlantsManager.GetTreeLeavesValue(treeType.Value);
+                            for (int m = 0; m < num10; m++)
+                            {
+                                int num13 = num7 + point.X * m;
+                                int num14 = num8 + point.Z * m;
+                                terrain.SetCellValueFast(num13, num9, num14, treeTrunkValue);
+                                if (m > num10 / 2)
+                                {
+                                    if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)].IsCollidable)
+                                    {
+                                        terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeLeavesValue);
+                                    }
+                                    if (random.Bool(0.05f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 + point2.X, num9, num14 + point2.Z)].IsCollidable)
+                                    {
+                                        terrain.SetCellValueFast(num13 + point2.X, num9, num14 + point2.Z, treeTrunkValue);
+                                    }
+                                    if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)].IsCollidable)
+                                    {
+                                        terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeLeavesValue);
+                                    }
+                                    if (random.Bool(0.05f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13 - point2.X, num9, num14 - point2.Z)].IsCollidable)
+                                    {
+                                        terrain.SetCellValueFast(num13 - point2.X, num9, num14 - point2.Z, treeTrunkValue);
+                                    }
+                                    if (random.Bool(0.5f) && !BlocksManager.Blocks[terrain.GetCellContentsFast(num13, num9 + 1, num14)].IsCollidable)
+                                    {
+                                        terrain.SetCellValueFast(num13, num9 + 1, num14, treeLeavesValue);
+                                    }
+                                }
+                            }
+                        }
+                        num6++;
+                    }
+                    int num15 = (int)(5f * num4);
 					int num16 = 0;
 					for (int n = 0; n < 32; n++)
 					{
