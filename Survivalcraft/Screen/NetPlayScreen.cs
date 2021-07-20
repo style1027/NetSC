@@ -57,6 +57,7 @@ namespace Game
 		bool lookingForServer;
 		bool firstEnter = true;
 		List<Connect> localConnects = new List<Connect>();
+
 		public NetPlayScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
@@ -169,6 +170,7 @@ namespace Game
 			}
 			m_worldsListWidget.SelectedItem = selected;
 		}
+
 		private static void DiscoverLocalServers(Action<Connect> found, Action end)
 		{
 			var listener = new EventBasedNetListener();

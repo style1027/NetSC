@@ -16,22 +16,15 @@ namespace Game.NetWork
         void Pull(BinaryReader r);
     }
 
-    public abstract class NetData<T> : IUpdateable
+    public abstract class NetData<T>
     {
         private double lastUpdateTime;
 
-        protected T target;
-        Func<T, T, float, T> lerp;
-        protected Func<T> getter;
-        protected Action<T> setter;
-
-        public T Target => target;
-
-		public T Value => getter();
+        public T Target { get; set; }
 
 		public double SetValue(T target)
         {
-            this.target = target;
+            Target = target;
             var lt = lastUpdateTime;
             lastUpdateTime = Time.RealTime;
             return lastUpdateTime - lt;
@@ -39,50 +32,38 @@ namespace Game.NetWork
 
         public UpdateOrder UpdateOrder => UpdateOrder.Input;
 
-        public abstract void Update(float dt);
+        public abstract T Update(T current, float dt);
 
-        public NetData(Func<T, T, float, T> lerp, Func<T> getter, Action<T> setter)
+        public NetData(T data)
         {
-            this.lerp = lerp;
-            this.getter = getter;
-            this.setter = setter;
-            ClearTarget();
+            Target = data;
         }
 
-		public void SetToTarget() => setter(target);
+		public override int GetHashCode() => Target.GetHashCode();
 
-		public void ClearTarget() => target = getter();
-
-		public void LerpToTarget(float percent)
-        {
-            setter(lerp(getter(), target, percent));
-        }
-
-		public override int GetHashCode() => target.GetHashCode();
-
-		public override bool Equals(object obj) => target.Equals(obj);
+		public override bool Equals(object obj) => Target.Equals(obj);
 	}
 
     public class NetVector2 : NetData<Vector2>
     {
         private float turnSpeed;
 
-        public NetVector2(Func<Vector2> getter, Action<Vector2> setter, float turnSpeed) : base(Vector2.Lerp, getter, setter)
+        public NetVector2(Vector2 data, float turnSpeed) : base(data)
         {
             this.turnSpeed = turnSpeed;
         }
 
-        public override void Update(float dt)
+        public override Vector2 Update(Vector2 current, float dt)
         {
-            var oldVal = getter();
-            float dist = Vector2.DistanceSquared(target, oldVal);
+            float dist = Vector2.DistanceSquared(Target, current);
             if (dist > 100f || dist < 0.001f)
             {
-                ClearTarget();
+                Target = current;
+                return Vector2.Zero;
             }
             else
             {
-                setter(oldVal + (target - oldVal) * turnSpeed * dt);
+                return (Target - current) * turnSpeed * dt;
             }
         }
     }
@@ -96,26 +77,26 @@ namespace Game.NetWork
             walkSpeed = f;
         }
 
-        public NetVector3(Func<Vector3> getter, Action<Vector3> setter) : base(Vector3.Lerp, getter, setter)
+        public NetVector3(Vector3 data) : base(data)
         {
         }
 
-        public override void Update(float dt)
+        public override Vector3 Update(Vector3 current, float dt)
         {
-            var oldVal = getter();
-            float dist = Vector3.DistanceSquared(target, oldVal);
+            float dist = Vector3.DistanceSquared(Target, current);
             if (dist > 100f || dist < 0.001f)
             {
-                ClearTarget();
+                Target = current;
+                return Vector3.Zero;
             }
             else
             {
-                setter(oldVal + (target - oldVal) * walkSpeed * dt);
+                return (Target - current) * walkSpeed * dt;
             }
         }
     }
 
-    public class NetQuaternion : NetData<Quaternion>
+    public class NetQuaternion : NetData<float>
     {
         private float turnSpeed = 1f;
 
@@ -124,15 +105,23 @@ namespace Game.NetWork
             turnSpeed = f;
         }
 
-        public NetQuaternion(Func<Quaternion> getter, Action<Quaternion> setter) : base(Quaternion.Lerp, getter, setter)
+        public NetQuaternion(Quaternion data) : base(ExtractOrientation(data))
         {
         }
 
-        public override void Update(float dt)
+        public static float ExtractOrientation(Quaternion rotation)
         {
-            var rotation = getter();
-			float from = MathUtils.Atan2(2f * rotation.Y * rotation.W - 2f * rotation.X * rotation.Z, 1f - 2f * rotation.Y * rotation.Y - 2f * rotation.Z * rotation.Z);
-            float to = MathUtils.Atan2(2f * target.Y * target.W - 2f * target.X * target.Z, 1f - 2f * target.Y * target.Y - 2f * target.Z * target.Z);
+            return MathUtils.Atan2(2f * rotation.Y * rotation.W - 2f * rotation.X * rotation.Z, 1f - 2f * rotation.Y * rotation.Y - 2f * rotation.Z * rotation.Z);
+        }
+
+        public static Quaternion SetOrientation(float angle)
+        {
+            return Quaternion.CreateFromAxisAngle(Vector3.UnitY, angle);
+        }
+
+        public override float Update(float from, float dt)
+        {
+            var to = Target;
             var dist = MathUtils.Abs(from - to);
             if (dist > MathUtils.PI)
             {
@@ -147,32 +136,12 @@ namespace Game.NetWork
             }
             if (dist < MathUtils.DegToRad(1f))
             {
-                ClearTarget();
+                Target = from;
+                return 0f;
             }
             else
             {
-                setter(Quaternion.CreateFromAxisAngle(Vector3.UnitY, from + (to - from) * turnSpeed * dt));
-            }
-        }
-    }
-
-    public class NetFloat : NetData<float>, IUpdateable
-    {
-        public NetFloat(Func<float> getter, Action<float> setter) : base(MathUtils.Lerp, getter, setter)
-        {
-        }
-
-        public override void Update(float dt)
-        {
-            float val = getter();
-            float dist = target * target + val * val;
-            if (dist < 0.0001f)
-            {
-                ClearTarget();
-            }
-            else
-            {
-                LerpToTarget(0.1f);
+                return (to - from) * turnSpeed * dt;
             }
         }
     }

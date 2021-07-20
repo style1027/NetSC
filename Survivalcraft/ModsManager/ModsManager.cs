@@ -14,17 +14,17 @@ using System.IO.Compression;
 public static class ModsManager
 {
 #if DESKTOP
-    public static string ModsPath = "app:/NetMods";
-    public static string userDataPath = "app:UserId.dat";
-    public static string CharacterSkinsDirectoryName = "app:/CharacterSkins";
-    public static string FurniturePacksDirectoryName = "app:/FurniturePacks";
-    public static string BlockTexturesDirectoryName = "app:/TexturePacks";
-    public static string WorldsDirectoryName = "app:/Worlds";
-    public static string communityContentCachePath = "app:CommunityContentCache.xml";
-    public static string ModsSetPath = "app:ModSettings.xml";
+	public static string ModsPath = "app:/NetMods";
+	public static string userDataPath = "app:UserId.dat";
+	public static string CharacterSkinsDirectoryName = "app:/CharacterSkins";
+	public static string FurniturePacksDirectoryName = "app:/FurniturePacks";
+	public static string BlockTexturesDirectoryName = "app:/TexturePacks";
+	public static string WorldsDirectoryName = "app:/Worlds";
+	public static string communityContentCachePath = "app:CommunityContentCache.xml";
+	public static string ModsSetPath = "app:ModSettings.xml";
 	public static string BackupPath = "app:/Backup";
 	public static string SettingPath = "app:Settings.xml";
-    public static string logPath = "app:/Logs";
+	public static string logPath = "app:/Logs";
 #endif
 #if ANDROID
     public static string baseDir = EngineActivity.basePath;
@@ -48,7 +48,7 @@ public static class ModsManager
 		public LanguageControl.LanguageType languageType;
 		public List<NetPlayScreen.Connect> connects = new List<NetPlayScreen.Connect>();
 	}
-	public static ModSettings modSettings=new ModSettings();
+	public static ModSettings modSettings = new ModSettings();
 	public static Dictionary<string, ZipArchive> Archives = new Dictionary<string, ZipArchive>();
 	public static List<FileEntry> quickAddModsFileList = new List<FileEntry>();
 	public static void SaveSettings()
@@ -60,9 +60,9 @@ public static class ModsManager
 		foreach (NetPlayScreen.Connect connect in modSettings.connects)
 		{
 			XElement lc = XmlUtils.AddElement(xElement, "Server");
-			lc.SetAttributeValue("IP",connect.ip);
+			lc.SetAttributeValue("IP", connect.ip);
 			lc.SetAttributeValue("Name", connect.name);
-			lc.SetAttributeValue("Pass", connect.ServerPassword);
+			lc.SetAttributeValue("Pass", connect.savedPassword);
 		}
 		using (Stream stream = Storage.OpenFile(ModsManager.ModsSetPath, OpenFileMode.Create))
 		{
@@ -81,12 +81,13 @@ public static class ModsManager
 					foreach (XElement item in XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true).Elements())
 					{
 
-						if (item.Attribute("Name")!=null && item.Attribute("Name").Value == "Language")
+						if (item.Attribute("Name") != null && item.Attribute("Name").Value == "Language")
 						{
 							mmodSettings.languageType = (LanguageControl.LanguageType)int.Parse(item.Attribute("Value").Value);
 						}
-						if (item.Attribute("IP") != null) {
-							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP")?.Value, name = item.Attribute("Name")?.Value, ServerPassword = item.Attribute("Pass")?.Value });
+						if (item.Attribute("IP") != null)
+						{
+							mmodSettings.connects.Add(new NetPlayScreen.Connect() { ip = item.Attribute("IP")?.Value, name = item.Attribute("Name")?.Value, savedPassword = item.Attribute("Pass")?.Value });
 						}
 					}
 
@@ -143,7 +144,7 @@ public static class ModsManager
 								methodInfo.Invoke(list1, new object[] { r4 });
 								break;
 							default:
-								if (item is JsonObject) methodInfo.Invoke(list1, new object[] { JsonObjectToT(types[0],(JsonObject)item) });
+								if (item is JsonObject) methodInfo.Invoke(list1, new object[] { JsonObjectToT(types[0], (JsonObject)item) });
 								break;
 						}
 					}
@@ -167,12 +168,13 @@ public static class ModsManager
 		{
 			return JsonObjectToT(typeof(T), obj as JsonObject) as T;
 		}
-		else {//暂不支持jsonarray的解析
+		else
+		{//暂不支持jsonarray的解析
 			return obj as T;
 		}
 	}
 
-    public static void Initialize()
+	public static void Initialize()
 	{
 		if (!Storage.DirectoryExists(ModsPath)) Storage.CreateDirectory(ModsPath);
 		GetSetting();//初始化设置

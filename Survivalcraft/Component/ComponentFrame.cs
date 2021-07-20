@@ -65,6 +65,8 @@ namespace Game
 			}
 		}
 
+		public byte Generation = 0;
+
 		public event Action<ComponentFrame> PositionChanged;
 		public event Action<ComponentFrame> RotationChanged;
 

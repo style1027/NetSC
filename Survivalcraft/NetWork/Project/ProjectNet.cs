@@ -43,7 +43,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "110udp5";
+		public const string Server_Version = "s110.6.1";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -350,6 +350,7 @@ namespace Game.NetWork
 
 		public static void WritePlayerInput(NetDataWriter w, ComponentPlayer cp)
         {
+			w.Put(cp.ComponentBody.Generation);
 			int flags = 0;
 			flags |= cp.ComponentLocomotion.IsCreativeFlyEnabled ? 1 : 0;
 			flags |= cp.ComponentMiner.PokingPhase > 0 ? (1 << 1) : 0;
@@ -365,30 +366,35 @@ namespace Game.NetWork
 
 		public static void ReadPlayerInput(NetDataReader r, ComponentPlayer cp, float dt)
 		{
-			var flags = r.GetByte();
-			cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 1) != 0;
-			if ((flags & (1 << 1)) != 0)
-			{
-				cp.ComponentMiner.Poke(false);
-			}
-			cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
-			cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
-			var angles = new Vector2
-			{
-				X = r.GetSByte() * (MathUtils.DegToRad(140f) * 2) / 128f,
-				Y = r.GetSByte() * (MathUtils.DegToRad(82f) * 2) / 128f
-			};
-			cp.ComponentLocomotion.netLookAngles.SetValue(angles);
-			if ((flags & (1 << 3)) != 0)
-			{
-				if (cp.ComponentBody.ParentBody != null)
-                {
-					ReadBody(r, cp.ComponentBody.ParentBody, dt);
+			var gen = r.GetByte();
+			if (SubsystemBodies.IsGenerationLessThan(cp.ComponentBody.Generation, gen))
+            {
+				cp.ComponentBody.Generation = gen;
+				var flags = r.GetByte();
+				cp.ComponentLocomotion.IsCreativeFlyEnabled = (flags & 1) != 0;
+				if ((flags & (1 << 1)) != 0)
+				{
+					cp.ComponentMiner.Poke(false);
 				}
-			}
-			else
-			{
-				ReadBody(r, cp.ComponentBody, dt);
+				cp.ComponentBody.IsSneaking = (flags & (1 << 2)) != 0;
+				cp.ComponentMiner.Inventory.ActiveSlotIndex = (flags >> 4) & 15;
+				var angles = new Vector2
+				{
+					X = r.GetSByte() * (MathUtils.DegToRad(140f) * 2) / 128f,
+					Y = r.GetSByte() * (MathUtils.DegToRad(82f) * 2) / 128f
+				};
+				cp.ComponentLocomotion.netLookAngles.SetValue(angles);
+				if ((flags & (1 << 3)) != 0)
+				{
+					if (cp.ComponentBody.ParentBody != null)
+					{
+						ReadBody(r, cp.ComponentBody.ParentBody, dt);
+					}
+				}
+				else
+				{
+					ReadBody(r, cp.ComponentBody, dt);
+				}
 			}
 		}
 
@@ -477,7 +483,7 @@ namespace Game.NetWork
 			var curr_pos = r.GetVector3();
 			body.netPosition.SetValue(curr_pos);
             body.Velocity = (curr_pos - prev_pos) / dt;
-			body.netRotation.SetValue(Quaternion.CreateFromAxisAngle(Vector3.UnitY, r.GetSByte() * MathUtils.DegToRad(180f) / 128f));
+			body.netRotation.SetValue(r.GetSByte() * MathUtils.DegToRad(180f) / 128f);
 			//Vector3 ypr = new Vector3
 			//{
 				//X = r.GetSmallFloat() * MathUtils.DegToRad(180f),
@@ -540,14 +546,12 @@ namespace Game.NetWork
 
 						var flag = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (!flag && (chunk == null || chunk != null && chunk.ModificationCounter == 0))
-                        {
-							// Log.Information("sending nothing chunk for " + pos);
-							SendChunk(pos, null, p.FromClient);
-                        }
-						else if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
+						if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
 						{
 							// Log.Information("sending loaded chunk for " + pos);
+							//if (!flag && chunk.ModificationCounter == 0)
+							//	SendChunk(pos, null, p.FromClient);
+							//else
 							SendChunk(pos, chunk, p.FromClient);
 						}
 						else
@@ -555,6 +559,9 @@ namespace Game.NetWork
 							subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, (c) =>
 							{
 								// Log.Information("sending generated chunk for " + pos);
+								//if (!flag && c.ModificationCounter == 0)
+								//	SendChunk(pos, null, p.FromClient);
+								//else
 								SendChunk(pos, c, p.FromClient);
 							});
 						}
@@ -849,7 +856,7 @@ namespace Game.NetWork
 								if (JoinOrQuit == false)
 								{
 									CheckboxWidget checkbox = new CheckboxWidget() { Text = "不再接收此消息" ,HorizontalAlignment=WidgetAlignment.Center,Margin=new Vector2(0f,40f)};
-									AlertDialog alertDialog = new AlertDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", ()=> {
+									AlertDialog alertDialog = new AlertDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否", () => {
 										DialogsManager.HideAllDialogs();
 										if (checkbox.IsChecked)
 										{
@@ -863,7 +870,8 @@ namespace Game.NetWork
 										 {
 											 top.BlackList.Add(fromp.PlayerGUID);
 										 }
-										 else {
+										 else
+										 {
 											 fromp.AddFriend(top.PlayerGUID);
 											 top.AddFriend(fromp.PlayerGUID);
 											 CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
@@ -871,7 +879,9 @@ namespace Game.NetWork
 									 });
 									alertDialog.SetContent(checkbox);
 									DialogsManager.ShowDialog(null, alertDialog);
-								}else {
+								}
+								else
+								{
 									fromp.RemoveFriend(top.PlayerGUID);
 									top.RemoveFriend(fromp.PlayerGUID);
 									CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => {  w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
@@ -997,10 +1007,13 @@ namespace Game.NetWork
 				case PackageFlag.ChangeBody:
 					{
 						var r = p.Reader;
+						var gen = r.GetByte();
 						var id = r.GetByte();
 						var body = subsystemBodies.FindBodyByCreatureID(id);
-						if (body != null)
+                        if (body != null && SubsystemBodies.IsGenerationLessThan(body.Generation, gen) && body.ParentBody == null)
+                            //if (body != null)
 						{
+							body.Generation = gen;
 							var c = body.Entity.FindComponent<ComponentCreature>();
 							var dt = GetBodyFrequency(body, CommonLib.Net.Self.GUID);
 

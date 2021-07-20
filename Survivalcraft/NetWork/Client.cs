@@ -21,7 +21,6 @@ namespace Game.NetWork
         public bool Granted = false;
         public bool IsConnected => peer != null && peer.ConnectionState != ConnectionState.Disconnected;
 
-        public double lastRecived = 0;
         public State state = State.Joining;
         public bool knowsClients = false;
 

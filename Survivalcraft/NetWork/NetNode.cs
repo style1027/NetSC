@@ -398,9 +398,14 @@ namespace Game.NetWork
                     else if (version != ProjectNet.Server_Version)
                     {
                         error = "客户端和服务器版本不一致";
-                    }else if (ProjectNet.subsystemPlayers.PlayersData.Count >= SubsystemPlayers.MaxPlayers)
+                    }
+                    else if (ProjectNet.subsystemPlayers.PlayersData.Count >= SubsystemPlayers.MaxPlayers)
                     {
                         error = "在线人数达到最大，拒绝加入";
+                    }
+                    else if (!string.IsNullOrEmpty(pwd2) && pwd != pwd2)
+                    {
+                        error = "密码验证错误";
                     }
                     else
                     {
@@ -496,7 +501,7 @@ namespace Game.NetWork
             return CurrentStage == Stage.Connected;
         }
 
-        public void Send(Package p, Client to = null, DeliveryMethod? method = null)
+        public void Send(Package p, Client to = null, DeliveryMethod? method = null, byte? channel = null)
         {
             try
             {
@@ -514,7 +519,14 @@ namespace Game.NetWork
                     if (to.peer != null)
                     {
                         DeliveryMethod m = method ?? CommonLib.GetDeliveryMethod(p.Flag);
-                        to.peer.Send(p.Writer, m);
+                        if (channel.HasValue)
+                        {
+                            to.peer.Send(p.Writer, channel.Value, DeliveryMethod.Sequenced);
+                        }
+                        else
+                        {
+                            to.peer.Send(p.Writer, m);
+                        }
 #if NET_STAT
                         if (!communicationByType.ContainsKey(p.Flag))
                         {
@@ -698,7 +710,7 @@ namespace Game.NetWork
                 if (broadcastNetManager.IsRunning)
                     broadcastNetManager.PollEvents();
 #if NET_STAT
-#if DESKTOP
+#if DEBUG
                 netStatCycles = 1;
 #endif
                 if (Time.PeriodicEvent(showNetStatPeriod, 0) && netStatCycles > 0)
@@ -745,6 +757,8 @@ namespace Game.NetWork
                         }
                         communicationByType.Clear();
                         netStatCycles--;
+
+                        Log.Information($"Cycles left: {netStatCycles}");
                     }
                 }
 #endif

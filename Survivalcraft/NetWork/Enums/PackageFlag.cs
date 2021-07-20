@@ -17,7 +17,6 @@ namespace Game.NetWork
         //Hello,
         //PlayerEntityRequest,
         //BodyEntityRequest,
-        ChangeBodyAck,
         DiscoveryRequest,
         ClientKnowPlayer,
         ServerInfoRequest,
@@ -57,6 +56,7 @@ namespace Game.NetWork
         SetCharacterSkinsRequest,
         SendCharacterSkinsRequest,
         AddFriendReuqest,
+
         // server
         DiscoveryReply,
         AddClient,
@@ -74,7 +74,6 @@ namespace Game.NetWork
         ChangPickableId,
         RemovePickable,
         ChangeBody,
-        ChangeBodyOffset,
         ChangeEditableItemData,
         UpdateElectricBlock,
         ChangeCell,

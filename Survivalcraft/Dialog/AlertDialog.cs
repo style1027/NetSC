@@ -23,8 +23,6 @@ namespace Game
 
 		public bool AutoHide { get; set; }
 
-
-
 		public AlertDialog(string largeMessage, string smallMessage, string button1Text, string button2Text, Action dismiss = null, Action ok = null)
 		{
 			this.dismiss_handler = dismiss;
@@ -55,51 +53,48 @@ namespace Game
 			{
 				throw new InvalidOperationException("MessageDialog must have at least one button.");
 			}
-			m_smallLabelWidget.HorizontalAlignment = WidgetAlignment.Center;
 			scrollPanel.Children.Clear();
 			scrollPanel.Children.Add(CanvasWidget);
-			SetContent(smallMessage);
+			CanvasWidget.Children.Add(m_smallLabelWidget);
 			AutoHide = true;
 		}
-		public void SetContent(Widget widget) {
+
+		public void SetContent(Widget widget)
+		{
 			CanvasWidget.Children.Clear();
 			CanvasWidget.Children.Add(m_smallLabelWidget);
 			CanvasWidget.Children.Add(widget);
 		}
+
 		public void SetContent(string text)
 		{
 			CanvasWidget.Children.Clear();
 			m_smallLabelWidget.Text = text;
 			CanvasWidget.Children.Add(m_smallLabelWidget);
 		}
+
 		public override void Update()
 		{
 			if (Input.Cancel)
 			{
-				if (m_button2Widget.IsVisible)
-				{
-					Dismiss(MessageDialogButton.Button2);
-				}
-				else
-				{
-					Dismiss(MessageDialogButton.Button1);
-				}
+				Dismiss();
 			}
 			else if (Input.Ok || m_button1Widget.IsClicked)
 			{
-				Ok(MessageDialogButton.Button1);
+				Ok();
 			}
 			else if (m_button2Widget.IsClicked)
 			{
-				Dismiss(MessageDialogButton.Button2);
+				Dismiss();
 			}
 		}
-		public void Ok(MessageDialogButton button)
+
+		public void Ok()
 		{
 			ok_handler?.Invoke();
 		}
 
-		public void Dismiss(MessageDialogButton button)
+		public void Dismiss()
 		{
 			if (AutoHide)
 			{

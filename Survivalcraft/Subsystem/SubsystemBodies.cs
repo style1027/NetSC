@@ -166,6 +166,17 @@ namespace Game
 			}
 		}
 
+		public static byte AddGeneration(byte gen1, byte gen2)
+        {
+			return (byte)((gen1 + gen2) & 0xff);
+        }
+
+		public static bool IsGenerationLessThan(byte gen1, byte gen2)
+        {
+			return gen1 < gen2 && gen2 - gen1 < byte.MaxValue / 2 ||
+				gen2 < gen1 && gen1 - gen2 > byte.MaxValue / 2;
+        }
+
 		private static Package MakeBodyPackage(ComponentBody cb)
         {
 			var creature = cb.Entity.FindComponent<ComponentCreature>();
@@ -174,18 +185,23 @@ namespace Game
 				var player = creature as ComponentPlayer;
 				if (player != null)
 				{
+					if (player.PlayerData.IsMainPlayer)
+						cb.Generation = AddGeneration(cb.Generation, 1);
 					return CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
 						w =>
 						{
+							w.Put(cb.Generation);
 							w.Put(player.ComponentBody.CreatureID);
 							ProjectNet.WritePlayer(w, player);
 						});
 				}
 				else
 				{
+					cb.Generation = AddGeneration(cb.Generation, 1);
 					return CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
 						w =>
 						{
+							w.Put(cb.Generation);
 							w.Put(cb.CreatureID);
 							ProjectNet.WriteCreature(w, creature);
 						});
@@ -193,9 +209,11 @@ namespace Game
 			}
 			else
 			{
+				cb.Generation = AddGeneration(cb.Generation, 1);
 				return CommonLib.Net.MakePackage(PackageFlag.ChangeBody,
 					w =>
 					{
+						w.Put(cb.Generation);
 						w.Put(cb.CreatureID);
 						ProjectNet.WriteBody(w, cb);
 					});

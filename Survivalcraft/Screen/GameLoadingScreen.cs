@@ -17,7 +17,8 @@ namespace Game
 		private IPEndPoint m_serverEndPoint;
 		private byte[] m_projectXmlData;
 		private bool m_recievedTexture;
-		private string Password;
+		private string m_password;
+
 		public GameLoadingScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/GameLoadingScreen");
@@ -35,7 +36,7 @@ namespace Game
 							spawnDialog.Progress = 0.2f;
 							CommonLib.BlockTexture = null;
                             CommonLib.Net.OnRecieve += OnRecieve;
-							CommonLib.Net.ConnectServer(m_serverEndPoint,Password);
+							CommonLib.Net.ConnectServer(m_serverEndPoint, m_password);
 							DialogsManager.ShowDialog(this, spawnDialog);
 						}
 						m_stateMachine.TransitionTo("Loading");
@@ -143,8 +144,11 @@ namespace Game
 				m_worldSnapshotName = (string)parameters[1];
 				m_serverEndPoint = null;
 			}
-			else {
+			else
+			{
 				m_worldSnapshotName = null;
+				m_serverEndPoint = (IPEndPoint)parameters[2];
+				if (parameters.Length == 4) m_password = (string)parameters[3];
 			}
 			if(parameters.Length>2) m_serverEndPoint = (IPEndPoint)parameters[2];
 			if(parameters.Length>3) Password = (string)parameters[3];
