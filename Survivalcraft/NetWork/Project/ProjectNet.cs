@@ -519,6 +519,7 @@ namespace Game.NetWork
 									w.Put(pd2.PlayerIndex);
 									w.Put(CommonLib.SerializePlayerData(pd2));
 								}), true);
+							if (string.IsNullOrEmpty(SettingsManager.Notice) == false) CommonLib.Net.SendPackage(PackageFlag.AddMessage, w => { w.Put(p.FromClientID); w.Put(SettingsManager.Notice); }, p.FromClient);
 						}
 						else
 						{

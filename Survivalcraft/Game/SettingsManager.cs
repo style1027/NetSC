@@ -88,6 +88,10 @@ namespace Game
 			get;
 			set;
 		}
+		public static string Notice {
+			get;
+			set;
+		}
 
 		public static SkyRenderingMode SkyRenderingMode
 		{
@@ -479,6 +483,7 @@ namespace Game
 			MinimumDragDistance = 10f;
 			AutoJump = true;
 			HorizontalCreativeFlight = false;
+			Notice = string.Empty;
 			DropboxAccessToken = string.Empty;
 			ScpboxAccessToken = string.Empty;
 			MotdUpdateUrl = "https://m.schub.top/com/motd?v={0}&l={1}";
