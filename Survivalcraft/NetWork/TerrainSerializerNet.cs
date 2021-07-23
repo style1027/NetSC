@@ -8,14 +8,15 @@ namespace Game.NetWork
 	public class TerrainSerializerNet : TerrainSerializer22
 	{
 
+#if ANDROID
+		static readonly string path = Storage.CombinePaths("config:/", "NetChunks.tmp");
+#else
+		static readonly string path = Storage.CombinePaths("app:/", "NetChunks.tmp");
+#endif
+
 		public TerrainSerializerNet(Terrain terrain)
 		{
 			m_terrain = terrain;
-#if ANDROID
-			string path = Storage.CombinePaths("config:/", "NetChunks.tmp");
-#else
-			string path = Storage.CombinePaths("app:/", "NetChunks.tmp");
-#endif
 			if (!Storage.FileExists(path))
 			{
 				m_stream = Storage.OpenFile(path, OpenFileMode.Create);

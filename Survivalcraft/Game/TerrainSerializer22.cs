@@ -81,7 +81,7 @@ namespace Game
 			}
 		}
 
-		public void Dispose()
+		public virtual void Dispose()
 		{
 			Utilities.Dispose(ref m_stream);
 		}
