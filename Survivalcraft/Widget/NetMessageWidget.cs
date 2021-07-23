@@ -6,7 +6,6 @@ namespace Game
 {
     public class NetMessageWidget : CanvasWidget,IDragTargetWidget
     {
-        public const int MaxMassageCount = 200;
         public BevelledRectangleWidget rectangleWidget = new BevelledRectangleWidget() { CenterColor=new Color(0,0,0,75),BevelColor=Color.White,BevelSize=1f};
         public ResizableListWidget msglist = new ResizableListWidget() { Direction = LayoutDirection.Vertical };
         public CanvasWidget canvas_msglist = new CanvasWidget { HorizontalAlignment = WidgetAlignment.Center };
@@ -95,7 +94,7 @@ namespace Game
 
         private void AddNetMsg(string msg)
         {
-            if (msglist.Items.Count > MaxMassageCount) msglist.RemoveItemAt(0);
+            if (msglist.Items.Count > SubsystemGameWidgets.MaxMassageCount) msglist.RemoveItemAt(0);
             //系统消息标红
             if (msg.StartsWith("[Server]")) {
                 msg = "<c=red>[Server]</c>" + msg.Substring(8, msg.Length - 8);

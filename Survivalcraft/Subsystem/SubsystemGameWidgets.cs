@@ -10,6 +10,7 @@ namespace Game
 {
 	public class SubsystemGameWidgets : Subsystem, IUpdateable
 	{
+		public const int MaxMassageCount = 200;
 
 		public SubsystemPlayers m_subsystemPlayers;
 
@@ -39,9 +40,9 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Views;
 
-		private List<string> m_playerMessages = new List<string>();
+		private Queue<string> m_playerMessages = new Queue<string>();
 
-		public ReadOnlyList<string> PlayerMessages => new ReadOnlyList<string>(m_playerMessages);
+		public List<string> PlayerMessages => new List<string>(m_playerMessages);
 
 		public event Action<string> OnMessageRecieved;
 
@@ -84,7 +85,9 @@ namespace Game
 		public void AddNetMessage(string msg)
         {
 			Log.Information(msg);
-			m_playerMessages.Add(msg);
+			while (m_playerMessages.Count >= MaxMassageCount)
+				m_playerMessages.Dequeue();
+			m_playerMessages.Enqueue(msg);
 			OnMessageRecieved?.Invoke(msg);
         }
 
@@ -153,9 +156,10 @@ namespace Game
 			if (CommonLib.WorkType == WorkType.Server)
 			{
 				var listDict = new ValuesDictionary();
-				for (int i = 0; i < m_playerMessages.Count; i++)
+				var msgs = PlayerMessages;
+				for (int i = 0; i < msgs.Count; i++)
 				{
-					listDict.Add(i.ToString(), m_playerMessages[i]);
+					listDict.Add(i.ToString(), msgs[i]);
 				}
 				valuesDictionary.Add("Messages", listDict);
 			}
