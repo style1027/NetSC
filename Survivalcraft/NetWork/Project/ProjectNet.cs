@@ -1314,8 +1314,8 @@ namespace Game.NetWork
 								{
 									if (JoinOrQuit == false)
 									{
-										CheckboxWidget checkbox = new CheckboxWidget() {Size=new Vector2(40f), Text = "不再接收此消息", HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 40f) };
-										AlertDialog dialog = new AlertDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否",()=> {
+										CheckboxWidget checkbox = new CheckboxWidget() {Size=new Vector2(40f), Text = "屏蔽玩家", HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 40f) };
+										AlertDialog dialog = new AlertDialog("提示", fromp.Name + " 想邀请你加入队伍，是否同意?", "是", "否",()=> {
 											if (checkbox.IsChecked)
 											{
 												top.BlackList.Add(fromp.PlayerGUID);
@@ -1329,7 +1329,8 @@ namespace Game.NetWork
 											{
 												top.BlackList.Add(fromp.PlayerGUID);
 											}
-											else {
+											else
+											{
 												CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
 											}
 										});
