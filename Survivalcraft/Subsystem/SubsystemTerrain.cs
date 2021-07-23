@@ -238,7 +238,8 @@ namespace Game
 						if (CommonLib.WorkType != WorkType.Client ||
 							blockBehaviors[k] is SubsystemCollapsingBlockBehavior ||
 							blockBehaviors[k] is SubsystemFurnaceBlockBehavior ||
-							blockBehaviors[k] is SubsystemElectricBlockBehavior)
+							blockBehaviors[k] is SubsystemElectricBlockBehavior ||
+							blockBehaviors[k] is SubsystemFireBlockBehavior)
 						{
 							blockBehaviors[k].OnNeighborBlockChanged(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z, point.X, point.Y, point.Z);
 						}
@@ -248,22 +249,43 @@ namespace Game
 
 			if (CommonLib.WorkType == WorkType.Server && m_cellsToSend.Count > 0)
             {
-				(Point2 chunk, int count) = FindMajority(m_cellsToSend.Select(b => Terrain.ToChunk(b.X, b.Z)));
-				if (count > 1)
+				//(Point2 chunk, int count) = FindMajority(m_cellsToSend.Select(b => Terrain.ToChunk(b.X, b.Z)));
+				//if (count > 1)
+				//            {
+				//	SendCellMulti(chunk, m_cellsToSend.Where(b => Terrain.ToChunk(b.X, b.Z) == chunk));
+				//	foreach (var b in m_cellsToSend.Where(b => Terrain.ToChunk(b.X, b.Z) != chunk))
+				//                {
+				//		SendCell(b);
+				//                }
+				//            }
+				//else
+				//            {
+				//	foreach (var b in m_cellsToSend)
+				//                {
+				//		SendCell(b);
+				//                }
+				//            }
+				Dictionary<Point2, List<Point3>> chunkToCells = new Dictionary<Point2, List<Point3>>();
+				foreach (var point in m_cellsToSend)
                 {
-					SendCellMulti(chunk, m_cellsToSend.Where(b => Terrain.ToChunk(b.X, b.Z) == chunk));
-					foreach (var b in m_cellsToSend.Where(b => Terrain.ToChunk(b.X, b.Z) != chunk))
+					var chunk = Terrain.ToChunk(point.X, point.Z);
+					if (!chunkToCells.ContainsKey(chunk))
+						chunkToCells.Add(chunk, new List<Point3>());
+					chunkToCells[chunk].Add(point);
+                }
+
+				foreach (var pair in chunkToCells)
+                {
+					if (pair.Value.Count > 1)
                     {
-						SendCell(b);
+						SendCellMulti(pair.Key, pair.Value);
+                    }
+                    else
+                    {
+						SendCell(pair.Value[0]);
                     }
                 }
-				else
-                {
-					foreach (var b in m_cellsToSend)
-                    {
-						SendCell(b);
-                    }
-                }
+
 			}
 		}
 

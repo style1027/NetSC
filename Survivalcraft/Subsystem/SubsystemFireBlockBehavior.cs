@@ -143,7 +143,13 @@ namespace Game
 						int x = value.Point.X;
 						int y = value.Point.Y;
 						int z = value.Point.Z;
-						int num4 = Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z));
+						int cellVal = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+						if (cellVal == AirBlock.Index)
+						{
+							RemoveFire(x, y, z);
+							continue;
+						}
+						int num4 = Terrain.ExtractData(cellVal);
 						m_fireSoundIntensity += 1f / (m_subsystemAudio.CalculateListenerDistanceSquared(new Vector3(x, y, z)) + 0.01f);
 						if ((num4 & 1) != 0)
 						{
