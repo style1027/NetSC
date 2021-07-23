@@ -254,6 +254,7 @@ namespace Game
 					}
 					if (num6 < 4 && num7 < 16f)
 					{
+						NetWork.SoundContentHelper.SendBurnAwaySound(key);
 						m_subsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.25f, 0.25f), new Vector3(key.X, key.Y, key.Z), 3f, autoDelay: true);
 						num6++;
 					}

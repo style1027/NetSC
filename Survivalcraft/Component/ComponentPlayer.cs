@@ -566,9 +566,9 @@ namespace Game
 							w.PutPoint2(endDigChunk);
 						}
 					});
-					ComponentMiner.ResetEvent();
 				}
 			}
+			ComponentMiner.ResetEvent();
 
 			ResetInteract(InteractType.Hit | InteractType.Interact);
 			if (pendingInteract.Item1.HasFlag(InteractType.EndDig))
@@ -577,7 +577,6 @@ namespace Game
             }
 			if ((pendingInteract.Item1 & (InteractType.EndAim | InteractType.CancelAim)) != 0)
             {
-				Log.Information("reset aim: " + pendingInteract.Item1);
 				ResetInteract(InteractType.Aim);
             }
 

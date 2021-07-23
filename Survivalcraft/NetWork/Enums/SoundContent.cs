@@ -22,7 +22,8 @@ namespace Game.NetWork
 		MusketFireSound,
 		MusketMisfireSound,
 		ThrowSound,
-		DigBlockSound
+		DigBlockSound,
+		BurnAwaySound
     }
 
     public static class SoundContentHelper
@@ -84,6 +85,16 @@ namespace Game.NetWork
 				w.PutTerrainPoint3(position);
 			});
 			CommonLib.Net.SendToAllExcept(package, cid);
+		}
+
+		public static void SendBurnAwaySound(Point3 position)
+        {
+			if (CommonLib.WorkType != WorkType.Server) return;
+			CommonLib.Net.SendPackage(PackageFlag.Sound, w =>
+			{
+				w.Put((byte)SoundContent.BurnAwaySound);
+				w.PutTerrainPoint3(position);
+			});
 		}
 
 		public static void PlaySoundContent(SoundContent content, NetDataReader r, Project project)
@@ -169,6 +180,14 @@ namespace Game.NetWork
 						project.FindSubsystem<SubsystemSoundMaterials>().PlayImpactSound(r.GetInt(), new Vector3(r.GetTerrainPoint3()), 2f);
 						break;
                     }
+				case SoundContent.BurnAwaySound:
+					{
+						var point = r.GetTerrainPoint3();
+						var terrain = project.FindSubsystem<SubsystemTerrain>();
+						project.FindSubsystem<SubsystemParticles>().AddParticleSystem(new BurntDebrisParticleSystem(terrain, point.X, point.Y, point.Z));
+						audio.PlayRandomSound("Audio/Sizzles", 1f, random.Float(-0.25f, 0.25f), new Vector3(point), 3f, autoDelay: true);
+						break;
+					}
 			}
         }
 
