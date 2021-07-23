@@ -270,7 +270,7 @@ namespace Game.NetWork
             }
             else
             {
-                throw new Exception("sending entity without network id");
+                throw new Exception("sending entity without network id\n" + XmlUtilities.XmlUtils.SaveXmlToString(elem, true));
             }
             string str = XmlUtilities.XmlUtils.SaveXmlToString(elem, true);
             using (var ms = new MemoryStream())
