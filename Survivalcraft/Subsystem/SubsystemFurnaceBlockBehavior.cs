@@ -26,7 +26,6 @@ namespace Game
 				{
 					m_subsystemBlockEntities.CreateBlockEntity("Furnace", new Point3(x, y, z));
 				}
-
 			}
 			if (Terrain.ExtractContents(value) == 65)
 			{
@@ -36,7 +35,7 @@ namespace Game
 
 		public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
 		{
-			if (Terrain.ExtractContents(newValue) != 64 && Terrain.ExtractContents(newValue) != 65)
+			if (Terrain.ExtractContents(newValue) != 64 && Terrain.ExtractContents(newValue) != 65 && CommonLib.WorkType != WorkType.Client)
 			{
 				ComponentBlockEntity blockEntity = SubsystemTerrain.Project.FindSubsystem<SubsystemBlockEntities>(throwOnError: true).GetBlockEntity(x, y, z);
 				if (blockEntity != null)
