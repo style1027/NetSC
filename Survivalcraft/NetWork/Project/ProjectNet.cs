@@ -492,7 +492,7 @@ namespace Game.NetWork
 			return SubsystemBodies.GetNetUpdateFrequency(float.PositiveInfinity);
         }
 
-		private void SendChunk(Point2 pos, TerrainChunk chunk, Client client)
+		public static void SendChunk(Point2 pos, TerrainChunk chunk, Client client)
         {
 			CommonLib.Net.SendPackage(PackageFlag.ChunkReply, w =>
 			{
@@ -539,23 +539,22 @@ namespace Game.NetWork
 
 						var flag = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(pos);
 						var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(pos.X, pos.Y);
-						if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
+						if (!flag && (chunk == null || chunk.ModificationCounter == 0))
 						{
-							// Log.Information("sending loaded chunk for " + pos);
-							//if (!flag && chunk.ModificationCounter == 0)
-							//	SendChunk(pos, null, p.FromClient);
-							//else
-							SendChunk(pos, chunk, p.FromClient);
+							//Log.Information("sending null chunk for " + pos);
+							SendChunk(pos, null, p.FromClient);
+                        }
+						else if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
+						{
+                            //Log.Information("sending loaded chunk for " + pos);
+                            SendChunk(pos, chunk, p.FromClient);
 						}
 						else
 						{
 							subsystemTerrain.TerrainUpdater.QueueChunkToLoad(pos, (c) =>
 							{
-								// Log.Information("sending generated chunk for " + pos);
-								//if (!flag && c.ModificationCounter == 0)
-								//	SendChunk(pos, null, p.FromClient);
-								//else
-								SendChunk(pos, c, p.FromClient);
+                                //Log.Information("sending generated chunk for " + pos);
+                                SendChunk(pos, c, p.FromClient);
 							});
 						}
 						break;

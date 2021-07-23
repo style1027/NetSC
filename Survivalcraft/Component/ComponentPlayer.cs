@@ -136,6 +136,12 @@ namespace Game
 
 		private (InteractType, Ray3) pendingInteract;
 
+		private int endDigValue;
+
+		private Point3 endDigCell;
+
+		private Point2 endDigChunk;
+
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public void RecieveAimAxisAngle(Package p)
@@ -161,6 +167,11 @@ namespace Game
 			if ((pendingInteract.Item1 & (InteractType.Interact | InteractType.Hit | InteractType.Aim | InteractType.Dig | InteractType.EndAim)) != 0)
 			{
 				pendingInteract.Item2 = p.Reader.GetRay3();
+				if (pendingInteract.Item1.HasFlag(InteractType.Dig | InteractType.EndDig))
+                {
+					endDigValue = p.Reader.GetInt();
+					endDigChunk = p.Reader.GetPoint2();
+                }
 			}
 		}
 
@@ -305,7 +316,6 @@ namespace Game
 						m_aim = value;
 						if (ComponentMiner.Aim(value, AimState.InProgress))
 						{
-							Log.Information("aim canceled 1");
 							ComponentMiner.Aim(m_aim.Value, AimState.Cancelled);
 							m_aim = null;
 							m_isAimBlocked = true;
@@ -325,7 +335,6 @@ namespace Game
 					}
 					else if (m_aim.HasValue)
 					{
-						Log.Information("aim canceled 2");
 						ComponentMiner.Aim(m_aim.Value, AimState.Cancelled);
 						m_aim = null;
 						m_isAimBlocked = true;
@@ -363,7 +372,6 @@ namespace Game
 					}
 					m_aim = null;
 					m_lastActionTime = m_subsystemTime.GameTime;
-					Log.Information("end aim: " + ComponentMiner.Event);
 				}
 			}
 			flag |= m_aim.HasValue;
@@ -400,9 +408,17 @@ namespace Game
 				TerrainRaycastResult? terrainRaycastResult2 = ComponentMiner.Raycast<TerrainRaycastResult>(dig.Value, RaycastMode.Digging);
 				if (terrainRaycastResult2.HasValue)
 				{
-					ComponentMiner.EndDig(terrainRaycastResult2.Value);
-					m_lastActionTime = m_subsystemTime.GameTime;
-					m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
+					if (terrainRaycastResult2.Value.Value == endDigValue)
+                    {
+						ComponentMiner.EndDig(terrainRaycastResult2.Value);
+						m_lastActionTime = m_subsystemTime.GameTime;
+						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
+					}
+					else
+                    {
+						Log.Information("out of sync chunk detected at " + endDigChunk);
+						ProjectNet.SendChunk(endDigChunk, m_subsystemTerrain.Terrain.GetChunkAtCoords(endDigChunk.X, endDigChunk.Y), PlayerData.Client);
+                    }
 				}
 			}
 			else if (dig.HasValue && !flag && !m_isDigBlocked && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
@@ -415,6 +431,19 @@ namespace Game
 						m_lastActionTime = m_subsystemTime.GameTime;
 						m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
 					}
+					if (ComponentMiner.Event == ComponentMiner.DigEvent.EndDig)
+                    {
+						if (endDigCell != terrainRaycastResult2.Value.CellFace.Point || endDigValue != terrainRaycastResult2.Value.Value)
+                        {
+							endDigValue = terrainRaycastResult2.Value.Value;
+							endDigCell = terrainRaycastResult2.Value.CellFace.Point;
+							endDigChunk = Terrain.ToChunk(terrainRaycastResult2.Value.CellFace.X, terrainRaycastResult2.Value.CellFace.Z);
+						}
+						else
+                        {
+							ComponentMiner.Event = ComponentMiner.DigEvent.CancelDig;
+                        }
+                    }
 				}
 			}
 			if (!dig.HasValue)
@@ -527,12 +556,17 @@ namespace Game
                 }
 				if (flag && type != InteractType.None || ComponentMiner.Event != ComponentMiner.DigEvent.None)
 				{
-					ComponentMiner.ResetEvent();
 					CommonLib.Net.SendPackage(PackageFlag.Interact, w =>
 					{
 						w.Put((byte)type);
 						if (value.HasValue) w.PutRay3(value.Value);
+						if (type.HasFlag(InteractType.Dig | InteractType.EndDig))
+						{
+							w.Put(endDigValue);
+							w.PutPoint2(endDigChunk);
+						}
 					});
+					ComponentMiner.ResetEvent();
 				}
 			}
 

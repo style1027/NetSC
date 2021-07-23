@@ -28,7 +28,9 @@ namespace Game
 
 		public Guid PlayerGUID = CommonLib.UserId;
 
-		public byte? ClientId => CommonLib.Net.GetClientByGUID(PlayerGUID)?.ID;
+		public Client Client => CommonLib.Net.GetClientByGUID(PlayerGUID);
+
+		public byte? ClientId => Client?.ID;
 
 		public SubsystemTerrain m_subsystemTerrain;
 
