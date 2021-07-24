@@ -409,19 +409,27 @@ namespace Game.NetWork
                     }
                     else
                     {
-                        pendingPeer = request.Accept();
-                        CreateClient(pendingPeer, userId);
-                        var w = new NetDataWriter();
-                        w.Put((byte)PackageFlag.AddClient);
-                        w.Put(pendingClient.ID);
-                        w.PutGuid(pendingClient.GUID);
-                        foreach (var c in clients.Values)
+                        if (string.IsNullOrEmpty(pwd2) == false && pwd != pwd2)
                         {
-                            if (c != Self)
+                            error = "密码验证错误";
+                        }
+                        else {
+                            pendingPeer = request.Accept();
+                            CreateClient(pendingPeer, userId);
+                            var w = new NetDataWriter();
+                            w.Put((byte)PackageFlag.AddClient);
+                            w.Put(pendingClient.ID);
+                            w.PutGuid(pendingClient.GUID);
+                            pendingClient.Granted = true;
+                            foreach (var c in clients.Values)
                             {
-                                c.knowsClients = false;
-                                c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
+                                if (c != Self)
+                                {
+                                    c.knowsClients = false;
+                                    c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
+                                }
                             }
+
                         }
                     }
                 }
@@ -590,7 +598,7 @@ namespace Game.NetWork
             }
         }
 
-        public bool ConnectServer(IPEndPoint ep, string passwd = null, bool useFrameUpdate = true)
+        public bool ConnectServer(IPEndPoint ep,string passwd="", bool useFrameUpdate = true)
         {
             try
             {
@@ -602,7 +610,7 @@ namespace Game.NetWork
                 connData.Put("Magic");
                 connData.PutGuid(CommonLib.UserId);
                 connData.Put(ProjectNet.Server_Version);
-                connData.Put(passwd ?? string.Empty);
+                connData.Put(passwd);
                 netManager.Connect(ep, connData);
                 CurrentStage = Stage.WaitForClientList;
                 listener.NetworkReceiveEvent += WaitForClientList;

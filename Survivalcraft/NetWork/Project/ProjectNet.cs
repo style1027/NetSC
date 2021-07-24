@@ -156,6 +156,7 @@ namespace Game.NetWork
 						}
 					};
 					CommonLib.Net.OnRecieve += OnServerRecievePackage;
+					CommonLib.Net.OnClientStateChanged += GrantClient;
 					CommonLib.Net.OnClientStateChanged += (c) =>
 					{
 						switch (c.state)
@@ -222,7 +223,18 @@ namespace Game.NetWork
 			}
 
 		}
-
+		public void GrantClient(Client client) {
+			if (client.state == Client.State.Playing) {
+				if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
+				{
+					CommonLib.Net.RemoveClientImmediate(client, "未经验证的服务器");
+				}
+				else if (string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password))
+				{
+					client.Granted = true;
+				}
+			}
+		}
 		public static void DisableBehaviors(Entity e)
         {
 			var subUpdate = e.Project.FindSubsystem<SubsystemUpdate>();
@@ -1474,13 +1486,13 @@ namespace Game.NetWork
 			var idToEntityMap = new IdToEntityMap(dictionary);
 			foreach (EntityData entitiesDatum in entityDataList.EntitiesData)
 			{
-				if (entitiesDatum.ValuesDictionary.Keys.Contains("Player"))
+				var entity = new Entity(this, entitiesDatum.ValuesDictionary);
+				var player = entity.FindComponent<ComponentPlayer>();
+				if (player != null)
 				{
-                    if (CommonLib.WorkType == WorkType.Server)
+					if (CommonLib.WorkType == WorkType.Server)
                     {
-                        ValuesDictionary valuePairs = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
-						var guid = valuePairs.GetValue<Guid>("PlayerGuid");
-						//去掉没有Guid的玩家
+						var guid = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player").GetValue<Guid>("PlayerGuid");
 						if (playersData.All(pd => pd.PlayerGUID != guid))
 						{
 							continue;
@@ -1488,13 +1500,11 @@ namespace Game.NetWork
                     }
                     else if (CommonLib.WorkType == WorkType.Client)
                     {
-						//去掉所有玩家
 						continue;
 					}
 				}
 				try
 				{
-					var entity = new Entity(this, entitiesDatum.ValuesDictionary);
 					list.Add(entity);
 					if (entitiesDatum.Id != 0)
 					{

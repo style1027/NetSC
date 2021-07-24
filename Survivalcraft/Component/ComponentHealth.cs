@@ -157,7 +157,6 @@ namespace Game
 			}
             byte cid = m_componentCreature.ComponentBody.CreatureID;
             byte fromID = attacker == null ? (byte)0 : attacker.ComponentBody.CreatureID;
-
             NetInjure(amount, attacker, cause);
 			CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
 			{
@@ -216,13 +215,10 @@ namespace Game
 							}
 							int num = (int)MathUtils.Ceiling(m_componentCreature.ComponentHealth.AttackResilience / 12f);
 
-							if (CommonLib.WorkType != WorkType.Client)
+							for (int i = 0; i < num; i++)
 							{
-								for (int i = 0; i < num; i++)
-								{
-									Vector2 vector = m_random.Vector2(2.5f, 3.5f);
-									m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
-								}
+								Vector2 vector = m_random.Vector2(2.5f, 3.5f);
+								m_subsystemPickables.AddPickable(248, 1, m_componentCreature.ComponentBody.Position, new Vector3(vector.X, 6f, vector.Y), null);
 							}
 						}
 					}
@@ -272,42 +268,42 @@ namespace Game
 				Air = m_componentCreature.ComponentBody.ImmersionFactor > 0.25f ? 1f : MathUtils.Saturate(Air - dt / AirCapacity);
             }
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
-			{
-				if (CommonLib.WorkType != WorkType.Client) Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
+			{//—“Ω¨…À∫¶
+				Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
 				float num2 = 1.1f + 0.1f * (float)MathUtils.Sin(12.0 * m_subsystemTime.GameTime);
 				m_redScreenFactor = MathUtils.Max(m_redScreenFactor, num2 * 1.5f * m_componentCreature.ComponentBody.ImmersionFactor);
 			}
 			float num3 = MathUtils.Abs(m_componentCreature.ComponentBody.CollisionVelocityChange.Y);
 			if (!m_wasStanding && num3 > FallResilience)
-			{
+			{//µÙ¬‰…À∫¶
 				float num4 = MathUtils.Sqr(MathUtils.Max(num3 - FallResilience, 0f)) / 15f;
 				if (m_componentPlayer != null)
 				{
 					num4 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
 				if (CommonLib.WorkType != WorkType.Client)
-                {
+				{
 					if (m_componentPlayer == null || m_componentPlayer.PlayerData.IsMainPlayer)
 					{
 						Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 2));
 					}
 				}
 				else
-                {
+				{
 					if (m_componentPlayer != null && m_componentPlayer.PlayerData.IsMainPlayer)
 					{
 						if (!IsInvulnerable)
-                        {
+						{
 							NetInjure(num4, null, LanguageControl.Get(fName, 2));
 							CommonLib.Net.SendPackage(PackageFlag.ClientInjure, w => w.Put(num4));
 						}
 					}
-                }
+				}
 			}
 			m_wasStanding = m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null;
 			if ((position.Y < 0f || position.Y > 296f) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))
-			{
-				if (CommonLib.WorkType != WorkType.Client) Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, 3));
+			{//µÙ≥ˆ ¿ΩÁ…À∫¶
+				Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, 3));
 				m_componentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 4), Color.White, blinking: true, playNotificationSound: false);
 			}
 			bool num5 = m_subsystemTime.PeriodicGameTimeEvent(1.0, 0.0);
@@ -318,7 +314,8 @@ namespace Game
 				{
 					num6 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if (CommonLib.WorkType != WorkType.Client) Injure(num6, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 7));
+				//÷œœ¢…À∫¶
+				Injure(num6, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 7));
 			}
 			if (num5 && (m_componentOnFire.IsOnFire || m_componentOnFire.TouchesFire))
 			{
@@ -327,11 +324,12 @@ namespace Game
 				{
 					num7 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
+				//◊≈ª…À∫¶
 				if(CommonLib.WorkType != WorkType.Client) Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, 5));
 			}
 			if (num5 && CanStrand && m_componentCreature.ComponentBody.ImmersionFactor < 0.25f && (m_componentCreature.ComponentBody.StandingOnValue != 0 || m_componentCreature.ComponentBody.StandingOnBody != null))
-			{
-				if (CommonLib.WorkType != WorkType.Client) Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 6));
+			{//∏È«≥…À∫¶
+				Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 6));
 			}
 			HealthChange = Health - m_lastHealth;
 			m_lastHealth = Health;
@@ -363,11 +361,9 @@ namespace Game
 				float x = m_componentCreature.ComponentBody.BoxSize.X;
 				m_subsystemParticles.AddParticleSystem(new KillParticleSystem(m_subsystemTerrain, position2, x));
 				Vector3 position3 = (m_componentCreature.ComponentBody.BoundingBox.Min + m_componentCreature.ComponentBody.BoundingBox.Max) / 2f;
-				if (CommonLib.WorkType != WorkType.Client) {
-					foreach (IInventory item in Entity.FindComponents<IInventory>())
-					{
-						item.DropAllItems(position3);
-					}
+				foreach (IInventory item in Entity.FindComponents<IInventory>())
+				{
+					item.DropAllItems(position3);
 				}
 				DeathTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			}

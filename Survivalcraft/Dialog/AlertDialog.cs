@@ -35,6 +35,7 @@ namespace Game
 			LoadContents(this, node);
 			var size = new Vector2(-1f);
             Size = new Vector2((size.X >= 0f) ? size.X : Size.X, (size.Y >= 0f) ? size.Y : Size.Y);
+			CanvasWidget.Size = new Vector2(size.X,80f);
 			m_largeLabelWidget = Children.Find<LabelWidget>("MessageDialog.LargeLabel");
 			m_smallLabelWidget = Children.Find<LabelWidget>("MessageDialog.SmallLabel");
 			m_button1Widget = Children.Find<ButtonWidget>("MessageDialog.Button1");
