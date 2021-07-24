@@ -13,7 +13,6 @@ namespace Game
 
 		public class NetCharacterSkin {
 			public Dictionary<string, Image> Cache = new Dictionary<string, Image>();
-			public int status;
 		}
 
 		public static List<string> m_characterSkinNames = new List<string>();
@@ -85,9 +84,15 @@ namespace Game
 				image1 = image;
             }
             else{
-				NetCharacterSkin netCharacterSkin = new NetCharacterSkin();
-				netCharacterSkin.Cache.Add(name, image);
-				NetCharacterSkinsCache.Add(client, netCharacterSkin);
+				if (NetCharacterSkinsCache.TryGetValue(client, out NetCharacterSkin skins))
+				{
+					skins.Cache.Add(name, image);
+				}
+				else {
+					NetCharacterSkin netCharacterSkin = new NetCharacterSkin();
+					netCharacterSkin.Cache.Add(name, image);
+					NetCharacterSkinsCache.Add(client, netCharacterSkin);
+				}
 			}
 		}
 

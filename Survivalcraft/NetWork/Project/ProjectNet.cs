@@ -1303,8 +1303,8 @@ namespace Game.NetWork
 					{
 						string name = p.Reader.GetString();
 						byte[] data = p.Reader.GetBytesWithLength();
-						Engine.Media.Image ic = Engine.Media.Image.Load(new System.IO.MemoryStream(data));
-						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Engine.Media.Image image))
+						Image ic = Image.Load(new MemoryStream(data));
+						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Image image))
 						{
 							image = ic;
 						}

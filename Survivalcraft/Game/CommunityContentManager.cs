@@ -75,7 +75,7 @@ namespace Game
                 { "Platform", VersionsManager.Platform.ToString() },
                 { "Version", VersionsManager.Version }
             };
-            WebManager.Post(m_scResDirAddress, null, null, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] result)
+            WebManager.Get(m_scResDirAddress, dictionary, null, progress, delegate (byte[] result)
 			{
 				try
 				{
@@ -356,9 +356,9 @@ namespace Game
 		{
 			try
 			{
-				if (Storage.FileExists("app:CommunityContentCache.xml"))
+				if (Storage.FileExists(ModsManager.communityContentCachePath))
 				{
-					using (Stream stream = Storage.OpenFile("app:CommunityContentCache.xml", OpenFileMode.Read))
+					using (Stream stream = Storage.OpenFile(ModsManager.communityContentCachePath, OpenFileMode.Read))
 					{
 						XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
 						foreach (XElement item in xElement.Element("Feedback").Elements())
@@ -403,7 +403,7 @@ namespace Game
 					XmlUtils.SetAttributeValue(xElement5, "Address", item.Value);
 					xElement4.Add(xElement5);
 				}
-				using (Stream stream = Storage.OpenFile("app:CommunityContentCache.xml", OpenFileMode.Create))
+				using (Stream stream = Storage.OpenFile(ModsManager.communityContentCachePath, OpenFileMode.Create))
 				{
 					XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
 				}
