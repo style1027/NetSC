@@ -105,6 +105,7 @@ namespace Game
 
 		public bool CheckConnectExists(Connect connect,out Connect found) {
 			found = ModsManager.modSettings.connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
+			if(found==null)found = localConnects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
 			return found != null;
 		}
 		public void OnItemClick(object item)
