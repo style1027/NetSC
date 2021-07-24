@@ -138,7 +138,7 @@ namespace Game
 
         public override void Enter(object[] parameters)
 		{
-			if (parameters.Length > 1)
+			if (parameters.Length < 3)
 			{
 				m_worldInfo = (WorldInfo)parameters[0];
 				m_worldSnapshotName = (string)parameters[1];
@@ -150,8 +150,6 @@ namespace Game
 				m_serverEndPoint = (IPEndPoint)parameters[2];
 				if (parameters.Length == 4) m_password = (string)parameters[3];
 			}
-			if(parameters.Length>2) m_serverEndPoint = (IPEndPoint)parameters[2];
-			if(parameters.Length>3) m_password = (string)parameters[3];
 			CommonLib.WorkType = m_serverEndPoint != null ? WorkType.Client : CommonLib.GetCurrentWorkType();
 			m_stateMachine.TransitionTo("WaitingForFadeIn");
 			ProgressManager.UpdateProgress("Loading World", 0f);
