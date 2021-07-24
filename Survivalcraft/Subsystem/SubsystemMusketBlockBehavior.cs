@@ -192,6 +192,18 @@ namespace Game
 									return true;
 								}
 						}
+						if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+						{
+							if (num2 != slotValue)
+							{
+								inventory.RemoveSlotItems(activeSlotIndex, 1);
+								inventory.AddSlotItems(activeSlotIndex, num2, 1);
+							}
+							if (num3 > 0)
+							{
+								componentMiner.DamageActiveTool(num3);
+							}
+						}
 					}
 				}
 			}
