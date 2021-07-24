@@ -227,7 +227,7 @@ namespace Game.NetWork
 			if (client.state == Client.State.Playing) {
 				if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
 				{
-					CommonLib.Net.RemoveClientImmediate(client, "未经验证的服务器");
+					CommonLib.Net.RemoveClientImmediate(client, "未经验证的客户端");
 				}
 				else if (string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password))
 				{
