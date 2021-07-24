@@ -386,6 +386,7 @@
     <Compile Include="Block\WoodenTrapdoorBlock.cs" />
     <Compile Include="Block\XorGateBlock.cs" />
     <Compile Include="Dialog\AlertDialog.cs" />
+    <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />
     <Compile Include="Widget\AutoCanvasWidget.cs" />
     <Compile Include="NetWork\SimpleTextParse.cs" />
     <Compile Include="NetWork\NetInventory.cs" />

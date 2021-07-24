@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using TemplatesDatabase;
-
+using System;
 namespace Game
 {
 	public class SubsystemExplosivesBlockBehavior : SubsystemBlockBehavior, IUpdateable
@@ -15,6 +15,8 @@ namespace Game
 			public Point3 Point;
 
 			public float TimeToExplosion;
+
+			public Guid? FromPlayer;
 
 			public FuseParticleSystem FuseParticleSystem;
 		}
@@ -39,19 +41,19 @@ namespace Game
 
 		public override int[] HandledBlocks => new int[0];
 
-		public bool IgniteFuse(int x, int y, int z)
+		public bool IgniteFuse(int x, int y, int z,ComponentMiner miner=null)
 		{
 			int cellContents = m_subsystemTerrain.Terrain.GetCellContents(x, y, z);
 			if (BlocksManager.Blocks[cellContents] is GunpowderKegBlock)
 			{
 				//—” ±±¨’®
-				AddExplosive(new Point3(x, y, z), m_random.Float(4f, 5f));
+				AddExplosive(new Point3(x, y, z), m_random.Float(4f, 5f),miner);
 				return true;
 			}
 			if (BlocksManager.Blocks[cellContents] is DetonatorBlock)
 			{
 				//—” ±±¨’®
-				AddExplosive(new Point3(x, y, z), m_random.Float(0.8f, 1.2f));
+				AddExplosive(new Point3(x, y, z), m_random.Float(0.8f, 1.2f),miner);
 				return true;
 			}
 			return false;
@@ -81,7 +83,7 @@ namespace Game
 					explosiveData.TimeToExplosion -= dt;
 					if (explosiveData.TimeToExplosion <= 0f)
 					{
-						m_subsystemExplosions.TryExplodeBlock(explosiveData.Point.X, explosiveData.Point.Y, explosiveData.Point.Z, cellValue);
+						m_subsystemExplosions.TryExplodeBlock(explosiveData.Point.X, explosiveData.Point.Y, explosiveData.Point.Z, cellValue,explosiveData.FromPlayer);
 					}
 					float x = m_subsystemAudio.CalculateListenerDistance(new Vector3(point.X, point.Y, point.Z) + new Vector3(0.5f));
 					num = MathUtils.Min(num, x);
@@ -176,16 +178,17 @@ namespace Game
 			Utilities.Dispose(ref m_fuseSound);
 		}
 
-		public void AddExplosive(Point3 point, float timeToExplosion)
+		public void AddExplosive(Point3 point, float timeToExplosion,ComponentMiner miner=null)
 		{
 			if (!m_explosiveDataByPoint.ContainsKey(point))
 			{
-                var explosiveData = new ExplosiveData
-                {
-                    Point = point,
-                    TimeToExplosion = timeToExplosion
-                };
-                m_explosiveDataByPoint.Add(point, explosiveData);
+				var explosiveData = new ExplosiveData
+				{
+					Point = point,
+					FromPlayer = miner?.ComponentPlayer.PlayerData.PlayerGUID,
+					TimeToExplosion = timeToExplosion
+				};
+				m_explosiveDataByPoint.Add(point, explosiveData);
 			}
 		}
 

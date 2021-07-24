@@ -8,6 +8,7 @@ using System.Linq;
 using Engine.Graphics;
 namespace Game
 {
+
 	public class SubsystemTerrain : Subsystem, IDrawable, IUpdateable
 	{
 #if NOGUI
@@ -656,6 +657,8 @@ namespace Game
                     ? new TerrainContentsGeneratorFlat(this)
                     : (ITerrainContentsGenerator)new TerrainContentsGenerator22(this);
             }
+
+
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary)
@@ -673,6 +676,7 @@ namespace Game
 			{
 				TerrainUpdater.UpdateEvent.Set();
 			}
+
 		}
 
 		public override void Dispose()

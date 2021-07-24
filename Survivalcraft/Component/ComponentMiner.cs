@@ -185,6 +185,13 @@ namespace Game
 
 		public bool Dig(TerrainRaycastResult raycastResult)
 		{
+			if (ComponentPlayer != null)
+			{
+				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Guid owner))
+				{
+					if (owner != ComponentPlayer.PlayerData.PlayerGUID) return false;
+				}
+			}
 			bool result = false;
 			m_lastDigFrameIndex = Time.FrameIndex;
 			CellFace cellFace = raycastResult.CellFace;
@@ -261,6 +268,13 @@ namespace Game
 
 		public bool Place(TerrainRaycastResult raycastResult)
 		{
+			if (ComponentPlayer != null)
+			{
+				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Guid owner))
+				{
+					if (owner != ComponentPlayer.PlayerData.PlayerGUID) return false;
+				}
+			}
 			if (Place(raycastResult, ActiveBlockValue))
 			{
 				if (Inventory != null && CommonLib.WorkType != WorkType.Client)
@@ -323,6 +337,7 @@ namespace Game
 								blockBehaviors[i].OnItemPlaced(num2, num3, num4, ref placementData, value);
 							}
 							m_subsystemTerrain.DestroyCell(0, num2, num3, num4, placementData.Value, noDrop: false, noParticleSystem: false);
+							block.OnBlockPlaced(ComponentPlayer, num2, num3, num4, placementData.Value);
 							m_subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(placementData.CellFace.X, placementData.CellFace.Y, placementData.CellFace.Z), 5f, autoDelay: false);
 							Poke(forceRestart: false);
 							if (ComponentCreature.PlayerStats != null)
@@ -750,7 +765,7 @@ namespace Game
 		{
 			Block block = BlocksManager.Blocks[toolContents];
 			Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(digValue)];
-			float digResilience = block2.DigResilience;
+			float digResilience = block2.GetDigResilience(digValue);
 			if (ComponentPlayer != null && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative)
 			{
                 return digResilience < float.PositiveInfinity ? 0f : float.PositiveInfinity;
@@ -758,15 +773,15 @@ namespace Game
             if (ComponentPlayer != null && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
 			{
 				float num = 0f;
-				if (block2.DigMethod == BlockDigMethod.Shovel && block.ShovelPower >= 2f)
+				if (block2.GetDigMethod(digValue) == BlockDigMethod.Shovel && block.ShovelPower >= 2f)
 				{
 					num = block.ShovelPower;
 				}
-				else if (block2.DigMethod == BlockDigMethod.Quarry && block.QuarryPower >= 2f)
+				else if (block2.GetDigMethod(digValue) == BlockDigMethod.Quarry && block.QuarryPower >= 2f)
 				{
 					num = block.QuarryPower;
 				}
-				else if (block2.DigMethod == BlockDigMethod.Hack && block.HackPower >= 2f)
+				else if (block2.GetDigMethod(digValue) == BlockDigMethod.Hack && block.HackPower >= 2f)
 				{
 					num = block.HackPower;
 				}
@@ -774,15 +789,15 @@ namespace Game
                 return num > 0f ? MathUtils.Max(digResilience / num, 0f) : float.PositiveInfinity;
             }
             float num2 = 0f;
-			if (block2.DigMethod == BlockDigMethod.Shovel)
+			if (block2.GetDigMethod(digValue) == BlockDigMethod.Shovel)
 			{
 				num2 = block.ShovelPower;
 			}
-			else if (block2.DigMethod == BlockDigMethod.Quarry)
+			else if (block2.GetDigMethod(digValue) == BlockDigMethod.Quarry)
 			{
 				num2 = block.QuarryPower;
 			}
-			else if (block2.DigMethod == BlockDigMethod.Hack)
+			else if (block2.GetDigMethod(digValue) == BlockDigMethod.Hack)
 			{
 				num2 = block.HackPower;
 			}

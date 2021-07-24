@@ -49,8 +49,9 @@ namespace Game
 			int num = Terrain.ExtractData(value);
 			if (num < m_blockMeshes.Length)
 			{
-				int num2 = Terrain.ExtractContents((y > 0) ? generator.Terrain.GetCellValueFast(x, y - 1, z) : 0);
-				bool num3 = BlocksManager.Blocks[num2].DigMethod != BlockDigMethod.Shovel;
+				int num2value = (y > 0) ? generator.Terrain.GetCellValueFast(x, y - 1, z) : 0;
+				int num2 = Terrain.ExtractContents(num2value);
+				bool num3 = BlocksManager.Blocks[num2].GetDigMethod(num2value) != BlockDigMethod.Shovel;
 				bool flag = num2 == 7 || num2 == 4 || num2 == 52;
 				int num4 = (int)(MathUtils.Hash((uint)(x + 172 * y + 18271 * z)) & 0xFFFF);
 				Matrix value2 = Matrix.Identity;

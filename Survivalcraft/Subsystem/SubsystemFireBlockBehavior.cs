@@ -88,8 +88,13 @@ namespace Game
 			return false;
 		}
 
-		public bool SetCellOnFire(int x, int y, int z, float fireExpandability)
+		public bool SetCellOnFire(int x, int y, int z, float fireExpandability,ComponentMiner miner=null)
 		{
+			if (miner != null) {
+				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out System.Guid owner)) {
+					if (owner != miner.ComponentPlayer.PlayerData.PlayerGUID) return false;
+				}			
+			}
 			int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
 			int num = Terrain.ExtractContents(cellValue);
 			if (BlocksManager.Blocks[num].FireDuration == 0f)

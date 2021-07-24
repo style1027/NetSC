@@ -177,7 +177,13 @@ namespace Game
 				throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 1), DefaultDisplayName));
 			}
 		}
-
+		public virtual BlockDigMethod GetDigMethod(int value) {
+			return DigMethod;
+		}
+		public virtual float GetDigResilience(int value)
+		{
+			return DigResilience;
+		}
 		public virtual string GetDisplayName(SubsystemTerrain subsystemTerrain, int value)
 		{
 			int data = Terrain.ExtractData(value);
@@ -269,7 +275,10 @@ namespace Game
 			result.CellFace = raycastResult.CellFace;
 			return result;
 		}
+		public virtual void OnBlockPlaced(ComponentPlayer player, int x, int y, int z, int newValue)
+		{
 
+		}
 		public virtual void GetDropValues(SubsystemTerrain subsystemTerrain, int oldValue, int newValue, int toolLevel, List<BlockDropValue> dropValues, out bool showDebris)
 		{
 			showDebris = DestructionDebrisScale > 0f;

@@ -3,7 +3,7 @@ using Game.NetWork;
 using GameEntitySystem;
 using System.Collections.Generic;
 using TemplatesDatabase;
-
+using System;
 namespace Game
 {
 	public class SubsystemExplosions : Subsystem, IUpdateable
@@ -138,6 +138,8 @@ namespace Game
 			public bool IsIncendiary;
 
 			public bool NoExplosionSound;
+
+			public Guid? FromPlayer;
 		}
 
 		public struct ProcessPoint
@@ -228,18 +230,18 @@ namespace Game
 			}
 		}
 
-		public bool TryExplodeBlock(int x, int y, int z, int value)
+		public bool TryExplodeBlock(int x, int y, int z, int value,Guid? fromplayer=null)
 		{
 			if (CommonLib.WorkType != WorkType.Client)
 			{
-				return TryNetExplodeBlock(x, y, z, value);
+				return TryNetExplodeBlock(x, y, z, value,fromplayer);
 			}
 			else
 			{
 				return false;
 			}
 		}
-		public bool TryNetExplodeBlock(int x, int y, int z, int value)
+		public bool TryNetExplodeBlock(int x, int y, int z, int value, Guid? fromplayer = null)
 		{
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
@@ -247,13 +249,13 @@ namespace Game
 			bool explosionIncendiary = obj.GetExplosionIncendiary(value);
 			if (explosionPressure > 0f)
 			{
-				AddExplosion(x, y, z, explosionPressure, explosionIncendiary, noExplosionSound: false);
+				AddExplosion(x, y, z, explosionPressure, explosionIncendiary, noExplosionSound: false, fromplayer);
 				return true;
 			}
 			return false;
 		}
 
-		public void AddExplosion(int x, int y, int z, float pressure, bool isIncendiary, bool noExplosionSound)
+		public void AddExplosion(int x, int y, int z, float pressure, bool isIncendiary, bool noExplosionSound,Guid? fromplayer=null)
 		{
 			if (pressure > 0f && CommonLib.WorkType != WorkType.Client)
 			{
@@ -264,7 +266,8 @@ namespace Game
 					Z = z,
 					Pressure = pressure,
 					IsIncendiary = isIncendiary,
-					NoExplosionSound = noExplosionSound
+					NoExplosionSound = noExplosionSound,
+					FromPlayer= fromplayer
 				});
 			}
 		}
@@ -294,7 +297,7 @@ namespace Game
 				if (MathUtils.Abs(explosionData.X - x) <= 4 && MathUtils.Abs(explosionData.Y - y) <= 4 && MathUtils.Abs(explosionData.Z - z) <= 4)
 				{
 					m_queuedExplosions.RemoveAt(num);
-					SimulateExplosion(explosionData.X, explosionData.Y, explosionData.Z, explosionData.Pressure, explosionData.IsIncendiary);
+					SimulateExplosion(explosionData.X, explosionData.Y, explosionData.Z, explosionData.Pressure, explosionData.IsIncendiary,explosionData.FromPlayer);
 					flag |= !explosionData.NoExplosionSound;
 				}
 				else
@@ -327,7 +330,7 @@ namespace Game
 			m_subsystemParticles.AddParticleSystem(m_explosionParticleSystem);
 		}
 
-		public void SimulateExplosion(int x, int y, int z, float pressure, bool isIncendiary)
+		public void SimulateExplosion(int x, int y, int z, float pressure, bool isIncendiary,Guid? fromplayer=null)
 		{
 			float num = MathUtils.Max(0.13f * MathUtils.Pow(pressure, 0.5f), 1f);
 			m_subsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(0));
@@ -335,7 +338,7 @@ namespace Game
 			var list = new List<ProcessPoint>();
 			var list2 = new List<ProcessPoint>();
 			var list3 = new List<ProcessPoint>();
-			TryAddPoint(x, y, z, -1, pressure, isIncendiary, list, processed);
+			TryAddPoint(x, y, z, -1, pressure, isIncendiary, list, processed,fromplayer);
 			int num2 = 0;
 			int num3 = 0;
 			while (list.Count > 0 || list2.Count > 0)
@@ -353,39 +356,39 @@ namespace Game
 						m_pressureByPoint.Set(item.X, item.Y, item.Z, num7);
 						if (item.Axis == 0)
 						{
-							TryAddPoint(item.X - 1, item.Y, item.Z, 0, num7, isIncendiary, list3, processed);
-							TryAddPoint(item.X + 1, item.Y, item.Z, 0, num7, isIncendiary, list3, processed);
-							TryAddPoint(item.X, item.Y - 1, item.Z, -1, num7, isIncendiary, list2, processed);
-							TryAddPoint(item.X, item.Y + 1, item.Z, -1, num7, isIncendiary, list2, processed);
-							TryAddPoint(item.X, item.Y, item.Z - 1, -1, num7, isIncendiary, list2, processed);
-							TryAddPoint(item.X, item.Y, item.Z + 1, -1, num7, isIncendiary, list2, processed);
+							TryAddPoint(item.X - 1, item.Y, item.Z, 0, num7, isIncendiary, list3, processed, fromplayer);
+							TryAddPoint(item.X + 1, item.Y, item.Z, 0, num7, isIncendiary, list3, processed, fromplayer);
+							TryAddPoint(item.X, item.Y - 1, item.Z, -1, num7, isIncendiary, list2, processed, fromplayer);
+							TryAddPoint(item.X, item.Y + 1, item.Z, -1, num7, isIncendiary, list2, processed, fromplayer);
+							TryAddPoint(item.X, item.Y, item.Z - 1, -1, num7, isIncendiary, list2, processed, fromplayer);
+							TryAddPoint(item.X, item.Y, item.Z + 1, -1, num7, isIncendiary, list2, processed, fromplayer);
 						}
 						else if (item.Axis == 1)
 						{
-							TryAddPoint(item.X - 1, item.Y, item.Z, -1, num7, isIncendiary, list2, processed);
-							TryAddPoint(item.X + 1, item.Y, item.Z, -1, num7, isIncendiary, list2, processed);
-							TryAddPoint(item.X, item.Y - 1, item.Z, 1, num7, isIncendiary, list3, processed);
-							TryAddPoint(item.X, item.Y + 1, item.Z, 1, num7, isIncendiary, list3, processed);
-							TryAddPoint(item.X, item.Y, item.Z - 1, -1, num7, isIncendiary, list2, processed);
-							TryAddPoint(item.X, item.Y, item.Z + 1, -1, num7, isIncendiary, list2, processed);
+							TryAddPoint(item.X - 1, item.Y, item.Z, -1, num7, isIncendiary, list2, processed, fromplayer);
+							TryAddPoint(item.X + 1, item.Y, item.Z, -1, num7, isIncendiary, list2, processed, fromplayer);
+							TryAddPoint(item.X, item.Y - 1, item.Z, 1, num7, isIncendiary, list3, processed, fromplayer);
+							TryAddPoint(item.X, item.Y + 1, item.Z, 1, num7, isIncendiary, list3, processed, fromplayer);
+							TryAddPoint(item.X, item.Y, item.Z - 1, -1, num7, isIncendiary, list2, processed, fromplayer);
+							TryAddPoint(item.X, item.Y, item.Z + 1, -1, num7, isIncendiary, list2, processed, fromplayer);
 						}
 						else if (item.Axis == 2)
 						{
-							TryAddPoint(item.X - 1, item.Y, item.Z, -1, num7, isIncendiary, list2, processed);
-							TryAddPoint(item.X + 1, item.Y, item.Z, -1, num7, isIncendiary, list2, processed);
-							TryAddPoint(item.X, item.Y - 1, item.Z, -1, num7, isIncendiary, list2, processed);
-							TryAddPoint(item.X, item.Y + 1, item.Z, -1, num7, isIncendiary, list2, processed);
-							TryAddPoint(item.X, item.Y, item.Z - 1, 2, num7, isIncendiary, list3, processed);
-							TryAddPoint(item.X, item.Y, item.Z + 1, 2, num7, isIncendiary, list3, processed);
+							TryAddPoint(item.X - 1, item.Y, item.Z, -1, num7, isIncendiary, list2, processed, fromplayer);
+							TryAddPoint(item.X + 1, item.Y, item.Z, -1, num7, isIncendiary, list2, processed, fromplayer);
+							TryAddPoint(item.X, item.Y - 1, item.Z, -1, num7, isIncendiary, list2, processed, fromplayer);
+							TryAddPoint(item.X, item.Y + 1, item.Z, -1, num7, isIncendiary, list2, processed, fromplayer);
+							TryAddPoint(item.X, item.Y, item.Z - 1, 2, num7, isIncendiary, list3, processed, fromplayer);
+							TryAddPoint(item.X, item.Y, item.Z + 1, 2, num7, isIncendiary, list3, processed, fromplayer);
 						}
 						else
 						{
-							TryAddPoint(item.X - 1, item.Y, item.Z, 0, num7, isIncendiary, list3, processed);
-							TryAddPoint(item.X + 1, item.Y, item.Z, 0, num7, isIncendiary, list3, processed);
-							TryAddPoint(item.X, item.Y - 1, item.Z, 1, num7, isIncendiary, list3, processed);
-							TryAddPoint(item.X, item.Y + 1, item.Z, 1, num7, isIncendiary, list3, processed);
-							TryAddPoint(item.X, item.Y, item.Z - 1, 2, num7, isIncendiary, list3, processed);
-							TryAddPoint(item.X, item.Y, item.Z + 1, 2, num7, isIncendiary, list3, processed);
+							TryAddPoint(item.X - 1, item.Y, item.Z, 0, num7, isIncendiary, list3, processed, fromplayer);
+							TryAddPoint(item.X + 1, item.Y, item.Z, 0, num7, isIncendiary, list3, processed, fromplayer);
+							TryAddPoint(item.X, item.Y - 1, item.Z, 1, num7, isIncendiary, list3, processed, fromplayer);
+							TryAddPoint(item.X, item.Y + 1, item.Z, 1, num7, isIncendiary, list3, processed, fromplayer);
+							TryAddPoint(item.X, item.Y, item.Z - 1, 2, num7, isIncendiary, list3, processed, fromplayer);
+							TryAddPoint(item.X, item.Y, item.Z + 1, 2, num7, isIncendiary, list3, processed, fromplayer);
 						}
 					}
 				}
@@ -399,8 +402,13 @@ namespace Game
 
 		}
 
-		public void TryAddPoint(int x, int y, int z, int axis, float currentPressure, bool isIncendiary, List<ProcessPoint> toProcess, SparseSpatialArray<bool> processed)
+		public void TryAddPoint(int x, int y, int z, int axis, float currentPressure, bool isIncendiary, List<ProcessPoint> toProcess, SparseSpatialArray<bool> processed,Guid? fromplayer=null)
 		{
+			if (fromplayer.HasValue) {
+				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Guid owner)) {
+					if (owner != fromplayer.Value) return;
+				}
+			}
 			if (processed.Get(x, y, z))
 			{
 				return;

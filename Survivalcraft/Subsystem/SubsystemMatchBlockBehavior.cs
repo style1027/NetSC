@@ -26,13 +26,15 @@ namespace Game
 			if (obj is TerrainRaycastResult)
 			{
 				CellFace cellFace = ((TerrainRaycastResult)obj).CellFace;
-				if (m_subsystemExplosivesBlockBehavior.IgniteFuse(cellFace.X, cellFace.Y, cellFace.Z))
+				//±¬Õ¨
+				if (m_subsystemExplosivesBlockBehavior.IgniteFuse(cellFace.X, cellFace.Y, cellFace.Z,componentMiner))
 				{
 					m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);
 					componentMiner.RemoveActiveTool(1);
 					return true;
 				}
-				if (m_subsystemFireBlockBehavior.SetCellOnFire(cellFace.X, cellFace.Y, cellFace.Z, 1f))
+				//·½¿é×Å»ð
+				if (m_subsystemFireBlockBehavior.SetCellOnFire(cellFace.X, cellFace.Y, cellFace.Z, 1f,componentMiner))
 				{
 					m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);
 					componentMiner.RemoveActiveTool(1);
