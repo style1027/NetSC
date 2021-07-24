@@ -381,7 +381,10 @@ namespace Game.NetWork
 				}
 				else
 				{
-					ReadBody(r, cp.ComponentBody, dt);
+					if (cp.ComponentBody.ParentBody == null)
+					{
+						ReadBody(r, cp.ComponentBody, dt);
+					}
 				}
 			}
 		}
