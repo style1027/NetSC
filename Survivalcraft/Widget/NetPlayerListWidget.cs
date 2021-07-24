@@ -22,13 +22,15 @@ namespace Game
             RectangleWidget addf_back = new RectangleWidget() {FillColor=Color.White, Size = new Vector2(20f), HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center };
             LabelWidget distance = new LabelWidget() { FontScale = 0.7f, VerticalAlignment = WidgetAlignment.Center, HorizontalAlignment = WidgetAlignment.Center };
             ImageWidget PlayerDirectionImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Far,VerticalAlignment=WidgetAlignment.Center };
-            RectangleWidget Rectangle = new RectangleWidget() { FillColor=Color.White,OutlineThickness=0f,VerticalAlignment=WidgetAlignment.Far};
+            RectangleWidget RectangleWhite = new RectangleWidget() { FillColor = Color.White, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
+            RectangleWidget RectangleRed = new RectangleWidget() { FillColor = Color.Red, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
             double LastSendTime = 0f;
             public PlayerItemWidget(PlayerData playerData,PlayerData main) {
                 Size = new Vector2(220,30);
                 Player = playerData;
                 Main = main;
-                Rectangle.Size = new Vector2(220,1);
+                RectangleWhite.Size = new Vector2(220,1);
+                RectangleRed.Size = new Vector2(220, 1);
                 PlayerDirectionImage.Texture = Arrow.Texture;
                 PlayerDirectionImage.Size = new Vector2(12f,16f);
                 PlayerDirectionImage.ColorTransForm = Color.LightGreen;
@@ -39,7 +41,8 @@ namespace Game
                 Children.Add(distance);
                 Children.Add(addf_back);
                 Children.Add(addf);
-                Children.Add(Rectangle);
+                Children.Add(RectangleRed);
+                Children.Add(RectangleWhite);
                 labelWidget.Text=Player.Name;
                 distance.Color = Color.Yellow;
                 PlayerDirectionImage.Margin = new Vector2(24f, 0f);
@@ -90,6 +93,8 @@ namespace Game
                     addf.Color = Color.White;
                     if (Main.Friends.Contains(Player.PlayerGUID))
                     {
+                        RectangleRed.IsVisible = true;
+                        RectangleRed.Size = new Vector2(220f * Player.ComponentPlayer.ComponentHealth.Health, 1f);
                         addf.NormalSubtexture = Reticle;
                         labelWidget.Color = Color.Green;
                         PlayerDirectionImage.IsVisible = true;
@@ -101,6 +106,7 @@ namespace Game
                     }
                     else
                     {
+                        RectangleRed.IsVisible = false;
                         addf.NormalSubtexture = Plus;
                         labelWidget.Color = Color.White;
                         distance.IsVisible = false;
