@@ -41,7 +41,7 @@ namespace Game
 
 		public override void OnPoll(int value, int x, int y, int z, int pollPass)
 		{
-			if (m_isRotEnabled)
+			if (m_isRotEnabled && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
 				int num = Terrain.ExtractContents(value);
 				Block block = BlocksManager.Blocks[num];
@@ -60,7 +60,7 @@ namespace Game
 			int num = (int)((m_subsystemGameInfo.TotalElapsedGameTime - m_lastRotTime) / 60.0);
 			if (num > 0)
 			{
-				if (m_isRotEnabled)
+				if (m_isRotEnabled && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 				{
 					foreach (ScannedItemData item in items)
 					{
