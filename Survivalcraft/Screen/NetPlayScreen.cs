@@ -39,7 +39,7 @@ namespace Game
 			public GameMode gameMode;
 			public bool HasPassword;
 			public byte maxCount;
-			public string ServerPassword = string.Empty;
+			public string savedPassword = string.Empty;
 			public override int GetHashCode() => ip.GetHashCode();
 
 			public override bool Equals(object obj)
@@ -119,8 +119,8 @@ namespace Game
 					{
 						string pwdx = string.Empty;
 						if (CheckConnectExists(connect, out Connect found)) {
-							found.ServerPassword = connect.ServerPassword;
-							pwdx = found.ServerPassword;
+							found.savedPassword = connect.savedPassword;
+							pwdx = found.savedPassword;
 						}
 						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", pwdx, 16, (pwd) =>
 						{
