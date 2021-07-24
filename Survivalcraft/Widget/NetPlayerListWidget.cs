@@ -41,8 +41,8 @@ namespace Game
                 Children.Add(distance);
                 Children.Add(addf_back);
                 Children.Add(addf);
-                Children.Add(RectangleRed);
                 Children.Add(RectangleWhite);
+                Children.Add(RectangleRed);
                 labelWidget.Text=Player.Name;
                 distance.Color = Color.Yellow;
                 PlayerDirectionImage.Margin = new Vector2(24f, 0f);
