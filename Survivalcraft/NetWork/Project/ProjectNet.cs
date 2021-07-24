@@ -835,8 +835,8 @@ namespace Game.NetWork
 						//服务器接受客户端的皮肤，并进行广播
 						string name = p.Reader.GetString();
 						byte[] data = p.Reader.GetBytesWithLength();
-						CharacterSkinsManager.NetRequests.Add(name);
-						Engine.Media.Image ic = Engine.Media.Image.Load(new MemoryStream(data));
+						if(!CharacterSkinsManager.NetRequests.Contains(name)) CharacterSkinsManager.NetRequests.Add(name);
+						Image ic = Image.Load(new MemoryStream(data));
 						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Image image))
 						{
 							image = ic;
@@ -1279,18 +1279,19 @@ namespace Game.NetWork
 						string name = p.Reader.GetString();
 						if (CharacterSkinsManager.NetRequests.Contains(name) == false)
 						{
-							bool check = CharacterSkinsManager.GetFileName(name, out string filename) == true;
+							bool check = CharacterSkinsManager.GetFileName(name, out string filename);
 							if (stat == false && check)
 							{//客户端有且服务器没有，发送皮肤给服务器
 								CommonLib.Net.SendPackage(PackageFlag.SendCharacterSkinsRequest, w =>
 								{
-									Stream stream = Storage.OpenFile(filename, OpenFileMode.Read);
-									byte[] data = ModsManager.StreamToBytes(stream);
-									w.Put(name);
-									w.PutBytesWithLength(data);
+									using (Stream stream = Storage.OpenFile(filename, OpenFileMode.Read)) {
+										byte[] data = ModsManager.StreamToBytes(stream);
+										w.Put(name);
+										w.PutBytesWithLength(data);
+									}
 								});
 							}
-							if (stat == true && check == false)
+							if (stat && check == false)
 							{//客户端没有且服务器有，接受皮肤
 								Image image = Image.Load(new MemoryStream(p.Reader.GetBytesWithLength()));
 								CharacterSkinsManager.AddNetSkin(p.FromClient, name, image);
