@@ -296,9 +296,9 @@ namespace Game
 												{
 													if (!flag)
 													{
-														pickable.ToRemove = true;
 														m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
 													}
+													pickable.ToRemove = true;
 												}
 											}
 											else if (!pickable.StuckMatrix.HasValue)
