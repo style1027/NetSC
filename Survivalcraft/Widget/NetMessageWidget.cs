@@ -100,7 +100,7 @@ namespace Game
                 msg = "<c=red>[Server]</c>" + msg.Substring(8, msg.Length - 8);
             }
             msglist.AddItem(msg);
-            msglist.ScrollToPosition(msglist.Items.Count - 1);
+            msglist.ScrollToItem(msg);
             PlayerData.ComponentPlayer?.ComponentGui.DisplaySmallMessage(msg, Color.White, true, false);
         }
 

@@ -43,7 +43,7 @@ namespace Game
                 labelWidget.Text=Player.Name;
                 distance.Color = Color.Yellow;
                 PlayerDirectionImage.Margin = new Vector2(24f, 0f);
-                distance.Margin = new Vector2(50f,0f);
+                distance.Margin = new Vector2(35f,0f);
             }
 
             public float GetAngle(Vector3 direction, Vector3 start, Vector3 desc) {
