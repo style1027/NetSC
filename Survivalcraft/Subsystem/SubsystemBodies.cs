@@ -9,6 +9,8 @@ namespace Game
 {
 	public class SubsystemBodies : Subsystem, IUpdateable
 	{
+		public const float MinPlayerUpdatePeriod = 2.0f;
+
 		public const float m_areaSize = 8f;
 
 		public static List<int> NotExistsBodies = new List<int>();
@@ -247,12 +249,24 @@ namespace Game
 						{
 							var playerPos = cp.ComponentBody.Position;
 							var distSqr = Vector3.DistanceSquared(cp.ComponentBody.Position, cb.Position);
-							if (distSqr < visibilityDistSqr &&
-								ProjectNet.subsystemTime.PeriodicGameTimeEvent(GetNetUpdateFrequency(distSqr), 0) &&
-								cb.Entity.FindComponent<ComponentPlayer>()?.Guid != peer.GUID &&
-								cb != cp.ComponentBody.ParentBody)
-							{
-								CommonLib.Net.Send(pack, peer);
+							if (distSqr < visibilityDistSqr)
+                            {
+								if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(GetNetUpdateFrequency(distSqr), 0) &&
+									cb.Entity.FindComponent<ComponentPlayer>()?.Guid != peer.GUID &&
+									cb != cp.ComponentBody.ParentBody)
+                                {
+									CommonLib.Net.Send(pack, peer);
+								}
+                            }
+							else
+                            {
+								if (players.IsPlayer(cb.Entity) &&
+									ProjectNet.subsystemTime.PeriodicGameTimeEvent(MinPlayerUpdatePeriod, 0) &&
+									cb.Entity.FindComponent<ComponentPlayer>()?.Guid != peer.GUID &&
+									cb != cp.ComponentBody.ParentBody)
+								{
+									CommonLib.Net.Send(pack, peer);
+								}
 							}
 						}
 					}
