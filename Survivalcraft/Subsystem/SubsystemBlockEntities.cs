@@ -40,7 +40,14 @@ namespace Game
 			ComponentBlockEntity componentBlockEntity = entity.FindComponent<ComponentBlockEntity>();
 			if (componentBlockEntity != null)
 			{
-				m_blockEntities.Add(componentBlockEntity.Coordinates, componentBlockEntity);
+				if (m_blockEntities.ContainsKey(componentBlockEntity.Coordinates))
+				{
+					componentBlockEntity.Project.RemoveEntity(componentBlockEntity.Entity, true);
+				}
+				else
+				{
+					m_blockEntities.Add(componentBlockEntity.Coordinates, componentBlockEntity);
+				}
 			}
 		}
 
