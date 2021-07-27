@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Xml.Linq;
 using Game.NetWork;
@@ -127,14 +128,19 @@ namespace Game
 				{
 					int.TryParse(MaxPlayer.Text,out int reslut);
 					SubsystemPlayers.MaxPlayers = Engine.MathUtils.Max(reslut, 1);
-					CommonLib.StartServer();
-					if (CommonLib.GetCurrentWorkType() == WorkType.Server)
+					try
 					{
-						ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
+						CommonLib.StartServer();
+						if (CommonLib.GetCurrentWorkType() == WorkType.Server)
+						{
+							ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
+						}
+
 					}
-					else
-					{
-						DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => { CommonLib.Net.StopImmediate(); DialogsManager.HideAllDialogs(); }));
+					catch (Exception e) {
+						DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => {
+							CommonLib.Net.StopImmediate(); DialogsManager.HideAllDialogs();
+						}));
 					}
 				}
 				else
