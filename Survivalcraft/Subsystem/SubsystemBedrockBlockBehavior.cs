@@ -135,7 +135,7 @@ namespace Game
             foreach (var c in Territories.Values) {
                 if (c.IsVisible) {
                     FlatBatch3D flatBatch = primitives.FlatBatch();
-                    flatBatch.QueueBoundingBox(new BoundingBox(new Vector3(c.Origin.X - 16, c.OwnChunkCoord.Y, c.Origin.Y - 16), new Vector3(c.Origin.X + 16, 256, c.Origin.Y + 16)), Color.Green);
+                    flatBatch.QueueBoundingBox(new BoundingBox(new Vector3(c.Origin.X - 16 * TerritoriySize, c.OwnChunkCoord.Y, c.Origin.Y - 16 * TerritoriySize), new Vector3(c.Origin.X + 16 * TerritoriySize, 256, c.Origin.Y + 16 * TerritoriySize)), Color.Green);
                     primitives.Flush(camera.ViewProjectionMatrix);
                     break;
                 }
