@@ -67,16 +67,16 @@ namespace Game
 				ScreensManager.SwitchScreen("MainMenu");
 				if (CommonLib.Net.Error != null)
                 {
-					DialogsManager.ShowDialog(null, new AlertDialog("出错了", CommonLib.Net.Error, "确定", "复制信息", null, delegate
+					DialogsManager.ShowDialog(null, new AlertDialog("出错了", CommonLib.Net.Error, "确定", "复制信息", delegate
 					{
 						ClipboardManager.ClipboardString = CommonLib.Net.Error;
-					}));
+					}, null));
 				}
 				else
                 {
 					DialogsManager.ShowDialog(null, new AlertDialog("出错了", "与服务器断开连接", "确定", null, DialogsManager.HideAllDialogs));
 				}
-            }
+			}
 			if (GameManager.Project != null)
 			{
 				double realTime = Time.RealTime;

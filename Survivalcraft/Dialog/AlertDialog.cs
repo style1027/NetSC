@@ -23,10 +23,10 @@ namespace Game
 
 		public bool AutoHide { get; set; }
 
-		public AlertDialog(string largeMessage, string smallMessage, string button1Text, string button2Text, Action dismiss = null, Action ok = null)
+		public AlertDialog(string largeMessage, string smallMessage, string button1Text, string button2Text,  Action ok = null, Action dismiss = null)
 		{
-			this.dismiss_handler = dismiss;
 			ok_handler = ok;
+			dismiss_handler = dismiss;
 			if (string.IsNullOrEmpty(button2Text) && dismiss != null && ok == null)
 			{
 				ok_handler = dismiss;

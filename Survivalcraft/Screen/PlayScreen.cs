@@ -92,9 +92,10 @@ namespace Game
 			if (Children.Find<ButtonWidget>("Play").IsClicked && m_worldsListWidget.SelectedItem != null)
 			{
 #if NOGUI
-				AlertDialog alertDialog = new AlertDialog("提示","是否创建服务器\n\n服务器地址 "+CommonLib.GetInnerIp()+":"+SettingsManager.ServerPort,"是","否",() => { DialogsManager.HideAllDialogs();},()=> {
+
+				var alertDialog = new AlertDialog("提示", "是否创建服务器\n\n服务器地址 " + CommonLib.GetInnerIp() + ":" + SettingsManager.ServerPort, "是", "否", () => {
 #else
-				var alertDialog = new AlertDialog("提示","是否创建服务器","是","否",() => { DialogsManager.HideAllDialogs();},()=> {
+				var alertDialog = new AlertDialog("提示","是否创建服务器","是","否",()=> {
 #endif
 					CommonLib.StartServer();
 					if (CommonLib.Net.IsServer)
@@ -106,7 +107,7 @@ namespace Game
 						DialogsManager.HideAllDialogs();
 						DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败", "确定", null, (txt) => { DialogsManager.HideAllDialogs(); }));
 					}
-				});
+				}, DialogsManager.HideAllDialogs);
 				DialogsManager.ShowDialog(null, alertDialog);
 			}
 			if (Children.Find<ButtonWidget>("NewWorld").IsClicked)

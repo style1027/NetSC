@@ -114,12 +114,13 @@ namespace Game
 			{
 				CommonLib.IsOfflineMode = string.IsNullOrEmpty(SettingsManager.ScpboxAccessToken);
 				string tip = CommonLib.IsOfflineMode ? "未登录社区，将使用离线模式" : "是否连接服务器（已登录）";
-				DialogsManager.ShowDialog(this, new AlertDialog("提示", tip, "是", "否", DialogsManager.HideAllDialogs, () =>
+				DialogsManager.ShowDialog(this, new AlertDialog("提示", tip, "是", "否", () =>
 				{
 					if (connect.HasPassword)
 					{
 						string pwdx = string.Empty;
-						if (CheckConnectExists(connect, out Connect found)) {
+						if (CheckConnectExists(connect, out Connect found))
+						{
 							found.savedPassword = connect.savedPassword;
 							pwdx = found.savedPassword;
 						}
@@ -134,7 +135,7 @@ namespace Game
 						ConnectTo(connect);
 
 					}
-				}));
+				}, DialogsManager.HideAllDialogs));
 			}
 		}
 
