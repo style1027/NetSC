@@ -78,7 +78,7 @@ namespace Game
             int id = Terrain.ExtractData(value);
             switch (id)
             {
-                case 1: { return "放置方块可拥有该方块周围26格区块的挖掘放置权限，每个玩家仅能拥有一个领地石"; }
+                case 1: { return "放置方块可拥有该方块周围25格区块的挖掘放置权限，每个玩家仅能拥有一个领地石，若放置多个，以最后放置的为准"; }
                 default: return base.GetDescription(value);
             }
         }

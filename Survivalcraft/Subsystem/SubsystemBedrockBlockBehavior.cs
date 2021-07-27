@@ -16,8 +16,11 @@ namespace Game
         public bool IsVisible;
     }
 
+
+
     public class SubsystemBedrockBlockBehavior : SubsystemBlockBehavior,IDrawable
     {
+        public static int TerritoriySize = 2;
         //所有的领地
         public static Dictionary<Guid, Territoriy> Territories = new Dictionary<Guid, Territoriy>();
         public override int[] HandledBlocks => new int[] { 1 };
@@ -38,7 +41,7 @@ namespace Game
             foreach (var item in Territories)
             {
                 var territoriy = item.Value;
-                if ((x >= territoriy.Origin.X - 16 && z >= territoriy.Origin.Y - 16) && (x <= territoriy.Origin.X + 16 && z <= territoriy.Origin.Y + 16))
+                if ((x >= territoriy.Origin.X - 16 * TerritoriySize && z >= territoriy.Origin.Y - 16 * TerritoriySize) && (x <= territoriy.Origin.X + 16 * TerritoriySize && z <= territoriy.Origin.Y + 16 * TerritoriySize))
                 {
                     Owner = item.Key;
                     return true;
