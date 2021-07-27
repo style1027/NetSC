@@ -548,12 +548,28 @@ namespace Game
 		{
 			if (m_skinTexture == null|| m_componentPlayer.PlayerData.CharacterSkinName != m_skinTextureName)
 			{
-				if (CharacterSkinsManager.HasSkinRes(m_componentPlayer.PlayerData.CharacterSkinName)) {
-					Log.Information("Apply Skin "+ m_componentPlayer.PlayerData.CharacterSkinName);
+				if (CharacterSkinsManager.HasSkinRes(m_componentPlayer.PlayerData.CharacterSkinName))
+				{
+					Log.Information("Apply Skin " + m_componentPlayer.PlayerData.CharacterSkinName);
 					m_skinTexture = CharacterSkinsManager.LoadTexture(m_componentPlayer.PlayerData.CharacterSkinName);
 					m_skinTextureName = m_componentPlayer.PlayerData.CharacterSkinName;
 					Utilities.Dispose(ref m_innerClothedTexture);
 					Utilities.Dispose(ref m_outerClothedTexture);
+				}
+				else {
+					if (Time.PeriodicEvent(3.0, 1.5))
+					{
+						if (CommonLib.WorkType == WorkType.Client)
+						{
+							CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsRequest, w => w.Put(m_componentPlayer.PlayerData.CharacterSkinName));
+						}
+						if (CommonLib.WorkType == WorkType.Server)
+						{
+							CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsReply, w => { w.Put(false); w.Put(m_componentPlayer.PlayerData.CharacterSkinName); });
+						}
+						Log.Information(CommonLib.WorkType + " Request Skin " + m_componentPlayer.PlayerData.CharacterSkinName);
+					}
+
 				}
 				if (m_skinTexture==null) m_skinTexture = CharacterSkinsManager.LoadTexture("$Male1");
 			}

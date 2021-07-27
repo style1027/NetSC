@@ -233,18 +233,7 @@ namespace Game
 		{
 			if (!GetChatacterSkinImage(name, out Texture2D image))
 			{
-				if (NetRequests.Contains(name) == false && Time.PeriodicEvent(3.0, 1.5))
-				{
-					if (CommonLib.WorkType == WorkType.Client)
-					{
-						CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsRequest, w => w.Put(name));
-					}
-					if (CommonLib.WorkType == WorkType.Server)
-					{
-						CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsReply, w => { w.Put(false); w.Put(name); });
-					}
-					Log.Information(CommonLib.WorkType + " Request Skin " + name);
-				}
+
 
 			}
 			return image;
