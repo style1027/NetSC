@@ -38,7 +38,7 @@ namespace TerminalEntry
             }
             else
             {
-                Console.CancelKeyPress += new ConsoleCancelEventHandler(ProcessExit);
+                Console.CancelKeyPress += new ConsoleCancelEventHandler((a,b)=> { ProcessExit(); });
             }
             ScreensManager.OnEnterScreen += OnEnterScreen;
             Window.Frame += Initialize;
