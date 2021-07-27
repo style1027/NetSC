@@ -10,6 +10,7 @@ namespace Game
     {
         public Point3 OwnChunkCoord;
         public Point2 Origin;
+        public Guid OwnerGuid;
         public bool AllowPlace;
         public bool AllowDig;
         public bool AllowBlockBehavior;
@@ -28,10 +29,34 @@ namespace Game
         public int[] DrawOrders => new int[] { 2 };
         public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
         {
-            if (CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Guid guid)) {
-                if (guid == componentMiner.ComponentPlayer.PlayerData.PlayerGUID) {
-                    Territoriy territoriy = Territories[guid];
-                    territoriy.IsVisible = !territoriy.IsVisible;
+            if (CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy)) {        
+                if (territoriy.OwnerGuid == componentMiner.ComponentPlayer.PlayerData.PlayerGUID) {
+                    CanvasWidget canvasWidget = new CanvasWidget() { Size = new Vector2(360, 200) };
+                    RectangleWidget rectangle = new RectangleWidget() { FillColor = Color.Black, OutlineColor = Color.White, OutlineThickness = 2f };
+                    StackPanelWidget stackPanel = new StackPanelWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center, Direction = LayoutDirection.Vertical };
+                    CheckboxWidget show = new CheckboxWidget() { Text = "显示范围", Size = new Vector2(36f) };
+                    CheckboxWidget dig = new CheckboxWidget() { Text = "允许挖掘", Size = new Vector2(36f) };
+                    CheckboxWidget place = new CheckboxWidget() { Text = "允许放置", Size = new Vector2(36f) };
+                    CheckboxWidget behavior = new CheckboxWidget() { Text = "允许方块行为", Size = new Vector2(36f) };
+                    show.CheckStatusChanged += (flag) => {
+                        territoriy.IsVisible = flag;
+                    };
+                    dig.CheckStatusChanged += (flag) => {
+                        territoriy.AllowDig = flag;
+                    };
+                    place.CheckStatusChanged += (flag) => {
+                        territoriy.AllowPlace = flag;
+                    };
+                    behavior.CheckStatusChanged += (flag) => {
+                        territoriy.AllowBlockBehavior = flag;
+                    };
+                    canvasWidget.Children.Add(rectangle);
+                    canvasWidget.Children.Add(stackPanel);
+                    stackPanel.Children.Add(show);
+                    stackPanel.Children.Add(dig);
+                    stackPanel.Children.Add(place);
+                    stackPanel.Children.Add(behavior);
+                    componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget == null ? canvasWidget : null;
                 }                       
             }
             return base.OnInteract(raycastResult, componentMiner);
@@ -50,13 +75,24 @@ namespace Game
             Owner = Guid.Empty;
             return false;
         }
-
+        public static bool CheckIsInTerritoriy(int x, int z, out Territoriy territoriy)
+        {
+            foreach (var item in Territories)
+            {
+                territoriy = item.Value;
+                if ((x >= territoriy.Origin.X - 16 * TerritoriySize && z >= territoriy.Origin.Y - 16 * TerritoriySize) && (x <= territoriy.Origin.X + 16 * TerritoriySize && z <= territoriy.Origin.Y + 16 * TerritoriySize))
+                {
+                    return true;
+                }
+            }
+            territoriy = null;
+            return false;
+        }
         public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
         {
             if (CheckIsInTerritoriy(x, z, out Guid owner)) {
                 Territories.Remove(owner);
             }
-
         }
         public override void Dispose()
         {
@@ -73,6 +109,7 @@ namespace Game
                     AllowDig = items.GetValue<bool>("AllowDig"),
                     AllowPlace = items.GetValue<bool>("AllowPlace"),
                     OwnChunkCoord = items.GetValue<Point3>("OwnChunkCoord"),
+                    OwnerGuid= items.GetValue<Guid>("Guid")
                 };
                 territoriy.Origin = Terrain.ToChunk(territoriy.OwnChunkCoord.X, territoriy.OwnChunkCoord.Z) * 16;
                 Territories.Add(items.GetValue<Guid>("Guid"), territoriy);
@@ -94,7 +131,6 @@ namespace Game
             }
             valuesDictionary.SetValue("Territoriy", keys);
         }
-
         public void Draw(Camera camera, int drawOrder)
         {
             foreach (var c in Territories.Values) {

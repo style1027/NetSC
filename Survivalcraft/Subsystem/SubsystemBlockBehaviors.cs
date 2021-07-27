@@ -14,8 +14,13 @@ namespace Game
 
 		public ReadOnlyList<SubsystemBlockBehavior> BlockBehaviors => new ReadOnlyList<SubsystemBlockBehavior>(m_blockBehaviors);
 
-		public SubsystemBlockBehavior[] GetBlockBehaviors(int contents)
+		public SubsystemBlockBehavior[] GetBlockBehaviors(int contents,ComponentMiner miner=null, Point3? point=null)
 		{
+			if (point.HasValue&&miner!=null) {
+				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(point.Value.X, point.Value.Z, out Territoriy territoriy)) {
+					if (miner.ComponentPlayer.PlayerData.PlayerGUID != territoriy.OwnerGuid && territoriy.AllowBlockBehavior == false) return null;				
+				}	
+			}
 			return m_blockBehaviorsByContents[contents];
 		}
 

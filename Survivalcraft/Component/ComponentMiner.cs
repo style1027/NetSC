@@ -187,9 +187,9 @@ namespace Game
 		{
 			if (ComponentPlayer != null)
 			{
-				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Guid owner))
+				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy owner))
 				{
-					if (owner != ComponentPlayer.PlayerData.PlayerGUID) return false;
+					if (owner.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID && owner.AllowDig == false) return false;
 				}
 			}
 			bool result = false;
@@ -270,9 +270,9 @@ namespace Game
 		{
 			if (ComponentPlayer != null)
 			{
-				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Guid owner))
+				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy owner))
 				{
-					if (owner != ComponentPlayer.PlayerData.PlayerGUID) return false;
+					if (owner.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID && owner.AllowPlace == false) return false;
 				}
 			}
 			if (Place(raycastResult, ActiveBlockValue))
@@ -387,7 +387,7 @@ namespace Game
 		public bool NetInteract(TerrainRaycastResult raycastResult)
 		{
 			int cellContents = m_subsystemTerrain.Terrain.GetCellContents(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
-			SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents);
+			SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents,this,raycastResult.CellFace.Point);
 			for (int i = 0; i < blockBehaviors.Length; i++)
 			{
 				if (blockBehaviors[i].OnInteract(raycastResult, this))

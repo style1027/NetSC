@@ -24,6 +24,8 @@ namespace Game
 
 		public bool IsChecked { get; set; }
 
+		public event System.Action<bool> CheckStatusChanged;
+
 		public bool IsAutoCheckingEnabled { get; set; }
 
 		public string Text
@@ -93,6 +95,7 @@ namespace Game
 			if (IsClicked && IsAutoCheckingEnabled)
 			{
 				IsChecked = !IsChecked;
+				CheckStatusChanged?.Invoke(IsChecked);
 			}
 		}
 

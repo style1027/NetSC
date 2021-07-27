@@ -93,7 +93,7 @@ namespace Game
 			if (miner != null) {
 				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out System.Guid owner)) {
 					if (owner != miner.ComponentPlayer.PlayerData.PlayerGUID) return false;
-				}			
+				}
 			}
 			int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
 			int num = Terrain.ExtractContents(cellValue);

@@ -66,6 +66,7 @@ namespace Game
                 if (SubsystemBedrockBlockBehavior.Territories.TryGetValue(player.PlayerData.PlayerGUID, out Territoriy territoriy) == false)
                 {
                     territoriy = new Territoriy();
+                    territoriy.OwnerGuid = player.PlayerData.PlayerGUID;
                     SubsystemBedrockBlockBehavior.Territories.Add(player.PlayerData.PlayerGUID, territoriy);
                 }
                 territoriy.OwnChunkCoord = new Point3(x, y, z);
