@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using GameEntitySystem;
 using TemplatesDatabase;
 using Engine.Graphics;
 using Engine;

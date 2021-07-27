@@ -1,7 +1,5 @@
 using Engine;
 using GameEntitySystem;
-using System;
-using System.Linq;
 using System.Collections.Generic;
 using System.Globalization;
 using TemplatesDatabase;
