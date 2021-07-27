@@ -555,7 +555,7 @@ namespace Game
 					Utilities.Dispose(ref m_innerClothedTexture);
 					Utilities.Dispose(ref m_outerClothedTexture);
 				}
-				if (m_skinTexture==null) m_skinTexture = CharacterSkinsManager.LoadTexture(m_componentPlayer.PlayerData.CharacterSkinName);
+				if (m_skinTexture==null) m_skinTexture = CharacterSkinsManager.LoadTexture("$Male1");
 			}
 			if (m_innerClothedTexture == null || m_innerClothedTexture.Width != m_skinTexture.Width || m_innerClothedTexture.Height != m_skinTexture.Height)
 			{
