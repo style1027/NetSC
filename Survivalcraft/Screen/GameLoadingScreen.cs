@@ -18,7 +18,7 @@ namespace Game
 		private byte[] m_projectXmlData;
 		private bool m_recievedTexture;
 		private string m_password;
-
+		private bool IsAdventureRestart;
 		public GameLoadingScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/GameLoadingScreen");
@@ -70,6 +70,10 @@ namespace Game
 				{
 					ContainerWidget gamesWidget = ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget");
 					GameManager.LoadProject(m_worldInfo, gamesWidget);
+					if (IsAdventureRestart && CommonLib.WorkType == WorkType.Client)
+					{
+						CommonLib.Net.SendPackage(PackageFlag.AdventureRestart, null);
+					}
 					ScreensManager.SwitchScreen("Game");
 				}
 			}, null);
@@ -143,6 +147,7 @@ namespace Game
 				m_worldInfo = (WorldInfo)parameters[0];
 				m_worldSnapshotName = (string)parameters[1];
 				m_serverEndPoint = null;
+				IsAdventureRestart = m_worldSnapshotName == "AdventureRestart";
 			}
 			else
 			{

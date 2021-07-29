@@ -925,6 +925,12 @@ namespace Game.NetWork
 						}
 						break;
 					}
+				case PackageFlag.AdventureRestart:
+					{
+						byte cid = p.FromClientID;
+						PlayerAction(cid, (player) => { player.ComponentHealth.IsInvulnerable = false; });
+						break;
+					}
 			}
 		}
 

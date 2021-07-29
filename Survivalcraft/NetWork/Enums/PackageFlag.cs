@@ -56,6 +56,7 @@ namespace Game.NetWork
         SetCharacterSkinsRequest,
         SendCharacterSkinsRequest,
         AddFriendReuqest,
+        AdventureRestart,
 
         // server
         DiscoveryReply,

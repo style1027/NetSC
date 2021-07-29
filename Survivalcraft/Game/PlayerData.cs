@@ -329,7 +329,11 @@ namespace Game
 				m_terrainWaitStartTime = Time.FrameStartTime;
 				Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
 				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);
-            }, delegate
+				if (CommonLib.WorkType == WorkType.Server && IsMainPlayer == false && m_spawnMode == SpawnMode.Respawn)
+				{
+					ComponentPlayer.ComponentHealth.IsInvulnerable = true;
+				}
+			}, delegate
 			{
                 if (Time.PeriodicEvent(0.1, 0.0))
                 {
