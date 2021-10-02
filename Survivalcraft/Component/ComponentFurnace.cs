@@ -56,14 +56,16 @@ namespace Game
 
         public override bool AddNetSlotItems(int slotIndex, int value, int count)
         {
+			bool tmp= base.AddNetSlotItems(slotIndex, value, count);
 			m_updateSmeltingRecipe = true;
-			return base.AddNetSlotItems(slotIndex, value, count);
+			return tmp;
 		}
 
         public override int RemoveNetSlotItems(int slotIndex, int count)
         {
+			int tmp = base.RemoveNetSlotItems(slotIndex, count);
 			m_updateSmeltingRecipe = true;
-			return base.RemoveNetSlotItems(slotIndex, count);
+			return tmp;
 		}
 
 		public void Update(float dt)
