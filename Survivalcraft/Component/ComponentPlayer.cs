@@ -138,7 +138,7 @@ namespace Game
 
 		private int endDigValue;
 
-		private Point3 endDigCell;
+		private Point3? endDigCell;
 
 		private Point2 endDigChunk;
 
@@ -433,7 +433,7 @@ namespace Game
 					}
 					if (ComponentMiner.Event == ComponentMiner.DigEvent.EndDig)
                     {
-						if (endDigCell != terrainRaycastResult2.Value.CellFace.Point || endDigValue != terrainRaycastResult2.Value.Value)
+						if (!endDigCell.HasValue || endDigCell.Value != terrainRaycastResult2.Value.CellFace.Point || endDigValue != terrainRaycastResult2.Value.Value)
                         {
 							endDigValue = terrainRaycastResult2.Value.Value;
 							endDigCell = terrainRaycastResult2.Value.CellFace.Point;
@@ -656,6 +656,10 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			base.Load(valuesDictionary, idToEntityMap);
+            Project.FindSubsystem<SubsystemMovingBlocks>().Stopped += mset => {
+				Point3 point = Terrain.ToCell(mset.Position);
+				if (endDigCell.HasValue && point == endDigCell.Value) endDigCell = null;
+			};
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
