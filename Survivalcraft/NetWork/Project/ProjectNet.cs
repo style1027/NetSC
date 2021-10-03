@@ -1084,7 +1084,12 @@ namespace Game.NetWork
 					}
 				case PackageFlag.AttackMissResult:
 					{
-						ComponentMiner.RecieveAttackMissResult(p, this);
+						PlayerAction(p.FromClientID, player => {
+							var r = p.Reader;
+							var particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, LanguageControl.Get(ComponentMiner.fName, 2));
+							subsystemAudio.PlaySound("Audio/Swoosh", 1f, r.GetFloat(), r.GetVector3(), 3f, autoDelay: false);
+							subsystemParticles.AddParticleSystem(particleSystem);
+						});
 						break;
 					}
 				case PackageFlag.Sneeze:

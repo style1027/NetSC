@@ -192,7 +192,6 @@ namespace Game
 					if (owner.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID && owner.AllowDig == false) return false;
 				}
 			}
-			Log.Information(raycastResult.CellFace.Point);
 			bool result = false;
 			m_lastDigFrameIndex = Time.FrameIndex;
 			CellFace cellFace = raycastResult.CellFace;
@@ -438,7 +437,6 @@ namespace Game
 			bool flag;
 			if (ComponentPlayer != null)
 			{
-				m_subsystemAudio.PlaySound("Audio/Swoosh", 1f, m_random.Float(-0.2f, 0.2f), componentBody.Position, 3f, autoDelay: false);
 				flag = m_random.Bool(num2);
 				num *= ComponentPlayer.ComponentLevel.StrengthFactor;
 			}
@@ -456,11 +454,16 @@ namespace Game
 				}
 				else if (ComponentCreature is ComponentPlayer)
 				{
+					float pitch = m_random.Float(-0.2f, 0.2f);
+					Vector3 position = componentBody.Position;
 					CommonLib.Net.SendPackage(PackageFlag.AttackMissResult, w =>
 					{
 						w.PutVector3(hitPoint + 0.75f * hitDirection);
 						w.PutVector3(1f * hitDirection + ComponentCreature.ComponentBody.Velocity);
+						w.Put(pitch);
+						w.PutVector3(position);
 					});
+					m_subsystemAudio.PlaySound("Audio/Swoosh", 1f, pitch, position, 3f, autoDelay: false);
 					var particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + ComponentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(fName, 2));
                     Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 				}
@@ -606,13 +609,6 @@ namespace Game
 				var particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, text2);
 				project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 			}
-		}
-
-		public static void RecieveAttackMissResult(Package p, Project project)
-		{
-			var r = p.Reader;
-			var particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, LanguageControl.Get(fName, 2));
-			project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 		}
 
 		public static void AttackBody(ComponentBody target, ComponentCreature attacker, Vector3 hitPoint, Vector3 hitDirection, float attackPower, bool isMeleeAttack)
