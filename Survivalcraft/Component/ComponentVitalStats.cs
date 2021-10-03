@@ -131,6 +131,7 @@ namespace Game
 
 		public bool Eat(int value)
         {
+			if (CommonLib.WorkType == WorkType.Client) Log.Information("Eat "+value);
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
 			float num2 = obj.GetNutritionalValue(value);

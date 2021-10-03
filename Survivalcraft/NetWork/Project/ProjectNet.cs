@@ -603,9 +603,16 @@ namespace Game.NetWork
                         int tindex = p.Reader.GetUShort();
                         if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
                         {
-                            InventorySlotWidget.HandleDragDrop(inventory, sindex, dragMode, inventory1, tindex, processingOnly);
-                        }
-                        break;
+                            InventorySlotWidget.HandleNetDragDrop(inventory, sindex, dragMode, inventory1, tindex, processingOnly);
+							CommonLib.Net.SendPackage(PackageFlag.InventoryDragDropReply, w => {
+								w.Put(sid);
+								w.Put((ushort)sindex);
+								w.Put((byte)((byte)dragMode | (processingOnly ? 128 : 0)));
+								w.Put(tid);
+								w.Put((ushort)tindex);
+							});
+						}
+						break;
                     }
                 case PackageFlag.InventoryMoveItemRequest:
                     {
@@ -929,38 +936,6 @@ namespace Game.NetWork
 					{
 						byte cid = p.FromClientID;
 						PlayerAction(cid, (player) => { player.ComponentHealth.IsInvulnerable = false; });
-						break;
-					}
-				case PackageFlag.ProcessSlotItemsRequest: {
-						int sourceInventoryId = p.Reader.GetInt();
-						int sourceSlotIndex = p.Reader.GetInt();
-						int targetInventoryId = p.Reader.GetInt();
-						int targetSlotIndex = p.Reader.GetInt();
-						DragMode dragMode = (DragMode)p.Reader.GetByte();
-						if (inventories.FindInventoryById(sourceInventoryId,out IInventory sourceInventory)) {
-							if (inventories.FindInventoryById(targetInventoryId, out IInventory targetInventory)) {
-								int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
-								int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
-								int num = sourceInventory.GetSlotCount(sourceSlotIndex);
-								int slotCount = targetInventory.GetSlotCount(targetSlotIndex);
-								int slotCapacity = targetInventory.GetSlotCapacity(targetSlotIndex, slotValue);
-								int slotProcessCapacity = targetInventory.GetSlotProcessCapacity(targetSlotIndex, slotValue);
-								int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, MathUtils.Min(num, slotProcessCapacity));
-								targetInventory.ProcessSlotItems(targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
-								if (processedValue != 0 && processedCount != 0)
-								{
-									CommonLib.Net.SendPackage(PackageFlag.ProcessSlotItemsReply,w=> {
-										w.Put(targetInventoryId);
-										w.Put(targetSlotIndex);
-										w.Put(slotValue);
-										w.Put(num);
-										w.Put(processCount);
-									});
-									int count = MathUtils.Min(sourceInventory.GetSlotCapacity(sourceSlotIndex, processedValue), processedCount);
-									sourceInventory.AddSlotItems(sourceSlotIndex, processedValue, count);
-								}
-							}
-						}
 						break;
 					}
 			}
@@ -1431,19 +1406,20 @@ namespace Game.NetWork
 						}
 						break;
 					}
-				case PackageFlag.ProcessSlotItemsReply:
-					{
-						int targetInventoryId = p.Reader.GetInt();
-						int targetSlotIndex = p.Reader.GetInt();
-						int slotValue = p.Reader.GetInt();
-						int num = p.Reader.GetInt();
-						int processCount = p.Reader.GetInt();
-						if (inventories.FindInventoryById(targetInventoryId, out IInventory targetInventory))
+				case PackageFlag.InventoryDragDropReply: {
+						int sid = p.Reader.GetInt();
+						int sindex = p.Reader.GetUShort();
+						byte flag = p.Reader.GetByte();
+						var dragMode = (DragMode)(flag & 127);
+						bool processingOnly = (flag & 128) != 0;
+						int tid = p.Reader.GetInt();
+						int tindex = p.Reader.GetUShort();
+						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
 						{
-							targetInventory.ProcessSlotItems(targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
-							AudioManager.PlaySound("Audio/UI/ItemMoved", 1f, 0f, 0f);
+							InventorySlotWidget.HandleNetDragDrop(inventory, sindex, dragMode, inventory1, tindex, processingOnly);
 						}
-						break;
+						break; 
+					
 					}
 			}
 		}
