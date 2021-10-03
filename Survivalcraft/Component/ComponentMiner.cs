@@ -192,6 +192,7 @@ namespace Game
 					if (owner.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID && owner.AllowDig == false) return false;
 				}
 			}
+			Log.Information(raycastResult.CellFace.Point);
 			bool result = false;
 			m_lastDigFrameIndex = Time.FrameIndex;
 			CellFace cellFace = raycastResult.CellFace;

@@ -656,9 +656,11 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			base.Load(valuesDictionary, idToEntityMap);
-            Project.FindSubsystem<SubsystemMovingBlocks>().Stopped += mset => {
-				Point3 point = Terrain.ToCell(mset.Position);
-				if (endDigCell.HasValue && point == endDigCell.Value) endDigCell = null;
+            Project.FindSubsystem<SubsystemMovingBlocks>().Stopped += imset => {
+				if (CommonLib.WorkType != WorkType.Client) return;
+				if (endDigCell.HasValue && imset is SubsystemMovingBlocks.MovingBlockSet mset) {
+					endDigCell = null;
+				}
 			};
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
