@@ -931,6 +931,38 @@ namespace Game.NetWork
 						PlayerAction(cid, (player) => { player.ComponentHealth.IsInvulnerable = false; });
 						break;
 					}
+				case PackageFlag.ProcessSlotItemsRequest: {
+						int sourceInventoryId = p.Reader.GetInt();
+						int sourceSlotIndex = p.Reader.GetInt();
+						int targetInventoryId = p.Reader.GetInt();
+						int targetSlotIndex = p.Reader.GetInt();
+						DragMode dragMode = (DragMode)p.Reader.GetByte();
+						if (inventories.FindInventoryById(sourceInventoryId,out IInventory sourceInventory)) {
+							if (inventories.FindInventoryById(targetInventoryId, out IInventory targetInventory)) {
+								int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
+								int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
+								int num = sourceInventory.GetSlotCount(sourceSlotIndex);
+								int slotCount = targetInventory.GetSlotCount(targetSlotIndex);
+								int slotCapacity = targetInventory.GetSlotCapacity(targetSlotIndex, slotValue);
+								int slotProcessCapacity = targetInventory.GetSlotProcessCapacity(targetSlotIndex, slotValue);
+								int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, MathUtils.Min(num, slotProcessCapacity));
+								targetInventory.ProcessSlotItems(targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
+								if (processedValue != 0 && processedCount != 0)
+								{
+									CommonLib.Net.SendPackage(PackageFlag.ProcessSlotItemsReply,w=> {
+										w.Put(targetInventoryId);
+										w.Put(targetSlotIndex);
+										w.Put(slotValue);
+										w.Put(num);
+										w.Put(processCount);
+									});
+									int count = MathUtils.Min(sourceInventory.GetSlotCapacity(sourceSlotIndex, processedValue), processedCount);
+									sourceInventory.AddSlotItems(sourceSlotIndex, processedValue, count);
+								}
+							}
+						}
+						break;
+					}
 			}
 		}
 
@@ -1159,8 +1191,7 @@ namespace Game.NetWork
 					{
 						PlayerAction(p.Reader.GetByte(), pl =>
 						{
-							if (!pl.PlayerData.IsMainPlayer)
-								pl.ComponentVitalStats.EatNet(p.Reader.GetInt());
+							if (!pl.PlayerData.IsMainPlayer) pl.ComponentVitalStats.Eat(p.Reader.GetInt());
 						});
 						break;
 					}
@@ -1397,6 +1428,20 @@ namespace Game.NetWork
 								fromp.RemoveFriend(top.PlayerGUID);
 								top.RemoveFriend(fromp.PlayerGUID);
 							}
+						}
+						break;
+					}
+				case PackageFlag.ProcessSlotItemsReply:
+					{
+						int targetInventoryId = p.Reader.GetInt();
+						int targetSlotIndex = p.Reader.GetInt();
+						int slotValue = p.Reader.GetInt();
+						int num = p.Reader.GetInt();
+						int processCount = p.Reader.GetInt();
+						if (inventories.FindInventoryById(targetInventoryId, out IInventory targetInventory))
+						{
+							targetInventory.ProcessSlotItems(targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
+							AudioManager.PlaySound("Audio/UI/ItemMoved", 1f, 0f, 0f);
 						}
 						break;
 					}

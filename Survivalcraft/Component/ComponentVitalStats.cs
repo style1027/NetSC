@@ -131,23 +131,6 @@ namespace Game
 
 		public bool Eat(int value)
         {
-			if (EatNet(value))
-            {
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					CommonLib.Net.SendPackage(PackageFlag.EatRequest, w => w.Put(value));
-				}
-				else if (CommonLib.WorkType == WorkType.Server)
-                {
-					ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.Eat, w => w.Put(value));
-                }
-				return true;
-			}
-			return false;
-        }
-
-		public bool EatNet(int value)
-		{
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
 			float num2 = obj.GetNutritionalValue(value);
@@ -210,6 +193,7 @@ namespace Game
 			}
 			return false;
 		}
+
 
 		public void MakeSleepy(float sleepValue)
 		{

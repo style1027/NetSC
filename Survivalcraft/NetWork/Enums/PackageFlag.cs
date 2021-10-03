@@ -57,7 +57,7 @@ namespace Game.NetWork
         SendCharacterSkinsRequest,
         AddFriendReuqest,
         AdventureRestart,
-
+        ProcessSlotItemsRequest,
         // server
         DiscoveryReply,
         AddClient,
@@ -117,5 +117,6 @@ namespace Game.NetWork
         SendCharacterSkinsReply,
         SyncGameTime,
         AddFriendReply,
+        ProcessSlotItemsReply
     }
 }

@@ -589,14 +589,26 @@ namespace Game
 			bool flag = false;
 			if (slotProcessCapacity > 0)
 			{
-				int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, MathUtils.Min(num, slotProcessCapacity));
-				targetInventory.ProcessSlotItems(targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
-				if (processedValue != 0 && processedCount != 0)
+				if (CommonLib.WorkType == WorkType.Client)
 				{
-					int count = MathUtils.Min(sourceInventory.GetSlotCapacity(sourceSlotIndex, processedValue), processedCount);
-					sourceInventory.AddSlotItems(sourceSlotIndex, processedValue, count);
+					CommonLib.Net.SendPackage(PackageFlag.ProcessSlotItemsRequest,w => {
+						w.Put(sourceInventory.Id);
+						w.Put(sourceSlotIndex);
+						w.Put(targetInventory.Id);
+						w.Put(targetSlotIndex);
+						w.Put((byte)dragMode);
+					});
 				}
-				flag = true;
+				else {
+					int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, MathUtils.Min(num, slotProcessCapacity));
+					targetInventory.ProcessSlotItems(targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
+					if (processedValue != 0 && processedCount != 0)
+					{
+						int count = MathUtils.Min(sourceInventory.GetSlotCapacity(sourceSlotIndex, processedValue), processedCount);
+						sourceInventory.AddSlotItems(sourceSlotIndex, processedValue, count);
+					}
+					flag = true;
+				}
 			}
 			else if (!processingOnly && (slotCount == 0 || slotValue == slotValue2) && slotCount < slotCapacity)
 			{
