@@ -12,26 +12,26 @@ EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
-		LoopBack|Any CPU = LoopBack|Any CPU
+		NOGUI|Any CPU = NOGUI|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{8DF9DBBC-F471-406E-A247-B07935723E07}.LoopBack|Any CPU.ActiveCfg = Release|Any CPU
-		{8DF9DBBC-F471-406E-A247-B07935723E07}.LoopBack|Any CPU.Build.0 = Release|Any CPU
+		{8DF9DBBC-F471-406E-A247-B07935723E07}.NOGUI|Any CPU.ActiveCfg = NOGUI|Any CPU
+		{8DF9DBBC-F471-406E-A247-B07935723E07}.NOGUI|Any CPU.Build.0 = NOGUI|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.Release|Any CPU.Build.0 = Release|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.LoopBack|Any CPU.ActiveCfg = Release|Any CPU
-		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.LoopBack|Any CPU.Build.0 = Release|Any CPU
+		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.NOGUI|Any CPU.ActiveCfg = Release|Any CPU
+		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.NOGUI|Any CPU.Build.0 = Release|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Release|Any CPU.Build.0 = Release|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.LoopBack|Any CPU.ActiveCfg = Release|Any CPU
-		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.LoopBack|Any CPU.Build.0 = Release|Any CPU
+		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.NOGUI|Any CPU.ActiveCfg = Release|Any CPU
+		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.NOGUI|Any CPU.Build.0 = Release|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
