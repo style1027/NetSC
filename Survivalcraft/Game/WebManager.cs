@@ -102,7 +102,7 @@ namespace Game
 								client.DefaultRequestHeaders.Add(header.Key, header.Value);
 							}
 						}
-
+						ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 						HttpResponseMessage responseMessage=null;
 						responseMessage = await client.GetAsync(requestUri, HttpCompletionOption.ResponseHeadersRead, progress.CancellationToken);
 						await VerifyResponse(responseMessage);
