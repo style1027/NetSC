@@ -298,21 +298,6 @@ namespace Game.NetWork
 			}, to);
         }
 
-		public static Pickable RecieveAddPickable(Package p)
-		{
-			var r = p.Reader;
-			var pick = new Pickable
-			{
-				Id = r.GetUShort(),
-				Value = r.GetInt(),
-				Count = r.GetInt(),
-				Position = r.GetVector3(),
-				Velocity = r.GetVector3(),
-				CreationTime = subsystemGameInfo.TotalElapsedGameTime,
-				ToRemove = false
-			};
-			return pick;
-		}
 
 		public static void SendRemoveEntity(Entity toRemove, Client to)
         {
@@ -639,7 +624,7 @@ namespace Game.NetWork
                     }
 				case PackageFlag.RemovePickableRequest:
                     {
-						subsystemPickables.VerifyPickableRemove(p.Reader.GetUShort(), p.FromClient);
+						//subsystemPickables.VerifyPickableRemove(p.Reader.GetUShort(), p.FromClient);
 						break;
                     }
 				case PackageFlag.ChangeInventorySlotRequest:
@@ -1009,16 +994,65 @@ namespace Game.NetWork
 					}
 				case PackageFlag.AddPickable:
 					{
-						Pickable pick = RecieveAddPickable(p);
-						AsyncDispatcher.Dispatch(() =>
-						{
-							subsystemPickables.AddNetPickable(ref pick, p.FromClient);
+						var r = p.Reader;
+						Pickable pickable = subsystemPickables.MakePickable(r.GetUShort(), r.GetInt(), r.GetInt(), r.GetVector3(), r.GetVector3(), null);
+						subsystemPickables._AddPickable(pickable);
+						break;
+					}
+				case PackageFlag.OnPlayerGetPickable:
+					{
+						var r = p.Reader;
+						var playerId = r.GetByte();
+						var pickId = r.GetUShort();
+						PlayerAction(playerId, w => {
+							subsystemPickables.FindPickable(pickId, pick => {
+								pick.FlyToPlayerId = playerId;								
+							});
 						});
 						break;
 					}
 				case PackageFlag.RemovePickable:
 					{
-						subsystemPickables.RemoveNetPickable(p.Reader.GetUShort());
+						var r = p.Reader;
+						int count = r.GetInt();
+						List<ushort> arr = new List<ushort>();
+						while (count-- > 0)
+						{
+							ushort pickId = r.GetUShort();
+							arr.Add(pickId);
+						}
+						Dispatcher.Dispatch(delegate {
+							foreach (var tmp in subsystemPickables.m_pickables)
+							{
+								if (arr.Contains(tmp.Id))
+								{
+									tmp.Net_ToRemove = true;
+									arr.Remove(tmp.Id);
+								}
+							}
+						});
+						break;
+					}
+				case PackageFlag.NotifyPickablePosition:
+					{
+						var r = p.Reader;
+						int count = r.GetInt();
+						Dictionary<ushort, Vector3> arr = new Dictionary<ushort, Vector3>();
+						while (count-- > 0)
+						{
+							ushort pickId = r.GetUShort();
+							if (!arr.ContainsKey(pickId)) arr.Add(pickId, r.GetVector3());
+						}
+						Dispatcher.Dispatch(delegate {
+							foreach (var tmp in subsystemPickables.m_pickables)
+							{
+								if (arr.TryGetValue(tmp.Id, out Vector3 vector))
+								{
+									tmp.Position = vector;
+									arr.Remove(tmp.Id);
+								}
+							}
+						});
 						break;
 					}
 				case PackageFlag.ChangeBody:

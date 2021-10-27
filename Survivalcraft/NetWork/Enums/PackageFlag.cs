@@ -57,6 +57,8 @@ namespace Game.NetWork
         SendCharacterSkinsRequest,
         AddFriendReuqest,
         AdventureRestart,
+        OnPlayerGetPickable,
+        NotifyPickablePosition,
         // server
         DiscoveryReply,
         AddClient,
