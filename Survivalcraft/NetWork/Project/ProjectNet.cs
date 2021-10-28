@@ -43,7 +43,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "x110.6.3";
+		public const string Server_Version = "x110.6.4";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
