@@ -11,6 +11,11 @@ namespace Game
 {
 	public class SubsystemPickables : Subsystem, IDrawable, IUpdateable
 	{
+		public struct Nofity {
+			public ushort pickId;
+			public Pickable pickable;
+			public Vector3 position;
+		}
 		public SubsystemAudio m_subsystemAudio;
 
 		public SubsystemPlayers m_subsystemPlayers;
@@ -51,7 +56,7 @@ namespace Game
 		};
 
 		public ReadOnlyList<Pickable> Pickables => new ReadOnlyList<Pickable>(m_pickables);
-		public List<Pickable> NotifyQueque = new List<Pickable>();
+		public List<Nofity> NotifyQueque = new List<Nofity>();
 		public int[] DrawOrders => m_drawOrders;
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -401,9 +406,23 @@ namespace Game
 				}
 				if (CommonLib.WorkType == WorkType.Server)
 				{
-					if (!pickable.Notify_Position && pickable.Velocity == Vector3.Zero) NotifyQueque.Add(pickable);
+					if (!pickable.Notify_Position && pickable.Velocity == Vector3.Zero) NotifyQueque.Add(new Nofity() { pickId = pickable.Id, position = pickable.Position });
 				}
-
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					if (NotifyQueque.Count > 0)
+					{
+						foreach (var tmp in NotifyQueque)
+						{
+							if (pickable.Id == tmp.pickId && pickable.Velocity == Vector3.Zero)
+							{
+								pickable.Position = tmp.position;
+								NotifyQueque.Remove(tmp);
+								break;
+							}
+						}
+					}
+				}
 			}
 			foreach (Pickable item in m_pickablesToRemove)
 			{
@@ -427,11 +446,12 @@ namespace Game
 						w.Put(NotifyQueque.Count);
 						foreach (var item in NotifyQueque)
 						{
-							w.Put(item.Id);
-							w.PutVector3(item.Position);
-							item.Notify_Position = true;
+							w.Put(item.pickId);
+							w.PutVector3(item.position);
+							item.pickable.Notify_Position = true;
 						}
 					});
+					NotifyQueque.Clear();
 				}
 			}
 			m_pickablesToRemove.Clear();

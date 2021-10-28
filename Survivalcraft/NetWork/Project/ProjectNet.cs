@@ -1037,21 +1037,13 @@ namespace Game.NetWork
 					{
 						var r = p.Reader;
 						int count = r.GetInt();
-						Dictionary<ushort, Vector3> arr = new Dictionary<ushort, Vector3>();
+						List<SubsystemPickables.Nofity> nofities = new List<SubsystemPickables.Nofity>();
 						while (count-- > 0)
 						{
-							ushort pickId = r.GetUShort();
-							if (!arr.ContainsKey(pickId)) arr.Add(pickId, r.GetVector3());
+							nofities.Add(new SubsystemPickables.Nofity() { pickId = r.GetUShort(), position = r.GetVector3() });
 						}
 						Dispatcher.Dispatch(delegate {
-							foreach (var tmp in subsystemPickables.m_pickables)
-							{
-								if (arr.TryGetValue(tmp.Id, out Vector3 vector))
-								{
-									tmp.Position = vector;
-									arr.Remove(tmp.Id);
-								}
-							}
+							subsystemPickables.NotifyQueque.AddRange(nofities);
 						});
 						break;
 					}
