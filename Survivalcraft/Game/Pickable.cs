@@ -13,6 +13,7 @@ namespace Game
 		public bool PlayPickupSound = false;
 		public bool Net_ToRemove = false;
 		public bool Notify_Remove = false;
+		public bool PositionFixed = false;
 		public bool Notify_Position = false;
 	}
 }

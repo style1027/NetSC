@@ -256,7 +256,7 @@ namespace Game
 									ComponentBody componentBody = tmpPlayer.ComponentBody;
 									Vector3 v = componentBody.Position + new Vector3(0f, 0.75f, 0f);
 									float num6 = (v - pickable.Position).LengthSquared();
-									if (num6 < 3.0625f)
+									if (num6 < 3.0625f || pickable.Net_ToRemove)
 									{
 										if (CommonLib.WorkType != WorkType.Client || (pickable.FlyToPlayerId.HasValue && pickable.FlyToPlayerId.Value == tmpPlayer.PlayerData.ClientId.Value)) OnPlayerGetPickable(tmpPlayer, pickable, num6, v);
 									}
@@ -400,27 +400,42 @@ namespace Game
 									}
 								}
 							}
+							if ((vector - pickable.Position).LengthSquared() < 0.001f)
+							{
+								pickable.PositionFixed = true;
+							}
+							else
+							{
+								if (pickable.Notify_Position) pickable.Notify_Position = false;
+								pickable.PositionFixed = false;
+							}
 							pickable.Position = vector;
 						}
 					}
 				}
 				if (CommonLib.WorkType == WorkType.Server)
 				{
-					if (!pickable.Notify_Position && pickable.Velocity == Vector3.Zero) NotifyQueque.Add(new Nofity() { pickId = pickable.Id, position = pickable.Position });
+					if (!pickable.Notify_Position && pickable.PositionFixed)
+					{
+						NotifyQueque.Add(new Nofity() { pickId = pickable.Id, position = pickable.Position });
+						pickable.Notify_Position = true;
+					}
 				}
 				if (CommonLib.WorkType == WorkType.Client)
 				{
 					if (NotifyQueque.Count > 0)
 					{
+						List<Nofity> nofities = new List<Nofity>();
 						foreach (var tmp in NotifyQueque)
 						{
-							if (pickable.Id == tmp.pickId && pickable.Velocity == Vector3.Zero)
+							if (pickable.Id == tmp.pickId && (tmp.position - pickable.Position).LengthSquared() > 0.006f)
 							{
+								Console.WriteLine("[Client]Apply Notify:" + tmp.pickId);
+								nofities.Add(tmp);
 								pickable.Position = tmp.position;
-								NotifyQueque.Remove(tmp);
-								break;
 							}
 						}
+						foreach (var tmp in nofities) { NotifyQueque.Remove(tmp); }
 					}
 				}
 			}
@@ -436,6 +451,7 @@ namespace Game
 						w.Put(m_pickablesToRemove.Count);
 						foreach (Pickable item in m_pickablesToRemove)
 						{
+							Console.WriteLine("[Server]Remove:"+item.Id);
 							w.Put(item.Id);
 						}
 					});
@@ -448,7 +464,6 @@ namespace Game
 						{
 							w.Put(item.pickId);
 							w.PutVector3(item.position);
-							item.pickable.Notify_Position = true;
 						}
 					});
 					NotifyQueque.Clear();
