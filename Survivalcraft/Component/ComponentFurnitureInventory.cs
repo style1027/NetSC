@@ -76,7 +76,24 @@ namespace Game
 				}
 			}
 		}
-
+		public virtual void OnSlotChanged(int index)
+		{
+			CommonLib.Net.SendPackage(CommonLib.WorkType == WorkType.Client ? PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot, delegate (LiteNetLib.Utils.NetDataWriter w) {
+				w.Put(Id);
+				w.Put(index);
+				w.Put(GetSlotValue(index));
+				w.Put(++Generation);
+			});
+		}
+		public virtual void OnSetSlotData(LiteNetLib.Utils.NetDataReader r)
+		{
+			int index = r.GetInt();
+			int value = r.GetInt();
+			byte _Generation = r.GetByte();
+			if (Generation + 1 == _Generation || CommonLib.WorkType == WorkType.Client) m_slots[index] = value;			
+			if (CommonLib.WorkType == WorkType.Server) OnSlotChanged(index);
+			else Generation = _Generation;
+		}
 		public void ClearSlots()
 		{
 			m_slots.Clear();

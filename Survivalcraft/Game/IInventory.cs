@@ -26,9 +26,6 @@ namespace Game
 
 		byte Generation { get; set; }
 
-		bool NetChangeSlot(int index, LiteNetLib.Utils.NetDataReader r, bool force);
-		void WriteSlotState(LiteNetLib.Utils.NetDataWriter w, int index);
-
 		int GetSlotValue(int slotIndex);
 
 		int GetSlotCount(int slotIndex);
@@ -51,5 +48,7 @@ namespace Game
 		void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity);
 		void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount);
 		void DropNetAllItems(Vector3 position);
+		void OnSetSlotData(LiteNetLib.Utils.NetDataReader r);
+		void OnSlotChanged(int index);
 	}
 }

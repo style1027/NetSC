@@ -1,5 +1,4 @@
 using Engine;
-using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Globalization;
@@ -53,19 +52,21 @@ namespace Game
 			}
 			return base.GetSlotCapacity(slotIndex, value);
 		}
-
-        public override bool AddNetSlotItems(int slotIndex, int value, int count)
-        {
-			bool tmp= base.AddNetSlotItems(slotIndex, value, count);
+        public override void OnSetSlotData(LiteNetLib.Utils.NetDataReader r)
+		{
 			m_updateSmeltingRecipe = true;
-			return tmp;
+			base.OnSetSlotData(r);
+		}
+		public override void AddSlotItems(int slotIndex, int value, int count)
+		{
+			m_updateSmeltingRecipe = true;
+			base.AddSlotItems(slotIndex, value, count);
 		}
 
-        public override int RemoveNetSlotItems(int slotIndex, int count)
-        {
-			int tmp = base.RemoveNetSlotItems(slotIndex, count);
+		public override int RemoveSlotItems(int slotIndex, int count)
+		{
 			m_updateSmeltingRecipe = true;
-			return tmp;
+			return base.RemoveSlotItems(slotIndex, count);
 		}
 
 		public void Update(float dt)
@@ -99,7 +100,7 @@ namespace Game
 				CraftingRecipe craftingRecipe = FindSmeltingRecipe(heatLevel);
 				if (craftingRecipe != m_smeltingRecipe)
 				{
-					m_smeltingRecipe = (craftingRecipe != null && craftingRecipe.ResultValue != 0) ? craftingRecipe : null;
+					m_smeltingRecipe = ((craftingRecipe != null && craftingRecipe.ResultValue != 0) ? craftingRecipe : null);
 					m_smeltingProgress = 0f;
 				}
 			}
@@ -122,9 +123,10 @@ namespace Game
 					}
 					else if (block.FuelHeatLevel > 0f)
 					{
-						RemoveSlotItems(FuelSlotIndex, 1);
+						slot2.Count--;
 						m_fireTimeRemaining = block.FuelFireDuration;
 						m_heatLevel = block.FuelHeatLevel;
+						OnSlotChanged(FuelSlotIndex);
 					}
 				}
 			}
@@ -140,15 +142,20 @@ namespace Game
 				{
 					for (int i = 0; i < m_furnaceSize; i++)
 					{
-						RemoveSlotItems(i,1);
+						if (m_slots[i].Count > 0)
+						{
+							m_slots[i].Count--;
+							OnSlotChanged(i);
+						}
 					}
-					AddSlotItems(ResultSlotIndex, m_smeltingRecipe.ResultValue, m_smeltingRecipe.ResultCount);
-
+					m_slots[ResultSlotIndex].Value = m_smeltingRecipe.ResultValue;
+					m_slots[ResultSlotIndex].Count += m_smeltingRecipe.ResultCount;
 					if (m_smeltingRecipe.RemainsValue != 0 && m_smeltingRecipe.RemainsCount > 0)
 					{
-						AddSlotItems(RemainsSlotIndex, m_smeltingRecipe.RemainsValue, m_smeltingRecipe.RemainsCount);
+						m_slots[RemainsSlotIndex].Value = m_smeltingRecipe.RemainsValue;
+						m_slots[RemainsSlotIndex].Count += m_smeltingRecipe.RemainsCount;
+						OnSlotChanged(RemainsSlotIndex);
 					}
-
 					m_smeltingRecipe = null;
 					m_smeltingProgress = 0f;
 					m_updateSmeltingRecipe = true;
@@ -165,9 +172,9 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			base.Load(valuesDictionary, idToEntityMap);
-			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemExplosions = Project.FindSubsystem<SubsystemExplosions>(throwOnError: true);
-			m_componentBlockEntity = Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
+			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemExplosions = base.Project.FindSubsystem<SubsystemExplosions>(throwOnError: true);
+			m_componentBlockEntity = base.Entity.FindComponent<ComponentBlockEntity>(throwOnError: true);
 			m_furnaceSize = SlotsCount - 3;
 			if (m_furnaceSize < 1 || m_furnaceSize > 3)
 			{
@@ -206,8 +213,9 @@ namespace Game
 				}
 				ComponentPlayer componentPlayer = FindInteractingPlayer();
 				float playerLevel = componentPlayer?.PlayerData.Level ?? 1f;
-                CraftingRecipe craftingRecipe = CraftingRecipesManager.FindMatchingRecipe(m_subsystemTerrain, m_matchedIngredients, heatLevel, playerLevel);
-                if (craftingRecipe != null && craftingRecipe.ResultValue != 0)
+				CraftingRecipe craftingRecipe = null;
+				craftingRecipe = CraftingRecipesManager.FindMatchingRecipe(m_subsystemTerrain, m_matchedIngredients, heatLevel, playerLevel);
+				if (craftingRecipe != null && craftingRecipe.ResultValue != 0)
 				{
 					if (craftingRecipe.RequiredHeatLevel <= 0f)
 					{

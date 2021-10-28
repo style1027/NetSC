@@ -7,7 +7,6 @@ using LiteNetLib.Utils;
 using System.Collections.Generic;
 using System.Linq;
 using TemplatesDatabase;
-
 namespace Game
 {
 	public class ComponentClothing : Component, IUpdateable, IInventory
@@ -140,7 +139,7 @@ namespace Game
 		{
 			return new ReadOnlyList<int>(m_clothes[slot]);
 		}
-
+		public void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount) { }
 		public void SetClothes(ClothingSlot slot, IEnumerable<int> clothes)
 		{
 			if (!m_clothes[slot].SequenceEqual(clothes))
@@ -207,8 +206,30 @@ namespace Game
 				{
 					LeastInsulatedSlot = ClothingSlot.Feet;
 				}
-				ComponentInventoryBase.OnSlotChanged(this, (int)slot);
 			}
+			
+		}
+		public virtual void OnSetSlotData(LiteNetLib.Utils.NetDataReader r)
+		{
+			int index = r.GetByte();
+			ClothingSlot clothingSlot = (ClothingSlot)index;
+			int[] clothes = new int[r.GetByte()];
+			for (int i = 0; i < clothes.Length; i++) { clothes[i] = r.GetInt(); }
+			byte _Generation = r.GetByte();
+			if (Generation + 1 == _Generation || CommonLib.WorkType == WorkType.Client) SetClothes(clothingSlot, clothes);
+			if (CommonLib.WorkType == WorkType.Server) OnSlotChanged(index);
+			else Generation = _Generation;
+		}
+		public virtual void OnSlotChanged(int index)
+		{
+			CommonLib.Net.SendPackage(CommonLib.WorkType == WorkType.Client ? PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot, delegate (LiteNetLib.Utils.NetDataWriter w) {
+				int[] clothes = GetClothes((ClothingSlot)index).ToArray();
+				w.Put(Id);
+				w.Put((byte)index);
+				w.Put((byte)clothes.Length);
+				foreach (var e in clothes) w.Put(e);
+				w.Put(++Generation);
+			});
 		}
 
 		public float ApplyArmorProtection(float attackPower)
@@ -252,6 +273,7 @@ namespace Game
 				}
 			}
 			SetClothes(slot, list);
+			OnSlotChanged((int)slot);
 			return MathUtils.Max(attackPower, 0f);
 		}
 
@@ -352,6 +374,7 @@ namespace Game
 					if (flag)
 					{
 						SetClothes((ClothingSlot)enumValue, m_clothesList);
+						OnSlotChanged(enumValue);
 					}
 				}
 			}
@@ -393,6 +416,7 @@ namespace Game
 						if (flag2)
 						{
 							SetClothes((ClothingSlot)enumValue2, m_clothesList);
+							OnSlotChanged(enumValue2);
 						}
 					}
 				}
@@ -473,35 +497,8 @@ namespace Game
                     value
                 };
                 SetClothes(clothingData.Slot, list);
+				OnSlotChanged((int)clothingData.Slot);
 			}
-		}
-
-		public void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
-		{
-			if (processCount != 1)
-			{
-				return;
-			}
-			Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
-			if (block.GetNutritionalValue(value) > 0f)
-			{
-				if (block is BucketBlock)
-				{
-				}
-				else if (!m_componentVitalStats.Eat(value))
-				{
-				}
-			}
-			if (block is ClothingBlock)
-			{
-				ClothingData clothingData = ClothingBlock.GetClothingData(Terrain.ExtractData(value));
-                var list = new List<int>(GetClothes(clothingData.Slot))
-                {
-                    value
-                };
-                SetClothes(clothingData.Slot, list);
-			}
-
 		}
 
 		public int RemoveSlotItems(int slotIndex, int count)
@@ -655,6 +652,7 @@ namespace Game
 				{
 					list.RemoveAt(list.Count - 1);
 					SetClothes((ClothingSlot)slotIndex, list);
+					OnSlotChanged(slotIndex);
 					return 1;
 				}
 			}
@@ -673,26 +671,5 @@ namespace Game
         {
 		}
 
-		public bool NetChangeSlot(int index, NetDataReader r, bool force)
-        {
-			var s = (ClothingSlot)index;
-			var clothes = r.GetIntArray();
-			var generation = r.GetByte();
-			if (force || generation == (byte)((Generation + 1) & 255))
-			{
-				SetClothes(s, clothes);
-				Generation = generation;
-				return true;
-			}
-			return false;
-		}
-
-        public void WriteSlotState(NetDataWriter w, int index)
-        {
-			w.Put(Id);
-			w.Put((ushort)index);
-			w.PutArray(GetClothes((ClothingSlot)index).ToArray());
-			w.Put(Generation);
-        }
     }
 }

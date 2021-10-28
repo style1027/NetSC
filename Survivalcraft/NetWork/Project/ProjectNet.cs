@@ -577,28 +577,6 @@ namespace Game.NetWork
 						}
 						break;
                     }
-                case PackageFlag.InventoryDragDropRequest:
-                    {
-                        int sid = p.Reader.GetInt();
-                        int sindex = p.Reader.GetUShort();
-						byte flag = p.Reader.GetByte();
-                        var dragMode = (DragMode)(flag & 127);
-						bool processingOnly = (flag & 128) != 0;
-                        int tid = p.Reader.GetInt();
-                        int tindex = p.Reader.GetUShort();
-                        if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
-                        {
-                            InventorySlotWidget.HandleNetDragDrop(inventory, sindex, dragMode, inventory1, tindex, processingOnly);
-							CommonLib.Net.SendPackage(PackageFlag.InventoryDragDropReply, w => {
-								w.Put(sid);
-								w.Put((ushort)sindex);
-								w.Put((byte)((byte)dragMode | (processingOnly ? 128 : 0)));
-								w.Put(tid);
-								w.Put((ushort)tindex);
-							});
-						}
-						break;
-                    }
                 case PackageFlag.InventoryMoveItemRequest:
                     {
                         int sid = p.Reader.GetInt();
@@ -622,16 +600,16 @@ namespace Game.NetWork
 						PlayerAction(p.Guid, pl => ReadPlayerInput(p.Reader, pl, ComponentPlayer.NetUpdateFrequency));
 						break;
                     }
-				case PackageFlag.RemovePickableRequest:
-                    {
-						//subsystemPickables.VerifyPickableRemove(p.Reader.GetUShort(), p.FromClient);
-						break;
-                    }
 				case PackageFlag.ChangeInventorySlotRequest:
                     {
-						ComponentInventoryBase.RecieveSlotChange(p);
+						var r = p.Reader;
+						if (inventories.FindInventoryById(r.GetInt(), out IInventory inventory))
+						{
+							inventory.OnSetSlotData(r);
+						}
 						break;
                     }
+
 				case PackageFlag.Interact:
                     {
 						PlayerAction(p.Guid, pl => pl.RecieveInteract(p));
@@ -1027,9 +1005,9 @@ namespace Game.NetWork
 								if (arr.Contains(tmp.Id))
 								{
 									tmp.Net_ToRemove = true;
-									arr.Remove(tmp.Id);
 								}
 							}
+							arr.Clear();
 						});
 						break;
 					}
@@ -1078,14 +1056,18 @@ namespace Game.NetWork
 						}
 						break;
 					}
-				case PackageFlag.ChangeInventorySlot:
-					{
-						ComponentInventoryBase.RecieveSlotChange(p);
-						break;
-					}
 				case PackageFlag.ChangeCell:
 					{
 						subsystemTerrain.RecieveCell(p);
+						break;
+					}
+				case PackageFlag.ChangeInventorySlot:
+					{
+						var r = p.Reader;
+						if (inventories.FindInventoryById(r.GetInt(), out IInventory inventory))
+						{
+							inventory.OnSetSlotData(r);
+						}
 						break;
 					}
 				case PackageFlag.ChangeCellMulti:
@@ -1436,21 +1418,6 @@ namespace Game.NetWork
 							}
 						}
 						break;
-					}
-				case PackageFlag.InventoryDragDropReply: {
-						int sid = p.Reader.GetInt();
-						int sindex = p.Reader.GetUShort();
-						byte flag = p.Reader.GetByte();
-						var dragMode = (DragMode)(flag & 127);
-						bool processingOnly = (flag & 128) != 0;
-						int tid = p.Reader.GetInt();
-						int tindex = p.Reader.GetUShort();
-						if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
-						{
-							InventorySlotWidget.HandleNetDragDrop(inventory, sindex, dragMode, inventory1, tindex, processingOnly);
-						}
-						break; 
-					
 					}
 			}
 		}

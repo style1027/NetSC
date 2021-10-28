@@ -33,7 +33,7 @@ namespace Game
 			UpdateCraftingResult();
 		}
 
-		public override int RemoveSlotItems(int slotIndex, int count)
+        public override int RemoveSlotItems(int slotIndex, int count)
 		{
 			int num = 0;
 			if (slotIndex == ResultSlotIndex)
@@ -54,7 +54,7 @@ namespace Game
 					}
 					count = count / m_matchedRecipe.ResultCount * m_matchedRecipe.ResultCount;
 					num = base.RemoveSlotItems(slotIndex, count);
-					if (num > 0 && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+					if (num > 0 )
 					{
 						for (int i = 0; i < 9; i++)
 						{
@@ -65,7 +65,7 @@ namespace Game
 								if (c != m_slots[index].Count)
                                 {
 									m_slots[index].Count = c;
-									OnSlotChanged(this, index);
+									OnSlotChanged(index);
 								}
 							}
 						}
@@ -73,7 +73,7 @@ namespace Game
 						{
 							m_slots[RemainsSlotIndex].Value = m_matchedRecipe.RemainsValue;
 							m_slots[RemainsSlotIndex].Count += num / m_matchedRecipe.ResultCount * m_matchedRecipe.RemainsCount;
-							OnSlotChanged(this, RemainsSlotIndex);
+							OnSlotChanged( RemainsSlotIndex);
 						}
 						ComponentPlayer componentPlayer = FindInteractingPlayer();
 						if (componentPlayer != null && componentPlayer.PlayerStats != null)
@@ -138,6 +138,7 @@ namespace Game
 				m_slots[ResultSlotIndex].Value = 0;
 				m_slots[ResultSlotIndex].Count = 0;
 			}
+			OnSlotChanged(ResultSlotIndex);
 			if (craftingRecipe != null && !string.IsNullOrEmpty(craftingRecipe.Message))
 			{
 				componentPlayer?.ComponentGui.DisplaySmallMessage(craftingRecipe.Message, Color.White, blinking: true, playNotificationSound: true);

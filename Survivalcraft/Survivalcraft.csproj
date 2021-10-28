@@ -400,7 +400,6 @@
     <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />
     <Compile Include="Widget\AutoCanvasWidget.cs" />
     <Compile Include="NetWork\SimpleTextParse.cs" />
-    <Compile Include="NetWork\NetInventory.cs" />
     <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />

@@ -563,21 +563,6 @@ namespace Game
 
 		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex, bool processingOnly)
 		{
-            if (CommonLib.WorkType == WorkType.Client)
-            {
-                CommonLib.Net.SendPackage(PackageFlag.InventoryDragDropRequest, w =>
-				{
-					w.Put(sourceInventory.Id);
-					w.Put((ushort)sourceSlotIndex);
-					w.Put((byte)((byte)dragMode | (processingOnly ? 128 : 0)));
-					w.Put(targetInventory.Id);
-					w.Put((ushort)targetSlotIndex);
-				});
-				return false;
-            }
-			return HandleNetDragDrop(sourceInventory,sourceSlotIndex,dragMode,targetInventory,targetSlotIndex,processingOnly);
-		}
-		public static bool HandleNetDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex, bool processingOnly) {
 
 			int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
@@ -624,7 +609,6 @@ namespace Game
 				AudioManager.PlaySound("Audio/UI/ItemMoved", 1f, 0f, 0f);
 			}
 			return flag;
-
 		}
 	}
 }

@@ -69,7 +69,7 @@ namespace Game
                 {
 					DialogsManager.ShowDialog(null, new AlertDialog("出错了", CommonLib.Net.Error, "确定", "复制信息", delegate
 					{
-						ClipboardManager.ClipboardString = CommonLib.Net.Error;
+						if(!string.IsNullOrEmpty(CommonLib.Net.Error))ClipboardManager.ClipboardString = CommonLib.Net.Error;
 					}, null));
 				}
 				else

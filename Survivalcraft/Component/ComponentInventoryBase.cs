@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using TemplatesDatabase;
 using Game.NetWork;
+using System;
 namespace Game
 {
 	public abstract class ComponentInventoryBase : Component, IInventory
@@ -240,105 +241,53 @@ namespace Game
 				}
 			}
 		}
-
-		public void WriteSlotState(LiteNetLib.Utils.NetDataWriter w, int index)
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="index"></param>
+		public virtual void OnSlotChanged(int index)
 		{
-			var slot = m_slots[index];
-			w.Put(Id);
-			w.Put((ushort)index);
-			w.Put(slot.Value);
-			w.Put(slot.Count);
-			w.Put(Generation);
+			CommonLib.Net.SendPackage(CommonLib.WorkType == WorkType.Client ? PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot, delegate (LiteNetLib.Utils.NetDataWriter w) {
+				w.Put(Id);
+				w.Put(index);
+				w.Put(GetSlotCount(index));
+				w.Put(GetSlotValue(index));
+				w.Put(++Generation);
+			});
 		}
-
-		public bool NetChangeSlot(int index, LiteNetLib.Utils.NetDataReader r, bool force)
+		/// <summary>
+		/// 
+		/// </summary>
+		/// <param name="r"></param>
+		public virtual void OnSetSlotData(LiteNetLib.Utils.NetDataReader r)
 		{
-			int value = r.GetInt();
+			int index = r.GetInt();
 			int count = r.GetInt();
-			byte generation = r.GetByte();
-			if (force || generation == (byte)((Generation + 1) & 255))
-            {
-				var slot = m_slots[index];
-				slot.Value = value;
-				slot.Count = count;
-				Generation = generation;
-				return true;
-			}
-			return false;
-		}
-
-		public static void OnSlotChanged(IInventory inv, int index)
-		{
-			inv.Generation++;
-			if (CommonLib.WorkType == WorkType.Client)
+			int value = r.GetInt();
+			byte _Generation = r.GetByte();
+			if (Generation + 1 == _Generation || CommonLib.WorkType == WorkType.Client)
 			{
-				if (Terrain.ExtractContents(inv.GetSlotValue(index)) == CrossbowBlock.Index ||
-					inv is ComponentClothing)
+				if (index < m_slots.Count)
 				{
-					var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlotRequest,
-						w => inv.WriteSlotState(w, index));
-					CommonLib.Net.Send(package);
+					m_slots[index].Count = count;
+					m_slots[index].Value = value;
 				}
 			}
-            else
-            {
-                var package = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot,
-					w => inv.WriteSlotState(w, index));
-				CommonLib.Net.Send(package);
-			}
+			if (CommonLib.WorkType == WorkType.Server) OnSlotChanged(index);
+			else Generation = _Generation;
 		}
-
-		public static void RecieveSlotChange(Package p)
-        {
-			var r = p.Reader;
-			int id = r.GetInt();
-			if (GameManager.Project.FindSubsystem<SubsystemInventories>().FindInventoryById(id, out IInventory inv))
-            {
-				if (inv is ComponentFurnitureInventory) return;
-				int slotIndex = r.GetUShort();
-				if (p.FromClient.ID == CommonLib.Net.Server.ID)
-                {
-					inv.NetChangeSlot(slotIndex, r, true);
-                }
-				else if (CommonLib.WorkType == WorkType.Server && p.Flag == PackageFlag.ChangeInventorySlotRequest)
-                {
-					var flag = inv.NetChangeSlot(slotIndex, r, false);
-					var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeInventorySlot, w => inv.WriteSlotState(w, slotIndex));
-					if (flag)
-                    {
-						CommonLib.Net.SendToAllExcept(reply, p.FromClient);
-                    }
-					else
-                    {
-						CommonLib.Net.Send(reply, p.FromClient);
-                    }
-                }
-            }
-        }
-
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{
-			//if (CommonLib.MType == WorkType.Server) {
-			//	Package package = CommonLib.Net.MakePackage(PackageFlag.AddSlotItemsReply, w =>
-			//	{
-			//		w.Put(Id);
-			//		w.Put(slotIndex);
-			//		w.Put(value);
-			//		w.Put(count);
-			//	});
-			//	CommonLib.Net.SendPackage(package);
-			//}
-			
 			if (AddNetSlotItems(slotIndex, value, count))
             {
-				if (count > 0) OnSlotChanged(this, slotIndex);
+				if (count > 0) OnSlotChanged(slotIndex);
 			}
 		}
 
 		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
 			count = RemoveNetSlotItems(slotIndex, count);
-			if (count > 0) OnSlotChanged(this, slotIndex);
+			if (count > 0) OnSlotChanged(slotIndex);
 			return count;
 		}
 

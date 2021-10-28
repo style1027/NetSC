@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using TemplatesDatabase;
-
+using Game.NetWork;
 namespace Game
 {
     public class ComponentCreativeInventory : Component, IInventory
@@ -73,6 +73,29 @@ namespace Game
 					}
 				}
 			}
+		}
+
+		public virtual void OnSlotChanged(int index)
+		{
+			CommonLib.Net.SendPackage(CommonLib.WorkType == WorkType.Client ? PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot, delegate (LiteNetLib.Utils.NetDataWriter w) {
+				w.Put(Id);
+				w.Put(index);
+				w.Put(GetSlotValue(index));
+				w.Put(++Generation);
+			});
+		}
+
+		public void OnSetSlotData(LiteNetLib.Utils.NetDataReader r)
+		{
+			int index = r.GetInt();
+			int value = r.GetInt();
+			byte _Generation = r.GetByte();
+			if (Generation + 1 == _Generation || CommonLib.WorkType == WorkType.Client)
+			{
+				m_slots[index] = value;
+			}
+			if (CommonLib.WorkType == WorkType.Server) OnSlotChanged(index);
+			else Generation = _Generation;
 		}
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
@@ -197,29 +220,8 @@ namespace Game
 		{
 			if (AddNetSlotItems(slotIndex, value, count))
 			{
-				ComponentInventoryBase.OnSlotChanged(this, slotIndex);
+				OnSlotChanged(slotIndex);
 			}
-		}
-
-		public void WriteSlotState(LiteNetLib.Utils.NetDataWriter w, int index)
-		{
-			w.Put(Id);
-			w.Put((ushort)index);
-			w.Put(m_slots[index]);
-			w.Put(Generation);
-		}
-
-		public bool NetChangeSlot(int index, LiteNetLib.Utils.NetDataReader r, bool force)
-		{
-			int value = r.GetInt();
-			byte generation = r.GetByte();
-			if (force || generation == (byte)((Generation + 1) & 255))
-			{
-				m_slots[index] = value;
-				Generation = generation;
-				return true;
-			}
-			return false;
 		}
 
 		public bool AddNetSlotItems(int slotIndex, int value, int count)
@@ -262,8 +264,6 @@ namespace Game
 				processedValue = value;
 				processedCount = count;
 			}
-			// TODOL process slot items
-			//CommonLib.SendOpratePackage(CommonLib.SerializeProcessSlotItems(Id, slotIndex, value, count, processCount), CommonLib.PackageFlag.ProcessSlotItems);
 		}
 
 		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
@@ -295,19 +295,9 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			//if (CommonLib.MType != WorkType.Client)
-			//{
-			//	Package package = CommonLib.Net.MakePackage(PackageFlag.RemoveSlotItemsReply, w => {
-			//		w.Put(Id);
-			//		w.Put(slotIndex);
-			//		w.Put(count);
-			//	});
-			//	CommonLib.Net.SendPackage(package);
-			//}
 			int value = m_slots[slotIndex];
 			count = RemoveNetSlotItems(slotIndex, count);
-			if (m_slots[slotIndex] != value)
-				ComponentInventoryBase.OnSlotChanged(this, slotIndex);
+			if (m_slots[slotIndex] != value) OnSlotChanged(slotIndex);
 			return count;
 		}
 
