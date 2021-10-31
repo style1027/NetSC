@@ -583,7 +583,24 @@ namespace Game.NetWork
                 SendUpdateElectricBlock(cellFace);
             }
         }
-
+        public static void GetStackTrace()
+        {
+            System.Diagnostics.StackTrace st = new System.Diagnostics.StackTrace();
+            System.Diagnostics.StackFrame[] sfs = st.GetFrames();
+            string _filterdName = "ResponseWrite,ResponseWriteError,";
+            string _fullName = string.Empty, _methodName = string.Empty;
+            for (int i = 1; i < sfs.Length; ++i)
+            {
+                if (System.Diagnostics.StackFrame.OFFSET_UNKNOWN == sfs[i].GetILOffset()) break;
+                _methodName = sfs[i].GetMethod().Name;//方法名称
+                if (_filterdName.Contains(_methodName)) continue;
+                Type type = sfs[i].GetMethod().ReflectedType;
+                Console.WriteLine(type.FullName + "." + _methodName + "()->" + _fullName);
+            }
+            st = null;
+            sfs = null;
+            _filterdName = _methodName = null;
+        }
         public static void RecieveEditItemRequest(Package package, Guid guid, Project project)
         {
             var r = package.Reader;

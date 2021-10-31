@@ -145,11 +145,13 @@ namespace Game
 			if (!m_isAnimating && Mount != null)
 			{
 				if (CommonLib.WorkType == WorkType.Client)
+				{
 					CommonLib.Net.SendPackage(PackageFlag.DismountRequest, w => w.Put(ComponentCreature.ComponentBody.CreatureID));
-				else StartNetDismounting();
-
-				if (CommonLib.WorkType == WorkType.Server)
-                {
+				}
+				else
+				{
+					CommonLib.GetStackTrace();
+					StartNetDismounting();
 					CommonLib.Net.SendPackage(PackageFlag.Dismount, w =>
 					{
 						w.Put(ComponentCreature.ComponentBody.CreatureID);
