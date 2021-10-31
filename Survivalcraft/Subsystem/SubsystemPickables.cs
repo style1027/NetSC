@@ -485,12 +485,13 @@ namespace Game
 			m_subsystemBlockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
 			m_subsystemFireBlockBehavior = base.Project.FindSubsystem<SubsystemFireBlockBehavior>(throwOnError: true);
 			m_subsystemFluidBlockBehavior = base.Project.FindSubsystem<SubsystemFluidBlockBehavior>(throwOnError: true);
+			ushort pickId = 0;
 			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Pickables").Values.Where((object v) => v is ValuesDictionary))
 			{
 				Pickable pickable = new Pickable();
 				pickable.Value = item.GetValue<int>("Value");
 				pickable.Count = item.GetValue<int>("Count");
-				pickable.Id = item.GetValue<ushort>("Id");
+				pickable.Id = item.GetValue<ushort>("Id", pickId++);
 				pickable.Position = item.GetValue<Vector3>("Position");
 				pickable.Velocity = item.GetValue<Vector3>("Velocity");
 				pickable.CreationTime = item.GetValue("CreationTime", 0.0);
