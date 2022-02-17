@@ -11,11 +11,6 @@ namespace Game
 {
 	public class SubsystemPickables : Subsystem, IDrawable, IUpdateable
 	{
-		public struct Nofity {
-			public ushort pickId;
-			public Pickable pickable;
-			public Vector3 position;
-		}
 		public SubsystemAudio m_subsystemAudio;
 
 		public SubsystemPlayers m_subsystemPlayers;
@@ -56,7 +51,7 @@ namespace Game
 		};
 
 		public ReadOnlyList<Pickable> Pickables => new ReadOnlyList<Pickable>(m_pickables);
-		public List<Nofity> NotifyQueque = new List<Nofity>();
+
 		public int[] DrawOrders => m_drawOrders;
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -238,6 +233,7 @@ namespace Game
 					int num3 = m_pickables.Count - m_pickablesToRemove.Count;
 					float num4 = MathUtils.Lerp(300f, 90f, MathUtils.Saturate((float)num3 / 60f));
 					double num5 = totalElapsedGameTime - pickable.CreationTime;
+					//超出存活时间，移除
 					if (num5 > (double)num4)
 					{
 						pickable.ToRemove = true;
@@ -256,12 +252,14 @@ namespace Game
 									ComponentBody componentBody = tmpPlayer.ComponentBody;
 									Vector3 v = componentBody.Position + new Vector3(0f, 0.75f, 0f);
 									float num6 = (v - pickable.Position).LengthSquared();
-									if (num6 < 3.0625f || pickable.Net_ToRemove)
+									//玩家拾取
+									if (num6 < 3.0625f)
 									{
-										if (CommonLib.WorkType != WorkType.Client || (pickable.FlyToPlayerId.HasValue && pickable.FlyToPlayerId.Value == tmpPlayer.PlayerData.ClientId.Value)) OnPlayerGetPickable(tmpPlayer, pickable, num6, v);
+										if (CommonLib.WorkType != WorkType.Client || (pickable.FlyToPlayerId.HasValue && pickable.FlyToPlayerId.Value == tmpPlayer.PlayerData.Client.ID)) OnPlayerGetPickable(tmpPlayer, pickable, num6, v);
 									}
 								}
 							}
+							//飞向目标位置
 							if (pickable.FlyToPosition.HasValue)
 							{
 								OnUpdateFlyPosition(pickable);
@@ -400,42 +398,8 @@ namespace Game
 									}
 								}
 							}
-							if ((vector - pickable.Position).LengthSquared() < 0.001f)
-							{
-								pickable.PositionFixed = true;
-							}
-							else
-							{
-								if (pickable.Notify_Position) pickable.Notify_Position = false;
-								pickable.PositionFixed = false;
-							}
 							pickable.Position = vector;
 						}
-					}
-				}
-				if (CommonLib.WorkType == WorkType.Server)
-				{
-					if (!pickable.Notify_Position && pickable.PositionFixed)
-					{
-						NotifyQueque.Add(new Nofity() { pickId = pickable.Id, position = pickable.Position });
-						pickable.Notify_Position = true;
-					}
-				}
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					if (NotifyQueque.Count > 0)
-					{
-						List<Nofity> nofities = new List<Nofity>();
-						foreach (var tmp in NotifyQueque)
-						{
-							if (pickable.Id == tmp.pickId && (tmp.position - pickable.Position).LengthSquared() > 0.006f)
-							{
-								Console.WriteLine("[Client]Apply Notify:" + tmp.pickId);
-								nofities.Add(tmp);
-								pickable.Position = tmp.position;
-							}
-						}
-						foreach (var tmp in nofities) { NotifyQueque.Remove(tmp); }
 					}
 				}
 			}
@@ -444,33 +408,36 @@ namespace Game
 				m_pickables.Remove(item);
 				PickableRemoved?.Invoke(item);
 			}
+
+			//服务器发送删除的Pickable数据
 			if (CommonLib.WorkType == WorkType.Server)
-            {
-				if (m_pickablesToRemove.Count > 0) {
+			{
+				if (m_pickablesToRemove.Count > 0)
+				{
 					CommonLib.Net.SendPackage(PackageFlag.RemovePickable, w => {
 						w.Put(m_pickablesToRemove.Count);
 						foreach (Pickable item in m_pickablesToRemove)
 						{
-							Console.WriteLine("[Server]Remove:"+item.Id);
+							Console.WriteLine("[Server]Remove:" + item.Id);
 							w.Put(item.Id);
 						}
 					});
 				}
-				if (NotifyQueque.Count > 0)
+			}
+			if (CommonLib.WorkType == WorkType.Client)
+			{
+				//客户端发送请求同步Pickable
+				if (Engine.Time.RealTime - lastRequestTime > 1)
 				{
-					CommonLib.Net.SendPackage(PackageFlag.NotifyPickablePosition, w => {
-						w.Put(NotifyQueque.Count);
-						foreach (var item in NotifyQueque)
-						{
-							w.Put(item.pickId);
-							w.PutVector3(item.position);
-						}
+					CommonLib.Net.SendPackage(PackageFlag.RequestPickableData, w => {
+						w.Put((byte)Pickables.Count);
+						foreach (var p in Pickables) w.Put(p.Id);
 					});
-					NotifyQueque.Clear();
 				}
 			}
 			m_pickablesToRemove.Clear();
 		}
+		private double lastRequestTime = 0;
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{

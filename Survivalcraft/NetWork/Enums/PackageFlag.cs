@@ -24,7 +24,6 @@ namespace Game.NetWork
         PlayerInput,
         Interact,
         Restart,
-        RemovePickableRequest,
         ChangeInventorySlotRequest,
         ChangeEditableRequest,
         SleepRequest,
@@ -58,7 +57,7 @@ namespace Game.NetWork
         AddFriendReuqest,
         AdventureRestart,
         OnPlayerGetPickable,
-        NotifyPickablePosition,
+        RequestPickableData,//请求Pickable的数据
         // server
         DiscoveryReply,
         AddClient,
@@ -73,8 +72,8 @@ namespace Game.NetWork
         RemoveEntity,
         AddProjectile,
         AddPickable,
-        ChangPickableId,
         RemovePickable,
+        ReplyPickable,//响应请求
         ChangeBody,
         ChangeEditableItemData,
         UpdateElectricBlock,

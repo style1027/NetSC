@@ -19,11 +19,13 @@ namespace Game.NetWork
     public abstract class NetData<T>
     {
         private double lastUpdateTime;
-
+        public bool Applyed = false;
         public T Target { get; set; }
+        public T Cache;
 
-		public double SetValue(T target)
+        public double SetValue(T target)
         {
+            Applyed = false;
             Target = target;
             var lt = lastUpdateTime;
             lastUpdateTime = Time.RealTime;
@@ -80,9 +82,14 @@ namespace Game.NetWork
         public NetVector3(Vector3 data) : base(data)
         {
         }
-
+        //尝试修复位置突变导致实体消失的Bug
         public override Vector3 Update(Vector3 current, float dt)
         {
+            if (!Applyed)
+            {
+                Cache = (Target - current);
+                Applyed = true;
+            }
             float dist = Vector3.DistanceSquared(Target, current);
             if (dist > 100f || dist < 0.001f)
             {
@@ -91,7 +98,7 @@ namespace Game.NetWork
             }
             else
             {
-                return (Target - current) * walkSpeed * dt;
+                return Cache * walkSpeed * dt;
             }
         }
     }

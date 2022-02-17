@@ -502,6 +502,41 @@ namespace Game.NetWork
         {
 			switch (p.Flag)
             {
+				case PackageFlag.RequestPickableData:
+					{
+						List<Pickable> tmp = new List<Pickable>();
+						List<Pickable> tmp_remove = new List<Pickable>();
+						byte count = p.Reader.GetByte();
+						for (int i = 0; i < count; i++)
+						{
+							byte id = p.Reader.GetByte();
+							var tmp_p = subsystemPickables.Pickables.Where(pickable => pickable.Id == id).FirstOrDefault();
+							if (tmp_p != null) tmp.Add(tmp_p);//更新列表
+							else tmp_remove.Add(tmp_p);//移除列表
+						}
+						if (tmp.Count > 0)
+						{
+							CommonLib.Net.SendPackage(PackageFlag.ReplyPickable, w => {
+								w.Put((byte)tmp.Count);
+								foreach (var s in tmp)
+								{
+									w.Put(s.Id);
+									w.PutVector3(s.Position);
+								}
+							});
+						}
+						if (tmp_remove.Count > 0)
+						{
+							CommonLib.Net.SendPackage(PackageFlag.RemovePickable, w => {
+								w.Put((byte)tmp_remove.Count);
+								foreach (var s in tmp_remove)
+								{
+									w.Put(s.Id);
+								}
+							});
+						}
+						break;
+					}
 				// server side
 				case PackageFlag.CreatePlayer:
 					{
@@ -908,6 +943,18 @@ namespace Game.NetWork
 		{
 			switch (p.Flag)
 			{
+				case PackageFlag.ReplyPickable:
+					{
+						byte count = p.Reader.GetByte();
+						for (int i = 0; i < count; i++)
+						{
+							byte id = p.Reader.GetByte();
+							Vector3 position = p.Reader.GetVector3();
+							var tmp = subsystemPickables.Pickables.Where(pickable=>pickable.Id==id).FirstOrDefault();
+							if (tmp != null) tmp.Position = position;
+						}
+						break;
+					}
 				// client side
 				case PackageFlag.AddPlayer:
 					{
@@ -1011,20 +1058,6 @@ namespace Game.NetWork
 						});
 						break;
 					}
-				case PackageFlag.NotifyPickablePosition:
-					{
-						var r = p.Reader;
-						int count = r.GetInt();
-						List<SubsystemPickables.Nofity> nofities = new List<SubsystemPickables.Nofity>();
-						while (count-- > 0)
-						{
-							nofities.Add(new SubsystemPickables.Nofity() { pickId = r.GetUShort(), position = r.GetVector3() });
-						}
-						Dispatcher.Dispatch(delegate {
-							subsystemPickables.NotifyQueque.AddRange(nofities);
-						});
-						break;
-					}
 				case PackageFlag.ChangeBody:
 					{
 						var r = p.Reader;
@@ -1032,7 +1065,6 @@ namespace Game.NetWork
 						var id = r.GetByte();
 						var body = subsystemBodies.FindBodyByCreatureID(id);
                         if (body != null && SubsystemBodies.IsGenerationLessThan(body.Generation, gen) && body.ParentBody == null)
-                            //if (body != null)
 						{
 							body.Generation = gen;
 							var c = body.Entity.FindComponent<ComponentCreature>();

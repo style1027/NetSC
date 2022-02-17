@@ -239,7 +239,6 @@ namespace Game
 				visibilityDistSqr *= visibilityDistSqr;
 				foreach (var cb in bodies.Bodies)
 				{
-					var pack = MakeBodyPackage(cb);
 					var players = bodies.Project.FindSubsystem<SubsystemPlayers>();
 					foreach (var peer in CommonLib.Net.Peers)
 					{
@@ -247,25 +246,33 @@ namespace Game
 						var cp = players.ComponentPlayers.FirstOrDefault(p => p.Guid == peer.GUID);
 						if (cp != null)
 						{
-							var playerPos = cp.ComponentBody.Position;
-							var distSqr = Vector3.DistanceSquared(cp.ComponentBody.Position, cb.Position);
-							if (distSqr < visibilityDistSqr)
-                            {
-								if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(GetNetUpdateFrequency(distSqr), 0) &&
-									cb.Entity.FindComponent<ComponentPlayer>()?.Guid != peer.GUID &&
-									cb != cp.ComponentBody.ParentBody)
-                                {
-									CommonLib.Net.Send(pack, peer);
-								}
-                            }
-							else
-                            {
-								if (players.IsPlayer(cb.Entity) &&
-									ProjectNet.subsystemTime.PeriodicGameTimeEvent(MinPlayerUpdatePeriod, 0) &&
-									cb.Entity.FindComponent<ComponentPlayer>()?.Guid != peer.GUID &&
-									cb != cp.ComponentBody.ParentBody)
+							//这个实体对玩家可见
+							if (cp.GameWidget.ActiveCamera.ViewFrustum.Intersection(cb.Position))
+							{
+								var playerPos = cp.ComponentBody.Position;
+								var distSqr = Vector3.DistanceSquared(cp.ComponentBody.Position, cb.Position);
+								//小于视野范围，快更新
+								if (distSqr < visibilityDistSqr)
 								{
-									CommonLib.Net.Send(pack, peer);
+									if (ProjectNet.subsystemTime.PeriodicGameTimeEvent(GetNetUpdateFrequency(distSqr), 0) &&
+										cb.Entity.FindComponent<ComponentPlayer>()?.Guid != peer.GUID &&
+										cb != cp.ComponentBody.ParentBody)
+									{
+										var pack = MakeBodyPackage(cb);
+										CommonLib.Net.Send(pack, peer);
+									}
+								}
+								//大于视野范围，慢更新
+								else
+								{
+									if (players.IsPlayer(cb.Entity) &&
+										ProjectNet.subsystemTime.PeriodicGameTimeEvent(MinPlayerUpdatePeriod, 0) &&
+										cb.Entity.FindComponent<ComponentPlayer>()?.Guid != peer.GUID &&
+										cb != cp.ComponentBody.ParentBody)
+									{
+										var pack = MakeBodyPackage(cb);
+										CommonLib.Net.Send(pack, peer);
+									}
 								}
 							}
 						}

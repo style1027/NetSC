@@ -87,7 +87,6 @@ namespace Game.NetWork
                     return DeliveryMethod.Unreliable;
                 case PackageFlag.ChunkRequest:
                 case PackageFlag.ChunkReply:
-                case PackageFlag.RemovePickableRequest:
                 case PackageFlag.ChangeEditableRequest:
                     return DeliveryMethod.ReliableUnordered;
                 case PackageFlag.AddPickable:
