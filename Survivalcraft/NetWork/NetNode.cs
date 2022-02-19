@@ -7,6 +7,7 @@ using System.Net;
 using System.Diagnostics;
 using System.Threading;
 using LiteNetLib.Utils;
+using System.IO;
 
 namespace Game.NetWork
 {
@@ -32,12 +33,14 @@ namespace Game.NetWork
         public bool IsServer => CurrentStage == Stage.Connected && Self == Server;
 
         private readonly Dictionary<int, Client> clients = new Dictionary<int, Client>();
+
         private byte nextClientId = 1;
 
         private NetPeer pendingPeer = null;
         private Client pendingClient => (Client)pendingPeer?.Tag;
 
         public IEnumerable<Client> Peers => clients.Values.Where(c => c != Self);
+        private List<IPackage> PendingPackages = new List<IPackage>();
 
         // 当一个客户端收到一个消息
         public event Action<Package> OnRecieve;
@@ -78,7 +81,11 @@ namespace Game.NetWork
             broadcastNetManager.UnconnectedMessagesEnabled = true;
             broadcastNetManager.BroadcastReceiveEnabled = true;
         }
-
+        //添加到队列
+        public void QueuePackage(IPackage package)
+        {
+            PendingPackages.Add(package);
+        }
         public Package MakePackage(PackageFlag flag, Action<NetDataWriter> f = null)
         {
             var p = new Package(Self, flag);
@@ -695,11 +702,35 @@ namespace Game.NetWork
 
         public void Update()
         {
+
             foreach (var pair in clientsToRemove)
             {
                 RemoveClientImmediate(pair.Key, pair.Value);
             }
             clientsToRemove.Clear();
+            //批处理发送包队列，0.02s发送一次
+            if (PendingPackages.Count > 0 && Time.PeriodicEvent(0.02, 0.0))
+            {
+                foreach (var c in clients.Values)
+                {
+                    if (c.IsConnected)
+                    {
+                        Package package = new Package(c, PackageFlag.Package);
+                        PackageStreamWriter writer = new PackageStreamWriter();
+                        foreach (var packet in PendingPackages)
+                        {
+                            writer.Write(packet.ID);
+                            packet.WriteData(writer);
+                        }
+                        byte[] data = writer.Data();
+                        package.Writer.Put(data.Length);
+                        package.Writer.Put(data);
+                        Send(package, c);
+                    }
+                }
+                PendingPackages.Clear();
+            }
+
             if (isStopping)
             {
                 StopImmediate();

@@ -1,18 +1,19 @@
 using Engine;
-using Game.NetWork;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Game.NetWork;
+using Game.NetWork.Packages;
 
 namespace Game
 {
 	public class TerrainUpdater
 	{
-		public class UpdateStatistics
+		private class UpdateStatistics
 		{
-			public static int m_counter;
+			private static int m_counter;
 
 			public double FindBestChunkTime;
 
@@ -130,7 +131,7 @@ namespace Game
 			}
 		}
 
-		public struct UpdateLocation
+		private struct UpdateLocation
 		{
 			public Vector2 Center;
 
@@ -141,14 +142,14 @@ namespace Game
 			public float ContentDistance;
 		}
 
-		public struct UpdateParameters
+		private struct UpdateParameters
 		{
 			public TerrainChunk[] Chunks;
 
 			public Dictionary<int, UpdateLocation> Locations;
 		}
 
-		public struct LightSource
+		private struct LightSource
 		{
 			public int X;
 
@@ -159,70 +160,53 @@ namespace Game
 			public int Light;
 		}
 
-		public const int m_lightAttenuationWithDistance = 1;
+		private const int m_lightAttenuationWithDistance = 1;
 
-		public const float m_updateHysteresis = 8f;
+		private const float m_updateHysteresis = 8f;
 
-		public SubsystemTerrain m_subsystemTerrain;
+		private SubsystemTerrain m_subsystemTerrain;
 
 		public SubsystemSky m_subsystemSky;
 
-		public SubsystemBlockBehaviors m_subsystemBlockBehaviors;
+		private SubsystemBlockBehaviors m_subsystemBlockBehaviors;
 
-		public Terrain m_terrain;
+		private Terrain m_terrain;
 
-		public DynamicArray<LightSource> m_lightSources = new DynamicArray<LightSource>();
+		private DynamicArray<LightSource> m_lightSources = new DynamicArray<LightSource>();
 
-		public UpdateStatistics m_statistics = new UpdateStatistics();
+		private UpdateStatistics m_statistics = new UpdateStatistics();
 
-		public Task m_task;
+		private Task m_task;
 
-		public AutoResetEvent m_updateEvent = new AutoResetEvent(initialState: true);
+		private List<Point2> RequestSyncChunkList = new List<Point2>();
 
-		public ManualResetEvent m_pauseEvent = new ManualResetEvent(initialState: true);
+		private AutoResetEvent m_updateEvent = new AutoResetEvent(initialState: true);
 
-		public volatile bool m_quitUpdateThread;
+		private ManualResetEvent m_pauseEvent = new ManualResetEvent(initialState: true);
 
-		public bool m_unpauseUpdateThread;
+		private volatile bool m_quitUpdateThread;
 
-		public object m_updateParametersLock = new object();
+		private bool m_unpauseUpdateThread;
 
-		public object m_unpauseLock = new object();
+		private object m_updateParametersLock = new object();
 
-		public UpdateParameters m_updateParameters;
+		private object m_unpauseLock = new object();
 
-		public UpdateParameters m_threadUpdateParameters;
+		private UpdateParameters m_updateParameters;
 
-		public int m_lastSkylightValue;
+		private UpdateParameters m_threadUpdateParameters;
 
-		public int m_synchronousUpdateFrame;
+		private int m_lastSkylightValue;
 
-		public Dictionary<int, UpdateLocation?> m_pendingLocations = new Dictionary<int, UpdateLocation?>();
+		private int m_synchronousUpdateFrame;
+
+		private Dictionary<int, UpdateLocation?> m_pendingLocations = new Dictionary<int, UpdateLocation?>();
 
 		public static int SlowTerrainUpdate;
 
 		public static bool LogTerrainUpdateStats;
 
 		public AutoResetEvent UpdateEvent => m_updateEvent;
-
-		public readonly HashSet<Point2> m_requestedChunks = new HashSet<Point2>();
-
-		public readonly HashSet<Point2> m_recievedChunks = new HashSet<Point2>();
-
-		private LinkedList<ChunkToLoad> m_chunksToLoad = new LinkedList<ChunkToLoad>();
-
-		private class ChunkToLoad
-        {
-			public Point2 pos;
-			public Action<TerrainChunk> callback;
-			public bool isInRange;
-
-            public ChunkToLoad(Point2 pos, Action<TerrainChunk> callback)
-            {
-                this.pos = pos;
-                this.callback = callback;
-            }
-        }
 
 		public TerrainUpdater(SubsystemTerrain subsystemTerrain)
 		{
@@ -256,11 +240,6 @@ namespace Game
 		{
 			m_synchronousUpdateFrame = Time.FrameIndex;
 		}
-
-		public void QueueChunkToLoad(Point2 point, Action<TerrainChunk> callback)
-        {
-			m_chunksToLoad.AddLast(new ChunkToLoad(point, callback));
-        }
 
 		public void SetUpdateLocation(int locationIndex, Vector2 center, float visibilityDistance, float contentDistance)
 		{
@@ -299,12 +278,12 @@ namespace Game
 					for (int j = point.Y; j <= point2.Y; j++)
 					{
 						TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(i, j);
-						float num5 = Vector2.DistanceSquared(v2: new Vector2((i + 0.5f) * 16f, (j + 0.5f) * 16f), v1: value.Center);
+						float num5 = Vector2.DistanceSquared(v2: new Vector2(((float)i + 0.5f) * 16f, ((float)j + 0.5f) * 16f), v1: value.Center);
 						if (num5 <= num3)
 						{
 							if (chunkAtCoords == null || chunkAtCoords.State < TerrainChunkState.Valid)
 							{
-                                num2++;
+								num2++;
 							}
 							else
 							{
@@ -315,7 +294,7 @@ namespace Game
 						{
 							if (chunkAtCoords == null || chunkAtCoords.State < TerrainChunkState.InvalidLight)
 							{
-                                num2++;
+								num2++;
 							}
 							else
 							{
@@ -328,13 +307,24 @@ namespace Game
 				{
 					return 1f;
 				}
-				return num / (float)(num2 + num);
+				return (float)num / (float)(num2 + num);
 			}
 			return 0f;
 		}
 
 		public void Update()
 		{
+			if (CommonLib.WorkType == WorkType.Client)
+			{
+				lock (RequestSyncChunkList)
+				{
+					if (RequestSyncChunkList.Count > 0)
+					{
+						CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(RequestSyncChunkList));
+						RequestSyncChunkList.Clear();
+					}
+				}
+			}
 			if (m_subsystemSky.SkyLightValue != m_lastSkylightValue)
 			{
 				m_lastSkylightValue = m_subsystemSky.SkyLightValue;
@@ -350,7 +340,7 @@ namespace Game
 					m_task.Wait();
 					m_task = null;
 				}
-                double realTime = Time.RealTime;
+				double realTime = Time.RealTime;
 				while (!SynchronousUpdateFunction() && Time.RealTime - realTime < 0.0099999997764825821)
 				{
 				}
@@ -370,7 +360,7 @@ namespace Game
 					m_pauseEvent.Set();
 					try
 					{
-                        foreach (KeyValuePair<int, UpdateLocation?> pendingLocation in m_pendingLocations)
+						foreach (KeyValuePair<int, UpdateLocation?> pendingLocation in m_pendingLocations)
 						{
 							if (pendingLocation.Value.HasValue)
 							{
@@ -381,16 +371,10 @@ namespace Game
 								m_updateParameters.Locations.Remove(pendingLocation.Key);
 							}
 						}
-						var locations = m_updateParameters.Locations.Values.ToArray();
-						if (AllocateAndFreeChunks(locations))
+						if (AllocateAndFreeChunks(m_updateParameters.Locations.Values.ToArray()))
 						{
 							m_updateParameters.Chunks = m_terrain.AllocatedChunks;
 						}
-						for (var node = m_chunksToLoad.First; node != null; node = node.Next)
-                        {
-							var tup = node.Value;
-							tup.isInRange = IsChunkInRange(new Vector2(tup.pos.X * 16f + 8f, tup.pos.Y * 16f + 8f), locations);
-                        }
 						m_pendingLocations.Clear();
 					}
 					finally
@@ -409,8 +393,7 @@ namespace Game
 					}
 				}
 			}
-
-			TerrainChunk[] allocatedChunks = m_terrain.AllocatedChunks;			
+			TerrainChunk[] allocatedChunks = m_terrain.AllocatedChunks;
 			foreach (TerrainChunk terrainChunk in allocatedChunks)
 			{
 				if (terrainChunk.State >= TerrainChunkState.InvalidVertices1 && !terrainChunk.AreBehaviorsNotified)
@@ -419,31 +402,6 @@ namespace Game
 					NotifyBlockBehaviors(terrainChunk);
 				}
 			}
-
-			int updateCount = MathUtils.Min(SettingsManager.ConcurrentChunkLoadingCount, m_chunksToLoad.Count);
-			int num = 0;
-			var first = m_chunksToLoad.First;
-			while (num < updateCount)
-			{
-				if (first == null) break;
-				var tup = first.Value;
-				var chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(tup.pos.X, tup.pos.Y);
-				if (chunk != null && chunk.State >= TerrainChunkState.InvalidLight)
-				{
-					tup.callback?.Invoke(chunk);
-					RemoveUpdateLocation(-1 - num);
-					m_chunksToLoad.Remove(first);
-				}
-				else
-				{
-					if (!tup.isInRange)
-					{
-						SetUpdateLocation(-1 - num, new Vector2(tup.pos.X * 16f + 8f, tup.pos.Y * 16f + 6f), -1f, 16f);
-					}
-					num++;
-				}
-				first = first.Next;
-			}
 		}
 
 		public void PrepareForDrawing(Camera camera)
@@ -451,7 +409,7 @@ namespace Game
 			SetUpdateLocation(camera.GameWidget.PlayerData.PlayerIndex, camera.ViewPosition.XZ, m_subsystemSky.VisibilityRange, 64f);
 			if (m_synchronousUpdateFrame == Time.FrameIndex)
 			{
-				List<TerrainChunk> list = DetermineSynchronousUpdateChunks(camera.ViewPosition,camera.ViewDirection);
+				List<TerrainChunk> list = DetermineSynchronousUpdateChunks(camera.ViewPosition, camera.ViewDirection);
 				if (list.Count > 0)
 				{
 					m_updateEvent.WaitOne();
@@ -461,11 +419,10 @@ namespace Game
 						SendReceiveChunkStatesThread();
 						foreach (TerrainChunk item in list)
 						{
-							if (item.ThreadState < TerrainChunkState.Valid)
+							while (item.ThreadState < TerrainChunkState.Valid)
 							{
 								UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
 							}
-
 						}
 						SendReceiveChunkStatesThread();
 						SendReceiveChunkStates();
@@ -519,7 +476,7 @@ namespace Game
 			}
 		}
 
-		public static bool IsChunkInRange(Vector2 chunkCenter, UpdateLocation[] locations)
+		private static bool IsChunkInRange(Vector2 chunkCenter, UpdateLocation[] locations)
 		{
 			for (int i = 0; i < locations.Length; i++)
 			{
@@ -531,11 +488,10 @@ namespace Game
 			return false;
 		}
 
-		public bool AllocateAndFreeChunks(UpdateLocation[] locations)
+		private bool AllocateAndFreeChunks(UpdateLocation[] locations)
 		{
 			bool result = false;
 			TerrainChunk[] allocatedChunks = m_terrain.AllocatedChunks;
-
 			foreach (TerrainChunk terrainChunk in allocatedChunks)
 			{
 				if (!IsChunkInRange(terrainChunk.Center, locations))
@@ -550,7 +506,6 @@ namespace Game
 					m_subsystemTerrain.TerrainRenderer.DisposeTerrainChunkGeometryVertexIndexBuffers(terrainChunk.Geometry);
 				}
 			}
-
 			for (int j = 0; j < locations.Length; j++)
 			{
 				Point2 point = Terrain.ToChunk(locations[j].Center - new Vector2(locations[j].ContentDistance));
@@ -559,7 +514,7 @@ namespace Game
 				{
 					for (int l = point.Y; l <= point2.Y; l++)
 					{
-						var chunkCenter = new Vector2((k + 0.5f) * 16f, (l + 0.5f) * 16f);
+						Vector2 chunkCenter = new Vector2(((float)k + 0.5f) * 16f, ((float)l + 0.5f) * 16f);
 						TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(k, l);
 						if (chunkAtCoords == null)
 						{
@@ -581,7 +536,7 @@ namespace Game
 			return result;
 		}
 
-		public bool SendReceiveChunkStates()
+		private bool SendReceiveChunkStates()
 		{
 			bool result = false;
 			TerrainChunk[] chunks = m_updateParameters.Chunks;
@@ -598,22 +553,11 @@ namespace Game
 					terrainChunk.State = terrainChunk.UpgradedState.Value;
 				}
 				terrainChunk.UpgradedState = null;
-				if (m_recievedChunks.Contains(terrainChunk.Coords) && m_requestedChunks.Contains(terrainChunk.Coords))
-				{
-					m_requestedChunks.Remove(terrainChunk.Coords);
-					m_recievedChunks.Remove(terrainChunk.Coords);
-					result = true;
-				}
 			}
-			foreach (var pos in m_recievedChunks)
-            {
-				m_requestedChunks.Remove(pos);
-            }
-			m_recievedChunks.Clear();
 			return result;
 		}
 
-		public void SendReceiveChunkStatesThread()
+		private void SendReceiveChunkStatesThread()
 		{
 			TerrainChunk[] chunks = m_threadUpdateParameters.Chunks;
 			foreach (TerrainChunk terrainChunk in chunks)
@@ -631,7 +575,7 @@ namespace Game
 			}
 		}
 
-		public void ThreadUpdateFunction()
+		private void ThreadUpdateFunction()
 		{
 			while (!m_quitUpdateThread)
 			{
@@ -661,27 +605,16 @@ namespace Game
 			}
 		}
 
-		public bool SynchronousUpdateFunction()
+		private bool SynchronousUpdateFunction()
 		{
 			lock (m_updateParametersLock)
 			{
 				m_threadUpdateParameters = m_updateParameters;
 				SendReceiveChunkStatesThread();
 			}
-
-			if (CommonLib.WorkType == WorkType.Client)
-            {
-				foreach (var c in m_threadUpdateParameters.Chunks)
-                {
-					if (c.ThreadState == TerrainChunkState.NotLoaded)
-                    {
-						UpdateChunkSingleFromNet(c, m_subsystemSky.SkyLightValue);
-					}
-                }
-            }
-
-            TerrainChunk terrainChunk = FindBestChunkToUpdate(out TerrainChunkState desiredState);
-            if (terrainChunk != null)
+			TerrainChunkState desiredState;
+			TerrainChunk terrainChunk = FindBestChunkToUpdate(out desiredState);
+			if (terrainChunk != null)
 			{
 				double realTime = Time.RealTime;
 				do
@@ -699,7 +632,7 @@ namespace Game
 			return true;
 		}
 
-		public TerrainChunk FindBestChunkToUpdate(out TerrainChunkState desiredState)
+		private TerrainChunk FindBestChunkToUpdate(out TerrainChunkState desiredState)
 		{
 			double realTime = Time.RealTime;
 			TerrainChunk[] chunks = m_threadUpdateParameters.Chunks;
@@ -709,11 +642,6 @@ namespace Game
 			desiredState = TerrainChunkState.NotLoaded;
 			foreach (TerrainChunk terrainChunk in chunks)
 			{
-				if (CommonLib.WorkType == WorkType.Client && terrainChunk.ThreadState == TerrainChunkState.InvalidContents1 &&
-                        m_requestedChunks.Contains(terrainChunk.Coords))
-                {
-                    continue;
-                }
 				if (terrainChunk.ThreadState >= TerrainChunkState.Valid)
 				{
 					continue;
@@ -731,9 +659,8 @@ namespace Game
 						}
 						else if (terrainChunk.ThreadState < TerrainChunkState.InvalidVertices1 && num2 <= MathUtils.Sqr(array[j].ContentDistance))
 						{
-                            //desiredState = array[j].VisibilityDistance < 0 ? TerrainChunkState.InvalidLight : TerrainChunkState.InvalidVertices1;
-                            desiredState = TerrainChunkState.InvalidVertices1;
-                            num = num2;
+							desiredState = TerrainChunkState.InvalidVertices1;
+							num = num2;
 							result = terrainChunk;
 						}
 					}
@@ -745,12 +672,11 @@ namespace Game
 			return result;
 		}
 
-		public List<TerrainChunk> DetermineSynchronousUpdateChunks(Vector3 viewPosition, Vector3 viewDirection)
+		private List<TerrainChunk> DetermineSynchronousUpdateChunks(Vector3 viewPosition, Vector3 viewDirection)
 		{
-            //if (CommonLib.WorkType == WorkType.Client) return new List<TerrainChunk>();
-            var vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
-			var v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
-			var obj = new Vector3[6]
+			Vector3 vector = Vector3.Normalize(Vector3.Cross(viewDirection, Vector3.UnitY));
+			Vector3 v = Vector3.Normalize(Vector3.Cross(viewDirection, vector));
+			Vector3[] obj = new Vector3[6]
 			{
 				viewPosition,
 				viewPosition + 6f * viewDirection,
@@ -759,13 +685,13 @@ namespace Game
 				viewPosition + 6f * viewDirection - 2f * v,
 				viewPosition + 6f * viewDirection + 2f * v
 			};
-			var list = new List<TerrainChunk>();
+			List<TerrainChunk> list = new List<TerrainChunk>();
 			Vector3[] array = obj;
 			for (int i = 0; i < array.Length; i++)
 			{
 				Vector3 vector2 = array[i];
 				TerrainChunk chunkAtCell = m_terrain.GetChunkAtCell(Terrain.ToCell(vector2.X), Terrain.ToCell(vector2.Z));
-				if (chunkAtCell != null && chunkAtCell.State < TerrainChunkState.Valid && !list.Contains(chunkAtCell) && !m_requestedChunks.Contains(chunkAtCell.Coords))
+				if (chunkAtCell != null && chunkAtCell.State < TerrainChunkState.Valid && !list.Contains(chunkAtCell))
 				{
 					list.Add(chunkAtCell);
 				}
@@ -773,227 +699,43 @@ namespace Game
 			return list;
 		}
 
-		private void RequestChunk(Point2 coords)
-        {
-			if (!m_requestedChunks.Contains(coords))
-            {
-				m_requestedChunks.Add(coords);
-				CommonLib.Net.Send(
-					CommonLib.Net.MakePackage(PackageFlag.ChunkRequest, w => w.PutPoint2(coords)));
-			}
-		}
-
-		public void UpdateChunkSingleFromNet(TerrainChunk chunk, int skylightValue)
-		{
-			switch (chunk.ThreadState)
-			{
-				case TerrainChunkState.NotLoaded:
-					{
-						double realTime1 = Time.RealTime;
-						if (m_subsystemTerrain.TerrainSerializer.LoadChunk(chunk))
-						{
-							chunk.ThreadState = TerrainChunkState.InvalidLight;
-							chunk.WasUpgraded = true;
-							double realTime2 = Time.RealTime;
-							chunk.IsLoaded = true;
-							m_statistics.LoadingCount++;
-							m_statistics.LoadingTime += realTime2 - realTime1;
-						}
-						else
-						{
-							chunk.StartTime = CommonLib.GetMicroSeconds();
-							RequestChunk(chunk.Coords);
-							chunk.ThreadState = TerrainChunkState.InvalidContents1;
-							chunk.WasUpgraded = true;
-							chunk.IsLoaded = false;
-						}
-						break;
-					}
-				case TerrainChunkState.InvalidContents1:
-					if (m_requestedChunks.Contains(chunk.Coords)) break;
-					if (chunk.IsLoaded)
-					{
-#if CHUNK_TIMER
-						Log.Information($"Serialize chunk time: {CommonLib.GetMicroSeconds() - chunk.StartTime} ms");
-#endif
-						for (int i = 0; i < 16; i++)
-						{
-							for (int j = 0; j < 16; j++)
-							{
-								int num = i + chunk.Origin.X;
-								int num2 = j + chunk.Origin.Y;
-								chunk.SetTemperatureFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateTemperature(num, num2));
-								chunk.SetHumidityFast(i, j, m_subsystemTerrain.TerrainContentsGenerator.CalculateHumidity(num, num2));
-							}
-						}
-						chunk.ThreadState = TerrainChunkState.InvalidLight;
-						chunk.WasUpgraded = true;
-					}
-					else
-                    {
-						double realTime17 = Time.RealTime;
-						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass1(chunk);
-						chunk.ThreadState = TerrainChunkState.InvalidContents2;
-						chunk.WasUpgraded = true;
-						double realTime18 = Time.RealTime;
-						m_statistics.ContentsCount1++;
-						m_statistics.ContentsTime1 += realTime18 - realTime17;
-					}
-					break;
-				case TerrainChunkState.InvalidContents2:
-					{
-						double realTime15 = Time.RealTime;
-						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass2(chunk);
-						chunk.ThreadState = TerrainChunkState.InvalidContents3;
-						chunk.WasUpgraded = true;
-						double realTime16 = Time.RealTime;
-						m_statistics.ContentsCount2++;
-						m_statistics.ContentsTime2 += realTime16 - realTime15;
-						break;
-					}
-				case TerrainChunkState.InvalidContents3:
-					{
-						double realTime13 = Time.RealTime;
-						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass3(chunk);
-						chunk.ThreadState = TerrainChunkState.InvalidContents4;
-						chunk.WasUpgraded = true;
-						double realTime14 = Time.RealTime;
-						m_statistics.ContentsCount3++;
-						m_statistics.ContentsTime3 += realTime14 - realTime13;
-						break;
-					}
-				case TerrainChunkState.InvalidContents4:
-					{
-						double realTime7 = Time.RealTime;
-						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass4(chunk);
-						chunk.ThreadState = TerrainChunkState.InvalidLight;
-						chunk.WasUpgraded = true;
-						double realTime8 = Time.RealTime;
-						m_statistics.ContentsCount4++;
-						m_statistics.ContentsTime4 += realTime8 - realTime7;
-						break;
-					}
-				case TerrainChunkState.InvalidLight:
-					{
-						double realTime3 = Time.RealTime;
-						GenerateChunkSunLightAndHeight(chunk, skylightValue);
-						chunk.ThreadState = TerrainChunkState.InvalidPropagatedLight;
-						chunk.WasUpgraded = true;
-						chunk.LightPropagationMask = 0;
-						double realTime4 = Time.RealTime;
-						m_statistics.LightCount++;
-						m_statistics.LightTime += realTime4 - realTime3;
-						break;
-					}
-				case TerrainChunkState.InvalidPropagatedLight:
-					{
-						for (int i = -2; i <= 2; i++)
-						{
-							for (int j = -2; j <= 2; j++)
-							{
-								TerrainChunk chunkAtCell = m_terrain.GetChunkAtCell(chunk.Origin.X + i * 16, chunk.Origin.Y + j * 16);
-								if (chunkAtCell != null && chunkAtCell.ThreadState < TerrainChunkState.InvalidPropagatedLight)
-								{
-									UpdateChunkSingleStep(chunkAtCell, skylightValue);
-									return;
-								}
-							}
-						}
-						double realTime9 = Time.RealTime;
-						m_lightSources.Clear();
-						for (int k = -1; k <= 1; k++)
-						{
-							for (int l = -1; l <= 1; l++)
-							{
-								int num = CalculateLightPropagationBitIndex(k, l);
-								if (((chunk.LightPropagationMask >> num) & 1) == 0)
-								{
-									TerrainChunk chunkAtCell2 = m_terrain.GetChunkAtCell(chunk.Origin.X + k * 16, chunk.Origin.Y + l * 16);
-									if (chunkAtCell2 != null)
-									{
-										GenerateChunkLightSources(chunkAtCell2);
-										UpdateNeighborsLightPropagationBitmasks(chunkAtCell2);
-									}
-								}
-							}
-						}
-						double realTime10 = Time.RealTime;
-						m_statistics.LightSourcesCount++;
-						m_statistics.LightSourcesTime += realTime10 - realTime9;
-						double realTime11 = Time.RealTime;
-						PropagateLight();
-						chunk.ThreadState = TerrainChunkState.InvalidVertices1;
-						chunk.WasUpgraded = true;
-						double realTime12 = Time.RealTime;
-						m_statistics.LightPropagateCount++;
-						m_statistics.LightSourceInstancesCount += m_lightSources.Count;
-						m_statistics.LightPropagateTime += realTime12 - realTime11;
-						break;
-					}
-				case TerrainChunkState.InvalidVertices1:
-					{
-						double realTime5 = Time.RealTime;
-						lock (chunk.Geometry)
-						{
-							chunk.NewGeometryData = false;
-							GenerateChunkVertices(chunk, even: true);
-						}
-						chunk.ThreadState = TerrainChunkState.InvalidVertices2;
-						chunk.WasUpgraded = true;
-						double realTime6 = Time.RealTime;
-						m_statistics.VerticesCount1++;
-						m_statistics.VerticesTime1 += realTime6 - realTime5;
-						break;
-					}
-				case TerrainChunkState.InvalidVertices2:
-					{
-						double realTime = Time.RealTime;
-						lock (chunk.Geometry)
-						{
-							GenerateChunkVertices(chunk, even: false);
-							chunk.NewGeometryData = true;
-						}
-						chunk.ThreadState = TerrainChunkState.Valid;
-						chunk.WasUpgraded = true;
-						double realTime2 = Time.RealTime;
-						m_statistics.VerticesCount2++;
-						m_statistics.VerticesTime2 += realTime2 - realTime;
-						break;
-					}
-
-				default: break;
-			}
-		}
-
 		public void UpdateChunkSingleStep(TerrainChunk chunk, int skylightValue)
 		{
-			if (CommonLib.WorkType != WorkType.Client) UpdateChunkSingleStepLogic(chunk, skylightValue);
-			else UpdateChunkSingleFromNet(chunk,skylightValue);
-		}
-
-		public void UpdateChunkSingleStepLogic(TerrainChunk chunk, int skylightValue)
-		{
 			switch (chunk.ThreadState)
 			{
+
 				case TerrainChunkState.NotLoaded:
 					{
-						double realTime19 = Time.RealTime;
-						if (m_subsystemTerrain.TerrainSerializer.LoadChunk(chunk))
+						if (CommonLib.WorkType != WorkType.Client)
 						{
-							chunk.ThreadState = TerrainChunkState.InvalidLight;
-							chunk.WasUpgraded = true;
-							double realTime20 = Time.RealTime;
-							chunk.IsLoaded = true;
-							m_statistics.LoadingCount++;
-							m_statistics.LoadingTime += realTime20 - realTime19;
+							double realTime19 = Time.RealTime;
+							if (m_subsystemTerrain.TerrainSerializer.LoadChunk(chunk))
+							{
+								chunk.ThreadState = TerrainChunkState.InvalidLight;
+								chunk.WasUpgraded = true;
+								double realTime20 = Time.RealTime;
+								chunk.IsLoaded = true;
+								m_statistics.LoadingCount++;
+								m_statistics.LoadingTime += realTime20 - realTime19;
+							}
+							else
+							{
+								chunk.ThreadState = TerrainChunkState.InvalidContents1;
+								chunk.WasUpgraded = true;
+							}
 						}
 						else
 						{
-							chunk.ThreadState = TerrainChunkState.InvalidContents1;
-							chunk.WasUpgraded = true;
+							lock (RequestSyncChunkList)
+							{
+								RequestSyncChunkList.Add(chunk.Coords);
+								chunk.ThreadState = TerrainChunkState.WaitServerReply;
+							}
 						}
 						break;
 					}
+				case TerrainChunkState.WaitServerReply:
+					break;
 				case TerrainChunkState.InvalidContents1:
 					{
 						double realTime17 = Time.RealTime;
@@ -1126,10 +868,9 @@ namespace Game
 						break;
 					}
 			}
-
 		}
 
-		public void GenerateChunkSunLightAndHeight(TerrainChunk chunk, int skylightValue)
+		private void GenerateChunkSunLightAndHeight(TerrainChunk chunk, int skylightValue)
 		{
 			for (int i = 0; i < 16; i++)
 			{
@@ -1137,7 +878,8 @@ namespace Game
 				{
 					int num = 0;
 					int num2 = 255;
-                    int num4 = 255;
+					int num3 = 0;
+					int num4 = 255;
 					int num5 = TerrainChunk.CalculateCellIndex(i, 255, j);
 					while (num4 >= 0)
 					{
@@ -1192,8 +934,8 @@ namespace Game
 							num5--;
 						}
 					}
-                    int num3 = num4 + 1;
-                    while (num4 >= num2)
+					num3 = num4 + 1;
+					while (num4 >= num2)
 					{
 						int cellValueFast4 = chunk.GetCellValueFast(num5);
 						cellValueFast4 = Terrain.ReplaceLight(cellValueFast4, 0);
@@ -1208,7 +950,7 @@ namespace Game
 			}
 		}
 
-		public void GenerateChunkLightSources(TerrainChunk chunk)
+		private void GenerateChunkLightSources(TerrainChunk chunk)
 		{
 			Block[] blocks = BlocksManager.Blocks;
 			for (int i = 0; i < 16; i++)
@@ -1281,7 +1023,7 @@ namespace Game
 			}
 		}
 
-		public void PropagateLightSource(int x, int y, int z, int light)
+		private void PropagateLightSource(int x, int y, int z, int light)
 		{
 			TerrainChunk chunkAtCell = m_terrain.GetChunkAtCell(x, z);
 			if (chunkAtCell == null)
@@ -1309,7 +1051,7 @@ namespace Game
 			}
 		}
 
-		public void PropagateLight()
+		private void PropagateLight()
 		{
 			for (int i = 0; i < m_lightSources.Count && i < 120000; i++)
 			{
@@ -1333,7 +1075,7 @@ namespace Game
 			}
 		}
 
-		public void GenerateChunkVertices(TerrainChunk chunk, bool even)
+		private void GenerateChunkVertices(TerrainChunk chunk, bool even)
 		{
 			m_subsystemTerrain.BlockGeometryGenerator.ResetCache();
 			TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(chunk.Coords.X - 1, chunk.Coords.Y - 1);
@@ -1390,18 +1132,18 @@ namespace Game
 					{
 						switch (k)
 						{
-						case 0:
-							if ((l == 0 && chunkAtCoords == null) || (l == 15 && chunkAtCoords6 == null))
-							{
-								continue;
-							}
-							break;
-						case 15:
-							if ((l == 0 && chunkAtCoords3 == null) || (l == 15 && chunkAtCoords8 == null))
-							{
-								continue;
-							}
-							break;
+							case 0:
+								if ((l == 0 && chunkAtCoords == null) || (l == 15 && chunkAtCoords6 == null))
+								{
+									continue;
+								}
+								break;
+							case 15:
+								if ((l == 0 && chunkAtCoords3 == null) || (l == 15 && chunkAtCoords8 == null))
+								{
+									continue;
+								}
+								break;
 						}
 						int num5 = k + chunk.Origin.X;
 						int num6 = l + chunk.Origin.Y;
@@ -1429,12 +1171,12 @@ namespace Game
 			}
 		}
 
-		public static int CalculateLightPropagationBitIndex(int x, int z)
+		private static int CalculateLightPropagationBitIndex(int x, int z)
 		{
 			return x + 1 + 3 * (z + 1);
 		}
 
-		public void UpdateNeighborsLightPropagationBitmasks(TerrainChunk chunk)
+		private void UpdateNeighborsLightPropagationBitmasks(TerrainChunk chunk)
 		{
 			for (int i = -1; i <= 1; i++)
 			{
@@ -1450,7 +1192,7 @@ namespace Game
 			}
 		}
 
-		public int CalculateChunkSliceContentsHash(TerrainChunk chunk, int sliceIndex)
+		private int CalculateChunkSliceContentsHash(TerrainChunk chunk, int sliceIndex)
 		{
 			double realTime = Time.RealTime;
 			int num = 1;
@@ -1500,7 +1242,7 @@ namespace Game
 			return num;
 		}
 
-		public void NotifyBlockBehaviors(TerrainChunk chunk)
+		private void NotifyBlockBehaviors(TerrainChunk chunk)
 		{
 			foreach (SubsystemBlockBehavior blockBehavior in m_subsystemBlockBehaviors.BlockBehaviors)
 			{
@@ -1534,7 +1276,7 @@ namespace Game
 			}
 		}
 
-		public void UnpauseUpdateThread()
+		private void UnpauseUpdateThread()
 		{
 			lock (m_unpauseLock)
 			{
@@ -1543,7 +1285,7 @@ namespace Game
 			}
 		}
 
-		public void SettingsManager_SettingChanged(string name)
+		private void SettingsManager_SettingChanged(string name)
 		{
 			if (name == "Brightness")
 			{

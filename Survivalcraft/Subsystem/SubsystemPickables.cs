@@ -4,8 +4,11 @@ using GameEntitySystem;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Threading;
 using TemplatesDatabase;
 using Game.NetWork;
+using Game.NetWork.Packages;
 
 namespace Game
 {
@@ -38,6 +41,7 @@ namespace Game
 		public List<Pickable> m_pickables = new List<Pickable>();
 
 		public List<Pickable> m_pickablesToRemove = new List<Pickable>();
+		public List<Pickable> client_pickablesToRemove = new List<Pickable>();
 
 		public PrimitivesRenderer3D m_primitivesRenderer = new PrimitivesRenderer3D();
 
@@ -54,44 +58,21 @@ namespace Game
 
 		public int[] DrawOrders => m_drawOrders;
 
-		public UpdateOrder UpdateOrder => UpdateOrder.Default;
+		public bool[] UsedIds = new bool[255];
 
-		public ushort NextPickableId = 0;
+		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public event Action<Pickable> PickableAdded;
 		public event Action<Pickable> PickableRemoved;
 
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
-			if (CommonLib.WorkType == WorkType.Client) return new Pickable();
-			else
-			{
-				Pickable pickable = MakePickable(null, value, count, position, velocity, stuckMatrix);
-				CommonLib.Net.SendPackage(PackageFlag.AddPickable, w => {
-					w.Put(pickable.Id); w.Put(value); w.Put(count); w.PutVector3(position); w.PutVector3(pickable.Velocity);
-				});
-				_AddPickable(pickable);
-				return pickable;
-			}
-		}
-		public void _AddPickable(Pickable pickable) {
-			m_pickables.Add(pickable);
-			if (PickableAdded != null)
-			{
-				PickableAdded(pickable);
-			}
-		}
-		public void FindPickable(ushort Id, Action<Pickable> hanlder)
-		{
-			hanlder?.Invoke(m_pickables.Find(p => p.Id == Id));
-		}
-		public Pickable MakePickable(ushort? Id,int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix) {
 			Pickable pickable = new Pickable();
+			pickable.Id = FindAvailableId();
 			pickable.Value = value;
 			pickable.Count = count;
 			pickable.Position = position;
 			pickable.StuckMatrix = stuckMatrix;
-			pickable.Id = Id.HasValue ? Id.Value : NextPickableId++;
 			pickable.CreationTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			if (velocity.HasValue)
 			{
@@ -106,9 +87,29 @@ namespace Game
 			{
 				pickable.Velocity = new Vector3(m_random.Float(-0.5f, 0.5f), m_random.Float(1f, 1.2f), m_random.Float(-0.5f, 0.5f));
 			}
+			//非客户端执行添加
+			if (CommonLib.WorkType != WorkType.Client)
+			{
+				pickable.Net_ToRemove = true;
+				m_pickables.Add(pickable);
+				UsedIds[pickable.Id] = true;
+				if (this.PickableAdded != null)
+				{
+					this.PickableAdded(pickable);
+				}
+				//服务器广播pickable
+				CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Create));
+			}
 			return pickable;
 		}
 
+		public ushort FindAvailableId() {
+			for (ushort i = 0; i < 255; i++)
+			{
+				if (!UsedIds[i]) return i;
+			}
+			throw new Exception("pick Id out of range");
+		}
 		public void Draw(Camera camera, int drawOrder)
 		{
 			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
@@ -156,20 +157,9 @@ namespace Game
 			}
 			m_primitivesRenderer.Flush(camera.ViewProjectionMatrix);
 		}
-		public void OnUpdateFlyPosition(Pickable pickable)
+
+		public void OnPlayerGetPickable(Pickable pickable, ComponentPlayer tmpPlayer,Vector3 PositionFix, float distance)
 		{
-			Vector3 v2 = pickable.FlyToPosition.Value - pickable.Position;
-			float num7 = v2.LengthSquared();
-			if (num7 >= 0.25f)
-			{
-				pickable.Velocity = 6f * v2 / MathUtils.Sqrt(num7);
-			}
-			else
-			{
-				pickable.FlyToPosition = null;
-			}
-		}
-		public void OnPlayerGetPickable(ComponentPlayer tmpPlayer, Pickable pickable,float distance,Vector3 fix) {
 			bool flag = Terrain.ExtractContents(pickable.Value) == 248;
 			IInventory inventory = tmpPlayer.ComponentMiner.Inventory;
 			if (flag || ComponentInventoryBase.FindAcquireSlotForItem(inventory, pickable.Value) >= 0)
@@ -193,21 +183,22 @@ namespace Game
 				}
 				else if (!pickable.StuckMatrix.HasValue)
 				{
-					pickable.FlyToPosition = fix + 0.1f * MathUtils.Sqrt(distance) * tmpPlayer.ComponentBody.Velocity;
+					pickable.FlyToPosition = PositionFix + 0.1f * MathUtils.Sqrt(distance) * tmpPlayer.ComponentBody.Velocity;
 				}
 			}
-			if (pickable.ToRemove && CommonLib.WorkType == WorkType.Server && !pickable.Notify_Remove)
+
+		}
+		public void PickableAction(ushort id,Action<Pickable> action)
+		{
+			for (int i = 0; i < m_pickables.Count; i++)
 			{
-				pickable.Notify_Remove = true;
-				CommonLib.Net.SendPackage(PackageFlag.OnPlayerGetPickable, w => {
-					w.Put(tmpPlayer.PlayerData.ClientId.Value);
-					w.Put(pickable.Id);
-					w.Put(distance);
-					w.PutVector3(fix);
-				});
+				if (m_pickables[i].Id == id)
+				{
+					action?.Invoke(m_pickables[i]);
+					break;
+				}
 			}
 		}
-
 		public void Update(float dt)
 		{
 			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
@@ -223,7 +214,7 @@ namespace Game
 			}
 			foreach (Pickable pickable in m_pickables)
 			{
-				if ((CommonLib.WorkType != WorkType.Client && pickable.ToRemove) || (CommonLib.WorkType == WorkType.Client && pickable.Net_ToRemove && pickable.ToRemove))
+				if (pickable.ToRemove && pickable.Net_ToRemove)
 				{
 					m_pickablesToRemove.Add(pickable);
 				}
@@ -233,9 +224,12 @@ namespace Game
 					int num3 = m_pickables.Count - m_pickablesToRemove.Count;
 					float num4 = MathUtils.Lerp(300f, 90f, MathUtils.Saturate((float)num3 / 60f));
 					double num5 = totalElapsedGameTime - pickable.CreationTime;
-					//超出存活时间，移除
 					if (num5 > (double)num4)
 					{
+						if (pickable.Net_ToRemove)
+						{
+							client_pickablesToRemove.Add(pickable);
+						}
 						pickable.ToRemove = true;
 					}
 					else
@@ -252,17 +246,29 @@ namespace Game
 									ComponentBody componentBody = tmpPlayer.ComponentBody;
 									Vector3 v = componentBody.Position + new Vector3(0f, 0.75f, 0f);
 									float num6 = (v - pickable.Position).LengthSquared();
-									//玩家拾取
 									if (num6 < 3.0625f)
 									{
-										if (CommonLib.WorkType != WorkType.Client || (pickable.FlyToPlayerId.HasValue && pickable.FlyToPlayerId.Value == tmpPlayer.PlayerData.Client.ID)) OnPlayerGetPickable(tmpPlayer, pickable, num6, v);
+										//玩家获取到Pickable
+										pickable.GetPickPlayer = tmpPlayer.PlayerData.ClientId;
+										pickable.PostionFix = v;
+										pickable.distance = num6;
+										CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.PlayerGetPick));
+										OnPlayerGetPickable(pickable, tmpPlayer, v, num6);
 									}
 								}
 							}
-							//飞向目标位置
 							if (pickable.FlyToPosition.HasValue)
 							{
-								OnUpdateFlyPosition(pickable);
+								Vector3 v2 = pickable.FlyToPosition.Value - pickable.Position;
+								float num7 = v2.LengthSquared();
+								if (num7 >= 0.25f)
+								{
+									pickable.Velocity = 6f * v2 / MathUtils.Sqrt(num7);
+								}
+								else
+								{
+									pickable.FlyToPosition = null;
+								}
 							}
 							else
 							{
@@ -403,42 +409,41 @@ namespace Game
 					}
 				}
 			}
-			foreach (Pickable item in m_pickablesToRemove)
-			{
-				m_pickables.Remove(item);
-				PickableRemoved?.Invoke(item);
-			}
 
-			//服务器发送删除的Pickable数据
-			if (CommonLib.WorkType == WorkType.Server)
+			if (CommonLib.WorkType != WorkType.Client)
 			{
-				if (m_pickablesToRemove.Count > 0)
+				//服务器广播pickable
+				if (Time.PeriodicEvent(2.0, 0.0))
 				{
-					CommonLib.Net.SendPackage(PackageFlag.RemovePickable, w => {
-						w.Put(m_pickablesToRemove.Count);
-						foreach (Pickable item in m_pickablesToRemove)
-						{
-							Console.WriteLine("[Server]Remove:" + item.Id);
-							w.Put(item.Id);
-						}
-					});
+					foreach (Pickable pickable in m_pickables)
+					{
+						CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Update));
+					}
 				}
+				foreach (Pickable item in m_pickablesToRemove)
+				{
+					m_pickables.Remove(item);
+					UsedIds[item.Id] = false;
+					if (this.PickableRemoved != null)
+					{
+						this.PickableRemoved(item);
+					}
+					//服务器广播pickable
+					CommonLib.Net.QueuePackage(new PickablePackage(item, PickablePackage.PickType.Delete));
+
+				}
+				m_pickablesToRemove.Clear();
 			}
-			if (CommonLib.WorkType == WorkType.Client)
+			else
 			{
-				//客户端发送请求同步Pickable
-				if (Engine.Time.RealTime - lastRequestTime > 1)
+				foreach (var p in client_pickablesToRemove)
 				{
-					CommonLib.Net.SendPackage(PackageFlag.RequestPickableData, w => {
-						w.Put((byte)Pickables.Count);
-						foreach (var p in Pickables) w.Put(p.Id);
-					});
+					m_pickables.Remove(p);
+					PickableRemoved?.Invoke(p);
 				}
+				client_pickablesToRemove.Clear();
 			}
-			m_pickablesToRemove.Clear();
 		}
-		private double lastRequestTime = 0;
-
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
@@ -452,13 +457,12 @@ namespace Game
 			m_subsystemBlockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
 			m_subsystemFireBlockBehavior = base.Project.FindSubsystem<SubsystemFireBlockBehavior>(throwOnError: true);
 			m_subsystemFluidBlockBehavior = base.Project.FindSubsystem<SubsystemFluidBlockBehavior>(throwOnError: true);
-			ushort pickId = 0;
 			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Pickables").Values.Where((object v) => v is ValuesDictionary))
 			{
 				Pickable pickable = new Pickable();
+				pickable.Id = item.GetValue<ushort>("Id");
 				pickable.Value = item.GetValue<int>("Value");
 				pickable.Count = item.GetValue<int>("Count");
-				pickable.Id = item.GetValue<ushort>("Id", pickId++);
 				pickable.Position = item.GetValue<Vector3>("Position");
 				pickable.Velocity = item.GetValue<Vector3>("Velocity");
 				pickable.CreationTime = item.GetValue("CreationTime", 0.0);
@@ -479,8 +483,8 @@ namespace Game
 			{
 				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary2.SetValue(num.ToString(), valuesDictionary3);
-				valuesDictionary3.SetValue("Value", pickable.Value);
 				valuesDictionary3.SetValue("Id", pickable.Id);
+				valuesDictionary3.SetValue("Value", pickable.Value);
 				valuesDictionary3.SetValue("Count", pickable.Count);
 				valuesDictionary3.SetValue("Position", pickable.Position);
 				valuesDictionary3.SetValue("Velocity", pickable.Velocity);

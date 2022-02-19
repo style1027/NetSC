@@ -28,6 +28,7 @@ namespace Game
 		{
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+
 			m_stateMachine.AddState("Inactive", delegate
 			{
 				m_importanceLevel = m_random.Float(0f, 1f);

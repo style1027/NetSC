@@ -6,8 +6,9 @@ using System.Threading.Tasks;
 
 namespace Game.NetWork
 {
-    public static class NetUserManager
+    public interface IPackageHandler
     {
-        public static Guid UserId;
+        byte ID { get; }
+        void Handle(IPackage package,Client From);
     }
 }

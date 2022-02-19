@@ -9,6 +9,11 @@ namespace Game
 {
 	public abstract class ComponentInventoryBase : Component, IInventory
 	{
+		public sealed class Slot
+		{
+			public int Value;
+			public int Count;
+		}
 		public List<Slot> m_slots = new List<Slot>();
 
 		public Random m_random = new Random();

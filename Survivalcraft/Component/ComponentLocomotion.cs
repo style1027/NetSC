@@ -1,5 +1,4 @@
 using Engine;
-using Game.NetWork;
 using GameEntitySystem;
 using System.Linq;
 using TemplatesDatabase;
@@ -137,8 +136,6 @@ namespace Game
 			get;
 			set;
 		}
-
-		public NetVector2 netLookAngles;
 
 		public Vector2 LookAngles
 		{
@@ -312,34 +309,8 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Locomotion;
 
-		private SubsystemPlayers m_subsystemPlayers;
-
 		public virtual void Update(float dt)
 		{
-			var player = Entity.FindComponent<ComponentPlayer>();
-			bool flag = CommonLib.WorkType == WorkType.Client && (player == null || !player.PlayerData.IsMainPlayer) &&
-				m_subsystemPlayers.MainPlayer?.ComponentBody.ParentBody != m_componentCreature.ComponentBody;
-			if (flag)
-			{
-                LookAngles += netLookAngles.Update(LookAngles, dt);
-            }
-
-			if (CommonLib.WorkType == WorkType.Server)
-			{
-				if (player != null && !player.PlayerData.IsMainPlayer || m_componentCreature.ComponentBody.ChildBodies.Any(b =>
-					{
-						var pd = b.Entity.FindComponent<ComponentPlayer>()?.PlayerData;
-						return pd != null && !pd.IsMainPlayer;
-					}))
-				{
-#if !NOGUI
-					LookAngles += netLookAngles.Update(LookAngles, dt);
-#else
-					LookAngles = netLookAngles.Target;
-#endif
-				}
-            }
-
 			SlipSpeed = null;
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
 			{
@@ -422,11 +393,8 @@ namespace Game
 				{
 					num2 += VrLookOrder.Value.X;
 				}
-				if (!flag)
-                {
-					m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
-					LookAngles += LookSpeed * LookOrder * dt;
-				}
+				m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
+				LookAngles += LookSpeed * LookOrder * dt;
 				if (VrLookOrder.HasValue)
 				{
 					LookAngles = new Vector2(LookAngles.X, VrLookOrder.Value.Y);
@@ -462,23 +430,21 @@ namespace Game
 			JumpOrder = 0f;
 			VrMoveOrder = null;
 			VrLookOrder = null;
-			if (!flag)
-				LookOrder = new Vector2(m_lookAutoLevelX ? (-10f * LookAngles.X / LookSpeed) : 0f, m_lookAutoLevelY ? (-10f * LookAngles.Y / LookSpeed) : 0f);
+			LookOrder = new Vector2(m_lookAutoLevelX ? (-10f * LookAngles.X / LookSpeed) : 0f, m_lookAutoLevelY ? (-10f * LookAngles.Y / LookSpeed) : 0f);
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
-			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemNoise = Project.FindSubsystem<SubsystemNoise>(throwOnError: true);
-			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(true);
-			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			m_componentPlayer = Entity.FindComponent<ComponentPlayer>();
-			m_componentLevel = Entity.FindComponent<ComponentLevel>();
-			m_componentClothing = Entity.FindComponent<ComponentClothing>();
-			m_componentMount = Entity.FindComponent<ComponentMount>();
-			m_componentRider = Entity.FindComponent<ComponentRider>();
+			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemNoise = base.Project.FindSubsystem<SubsystemNoise>(throwOnError: true);
+			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>();
+			m_componentLevel = base.Entity.FindComponent<ComponentLevel>();
+			m_componentClothing = base.Entity.FindComponent<ComponentClothing>();
+			m_componentMount = base.Entity.FindComponent<ComponentMount>();
+			m_componentRider = base.Entity.FindComponent<ComponentRider>();
 			IsCreativeFlyEnabled = valuesDictionary.GetValue<bool>("IsCreativeFlyEnabled");
 			AccelerationFactor = valuesDictionary.GetValue<float>("AccelerationFactor");
 			WalkSpeed = valuesDictionary.GetValue<float>("WalkSpeed");
@@ -494,25 +460,12 @@ namespace Game
 			m_minFrictionFactor = valuesDictionary.GetValue<float>("MinFrictionFactor");
 			m_lookAutoLevelX = valuesDictionary.GetValue<bool>("LookAutoLevelX");
 			m_lookAutoLevelY = valuesDictionary.GetValue<bool>("LookAutoLevelY");
-			if (Entity.FindComponent<ComponentPlayer>() == null)
+			if (base.Entity.FindComponent<ComponentPlayer>() == null)
 			{
 				WalkSpeed *= m_random.Float(0.85f, 1f);
 				FlySpeed *= m_random.Float(0.85f, 1f);
 				SwimSpeed *= m_random.Float(0.85f, 1f);
 			}
-
-			netLookAngles = new NetVector2(LookAngles, LookSpeed);
-			AsyncDispatcher.Dispatch(() =>
-			{
-				if (!m_componentCreature.Entity.IsAddedToProject) return true;
-
-				if (m_componentCreature.ComponentBody.netPosition != null)
-                {
-					m_componentCreature.ComponentBody.netPosition.SetWalkSpeed(WalkSpeed);
-					m_componentCreature.ComponentBody.netRotation.SetTurnSpeed(TurnSpeed);
-				}
-				return false;
-			});
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -527,12 +480,12 @@ namespace Game
 			m_componentCreature.ComponentBody.IsWaterDragEnabled = true;
 			Vector3 velocity = m_componentCreature.ComponentBody.Velocity;
 			Vector3 right = m_componentCreature.ComponentBody.Matrix.Right;
-			var vector = Vector3.Transform(m_componentCreature.ComponentBody.Matrix.Forward, Quaternion.CreateFromAxisAngle(right, LookAngles.Y));
+			Vector3 vector = Vector3.Transform(m_componentCreature.ComponentBody.Matrix.Forward, Quaternion.CreateFromAxisAngle(right, LookAngles.Y));
 			if (WalkSpeed > 0f && WalkOrder.HasValue)
 			{
 				if (IsCreativeFlyEnabled)
 				{
-					var v = new Vector3(WalkOrder.Value.X, 0f, WalkOrder.Value.Y);
+					Vector3 v = new Vector3(WalkOrder.Value.X, 0f, WalkOrder.Value.Y);
 					if (FlyOrder.HasValue)
 					{
 						v += FlyOrder.Value;
@@ -617,11 +570,11 @@ namespace Game
 						int value2 = m_componentPlayer.ComponentClothing.GetClothes(ClothingSlot.Feet).LastOrDefault();
 						if (Terrain.ExtractContents(value2) == 203)
 						{
-							flag = ClothingBlock.GetClothingData(Terrain.ExtractData(value2)).MovementSpeedFactor > 1f;
+							flag = (ClothingBlock.GetClothingData(Terrain.ExtractData(value2)).MovementSpeedFactor > 1f);
 						}
 						if (!flag && vector2.LengthSquared() / velocity.LengthSquared() > 0.99f && WalkOrder.Value.LengthSquared() > 0.99f)
 						{
-							m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(GetType().Name,1), Color.White, blinking: true, playNotificationSound: true);
+							m_componentPlayer.ComponentGui.DisplaySmallMessage("Running barefoot is slow, wear shoes", Color.White, blinking: true, playNotificationSound: true);
 							m_shoesWarningTime = Time.FrameStartTime;
 						}
 					}
@@ -647,7 +600,7 @@ namespace Game
 					m_swimBurstRemaining -= dt;
 				}
 				velocity += MathUtils.Saturate(num5 * AccelerationFactor * dt) * (v6 - velocity);
-				m_componentCreature.ComponentBody.IsGravityEnabled = MathUtils.Abs(value4.Y) <= 0.07f;
+				m_componentCreature.ComponentBody.IsGravityEnabled = (MathUtils.Abs(value4.Y) <= 0.07f);
 				m_componentCreature.ComponentBody.IsWaterDragEnabled = false;
 				m_componentCreature.ComponentBody.IsGroundDragEnabled = false;
 				m_swimming = true;

@@ -341,7 +341,7 @@ namespace Game
                     UpdateSpawnDialog(null, null, 0.5f + 0.5f * updateProgress, resetProgress: false);
                     if ((updateProgress >= 1f && Time.FrameStartTime - m_terrainWaitStartTime > 2.0) || Time.FrameStartTime - m_terrainWaitStartTime >= 15.0)
                     {
-                        if (ComponentPlayer == null || ComponentPlayer.Guid == Guid.Empty)
+                        if (ComponentPlayer == null || ComponentPlayer.PlayerData.PlayerGUID == Guid.Empty)
                         {
                             if (CommonLib.WorkType != WorkType.Client)
 							{
@@ -866,11 +866,6 @@ namespace Game
 			Vector2 v = ComponentIntro.FindOceanDirection(m_subsystemTerrain.TerrainContentsGenerator, position.XZ);
 			string entityTemplateName = (PlayerClass == PlayerClass.Male) ? "MalePlayer" : "FemalePlayer";
 			Entity entity2 = DatabaseManager.CreateEntity(m_project, entityTemplateName, overrides, throwIfNotFound: true);
-			var cb = entity2.FindComponent<ComponentBody>(true);
-			cb.Position = position;
-			cb.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, Vector2.Angle(v, -Vector2.UnitY));
-			cb.netPosition.Target = cb.Position;
-			cb.netRotation.Target = Vector2.Angle(v, -Vector2.UnitY);
 			m_project.AddEntity(entity2);
 			//if (componentMount != null)
 			//{

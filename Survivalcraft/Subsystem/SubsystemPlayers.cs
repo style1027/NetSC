@@ -47,39 +47,6 @@ namespace Game
 
 		public ComponentPlayer MainPlayer => MainPlayerData?.ComponentPlayer;
 
-		private IUpdateable m_sendPlayerInputUpdatable;
-
-		public IUpdateable SendPlayerInputUpdatable
-        {
-			get
-            {
-				if (m_sendPlayerInputUpdatable == null)
-					m_sendPlayerInputUpdatable = new SendPlayerInputUpdate(this);
-				return m_sendPlayerInputUpdatable;
-            }
-        }
-
-        private class SendPlayerInputUpdate : IUpdateable
-        {
-			private SubsystemPlayers players;
-
-			public UpdateOrder UpdateOrder => UpdateOrder.Locomotion;
-
-			public SendPlayerInputUpdate(SubsystemPlayers players)
-            {
-				this.players = players;
-            }
-
-            public void Update(float dt)
-            {
-				if (Time.PeriodicEvent(ComponentPlayer.NetUpdateFrequency, dt) && players.MainPlayer != null)
-                {
-					players.MainPlayer.ComponentBody.Generation++;
-					ProjectNet.SendPlayerInput(players.MainPlayer);
-                }
-			}
-        }
-
         public bool IsPlayer(Entity entity)
 		{
 			foreach (ComponentPlayer componentPlayer in m_componentPlayers)
@@ -297,7 +264,7 @@ namespace Game
                     list.EntitiesData.Add(m_offlinePlayerEntities[playerGuid]);
 					m_offlinePlayerEntities.Remove(playerGuid);
 					var e = Project.LoadEntities(list)[0];
-					if (e.FindComponent<ComponentPlayer>().Guid != playerGuid)
+					if (e.FindComponent<ComponentPlayer>().PlayerData.PlayerGUID != playerGuid)
 						throw new Exception();
 					Project.AddEntity(e);
                 }

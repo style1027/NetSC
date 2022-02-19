@@ -67,7 +67,7 @@ namespace Game.NetWork
             {
                 if (GameManager.Project != null && Net.Self != null)
                 {
-                    return GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.FirstOrDefault(p => p.Guid == Net.Self.GUID);
+                    return GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers.FirstOrDefault(p => p.PlayerData.PlayerGUID == Net.Self.GUID);
                 }
                 return null;
             }
@@ -228,7 +228,11 @@ namespace Game.NetWork
         
         public static Stream StreamDecompress(Stream input)
         {
-            return new GZipStream(input, CompressionMode.Decompress);
+            MemoryStream memoryStream = new MemoryStream();
+            Stream stream = new GZipStream(input, CompressionMode.Decompress);
+            stream.CopyTo(memoryStream);
+            memoryStream.Position = 0L;
+            return memoryStream;
         }
 
         public static byte[] Decompress(byte[] inputBytes)
@@ -608,7 +612,7 @@ namespace Game.NetWork
             bool isEditAsItem = (flag & 128) != 0;
             int slotIndex = 0;
             CellFace cellFace = default;
-            var inventory = ProjectNet.subsystemPlayers.ComponentPlayers.FirstOrDefault(p => p.Guid == guid)?.ComponentMiner.Inventory;
+            var inventory = ProjectNet.subsystemPlayers.ComponentPlayers.FirstOrDefault(p => p.PlayerData.PlayerGUID == guid)?.ComponentMiner.Inventory;
 
             if (isEditAsItem)
             {

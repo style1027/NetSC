@@ -100,14 +100,15 @@ namespace Game
 		{
 			double num = m_subsystemTime.GameTime + delay;
 			m_nextSoundTime = MathUtils.Min(m_nextSoundTime, num);
-			m_queuedSounds.Add(new SoundInfo
+			var soundInfo = new SoundInfo
 			{
 				Time = num,
 				Name = name,
 				Volume = volume,
 				Pitch = pitch,
 				Pan = pan
-			});
+			};
+			m_queuedSounds.Add(soundInfo);
 		}
 
 		public void PlaySound(string name, float volume, float pitch, Vector3 position, float minDistance, float delay)

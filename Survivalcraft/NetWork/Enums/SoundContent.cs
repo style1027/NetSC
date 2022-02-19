@@ -70,7 +70,7 @@ namespace Game.NetWork
 				w.Put((byte)content);
 				w.Put(miner.ComponentCreature.ComponentBody.CreatureID);
 			});
-			var guid = miner.ComponentPlayer?.Guid;
+			var guid = miner.ComponentPlayer?.PlayerData.PlayerGUID;
 			CommonLib.Net.SendToAllExcept(package, CommonLib.Net.GetClientByGUID(guid));
         }
 

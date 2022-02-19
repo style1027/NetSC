@@ -117,6 +117,8 @@ namespace Game.NetWork
         SendCharacterSkinsReply,
         SyncGameTime,
         AddFriendReply,
-        InventoryDragDropReply
+        InventoryDragDropReply,
+        VitalStats,
+        Package,
     }
 }
