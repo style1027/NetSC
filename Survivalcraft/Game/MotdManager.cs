@@ -107,8 +107,7 @@ namespace Game
             {
                 return new StreamReader(stream).ReadToEnd();
             }
-            string text;
-            throw new InvalidOperationException($"\"{text}\" file not found in Motd zip archive.");
+            throw new InvalidOperationException($"File not found in Motd zip archive.");
         }
 
 		public static Message ParseMotd(string dataString)

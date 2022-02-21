@@ -6,6 +6,8 @@ namespace Game.NetWork
 {
     public class PackageStreamWriter : BinaryWriter
     {
+        public ProjectNet Project;
+        public bool IsServer;
         public PackageStreamWriter() : base(new MemoryStream())
         {
 
@@ -60,18 +62,6 @@ namespace Game.NetWork
             Write(quaternion.Z);
             Write(quaternion.W);
         }
-        public void Write(TerrainChunk chunk)
-        {
-            for (int i = 0; i < chunk.Shafts.Length; i++)
-            {
-                Write(chunk.Shafts[i]);
-            }
-            for (int i = 0; i < chunk.Cells.Length; i++)
-            {
-                Write(chunk.Cells[i]);
-            }
-        }
-
     }
 }
 

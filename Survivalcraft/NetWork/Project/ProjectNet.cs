@@ -108,11 +108,12 @@ namespace Game.NetWork
 				inventories = FindSubsystem<SubsystemInventories>();
 
 				PackageManager.Initialize();
-				PackageManager.RegisterPackage(new NetWork.Packages.PickablePackage());
-				PackageManager.RegisterPackage(new NetWork.Packages.AudioPackage());
-				PackageManager.RegisterPackage(new NetWork.Packages.SubsystemBodyPackage());
-				PackageManager.RegisterPackage(new NetWork.Packages.SubsystemTerrainPackage());
-				PackageManager.RegisterPackage(new NetWork.Packages.ComponentPlayerPackage());
+				PackageManager.RegisterPackage(new Packages.PickablePackage());
+				PackageManager.RegisterPackage(new Packages.AudioPackage());
+				PackageManager.RegisterPackage(new Packages.SubsystemBodyPackage());
+				PackageManager.RegisterPackage(new Packages.SubsystemTerrainPackage());
+				PackageManager.RegisterPackage(new Packages.ComponentPlayerPackage());
+				PackageManager.RegisterPackage(new Packages.ComponentVitalStatPackage());
 
 
 				if (CommonLib.WorkType == WorkType.Client)
@@ -142,16 +143,16 @@ namespace Game.NetWork
 				}
 
 				if (CommonLib.WorkType == WorkType.Server)
-                {
+				{
 					EntityAdded += (obj, arg) =>
 					{
 						foreach (var p in CommonLib.Net.Peers)
-                        {
+						{
 							if (p.state == Client.State.Playing)
-                            {								
+							{
 								SendEntity(arg.Entity, p);
 							}
-                        }
+						}
 					};
 					EntityRemoved += (obj, arg) =>
 					{
@@ -165,48 +166,7 @@ namespace Game.NetWork
 					};
 					CommonLib.Net.OnRecieve += OnServerRecievePackage;
 					CommonLib.Net.OnClientStateChanged += GrantClient;
-					CommonLib.Net.OnClientStateChanged += (c) =>
-					{
-						switch (c.state)
-                        {
-							case Client.State.Connected:
-                                {
-									CommonLib.Net.SendPackage(PackageFlag.NetProject, w => w.Put(CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project)))),c);
-									CommonLib.Net.SendPackage(PackageFlag.BlockTexture, w =>
-									{
-										if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
-										{
-											using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
-											{
-												w.Put(ModsManager.StreamToBytes(s));
-											}
-										}
-									}, c);
-									//sentChunks[c] = new HashSet<Point2>();
-									break;
-								}
-							case Client.State.NotConnected:
-                                {
-									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
-									if (playerData != null && !playerData.IsMainPlayer)
-									{
-										subsystemPlayers.MakePlayerOffline(playerData);
-									}
-									CharacterSkinsManager.RemoveNetSkin(c);
-									//sentChunks.Remove(c);
-									break;
-								}
-							case Client.State.Playing:
-                                {
-									foreach (Entity e in Entities)
-                                    {
-										SendEntity(e, c);
-									}
-									subsystemPlayers.MakePlayerOnline(c.GUID);
-									break;
-                                }
-                        }
-					};
+					CommonLib.Net.OnClientStateChanged += OnClientStateChanged;
 				}
 
 				Load(dictionary, projectData);
@@ -228,6 +188,47 @@ namespace Game.NetWork
 				}
 
 				throw;
+			}
+
+		}
+		public void OnClientStateChanged(Client c)
+		{
+			switch (c.state)
+			{
+				case Client.State.Connected:
+					{
+						CommonLib.Net.SendPackage(PackageFlag.NetProject, w => w.Put(CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project)))), c);
+						CommonLib.Net.SendPackage(PackageFlag.BlockTexture, w =>
+						{
+							if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
+							{
+								using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
+								{
+									w.Put(ModsManager.StreamToBytes(s));
+								}
+							}
+						}, c);
+						break;
+					}
+				case Client.State.NotConnected:
+					{
+						var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
+						if (playerData != null && !playerData.IsMainPlayer)
+						{
+							subsystemPlayers.MakePlayerOffline(playerData);
+						}
+						CharacterSkinsManager.RemoveNetSkin(c);
+						break;
+					}
+				case Client.State.Playing:
+					{
+						foreach (Entity e in Entities)
+						{
+							SendEntity(e, c);
+						}
+						subsystemPlayers.MakePlayerOnline(c.GUID);
+						break;
+					}
 			}
 
 		}
@@ -323,9 +324,13 @@ namespace Game.NetWork
 				});
             }
         }
+        public override void Dispose()
+        {
+            base.Dispose();
+		}
 
 
-        private void OnServerRecievePackage(Package p)
+		private void OnServerRecievePackage(Package p)
         {
 			switch (p.Flag)
             {

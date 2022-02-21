@@ -53,9 +53,15 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case PlayerAction.BodyUpdate:
-                    m_player.ComponentMiner.Inventory.ActiveSlotIndex = reader.ReadByte();
-                    m_player.ComponentBody.Position = reader.ReadVector3();
-                    m_player.ComponentBody.Velocity = reader.ReadVector3();
+                    byte ActiveSlotIndex = reader.ReadByte();
+                    var Position = reader.ReadVector3();
+                    var Velocity = reader.ReadVector3();
+                    if (m_player != null)
+                    {
+                        m_player.ComponentMiner.Inventory.ActiveSlotIndex = reader.ReadByte();
+                        m_player.ComponentBody.Position = Position;
+                        m_player.ComponentBody.Velocity = Velocity;
+                    }
                     break;
             }
         }

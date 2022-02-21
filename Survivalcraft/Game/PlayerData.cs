@@ -377,13 +377,9 @@ namespace Game
 				HideSpawnDialog();
 			}, delegate
 			{
-                if (CommonLib.WorkType == WorkType.Server && !IsMainPlayer && ComponentPlayer != null)
-                {
-                    // 服务器加载区块
-                    m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, 0f, 64f);
-                    //m_subsystemTerrain.TerrainUpdater.PrepareForDrawing(GameWidget.ActiveCamera);
-                }
-                if (ComponentPlayer == null)
+				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, 0f, 64f);
+				
+				if (ComponentPlayer == null)
 				{
 					m_stateMachine.TransitionTo("PrepareSpawn");
 				}
@@ -733,12 +729,13 @@ namespace Game
 
 		public void SpawnPlayer(Vector3 position, SpawnMode spawnMode)
 		{
-            if (spawnMode != SpawnMode.Respawn && CheckIsPointInWater(Terrain.ToCell(position)))
+			ComponentMount componentMount = null;
+			if (spawnMode != SpawnMode.Respawn && CheckIsPointInWater(Terrain.ToCell(position)))
 			{
 				Entity entity = DatabaseManager.CreateEntity(m_project, "Boat", throwIfNotFound: true);
 				entity.FindComponent<ComponentBody>(throwOnError: true).Position = position;
 				entity.FindComponent<ComponentBody>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathUtils.DegToRad(45f));
-                _ = entity.FindComponent<ComponentMount>(throwOnError: true);
+				componentMount = entity.FindComponent<ComponentMount>(throwOnError: true);
 				m_project.AddEntity(entity);
 				position.Y += entity.FindComponent<ComponentBody>(throwOnError: true).BoxSize.Y;
 			}
@@ -808,7 +805,7 @@ namespace Game
 					value4 = MakeClothingValue(26, 6) + ";" + MakeClothingValue(29, 0);
 				}
 			}
-			var overrides = new ValuesDictionary
+			ValuesDictionary overrides = new ValuesDictionary
 			{
 				{
 					"Player",
@@ -817,10 +814,6 @@ namespace Game
 						{
 							"PlayerIndex",
 							PlayerIndex
-						},
-						{
-						"PlayerGuid",
-							PlayerGUID
 						}
 					}
 				},
@@ -866,14 +859,15 @@ namespace Game
 			Vector2 v = ComponentIntro.FindOceanDirection(m_subsystemTerrain.TerrainContentsGenerator, position.XZ);
 			string entityTemplateName = (PlayerClass == PlayerClass.Male) ? "MalePlayer" : "FemalePlayer";
 			Entity entity2 = DatabaseManager.CreateEntity(m_project, entityTemplateName, overrides, throwIfNotFound: true);
+			entity2.FindComponent<ComponentBody>(throwOnError: true).Position = position;
+			entity2.FindComponent<ComponentBody>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, Vector2.Angle(v, -Vector2.UnitY));
 			m_project.AddEntity(entity2);
-			//if (componentMount != null)
-			//{
-			//	//如果出生点有船，让人坐在船上 这里客户端还未和服务器同步，不考虑轮询
-			//	entity2.FindComponent<ComponentRider>(throwOnError: true).StartMounting(componentMount);
-			//}
+			if (componentMount != null)
+			{
+				entity2.FindComponent<ComponentRider>(throwOnError: true).StartMounting(componentMount);
+			}
 			LastSpawnTime = m_subsystemGameInfo.TotalElapsedGameTime;
-			++SpawnsCount;
+			int num = ++SpawnsCount;
 		}
 
 		public string GetEntityTemplateName()

@@ -31,12 +31,20 @@ namespace Game.NetWork.Packages
         public void ReadData(PackageStreamReader reader)
         {
             reader.Project.FindSubsystem<SubsystemPlayers>().FindPlayerByClient(reader.FromClient, out var m_player);
-            m_vitalStats = m_player.ComponentVitalStats;
-            m_vitalStats.Food = reader.ReadSingle();
-            m_vitalStats.Stamina = reader.ReadSingle();
-            m_vitalStats.Sleep = reader.ReadSingle();
-            m_vitalStats.Wetness = reader.ReadSingle();
-            m_vitalStats.Temperature = reader.ReadSingle();
+            float Food = reader.ReadSingle();
+            float Stamina = reader.ReadSingle();
+            float Sleep = reader.ReadSingle();
+            float Wetness = reader.ReadSingle();
+            float Temperature = reader.ReadSingle();
+            if (m_player != null)
+            {
+                m_vitalStats = m_player.ComponentVitalStats;
+                m_vitalStats.Food = Food;
+                m_vitalStats.Stamina = Stamina;
+                m_vitalStats.Sleep = Sleep;
+                m_vitalStats.Wetness = Wetness;
+                m_vitalStats.Temperature = Temperature;
+            }
         }
     }
 }

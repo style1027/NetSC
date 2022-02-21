@@ -212,17 +212,11 @@ namespace Game
 					UpdateSleep();
 					UpdateTemperature();
 					UpdateWetness();
-					//每隔1.5 s服务器发送数据到客户端同步vitalStats
-					if (Time.PeriodicEvent(2.0, 1.5))
+					//每隔0.1 s服务器发送数据到客户端同步vitalStats
+					if (Time.PeriodicEvent(0.1, 0.0))
 					{
-						CommonLib.Net.SendPackage(PackageFlag.VitalStats, w => {
-							w.Put(m_componentPlayer.PlayerData.Client.ID);
-							w.Put(Food);
-							w.Put(Stamina);
-							w.Put(Sleep);
-							w.Put(Temperature);
-							w.Put(Wetness);
-						});
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this));
+
 					}
 				}
 				//客户端不更新属性值

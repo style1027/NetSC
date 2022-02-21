@@ -132,6 +132,21 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			/*
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			{
+				//服务器广播玩家数据
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this,NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
+			}
+			else
+			{
+				//客户端广播自己的数据
+				if (PlayerData.IsMainPlayer)
+				{
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this,NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
+				}
+			}
+			*/
 			PlayerInput playerInput = ComponentInput.PlayerInput;
 			if (ComponentInput.IsControlledByTouch && m_aim.HasValue)
 			{

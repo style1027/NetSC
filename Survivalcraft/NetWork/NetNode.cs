@@ -84,7 +84,10 @@ namespace Game.NetWork
         //添加到队列
         public void QueuePackage(IPackage package)
         {
-            PendingPackages.Add(package);
+            lock (PendingPackages)
+            {
+                PendingPackages.Add(package);
+            }
         }
         public Package MakePackage(PackageFlag flag, Action<NetDataWriter> f = null)
         {
@@ -623,6 +626,7 @@ namespace Game.NetWork
                 listener.NetworkReceiveEvent += WaitForClientList;
                 listener.NetworkReceiveUnconnectedEvent += HandleConnectionReject;
                 var time = Stopwatch.StartNew();
+                //Fix me::客户端中断连接口再次连接会卡住
                 while (CurrentStage == Stage.WaitForClientList && time.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
                 {
                     Update();
@@ -644,7 +648,6 @@ namespace Game.NetWork
                     listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
                     listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
                     listener.DeliveryEvent += DeliveryEvent;
-
                     SendPackage(PackageFlag.ClientState, w => w.Put((byte) Client.State.Connected), Server);
                 }
             }
@@ -711,24 +714,29 @@ namespace Game.NetWork
             //批处理发送包队列，0.02s发送一次
             if (PendingPackages.Count > 0 && Time.PeriodicEvent(0.02, 0.0))
             {
-                foreach (var c in clients.Values)
+                lock (PendingPackages)
                 {
-                    if (c.IsConnected)
+                    foreach (var c in clients.Values)
                     {
-                        Package package = new Package(c, PackageFlag.Package);
-                        PackageStreamWriter writer = new PackageStreamWriter();
-                        foreach (var packet in PendingPackages)
+                        if (c.IsConnected)
                         {
-                            writer.Write(packet.ID);
-                            packet.WriteData(writer);
+                            Package package = new Package(c, PackageFlag.Package);
+                            PackageStreamWriter writer = new PackageStreamWriter();
+                            writer.IsServer = CommonLib.WorkType == WorkType.Server;
+                            writer.Project = ProjectNet.project;
+                            foreach (var packet in PendingPackages)
+                            {
+                                writer.Write(packet.ID);
+                                packet.WriteData(writer);
+                            }
+                            byte[] data = writer.Data();
+                            package.Writer.Put(data.Length);
+                            package.Writer.Put(data);
+                            Send(package, c);
                         }
-                        byte[] data = writer.Data();
-                        package.Writer.Put(data.Length);
-                        package.Writer.Put(data);
-                        Send(package, c);
                     }
+                    PendingPackages.Clear();
                 }
-                PendingPackages.Clear();
             }
 
             if (isStopping)
@@ -740,59 +748,6 @@ namespace Game.NetWork
                 netManager.PollEvents();
                 if (broadcastNetManager.IsRunning)
                     broadcastNetManager.PollEvents();
-#if NET_STAT
-#if DEBUG
-                netStatCycles = 1;
-#endif
-                if (Time.PeriodicEvent(showNetStatPeriod, 0) && netStatCycles > 0)
-                {
-                    //Log.Information($"[Net Status] Upload: {(netManager.Statistics.BytesSent - lastBytesSent) / showNetStatPeriod}\t" +
-                    //    $"Download: {(netManager.Statistics.BytesReceived - lastBytesRecieved) / showNetStatPeriod}\t" +
-                    //    $"Packet Loss: {netManager.Statistics.PacketLossPercent}%");
-                    //lastBytesSent = netManager.Statistics.BytesSent;
-                    //lastBytesRecieved = netManager.Statistics.BytesReceived;
-
-                    if (isNewNetStateCycle)
-                    {
-                        isNewNetStateCycle = false;
-                        communicationByType.Clear();
-                    }
-                    else
-                    {
-                        var list = new List<(long, PackageFlag)>();
-                        long send = 0, recieve = 0;
-                        foreach (var pair in communicationByType)
-                        {
-                            list.Add((pair.Value, pair.Key));
-                            if (IsServer == CommonLib.IsServerPackage(pair.Key))
-                            {
-                                send += pair.Value;
-                            }
-                            else
-                            {
-                                recieve += pair.Value;
-                            }
-                        }
-
-                        Log.Information($"[Net Status] Upload: {send / showNetStatPeriod} Bps \tDownload: {recieve / showNetStatPeriod} Bps");
-
-                        var count = Math.Min(topPackageFlagToShow, list.Count);
-                        if (count > 0)
-                        {
-                            list.Sort((e1, e2) => (int)(e2.Item1 - e1.Item1));
-                            Log.Information($"top {count} packages:");
-                            for (int i = 0; i < count; i++)
-                            {
-                                Log.Information($"{list[i].Item2} with\t{list[i].Item1} bytes\t({list[i].Item1 / showNetStatPeriod} Bps)");
-                            }
-                        }
-                        communicationByType.Clear();
-                        netStatCycles--;
-
-                        Log.Information($"Cycles left: {netStatCycles}");
-                    }
-                }
-#endif
             }
         }
     }

@@ -57,6 +57,8 @@ namespace Game
 
 		public bool IsLoaded;
 
+		public bool IsRequested;
+
 		public volatile bool NewGeometryData;
 
 		public TerrainChunkGeometry Geometry = new TerrainChunkGeometry();

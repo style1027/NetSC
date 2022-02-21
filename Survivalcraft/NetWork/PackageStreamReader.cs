@@ -44,17 +44,5 @@ namespace Game.NetWork
         {
             return new Quaternion(ReadSingle(), ReadSingle(), ReadSingle(), ReadSingle());
         }
-        public void ReadTerrainChunk(TerrainChunk chunk)
-        {
-            for (int i = 0; i < chunk.Shafts.Length; i++)
-            {
-                chunk.Shafts[i] = ReadInt32();
-            }
-            for (int i = 0; i < chunk.Cells.Length; i++)
-            {
-                chunk.Cells[i] = ReadInt32();
-            }
-
-        }
     }
 }

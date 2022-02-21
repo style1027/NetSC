@@ -259,6 +259,7 @@ namespace Game
 		{
 			m_pendingLocations[locationIndex] = null;
 		}
+		public event Action UpdateProgressFinished = null;
 
 		public float GetUpdateProgress(int locationIndex, float visibilityDistance, float contentDistance)
 		{
@@ -305,6 +306,7 @@ namespace Game
 				}
 				if (num2 <= 0)
 				{
+					UpdateProgressFinished?.Invoke();
 					return 1f;
 				}
 				return (float)num / (float)(num2 + num);
@@ -624,11 +626,6 @@ namespace Game
 				while (terrainChunk.ThreadState < desiredState && Time.RealTime - realTime < 0.0099999997764825821);
 				return false;
 			}
-			if (LogTerrainUpdateStats)
-			{
-				m_statistics.Log();
-				m_statistics = new UpdateStatistics();
-			}
 			return true;
 		}
 
@@ -703,20 +700,30 @@ namespace Game
 		{
 			switch (chunk.ThreadState)
 			{
-
 				case TerrainChunkState.NotLoaded:
 					{
-						if (CommonLib.WorkType != WorkType.Client)
+						double realTime19 = Time.RealTime;
+						if (m_subsystemTerrain.TerrainSerializer.LoadChunk(chunk))
 						{
-							double realTime19 = Time.RealTime;
-							if (m_subsystemTerrain.TerrainSerializer.LoadChunk(chunk))
+							chunk.ThreadState = TerrainChunkState.InvalidLight;
+							chunk.WasUpgraded = true;
+							double realTime20 = Time.RealTime;
+							chunk.IsLoaded = true;
+							m_statistics.LoadingCount++;
+							m_statistics.LoadingTime += realTime20 - realTime19;
+						}
+						else
+						{
+							if (CommonLib.WorkType == WorkType.Client)
 							{
-								chunk.ThreadState = TerrainChunkState.InvalidLight;
-								chunk.WasUpgraded = true;
-								double realTime20 = Time.RealTime;
-								chunk.IsLoaded = true;
-								m_statistics.LoadingCount++;
-								m_statistics.LoadingTime += realTime20 - realTime19;
+								if (!chunk.IsRequested)
+								{
+									lock (RequestSyncChunkList)
+									{
+										RequestSyncChunkList.Add(chunk.Coords);
+										chunk.IsRequested = true;
+									}
+								}
 							}
 							else
 							{
@@ -724,18 +731,8 @@ namespace Game
 								chunk.WasUpgraded = true;
 							}
 						}
-						else
-						{
-							lock (RequestSyncChunkList)
-							{
-								RequestSyncChunkList.Add(chunk.Coords);
-								chunk.ThreadState = TerrainChunkState.WaitServerReply;
-							}
-						}
 						break;
 					}
-				case TerrainChunkState.WaitServerReply:
-					break;
 				case TerrainChunkState.InvalidContents1:
 					{
 						double realTime17 = Time.RealTime;
