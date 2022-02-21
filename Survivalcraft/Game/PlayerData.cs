@@ -296,8 +296,8 @@ namespace Game
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 				}
-	            m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
-                m_terrainWaitStartTime = Time.FrameStartTime;
+				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
+				m_terrainWaitStartTime = Time.FrameStartTime;
 			}, delegate
 			{
 				if (Time.PeriodicEvent(0.1, 0.0))
@@ -328,7 +328,7 @@ namespace Game
 			{
 				m_terrainWaitStartTime = Time.FrameStartTime;
 				Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
-				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);
+				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(m_subsystemSky.VisibilityRange, 32f), 0f);
 				if (CommonLib.WorkType == WorkType.Server && IsMainPlayer == false && m_spawnMode == SpawnMode.Respawn)
 				{
 					ComponentPlayer.ComponentHealth.IsInvulnerable = true;
@@ -376,9 +376,7 @@ namespace Game
 			{
 				HideSpawnDialog();
 			}, delegate
-			{
-				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, 0f, 64f);
-				
+			{				
 				if (ComponentPlayer == null)
 				{
 					m_stateMachine.TransitionTo("PrepareSpawn");

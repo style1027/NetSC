@@ -324,10 +324,6 @@ namespace Game.NetWork
 				});
             }
         }
-        public override void Dispose()
-        {
-            base.Dispose();
-		}
 
 
 		private void OnServerRecievePackage(Package p)

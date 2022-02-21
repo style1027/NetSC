@@ -33,7 +33,11 @@ namespace Game
 
 		public TerrainChunkState State;
 
-		public TerrainChunkState ThreadState;
+		public TerrainChunkState ThreadState
+		{
+			get;
+			set;
+		}
 
 		public bool WasDowngraded;
 
