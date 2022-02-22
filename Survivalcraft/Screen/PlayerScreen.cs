@@ -260,7 +260,7 @@ namespace Game
                 {
 					if (CommonLib.WorkType == WorkType.Client)
                     {
-						CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.CreatePlayer, w => w.Put(CommonLib.SerializePlayerData(m_playerData))));
+						CommonLib.Net.QueuePackage(new NetWork.Packages.PlayerDataPackage(m_playerData, NetWork.Packages.PlayerDataPackage.DataType.Create));
 						DialogsManager.ShowDialog(this, m_fetchingPlayerDialog);
 					}
 					else
@@ -290,12 +290,8 @@ namespace Game
 				}
 				if (CommonLib.WorkType == WorkType.Client && m_mode == Mode.Edit)
                 {
-					CommonLib.Net.SendPackage(PackageFlag.ChangePlayerDataRequest, w =>
-					{
-						w.Put(m_playerData.Name);
-						w.Put(m_playerData.CharacterSkinName);
-					});
-                }
+					CommonLib.Net.QueuePackage(new NetWork.Packages.PlayerDataPackage(m_playerData, NetWork.Packages.PlayerDataPackage.DataType.Modify));
+				}
 			}
 			m_nameWasInvalid = false;
 		}

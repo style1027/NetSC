@@ -48,7 +48,9 @@ namespace Game.NetWork.Packages
         }
         public void ReadData(PackageStreamReader reader)
         {
+            byte clientId = reader.ReadByte();
             m_type = (PlayerAction)reader.ReadByte();
+            reader.SocketNode.GetClientByID(clientId);
             reader.Project.FindSubsystem<SubsystemPlayers>().FindPlayerByClient(reader.FromClient, out m_player);
             switch (m_type)
             {
@@ -56,7 +58,7 @@ namespace Game.NetWork.Packages
                     byte ActiveSlotIndex = reader.ReadByte();
                     var Position = reader.ReadVector3();
                     var Velocity = reader.ReadVector3();
-                    if (m_player != null)
+                    if (m_player != null && !m_player.PlayerData.IsMainPlayer)
                     {
                         m_player.ComponentMiner.Inventory.ActiveSlotIndex = reader.ReadByte();
                         m_player.ComponentBody.Position = Position;

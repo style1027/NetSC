@@ -554,19 +554,18 @@ namespace Game
 					Utilities.Dispose(ref m_outerClothedTexture);
 				}
 				else {
-					if (Time.PeriodicEvent(3.0, 1.5))
+					if (Time.PeriodicEvent(10.0, 0.0))
 					{
 						if (CommonLib.WorkType == WorkType.Client)
 						{
-							CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsRequest, w => w.Put(m_componentPlayer.PlayerData.CharacterSkinName));
+							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentClothingPackage(m_componentPlayer.PlayerData.CharacterSkinName, NetWork.Packages.ComponentClothingPackage.DataType.RequestSkin));
 						}
-						if (CommonLib.WorkType == WorkType.Server)
+						else if (CommonLib.WorkType == WorkType.Server)
 						{
-							CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsReply, w => { w.Put(false); w.Put(m_componentPlayer.PlayerData.CharacterSkinName); });
+							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentClothingPackage(m_componentPlayer.PlayerData.CharacterSkinName, NetWork.Packages.ComponentClothingPackage.DataType.WhoHas));
 						}
 						Log.Information(CommonLib.WorkType + " Request Skin " + m_componentPlayer.PlayerData.CharacterSkinName);
 					}
-
 				}
 				if (m_skinTexture==null) m_skinTexture = CharacterSkinsManager.LoadTexture("$Male1");
 			}

@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using Engine;
 using System;
+using System.Xml.Linq;
 
 namespace Game.NetWork
 {
@@ -61,6 +62,24 @@ namespace Game.NetWork
             Write(quaternion.Y);
             Write(quaternion.Z);
             Write(quaternion.W);
+        }
+        public void Write(TemplatesDatabase.ValuesDictionary vd)
+        {
+            var elem = new XElement("Values");
+            vd.Save(elem);
+            string str = XmlUtilities.XmlUtils.SaveXmlToString(elem, true);
+            Write(str);
+        }
+        public void Write(PlayerData playerData)
+        {
+            TemplatesDatabase.ValuesDictionary vd = new TemplatesDatabase.ValuesDictionary();
+            playerData.Save(vd);
+            Write(vd);
+        }
+        public void WriteEnum<T>(T obj) where T : struct
+        {
+            byte b = Convert.ToByte(obj);
+            Write(b);
         }
     }
 }

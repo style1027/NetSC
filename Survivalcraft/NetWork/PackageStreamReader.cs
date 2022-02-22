@@ -44,5 +44,24 @@ namespace Game.NetWork
         {
             return new Quaternion(ReadSingle(), ReadSingle(), ReadSingle(), ReadSingle());
         }
+        public TemplatesDatabase.ValuesDictionary ReadValuesDictionary()
+        {
+            string str = ReadString();
+            var dict = new TemplatesDatabase.ValuesDictionary();
+            var elem = XmlUtilities.XmlUtils.LoadXmlFromString(str, true);
+            dict.ApplyOverrides(elem);
+            return dict;
+        }
+        public PlayerData ReadPlayerData()
+        {
+            var vd = ReadValuesDictionary();
+            PlayerData playerData = new PlayerData(Project);
+            playerData.Load(vd);
+            return playerData;
+        }
+        public T ReadEnum<T>() where T : struct
+        {
+            return (T)Enum.ToObject(typeof(T), (int)ReadByte());
+        }
     }
 }

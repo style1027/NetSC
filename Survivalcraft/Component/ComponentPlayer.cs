@@ -3,6 +3,9 @@ using GameEntitySystem;
 using System.Collections.Generic;
 using System.Linq;
 using TemplatesDatabase;
+using System;
+using Game.NetWork;
+
 
 namespace Game
 {
@@ -132,21 +135,19 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			/*
 			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
 				//服务器广播玩家数据
-				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this,NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
 			}
 			else
 			{
 				//客户端广播自己的数据
 				if (PlayerData.IsMainPlayer)
 				{
-					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this,NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
 				}
 			}
-			*/
 			PlayerInput playerInput = ComponentInput.PlayerInput;
 			if (ComponentInput.IsControlledByTouch && m_aim.HasValue)
 			{
@@ -413,6 +414,7 @@ namespace Game
 			ComponentGui.DisplaySmallMessage(block2.GetDisplayName(m_subsystemTerrain, value3), Color.White, blinking: false, playNotificationSound: false);
 			m_subsystemAudio.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f, 0f);
 		}
+		public Guid PlayerGuid;
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
@@ -437,13 +439,39 @@ namespace Game
 			ComponentClothing = base.Entity.FindComponent<ComponentClothing>(throwOnError: true);
 			ComponentOuterClothingModel = base.Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
-			PlayerData = base.Project.FindSubsystem<SubsystemPlayers>(throwOnError: true).PlayersData.First((PlayerData d) => d.PlayerIndex == playerIndex);
+			try
+			{
+				PlayerGuid = valuesDictionary.GetValue("PlayerGuid", Guid.Empty);
+			}
+			catch (Exception e)
+			{
+				PlayerGuid = Guid.Empty;
+			}
+
+			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
+			if (CommonLib.WorkType == WorkType.Client)
+			{
+				subsystemPlayers.MakePlayerOnline(PlayerGuid);
+			}
+			if (ProjectNet.subsystemGameInfo.WorldSettings.RunServer)
+			{
+				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == PlayerGuid);
+			}
+			else
+			{
+				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerIndex == playerIndex);
+				PlayerGuid = PlayerData.PlayerGUID;
+			}
+			if (PlayerData == null)
+				throw new Exception($"Player data not found for guid {PlayerGuid}");
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			base.Save(valuesDictionary, entityToIdMap);
 			valuesDictionary.SetValue("PlayerIndex", PlayerData.PlayerIndex);
+			valuesDictionary.SetValue("PlayerGuid", PlayerData.PlayerGUID);
+
 		}
 	}
 }

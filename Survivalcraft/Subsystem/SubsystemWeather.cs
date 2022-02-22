@@ -222,25 +222,30 @@ namespace Game
 		{
 			if (m_subsystemGameInfo.TotalElapsedGameTime > m_precipitationEndTime)
 			{
-				if (m_precipitationEndTime == 0.0)
+				//客户端禁用天气生成
+				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 				{
-					if (m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
+					if (m_precipitationEndTime == 0.0)
 					{
-						m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(2f, 3f);
-						m_lightningIntensity = m_random.Float(0.5f, 1f);
+						if (m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
+						{
+							m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(2f, 3f);
+							m_lightningIntensity = m_random.Float(0.5f, 1f);
+						}
+						else
+						{
+							m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(3f, 6f);
+							m_lightningIntensity = m_random.Float(0.33f, 0.66f);
+						}
 					}
 					else
 					{
-						m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(3f, 6f);
-						m_lightningIntensity = m_random.Float(0.33f, 0.66f);
+						m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(5f, 45f);
+						m_lightningIntensity = (m_random.Float(0f, 1f) < 0.5f) ? m_random.Float(0.33f, 1f) : 0f;
 					}
+					m_precipitationEndTime = m_precipitationStartTime + 60f * m_random.Float(3f, 6f);
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(m_precipitationStartTime,m_precipitationEndTime,m_lightningIntensity));
 				}
-				else
-				{
-					m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + 60f * m_random.Float(5f, 45f);
-					m_lightningIntensity = (m_random.Float(0f, 1f) < 0.5f) ? m_random.Float(0.33f, 1f) : 0f;
-				}
-				m_precipitationEndTime = m_precipitationStartTime + 60f * m_random.Float(3f, 6f);
 			}
 			float num = (float)MathUtils.Max(0.0, MathUtils.Min(m_subsystemGameInfo.TotalElapsedGameTime - m_precipitationStartTime, m_precipitationEndTime - m_subsystemGameInfo.TotalElapsedGameTime));
 			GlobalPrecipitationIntensity = m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled ? MathUtils.Saturate(num * 0.04f) : 0f;

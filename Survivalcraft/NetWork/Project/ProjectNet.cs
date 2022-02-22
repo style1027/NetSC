@@ -108,12 +108,18 @@ namespace Game.NetWork
 				inventories = FindSubsystem<SubsystemInventories>();
 
 				PackageManager.Initialize();
-				PackageManager.RegisterPackage(new Packages.PickablePackage());
 				PackageManager.RegisterPackage(new Packages.AudioPackage());
-				PackageManager.RegisterPackage(new Packages.SubsystemBodyPackage());
-				PackageManager.RegisterPackage(new Packages.SubsystemTerrainPackage());
+				PackageManager.RegisterPackage(new Packages.ComponentClothingPackage());
 				PackageManager.RegisterPackage(new Packages.ComponentPlayerPackage());
 				PackageManager.RegisterPackage(new Packages.ComponentVitalStatPackage());
+				PackageManager.RegisterPackage(new Packages.MessagePackage());
+				PackageManager.RegisterPackage(new Packages.PickablePackage());
+				PackageManager.RegisterPackage(new Packages.PlayerDataPackage());
+				PackageManager.RegisterPackage(new Packages.SubsystemBodyPackage());
+				PackageManager.RegisterPackage(new Packages.SubsystemSkyPackage());
+				PackageManager.RegisterPackage(new Packages.SubsystemTerrainPackage());
+				PackageManager.RegisterPackage(new Packages.SubsystemTimePackage());
+				PackageManager.RegisterPackage(new Packages.SubsystemWeatherPackage());
 
 
 				if (CommonLib.WorkType == WorkType.Client)
@@ -170,6 +176,15 @@ namespace Game.NetWork
 				}
 
 				Load(dictionary, projectData);
+
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					int v = SettingsManager.VisibilityRange;
+					SettingsManager.VisibilityRange = 16;
+					subsystemTerrain.TerrainUpdater.UpdateProgressFinished += () => {
+						SettingsManager.VisibilityRange = v;
+					};
+				}
 			}
 			catch
 			{
@@ -934,24 +949,6 @@ namespace Game.NetWork
 						{
 							onFire.SetOnFire(creature, p.Reader.GetFloat());
 						}
-						break;
-					}
-				case PackageFlag.AddMessage:
-					{
-						byte id = p.Reader.GetByte();
-						string msg = p.Reader.GetString();
-						FindSubsystem<SubsystemGameWidgets>().AddMessage(msg, id);
-						break;
-					}
-				case PackageFlag.ChangeTimeOfDay:
-					{
-						subsystemTimeOfDay.TimeOfDayOffset += subsystemTimeOfDay.GetTimeOfDayOffset(p.Reader.GetByte());
-						break;
-					}
-				case PackageFlag.MakeLightning:
-					{
-						var pos = p.Reader.GetVector3();
-						subsystemSky.NetMakeLightingStrike(pos);
 						break;
 					}
 				case PackageFlag.AddExperience:

@@ -144,14 +144,21 @@ namespace Game
 			foreach (ComponentBody body in Bodies)
 			{
 				UpdateBody(body);
+				if (body.Player == null)
+				{
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(body));
+				}
 			}
 		}
 
 		public void AddBody(ComponentBody componentBody)
 		{
-			componentBody.CreatureID = FindAvailableId();
-			IdBodies.Add(componentBody.CreatureID, componentBody);
-			IdMaps[componentBody.CreatureID] = true;
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			{
+				componentBody.CreatureID = FindAvailableId();
+				IdBodies.Add(componentBody.CreatureID, componentBody);
+				IdMaps[componentBody.CreatureID] = true;
+			}
 			Vector3 position = componentBody.Position;
 			Point2 point = new Point2((int)MathUtils.Floor(position.X / 8f), (int)MathUtils.Floor(position.Z / 8f));
 			m_areaByComponentBody.Add(componentBody, point);
@@ -166,11 +173,16 @@ namespace Game
 
 		public void RemoveBody(ComponentBody componentBody)
 		{
-			IdBodies.Remove(componentBody.CreatureID);
-			IdMaps[componentBody.CreatureID] = false;
-			Point2 key = m_areaByComponentBody[componentBody];
-			m_areaByComponentBody.Remove(componentBody);
-			m_componentBodiesByArea[key].Remove(componentBody);
+			if (IdBodies.ContainsKey(componentBody.CreatureID))
+			{
+				IdBodies.Remove(componentBody.CreatureID);
+				IdMaps[componentBody.CreatureID] = false;
+			}
+			if (m_areaByComponentBody.TryGetValue(componentBody, out var key))
+			{				
+				m_areaByComponentBody.Remove(componentBody);
+				m_componentBodiesByArea[key].Remove(componentBody);
+			}
 			componentBody.PositionChanged -= ComponentBody_PositionChanged;
 		}
 

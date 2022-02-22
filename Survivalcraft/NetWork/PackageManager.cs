@@ -14,6 +14,12 @@ namespace Game.NetWork
         ComponentPlayer,
         Audio,
         ComponentVitalStat,
+        ComponentClothing,
+        PlayerData,
+        Message,
+        SubsystemTime,
+        SubsystemSky,
+        SubsystemWeather
     }
     public class PackageManager
     {

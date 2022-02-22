@@ -11,7 +11,8 @@ namespace Game
 	public static class CharacterSkinsManager
 	{
 
-		public class NetCharacterSkin {
+		public class NetCharacterSkin
+		{
 			public Dictionary<string, Image> Cache = new Dictionary<string, Image>();
 		}
 
@@ -231,11 +232,7 @@ namespace Game
 
 		public static Texture2D LoadTexture(string name)
 		{
-			if (!GetChatacterSkinImage(name, out Texture2D image))
-			{
-
-
-			}
+			GetChatacterSkinImage(name, out Texture2D image);
 			return image;
 		}
 

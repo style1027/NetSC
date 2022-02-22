@@ -358,10 +358,8 @@ namespace Game
                     }
                 }
             }, null);
-			m_stateMachine.AddState("WaitForPlayerEntity", delegate
-			{
-				//CommonLib.Net.SendPackage(PackageFlag.PlayerEntityRequest, w => w.Put(PlayerGUID));
-			}, delegate
+			//等待服务器返回玩家数据
+			m_stateMachine.AddState("WaitForPlayerEntity", null , delegate
 			{
 				UpdateSpawnDialog("Downloading Player Entity", null, 0f, false);
 				if (Time.PeriodicEvent(0.1, 0.0))
@@ -803,7 +801,7 @@ namespace Game
 					value4 = MakeClothingValue(26, 6) + ";" + MakeClothingValue(29, 0);
 				}
 			}
-			ValuesDictionary overrides = new ValuesDictionary
+			var overrides = new ValuesDictionary
 			{
 				{
 					"Player",
@@ -812,6 +810,10 @@ namespace Game
 						{
 							"PlayerIndex",
 							PlayerIndex
+						},
+						{
+						"PlayerGuid",
+							PlayerGUID
 						}
 					}
 				},

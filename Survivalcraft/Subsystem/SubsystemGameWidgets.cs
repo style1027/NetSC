@@ -46,40 +46,12 @@ namespace Game
 
 		public event Action<string> OnMessageRecieved;
 
+		public PlayerData MainPlayerData = null;
+
 		public void AddMessage(string msg, byte? cid = null)
         {
-			if (CommonLib.WorkType == WorkType.Client && cid == CommonLib.Net.Self.ID)
-            {
-				CommonLib.Net.SendPackage(PackageFlag.ClientAddMessage, w =>
-				{
-					w.Put(msg);
-				});
-            }
-			else if (CommonLib.WorkType == WorkType.Server)
-            {
-				var reply = CommonLib.Net.MakePackage(PackageFlag.AddMessage, w =>
-				{
-					w.Put(cid ?? 255);
-					w.Put(msg);
-				});
-				CommonLib.Net.SendToAllExcept(reply, cid);
-			}
-			if (cid.HasValue)
-            {
-				var name = m_subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == CommonLib.Net.GetClientByID(cid.Value)?.GUID)?.Name;
-				if (name != null)
-				{
-					AddNetMessage($"[{name}] {msg}");
-				}
-				else
-                {
-					AddNetMessage(msg);
-				}
-			}
-			else
-            {
-				AddNetMessage(msg);
-			}
+			CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(cid, msg));
+			AddNetMessage(msg);
 		}
 
 		public void AddNetMessage(string msg)
@@ -125,6 +97,10 @@ namespace Game
 			m_subsystemPlayers.PlayerAdded += delegate(PlayerData playerData)
 			{
 				AddGameWidgetForPlayer(playerData);
+				if (playerData.IsMainPlayer)
+				{
+					MainPlayerData = playerData;
+				}
 			};
 			m_subsystemPlayers.PlayerRemoved += delegate(PlayerData playerData)
 			{

@@ -217,11 +217,11 @@ namespace Game
 
 		public void MakeLightningStrike(Vector3 targetPosition)
 		{
-			if (CommonLib.WorkType == WorkType.Server)
-            {
-				CommonLib.Net.SendPackage(PackageFlag.MakeLightning, w => w.PutVector3(targetPosition));
+			if (CommonLib.WorkType != WorkType.Client)
+			{
+				NetMakeLightingStrike(targetPosition);
+				CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemSkyPackage(targetPosition));
 			}
-            NetMakeLightingStrike(targetPosition);
 		}
 
 		public void NetMakeLightingStrike(Vector3 targetPosition) {

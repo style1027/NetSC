@@ -97,6 +97,10 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server && Engine.Time.PeriodicEvent(0.1, 0.0))
+			{
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTimePackage(TotalElapsedGameTime));
+			}
 			TotalElapsedGameTime += dt;
 			TotalElapsedGameTimeDelta = m_lastTotalElapsedGameTime.HasValue ? ((float)(TotalElapsedGameTime - m_lastTotalElapsedGameTime.Value)) : 0f;
 			m_lastTotalElapsedGameTime = TotalElapsedGameTime;
