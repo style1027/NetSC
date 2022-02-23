@@ -89,6 +89,8 @@ namespace GameEntitySystem
 
 		public bool m_isAddedToProject;
 
+		public ushort EntityId { get; set; }
+
 		public Project Project => m_project;
 
 		public ValuesDictionary ValuesDictionary => m_valuesDictionary;

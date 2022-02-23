@@ -2,6 +2,7 @@
 using Engine;
 using System;
 using System.Xml.Linq;
+using GameEntitySystem;
 
 namespace Game.NetWork
 {
@@ -19,6 +20,17 @@ namespace Game.NetWork
             BaseStream.Seek(0, SeekOrigin.Begin);
             return CommonLib.Compress(BaseStream);
         }
+        public void WriteSingleNullable(float? v)
+        {
+            Write(v.HasValue);
+            if (v.HasValue) Write(v.Value);
+        }
+        public void Write(Vector4? vector)
+        {
+            Write(vector.HasValue);
+            if (vector.HasValue) Write(vector.Value);
+        }
+
         public void Write(Vector4 vector)
         {
             Write(vector.X);
@@ -33,10 +45,21 @@ namespace Game.NetWork
             Write(vector.Y);
             Write(vector.Z);
         }
+        public void Write(Vector3? vector)
+        {
+            Write(vector.HasValue);
+            if(vector.HasValue) Write(vector.Value);
+        }
+
         public void Write(Vector2 vector)
         {
             Write(vector.X);
             Write(vector.Y);
+        }
+        public void Write(Vector2? vector)
+        {
+            Write(vector.HasValue);
+            if (vector.HasValue) Write(vector.Value);
         }
 
         public void Write(Guid guid)
@@ -63,6 +86,39 @@ namespace Game.NetWork
             Write(quaternion.Z);
             Write(quaternion.W);
         }
+        public void Write(Ray3 ray)
+        {
+            Write(ray.Position);
+            Write(ray.Direction);
+        }
+        public void Write(Ray3? ray)
+        {
+            Write(ray.HasValue);
+            if (ray.HasValue)
+            {
+                Write(ray.Value);
+            }
+        }
+        public void Write(CellFace cellFace)
+        {
+            Write(cellFace.Point);
+            Write((byte)cellFace.Face);
+        }
+        public void Write(TerrainRaycastResult raycastResult)
+        {
+            Write(raycastResult.Ray);
+            Write(raycastResult.Value);
+            Write(raycastResult.CollisionBoxIndex);
+            Write(raycastResult.Distance);
+            Write(raycastResult.CellFace);
+        }
+        public void Write(TerrainRaycastResult? raycastResult) {
+            Write(raycastResult.HasValue);
+            if (raycastResult.HasValue)
+            {
+                Write(raycastResult.Value);
+            }
+        }
         public void Write(TemplatesDatabase.ValuesDictionary vd)
         {
             var elem = new XElement("Values");
@@ -80,6 +136,19 @@ namespace Game.NetWork
         {
             byte b = Convert.ToByte(obj);
             Write(b);
+        }
+        public void Write(XElement xElement)
+        {
+            string str = XmlUtilities.XmlUtils.SaveXmlToString(xElement, true);
+            Write(str);
+        }
+        public void Write(Entity entity)
+        {
+            var elem = new XElement("Values");
+            var data = GameManager.Project.SaveEntities(new Entity[] { entity });
+            data.EntitiesData[0].Save(elem);
+            Write(entity.EntityId);
+            Write(elem);
         }
     }
 }

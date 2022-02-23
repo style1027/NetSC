@@ -96,8 +96,8 @@ namespace Game
         {
             if (msglist.Items.Count > SubsystemGameWidgets.MaxMassageCount) msglist.RemoveItemAt(0);
             //系统消息标红
-            if (msg.StartsWith("[Server]")) {
-                msg = "<c=red>[Server]</c>" + msg.Substring(8, msg.Length - 8);
+            if (msg.StartsWith("[系统]")) {
+                msg = "<c=red>[系统]</c>" + msg.Substring(8, msg.Length - 8);
             }
             msglist.AddItem(msg);
             msglist.ScrollToItem(msg);
@@ -124,7 +124,7 @@ namespace Game
             {
                 if (!string.IsNullOrEmpty(EditText.Text))
                 {
-                    m_subsystemGameWidgets.AddMessage(EditText.Text, CommonLib.Net.Self.ID);
+                    m_subsystemGameWidgets.AddMessage(EditText.Text,PlayerData.Name);
                     EditText.Text = string.Empty;
                 }
             }

@@ -85,7 +85,6 @@ namespace Game.NetWork.Packages
                     //客户端接收到添加玩家广播
                     m_playerData = reader.ReadPlayerData();
                     subsystemPlayers.AddPlayerData(m_playerData);
-                    m_playerData.SpawnPlayer(m_playerData.SpawnPosition, PlayerData.SpawnMode.InitialNoIntro);
                     reader.SocketNode.QueuePackage(new PlayerDataPackage(m_playerData,DataType.ClientKnownPlayer));
                     break;
             }

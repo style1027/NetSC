@@ -14,37 +14,22 @@ namespace Game
         private int nextInventoryId;
         private Dictionary<int, IInventory> inventories = new Dictionary<int, IInventory>();
 
-        private ushort nextEntityId = 0;
-        private Dictionary<ushort, Entity> entities = new Dictionary<ushort, Entity>();
+        private static ushort nextEntityId = 0;
 
         public int ProduceInventoryId()
         {
             return nextInventoryId++;
         }
 
-        public ushort ProduceEntityId()
+        public static void ProduceEntityId(ushort id)
         {
-            ushort result = nextEntityId++;
-            while (entities.ContainsKey(result))
-            {
-                result = nextEntityId++;
-            }
-            return result;
+            nextEntityId = id;
         }
 
         public bool FindInventoryById(int id, out IInventory inventory)
         {
             inventory = inventories.ContainsKey(id) ? inventories[id] : null;
             return inventory != null;
-        }
-
-        public Entity FindEntityById(ushort id)
-        {
-            if (entities.ContainsKey(id))
-            {
-                return entities[id];
-            }
-            return null;
         }
 
         public override void Load(ValuesDictionary valuesDictionary)
@@ -75,28 +60,6 @@ namespace Game
             {
                 inventories[i.Id] = i;
             }
-
-            if (NetWork.CommonLib.WorkType != NetWork.WorkType.Local)
-            {
-                var tag = entity.FindComponent<ComponentNetworkTag>();
-                if (tag == null)
-                {
-                    if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-                    {
-                        tag = AddNetworkTag(entity, ProduceEntityId());
-                    }
-                    else
-                    {
-                        Engine.Log.Information("removing entity as client: " + entity.ValuesDictionary.DatabaseObject.Name);
-                        Project.RemoveEntity(entity, true);
-                        return;
-                    }
-                }
-                entities.Add(tag.Id, entity);
-#if ENTITY_STAT
-                Engine.Log.Debug($"adding entity {entity.ValuesDictionary.DatabaseObject.Name} with id {tag.Id}");
-#endif
-            }
         }
 
         public override void OnEntityRemoved(Entity entity)
@@ -105,11 +68,6 @@ namespace Game
             foreach (IInventory i in entity.FindComponents<IInventory>())
             {
                 inventories.Remove(i.Id);
-            }
-            var tag = entity.FindComponent<ComponentNetworkTag>();
-            if (tag != null)
-            {
-                entities.Remove(tag.Id);
             }
         }
     }

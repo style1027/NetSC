@@ -87,13 +87,10 @@ namespace Game
 					}
 				}
 			}
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-			{
-				LastAttackOrder = AttackOrder;
-				LastFeedOrder = FeedOrder;
-                AttackOrder = false;
-                FeedOrder = false;
-			}
+			LastAttackOrder = AttackOrder;
+			LastFeedOrder = FeedOrder;
+			AttackOrder = false;
+			FeedOrder = false;
 			base.Update(dt);
 		}
 

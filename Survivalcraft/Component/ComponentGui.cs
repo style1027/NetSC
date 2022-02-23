@@ -593,7 +593,6 @@ namespace Game
 				bool flag = componentRider.Mount != null;
 				if (flag)
 				{
-					//需要人工操作的不需要判断是否服务器
 					componentRider.StartDismounting();
 				}
 				else
@@ -658,6 +657,7 @@ namespace Game
 						DisplaySmallMessage(LanguageControl.Get(fName, 8), Color.White, blinking: false, playNotificationSound: false);
 					}
 				}
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(m_componentPlayer, NetWork.Packages.ComponentPlayerPackage.PlayerAction.CreativeFlyChange));
 			}
 			if (!m_componentPlayer.ComponentInput.IsControlledByVr && (m_cameraButtonWidget.IsClicked || playerInput.SwitchCameraMode))
 			{

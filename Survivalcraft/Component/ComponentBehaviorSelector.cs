@@ -16,38 +16,44 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			ComponentBehavior componentBehavior = null;
-			if (m_componentCreature.ComponentHealth.Health > 0f)
+			//客户端禁用行为选择
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
-				float num = 0f;
-				foreach (ComponentBehavior behavior in m_behaviors)
+				ComponentBehavior componentBehavior = null;
+				if (m_componentCreature.ComponentHealth.Health > 0f)
 				{
-					float importanceLevel = behavior.ImportanceLevel;
-					if (importanceLevel > num)
+					float num = 0f;
+					foreach (ComponentBehavior behavior in m_behaviors)
 					{
-						num = importanceLevel;
-						componentBehavior = behavior;
+						float importanceLevel = behavior.ImportanceLevel;
+						if (importanceLevel > num)
+						{
+							num = importanceLevel;
+							componentBehavior = behavior;
+						}
 					}
 				}
-			}
-			foreach (ComponentBehavior behavior2 in m_behaviors)
-			{
-				if (behavior2 == componentBehavior)
+				foreach (ComponentBehavior behavior2 in m_behaviors)
 				{
-					if (!behavior2.IsActive)
+					if (behavior2 == componentBehavior)
 					{
-						behavior2.IsActive = true;
+						if (!behavior2.IsActive)
+						{
+							behavior2.IsActive = true;
+						}
+					}
+					else if (behavior2.IsActive)
+					{
+						behavior2.IsActive = false;
 					}
 				}
-				else if (behavior2.IsActive)
-				{
-					behavior2.IsActive = false;
-				}
+
 			}
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
+			base.Load(valuesDictionary, idToEntityMap);
 			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
 			foreach (ComponentBehavior item in Entity.FindComponents<ComponentBehavior>())
 			{

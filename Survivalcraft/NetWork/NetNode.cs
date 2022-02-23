@@ -261,13 +261,17 @@ namespace Game.NetWork
 
         private void DeliveryEvent(NetPeer peer, object userData)
         {
+            Console.WriteLine("接收到DeliveryEvent");
             var c = userData as Client;
             if (c != null)
             {
                 c.knowsClients = true;
             }
-            if (pendingClient != null && clients.Values.All(cc => cc.knowsClients))
+            //clients.Values.All(cc => cc.knowsClients)
+            //暂时去掉了
+            if (pendingClient != null)
             {
+                Console.WriteLine("发送ClientList");
                 AddClient(pendingClient);
                 SendClientList(pendingPeer);
                 pendingPeer = null;
@@ -629,14 +633,19 @@ namespace Game.NetWork
                 //Fix me::客户端中断连接口再次连接会卡住
                 while (CurrentStage == Stage.WaitForClientList && time.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
                 {
-                    Update();
-                    Thread.Sleep(50);
+                    if (netManager.IsRunning)
+                    {
+                        Update();
+                        Thread.Sleep(50);
+                    }
+                    else break;
                 }
                 time.Stop();
                 listener.NetworkReceiveEvent -= WaitForClientList;
                 listener.NetworkReceiveUnconnectedEvent -= HandleConnectionReject;
 
                 if (time.ElapsedMilliseconds >= CommonLib.DISCONNECT_TIMEOUT) Error = "连接超时";
+
                 if (CurrentStage != Stage.Connected) CurrentStage = Stage.NotConnected;
 
                 if (CurrentStage == Stage.Connected && useFrameUpdate)
@@ -711,8 +720,8 @@ namespace Game.NetWork
                 RemoveClientImmediate(pair.Key, pair.Value);
             }
             clientsToRemove.Clear();
-            //批处理发送包队列，0.02s发送一次
-            if (PendingPackages.Count > 0 && Time.PeriodicEvent(0.02, 0.0))
+            //批处理发送包队列，0.05s发送一次
+            if (PendingPackages.Count > 0 && Time.PeriodicEvent(0.05, 0.0))
             {
                 lock (PendingPackages)
                 {

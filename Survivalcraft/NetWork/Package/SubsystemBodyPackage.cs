@@ -13,27 +13,36 @@ namespace Game.NetWork.Packages
         public byte CreatureId;
         public Vector3 Position;
         public Vector3 Velocity;
-        public SubsystemBodyPackage() { }
+        public Quaternion Rotation;
+
+        public SubsystemBodyPackage()
+        {
+
+        }
         public SubsystemBodyPackage(ComponentBody body)
         {
             CreatureId = body.CreatureID;
             Position = body.Position;
             Velocity = body.Velocity;
+            Rotation = body.Rotation;
         }
         public void WriteData(PackageStreamWriter writer)
         {
             writer.Write(CreatureId);
             writer.Write(Position);
             writer.Write(Velocity);
+            writer.Write(Rotation);
         }
         public void ReadData(PackageStreamReader reader)
         {
             CreatureId = reader.ReadByte();
             Position = reader.ReadVector3();
             Velocity = reader.ReadVector3();
+            Rotation = reader.ReadQuaternion();
             reader.Project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(CreatureId, (body) => {
                 body.Position = Position;
                 body.Velocity = Velocity;
+                body.Rotation = Rotation;
             });
 
         }

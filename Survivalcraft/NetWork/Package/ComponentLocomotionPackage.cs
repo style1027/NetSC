@@ -1,0 +1,72 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Engine;
+
+namespace Game.NetWork.Packages
+{
+    public class ComponentLocomotionPackage : IPackage
+    {
+
+        public byte ID => (byte)PacketType.ComponentLocomotion;
+
+        public ComponentLocomotion.PropertyType propertyType;
+
+        public Vector3? FlyOrder;
+        public Vector3? SwimOrder;
+        public Vector2? WalkOrder;
+        public Vector2 TurnOrder;
+        public Vector2 LookAngles;
+        public Vector2 LookOrder;
+        public float JumpOrder;
+        public bool IsCreativeFlyEnabled;
+        public ComponentLocomotion m_Locomotion;
+
+        public ComponentLocomotionPackage()
+        {
+        }
+        public ComponentLocomotionPackage(ComponentLocomotion locomotion)
+        {
+            m_Locomotion = locomotion;
+            propertyType = locomotion.ChangeType;
+        }
+        public void WriteData(PackageStreamWriter writer)
+        {
+            writer.Write(m_Locomotion.Entity.EntityId);
+            writer.Write((byte)propertyType);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.FlyOrder)) writer.Write(m_Locomotion.FlyOrder);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.JumpOrder)) writer.Write(m_Locomotion.JumpOrder);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookAngle)) writer.Write(m_Locomotion.LookAngles);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookOrder)) writer.Write(m_Locomotion.LookOrder);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.SwimOrder)) writer.Write(m_Locomotion.SwimOrder);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.TurnOrder)) writer.Write(m_Locomotion.TurnOrder);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.WalkOrder)) writer.Write(m_Locomotion.WalkOrder);
+        }
+        public void ReadData(PackageStreamReader reader)
+        {
+            ushort Id = reader.ReadUInt16();
+            propertyType = (ComponentLocomotion.PropertyType)reader.ReadByte();
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.FlyOrder)) FlyOrder = reader.ReadVector3Nullable();
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.JumpOrder)) JumpOrder = reader.ReadSingle();
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookAngle)) LookAngles = reader.ReadVector2();
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookOrder)) LookOrder = reader.ReadVector2();
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.SwimOrder)) SwimOrder = reader.ReadVector3Nullable();
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.TurnOrder)) TurnOrder = reader.ReadVector2();
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.WalkOrder)) WalkOrder = reader.ReadVector2Nullable();
+
+            reader.Project.FindEntityById(Id, (entity) => {
+                m_Locomotion = entity.FindComponent<ComponentLocomotion>();
+                if (m_Locomotion.allowSet) return;
+                if (propertyType.HasFlag(ComponentLocomotion.PropertyType.FlyOrder)) m_Locomotion.m_flyOrder = FlyOrder;
+                if (propertyType.HasFlag(ComponentLocomotion.PropertyType.JumpOrder)) m_Locomotion.m_jumpOrder = JumpOrder;
+                if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookAngle)) m_Locomotion.m_lookAngles = LookAngles;
+                if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookOrder)) m_Locomotion.m_lookOrder = LookOrder;
+                if (propertyType.HasFlag(ComponentLocomotion.PropertyType.SwimOrder)) m_Locomotion.m_swimOrder = SwimOrder;
+                if (propertyType.HasFlag(ComponentLocomotion.PropertyType.TurnOrder)) m_Locomotion.m_turnOrder = TurnOrder;
+                if (propertyType.HasFlag(ComponentLocomotion.PropertyType.WalkOrder)) m_Locomotion.m_walkOrder = WalkOrder;
+            });
+        }
+    }
+}

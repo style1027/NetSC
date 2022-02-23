@@ -16,6 +16,8 @@ namespace Game
 			public Action Leave;
 		}
 
+		public event Action<string> OnTransitionChange = null;
+
 		public Dictionary<string, State> m_states = new Dictionary<string, State>();
 
 		public State m_currentState;
@@ -66,7 +68,7 @@ namespace Game
 			State state = FindState(stateName);
 			if (state != m_currentState)
 			{
-
+				OnTransitionChange?.Invoke(stateName);
 				if (m_currentState != null && m_currentState.Leave != null)
 				{
 					m_currentState.Leave();

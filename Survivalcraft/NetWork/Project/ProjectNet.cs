@@ -43,6 +43,8 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
+		private Dictionary<ushort, Entity> EntityMaps = new Dictionary<ushort, Entity>();
+
 		public const string Server_Version = "x110.6.4";
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
@@ -110,8 +112,12 @@ namespace Game.NetWork
 				PackageManager.Initialize();
 				PackageManager.RegisterPackage(new Packages.AudioPackage());
 				PackageManager.RegisterPackage(new Packages.ComponentClothingPackage());
+				PackageManager.RegisterPackage(new Packages.ComponentCreatureModelPackage());
+				PackageManager.RegisterPackage(new Packages.ComponentInventoryPackage());
+				PackageManager.RegisterPackage(new Packages.ComponentLocomotionPackage());
 				PackageManager.RegisterPackage(new Packages.ComponentPlayerPackage());
 				PackageManager.RegisterPackage(new Packages.ComponentVitalStatPackage());
+				PackageManager.RegisterPackage(new Packages.EntityPackage());
 				PackageManager.RegisterPackage(new Packages.MessagePackage());
 				PackageManager.RegisterPackage(new Packages.PickablePackage());
 				PackageManager.RegisterPackage(new Packages.PlayerDataPackage());
@@ -126,7 +132,11 @@ namespace Game.NetWork
 				{
 					EntityAdded += (obj, arg) =>
 					{
+						EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
 						DisableBehaviors(arg.Entity);
+					};
+					EntityRemoved += (obj, arg) => {
+						EntityMaps.Remove(arg.Entity.EntityId);
 					};
 					CommonLib.Net.OnRecieve += OnClientRecievePackage;
 					CommonLib.Net.OnClientStateChanged += (c) =>
@@ -141,7 +151,6 @@ namespace Game.NetWork
 										subsystemPlayers.MakePlayerOffline(playerData);
 									}
 									CharacterSkinsManager.RemoveNetSkin(c);
-									//sentChunks.Remove(c);
 									break;
 								}
 						}
@@ -152,23 +161,14 @@ namespace Game.NetWork
 				{
 					EntityAdded += (obj, arg) =>
 					{
-						foreach (var p in CommonLib.Net.Peers)
-						{
-							if (p.state == Client.State.Playing)
-							{
-								SendEntity(arg.Entity, p);
-							}
-						}
+						arg.Entity.EntityId = ProduceEntityId();
+						EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
+						CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity, Packages.EntityPackage.EventType.Add));
 					};
 					EntityRemoved += (obj, arg) =>
 					{
-						foreach (var p in CommonLib.Net.Peers)
-						{
-							if (p.state == Client.State.Playing)
-							{
-								SendRemoveEntity(arg.Entity, p);
-							}
-						}
+						EntityMaps.Remove(arg.Entity.EntityId);
+						CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity, Packages.EntityPackage.EventType.Remove));
 					};
 					CommonLib.Net.OnRecieve += OnServerRecievePackage;
 					CommonLib.Net.OnClientStateChanged += GrantClient;
@@ -176,15 +176,6 @@ namespace Game.NetWork
 				}
 
 				Load(dictionary, projectData);
-
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					int v = SettingsManager.VisibilityRange;
-					SettingsManager.VisibilityRange = 16;
-					subsystemTerrain.TerrainUpdater.UpdateProgressFinished += () => {
-						SettingsManager.VisibilityRange = v;
-					};
-				}
 			}
 			catch
 			{
@@ -205,6 +196,25 @@ namespace Game.NetWork
 				throw;
 			}
 
+		}
+		private ushort ProduceEntityId()
+		{
+			for (ushort i = 0; i < ushort.MaxValue; i++)
+			{
+				if (!EntityMaps.ContainsKey(i))
+				{
+					SubsystemInventories.ProduceEntityId(i);
+					return i;
+				}
+			}
+			return 0;
+		}
+		public void FindEntityById(ushort Id,Action<Entity> action)
+		{
+			if (EntityMaps.TryGetValue(Id, out var entity))
+			{
+				action?.Invoke(entity);
+			}
 		}
 		public void OnClientStateChanged(Client c)
 		{
@@ -239,7 +249,7 @@ namespace Game.NetWork
 					{
 						foreach (Entity e in Entities)
 						{
-							SendEntity(e, c);
+							CommonLib.Net.QueuePackage(new Packages.EntityPackage(e,Packages.EntityPackage.EventType.Add));
 						}
 						subsystemPlayers.MakePlayerOnline(c.GUID);
 						break;
@@ -546,11 +556,6 @@ namespace Game.NetWork
 						}
 						break;
 					}
-				case PackageFlag.ClientAddMessage:
-                    {
-						FindSubsystem<SubsystemGameWidgets>().AddMessage(p.Reader.GetString(), p.FromClientID);
-						break;
-                    }
 				case PackageFlag.ChangeDispenserRequest:
                     {
 						var point = p.Reader.GetPoint3();
@@ -757,23 +762,7 @@ namespace Game.NetWork
 						}
 						break;
 					}
-				case PackageFlag.AddEntity:
-					{
-						var e = p.Reader.GetEntity();
-#if ENTITY_STAT
-						Log.Debug($"recieved {e.ValuesDictionary.DatabaseObject.Name} entity : {e.FindComponent<ComponentNetworkTag>().Id}");
-						Log.Debug($"total entities: {Entities.Count + 1}");
-#endif
-						AddEntity(e);
-						break;
-					}
-				case PackageFlag.RemoveEntity:
-					{
-						var id = p.Reader.GetUShort();
-						var e = inventories.FindEntityById(id);
-						if (e != null) RemoveEntity(e, true);
-						break;
-					}
+
 				case PackageFlag.ChangeCell:
 					{
 						subsystemTerrain.RecieveCell(p);

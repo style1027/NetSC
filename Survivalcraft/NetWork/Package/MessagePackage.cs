@@ -13,37 +13,38 @@ namespace Game.NetWork.Packages
 
         public string m_message;
 
-        public byte? m_fromClientId;
+        public string m_playerName;
 
         public MessagePackage()
         {
         }
-        public MessagePackage( byte? fromClientId, string Message)
+        public MessagePackage(string playerName, string Message)
         {
             m_message = Message;
-            m_fromClientId = fromClientId;
+            m_playerName = playerName;
         }
         public void WriteData(PackageStreamWriter writer)
         {
             writer.Write(m_message);
-            writer.Write(m_fromClientId.HasValue);
-            if(m_fromClientId.HasValue) writer.Write(m_fromClientId.HasValue);
+            bool flag = m_playerName == null;
+            writer.Write(flag);
+            if(!flag)writer.Write(m_playerName);
         }
         public void ReadData(PackageStreamReader reader)
         {
             m_message = reader.ReadString();
-            if (reader.ReadBoolean())
+            if (!reader.ReadBoolean())
             {
-                m_fromClientId = reader.ReadByte();
+                m_playerName = reader.ReadString();
             }
             var m_gameWidgets = reader.Project.FindSubsystem<SubsystemGameWidgets>();
-            if (m_fromClientId.HasValue && m_fromClientId.Value != m_gameWidgets.MainPlayerData.ClientId)
+            if (m_playerName != null)
             {
-                m_gameWidgets.AddNetMessage(m_message);
+                m_gameWidgets.AddNetMessage(string.Format("[{0}]{1}", m_playerName, m_message));
             }
             else
             {
-                m_gameWidgets.AddNetMessage(m_message);
+                m_gameWidgets.AddNetMessage(string.Format("[{0}]{1}", "系统", m_message));
             }
         }
     }

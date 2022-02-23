@@ -19,7 +19,12 @@ namespace Game.NetWork
         Message,
         SubsystemTime,
         SubsystemSky,
-        SubsystemWeather
+        SubsystemWeather,
+        SubsystemInventory,
+        ComponentLocomotion,
+        Entity,
+        ComponentCreatureModel,
+
     }
     public class PackageManager
     {

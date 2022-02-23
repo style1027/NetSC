@@ -82,20 +82,19 @@ namespace Game.NetWork.Packages
                         var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(point.X, point.Y);
                         if (chunk == null)
                         {
-                            chunk = subsystemTerrain.Terrain.AllocateChunk(point.X, point.Y);
-                            var tmp_chunk = chunk;
-                            tmp_chunk.ThreadState = TerrainChunkState.NotLoaded;
-                            while (tmp_chunk.ThreadState < TerrainChunkState.InvalidLight)
-                            {
-                                subsystemTerrain.TerrainUpdater.UpdateChunkSingleStep(tmp_chunk, subsystemTerrain.TerrainUpdater.m_subsystemSky.SkyLightValue);
-                            }
-                            tmp_chunk.IsLoaded = true;
-                            Console.WriteLine("发送区块" + tmp_chunk.Coords);
-                            reader.SocketNode.QueuePackage(new SubsystemTerrainPackage(tmp_chunk));
+                            var tmp_chunk = subsystemTerrain.Terrain.AllocateChunk(point.X, point.Y);
+                            Task.Run(delegate {
+                                tmp_chunk.ThreadState = TerrainChunkState.NotLoaded;
+                                while (tmp_chunk.ThreadState < TerrainChunkState.InvalidLight)
+                                {
+                                    subsystemTerrain.TerrainUpdater.UpdateChunkSingleStep(tmp_chunk, subsystemTerrain.TerrainUpdater.m_subsystemSky.SkyLightValue);
+                                }
+                                tmp_chunk.IsLoaded = true;
+                                reader.SocketNode.QueuePackage(new SubsystemTerrainPackage(tmp_chunk));
+                            });
                         }
                         else
                         {
-                            Console.WriteLine("发送区块" + chunk.Coords);
                             reader.SocketNode.QueuePackage(new SubsystemTerrainPackage(chunk));
                         }
                     }
@@ -133,7 +132,6 @@ namespace Game.NetWork.Packages
                     else {
                         if (chunk2 != null && chunk2.ThreadState == TerrainChunkState.NotLoaded)
                         {
-                            Console.WriteLine("采用系统生成区块:" + chunk2.Coords);
                             chunk2.ThreadState = TerrainChunkState.InvalidContents1;
                             chunk2.WasUpgraded = true;
                         }

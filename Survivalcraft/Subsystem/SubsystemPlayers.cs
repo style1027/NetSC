@@ -159,6 +159,17 @@ namespace Game
 			componentPlayer = null;
 			return false;
 		}
+		public bool FindPlayerByClientId(byte id, out ComponentPlayer componentPlayer)
+		{
+			PlayerData playerData = m_playersData.Find(p => p.ClientId == id);
+			if (playerData != null)
+			{
+				componentPlayer = playerData.ComponentPlayer;
+				return true;
+			}
+			componentPlayer = null;
+			return false;
+		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{

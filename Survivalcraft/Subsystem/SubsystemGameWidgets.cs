@@ -48,10 +48,17 @@ namespace Game
 
 		public PlayerData MainPlayerData = null;
 
-		public void AddMessage(string msg, byte? cid = null)
+		public void AddMessage(string msg, string playerName = null)
         {
-			CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(cid, msg));
-			AddNetMessage(msg);
+			CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(playerName, msg));
+			if (playerName == null)
+			{
+				AddNetMessage(msg);
+			}
+			else
+			{
+				AddNetMessage(string.Format("[{0}]{1}", playerName, msg));
+			}
 		}
 
 		public void AddNetMessage(string msg)
@@ -97,10 +104,6 @@ namespace Game
 			m_subsystemPlayers.PlayerAdded += delegate(PlayerData playerData)
 			{
 				AddGameWidgetForPlayer(playerData);
-				if (playerData.IsMainPlayer)
-				{
-					MainPlayerData = playerData;
-				}
 			};
 			m_subsystemPlayers.PlayerRemoved += delegate(PlayerData playerData)
 			{
@@ -109,6 +112,10 @@ namespace Game
 					RemoveGameWidget(playerData.GameWidget);
 				}
 			};
+			if (CommonLib.MainPlayer != null)
+			{
+				MainPlayerData = CommonLib.MainPlayer.PlayerData;
+			}
 			GamesWidget = valuesDictionary.GetValue<GamesWidget>("GamesWidget");
 			foreach (PlayerData playersDatum in m_subsystemPlayers.PlayersData)
 			{

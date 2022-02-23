@@ -147,7 +147,11 @@ namespace Game
 			{
 				value.X = MathUtils.Clamp(value.X, 0f - MathUtils.DegToRad(140f), MathUtils.DegToRad(140f));
 				value.Y = MathUtils.Clamp(value.Y, 0f - MathUtils.DegToRad(82f), MathUtils.DegToRad(82f));
-				m_lookAngles = value;
+				if (m_lookAngles != value && allowSet)
+				{
+					m_lookAngles = value;
+					OnPropertyChange(PropertyType.LookAngle);
+				}
 			}
 		}
 
@@ -165,14 +169,18 @@ namespace Game
 			}
 			set
 			{
-				m_walkOrder = value;
-				if (m_walkOrder.HasValue)
+				if (m_walkOrder != value && allowSet)
 				{
-					float num = m_walkOrder.Value.LengthSquared();
-					if (num > 1f)
+					m_walkOrder = value;
+					if (m_walkOrder.HasValue)
 					{
-						m_walkOrder = m_walkOrder.Value / MathUtils.Sqrt(num);
+						float num = m_walkOrder.Value.LengthSquared();
+						if (num > 1f)
+						{
+							m_walkOrder = m_walkOrder.Value / MathUtils.Sqrt(num);
+						}
 					}
+					OnPropertyChange(PropertyType.WalkOrder);
 				}
 			}
 		}
@@ -185,14 +193,18 @@ namespace Game
 			}
 			set
 			{
-				m_flyOrder = value;
-				if (m_flyOrder.HasValue)
+				if (m_flyOrder != value && allowSet)
 				{
-					float num = m_flyOrder.Value.LengthSquared();
-					if (num > 1f)
+					m_flyOrder = value;
+					if (m_flyOrder.HasValue)
 					{
-						m_flyOrder = m_flyOrder.Value / MathUtils.Sqrt(num);
+						float num = m_flyOrder.Value.LengthSquared();
+						if (num > 1f)
+						{
+							m_flyOrder = m_flyOrder.Value / MathUtils.Sqrt(num);
+						}
 					}
+					OnPropertyChange(PropertyType.FlyOrder);
 				}
 			}
 		}
@@ -205,14 +217,18 @@ namespace Game
 			}
 			set
 			{
-				m_swimOrder = value;
-				if (m_swimOrder.HasValue)
+				if (m_swimOrder != value && allowSet)
 				{
-					float num = m_swimOrder.Value.LengthSquared();
-					if (num > 1f)
+					m_swimOrder = value;
+					if (m_swimOrder.HasValue)
 					{
-						m_swimOrder = m_swimOrder.Value / MathUtils.Sqrt(num);
+						float num = m_swimOrder.Value.LengthSquared();
+						if (num > 1f)
+						{
+							m_swimOrder = m_swimOrder.Value / MathUtils.Sqrt(num);
+						}
 					}
+					OnPropertyChange(PropertyType.SwimOrder);
 				}
 			}
 		}
@@ -225,7 +241,11 @@ namespace Game
 			}
 			set
 			{
-				m_turnOrder = value;
+				if (m_turnOrder != value && allowSet)
+				{
+					m_turnOrder = value;
+					OnPropertyChange(PropertyType.TurnOrder);
+				}
 			}
 		}
 
@@ -237,7 +257,11 @@ namespace Game
 			}
 			set
 			{
-				m_lookOrder = value;
+				if (m_lookOrder != value && allowSet)
+				{
+					m_lookOrder = value;
+					OnPropertyChange(PropertyType.LookOrder);
+				}
 			}
 		}
 
@@ -249,20 +273,13 @@ namespace Game
 			}
 			set
 			{
-				m_jumpOrder = MathUtils.Saturate(value);
+				float v = MathUtils.Saturate(value);
+				if (m_jumpOrder != v &&allowSet)
+				{
+					m_jumpOrder = v;
+					OnPropertyChange(PropertyType.JumpOrder);
+				}
 			}
-		}
-
-		public Vector3? VrMoveOrder
-		{
-			get;
-			set;
-		}
-
-		public Vector2? VrLookOrder
-		{
-			get;
-			set;
 		}
 
 		public float StunTime
@@ -303,16 +320,41 @@ namespace Game
 
 		public bool IsCreativeFlyEnabled
 		{
-			get;
-			set;
+			get;set;
 		}
+		public bool m_isCreativeFlyEnabled;
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Locomotion;
 
+		public enum PropertyType
+		{
+			None,
+			LookAngle,
+			WalkOrder,
+			JumpOrder,
+			TurnOrder,
+			SwimOrder,
+			FlyOrder,
+			LookOrder,
+		}
+		public PropertyType ChangeType;
+
+		public bool allowSet = false;
+
+
+		public void OnPropertyChange(PropertyType type)
+		{
+			ChangeType |= type;
+		}
+
 		public virtual void Update(float dt)
 		{
+			if (ChangeType > PropertyType.None &&NetWork.CommonLib.WorkType!=NetWork.WorkType.Client)
+			{
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentLocomotionPackage(this));
+			}
 			SlipSpeed = null;
-			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
+			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative)
 			{
 				IsCreativeFlyEnabled = false;
 			}
@@ -389,20 +431,8 @@ namespace Game
 				Quaternion rotation = m_componentCreature.ComponentBody.Rotation;
 				float num2 = MathUtils.Atan2(2f * rotation.Y * rotation.W - 2f * rotation.X * rotation.Z, 1f - 2f * rotation.Y * rotation.Y - 2f * rotation.Z * rotation.Z);
 				num2 += (0f - TurnSpeed) * TurnOrder.X * dt;
-				if (VrLookOrder.HasValue)
-				{
-					num2 += VrLookOrder.Value.X;
-				}
 				m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
 				LookAngles += LookSpeed * LookOrder * dt;
-				if (VrLookOrder.HasValue)
-				{
-					LookAngles = new Vector2(LookAngles.X, VrLookOrder.Value.Y);
-				}
-				if (VrMoveOrder.HasValue)
-				{
-					m_componentCreature.ComponentBody.ApplyDirectMove(VrMoveOrder.Value);
-				}
 				if (LadderValue.HasValue)
 				{
 					LadderMovement(dt, cellValue);
@@ -428,8 +458,6 @@ namespace Game
 			SwimOrder = null;
 			TurnOrder = Vector2.Zero;
 			JumpOrder = 0f;
-			VrMoveOrder = null;
-			VrLookOrder = null;
 			LookOrder = new Vector2(m_lookAutoLevelX ? (-10f * LookAngles.X / LookSpeed) : 0f, m_lookAutoLevelY ? (-10f * LookAngles.Y / LookSpeed) : 0f);
 		}
 
@@ -445,6 +473,19 @@ namespace Game
 			m_componentClothing = base.Entity.FindComponent<ComponentClothing>();
 			m_componentMount = base.Entity.FindComponent<ComponentMount>();
 			m_componentRider = base.Entity.FindComponent<ComponentRider>();
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			{
+				allowSet = true;
+			}
+			else
+			{
+				if (m_componentPlayer != null)
+				{
+					if (m_componentPlayer.PlayerData.IsMainPlayer)
+					allowSet = true;
+				}
+			}
+
 			IsCreativeFlyEnabled = valuesDictionary.GetValue<bool>("IsCreativeFlyEnabled");
 			AccelerationFactor = valuesDictionary.GetValue<float>("AccelerationFactor");
 			WalkSpeed = valuesDictionary.GetValue<float>("WalkSpeed");

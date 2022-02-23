@@ -38,7 +38,7 @@ namespace Game
 		public int m_lastDigFrameIndex;
 
 		public float m_lastPokingPhase;
-		public static Action<TerrainRaycastResult> Dig1;
+
 		public ComponentCreature ComponentCreature
 		{
 			get;
@@ -127,7 +127,6 @@ namespace Game
 
 		public bool Dig(TerrainRaycastResult raycastResult)
 		{
-			Dig1?.Invoke(raycastResult);
 			bool result = false;
 			m_lastDigFrameIndex = Time.FrameIndex;
 			CellFace cellFace = raycastResult.CellFace;
@@ -144,6 +143,10 @@ namespace Game
 			}
 			float num3 = CalculateDigTime(cellValue, num2);
 			m_digProgress = ((num3 > 0f) ? MathUtils.Saturate((float)(m_subsystemTime.GameTime - m_digStartTime) / num3) : 1f);
+			if (m_digProgress > 0f)
+			{
+
+			}
 			if (!CanUseTool(activeBlockValue))
 			{
 				m_digProgress = 0f;

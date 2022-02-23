@@ -195,9 +195,10 @@ namespace Game
 				if (m_pickables[i].Id == id)
 				{
 					action?.Invoke(m_pickables[i]);
-					break;
+					return;
 				}
 			}
+			Console.WriteLine("未能找到对应Pickable:" + id);
 		}
 		public void Update(float dt)
 		{
@@ -214,11 +215,24 @@ namespace Game
 			}
 			foreach (Pickable pickable in m_pickables)
 			{
-				if (pickable.ToRemove && pickable.Net_ToRemove)
+				bool flag = false;
+				if (CommonLib.WorkType != WorkType.Client)
 				{
-					m_pickablesToRemove.Add(pickable);
+					if (pickable.ToRemove)
+					{
+						m_pickablesToRemove.Add(pickable);
+						flag = true;
+					}
 				}
 				else
+				{
+					if (pickable.ToRemove && pickable.Net_ToRemove)
+					{
+						client_pickablesToRemove.Add(pickable);
+						flag = true;
+					}
+				}
+				if (!flag)
 				{
 					Block block = BlocksManager.Blocks[Terrain.ExtractContents(pickable.Value)];
 					int num3 = m_pickables.Count - m_pickablesToRemove.Count;
@@ -252,7 +266,7 @@ namespace Game
 										pickable.GetPickPlayer = tmpPlayer.PlayerData.ClientId;
 										pickable.PostionFix = v;
 										pickable.distance = num6;
-										CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.PlayerGetPick));
+										if(CommonLib.WorkType!=WorkType.Client)CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.PlayerGetPick));
 										OnPlayerGetPickable(pickable, tmpPlayer, v, num6);
 									}
 								}
@@ -424,13 +438,9 @@ namespace Game
 				{
 					m_pickables.Remove(item);
 					UsedIds[item.Id] = false;
-					if (this.PickableRemoved != null)
-					{
-						this.PickableRemoved(item);
-					}
+					PickableRemoved?.Invoke(item);
 					//服务器广播pickable
 					CommonLib.Net.QueuePackage(new PickablePackage(item, PickablePackage.PickType.Delete));
-
 				}
 				m_pickablesToRemove.Clear();
 			}
