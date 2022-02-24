@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Engine;
 
 namespace Game.NetWork.Packages
 {
@@ -15,16 +16,23 @@ namespace Game.NetWork.Packages
             AimEvent,
             DigEvent,
             Hit,
-            CreativeFlyChange
+            CreativeFlyChange,
+            IntoPlaying,
+            Restart
         }
 
         public byte ID => (byte)PacketType.ComponentPlayer;
+        public Client To { get; set; }
+        public Client Except { get; set; }
 
-        public ComponentPlayer m_player;
-
+        public PlayerData m_playerData;
         public PlayerAction m_type;
 
         public int m_ActiveSlot;
+
+        public ushort bodyId;
+        public Vector3 m_hitPosition;
+        public Vector3 m_hitDirection;
 
         public ComponentPlayerPackage()
         {
@@ -33,13 +41,28 @@ namespace Game.NetWork.Packages
         public ComponentPlayerPackage(ComponentPlayer player, PlayerAction type)
         {
             m_type = type;
-            m_player = player;
+            m_playerData = player.PlayerData;
+        }
+        public ComponentPlayerPackage(PlayerData playerData, PlayerAction type)
+        {
+            m_type = type;
+            m_playerData = playerData;
+        }
+
+        public ComponentPlayerPackage(ComponentPlayer player, ComponentBody body, Vector3 hitPosition, Vector3 hitDirection)
+        {
+            m_playerData = player.PlayerData;
+            bodyId = body.Entity.EntityId;
+            m_hitPosition = hitPosition;
+            m_hitDirection = hitDirection;
+            m_type = PlayerAction.Hit;
         }
 
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.Write(m_player.PlayerData.Client.ID);
+            writer.Write(m_playerData.ClientId.Value);
             writer.WriteEnum<PlayerAction>(m_type);
+            var m_player = m_playerData.ComponentPlayer;
             switch (m_type)
             {
                 case PlayerAction.BodyUpdate:
@@ -61,20 +84,25 @@ namespace Game.NetWork.Packages
                     writer.Write(m_player.NetDigRay);
                     writer.Write(m_player.NetDigRaycast);
                     break;
+                case PlayerAction.Hit:
+                    writer.Write(bodyId);
+                    writer.Write(m_hitPosition);
+                    writer.Write(m_hitDirection);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
         {
             byte clientId = reader.ReadByte();
             m_type = reader.ReadEnum<PlayerAction>();
-            reader.Project.FindSubsystem<SubsystemPlayers>().FindPlayerByClientId(clientId, out m_player);
+            m_playerData = reader.Project.FindSubsystem<SubsystemPlayers>().FindPlayerData((playerData) => { return playerData.ClientId.HasValue && playerData.ClientId.Value == clientId; });
             switch (m_type)
             {
                 case PlayerAction.BodyUpdate:
                     var Position = reader.ReadVector3();
                     var Velocity = reader.ReadVector3();
                     var Rotation = reader.ReadQuaternion();
-                    PlayerEvent(m_player, (player) => {
+                    PlayerEvent((player) => {
                         player.ComponentBody.Position = Position;
                         player.ComponentBody.Velocity = Velocity;
                         player.ComponentBody.Rotation = Rotation;
@@ -84,18 +112,18 @@ namespace Game.NetWork.Packages
                     ComponentPlayer.InteractEvent interactEvent = reader.ReadEnum<ComponentPlayer.InteractEvent>();
                     var interact = reader.ReadRay3();
                     var raycast = reader.ReadTerrainRaycastResultNullable();
-                    PlayerEvent(m_player, (player) => {
-                        m_player.interactEvent = interactEvent;
-                        m_player.NetInteract = interact;
-                        m_player.NetPlaceRaycast = raycast;
+                    PlayerEvent((player) => {
+                        player.interactEvent = interactEvent;
+                        player.NetInteract = interact;
+                        player.NetPlaceRaycast = raycast;
                     });
                     break;
                 case PlayerAction.AimEvent:
                     var aimEvent = reader.ReadEnum<ComponentPlayer.AimEvent>();
                     var aim = reader.ReadRay3Nullable();
-                    PlayerEvent(m_player, (player) => {
-                        m_player.aimEvent = aimEvent;
-                        m_player.NetAim = aim;
+                    PlayerEvent((player) => {
+                        player.aimEvent = aimEvent;
+                        player.NetAim = aim;
                     });
                     break;
                 case PlayerAction.DigEvent:
@@ -104,24 +132,41 @@ namespace Game.NetWork.Packages
                     TerrainRaycastResult? terrainRaycast = null;
                     dig = reader.ReadRay3Nullable();
                     terrainRaycast = reader.ReadTerrainRaycastResultNullable();
-                    PlayerEvent(m_player, (player) => {
-                        m_player.digEvent = digEvent;
-                        m_player.NetDigRay = dig;
-                        m_player.NetDigRaycast = terrainRaycast;
+                    PlayerEvent((player) => {
+                        player.digEvent = digEvent;
+                        player.NetDigRay = dig;
+                        player.NetDigRaycast = terrainRaycast;
                     });
                     break;
                 case PlayerAction.CreativeFlyChange:
-                    PlayerEvent(m_player, (player) => {
-                        m_player.ComponentLocomotion.IsCreativeFlyEnabled = !m_player.ComponentLocomotion.IsCreativeFlyEnabled;
+                    PlayerEvent((player) => {
+                        player.ComponentLocomotion.IsCreativeFlyEnabled = !player.ComponentLocomotion.IsCreativeFlyEnabled;
                     });
+                    break;
+                case PlayerAction.Hit:
+                    bodyId = reader.ReadUInt16();
+                    PlayerEvent((player) => {
+                        reader.Project.FindEntityById(bodyId, (entity) => {
+                            var body = entity.FindComponent<ComponentBody>();
+                            player.ComponentMiner.Hit(body, m_hitPosition, m_hitDirection);
+                        });
+                    });
+                    break;
+                case PlayerAction.IntoPlaying:
+                    PlayerEvent((player)=> {
+                        player.ComponentHealth.IsInvulnerable = false;
+                    });
+                    break;
+                case PlayerAction.Restart:
+                    if (m_playerData != null) m_playerData.readyToRestart = true;
                     break;
             }
         }
-        public void PlayerEvent(ComponentPlayer player, Action<ComponentPlayer> action)
+        public void PlayerEvent(Action<ComponentPlayer> action)
         {
-            if (m_player != null && !m_player.PlayerData.IsMainPlayer)
+            if (m_playerData != null && !m_playerData.IsMainPlayer)
             {
-                action?.Invoke(m_player);
+                action?.Invoke(m_playerData.ComponentPlayer);
             }
         }
     }

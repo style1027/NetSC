@@ -10,6 +10,8 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.ComponentCreatureModel;
+        public Client To { get; set; }
+        public Client Except { get; set; }
 
         public ushort m_entityId;
         public enum CreatureType

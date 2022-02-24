@@ -11,6 +11,8 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.ComponentLocomotion;
+        public Client To { get; set; }
+        public Client Except { get; set; }
 
         public ComponentLocomotion.PropertyType propertyType;
 

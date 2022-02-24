@@ -8,22 +8,20 @@ namespace Game
 	public class GameLoadingScreen : Screen
 	{
 		public WorldInfo m_worldInfo;
-
 		public string m_worldSnapshotName;
 		public StateMachine m_stateMachine = new StateMachine();
 		public static string fName = "GameLoadingScreen";
-		public static SpawnDialog spawnDialog;
-
+		public SpawnDialog spawnDialog = new SpawnDialog();
 		private IPEndPoint m_serverEndPoint;
 		private byte[] m_projectXmlData;
-		private bool m_recievedTexture;
+		private byte[] m_blockTextureData;
+		private bool ServerHasReply;
 		private string m_password;
 		private bool IsAdventureRestart;
 		public GameLoadingScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/GameLoadingScreen");
 			LoadContents(this, node);
-			spawnDialog = new SpawnDialog();
 			m_stateMachine.AddState("WaitingForFadeIn", null, delegate
 			{
 				if (!ScreensManager.IsAnimating)
@@ -32,10 +30,8 @@ namespace Game
 					{
 						if (m_serverEndPoint != null)
 						{
-							spawnDialog.LargeMessage = "连接服务器";
-							spawnDialog.Progress = 0.2f;
+							SetSpwanDialogMessage("连接服务器", 0.2f);
 							CommonLib.BlockTexture = null;
-                            CommonLib.Net.OnRecieve += OnRecieve;
 							CommonLib.Net.ConnectServer(m_serverEndPoint, m_password);
 							DialogsManager.ShowDialog(this, spawnDialog);
 						}
@@ -49,21 +45,20 @@ namespace Game
 			}, null);
 			m_stateMachine.AddState("Loading", delegate
 			{
-				spawnDialog.LargeMessage = "下载Project和材质";
-				spawnDialog.Progress = 0.4f;
+				SetSpwanDialogMessage("下载Project和材质", 0.4f);
 			},
 			delegate
 			{
 				if (m_serverEndPoint != null)
 				{
-					//CommonLib.NetWorkClient.CheckConnection();
 					if (!CommonLib.Net.IsConnected)
                     {
 						throw new Exception(CommonLib.Net.Error ?? "与服务器连接断开");
 					}
-					if (m_recievedTexture && m_projectXmlData != null)
+					if (ServerHasReply)
                     {
-						m_stateMachine.TransitionTo("WaitMType2");
+						ServerHasReply = false;
+						m_stateMachine.TransitionTo("WaitServerReply");
 					}
 				}
 				else
@@ -72,21 +67,21 @@ namespace Game
 					GameManager.LoadProject(m_worldInfo, gamesWidget);
 					if (IsAdventureRestart && CommonLib.WorkType == WorkType.Client)
 					{
-						CommonLib.Net.SendPackage(PackageFlag.AdventureRestart, null);
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(CommonLib.MainPlayer, NetWork.Packages.ComponentPlayerPackage.PlayerAction.IntoPlaying));
 					}
 					ScreensManager.SwitchScreen("Game");
 				}
 			}, null);
-			m_stateMachine.AddState("WaitMType2", delegate
+			m_stateMachine.AddState("WaitServerReply", delegate
 			{
-				spawnDialog.LargeMessage = "等待服务器回应";
-				spawnDialog.Progress = 0.6f;
+				SetSpwanDialogMessage("等待服务器回应", 0.6f);
 			}, delegate
 			{
 				if (CommonLib.GetCurrentWorkType() == WorkType.Client)
 				{
-					GameManager.LoadNetProject(CommonLib.Decompress(m_projectXmlData), ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+					GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
 					m_projectXmlData = null;
+					m_blockTextureData = null;
 					GC.Collect();
 					ScreensManager.SwitchScreen("Game");
 				}
@@ -98,27 +93,29 @@ namespace Game
 				m_stateMachine.TransitionTo("Loading");
 			}, null);
 		}
-
-        private void OnRecieve(Package p)
-        {
-			switch (p.Flag)
-            {
-				case PackageFlag.NetProject:
-					m_projectXmlData = p.Reader.GetRemainingBytes();
-					break;
-				case PackageFlag.BlockTexture:
-					var bs = p.Reader.GetRemainingBytes();
-					if (bs.Length > 0)
-                    {
-						CommonLib.BlockTexture = Engine.Graphics.Texture2D.Load(new System.IO.MemoryStream(bs));
-                    }
-					m_recievedTexture = true;
-					break;
-
+		public void SetLoadData(string projectXml, byte[] blockTextureData)
+		{
+			m_projectXmlData = System.Text.Encoding.UTF8.GetBytes(projectXml);
+			m_blockTextureData = blockTextureData;
+			if (blockTextureData != null)
+			{
+				using (System.IO.MemoryStream stream = new System.IO.MemoryStream(blockTextureData))
+				{
+					CommonLib.BlockTexture = Engine.Graphics.Texture2D.Load(stream);
+				}
 			}
+			ServerHasReply = true;
+		}
+		private void OnRecieve(Package p)
+        {
         }
 
-        public override void Update()
+		public void SetSpwanDialogMessage(String msg,float Progress)
+		{
+			spawnDialog.LargeMessage = msg;
+			spawnDialog.Progress = Progress;
+		}
+		public override void Update()
 		{
 			if (Input.Back || Input.Cancel) ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
 			try
@@ -136,10 +133,8 @@ namespace Game
         public override void Leave()
         {
 			DialogsManager.HideDialog(spawnDialog);
-			CommonLib.Net.OnRecieve -= OnRecieve;
             base.Leave();
         }
-
         public override void Enter(object[] parameters)
 		{
 			if (parameters.Length < 3)

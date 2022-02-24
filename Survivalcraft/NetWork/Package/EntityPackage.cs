@@ -11,6 +11,8 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.Entity;
+        public Client To { get; set; }
+        public Client Except { get; set; }
 
         public Entity m_entity;
 
@@ -48,12 +50,7 @@ namespace Game.NetWork.Packages
             {
                 case EventType.Add:
                     m_entity = reader.ReadEntity();
-                    if (m_entity.ValuesDictionary.DatabaseObject.Name.Contains("Player"))
-                    {
-
-                    }
                     reader.Project.AddEntity(m_entity);
-                    Console.WriteLine("AddEntity:" + m_entity.ValuesDictionary.DatabaseObject.Name);
                     break;
                 case EventType.Remove:
                     ushort entityId = reader.ReadUInt16();

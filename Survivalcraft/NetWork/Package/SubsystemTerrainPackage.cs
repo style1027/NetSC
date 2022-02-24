@@ -15,6 +15,9 @@ namespace Game.NetWork.Packages
             SyncTerrainChunk,
         }
         public byte ID => (byte)PacketType.SubsystemTerrain;
+        public Client To { get; set; }
+        public Client Except { get; set; }
+
         public DataType m_type;
         public List<Point2> RelateChunks = new List<Point2>();
         public TerrainChunk Chunk;

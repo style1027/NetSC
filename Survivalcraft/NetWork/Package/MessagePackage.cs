@@ -10,6 +10,8 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.Message;
+        public Client To { get; set; }
+        public Client Except { get; set; }
 
         public string m_message;
 
@@ -38,6 +40,10 @@ namespace Game.NetWork.Packages
                 m_playerName = reader.ReadString();
             }
             var m_gameWidgets = reader.Project.FindSubsystem<SubsystemGameWidgets>();
+            if (reader.IsServer)
+            {
+                reader.SocketNode.QueuePackage(new MessagePackage(m_playerName, m_message) { Except = reader.FromClient });
+            }
             if (m_playerName != null)
             {
                 m_gameWidgets.AddNetMessage(string.Format("[{0}]{1}", m_playerName, m_message));

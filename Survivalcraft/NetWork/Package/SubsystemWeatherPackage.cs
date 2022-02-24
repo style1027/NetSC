@@ -9,6 +9,8 @@ namespace Game.NetWork.Packages
     public class SubsystemWeatherPackage : IPackage
     {
         public byte ID => (byte)PacketType.SubsystemWeather;
+        public Client To { get; set; }
+        public Client Except { get; set; }
 
         public double m_precipitationStartTime;
         public double m_precipitationEndTime;

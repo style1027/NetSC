@@ -17,7 +17,8 @@ namespace Game.NetWork.Packages
             WhoHasReply//客户回应请求
         }
         public byte ID => (byte)PacketType.ComponentClothing;
-
+        public Client To { get; set; }
+        public Client Except { get; set; }
         public string SkinName;
 
         public DataType m_type;

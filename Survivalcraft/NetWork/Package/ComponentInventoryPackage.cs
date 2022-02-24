@@ -16,6 +16,8 @@ namespace Game.NetWork.Packages
             DropAll
         }
         public byte ID => (byte)PacketType.SubsystemInventory;
+        public Client To { get; set; }
+        public Client Except { get; set; }
 
         public EventType m_eventType;
 

@@ -400,6 +400,8 @@
     <Compile Include="NetWork\Interface\Package\IPackage.cs" />
     <Compile Include="NetWork\Interface\Package\IPackageHandler.cs" />
     <Compile Include="NetWork\Package\ComponentCreatureModelPackage.cs" />
+    <Compile Include="NetWork\Package\ComponentHealthPackage.cs" />
+    <Compile Include="NetWork\Package\ProjectPackage.cs" />
     <Compile Include="NetWork\Serialization\PackageManager.cs" />
     <Compile Include="NetWork\Serialization\PackageStreamReader.cs" />
     <Compile Include="NetWork\Package\AudioPackage.cs" />

@@ -20,6 +20,8 @@ namespace Game.NetWork.Packages
             AddPlayer
         }
         public byte ID => (byte)PacketType.PlayerData;
+        public Client To { get; set; }
+        public Client Except { get; set; }
 
         public PlayerData m_playerData;
 

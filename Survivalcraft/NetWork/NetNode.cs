@@ -735,6 +735,8 @@ namespace Game.NetWork
                             writer.Project = ProjectNet.project;
                             foreach (var packet in PendingPackages)
                             {
+                                if (packet.To != c) continue;
+                                if (packet.Except == c) continue;
                                 writer.Write(packet.ID);
                                 packet.WriteData(writer);
                             }

@@ -10,6 +10,8 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.SubsystemTime;
+        public Client To { get; set; }
+        public Client Except { get; set; }
 
         public double m_time;
 

@@ -13,6 +13,7 @@ namespace Game.NetWork
         SubsystemTerrain,
         ComponentPlayer,
         Audio,
+        Project,
         ComponentVitalStat,
         ComponentClothing,
         PlayerData,
@@ -24,6 +25,7 @@ namespace Game.NetWork
         ComponentLocomotion,
         Entity,
         ComponentCreatureModel,
+        ComponentHealth
 
     }
     public class PackageManager

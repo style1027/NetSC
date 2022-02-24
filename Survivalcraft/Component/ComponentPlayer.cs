@@ -438,7 +438,6 @@ namespace Game
 				if (lastDigEvent == DigEvent.Start && digEvent == DigEvent.None) digEvent = DigEvent.Cancel;
 
 				#region Íæ¼Ò¹¥»÷ÊÂ¼þ
-
 				if (playerInput.Hit.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 				{
 					BodyRaycastResult? bodyRaycastResult = ComponentMiner.Raycast<BodyRaycastResult>(playerInput.Hit.Value, RaycastMode.Interaction);
@@ -448,7 +447,10 @@ namespace Game
 						m_isDigBlocked = true;
 						if (Vector3.Distance(bodyRaycastResult.Value.HitPoint(), base.ComponentCreatureModel.EyePosition) <= 2f)
 						{
-							ComponentMiner.Hit(bodyRaycastResult.Value.ComponentBody, bodyRaycastResult.Value.HitPoint(), playerInput.Hit.Value.Direction);
+							Vector3 hitPosition = bodyRaycastResult.Value.HitPoint();
+							Vector3 hitDirection = playerInput.Hit.Value.Direction;
+							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection));
+							ComponentMiner.Hit(bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection);
 						}
 					}
 				}

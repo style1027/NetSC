@@ -10,6 +10,9 @@ namespace Game.NetWork.Packages
     public class PickablePackage : IPackage
     {
         public byte ID => (byte)PacketType.Pickable;
+        public Client To { get; set; }
+        public Client Except { get; set; }
+
         public Pickable m_pickable;
         public enum PickType
         {

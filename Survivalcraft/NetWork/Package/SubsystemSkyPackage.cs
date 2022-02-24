@@ -9,6 +9,8 @@ namespace Game.NetWork.Packages
     public class SubsystemSkyPackage : IPackage
     {
         public byte ID => (byte)PacketType.SubsystemSky;
+        public Client To { get; set; }
+        public Client Except { get; set; }
 
         public Vector3 LightningStrikePosition;
 

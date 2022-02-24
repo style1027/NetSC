@@ -25,6 +25,13 @@ namespace Game.NetWork
             Write(v.HasValue);
             if (v.HasValue) Write(v.Value);
         }
+        public void Write(Color color)
+        {
+            Write(color.R);
+            Write(color.G);
+            Write(color.B);
+            Write(color.A);
+        }
         public void Write(Vector4? vector)
         {
             Write(vector.HasValue);
@@ -132,6 +139,7 @@ namespace Game.NetWork
             playerData.Save(vd);
             Write(vd);
         }
+
         public void WriteEnum<T>(T obj) where T : struct
         {
             byte b = Convert.ToByte(obj);

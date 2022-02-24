@@ -10,6 +10,9 @@ namespace Game.NetWork.Packages
     public class SubsystemBodyPackage:IPackage
     {
         public byte ID => (byte)PacketType.SubsystemBody;
+        public Client To { get; set; }
+        public Client Except { get; set; }
+
         public byte CreatureId;
         public Vector3 Position;
         public Vector3 Velocity;

@@ -10,6 +10,9 @@ namespace Game.NetWork.Packages
     {
         public SubsystemAudio.SoundInfo soundInfo;
         public byte ID => (byte)PacketType.Audio;
+        public Client To { get; set; }
+        public Client Except { get; set; }
+
         public AudioPackage() { }
         public AudioPackage(SubsystemAudio.SoundInfo m_info)
         {

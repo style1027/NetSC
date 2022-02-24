@@ -339,7 +339,14 @@ namespace Game
 			}
 			else if (ComponentCreature is ComponentPlayer)
 			{
-				HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + ComponentCreature.ComponentBody.Velocity, Color.White, LanguageControl.Get(fName, 2));
+				Vector3 position = hitPoint + 0.75f * hitDirection;
+				Vector3 velocity = 1f * hitDirection + ComponentCreature.ComponentBody.Velocity;
+				string text = LanguageControl.Get(fName, 2);
+				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+				{
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(position, velocity, Color.White, text));
+				}
+				HitValueParticleSystem particleSystem = new HitValueParticleSystem(position, velocity, Color.White, text);
 				base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 			}
 			if (ComponentCreature.PlayerStats != null)
@@ -536,7 +543,13 @@ namespace Game
 						if (attacker is ComponentPlayer && num2 > 0f)
 						{
 							string text2 = (0f - num2).ToString("0", CultureInfo.InvariantCulture);
-							HitValueParticleSystem particleSystem = new HitValueParticleSystem(hitPoint + 0.75f * hitDirection, 1f * hitDirection + attacker.ComponentBody.Velocity, Color.White, text2);
+							Vector3 position = hitPoint + 0.75f * hitDirection;
+							Vector3 velocity = 1f * hitDirection + attacker.ComponentBody.Velocity;
+							if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+							{
+								NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(position, velocity, Color.White, text2));
+							}
+							HitValueParticleSystem particleSystem = new HitValueParticleSystem(position, velocity, Color.White, text2);
 							target.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 						}
 					}

@@ -106,6 +106,10 @@ namespace Game.NetWork
             dict.ApplyOverrides(elem);
             return dict;
         }
+        public Color ReadColor()
+        {
+            return new Color(ReadByte(), ReadByte(), ReadByte(), ReadByte());
+        }
         public PlayerData ReadPlayerData()
         {
             var vd = ReadValuesDictionary();

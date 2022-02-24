@@ -361,7 +361,7 @@ namespace Game
 			//等待服务器返回玩家数据
 			m_stateMachine.AddState("WaitForPlayerEntity", null , delegate
 			{
-				UpdateSpawnDialog("Downloading Player Entity", null, 0f, false);
+				UpdateSpawnDialog("等待服务器响应玩家实体", null, 0f, false);
 				if (Time.PeriodicEvent(0.1, 0.0))
                 {
 					if (ComponentPlayer != null)
@@ -433,9 +433,11 @@ namespace Game
 				}
 				else if (IsMainPlayer && Time.RealTime - m_playerDeathTime.Value > 1.5 && !DialogsManager.HasDialogs(ComponentPlayer.GuiWidget) && ComponentPlayer.GameWidget.Input.Any || readyToRestart)
 				{
-                    if (CommonLib.WorkType == WorkType.Client && IsMainPlayer)
-                        CommonLib.Net.SendPackage(PackageFlag.Restart, null);
-                    IsDead = true;
+					if (CommonLib.WorkType == WorkType.Client && IsMainPlayer)
+					{
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.Restart));
+					}
+					IsDead = true;
 					readyToRestart = true;
 					NetRestart();
 				}

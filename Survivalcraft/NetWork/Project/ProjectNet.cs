@@ -113,6 +113,7 @@ namespace Game.NetWork
 				PackageManager.RegisterPackage(new Packages.AudioPackage());
 				PackageManager.RegisterPackage(new Packages.ComponentClothingPackage());
 				PackageManager.RegisterPackage(new Packages.ComponentCreatureModelPackage());
+				PackageManager.RegisterPackage(new Packages.ComponentHealthPackage());
 				PackageManager.RegisterPackage(new Packages.ComponentInventoryPackage());
 				PackageManager.RegisterPackage(new Packages.ComponentLocomotionPackage());
 				PackageManager.RegisterPackage(new Packages.ComponentPlayerPackage());
@@ -222,17 +223,12 @@ namespace Game.NetWork
 			{
 				case Client.State.Connected:
 					{
-						CommonLib.Net.SendPackage(PackageFlag.NetProject, w => w.Put(CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(project)))), c);
-						CommonLib.Net.SendPackage(PackageFlag.BlockTexture, w =>
+						byte[] data = null;
+						using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
 						{
-							if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
-							{
-								using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
-								{
-									w.Put(ModsManager.StreamToBytes(s));
-								}
-							}
-						}, c);
+							data = ModsManager.StreamToBytes(s);
+						}
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ProjectPackage(CommonLib.GetNowProject(project), data));
 						break;
 					}
 				case Client.State.NotConnected:
@@ -249,7 +245,7 @@ namespace Game.NetWork
 					{
 						foreach (Entity e in Entities)
 						{
-							CommonLib.Net.QueuePackage(new Packages.EntityPackage(e,Packages.EntityPackage.EventType.Add));
+							CommonLib.Net.QueuePackage(new Packages.EntityPackage(e, Packages.EntityPackage.EventType.Add) { To = c });
 						}
 						subsystemPlayers.MakePlayerOnline(c.GUID);
 						break;
@@ -366,54 +362,6 @@ namespace Game.NetWork
 					pread.FromClient = p.FromClient;
 					PackageManager.HanldePackage(pread);
 					break;
-				// server side
-				case PackageFlag.CreatePlayer:
-					{
-						var pd = CommonLib.DeseralizePlayerData(p.Reader.GetString());
-						subsystemPlayers.AddPlayerData(pd);
-						var pd2 = subsystemPlayers.FindPlayerData(pdd => pdd.PlayerGUID == pd.PlayerGUID);
-						if (pd2 != null)
-						{
-							CommonLib.Net.SendToAll(
-								CommonLib.Net.MakePackage(PackageFlag.AddPlayer, w =>
-								{
-									w.Put(pd2.PlayerIndex);
-									w.Put(CommonLib.SerializePlayerData(pd2));
-								}), true);
-							if (!string.IsNullOrEmpty(SettingsManager.Notice))
-								CommonLib.Net.SendPackage(PackageFlag.AddMessage, w =>
-								{
-									w.Put(CommonLib.Net.Self.ID);
-									w.Put(SettingsManager.Notice);
-								}, p.FromClient);
-						}
-						else
-						{
-							CommonLib.Net.RemoveClient(p.FromClient);
-						}
-						break;
-					}
-				case PackageFlag.Restart:
-					{
-						var guid = p.Guid;
-						var pd = subsystemPlayers.PlayersData.FirstOrDefault(pdd => pdd.PlayerGUID == guid);
-						if (pd != null)
-                        {
-							pd.readyToRestart = true;
-							pd.Update();
-							//AsyncDispatcher.Dispatch(() =>
-							//{
-							//	var cp = subsystemPlayers.ComponentPlayers.FirstOrDefault(cpp => cpp.Guid == guid);
-							//	if (cp != null && !cp.PlayerData.IsDead && cp.PlayerData.IsReadyForPlaying)
-							//	{
-							//		SendEntity(pd.ComponentPlayer.Entity, p.FromClient);
-							//		return true;
-							//	}
-							//	return false;
-							//});
-						}
-						break;
-                    }
                 case PackageFlag.InventoryMoveItemRequest:
                     {
                         int sid = p.Reader.GetInt();
@@ -490,24 +438,6 @@ namespace Game.NetWork
 				case PackageFlag.ChangeEditableRequest:
                     {
 						CommonLib.RecieveEditItemRequest(p, p.Guid, this);
-						break;
-                    }
-				case PackageFlag.ClientInjure:
-                    {
-						PlayerAction(p.Guid, pl =>
-						{
-							float amount = p.Reader.GetFloat();
-							var reason = LanguageControl.Get(ComponentHealth.fName, 2);
-							pl.ComponentHealth.NetInjure(amount, null, reason);
-							var reply = CommonLib.Net.MakePackage(PackageFlag.Injure, w =>
-							{
-								w.Put(pl.ComponentBody.CreatureID);
-								w.Put((byte)0);
-								w.Put(amount);
-								w.Put(reason);
-							});
-							CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
-						});
 						break;
                     }
 				case PackageFlag.ChangePlayerDataRequest:
@@ -716,12 +646,6 @@ namespace Game.NetWork
 						}
 						break;
 					}
-				case PackageFlag.AdventureRestart:
-					{
-						byte cid = p.FromClientID;
-						PlayerAction(cid, (player) => { player.ComponentHealth.IsInvulnerable = false; });
-						break;
-					}
 			}
 		}
 
@@ -740,29 +664,6 @@ namespace Game.NetWork
 					pread.FromClient = p.FromClient;
 					PackageManager.HanldePackage(pread);
 					break;
-				// client side
-				case PackageFlag.AddPlayer:
-					{
-						var index = p.Reader.GetInt();
-						var pd = CommonLib.DeseralizePlayerData(p.Reader.GetString());
-						pd.PlayerIndex = index;
-						subsystemPlayers.AddPlayerData(pd, true);
-						CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.PutGuid(pd.PlayerGUID));
-						break;
-					}
-				case PackageFlag.ChangePlayerData:
-					{
-						byte cid = p.Reader.GetByte();
-						var guid = CommonLib.Net.GetClientByID(cid)?.GUID;
-						var pd = subsystemPlayers.PlayersData.FirstOrDefault(pdd => pdd.PlayerGUID == guid);
-						if (pd != null)
-						{
-							pd.Name = p.Reader.GetString();
-							pd.CharacterSkinName = p.Reader.GetString();
-						}
-						break;
-					}
-
 				case PackageFlag.ChangeCell:
 					{
 						subsystemTerrain.RecieveCell(p);
@@ -787,12 +688,6 @@ namespace Game.NetWork
 						subsystemProjectiles.RecieveAddProjectile(p);
 						break;
 					}
-				case PackageFlag.Injure:
-					{
-						ComponentHealth.RecieveInjure(p, subsystemBodies);
-						break;
-					}
-
 				case PackageFlag.AttackMissResult:
 					{
 						PlayerAction(p.FromClientID, player => {

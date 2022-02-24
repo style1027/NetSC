@@ -119,16 +119,18 @@ namespace Game
 
 		public void Heal(float amount)
 		{
-			NetHeal(amount);
-		}
-		
-		public void NetHeal(float amount)
-		{
-			if (amount > 0f)
+			if (CommonLib.WorkType != WorkType.Client)
 			{
-				Health = MathUtils.Min(Health + amount, 1f);
+				if (amount > 0f)
+				{
+					Health = MathUtils.Min(Health + amount, 1f);
+				}
+				//每0.2s同步一次生命值
+				if (Time.PeriodicEvent(0.2, 0.0))
+				{
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, Health));
+				}
 			}
-
 		}
 
 		public static void RecieveInjure(Package p, SubsystemBodies bodies)
@@ -138,7 +140,6 @@ namespace Game
 			var fromId = r.GetByte();
 			float health = r.GetFloat();
 			string cause = r.GetString();
-
 			var c = bodies.FindBodyByCreatureID(cid)?.Entity.FindComponent<ComponentCreature>();
 			var fromC = bodies.FindBodyByCreatureID(fromId)?.Entity.FindComponent<ComponentCreature>();
 			if (c != null)
@@ -149,8 +150,6 @@ namespace Game
 
 		public void Injure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
 		{
-			//客户端不接受处理
-			//只接受服务器返回来的Injure行为
 			if (!(amount > 0f) || (!ignoreInvulnerability && IsInvulnerable) || CommonLib.WorkType == WorkType.Client)
 			{
 				return;

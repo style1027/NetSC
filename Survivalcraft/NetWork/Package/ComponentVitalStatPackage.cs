@@ -9,7 +9,9 @@ namespace Game.NetWork.Packages
     public class ComponentVitalStatPackage : IPackage
     {
         public byte ID => (byte)PacketType.ComponentVitalStat;
-        
+        public Client To { get; set; }
+        public Client Except { get; set; }
+
         public ComponentVitalStats m_vitalStats;
 
         public ComponentVitalStatPackage()
