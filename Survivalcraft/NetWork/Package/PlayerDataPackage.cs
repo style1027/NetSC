@@ -80,6 +80,10 @@ namespace Game.NetWork.Packages
                     {
                         playerData2.Name = name;
                         playerData2.CharacterSkinName = skinName;
+                        if (reader.IsServer)
+                        {
+                            reader.SocketNode.QueuePackage(new PlayerDataPackage(playerData2, DataType.Modify) { Except = reader.FromClient });
+                        }
                     }
                     break;
                 case DataType.Delete:

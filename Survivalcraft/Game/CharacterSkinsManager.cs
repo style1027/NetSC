@@ -48,11 +48,12 @@ namespace Game
 		/// </summary>
 		/// <param name="name"></param>
 		/// <returns></returns>
-		public static bool HasSkinRes(string name) {
+		public static bool HasSkinRes(string name)
+		{
 			if (IsBuiltIn(name)) return true;
 			else if (IsNetSkinContainsKey(name, out Image image)) return true;
 			else if (GetFileName(name, out string filename)) return true;
-			return false;		
+			return false;
 		}
 
 		/// <summary>
@@ -61,8 +62,10 @@ namespace Game
 		/// <param name="name"></param>
 		/// <param name="image"></param>
 		/// <returns></returns>
-		public static bool IsNetSkinContainsKey(string name,out Image image) {
-			foreach (NetCharacterSkin netCharacterSkin in NetCharacterSkinsCache.Values) {
+		public static bool IsNetSkinContainsKey(string name, out Image image)
+		{
+			foreach (NetCharacterSkin netCharacterSkin in NetCharacterSkinsCache.Values)
+			{
 				if (netCharacterSkin.Cache.ContainsKey(name))
 				{
 					image = netCharacterSkin.Cache[name];
@@ -83,16 +86,27 @@ namespace Game
 			if (IsNetSkinContainsKey(name, out Image image1))
 			{
 				image1 = image;
-            }
-            else{
+			}
+			else
+			{
 				if (NetCharacterSkinsCache.TryGetValue(client, out NetCharacterSkin skins))
 				{
 					skins.Cache.Add(name, image);
 				}
-				else {
+				else
+				{
 					NetCharacterSkin netCharacterSkin = new NetCharacterSkin();
 					netCharacterSkin.Cache.Add(name, image);
 					NetCharacterSkinsCache.Add(client, netCharacterSkin);
+				}
+			}
+			string file = Storage.CombinePaths(ModsManager.CharacterSkinsDirectoryName, name);
+			//»º´æ
+			if (Storage.FileExists(file))
+			{
+				using (var stream = Storage.OpenFile(file, OpenFileMode.CreateOrOpen))
+				{
+					Image.Save(image, stream, ImageFileFormat.Png, true);
 				}
 			}
 		}
@@ -101,7 +115,8 @@ namespace Game
 		/// ÒÆ³ýÁª»ú»º´æÆ¤·ô
 		/// </summary>
 		/// <param name="client"></param>
-		public static void RemoveNetSkin(Client client) {
+		public static void RemoveNetSkin(Client client)
+		{
 			NetCharacterSkinsCache.Remove(client);
 		}
 

@@ -32,6 +32,10 @@ namespace Game.NetWork.Packages
             SubsystemSky sky = reader.Project.FindSubsystem<SubsystemSky>();
             LightningStrikePosition = reader.ReadVector3();
             sky.NetMakeLightingStrike(LightningStrikePosition);
+            if (reader.IsServer)
+            {
+                reader.SocketNode.QueuePackage(new SubsystemSkyPackage(LightningStrikePosition) { Except = reader.FromClient });
+            }
         }
     }
 }

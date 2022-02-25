@@ -36,7 +36,7 @@ namespace Game.NetWork.Packages
 
         public void WriteSkinData(string name, PackageStreamWriter writer)
         {
-            using (Stream stream = Storage.OpenFile(name, OpenFileMode.Read))
+            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(ModsManager.CharacterSkinsDirectoryName, name), OpenFileMode.Read))
             {
                 byte[] data = ModsManager.StreamToBytes(stream);
                 writer.Write(name);
@@ -50,7 +50,11 @@ namespace Game.NetWork.Packages
             SkinName = reader.ReadString();
             int len = reader.ReadInt32();
             byte[] data = reader.ReadBytes(len);
-            
+            using (Stream stream = new MemoryStream(data))
+            {
+                var texture = Engine.Media.Image.Load(stream);
+                CharacterSkinsManager.AddNetSkin(reader.FromClient, SkinName, texture);
+            }
         }
 
         public void WriteData(PackageStreamWriter writer)

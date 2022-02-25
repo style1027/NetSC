@@ -32,13 +32,14 @@ namespace Game.NetWork.Packages
 
         public int m_ActiveSlot;
 
-        public Vector3 ParentPosition = default;
-        public Vector3 ParentVelocity = default;
-        public Quaternion ParentRotation = default;
         public Vector3 Position = default;
         public Vector3 Velocity = default;
         public Quaternion Rotation = default;
+        public Vector2 LookOrder;
+        public Vector2 LookAngles;
+
         public bool m_hasParentBody;
+        public bool m_hasLocomotion;
 
         public ushort bodyId;
         public Vector3 m_hitPosition;
@@ -71,13 +72,19 @@ namespace Game.NetWork.Packages
                     if (m_hasParentBody)
                     {
                         var body = player.ComponentBody.ParentBody;
-                        ParentPosition = body.Position;
-                        ParentVelocity = body.Velocity;
-                        ParentRotation = body.Rotation;
+                        var loco = player.Entity.FindComponent<ComponentLocomotion>();
+                        LookAngles = loco.LookAngles;
+                        LookOrder = loco.LookOrder;
+                        Position = body.Position;
+                        Velocity = body.Velocity;
+                        Rotation = body.Rotation;
                     }
-                    Position = player.ComponentBody.Position;
-                    Velocity = player.ComponentBody.Velocity;
-                    Rotation = player.ComponentBody.Rotation;
+                    else
+                    {
+                        Position = player.ComponentBody.Position;
+                        Velocity = player.ComponentBody.Velocity;
+                        Rotation = player.ComponentBody.Rotation;
+                    }
                     break;
                 case PlayerAction.DigEvent:
                     m_digEvent = player.digEvent;
@@ -116,7 +123,6 @@ namespace Game.NetWork.Packages
 
         public void WriteData(PackageStreamWriter writer)
         {
-            var m_player = m_playerData.ComponentPlayer;
             writer.Write(m_playerData.ClientId.Value);
             writer.WriteEnum(m_type);
             switch (m_type)
@@ -125,9 +131,8 @@ namespace Game.NetWork.Packages
                     writer.Write(m_hasParentBody);
                     if (m_hasParentBody)
                     {
-                        writer.Write(ParentPosition);
-                        writer.Write(ParentVelocity);
-                        writer.Write(ParentRotation);
+                        writer.Write(LookAngles);
+                        writer.Write(LookOrder);
                     }
                     writer.Write(Position);
                     writer.Write(Velocity);
@@ -168,9 +173,8 @@ namespace Game.NetWork.Packages
                     m_hasParentBody = reader.ReadBoolean();
                     if (m_hasParentBody)
                     {
-                        ParentPosition = reader.ReadVector3();
-                        ParentVelocity = reader.ReadVector3();
-                        ParentRotation = reader.ReadQuaternion();
+                        LookAngles = reader.ReadVector2();
+                        LookOrder = reader.ReadVector2();
                     }
                     Position = reader.ReadVector3();
                     Velocity = reader.ReadVector3();
@@ -179,13 +183,19 @@ namespace Game.NetWork.Packages
                         if (m_hasParentBody && player.ComponentBody.ParentBody != null)
                         {
                             var body = player.ComponentBody.ParentBody;
-                            body.Position = ParentPosition;
-                            body.Velocity = ParentVelocity;
-                            body.Rotation = ParentRotation;
+                            var loco = player.Entity.FindComponent<ComponentLocomotion>();
+                            loco.m_lookAngles = LookAngles;
+                            loco.m_lookOrder = LookOrder;
+                            body.Position = Position;
+                            body.Velocity = Velocity;
+                            body.Rotation = Rotation;
                         }
-                        player.ComponentBody.Position = Position;
-                        player.ComponentBody.Velocity = Velocity;
-                        player.ComponentBody.Rotation = Rotation;
+                        else
+                        {
+                            player.ComponentBody.Position = Position;
+                            player.ComponentBody.Velocity = Velocity;
+                            player.ComponentBody.Rotation = Rotation;
+                        }
                     });
                     break;
                 case PlayerAction.InteractEvent:
