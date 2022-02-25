@@ -12,6 +12,7 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.Pickable;
         public Client To { get; set; }
         public Client Except { get; set; }
+        public Client.State RequireState => Client.State.Playing;
 
         public Pickable m_pickable;
         public enum PickType
@@ -22,6 +23,7 @@ namespace Game.NetWork.Packages
             GenerateSplash,
             PlayPickSound,
             PlayerGetPick,
+            RequestSync
         }
         public PickType m_type;
 
@@ -97,6 +99,12 @@ namespace Game.NetWork.Packages
                         reader.Project.PlayerAction(m_pickable.GetPickPlayer.Value, (player) => {
                             subsystemPickable.OnPlayerGetPickable(pick, player, m_pickable.PostionFix, m_pickable.distance);
                         });
+                    });
+                    break;
+                case PickType.RequestSync:
+                    subsystemPickable.PickableAction(m_pickable.Id, (pick) => {
+                        Console.WriteLine("响应同步Pickable::" + m_pickable.Id);
+                        reader.SocketNode.QueuePackage(new PickablePackage(pick, PickType.Create));
                     });
                     break;
             }

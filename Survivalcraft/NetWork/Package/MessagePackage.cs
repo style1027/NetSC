@@ -12,6 +12,7 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.Message;
         public Client To { get; set; }
         public Client Except { get; set; }
+        public Client.State RequireState => Client.State.Playing;
 
         public string m_message;
 

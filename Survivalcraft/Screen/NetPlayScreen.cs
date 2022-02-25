@@ -249,7 +249,6 @@ namespace Game
 							c.usedTime = s.ElapsedMilliseconds;
 						}
 					};
-
 					while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
 					{
 						net.SendUnconnectedMessage(new Package(null, PackageFlag.ServerInfoRequest).Writer, cep);

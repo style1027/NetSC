@@ -17,6 +17,8 @@ namespace Game
 
 		public byte CreatureID = 0;
 
+		public bool allowPropertyChange = true;
+
 		public Vector3 Position
 		{
 			get

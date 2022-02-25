@@ -11,6 +11,7 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.ComponentVitalStat;
         public Client To { get; set; }
         public Client Except { get; set; }
+        public Client.State RequireState => Client.State.Playing;
 
         public ComponentVitalStats m_vitalStats;
 

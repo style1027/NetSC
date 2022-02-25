@@ -13,6 +13,8 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.ComponentLocomotion;
         public Client To { get; set; }
         public Client Except { get; set; }
+        public Client.State RequireState => Client.State.Playing;
+
 
         public ComponentLocomotion.PropertyType propertyType;
 
@@ -33,18 +35,25 @@ namespace Game.NetWork.Packages
         {
             m_Locomotion = locomotion;
             propertyType = locomotion.ChangeType;
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.FlyOrder)) FlyOrder = m_Locomotion.FlyOrder;
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.JumpOrder)) JumpOrder = m_Locomotion.JumpOrder;
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookAngle)) LookAngles = m_Locomotion.LookAngles;
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookOrder)) LookOrder = m_Locomotion.LookOrder;
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.SwimOrder)) SwimOrder = m_Locomotion.SwimOrder;
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.TurnOrder)) TurnOrder = m_Locomotion.TurnOrder;
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.WalkOrder)) WalkOrder = m_Locomotion.WalkOrder;
         }
         public void WriteData(PackageStreamWriter writer)
         {
             writer.Write(m_Locomotion.Entity.EntityId);
             writer.Write((byte)propertyType);
-            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.FlyOrder)) writer.Write(m_Locomotion.FlyOrder);
-            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.JumpOrder)) writer.Write(m_Locomotion.JumpOrder);
-            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookAngle)) writer.Write(m_Locomotion.LookAngles);
-            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookOrder)) writer.Write(m_Locomotion.LookOrder);
-            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.SwimOrder)) writer.Write(m_Locomotion.SwimOrder);
-            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.TurnOrder)) writer.Write(m_Locomotion.TurnOrder);
-            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.WalkOrder)) writer.Write(m_Locomotion.WalkOrder);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.FlyOrder)) writer.Write(FlyOrder);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.JumpOrder)) writer.Write(JumpOrder);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookAngle)) writer.Write(LookAngles);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookOrder)) writer.Write(LookOrder);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.SwimOrder)) writer.Write(SwimOrder);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.TurnOrder)) writer.Write(TurnOrder);
+            if (propertyType.HasFlag(ComponentLocomotion.PropertyType.WalkOrder)) writer.Write(WalkOrder);
         }
         public void ReadData(PackageStreamReader reader)
         {
@@ -60,8 +69,11 @@ namespace Game.NetWork.Packages
 
             reader.Project.FindEntityById(Id, (entity) => {
                 m_Locomotion = entity.FindComponent<ComponentLocomotion>();
-                if (m_Locomotion.allowSet) return;
-                if (propertyType.HasFlag(ComponentLocomotion.PropertyType.FlyOrder)) m_Locomotion.m_flyOrder = FlyOrder;
+                if (propertyType.HasFlag(ComponentLocomotion.PropertyType.FlyOrder))
+                {
+                    m_Locomotion.LastFlyOrder = m_Locomotion.m_flyOrder;
+                    m_Locomotion.m_flyOrder = FlyOrder;
+                }
                 if (propertyType.HasFlag(ComponentLocomotion.PropertyType.JumpOrder)) m_Locomotion.m_jumpOrder = JumpOrder;
                 if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookAngle)) m_Locomotion.m_lookAngles = LookAngles;
                 if (propertyType.HasFlag(ComponentLocomotion.PropertyType.LookOrder)) m_Locomotion.m_lookOrder = LookOrder;

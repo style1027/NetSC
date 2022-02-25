@@ -71,7 +71,7 @@ namespace Game
 			if (GameManager.Project != null)
             {
 				var r = p.Reader;
-				if (GameManager.Project.FindSubsystem<SubsystemInventories>().FindInventoryById(r.GetInt(), out IInventory inv))
+				GameManager.Project.FindSubsystem<SubsystemInventories>().FindInventoryById(r.GetInt(), (inv) =>
 				{
 					var cam = GameManager.Project.FindSubsystem<SubsystemPlayers>().FindPlayerData(pl => pl.PlayerGUID == p.FromClient.GUID)?.GameWidget.ActiveCamera;
 					if (cam != null)
@@ -87,8 +87,8 @@ namespace Game
 							pickables.AddPickable(slotValue, num, cam.ViewPosition, worldPos, null);
 						}
 					}
-                }
-            }
+				});
+			}
         }
 
 		public void NetDragDrop(Vector3 worldPos, InventoryDragData inventoryDragData)

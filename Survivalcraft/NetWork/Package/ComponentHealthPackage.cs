@@ -14,6 +14,7 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.ComponentHealth;
         public Client To { get; set; }
         public Client Except { get; set; }
+        public Client.State RequireState => Client.State.Playing;
 
         public float m_amount;
         public ushort m_attackerId;
@@ -42,6 +43,7 @@ namespace Game.NetWork.Packages
             m_type = EventType.Injure;
             m_amount = amount;
             m_attackerId = attacker == null ? (ushort)0 : attacker.Entity.EntityId;
+            m_health = target.Health;
             m_targetId = target.Entity.EntityId;
             m_cuase = cuase;
         }
@@ -68,6 +70,7 @@ namespace Game.NetWork.Packages
                 case EventType.Injure:
                     writer.Write(m_targetId);
                     writer.Write(m_attackerId);
+                    writer.Write(m_health);
                     writer.Write(m_amount);
                     writer.Write(m_cuase);
                     break;
@@ -91,6 +94,7 @@ namespace Game.NetWork.Packages
                 case EventType.Injure:
                     m_targetId = reader.ReadUInt16();
                     m_attackerId = reader.ReadUInt16();
+                    m_health = reader.ReadSingle();
                     m_amount = reader.ReadSingle();
                     m_cuase = reader.ReadString();
                     reader.Project.FindEntityById(m_targetId, (entity) => {
@@ -106,6 +110,7 @@ namespace Game.NetWork.Packages
                                 health.NetInjure(m_amount, attcker, m_cuase);
                             });
                         }
+                        health.Health = m_health;
                     });
                     break;
                 case EventType.HitResult:
@@ -115,9 +120,12 @@ namespace Game.NetWork.Packages
                     m_text = reader.ReadString();
                     HitValueParticleSystem particleSystem = new HitValueParticleSystem(m_position, m_velocity, m_color, m_text);
                     reader.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
+                    float pitch = new Random().Float(-0.2f, 0.2f);
+                    reader.Project.FindSubsystem<SubsystemAudio>().PlaySound("Audio/Swoosh", 1f, pitch, m_position, 3f, false);
                     break;
                 case EventType.SyncHealth:
                     m_targetId = reader.ReadUInt16();
+                    m_health = reader.ReadSingle();
                     reader.Project.FindEntityById(m_targetId, (entity) => {
                         var health = entity.FindComponent<ComponentHealth>();
                         health.Health = m_health;

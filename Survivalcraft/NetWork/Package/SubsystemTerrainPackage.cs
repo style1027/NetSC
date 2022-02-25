@@ -13,16 +13,29 @@ namespace Game.NetWork.Packages
         {
             RequestSyncChunks,
             SyncTerrainChunk,
+            ChangeCell,
+            ModifyCells
         }
         public byte ID => (byte)PacketType.SubsystemTerrain;
         public Client To { get; set; }
         public Client Except { get; set; }
+        public Client.State RequireState => Client.State.Playing;
 
         public DataType m_type;
         public List<Point2> RelateChunks = new List<Point2>();
         public TerrainChunk Chunk;
         public int[] Cells;
         public int[] Shafts;
+
+        public int m_X;
+        public byte m_Y;
+        public int m_Z;
+        public int m_value;
+
+        public List<Point3> m_modifyCells = new List<Point3>(0);
+
+        public List<int> m_modifyValues = new List<int>(0);
+
         public SubsystemTerrainPackage()
         {
             Cells = new int[65536];
@@ -38,7 +51,22 @@ namespace Game.NetWork.Packages
             m_type = DataType.SyncTerrainChunk;
             Chunk = chunk;
         }
+        public SubsystemTerrainPackage(List<Point3> modifyCells, List<int> modifyValues)
+        {
+            m_type = DataType.ModifyCells;
+            m_modifyCells = modifyCells;
+            m_modifyValues = modifyValues;
+        }
 
+
+        public SubsystemTerrainPackage(int x,int y,int z,int v)
+        {
+            m_type = DataType.ChangeCell;
+            m_X = x;
+            m_Y = (byte)y;
+            m_Z = z;
+            m_value = v;
+        }
         public void WriteData(PackageStreamWriter writer)
         {
             var subsystemTerrain = writer.Project.FindSubsystem<SubsystemTerrain>();
@@ -64,6 +92,12 @@ namespace Game.NetWork.Packages
                             writer.Write(Chunk.Shafts[i]);
                         }
                     }
+                    break;
+                case DataType.ChangeCell:
+                    writer.Write(m_X);
+                    writer.Write(m_Y);
+                    writer.Write(m_Z);
+                    writer.Write(m_value);
                     break;
             }
         }
@@ -138,6 +172,20 @@ namespace Game.NetWork.Packages
                             chunk2.ThreadState = TerrainChunkState.InvalidContents1;
                             chunk2.WasUpgraded = true;
                         }
+                    }
+                    break;
+                case DataType.ChangeCell:
+                    m_X = reader.ReadInt32();
+                    m_Y = reader.ReadByte();
+                    m_Z = reader.ReadInt32();
+                    m_value = reader.ReadInt32();
+                    if (subsystemTerrain.Terrain.GetChunkAtCell(m_X, m_Z) != null)
+                    {
+                        subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
+                    }
+                    else
+                    {
+                        (subsystemTerrain.TerrainSerializer as TerrainSerializerNet).InvalidateChunk(m_X >> 4, m_Z >> 4);
                     }
                     break;
             }

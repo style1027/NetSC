@@ -125,28 +125,13 @@ namespace Game
 				{
 					Health = MathUtils.Min(Health + amount, 1f);
 				}
-				//每0.2s同步一次生命值
-				if (Time.PeriodicEvent(0.2, 0.0))
+				//每2s同步一次生命值
+				if (Time.PeriodicEvent(2.0, 0.0))
 				{
 					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, Health));
 				}
 			}
 		}
-
-		public static void RecieveInjure(Package p, SubsystemBodies bodies)
-        {
-			var r = p.Reader;
-			var cid = r.GetByte();
-			var fromId = r.GetByte();
-			float health = r.GetFloat();
-			string cause = r.GetString();
-			var c = bodies.FindBodyByCreatureID(cid)?.Entity.FindComponent<ComponentCreature>();
-			var fromC = bodies.FindBodyByCreatureID(fromId)?.Entity.FindComponent<ComponentCreature>();
-			if (c != null)
-            {
-				c.ComponentHealth.NetInjure(c.ComponentHealth.Health - health, fromC, cause);
-            }
-        }
 
 		public void Injure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
 		{
@@ -154,16 +139,8 @@ namespace Game
 			{
 				return;
 			}
-            byte cid = m_componentCreature.ComponentBody.CreatureID;
-            byte fromID = attacker == null ? (byte)0 : attacker.ComponentBody.CreatureID;
             NetInjure(amount, attacker, cause);
-			CommonLib.Net.SendPackage(PackageFlag.Injure, w =>
-			{
-				w.Put(cid);
-				w.Put(fromID);
-				w.Put(Health);
-				w.Put(cause);
-			});
+			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, attacker, amount, cause));
 		}
 
 		public void NetInjure(float amount, ComponentCreature attacker, string cause)

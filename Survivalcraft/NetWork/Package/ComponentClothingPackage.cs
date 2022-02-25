@@ -19,6 +19,8 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.ComponentClothing;
         public Client To { get; set; }
         public Client Except { get; set; }
+        public Client.State RequireState => Client.State.Playing;
+
         public string SkinName;
 
         public DataType m_type;

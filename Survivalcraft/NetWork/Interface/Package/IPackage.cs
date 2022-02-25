@@ -11,6 +11,7 @@ namespace Game.NetWork
         byte ID { get; }
         Client To { get; set; }
         Client Except { get; set; }
+        Client.State RequireState { get; }//需要的状态
         void WriteData(PackageStreamWriter writer);
         void ReadData(PackageStreamReader reader);
     }

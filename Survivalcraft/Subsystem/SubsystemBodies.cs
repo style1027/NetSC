@@ -143,7 +143,7 @@ namespace Game
 		{
 			foreach (ComponentBody body in Bodies)
 			{
-				UpdateBody(body);
+				//UpdateBody(body);
 				if (body.Player == null && NetWork.CommonLib.WorkType != NetWork.WorkType.Client && Time.PeriodicEvent(0.05, 0.0))
 				{
 					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(body));

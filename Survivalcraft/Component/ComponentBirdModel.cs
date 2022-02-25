@@ -34,20 +34,7 @@ namespace Game
 
 		public float m_peckPhase;
 
-		public float m_flyPhase;
-
-		public float FlyPhase
-		{
-			get { return m_flyPhase; }
-			set
-			{
-				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-				{
-					m_flyPhase = value;
-					ChangeType |= PropertyType.FlyPhase;
-				}
-			}
-		}
+		public float FlyPhase;
 
 		public override void Update(float dt)
 		{

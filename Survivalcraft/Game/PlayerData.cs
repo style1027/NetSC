@@ -365,7 +365,7 @@ namespace Game
 				if (Time.PeriodicEvent(0.1, 0.0))
                 {
 					if (ComponentPlayer != null)
-                    {
+					{
 						m_stateMachine.TransitionTo("Playing");
 					}
 				}

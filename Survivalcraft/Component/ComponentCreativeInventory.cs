@@ -75,28 +75,17 @@ namespace Game
 			}
 		}
 
-		public virtual void OnSlotChanged(int index)
+		public virtual void SetSlotValue(int slotIndex, object obj)
 		{
-			CommonLib.Net.SendPackage(CommonLib.WorkType == WorkType.Client ? PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot, delegate (LiteNetLib.Utils.NetDataWriter w) {
-				w.Put(Id);
-				w.Put(index);
-				w.Put(GetSlotValue(index));
-				w.Put(++Generation);
-			});
+			ComponentInventoryBase.Slot slot = (ComponentInventoryBase.Slot)obj;
+			m_slots[slotIndex] = slot.Value;
 		}
 
-		public void OnSetSlotData(LiteNetLib.Utils.NetDataReader r)
+		public virtual void OnSlotChanged(int slotIndex)
 		{
-			int index = r.GetInt();
-			int value = r.GetInt();
-			byte _Generation = r.GetByte();
-			if (Generation + 1 == _Generation || CommonLib.WorkType == WorkType.Client)
-			{
-				m_slots[index] = value;
-			}
-			if (CommonLib.WorkType == WorkType.Server) OnSlotChanged(index);
-			else Generation = _Generation;
+			NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, GetSlotCount(slotIndex), GetSlotValue(slotIndex)));
 		}
+
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_activeSlotIndex = valuesDictionary.GetValue<int>("ActiveSlotIndex");
@@ -154,6 +143,7 @@ namespace Game
 
 			valuesDictionary.SetValue("Generation", Generation);
 		}
+
 		public int GetSlotValue(int slotIndex)
 		{
 			if (slotIndex >= 0 && slotIndex < m_slots.Count)
@@ -220,7 +210,10 @@ namespace Game
 		{
 			if (AddNetSlotItems(slotIndex, value, count))
 			{
-				OnSlotChanged(slotIndex);
+				if (count > 0)
+				{
+					OnSlotChanged(slotIndex);
+				}
 			}
 		}
 
@@ -297,7 +290,10 @@ namespace Game
 		{
 			int value = m_slots[slotIndex];
 			count = RemoveNetSlotItems(slotIndex, count);
-			if (m_slots[slotIndex] != value) OnSlotChanged(slotIndex);
+			if (m_slots[slotIndex] != value)
+			{
+				OnSlotChanged(slotIndex);
+			}
 			return count;
 		}
 

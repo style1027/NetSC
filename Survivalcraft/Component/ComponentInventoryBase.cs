@@ -239,54 +239,33 @@ namespace Game
 				}
 			}
 		}
-		/// <summary>
-		/// 
-		/// </summary>
-		/// <param name="index"></param>
-		public virtual void OnSlotChanged(int index)
+
+		public virtual void SetSlotValue(int slotIndex, object obj)
 		{
-			CommonLib.Net.SendPackage(CommonLib.WorkType == WorkType.Client ? PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot, delegate (LiteNetLib.Utils.NetDataWriter w) {
-				w.Put(Id);
-				w.Put(index);
-				w.Put(GetSlotCount(index));
-				w.Put(GetSlotValue(index));
-				w.Put(++Generation);
-			});
+			Slot slot = (Slot)obj;
+			m_slots[slotIndex].Count = slot.Count;
+			m_slots[slotIndex].Value = slot.Value;
 		}
-		/// <summary>
-		/// 
-		/// </summary>
-		/// <param name="r"></param>
-		public virtual void OnSetSlotData(LiteNetLib.Utils.NetDataReader r)
+
+		public virtual void OnSlotChanged(int slotIndex)
 		{
-			int index = r.GetInt();
-			int count = r.GetInt();
-			int value = r.GetInt();
-			byte _Generation = r.GetByte();
-			if (Generation + 1 == _Generation || CommonLib.WorkType == WorkType.Client)
-			{
-				if (index < m_slots.Count)
-				{
-					m_slots[index].Count = count;
-					m_slots[index].Value = value;
-				}
-			}
-			if (CommonLib.WorkType == WorkType.Server) OnSlotChanged(index);
-			else Generation = _Generation;
+			NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, GetSlotCount(slotIndex), GetSlotValue(slotIndex)));
 		}
+
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{
 			if (AddNetSlotItems(slotIndex, value, count))
-            {
-				if (count > 0) OnSlotChanged(slotIndex);
+			{
+				if (count > 0)
+				{
+					OnSlotChanged(slotIndex);
+				}
 			}
 		}
 
 		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
-			count = RemoveNetSlotItems(slotIndex, count);
-			if (count > 0) OnSlotChanged(slotIndex);
-			return count;
+			return RemoveNetSlotItems(slotIndex, count);
 		}
 
 		public virtual bool AddNetSlotItems(int slotIndex, int value, int count)
@@ -314,6 +293,7 @@ namespace Game
 				count = MathUtils.Min(count, GetSlotCount(slotIndex));
 				slot.Count -= count;
 				if (slot.Count == 0) slot.Value = 0;
+				OnSlotChanged(slotIndex);
 				return count;
 			}
 			return 0;

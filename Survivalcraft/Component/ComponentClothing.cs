@@ -140,6 +140,7 @@ namespace Game
 			return new ReadOnlyList<int>(m_clothes[slot]);
 		}
 		public void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount) { }
+
 		public void SetClothes(ClothingSlot slot, IEnumerable<int> clothes)
 		{
 			if (!m_clothes[slot].SequenceEqual(clothes))
@@ -208,28 +209,6 @@ namespace Game
 				}
 			}
 			
-		}
-		public virtual void OnSetSlotData(LiteNetLib.Utils.NetDataReader r)
-		{
-			int index = r.GetByte();
-			ClothingSlot clothingSlot = (ClothingSlot)index;
-			int[] clothes = new int[r.GetByte()];
-			for (int i = 0; i < clothes.Length; i++) { clothes[i] = r.GetInt(); }
-			byte _Generation = r.GetByte();
-			if (Generation + 1 == _Generation || CommonLib.WorkType == WorkType.Client) SetClothes(clothingSlot, clothes);
-			if (CommonLib.WorkType == WorkType.Server) OnSlotChanged(index);
-			else Generation = _Generation;
-		}
-		public virtual void OnSlotChanged(int index)
-		{
-			CommonLib.Net.SendPackage(CommonLib.WorkType == WorkType.Client ? PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot, delegate (LiteNetLib.Utils.NetDataWriter w) {
-				int[] clothes = GetClothes((ClothingSlot)index).ToArray();
-				w.Put(Id);
-				w.Put((byte)index);
-				w.Put((byte)clothes.Length);
-				foreach (var e in clothes) w.Put(e);
-				w.Put(++Generation);
-			});
 		}
 
 		public float ApplyArmorProtection(float attackPower)
@@ -373,7 +352,8 @@ namespace Game
 					}
 					if (flag)
 					{
-						SetClothes((ClothingSlot)enumValue, m_clothesList);
+						var slot = (ClothingSlot)enumValue;
+						SetClothes(slot, m_clothesList);
 						OnSlotChanged(enumValue);
 					}
 				}
@@ -415,7 +395,8 @@ namespace Game
 						}
 						if (flag2)
 						{
-							SetClothes((ClothingSlot)enumValue2, m_clothesList);
+							var slot = (ClothingSlot)enumValue2;
+							SetClothes(slot, m_clothesList);
 							OnSlotChanged(enumValue2);
 						}
 					}
@@ -496,15 +477,9 @@ namespace Game
                 {
                     value
                 };
-                SetClothes(clothingData.Slot, list);
+				SetClothes(clothingData.Slot, list);
 				OnSlotChanged((int)clothingData.Slot);
 			}
-		}
-
-		public int RemoveSlotItems(int slotIndex, int count)
-		{
-			count = RemoveNetSlotItems(slotIndex, count);
-			return count;
 		}
 
 		public void DropAllItems(Vector3 position)
@@ -636,13 +611,33 @@ namespace Game
 				}
 			}
 		}
+		public virtual void SetSlotValue(int slotIndex, object obj)
+		{
+			List<int> list = (List<int>)obj;
+			ClothingSlot slot = (ClothingSlot)slotIndex;
+			SetClothes(slot, list);
+		}
 
-        public bool AddNetSlotItems(int slotIndex, int value, int count)
+		public virtual void OnSlotChanged(int slotIndex)
+		{
+			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, (ClothingSlot)slotIndex));
+		}
+		public bool AddNetSlotItems(int slotIndex, int value, int count)
         {
 			return false;
 		}
 
-        public int RemoveNetSlotItems(int slotIndex, int count)
+		public int RemoveSlotItems(int slotIndex, int count)
+		{
+			count = RemoveNetSlotItems(slotIndex, count);
+			if (count > 0)
+			{
+				OnSlotChanged(slotIndex);
+			}
+			return count;
+		}
+
+		public int RemoveNetSlotItems(int slotIndex, int count)
         {
 			if (count == 1)
 			{
@@ -651,7 +646,6 @@ namespace Game
 				{
 					list.RemoveAt(list.Count - 1);
 					SetClothes((ClothingSlot)slotIndex, list);
-					OnSlotChanged(slotIndex);
 					return 1;
 				}
 			}

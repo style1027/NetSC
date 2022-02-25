@@ -163,6 +163,10 @@ namespace Game
 
 		public DigEvent lastDigEvent;
 
+		public List<AimEvent> aimEvents = new List<AimEvent>();
+		public List<DigEvent> digEvents = new List<DigEvent>();
+		public List<InteractEvent> interactEvents = new List<InteractEvent>();
+
 		public byte LastActiveSlot;
 
 		public Ray3 NetInteract;
@@ -177,7 +181,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client && Time.PeriodicEvent(0.05, 0.0))
+			if (CommonLib.WorkType != WorkType.Client && Time.PeriodicEvent(0.05, 0.0))
 			{
 				//服务器广播玩家数据
 				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
@@ -194,7 +198,7 @@ namespace Game
 			if (LastActiveSlot != ComponentMiner.Inventory.ActiveSlotIndex && PlayerData.IsMainPlayer)
 			{
 				LastActiveSlot = (byte)ComponentMiner.Inventory.ActiveSlotIndex;
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(ComponentMiner.Inventory, NetWork.Packages.ComponentInventoryPackage.EventType.ActiveSlotChange));
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(ComponentMiner.Inventory));
 			}
 			PlayerInput playerInput = ComponentInput.PlayerInput;
 			if (ComponentInput.IsControlledByTouch && m_aim.HasValue)
@@ -274,27 +278,41 @@ namespace Game
 			#region 服务器处理Interact，Aim，Dig事件
 			if (CommonLib.WorkType != WorkType.Local && !PlayerData.IsMainPlayer)
 			{
+				if (digEvents.Count > 0) {
+					digEvent = digEvents[0];
+					digEvents.RemoveAt(0);
+				}
 				if (digEvent == DigEvent.Start)
 				{
 					if (NetDigRay.HasValue)
 					{
-						if(NetDigRaycast.HasValue)ComponentMiner.Dig(NetDigRaycast.Value);
+						if (NetDigRaycast.HasValue) ComponentMiner.Dig(NetDigRaycast.Value);
+						m_isAimBlocked = true;
 					}
 				}
 				else if (digEvent == DigEvent.Cancel)
 				{
 					NetDigRaycast = null;
+					m_isAimBlocked = true;
+					digEvent = default;
 				}
 				else if (digEvent == DigEvent.End)
 				{
 					if (NetDigRay.HasValue)
 					{
 						ComponentInput.IsControlledByTouch = false;
-						if(NetDigRaycast.HasValue) ComponentMiner.Dig(NetDigRaycast.Value);
+						if (NetDigRaycast.HasValue) ComponentMiner.Dig(NetDigRaycast.Value);
 						NetDigRaycast = null;
+						m_isAimBlocked = true;
 					}
+					digEvent = default;
 				}
 
+				if (aimEvents.Count > 0)
+				{
+					aimEvent = aimEvents[0];
+					aimEvents.RemoveAt(0);
+				}
 				if (aimEvent == AimEvent.InProgress)
 				{
 					if (NetAim.HasValue) ComponentMiner.Aim(NetAim.Value, AimState.InProgress);
@@ -303,20 +321,33 @@ namespace Game
 				{
 					if (NetAim.HasValue) ComponentMiner.Aim(NetAim.Value, AimState.Cancelled);
 					NetAim = null;
+					aimEvent = default;
 				}
 				else if (aimEvent == AimEvent.Complete)
 				{
 					if (NetAim.HasValue) ComponentMiner.Aim(NetAim.Value, AimState.Completed);
+					m_isAimBlocked = false;
 					NetAim = null;
+					aimEvent = default;
+
+				}
+
+				if (interactEvents.Count > 0)
+				{
+					interactEvent = interactEvents[0];
+					interactEvents.RemoveAt(0);
 				}
 				if (interactEvent == InteractEvent.Start)
 				{
 					ComponentMiner.Use(NetInteract);
+					interactEvent = default;
 				}
 				else if (interactEvent == InteractEvent.Place)
 				{
 					if (NetPlaceRaycast.HasValue) ComponentMiner.Place(NetPlaceRaycast.Value);
+					interactEvent = default;
 				}
+
 			}
 			#endregion
 
@@ -464,11 +495,23 @@ namespace Game
 					IInventory inventory = ComponentMiner.Inventory;
 					int slotValue = inventory.GetSlotValue(inventory.ActiveSlotIndex);
 					int num3 = inventory.RemoveSlotItems(count: inventory.GetSlotCount(inventory.ActiveSlotIndex), slotIndex: inventory.ActiveSlotIndex);
-					if (slotValue != 0 && num3 != 0)
+					Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
+					if (CommonLib.WorkType != WorkType.Client)
 					{
-						Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
-						Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
-						m_subsystemPickables.AddPickable(slotValue, num3, position, value2, null);
+						if (slotValue != 0 && num3 != 0)
+						{
+							Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
+							m_subsystemPickables.AddPickable(slotValue, num3, position, value2, null);
+						}
+					}
+					else {
+						CommonLib.Net.SendPackage(PackageFlag.DragDropRequest, w =>
+						{
+							w.Put(ComponentMiner.Inventory.Id);
+							w.Put(num3);
+							w.Put(ComponentMiner.Inventory.ActiveSlotIndex);
+							w.PutVector3(value2);
+						});
 					}
 				}
 				if (lastDigEvent != digEvent)
@@ -488,6 +531,7 @@ namespace Game
 					lastAimEvent = aimEvent;
 					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.AimEvent));
 				}
+
 				if (!playerInput.PickBlockType.HasValue || flag)
 				{
 					return;

@@ -12,6 +12,7 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.SubsystemBody;
         public Client To { get; set; }
         public Client Except { get; set; }
+        public Client.State RequireState => Client.State.Playing;
 
         public byte CreatureId;
         public Vector3 Position;
@@ -43,9 +44,9 @@ namespace Game.NetWork.Packages
             Velocity = reader.ReadVector3();
             Rotation = reader.ReadQuaternion();
             reader.Project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(CreatureId, (body) => {
-                body.Position = Position;
-                body.Velocity = Velocity;
-                body.Rotation = Rotation;
+                body.m_position = Position;
+                body.m_velocity = Velocity;
+                body.m_rotation = Rotation;
             });
 
         }

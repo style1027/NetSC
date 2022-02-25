@@ -26,10 +26,10 @@ namespace Game
             nextEntityId = id;
         }
 
-        public bool FindInventoryById(int id, out IInventory inventory)
+        public void FindInventoryById(int id, Action<IInventory> action)
         {
-            inventory = inventories.ContainsKey(id) ? inventories[id] : null;
-            return inventory != null;
+            if (inventories.TryGetValue(id, out var inventory)) action?.Invoke(inventory);
+            else Console.WriteLine("未能找到Inventory::"+id);
         }
 
         public override void Load(ValuesDictionary valuesDictionary)

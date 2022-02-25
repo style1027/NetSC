@@ -13,6 +13,7 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.Entity;
         public Client To { get; set; }
         public Client Except { get; set; }
+        public Client.State RequireState => Client.State.Connected;
 
         public Entity m_entity;
 
@@ -21,6 +22,7 @@ namespace Game.NetWork.Packages
             Add,Remove
         }
         public EventType m_type;
+
         public EntityPackage()
         {
         }
@@ -36,7 +38,6 @@ namespace Game.NetWork.Packages
             {
                 case EventType.Add:
                     writer.Write(m_entity);
-                    Console.WriteLine("Send AddEntity:" + m_entity.ValuesDictionary.DatabaseObject.Name);
                     break;
                 case EventType.Remove:
                     writer.Write(m_entity.EntityId);

@@ -49,26 +49,39 @@ namespace Game
 
 		public bool IsAttackHitMoment { get; set; }
 
-		public enum PropertyType
-		{
-			None,
-			AttackOrder,
-			FeedOrder,
-			EyeRotation,
-			LookAtOrder,
-			FlyPhase,
-			BendOrder,
-			DigInOrder
-		}
-		public PropertyType ChangeType;
-
 		public Vector3? LookAtOrder { get; set; }
 
 		public bool LookRandomOrder { get; set; }
 
-		public bool AttackOrder { get; set; }
+		public bool m_feedOrder;
 
-		public bool FeedOrder { get; set; }
+		public bool m_attackOrder;
+
+		public bool AttackOrder
+		{
+			get { return m_attackOrder; }
+			set
+			{
+				if (m_attackOrder != value &&NetWork.CommonLib.WorkType!=NetWork.WorkType.Client)
+				{
+					m_attackOrder = value;
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentCreatureModelPackage(this,NetWork.Packages.ComponentCreatureModelPackage.EventType.AttackOrder));
+				}
+			}
+		}
+
+		public bool FeedOrder
+		{
+			get { return m_feedOrder; }
+			set
+			{
+				if (m_feedOrder != value)
+				{
+					m_feedOrder = value;
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentCreatureModelPackage(this, NetWork.Packages.ComponentCreatureModelPackage.EventType.FeedOrder));
+				}
+			}
+		}
 
 
 		public Vector3 EyePosition
@@ -174,7 +187,6 @@ namespace Game
 					m_randomLookPoint = m_componentCreature.ComponentCreatureModel.EyePosition + s3 * matrix.Forward + s2 * matrix.Up + s * matrix.Right;
 				}
 				LookAtOrder = m_randomLookPoint;
-				ChangeType |= PropertyType.LookAtOrder;
 			}
 			if (LookAtOrder.HasValue)
 			{
@@ -203,12 +215,6 @@ namespace Game
 			m_eyeRotation = null;
 			LookRandomOrder = false;
 			LookAtOrder = null;
-			if (LastAttackOrder != AttackOrder) ChangeType |= PropertyType.AttackOrder;
-			if (LastFeedOrder != FeedOrder) ChangeType |= PropertyType.FeedOrder;
-			if (ChangeType > PropertyType.None)
-			{
-				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentCreatureModelPackage(this));
-			}
 		}
 
 		public virtual Vector3 CalculateEyePosition()

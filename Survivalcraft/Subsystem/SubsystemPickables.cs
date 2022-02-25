@@ -68,6 +68,7 @@ namespace Game
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
 			Pickable pickable = new Pickable();
+			if (CommonLib.WorkType == WorkType.Client) return pickable;
 			pickable.Id = FindAvailableId();
 			pickable.Value = value;
 			pickable.Count = count;
@@ -87,19 +88,15 @@ namespace Game
 			{
 				pickable.Velocity = new Vector3(m_random.Float(-0.5f, 0.5f), m_random.Float(1f, 1.2f), m_random.Float(-0.5f, 0.5f));
 			}
-			//非客户端执行添加
-			if (CommonLib.WorkType != WorkType.Client)
+			pickable.Net_ToRemove = true;
+			m_pickables.Add(pickable);
+			UsedIds[pickable.Id] = true;
+			if (this.PickableAdded != null)
 			{
-				pickable.Net_ToRemove = true;
-				m_pickables.Add(pickable);
-				UsedIds[pickable.Id] = true;
-				if (this.PickableAdded != null)
-				{
-					this.PickableAdded(pickable);
-				}
-				//服务器广播pickable
-				CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Create));
+				this.PickableAdded(pickable);
 			}
+			//服务器广播pickable
+			CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Create));
 			return pickable;
 		}
 
@@ -190,15 +187,20 @@ namespace Game
 		}
 		public void PickableAction(ushort id,Action<Pickable> action)
 		{
+			bool flag = false;
 			for (int i = 0; i < m_pickables.Count; i++)
 			{
 				if (m_pickables[i].Id == id)
 				{
 					action?.Invoke(m_pickables[i]);
-					return;
+					flag = true;
 				}
 			}
-			Console.WriteLine("未能找到对应Pickable:" + id);
+			if (!flag &&CommonLib.WorkType==WorkType.Client)
+			{
+				Console.WriteLine("请求同步Pickable::" + id);
+				CommonLib.Net.QueuePackage(new PickablePackage(new Pickable() { Id = id }, PickablePackage.PickType.RequestSync));
+			}
 		}
 		public void Update(float dt)
 		{

@@ -2,11 +2,25 @@ using Engine;
 using GameEntitySystem;
 using System.Linq;
 using TemplatesDatabase;
+using System.Collections.Generic;
 
 namespace Game
 {
+
 	public class ComponentLocomotion : Component, IUpdateable
 	{
+		public enum PropertyType
+		{
+			None,
+			LookAngle,
+			WalkOrder,
+			JumpOrder,
+			TurnOrder,
+			SwimOrder,
+			FlyOrder,
+			LookOrder
+		}
+
 		public SubsystemTime m_subsystemTime;
 
 		public SubsystemNoise m_subsystemNoise;
@@ -183,7 +197,7 @@ namespace Game
 					OnPropertyChange(PropertyType.WalkOrder);
 				}
 			}
-		}
+		}	
 
 		public Vector3? FlyOrder
 		{
@@ -326,17 +340,6 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Locomotion;
 
-		public enum PropertyType
-		{
-			None,
-			LookAngle,
-			WalkOrder,
-			JumpOrder,
-			TurnOrder,
-			SwimOrder,
-			FlyOrder,
-			LookOrder,
-		}
 		public PropertyType ChangeType;
 
 		public bool allowSet = false;

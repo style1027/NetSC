@@ -94,7 +94,6 @@ namespace Game
 					if (draw == 15)
 					{
 						AudioManager.PlaySound("Audio/UI/ItemMoved", 1f, 0f, 0f);
-						m_inventory.OnSlotChanged(m_slotIndex);
 						return;
 					}
 					SetDraw(0);

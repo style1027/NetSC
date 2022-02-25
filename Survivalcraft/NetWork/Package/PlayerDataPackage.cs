@@ -22,6 +22,7 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.PlayerData;
         public Client To { get; set; }
         public Client Except { get; set; }
+        public Client.State RequireState => Client.State.Playing;
 
         public PlayerData m_playerData;
 

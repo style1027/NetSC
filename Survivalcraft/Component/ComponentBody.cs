@@ -325,6 +325,7 @@ namespace Game
 			return true;
 		}
 		public ComponentPlayer Player = null;
+
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			base.Load(valuesDictionary, idToEntityMap);
@@ -383,7 +384,6 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			CollisionVelocityChange = Vector3.Zero;
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;
 			if (m_parentBody != null || m_velocity.LengthSquared() > 9.99999944E-11f || m_directMove != Vector3.Zero)
@@ -784,14 +784,8 @@ namespace Game
 					position.Z += num2;
 					break;
 				}
-				if (this.CollidedWithBody != null)
-				{
-					this.CollidedWithBody(componentBody);
-				}
-				if (componentBody.CollidedWithBody != null)
-				{
-					componentBody.CollidedWithBody(this);
-				}
+				CollidedWithBody?.Invoke(componentBody);
+				if(componentBody!=null)componentBody.CollidedWithBody?.Invoke(this);
 			}
 		}
 

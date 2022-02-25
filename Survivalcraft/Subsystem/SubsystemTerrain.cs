@@ -139,93 +139,14 @@ namespace Game
 			return (current, count);
         }
 
-		// 数据包大小：13 * 方块数量 （bytes）
-		public void SendCell(Point3 b)
-        {
-			int value = Terrain.GetCellValueFast(b.X, b.Y, b.Z);
-			SendCell(b, value);
-        }
-
-		public void SendCell(Point3 b, int value)
-        {
-			CommonLib.Net.SendPackage(PackageFlag.ChangeCell, w =>
-			{
-				w.Put(b.X);
-				w.Put((byte)b.Y);
-				w.Put(b.Z);
-				w.Put(value);
-			});
-		}
-
-		public void RecieveCell(Package p)
-        {
-			var r = p.Reader;
-			int x = r.GetInt();
-			int y = r.GetByte();
-			int z = r.GetInt();
-
-			if (Terrain.GetChunkAtCell(x, z) != null)
-            {
-				int value = r.GetInt();
-				ChangeCellNet(x, y, z, value, false);
-			}
-			else
-            {
-				(TerrainSerializer as TerrainSerializerNet).InvalidateChunk(x >> 4, z >> 4);
-			}
-		}
-
-		// 数据包大小：8 + 6 * 方块数量 （bytes）
-		// 需要所有方块在一个区块里
-		private int SendCellMulti(Point2 chunk, IEnumerable<Point3> blocks)
-        {
-			var pack = CommonLib.Net.MakePackage(PackageFlag.ChangeCellMulti, w =>
-			{
-				w.PutPoint2(chunk);
-				foreach (var b in blocks)
-                {
-					w.Put((byte)((b.X & 0xF) | ((b.Z & 0xF) << 4)));
-					w.Put((byte)b.Y);
-					w.Put(Terrain.GetCellValueFast(b.X, b.Y, b.Z));
-                }
-			});
-			CommonLib.Net.Send(pack);
-			return pack.Writer.Length;
-		}
-
-		public void RecieveCellMulti(Package p)
-        {
-			var r = p.Reader;
-			var chunk = r.GetPoint2();
-			if (Terrain.GetChunkAtCoords(chunk.X, chunk.Y) != null)
-			{
-				while (!r.EndOfData)
-				{
-					int xz = r.GetByte();
-					int y = r.GetByte();
-					int value = r.GetInt();
-
-					ChangeCellNet((chunk.X << 4) | (xz & 0xF), y, (chunk.Y << 4) | ((xz >> 4) & 0xF), value, false);
-				}
-			}
-			else
-            {
-				(TerrainSerializer as TerrainSerializerNet).InvalidateChunk(chunk.X, chunk.Y);
-			}
-        }
-
 		public void ProcessModifiedCells()
 		{
-			m_modifiedList.Clear();
-			m_cellsToSend.Clear();
-			foreach (var pair in m_modifiedCells)
+			m_modifiedList.Count = 0;
+			foreach (Point3 key in m_modifiedCells.Keys)
 			{
-				m_modifiedList.Add(pair.Key);
-				if (pair.Value) m_cellsToSend.Add(pair.Key);
-
+				m_modifiedList.Add(key);
 			}
 			m_modifiedCells.Clear();
-
 			for (int i = 0; i < m_modifiedList.Count; i++)
 			{
 				Point3 point = m_modifiedList.Array[i];
@@ -236,57 +157,9 @@ namespace Game
 					SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents);
 					for (int k = 0; k < blockBehaviors.Length; k++)
 					{
-						if (CommonLib.WorkType != WorkType.Client ||
-							blockBehaviors[k] is SubsystemCollapsingBlockBehavior ||
-							blockBehaviors[k] is SubsystemFurnaceBlockBehavior ||
-							blockBehaviors[k] is SubsystemElectricBlockBehavior ||
-							blockBehaviors[k] is SubsystemFireBlockBehavior)
-						{
-							blockBehaviors[k].OnNeighborBlockChanged(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z, point.X, point.Y, point.Z);
-						}
+						blockBehaviors[k].OnNeighborBlockChanged(point.X + point2.X, point.Y + point2.Y, point.Z + point2.Z, point.X, point.Y, point.Z);
 					}
 				}
-			}
-
-			if (CommonLib.WorkType == WorkType.Server && m_cellsToSend.Count > 0)
-            {
-				//(Point2 chunk, int count) = FindMajority(m_cellsToSend.Select(b => Terrain.ToChunk(b.X, b.Z)));
-				//if (count > 1)
-				//            {
-				//	SendCellMulti(chunk, m_cellsToSend.Where(b => Terrain.ToChunk(b.X, b.Z) == chunk));
-				//	foreach (var b in m_cellsToSend.Where(b => Terrain.ToChunk(b.X, b.Z) != chunk))
-				//                {
-				//		SendCell(b);
-				//                }
-				//            }
-				//else
-				//            {
-				//	foreach (var b in m_cellsToSend)
-				//                {
-				//		SendCell(b);
-				//                }
-				//            }
-				Dictionary<Point2, List<Point3>> chunkToCells = new Dictionary<Point2, List<Point3>>();
-				foreach (var point in m_cellsToSend)
-                {
-					var chunk = Terrain.ToChunk(point.X, point.Z);
-					if (!chunkToCells.ContainsKey(chunk))
-						chunkToCells.Add(chunk, new List<Point3>());
-					chunkToCells[chunk].Add(point);
-                }
-
-				foreach (var pair in chunkToCells)
-                {
-					if (pair.Value.Count > 1)
-                    {
-						SendCellMulti(pair.Key, pair.Value);
-                    }
-                    else
-                    {
-						SendCell(pair.Value[0]);
-                    }
-                }
-
 			}
 		}
 
@@ -501,30 +374,18 @@ namespace Game
 			}
 		}
 
-		public void NotSendCell(int x, int y, int z)
-		{
-			var pos = new Point3(x, y, z);
-			if (m_modifiedCells.ContainsKey(pos))
-				m_modifiedCells[pos] = false;
-		}
-
 		public void ChangeCellNoSend(int x, int y, int z, int value, bool updateModificationCounter = true)
         {
 			ChangeCellNet(x, y, z, value, updateModificationCounter);
-			NotSendCell(x, y, z);
-        }
-
-		public void DestroyCellNoSend(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)
-        {
-			DestroyCellEffect(toolLevel, x, y, z, newValue, noDrop, noParticleSystem);
-			ChangeCellNoSend(x, y, z, newValue);
+			//To to
+			//NotSendCell(x, y, z);
         }
 
 		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true)
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
-
 			ChangeCellNet(x, y, z, value, updateModificationCounter);
+			CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTerrainPackage(x, y, z, value));
 		}
 
 		public void DestroyCellEffect(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)

@@ -472,7 +472,6 @@ namespace Game.NetWork
         {
             if (netManager.IsRunning)
                 throw new InvalidOperationException("已经开启服务器");
-
             try
             {
                 isStopping = false;
@@ -484,7 +483,6 @@ namespace Game.NetWork
 				clients.Clear();
                 clients.Add(0, Self);
 
-                //SettingsManager.MultithreadedTerrainUpdate = false;//强制单线程更新
                 bool flag = netManager.Start(port);
                 if (broadcastPort.HasValue)
                 {
@@ -731,19 +729,25 @@ namespace Game.NetWork
                         {
                             Package package = new Package(c, PackageFlag.Package);
                             PackageStreamWriter writer = new PackageStreamWriter();
-                            writer.IsServer = CommonLib.WorkType == WorkType.Server;
+                            writer.IsServer = IsServer;
                             writer.Project = ProjectNet.project;
+                            bool hasWrite = false;
                             foreach (var packet in PendingPackages)
                             {
-                                if (packet.To != c) continue;
-                                if (packet.Except == c) continue;
+                                if (packet.To != null && packet.To != c) continue;
+                                if (packet.Except != null && packet.Except == c) continue;
                                 writer.Write(packet.ID);
+                                writer.Write((byte)0x15);
                                 packet.WriteData(writer);
+                                hasWrite = true;
                             }
-                            byte[] data = writer.Data();
-                            package.Writer.Put(data.Length);
-                            package.Writer.Put(data);
-                            Send(package, c);
+                            if (hasWrite)
+                            {
+                                byte[] data = writer.Data();
+                                package.Writer.Put(data.Length);
+                                package.Writer.Put(data);
+                                Send(package, c);
+                            }
                         }
                     }
                     PendingPackages.Clear();

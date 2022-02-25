@@ -215,15 +215,16 @@ namespace Game.NetWork
 
         public static byte[] Compress(byte[] datas)
         {
+            byte[] data = null;
             using (var outStream = new MemoryStream())
             {
                 using (var zipStream = new GZipStream(outStream, CompressionLevel.Optimal, true))
                 {
                     zipStream.Write(datas, 0, datas.Length);
-                    zipStream.Close(); //很重要，必须关闭，否则无法正确解压
-                    return outStream.ToArray();
                 }
+                data = outStream.ToArray();
             }
+            return data;
         }
         
         public static Stream StreamDecompress(Stream input)

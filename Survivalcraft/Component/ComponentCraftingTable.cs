@@ -32,9 +32,12 @@ namespace Game
 			base.AddSlotItems(slotIndex, value, count);
 			UpdateCraftingResult();
 		}
-
-        public override int RemoveSlotItems(int slotIndex, int count)
+		public override int RemoveSlotItems(int slotIndex, int count)
 		{
+			return RemoveNetSlotItems(slotIndex, count);
+		}
+		public override int RemoveNetSlotItems(int slotIndex, int count)
+        {
 			int num = 0;
 			if (slotIndex == ResultSlotIndex)
 			{
@@ -53,8 +56,8 @@ namespace Game
 						}
 					}
 					count = count / m_matchedRecipe.ResultCount * m_matchedRecipe.ResultCount;
-					num = base.RemoveSlotItems(slotIndex, count);
-					if (num > 0 )
+					num = base.RemoveNetSlotItems(slotIndex, count);
+					if (num > 0)
 					{
 						for (int i = 0; i < 9; i++)
 						{
@@ -63,7 +66,7 @@ namespace Game
 								int index = i % 3 + m_craftingGridSize * (i / 3);
 								int c = MathUtils.Max(m_slots[index].Count - num / m_matchedRecipe.ResultCount, 0);
 								if (c != m_slots[index].Count)
-                                {
+								{
 									m_slots[index].Count = c;
 									OnSlotChanged(index);
 								}
@@ -73,7 +76,8 @@ namespace Game
 						{
 							m_slots[RemainsSlotIndex].Value = m_matchedRecipe.RemainsValue;
 							m_slots[RemainsSlotIndex].Count += num / m_matchedRecipe.ResultCount * m_matchedRecipe.RemainsCount;
-							OnSlotChanged( RemainsSlotIndex);
+							OnSlotChanged(RemainsSlotIndex);
+
 						}
 						ComponentPlayer componentPlayer = FindInteractingPlayer();
 						if (componentPlayer != null && componentPlayer.PlayerStats != null)
@@ -85,13 +89,13 @@ namespace Game
 			}
 			else
 			{
-				num = base.RemoveSlotItems(slotIndex, count);
+				num = base.RemoveNetSlotItems(slotIndex, count);
 			}
 			UpdateCraftingResult();
 			return num;
 		}
 
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			base.Load(valuesDictionary, idToEntityMap);
 			m_craftingGridSize = (int)MathUtils.Sqrt(SlotsCount - 2);

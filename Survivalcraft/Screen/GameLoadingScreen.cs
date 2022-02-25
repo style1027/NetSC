@@ -33,6 +33,7 @@ namespace Game
 							SetSpwanDialogMessage("连接服务器", 0.2f);
 							CommonLib.BlockTexture = null;
 							CommonLib.Net.ConnectServer(m_serverEndPoint, m_password);
+							CommonLib.Net.OnRecieve += OnReceive;
 							DialogsManager.ShowDialog(this, spawnDialog);
 						}
 						m_stateMachine.TransitionTo("Loading");
@@ -93,23 +94,27 @@ namespace Game
 				m_stateMachine.TransitionTo("Loading");
 			}, null);
 		}
-		public void SetLoadData(string projectXml, byte[] blockTextureData)
+		public void OnReceive(Package p)
 		{
-			m_projectXmlData = System.Text.Encoding.UTF8.GetBytes(projectXml);
-			m_blockTextureData = blockTextureData;
-			if (blockTextureData != null)
+			switch (p.Flag)
 			{
-				using (System.IO.MemoryStream stream = new System.IO.MemoryStream(blockTextureData))
-				{
-					CommonLib.BlockTexture = Engine.Graphics.Texture2D.Load(stream);
-				}
+				case PackageFlag.NetProject:
+					string projectXml = p.Reader.GetString();
+					bool flag = p.Reader.GetBool();
+					if (flag)
+					{
+						m_blockTextureData = p.Reader.GetBytesWithLength();
+						using (System.IO.MemoryStream stream = new System.IO.MemoryStream(m_blockTextureData))
+						{
+							CommonLib.BlockTexture = Engine.Graphics.Texture2D.Load(stream);
+						}
+					}
+					else m_blockTextureData = null;
+					m_projectXmlData = System.Text.Encoding.UTF8.GetBytes(projectXml);
+					ServerHasReply = true;
+					break;
 			}
-			ServerHasReply = true;
 		}
-		private void OnRecieve(Package p)
-        {
-        }
-
 		public void SetSpwanDialogMessage(String msg,float Progress)
 		{
 			spawnDialog.LargeMessage = msg;
@@ -125,7 +130,7 @@ namespace Game
 			}
 			catch (Exception e)
 			{
-				Engine.Log.Error(e);
+				Log.Error(e);
 				ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
 				DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 1), ExceptionManager.MakeFullErrorMessage(e), LanguageControl.Get("Usual", "ok"), null, null));
 			}
@@ -133,7 +138,8 @@ namespace Game
         public override void Leave()
         {
 			DialogsManager.HideDialog(spawnDialog);
-            base.Leave();
+			CommonLib.Net.OnRecieve -= OnReceive;
+			base.Leave();
         }
         public override void Enter(object[] parameters)
 		{

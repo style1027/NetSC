@@ -26,6 +26,10 @@ namespace Game
 
 		byte Generation { get; set; }
 
+		void OnSlotChanged(int slotIndex);
+
+		void SetSlotValue(int slotIndex, object obj);
+
 		int GetSlotValue(int slotIndex);
 
 		int GetSlotCount(int slotIndex);
@@ -37,18 +41,21 @@ namespace Game
 		void AddSlotItems(int slotIndex, int value, int count);
 
 		bool AddNetSlotItems(int slotIndex, int value, int count);
+
 		void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount);
 
 		int RemoveSlotItems(int slotIndex, int count);
+
 		int RemoveNetSlotItems(int slotIndex, int count);
 
 		void DropAllItems(Vector3 position);
+
 		void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity);
 
 		void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity);
+
 		void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount);
+
 		void DropNetAllItems(Vector3 position);
-		void OnSetSlotData(LiteNetLib.Utils.NetDataReader r);
-		void OnSlotChanged(int index);
 	}
 }

@@ -42,7 +42,6 @@ namespace Game
 				if (m_bendOrder != value)
 				{
 					m_bendOrder = value;
-					ChangeType |= PropertyType.BendOrder;
 				}
 			}
 		}
@@ -55,7 +54,6 @@ namespace Game
 				if (m_DigInOrder != value)
 				{
 					m_DigInOrder = value;
-					ChangeType |= PropertyType.DigInOrder;
 				}
 			}
 		}
@@ -125,13 +123,10 @@ namespace Game
 					m_bitingPhase = MathUtils.Remainder(MathUtils.Min(m_bitingPhase + num4 * dt, 1f), 1f);
 				}
 			}
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-			{
-				LastAttackOrder = AttackOrder;
-				LastFeedOrder = FeedOrder;
-                AttackOrder = false;
-                FeedOrder = false;
-			}
+			LastAttackOrder = AttackOrder;
+			LastFeedOrder = FeedOrder;
+			AttackOrder = false;
+			FeedOrder = false;
 			BendOrder = null;
 			DigInOrder = 0f;
 			base.Update(dt);

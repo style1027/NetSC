@@ -76,23 +76,12 @@ namespace Game
 				}
 			}
 		}
-		public virtual void OnSlotChanged(int index)
+		public virtual void OnSlotChanged(int slotIndex)
 		{
-			CommonLib.Net.SendPackage(CommonLib.WorkType == WorkType.Client ? PackageFlag.ChangeInventorySlotRequest : PackageFlag.ChangeInventorySlot, delegate (LiteNetLib.Utils.NetDataWriter w) {
-				w.Put(Id);
-				w.Put(index);
-				w.Put(GetSlotValue(index));
-				w.Put(++Generation);
-			});
 		}
-		public virtual void OnSetSlotData(LiteNetLib.Utils.NetDataReader r)
+		public virtual void SetSlotValue(int slotIndex, object obj)
 		{
-			int index = r.GetInt();
-			int value = r.GetInt();
-			byte _Generation = r.GetByte();
-			if (Generation + 1 == _Generation || CommonLib.WorkType == WorkType.Client) m_slots[index] = value;			
-			if (CommonLib.WorkType == WorkType.Server) OnSlotChanged(index);
-			else Generation = _Generation;
+
 		}
 		public void ClearSlots()
 		{
@@ -233,13 +222,5 @@ namespace Game
         {
         }
 
-        public bool NetChangeSlot(int index, NetDataReader r, bool force)
-        {
-			return false;
-        }
-
-        public void WriteSlotState(NetDataWriter w, int index)
-        {
-        }
     }
 }

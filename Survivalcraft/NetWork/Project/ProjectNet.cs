@@ -108,26 +108,7 @@ namespace Game.NetWork
 				subsystemAnimatedTextures = FindSubsystem<SubsystemAnimatedTextures>();
 				subsystemProjectiles = FindSubsystem<SubsystemProjectiles>();
 				inventories = FindSubsystem<SubsystemInventories>();
-
 				PackageManager.Initialize();
-				PackageManager.RegisterPackage(new Packages.AudioPackage());
-				PackageManager.RegisterPackage(new Packages.ComponentClothingPackage());
-				PackageManager.RegisterPackage(new Packages.ComponentCreatureModelPackage());
-				PackageManager.RegisterPackage(new Packages.ComponentHealthPackage());
-				PackageManager.RegisterPackage(new Packages.ComponentInventoryPackage());
-				PackageManager.RegisterPackage(new Packages.ComponentLocomotionPackage());
-				PackageManager.RegisterPackage(new Packages.ComponentPlayerPackage());
-				PackageManager.RegisterPackage(new Packages.ComponentVitalStatPackage());
-				PackageManager.RegisterPackage(new Packages.EntityPackage());
-				PackageManager.RegisterPackage(new Packages.MessagePackage());
-				PackageManager.RegisterPackage(new Packages.PickablePackage());
-				PackageManager.RegisterPackage(new Packages.PlayerDataPackage());
-				PackageManager.RegisterPackage(new Packages.SubsystemBodyPackage());
-				PackageManager.RegisterPackage(new Packages.SubsystemSkyPackage());
-				PackageManager.RegisterPackage(new Packages.SubsystemTerrainPackage());
-				PackageManager.RegisterPackage(new Packages.SubsystemTimePackage());
-				PackageManager.RegisterPackage(new Packages.SubsystemWeatherPackage());
-
 
 				if (CommonLib.WorkType == WorkType.Client)
 				{
@@ -221,14 +202,25 @@ namespace Game.NetWork
 		{
 			switch (c.state)
 			{
+
 				case Client.State.Connected:
 					{
 						byte[] data = null;
-						using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
+						if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
 						{
-							data = ModsManager.StreamToBytes(s);
+							using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
+							{
+								data = ModsManager.StreamToBytes(s);
+							}
 						}
-						CommonLib.Net.QueuePackage(new NetWork.Packages.ProjectPackage(CommonLib.GetNowProject(project), data));
+						CommonLib.Net.SendPackage(PackageFlag.NetProject, w => {
+							w.Put(CommonLib.GetNowProject(this));
+							w.Put(data != null);
+							if (data != null)
+							{
+								w.PutBytesWithLength(data, 0, data.Length);
+							}
+						}, c);
 						break;
 					}
 				case Client.State.NotConnected:
@@ -317,76 +309,38 @@ namespace Game.NetWork
         }
 
 
-		public static void SendRemoveEntity(Entity toRemove, Client to)
-        {
-			var tag = toRemove.FindComponent<ComponentNetworkTag>();
-			if (tag != null)
-				CommonLib.Net.SendPackage(PackageFlag.RemoveEntity, w => w.Put(tag.Id), to);
-        }
-
-		public static void SendEntity(Entity e, Client to)
-        {
-			var pl = e.FindComponent<ComponentPlayer>();
-			if (pl == null)
-            {
-				CommonLib.Net.SendPackage(PackageFlag.AddEntity, w => w.PutEntity(e), to);
-			}
-			else
-            {
-				AsyncDispatcher.Dispatch(() =>
-				{
-					if (!e.IsAddedToProject || !to.IsConnected) return true;
-					if (to.KnowsPlayer(pl.PlayerData.PlayerGUID))
-                    {
-						CommonLib.Net.SendPackage(PackageFlag.AddEntity, w => w.PutEntity(e), to);
-						return true;
-					}
-					return false;
-				});
-            }
-        }
-
-
 		private void OnServerRecievePackage(Package p)
         {
 			switch (p.Flag)
-            {
+			{
 				case PackageFlag.Package:
 					int len = p.Reader.GetInt();
 					byte[] Revdata = new byte[len];
 					p.Reader.GetBytes(Revdata, len);
 					var pread = new PackageStreamReader(Revdata);
 					pread.SocketNode = CommonLib.Net;
-					pread.IsServer = true;
+					pread.IsServer = CommonLib.Net.IsServer;
 					pread.Project = this;
 					pread.FromClient = p.FromClient;
-					PackageManager.HanldePackage(pread);
+					PackageManager.HandlePackage(pread);
 					break;
-                case PackageFlag.InventoryMoveItemRequest:
+				case PackageFlag.InventoryMoveItemRequest:
                     {
                         int sid = p.Reader.GetInt();
                         int sindex = p.Reader.GetUShort();
                         int count2 = p.Reader.GetInt();
                         int tid = p.Reader.GetInt();
                         int tindex = p.Reader.GetUShort();
-                        if (inventories.FindInventoryById(sid, out IInventory inventory) && inventories.FindInventoryById(tid, out IInventory inventory1))
-                        {
-                            InventorySlotWidget.HandleMoveItem(inventory, sindex, inventory1, tindex, count2);
-                        }
-                        break;
+						inventories.FindInventoryById(sid, (inventory1) => {
+							inventories.FindInventoryById(tid, (inventory2) => {
+								InventorySlotWidget.HandleMoveItem(inventory1, sindex, inventory2, tindex, count2);
+							});
+						});
+						break;
                     }
                 case PackageFlag.DragDropRequest:
 					{
 						ViewWidget.DragDropRequest(p);
-						break;
-                    }
-				case PackageFlag.ChangeInventorySlotRequest:
-                    {
-						var r = p.Reader;
-						if (inventories.FindInventoryById(r.GetInt(), out IInventory inventory))
-						{
-							inventory.OnSetSlotData(r);
-						}
 						break;
                     }
 				case PackageFlag.SleepRequest://服务器响应Sleep请求,由于是点击Sleep按钮发生，所以需要判断CanSleep
@@ -659,43 +613,14 @@ namespace Game.NetWork
 					p.Reader.GetBytes(Revdata, len);
 					var pread = new PackageStreamReader(Revdata);
 					pread.SocketNode = CommonLib.Net;
-					pread.IsServer = false;
+					pread.IsServer = CommonLib.Net.IsServer;
 					pread.Project = this;
 					pread.FromClient = p.FromClient;
-					PackageManager.HanldePackage(pread);
+					PackageManager.HandlePackage(pread);
 					break;
-				case PackageFlag.ChangeCell:
-					{
-						subsystemTerrain.RecieveCell(p);
-						break;
-					}
-				case PackageFlag.ChangeInventorySlot:
-					{
-						var r = p.Reader;
-						if (inventories.FindInventoryById(r.GetInt(), out IInventory inventory))
-						{
-							inventory.OnSetSlotData(r);
-						}
-						break;
-					}
-				case PackageFlag.ChangeCellMulti:
-					{
-						subsystemTerrain.RecieveCellMulti(p);
-						break;
-					}
 				case PackageFlag.AddProjectile:
 					{
 						subsystemProjectiles.RecieveAddProjectile(p);
-						break;
-					}
-				case PackageFlag.AttackMissResult:
-					{
-						PlayerAction(p.FromClientID, player => {
-							var r = p.Reader;
-							var particleSystem = new HitValueParticleSystem(r.GetVector3(), r.GetVector3(), Color.White, LanguageControl.Get(ComponentMiner.fName, 2));
-							subsystemAudio.PlaySound("Audio/Swoosh", 1f, r.GetFloat(), r.GetVector3(), 3f, autoDelay: false);
-							subsystemParticles.AddParticleSystem(particleSystem);
-						});
 						break;
 					}
 				case PackageFlag.Sneeze:
@@ -913,11 +838,6 @@ namespace Game.NetWork
 							CharacterSkinsManager.AddNetSkin(p.FromClient, name, ic);
 						}
 						CharacterSkinsManager.NetRequests.Remove(name);
-						break;
-					}
-				case PackageFlag.SyncGameTime:
-					{
-						subsystemGameInfo.TotalElapsedGameTime = p.Reader.GetDouble();
 						break;
 					}
 				case PackageFlag.AddFriendReuqest:
