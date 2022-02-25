@@ -96,8 +96,9 @@ namespace Game
         {
             if (msglist.Items.Count > SubsystemGameWidgets.MaxMassageCount) msglist.RemoveItemAt(0);
             //系统消息标红
-            if (msg.StartsWith("[系统]")) {
-                msg = "<c=red>[系统]</c>" + msg.Substring(8, msg.Length - 8);
+            string system = "[系统]";
+            if (msg.StartsWith(system)) {
+                msg = "<c=red>"+ system + "</c>" + msg.Substring(system.Length, msg.Length - system.Length);
             }
             msglist.AddItem(msg);
             msglist.ScrollToItem(msg);

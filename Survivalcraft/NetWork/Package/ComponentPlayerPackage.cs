@@ -18,7 +18,8 @@ namespace Game.NetWork.Packages
             Hit,
             CreativeFlyChange,
             IntoPlaying,
-            Restart
+            Restart,
+            PlayerStat
         }
 
         public byte ID => (byte)PacketType.ComponentPlayer;
@@ -30,6 +31,14 @@ namespace Game.NetWork.Packages
         public PlayerAction m_type;
 
         public int m_ActiveSlot;
+
+        public Vector3 ParentPosition = default;
+        public Vector3 ParentVelocity = default;
+        public Quaternion ParentRotation = default;
+        public Vector3 Position = default;
+        public Vector3 Velocity = default;
+        public Quaternion Rotation = default;
+        public bool m_hasParentBody;
 
         public ushort bodyId;
         public Vector3 m_hitPosition;
@@ -45,6 +54,7 @@ namespace Game.NetWork.Packages
         public TerrainRaycastResult? m_netDigRaycast;
         public Ray3? m_netDigRay;
 
+        public float m_level;
 
         public ComponentPlayerPackage()
         {
@@ -56,6 +66,19 @@ namespace Game.NetWork.Packages
             m_playerData = player.PlayerData;
             switch (type)
             {
+                case PlayerAction.BodyUpdate:
+                    m_hasParentBody = player.ComponentBody.ParentBody != null;
+                    if (m_hasParentBody)
+                    {
+                        var body = player.ComponentBody.ParentBody;
+                        ParentPosition = body.Position;
+                        ParentVelocity = body.Velocity;
+                        ParentRotation = body.Rotation;
+                    }
+                    Position = player.ComponentBody.Position;
+                    Velocity = player.ComponentBody.Velocity;
+                    Rotation = player.ComponentBody.Rotation;
+                    break;
                 case PlayerAction.DigEvent:
                     m_digEvent = player.digEvent;
                     m_netDigRay = player.NetDigRay;
@@ -69,6 +92,9 @@ namespace Game.NetWork.Packages
                     m_interactEvent = player.interactEvent;
                     m_netInteractRay = player.NetInteract;
                     m_netInteractRaycast = player.NetPlaceRaycast;
+                    break;
+                case PlayerAction.PlayerStat:
+                    m_level = m_playerData.Level;
                     break;
             }
         }
@@ -96,9 +122,16 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case PlayerAction.BodyUpdate:
-                    writer.Write(m_player.ComponentBody.Position);
-                    writer.Write(m_player.ComponentBody.Velocity);
-                    writer.Write(m_player.ComponentBody.Rotation);
+                    writer.Write(m_hasParentBody);
+                    if (m_hasParentBody)
+                    {
+                        writer.Write(ParentPosition);
+                        writer.Write(ParentVelocity);
+                        writer.Write(ParentRotation);
+                    }
+                    writer.Write(Position);
+                    writer.Write(Velocity);
+                    writer.Write(Rotation);
                     break;
                 case PlayerAction.InteractEvent:
                     writer.WriteEnum(m_interactEvent);
@@ -119,6 +152,9 @@ namespace Game.NetWork.Packages
                     writer.Write(m_hitPosition);
                     writer.Write(m_hitDirection);
                     break;
+                case PlayerAction.PlayerStat:
+                    writer.Write(m_level);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -129,10 +165,24 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case PlayerAction.BodyUpdate:
-                    var Position = reader.ReadVector3();
-                    var Velocity = reader.ReadVector3();
-                    var Rotation = reader.ReadQuaternion();
+                    m_hasParentBody = reader.ReadBoolean();
+                    if (m_hasParentBody)
+                    {
+                        ParentPosition = reader.ReadVector3();
+                        ParentVelocity = reader.ReadVector3();
+                        ParentRotation = reader.ReadQuaternion();
+                    }
+                    Position = reader.ReadVector3();
+                    Velocity = reader.ReadVector3();
+                    Rotation = reader.ReadQuaternion();
                     PlayerEvent((player) => {
+                        if (m_hasParentBody && player.ComponentBody.ParentBody != null)
+                        {
+                            var body = player.ComponentBody.ParentBody;
+                            body.Position = ParentPosition;
+                            body.Velocity = ParentVelocity;
+                            body.Rotation = ParentRotation;
+                        }
                         player.ComponentBody.Position = Position;
                         player.ComponentBody.Velocity = Velocity;
                         player.ComponentBody.Rotation = Rotation;
@@ -143,7 +193,6 @@ namespace Game.NetWork.Packages
                     m_netInteractRay = reader.ReadRay3();
                     m_netInteractRaycast = reader.ReadTerrainRaycastResultNullable();
                     PlayerEvent((player) => {
-                        Console.WriteLine("Receive InteractEvent:" + m_interactEvent);
                         player.interactEvents.Add(m_interactEvent);
                         player.NetInteract = m_netInteractRay;
                         player.NetPlaceRaycast = m_netInteractRaycast;
@@ -153,7 +202,6 @@ namespace Game.NetWork.Packages
                     m_aimEvent = reader.ReadEnum<ComponentPlayer.AimEvent>();
                     m_netAimRay = reader.ReadRay3Nullable();
                     PlayerEvent((player) => {
-                        Console.WriteLine("Receive Aim:" + m_aimEvent);
                         player.aimEvents.Add(m_aimEvent);
                         player.NetAim = m_netAimRay;
                     });
@@ -163,7 +211,6 @@ namespace Game.NetWork.Packages
                     m_netDigRay = reader.ReadRay3Nullable();
                     m_netDigRaycast = reader.ReadTerrainRaycastResultNullable();
                     PlayerEvent((player) => {
-                        Console.WriteLine("Receive Dig:" + m_digEvent);
                         player.digEvents.Add(m_digEvent);
                         player.NetDigRaycast = m_netDigRaycast;
                         player.NetDigRay = m_netDigRay;
@@ -192,6 +239,10 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.Restart:
                     if (m_playerData != null) m_playerData.readyToRestart = true;
+                    break;
+                case PlayerAction.PlayerStat:
+                    m_level = reader.ReadSingle();
+                    if (m_playerData != null) m_playerData.Level = m_level;
                     break;
             }
         }

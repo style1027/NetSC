@@ -12,7 +12,6 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.Audio;
         public Client To { get; set; }
         public Client Except { get; set; }
-        public Client.State RequireState => Client.State.Playing;
 
         public AudioPackage() { }
         public AudioPackage(SubsystemAudio.SoundInfo m_info)

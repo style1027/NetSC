@@ -24,7 +24,8 @@ namespace Game.NetWork
         ComponentLocomotion,
         Entity,
         ComponentCreatureModel,
-        ComponentHealth
+        ComponentHealth,
+        SubsystemElectricity
 
     }
     public class PackageManager
@@ -47,6 +48,7 @@ namespace Game.NetWork
             RegisterPackage(new Packages.PickablePackage());
             RegisterPackage(new Packages.PlayerDataPackage());
             RegisterPackage(new Packages.SubsystemBodyPackage());
+            RegisterPackage(new Packages.SubsystemElectricityPackage());
             RegisterPackage(new Packages.SubsystemSkyPackage());
             RegisterPackage(new Packages.SubsystemTerrainPackage());
             RegisterPackage(new Packages.SubsystemTimePackage());

@@ -12,7 +12,6 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.SubsystemTime;
         public Client To { get; set; }
         public Client Except { get; set; }
-        public Client.State RequireState => Client.State.Playing;
 
         public double m_time;
 

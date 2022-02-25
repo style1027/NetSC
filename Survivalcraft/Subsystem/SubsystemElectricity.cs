@@ -253,6 +253,8 @@ namespace Game
 
 		public int CircuitStep { get; set; }
 
+		public int RequireCircuitStep { get; set; }
+
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public void OnElectricElementBlockGenerated(int x, int y, int z)
@@ -403,36 +405,49 @@ namespace Game
 			m_persistentElementsVoltages[point] = voltage;
 		}
 
-		public void UpdateLogic(float dt) {
+		public void UpdateLogic(float dt, float duration = 0.1f)
+		{
 			FrameStartCircuitStep = CircuitStep;
 			SimulatedElectricElements = 0;
 			m_remainingSimulationTime = MathUtils.Min(m_remainingSimulationTime + dt, 0.1f);
-			while (m_remainingSimulationTime >= 0.01f)
+			if (Time.PeriodicEvent(0.1,0.0))
 			{
-				UpdateElectricElements();
-                _ = ++CircuitStep;
-                m_remainingSimulationTime -= 0.01f;
-				m_nextStepSimulateList = null;
-				if (m_futureSimulateLists.TryGetValue(CircuitStep, out Dictionary<ElectricElement, bool> value))
+				m_remainingSimulationTime -= duration;
+				OneCircle();
+			}
+		}
+		public void OneCircle()
+		{
+			UpdateElectricElements();
+			_ = ++CircuitStep;
+			m_nextStepSimulateList = null;
+			if (m_futureSimulateLists.TryGetValue(CircuitStep, out Dictionary<ElectricElement, bool> value))
+			{
+				m_futureSimulateLists.Remove(CircuitStep);
+				SimulatedElectricElements += value.Count;
+				foreach (ElectricElement key in value.Keys)
 				{
-					m_futureSimulateLists.Remove(CircuitStep);
-					SimulatedElectricElements += value.Count;
-					foreach (ElectricElement key in value.Keys)
+					if (m_electricElements.ContainsKey(key))
 					{
-						if (m_electricElements.ContainsKey(key))
-						{
-							SimulateElectricElement(key);
-						}
+						SimulateElectricElement(key);
 					}
-					ReturnListToCache(value);
 				}
+				ReturnListToCache(value);
 			}
 
 		}
 
 		public void Update(float dt)
 		{
-			UpdateLogic(dt);
+			if (CommonLib.WorkType != WorkType.Client)
+			{
+				UpdateLogic(dt);
+				if (Time.PeriodicEvent(0.2, 0.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemElectricityPackage(this));
+			}
+			else
+			{
+				if (CircuitStep < RequireCircuitStep) UpdateLogic(dt);
+			}
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

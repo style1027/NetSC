@@ -184,7 +184,7 @@ namespace Game
 			if (CommonLib.WorkType != WorkType.Client && Time.PeriodicEvent(0.05, 0.0))
 			{
 				//服务器广播玩家数据
-				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
 			}
 			else
 			{
@@ -339,7 +339,10 @@ namespace Game
 				}
 				if (interactEvent == InteractEvent.Start)
 				{
-					ComponentMiner.Use(NetInteract);
+					if (!ComponentMiner.Use(NetInteract))
+					{
+						if(NetPlaceRaycast.HasValue) ComponentMiner.Interact(NetPlaceRaycast.Value);
+					}
 					interactEvent = default;
 				}
 				else if (interactEvent == InteractEvent.Place)
@@ -368,10 +371,10 @@ namespace Game
 						TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(playerInput.Interact.Value, RaycastMode.Interaction);
 						if (terrainRaycastResult.HasValue)
 						{
+							NetPlaceRaycast = terrainRaycastResult.Value;
 							if (!ComponentMiner.Interact(terrainRaycastResult.Value))
 							{
 								interactEvent = InteractEvent.Place;
-								NetPlaceRaycast = terrainRaycastResult.Value;
 								if (ComponentMiner.Place(terrainRaycastResult.Value))
 								{
 									m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
@@ -634,11 +637,11 @@ namespace Game
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
 			try
 			{
-				PlayerGuid = valuesDictionary.GetValue("PlayerGuid", Guid.Empty);
+				PlayerGuid = valuesDictionary.GetValue("PlayerGuid", CommonLib.UserId);
 			}
 			catch (Exception e)
 			{
-				PlayerGuid = Guid.Empty;
+				PlayerGuid = CommonLib.UserId;
 			}
 
 			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();

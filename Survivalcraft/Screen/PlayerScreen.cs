@@ -289,7 +289,7 @@ namespace Game
 					ScreensManager.SwitchScreen("Players", m_playerData.SubsystemPlayers);
 				}
 				if (CommonLib.WorkType == WorkType.Client && m_mode == Mode.Edit)
-                {
+				{
 					CommonLib.Net.QueuePackage(new NetWork.Packages.PlayerDataPackage(m_playerData, NetWork.Packages.PlayerDataPackage.DataType.Modify));
 				}
 			}

@@ -13,7 +13,6 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.ComponentLocomotion;
         public Client To { get; set; }
         public Client Except { get; set; }
-        public Client.State RequireState => Client.State.Playing;
 
 
         public ComponentLocomotion.PropertyType propertyType;
@@ -69,6 +68,7 @@ namespace Game.NetWork.Packages
 
             reader.Project.FindEntityById(Id, (entity) => {
                 m_Locomotion = entity.FindComponent<ComponentLocomotion>();
+                if (m_Locomotion.allowSet) return;
                 if (propertyType.HasFlag(ComponentLocomotion.PropertyType.FlyOrder))
                 {
                     m_Locomotion.LastFlyOrder = m_Locomotion.m_flyOrder;

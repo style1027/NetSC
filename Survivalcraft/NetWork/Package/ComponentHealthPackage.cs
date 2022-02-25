@@ -14,8 +14,7 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.ComponentHealth;
         public Client To { get; set; }
         public Client Except { get; set; }
-        public Client.State RequireState => Client.State.Playing;
-
+        
         public float m_amount;
         public ushort m_attackerId;
         public string m_cuase;

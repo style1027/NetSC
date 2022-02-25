@@ -19,7 +19,6 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.SubsystemTerrain;
         public Client To { get; set; }
         public Client Except { get; set; }
-        public Client.State RequireState => Client.State.Playing;
 
         public DataType m_type;
         public List<Point2> RelateChunks = new List<Point2>();

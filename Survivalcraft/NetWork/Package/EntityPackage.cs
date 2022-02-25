@@ -13,7 +13,6 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.Entity;
         public Client To { get; set; }
         public Client Except { get; set; }
-        public Client.State RequireState => Client.State.Connected;
 
         public Entity m_entity;
 

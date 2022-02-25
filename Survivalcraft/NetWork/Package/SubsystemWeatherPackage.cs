@@ -11,7 +11,6 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.SubsystemWeather;
         public Client To { get; set; }
         public Client Except { get; set; }
-        public Client.State RequireState => Client.State.Playing;
 
         public double m_precipitationStartTime;
         public double m_precipitationEndTime;

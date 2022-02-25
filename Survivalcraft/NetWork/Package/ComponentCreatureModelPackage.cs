@@ -12,8 +12,7 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.ComponentCreatureModel;
         public Client To { get; set; }
         public Client Except { get; set; }
-        public Client.State RequireState => Client.State.Playing;
-
+        
 
         public ushort m_entityId;
         public enum EventType

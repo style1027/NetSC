@@ -472,7 +472,7 @@ namespace Game
 			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Pickables").Values.Where((object v) => v is ValuesDictionary))
 			{
 				Pickable pickable = new Pickable();
-				pickable.Id = item.GetValue<ushort>("Id");
+				pickable.Id = item.GetValue<ushort>("Id", FindAvailableId());
 				pickable.Value = item.GetValue<int>("Value");
 				pickable.Count = item.GetValue<int>("Count");
 				pickable.Position = item.GetValue<Vector3>("Position");

@@ -22,7 +22,6 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.PlayerData;
         public Client To { get; set; }
         public Client Except { get; set; }
-        public Client.State RequireState => Client.State.Playing;
 
         public PlayerData m_playerData;
 
@@ -39,7 +38,7 @@ namespace Game.NetWork.Packages
         }
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.WriteEnum<DataType>(m_type);
+            writer.WriteEnum(m_type);
             switch (m_type)
             {
                 case DataType.AddPlayer:
@@ -47,9 +46,10 @@ namespace Game.NetWork.Packages
                     writer.Write(m_playerData);
                     break;
                 case DataType.Modify:
+                    writer.Write(m_playerData.PlayerGUID);
                     writer.Write(m_playerData.Name);
                     writer.Write(m_playerData.CharacterSkinName);
-                    writer.WriteEnum<PlayerClass>(m_playerData.PlayerClass);
+                    writer.WriteEnum(m_playerData.PlayerClass);
                     break;
                 case DataType.Delete:
                     break;
@@ -71,10 +71,16 @@ namespace Game.NetWork.Packages
                     reader.SocketNode.QueuePackage(new PlayerDataPackage(m_playerData, DataType.AddPlayer));
                     break;
                 case DataType.Modify:
+                    Guid guid1 = reader.ReadGuid();
                     string name = reader.ReadString();
                     string skinName = reader.ReadString();
                     PlayerClass playerClass = reader.ReadEnum<PlayerClass>();
-                    subsystemPlayers.FindPlayerByClient(reader.FromClient,out var player);
+                    var playerData2 = subsystemPlayers.FindPlayerData((playerData) => { return playerData.PlayerGUID == guid1; });
+                    if (playerData2 != null)
+                    {
+                        playerData2.Name = name;
+                        playerData2.CharacterSkinName = skinName;
+                    }
                     break;
                 case DataType.Delete:
                     reader.SocketNode.RemoveClient(reader.FromClient);

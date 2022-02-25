@@ -91,8 +91,7 @@ namespace Game
 				m_stateMachine.TransitionTo("Inactive");
 			}
 		}
-
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);

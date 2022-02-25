@@ -141,12 +141,13 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			bool flag = Time.PeriodicEvent(0.05, 0.0);
 			foreach (ComponentBody body in Bodies)
 			{
-				//UpdateBody(body);
-				if (body.Player == null && NetWork.CommonLib.WorkType != NetWork.WorkType.Client && Time.PeriodicEvent(0.05, 0.0))
+				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 				{
-					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(body));
+					UpdateBody(body);
+					if ((body.Player == null && body.ChildBodies.Count == 0) && flag) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(body));
 				}
 			}
 		}

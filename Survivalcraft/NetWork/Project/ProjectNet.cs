@@ -760,14 +760,6 @@ namespace Game.NetWork
 						}
 						break;
 					}
-				case PackageFlag.AddExperience:
-					{
-						var cid = p.Reader.GetByte();
-						int count2 = p.Reader.GetInt();
-						var playSound = p.Reader.GetBool();
-						PlayerAction(cid, pl => pl.ComponentLevel.AddExperience(count2, playSound && subsystemPlayers.MainPlayerData?.ClientId == cid));
-						break;
-					}
 				case PackageFlag.AddFurniture:
 					{
 						int index = p.Reader.GetInt();

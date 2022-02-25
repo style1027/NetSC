@@ -16,38 +16,33 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			//客户端禁用行为选择
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			ComponentBehavior componentBehavior = null;
+			if (m_componentCreature.ComponentHealth.Health > 0f)
 			{
-				ComponentBehavior componentBehavior = null;
-				if (m_componentCreature.ComponentHealth.Health > 0f)
+				float num = 0f;
+				foreach (ComponentBehavior behavior in m_behaviors)
 				{
-					float num = 0f;
-					foreach (ComponentBehavior behavior in m_behaviors)
+					float importanceLevel = behavior.ImportanceLevel;
+					if (importanceLevel > num)
 					{
-						float importanceLevel = behavior.ImportanceLevel;
-						if (importanceLevel > num)
-						{
-							num = importanceLevel;
-							componentBehavior = behavior;
-						}
+						num = importanceLevel;
+						componentBehavior = behavior;
 					}
 				}
-				foreach (ComponentBehavior behavior2 in m_behaviors)
+			}
+			foreach (ComponentBehavior behavior2 in m_behaviors)
+			{
+				if (behavior2 == componentBehavior)
 				{
-					if (behavior2 == componentBehavior)
+					if (!behavior2.IsActive)
 					{
-						if (!behavior2.IsActive)
-						{
-							behavior2.IsActive = true;
-						}
-					}
-					else if (behavior2.IsActive)
-					{
-						behavior2.IsActive = false;
+						behavior2.IsActive = true;
 					}
 				}
-
+				else if (behavior2.IsActive)
+				{
+					behavior2.IsActive = false;
+				}
 			}
 		}
 

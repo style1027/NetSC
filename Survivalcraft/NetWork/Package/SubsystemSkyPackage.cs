@@ -11,7 +11,6 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.SubsystemSky;
         public Client To { get; set; }
         public Client Except { get; set; }
-        public Client.State RequireState => Client.State.Playing;
 
         public Vector3 LightningStrikePosition;
 

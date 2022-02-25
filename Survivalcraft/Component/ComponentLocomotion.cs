@@ -352,7 +352,7 @@ namespace Game
 
 		public virtual void Update(float dt)
 		{
-			if (ChangeType > PropertyType.None &&NetWork.CommonLib.WorkType!=NetWork.WorkType.Client)
+			if (ChangeType > PropertyType.None && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
 				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentLocomotionPackage(this));
 			}
@@ -476,19 +476,6 @@ namespace Game
 			m_componentClothing = base.Entity.FindComponent<ComponentClothing>();
 			m_componentMount = base.Entity.FindComponent<ComponentMount>();
 			m_componentRider = base.Entity.FindComponent<ComponentRider>();
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-			{
-				allowSet = true;
-			}
-			else
-			{
-				if (m_componentPlayer != null)
-				{
-					if (m_componentPlayer.PlayerData.IsMainPlayer)
-					allowSet = true;
-				}
-			}
-
 			IsCreativeFlyEnabled = valuesDictionary.GetValue<bool>("IsCreativeFlyEnabled");
 			AccelerationFactor = valuesDictionary.GetValue<float>("AccelerationFactor");
 			WalkSpeed = valuesDictionary.GetValue<float>("WalkSpeed");
@@ -504,11 +491,29 @@ namespace Game
 			m_minFrictionFactor = valuesDictionary.GetValue<float>("MinFrictionFactor");
 			m_lookAutoLevelX = valuesDictionary.GetValue<bool>("LookAutoLevelX");
 			m_lookAutoLevelY = valuesDictionary.GetValue<bool>("LookAutoLevelY");
+
 			if (base.Entity.FindComponent<ComponentPlayer>() == null)
 			{
 				WalkSpeed *= m_random.Float(0.85f, 1f);
 				FlySpeed *= m_random.Float(0.85f, 1f);
 				SwimSpeed *= m_random.Float(0.85f, 1f);
+			}
+			reloadAllowSet();
+		}
+
+		public void reloadAllowSet()
+		{
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			{
+				allowSet = true;
+			}
+			else
+			{
+				if (m_componentPlayer != null && m_componentPlayer.PlayerData.IsMainPlayer)
+				{
+					allowSet = true;
+				}
+				else allowSet = false;
 			}
 		}
 

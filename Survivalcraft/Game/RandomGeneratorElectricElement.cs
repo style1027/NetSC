@@ -24,6 +24,7 @@ namespace Game
 
 		public override bool Simulate()
 		{
+			s_random.Seed(SubsystemElectricity.CircuitStep);
 			float voltage = m_voltage;
 			bool flag = false;
 			bool flag2 = false;
@@ -67,9 +68,10 @@ namespace Game
 			return false;
 		}
 
-		public static float GetRandomVoltage()
+		public float GetRandomVoltage()
 		{
-			return s_random.Int(0, 15) / 15f;
+			int tmp = s_random.Int(0, 15);
+			return tmp / 15f;
 		}
 	}
 }

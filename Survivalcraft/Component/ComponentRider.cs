@@ -80,15 +80,16 @@ namespace Game
 			m_targetPositionOffset = componentMount.MountOffset + m_riderOffset;
 			m_targetRotationOffset = Quaternion.Identity;
 			ComponentCreature.ComponentLocomotion.IsCreativeFlyEnabled = false;
-
-			if (CommonLib.WorkType == WorkType.Client && SubsystemPlayers.IsMainPlayer(Entity))
+			if (CommonLib.WorkType == WorkType.Client)
 			{
-				ProjectNet.EnableBehaviors(componentMount.Entity);
+				if (SubsystemPlayers.IsMainPlayer(Entity)) ProjectNet.EnableBehaviors(componentMount.Entity);
 			}
 			else if (CommonLib.WorkType == WorkType.Server && !SubsystemPlayers.IsMainPlayer(Entity))
 			{
 				ProjectNet.DisableBehaviors(componentMount.Entity);
             }
+			var lo = componentMount.ComponentBody.Entity.FindComponent<ComponentLocomotion>();
+			if (lo != null) lo.allowSet = true;
 		}
 
 		public void StartMounting(ComponentMount componentMount)
@@ -115,6 +116,8 @@ namespace Game
 
 		public void StartNetDismounting()
 		{
+			var lo = ComponentCreature.ComponentBody.Entity.FindComponent<ComponentLocomotion>();
+			if (lo != null) lo.reloadAllowSet();
 			float x = 0f;
 			if (Mount.DismountOffset.X > 0f)
 			{

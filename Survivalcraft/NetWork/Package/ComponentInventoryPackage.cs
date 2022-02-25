@@ -18,7 +18,6 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.SubsystemInventory;
         public Client To { get; set; }
         public Client Except { get; set; }
-        public Client.State RequireState => Client.State.Playing;
 
         public EventType m_eventType;
 
