@@ -316,9 +316,7 @@ namespace Game.NetWork
 			switch (p.Flag)
 			{
 				case PackageFlag.Package:
-					int len = p.Reader.GetInt();
-					byte[] Revdata = new byte[len];
-					p.Reader.GetBytes(Revdata, len);
+					byte[] Revdata = p.Reader.GetBytesWithLength();
 					var pread = new PackageStreamReader(Revdata);
 					pread.SocketNode = CommonLib.Net;
 					pread.IsServer = CommonLib.Net.IsServer;

@@ -423,27 +423,20 @@ namespace Game.NetWork
                     }
                     else
                     {
-                        if (string.IsNullOrEmpty(pwd2) == false && pwd != pwd2)
+                        pendingPeer = request.Accept();
+                        CreateClient(pendingPeer, userId);
+                        var w = new NetDataWriter();
+                        w.Put((byte)PackageFlag.AddClient);
+                        w.Put(pendingClient.ID);
+                        w.PutGuid(pendingClient.GUID);
+                        pendingClient.Granted = true;
+                        foreach (var c in clients.Values)
                         {
-                            error = "密码验证错误";
-                        }
-                        else {
-                            pendingPeer = request.Accept();
-                            CreateClient(pendingPeer, userId);
-                            var w = new NetDataWriter();
-                            w.Put((byte)PackageFlag.AddClient);
-                            w.Put(pendingClient.ID);
-                            w.PutGuid(pendingClient.GUID);
-                            pendingClient.Granted = true;
-                            foreach (var c in clients.Values)
+                            if (c != Self)
                             {
-                                if (c != Self)
-                                {
-                                    c.knowsClients = false;
-                                    c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
-                                }
+                                c.knowsClients = false;
+                                c.peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
                             }
-
                         }
                     }
                 }
@@ -727,7 +720,6 @@ namespace Game.NetWork
                     {
                         if (c.IsConnected)
                         {
-                            Package package = new Package(c, PackageFlag.Package);
                             PackageStreamWriter writer = new PackageStreamWriter();
                             writer.IsServer = IsServer;
                             writer.Project = ProjectNet.project;
@@ -743,9 +735,9 @@ namespace Game.NetWork
                             }
                             if (hasWrite)
                             {
+                                Package package = new Package(c, PackageFlag.Package);
                                 byte[] data = writer.Data();
-                                package.Writer.Put(data.Length);
-                                package.Writer.Put(data);
+                                package.Writer.PutBytesWithLength(data, 0, data.Length);
                                 Send(package, c);
                             }
                         }
