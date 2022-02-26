@@ -357,7 +357,7 @@ namespace Game
 			if (m_pendingLocations.Count > 0)
 			{
 				m_pauseEvent.Reset();
-				if (m_updateEvent.WaitOne(0))
+				if (m_updateEvent.WaitOne())
 				{
 					m_pauseEvent.Set();
 					try
@@ -862,6 +862,7 @@ namespace Game
 						double realTime2 = Time.RealTime;
 						m_statistics.VerticesCount2++;
 						m_statistics.VerticesTime2 += realTime2 - realTime;
+						Console.WriteLine("ValidChunk:"+chunk.Coords);
 						break;
 					}
 			}

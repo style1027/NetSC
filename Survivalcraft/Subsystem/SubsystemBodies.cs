@@ -147,7 +147,7 @@ namespace Game
 				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 				{
 					UpdateBody(body);
-					if ((body.Player == null && body.ChildBodies.Count == 0) && flag) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(body));
+					if (body.Player == null && body.ChildBodies.Count == 0 && flag) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(body));
 				}
 			}
 		}

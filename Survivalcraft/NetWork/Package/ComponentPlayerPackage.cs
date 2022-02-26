@@ -123,7 +123,11 @@ namespace Game.NetWork.Packages
 
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.Write(m_playerData.ClientId.Value);
+            if (m_playerData.ClientId.HasValue)
+            {
+                writer.Write(m_playerData.ClientId.Value);
+            }
+            else writer.Write(0);
             writer.WriteEnum(m_type);
             switch (m_type)
             {

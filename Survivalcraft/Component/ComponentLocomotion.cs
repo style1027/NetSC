@@ -9,16 +9,16 @@ namespace Game
 
 	public class ComponentLocomotion : Component, IUpdateable
 	{
-		public enum PropertyType
+		public enum PropertyType : byte
 		{
-			None,
-			LookAngle,
-			WalkOrder,
-			JumpOrder,
-			TurnOrder,
-			SwimOrder,
-			FlyOrder,
-			LookOrder
+			None = 0,
+			LookAngle = 2,
+			WalkOrder = 4,
+			JumpOrder = 8,
+			TurnOrder = 16,
+			SwimOrder = 32,
+			FlyOrder = 64,
+			LookOrder = 128
 		}
 
 		public SubsystemTime m_subsystemTime;
@@ -343,7 +343,6 @@ namespace Game
 		public PropertyType ChangeType;
 
 		public bool allowSet = false;
-
 
 		public void OnPropertyChange(PropertyType type)
 		{

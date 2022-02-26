@@ -163,8 +163,8 @@ namespace Game
 			}
 			LastAttackOrder = AttackOrder;
 			LastFeedOrder = FeedOrder;
-			AttackOrder = false;
-			FeedOrder = false;
+			m_attackOrder = false;
+			m_feedOrder = false;
 			base.Update(dt);
 		}
 

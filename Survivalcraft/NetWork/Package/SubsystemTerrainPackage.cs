@@ -74,7 +74,10 @@ namespace Game.NetWork.Packages
             {
                 case DataType.RequestSyncChunks:
                     writer.Write((byte)RelateChunks.Count);
-                    foreach (var p in RelateChunks) writer.Write(p);
+                    foreach (var p in RelateChunks)
+                    {
+                        writer.Write(p);
+                    }
                     break;
                 case DataType.SyncTerrainChunk:
                     writer.Write(Chunk.Coords);
@@ -120,12 +123,7 @@ namespace Game.NetWork.Packages
                         {
                             var tmp_chunk = subsystemTerrain.Terrain.AllocateChunk(point.X, point.Y);
                             Task.Run(delegate {
-                                tmp_chunk.ThreadState = TerrainChunkState.NotLoaded;
-                                while (tmp_chunk.ThreadState < TerrainChunkState.InvalidLight)
-                                {
-                                    subsystemTerrain.TerrainUpdater.UpdateChunkSingleStep(tmp_chunk, subsystemTerrain.TerrainUpdater.m_subsystemSky.SkyLightValue);
-                                }
-                                tmp_chunk.IsLoaded = true;
+                                while (tmp_chunk.ThreadState < TerrainChunkState.InvalidLight) ;
                                 reader.SocketNode.QueuePackage(new SubsystemTerrainPackage(tmp_chunk));
                             });
                         }
@@ -150,7 +148,7 @@ namespace Game.NetWork.Packages
                         {
                             Shafts[i] = reader.ReadInt32();
                         }
-                        if (chunk2 != null && chunk2.ThreadState == TerrainChunkState.NotLoaded)
+                        if (chunk2 != null)
                         {
                             for (int i = 0; i < 65536; i++)
                             {
@@ -161,16 +159,17 @@ namespace Game.NetWork.Packages
                                 chunk2.Shafts[i] = Shafts[i];
                             }
                             chunk2.ThreadState = TerrainChunkState.InvalidLight;
+                            chunk2.IsRequested = false;
+                            chunk2.IsLoaded = true;
                             chunk2.WasUpgraded = true;
                         }
-
                     }
-                    else {
-                        if (chunk2 != null && chunk2.ThreadState == TerrainChunkState.NotLoaded)
-                        {
-                            chunk2.ThreadState = TerrainChunkState.InvalidContents1;
-                            chunk2.WasUpgraded = true;
-                        }
+                    else if (chunk2 != null)
+                    {
+                        chunk2.IsRequested = false;
+                        chunk2.IsLoaded = true;
+                        chunk2.ThreadState = TerrainChunkState.InvalidContents1;
+                        chunk2.WasUpgraded = true;
                     }
                     break;
                 case DataType.ChangeCell:

@@ -17,12 +17,13 @@ namespace Game.NetWork.Packages
             Modify,
             Delete,
             ClientKnownPlayer,
-            AddPlayer
+            AddPlayer,
+            VisibilityChange
         }
         public byte ID => (byte)PacketType.PlayerData;
         public Client To { get; set; }
         public Client Except { get; set; }
-
+        public float m_visibility;
         public PlayerData m_playerData;
 
         public DataType m_type;
@@ -36,6 +37,13 @@ namespace Game.NetWork.Packages
             m_playerData = playerData;
             m_type = dataType;
         }
+        public PlayerDataPackage(PlayerData playerData, float visibility)
+        {
+            m_playerData = playerData;
+            m_type = DataType.VisibilityChange;
+            m_visibility = m_playerData.VisibiliyRange;
+        }
+
         public void WriteData(PackageStreamWriter writer)
         {
             writer.WriteEnum(m_type);
@@ -56,6 +64,10 @@ namespace Game.NetWork.Packages
                 case DataType.ClientKnownPlayer:
                     writer.Write(m_playerData.PlayerGUID.ToByteArray());
                     break;
+                case DataType.VisibilityChange:
+                    writer.Write(m_playerData.PlayerGUID);
+                    writer.Write(m_visibility);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -75,7 +87,7 @@ namespace Game.NetWork.Packages
                     string name = reader.ReadString();
                     string skinName = reader.ReadString();
                     PlayerClass playerClass = reader.ReadEnum<PlayerClass>();
-                    var playerData2 = subsystemPlayers.FindPlayerData((playerData) => { return playerData.PlayerGUID == guid1; });
+                    var playerData2 = subsystemPlayers.FindPlayerData(p => { return p.PlayerGUID == guid1; });
                     if (playerData2 != null)
                     {
                         playerData2.Name = name;
@@ -99,6 +111,15 @@ namespace Game.NetWork.Packages
                     m_playerData = reader.ReadPlayerData();
                     subsystemPlayers.AddPlayerData(m_playerData);
                     reader.SocketNode.QueuePackage(new PlayerDataPackage(m_playerData,DataType.ClientKnownPlayer));
+                    break;
+                case DataType.VisibilityChange:
+                    guid = reader.ReadGuid();
+                    m_visibility = reader.ReadSingle();
+                    var playerData = subsystemPlayers.m_playersData.Find(p => p.PlayerGUID == guid);
+                    if (playerData != null)
+                    {
+                        playerData.VisibiliyRange = m_visibility;
+                    }
                     break;
             }
         }

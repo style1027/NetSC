@@ -28,6 +28,8 @@ namespace Game
 
 		public Guid PlayerGUID = CommonLib.UserId;
 
+		public float VisibiliyRange { get; set; }
+
 		public Client Client => CommonLib.Net.GetClientByGUID(PlayerGUID);
 
 		public byte? ClientId => Client?.ID;
@@ -58,8 +60,8 @@ namespace Game
 
 		public List<Guid> Friends = new List<Guid>();
 		public List<Guid> BlackList = new List<Guid>();
-
-		public bool IsMainPlayer => PlayerGUID == CommonLib.UserId;
+		private bool m_isMainPlayer;
+		public bool IsMainPlayer => m_isMainPlayer;
 
 		public int PlayerIndex
 		{
@@ -374,7 +376,7 @@ namespace Game
 			{
 				HideSpawnDialog();
 			}, delegate
-			{				
+			{
 				if (ComponentPlayer == null)
 				{
 					m_stateMachine.TransitionTo("PrepareSpawn");
@@ -387,6 +389,8 @@ namespace Game
 				{
 					m_playerDeathTime = Time.RealTime;
 				}
+				//服务器更新客户端玩家的区域
+				if (!IsMainPlayer && CommonLib.WorkType != WorkType.Client) m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, VisibiliyRange, 64);
 			}, null);
 			m_stateMachine.AddState("PlayerDead", delegate
 			{
@@ -501,6 +505,12 @@ namespace Game
 		public void Update()
 		{
 			m_stateMachine.Update();
+			//客户端发送视野范围到服务器
+			if (VisibiliyRange != SettingsManager.VisibilityRange && IsMainPlayer && CommonLib.WorkType == WorkType.Client)
+			{
+				VisibiliyRange = SettingsManager.VisibilityRange;
+				CommonLib.Net.QueuePackage(new NetWork.Packages.PlayerDataPackage(this, SettingsManager.VisibilityRange));
+			}
 		}
 
 		public void Load(ValuesDictionary valuesDictionary)
@@ -520,9 +530,8 @@ namespace Game
 			foreach (Guid guid in pairs.Values) {
 				Friends.Add(guid);
 			}
-
+			m_isMainPlayer = PlayerGUID == CommonLib.UserId;
 		}
-
 		public void Save(ValuesDictionary valuesDictionary)
 		{
 			valuesDictionary.SetValue("SpawnPosition", SpawnPosition);

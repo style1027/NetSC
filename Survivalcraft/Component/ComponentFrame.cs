@@ -31,7 +31,7 @@ namespace Game
 				{
 					m_cachedMatrixValid = false;
 					m_position = value;
-					this.PositionChanged?.Invoke(this);
+					PositionChanged?.Invoke(this);
 				}
 			}
 		}
