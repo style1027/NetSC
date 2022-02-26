@@ -191,12 +191,14 @@ namespace Game.NetWork
 			}
 			return 0;
 		}
-		public void FindEntityById(ushort Id,Action<Entity> action)
+		public bool FindEntityById(ushort Id,Action<Entity> action)
 		{
 			if (EntityMaps.TryGetValue(Id, out var entity))
 			{
 				action?.Invoke(entity);
+				return true;
 			}
+			return false;
 		}
 		public void OnClientStateChanged(Client c)
 		{
@@ -421,25 +423,6 @@ namespace Game.NetWork
 						CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
 						break;
 					}
-				case PackageFlag.MountRequest:
-					{
-						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentRider>();
-						var mount = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentMount>();
-						if (rider != null && mount != null)
-						{
-							rider.StartMounting(mount);
-						}
-						break;
-					}
-				case PackageFlag.DismountRequest:
-					{
-						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentRider>();
-						if (rider != null)
-						{
-							rider.StartDismounting();
-						}
-						break;
-					}
 				case PackageFlag.ChangeDispenserRequest:
                     {
 						var point = p.Reader.GetPoint3();
@@ -618,11 +601,6 @@ namespace Game.NetWork
 					pread.FromClient = p.FromClient;
 					PackageManager.HandlePackage(pread);
 					break;
-				case PackageFlag.AddProjectile:
-					{
-						subsystemProjectiles.RecieveAddProjectile(p);
-						break;
-					}
 				case PackageFlag.Sneeze:
 					{
 						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.SneezeNet());
@@ -727,29 +705,7 @@ namespace Game.NetWork
 						FindSubsystem<SubsystemSignBlockBehavior>().SetSignData(pos, data.Lines, data.Colors, data.Url);
 						break;
 					}
-				case PackageFlag.Mount:
-					{
-						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentRider>();
-						var mount = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentMount>();
-						if (rider != null && mount != null)
-						{
-							rider.StartNetMounting(mount);
-						}
-						else
-						{
-							Log.Information("mount failed");
-						}
-						break;
-					}
-				case PackageFlag.Dismount:
-					{
-						var rider = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentRider>();
-						if (rider != null)
-						{
-							rider.StartNetDismounting();
-						}
-						break;
-					}
+
 				case PackageFlag.SetOnFire:
 					{
 						var onFire = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentOnFire>();

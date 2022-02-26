@@ -91,10 +91,7 @@ namespace Game
 			pickable.Net_ToRemove = true;
 			m_pickables.Add(pickable);
 			UsedIds[pickable.Id] = true;
-			if (this.PickableAdded != null)
-			{
-				this.PickableAdded(pickable);
-			}
+			PickableAdded?.Invoke(pickable);
 			//·þÎñÆ÷¹ã²¥pickable
 			CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Create));
 			return pickable;
@@ -472,7 +469,7 @@ namespace Game
 			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Pickables").Values.Where((object v) => v is ValuesDictionary))
 			{
 				Pickable pickable = new Pickable();
-				pickable.Id = item.GetValue<ushort>("Id", FindAvailableId());
+				pickable.Id = item.GetValue("Id", FindAvailableId());
 				pickable.Value = item.GetValue<int>("Value");
 				pickable.Count = item.GetValue<int>("Count");
 				pickable.Position = item.GetValue<Vector3>("Position");

@@ -96,20 +96,14 @@ namespace Game
 		{
 			if (!m_isAnimating && Mount == null)
 			{
-				if (CommonLib.WorkType == WorkType.Client)
-					CommonLib.Net.SendPackage(PackageFlag.MountRequest, w =>
-					{
-						w.Put(ComponentCreature.ComponentBody.CreatureID);
-						w.Put(componentMount.ComponentBody.CreatureID);
-					});
-				else
+				if (CommonLib.WorkType != WorkType.Client)
 				{
 					StartNetMounting(componentMount);
-					CommonLib.Net.SendPackage(PackageFlag.Mount, w =>
-					{
-						w.Put(ComponentCreature.ComponentBody.CreatureID);
-						w.Put(Mount.ComponentBody.CreatureID);
-					});
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentMountPackage(this, componentMount));
+				}
+				else
+				{
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentMountPackage(this, componentMount, true));
 				}
 			}
 		}
@@ -147,18 +141,14 @@ namespace Game
 		{
 			if (!m_isAnimating && Mount != null)
 			{
-				if (CommonLib.WorkType == WorkType.Client)
+				if (CommonLib.WorkType != WorkType.Client)
 				{
-					CommonLib.Net.SendPackage(PackageFlag.DismountRequest, w => w.Put(ComponentCreature.ComponentBody.CreatureID));
+					StartNetDismounting();
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentMountPackage(this));
 				}
 				else
 				{
-					CommonLib.GetStackTrace();
-					StartNetDismounting();
-					CommonLib.Net.SendPackage(PackageFlag.Dismount, w =>
-					{
-						w.Put(ComponentCreature.ComponentBody.CreatureID);
-					});
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentMountPackage(this, true));
 				}
 			}
 		}

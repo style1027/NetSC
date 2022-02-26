@@ -401,6 +401,8 @@
     <Compile Include="NetWork\Interface\Package\IPackageHandler.cs" />
     <Compile Include="NetWork\Package\ComponentCreatureModelPackage.cs" />
     <Compile Include="NetWork\Package\ComponentHealthPackage.cs" />
+    <Compile Include="NetWork\Package\ComponentMountPackage.cs" />
+    <Compile Include="NetWork\Package\ProjectilePackage.cs" />
     <Compile Include="NetWork\Package\SubsystemElectricityPackage.cs" />
     <Compile Include="NetWork\Serialization\PackageManager.cs" />
     <Compile Include="NetWork\Serialization\PackageStreamReader.cs" />
@@ -430,7 +432,6 @@
     <Compile Include="NetWork\Enums\SoundContent.cs" />
     <Compile Include="NetWork\Enums\EditableItemType.cs" />
     <Compile Include="NetWork\Enums\InteractType.cs" />
-    <Compile Include="NetWork\Enums\ProjectileTailInfo.cs" />
     <Compile Include="NetWork\NetNode.cs" />
     <Compile Include="NetWork\Package.cs" />
     <Compile Include="NetWork\Enums\PackageFlag.cs" />
@@ -1155,6 +1156,8 @@
     </PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup>
-    <PostBuildEvent>xcopy /Y "$(TargetDir)Survivalcraft.exe" "$(TargetDir)..\Release\"</PostBuildEvent>
+    <PostBuildEvent>if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Survivalcraft.exe" "$(TargetDir)..\Release\"
+
+</PostBuildEvent>
   </PropertyGroup>
 </Project>

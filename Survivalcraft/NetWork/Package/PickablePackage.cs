@@ -19,8 +19,6 @@ namespace Game.NetWork.Packages
             Create,
             Update,
             Delete,
-            GenerateSplash,
-            PlayPickSound,
             PlayerGetPick,
             RequestSync
         }
