@@ -46,7 +46,7 @@ namespace Game.NetWork.Packages
             m_velocity = projectile.Velocity;
             m_trailOfffset = projectile.TrailOffset;
             m_angularVelocity = projectile.AngularVelocity;
-            m_ownerId = projectile.Owner.Entity.EntityId;
+            m_ownerId = projectile.Owner == null ? (ushort)0 : projectile.Owner.Entity.EntityId;
             m_isFireProjectile = projectile.IsFireProjectile;
             if (projectile.TrailParticleSystem is SmokeTrailParticleSystem smokeTrail)
             {

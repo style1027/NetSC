@@ -53,11 +53,11 @@ namespace Game
 			CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(playerName, msg));
 			if (playerName == null)
 			{
-				AddNetMessage(msg);
+				OnMessageRecieved?.Invoke(string.Format("[{0}]{1}", "ϵͳ", msg));
 			}
 			else
 			{
-				AddNetMessage(string.Format("[{0}]{1}", playerName, msg));
+				OnMessageRecieved?.Invoke(string.Format("[{0}]{1}", playerName, msg)); 
 			}
 		}
 

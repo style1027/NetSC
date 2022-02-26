@@ -40,7 +40,7 @@ namespace Game.NetWork.Packages
             m_coughDuration = flu.m_coughDuration;
             m_sneezeDuration = flu.m_sneezeDuration;
         }
-        public ComponentFluPackage(ComponentFlu flu,Engine.Vector3 vector)
+        public ComponentFluPackage(ComponentFlu flu, Engine.Vector3 vector)
         {
             entityId = flu.Entity.EntityId;
             m_eventType = EventType.ApplyImpulse;
