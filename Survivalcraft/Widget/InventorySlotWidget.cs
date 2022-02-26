@@ -531,19 +531,6 @@ namespace Game
 
 		public static bool HandleMoveItem(IInventory sourceInventory, int sourceSlotIndex, IInventory targetInventory, int targetSlotIndex, int count)
 		{
-            if (CommonLib.WorkType == WorkType.Client)
-            {
-                Package package = CommonLib.Net.MakePackage(PackageFlag.InventoryMoveItemRequest, w =>
-                {
-                    w.Put(sourceInventory.Id);
-                    w.Put((ushort)sourceSlotIndex);
-                    w.Put(count);
-                    w.Put(targetInventory.Id);
-                    w.Put((ushort)targetSlotIndex);
-                });
-                CommonLib.Net.Send(package);
-            }
-
             int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
 			int slotCount = sourceInventory.GetSlotCount(sourceSlotIndex);

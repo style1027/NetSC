@@ -400,8 +400,10 @@
     <Compile Include="NetWork\Interface\Package\IPackage.cs" />
     <Compile Include="NetWork\Interface\Package\IPackageHandler.cs" />
     <Compile Include="NetWork\Package\ComponentCreatureModelPackage.cs" />
+    <Compile Include="NetWork\Package\ComponentFluPackage.cs" />
     <Compile Include="NetWork\Package\ComponentHealthPackage.cs" />
     <Compile Include="NetWork\Package\ComponentMountPackage.cs" />
+    <Compile Include="NetWork\Package\ComponentSicknessPackage.cs" />
     <Compile Include="NetWork\Package\ProjectilePackage.cs" />
     <Compile Include="NetWork\Package\SubsystemElectricityPackage.cs" />
     <Compile Include="NetWork\Serialization\PackageManager.cs" />

@@ -27,7 +27,9 @@ namespace Game.NetWork
         ComponentHealth,
         SubsystemElectricity,
         Projectile,
-        ComponentMount
+        ComponentMount,
+        ComponentSickness,
+        ComponentFlu
 
     }
     public class PackageManager
@@ -40,11 +42,13 @@ namespace Game.NetWork
             RegisterPackage(new Packages.AudioPackage());
             RegisterPackage(new Packages.ComponentClothingPackage());
             RegisterPackage(new Packages.ComponentCreatureModelPackage());
+            RegisterPackage(new Packages.ComponentFluPackage());
             RegisterPackage(new Packages.ComponentHealthPackage());
             RegisterPackage(new Packages.ComponentInventoryPackage());
             RegisterPackage(new Packages.ComponentMountPackage());
             RegisterPackage(new Packages.ComponentLocomotionPackage());
             RegisterPackage(new Packages.ComponentPlayerPackage());
+            RegisterPackage(new Packages.ComponentSicknessPackage());
             RegisterPackage(new Packages.ComponentVitalStatPackage());
             RegisterPackage(new Packages.EntityPackage());
             RegisterPackage(new Packages.MessagePackage());

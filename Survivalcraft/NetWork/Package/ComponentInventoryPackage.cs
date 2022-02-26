@@ -12,7 +12,7 @@ namespace Game.NetWork.Packages
         {
             ActiveSlotChange,
             ClothingSlotChange,
-            InventorySlotChange
+            InventorySlotChange,
         }
 
         public byte ID => (byte)PacketType.SubsystemInventory;

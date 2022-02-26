@@ -51,7 +51,6 @@ namespace Game
         {
 			if (CommonLib.WorkType == WorkType.Client) return;
 			StartFluNet();
-			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.StartFlu);
 		}
 
 		public void StartFluNet()
@@ -71,7 +70,6 @@ namespace Game
         {
 			if (CommonLib.WorkType == WorkType.Client) return;
 			SneezeNet();
-			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.Sneeze);
 		}
 
 		public void SneezeNet()
@@ -85,7 +83,6 @@ namespace Game
         {
 			if (CommonLib.WorkType == WorkType.Client) return;
 			CoughNet();
-			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.Cough);
 		}
 
 		public void CoughNet()
@@ -98,6 +95,8 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			if (Time.PeriodicEvent(0.2, 0.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentFluPackage(this));
+
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				m_fluDuration = 0f;
@@ -123,7 +122,11 @@ namespace Game
 				m_fluDuration = MathUtils.Max(m_fluDuration - num * dt, 0f);
 				if (m_componentPlayer.ComponentHealth.Health > 0f && !m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(5.0, -0.0099999997764825821) && m_subsystemTime.GameTime - m_lastEffectTime > 13.0)
 				{
-                    if (CommonLib.WorkType != WorkType.Client) FluEffect();
+					if (CommonLib.WorkType != WorkType.Client)
+					{
+						FluEffect();
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentFluPackage(this,NetWork.Packages.ComponentFluPackage.EventType.FluEffect));
+					}
 				}
 			}
 			else if (m_componentPlayer.ComponentVitalStats.Temperature < 6f)
@@ -135,7 +138,10 @@ namespace Game
 					num2 = 9f;
 					if (m_subsystemTime.PeriodicGameTimeEvent(1.0, 0.0) && m_random.Bool(0.025f))
 					{
-						StartFlu();
+						if (CommonLib.WorkType != WorkType.Client)
+						{
+							StartFlu();
+						}
 					}
 					if (m_subsystemTime.GameTime - m_lastMessageTime > 60.0)
 					{
@@ -145,7 +151,10 @@ namespace Game
 				}
 				if (m_fluOnset > 60f && m_subsystemTime.PeriodicGameTimeEvent(num2, -0.0099999997764825821) && m_random.Bool(0.75f))
 				{
-					Sneeze();
+					if (CommonLib.WorkType != WorkType.Client)
+					{
+						Sneeze();
+					}
 				}
 			}
 			else
@@ -158,9 +167,10 @@ namespace Game
 				m_sneezeDuration = MathUtils.Max(m_sneezeDuration - dt, 0f);
 				float num3 = MathUtils.DegToRad(MathUtils.Lerp(-35f, -65f, SimplexNoise.Noise(4f * (float)MathUtils.Remainder(m_subsystemTime.GameTime, 10000.0))));
 				m_componentPlayer.ComponentLocomotion.LookOrder = new Vector2(m_componentPlayer.ComponentLocomotion.LookOrder.X, MathUtils.Clamp(num3 - m_componentPlayer.ComponentLocomotion.LookAngles.Y, -3f, 3f));
-				if (m_random.Bool(2f * dt))
+				if (m_random.Bool(2f * dt) && CommonLib.WorkType != WorkType.Client)
 				{
-					m_componentPlayer.ComponentBody.ApplyImpulse(-1.2f * m_componentPlayer.ComponentCreatureModel.EyeRotation.GetForwardVector());
+					Vector3 vector = -1.2f * m_componentPlayer.ComponentCreatureModel.EyeRotation.GetForwardVector();
+					m_componentPlayer.ComponentBody.ApplyImpulse(vector);
 				}
 			}
 			if (m_blackoutDuration > 0f)
@@ -202,7 +212,7 @@ namespace Game
 			{
 				m_subsystemTime.QueueGameTimeDelayedExecution(m_subsystemTime.GameTime + 0.75, delegate
 				{
-					if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName,4));
+					m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName,4));
 				});
 			}
 			if (Time.FrameStartTime - m_lastMessageTime > 60.0)

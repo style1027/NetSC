@@ -131,7 +131,10 @@ namespace Game
 
 		public bool Eat(int value)
         {
-			if (CommonLib.WorkType == WorkType.Client) Log.Information("Eat "+value);
+			if (CommonLib.WorkType == WorkType.Client)
+			{
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this, value));
+			}
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
 			float num2 = obj.GetNutritionalValue(value);
@@ -195,7 +198,6 @@ namespace Game
 			return false;
 		}
 
-
 		public void MakeSleepy(float sleepValue)
 		{
 			Sleep = MathUtils.Min(Sleep, sleepValue);
@@ -212,14 +214,12 @@ namespace Game
 					UpdateSleep();
 					UpdateTemperature();
 					UpdateWetness();
-					//每隔0.1 s服务器发送数据到客户端同步vitalStats
-					if (Time.PeriodicEvent(0.1, 0.0))
+					//每隔0.2 s服务器发送数据到客户端同步vitalStats
+					if (Time.PeriodicEvent(0.2, 0.0))
 					{
 						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this));
-
 					}
 				}
-				//客户端不更新属性值
 			}
 			else
 			{

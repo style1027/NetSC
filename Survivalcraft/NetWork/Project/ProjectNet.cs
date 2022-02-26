@@ -326,20 +326,6 @@ namespace Game.NetWork
 					pread.FromClient = p.FromClient;
 					PackageManager.HandlePackage(pread);
 					break;
-				case PackageFlag.InventoryMoveItemRequest:
-                    {
-                        int sid = p.Reader.GetInt();
-                        int sindex = p.Reader.GetUShort();
-                        int count2 = p.Reader.GetInt();
-                        int tid = p.Reader.GetInt();
-                        int tindex = p.Reader.GetUShort();
-						inventories.FindInventoryById(sid, (inventory1) => {
-							inventories.FindInventoryById(tid, (inventory2) => {
-								InventorySlotWidget.HandleMoveItem(inventory1, sindex, inventory2, tindex, count2);
-							});
-						});
-						break;
-                    }
                 case PackageFlag.DragDropRequest:
 					{
 						ViewWidget.DragDropRequest(p);
@@ -396,22 +382,6 @@ namespace Game.NetWork
 						CommonLib.RecieveEditItemRequest(p, p.Guid, this);
 						break;
                     }
-				case PackageFlag.ChangePlayerDataRequest:
-                    {
-						var pd = subsystemPlayers.PlayersData.FirstOrDefault(pdd => pdd.PlayerGUID == p.Guid);
-						if (pd != null)
-						{
-							pd.Name = p.Reader.GetString();
-							pd.CharacterSkinName = p.Reader.GetString();
-							CommonLib.Net.SendPackage(PackageFlag.ChangePlayerData, w =>
-							{
-								w.Put(p.FromClientID);
-								w.Put(pd.Name);
-								w.Put(pd.CharacterSkinName);
-							});
-						}
-						break;
-                    }
 				case PackageFlag.ChangeSignBlockRequest:
                     {
 						EditSignDialog.ReadSignData(p.Reader, out Point3 pos, out SignData data);
@@ -445,14 +415,6 @@ namespace Game.NetWork
 						CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
 						break;
 					}
-				case PackageFlag.MakeLightningRequest:
-                    {
-						var pos = p.Reader.GetVector3();
-						subsystemSky.NetMakeLightingStrike(pos);
-						var reply = CommonLib.Net.MakePackage(PackageFlag.MakeLightning, w => w.PutVector3(pos));
-						CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
-						break;
-                    }
 				case PackageFlag.AddFurnitureRequest:
                     {
 						var vdict = CommonLib.ReadVDict(p.Reader.GetString());
@@ -474,36 +436,6 @@ namespace Game.NetWork
 						FurnitureInventoryPanel.RecieveFurniturePacket(p, FindSubsystem<SubsystemFurnitureBlockBehavior>(), FindPlayerPanel<FurnitureInventoryPanel>());
 						break;
                     }
-				case PackageFlag.SetCharacterSkinsRequest: {
-						string name = p.Reader.GetString();
-						bool check = CharacterSkinsManager.IsNetSkinContainsKey(name, out Image image);
-						//如果服务器没有，则向所有客户端请求数据，如果有，则直接返回数据给客户端
-						CommonLib.Net.SendPackage(PackageFlag.SetCharacterSkinsReply, w => {
-							w.Put(check); w.Put(name); 
-							if (check)
-							{
-								MemoryStream memoryStream = new MemoryStream();
-								Image.Save(image, memoryStream, ImageFileFormat.Png, true);
-								w.PutBytesWithLength(memoryStream.ToArray());
-							}
-						});
-						break;
-					}
-				case PackageFlag.SendCharacterSkinsRequest: {
-						//服务器接受客户端的皮肤，并进行广播
-						string name = p.Reader.GetString();
-						byte[] data = p.Reader.GetBytesWithLength();
-						if(!CharacterSkinsManager.NetRequests.Contains(name)) CharacterSkinsManager.NetRequests.Add(name);
-						Image ic = Image.Load(new MemoryStream(data));
-						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Image image))
-						{
-							image = ic;
-						}else {
-							CharacterSkinsManager.AddNetSkin(p.FromClient, name, ic);
-						}
-						CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.SendCharacterSkinsReply, w => { w.Put(name); w.PutBytesWithLength(data); }), p.FromClient);
-						break;
-					}
 				case PackageFlag.AddFriendReuqest: {
 						bool JoinOrQuit = p.Reader.GetBool();
 						byte from = p.Reader.GetByte();
@@ -601,36 +533,6 @@ namespace Game.NetWork
 					pread.FromClient = p.FromClient;
 					PackageManager.HandlePackage(pread);
 					break;
-				case PackageFlag.Sneeze:
-					{
-						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.SneezeNet());
-						break;
-					}
-				case PackageFlag.Cough:
-					{
-						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.CoughNet());
-						break;
-					}
-				case PackageFlag.Puke:
-					{
-						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.PukeNet());
-						break;
-					}
-				case PackageFlag.StartSickness:
-					{
-						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.StartSicknessNet());
-						break;
-					}
-				case PackageFlag.EndSickness:
-					{
-						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSickness.EndSickness());
-						break;
-					}
-				case PackageFlag.StartFlu:
-					{
-						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentFlu.StartFluNet());
-						break;
-					}
 				case PackageFlag.Sleep:
 					{
 
@@ -671,14 +573,6 @@ namespace Game.NetWork
 						subsystemExplosions.RecieveExplodeCells(p);
 						break;
 					}
-				case PackageFlag.Eat:
-					{
-						PlayerAction(p.Reader.GetByte(), pl =>
-						{
-							if (!pl.PlayerData.IsMainPlayer) pl.ComponentVitalStats.Eat(p.Reader.GetInt());
-						});
-						break;
-					}
 				case PackageFlag.ChangeEditableItemData:
 					{
 						CommonLib.RecieveChangeEditableItemData(p, this);
@@ -687,11 +581,6 @@ namespace Game.NetWork
 				case PackageFlag.UpdateElectricBlock:
 					{
 						CommonLib.RecieveUpdateElectricBlock(p, this);
-						break;
-					}
-				case PackageFlag.PlayerImpulse:
-					{
-						PlayerAction(CommonLib.Net.Self.GUID, pl => pl.ComponentBody.ApplyImpulse(p.Reader.GetVector3()));
 						break;
 					}
 				case PackageFlag.Sound:
@@ -705,7 +594,6 @@ namespace Game.NetWork
 						FindSubsystem<SubsystemSignBlockBehavior>().SetSignData(pos, data.Lines, data.Colors, data.Url);
 						break;
 					}
-
 				case PackageFlag.SetOnFire:
 					{
 						var onFire = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentOnFire>();
@@ -744,48 +632,6 @@ namespace Game.NetWork
 				case PackageFlag.ResetPiston:
 					{
 						FindSubsystem<SubsystemPistonBlockBehavior>().RecieveResetPiston(p);
-						break;
-					}
-				case PackageFlag.SetCharacterSkinsReply:
-					{
-						bool stat = p.Reader.GetBool();
-						string name = p.Reader.GetString();
-						if (CharacterSkinsManager.NetRequests.Contains(name) == false)
-						{
-							bool check = CharacterSkinsManager.GetFileName(name, out string filename);
-							if (stat == false && check)
-							{//客户端有且服务器没有，发送皮肤给服务器
-								CommonLib.Net.SendPackage(PackageFlag.SendCharacterSkinsRequest, w =>
-								{
-									using (Stream stream = Storage.OpenFile(filename, OpenFileMode.Read)) {
-										byte[] data = ModsManager.StreamToBytes(stream);
-										w.Put(name);
-										w.PutBytesWithLength(data);
-									}
-								});
-							}
-							if (stat && check == false)
-							{//客户端没有且服务器有，接受皮肤
-								Image image = Image.Load(new MemoryStream(p.Reader.GetBytesWithLength()));
-								CharacterSkinsManager.AddNetSkin(p.FromClient, name, image);
-							}
-						}
-						break;
-					}
-				case PackageFlag.SendCharacterSkinsReply:
-					{
-						string name = p.Reader.GetString();
-						byte[] data = p.Reader.GetBytesWithLength();
-						Image ic = Image.Load(new MemoryStream(data));
-						if (CharacterSkinsManager.IsNetSkinContainsKey(name, out Image image))
-						{
-							image = ic;
-						}
-						else
-						{
-							CharacterSkinsManager.AddNetSkin(p.FromClient, name, ic);
-						}
-						CharacterSkinsManager.NetRequests.Remove(name);
 						break;
 					}
 				case PackageFlag.AddFriendReuqest:
@@ -862,22 +708,6 @@ namespace Game.NetWork
 						}
 						break;
 					}
-			}
-		}
-
-		public static void SendPlayerAction(ComponentPlayer cp, PackageFlag flag, Action<NetDataWriter> action = null)
-		{
-			var cid = cp.PlayerData.ClientId;
-			if (cid.HasValue)
-			{
-				if (action == null)
-					CommonLib.Net.SendPackage(flag, w => w.Put(cid.Value));
-				else
-					CommonLib.Net.SendPackage(flag, w =>
-					{
-						w.Put(cid.Value);
-						action(w);
-					});
 			}
 		}
 

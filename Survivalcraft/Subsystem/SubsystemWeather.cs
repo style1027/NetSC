@@ -144,10 +144,6 @@ namespace Game
 			}
 			if (vector.HasValue)
 			{
-				if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
-                {
-					NetWork.CommonLib.Net.SendPackage(NetWork.PackageFlag.MakeLightningRequest, w => NetWork.SerializationManager.PutVector3(w, vector.Value));
-                }
 				SubsystemSky.MakeLightningStrike(vector.Value);
 			}
 		}

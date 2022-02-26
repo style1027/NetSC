@@ -42,7 +42,6 @@ namespace Game
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
 			StartSicknessNet();
-			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.StartSickness);
 		}
 
 		public void StartSicknessNet()
@@ -59,21 +58,15 @@ namespace Game
 		}
 		public void Puke()
 		{
-			if (CommonLib.WorkType == WorkType.Client) return;
-			PukeNet();
-			ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.Puke);
-		}
-
-		public void PukeNet()
-        {
 			m_lastPukeTime = m_subsystemTime.GameTime;
 			m_pukeParticleSystem = new PukeParticleSystem(m_subsystemTerrain);
 			m_subsystemParticles.AddParticleSystem(m_pukeParticleSystem);
 			m_componentPlayer.ComponentCreatureSounds.PlayPukeSound();
-            Project.FindSubsystem<SubsystemNoise>(throwOnError: true).MakeNoise(m_componentPlayer.ComponentBody.Position, 0.25f, 10f);
+			Project.FindSubsystem<SubsystemNoise>(throwOnError: true).MakeNoise(m_componentPlayer.ComponentBody.Position, 0.25f, 10f);
 			m_greenoutDuration = 0.8f;
 			m_componentPlayer.PlayerStats.TimesPuked++;
 		}
+
 
 		public void NauseaEffect()
 		{
@@ -84,10 +77,10 @@ namespace Game
 			{
 				m_subsystemTime.QueueGameTimeDelayedExecution(m_subsystemTime.GameTime + 0.75, delegate
 				{
-					if (CommonLib.WorkType != WorkType.Client) m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName,1));
+					m_componentPlayer.ComponentHealth.Injure(injury, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
 				});
 			}
-			if (m_pukeParticleSystem == null && (!m_lastPukeTime.HasValue || m_subsystemTime.GameTime - m_lastPukeTime > 50.0) && CommonLib.WorkType != WorkType.Client)
+			if (m_pukeParticleSystem == null && (!m_lastPukeTime.HasValue || m_subsystemTime.GameTime - m_lastPukeTime > 50.0))
 			{
 				Puke();
 			}
@@ -99,7 +92,7 @@ namespace Game
 					m_lastMessageTime = Time.FrameStartTime;
 					m_subsystemTime.QueueGameTimeDelayedExecution(m_subsystemTime.GameTime + 1.5, delegate
 					{
-						m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,2), Color.White, blinking: true, playNotificationSound: true);
+						m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 2), Color.White, blinking: true, playNotificationSound: true);
 					});
 				}
 			}
@@ -107,6 +100,8 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			if (Time.PeriodicEvent(0.2, 0.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentSicknessPackage(this));
+
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				m_sicknessDuration = 0f;
@@ -115,12 +110,13 @@ namespace Game
 			if (m_sicknessDuration > 0f)
 			{
 				m_sicknessDuration = MathUtils.Max(m_sicknessDuration - dt, 0f);
-				if (m_sicknessDuration == 0f && CommonLib.WorkType == WorkType.Server) {
-					ProjectNet.SendPlayerAction(m_componentPlayer, PackageFlag.EndSickness);
-				}
 				if (m_componentPlayer.ComponentHealth.Health > 0f && !m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(3.0, -0.0099999997764825821) && (!m_lastNauseaTime.HasValue || m_subsystemTime.GameTime - m_lastNauseaTime > 15.0))
 				{
-					NauseaEffect();
+					if (CommonLib.WorkType != WorkType.Client)
+					{
+						NauseaEffect();
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentSicknessPackage(this, true));
+					}
 				}
 			}
 			if (m_pukeParticleSystem != null)
