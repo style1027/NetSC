@@ -53,7 +53,7 @@ namespace Game
 			CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(playerName, msg));
 			if (playerName == null)
 			{
-				OnMessageRecieved?.Invoke(string.Format("[{0}]{1}", "ϵͳ", msg));
+				OnMessageRecieved?.Invoke(string.Format("[{0}]{1}", "系统", msg));
 			}
 			else
 			{
