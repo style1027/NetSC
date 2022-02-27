@@ -36,7 +36,7 @@ namespace Game.NetWork.Packages
 
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.Write((byte)m_type);
+            writer.WriteEnum(m_type);
             writer.Write(m_pickable.Id);
             switch (m_type)
             {
@@ -59,8 +59,7 @@ namespace Game.NetWork.Packages
         }
         public void ReadData(PackageStreamReader reader)
         {
-            byte flag = reader.ReadByte();
-            m_type = (PickType)flag;
+            m_type = reader.ReadEnum<PickType>();
             m_pickable = new Pickable();
             var subsystemGameInfo = reader.Project.FindSubsystem<SubsystemGameInfo>();
             var subsystemPickable = reader.Project.FindSubsystem<SubsystemPickables>();
@@ -74,6 +73,7 @@ namespace Game.NetWork.Packages
                     m_pickable.Velocity = reader.ReadVector3();
                     m_pickable.CreationTime = subsystemGameInfo.TotalElapsedGameTime;
                     subsystemPickable.m_pickables.Add(m_pickable);
+                    Console.WriteLine("Cp:"+m_pickable.Id+" v:"+m_pickable.Value);
                     break;
                 case PickType.Update:
                     m_pickable.Position = reader.ReadVector3();
@@ -100,7 +100,6 @@ namespace Game.NetWork.Packages
                     break;
                 case PickType.RequestSync:
                     subsystemPickable.PickableAction(m_pickable.Id, (pick) => {
-                        Console.WriteLine("响应同步Pickable::" + m_pickable.Id);
                         reader.SocketNode.QueuePackage(new PickablePackage(pick, PickType.Create));
                     });
                     break;

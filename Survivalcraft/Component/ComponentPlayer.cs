@@ -295,14 +295,17 @@ namespace Game
 					NetDigRaycast = null;
 					m_isAimBlocked = true;
 					digEvent = default;
+					ComponentMiner.DigCellFace = null;
+					ComponentMiner.m_digProgress = 0f;
 				}
 				else if (digEvent == DigEvent.End)
 				{
 					if (NetDigRay.HasValue)
 					{
 						ComponentInput.IsControlledByTouch = false;
-						if (NetDigRaycast.HasValue) ComponentMiner.Dig(NetDigRaycast.Value);
+						if (NetDigRaycast.HasValue) ComponentMiner.Dig(NetDigRaycast.Value,true);
 						NetDigRaycast = null;
+						ComponentMiner.DigCellFace = null;
 						m_isAimBlocked = true;
 					}
 					digEvent = default;
@@ -483,8 +486,13 @@ namespace Game
 						{
 							Vector3 hitPosition = bodyRaycastResult.Value.HitPoint();
 							Vector3 hitDirection = playerInput.Hit.Value.Direction;
-							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection));
-							ComponentMiner.Hit(bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection);
+							if (CommonLib.WorkType != WorkType.Client)
+							{
+								ComponentMiner.Hit(bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection);
+							}
+							else {
+								CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection));
+							}
 						}
 					}
 				}
@@ -517,12 +525,12 @@ namespace Game
 						});
 					}
 				}
-				if (lastDigEvent != digEvent)
+				if (lastDigEvent != digEvent || ComponentMiner.DigFaceChange)
 				{
+					ComponentMiner.DigFaceChange = false;
 					lastDigEvent = digEvent;
 					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.DigEvent));
 				}
-
 				if (lastInteractEvent != interactEvent)
 				{
 					lastInteractEvent = interactEvent;

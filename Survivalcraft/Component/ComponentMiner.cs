@@ -125,7 +125,9 @@ namespace Game
 			}
 		}
 
-		public bool Dig(TerrainRaycastResult raycastResult)
+		public bool DigFaceChange = false;
+
+		public bool Dig(TerrainRaycastResult raycastResult,bool isEnd=false)
 		{
 			bool result = false;
 			m_lastDigFrameIndex = Time.FrameIndex;
@@ -140,6 +142,7 @@ namespace Game
 			{
 				m_digStartTime = m_subsystemTime.GameTime;
 				DigCellFace = cellFace;
+				DigFaceChange = true;
 			}
 			float num3 = CalculateDigTime(cellValue, num2);
 			m_digProgress = ((num3 > 0f) ? MathUtils.Saturate((float)(m_subsystemTime.GameTime - m_digStartTime) / num3) : 1f);
@@ -156,9 +159,9 @@ namespace Game
 				}
 			}
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
-			if (flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f))
+			if (flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f) || isEnd)
 			{
-				if (m_digProgress >= 1f)
+				if (m_digProgress >= 1f || isEnd)
 				{
 					DigCellFace = null;
 					if (flag)
@@ -345,9 +348,9 @@ namespace Game
 				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 				{
 					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(position, velocity, Color.White, text));
+					HitValueParticleSystem particleSystem = new HitValueParticleSystem(position, velocity, Color.White, text);
+					base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 				}
-				HitValueParticleSystem particleSystem = new HitValueParticleSystem(position, velocity, Color.White, text);
-				base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 			}
 			if (ComponentCreature.PlayerStats != null)
 			{
@@ -548,9 +551,9 @@ namespace Game
 							if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 							{
 								NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(position, velocity, Color.White, text2));
+								HitValueParticleSystem particleSystem = new HitValueParticleSystem(position, velocity, Color.White, text2);
+								target.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 							}
-							HitValueParticleSystem particleSystem = new HitValueParticleSystem(position, velocity, Color.White, text2);
-							target.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 						}
 					}
 				}
@@ -582,7 +585,9 @@ namespace Game
 			}
 			if (num4 > 0f)
 			{
-				target.ApplyImpulse(num4 * Vector3.Normalize(hitDirection + s_random.Vector3(0.1f) + 0.2f * Vector3.UnitY));
+				Vector3 impulse = num4 * Vector3.Normalize(hitDirection + s_random.Vector3(0.1f) + 0.2f * Vector3.UnitY);
+				target.ApplyImpulse(impulse);
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(target, impulse));
 				ComponentLocomotion componentLocomotion = target.Entity.FindComponent<ComponentLocomotion>();
 				if (componentLocomotion != null)
 				{

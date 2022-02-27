@@ -39,6 +39,7 @@ namespace Game.NetWork.Packages
         {
             m_vitalStats = vitalStats;
             m_eventType = EventType.Eat;
+            m_foodValue = value;
         }
 
         public void WriteData(PackageStreamWriter writer)

@@ -331,7 +331,7 @@ namespace Game
 				m_terrainWaitStartTime = Time.FrameStartTime;
 				Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
 				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(m_subsystemSky.VisibilityRange, 32f), 0f);
-				if (CommonLib.WorkType == WorkType.Server && IsMainPlayer == false && m_spawnMode == SpawnMode.Respawn)
+				if (CommonLib.WorkType == WorkType.Server && ComponentPlayer != null && IsMainPlayer == false && m_spawnMode == SpawnMode.Respawn)
 				{
 					ComponentPlayer.ComponentHealth.IsInvulnerable = true;
 				}

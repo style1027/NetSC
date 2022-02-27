@@ -66,7 +66,9 @@ namespace Game
 		public float m_temperatureBlackoutFactor;
 
 		public float m_temperatureBlackoutDuration;
+
 		public static string fName = "ComponentVitalStats";
+
 		public float Food
 		{
 			get
@@ -207,13 +209,13 @@ namespace Game
 		{
 			if (m_componentPlayer.ComponentHealth.Health > 0f)
 			{
+				UpdateFood();
+				UpdateStamina();
+				UpdateSleep();
+				UpdateTemperature();
+				UpdateWetness();
 				if (CommonLib.WorkType != WorkType.Client)
 				{
-					UpdateFood();
-					UpdateStamina();
-					UpdateSleep();
-					UpdateTemperature();
-					UpdateWetness();
 					//每隔0.2 s服务器发送数据到客户端同步vitalStats
 					if (Time.PeriodicEvent(0.2, 0.0))
 					{

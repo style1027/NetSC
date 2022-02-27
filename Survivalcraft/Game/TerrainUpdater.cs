@@ -862,7 +862,6 @@ namespace Game
 						double realTime2 = Time.RealTime;
 						m_statistics.VerticesCount2++;
 						m_statistics.VerticesTime2 += realTime2 - realTime;
-						Console.WriteLine("ValidChunk:"+chunk.Coords);
 						break;
 					}
 			}

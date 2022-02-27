@@ -200,9 +200,9 @@ namespace Game
 					}
 				}
 			}
-			if (attacker != null && this.Attacked != null)
+			if (attacker != null)
 			{
-				this.Attacked(attacker);
+				Attacked?.Invoke(attacker);
 			}
 
 		}
@@ -251,27 +251,24 @@ namespace Game
 			}
 			float num3 = MathUtils.Abs(m_componentCreature.ComponentBody.CollisionVelocityChange.Y);
 			if (!m_wasStanding && num3 > FallResilience)
-			{//掉落伤害
+			{//掉落伤害，这里需要客户端计算伤害同步到服务器
 				float num4 = MathUtils.Sqr(MathUtils.Max(num3 - FallResilience, 0f)) / 15f;
 				if (m_componentPlayer != null)
 				{
 					num4 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if (CommonLib.WorkType != WorkType.Client)
+				if (m_componentPlayer != null)
 				{
-					if (m_componentPlayer == null || m_componentPlayer.PlayerData.IsMainPlayer)
+					if (!IsInvulnerable)
 					{
-						Injure(num4, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 2));
-					}
-				}
-				else
-				{
-					if (m_componentPlayer != null && m_componentPlayer.PlayerData.IsMainPlayer)
-					{
-						if (!IsInvulnerable)
+						string cuase = LanguageControl.Get(fName, 2);
+						if (CommonLib.WorkType != WorkType.Client)
 						{
-							NetInjure(num4, null, LanguageControl.Get(fName, 2));
-							CommonLib.Net.SendPackage(PackageFlag.ClientInjure, w => w.Put(num4));
+							Injure(num4, null, false, cuase);
+						}
+						else
+						{
+							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num4, cuase, true));
 						}
 					}
 				}

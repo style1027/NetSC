@@ -58,7 +58,7 @@ namespace Game
 
 		public int[] DrawOrders => m_drawOrders;
 
-		public bool[] UsedIds = new bool[255];
+		public List<ushort> useMaps = new List<ushort>();
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -90,20 +90,25 @@ namespace Game
 			}
 			pickable.Net_ToRemove = true;
 			m_pickables.Add(pickable);
-			UsedIds[pickable.Id] = true;
 			PickableAdded?.Invoke(pickable);
 			//服务器广播pickable
 			CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Create));
 			return pickable;
 		}
 
-		public ushort FindAvailableId() {
-			for (ushort i = 0; i < 255; i++)
+		public ushort FindAvailableId()
+		{
+			for (ushort i = 1; i < ushort.MaxValue; i++)
 			{
-				if (!UsedIds[i]) return i;
+				if (!useMaps.Contains(i))
+				{
+					useMaps.Add(i);
+					return i;
+				}
 			}
-			throw new Exception("pick Id out of range");
+			return 0;
 		}
+
 		public void Draw(Camera camera, int drawOrder)
 		{
 			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
@@ -182,6 +187,7 @@ namespace Game
 			}
 
 		}
+		
 		public void PickableAction(ushort id,Action<Pickable> action)
 		{
 			bool flag = false;
@@ -199,6 +205,7 @@ namespace Game
 				CommonLib.Net.QueuePackage(new PickablePackage(new Pickable() { Id = id }, PickablePackage.PickType.RequestSync));
 			}
 		}
+		
 		public void Update(float dt)
 		{
 			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
@@ -436,8 +443,8 @@ namespace Game
 				foreach (Pickable item in m_pickablesToRemove)
 				{
 					m_pickables.Remove(item);
-					UsedIds[item.Id] = false;
 					PickableRemoved?.Invoke(item);
+					useMaps.Remove(item.Id);
 					//服务器广播pickable
 					CommonLib.Net.QueuePackage(new PickablePackage(item, PickablePackage.PickType.Delete));
 				}
@@ -469,12 +476,14 @@ namespace Game
 			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Pickables").Values.Where((object v) => v is ValuesDictionary))
 			{
 				Pickable pickable = new Pickable();
-				pickable.Id = item.GetValue("Id", FindAvailableId());
+				pickable.Id = item.GetValue<ushort>("Id", 0);
 				pickable.Value = item.GetValue<int>("Value");
 				pickable.Count = item.GetValue<int>("Count");
 				pickable.Position = item.GetValue<Vector3>("Position");
 				pickable.Velocity = item.GetValue<Vector3>("Velocity");
 				pickable.CreationTime = item.GetValue("CreationTime", 0.0);
+				if (pickable.Id == 0) pickable.Id = FindAvailableId();
+				else useMaps.Add(pickable.Id);
 				if (item.ContainsKey("StuckMatrix"))
 				{
 					pickable.StuckMatrix = item.GetValue<Matrix>("StuckMatrix");

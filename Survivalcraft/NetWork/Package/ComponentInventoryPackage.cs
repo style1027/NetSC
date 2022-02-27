@@ -114,7 +114,6 @@ namespace Game.NetWork.Packages
                             m_inventory.Generation = m_generation;
                             m_inventory.SetSlotValue((int)m_clothingSlot, m_clothingList);
                         }
-                        Console.WriteLine(string.Format("[{0}]/[{1}]处理::{2}", m_generation, m_inventory.Generation, m_slotIndex));
                     });
                     break;
                 case EventType.InventorySlotChange:
@@ -127,7 +126,6 @@ namespace Game.NetWork.Packages
                             m_inventory.Generation = m_generation;
                             m_inventory.SetSlotValue(m_slotIndex, new ComponentInventoryBase.Slot() { Value = m_slotValue, Count = m_slotCount });
                         }
-                        Console.WriteLine(string.Format("[{0}]/[{1}]处理::{2}", m_generation, m_inventory.Generation, m_slotIndex));
                     });
                     break;
             }

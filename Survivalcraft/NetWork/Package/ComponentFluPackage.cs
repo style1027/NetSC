@@ -15,8 +15,7 @@ namespace Game.NetWork.Packages
         public enum EventType
         {
             SyncStat,
-            FluEffect,
-            ApplyImpulse
+            FluEffect
         }
 
         public float m_fluDuration;
@@ -40,12 +39,6 @@ namespace Game.NetWork.Packages
             m_coughDuration = flu.m_coughDuration;
             m_sneezeDuration = flu.m_sneezeDuration;
         }
-        public ComponentFluPackage(ComponentFlu flu, Engine.Vector3 vector)
-        {
-            entityId = flu.Entity.EntityId;
-            m_eventType = EventType.ApplyImpulse;
-            m_Impulse = vector;
-        }
         public ComponentFluPackage(ComponentFlu flu, EventType eventType)
         {
             entityId = flu.Entity.EntityId;
@@ -62,9 +55,6 @@ namespace Game.NetWork.Packages
                     writer.Write(m_fluDuration);
                     writer.Write(m_coughDuration);
                     writer.Write(m_sneezeDuration);
-                    break;
-                case EventType.ApplyImpulse:
-                    writer.Write(m_Impulse);
                     break;
             }
         }
@@ -83,13 +73,6 @@ namespace Game.NetWork.Packages
                         flu.m_sneezeDuration = m_sneezeDuration;
                         flu.m_coughDuration = m_coughDuration;
                         flu.m_fluDuration = m_fluDuration;
-                    });
-                    break;
-                case EventType.ApplyImpulse:
-                    m_Impulse = reader.ReadVector3();
-                    reader.Project.FindEntityById(entityId, (entity) => {
-                        var flu = entity.FindComponent<ComponentFlu>();
-                        flu.m_componentPlayer.ComponentBody.ApplyImpulse(m_Impulse);
                     });
                     break;
                 case EventType.FluEffect:
