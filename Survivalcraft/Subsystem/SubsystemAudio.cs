@@ -181,7 +181,11 @@ namespace Game
 
 			foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
 			{
-				if (gameWidget.PlayerData.IsMainPlayer) m_listenerPositions.Add(gameWidget.ActiveCamera.ViewPosition);
+				if (gameWidget.PlayerData.IsMainPlayer)
+				{
+					m_listenerPositions.Add(gameWidget.ActiveCamera.ViewPosition);
+					break;
+				}
 			}
 
 			if (!(m_subsystemTime.GameTime >= m_nextSoundTime))
