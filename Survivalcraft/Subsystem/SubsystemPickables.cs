@@ -272,8 +272,11 @@ namespace Game
 										pickable.GetPickPlayer = tmpPlayer.PlayerData.ClientId;
 										pickable.PostionFix = v;
 										pickable.distance = num6;
-										if(CommonLib.WorkType!=WorkType.Client)CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.PlayerGetPick));
-										OnPlayerGetPickable(pickable, tmpPlayer, v, num6);
+										if (CommonLib.WorkType != WorkType.Client)
+										{
+											CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.PlayerGetPick));
+											OnPlayerGetPickable(pickable, tmpPlayer, v, num6);
+										}
 									}
 								}
 							}
