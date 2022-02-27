@@ -51,7 +51,17 @@ namespace Game
 
 		public override void OnCollide(CellFace cellFace, float velocity, ComponentBody componentBody)
 		{
-			if (CommonLib.WorkType != WorkType.Client) componentBody.Entity.FindComponent<ComponentCreature>()?.ComponentHealth.Injure(0.01f * MathUtils.Abs(velocity), null, ignoreInvulnerability: false, "Spiked by cactus");
+			var creature = componentBody.Entity.FindComponent<ComponentCreature>();
+			if (creature != null)
+			{
+				string cuase = "Spiked by cactus";
+				float amount = 0.01f * MathUtils.Abs(velocity);
+				if (CommonLib.WorkType != WorkType.Client)
+				{
+					creature.ComponentHealth.NetInjure(amount, null, cuase);
+				}
+				else CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(creature.ComponentHealth, null, amount, cuase, true));
+			}
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

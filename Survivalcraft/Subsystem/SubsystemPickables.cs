@@ -190,15 +190,17 @@ namespace Game
 		
 		public void PickableAction(ushort id,Action<Pickable> action)
 		{
+			bool flag = false;
 			for (int i = 0; i < m_pickables.Count; i++)
 			{
 				if (m_pickables[i].Id == id)
 				{
 					action?.Invoke(m_pickables[i]);
+					flag = true;
 					break;
 				}
 			}
-			if (CommonLib.WorkType == WorkType.Client)
+			if (!flag && CommonLib.WorkType == WorkType.Client)
 			{
 				CommonLib.Net.QueuePackage(new PickablePackage(new Pickable() { Id = id }, PickablePackage.PickType.RequestSync));
 			}
