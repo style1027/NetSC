@@ -178,18 +178,12 @@ namespace Game
 		public void Update(float dt)
 		{
 			m_listenerPositions.Clear();
-			if (CommonLib.WorkType != WorkType.Client)
-            {
-				foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
-				{
-					m_listenerPositions.Add(gameWidget.ActiveCamera.ViewPosition);
-				}
+
+			foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
+			{
+				if (gameWidget.PlayerData.IsMainPlayer) m_listenerPositions.Add(gameWidget.ActiveCamera.ViewPosition);
 			}
-			else if (m_subsystemViews.mainPlayerWidget != null)
-            {
-				m_listenerPositions.Add(m_subsystemViews.mainPlayerWidget.ActiveCamera.ViewPosition);
-            }
-			
+
 			if (!(m_subsystemTime.GameTime >= m_nextSoundTime))
 			{
 				return;

@@ -190,22 +190,20 @@ namespace Game
 		
 		public void PickableAction(ushort id,Action<Pickable> action)
 		{
-			bool flag = false;
 			for (int i = 0; i < m_pickables.Count; i++)
 			{
 				if (m_pickables[i].Id == id)
 				{
 					action?.Invoke(m_pickables[i]);
-					flag = true;
+					break;
 				}
 			}
-			if (!flag &&CommonLib.WorkType==WorkType.Client)
+			if (CommonLib.WorkType == WorkType.Client)
 			{
-				Console.WriteLine("ÇëÇóÍ¬²½Pickable::" + id);
 				CommonLib.Net.QueuePackage(new PickablePackage(new Pickable() { Id = id }, PickablePackage.PickType.RequestSync));
 			}
 		}
-		
+
 		public void Update(float dt)
 		{
 			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;

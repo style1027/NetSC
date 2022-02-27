@@ -85,7 +85,7 @@ namespace Game.NetWork.Packages
                     break;
                 case PickType.Delete:
                     subsystemPickable.PickableAction(m_pickable.Id, (pick) => {
-                        pick.Net_ToRemove = true;
+                        subsystemPickable.m_pickables.Remove(pick);
                     });
                     break;
                 case PickType.PlayerGetPick:
