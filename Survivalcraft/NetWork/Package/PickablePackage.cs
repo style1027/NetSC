@@ -73,7 +73,6 @@ namespace Game.NetWork.Packages
                     m_pickable.Velocity = reader.ReadVector3();
                     m_pickable.CreationTime = subsystemGameInfo.TotalElapsedGameTime;
                     subsystemPickable.m_pickables.Add(m_pickable);
-                    Console.WriteLine("Cp:"+m_pickable.Id+" v:"+m_pickable.Value);
                     break;
                 case PickType.Update:
                     m_pickable.Position = reader.ReadVector3();

@@ -618,12 +618,10 @@ namespace Game
 			TerrainChunk terrainChunk = FindBestChunkToUpdate(out desiredState);
 			if (terrainChunk != null)
 			{
-				double realTime = Time.RealTime;
-				do
+				if (terrainChunk.ThreadState < desiredState)
 				{
 					UpdateChunkSingleStep(terrainChunk, m_subsystemSky.SkyLightValue);
 				}
-				while (terrainChunk.ThreadState < desiredState && Time.RealTime - realTime < 0.0099999997764825821);
 				return false;
 			}
 			return true;

@@ -142,7 +142,6 @@ namespace Game
 				}
 				return;
             }
-
 			m_characterSkinsCache.GetTexture(m_playerData.CharacterSkinName);
 			m_playerModel.PlayerClass = m_playerData.PlayerClass;
 			m_playerModel.CharacterSkinName = m_playerData.CharacterSkinName;
@@ -265,6 +264,7 @@ namespace Game
 					}
 					else
                     {
+						m_playerData.PlayerGUID = CommonLib.UserId;
 						m_playerData.SubsystemPlayers.AddPlayerData(m_playerData);
 						ScreensManager.SwitchScreen("Game");
 					}

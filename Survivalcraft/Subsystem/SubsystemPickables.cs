@@ -448,6 +448,7 @@ namespace Game
 					m_pickables.Remove(item);
 					PickableRemoved?.Invoke(item);
 					useMaps.Remove(item.Id);
+					Console.WriteLine("Remove::" + item.Id);
 					//·þÎñÆ÷¹ã²¥pickable
 					CommonLib.Net.QueuePackage(new PickablePackage(item, PickablePackage.PickType.Delete));
 				}

@@ -78,6 +78,7 @@ namespace Game
 		public void AddPlayerData(PlayerData playerData, bool usePlayerIndex = false)
 		{
 			m_offlinePlayers.RemoveAll(p => p.PlayerGUID == playerData.PlayerGUID);
+
 			if (m_playersData.Contains(playerData) || m_playersData.Any(pd => pd.PlayerGUID == playerData.PlayerGUID))
 			{
 				throw new InvalidOperationException("Player already added.");
@@ -90,8 +91,11 @@ namespace Game
             {
 				playerData.PlayerIndex = m_nextPlayerIndex++;
 			}
+
 			m_playersData.Add(playerData);
+
 			PlayerAdded?.Invoke(playerData);
+
 			if (playerData.m_stateMachine.CurrentState == null)
             {
 				playerData.m_stateMachine.TransitionTo("FirstUpdate");
