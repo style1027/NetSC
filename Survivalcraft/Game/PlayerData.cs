@@ -471,6 +471,12 @@ namespace Game
 			m_stateMachine.TransitionTo("FirstUpdate");
 
 		}
+
+		public void SetMain()
+		{
+			m_isMainPlayer = true;
+		}
+
 		public void Dispose()
 		{
 			HideSpawnDialog();

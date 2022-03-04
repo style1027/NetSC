@@ -264,7 +264,7 @@ namespace Game
 					}
 					else
                     {
-						m_playerData.PlayerGUID = CommonLib.UserId;
+						m_playerData.SetMain();
 						m_playerData.SubsystemPlayers.AddPlayerData(m_playerData);
 						ScreensManager.SwitchScreen("Game");
 					}

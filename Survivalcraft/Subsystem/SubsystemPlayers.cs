@@ -59,6 +59,7 @@ namespace Game
 			return false;
 		}
 
+
 		public ComponentPlayer FindNearestPlayer(Vector3 position)
 		{
 			ComponentPlayer result = null;
