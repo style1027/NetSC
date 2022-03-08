@@ -86,7 +86,7 @@ namespace Game.NetWork.Packages
                     m_value = reader.ReadInt32();
                     m_position = reader.ReadVector3();
                     m_velocity = reader.ReadVector3();
-                    subsystemPickable.CreatePickable(m_value, m_count, m_position, m_velocity, null);
+                    subsystemPickable.CreatePickable(m_id, m_value, m_count, m_position, m_velocity, null);
                     break;
                 case PickType.Update:
                     m_position = reader.ReadVector3();

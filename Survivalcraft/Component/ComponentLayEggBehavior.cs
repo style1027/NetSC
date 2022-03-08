@@ -124,7 +124,7 @@ namespace Game
 								Matrix matrix = m_componentCreature.ComponentBody.Matrix;
 								Vector3 position = 0.5f * (m_componentCreature.ComponentBody.BoundingBox.Min + m_componentCreature.ComponentBody.BoundingBox.Max);
 								Vector3 value2 = 3f * Vector3.Normalize(-matrix.Forward + 0.1f * matrix.Up + 0.2f * m_random.Float(-1f, 1f) * matrix.Right);
-								Pickable pickable = m_subsystemPickables.CreatePickable(value, 1, position, value2, null);
+								Pickable pickable = m_subsystemPickables.CreatePickable(null, value, 1, position, value2, null);
 								m_subsystemAudio.PlaySound("Audio/EggLaid", 1f, m_random.Float(-0.1f, 0.1f), position, 2f, autoDelay: true);
 							}
 						}

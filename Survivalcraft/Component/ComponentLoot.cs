@@ -66,7 +66,7 @@ namespace Game
 							for (int i = 0; i < num2; i++)
 							{
 								Vector3 position = (m_componentCreature.ComponentBody.BoundingBox.Min + m_componentCreature.ComponentBody.BoundingBox.Max) / 2f;
-								_ = m_subsystemPickables.CreatePickable(item.Value, 1, position, null, null);
+								m_subsystemPickables.CreatePickable(null, item.Value, 1, position, null, null);
 							}
 						}
 					}

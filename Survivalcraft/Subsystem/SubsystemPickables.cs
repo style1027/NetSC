@@ -69,16 +69,16 @@ namespace Game
 		{
 			if (CommonLib.WorkType == WorkType.Client) return null;
 			//服务器广播pickable
-			var pickable = CreatePickable(value, count, position, velocity, stuckMatrix);
+			var pickable = CreatePickable(null, value, count, position, velocity, stuckMatrix);
 			pickable.Net_ToRemove = true;
 			CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Create));
 			return pickable;
 		}
 
-		public Pickable CreatePickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
+		public Pickable CreatePickable(ushort? id, int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
 			Pickable pickable = new Pickable();
-			pickable.Id = FindAvailableId();
+			pickable.Id = id.HasValue ? id.Value : FindAvailableId();
 			pickable.Value = value;
 			pickable.Count = count;
 			pickable.Position = position;
@@ -227,214 +227,199 @@ namespace Game
 			}
 			foreach (Pickable pickable in m_pickables)
 			{
-				bool flag = false;
-				if (CommonLib.WorkType != WorkType.Client)
+				if (pickable.ToRemove && pickable.Net_ToRemove)
 				{
-					if (pickable.ToRemove)
+					m_pickablesToRemove.Add(pickable);
+					continue;
+				}
+				Block block = BlocksManager.Blocks[Terrain.ExtractContents(pickable.Value)];
+				int num3 = m_pickables.Count - m_pickablesToRemove.Count;
+				float num4 = MathUtils.Lerp(300f, 90f, MathUtils.Saturate((float)num3 / 60f));
+				double num5 = totalElapsedGameTime - pickable.CreationTime;
+				if (num5 > (double)num4)
+				{
+					if (pickable.Net_ToRemove)
 					{
-						m_pickablesToRemove.Add(pickable);
-						flag = true;
+						client_pickablesToRemove.Add(pickable);
 					}
+					pickable.ToRemove = true;
 				}
 				else
 				{
-					if (pickable.ToRemove && pickable.Net_ToRemove)
+					TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Z));
+					if (chunkAtCell != null && chunkAtCell.State > TerrainChunkState.InvalidContents4)
 					{
-						client_pickablesToRemove.Add(pickable);
-						flag = true;
-					}
-				}
-				if (!flag)
-				{
-					Block block = BlocksManager.Blocks[Terrain.ExtractContents(pickable.Value)];
-					int num3 = m_pickables.Count - m_pickablesToRemove.Count;
-					float num4 = MathUtils.Lerp(300f, 90f, MathUtils.Saturate((float)num3 / 60f));
-					double num5 = totalElapsedGameTime - pickable.CreationTime;
-					if (num5 > (double)num4)
-					{
-						if (pickable.Net_ToRemove)
+						Vector3 position = pickable.Position;
+						Vector3 vector = position + pickable.Velocity * dt;
+						if (!pickable.FlyToPosition.HasValue && num5 > 0.5)
 						{
-							client_pickablesToRemove.Add(pickable);
-						}
-						pickable.ToRemove = true;
-					}
-					else
-					{
-						TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Z));
-						if (chunkAtCell != null && chunkAtCell.State > TerrainChunkState.InvalidContents4)
-						{
-							Vector3 position = pickable.Position;
-							Vector3 vector = position + pickable.Velocity * dt;
-							if (!pickable.FlyToPosition.HasValue && num5 > 0.5)
+							foreach (ComponentPlayer tmpPlayer in m_tmpPlayers)
 							{
-								foreach (ComponentPlayer tmpPlayer in m_tmpPlayers)
+								ComponentBody componentBody = tmpPlayer.ComponentBody;
+								Vector3 v = componentBody.Position + new Vector3(0f, 0.75f, 0f);
+								float num6 = (v - pickable.Position).LengthSquared();
+								if (num6 < 3.0625f)
 								{
-									ComponentBody componentBody = tmpPlayer.ComponentBody;
-									Vector3 v = componentBody.Position + new Vector3(0f, 0.75f, 0f);
-									float num6 = (v - pickable.Position).LengthSquared();
-									if (num6 < 3.0625f)
+									//玩家获取到Pickable
+									pickable.GetPickPlayer = tmpPlayer.PlayerData.ClientId;
+									pickable.PostionFix = v;
+									pickable.distance = num6;
+									if (CommonLib.WorkType != WorkType.Client)
 									{
-										//玩家获取到Pickable
-										pickable.GetPickPlayer = tmpPlayer.PlayerData.ClientId;
-										pickable.PostionFix = v;
-										pickable.distance = num6;
-										if (CommonLib.WorkType != WorkType.Client)
-										{
-											CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.PlayerGetPick));
-											OnPlayerGetPickable(pickable, tmpPlayer, v, num6);
-										}
+										CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.PlayerGetPick));
+										OnPlayerGetPickable(pickable, tmpPlayer, v, num6);
 									}
 								}
 							}
-							if (pickable.FlyToPosition.HasValue)
+						}
+						if (pickable.FlyToPosition.HasValue)
+						{
+							Vector3 v2 = pickable.FlyToPosition.Value - pickable.Position;
+							float num7 = v2.LengthSquared();
+							if (num7 >= 0.25f)
 							{
-								Vector3 v2 = pickable.FlyToPosition.Value - pickable.Position;
-								float num7 = v2.LengthSquared();
-								if (num7 >= 0.25f)
-								{
-									pickable.Velocity = 6f * v2 / MathUtils.Sqrt(num7);
-								}
-								else
-								{
-									pickable.FlyToPosition = null;
-								}
+								pickable.Velocity = 6f * v2 / MathUtils.Sqrt(num7);
 							}
 							else
 							{
-								FluidBlock surfaceBlock;
-								float? surfaceHeight;
-								Vector2? vector2 = m_subsystemFluidBlockBehavior.CalculateFlowSpeed(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y + 0.1f), Terrain.ToCell(pickable.Position.Z), out surfaceBlock, out surfaceHeight);
-								if (!pickable.StuckMatrix.HasValue)
+								pickable.FlyToPosition = null;
+							}
+						}
+						else
+						{
+							FluidBlock surfaceBlock;
+							float? surfaceHeight;
+							Vector2? vector2 = m_subsystemFluidBlockBehavior.CalculateFlowSpeed(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y + 0.1f), Terrain.ToCell(pickable.Position.Z), out surfaceBlock, out surfaceHeight);
+							if (!pickable.StuckMatrix.HasValue)
+							{
+								TerrainRaycastResult? terrainRaycastResult = m_subsystemTerrain.Raycast(position, vector, useInteractionBoxes: false, skipAirBlocks: true, (int value, float distance) => BlocksManager.Blocks[Terrain.ExtractContents(value)].IsCollidable);
+								if (terrainRaycastResult.HasValue)
 								{
-									TerrainRaycastResult? terrainRaycastResult = m_subsystemTerrain.Raycast(position, vector, useInteractionBoxes: false, skipAirBlocks: true, (int value, float distance) => BlocksManager.Blocks[Terrain.ExtractContents(value)].IsCollidable);
-									if (terrainRaycastResult.HasValue)
+									int contents = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(terrainRaycastResult.Value.CellFace.X, terrainRaycastResult.Value.CellFace.Y, terrainRaycastResult.Value.CellFace.Z));
+									SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(contents);
+									for (int i = 0; i < blockBehaviors.Length; i++)
 									{
-										int contents = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(terrainRaycastResult.Value.CellFace.X, terrainRaycastResult.Value.CellFace.Y, terrainRaycastResult.Value.CellFace.Z));
-										SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(contents);
-										for (int i = 0; i < blockBehaviors.Length; i++)
+										blockBehaviors[i].OnHitByProjectile(terrainRaycastResult.Value.CellFace, pickable);
+									}
+									if (m_subsystemTerrain.Raycast(position, position, useInteractionBoxes: false, skipAirBlocks: true, (int value2, float distance) => BlocksManager.Blocks[Terrain.ExtractContents(value2)].IsCollidable).HasValue)
+									{
+										int num8 = Terrain.ToCell(position.X);
+										int num9 = Terrain.ToCell(position.Y);
+										int num10 = Terrain.ToCell(position.Z);
+										int num11 = 0;
+										int num12 = 0;
+										int num13 = 0;
+										int? num14 = null;
+										for (int j = -3; j <= 3; j++)
 										{
-											blockBehaviors[i].OnHitByProjectile(terrainRaycastResult.Value.CellFace, pickable);
-										}
-										if (m_subsystemTerrain.Raycast(position, position, useInteractionBoxes: false, skipAirBlocks: true, (int value2, float distance) => BlocksManager.Blocks[Terrain.ExtractContents(value2)].IsCollidable).HasValue)
-										{
-											int num8 = Terrain.ToCell(position.X);
-											int num9 = Terrain.ToCell(position.Y);
-											int num10 = Terrain.ToCell(position.Z);
-											int num11 = 0;
-											int num12 = 0;
-											int num13 = 0;
-											int? num14 = null;
-											for (int j = -3; j <= 3; j++)
+											for (int k = -3; k <= 3; k++)
 											{
-												for (int k = -3; k <= 3; k++)
+												for (int l = -3; l <= 3; l++)
 												{
-													for (int l = -3; l <= 3; l++)
+													if (!BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(j + num8, k + num9, l + num10)].IsCollidable)
 													{
-														if (!BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(j + num8, k + num9, l + num10)].IsCollidable)
+														int num15 = j * j + k * k + l * l;
+														if (!num14.HasValue || num15 < num14.Value)
 														{
-															int num15 = j * j + k * k + l * l;
-															if (!num14.HasValue || num15 < num14.Value)
-															{
-																num11 = j + num8;
-																num12 = k + num9;
-																num13 = l + num10;
-																num14 = num15;
-															}
+															num11 = j + num8;
+															num12 = k + num9;
+															num13 = l + num10;
+															num14 = num15;
 														}
 													}
 												}
 											}
-											if (num14.HasValue)
-											{
-												pickable.FlyToPosition = new Vector3(num11, num12, num13) + new Vector3(0.5f);
-											}
-											else
-											{
-												pickable.ToRemove = true;
-											}
+										}
+										if (num14.HasValue)
+										{
+											pickable.FlyToPosition = new Vector3(num11, num12, num13) + new Vector3(0.5f);
 										}
 										else
 										{
-											Plane plane = terrainRaycastResult.Value.CellFace.CalculatePlane();
-											bool flag2 = vector2.HasValue && vector2.Value != Vector2.Zero;
-											if (plane.Normal.X != 0f)
-											{
-												float num16 = (flag2 || MathUtils.Sqrt(MathUtils.Sqr(pickable.Velocity.Y) + MathUtils.Sqr(pickable.Velocity.Z)) > 10f) ? 0.95f : 0.25f;
-												pickable.Velocity *= new Vector3(0f - num16, num16, num16);
-											}
-											if (plane.Normal.Y != 0f)
-											{
-												float num17 = (flag2 || MathUtils.Sqrt(MathUtils.Sqr(pickable.Velocity.X) + MathUtils.Sqr(pickable.Velocity.Z)) > 10f) ? 0.95f : 0.25f;
-												pickable.Velocity *= new Vector3(num17, 0f - num17, num17);
-												if (flag2)
-												{
-													pickable.Velocity.Y += 0.1f * plane.Normal.Y;
-												}
-											}
-											if (plane.Normal.Z != 0f)
-											{
-												float num18 = (flag2 || MathUtils.Sqrt(MathUtils.Sqr(pickable.Velocity.X) + MathUtils.Sqr(pickable.Velocity.Y)) > 10f) ? 0.95f : 0.25f;
-												pickable.Velocity *= new Vector3(num18, num18, 0f - num18);
-											}
-											vector = position;
+											pickable.ToRemove = true;
 										}
-									}
-								}
-								else
-								{
-									Vector3 vector3 = pickable.StuckMatrix.Value.Translation + pickable.StuckMatrix.Value.Up * block.ProjectileTipOffset;
-									if (!m_subsystemTerrain.Raycast(vector3, vector3, useInteractionBoxes: false, skipAirBlocks: true, (int value, float distance) => BlocksManager.Blocks[Terrain.ExtractContents(value)].IsCollidable).HasValue)
-									{
-										pickable.Position = pickable.StuckMatrix.Value.Translation;
-										pickable.Velocity = Vector3.Zero;
-										pickable.StuckMatrix = null;
-									}
-								}
-								if (surfaceBlock is WaterBlock && !pickable.SplashGenerated)
-								{
-									m_subsystemParticles.AddParticleSystem(new WaterSplashParticleSystem(m_subsystemTerrain, pickable.Position, large: false));
-									m_subsystemAudio.PlayRandomSound("Audio/Splashes", 1f, m_random.Float(-0.2f, 0.2f), pickable.Position, 6f, autoDelay: true);
-									pickable.SplashGenerated = true;
-								}
-								else if (surfaceBlock is MagmaBlock && !pickable.SplashGenerated)
-								{
-									m_subsystemParticles.AddParticleSystem(new MagmaSplashParticleSystem(m_subsystemTerrain, pickable.Position, large: false));
-									m_subsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.2f, 0.2f), pickable.Position, 3f, autoDelay: true);
-									pickable.ToRemove = true;
-									pickable.SplashGenerated = true;
-									m_subsystemExplosions.TryExplodeBlock(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y), Terrain.ToCell(pickable.Position.Z), pickable.Value);
-								}
-								else if (surfaceBlock == null)
-								{
-									pickable.SplashGenerated = false;
-								}
-								if (m_subsystemTime.PeriodicGameTimeEvent(1.0, (double)(pickable.GetHashCode() % 100) / 100.0) && (m_subsystemTerrain.Terrain.GetCellContents(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y + 0.1f), Terrain.ToCell(pickable.Position.Z)) == 104 || m_subsystemFireBlockBehavior.IsCellOnFire(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y + 0.1f), Terrain.ToCell(pickable.Position.Z))))
-								{
-									m_subsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.2f, 0.2f), pickable.Position, 3f, autoDelay: true);
-									pickable.ToRemove = true;
-									m_subsystemExplosions.TryExplodeBlock(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y), Terrain.ToCell(pickable.Position.Z), pickable.Value);
-								}
-								if (!pickable.StuckMatrix.HasValue)
-								{
-									if (vector2.HasValue && surfaceHeight.HasValue)
-									{
-										float num19 = surfaceHeight.Value - pickable.Position.Y;
-										float num20 = MathUtils.Saturate(3f * num19);
-										pickable.Velocity.X += 4f * dt * (vector2.Value.X - pickable.Velocity.X);
-										pickable.Velocity.Y -= 10f * dt;
-										pickable.Velocity.Y += 10f * (1f / block.Density * num20) * dt;
-										pickable.Velocity.Z += 4f * dt * (vector2.Value.Y - pickable.Velocity.Z);
-										pickable.Velocity.Y *= num2;
 									}
 									else
 									{
-										pickable.Velocity.Y -= 10f * dt;
-										pickable.Velocity *= num;
+										Plane plane = terrainRaycastResult.Value.CellFace.CalculatePlane();
+										bool flag2 = vector2.HasValue && vector2.Value != Vector2.Zero;
+										if (plane.Normal.X != 0f)
+										{
+											float num16 = (flag2 || MathUtils.Sqrt(MathUtils.Sqr(pickable.Velocity.Y) + MathUtils.Sqr(pickable.Velocity.Z)) > 10f) ? 0.95f : 0.25f;
+											pickable.Velocity *= new Vector3(0f - num16, num16, num16);
+										}
+										if (plane.Normal.Y != 0f)
+										{
+											float num17 = (flag2 || MathUtils.Sqrt(MathUtils.Sqr(pickable.Velocity.X) + MathUtils.Sqr(pickable.Velocity.Z)) > 10f) ? 0.95f : 0.25f;
+											pickable.Velocity *= new Vector3(num17, 0f - num17, num17);
+											if (flag2)
+											{
+												pickable.Velocity.Y += 0.1f * plane.Normal.Y;
+											}
+										}
+										if (plane.Normal.Z != 0f)
+										{
+											float num18 = (flag2 || MathUtils.Sqrt(MathUtils.Sqr(pickable.Velocity.X) + MathUtils.Sqr(pickable.Velocity.Y)) > 10f) ? 0.95f : 0.25f;
+											pickable.Velocity *= new Vector3(num18, num18, 0f - num18);
+										}
+										vector = position;
 									}
 								}
 							}
-							pickable.Position = vector;
+							else
+							{
+								Vector3 vector3 = pickable.StuckMatrix.Value.Translation + pickable.StuckMatrix.Value.Up * block.ProjectileTipOffset;
+								if (!m_subsystemTerrain.Raycast(vector3, vector3, useInteractionBoxes: false, skipAirBlocks: true, (int value, float distance) => BlocksManager.Blocks[Terrain.ExtractContents(value)].IsCollidable).HasValue)
+								{
+									pickable.Position = pickable.StuckMatrix.Value.Translation;
+									pickable.Velocity = Vector3.Zero;
+									pickable.StuckMatrix = null;
+								}
+							}
+							if (surfaceBlock is WaterBlock && !pickable.SplashGenerated)
+							{
+								m_subsystemParticles.AddParticleSystem(new WaterSplashParticleSystem(m_subsystemTerrain, pickable.Position, large: false));
+								m_subsystemAudio.PlayRandomSound("Audio/Splashes", 1f, m_random.Float(-0.2f, 0.2f), pickable.Position, 6f, autoDelay: true);
+								pickable.SplashGenerated = true;
+							}
+							else if (surfaceBlock is MagmaBlock && !pickable.SplashGenerated)
+							{
+								m_subsystemParticles.AddParticleSystem(new MagmaSplashParticleSystem(m_subsystemTerrain, pickable.Position, large: false));
+								m_subsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.2f, 0.2f), pickable.Position, 3f, autoDelay: true);
+								pickable.ToRemove = true;
+								pickable.SplashGenerated = true;
+								m_subsystemExplosions.TryExplodeBlock(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y), Terrain.ToCell(pickable.Position.Z), pickable.Value);
+							}
+							else if (surfaceBlock == null)
+							{
+								pickable.SplashGenerated = false;
+							}
+							if (m_subsystemTime.PeriodicGameTimeEvent(1.0, (double)(pickable.GetHashCode() % 100) / 100.0) && (m_subsystemTerrain.Terrain.GetCellContents(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y + 0.1f), Terrain.ToCell(pickable.Position.Z)) == 104 || m_subsystemFireBlockBehavior.IsCellOnFire(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y + 0.1f), Terrain.ToCell(pickable.Position.Z))))
+							{
+								m_subsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.2f, 0.2f), pickable.Position, 3f, autoDelay: true);
+								pickable.ToRemove = true;
+								m_subsystemExplosions.TryExplodeBlock(Terrain.ToCell(pickable.Position.X), Terrain.ToCell(pickable.Position.Y), Terrain.ToCell(pickable.Position.Z), pickable.Value);
+							}
+							if (!pickable.StuckMatrix.HasValue)
+							{
+								if (vector2.HasValue && surfaceHeight.HasValue)
+								{
+									float num19 = surfaceHeight.Value - pickable.Position.Y;
+									float num20 = MathUtils.Saturate(3f * num19);
+									pickable.Velocity.X += 4f * dt * (vector2.Value.X - pickable.Velocity.X);
+									pickable.Velocity.Y -= 10f * dt;
+									pickable.Velocity.Y += 10f * (1f / block.Density * num20) * dt;
+									pickable.Velocity.Z += 4f * dt * (vector2.Value.Y - pickable.Velocity.Z);
+									pickable.Velocity.Y *= num2;
+								}
+								else
+								{
+									pickable.Velocity.Y -= 10f * dt;
+									pickable.Velocity *= num;
+								}
+							}
 						}
+						pickable.Position = vector;
 					}
 				}
 			}
@@ -456,6 +441,16 @@ namespace Game
 					useMaps.Remove(item.Id);
 					//服务器广播pickable
 					CommonLib.Net.QueuePackage(new PickablePackage(item, PickablePackage.PickType.Delete));
+				}
+				m_pickablesToRemove.Clear();
+			}
+			else
+			{
+				foreach (Pickable item in m_pickablesToRemove)
+				{
+					m_pickables.Remove(item);
+					PickableRemoved?.Invoke(item);
+					useMaps.Remove(item.Id);
 				}
 				m_pickablesToRemove.Clear();
 			}
