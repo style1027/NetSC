@@ -54,8 +54,10 @@ namespace Game
 			{
 				bool num = m_componentCreature.Entity.FindComponent<ComponentOnFire>()?.IsOnFire ?? false;
 				m_lootDropped = true;
-				
-				if (CommonLib.WorkType != WorkType.Client) {
+
+				if (CommonLib.WorkType != WorkType.Client)
+				{
+					//¿Í»§¶Ë½ûÖ¹µôÂä
 					foreach (Loot item in num ? m_lootOnFireList : m_lootList)
 					{
 						if (m_random.Float(0f, 1f) < item.Probability)
@@ -64,11 +66,10 @@ namespace Game
 							for (int i = 0; i < num2; i++)
 							{
 								Vector3 position = (m_componentCreature.ComponentBody.BoundingBox.Min + m_componentCreature.ComponentBody.BoundingBox.Max) / 2f;
-                                _ = m_subsystemPickables.AddPickable(item.Value, 1, position, null, null);
-                            }
+								_ = m_subsystemPickables.CreatePickable(item.Value, 1, position, null, null);
+							}
 						}
 					}
-
 				}
 			}
 		}

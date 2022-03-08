@@ -67,8 +67,17 @@ namespace Game
 
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
+			if (CommonLib.WorkType == WorkType.Client) return null;
+			//服务器广播pickable
+			var pickable = CreatePickable(value, count, position, velocity, stuckMatrix);
+			pickable.Net_ToRemove = true;
+			CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Create));
+			return pickable;
+		}
+
+		public Pickable CreatePickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
+		{
 			Pickable pickable = new Pickable();
-			if (CommonLib.WorkType == WorkType.Client) return pickable;
 			pickable.Id = FindAvailableId();
 			pickable.Value = value;
 			pickable.Count = count;
@@ -88,11 +97,8 @@ namespace Game
 			{
 				pickable.Velocity = new Vector3(m_random.Float(-0.5f, 0.5f), m_random.Float(1f, 1.2f), m_random.Float(-0.5f, 0.5f));
 			}
-			pickable.Net_ToRemove = true;
-			m_pickables.Add(pickable);
 			PickableAdded?.Invoke(pickable);
-			//服务器广播pickable
-			CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Create));
+			m_pickables.Add(pickable);
 			return pickable;
 		}
 
@@ -448,22 +454,14 @@ namespace Game
 					m_pickables.Remove(item);
 					PickableRemoved?.Invoke(item);
 					useMaps.Remove(item.Id);
-					Console.WriteLine("Remove::" + item.Id);
 					//服务器广播pickable
 					CommonLib.Net.QueuePackage(new PickablePackage(item, PickablePackage.PickType.Delete));
 				}
 				m_pickablesToRemove.Clear();
 			}
-			else
-			{
-				foreach (var p in client_pickablesToRemove)
-				{
-					m_pickables.Remove(p);
-					PickableRemoved?.Invoke(p);
-				}
-				client_pickablesToRemove.Clear();
-			}
 		}
+
+
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);

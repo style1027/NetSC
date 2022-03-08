@@ -69,16 +69,6 @@ namespace Game
 
 		public static int AcquireItems(IInventory inventory, int value, int count)
 		{
-			//收集物品，服务器处理，返回数据给客户端
-			if (CommonLib.WorkType != WorkType.Client)
-			{
-				return AcquireItemsLogic(inventory,value,count) ;
-			}
-			return 0;
-		}
-
-		public static int AcquireItemsLogic(IInventory inventory, int value, int count)
-		{
 			while (count > 0)
 			{
 				int num = FindAcquireSlotForItem(inventory, value);
@@ -249,7 +239,7 @@ namespace Game
 
 		public virtual void OnSlotChanged(int slotIndex)
 		{
-			NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, GetSlotCount(slotIndex), GetSlotValue(slotIndex)));
+			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, GetSlotCount(slotIndex), GetSlotValue(slotIndex)));
 		}
 
 		public virtual void AddSlotItems(int slotIndex, int value, int count)

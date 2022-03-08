@@ -1,5 +1,4 @@
 using Engine;
-using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -11,7 +10,7 @@ namespace Game
 {
 	public class SubsystemElectricity : Subsystem, IUpdateable
 	{
-		public static ElectricConnectionPath[] m_connectionPathsTable = new ElectricConnectionPath[120]
+		private static ElectricConnectionPath[] m_connectionPathsTable = new ElectricConnectionPath[120]
 		{
 			new ElectricConnectionPath(0, 1, -1, 4, 4, 0),
 			new ElectricConnectionPath(0, 1, 0, 0, 4, 5),
@@ -135,7 +134,7 @@ namespace Game
 			null
 		};
 
-		public static ElectricConnectorDirection?[] m_connectorDirectionsTable = new ElectricConnectorDirection?[36]
+		private static ElectricConnectorDirection?[] m_connectorDirectionsTable = new ElectricConnectorDirection?[36]
 		{
 			null,
 			ElectricConnectorDirection.Right,
@@ -175,7 +174,7 @@ namespace Game
 			null
 		};
 
-		public static int[] m_connectorFacesTable = new int[30]
+		private static int[] m_connectorFacesTable = new int[30]
 		{
 			4,
 			3,
@@ -209,33 +208,33 @@ namespace Game
 			4
 		};
 
-		public float m_remainingSimulationTime;
+		private float m_remainingSimulationTime;
 
-		public Dictionary<Point3, float> m_persistentElementsVoltages = new Dictionary<Point3, float>();
+		private Dictionary<Point3, float> m_persistentElementsVoltages = new Dictionary<Point3, float>();
 
-		public Dictionary<ElectricElement, bool> m_electricElements = new Dictionary<ElectricElement, bool>();
+		private Dictionary<ElectricElement, bool> m_electricElements = new Dictionary<ElectricElement, bool>();
 
-		public Dictionary<CellFace, ElectricElement> m_electricElementsByCellFace = new Dictionary<CellFace, ElectricElement>();
+		private Dictionary<CellFace, ElectricElement> m_electricElementsByCellFace = new Dictionary<CellFace, ElectricElement>();
 
-		public Dictionary<Point3, bool> m_pointsToUpdate = new Dictionary<Point3, bool>();
+		private Dictionary<Point3, bool> m_pointsToUpdate = new Dictionary<Point3, bool>();
 
-		public Dictionary<Point3, ElectricElement> m_electricElementsToAdd = new Dictionary<Point3, ElectricElement>();
+		private Dictionary<Point3, ElectricElement> m_electricElementsToAdd = new Dictionary<Point3, ElectricElement>();
 
-		public Dictionary<ElectricElement, bool> m_electricElementsToRemove = new Dictionary<ElectricElement, bool>();
+		private Dictionary<ElectricElement, bool> m_electricElementsToRemove = new Dictionary<ElectricElement, bool>();
 
-		public Dictionary<Point3, bool> m_wiresToUpdate = new Dictionary<Point3, bool>();
+		private Dictionary<Point3, bool> m_wiresToUpdate = new Dictionary<Point3, bool>();
 
-		public List<Dictionary<ElectricElement, bool>> m_listsCache = new List<Dictionary<ElectricElement, bool>>();
+		private List<Dictionary<ElectricElement, bool>> m_listsCache = new List<Dictionary<ElectricElement, bool>>();
 
-		public Dictionary<int, Dictionary<ElectricElement, bool>> m_futureSimulateLists = new Dictionary<int, Dictionary<ElectricElement, bool>>();
+		private Dictionary<int, Dictionary<ElectricElement, bool>> m_futureSimulateLists = new Dictionary<int, Dictionary<ElectricElement, bool>>();
 
-		public Dictionary<ElectricElement, bool> m_nextStepSimulateList;
+		private Dictionary<ElectricElement, bool> m_nextStepSimulateList;
 
-		public DynamicArray<ElectricConnectionPath> m_tmpConnectionPaths = new DynamicArray<ElectricConnectionPath>();
+		private DynamicArray<ElectricConnectionPath> m_tmpConnectionPaths = new DynamicArray<ElectricConnectionPath>();
 
-		public Dictionary<CellFace, bool> m_tmpVisited = new Dictionary<CellFace, bool>();
+		private Dictionary<CellFace, bool> m_tmpVisited = new Dictionary<CellFace, bool>();
 
-		public Dictionary<CellFace, bool> m_tmpResult = new Dictionary<CellFace, bool>();
+		private Dictionary<CellFace, bool> m_tmpResult = new Dictionary<CellFace, bool>();
 
 		public static bool DebugDrawElectrics = false;
 
@@ -243,17 +242,37 @@ namespace Game
 
 		public const float CircuitStepDuration = 0.01f;
 
-		public SubsystemTime SubsystemTime { get; set; }
+		public List<ElectricElement> list = new List<ElectricElement>();
 
-		public SubsystemTerrain SubsystemTerrain { get; set; }
+		public SubsystemTime SubsystemTime
+		{
+			get;
+			private set;
+		}
 
-		public SubsystemAudio SubsystemAudio { get; set; }
+		public SubsystemTerrain SubsystemTerrain
+		{
+			get;
+			private set;
+		}
 
-		public int FrameStartCircuitStep { get; set; }
+		public SubsystemAudio SubsystemAudio
+		{
+			get;
+			private set;
+		}
 
-		public int CircuitStep { get; set; }
+		public int FrameStartCircuitStep
+		{
+			get;
+			private set;
+		}
 
-		public int RequireCircuitStep { get; set; }
+		public int CircuitStep
+		{
+			get;
+			private set;
+		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -310,7 +329,7 @@ namespace Game
 		public void GetAllConnectedNeighbors(int x, int y, int z, int mountingFace, DynamicArray<ElectricConnectionPath> list)
 		{
 			int cellValue = SubsystemTerrain.Terrain.GetCellValue(x, y, z);
-			var electricElementBlock = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)] as IElectricElementBlock;
+			IElectricElementBlock electricElementBlock = BlocksManager.Blocks[Terrain.ExtractContents(cellValue)] as IElectricElementBlock;
 			if (electricElementBlock == null)
 			{
 				return;
@@ -333,7 +352,7 @@ namespace Game
 					int y2 = y + electricConnectionPath.NeighborOffsetY;
 					int z2 = z + electricConnectionPath.NeighborOffsetZ;
 					int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(x2, y2, z2);
-					var electricElementBlock2 = BlocksManager.Blocks[Terrain.ExtractContents(cellValue2)] as IElectricElementBlock;
+					IElectricElementBlock electricElementBlock2 = BlocksManager.Blocks[Terrain.ExtractContents(cellValue2)] as IElectricElementBlock;
 					if (electricElementBlock2 == null)
 					{
 						continue;
@@ -405,56 +424,58 @@ namespace Game
 			m_persistentElementsVoltages[point] = voltage;
 		}
 
-		public void UpdateLogic(float dt, float duration = 0.1f)
+		public void Update(float dt)
 		{
-			FrameStartCircuitStep = CircuitStep;
-			SimulatedElectricElements = 0;
-			m_remainingSimulationTime = MathUtils.Min(m_remainingSimulationTime + dt, 0.1f);
-			if (Time.PeriodicEvent(0.1,0.0))
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
-				m_remainingSimulationTime -= duration;
-				OneCircle();
-			}
-		}
-		public void OneCircle()
-		{
-			UpdateElectricElements();
-			_ = ++CircuitStep;
-			m_nextStepSimulateList = null;
-			if (m_futureSimulateLists.TryGetValue(CircuitStep, out Dictionary<ElectricElement, bool> value))
-			{
-				m_futureSimulateLists.Remove(CircuitStep);
-				SimulatedElectricElements += value.Count;
-				foreach (ElectricElement key in value.Keys)
+				FrameStartCircuitStep = CircuitStep;
+				SimulatedElectricElements = 0;
+				m_remainingSimulationTime = MathUtils.Min(m_remainingSimulationTime + dt, 0.1f);
+				while (m_remainingSimulationTime >= 0.01f)
 				{
+					UpdateElectricElements();
+					++CircuitStep;
+					m_remainingSimulationTime -= 0.01f;
+					m_nextStepSimulateList = null;
+					if (m_futureSimulateLists.TryGetValue(CircuitStep, out Dictionary<ElectricElement, bool> value))
+					{
+						m_futureSimulateLists.Remove(CircuitStep);
+						SimulatedElectricElements += value.Count;
+						foreach (ElectricElement key in value.Keys)
+						{
+							if (m_electricElements.ContainsKey(key))
+							{
+								SimulateElectricElement(key);
+								list.Add(key);
+							}
+						}
+						ReturnListToCache(value);
+					}
+				}
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemElectricityPackage(list));
+			}
+			else
+			{
+				//¿Í»§¶ËÖ´ÐÐ
+				int i;
+				for (i = 0; i < list.Count; i++)
+				{
+					ElectricElement key = list[i];
 					if (m_electricElements.ContainsKey(key))
 					{
 						SimulateElectricElement(key);
 					}
+					else break;
 				}
-				ReturnListToCache(value);
-			}
-
-		}
-
-		public void Update(float dt)
-		{
-			if (CommonLib.WorkType != WorkType.Client)
-			{
-				UpdateLogic(dt);
-				if (Time.PeriodicEvent(0.2, 0.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemElectricityPackage(this));
-			}
-			else
-			{
-				if (CircuitStep < RequireCircuitStep) UpdateLogic(dt);
+				list.RemoveRange(0, i);
 			}
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			SubsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			SubsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			SubsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			SubsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			SubsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
 			string[] array = valuesDictionary.GetValue<string>("VoltagesByCell").Split(new char[1]
 			{
 				';'
@@ -464,7 +485,7 @@ namespace Game
 			{
 				if (num < array.Length)
 				{
-					string[] array2 = array[num].Split(new string[] {"," }, StringSplitOptions.None);
+					string[] array2 = array[num].Split(',');
 					if (array2.Length != 4)
 					{
 						break;
@@ -485,7 +506,7 @@ namespace Game
 		public override void Save(ValuesDictionary valuesDictionary)
 		{
 			int num = 0;
-			var stringBuilder = new StringBuilder();
+			StringBuilder stringBuilder = new StringBuilder();
 			foreach (KeyValuePair<Point3, float> persistentElementsVoltage in m_persistentElementsVoltages)
 			{
 				if (num > 500)
@@ -505,12 +526,12 @@ namespace Game
 			valuesDictionary.SetValue("VoltagesByCell", stringBuilder.ToString());
 		}
 
-		public static ElectricConnectionPath GetConnectionPath(int mountingFace, ElectricConnectorDirection localConnector, int neighborIndex)
+		private static ElectricConnectionPath GetConnectionPath(int mountingFace, ElectricConnectorDirection localConnector, int neighborIndex)
 		{
 			return m_connectionPathsTable[16 * mountingFace + 4 * (int)localConnector + neighborIndex];
 		}
 
-		public void SimulateElectricElement(ElectricElement electricElement)
+		private void SimulateElectricElement(ElectricElement electricElement)
 		{
 			if (electricElement.Simulate())
 			{
@@ -518,7 +539,7 @@ namespace Game
 			}
 		}
 
-		public void AddElectricElement(ElectricElement electricElement)
+		private void AddElectricElement(ElectricElement electricElement)
 		{
 			m_electricElements.Add(electricElement, value: true);
 			foreach (CellFace cellFace2 in electricElement.CellFaces)
@@ -528,7 +549,7 @@ namespace Game
 				GetAllConnectedNeighbors(cellFace2.X, cellFace2.Y, cellFace2.Z, cellFace2.Face, m_tmpConnectionPaths);
 				foreach (ElectricConnectionPath tmpConnectionPath in m_tmpConnectionPaths)
 				{
-					var cellFace = new CellFace(cellFace2.X + tmpConnectionPath.NeighborOffsetX, cellFace2.Y + tmpConnectionPath.NeighborOffsetY, cellFace2.Z + tmpConnectionPath.NeighborOffsetZ, tmpConnectionPath.NeighborFace);
+					CellFace cellFace = new CellFace(cellFace2.X + tmpConnectionPath.NeighborOffsetX, cellFace2.Y + tmpConnectionPath.NeighborOffsetY, cellFace2.Z + tmpConnectionPath.NeighborOffsetZ, tmpConnectionPath.NeighborFace);
 					if (m_electricElementsByCellFace.TryGetValue(cellFace, out ElectricElement value) && value != electricElement)
 					{
 						int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace2.X, cellFace2.Y, cellFace2.Z);
@@ -565,7 +586,7 @@ namespace Game
 			electricElement.OnAdded();
 		}
 
-		public void RemoveElectricElement(ElectricElement electricElement)
+		private void RemoveElectricElement(ElectricElement electricElement)
 		{
 			electricElement.OnRemoved();
 			QueueElectricElementConnectionsForSimulation(electricElement, CircuitStep + 1);
@@ -584,7 +605,7 @@ namespace Game
 			}
 		}
 
-		public void UpdateElectricElements()
+		private void UpdateElectricElements()
 		{
 			foreach (KeyValuePair<Point3, bool> item in m_pointsToUpdate)
 			{
@@ -616,7 +637,7 @@ namespace Game
 				}
 				else
 				{
-					var electricElementBlock = BlocksManager.Blocks[num] as IElectricElementBlock;
+					IElectricElementBlock electricElementBlock = BlocksManager.Blocks[num] as IElectricElementBlock;
 					if (electricElementBlock != null)
 					{
 						ElectricElement electricElement2 = electricElementBlock.CreateElectricElement(this, cellValue, key.X, key.Y, key.Z);
@@ -643,7 +664,7 @@ namespace Game
 			m_electricElementsToRemove.Clear();
 		}
 
-		public void AddWireDomains()
+		private void AddWireDomains()
 		{
 			m_tmpVisited.Clear();
 			foreach (Point3 key in m_wiresToUpdate.Keys)
@@ -660,7 +681,7 @@ namespace Game
 								ScanWireDomain(new CellFace(i, j, k, l), m_tmpVisited, m_tmpResult);
 								if (m_tmpResult.Count > 0)
 								{
-									var electricElement = new WireDomainElectricElement(this, m_tmpResult.Keys);
+									WireDomainElectricElement electricElement = new WireDomainElectricElement(this, m_tmpResult.Keys);
 									AddElectricElement(electricElement);
 								}
 							}
@@ -670,7 +691,7 @@ namespace Game
 			}
 		}
 
-		public void RemoveWireDomains()
+		private void RemoveWireDomains()
 		{
 			foreach (Point3 key in m_wiresToUpdate.Keys)
 			{
@@ -693,13 +714,11 @@ namespace Game
 			}
 		}
 
-		public void ScanWireDomain(CellFace startCellFace, Dictionary<CellFace, bool> visited, Dictionary<CellFace, bool> result)
+		private void ScanWireDomain(CellFace startCellFace, Dictionary<CellFace, bool> visited, Dictionary<CellFace, bool> result)
 		{
-            var dynamicArray = new DynamicArray<CellFace>
-            {
-                startCellFace
-            };
-            while (dynamicArray.Count > 0)
+			DynamicArray<CellFace> dynamicArray = new DynamicArray<CellFace>();
+			dynamicArray.Add(startCellFace);
+			while (dynamicArray.Count > 0)
 			{
 				CellFace key = dynamicArray.Array[--dynamicArray.Count];
 				if (visited.ContainsKey(key))
@@ -713,7 +732,7 @@ namespace Game
 				}
 				int cellValue = SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z);
 				int num = Terrain.ExtractContents(cellValue);
-				var electricWireElementBlock = BlocksManager.Blocks[num] as IElectricWireElementBlock;
+				IElectricWireElementBlock electricWireElementBlock = BlocksManager.Blocks[num] as IElectricWireElementBlock;
 				if (electricWireElementBlock == null)
 				{
 					continue;
@@ -727,7 +746,7 @@ namespace Game
 				{
 					if ((connectedWireFacesMask & (1 << i)) != 0)
 					{
-						var key2 = new CellFace(key.X, key.Y, key.Z, i);
+						CellFace key2 = new CellFace(key.X, key.Y, key.Z, i);
 						visited.Add(key2, value: true);
 						result.Add(key2, value: true);
 						m_tmpConnectionPaths.Clear();
@@ -744,7 +763,7 @@ namespace Game
 			}
 		}
 
-		public Dictionary<ElectricElement, bool> GetListFromCache()
+		private Dictionary<ElectricElement, bool> GetListFromCache()
 		{
 			if (m_listsCache.Count > 0)
 			{
@@ -755,13 +774,13 @@ namespace Game
 			return new Dictionary<ElectricElement, bool>();
 		}
 
-		public void ReturnListToCache(Dictionary<ElectricElement, bool> list)
+		private void ReturnListToCache(Dictionary<ElectricElement, bool> list)
 		{
 			list.Clear();
 			m_listsCache.Add(list);
 		}
 
-		public void DebugDraw()
+		private void DebugDraw()
 		{
 		}
 	}

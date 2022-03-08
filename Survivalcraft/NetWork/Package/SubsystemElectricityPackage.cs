@@ -13,28 +13,36 @@ namespace Game.NetWork.Packages
         public byte ID => (byte)PacketType.SubsystemElectricity;
         public Client To { get; set; }
         public Client Except { get; set; }
-
         public SubsystemElectricity m_subsystem;
-        public int m_circuitStep;
+        public List<ElectricElement> m_electrics = new List<ElectricElement>();
+
 
         public SubsystemElectricityPackage()
         {
         }
-        public SubsystemElectricityPackage(SubsystemElectricity electricity)
+        public SubsystemElectricityPackage(List<ElectricElement> electrics)
         {
-            m_subsystem = electricity;
-            m_circuitStep = m_subsystem.CircuitStep;
+            m_electrics.AddRange(electrics);
         }
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.Write(m_circuitStep);
+            writer.Write((ushort)m_electrics.Count);
+            for (int i = 0; i < m_electrics.Count; i++)
+            {
+                writer.Write(m_electrics[i].CellFaces[0]);
+            }
         }
         public void ReadData(PackageStreamReader reader)
         {
-            m_circuitStep = reader.ReadInt32();
             m_subsystem = reader.Project.FindSubsystem<SubsystemElectricity>();
-            if (m_subsystem.CircuitStep == 0) m_subsystem.CircuitStep = m_circuitStep;
-            m_subsystem.RequireCircuitStep = m_circuitStep;
+            ushort count = reader.ReadUInt16();
+            for (int i = 0; i < count; i++)
+            {
+                CellFace cellFace = reader.ReadCellFace();
+                m_electrics.Add(m_subsystem.GetElectricElement(cellFace.X, cellFace.Y, cellFace.Z, cellFace.Face));
+            }
+            m_subsystem.list.AddRange(m_electrics);
+            m_electrics.Clear();
         }
     }
 }
