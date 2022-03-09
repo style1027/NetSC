@@ -55,7 +55,7 @@ namespace Game
 		{
 			m_prevGameTimeDelta = m_gameTimeDelta;
 #if NOGUI
-			m_gameTimeDelta = MathUtils.Min(Time.FrameDuration * m_gameTimeFactor, 0.1f);
+			m_gameTimeDelta = MathUtils.Min(Time.FrameDuration, 0.1f);
 #else
 			m_gameTimeDelta = !FixedTimeStep.HasValue
 				? MathUtils.Min(Time.FrameDuration * m_gameTimeFactor, 0.1f)
