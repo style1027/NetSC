@@ -128,7 +128,7 @@ namespace Game
                 {
 					if (pair.Value is string msg)
                     {
-						AddMessage(msg);
+						AddNetMessage(msg);
                     }
                 }
             }

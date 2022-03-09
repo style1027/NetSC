@@ -109,7 +109,7 @@ namespace Game.NetWork.Packages
                     }
                     subsystemInventories.FindInventoryById(m_inventoryId, (m_inventory) => {
                         var clothing = m_inventory as ComponentClothing;
-                        if (m_inventory.Generation++ <= m_generation)
+                        if (++m_inventory.Generation <= m_generation)
                         {
                             m_inventory.Generation = m_generation;
                             m_inventory.SetSlotValue((int)m_clothingSlot, m_clothingList);
@@ -121,7 +121,7 @@ namespace Game.NetWork.Packages
                     m_slotCount = reader.ReadInt32();
                     m_slotValue = reader.ReadInt32();
                     subsystemInventories.FindInventoryById(m_inventoryId, (m_inventory) => {
-                        if (m_inventory.Generation++ <= m_generation)
+                        if (++m_inventory.Generation <= m_generation)
                         {
                             m_inventory.Generation = m_generation;
                             m_inventory.SetSlotValue(m_slotIndex, new ComponentInventoryBase.Slot() { Value = m_slotValue, Count = m_slotCount });

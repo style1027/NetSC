@@ -41,7 +41,6 @@ namespace Game
 		public List<Pickable> m_pickables = new List<Pickable>();
 
 		public List<Pickable> m_pickablesToRemove = new List<Pickable>();
-		public List<Pickable> client_pickablesToRemove = new List<Pickable>();
 
 		public PrimitivesRenderer3D m_primitivesRenderer = new PrimitivesRenderer3D();
 
@@ -163,7 +162,7 @@ namespace Game
 			m_primitivesRenderer.Flush(camera.ViewProjectionMatrix);
 		}
 
-		public void OnPlayerGetPickable(Pickable pickable, ComponentPlayer tmpPlayer,Vector3 PositionFix, float distance)
+		public void OnPlayerGetPickable(Pickable pickable, ComponentPlayer tmpPlayer, Vector3 PositionFix, float distance)
 		{
 			bool flag = Terrain.ExtractContents(pickable.Value) == 248;
 			IInventory inventory = tmpPlayer.ComponentMiner.Inventory;
@@ -193,8 +192,8 @@ namespace Game
 			}
 
 		}
-		
-		public void PickableAction(ushort id,Action<Pickable> action)
+
+		public void PickableAction(ushort id, Action<Pickable> action)
 		{
 			bool flag = false;
 			for (int i = 0; i < m_pickables.Count; i++)
@@ -227,7 +226,7 @@ namespace Game
 			}
 			foreach (Pickable pickable in m_pickables)
 			{
-				if (pickable.ToRemove && pickable.Net_ToRemove)
+				if (pickable.ToRemove)
 				{
 					m_pickablesToRemove.Add(pickable);
 					continue;
@@ -238,10 +237,6 @@ namespace Game
 				double num5 = totalElapsedGameTime - pickable.CreationTime;
 				if (num5 > (double)num4)
 				{
-					if (pickable.Net_ToRemove)
-					{
-						client_pickablesToRemove.Add(pickable);
-					}
 					pickable.ToRemove = true;
 				}
 				else
@@ -441,16 +436,6 @@ namespace Game
 					useMaps.Remove(item.Id);
 					//·þÎñÆ÷¹ã²¥pickable
 					CommonLib.Net.QueuePackage(new PickablePackage(item, PickablePackage.PickType.Delete));
-				}
-				m_pickablesToRemove.Clear();
-			}
-			else
-			{
-				foreach (Pickable item in m_pickablesToRemove)
-				{
-					m_pickables.Remove(item);
-					PickableRemoved?.Invoke(item);
-					useMaps.Remove(item.Id);
 				}
 				m_pickablesToRemove.Clear();
 			}

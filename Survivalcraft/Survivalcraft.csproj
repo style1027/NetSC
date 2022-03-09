@@ -1159,6 +1159,7 @@
   </PropertyGroup>
   <PropertyGroup>
     <PostBuildEvent>if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Survivalcraft.exe" "$(TargetDir)..\Release\"
+if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Survivalcraft.exe" "$(TargetDir)..\NOGUI\"
 
 </PostBuildEvent>
   </PropertyGroup>

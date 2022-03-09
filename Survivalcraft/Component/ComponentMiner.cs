@@ -192,7 +192,7 @@ namespace Game
 		{
 			if (Place(raycastResult, ActiveBlockValue))
 			{
-				if (Inventory != null)
+				if (Inventory != null && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 				{
 					Inventory.RemoveSlotItems(Inventory.ActiveSlotIndex, 1);
 				}
