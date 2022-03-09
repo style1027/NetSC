@@ -54,10 +54,15 @@ namespace Game
 		public void NextFrame()
 		{
 			m_prevGameTimeDelta = m_gameTimeDelta;
+#if NOGUI
+			m_gameTimeDelta = MathUtils.Min(Time.FrameDuration * m_gameTimeFactor, 0.1f);
+#else
 			m_gameTimeDelta = !FixedTimeStep.HasValue
-                ? MathUtils.Min(Time.FrameDuration * m_gameTimeFactor, 0.1f)
-                : MathUtils.Min(FixedTimeStep.Value * m_gameTimeFactor, 0.1f);
-            m_gameTime += m_gameTimeDelta;
+				? MathUtils.Min(Time.FrameDuration * m_gameTimeFactor, 0.1f)
+				: MathUtils.Min(FixedTimeStep.Value * m_gameTimeFactor, 0.1f);
+#endif
+
+			m_gameTime += m_gameTimeDelta;
 			int num = 0;
 			while (num < m_delayedExecutionsRequests.Count)
 			{
