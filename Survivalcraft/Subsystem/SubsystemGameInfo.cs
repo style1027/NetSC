@@ -114,7 +114,7 @@ namespace Game
 						});
 					}
 				}
-				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTimePackage(TotalElapsedGameTime));
+				if (m_subsystemTime.PeriodicGameTimeEvent(0.1, 0.0)) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTimePackage(TotalElapsedGameTime));
 			}
 		}
 	}
