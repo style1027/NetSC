@@ -97,24 +97,24 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			//客户端禁用时间计算
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			TotalElapsedGameTime += dt;
+			TotalElapsedGameTimeDelta = m_lastTotalElapsedGameTime.HasValue ? ((float)(TotalElapsedGameTime - m_lastTotalElapsedGameTime.Value)) : 0f;
+			m_lastTotalElapsedGameTime = TotalElapsedGameTime;
+			if (m_subsystemTime.GameTime >= 600.0 && m_subsystemTime.GameTime - m_subsystemTime.GameTimeDelta < 600.0 && UserManager.ActiveUser != null)
 			{
-				TotalElapsedGameTime += dt;
-				TotalElapsedGameTimeDelta = m_lastTotalElapsedGameTime.HasValue ? ((float)(TotalElapsedGameTime - m_lastTotalElapsedGameTime.Value)) : 0f;
-				m_lastTotalElapsedGameTime = TotalElapsedGameTime;
-				if (m_subsystemTime.GameTime >= 600.0 && m_subsystemTime.GameTime - m_subsystemTime.GameTimeDelta < 600.0 && UserManager.ActiveUser != null)
+				foreach (ActiveExternalContentInfo item in GetActiveExternalContent())
 				{
-					foreach (ActiveExternalContentInfo item in GetActiveExternalContent())
+					CommunityContentManager.SendPlayTime(item.Address, UserManager.ActiveUser.UniqueId, m_subsystemTime.GameTime, null, delegate
 					{
-						CommunityContentManager.SendPlayTime(item.Address, UserManager.ActiveUser.UniqueId, m_subsystemTime.GameTime, null, delegate
-						{
-						}, delegate
-						{
-						});
-					}
+					}, delegate
+					{
+					});
 				}
-				if (m_subsystemTime.PeriodicGameTimeEvent(0.1, 0.0)) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTimePackage(TotalElapsedGameTime));
+			}
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client && m_subsystemTime.PeriodicGameTimeEvent(0.2, 0.0))
+			{
+				//服务器发送同步包
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTimePackage(TotalElapsedGameTime));
 			}
 		}
 	}
