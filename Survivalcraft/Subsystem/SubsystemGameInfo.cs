@@ -98,7 +98,7 @@ namespace Game
 		public void Update(float dt)
 		{
 			//客户端禁用时间计算
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client && Engine.Time.PeriodicEvent(0.1, 0.0))
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
 				TotalElapsedGameTime += dt;
 				TotalElapsedGameTimeDelta = m_lastTotalElapsedGameTime.HasValue ? ((float)(TotalElapsedGameTime - m_lastTotalElapsedGameTime.Value)) : 0f;
