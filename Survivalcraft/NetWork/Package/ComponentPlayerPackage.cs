@@ -245,6 +245,10 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.InteractEvent:
                     PlayerEvent((player) => {
+#if DEBUG
+                        Console.WriteLine($"处理交互事件{m_interactEvent}");
+#endif
+
                         player.interactEvents.Add(m_interactEvent);
                         player.NetInteract = m_netInteractRay;
                         player.NetPlaceRaycast = m_netInteractRaycast;
@@ -257,6 +261,9 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.AimEvent:
                     PlayerEvent((player) => {
+#if DEBUG
+                        Console.WriteLine($"处理瞄准事件{m_aimEvent}");
+#endif
                         player.aimEvents.Add(m_aimEvent);
                         player.NetAim = m_netAimRay;
                         if (isServer)

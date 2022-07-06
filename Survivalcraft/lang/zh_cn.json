@@ -2176,12 +2176,12 @@
 		"ArrowBlock:6": {
 			"DisplayName": "钻石弩箭",
 			"Description": "弓箭和弩箭是用弓或弩来发射，箭头的材质决定了杀伤力。还有特殊的箭头诸如用硫磺制成的火箭，可以点燃射中的物体；用火药和铁弩箭制成的爆炸弩箭，引爆射中的物体。",
-			"CRDescription:0": "用铁螺栓和钻石做钻石螺栓"
+			"CRDescription:0": "用铁弩箭和钻石做钻石弩箭"
 		},
 		"ArrowBlock:7": {
 			"DisplayName": "爆炸弩箭",
 			"Description": "弓箭和弩箭是用弓或弩来发射，箭头的材质决定了杀伤力。还有特殊的箭头诸如用硫磺制成的火箭，可以点燃射中的物体；用火药和铁弩箭制成的爆炸弩箭，引爆射中的物体。",
-			"CRDescription:0": "用铁栓和火药做爆炸螺栓"
+			"CRDescription:0": "用铁栓和火药做爆炸弩箭"
 		},
 		"ArrowBlock:8": {
 			"DisplayName": "铜头箭",

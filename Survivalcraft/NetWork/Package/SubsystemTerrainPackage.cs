@@ -85,9 +85,9 @@ namespace Game.NetWork.Packages
                     break;
                 case DataType.SyncTerrainChunk:
                     writer.Write(Chunk.Coords);
-                    var loaded = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(Chunk.Coords);
-                    writer.Write(loaded);
-                    if (loaded)
+                    m_isLoad = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(Chunk.Coords);
+                    writer.Write(m_isLoad);
+                    if (m_isLoad)
                     {
                         for (int i = 0; i < Chunk.Cells.Length; i++)
                         {
@@ -122,8 +122,8 @@ namespace Game.NetWork.Packages
                     break;
                 case DataType.SyncTerrainChunk:
                     m_chunkCoords = reader.ReadPoint2();
-                    bool loaded = reader.ReadBoolean();
-                    if (loaded)
+                    m_isLoad = reader.ReadBoolean();
+                    if (m_isLoad)
                     {
                         for (int i = 0; i < 65536; i++)
                         {
@@ -174,22 +174,20 @@ namespace Game.NetWork.Packages
                     {
                         if (chunk2 != null)
                         {
-                            for (int i = 0; i < 65536; i++)
-                            {
-                                chunk2.Cells[i] = Cells[i];
-                            }
-                            for (int i = 0; i < 256; i++)
-                            {
-                                chunk2.Shafts[i] = Shafts[i];
-                            }
+                            chunk2.Cells = Cells;
+                            chunk2.Shafts = Shafts;
+                            chunk2.ThreadState = TerrainChunkState.InvalidLight;
+                            chunk2.IsRequested = false;
+                            chunk2.IsLoaded = true;
+                            chunk2.WasUpgraded = true;
                         }
                     }
-                    else if (chunk2 != null)
-                    {
+                    else {
                         chunk2.IsRequested = false;
                         chunk2.IsLoaded = true;
                         chunk2.ThreadState = TerrainChunkState.InvalidContents1;
                         chunk2.WasUpgraded = true;
+
                     }
                     break;
                 case DataType.ChangeCell:

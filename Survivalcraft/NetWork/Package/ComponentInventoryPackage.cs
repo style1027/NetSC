@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Game.NetWork.Packages
@@ -10,6 +11,7 @@ namespace Game.NetWork.Packages
             ActiveSlotChange,
             ClothingSlotChange,
             InventorySlotChange,
+            QueryErrorInventoryInfo
         }
 
         public byte ID => (byte)PacketType.SubsystemInventory;
@@ -37,6 +39,11 @@ namespace Game.NetWork.Packages
             m_inventory_id = inventory.Id;
             m_activeSlot = inventory.ActiveSlotIndex;
             m_eventType = EventType.ActiveSlotChange;
+        }
+        public ComponentInventoryPackage(int inventory_id, EventType eventType)
+        {
+            m_inventory_id = inventory_id;
+            m_eventType = eventType;
         }
         public ComponentInventoryPackage(ComponentClothing inventory, ClothingSlot clothingSlot)
         {
@@ -115,6 +122,9 @@ namespace Game.NetWork.Packages
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             var subsystemInventories = projectNet.FindSubsystem<SubsystemInventories>();
+#if DEBUG
+            Console.WriteLine($"[{m_eventType}]处理箱子同步事件[{m_inventory_id}]");
+#endif
             switch (m_eventType)
             {
                 case EventType.ActiveSlotChange:
@@ -154,6 +164,19 @@ namespace Game.NetWork.Packages
                     {
                         Except = From;
                         netNode.QueuePackage(this);
+                    }
+                    break;
+                case EventType.QueryErrorInventoryInfo:
+                    if (isServer)
+                    {
+                        subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
+                            string extra = "";
+                            if (m_inventory is ComponentCraftingTable t)
+                            {
+                                extra = t.Entity.ValuesDictionary.DatabaseObject.Name;
+                            }
+                            Console.WriteLine($"请求错误的箱子ID[{m_inventory_id}]来自[{m_inventory.GetType().Name}][{extra}]");
+                        });
                     }
                     break;
             }

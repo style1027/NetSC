@@ -35,6 +35,11 @@ namespace Game.NetWork.Packages
         {
             m_eventType = EventType.SyncStat;
             m_entityId = vitalStats.Entity.EntityId;
+            Food = vitalStats.Food;
+            Stamina = vitalStats.Stamina;
+            Sleep = vitalStats.Sleep;
+            Wetness = vitalStats.Wetness;
+            Temperature = vitalStats.Temperature;
         }
         public ComponentVitalStatPackage(ComponentVitalStats vitalStats,int value)
         {

@@ -20,10 +20,15 @@ namespace Game
             return ++nextInventoryId;
         }
 
-        public void FindInventoryById(int id, Action<IInventory> action)
+        public bool FindInventoryById(int id, Action<IInventory> action = null)
         {
-            if (inventories.TryGetValue(id, out var inventory)) action?.Invoke(inventory);
-            else Console.WriteLine("未能找到Inventory::"+id);
+            if (inventories.TryGetValue(id, out var inventory))
+            {
+                action?.Invoke(inventory);
+                return true;
+            }
+            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(id,NetWork.Packages.ComponentInventoryPackage.EventType.QueryErrorInventoryInfo));
+            return false;
         }
 
         public override void Load(ValuesDictionary valuesDictionary)

@@ -39,11 +39,13 @@ namespace Game.NetWork.Packages
         }
         public PlayerDataPackage(PlayerData playerData,DataType dataType)
         {
+            m_vd = new TemplatesDatabase.ValuesDictionary();
             m_type = dataType;
             m_playerName = playerData.Name;
             m_skinName = playerData.CharacterSkinName;
             m_playerGuid = playerData.PlayerGUID;
             m_playerClass = playerData.m_playerClass;
+            playerData.Save(m_vd);
 
         }
         public PlayerDataPackage(PlayerData playerData, float visibility)
