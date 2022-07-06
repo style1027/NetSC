@@ -363,7 +363,6 @@ namespace Game
 				digEvent = DigEvent.None;
 				interactEvent = InteractEvent.None;
 				aimEvent = AimEvent.None;
-
 				bool flag = false;
 				if (playerInput.Interact.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 				{

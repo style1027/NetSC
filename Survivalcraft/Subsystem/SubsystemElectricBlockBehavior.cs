@@ -106,6 +106,9 @@ namespace Game
 
 		public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
 		{
+#if DEBUG
+			System.Console.WriteLine($"触发电力交互{raycastResult.CellFace.Point}");
+#endif
 			int x = raycastResult.CellFace.X;
 			int y = raycastResult.CellFace.Y;
 			int z = raycastResult.CellFace.Z;

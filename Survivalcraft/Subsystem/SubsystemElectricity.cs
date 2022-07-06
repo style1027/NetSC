@@ -10,6 +10,13 @@ namespace Game
 {
 	public class SubsystemElectricity : Subsystem, IUpdateable
 	{
+		public class NetSimulate
+		{
+			public int StartStep;
+			public List<IEnumerable<CellFace>> m_electrics = new List<IEnumerable<CellFace>>();
+			public NetSimulate() { }
+		}
+
 		private static ElectricConnectionPath[] m_connectionPathsTable = new ElectricConnectionPath[120]
 		{
 			new ElectricConnectionPath(0, 1, -1, 4, 4, 0),
@@ -242,7 +249,7 @@ namespace Game
 
 		public const float CircuitStepDuration = 0.01f;
 
-		public List<ElectricElement> list = new List<ElectricElement>();
+		public List<NetSimulate> list = new List<NetSimulate>();
 
 		public SubsystemTime SubsystemTime
 		{
@@ -433,8 +440,10 @@ namespace Game
 				m_remainingSimulationTime = MathUtils.Min(m_remainingSimulationTime + dt, 0.1f);
 				while (m_remainingSimulationTime >= 0.01f)
 				{
+					NetSimulate netSimulate = new NetSimulate();
 					UpdateElectricElements();
 					++CircuitStep;
+					netSimulate.StartStep = CircuitStep;
 					m_remainingSimulationTime -= 0.01f;
 					m_nextStepSimulateList = null;
 					if (m_futureSimulateLists.TryGetValue(CircuitStep, out Dictionary<ElectricElement, bool> value))
@@ -446,28 +455,37 @@ namespace Game
 							if (m_electricElements.ContainsKey(key))
 							{
 								SimulateElectricElement(key);
-								list.Add(key);
+								netSimulate.m_electrics.Add(key.CellFaces);
 							}
 						}
 						ReturnListToCache(value);
 					}
+					if(netSimulate.m_electrics.Count>0)list.Add(netSimulate);
 				}
-				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemElectricityPackage(list));
+				if (list.Count > 0)
+				{
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemElectricityPackage(list));
+					list.Clear();
+				}
 			}
 			else
 			{
-				//客户端执行
-				int i;
-				for (i = 0; i < list.Count; i++)
+				//更新元件信息
+				UpdateElectricElements();
+				//模拟执行元件
+				foreach (var ele in list)
 				{
-					ElectricElement key = list[i];
-					if (m_electricElements.ContainsKey(key))
+					CircuitStep = ele.StartStep;
+					foreach (var item in ele.m_electrics)
 					{
-						SimulateElectricElement(key);
+						foreach (var cellFace in item)
+						{
+							var element = GetElectricElement(cellFace.X, cellFace.Y, cellFace.Z, cellFace.Face);
+							if(element != null)SimulateElectricElement(element);
+						}
 					}
-					else break;
 				}
-				list.RemoveRange(0, i);
+				list.Clear();
 			}
 		}
 
