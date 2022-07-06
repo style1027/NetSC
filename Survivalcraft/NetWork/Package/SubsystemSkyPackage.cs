@@ -9,8 +9,9 @@ namespace Game.NetWork.Packages
     public class SubsystemSkyPackage : IPackage
     {
         public byte ID => (byte)PacketType.SubsystemSky;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public Vector3 LightningStrikePosition;
 
@@ -29,12 +30,17 @@ namespace Game.NetWork.Packages
         }
         public void ReadData(PackageStreamReader reader)
         {
-            SubsystemSky sky = reader.Project.FindSubsystem<SubsystemSky>();
             LightningStrikePosition = reader.ReadVector3();
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            SubsystemSky sky = projectNet.FindSubsystem<SubsystemSky>();
             sky.NetMakeLightingStrike(LightningStrikePosition);
-            if (reader.IsServer)
+            if (isServer)
             {
-                reader.SocketNode.QueuePackage(new SubsystemSkyPackage(LightningStrikePosition) { Except = reader.FromClient });
+                Except = From;
+                netNode.QueuePackage(this);
             }
         }
     }

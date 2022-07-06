@@ -30,7 +30,7 @@ namespace Game
 
 		public float VisibiliyRange { get; set; }
 
-		public Client Client => CommonLib.Net.GetClientByGUID(PlayerGUID);
+		public IClient Client => CommonLib.Net.GetClientByGUID(PlayerGUID);
 
 		public byte? ClientId => Client?.ID;
 

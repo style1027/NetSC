@@ -17,8 +17,9 @@ namespace Game.NetWork.Packages
             ModifyCells
         }
         public byte ID => (byte)PacketType.SubsystemTerrain;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public DataType m_type;
         public List<Point2> RelateChunks = new List<Point2>();
@@ -30,6 +31,8 @@ namespace Game.NetWork.Packages
         public byte m_Y;
         public int m_Z;
         public int m_value;
+        public bool m_isLoad;
+        public Point2 m_chunkCoords;
 
         public List<Point3> m_modifyCells = new List<Point3>(0);
 
@@ -49,6 +52,7 @@ namespace Game.NetWork.Packages
         {
             m_type = DataType.SyncTerrainChunk;
             Chunk = chunk;
+            m_chunkCoords = Chunk.Coords;
         }
         public SubsystemTerrainPackage(List<Point3> modifyCells, List<int> modifyValues)
         {
@@ -106,7 +110,6 @@ namespace Game.NetWork.Packages
         public void ReadData(PackageStreamReader reader)
         {
             m_type = (DataType)reader.ReadByte();
-            var subsystemTerrain = reader.Project.FindSubsystem<SubsystemTerrain>();
             switch (m_type)
             {
                 case DataType.RequestSyncChunks:
@@ -116,28 +119,10 @@ namespace Game.NetWork.Packages
                         Point2 Pointx = reader.ReadPoint2();
                         RelateChunks.Add(Pointx);
                     }
-                    foreach (var point in RelateChunks)
-                    {
-                        var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(point.X, point.Y);
-                        if (chunk == null)
-                        {
-                            var tmp_chunk = subsystemTerrain.Terrain.AllocateChunk(point.X, point.Y);
-                            Task.Run(delegate {
-                                while (tmp_chunk.ThreadState < TerrainChunkState.InvalidLight) ;
-                                reader.SocketNode.QueuePackage(new SubsystemTerrainPackage(tmp_chunk));
-                            });
-                        }
-                        else
-                        {
-                            reader.SocketNode.QueuePackage(new SubsystemTerrainPackage(chunk));
-                        }
-                    }
-                    RelateChunks.Clear();
                     break;
                 case DataType.SyncTerrainChunk:
-                    var Point = reader.ReadPoint2();
+                    m_chunkCoords = reader.ReadPoint2();
                     bool loaded = reader.ReadBoolean();
-                    var chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(Point.X, Point.Y);
                     if (loaded)
                     {
                         for (int i = 0; i < 65536; i++)
@@ -148,6 +133,45 @@ namespace Game.NetWork.Packages
                         {
                             Shafts[i] = reader.ReadInt32();
                         }
+                    }
+                    break;
+                case DataType.ChangeCell:
+                    m_X = reader.ReadInt32();
+                    m_Y = reader.ReadByte();
+                    m_Z = reader.ReadInt32();
+                    m_value = reader.ReadInt32();
+                    break;
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            var subsystemTerrain = projectNet.FindSubsystem<SubsystemTerrain>();
+            switch (m_type)
+            {
+                case DataType.RequestSyncChunks:
+                    foreach (var point in RelateChunks)
+                    {
+                        var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(point.X, point.Y);
+                        if (chunk == null)
+                        {
+                            var tmp_chunk = subsystemTerrain.Terrain.AllocateChunk(point.X, point.Y);
+                            Task.Run(delegate {
+                                while (tmp_chunk.ThreadState < TerrainChunkState.InvalidLight) ;
+                                netNode.QueuePackage(new SubsystemTerrainPackage(tmp_chunk));
+                            });
+                        }
+                        else
+                        {
+                            netNode.QueuePackage(new SubsystemTerrainPackage(chunk));
+                        }
+                    }
+                    RelateChunks.Clear();
+                    break;
+                case DataType.SyncTerrainChunk:
+                    var chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(m_chunkCoords.X, m_chunkCoords.Y);
+                    if (m_isLoad)
+                    {
                         if (chunk2 != null)
                         {
                             for (int i = 0; i < 65536; i++)
@@ -158,10 +182,6 @@ namespace Game.NetWork.Packages
                             {
                                 chunk2.Shafts[i] = Shafts[i];
                             }
-                            chunk2.ThreadState = TerrainChunkState.InvalidLight;
-                            chunk2.IsRequested = false;
-                            chunk2.IsLoaded = true;
-                            chunk2.WasUpgraded = true;
                         }
                     }
                     else if (chunk2 != null)
@@ -173,10 +193,6 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case DataType.ChangeCell:
-                    m_X = reader.ReadInt32();
-                    m_Y = reader.ReadByte();
-                    m_Z = reader.ReadInt32();
-                    m_value = reader.ReadInt32();
                     if (subsystemTerrain.Terrain.GetChunkAtCell(m_X, m_Z) != null)
                     {
                         subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);

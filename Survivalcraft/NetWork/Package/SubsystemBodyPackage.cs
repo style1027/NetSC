@@ -10,8 +10,9 @@ namespace Game.NetWork.Packages
     public class SubsystemBodyPackage:IPackage
     {
         public byte ID => (byte)PacketType.SubsystemBody;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public enum EventType
         {
@@ -70,19 +71,31 @@ namespace Game.NetWork.Packages
                     Position = reader.ReadVector3();
                     Velocity = reader.ReadVector3();
                     Rotation = reader.ReadQuaternion();
-                    reader.Project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(CreatureId, (body) => {
+                    break;
+                case EventType.ApplyImpulse:
+                    m_Impulse = reader.ReadVector3();
+                    break;
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            switch (m_eventType)
+            {
+                case EventType.BodyUpdate:
+                    projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(CreatureId, (body) => {
                         body.m_position = Position;
                         body.m_velocity = Velocity;
                         body.m_rotation = Rotation;
                     });
                     break;
                 case EventType.ApplyImpulse:
-                    m_Impulse = reader.ReadVector3();
-                    reader.Project.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(CreatureId, (body) => {
+                    projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(CreatureId, (body) => {
                         body.ApplyImpulse(m_Impulse);
                     });
                     break;
             }
+
         }
     }
 }

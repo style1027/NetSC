@@ -11,8 +11,9 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.Projectile;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public enum ProjectileTailInfo : byte
         {
@@ -76,7 +77,6 @@ namespace Game.NetWork.Packages
         }
         public void ReadData(PackageStreamReader reader)
         {
-            var subsystem = reader.Project.FindSubsystem<SubsystemProjectiles>();
             m_tailInfo = reader.ReadEnum<ProjectileTailInfo>();
             m_value = reader.ReadInt32();
             m_position = reader.ReadVector3();
@@ -92,8 +92,14 @@ namespace Game.NetWork.Packages
                 m_duration = reader.ReadSingle();
                 m_color = reader.ReadColor();
             }
+
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            var subsystem = projectNet.FindSubsystem<SubsystemProjectiles>();
             ComponentCreature creature = null;
-            reader.Project.FindEntityById(m_ownerId, (entity) => {
+            projectNet.FindEntityById(m_ownerId, (entity) => {
                 creature = entity.FindComponent<ComponentCreature>();
             });
             var proj = m_isFireProjectile ? subsystem.FireProjectileNet(m_value, m_position, m_velocity, m_angularVelocity, creature) : subsystem.AddProjectileNet(m_value, m_position, m_velocity, m_angularVelocity, creature);
@@ -105,7 +111,6 @@ namespace Game.NetWork.Packages
             {
                 subsystem.AddTrail(proj, m_trailOfffset, new FireworksTrailParticleSystem());
             }
-
         }
     }
 }

@@ -619,6 +619,7 @@ namespace Game
 
 		public virtual void OnSlotChanged(int slotIndex)
 		{
+			Generation++;
 			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, (ClothingSlot)slotIndex));
 		}
 		public bool AddNetSlotItems(int slotIndex, int value, int count)

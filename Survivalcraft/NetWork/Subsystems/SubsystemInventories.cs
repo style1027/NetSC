@@ -11,19 +11,13 @@ namespace Game
 {
     public class SubsystemInventories : Subsystem
     {
-        private int nextInventoryId;
-        private Dictionary<int, IInventory> inventories = new Dictionary<int, IInventory>();
+        private int nextInventoryId = 0;
 
-        private static ushort nextEntityId = 0;
+        private Dictionary<int, IInventory> inventories = new Dictionary<int, IInventory>();
 
         public int ProduceInventoryId()
         {
-            return nextInventoryId++;
-        }
-
-        public static void ProduceEntityId(ushort id)
-        {
-            nextEntityId = id;
+            return ++nextInventoryId;
         }
 
         public void FindInventoryById(int id, Action<IInventory> action)
@@ -55,7 +49,6 @@ namespace Game
 
         public override void OnEntityAdded(Entity entity)
         {
-            base.OnEntityAdded(entity);
             foreach (IInventory i in entity.FindComponents<IInventory>())
             {
                 inventories[i.Id] = i;
@@ -64,7 +57,6 @@ namespace Game
 
         public override void OnEntityRemoved(Entity entity)
         {
-            base.OnEntityRemoved(entity);
             foreach (IInventory i in entity.FindComponents<IInventory>())
             {
                 inventories.Remove(i.Id);

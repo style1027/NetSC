@@ -6,9 +6,11 @@ using System.Threading.Tasks;
 
 namespace Game.NetWork
 {
-    public interface IPackageHandler
+    public enum ClientState
     {
-        byte ID { get; }
-        void Handle(IPackage package,Client From);
+        NotConnected,
+        Joining,
+        Connected,
+        Playing
     }
 }

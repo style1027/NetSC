@@ -11,11 +11,13 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.Entity;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
+        public ushort m_entityId;
         public Entity m_entity;
-
+        
         public enum EventType
         {
             Add,Remove
@@ -28,34 +30,51 @@ namespace Game.NetWork.Packages
         public EntityPackage(Entity entity, EventType eventType)
         {
             m_type = eventType;
+            m_entityId = entity.EntityId;
             m_entity = entity;
         }
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.WriteEnum<EventType>(m_type);
+            writer.WriteEnum(m_type);
+            writer.Write(m_entityId);
             switch (m_type)
             {
                 case EventType.Add:
                     writer.Write(m_entity);
-                    break;
-                case EventType.Remove:
-                    writer.Write(m_entity.EntityId);
                     break;
             }
         }
         public void ReadData(PackageStreamReader reader)
         {
             m_type = reader.ReadEnum<EventType>();
+            m_entityId = reader.ReadUInt16();
             switch (m_type)
             {
                 case EventType.Add:
                     m_entity = reader.ReadEntity();
-                    reader.Project.AddEntity(m_entity);
+#if DEBUG
+                    Console.WriteLine($"接收到添加实体包{m_entity.ValuesDictionary.DatabaseObject.Name}");
+#endif
+                    break;
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            switch (m_type)
+            {
+                case EventType.Add:
+                    if (!projectNet.FindEntityById(m_entityId))
+                    {
+#if DEBUG
+                        Console.WriteLine($"处理添加实体包{m_entity.ValuesDictionary.DatabaseObject.Name}");
+#endif
+                        projectNet.AddEntity(m_entity);
+                    }
                     break;
                 case EventType.Remove:
-                    ushort entityId = reader.ReadUInt16();
-                    reader.Project.FindEntityById(entityId, (entity) => {
-                        reader.Project.RemoveEntity(entity, true);
+                    projectNet.FindEntityById(m_entityId, (entity) => {
+                        projectNet.RemoveEntity(entity, true);
                     });
                     break;
             }

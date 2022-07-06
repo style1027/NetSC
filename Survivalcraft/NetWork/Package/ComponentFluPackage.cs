@@ -9,8 +9,9 @@ namespace Game.NetWork.Packages
     public class ComponentFluPackage : IPackage
     {
         public byte ID => (byte)PacketType.ComponentFlu;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public enum EventType
         {
@@ -68,7 +69,16 @@ namespace Game.NetWork.Packages
                     m_fluDuration = reader.ReadSingle();
                     m_coughDuration = reader.ReadSingle();
                     m_sneezeDuration = reader.ReadSingle();
-                    reader.Project.FindEntityById(entityId, (entity) => {
+                    break;
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            switch (m_eventType)
+            {
+                case EventType.SyncStat:
+                    projectNet.FindEntityById(entityId, (entity) => {
                         var flu = entity.FindComponent<ComponentFlu>();
                         flu.m_sneezeDuration = m_sneezeDuration;
                         flu.m_coughDuration = m_coughDuration;
@@ -76,7 +86,7 @@ namespace Game.NetWork.Packages
                     });
                     break;
                 case EventType.FluEffect:
-                    reader.Project.FindEntityById(entityId, (entity) => {
+                    projectNet.FindEntityById(entityId, (entity) => {
                         var flu = entity.FindComponent<ComponentFlu>();
                         flu.FluEffect();
                     });

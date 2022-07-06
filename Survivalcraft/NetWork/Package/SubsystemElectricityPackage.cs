@@ -11,8 +11,9 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.SubsystemElectricity;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
         public SubsystemElectricity m_subsystem;
         public List<ElectricElement> m_electrics = new List<ElectricElement>();
 
@@ -26,7 +27,7 @@ namespace Game.NetWork.Packages
         }
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.Write((ushort)m_electrics.Count);
+            writer.Write(m_electrics.Count);
             for (int i = 0; i < m_electrics.Count; i++)
             {
                 writer.Write(m_electrics[i].CellFaces[0]);
@@ -34,13 +35,18 @@ namespace Game.NetWork.Packages
         }
         public void ReadData(PackageStreamReader reader)
         {
-            m_subsystem = reader.Project.FindSubsystem<SubsystemElectricity>();
-            ushort count = reader.ReadUInt16();
+            int count = reader.ReadInt32();
             for (int i = 0; i < count; i++)
             {
                 CellFace cellFace = reader.ReadCellFace();
-                m_electrics.Add(m_subsystem.GetElectricElement(cellFace.X, cellFace.Y, cellFace.Z, cellFace.Face));
+                var ele = m_subsystem.GetElectricElement(cellFace.X, cellFace.Y, cellFace.Z, cellFace.Face);
+                if (ele != null) m_electrics.Add(ele);
             }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            m_subsystem = projectNet.FindSubsystem<SubsystemElectricity>();
             m_subsystem.list.AddRange(m_electrics);
             m_electrics.Clear();
         }

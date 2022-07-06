@@ -397,8 +397,9 @@
     <Compile Include="Block\WoodenTrapdoorBlock.cs" />
     <Compile Include="Block\XorGateBlock.cs" />
     <Compile Include="Dialog\AlertDialog.cs" />
+    <Compile Include="NetWork\Enums\ClientState.cs" />
+    <Compile Include="NetWork\Interface\Package\IClient.cs" />
     <Compile Include="NetWork\Interface\Package\IPackage.cs" />
-    <Compile Include="NetWork\Interface\Package\IPackageHandler.cs" />
     <Compile Include="NetWork\Package\ComponentCreatureModelPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFluPackage.cs" />
     <Compile Include="NetWork\Package\ComponentHealthPackage.cs" />
@@ -1114,7 +1115,9 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Folder Include="NetWork\Handle\" />
+  </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
       <Visible>False</Visible>

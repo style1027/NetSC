@@ -3,6 +3,8 @@ using Engine;
 using System;
 using System.Xml.Linq;
 using GameEntitySystem;
+using Engine.Graphics;
+using Engine.Media;
 
 namespace Game.NetWork
 {
@@ -157,6 +159,24 @@ namespace Game.NetWork
             data.EntitiesData[0].Save(elem);
             Write(entity.EntityId);
             Write(elem);
+        }
+
+        public void Write(Texture2D texture)
+        {
+            RenderTarget2D render = new RenderTarget2D(texture.Width, texture.Height, 1, ColorFormat.Rgba8888, DepthFormat.Depth24Stencil8);
+            var renderTarget = Display.RenderTarget;
+            Display.RenderTarget = render;
+            Display.Clear(Color.Transparent);
+            PrimitivesRenderer2D primitives = new PrimitivesRenderer2D();
+            TexturedBatch2D batch2D = primitives.TexturedBatch(texture, true);
+            batch2D.QueueQuad(Vector2.Zero, new Vector2(texture.Width, texture.Height), 1f, Vector2.Zero, Vector2.One, Color.White);
+            primitives.Flush();
+            Display.RenderTarget = renderTarget;
+            Image image = new Image(texture.Width, texture.Height);
+            render.GetData(image.Pixels, 0, new Rectangle(0, 0, texture.Width, texture.Height));
+            Write(image.Width);
+            Write(image.Height);
+            for (int i = 0; i < image.Pixels.Length; i++) Write(image.Pixels[i]);
         }
     }
 }

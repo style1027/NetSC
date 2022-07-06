@@ -77,11 +77,6 @@ namespace Game.NetWork
             }
         }
 
-        public static bool IsServerPackage(PackageFlag flag)
-        {
-            return flag >= PackageFlag.DiscoveryReply;
-        }
-
         public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
         {
             switch (flag)
@@ -176,24 +171,6 @@ namespace Game.NetWork
             }
             ep = null;
             return false;
-        }
-
-		public static BinaryWriter GetWriter() => new BinaryWriter(new MemoryStream());
-
-		public static BinaryReader GetReader(byte[] data) => new BinaryReader(new MemoryStream(data));
-
-		public static byte[] Serialize(Action<BinaryWriter> f)
-        {
-            var stream = new MemoryStream();
-            var writer = new BinaryWriter(stream);
-            f.Invoke(writer);
-            return stream.ToArray();
-        }
-
-        public static void Deseralize(Action<BinaryReader> f, byte[] data)
-        {
-			var reader = new BinaryReader(new MemoryStream(data));
-            f.Invoke(reader);
         }
 
         public static string GetNowProject(Project project)

@@ -6,35 +6,40 @@ using LiteNetLib;
 
 namespace Game.NetWork
 {
-    public class Client
+    public class Client : IClient
     {
-        public enum State : byte
-        {
-            NotConnected,
-            Joining,
-            Connected,
-            Playing
-        }
-
-        public readonly byte ID;
-        public readonly Guid GUID;
-        public bool Granted = false;
-        public bool IsConnected => peer != null && peer.ConnectionState != ConnectionState.Disconnected;
-
-        public State state = State.Joining;
-        public bool knowsClients = false;
-
-        public NetPeer peer;
-
+        private byte m_id;
+        private Guid m_guid;
+        private bool m_granted = false;
+        private ProjectNet m_project;
+        private NetNode m_socketNode;
         private HashSet<Guid> m_recievedPlayers = new HashSet<Guid>();
+        private NetPeer m_peer;
 
-        public Client(byte id, Guid guid)
+        public byte ID => m_id;
+        public Guid GUID => m_guid;
+        public bool Granted => m_granted;
+        public bool IsConnected => m_peer != null && m_peer.ConnectionState != ConnectionState.Disconnected;
+        public NetPeer Peer => m_peer;
+        public ProjectNet ProjectNet => m_project;
+        public NetNode SocketNode => m_socketNode;
+
+        public ClientState State { get; set; } = ClientState.Joining;
+        public bool ClientIsKnown { get; set; } = false;
+
+
+        public Client(byte id, Guid guid,ProjectNet projectNet,NetNode netNode)
         {
-            ID = id;
-            GUID = guid;
+            m_id = id;
+            m_guid = guid;
+            m_project = projectNet;
         }
-
-		public override bool Equals(object obj) => obj is Client c && c.ID == ID;
+        public void OnGranteStateChange(bool state)
+        {
+            m_granted = state;
+        }
+        public void SetPeer(NetPeer peer) { m_peer = peer; }
+        public override bool Equals(object obj) => obj is Client c && c.ID == ID;
 
 		public override int GetHashCode() => GUID.GetHashCode();
 

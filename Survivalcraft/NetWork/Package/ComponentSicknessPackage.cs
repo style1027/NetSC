@@ -9,8 +9,9 @@ namespace Game.NetWork.Packages
     public class ComponentSicknessPackage : IPackage
     {
         public byte ID => (byte)PacketType.ComponentSickness;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public enum EventType
         {
@@ -62,14 +63,25 @@ namespace Game.NetWork.Packages
             {
                 case EventType.SyncStat:
                     m_sicknessDuration = reader.ReadSingle();
-                    reader.Project.FindEntityById(entityId, (entity) => {
+                    break;
+                case EventType.NauseaEffect:
+                    m_isNausea = true;
+                    break;
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            switch (m_eventType)
+            {
+                case EventType.SyncStat:
+                    projectNet.FindEntityById(entityId, (entity) => {
                         var sickness = entity.FindComponent<ComponentSickness>();
                         sickness.m_sicknessDuration = m_sicknessDuration;
                     });
                     break;
                 case EventType.NauseaEffect:
-                    m_isNausea = true;
-                    reader.Project.FindEntityById(entityId, (entity) => {
+                    projectNet.FindEntityById(entityId, (entity) => {
                         var sickness = entity.FindComponent<ComponentSickness>();
                         sickness.NauseaEffect();
                     });

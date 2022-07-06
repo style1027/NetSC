@@ -57,10 +57,7 @@ namespace Game.NetWork
 				dictionary.Clear();
 				m_gameDatabase = gameDatabase;
 				m_projectTemplate = projectData.ValuesDictionary.DatabaseObject;
-				foreach (ValuesDictionary item in from x in projectData.ValuesDictionary.Values
-												  select x as ValuesDictionary into x
-												  where x != null && x.DatabaseObject != null && x.DatabaseObject.Type == gameDatabase.MemberSubsystemTemplateType
-												  select x)
+				foreach (ValuesDictionary item in from x in projectData.ValuesDictionary.Values select x as ValuesDictionary into x where x != null && x.DatabaseObject != null && x.DatabaseObject.Type == gameDatabase.MemberSubsystemTemplateType select x)
 				{
 					bool value = item.GetValue<bool>("IsOptional");
 					string value2 = item.GetValue<string>("Class");
@@ -123,9 +120,9 @@ namespace Game.NetWork
 					CommonLib.Net.OnRecieve += OnClientRecievePackage;
 					CommonLib.Net.OnClientStateChanged += (c) =>
 					{
-						switch (c.state)
+						switch (c.State)
 						{
-							case Client.State.NotConnected:
+							case ClientState.NotConnected:
 								{
 									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
 									if (playerData != null && !playerData.IsMainPlayer)
@@ -143,8 +140,7 @@ namespace Game.NetWork
 				{
 					EntityAdded += (obj, arg) =>
 					{
-						arg.Entity.EntityId = ProduceEntityId();
-						EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
+						arg.Entity.EntityId = ProduceEntityId(arg.Entity);
 						CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity, Packages.EntityPackage.EventType.Add));
 					};
 					EntityRemoved += (obj, arg) =>
@@ -179,19 +175,20 @@ namespace Game.NetWork
 			}
 
 		}
-		private ushort ProduceEntityId()
+		private ushort ProduceEntityId(Entity entity)
 		{
 			for (ushort i = 0; i < ushort.MaxValue; i++)
 			{
 				if (!EntityMaps.ContainsKey(i))
 				{
-					SubsystemInventories.ProduceEntityId(i);
+					EntityMaps.Add(i, entity);
+					entity.EntityId = i;
 					return i;
 				}
 			}
 			return 0;
 		}
-		public bool FindEntityById(ushort Id,Action<Entity> action)
+		public bool FindEntityById(ushort Id,Action<Entity> action=null)
 		{
 			if (EntityMaps.TryGetValue(Id, out var entity))
 			{
@@ -200,12 +197,12 @@ namespace Game.NetWork
 			}
 			return false;
 		}
-		public void OnClientStateChanged(Client c)
+		public void OnClientStateChanged(IClient c)
 		{
-			switch (c.state)
+			switch (c.State)
 			{
 
-				case Client.State.Connected:
+				case ClientState.Connected:
 					{
 						byte[] data = null;
 						if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
@@ -225,7 +222,7 @@ namespace Game.NetWork
 						}, c);
 						break;
 					}
-				case Client.State.NotConnected:
+				case ClientState.NotConnected:
 					{
 						var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
 						if (playerData != null && !playerData.IsMainPlayer)
@@ -235,7 +232,7 @@ namespace Game.NetWork
 						CharacterSkinsManager.RemoveNetSkin(c);
 						break;
 					}
-				case Client.State.Playing:
+				case ClientState.Playing:
 					{
 						foreach (Entity e in Entities)
 						{
@@ -247,15 +244,15 @@ namespace Game.NetWork
 			}
 
 		}
-		public void GrantClient(Client client) {
-			if (client.state == Client.State.Playing) {
+		public void GrantClient(IClient client) {
+			if (client.State == ClientState.Playing) {
 				if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
 				{
 					CommonLib.Net.RemoveClientImmediate(client, "未经验证的客户端");
 				}
 				else if (string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password))
 				{
-					client.Granted = true;
+					client.OnGranteStateChange(true);
 				}
 			}
 		}
@@ -318,11 +315,7 @@ namespace Game.NetWork
 				case PackageFlag.Package:
 					byte[] Revdata = p.Reader.GetBytesWithLength();
 					var pread = new PackageStreamReader(Revdata);
-					pread.SocketNode = CommonLib.Net;
-					pread.IsServer = CommonLib.Net.IsServer;
-					pread.Project = this;
-					pread.FromClient = p.FromClient;
-					PackageManager.HandlePackage(pread);
+					PackageManager.DecodePackages(pread,p.FromClient);
 					break;
                 case PackageFlag.DragDropRequest:
 					{
@@ -514,6 +507,7 @@ namespace Game.NetWork
 						break;
 					}
 			}
+			PackageManager.HandlePackages(this, CommonLib.Net, true);
 		}
 
 		private void OnClientRecievePackage(Package p)
@@ -525,11 +519,7 @@ namespace Game.NetWork
 					byte[] Revdata = new byte[len];
 					p.Reader.GetBytes(Revdata, len);
 					var pread = new PackageStreamReader(Revdata);
-					pread.SocketNode = CommonLib.Net;
-					pread.IsServer = CommonLib.Net.IsServer;
-					pread.Project = this;
-					pread.FromClient = p.FromClient;
-					PackageManager.HandlePackage(pread);
+					PackageManager.DecodePackages(pread,p.FromClient);
 					break;
 				case PackageFlag.Sleep:
 					{
@@ -707,6 +697,7 @@ namespace Game.NetWork
 						break;
 					}
 			}
+			PackageManager.HandlePackages(this, CommonLib.Net, false);
 		}
 
 		public void PlayerAction(byte cid, Action<ComponentPlayer> action)
@@ -762,7 +753,7 @@ namespace Game.NetWork
 
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)Client.State.Playing)));
+				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)ClientState.Playing)));
 				var sUpdate = FindSubsystem<SubsystemUpdate>();
                 sUpdate.AddUpdateable(netPollEvent);
 			}

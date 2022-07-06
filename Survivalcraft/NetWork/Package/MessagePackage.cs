@@ -10,8 +10,9 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.Message;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public string m_message;
 
@@ -39,11 +40,11 @@ namespace Game.NetWork.Packages
             {
                 m_playerName = reader.ReadString();
             }
-            var m_gameWidgets = reader.Project.FindSubsystem<SubsystemGameWidgets>();
-            if (reader.IsServer)
-            {
-                reader.SocketNode.QueuePackage(new MessagePackage(m_playerName, m_message) { Except = reader.FromClient });
-            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            var m_gameWidgets = projectNet.FindSubsystem<SubsystemGameWidgets>();
             if (m_playerName != null)
             {
                 m_gameWidgets.AddNetMessage(string.Format("[{0}]{1}", m_playerName, m_message));
@@ -51,6 +52,11 @@ namespace Game.NetWork.Packages
             else
             {
                 m_gameWidgets.AddNetMessage(string.Format("[{0}]{1}", "系统", m_message));
+            }
+            if (isServer)
+            {
+                Except = From;
+                netNode.QueuePackage(this);
             }
         }
     }

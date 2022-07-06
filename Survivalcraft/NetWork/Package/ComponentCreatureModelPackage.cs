@@ -10,9 +10,10 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.ComponentCreatureModel;
-        public Client To { get; set; }
-        public Client Except { get; set; }
-        
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
+
 
         public ushort m_entityId;
         public enum EventType
@@ -54,9 +55,12 @@ namespace Game.NetWork.Packages
             m_entityId = reader.ReadUInt16();
             AttackOrder = reader.ReadBoolean();
             FeedOrder = reader.ReadBoolean();
-            reader.Project.FindEntityById(m_entityId, (entity) => {
+        }
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            projectNet.FindEntityById(m_entityId, (entity) => {
                 var model = entity.FindComponent<ComponentCreatureModel>();
-                if(AttackOrder)model.m_attackOrder = AttackOrder;
+                if (AttackOrder) model.m_attackOrder = AttackOrder;
                 if (FeedOrder) model.m_feedOrder = FeedOrder;
             });
         }

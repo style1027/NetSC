@@ -10,8 +10,9 @@ namespace Game.NetWork.Packages
     public class PickablePackage : IPackage
     {
         public byte ID => (byte)PacketType.Pickable;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public enum PickType
         {
@@ -76,8 +77,6 @@ namespace Game.NetWork.Packages
         public void ReadData(PackageStreamReader reader)
         {
             m_type = reader.ReadEnum<PickType>();
-            var subsystemGameInfo = reader.Project.FindSubsystem<SubsystemGameInfo>();
-            var subsystemPickable = reader.Project.FindSubsystem<SubsystemPickables>();
             m_id = reader.ReadUInt16();
             switch (m_type)
             {
@@ -86,11 +85,30 @@ namespace Game.NetWork.Packages
                     m_value = reader.ReadInt32();
                     m_position = reader.ReadVector3();
                     m_velocity = reader.ReadVector3();
-                    subsystemPickable.CreatePickable(m_id, m_value, m_count, m_position, m_velocity, null);
                     break;
                 case PickType.Update:
                     m_position = reader.ReadVector3();
                     m_velocity = reader.ReadVector3();
+                    break;
+                case PickType.PlayerGetPick:
+                    m_getPlayer = null;
+                    if (reader.ReadBoolean()) m_getPlayer = reader.ReadByte();
+                    m_positionFix = reader.ReadVector3();
+                    m_distance = reader.ReadSingle();
+                    break;
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            var subsystemGameInfo = projectNet.FindSubsystem<SubsystemGameInfo>();
+            var subsystemPickable = projectNet.FindSubsystem<SubsystemPickables>();
+            switch (m_type)
+            {
+                case PickType.Create:
+                    subsystemPickable.CreatePickable(m_id, m_value, m_count, m_position, m_velocity, null);
+                    break;
+                case PickType.Update:
                     subsystemPickable.PickableAction(m_id, (pick) => {
                         pick.Velocity = m_velocity;
                         pick.Position = m_position;
@@ -102,14 +120,10 @@ namespace Game.NetWork.Packages
                     });
                     break;
                 case PickType.PlayerGetPick:
-                    m_getPlayer = null;
-                    if (reader.ReadBoolean()) m_getPlayer = reader.ReadByte();
-                    m_positionFix = reader.ReadVector3();
-                    m_distance = reader.ReadSingle();
                     if (m_getPlayer.HasValue)
                     {
                         subsystemPickable.PickableAction(m_id, (pickable) => {
-                            reader.Project.PlayerAction(m_getPlayer.Value, (player) => {
+                            projectNet.PlayerAction(m_getPlayer.Value, (player) => {
                                 subsystemPickable.OnPlayerGetPickable(pickable, player, m_positionFix, m_distance);
                             });
                         });
@@ -117,7 +131,7 @@ namespace Game.NetWork.Packages
                     break;
                 case PickType.RequestSync:
                     subsystemPickable.PickableAction(m_id, (pick) => {
-                        reader.SocketNode.QueuePackage(new PickablePackage(pick, PickType.Create));
+                        netNode.QueuePackage(new PickablePackage(pick, PickType.Create));
                     });
                     break;
             }

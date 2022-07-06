@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Game.NetWork.Packages
 {
@@ -16,16 +13,18 @@ namespace Game.NetWork.Packages
         }
 
         public byte ID => (byte)PacketType.SubsystemInventory;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public EventType m_eventType;
 
-        public IInventory m_inventory;
         public int m_slotIndex;
         public int m_slotValue;
         public int m_slotCount;
         public byte m_generation;
+        public int m_inventory_id;
+        public int m_activeSlot;
 
         public List<int> m_clothingList = new List<int>(0);
         public byte m_clothingListCount;
@@ -35,13 +34,14 @@ namespace Game.NetWork.Packages
         {
         }
         public ComponentInventoryPackage(IInventory inventory) {
-            m_inventory = inventory;
+            m_inventory_id = inventory.Id;
+            m_activeSlot = inventory.ActiveSlotIndex;
             m_eventType = EventType.ActiveSlotChange;
         }
         public ComponentInventoryPackage(ComponentClothing inventory, ClothingSlot clothingSlot)
         {
             inventory.Generation++;
-            m_inventory = inventory;
+            m_inventory_id = inventory.Id;
             m_clothingSlot = clothingSlot;
             m_eventType = EventType.ClothingSlotChange;
             m_clothingList = inventory.GetClothes(clothingSlot).ToList();
@@ -52,7 +52,7 @@ namespace Game.NetWork.Packages
         public ComponentInventoryPackage(IInventory inventory, int slotIndex, int count, int value)
         {
             inventory.Generation++;
-            m_inventory = inventory;
+            m_inventory_id = inventory.Id;
             m_slotCount = count;
             m_slotValue = value;
             m_slotIndex = slotIndex;
@@ -62,13 +62,13 @@ namespace Game.NetWork.Packages
 
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.Write(m_inventory.Id);
+            writer.Write(m_inventory_id);
             writer.WriteEnum(m_eventType);
             writer.Write(m_generation);
             switch (m_eventType)
             {
                 case EventType.ActiveSlotChange:
-                    writer.Write((byte)m_inventory.ActiveSlotIndex);
+                    writer.Write(m_activeSlot);
                     break;
                 case EventType.ClothingSlotChange:
                     writer.WriteEnum(m_clothingSlot);
@@ -87,17 +87,13 @@ namespace Game.NetWork.Packages
         }
         public void ReadData(PackageStreamReader reader)
         {
-            int m_inventoryId = reader.ReadInt32();
+            m_inventory_id = reader.ReadInt32();
             m_eventType = reader.ReadEnum<EventType>();
             m_generation = reader.ReadByte();
-            var subsystemInventories = reader.Project.FindSubsystem<SubsystemInventories>();
             switch (m_eventType)
             {
                 case EventType.ActiveSlotChange:
-                    byte index = reader.ReadByte();
-                    subsystemInventories.FindInventoryById(m_inventoryId, (m_inventory) => {
-                        m_inventory.ActiveSlotIndex = index;
-                    });
+                    m_activeSlot = reader.ReadInt32();
                     break;
                 case EventType.ClothingSlotChange:
                     m_clothingSlot = reader.ReadEnum<ClothingSlot>();
@@ -107,7 +103,32 @@ namespace Game.NetWork.Packages
                     {
                         m_clothingList.Add(reader.ReadInt32());
                     }
-                    subsystemInventories.FindInventoryById(m_inventoryId, (m_inventory) => {
+                    break;
+                case EventType.InventorySlotChange:
+                    m_slotIndex = reader.ReadByte();
+                    m_slotCount = reader.ReadInt32();
+                    m_slotValue = reader.ReadInt32();
+                    break;
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            var subsystemInventories = projectNet.FindSubsystem<SubsystemInventories>();
+            switch (m_eventType)
+            {
+                case EventType.ActiveSlotChange:
+                    subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
+                        m_inventory.ActiveSlotIndex = m_activeSlot;
+                        if (isServer)
+                        {
+                            Except = From;
+                            netNode.QueuePackage(this);
+                        }
+                    });
+                    break;
+                case EventType.ClothingSlotChange:
+                    subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
                         var clothing = m_inventory as ComponentClothing;
                         if (++m_inventory.Generation <= m_generation)
                         {
@@ -115,18 +136,25 @@ namespace Game.NetWork.Packages
                             m_inventory.SetSlotValue((int)m_clothingSlot, m_clothingList);
                         }
                     });
+                    if (isServer)
+                    {
+                        Except = From;
+                        netNode.QueuePackage(this);
+                    }
                     break;
                 case EventType.InventorySlotChange:
-                    m_slotIndex = reader.ReadByte();
-                    m_slotCount = reader.ReadInt32();
-                    m_slotValue = reader.ReadInt32();
-                    subsystemInventories.FindInventoryById(m_inventoryId, (m_inventory) => {
+                    subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
                         if (++m_inventory.Generation <= m_generation)
                         {
                             m_inventory.Generation = m_generation;
                             m_inventory.SetSlotValue(m_slotIndex, new ComponentInventoryBase.Slot() { Value = m_slotValue, Count = m_slotCount });
                         }
                     });
+                    if (isServer)
+                    {
+                        Except = From;
+                        netNode.QueuePackage(this);
+                    }
                     break;
             }
         }

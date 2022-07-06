@@ -148,7 +148,7 @@ namespace Game
                     {
 						if (CommonLib.Net.Server != null)
 						{
-							var p = CommonLib.Net.Server.peer;
+							var p = CommonLib.Net.Server.Peer;
 							if (p != null) m_statsString += $", PL: {p.Statistics.PacketLossPercent}% Ping:{p.Ping}";
 						}
 					}

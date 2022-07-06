@@ -283,64 +283,6 @@ namespace Game.NetWork
             }
         }
 
-        public static Entity GetEntity(this NetDataReader r)
-        {
-            string str;
-            using (var ms = new MemoryStream(r.GetBytesWithLength()))
-            {
-                var br = new BinaryReader(CommonLib.StreamDecompress(ms));
-                str = br.ReadString();
-            }
-            Entity entity;
-            var elem = XmlUtilities.XmlUtils.LoadXmlFromString(str, true);
-            var data = new EntityDataList
-            {
-                EntitiesData = new List<EntityData>(1)
-            };
-            data.EntitiesData.Add(new EntityData(DatabaseManager.GameDatabase, elem));
-            entity = GameManager.Project.LoadEntities(data)[0];
-            if (elem.Attribute("NetworkId") != null)
-            {
-                SubsystemInventories.AddNetworkTag(entity, ushort.Parse(elem.Attribute("NetworkId").Value));
-            }
-            return entity;
-        }
-
-        public static void PutCellFaceNullable(this NetDataWriter w, CellFace? cellFace)
-        {
-            w.Put(cellFace.HasValue);
-            w.PutCellFace(cellFace.Value);
-        }
-
-        public static CellFace? GetCellFaceNullable(this NetDataReader r)
-        {
-            if (r.GetBool())
-            {
-                return r.GetCellFace();
-            }
-            return null;
-        }
-
-        //public static void PutTexture2D(this NetDataWriter w, Texture2D render)
-        //{
-        //    using (MemoryStream stream = new MemoryStream())
-        //    {
-        //        Image image = new Image(render.Width, render.Height);
-        //        render.GetData(image.Pixels, 0, new Rectangle(0, 0, render.Width, render.Height));
-        //        Image.Save(image, stream, ImageFileFormat.Bmp, true);
-        //        WriteBytes(stream.ToArray());
-        //    }
-        //}
-
-        //public static Texture2D GetTexture2D(this NetDataReader r)
-        //{
-        //    using (var stream = new MemoryStream(r.GetBytes()))
-        //    {
-        //        Image image = Image.Load(stream, ImageFileFormat.Bmp);
-        //        return Texture2D.Load(image);
-        //    }
-        //}
-
         public static void PutStreamWithLength(this NetDataWriter w, Stream s)
         {
             w.PutBytesWithLength(ModsManager.StreamToBytes(s));

@@ -11,8 +11,9 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.ComponentMount;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get ; set; }
 
         public ushort m_targetId;
         public ushort m_fromId;
@@ -53,16 +54,20 @@ namespace Game.NetWork.Packages
             m_type = reader.ReadEnum<EventType>();
             m_fromId = reader.ReadUInt16();
             m_targetId = reader.ReadUInt16();
-            reader.Project.FindEntityById(m_fromId, (entity) => {
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            projectNet.FindEntityById(m_fromId, (entity) => {
                 var rider = entity.FindComponent<ComponentRider>();
                 if (m_type == EventType.DismountRequest) rider.StartDismounting();
                 else if (m_type == EventType.Dismount) rider.StartNetDismounting();
                 else
                 {
-                    reader.Project.FindEntityById(m_targetId, (entity2) =>
+                    projectNet.FindEntityById(m_targetId, (entity2) =>
                     {
                         var mount = entity2.FindComponent<ComponentMount>();
-                        if(m_type==EventType.MountRequest)rider.StartMounting(mount);
+                        if (m_type == EventType.MountRequest) rider.StartMounting(mount);
                         else rider.StartNetMounting(mount);
                     });
                 }

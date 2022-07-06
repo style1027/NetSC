@@ -9,17 +9,18 @@ namespace Game.NetWork.Packages
     public class ComponentVitalStatPackage : IPackage
     {
         public byte ID => (byte)PacketType.ComponentVitalStat;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public enum EventType
         {
             SyncStat,
             Eat
         }
-        public ComponentVitalStats m_vitalStats;
         public int m_foodValue;
         public EventType m_eventType;
+        public ushort m_entityId;
         public float Food = default;
         public float Stamina = default;
         public float Sleep = default;
@@ -32,28 +33,28 @@ namespace Game.NetWork.Packages
         }
         public ComponentVitalStatPackage(ComponentVitalStats vitalStats)
         {
-            m_vitalStats = vitalStats;
             m_eventType = EventType.SyncStat;
+            m_entityId = vitalStats.Entity.EntityId;
         }
         public ComponentVitalStatPackage(ComponentVitalStats vitalStats,int value)
         {
-            m_vitalStats = vitalStats;
             m_eventType = EventType.Eat;
             m_foodValue = value;
+            m_entityId = vitalStats.Entity.EntityId;
         }
 
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.Write(m_vitalStats.Entity.EntityId);
+            writer.Write(m_entityId);
             writer.WriteEnum(m_eventType);
             switch (m_eventType)
             {
                 case EventType.SyncStat:
-                    writer.Write(m_vitalStats.Food);
-                    writer.Write(m_vitalStats.Stamina);
-                    writer.Write(m_vitalStats.Sleep);
-                    writer.Write(m_vitalStats.Wetness);
-                    writer.Write(m_vitalStats.Temperature);
+                    writer.Write(Food);
+                    writer.Write(Stamina);
+                    writer.Write(Sleep);
+                    writer.Write(Wetness);
+                    writer.Write(Temperature);
                     break;
                 case EventType.Eat:
                     writer.Write(m_foodValue);
@@ -62,7 +63,7 @@ namespace Game.NetWork.Packages
         }
         public void ReadData(PackageStreamReader reader)
         {
-            ushort id = reader.ReadUInt16();
+            m_entityId = reader.ReadUInt16();
             m_eventType = reader.ReadEnum<EventType>();
             switch (m_eventType) {
                 case EventType.SyncStat:
@@ -71,8 +72,20 @@ namespace Game.NetWork.Packages
                     Sleep = reader.ReadSingle();
                     Wetness = reader.ReadSingle();
                     Temperature = reader.ReadSingle();
-                    reader.Project.FindEntityById(id, (entity) => {
-                        m_vitalStats = entity.FindComponent<ComponentVitalStats>();
+                    break;
+                case EventType.Eat:
+                    m_foodValue = reader.ReadInt32();
+                    break;
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            switch (m_eventType)
+            {
+                case EventType.SyncStat:
+                    projectNet.FindEntityById(m_entityId, (entity) => {
+                        var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
                         m_vitalStats.Food = Food;
                         m_vitalStats.Stamina = Stamina;
                         m_vitalStats.Sleep = Sleep;
@@ -81,9 +94,8 @@ namespace Game.NetWork.Packages
                     });
                     break;
                 case EventType.Eat:
-                    m_foodValue = reader.ReadInt32();
-                    reader.Project.FindEntityById(id, (entity) => {
-                        m_vitalStats = entity.FindComponent<ComponentVitalStats>();
+                    projectNet.FindEntityById(m_entityId, (entity) => {
+                        var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
                         m_vitalStats.Eat(m_foodValue);
                     });
                     break;

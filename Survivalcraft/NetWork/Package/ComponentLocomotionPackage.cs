@@ -11,12 +11,13 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.ComponentLocomotion;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
 
         public ComponentLocomotion.PropertyType propertyType;
-
+        public ushort m_entityId;
         public Vector3? FlyOrder;
         public Vector3? SwimOrder;
         public Vector2? WalkOrder;
@@ -56,7 +57,7 @@ namespace Game.NetWork.Packages
         }
         public void ReadData(PackageStreamReader reader)
         {
-            ushort Id = reader.ReadUInt16();
+            m_entityId = reader.ReadUInt16();
             propertyType = (ComponentLocomotion.PropertyType)reader.ReadByte();
             if (propertyType.HasFlag(ComponentLocomotion.PropertyType.FlyOrder)) FlyOrder = reader.ReadVector3Nullable();
             if (propertyType.HasFlag(ComponentLocomotion.PropertyType.JumpOrder)) JumpOrder = reader.ReadSingle();
@@ -66,7 +67,11 @@ namespace Game.NetWork.Packages
             if (propertyType.HasFlag(ComponentLocomotion.PropertyType.TurnOrder)) TurnOrder = reader.ReadVector2();
             if (propertyType.HasFlag(ComponentLocomotion.PropertyType.WalkOrder)) WalkOrder = reader.ReadVector2Nullable();
 
-            reader.Project.FindEntityById(Id, (entity) => {
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            projectNet.FindEntityById(m_entityId, (entity) => {
                 m_Locomotion = entity.FindComponent<ComponentLocomotion>();
                 if (m_Locomotion.allowSet) return;
                 if (propertyType.HasFlag(ComponentLocomotion.PropertyType.FlyOrder))

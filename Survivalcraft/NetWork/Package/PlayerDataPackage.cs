@@ -21,11 +21,16 @@ namespace Game.NetWork.Packages
             VisibilityChange
         }
         public byte ID => (byte)PacketType.PlayerData;
-        public Client To { get; set; }
-        public Client Except { get; set; }
-        public float m_visibility;
-        public PlayerData m_playerData;
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
+        public float m_visibility;
+        public TemplatesDatabase.ValuesDictionary m_vd;
+        public Guid m_playerGuid;
+        public string m_playerName;
+        public string m_skinName;
+        public PlayerClass m_playerClass;
         public DataType m_type;
 
         public PlayerDataPackage()
@@ -34,14 +39,19 @@ namespace Game.NetWork.Packages
         }
         public PlayerDataPackage(PlayerData playerData,DataType dataType)
         {
-            m_playerData = playerData;
             m_type = dataType;
+            m_playerName = playerData.Name;
+            m_skinName = playerData.CharacterSkinName;
+            m_playerGuid = playerData.PlayerGUID;
+            m_playerClass = playerData.m_playerClass;
+
         }
         public PlayerDataPackage(PlayerData playerData, float visibility)
         {
-            m_playerData = playerData;
+            m_vd = new TemplatesDatabase.ValuesDictionary();
             m_type = DataType.VisibilityChange;
-            m_visibility = m_playerData.VisibiliyRange;
+            m_visibility = visibility;
+            playerData.Save(m_vd);
         }
 
         public void WriteData(PackageStreamWriter writer)
@@ -51,21 +61,19 @@ namespace Game.NetWork.Packages
             {
                 case DataType.AddPlayer:
                 case DataType.Create:
-                    writer.Write(m_playerData);
+                    writer.Write(m_vd);
                     break;
                 case DataType.Modify:
-                    writer.Write(m_playerData.PlayerGUID);
-                    writer.Write(m_playerData.Name);
-                    writer.Write(m_playerData.CharacterSkinName);
-                    writer.WriteEnum(m_playerData.PlayerClass);
-                    break;
-                case DataType.Delete:
+                    writer.Write(m_playerGuid);
+                    writer.Write(m_playerName);
+                    writer.Write(m_skinName);
+                    writer.WriteEnum(m_playerClass);
                     break;
                 case DataType.ClientKnownPlayer:
-                    writer.Write(m_playerData.PlayerGUID.ToByteArray());
+                    writer.Write(m_playerGuid);
                     break;
                 case DataType.VisibilityChange:
-                    writer.Write(m_playerData.PlayerGUID);
+                    writer.Write(m_playerGuid);
                     writer.Write(m_visibility);
                     break;
             }
@@ -73,49 +81,72 @@ namespace Game.NetWork.Packages
         public void ReadData(PackageStreamReader reader)
         {
             m_type = reader.ReadEnum<DataType>();
-            var subsystemPlayers = reader.Project.FindSubsystem<SubsystemPlayers>();
             switch (m_type)
             {
                 case DataType.Create:
-                    m_playerData = reader.ReadPlayerData();
-                    subsystemPlayers.AddPlayerData(m_playerData);
-                    //服务器广播给所有客户端，添加玩家
-                    reader.SocketNode.QueuePackage(new PlayerDataPackage(m_playerData, DataType.AddPlayer));
+                    m_vd = reader.ReadValuesDictionary();
                     break;
                 case DataType.Modify:
-                    Guid guid1 = reader.ReadGuid();
-                    string name = reader.ReadString();
-                    string skinName = reader.ReadString();
-                    PlayerClass playerClass = reader.ReadEnum<PlayerClass>();
-                    var playerData2 = subsystemPlayers.FindPlayerData(p => { return p.PlayerGUID == guid1; });
+                    m_playerGuid = reader.ReadGuid();
+                    m_playerName = reader.ReadString();
+                    m_skinName = reader.ReadString();
+                    m_playerClass = reader.ReadEnum<PlayerClass>();
+                    break;
+                case DataType.ClientKnownPlayer:
+                    m_playerGuid = reader.ReadGuid();
+                    break;
+                case DataType.AddPlayer:
+                    //客户端接收到添加玩家广播
+                    m_vd = reader.ReadPlayerData();
+                    break;
+                case DataType.VisibilityChange:
+                    m_playerGuid = reader.ReadGuid();
+                    m_visibility = reader.ReadSingle();
+                    break;
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            var subsystemPlayers = projectNet.FindSubsystem<SubsystemPlayers>();
+            switch (m_type)
+            {
+                case DataType.Create:
+                    var playerData = new PlayerData(projectNet);
+                    playerData.Load(m_vd);
+                    subsystemPlayers.AddPlayerData(playerData);
+                    //服务器广播给所有客户端，添加玩家
+                    netNode.QueuePackage(new PlayerDataPackage(playerData, DataType.AddPlayer));
+                    break;
+                case DataType.Modify:
+                    var playerData2 = subsystemPlayers.FindPlayerData(p => { return p.PlayerGUID == m_playerGuid; });
                     if (playerData2 != null)
                     {
-                        playerData2.Name = name;
-                        playerData2.CharacterSkinName = skinName;
-                        if (reader.IsServer)
+                        playerData2.Name = m_playerName;
+                        playerData2.CharacterSkinName = m_skinName;
+                        playerData2.m_playerClass = m_playerClass;
+                        if (isServer)
                         {
-                            reader.SocketNode.QueuePackage(new PlayerDataPackage(playerData2, DataType.Modify) { Except = reader.FromClient });
+                            Except = From;
+                            netNode.QueuePackage(this);
                         }
                     }
                     break;
                 case DataType.Delete:
-                    reader.SocketNode.RemoveClient(reader.FromClient);
+                    netNode.RemoveClient(From);
                     break;
                 case DataType.ClientKnownPlayer:
-                    var data = reader.ReadBytes(16);
-                    Guid guid = new Guid(data);
-                    reader.FromClient.KnowsPlayer(guid);
+                    From.UpdateKnowsPlayer(m_playerGuid);
                     break;
                 case DataType.AddPlayer:
                     //客户端接收到添加玩家广播
-                    m_playerData = reader.ReadPlayerData();
-                    subsystemPlayers.AddPlayerData(m_playerData);
-                    reader.SocketNode.QueuePackage(new PlayerDataPackage(m_playerData,DataType.ClientKnownPlayer));
+                    playerData = new PlayerData(projectNet);
+                    playerData.Load(m_vd);
+                    subsystemPlayers.AddPlayerData(playerData);
+                    netNode.QueuePackage(new PlayerDataPackage(playerData, DataType.ClientKnownPlayer));
                     break;
                 case DataType.VisibilityChange:
-                    guid = reader.ReadGuid();
-                    m_visibility = reader.ReadSingle();
-                    var playerData = subsystemPlayers.m_playersData.Find(p => p.PlayerGUID == guid);
+                    playerData = subsystemPlayers.m_playersData.Find(p => p.PlayerGUID == m_playerGuid);
                     if (playerData != null)
                     {
                         playerData.VisibiliyRange = m_visibility;

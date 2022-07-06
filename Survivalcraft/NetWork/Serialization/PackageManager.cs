@@ -35,6 +35,7 @@ namespace Game.NetWork
     public class PackageManager
     {
         private static Dictionary<byte, IPackage> Packages = new Dictionary<byte, IPackage>();
+        private static List<IPackage> ReceivedPackages = new List<IPackage>();
 
         public static void Initialize()
         {
@@ -61,17 +62,30 @@ namespace Game.NetWork
             RegisterPackage(new Packages.SubsystemTerrainPackage());
             RegisterPackage(new Packages.SubsystemTimePackage());
             RegisterPackage(new Packages.SubsystemWeatherPackage());
-
-
         }
+
         private static PacketType Last;
 
         public static void RegisterPackage(IPackage package)
         {
             Packages.Add(package.ID, package);
         }
-
-        public static void HandlePackage(PackageStreamReader reader)
+        public static void HandlePackages(ProjectNet projectNet,NetNode netNode,bool isServer)
+        {
+            for (int i = 0; i < ReceivedPackages.Count; i++)
+            {
+                try
+                {
+                    ReceivedPackages[i].Handle(projectNet, netNode, isServer);
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine($"[{ReceivedPackages[i].GetType().Name}]处理出错:{e.Message}");
+                }
+            }
+            ReceivedPackages.Clear();
+        }
+        public static void DecodePackages(PackageStreamReader reader,IClient from)
         {
             while (reader.BaseStream.Position < reader.BaseStream.Length)
             {
@@ -81,18 +95,26 @@ namespace Game.NetWork
                 {
                     if (Packages.TryGetValue(type, out var pp))
                     {
+                        object obj = Activator.CreateInstance(pp.GetType());
+                        IPackage package = (IPackage)obj;
+                        package.From = from;
                         Last = (PacketType)pp.ID;
-                        pp.ReadData(reader);
-                    }
+                        package.ReadData(reader);
+                        ReceivedPackages.Add(package);
+                    } 
                     else
                     {
-                        System.Diagnostics.Debug.WriteLine(string.Format("不存在的包类型{0}", type));
+#if DEBUG
+                        Console.WriteLine(string.Format("不存在的包类型{0}", type));
+#endif
                         break;
                     }
                 }
                 else
                 {
+#if DEBUG
                     Console.WriteLine("error package,last is ::"+Last);
+#endif
                     break;
                 }
             }

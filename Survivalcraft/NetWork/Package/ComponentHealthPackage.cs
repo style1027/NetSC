@@ -12,9 +12,10 @@ namespace Game.NetWork.Packages
     {
 
         public byte ID => (byte)PacketType.ComponentHealth;
-        public Client To { get; set; }
-        public Client Except { get; set; }
-        
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
+
         public float m_amount;
         public ushort m_attackerId;
         public string m_cuase;
@@ -99,7 +100,33 @@ namespace Game.NetWork.Packages
                     m_health = reader.ReadSingle();
                     m_amount = reader.ReadSingle();
                     m_cuase = reader.ReadString();
-                    reader.Project.FindEntityById(m_targetId, (entity) => {
+                    break;
+                case EventType.Injure:
+                    m_targetId = reader.ReadUInt16();
+                    m_attackerId = reader.ReadUInt16();
+                    m_health = reader.ReadSingle();
+                    m_amount = reader.ReadSingle();
+                    m_cuase = reader.ReadString();
+                    break;
+                case EventType.HitResult:
+                    m_position = reader.ReadVector3();
+                    m_velocity = reader.ReadVector3();
+                    m_color = reader.ReadColor();
+                    m_text = reader.ReadString();
+                    break;
+                case EventType.SyncHealth:
+                    m_targetId = reader.ReadUInt16();
+                    m_health = reader.ReadSingle();
+                    break;
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            switch (m_type)
+            {
+                case EventType.RequestInjure:
+                    projectNet.FindEntityById(m_targetId, (entity) => {
                         var health = entity.FindComponent<ComponentHealth>();
                         if (m_attackerId == 0)
                         {
@@ -107,7 +134,7 @@ namespace Game.NetWork.Packages
                         }
                         else
                         {
-                            reader.Project.FindEntityById(m_attackerId, (entity2) => {
+                            projectNet.FindEntityById(m_attackerId, (entity2) => {
                                 var attacker = entity2.FindComponent<ComponentCreature>();
                                 health.Injure(m_amount, attacker, false, m_cuase);
                             });
@@ -116,12 +143,7 @@ namespace Game.NetWork.Packages
 
                     break;
                 case EventType.Injure:
-                    m_targetId = reader.ReadUInt16();
-                    m_attackerId = reader.ReadUInt16();
-                    m_health = reader.ReadSingle();
-                    m_amount = reader.ReadSingle();
-                    m_cuase = reader.ReadString();
-                    reader.Project.FindEntityById(m_targetId, (entity) => {
+                    projectNet.FindEntityById(m_targetId, (entity) => {
                         var health = entity.FindComponent<ComponentHealth>();
                         ComponentCreature attacker = null;
                         if (m_attackerId == 0)
@@ -131,28 +153,21 @@ namespace Game.NetWork.Packages
                         }
                         else
                         {
-                            reader.Project.FindEntityById(m_attackerId, (entity2) => {
+                            projectNet.FindEntityById(m_attackerId, (entity2) => {
                                 attacker = entity2.FindComponent<ComponentCreature>();
                                 health.NetInjure(m_amount, attacker, m_cuase);
                             });
                         }
-                        health.Health = m_health;
                     });
                     break;
                 case EventType.HitResult:
-                    m_position = reader.ReadVector3();
-                    m_velocity = reader.ReadVector3();
-                    m_color = reader.ReadColor();
-                    m_text = reader.ReadString();
                     HitValueParticleSystem particleSystem = new HitValueParticleSystem(m_position, m_velocity, m_color, m_text);
                     float pitch = new Random().Float(-0.2f, 0.2f);
-                    reader.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
-                    reader.Project.FindSubsystem<SubsystemAudio>().PlaySound("Audio/Swoosh", 1f, pitch, m_position, 3f, false);
+                    projectNet.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
+                    projectNet.FindSubsystem<SubsystemAudio>().PlaySound("Audio/Swoosh", 1f, pitch, m_position, 3f, false);
                     break;
                 case EventType.SyncHealth:
-                    m_targetId = reader.ReadUInt16();
-                    m_health = reader.ReadSingle();
-                    reader.Project.FindEntityById(m_targetId, (entity) => {
+                    projectNet.FindEntityById(m_targetId, (entity) => {
                         var health = entity.FindComponent<ComponentHealth>();
                         health.Health = m_health;
                     });

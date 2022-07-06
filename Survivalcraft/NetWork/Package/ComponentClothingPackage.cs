@@ -17,8 +17,9 @@ namespace Game.NetWork.Packages
             WhoHasReply//客户回应请求
         }
         public byte ID => (byte)PacketType.ComponentClothing;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public string SkinName;
 
@@ -53,7 +54,7 @@ namespace Game.NetWork.Packages
             using (Stream stream = new MemoryStream(data))
             {
                 var texture = Engine.Media.Image.Load(stream);
-                CharacterSkinsManager.AddNetSkin(reader.FromClient, SkinName, texture);
+                CharacterSkinsManager.AddNetSkin(From, SkinName, texture);
             }
         }
 
@@ -80,29 +81,43 @@ namespace Game.NetWork.Packages
             {
                 case DataType.RequestSkin:
                     SkinName = reader.ReadString();
-                    if (CharacterSkinsManager.HasSkinRes(SkinName))
-                    {
-                        reader.SocketNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.ReplySkin));
-                    }
-                    else
-                    {
-                        reader.SocketNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.WhoHas));
-                    }
                     break;
                 case DataType.ReplySkin:
                     ReadSkinData(reader);
                     break;
                 case DataType.WhoHas:
                     SkinName = reader.ReadString();
-                    if (CharacterSkinsManager.HasSkinRes(SkinName))
-                    {
-                        //客户端回应请求
-                        reader.SocketNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.WhoHasReply));
-                    }
                     break;
                 case DataType.WhoHasReply:
                     ReadSkinData(reader);
-                    reader.SocketNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.ReplySkin));
+                    break;
+
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            switch (m_type)
+            {
+                case DataType.RequestSkin:
+                    if (CharacterSkinsManager.HasSkinRes(SkinName))
+                    {
+                        netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.ReplySkin));
+                    }
+                    else
+                    {
+                        netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.WhoHas));
+                    }
+                    break;
+                case DataType.WhoHas:
+                    if (CharacterSkinsManager.HasSkinRes(SkinName))
+                    {
+                        //客户端回应请求
+                        netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.WhoHasReply));
+                    }
+                    break;
+                case DataType.WhoHasReply:
+                    netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.ReplySkin));
                     break;
 
             }

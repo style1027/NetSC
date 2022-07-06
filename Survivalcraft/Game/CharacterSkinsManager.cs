@@ -22,7 +22,7 @@ namespace Game
 
 		public static Dictionary<PlayerClass, Model> m_outerClothingModels = new Dictionary<PlayerClass, Model>();
 		
-		public static Dictionary<Client, NetCharacterSkin> NetCharacterSkinsCache = new Dictionary<Client, NetCharacterSkin>();
+		public static Dictionary<IClient, NetCharacterSkin> NetCharacterSkinsCache = new Dictionary<IClient, NetCharacterSkin>();
 
 		public static List<string> NetRequests = new List<string>();
 
@@ -82,7 +82,7 @@ namespace Game
 		/// <param name="client"></param>
 		/// <param name="name"></param>
 		/// <param name="image"></param>
-		public static void AddNetSkin(Client client,string name,Image image) {
+		public static void AddNetSkin(IClient client,string name,Image image) {
 			if (IsNetSkinContainsKey(name, out Image image1))
 			{
 				image1 = image;
@@ -115,7 +115,7 @@ namespace Game
 		/// ÒÆ³ýÁª»ú»º´æÆ¤·ô
 		/// </summary>
 		/// <param name="client"></param>
-		public static void RemoveNetSkin(Client client)
+		public static void RemoveNetSkin(IClient client)
 		{
 			NetCharacterSkinsCache.Remove(client);
 		}

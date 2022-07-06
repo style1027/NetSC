@@ -11,7 +11,7 @@ namespace Game.NetWork
     public class Package
     {
         public readonly PackageFlag Flag;
-        public readonly Client FromClient;
+        public readonly IClient FromClient;
         public byte FromClientID => FromClient != null ? FromClient.ID : (byte)0;
         public Guid Guid => FromClient != null ? FromClient.GUID : CommonLib.UserId;
         public bool IsReadOnly => Reader != null;
@@ -22,7 +22,7 @@ namespace Game.NetWork
 		public int PackageSize => Writer == null ? (Reader == null ? 0 : Reader.RawDataSize) : Writer.Data.Length;
 
         //解包的构造
-        public Package(Client sender, NetDataReader reader)
+        public Package(IClient sender, NetDataReader reader)
         {
             Flag = (PackageFlag)reader.GetByte();
             FromClient = sender;
@@ -30,7 +30,7 @@ namespace Game.NetWork
         }
 
         //创建包的构造
-        public Package(Client sender, PackageFlag flag)
+        public Package(IClient sender, PackageFlag flag)
         {
             Flag = flag;
             FromClient = sender;

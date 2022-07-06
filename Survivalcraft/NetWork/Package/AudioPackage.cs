@@ -10,10 +10,14 @@ namespace Game.NetWork.Packages
     {
         public SubsystemAudio.SoundInfo soundInfo;
         public byte ID => (byte)PacketType.Audio;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
-        public AudioPackage() { }
+        public AudioPackage()
+        {
+
+        }
         public AudioPackage(SubsystemAudio.SoundInfo m_info)
         {
             soundInfo = m_info;
@@ -36,6 +40,10 @@ namespace Game.NetWork.Packages
                 Time = reader.ReadDouble(),
                 Volume = reader.ReadSingle()
             };
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
         }
     }
 }

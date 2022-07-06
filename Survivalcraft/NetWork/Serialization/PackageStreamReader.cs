@@ -4,15 +4,13 @@ using System;
 using System.Xml.Linq;
 using GameEntitySystem;
 using System.Collections.Generic;
+using Engine.Graphics;
+using Engine.Media;
 
 namespace Game.NetWork
 {
     public class PackageStreamReader : BinaryReader
     {
-        public ProjectNet Project;
-        public Client FromClient;
-        public bool IsServer;
-        public NetNode SocketNode { get; set; }
 
         public PackageStreamReader(byte[] CompressedData) : base(new MemoryStream(CommonLib.Decompress(CompressedData)))
         {
@@ -110,12 +108,9 @@ namespace Game.NetWork
         {
             return new Color(ReadByte(), ReadByte(), ReadByte(), ReadByte());
         }
-        public PlayerData ReadPlayerData()
+        public TemplatesDatabase.ValuesDictionary ReadPlayerData()
         {
-            var vd = ReadValuesDictionary();
-            PlayerData playerData = new PlayerData(Project);
-            playerData.Load(vd);
-            return playerData;
+            return ReadValuesDictionary();
         }
         public T ReadEnum<T>() where T : struct
         {
@@ -139,6 +134,17 @@ namespace Game.NetWork
             entity = GameManager.Project.LoadEntities(data)[0];
             entity.EntityId = entityId;
             return entity;
+        }
+        public Texture2D ReadTexture2D()
+        {
+            int width = ReadInt32();
+            int height = ReadInt32();
+            Image image = new Image(width, height);
+            for (int i = 0; i < width; i++)
+            {
+                for (int j = 0; j < height; j++) image.SetPixel(i, j, ReadColor());
+            }
+            return Texture2D.Load(image);
         }
     }
 }

@@ -1,17 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Game.NetWork.Packages
+﻿namespace Game.NetWork.Packages
 {
     public class SubsystemTimePackage : IPackage
     {
 
         public byte ID => (byte)PacketType.SubsystemTime;
-        public Client To { get; set; }
-        public Client Except { get; set; }
+        public IClient To { get; set; }
+        public IClient Except { get; set; }
+        public IClient From { get; set; }
 
         public double m_time;
 
@@ -30,8 +25,12 @@ namespace Game.NetWork.Packages
         }
         public void ReadData(PackageStreamReader reader)
         {
-            var m_info = reader.Project.FindSubsystem<SubsystemGameInfo>();
             m_time = reader.ReadDouble();
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            var m_info = projectNet.FindSubsystem<SubsystemGameInfo>();
             m_info.TotalElapsedGameTime = m_time;
         }
     }
