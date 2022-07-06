@@ -41,7 +41,7 @@ namespace Game.NetWork.Packages
             Wetness = vitalStats.Wetness;
             Temperature = vitalStats.Temperature;
         }
-        public ComponentVitalStatPackage(ComponentVitalStats vitalStats,int value)
+        public ComponentVitalStatPackage(ComponentVitalStats vitalStats, int value)
         {
             m_eventType = EventType.Eat;
             m_foodValue = value;
@@ -70,7 +70,8 @@ namespace Game.NetWork.Packages
         {
             m_entityId = reader.ReadUInt16();
             m_eventType = reader.ReadEnum<EventType>();
-            switch (m_eventType) {
+            switch (m_eventType)
+            {
                 case EventType.SyncStat:
                     Food = reader.ReadSingle();
                     Stamina = reader.ReadSingle();
@@ -91,17 +92,20 @@ namespace Game.NetWork.Packages
                 case EventType.SyncStat:
                     projectNet.FindEntityById(m_entityId, (entity) => {
                         var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
-                        m_vitalStats.Food = Food;
-                        m_vitalStats.Stamina = Stamina;
-                        m_vitalStats.Sleep = Sleep;
-                        m_vitalStats.Wetness = Wetness;
-                        m_vitalStats.Temperature = Temperature;
+                        if (m_vitalStats != null)
+                        {
+                            m_vitalStats.Food = Food;
+                            m_vitalStats.Stamina = Stamina;
+                            m_vitalStats.Sleep = Sleep;
+                            m_vitalStats.Wetness = Wetness;
+                            m_vitalStats.Temperature = Temperature;
+                        }
                     });
                     break;
                 case EventType.Eat:
                     projectNet.FindEntityById(m_entityId, (entity) => {
                         var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
-                        m_vitalStats.Eat(m_foodValue);
+                        if (m_vitalStats != null) m_vitalStats.Eat(m_foodValue);
                     });
                     break;
             }

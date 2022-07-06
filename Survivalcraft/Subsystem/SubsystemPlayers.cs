@@ -32,7 +32,6 @@ namespace Game
 		public event Action<PlayerData> PlayerAdded;
 		public event Action<PlayerData> PlayerRemoved;
 		private PlayerData m_mainPlayer;
-
 		public PlayerData MainPlayerData
 		{
 			get
@@ -44,7 +43,7 @@ namespace Game
 				return m_mainPlayer;
 			}
 		}
-
+		public SubsystemTerrain SubsystemTerrain;
 		public ComponentPlayer MainPlayer => MainPlayerData?.ComponentPlayer;
 
         public bool IsPlayer(Entity entity)
@@ -144,7 +143,7 @@ namespace Game
 				playersDatum.Update();
 			}
 		}
-		
+
 		public override void Dispose()
 		{
 			foreach (PlayerData playersDatum in m_playersData)
@@ -178,6 +177,7 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
+			SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>();
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_nextPlayerIndex = valuesDictionary.GetValue<int>("NextPlayerIndex");
 			GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");

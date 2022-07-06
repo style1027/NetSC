@@ -327,6 +327,41 @@ namespace Game
 					}
 				}
 			}
+			else
+			{
+				foreach (var item in waitChunkList)
+				{
+					List<Point2> roRemove = new List<Point2>();
+					foreach (var coord in item.Value)
+					{
+						TerrainChunk chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(coord.X,coord.Y);
+						if (chunk != null)
+						{
+#if DEBUG
+							Console.WriteLine($"开始发送Chunk{chunk.Coords}");
+#endif
+							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk) { To = item.Key });
+							roRemove.Add(coord);
+						}
+						else
+						{
+							//服务器手动更新区块
+							m_subsystemTerrain.Terrain.AllocateChunk(coord.X,coord.Y);
+							m_synchronousUpdateFrame = Time.FrameIndex + 1;
+						}
+					}
+					foreach (var item2 in roRemove)
+					{
+						item.Value.Remove(item2);
+					}
+					if (item.Value.Count == 0) waitChunkList_toRemove.Add(item.Key);
+				}
+				foreach (var item in waitChunkList_toRemove)
+				{
+					waitChunkList.Remove(item);
+				}
+				waitChunkList_toRemove.Clear();
+			}
 			if (m_subsystemSky.SkyLightValue != m_lastSkylightValue)
 			{
 				m_lastSkylightValue = m_subsystemSky.SkyLightValue;
@@ -421,19 +456,9 @@ namespace Game
 						SendReceiveChunkStatesThread();
 						foreach (TerrainChunk item in list)
 						{
-							if (CommonLib.WorkType != WorkType.Client)
+							if (item.ThreadState < TerrainChunkState.Valid)
 							{
-								while (item.ThreadState < TerrainChunkState.Valid)
-								{
-									UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
-								}
-							}
-							else
-							{
-								if (item.ThreadState < TerrainChunkState.Valid)
-								{
-									UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
-								}
+								UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
 							}
 						}
 						SendReceiveChunkStatesThread();
@@ -703,6 +728,9 @@ namespace Game
 			}
 			return list;
 		}
+		
+		public Dictionary<IClient, List<Point2>> waitChunkList = new Dictionary<IClient, List<Point2>>();
+		public List<IClient> waitChunkList_toRemove = new List<IClient>();
 
 		public void UpdateChunkSingleStep(TerrainChunk chunk, int skylightValue)
 		{

@@ -28,7 +28,11 @@ namespace Game
 
 		public Guid PlayerGUID = CommonLib.UserId;
 
-		public float VisibiliyRange { get; set; }
+		public float VisibiliyRange
+		{
+			get;
+			set;
+		} = SettingsManager.VisibilityRange;
 
 		public IClient Client => CommonLib.Net.GetClientByGUID(PlayerGUID);
 

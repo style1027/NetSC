@@ -77,13 +77,13 @@ namespace Game.NetWork.Packages
                 case EventType.SyncStat:
                     projectNet.FindEntityById(entityId, (entity) => {
                         var sickness = entity.FindComponent<ComponentSickness>();
-                        sickness.m_sicknessDuration = m_sicknessDuration;
+                        if(sickness!=null)sickness.m_sicknessDuration = m_sicknessDuration;
                     });
                     break;
                 case EventType.NauseaEffect:
                     projectNet.FindEntityById(entityId, (entity) => {
                         var sickness = entity.FindComponent<ComponentSickness>();
-                        sickness.NauseaEffect();
+                        if (sickness != null) sickness.NauseaEffect();
                     });
                     break;
             }

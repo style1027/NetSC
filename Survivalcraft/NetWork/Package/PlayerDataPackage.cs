@@ -54,6 +54,7 @@ namespace Game.NetWork.Packages
             m_type = DataType.VisibilityChange;
             m_visibility = visibility;
             playerData.Save(m_vd);
+            m_playerGuid = playerData.PlayerGUID;
         }
 
         public void WriteData(PackageStreamWriter writer)
@@ -144,6 +145,7 @@ namespace Game.NetWork.Packages
                     //客户端接收到添加玩家广播
                     playerData = new PlayerData(projectNet);
                     playerData.Load(m_vd);
+                    playerData.VisibiliyRange = SettingsManager.VisibilityRange;
                     subsystemPlayers.AddPlayerData(playerData);
                     netNode.QueuePackage(new PlayerDataPackage(playerData, DataType.ClientKnownPlayer));
                     break;
@@ -151,6 +153,9 @@ namespace Game.NetWork.Packages
                     playerData = subsystemPlayers.m_playersData.Find(p => p.PlayerGUID == m_playerGuid);
                     if (playerData != null)
                     {
+#if DEBUG
+                        Console.WriteLine($"[{playerData.PlayerIndex}]接收到视野范围改变请求[{m_visibility}]");
+#endif
                         playerData.VisibiliyRange = m_visibility;
                     }
                     break;

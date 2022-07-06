@@ -150,26 +150,21 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case DataType.RequestSyncChunks:
-                    foreach (var point in RelateChunks)
+                    if (!subsystemTerrain.TerrainUpdater.waitChunkList.TryGetValue(From, out var list))
                     {
-                        var chunk = subsystemTerrain.Terrain.GetChunkAtCoords(point.X, point.Y);
-                        if (chunk == null)
-                        {
-                            var tmp_chunk = subsystemTerrain.Terrain.AllocateChunk(point.X, point.Y);
-                            Task.Run(delegate {
-                                while (tmp_chunk.ThreadState < TerrainChunkState.InvalidLight) ;
-                                netNode.QueuePackage(new SubsystemTerrainPackage(tmp_chunk));
-                            });
-                        }
-                        else
-                        {
-                            netNode.QueuePackage(new SubsystemTerrainPackage(chunk));
-                        }
+                        list = new List<Point2>();
+                        subsystemTerrain.TerrainUpdater.waitChunkList.Add(From, list);
                     }
-                    RelateChunks.Clear();
+#if DEBUG
+                    Console.WriteLine($"开始请求Chunk数量{RelateChunks.Count}");
+#endif
+                    list.AddRange(RelateChunks);
                     break;
                 case DataType.SyncTerrainChunk:
                     var chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(m_chunkCoords.X, m_chunkCoords.Y);
+#if DEBUG
+                    Console.WriteLine($"开始接收Chunk{m_chunkCoords}");
+#endif
                     if (m_isLoad)
                     {
                         if (chunk2 != null)
