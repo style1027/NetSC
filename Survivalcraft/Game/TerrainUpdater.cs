@@ -421,9 +421,19 @@ namespace Game
 						SendReceiveChunkStatesThread();
 						foreach (TerrainChunk item in list)
 						{
-							while (item.ThreadState < TerrainChunkState.Valid)
+							if (CommonLib.WorkType != WorkType.Client)
 							{
-								UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
+								while (item.ThreadState < TerrainChunkState.Valid)
+								{
+									UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
+								}
+							}
+							else
+							{
+								if (item.ThreadState < TerrainChunkState.Valid)
+								{
+									UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
+								}
 							}
 						}
 						SendReceiveChunkStatesThread();

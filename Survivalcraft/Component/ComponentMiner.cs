@@ -146,10 +146,6 @@ namespace Game
 			}
 			float num3 = CalculateDigTime(cellValue, num2);
 			m_digProgress = ((num3 > 0f) ? MathUtils.Saturate((float)(m_subsystemTime.GameTime - m_digStartTime) / num3) : 1f);
-			if (m_digProgress > 0f)
-			{
-
-			}
 			if (!CanUseTool(activeBlockValue))
 			{
 				m_digProgress = 0f;
