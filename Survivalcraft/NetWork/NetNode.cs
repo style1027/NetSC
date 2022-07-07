@@ -261,7 +261,7 @@ namespace Game.NetWork
 
         private void DeliveryEvent(NetPeer peer, object userData)
         {
-            Console.WriteLine("接收到DeliveryEvent");
+            Log.Information("接收到DeliveryEvent");
             var c = userData as Client;
             if (c != null)
             {
@@ -271,7 +271,7 @@ namespace Game.NetWork
             //暂时去掉了
             if (pendingClient != null)
             {
-                Console.WriteLine("发送ClientList");
+                Log.Information("发送ClientList");
                 AddClient(pendingClient);
                 SendClientList(pendingPeer);
                 pendingPeer = null;

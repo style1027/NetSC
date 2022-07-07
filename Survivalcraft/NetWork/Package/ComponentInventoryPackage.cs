@@ -1,4 +1,4 @@
-﻿using System;
+﻿using Engine;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -123,7 +123,7 @@ namespace Game.NetWork.Packages
         {
             var subsystemInventories = projectNet.FindSubsystem<SubsystemInventories>();
 #if DEBUG
-            Console.WriteLine($"[{m_eventType}]处理箱子同步事件[{m_inventory_id}]");
+            Log.Information($"[{m_eventType}]处理箱子同步事件[{m_inventory_id}]");
 #endif
             switch (m_eventType)
             {
@@ -175,7 +175,7 @@ namespace Game.NetWork.Packages
                             {
                                 extra = t.Entity.ValuesDictionary.DatabaseObject.Name;
                             }
-                            Console.WriteLine($"请求错误的箱子ID[{m_inventory_id}]来自[{m_inventory.GetType().Name}][{extra}]");
+                            Log.Information($"请求错误的箱子ID[{m_inventory_id}]来自[{m_inventory.GetType().Name}][{extra}]");
                         });
                     }
                     break;

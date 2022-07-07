@@ -338,7 +338,7 @@ namespace Game
 						if (chunk != null)
 						{
 #if DEBUG
-							Console.WriteLine($"开始发送Chunk{chunk.Coords}");
+							Log.Information($"开始发送Chunk{chunk.Coords}");
 #endif
 							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk) { To = item.Key });
 							roRemove.Add(coord);

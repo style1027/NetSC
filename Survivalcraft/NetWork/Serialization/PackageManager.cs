@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Engine;
 
 namespace Game.NetWork
 {
@@ -80,7 +78,7 @@ namespace Game.NetWork
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine($"[{ReceivedPackages[i].GetType().Name}]处理出错:{e.Message}");
+                    Log.Information($"[{ReceivedPackages[i].GetType().Name}]处理出错:{e.Message}");
                 }
             }
             ReceivedPackages.Clear();
@@ -105,7 +103,7 @@ namespace Game.NetWork
                     else
                     {
 #if DEBUG
-                        Console.WriteLine(string.Format("不存在的包类型{0}", type));
+                        Log.Information(string.Format("不存在的包类型{0}", type));
 #endif
                         break;
                     }
@@ -113,7 +111,7 @@ namespace Game.NetWork
                 else
                 {
 #if DEBUG
-                    Console.WriteLine("error package,last is ::"+Last);
+                    Log.Information("error package,last is ::"+Last);
 #endif
                     break;
                 }

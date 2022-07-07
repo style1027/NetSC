@@ -294,6 +294,7 @@ namespace Game
 				else if (digEvent == DigEvent.Cancel)
 				{
 					NetDigRaycast = null;
+					NetDigRay = null;
 					m_isAimBlocked = true;
 					digEvent = default;
 					ComponentMiner.DigCellFace = null;
@@ -303,9 +304,11 @@ namespace Game
 				{
 					if (NetDigRay.HasValue)
 					{
+						ComponentMiner.m_digProgress = 1f;
 						ComponentInput.IsControlledByTouch = false;
 						if (NetDigRaycast.HasValue) ComponentMiner.Dig(NetDigRaycast.Value, true);
 						NetDigRaycast = null;
+						NetDigRay = null;
 						ComponentMiner.DigCellFace = null;
 						m_isAimBlocked = true;
 					}

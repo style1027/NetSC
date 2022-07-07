@@ -580,7 +580,7 @@ namespace Game.NetWork
                 _methodName = sfs[i].GetMethod().Name;//方法名称
                 if (_filterdName.Contains(_methodName)) continue;
                 Type type = sfs[i].GetMethod().ReflectedType;
-                Console.WriteLine(type.FullName + "." + _methodName + "()->" + _fullName);
+                Log.Information(type.FullName + "." + _methodName + "()->" + _fullName);
             }
             st = null;
             sfs = null;

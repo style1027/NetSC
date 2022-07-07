@@ -246,7 +246,7 @@ namespace Game.NetWork.Packages
                 case PlayerAction.InteractEvent:
                     PlayerEvent((player) => {
 #if DEBUG
-                        Console.WriteLine($"处理交互事件{m_interactEvent}");
+                        Log.Information($"处理交互事件{m_interactEvent}");
 #endif
 
                         player.interactEvents.Add(m_interactEvent);
@@ -262,7 +262,7 @@ namespace Game.NetWork.Packages
                 case PlayerAction.AimEvent:
                     PlayerEvent((player) => {
 #if DEBUG
-                        Console.WriteLine($"处理瞄准事件{m_aimEvent}");
+                        Log.Information($"处理瞄准事件{m_aimEvent}");
 #endif
                         player.aimEvents.Add(m_aimEvent);
                         player.NetAim = m_netAimRay;
@@ -276,7 +276,7 @@ namespace Game.NetWork.Packages
                 case PlayerAction.DigEvent:
                     PlayerEvent((player) => {
 #if DEBUG
-                        Console.WriteLine($"处理挖掘事件{m_digEvent}");
+                        Log.Information($"处理挖掘事件{m_digEvent}");
 #endif
                         player.digEvents.Add(m_digEvent);
                         player.NetDigRaycast = m_netDigRaycast;
@@ -300,9 +300,6 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.Hit:
                     PlayerEvent((player) => {
-#if DEBUG
-                        Console.WriteLine($"处理打击事件{m_hitPosition}");
-#endif
                         projectNet.FindEntityById(bodyId, (entity) => {
                             var body = entity.FindComponent<ComponentBody>();
                             player.ComponentMiner.Hit(body, m_hitPosition, m_hitDirection);

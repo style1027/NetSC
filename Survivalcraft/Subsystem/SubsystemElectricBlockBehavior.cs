@@ -1,5 +1,5 @@
 using TemplatesDatabase;
-
+using Engine;
 namespace Game
 {
 	public class SubsystemElectricBlockBehavior : SubsystemBlockBehavior
@@ -107,7 +107,7 @@ namespace Game
 		public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
 		{
 #if DEBUG
-			System.Console.WriteLine($"触发电力交互{raycastResult.CellFace.Point}");
+			Log.Information($"触发电力交互{raycastResult.CellFace.Point}");
 #endif
 			int x = raycastResult.CellFace.X;
 			int y = raycastResult.CellFace.Y;

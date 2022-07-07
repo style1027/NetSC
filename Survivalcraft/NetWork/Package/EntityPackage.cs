@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Engine;
 using GameEntitySystem;
 
 namespace Game.NetWork.Packages
@@ -53,7 +49,7 @@ namespace Game.NetWork.Packages
                 case EventType.Add:
                     m_entity = reader.ReadEntity();
 #if DEBUG
-                    Console.WriteLine($"接收到添加实体包{m_entity.ValuesDictionary.DatabaseObject.Name}");
+                    Log.Information($"接收到添加实体包{m_entity.ValuesDictionary.DatabaseObject.Name}");
 #endif
                     break;
             }
@@ -67,7 +63,7 @@ namespace Game.NetWork.Packages
                     if (!projectNet.FindEntityById(m_entityId))
                     {
 #if DEBUG
-                        Console.WriteLine($"处理添加实体包{m_entity.ValuesDictionary.DatabaseObject.Name}");
+                        Log.Information($"处理添加实体包{m_entity.ValuesDictionary.DatabaseObject.Name}");
 #endif
                         projectNet.AddEntity(m_entity);
                     }

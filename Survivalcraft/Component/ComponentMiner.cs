@@ -127,7 +127,7 @@ namespace Game
 
 		public bool DigFaceChange = false;
 
-		public bool Dig(TerrainRaycastResult raycastResult,bool isEnd=false)
+		public bool Dig(TerrainRaycastResult raycastResult, bool isEnd = false)
 		{
 			bool result = false;
 			m_lastDigFrameIndex = Time.FrameIndex;
@@ -155,9 +155,11 @@ namespace Game
 				}
 			}
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
-			if (flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f) || isEnd)
+			bool flag2 = flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f);
+			if (!ComponentPlayer.PlayerData.IsMainPlayer) flag2 = isEnd;
+			if (flag2)
 			{
-				if (m_digProgress >= 1f || isEnd)
+				if (m_digProgress >= 1f)
 				{
 					DigCellFace = null;
 					if (flag)

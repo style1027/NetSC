@@ -55,6 +55,9 @@
     <Compile Include="..\EntitySystem\GameEntitySystem\Entity.cs">
       <Link>GameEntitySystem\Entity.cs</Link>
     </Compile>
+    <Compile Include="..\EntitySystem\GameEntitySystem\EntityAddRemoveEventArgs.cs">
+      <Link>GameEntitySystem\EntityAddRemoveEventArgs.cs</Link>
+    </Compile>
     <Compile Include="..\EntitySystem\GameEntitySystem\EntityData.cs">
       <Link>GameEntitySystem\EntityData.cs</Link>
     </Compile>
@@ -64,24 +67,43 @@
     <Compile Include="..\EntitySystem\GameEntitySystem\EntityToIdMap.cs">
       <Link>GameEntitySystem\EntityToIdMap.cs</Link>
     </Compile>
+    <Compile Include="..\EntitySystem\GameEntitySystem\GameDatabase.cs">
+      <Link>GameEntitySystem\GameDatabase.cs</Link>
+    </Compile>
     <Compile Include="..\EntitySystem\GameEntitySystem\IdToEntityMap.cs">
       <Link>GameEntitySystem\IdToEntityMap.cs</Link>
     </Compile>
     <Compile Include="..\EntitySystem\GameEntitySystem\Project.cs">
       <Link>GameEntitySystem\Project.cs</Link>
     </Compile>
-    <Compile Include="GameEntitySystem\EntityAddRemoveEventArgs.cs" />
-    <Compile Include="GameEntitySystem\GameDatabase.cs" />
-    <Compile Include="GameEntitySystem\ProjectData.cs" />
-    <Compile Include="GameEntitySystem\Subsystem.cs" />
+    <Compile Include="..\EntitySystem\GameEntitySystem\ProjectData.cs">
+      <Link>GameEntitySystem\ProjectData.cs</Link>
+    </Compile>
+    <Compile Include="..\EntitySystem\GameEntitySystem\Subsystem.cs">
+      <Link>GameEntitySystem\Subsystem.cs</Link>
+    </Compile>
+    <Compile Include="..\EntitySystem\TemplatesDatabase\Database.cs">
+      <Link>TemplatesDatabase\Database.cs</Link>
+    </Compile>
+    <Compile Include="..\EntitySystem\TemplatesDatabase\DatabaseObject.cs">
+      <Link>TemplatesDatabase\DatabaseObject.cs</Link>
+    </Compile>
+    <Compile Include="..\EntitySystem\TemplatesDatabase\DatabaseObjectType.cs">
+      <Link>TemplatesDatabase\DatabaseObjectType.cs</Link>
+    </Compile>
+    <Compile Include="..\EntitySystem\TemplatesDatabase\ProceduralValue.cs">
+      <Link>TemplatesDatabase\ProceduralValue.cs</Link>
+    </Compile>
+    <Compile Include="..\EntitySystem\TemplatesDatabase\ProceduralValueStringConverter.cs">
+      <Link>TemplatesDatabase\ProceduralValueStringConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\EntitySystem\TemplatesDatabase\ValuesDictionary.cs">
+      <Link>TemplatesDatabase\ValuesDictionary.cs</Link>
+    </Compile>
+    <Compile Include="..\EntitySystem\TemplatesDatabase\XmlDatabaseSerializer.cs">
+      <Link>TemplatesDatabase\XmlDatabaseSerializer.cs</Link>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="TemplatesDatabase\Database.cs" />
-    <Compile Include="TemplatesDatabase\DatabaseObject.cs" />
-    <Compile Include="TemplatesDatabase\DatabaseObjectType.cs" />
-    <Compile Include="TemplatesDatabase\ProceduralValue.cs" />
-    <Compile Include="TemplatesDatabase\ProceduralValueStringConverter.cs" />
-    <Compile Include="TemplatesDatabase\ValuesDictionary.cs" />
-    <Compile Include="TemplatesDatabase\XmlDatabaseSerializer.cs" />
     <Compile Include="XmlUtilities\XmlUtils.cs" />
   </ItemGroup>
   <ItemGroup>

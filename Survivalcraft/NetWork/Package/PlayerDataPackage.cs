@@ -154,7 +154,7 @@ namespace Game.NetWork.Packages
                     if (playerData != null)
                     {
 #if DEBUG
-                        Console.WriteLine($"[{playerData.PlayerIndex}]接收到视野范围改变请求[{m_visibility}]");
+                        Log.Information($"[{playerData.PlayerIndex}]接收到视野范围改变请求[{m_visibility}]");
 #endif
                         playerData.VisibiliyRange = m_visibility;
                     }
