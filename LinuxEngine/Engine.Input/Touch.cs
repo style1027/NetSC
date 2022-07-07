@@ -31,6 +31,7 @@ namespace Engine.Input
 		internal static void BeforeFrame()
 		{
 			NextBeforeFrame?.Invoke();
+			NextBeforeFrame = null;
 		}
 
 		internal static void AfterFrame()
