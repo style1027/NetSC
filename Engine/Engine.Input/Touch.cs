@@ -27,11 +27,9 @@ namespace Engine.Input
 		{
 			m_touchLocations.Clear();
 		}
-		public static event Action NextBeforeFrame;
 
 		internal static void BeforeFrame()
 		{
-			NextBeforeFrame?.Invoke();
 		}
 
 		internal static void AfterFrame()
@@ -85,12 +83,12 @@ namespace Engine.Input
 			return -1;
 		}
 
-		public static void ProcessTouchPressed(int id, Vector2 position)
+		private static void ProcessTouchPressed(int id, Vector2 position)
 		{
 			ProcessTouchMoved(id, position);
 		}
 
-		public static void ProcessTouchMoved(int id, Vector2 position)
+		private static void ProcessTouchMoved(int id, Vector2 position)
 		{
 			if (!Window.IsActive || Keyboard.IsKeyboardVisible)
 			{
@@ -133,7 +131,7 @@ namespace Engine.Input
 			}
 		}
 
-		public static void ProcessTouchReleased(int id, Vector2 position)
+		private static void ProcessTouchReleased(int id, Vector2 position)
 		{
 			if (!Window.IsActive || Keyboard.IsKeyboardVisible)
 			{

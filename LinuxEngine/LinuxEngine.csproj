@@ -32,7 +32,7 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'NOGUI|AnyCPU'">
-    <OutputPath>..\TerminalEntry\bin\NOGUI\</OutputPath>
+    <OutputPath>bin\NOGUI\</OutputPath>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />
@@ -160,9 +160,6 @@
     </Compile>
     <Compile Include="..\Engine\Engine.Input\MouseEvent.cs">
       <Link>Engine.Input\MouseEvent.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Input\Touch.cs">
-      <Link>Engine.Input\Touch.cs</Link>
     </Compile>
     <Compile Include="..\Engine\Engine.Input\TouchLocation.cs">
       <Link>Engine.Input\TouchLocation.cs</Link>
@@ -645,6 +642,7 @@
     <Compile Include="Engine.Input\GamePad.cs" />
     <Compile Include="Engine.Input\Keyboard.cs" />
     <Compile Include="Engine.Input\Mouse.cs" />
+    <Compile Include="Engine.Input\Touch.cs" />
     <Compile Include="Engine\Storage.cs" />
     <Compile Include="Engine\Window.cs" />
     <Compile Include="FluxJpeg.Core.Decoder\BlockUpsamplingMode.cs" />

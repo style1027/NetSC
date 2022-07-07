@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using Microsoft.VisualBasic.Devices;
 
 namespace Engine
 {
@@ -78,7 +77,7 @@ namespace Engine
 
 		public static int GetTotalAvailableMemory()
 		{
-			return (int)new ComputerInfo().AvailablePhysicalMemory;
+			return 0;
 		}
 	}
 }

@@ -79,7 +79,7 @@
   <PropertyGroup />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'NOGUI|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
-    <OutputPath>..\TerminalEntry\bin\NOGUI\</OutputPath>
+    <OutputPath>bin\NOGUI\</OutputPath>
     <DefineConstants>DEBUG;DESKTOP, NET_STAT,NOGUI</DefineConstants>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DebugType>full</DebugType>
@@ -87,6 +87,7 @@
     <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
     <LangVersion>7.2</LangVersion>
     <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>3</WarningLevel>
   </PropertyGroup>
   <PropertyGroup>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
