@@ -165,24 +165,24 @@ namespace Game.NetWork.Packages
 #if DEBUG
                     Console.WriteLine($"开始接收Chunk{m_chunkCoords}");
 #endif
-                    if (m_isLoad)
+                    if (chunk2 != null)
                     {
-                        if (chunk2 != null)
+                        chunk2.Cells = Cells;
+                        chunk2.Shafts = Shafts;
+                        if (m_isLoad)
                         {
-                            chunk2.Cells = Cells;
-                            chunk2.Shafts = Shafts;
                             chunk2.ThreadState = TerrainChunkState.InvalidLight;
                             chunk2.IsRequested = false;
                             chunk2.IsLoaded = true;
                             chunk2.WasUpgraded = true;
                         }
-                    }
-                    else {
-                        chunk2.IsRequested = false;
-                        chunk2.IsLoaded = true;
-                        chunk2.ThreadState = TerrainChunkState.InvalidContents1;
-                        chunk2.WasUpgraded = true;
-
+                        else
+                        {
+                            chunk2.IsRequested = false;
+                            chunk2.IsLoaded = true;
+                            chunk2.ThreadState = TerrainChunkState.InvalidContents1;
+                            chunk2.WasUpgraded = true;
+                        }
                     }
                     break;
                 case DataType.ChangeCell:

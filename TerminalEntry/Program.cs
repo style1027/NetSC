@@ -183,7 +183,7 @@ namespace TerminalEntry
                     {
                         if (GameManager.Project != null)
                         {
-                            GameManager.Project.FindSubsystem<SubsystemGameWidgets>().AddMessage("[Server] " + msg);
+                            GameManager.Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(msg);
                         }
                     }
                     break;

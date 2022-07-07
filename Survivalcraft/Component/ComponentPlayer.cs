@@ -278,7 +278,8 @@ namespace Game
 			#region 服务器处理Interact，Aim，Dig事件
 			if (CommonLib.WorkType != WorkType.Local && !PlayerData.IsMainPlayer)
 			{
-				if (digEvents.Count > 0) {
+				if (digEvents.Count > 0)
+				{
 					digEvent = digEvents[0];
 					digEvents.RemoveAt(0);
 				}
@@ -303,7 +304,7 @@ namespace Game
 					if (NetDigRay.HasValue)
 					{
 						ComponentInput.IsControlledByTouch = false;
-						if (NetDigRaycast.HasValue) ComponentMiner.Dig(NetDigRaycast.Value,true);
+						if (NetDigRaycast.HasValue) ComponentMiner.Dig(NetDigRaycast.Value, true);
 						NetDigRaycast = null;
 						ComponentMiner.DigCellFace = null;
 						m_isAimBlocked = true;

@@ -1,0 +1,2655 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>8.0.30703</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}</ProjectGuid>
+    <ProjectTypeGuids>{EFBA0AD7-5A72-4C68-AF49-83D382785DCF};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <TemplateGuid>{9ef11e43-1701-4396-8835-8392d57abb70}</TemplateGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Survivalcraft</RootNamespace>
+    <AssemblyName>Survivalcraft</AssemblyName>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>True</Deterministic>
+    <AndroidResgenFile>Resources\Resource.designer.cs</AndroidResgenFile>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
+    <AndroidUseLatestPlatformSdk>false</AndroidUseLatestPlatformSdk>
+    <TargetFrameworkVersion>v9.0</TargetFrameworkVersion>
+    <AndroidUseAapt2>true</AndroidUseAapt2>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>portable</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;ANDROID</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>portable</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE;ANDROID</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Mono.Android" />
+    <Reference Include="mscorlib" />
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System_Net_Http">
+      <HintPath>..\DllLibrary\System_Net_Http.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Survivalcraft\Block\AdjustableDelayGateBlock.cs">
+      <Link>Block\AdjustableDelayGateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\AirBlock.cs">
+      <Link>Block\AirBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\AlphaTestCubeBlock.cs">
+      <Link>Block\AlphaTestCubeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\AnalogToDigitalConverterBlock.cs">
+      <Link>Block\AnalogToDigitalConverterBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\AndGateBlock.cs">
+      <Link>Block\AndGateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\ArrowBlock.cs">
+      <Link>Block\ArrowBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\AttachedSignBlock.cs">
+      <Link>Block\AttachedSignBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\AxeBlock.cs">
+      <Link>Block\AxeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BasaltBlock.cs">
+      <Link>Block\BasaltBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BasaltFenceBlock.cs">
+      <Link>Block\BasaltFenceBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BasaltSlabBlock.cs">
+      <Link>Block\BasaltSlabBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BasaltStairsBlock.cs">
+      <Link>Block\BasaltStairsBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BasePumpkinBlock.cs">
+      <Link>Block\BasePumpkinBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BatteryBlock.cs">
+      <Link>Block\BatteryBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BedrockBlock.cs">
+      <Link>Block\BedrockBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BirchLeavesBlock.cs">
+      <Link>Block\BirchLeavesBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BirchWoodBlock.cs">
+      <Link>Block\BirchWoodBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BoatBlock.cs">
+      <Link>Block\BoatBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BombBlock.cs">
+      <Link>Block\BombBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BottomSuckerBlock.cs">
+      <Link>Block\BottomSuckerBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BowBlock.cs">
+      <Link>Block\BowBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BreadBlock.cs">
+      <Link>Block\BreadBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BrickBlock.cs">
+      <Link>Block\BrickBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BrickFenceBlock.cs">
+      <Link>Block\BrickFenceBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BricksBlock.cs">
+      <Link>Block\BricksBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BrickSlabBlock.cs">
+      <Link>Block\BrickSlabBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BrickStairsBlock.cs">
+      <Link>Block\BrickStairsBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BucketBlock.cs">
+      <Link>Block\BucketBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\BulletBlock.cs">
+      <Link>Block\BulletBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\ButtonBlock.cs">
+      <Link>Block\ButtonBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CactusBlock.cs">
+      <Link>Block\CactusBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CampfireBlock.cs">
+      <Link>Block\CampfireBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CanvasBlock.cs">
+      <Link>Block\CanvasBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CarpetBlock.cs">
+      <Link>Block\CarpetBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CellDoorBlock.cs">
+      <Link>Block\CellDoorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CellTrapdoorBlock.cs">
+      <Link>Block\CellTrapdoorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\ChestBlock.cs">
+      <Link>Block\ChestBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\ChristmasTreeBlock.cs">
+      <Link>Block\ChristmasTreeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\ChunkBlock.cs">
+      <Link>Block\ChunkBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\ClayBlock.cs">
+      <Link>Block\ClayBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CoalBlock.cs">
+      <Link>Block\CoalBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CoalChunkBlock.cs">
+      <Link>Block\CoalChunkBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CoalOreBlock.cs">
+      <Link>Block\CoalOreBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CobblestoneBlock.cs">
+      <Link>Block\CobblestoneBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CobblestoneSlabBlock.cs">
+      <Link>Block\CobblestoneSlabBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CobblestoneStairsBlock.cs">
+      <Link>Block\CobblestoneStairsBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CompassBlock.cs">
+      <Link>Block\CompassBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CookedBirdBlock.cs">
+      <Link>Block\CookedBirdBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CookedFishBlock.cs">
+      <Link>Block\CookedFishBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CookedMeatBlock.cs">
+      <Link>Block\CookedMeatBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CopperAxeBlock.cs">
+      <Link>Block\CopperAxeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CopperBlock.cs">
+      <Link>Block\CopperBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CopperIngotBlock.cs">
+      <Link>Block\CopperIngotBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CopperMacheteBlock.cs">
+      <Link>Block\CopperMacheteBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CopperOreBlock.cs">
+      <Link>Block\CopperOreBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CopperPickaxeBlock.cs">
+      <Link>Block\CopperPickaxeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CopperRakeBlock.cs">
+      <Link>Block\CopperRakeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CopperShovelBlock.cs">
+      <Link>Block\CopperShovelBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CopperSpearBlock.cs">
+      <Link>Block\CopperSpearBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CottonBlock.cs">
+      <Link>Block\CottonBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CottonWadBlock.cs">
+      <Link>Block\CottonWadBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CounterBlock.cs">
+      <Link>Block\CounterBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CraftingTableBlock.cs">
+      <Link>Block\CraftingTableBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CrossBlock.cs">
+      <Link>Block\CrossBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CrossbowBlock.cs">
+      <Link>Block\CrossbowBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\CubeBlock.cs">
+      <Link>Block\CubeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DelayGateBlock.cs">
+      <Link>Block\DelayGateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DetonatorBlock.cs">
+      <Link>Block\DetonatorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DiamondAxeBlock.cs">
+      <Link>Block\DiamondAxeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DiamondBlock.cs">
+      <Link>Block\DiamondBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DiamondChunkBlock.cs">
+      <Link>Block\DiamondChunkBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DiamondMacheteBlock.cs">
+      <Link>Block\DiamondMacheteBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DiamondOreBlock.cs">
+      <Link>Block\DiamondOreBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DiamondPickaxeBlock.cs">
+      <Link>Block\DiamondPickaxeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DiamondRakeBlock.cs">
+      <Link>Block\DiamondRakeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DiamondShovelBlock.cs">
+      <Link>Block\DiamondShovelBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DiamondSpearBlock.cs">
+      <Link>Block\DiamondSpearBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DigitalToAnalogConverterBlock.cs">
+      <Link>Block\DigitalToAnalogConverterBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DirtBlock.cs">
+      <Link>Block\DirtBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DispenserBlock.cs">
+      <Link>Block\DispenserBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DoorBlock.cs">
+      <Link>Block\DoorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DoughBlock.cs">
+      <Link>Block\DoughBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DryBushBlock.cs">
+      <Link>Block\DryBushBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\EggBlock.cs">
+      <Link>Block\EggBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\EmptyBucketBlock.cs">
+      <Link>Block\EmptyBucketBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\ExperienceBlock.cs">
+      <Link>Block\ExperienceBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FeatherBlock.cs">
+      <Link>Block\FeatherBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FenceBlock.cs">
+      <Link>Block\FenceBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FenceGateBlock.cs">
+      <Link>Block\FenceGateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FireBlock.cs">
+      <Link>Block\FireBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FireworksBlock.cs">
+      <Link>Block\FireworksBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FlatBlock.cs">
+      <Link>Block\FlatBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FlourBlock.cs">
+      <Link>Block\FlourBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FlowerBlock.cs">
+      <Link>Block\FlowerBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FluidBlock.cs">
+      <Link>Block\FluidBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FoodBlock.cs">
+      <Link>Block\FoodBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FourLedBlock.cs">
+      <Link>Block\FourLedBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FramedGlassBlock.cs">
+      <Link>Block\FramedGlassBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FurBlock.cs">
+      <Link>Block\FurBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FurnaceBlock.cs">
+      <Link>Block\FurnaceBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FurnitureBlock.cs">
+      <Link>Block\FurnitureBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\GermaniumChunkBlock.cs">
+      <Link>Block\GermaniumChunkBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\GermaniumOreBlock.cs">
+      <Link>Block\GermaniumOreBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\GermaniumOreChunkBlock.cs">
+      <Link>Block\GermaniumOreChunkBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\GlassBlock.cs">
+      <Link>Block\GlassBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\GraniteBlock.cs">
+      <Link>Block\GraniteBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\GrassBlock.cs">
+      <Link>Block\GrassBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\GrassTrapBlock.cs">
+      <Link>Block\GrassTrapBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\GravelBlock.cs">
+      <Link>Block\GravelBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\GravestoneBlock.cs">
+      <Link>Block\GravestoneBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\GunpowderBlock.cs">
+      <Link>Block\GunpowderBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\GunpowderKegBlock.cs">
+      <Link>Block\GunpowderKegBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\HammerBlock.cs">
+      <Link>Block\HammerBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\HygrometerBlock.cs">
+      <Link>Block\HygrometerBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IceBlock.cs">
+      <Link>Block\IceBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IElectricElementBlock.cs">
+      <Link>Block\IElectricElementBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IElectricWireElementBlock.cs">
+      <Link>Block\IElectricWireElementBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IMovingBlockSet.cs">
+      <Link>Block\IMovingBlockSet.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IncendiaryBombBlock.cs">
+      <Link>Block\IncendiaryBombBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IngotBlock.cs">
+      <Link>Block\IngotBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IPaintableBlock.cs">
+      <Link>Block\IPaintableBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronAttachedSignBlock.cs">
+      <Link>Block\IronAttachedSignBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronAxeBlock.cs">
+      <Link>Block\IronAxeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronBlock.cs">
+      <Link>Block\IronBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronDoorBlock.cs">
+      <Link>Block\IronDoorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronFenceBlock.cs">
+      <Link>Block\IronFenceBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronFenceGateBlock.cs">
+      <Link>Block\IronFenceGateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronHammerBlock.cs">
+      <Link>Block\IronHammerBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronIngotBlock.cs">
+      <Link>Block\IronIngotBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronLadderBlock.cs">
+      <Link>Block\IronLadderBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronMacheteBlock.cs">
+      <Link>Block\IronMacheteBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronOreBlock.cs">
+      <Link>Block\IronOreBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronOreChunkBlock.cs">
+      <Link>Block\IronOreChunkBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronPickaxeBlock.cs">
+      <Link>Block\IronPickaxeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronPostedSignBlock.cs">
+      <Link>Block\IronPostedSignBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronRakeBlock.cs">
+      <Link>Block\IronRakeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronShovelBlock.cs">
+      <Link>Block\IronShovelBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IronSpearBlock.cs">
+      <Link>Block\IronSpearBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\IvyBlock.cs">
+      <Link>Block\IvyBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\JackOLanternBlock.cs">
+      <Link>Block\JackOLanternBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\KelpBlock.cs">
+      <Link>Block\KelpBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\LadderBlock.cs">
+      <Link>Block\LadderBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\LargeDryBushBlock.cs">
+      <Link>Block\LargeDryBushBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\LargeGunpowderKegBlock.cs">
+      <Link>Block\LargeGunpowderKegBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\LargeIncendiaryKegBlock.cs">
+      <Link>Block\LargeIncendiaryKegBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\LeatherBlock.cs">
+      <Link>Block\LeatherBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\LeavesBlock.cs">
+      <Link>Block\LeavesBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\LedBlock.cs">
+      <Link>Block\LedBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\LightbulbBlock.cs">
+      <Link>Block\LightbulbBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\LimestoneBlock.cs">
+      <Link>Block\LimestoneBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\LitFurnaceBlock.cs">
+      <Link>Block\LitFurnaceBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MacheteBlock.cs">
+      <Link>Block\MacheteBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MagmaBlock.cs">
+      <Link>Block\MagmaBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MagmaBucketBlock.cs">
+      <Link>Block\MagmaBucketBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MagnetBlock.cs">
+      <Link>Block\MagnetBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MalachiteBlock.cs">
+      <Link>Block\MalachiteBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MalachiteChunkBlock.cs">
+      <Link>Block\MalachiteChunkBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MarbleBlock.cs">
+      <Link>Block\MarbleBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MarbleSlabBlock.cs">
+      <Link>Block\MarbleSlabBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MarbleStairsBlock.cs">
+      <Link>Block\MarbleStairsBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MatchBlock.cs">
+      <Link>Block\MatchBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MediumGunpowderKegBlock.cs">
+      <Link>Block\MediumGunpowderKegBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MediumIncendiaryKegBlock.cs">
+      <Link>Block\MediumIncendiaryKegBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MemoryBankBlock.cs">
+      <Link>Block\MemoryBankBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MilkBucketBlock.cs">
+      <Link>Block\MilkBucketBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MimosaLeavesBlock.cs">
+      <Link>Block\MimosaLeavesBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MimosaWoodBlock.cs">
+      <Link>Block\MimosaWoodBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MotionDetectorBlock.cs">
+      <Link>Block\MotionDetectorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MountedElectricElementBlock.cs">
+      <Link>Block\MountedElectricElementBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MovingBlock.cs">
+      <Link>Block\MovingBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MovingBlocksRaycastResult.cs">
+      <Link>Block\MovingBlocksRaycastResult.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MulticoloredLedBlock.cs">
+      <Link>Block\MulticoloredLedBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\MusketBlock.cs">
+      <Link>Block\MusketBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\NandGateBlock.cs">
+      <Link>Block\NandGateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\NorGateBlock.cs">
+      <Link>Block\NorGateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\NotGateBlock.cs">
+      <Link>Block\NotGateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\OakLeavesBlock.cs">
+      <Link>Block\OakLeavesBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\OakWoodBlock.cs">
+      <Link>Block\OakWoodBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\OneLedBlock.cs">
+      <Link>Block\OneLedBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\OrGateBlock.cs">
+      <Link>Block\OrGateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PaintBucketBlock.cs">
+      <Link>Block\PaintBucketBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PaintedCubeBlock.cs">
+      <Link>Block\PaintedCubeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PaintStripperBucketBlock.cs">
+      <Link>Block\PaintStripperBucketBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PhotodiodeBlock.cs">
+      <Link>Block\PhotodiodeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PickaxeBlock.cs">
+      <Link>Block\PickaxeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PigmentBlock.cs">
+      <Link>Block\PigmentBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PistonBlock.cs">
+      <Link>Block\PistonBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PistonHeadBlock.cs">
+      <Link>Block\PistonHeadBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PlanksBlock.cs">
+      <Link>Block\PlanksBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PostedSignBlock.cs">
+      <Link>Block\PostedSignBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PressurePlateBlock.cs">
+      <Link>Block\PressurePlateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PumpkinBlock.cs">
+      <Link>Block\PumpkinBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PumpkinSoupBucketBlock.cs">
+      <Link>Block\PumpkinSoupBucketBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PurpleFlowerBlock.cs">
+      <Link>Block\PurpleFlowerBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RakeBlock.cs">
+      <Link>Block\RakeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RandomGeneratorBlock.cs">
+      <Link>Block\RandomGeneratorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RawBirdBlock.cs">
+      <Link>Block\RawBirdBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RawFishBlock.cs">
+      <Link>Block\RawFishBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RawMeatBlock.cs">
+      <Link>Block\RawMeatBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RealTimeClockBlock.cs">
+      <Link>Block\RealTimeClockBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RedFlowerBlock.cs">
+      <Link>Block\RedFlowerBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RodBlock.cs">
+      <Link>Block\RodBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RotateableMountedElectricElementBlock.cs">
+      <Link>Block\RotateableMountedElectricElementBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RottenBirdBlock.cs">
+      <Link>Block\RottenBirdBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RottenBreadBlock.cs">
+      <Link>Block\RottenBreadBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RottenDoughBlock.cs">
+      <Link>Block\RottenDoughBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RottenEggBlock.cs">
+      <Link>Block\RottenEggBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RottenFishBlock.cs">
+      <Link>Block\RottenFishBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RottenMeatBlock.cs">
+      <Link>Block\RottenMeatBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RottenMilkBucketBlock.cs">
+      <Link>Block\RottenMilkBucketBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RottenPumpkinBlock.cs">
+      <Link>Block\RottenPumpkinBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RottenPumpkinSoupBucketBlock.cs">
+      <Link>Block\RottenPumpkinSoupBucketBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\RyeBlock.cs">
+      <Link>Block\RyeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SaddleBlock.cs">
+      <Link>Block\SaddleBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SaltpeterChunkBlock.cs">
+      <Link>Block\SaltpeterChunkBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SaltpeterOreBlock.cs">
+      <Link>Block\SaltpeterOreBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SandBlock.cs">
+      <Link>Block\SandBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SandstoneBlock.cs">
+      <Link>Block\SandstoneBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SandstoneSlabBlock.cs">
+      <Link>Block\SandstoneSlabBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SandstoneStairsBlock.cs">
+      <Link>Block\SandstoneStairsBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SaplingBlock.cs">
+      <Link>Block\SaplingBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SeagrassBlock.cs">
+      <Link>Block\SeagrassBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SeaUrchinBlock.cs">
+      <Link>Block\SeaUrchinBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SeedsBlock.cs">
+      <Link>Block\SeedsBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SemiconductorBlock.cs">
+      <Link>Block\SemiconductorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SevenSegmentDisplayBlock.cs">
+      <Link>Block\SevenSegmentDisplayBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\ShovelBlock.cs">
+      <Link>Block\ShovelBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SignBlock.cs">
+      <Link>Block\SignBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SlabBlock.cs">
+      <Link>Block\SlabBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SmallGunpowderKegBlock.cs">
+      <Link>Block\SmallGunpowderKegBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SmallIncendiaryKegBlock.cs">
+      <Link>Block\SmallIncendiaryKegBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SnowballBlock.cs">
+      <Link>Block\SnowballBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SnowBlock.cs">
+      <Link>Block\SnowBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SoilBlock.cs">
+      <Link>Block\SoilBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SoundGeneratorBlock.cs">
+      <Link>Block\SoundGeneratorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SpearBlock.cs">
+      <Link>Block\SpearBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SpikedPlankBlock.cs">
+      <Link>Block\SpikedPlankBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SpruceLeavesBlock.cs">
+      <Link>Block\SpruceLeavesBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SpruceWoodBlock.cs">
+      <Link>Block\SpruceWoodBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SRLatchBlock.cs">
+      <Link>Block\SRLatchBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StairsBlock.cs">
+      <Link>Block\StairsBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StarfishBlock.cs">
+      <Link>Block\StarfishBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StickBlock.cs">
+      <Link>Block\StickBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StoneAxeBlock.cs">
+      <Link>Block\StoneAxeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StoneBrickBlock.cs">
+      <Link>Block\StoneBrickBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StoneBrickSlabBlock.cs">
+      <Link>Block\StoneBrickSlabBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StoneBrickStairsBlock.cs">
+      <Link>Block\StoneBrickStairsBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StoneChunkBlock.cs">
+      <Link>Block\StoneChunkBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StoneClubBlock.cs">
+      <Link>Block\StoneClubBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StoneFenceBlock.cs">
+      <Link>Block\StoneFenceBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StoneSlabBlock.cs">
+      <Link>Block\StoneSlabBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StoneSpearBlock.cs">
+      <Link>Block\StoneSpearBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StoneStairsBlock.cs">
+      <Link>Block\StoneStairsBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\StringBlock.cs">
+      <Link>Block\StringBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SulphurChunkBlock.cs">
+      <Link>Block\SulphurChunkBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SulphurOreBlock.cs">
+      <Link>Block\SulphurOreBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\SwitchBlock.cs">
+      <Link>Block\SwitchBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\TallGrassBlock.cs">
+      <Link>Block\TallGrassBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\TallSpruceLeavesBlock.cs">
+      <Link>Block\TallSpruceLeavesBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\TargetBlock.cs">
+      <Link>Block\TargetBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\ThermometerBlock.cs">
+      <Link>Block\ThermometerBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\TorchBlock.cs">
+      <Link>Block\TorchBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\TrapdoorBlock.cs">
+      <Link>Block\TrapdoorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\TreasureGeneratorBlock.cs">
+      <Link>Block\TreasureGeneratorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\TruthTableCircuitBlock.cs">
+      <Link>Block\TruthTableCircuitBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WaterBlock.cs">
+      <Link>Block\WaterBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WaterBucketBlock.cs">
+      <Link>Block\WaterBucketBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WaterPlantBlock.cs">
+      <Link>Block\WaterPlantBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WhistleBlock.cs">
+      <Link>Block\WhistleBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WhiteFlowerBlock.cs">
+      <Link>Block\WhiteFlowerBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WickerLampBlock.cs">
+      <Link>Block\WickerLampBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WindowBlock.cs">
+      <Link>Block\WindowBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WireBlock.cs">
+      <Link>Block\WireBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WireThroughBlock.cs">
+      <Link>Block\WireThroughBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WireThroughBricksBlock.cs">
+      <Link>Block\WireThroughBricksBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WireThroughCobblestoneBlock.cs">
+      <Link>Block\WireThroughCobblestoneBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WireThroughPlanksBlock.cs">
+      <Link>Block\WireThroughPlanksBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WireThroughSemiconductorBlock.cs">
+      <Link>Block\WireThroughSemiconductorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WireThroughStoneBlock.cs">
+      <Link>Block\WireThroughStoneBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodBlock.cs">
+      <Link>Block\WoodBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenAttachedSignBlock.cs">
+      <Link>Block\WoodenAttachedSignBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenClubBlock.cs">
+      <Link>Block\WoodenClubBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenDoorBlock.cs">
+      <Link>Block\WoodenDoorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenFenceBlock.cs">
+      <Link>Block\WoodenFenceBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenFenceGateBlock.cs">
+      <Link>Block\WoodenFenceGateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenLadderBlock.cs">
+      <Link>Block\WoodenLadderBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenPostedSignBlock.cs">
+      <Link>Block\WoodenPostedSignBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenRakeBlock.cs">
+      <Link>Block\WoodenRakeBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenSlabBlock.cs">
+      <Link>Block\WoodenSlabBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenSpearBlock.cs">
+      <Link>Block\WoodenSpearBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenStairsBlock.cs">
+      <Link>Block\WoodenStairsBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\WoodenTrapdoorBlock.cs">
+      <Link>Block\WoodenTrapdoorBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\XorGateBlock.cs">
+      <Link>Block\XorGateBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentAimingSights.cs">
+      <Link>Component\ComponentAimingSights.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentAutoJump.cs">
+      <Link>Component\ComponentAutoJump.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentAvoidFireBehavior.cs">
+      <Link>Component\ComponentAvoidFireBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentAvoidPlayerBehavior.cs">
+      <Link>Component\ComponentAvoidPlayerBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentBehavior.cs">
+      <Link>Component\ComponentBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentBehaviorSelector.cs">
+      <Link>Component\ComponentBehaviorSelector.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentBirdModel.cs">
+      <Link>Component\ComponentBirdModel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentBlockEntity.cs">
+      <Link>Component\ComponentBlockEntity.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentBlockHighlight.cs">
+      <Link>Component\ComponentBlockHighlight.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentBoat.cs">
+      <Link>Component\ComponentBoat.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentBody.cs">
+      <Link>Component\ComponentBody.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentCattleDriveBehavior.cs">
+      <Link>Component\ComponentCattleDriveBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentCetaceanBreatheBehavior.cs">
+      <Link>Component\ComponentCetaceanBreatheBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentChaseBehavior.cs">
+      <Link>Component\ComponentChaseBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentChest.cs">
+      <Link>Component\ComponentChest.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentClothing.cs">
+      <Link>Component\ComponentClothing.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentCraftingTable.cs">
+      <Link>Component\ComponentCraftingTable.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentCreativeInventory.cs">
+      <Link>Component\ComponentCreativeInventory.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentCreature.cs">
+      <Link>Component\ComponentCreature.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentCreatureModel.cs">
+      <Link>Component\ComponentCreatureModel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentCreatureSounds.cs">
+      <Link>Component\ComponentCreatureSounds.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentDamage.cs">
+      <Link>Component\ComponentDamage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentDiggingCracks.cs">
+      <Link>Component\ComponentDiggingCracks.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentDigInMudBehavior.cs">
+      <Link>Component\ComponentDigInMudBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentDispenser.cs">
+      <Link>Component\ComponentDispenser.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentDumpRiderBehavior.cs">
+      <Link>Component\ComponentDumpRiderBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentEatPickableBehavior.cs">
+      <Link>Component\ComponentEatPickableBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFindPlayerBehavior.cs">
+      <Link>Component\ComponentFindPlayerBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFirstPersonModel.cs">
+      <Link>Component\ComponentFirstPersonModel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFishModel.cs">
+      <Link>Component\ComponentFishModel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFishOutOfWaterBehavior.cs">
+      <Link>Component\ComponentFishOutOfWaterBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFlightlessBirdModel.cs">
+      <Link>Component\ComponentFlightlessBirdModel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFlu.cs">
+      <Link>Component\ComponentFlu.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFlyAroundBehavior.cs">
+      <Link>Component\ComponentFlyAroundBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFlyAwayBehavior.cs">
+      <Link>Component\ComponentFlyAwayBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFourLeggedModel.cs">
+      <Link>Component\ComponentFourLeggedModel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFrame.cs">
+      <Link>Component\ComponentFrame.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFurnace.cs">
+      <Link>Component\ComponentFurnace.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentFurnitureInventory.cs">
+      <Link>Component\ComponentFurnitureInventory.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentGlowingEyes.cs">
+      <Link>Component\ComponentGlowingEyes.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentGui.cs">
+      <Link>Component\ComponentGui.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentHealth.cs">
+      <Link>Component\ComponentHealth.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentHerdBehavior.cs">
+      <Link>Component\ComponentHerdBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentHowlBehavior.cs">
+      <Link>Component\ComponentHowlBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentHumanModel.cs">
+      <Link>Component\ComponentHumanModel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentInput.cs">
+      <Link>Component\ComponentInput.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentIntro.cs">
+      <Link>Component\ComponentIntro.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentIntroShip.cs">
+      <Link>Component\ComponentIntroShip.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentInventory.cs">
+      <Link>Component\ComponentInventory.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentInventoryBase.cs">
+      <Link>Component\ComponentInventoryBase.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentLayEggBehavior.cs">
+      <Link>Component\ComponentLayEggBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentLevel.cs">
+      <Link>Component\ComponentLevel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentLocomotion.cs">
+      <Link>Component\ComponentLocomotion.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentLookAroundBehavior.cs">
+      <Link>Component\ComponentLookAroundBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentLoot.cs">
+      <Link>Component\ComponentLoot.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentMiner.cs">
+      <Link>Component\ComponentMiner.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentModel.cs">
+      <Link>Component\ComponentModel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentMount.cs">
+      <Link>Component\ComponentMount.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentMoveAwayBehavior.cs">
+      <Link>Component\ComponentMoveAwayBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentName.cs">
+      <Link>Component\ComponentName.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentOnFire.cs">
+      <Link>Component\ComponentOnFire.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentOuterClothingModel.cs">
+      <Link>Component\ComponentOuterClothingModel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentPathfinding.cs">
+      <Link>Component\ComponentPathfinding.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentPilot.cs">
+      <Link>Component\ComponentPilot.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentPlayer.cs">
+      <Link>Component\ComponentPlayer.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentRandomFeedBehavior.cs">
+      <Link>Component\ComponentRandomFeedBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentRandomPeckBehavior.cs">
+      <Link>Component\ComponentRandomPeckBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentRider.cs">
+      <Link>Component\ComponentRider.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentRunAwayBehavior.cs">
+      <Link>Component\ComponentRunAwayBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentScreenOverlays.cs">
+      <Link>Component\ComponentScreenOverlays.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentShapeshifter.cs">
+      <Link>Component\ComponentShapeshifter.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentSickness.cs">
+      <Link>Component\ComponentSickness.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentSimpleModel.cs">
+      <Link>Component\ComponentSimpleModel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentSleep.cs">
+      <Link>Component\ComponentSleep.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentSpawn.cs">
+      <Link>Component\ComponentSpawn.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentStareBehavior.cs">
+      <Link>Component\ComponentStareBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentSteedBehavior.cs">
+      <Link>Component\ComponentSteedBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentStubbornSteedBehavior.cs">
+      <Link>Component\ComponentStubbornSteedBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentSummonBehavior.cs">
+      <Link>Component\ComponentSummonBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentSwimAroundBehavior.cs">
+      <Link>Component\ComponentSwimAroundBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentSwimAwayBehavior.cs">
+      <Link>Component\ComponentSwimAwayBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentUdder.cs">
+      <Link>Component\ComponentUdder.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentVitalStats.cs">
+      <Link>Component\ComponentVitalStats.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentVrHandsModel.cs">
+      <Link>Component\ComponentVrHandsModel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Component\ComponentWalkAroundBehavior.cs">
+      <Link>Component\ComponentWalkAroundBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ContentProvider\SPMBoxExternalContentProvider.cs">
+      <Link>ContentProvider\SPMBoxExternalContentProvider.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\AddServerDialog.cs">
+      <Link>Dialog\AddServerDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\AlertDialog.cs">
+      <Link>Dialog\AlertDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\BuildFurnitureDialog.cs">
+      <Link>Dialog\BuildFurnitureDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\BusyDialog.cs">
+      <Link>Dialog\BusyDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\CancellableBusyDialog.cs">
+      <Link>Dialog\CancellableBusyDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\Dialog.cs">
+      <Link>Dialog\Dialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\DownloadContentFromLinkDialog.cs">
+      <Link>Dialog\DownloadContentFromLinkDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\EditAdjustableDelayGateDialog.cs">
+      <Link>Dialog\EditAdjustableDelayGateDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\EditBatteryDialog.cs">
+      <Link>Dialog\EditBatteryDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\EditColorDialog.cs">
+      <Link>Dialog\EditColorDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\EditMemeryDialogB.cs">
+      <Link>Dialog\EditMemeryDialogB.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\EditMemoryBankDialog.cs">
+      <Link>Dialog\EditMemoryBankDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\EditPaletteDialog.cs">
+      <Link>Dialog\EditPaletteDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\EditPistonDialog.cs">
+      <Link>Dialog\EditPistonDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\EditSignDialog.cs">
+      <Link>Dialog\EditSignDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\EditTruthTableDialog.cs">
+      <Link>Dialog\EditTruthTableDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\ExternalContentLinkDialog.cs">
+      <Link>Dialog\ExternalContentLinkDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\GameMenuDialog.cs">
+      <Link>Dialog\GameMenuDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\GamepadHelpDialog.cs">
+      <Link>Dialog\GamepadHelpDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\KeyboardHelpDialog.cs">
+      <Link>Dialog\KeyboardHelpDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\LevelFactorDialog.cs">
+      <Link>Dialog\LevelFactorDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\ListSelectionDialog.cs">
+      <Link>Dialog\ListSelectionDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\LoginDialog.cs">
+      <Link>Dialog\LoginDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\MessageDialog.cs">
+      <Link>Dialog\MessageDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\MessageDialogButton.cs">
+      <Link>Dialog\MessageDialogButton.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\MoreCommunityLinkDialog.cs">
+      <Link>Dialog\MoreCommunityLinkDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\MyTipDialog.cs">
+      <Link>Dialog\MyTipDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\PublishCommunityLinkDialog.cs">
+      <Link>Dialog\PublishCommunityLinkDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\RateCommunityContentDialog.cs">
+      <Link>Dialog\RateCommunityContentDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\ReportCommunityContentDialog.cs">
+      <Link>Dialog\ReportCommunityContentDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\SelectExternalContentProviderDialog.cs">
+      <Link>Dialog\SelectExternalContentProviderDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\SelectExternalContentTypeDialog.cs">
+      <Link>Dialog\SelectExternalContentTypeDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\SpawnDialog.cs">
+      <Link>Dialog\SpawnDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\TextBoxDialog.cs">
+      <Link>Dialog\TextBoxDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\ViewGameLogDialog.cs">
+      <Link>Dialog\ViewGameLogDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ActiveExternalContentInfo.cs">
+      <Link>Game\ActiveExternalContentInfo.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\AdjustableDelayGateElectricElement.cs">
+      <Link>Game\AdjustableDelayGateElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\AimState.cs">
+      <Link>Game\AimState.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\AnalogToDigitalConverterElectricElement.cs">
+      <Link>Game\AnalogToDigitalConverterElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\AnalyticsManager.cs">
+      <Link>Game\AnalyticsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\AnalyticsManagerUtils.cs">
+      <Link>Game\AnalyticsManagerUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\AnalyticsParameter.cs">
+      <Link>Game\AnalyticsParameter.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\AndGateElectricElement.cs">
+      <Link>Game\AndGateElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\AStar.cs">
+      <Link>Game\AStar.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\AudioManager.cs">
+      <Link>Game\AudioManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\AverageCountDebugItemAttribute.cs">
+      <Link>Game\AverageCountDebugItemAttribute.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\AverageTimeDebugItemAttribute.cs">
+      <Link>Game\AverageTimeDebugItemAttribute.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BaseDelayGateElectricElement.cs">
+      <Link>Game\BaseDelayGateElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BasePerspectiveCamera.cs">
+      <Link>Game\BasePerspectiveCamera.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BatteryElectricElement.cs">
+      <Link>Game\BatteryElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BestiaryCreatureInfo.cs">
+      <Link>Game\BestiaryCreatureInfo.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Block.cs">
+      <Link>Game\Block.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BlockColorsMap.cs">
+      <Link>Game\BlockColorsMap.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BlockDebrisParticleSystem.cs">
+      <Link>Game\BlockDebrisParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BlockDigMethod.cs">
+      <Link>Game\BlockDigMethod.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BlockDropValue.cs">
+      <Link>Game\BlockDropValue.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BlockGeometryGenerator.cs">
+      <Link>Game\BlockGeometryGenerator.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BlockMesh.cs">
+      <Link>Game\BlockMesh.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BlockMeshVertex.cs">
+      <Link>Game\BlockMeshVertex.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BlockPlacementData.cs">
+      <Link>Game\BlockPlacementData.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BlocksTexturesCache.cs">
+      <Link>Game\BlocksTexturesCache.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BlocksTexturesManager.cs">
+      <Link>Game\BlocksTexturesManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BodyRaycastResult.cs">
+      <Link>Game\BodyRaycastResult.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BreathingMode.cs">
+      <Link>Game\BreathingMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BuildConfiguration.cs">
+      <Link>Game\BuildConfiguration.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BurntDebrisParticleSystem.cs">
+      <Link>Game\BurntDebrisParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ButtonElectricElement.cs">
+      <Link>Game\ButtonElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ButtonFurnitureElectricElement.cs">
+      <Link>Game\ButtonFurnitureElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Camera.cs">
+      <Link>Game\Camera.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\CancellableProgress.cs">
+      <Link>Game\CancellableProgress.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\CellFace.cs">
+      <Link>Game\CellFace.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\CharacterSkinsCache.cs">
+      <Link>Game\CharacterSkinsCache.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\CharacterSkinsManager.cs">
+      <Link>Game\CharacterSkinsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ChristmasTreeElectricElement.cs">
+      <Link>Game\ChristmasTreeElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ClothingData.cs">
+      <Link>Game\ClothingData.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ClothingSlot.cs">
+      <Link>Game\ClothingSlot.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\CollectionUtils.cs">
+      <Link>Game\CollectionUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\CommunityContentEntry.cs">
+      <Link>Game\CommunityContentEntry.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\CommunityContentManager.cs">
+      <Link>Game\CommunityContentManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DetonatorElectricElement.cs">
+      <Link>Game\DetonatorElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DialogsManager.cs">
+      <Link>Dialog\DialogsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DispenserElectricElement.cs">
+      <Link>Game\DispenserElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ExternalContentEntry.cs">
+      <Link>Game\ExternalContentEntry.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ExternalContentManager.cs">
+      <Link>Game\ExternalContentManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ExternalContentType.cs">
+      <Link>Game\ExternalContentType.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FurnitureInventoryPanel.cs">
+      <Link>Game\FurnitureInventoryPanel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\GameManager.cs">
+      <Link>Game\GameManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\IInventory.cs">
+      <Link>Game\IInventory.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\MarketplaceManager.cs">
+      <Link>Game\MarketplaceManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PerformanceManager.cs">
+      <Link>Game\PerformanceManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Pickable.cs">
+      <Link>Game\Pickable.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PlayerData.cs">
+      <Link>Game\PlayerData.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Program.cs">
+      <Link>Game\Program.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Projectile.cs">
+      <Link>Game\Projectile.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Random.cs">
+      <Link>Game\Random.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SettingsManager.cs">
+      <Link>Game\SettingsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Terrain.cs">
+      <Link>Game\Terrain.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainBrush.cs">
+      <Link>Game\TerrainBrush.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainChunk.cs">
+      <Link>Game\TerrainChunk.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainChunkGeometry.cs">
+      <Link>Game\TerrainChunkGeometry.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainChunkSliceGeometry.cs">
+      <Link>Game\TerrainChunkSliceGeometry.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainChunkState.cs">
+      <Link>Game\TerrainChunkState.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainContentsGenerator21.cs">
+      <Link>Game\TerrainContentsGenerator21.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainContentsGenerator22.cs">
+      <Link>Game\TerrainContentsGenerator22.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainContentsGeneratorFlat.cs">
+      <Link>Game\TerrainContentsGeneratorFlat.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainGenerationMode.cs">
+      <Link>Game\TerrainGenerationMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainGeometry.cs">
+      <Link>Game\TerrainGeometry.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainGeometrySubset.cs">
+      <Link>Game\TerrainGeometrySubset.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainRaycastResult.cs">
+      <Link>Game\TerrainRaycastResult.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainRenderer.cs">
+      <Link>Game\TerrainRenderer.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainSerializer22.cs">
+      <Link>Game\TerrainSerializer22.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainUpdater.cs">
+      <Link>Game\TerrainUpdater.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter10To14.cs">
+      <Link>Game\VersionConverter10To14.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter110To111.cs">
+      <Link>Game\VersionConverter110To111.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter111To112.cs">
+      <Link>Game\VersionConverter111To112.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter112To113.cs">
+      <Link>Game\VersionConverter112To113.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter113To114.cs">
+      <Link>Game\VersionConverter113To114.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter114To115.cs">
+      <Link>Game\VersionConverter114To115.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter115To116.cs">
+      <Link>Game\VersionConverter115To116.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter116To117.cs">
+      <Link>Game\VersionConverter116To117.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter117To118.cs">
+      <Link>Game\VersionConverter117To118.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter118To119.cs">
+      <Link>Game\VersionConverter118To119.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter119To120.cs">
+      <Link>Game\VersionConverter119To120.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter120To121.cs">
+      <Link>Game\VersionConverter120To121.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter121To122.cs">
+      <Link>Game\VersionConverter121To122.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter122To123.cs">
+      <Link>Game\VersionConverter122To123.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter123To124.cs">
+      <Link>Game\VersionConverter123To124.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter124To125.cs">
+      <Link>Game\VersionConverter124To125.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter125To126.cs">
+      <Link>Game\VersionConverter125To126.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter126To127.cs">
+      <Link>Game\VersionConverter126To127.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter127To128.cs">
+      <Link>Game\VersionConverter127To128.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter128To129.cs">
+      <Link>Game\VersionConverter128To129.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter129To130.cs">
+      <Link>Game\VersionConverter129To130.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter130To20.cs">
+      <Link>Game\VersionConverter130To20.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter14To15.cs">
+      <Link>Game\VersionConverter14To15.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter15To16.cs">
+      <Link>Game\VersionConverter15To16.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter16To17.cs">
+      <Link>Game\VersionConverter16To17.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter17To18.cs">
+      <Link>Game\VersionConverter17To18.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter18To19.cs">
+      <Link>Game\VersionConverter18To19.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter19To110.cs">
+      <Link>Game\VersionConverter19To110.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter20To21.cs">
+      <Link>Game\VersionConverter20To21.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionConverter21To22.cs">
+      <Link>Game\VersionConverter21To22.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VersionsManager.cs">
+      <Link>Game\VersionsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\WebManager.cs">
+      <Link>Game\WebManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\WorldInfo.cs">
+      <Link>Game\WorldInfo.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\WorldItem.cs">
+      <Link>Game\WorldItem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\WorldPalette.cs">
+      <Link>Game\WorldPalette.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\WorldSettings.cs">
+      <Link>Game\WorldSettings.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\WorldsManager.cs">
+      <Link>Game\WorldsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\Changes\BlocksManager.cs">
+      <Link>ModsManager\Changes\BlocksManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\Changes\ClothingBlock.cs">
+      <Link>ModsManager\Changes\ClothingBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\Changes\ContentManager.cs">
+      <Link>ModsManager\Changes\ContentManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\Changes\CraftingRecipesManager.cs">
+      <Link>ModsManager\Changes\CraftingRecipesManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\Changes\DatabaseManager.cs">
+      <Link>ModsManager\Changes\DatabaseManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\LanguageControl.cs">
+      <Link>ModsManager\LanguageControl.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\ModsManager.cs">
+      <Link>ModsManager\ModsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\AsyncDispatcher.cs">
+      <Link>NetWork\AsyncDispatcher.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Client.cs">
+      <Link>NetWork\Client.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\CommonLib.cs">
+      <Link>NetWork\CommonLib.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\ComponentNetworkTag.cs">
+      <Link>NetWork\ComponentNetworkTag.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Enums\ClientState.cs">
+      <Link>NetWork\ClientState.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Enums\EditableItemType.cs">
+      <Link>NetWork\EditableItemType.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Enums\InteractType.cs">
+      <Link>NetWork\InteractType.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Enums\PackageFlag.cs">
+      <Link>NetWork\PackageFlag.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Enums\SoundContent.cs">
+      <Link>NetWork\SoundContent.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Enums\WorkType.cs">
+      <Link>NetWork\WorkType.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Interface\Package\IClient.cs">
+      <Link>NetWork\Interface\Packages\IClient.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Interface\Package\IPackage.cs">
+      <Link>NetWork\IPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\NetNode.cs">
+      <Link>NetWork\NetNode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package.cs">
+      <Link>NetWork\Package.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\AudioPackage.cs">
+      <Link>NetWork\AudioPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentClothingPackage.cs">
+      <Link>NetWork\ComponentClothingPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentCreatureModelPackage.cs">
+      <Link>NetWork\ComponentCreatureModelPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentFluPackage.cs">
+      <Link>NetWork\ComponentFluPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentHealthPackage.cs">
+      <Link>NetWork\ComponentHealthPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentInventoryPackage.cs">
+      <Link>NetWork\ComponentInventoryPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentLocomotionPackage.cs">
+      <Link>NetWork\ComponentLocomotionPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentMountPackage.cs">
+      <Link>NetWork\ComponentMountPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentPlayerPackage.cs">
+      <Link>NetWork\ComponentPlayerPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentSicknessPackage.cs">
+      <Link>NetWork\ComponentSicknessPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentVitalStatPackage.cs">
+      <Link>NetWork\ComponentVitalStatPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\EntityPackage.cs">
+      <Link>NetWork\EntityPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\MessagePackage.cs">
+      <Link>NetWork\MessagePackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\PickablePackage.cs">
+      <Link>NetWork\PickablePackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\PlayerDataPackage.cs">
+      <Link>NetWork\PlayerDataPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ProjectilePackage.cs">
+      <Link>NetWork\ProjectilePackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemBodyPackage.cs">
+      <Link>NetWork\SubsystemBodyPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemElectricityPackage.cs">
+      <Link>NetWork\SubsystemElectricityPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemSkyPackage.cs">
+      <Link>NetWork\SubsystemSkyPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemTerrainPackage.cs">
+      <Link>NetWork\SubsystemTerrainPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemTimePackage.cs">
+      <Link>NetWork\SubsystemTimePackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemWeatherPackage.cs">
+      <Link>NetWork\SubsystemWeatherPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Project\ProjectNet.cs">
+      <Link>NetWork\Project\ProjectNet.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Serialization\PackageManager.cs">
+      <Link>NetWork\PackageManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Serialization\PackageStreamReader.cs">
+      <Link>NetWork\PackageStreamReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Serialization\PackageStreamWriter.cs">
+      <Link>NetWork\PackageStreamWriter.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Serialization\SerializationManager.cs">
+      <Link>NetWork\SerializationManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\SimpleTextParse.cs">
+      <Link>NetWork\SimpleTextParse.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Subsystems\SubsystemInventories.cs">
+      <Link>NetWork\Subsystems\SubsystemInventories.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\TerrainSerializerNet.cs">
+      <Link>NetWork\TerrainSerializerNet.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\BestiaryDescriptionScreen.cs">
+      <Link>Screen\BestiaryDescriptionScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\BestiaryScreen.cs">
+      <Link>Screen\BestiaryScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\CommunityContentScreen.cs">
+      <Link>Screen\CommunityContentScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ContentScreen.cs">
+      <Link>Screen\ContentScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ExternalContentScreen.cs">
+      <Link>Screen\ExternalContentScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\GameLoadingScreen.cs">
+      <Link>Screen\GameLoadingScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\GameScreen.cs">
+      <Link>Screen\GameScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\HelpScreen.cs">
+      <Link>Screen\HelpScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\HelpTopicScreen.cs">
+      <Link>Screen\HelpTopicScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\LoadingScreen.cs">
+      <Link>Screen\LoadingScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\MainMenuScreen.cs">
+      <Link>Screen\MainMenuScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ManageContentScreen.cs">
+      <Link>Screen\ManageContentScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ModifyWorldScreen.cs">
+      <Link>Screen\ModifyWorldScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NagScreen.cs">
+      <Link>Screen\NagScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NetPlayScreen.cs">
+      <Link>Screen\NetPlayScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NewWorldScreen.cs">
+      <Link>Screen\NewWorldScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\PlayerScreen.cs">
+      <Link>Screen\PlayerScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\PlayersScreen.cs">
+      <Link>Screen\PlayersScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\PlayScreen.cs">
+      <Link>Screen\PlayScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\RecipaediaDescriptionScreen.cs">
+      <Link>Screen\RecipaediaDescriptionScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\RecipaediaRecipesScreen.cs">
+      <Link>Screen\RecipaediaRecipesScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\RecipaediaScreen.cs">
+      <Link>Screen\RecipaediaScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\Screen.cs">
+      <Link>Screen\Screen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ScreenLayout.cs">
+      <Link>Screen\ScreenLayout.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ScreenResolutionManager.cs">
+      <Link>Screen\ScreenResolutionManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ScreenshotSize.cs">
+      <Link>Screen\ScreenshotSize.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ScreensManager.cs">
+      <Link>Screen\ScreensManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ScreenSpaceFireRenderer.cs">
+      <Link>Screen\ScreenSpaceFireRenderer.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\SettingsAudioScreen.cs">
+      <Link>Screen\SettingsAudioScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\SettingsCompatibilityScreen.cs">
+      <Link>Screen\SettingsCompatibilityScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\SettingsControlsScreen.cs">
+      <Link>Screen\SettingsControlsScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\SettingsGraphicsScreen.cs">
+      <Link>Screen\SettingsGraphicsScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\SettingsPerformanceScreen.cs">
+      <Link>Screen\SettingsPerformanceScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\SettingsScreen.cs">
+      <Link>Screen\SettingsScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\SettingsUiScreen.cs">
+      <Link>Screen\SettingsUiScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\TrialEndedScreen.cs">
+      <Link>Screen\TrialEndedScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\WorldOptionsScreen.cs">
+      <Link>Screen\WorldOptionsScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemAdjustableDelayGateBlockBehavior.cs">
+      <Link>Subsystem\SubsystemAdjustableDelayGateBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemAmbientSounds.cs">
+      <Link>Subsystem\SubsystemAmbientSounds.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemAnimatedTextures.cs">
+      <Link>Subsystem\SubsystemAnimatedTextures.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemArrowBlockBehavior.cs">
+      <Link>Subsystem\SubsystemArrowBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemAudio.cs">
+      <Link>Subsystem\SubsystemAudio.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBatteryBlockBehavior.cs">
+      <Link>Subsystem\SubsystemBatteryBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBedrockBlockBehavior.cs">
+      <Link>Subsystem\SubsystemBedrockBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBlockBehavior.cs">
+      <Link>Subsystem\SubsystemBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBlockBehaviors.cs">
+      <Link>Subsystem\SubsystemBlockBehaviors.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBlockEntities.cs">
+      <Link>Subsystem\SubsystemBlockEntities.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBlocksScanner.cs">
+      <Link>Subsystem\SubsystemBlocksScanner.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBlocksTexture.cs">
+      <Link>Subsystem\SubsystemBlocksTexture.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBoatBlockBehavior.cs">
+      <Link>Subsystem\SubsystemBoatBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBodies.cs">
+      <Link>Subsystem\SubsystemBodies.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBombBlockBehavior.cs">
+      <Link>Subsystem\SubsystemBombBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBottomSuckerBlockBehavior.cs">
+      <Link>Subsystem\SubsystemBottomSuckerBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBowBlockBehavior.cs">
+      <Link>Subsystem\SubsystemBowBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBucketBlockBehavior.cs">
+      <Link>Subsystem\SubsystemBucketBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemBulletBlockBehavior.cs">
+      <Link>Subsystem\SubsystemBulletBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemCactusBlockBehavior.cs">
+      <Link>Subsystem\SubsystemCactusBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemCampfireBlockBehavior.cs">
+      <Link>Subsystem\SubsystemCampfireBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemCarpetBlockBehavior.cs">
+      <Link>Subsystem\SubsystemCarpetBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemChestBlockBehavior.cs">
+      <Link>Subsystem\SubsystemChestBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemCollapsingBlockBehavior.cs">
+      <Link>Subsystem\SubsystemCollapsingBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemCraftingTableBlockBehavior.cs">
+      <Link>Subsystem\SubsystemCraftingTableBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemCreatureSpawn.cs">
+      <Link>Subsystem\SubsystemCreatureSpawn.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemCrossbowBlockBehavior.cs">
+      <Link>Subsystem\SubsystemCrossbowBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemDispenserBlockBehavior.cs">
+      <Link>Subsystem\SubsystemDispenserBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemDoorBlockBehavior.cs">
+      <Link>Subsystem\SubsystemDoorBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemDrawing.cs">
+      <Link>Subsystem\SubsystemDrawing.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemEditableItemBehavior.cs">
+      <Link>Subsystem\SubsystemEditableItemBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemEggBlockBehavior.cs">
+      <Link>Subsystem\SubsystemEggBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemElectricBlockBehavior.cs">
+      <Link>Subsystem\SubsystemElectricBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemElectricity.cs">
+      <Link>Subsystem\SubsystemElectricity.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemExplosions.cs">
+      <Link>Subsystem\SubsystemExplosions.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemExplosivesBlockBehavior.cs">
+      <Link>Subsystem\SubsystemExplosivesBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemFenceBlockBehavior.cs">
+      <Link>Subsystem\SubsystemFenceBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemFenceGateBlockBehavior.cs">
+      <Link>Subsystem\SubsystemFenceGateBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemFertilizerBlockBehavior.cs">
+      <Link>Subsystem\SubsystemFertilizerBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemFireBlockBehavior.cs">
+      <Link>Subsystem\SubsystemFireBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemFireworksBlockBehavior.cs">
+      <Link>Subsystem\SubsystemFireworksBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemFluidBlockBehavior.cs">
+      <Link>Subsystem\SubsystemFluidBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemFurnaceBlockBehavior.cs">
+      <Link>Subsystem\SubsystemFurnaceBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemFurnitureBlockBehavior.cs">
+      <Link>Subsystem\SubsystemFurnitureBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemGameInfo.cs">
+      <Link>Subsystem\SubsystemGameInfo.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemGameWidgets.cs">
+      <Link>Subsystem\SubsystemGameWidgets.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemGlow.cs">
+      <Link>Subsystem\SubsystemGlow.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemGrassBlockBehavior.cs">
+      <Link>Subsystem\SubsystemGrassBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemGrassTrapBlockBehavior.cs">
+      <Link>Subsystem\SubsystemGrassTrapBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemGravestoneBlockBehavior.cs">
+      <Link>Subsystem\SubsystemGravestoneBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemHammerBlockBehavior.cs">
+      <Link>Subsystem\SubsystemHammerBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemImpactExplosivesBlockBehavior.cs">
+      <Link>Subsystem\SubsystemImpactExplosivesBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemInWaterBlockBehavior.cs">
+      <Link>Subsystem\SubsystemInWaterBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemItemsScanner.cs">
+      <Link>Subsystem\SubsystemItemsScanner.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemIvyBlockBehavior.cs">
+      <Link>Subsystem\SubsystemIvyBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemLadderBlockBehavior.cs">
+      <Link>Subsystem\SubsystemLadderBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemMagmaBlockBehavior.cs">
+      <Link>Subsystem\SubsystemMagmaBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemMagnetBlockBehavior.cs">
+      <Link>Subsystem\SubsystemMagnetBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemMatchBlockBehavior.cs">
+      <Link>Subsystem\SubsystemMatchBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemMemoryBankBlockBehavior.cs">
+      <Link>Subsystem\SubsystemMemoryBankBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemMetersBlockBehavior.cs">
+      <Link>Subsystem\SubsystemMetersBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemModelsRenderer.cs">
+      <Link>Subsystem\SubsystemModelsRenderer.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemMovingBlocks.cs">
+      <Link>Subsystem\SubsystemMovingBlocks.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemMusketBlockBehavior.cs">
+      <Link>Subsystem\SubsystemMusketBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemNames.cs">
+      <Link>Subsystem\SubsystemNames.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemNoise.cs">
+      <Link>Subsystem\SubsystemNoise.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemPalette.cs">
+      <Link>Subsystem\SubsystemPalette.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemParticles.cs">
+      <Link>Subsystem\SubsystemParticles.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemPathfinding.cs">
+      <Link>Subsystem\SubsystemPathfinding.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemPickables.cs">
+      <Link>Subsystem\SubsystemPickables.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemPistonBlockBehavior.cs">
+      <Link>Subsystem\SubsystemPistonBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemPlantBlockBehavior.cs">
+      <Link>Subsystem\SubsystemPlantBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemPlayers.cs">
+      <Link>Subsystem\SubsystemPlayers.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemPlayerStats.cs">
+      <Link>Subsystem\SubsystemPlayerStats.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemPollableBlockBehavior.cs">
+      <Link>Subsystem\SubsystemPollableBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemPostprocessor.cs">
+      <Link>Subsystem\SubsystemPostprocessor.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemProjectiles.cs">
+      <Link>Subsystem\SubsystemProjectiles.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemRakeBlockBehavior.cs">
+      <Link>Subsystem\SubsystemRakeBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemRotBlockBehavior.cs">
+      <Link>Subsystem\SubsystemRotBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemSaddleBlockBehavior.cs">
+      <Link>Subsystem\SubsystemSaddleBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemSaplingBlockBehavior.cs">
+      <Link>Subsystem\SubsystemSaplingBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemShadows.cs">
+      <Link>Subsystem\SubsystemShadows.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemSignBlockBehavior.cs">
+      <Link>Subsystem\SubsystemSignBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemSky.cs">
+      <Link>Subsystem\SubsystemSky.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemSnowBlockBehavior.cs">
+      <Link>Subsystem\SubsystemSnowBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemSoilBlockBehavior.cs">
+      <Link>Subsystem\SubsystemSoilBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemSoundMaterials.cs">
+      <Link>Subsystem\SubsystemSoundMaterials.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemSpawn.cs">
+      <Link>Subsystem\SubsystemSpawn.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemSpikesBlockBehavior.cs">
+      <Link>Subsystem\SubsystemSpikesBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemStairsBlockBehavior.cs">
+      <Link>Subsystem\SubsystemStairsBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemTerrain.cs">
+      <Link>Subsystem\SubsystemTerrain.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemThrowableBlockBehavior.cs">
+      <Link>Subsystem\SubsystemThrowableBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemTime.cs">
+      <Link>Subsystem\SubsystemTime.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemTimeOfDay.cs">
+      <Link>Subsystem\SubsystemTimeOfDay.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemTorchBlockBehavior.cs">
+      <Link>Subsystem\SubsystemTorchBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemTrapdoorBlockBehavior.cs">
+      <Link>Subsystem\SubsystemTrapdoorBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemTreasureGeneratorBlockBehavior.cs">
+      <Link>Subsystem\SubsystemTreasureGeneratorBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemTruthTableCircuitBlockBehavior.cs">
+      <Link>Subsystem\SubsystemTruthTableCircuitBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemUpdate.cs">
+      <Link>Subsystem\SubsystemUpdate.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemWaterBlockBehavior.cs">
+      <Link>Subsystem\SubsystemWaterBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemWaterPlantBlockBehavior.cs">
+      <Link>Subsystem\SubsystemWaterPlantBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemWeather.cs">
+      <Link>Subsystem\SubsystemWeather.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemWhistleBlockBehavior.cs">
+      <Link>Subsystem\SubsystemWhistleBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemWoodBlockBehavior.cs">
+      <Link>Subsystem\SubsystemWoodBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ArrowLineWidget.cs">
+      <Link>Widget\ArrowLineWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\AutoCanvasWidget.cs">
+      <Link>Widget\AutoCanvasWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\BevelledButtonWidget.cs">
+      <Link>Widget\BevelledButtonWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\BevelledRectangleWidget.cs">
+      <Link>Widget\BevelledRectangleWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\BitmapButtonWidget.cs">
+      <Link>Widget\BitmapButtonWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\BlockIconWidget.cs">
+      <Link>Widget\BlockIconWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\BowWidget.cs">
+      <Link>Widget\BowWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\BusyBarWidget.cs">
+      <Link>Widget\BusyBarWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ButtonWidget.cs">
+      <Link>Widget\ButtonWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\CanvasWidget.cs">
+      <Link>Widget\CanvasWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\CheckboxWidget.cs">
+      <Link>Widget\CheckboxWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ChestWidget.cs">
+      <Link>Widget\ChestWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ClearWidget.cs">
+      <Link>Widget\ClearWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ClickableWidget.cs">
+      <Link>Widget\ClickableWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ClickTextWidget.cs">
+      <Link>Widget\ClickTextWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ClothingWidget.cs">
+      <Link>Widget\ClothingWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ContainerWidget.cs">
+      <Link>Widget\ContainerWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\CraftingRecipeSlotWidget.cs">
+      <Link>Widget\CraftingRecipeSlotWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\CraftingRecipeWidget.cs">
+      <Link>Widget\CraftingRecipeWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\CraftingTableWidget.cs">
+      <Link>Widget\CraftingTableWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\CreativeInventoryWidget.cs">
+      <Link>Widget\CreativeInventoryWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\CrossbowWidget.cs">
+      <Link>Widget\CrossbowWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\DispenserWidget.cs">
+      <Link>Widget\DispenserWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\DragHostWidget.cs">
+      <Link>Widget\DragHostWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\FireWidget.cs">
+      <Link>Widget\FireWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\FixedSizePanelWidget.cs">
+      <Link>Widget\FixedSizePanelWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\FullInventoryWidget.cs">
+      <Link>Widget\FullInventoryWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\FurnaceWidget.cs">
+      <Link>Widget\FurnaceWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\FurnitureDesignWidget.cs">
+      <Link>Widget\FurnitureDesignWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\FurnitureSetItemWidget.cs">
+      <Link>Widget\FurnitureSetItemWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\GamesWidget.cs">
+      <Link>Widget\GamesWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\GameWidget.cs">
+      <Link>Widget\GameWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\GridPanelWidget.cs">
+      <Link>Widget\GridPanelWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\IDragTargetWidget.cs">
+      <Link>Widget\IDragTargetWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ImageWidget.cs">
+      <Link>Widget\ImageWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\InventorySlotWidget.cs">
+      <Link>Widget\InventorySlotWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\LabelWidget.cs">
+      <Link>Widget\LabelWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\LinkWidget.cs">
+      <Link>Widget\LinkWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ListPanelWidget.cs">
+      <Link>Widget\ListPanelWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\MessageWidget.cs">
+      <Link>Widget\MessageWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ModelWidget.cs">
+      <Link>Widget\ModelWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\MotdWidget.cs">
+      <Link>Widget\MotdWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\MoveRoseWidget.cs">
+      <Link>Widget\MoveRoseWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\MusketWidget.cs">
+      <Link>Widget\MusketWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\NetMessageWidget.cs">
+      <Link>Widget\NetMessageWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\NetPlayerListWidget.cs">
+      <Link>Widget\NetPlayerListWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\PanoramaWidget.cs">
+      <Link>Widget\PanoramaWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\PlayerModelWidget.cs">
+      <Link>Widget\PlayerModelWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\PlayerWidget.cs">
+      <Link>Widget\PlayerWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\RectangleWidget.cs">
+      <Link>Widget\RectangleWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ResizableListWidget.cs">
+      <Link>Widget\ResizableListWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ScrollPanelWidget.cs">
+      <Link>Widget\ScrollPanelWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ShortInventoryWidget.cs">
+      <Link>Widget\ShortInventoryWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\SliderWidget.cs">
+      <Link>Widget\SliderWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\SmeltingRecipeWidget.cs">
+      <Link>Widget\SmeltingRecipeWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\StackPanelWidget.cs">
+      <Link>Widget\StackPanelWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\StarRatingWidget.cs">
+      <Link>Widget\StarRatingWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\TextBoxWidget.cs">
+      <Link>Widget\TextBoxWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\TouchInputWidget.cs">
+      <Link>Widget\TouchInputWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\UniformSpacingPanelWidget.cs">
+      <Link>Widget\UniformSpacingPanelWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ValueBarWidget.cs">
+      <Link>Widget\ValueBarWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\ViewWidget.cs">
+      <Link>Widget\ViewWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\VitalStatsWidget.cs">
+      <Link>Widget\VitalStatsWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\Widget.cs">
+      <Link>Widget\Widget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\WidgetAlignment.cs">
+      <Link>Widget\WidgetAlignment.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\WidgetInput.cs">
+      <Link>Widget\WidgetInput.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\WidgetInputDevice.cs">
+      <Link>Widget\WidgetInputDevice.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\WidgetsList.cs">
+      <Link>Widget\WidgetsList.cs</Link>
+    </Compile>
+    <Compile Include="ContentProvider\AndroidSdCardExternalContentProvider.cs" />
+    <Compile Include="Game\ClipboardManager.cs" />
+    <Compile Include="Game\CommunityContentMode.cs" />
+    <Compile Include="Game\CounterElectricElement.cs" />
+    <Compile Include="Game\CraftingRecipe.cs" />
+    <Compile Include="Game\CreativeInventoryPanel.cs" />
+    <Compile Include="Game\CreatureCategory.cs" />
+    <Compile Include="Game\DataSizeFormatter.cs" />
+    <Compile Include="Game\DeathCamera.cs" />
+    <Compile Include="Game\DebugCamera.cs" />
+    <Compile Include="Game\DebugItemAttribute.cs" />
+    <Compile Include="Game\DebugItemsContainerAttribute.cs" />
+    <Compile Include="Game\DebugMenuItemAttribute.cs" />
+    <Compile Include="Game\DelayGateElectricElement.cs" />
+    <Compile Include="Game\DeviceManager.cs" />
+    <Compile Include="Game\DigitalToAnalogConverterElectricElement.cs" />
+    <Compile Include="Game\DoorElectricElement.cs" />
+    <Compile Include="Game\DragMode.cs" />
+    <Compile Include="Game\DrawBlockEnvironmentData.cs" />
+    <Compile Include="ContentProvider\DropboxExternalContentProvider.cs" />
+    <Compile Include="Game\ElectricConnection.cs" />
+    <Compile Include="Game\ElectricConnectionPath.cs" />
+    <Compile Include="Game\ElectricConnectorDirection.cs" />
+    <Compile Include="Game\ElectricConnectorType.cs" />
+    <Compile Include="Game\ElectricElement.cs" />
+    <Compile Include="Game\EntityReference.cs" />
+    <Compile Include="Game\EntityReferenceHumanReadableConverter.cs" />
+    <Compile Include="Game\EnumUtils.cs" />
+    <Compile Include="Game\EnvironmentBehaviorMode.cs" />
+    <Compile Include="Game\ExceptionManager.cs" />
+    <Compile Include="Game\ExplosionParticleSystem.cs" />
+    <Compile Include="Game\FenceGateElectricElement.cs" />
+    <Compile Include="Game\FireParticleSystem.cs" />
+    <Compile Include="Game\FireworksParticleSystem.cs" />
+    <Compile Include="Game\FireworksTrailParticleSystem.cs" />
+    <Compile Include="Game\FixedCamera.cs" />
+    <Compile Include="Game\FloatListDebugMenuItemAttribute.cs" />
+    <Compile Include="Game\FluidInfo.cs" />
+    <Compile Include="Game\FlyCamera.cs" />
+    <Compile Include="Game\FoodType.cs" />
+    <Compile Include="Game\FourLedElectricElement.cs" />
+    <Compile Include="Game\FppCamera.cs" />
+    <Compile Include="Game\FurnitureDesign.cs" />
+    <Compile Include="Game\FurnitureElectricElement.cs" />
+    <Compile Include="Game\FurnitureGeometry.cs" />
+    <Compile Include="Game\FurnitureInteractionMode.cs" />
+    <Compile Include="Game\FurniturePacksManager.cs" />
+    <Compile Include="Game\FurnitureSet.cs" />
+    <Compile Include="Game\FuseParticleSystem.cs" />
+    <Compile Include="Game\GameLogSink.cs" />
+    <Compile Include="Game\GameMode.cs" />
+    <Compile Include="Game\GlowPoint.cs" />
+    <Compile Include="Game\GlowPointType.cs" />
+    <Compile Include="Game\GuiSize.cs" />
+    <Compile Include="Game\GunpowderKegElectricElement.cs" />
+    <Compile Include="Game\GunSmokeParticleSystem.cs" />
+    <Compile Include="Game\HelpTopic.cs" />
+    <Compile Include="Game\HitValueParticleSystem.cs" />
+    <Compile Include="Game\HygrometerElectricElement.cs" />
+    <Compile Include="Game\IAStarStorage.cs" />
+    <Compile Include="Game\IAStarWorld.cs" />
+    <Compile Include="Game\IDrawable.cs" />
+    <Compile Include="Game\IEditableItemData.cs" />
+    <Compile Include="ContentProvider\IExternalContentProvider.cs" />
+    <Compile Include="Game\INoiseListener.cs" />
+    <Compile Include="Game\InstancedModelData.cs" />
+    <Compile Include="Game\InstancedModelsManager.cs" />
+    <Compile Include="Game\IntroCamera.cs" />
+    <Compile Include="Game\InventoryDragData.cs" />
+    <Compile Include="Game\ITerrainContentsGenerator.cs" />
+    <Compile Include="Game\ITrailParticleSystem.cs" />
+    <Compile Include="Game\IUpdateable.cs" />
+    <Compile Include="Game\KillParticleSystem.cs" />
+    <Compile Include="Game\LayoutDirection.cs" />
+    <Compile Include="Game\LedElectricElement.cs" />
+    <Compile Include="Game\LightBulbElectricElement.cs" />
+    <Compile Include="Game\LightingManager.cs" />
+    <Compile Include="Game\LoadingCamera.cs" />
+    <Compile Include="Game\LookControlMode.cs" />
+    <Compile Include="Game\MagmaSplashParticleSystem.cs" />
+    <Compile Include="Game\MatrixUtils.cs" />
+    <Compile Include="Game\MemoryBankData.cs" />
+    <Compile Include="Game\MemoryBankElectricElement.cs" />
+    <Compile Include="Game\ModelRenderingMode.cs" />
+    <Compile Include="Game\ModelShader.cs" />
+    <Compile Include="Game\MotdManager.cs" />
+    <Compile Include="Game\MotionDetectorElectricElement.cs" />
+    <Compile Include="Game\MountedElectricElement.cs" />
+    <Compile Include="Game\MoveControlMode.cs" />
+    <Compile Include="Game\MulticoloredLedElectricElement.cs" />
+    <Compile Include="Game\MultistateFurnitureElectricElement.cs" />
+    <Compile Include="Game\MusicManager.cs" />
+    <Compile Include="Game\NandGateElectricElement.cs" />
+    <Compile Include="Game\NorGateElectricElement.cs" />
+    <Compile Include="Game\NotGateElectricElement.cs" />
+    <Compile Include="Game\OneLedElectricElement.cs" />
+    <Compile Include="Game\OnFireParticleSystem.cs" />
+    <Compile Include="Game\OrbitCamera.cs" />
+    <Compile Include="Game\OrGateElectricElement.cs" />
+    <Compile Include="Game\PaintParticleSystem.cs" />
+    <Compile Include="Game\Particle.cs" />
+    <Compile Include="Game\ParticleBillboardingMode.cs" />
+    <Compile Include="Game\ParticleSystem.cs" />
+    <Compile Include="Game\ParticleSystemBase.cs" />
+    <Compile Include="Game\PathfindingResult.cs" />
+    <Compile Include="Game\PhotodiodeElectricElement.cs" />
+    <Compile Include="Game\PistonElectricElement.cs" />
+    <Compile Include="Game\PistonMode.cs" />
+    <Compile Include="Game\PlantsManager.cs" />
+    <Compile Include="Game\Platform.cs" />
+    <Compile Include="Game\PlayerClass.cs" />
+    <Compile Include="Game\PlayerInfo.cs" />
+    <Compile Include="Game\PlayerInput.cs" />
+    <Compile Include="Game\PlayerStats.cs" />
+    <Compile Include="Game\PrecipitationShaftInfo.cs" />
+    <Compile Include="Game\PrecipitationShaftParticleSystem.cs" />
+    <Compile Include="Game\PrecipitationType.cs" />
+    <Compile Include="Game\PressurePlateElectricElement.cs" />
+    <Compile Include="Game\Profiler.cs" />
+    <Compile Include="Game\Progress.cs" />
+    <Compile Include="Game\ProgressManager.cs" />
+    <Compile Include="Game\ProjectileStoppedAction.cs" />
+    <Compile Include="Game\PukeParticleSystem.cs" />
+    <Compile Include="Game\RainSplashParticleSystem.cs" />
+    <Compile Include="Game\RandomGeneratorElectricElement.cs" />
+    <Compile Include="Game\RandomJumpCamera.cs" />
+    <Compile Include="Game\RaycastMode.cs" />
+    <Compile Include="Game\RealTimeClockElectricElement.cs" />
+    <Compile Include="Game\ResolutionMode.cs" />
+    <Compile Include="Game\RotateableElectricElement.cs" />
+    <Compile Include="Game\RunningAverage.cs" />
+    <Compile Include="Game\ScannedItemData.cs" />
+    <Compile Include="Game\ScreenCaptureManager.cs" />
+    <Compile Include="Game\Segment2.cs" />
+    <Compile Include="Game\Segment3.cs" />
+    <Compile Include="Game\SevenSegmentDisplayElectricElement.cs" />
+    <Compile Include="Game\ShapeshiftParticleSystem.cs" />
+    <Compile Include="Game\SignData.cs" />
+    <Compile Include="Game\SignElectricElement.cs" />
+    <Compile Include="Game\SimplexNoise.cs" />
+    <Compile Include="Game\SkyRenderingMode.cs" />
+    <Compile Include="Game\SmokeTrailParticleSystem.cs" />
+    <Compile Include="Game\SnowSplashParticleSystem.cs" />
+    <Compile Include="Game\SortedMultiCollection.cs" />
+    <Compile Include="Game\SoundGeneratorElectricElement.cs" />
+    <Compile Include="Game\SoundParticleSystem.cs" />
+    <Compile Include="Game\SpawnChunk.cs" />
+    <Compile Include="Game\SpawnEntityData.cs" />
+    <Compile Include="Game\SpawnLocationType.cs" />
+    <Compile Include="Game\SpikedPlankElectricElement.cs" />
+    <Compile Include="Game\SRLatchElectricElement.cs" />
+    <Compile Include="Game\StartingPositionMode.cs" />
+    <Compile Include="Game\StateMachine.cs" />
+    <Compile Include="Game\StraightFlightCamera.cs" />
+    <Compile Include="Game\StringsManager.cs" />
+    <Compile Include="Game\StringUtils.cs" />
+    <Compile Include="Game\Subtexture.cs" />
+    <Compile Include="Game\SwitchElectricElement.cs" />
+    <Compile Include="Game\SwitchFurnitureElectricElement.cs" />
+    <Compile Include="Game\TargetElectricElement.cs" />
+    <Compile Include="Game\TerrainSerializer129.cs" />
+    <Compile Include="Game\TerrainSerializer14.cs" />
+    <Compile Include="Game\TerrainVertex.cs" />
+    <Compile Include="Game\TextOrientation.cs" />
+    <Compile Include="Game\TextureAtlas.cs" />
+    <Compile Include="Game\TextureAtlasManager.cs" />
+    <Compile Include="Game\ThermometerElectricElement.cs" />
+    <Compile Include="Game\TimeOfDayMode.cs" />
+    <Compile Include="Game\TouchInput.cs" />
+    <Compile Include="Game\TouchInputType.cs" />
+    <Compile Include="Game\TppCamera.cs" />
+    <Compile Include="ContentProvider\TransferShExternalContentProvider.cs" />
+    <Compile Include="Game\TrapDoorElectricElement.cs" />
+    <Compile Include="Game\TreeType.cs" />
+    <Compile Include="Game\TruthTableCircuitElectricElement.cs" />
+    <Compile Include="Game\TruthTableData.cs" />
+    <Compile Include="Game\UpdateOrder.cs" />
+    <Compile Include="Game\UserInfo.cs" />
+    <Compile Include="Game\UserManager.cs" />
+    <Compile Include="Game\VersionConverter.cs" />
+    <Compile Include="Game\ViewAngleMode.cs" />
+    <Compile Include="Game\VrController.cs" />
+    <Compile Include="Game\VrControllerButton.cs" />
+    <Compile Include="Game\VrEye.cs" />
+    <Compile Include="Game\VrManager.cs" />
+    <Compile Include="Game\WaterSplashParticleSystem.cs" />
+    <Compile Include="Game\WebBrowserManager.cs" />
+    <Compile Include="Game\WhalePlumeParticleSystem.cs" />
+    <Compile Include="Game\WindowMode.cs" />
+    <Compile Include="Game\WireDomainElectricElement.cs" />
+    <Compile Include="Game\XorGateElectricElement.cs" />
+    <Compile Include="Game\ZipArchive.cs" />
+    <Compile Include="Game\ZipArchiveEntry.cs" />
+    <Compile Include="ModsManager\FileEntry.cs" />
+    <Compile Include="ModsManager\ModInfo.cs" />
+    <Compile Include="ModsManager\PluginLoaderAttribute.cs" />
+    <Compile Include="Resources\Resource.designer.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SimpleJson.Reflection\ReflectionUtils.cs" />
+    <Compile Include="SimpleJson\IJsonSerializerStrategy.cs" />
+    <Compile Include="SimpleJson\JsonArray.cs" />
+    <Compile Include="SimpleJson\JsonObject.cs" />
+    <Compile Include="SimpleJson\PocoJsonSerializerStrategy.cs" />
+    <Compile Include="SimpleJson\SimpleJson.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\AboutResources.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <AndroidResource Include="Resources\values\strings.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Resources\drawable\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AEngine\AEngine.csproj">
+      <Project>{2b5cfe67-d78b-4ccd-a6bb-616bf772c094}</Project>
+      <Name>AEngine</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\AEntitySystem\AEntitySystem.csproj">
+      <Project>{bb43b0dd-ac35-4f45-803e-bb195371b910}</Project>
+      <Name>AEntitySystem</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="LiteNetLib">
+      <Version>0.9.5.2</Version>
+    </PackageReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>
