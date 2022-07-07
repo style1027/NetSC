@@ -340,9 +340,8 @@ namespace Game
 #if DEBUG
 							Log.Information($"开始发送Chunk{chunk.Coords}");
 #endif
-							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk) { To = item.Key });
+							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, !m_subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(chunk.Coords)) { To = item.Key });
 							roRemove.Add(coord);
-							continue;//每次发送一个区块
 						}
 						else
 						{
@@ -812,6 +811,14 @@ namespace Game
 						double realTime8 = Time.RealTime;
 						m_statistics.ContentsCount4++;
 						m_statistics.ContentsTime4 += realTime8 - realTime7;
+						//客户端接收到区块就进行保存
+						if (CommonLib.WorkType == WorkType.Client)
+						{
+							if (!m_subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(chunk.Coords))
+							{
+								m_subsystemTerrain.TerrainSerializer.SaveChunkBlocks(chunk);
+							}
+						}
 						break;
 					}
 				case TerrainChunkState.InvalidLight:
