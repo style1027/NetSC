@@ -218,9 +218,9 @@ namespace TerminalEntry
         private static IEnumerator<TerminalLogSink.Task> Click(Widget widget)
         {
             var pos = widget.GlobalTransform.Translation.XY + widget.ActualSize / 2f;
-            Touch.NextBeforeFrame = () => Touch.ProcessTouchPressed(0, pos);
+            Touch.NextBeforeFrame += () => Touch.ProcessTouchPressed(0, pos);
             yield return null;
-            Touch.NextBeforeFrame = () => Touch.ProcessTouchReleased(0, pos);
+            Touch.NextBeforeFrame += () => Touch.ProcessTouchReleased(0, pos);
         }
 
         private static ContainerWidget FindContainerInFocus()
