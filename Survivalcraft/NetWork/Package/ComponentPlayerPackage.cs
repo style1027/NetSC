@@ -77,7 +77,6 @@ namespace Game.NetWork.Packages
                         var body = player.ComponentBody.ParentBody;
                         var loco = player.Entity.FindComponent<ComponentLocomotion>();
                         LookAngles = loco.LookAngles;
-                        LookOrder = loco.LookOrder;
                         Position = body.Position;
                         Velocity = body.Velocity;
                         Rotation = body.Rotation;
@@ -85,7 +84,6 @@ namespace Game.NetWork.Packages
                     else
                     {
                         LookAngles = player.ComponentLocomotion.LookAngles;
-                        LookOrder = player.ComponentLocomotion.LookOrder;
                         Position = player.ComponentBody.Position;
                         Velocity = player.ComponentBody.Velocity;
                         Rotation = player.ComponentBody.Rotation;
@@ -139,7 +137,6 @@ namespace Game.NetWork.Packages
                 case PlayerAction.BodyUpdate:
                     writer.Write(m_hasParentBody);
                     writer.Write(LookAngles);
-                    writer.Write(LookOrder);
                     writer.Write(Position);
                     writer.Write(Velocity);
                     writer.Write(Rotation);
@@ -177,7 +174,6 @@ namespace Game.NetWork.Packages
                 case PlayerAction.BodyUpdate:
                     m_hasParentBody = reader.ReadBoolean();
                     LookAngles = reader.ReadVector2();
-                    LookOrder = reader.ReadVector2();
                     Position = reader.ReadVector3();
                     Velocity = reader.ReadVector3();
                     Rotation = reader.ReadQuaternion();
@@ -226,7 +222,6 @@ namespace Game.NetWork.Packages
                             var body = player.ComponentBody.ParentBody;
                             var loco = player.ComponentBody.Locomotion;
                             loco.LookAngles = LookAngles;
-                            loco.LookOrder = LookOrder;
                             body.Position = Position;
                             body.Velocity = Velocity;
                             body.Rotation = Rotation;
@@ -236,7 +231,6 @@ namespace Game.NetWork.Packages
                             player.ComponentBody.Position = Position;
                             player.ComponentBody.Velocity = Velocity;
                             player.ComponentBody.Rotation = Rotation;
-                            player.ComponentLocomotion.LookOrder = LookOrder;
                             player.ComponentLocomotion.LookAngles = LookAngles;
                         }
                     });

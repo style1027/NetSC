@@ -51,7 +51,6 @@ namespace Game.NetWork.Packages
             hasLocomo = body.Locomotion != null;
             if (hasLocomo)
             {
-                LookOrder = body.Locomotion.LookOrder;
                 LookAngles = body.Locomotion.LookAngles;
             }
         }
@@ -75,7 +74,6 @@ namespace Game.NetWork.Packages
                     writer.Write(hasLocomo);
                     if (hasLocomo)
                     {
-                        writer.Write(LookOrder);
                         writer.Write(LookAngles);
                     }
                     break;
@@ -97,7 +95,6 @@ namespace Game.NetWork.Packages
                     hasLocomo = reader.ReadBoolean();
                     if (hasLocomo)
                     {
-                        LookOrder = reader.ReadVector2();
                         LookAngles = reader.ReadVector2();
                     }
                     break;
@@ -118,7 +115,6 @@ namespace Game.NetWork.Packages
                         body.m_rotation = Rotation;
                         if (hasLocomo)
                         {
-                            body.Locomotion.LookOrder = LookOrder;
                             body.Locomotion.LookAngles = LookAngles;
                         }
                     });
