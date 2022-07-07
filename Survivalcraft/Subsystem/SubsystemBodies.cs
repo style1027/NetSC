@@ -17,7 +17,7 @@ namespace Game
 
 		public Dictionary<ComponentBody, Point2>.KeyCollection Bodies => m_areaByComponentBody.Keys;
 
-		public Dictionary<byte, ComponentBody> IdBodies = new Dictionary<byte, ComponentBody>();
+		public Dictionary<ushort, ComponentBody> IdBodies = new Dictionary<ushort, ComponentBody>();
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -122,7 +122,7 @@ namespace Game
 			}
 			return 0;
 		}
-		public ComponentBody FindBodyByCreatureID(byte CreatureId, Action<ComponentBody> action = null)
+		public ComponentBody FindBodyByCreatureID(ushort CreatureId, Action<ComponentBody> action = null)
 		{
 			if (IdBodies.TryGetValue(CreatureId, out var body))
 			{

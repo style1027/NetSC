@@ -302,11 +302,18 @@ namespace Game
 		public virtual void Update(float dt)
 		{
 			//说明非玩家和非主玩家禁用update
-			if (componentPlayer == null && NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return;
-			else if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) return;
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
+			{
+				if (componentPlayer == null) return;
+				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) return;
+			}
+			else if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+			{
+				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) return;
+			}
 
 			SlipSpeed = null;
-			if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
+			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative)
 			{
 				IsCreativeFlyEnabled = false;
 			}

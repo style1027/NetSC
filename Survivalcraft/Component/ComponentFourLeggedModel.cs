@@ -3,6 +3,7 @@ using Engine.Graphics;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
+using System.Collections.Generic;
 
 namespace Game
 {
@@ -71,8 +72,36 @@ namespace Game
 
 		public float m_headAngleY;
 
+		public struct AttackItem
+		{
+			public float m_buttPhase;
+			public float m_buttFactor;
+		}
+		public List<AttackItem> waitAttackList = new List<AttackItem>();
+		public List<float> waitFeedList = new List<float>();
+		public List<float> movePhase = new List<float>();
+
 		public override void Update(float dt)
 		{
+
+			if (waitAttackList.Count > 0)
+			{
+				AttackOrder = true;
+				m_buttFactor = waitAttackList[0].m_buttFactor;
+				m_buttPhase = waitAttackList[0].m_buttPhase;
+				waitAttackList.RemoveAt(0);
+			}
+			if (waitFeedList.Count > 0)
+			{
+				FeedOrder = true;
+				m_feedFactor = waitFeedList[0];
+				waitFeedList.RemoveAt(0);
+			}
+			if (movePhase.Count > 0)
+			{
+				MovementAnimationPhase = movePhase[0];
+				movePhase.RemoveAt(0);
+			}
 			float footstepsPhase = m_footstepsPhase;
 			float num = m_componentCreature.ComponentLocomotion.SlipSpeed ?? Vector3.Dot(m_componentCreature.ComponentBody.Velocity, m_componentCreature.ComponentBody.Matrix.Forward);
 			if (m_canCanter && num > 0.7f * m_componentCreature.ComponentLocomotion.WalkSpeed)
@@ -136,6 +165,20 @@ namespace Game
 			}
 			m_feedFactor = FeedOrder ? MathUtils.Min(m_feedFactor + 2f * dt, 1f) : MathUtils.Max(m_feedFactor - 2f * dt, 0f);
             IsAttackHitMoment = false;
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+			{
+			}
+			else
+			{
+				if (AttackOrder)
+				{
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.AttackOrder));
+				}
+				if (FeedOrder)
+				{
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.FeedOrder));
+				}
+			}
 			if (AttackOrder)
 			{
 				m_buttFactor = MathUtils.Min(m_buttFactor + 4f * dt, 1f);
@@ -167,7 +210,7 @@ namespace Game
 			m_feedOrder = false;
 			base.Update(dt);
 		}
-
+		public float LastMove;
 		public override void Animate()
 		{
 			Vector3 position = m_componentCreature.ComponentBody.Position;

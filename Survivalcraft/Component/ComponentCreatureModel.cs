@@ -62,11 +62,7 @@ namespace Game
 			get { return m_attackOrder; }
 			set
 			{
-				if (m_attackOrder != value &&NetWork.CommonLib.WorkType!=NetWork.WorkType.Client)
-				{
-					m_attackOrder = value;
-					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentCreatureModelPackage(this,NetWork.Packages.ComponentCreatureModelPackage.EventType.AttackOrder));
-				}
+				m_attackOrder = value;
 			}
 		}
 
@@ -75,11 +71,7 @@ namespace Game
 			get { return m_feedOrder; }
 			set
 			{
-				if (m_feedOrder != value)
-				{
-					m_feedOrder = value;
-					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentCreatureModelPackage(this, NetWork.Packages.ComponentCreatureModelPackage.EventType.FeedOrder));
-				}
+				m_feedOrder = value;
 			}
 		}
 

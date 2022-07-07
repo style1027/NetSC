@@ -403,9 +403,9 @@
     <Compile Include="NetWork\Enums\ClientState.cs" />
     <Compile Include="NetWork\Interface\Package\IClient.cs" />
     <Compile Include="NetWork\Interface\Package\IPackage.cs" />
-    <Compile Include="NetWork\Package\ComponentCreatureModelPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFluPackage.cs" />
     <Compile Include="NetWork\Package\ComponentHealthPackage.cs" />
+    <Compile Include="NetWork\Package\ComponentModelPackage.cs" />
     <Compile Include="NetWork\Package\ComponentMountPackage.cs" />
     <Compile Include="NetWork\Package\ComponentSicknessPackage.cs" />
     <Compile Include="NetWork\Package\ProjectilePackage.cs" />

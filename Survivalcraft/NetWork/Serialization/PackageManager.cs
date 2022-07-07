@@ -19,7 +19,7 @@ namespace Game.NetWork
         SubsystemSky,
         SubsystemWeather,
         SubsystemInventory,
-        ComponentLocomotion,
+        ComponentModel,
         Entity,
         ComponentCreatureModel,
         ComponentHealth,
@@ -40,10 +40,10 @@ namespace Game.NetWork
             Packages.Clear();
             RegisterPackage(new Packages.AudioPackage());
             RegisterPackage(new Packages.ComponentClothingPackage());
-            RegisterPackage(new Packages.ComponentCreatureModelPackage());
             RegisterPackage(new Packages.ComponentFluPackage());
             RegisterPackage(new Packages.ComponentHealthPackage());
             RegisterPackage(new Packages.ComponentInventoryPackage());
+            RegisterPackage(new Packages.ComponentModelPackage());
             RegisterPackage(new Packages.ComponentMountPackage());
             RegisterPackage(new Packages.ComponentPlayerPackage());
             RegisterPackage(new Packages.ComponentSicknessPackage());

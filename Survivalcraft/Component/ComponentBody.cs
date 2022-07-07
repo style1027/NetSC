@@ -323,7 +323,7 @@ namespace Game
 			return true;
 		}
 		public ComponentPlayer Player;
-		public ComponentModel Model;
+		public ComponentLocomotion Locomotion; 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			base.Load(valuesDictionary, idToEntityMap);
@@ -352,7 +352,7 @@ namespace Game
 			IsGroundDragEnabled = true;
 			IsWaterDragEnabled = true;
 			Player = Entity.FindComponent<ComponentPlayer>();
-			Model = Entity.FindComponent<ComponentModel>();
+			Locomotion = Entity.FindComponent<ComponentLocomotion>();
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -633,7 +633,7 @@ namespace Game
 				}
 				if (vector.HasValue)
 				{
-					base.Position = vector.Value;
+					Position = vector.Value;
 					return true;
 				}
 			}
@@ -647,7 +647,10 @@ namespace Game
 			HandleAxisCollision(1, move.Y, ref position, isSmoothRising);
 			HandleAxisCollision(0, move.X, ref position, isSmoothRising);
 			HandleAxisCollision(2, move.Z, ref position, isSmoothRising);
-			base.Position = position;
+			//修复服务器和客户端下落的位置更新影响
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Local && Player != null && !Player.PlayerData.IsMainPlayer) return;
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client && Player == null) return;
+			Position = position;
 		}
 
 		public bool HandleSmoothRise(ref Vector3 move, Vector3 position, float dt)

@@ -15,7 +15,7 @@ namespace Game
 
 		public Matrix m_cachedMatrix;
 
-		public byte CreatureID = 0;
+		public ushort CreatureID = 0;
 
 		public bool allowPropertyChange = true;
 
@@ -76,7 +76,7 @@ namespace Game
 		{
 			Position = valuesDictionary.GetValue<Vector3>("Position");
 			Rotation = valuesDictionary.GetValue<Quaternion>("Rotation");
-			CreatureID = (byte) (valuesDictionary.GetValue("CreatetureID", 0) & byte.MaxValue);
+			CreatureID = (ushort) (valuesDictionary.GetValue("CreatetureID", 0));
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

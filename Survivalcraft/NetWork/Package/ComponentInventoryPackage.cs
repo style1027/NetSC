@@ -184,7 +184,6 @@ namespace Game.NetWork.Packages
                     });
                     if (isServer)
                     {
-                        Except = From;
                         netNode.QueuePackage(this);
                     }
                     break;
