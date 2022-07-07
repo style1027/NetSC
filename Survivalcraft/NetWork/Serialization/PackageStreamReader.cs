@@ -12,8 +12,11 @@ namespace Game.NetWork
     public class PackageStreamReader : BinaryReader
     {
 
-        public PackageStreamReader(byte[] CompressedData) : base(new MemoryStream(CommonLib.Decompress(CompressedData)))
+        public PackageStreamReader(byte[] CompressedData,int outputLen) : base(new MemoryStream())
         {
+            byte[] data = LZ4.LZ4Codec.Decode(CompressedData, 0, CompressedData.Length, outputLen);
+            BaseStream.Write(data, 0, (int)data.Length);
+            BaseStream.Position = 0L;
         }
         public float? ReadSingleNullable()
         {
@@ -149,6 +152,18 @@ namespace Game.NetWork
                 for (int j = 0; j < height; j++) image.SetPixel(i, j, ReadColor());
             }
             return Texture2D.Load(image);
+        }
+        public Matrix ReadMatrix()
+        {
+            byte count = ReadByte();
+            byte[] data = ReadBytes(count);
+            return Utilities.ArrayToStructure<Matrix>(data);
+        }
+        public Matrix? ReadMatrixNullable()
+        {
+            bool f = ReadBoolean();
+            if (f) return ReadMatrix();
+            else return null;
         }
     }
 }

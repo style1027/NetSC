@@ -1716,9 +1716,6 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentInventoryPackage.cs">
       <Link>NetWork\ComponentInventoryPackage.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentLocomotionPackage.cs">
-      <Link>NetWork\ComponentLocomotionPackage.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentMountPackage.cs">
       <Link>NetWork\ComponentMountPackage.cs</Link>
     </Compile>
@@ -2642,6 +2639,9 @@
   <ItemGroup>
     <PackageReference Include="LiteNetLib">
       <Version>0.9.5.2</Version>
+    </PackageReference>
+    <PackageReference Include="lz4net">
+      <Version>1.0.15.93</Version>
     </PackageReference>
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />

@@ -79,9 +79,6 @@ namespace Engine
 
 		public static long GetTotalAvailableMemory()
 		{
-			//IL_000f: Unknown result type (might be due to invalid IL or missing references)
-			//IL_0014: Unknown result type (might be due to invalid IL or missing references)
-			//IL_001a: Expected O, but got Unknown
 			ActivityManager val = (ActivityManager)Window.Activity.GetSystemService("activity");
 			MemoryInfo val2 = (MemoryInfo)(object)new MemoryInfo();
 			val.GetMemoryInfo(val2);

@@ -26,6 +26,7 @@ namespace Game
 
 		public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
 		{
+			//修复客户端和服务器同时执行了OnUse物品同步的冲突
 			IInventory inventory = componentMiner.Inventory;
 			int activeBlockValue = componentMiner.ActiveBlockValue;
 			int num = Terrain.ExtractContents(activeBlockValue);
@@ -42,10 +43,10 @@ namespace Game
 					if (block is WaterBlock && FluidBlock.GetLevel(data) == 0)
 					{
 						int value = Terrain.ReplaceContents(activeBlockValue, 91);
-						inventory.RemoveSlotItems(inventory.ActiveSlotIndex, inventory.GetSlotCount(inventory.ActiveSlotIndex));
+						inventory.RemoveNetSlotItems(inventory.ActiveSlotIndex, inventory.GetSlotCount(inventory.ActiveSlotIndex));
 						if (inventory.GetSlotCount(inventory.ActiveSlotIndex) == 0)
 						{
-							inventory.AddSlotItems(inventory.ActiveSlotIndex, value, 1);
+							inventory.AddNetSlotItems(inventory.ActiveSlotIndex, value, 1);
 						}
                         SubsystemTerrain.DestroyCell(0, cellFace.X, cellFace.Y, cellFace.Z, 0, noDrop: false, noParticleSystem: false);
 						return true;
@@ -53,10 +54,10 @@ namespace Game
 					if (block is MagmaBlock && FluidBlock.GetLevel(data) == 0)
 					{
 						int value2 = Terrain.ReplaceContents(activeBlockValue, 93);
-						inventory.RemoveSlotItems(inventory.ActiveSlotIndex, inventory.GetSlotCount(inventory.ActiveSlotIndex));
+						inventory.RemoveNetSlotItems(inventory.ActiveSlotIndex, inventory.GetSlotCount(inventory.ActiveSlotIndex));
 						if (inventory.GetSlotCount(inventory.ActiveSlotIndex) == 0)
 						{
-							inventory.AddSlotItems(inventory.ActiveSlotIndex, value2, 1);
+							inventory.AddNetSlotItems(inventory.ActiveSlotIndex, value2, 1);
 						}
                         SubsystemTerrain.DestroyCell(0, cellFace.X, cellFace.Y, cellFace.Z, 0, noDrop: false, noParticleSystem: false);
 						return true;
@@ -68,10 +69,10 @@ namespace Game
 					if (componentUdder != null && componentUdder.Milk(componentMiner))
 					{
 						int value3 = Terrain.ReplaceContents(activeBlockValue, 110);
-						inventory.RemoveSlotItems(inventory.ActiveSlotIndex, inventory.GetSlotCount(inventory.ActiveSlotIndex));
+						inventory.RemoveNetSlotItems(inventory.ActiveSlotIndex, inventory.GetSlotCount(inventory.ActiveSlotIndex));
 						if (inventory.GetSlotCount(inventory.ActiveSlotIndex) == 0)
 						{
-							inventory.AddSlotItems(inventory.ActiveSlotIndex, value3, 1);
+							inventory.AddNetSlotItems(inventory.ActiveSlotIndex, value3, 1);
 						}
 						m_subsystemAudio.PlaySound("Audio/Milked", 1f, 0f, ray.Position, 2f, autoDelay: true);
 					}
@@ -83,11 +84,11 @@ namespace Game
 				TerrainRaycastResult? terrainRaycastResult = componentMiner.Raycast<TerrainRaycastResult>(ray, RaycastMode.Interaction);
 				if (terrainRaycastResult.HasValue && componentMiner.Place(terrainRaycastResult.Value, Terrain.MakeBlockValue(18)))
 				{
-					inventory.RemoveSlotItems(inventory.ActiveSlotIndex, 1);
+					inventory.RemoveNetSlotItems(inventory.ActiveSlotIndex, 1);
 					if (inventory.GetSlotCount(inventory.ActiveSlotIndex) == 0)
 					{
 						int value4 = Terrain.ReplaceContents(activeBlockValue, 90);
-						inventory.AddSlotItems(inventory.ActiveSlotIndex, value4, 1);
+						inventory.AddNetSlotItems(inventory.ActiveSlotIndex, value4, 1);
 					}
 					return true;
 				}
@@ -99,11 +100,11 @@ namespace Game
 				{
 					if (componentMiner.Place(terrainRaycastResult2.Value, Terrain.MakeBlockValue(92)))
 					{
-						inventory.RemoveSlotItems(inventory.ActiveSlotIndex, 1);
+						inventory.RemoveNetSlotItems(inventory.ActiveSlotIndex, 1);
 						if (inventory.GetSlotCount(inventory.ActiveSlotIndex) == 0)
 						{
 							int value5 = Terrain.ReplaceContents(activeBlockValue, 90);
-							inventory.AddSlotItems(inventory.ActiveSlotIndex, value5, 1);
+							inventory.AddNetSlotItems(inventory.ActiveSlotIndex, value5, 1);
 						}
 					}
 					return true;

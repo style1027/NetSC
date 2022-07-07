@@ -178,7 +178,7 @@ namespace Game
 					else
 					{
 						pickable.Count = ComponentInventoryBase.AcquireItems(inventory, pickable.Value, pickable.Count);
-						if (pickable.Count == 0)
+						if (pickable.Count == 0 || CommonLib.WorkType == WorkType.Client)
 						{
 							pickable.ToRemove = true;
 							m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
@@ -261,8 +261,8 @@ namespace Game
 									pickable.distance = num6;
 									if (CommonLib.WorkType != WorkType.Client)
 									{
-										CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.PlayerGetPick));
 										OnPlayerGetPickable(pickable, tmpPlayer, v, num6);
+										CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.PlayerGetPick));
 									}
 								}
 							}

@@ -313,8 +313,9 @@ namespace Game.NetWork
 			switch (p.Flag)
 			{
 				case PackageFlag.Package:
+					int len = p.Reader.GetInt();
 					byte[] Revdata = p.Reader.GetBytesWithLength();
-					var pread = new PackageStreamReader(Revdata);
+					var pread = new PackageStreamReader(Revdata,len);
 					PackageManager.DecodePackages(pread,p.FromClient);
 					break;
                 case PackageFlag.DragDropRequest:
@@ -515,10 +516,11 @@ namespace Game.NetWork
 			switch (p.Flag)
 			{
 				case PackageFlag.Package:
+					int size = p.Reader.GetInt();
 					int len = p.Reader.GetInt();
 					byte[] Revdata = new byte[len];
 					p.Reader.GetBytes(Revdata, len);
-					var pread = new PackageStreamReader(Revdata);
+					var pread = new PackageStreamReader(Revdata, size);
 					PackageManager.DecodePackages(pread,p.FromClient);
 					break;
 				case PackageFlag.Sleep:

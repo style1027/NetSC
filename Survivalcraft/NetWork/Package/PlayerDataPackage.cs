@@ -130,7 +130,6 @@ namespace Game.NetWork.Packages
                         playerData2.m_playerClass = m_playerClass;
                         if (isServer)
                         {
-                            Except = From;
                             netNode.QueuePackage(this);
                         }
                     }
@@ -145,7 +144,6 @@ namespace Game.NetWork.Packages
                     //客户端接收到添加玩家广播
                     playerData = new PlayerData(projectNet);
                     playerData.Load(m_vd);
-                    playerData.VisibiliyRange = SettingsManager.VisibilityRange;
                     subsystemPlayers.AddPlayerData(playerData);
                     netNode.QueuePackage(new PlayerDataPackage(playerData, DataType.ClientKnownPlayer));
                     break;

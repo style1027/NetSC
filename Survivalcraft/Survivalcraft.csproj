@@ -91,7 +91,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="LiteNetLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\LiteNetLib.0.9.5\lib\net35\LiteNetLib.dll</HintPath>
+      <HintPath>..\packages\LiteNetLib.0.9.5.2\lib\net35\LiteNetLib.dll</HintPath>
+    </Reference>
+    <Reference Include="LZ4, Version=1.0.15.93, Culture=neutral, PublicKeyToken=62e1b5ec1eec9bdd, processorArchitecture=MSIL">
+      <HintPath>..\packages\lz4net.1.0.15.93\lib\net4-client\LZ4.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -412,7 +415,6 @@
     <Compile Include="NetWork\Package\AudioPackage.cs" />
     <Compile Include="NetWork\Package\ComponentClothingPackage.cs" />
     <Compile Include="NetWork\Package\ComponentInventoryPackage.cs" />
-    <Compile Include="NetWork\Package\ComponentLocomotionPackage.cs" />
     <Compile Include="NetWork\Package\ComponentPlayerPackage.cs" />
     <Compile Include="NetWork\Package\ComponentVitalStatPackage.cs" />
     <Compile Include="NetWork\Package\EntityPackage.cs" />

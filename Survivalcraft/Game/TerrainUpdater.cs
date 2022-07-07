@@ -342,6 +342,7 @@ namespace Game
 #endif
 							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk) { To = item.Key });
 							roRemove.Add(coord);
+							continue;//每次发送一个区块
 						}
 						else
 						{

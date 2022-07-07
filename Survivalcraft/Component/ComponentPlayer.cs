@@ -181,16 +181,17 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.WorkType != WorkType.Client && Time.PeriodicEvent(0.05, 0.0))
+			if (Time.PeriodicEvent(0.05, 0.0))
 			{
-				//服务器广播玩家数据
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
-			}
-			else
-			{
-				//客户端广播自己的数据
-				if (PlayerData.IsMainPlayer && Time.PeriodicEvent(0.05, 0.0))
+				if (CommonLib.WorkType != WorkType.Client)
 				{
+					//服务器广播玩家数据
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate) { Except = PlayerData.Client });
+				}
+				else if (PlayerData.IsMainPlayer)
+				{
+					//客户端广播自己的数据
+
 					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
 				}
 			}
@@ -198,7 +199,7 @@ namespace Game
 			if (LastActiveSlot != ComponentMiner.Inventory.ActiveSlotIndex && PlayerData.IsMainPlayer)
 			{
 				LastActiveSlot = (byte)ComponentMiner.Inventory.ActiveSlotIndex;
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(ComponentMiner.Inventory));
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(ComponentMiner.Inventory, ComponentMiner.Inventory.ActiveSlotIndex));
 			}
 			PlayerInput playerInput = ComponentInput.PlayerInput;
 			if (ComponentInput.IsControlledByTouch && m_aim.HasValue)

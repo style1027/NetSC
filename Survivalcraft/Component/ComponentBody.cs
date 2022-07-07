@@ -322,8 +322,8 @@ namespace Game
 			}
 			return true;
 		}
-		public ComponentPlayer Player = null;
-
+		public ComponentPlayer Player;
+		public ComponentModel Model;
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			base.Load(valuesDictionary, idToEntityMap);
@@ -352,6 +352,7 @@ namespace Game
 			IsGroundDragEnabled = true;
 			IsWaterDragEnabled = true;
 			Player = Entity.FindComponent<ComponentPlayer>();
+			Model = Entity.FindComponent<ComponentModel>();
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

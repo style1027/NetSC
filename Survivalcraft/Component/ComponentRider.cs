@@ -88,8 +88,6 @@ namespace Game
 			{
 				ProjectNet.DisableBehaviors(componentMount.Entity);
             }
-			var lo = componentMount.ComponentBody.Entity.FindComponent<ComponentLocomotion>();
-			if (lo != null) lo.allowSet = true;
 		}
 
 		public void StartMounting(ComponentMount componentMount)
@@ -111,7 +109,6 @@ namespace Game
 		public void StartNetDismounting()
 		{
 			var lo = ComponentCreature.ComponentBody.Entity.FindComponent<ComponentLocomotion>();
-			if (lo != null) lo.reloadAllowSet();
 			float x = 0f;
 			if (Mount.DismountOffset.X > 0f)
 			{

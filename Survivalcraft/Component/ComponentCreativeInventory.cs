@@ -84,7 +84,7 @@ namespace Game
 		public virtual void OnSlotChanged(int slotIndex)
 		{
 			Generation++;
-			NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, GetSlotCount(slotIndex), GetSlotValue(slotIndex)));
+			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this));
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)

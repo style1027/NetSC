@@ -103,6 +103,7 @@ namespace Game
 			if (CommonLib.WorkType == WorkType.Client) return null;
 			var proj = FireProjectileNet(value, position, velocity, angularVelocity, owner);
 			proj.IsFireProjectile = true;
+			CommonLib.Net.QueuePackage(new NetWork.Packages.ProjectilePackage(proj));
 			return proj;
 
 		}

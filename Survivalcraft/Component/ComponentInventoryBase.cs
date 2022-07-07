@@ -242,7 +242,7 @@ namespace Game
 
 		public virtual void OnSlotChanged(int slotIndex)
 		{
-			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, GetSlotCount(slotIndex), GetSlotValue(slotIndex)));
+			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this));
 		}
 
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
@@ -258,7 +258,12 @@ namespace Game
 
 		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
-			return RemoveNetSlotItems(slotIndex, count);
+			count = RemoveNetSlotItems(slotIndex, count);
+			if (count != 0)
+			{
+				OnSlotChanged(slotIndex);
+			}
+			return count;
 		}
 
 		public virtual bool AddNetSlotItems(int slotIndex, int value, int count)
@@ -286,7 +291,6 @@ namespace Game
 				count = MathUtils.Min(count, GetSlotCount(slotIndex));
 				slot.Count -= count;
 				if (slot.Count == 0) slot.Value = 0;
-				OnSlotChanged(slotIndex);
 				return count;
 			}
 			return 0;

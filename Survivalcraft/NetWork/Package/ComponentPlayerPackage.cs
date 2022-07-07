@@ -229,8 +229,8 @@ namespace Game.NetWork.Packages
                         {
                             var body = player.ComponentBody.ParentBody;
                             var loco = player.Entity.FindComponent<ComponentLocomotion>();
-                            loco.m_lookAngles = LookAngles;
-                            loco.m_lookOrder = LookOrder;
+                            loco.LookAngles = LookAngles;
+                            loco.LookOrder = LookOrder;
                             body.Position = Position;
                             body.Velocity = Velocity;
                             body.Rotation = Rotation;

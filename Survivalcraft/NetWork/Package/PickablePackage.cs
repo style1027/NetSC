@@ -33,6 +33,7 @@ namespace Game.NetWork.Packages
         public byte? m_getPlayer;
         public Vector3 m_positionFix;
         public float m_distance;
+        public Matrix? stuckMatrix;
 
 
         public PickablePackage()
@@ -47,6 +48,7 @@ namespace Game.NetWork.Packages
             m_position = pickable.Position;
             m_velocity = pickable.Velocity;
             m_getPlayer = pickable.GetPickPlayer;
+            stuckMatrix = pickable.StuckMatrix;
             m_type = pickType;
         }
 
@@ -61,6 +63,7 @@ namespace Game.NetWork.Packages
                     writer.Write(m_value);
                     writer.Write(m_position);
                     writer.Write(m_velocity);
+                    writer.Write(stuckMatrix);
                     break;
                 case PickType.Update:
                     writer.Write(m_position);
@@ -85,6 +88,7 @@ namespace Game.NetWork.Packages
                     m_value = reader.ReadInt32();
                     m_position = reader.ReadVector3();
                     m_velocity = reader.ReadVector3();
+                    stuckMatrix = reader.ReadMatrixNullable();
                     break;
                 case PickType.Update:
                     m_position = reader.ReadVector3();
@@ -106,7 +110,7 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case PickType.Create:
-                    subsystemPickable.CreatePickable(m_id, m_value, m_count, m_position, m_velocity, null);
+                    subsystemPickable.CreatePickable(m_id, m_value, m_count, m_position, m_velocity, stuckMatrix);
                     break;
                 case PickType.Update:
                     subsystemPickable.PickableAction(m_id, (pick) => {

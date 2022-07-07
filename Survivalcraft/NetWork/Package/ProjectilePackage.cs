@@ -111,6 +111,10 @@ namespace Game.NetWork.Packages
             {
                 subsystem.AddTrail(proj, m_trailOfffset, new FireworksTrailParticleSystem());
             }
+            if (isServer)
+            {
+                netNode.QueuePackage(this);
+            }
         }
     }
 }

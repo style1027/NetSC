@@ -5,6 +5,7 @@ using System.Xml.Linq;
 using GameEntitySystem;
 using Engine.Graphics;
 using Engine.Media;
+using System.Runtime.InteropServices;
 
 namespace Game.NetWork
 {
@@ -17,10 +18,13 @@ namespace Game.NetWork
 
         }
 
-        public byte[] Data()
+        public byte[] Data(out int dataLen)
         {
             BaseStream.Seek(0, SeekOrigin.Begin);
-            return CommonLib.Compress(BaseStream);
+            byte[] data = new byte[BaseStream.Length];
+            BaseStream.Read(data, 0, (int)BaseStream.Length);
+            dataLen = data.Length;
+            return LZ4.LZ4Codec.Encode(data, 0, data.Length);
         }
         public void WriteSingleNullable(float? v)
         {
@@ -184,6 +188,21 @@ namespace Game.NetWork
             Write(image.Width);
             Write(image.Height);
             for (int i = 0; i < image.Pixels.Length; i++) Write(image.Pixels[i]);
+        }
+        public void Write(Matrix matrix)
+        {
+            byte[] data = Utilities.StructureToArray(matrix);
+            Write((byte)data.Length);
+            Write(data);
+        }
+        public void Write(Matrix? matrix)
+        {
+            if (matrix.HasValue)
+            {
+                Write(true);
+                Write(matrix.Value);
+            }
+            else Write(false);
         }
     }
 }

@@ -45,7 +45,6 @@ namespace Game.NetWork
             RegisterPackage(new Packages.ComponentHealthPackage());
             RegisterPackage(new Packages.ComponentInventoryPackage());
             RegisterPackage(new Packages.ComponentMountPackage());
-            RegisterPackage(new Packages.ComponentLocomotionPackage());
             RegisterPackage(new Packages.ComponentPlayerPackage());
             RegisterPackage(new Packages.ComponentSicknessPackage());
             RegisterPackage(new Packages.ComponentVitalStatPackage());

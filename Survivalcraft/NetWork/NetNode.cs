@@ -736,7 +736,8 @@ namespace Game.NetWork
                             if (hasWrite)
                             {
                                 Package package = new Package(c, PackageFlag.Package);
-                                byte[] data = writer.Data();
+                                byte[] data = writer.Data(out int len);
+                                package.Writer.Put(len);
                                 package.Writer.PutBytesWithLength(data, 0, data.Length);
                                 Send(package, c);
                             }

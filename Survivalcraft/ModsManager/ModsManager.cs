@@ -10,7 +10,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
 using XmlUtilities;
-using System.IO.Compression;
+
 public static class ModsManager
 {
 #if DESKTOP
@@ -260,25 +260,6 @@ public static class ModsManager
 			sBuilder.Append(data[i].ToString("x2"));
 		}
 		return sBuilder.ToString();
-	}
-	public static void StreamCompress(Stream input, MemoryStream data)
-	{
-		byte[] dat = data.ToArray();
-		using (var stream = new GZipStream(input, CompressionMode.Compress))
-		{
-			stream.Write(dat, 0, dat.Length);
-		}
-	}
-	public static Stream StreamDecompress(Stream input)
-	{
-		var outStream = new MemoryStream();
-		using (var zipStream = new GZipStream(input, CompressionMode.Decompress))
-		{
-			zipStream.CopyTo(outStream);
-			zipStream.Close();
-			outStream.Seek(0, SeekOrigin.Begin);
-			return outStream;
-		}
 	}
 	public static bool FindElement(XElement xElement, Func<XElement, bool> func, out XElement elementout)
 	{
