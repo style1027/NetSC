@@ -191,7 +191,7 @@ namespace Game
 				//客户端广播自己的数据
 				if (PlayerData.IsMainPlayer && Time.PeriodicEvent(0.05, 0.0))
 				{
-					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
 				}
 			}
 

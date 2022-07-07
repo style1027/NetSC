@@ -13,7 +13,7 @@ namespace Game
 		public class NetSimulate
 		{
 			public int StartStep;
-			public List<IEnumerable<CellFace>> m_electrics = new List<IEnumerable<CellFace>>();
+			public Dictionary<Point3, float> SaveData = new Dictionary<Point3, float>();
 			public NetSimulate() { }
 		}
 
@@ -430,20 +430,23 @@ namespace Game
 		{
 			m_persistentElementsVoltages[point] = voltage;
 		}
-
 		public void Update(float dt)
 		{
 			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
+				NetSimulate netSimulate = new NetSimulate();
+				netSimulate.StartStep = CircuitStep;
+				foreach (var c in m_persistentElementsVoltages)
+				{
+					netSimulate.SaveData.Add(c.Key, c.Value);
+				}
 				FrameStartCircuitStep = CircuitStep;
 				SimulatedElectricElements = 0;
 				m_remainingSimulationTime = MathUtils.Min(m_remainingSimulationTime + dt, 0.1f);
 				while (m_remainingSimulationTime >= 0.01f)
 				{
-					NetSimulate netSimulate = new NetSimulate();
 					UpdateElectricElements();
 					++CircuitStep;
-					netSimulate.StartStep = CircuitStep;
 					m_remainingSimulationTime -= 0.01f;
 					m_nextStepSimulateList = null;
 					if (m_futureSimulateLists.TryGetValue(CircuitStep, out Dictionary<ElectricElement, bool> value))
@@ -455,15 +458,14 @@ namespace Game
 							if (m_electricElements.ContainsKey(key))
 							{
 								SimulateElectricElement(key);
-								netSimulate.m_electrics.Add(key.CellFaces);
 							}
 						}
 						ReturnListToCache(value);
 					}
-					if(netSimulate.m_electrics.Count>0)list.Add(netSimulate);
 				}
-				if (list.Count > 0)
+				if (SubsystemTime.PeriodicGameTimeEvent(0.04, 0.0))
 				{
+					list.Add(netSimulate);
 					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemElectricityPackage(list));
 					list.Clear();
 				}
@@ -472,18 +474,42 @@ namespace Game
 			{
 				//更新元件信息
 				UpdateElectricElements();
-				//模拟执行元件
-				foreach (var ele in list)
+				m_remainingSimulationTime = MathUtils.Min(m_remainingSimulationTime + dt, 0.1f);
+				FrameStartCircuitStep = CircuitStep;
+				while (m_remainingSimulationTime >= 0.01f)
 				{
-					CircuitStep = ele.StartStep;
-					foreach (var item in ele.m_electrics)
+					UpdateElectricElements();
+					if (list.Count > 0 && CircuitStep <= list[0].StartStep)
 					{
-						foreach (var cellFace in item)
+						if (list[0].StartStep == CircuitStep)
 						{
-							var element = GetElectricElement(cellFace.X, cellFace.Y, cellFace.Z, cellFace.Face);
-							if(element != null)SimulateElectricElement(element);
+							foreach (var iu in list[0].SaveData)
+							{
+								if (m_persistentElementsVoltages.TryGetValue(iu.Key, out float v)) m_persistentElementsVoltages[iu.Key] = iu.Value;
+							}
 						}
+						m_nextStepSimulateList = null;
+						if (m_futureSimulateLists.TryGetValue(CircuitStep, out Dictionary<ElectricElement, bool> value))
+						{
+							m_futureSimulateLists.Remove(CircuitStep);
+							SimulatedElectricElements += value.Count;
+							foreach (ElectricElement key in value.Keys)
+							{
+								if (m_electricElements.ContainsKey(key))
+								{
+									SimulateElectricElement(key);
+								}
+							}
+							ReturnListToCache(value);
+						}
+						if (list[0].StartStep == CircuitStep)
+						{
+							list.RemoveAt(0);
+							m_remainingSimulationTime -= 0.01f;
+						}
+						++CircuitStep;
 					}
+					else m_remainingSimulationTime -= 0.01f;
 				}
 				list.Clear();
 			}
@@ -494,6 +520,7 @@ namespace Game
 			SubsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			SubsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			SubsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+			CircuitStep = valuesDictionary.GetValue<int>("Step",0);
 			string[] array = valuesDictionary.GetValue<string>("VoltagesByCell").Split(new char[1]
 			{
 				';'
@@ -542,6 +569,7 @@ namespace Game
 				num++;
 			}
 			valuesDictionary.SetValue("VoltagesByCell", stringBuilder.ToString());
+			valuesDictionary.SetValue("Step", CircuitStep);
 		}
 
 		private static ElectricConnectionPath GetConnectionPath(int mountingFace, ElectricConnectorDirection localConnector, int neighborIndex)

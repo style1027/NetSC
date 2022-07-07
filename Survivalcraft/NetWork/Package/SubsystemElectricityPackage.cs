@@ -27,15 +27,11 @@ namespace Game.NetWork.Packages
             {
                 var NetSimulate = NetSimulates[p];
                 writer.Write(NetSimulate.StartStep);
-                writer.Write((ushort)NetSimulate.m_electrics.Count);
-                for (int i = 0; i < NetSimulate.m_electrics.Count; i++)
+                writer.Write((ushort)NetSimulate.SaveData.Count);
+                foreach (var item in NetSimulate.SaveData)
                 {
-                    byte cellFaceCount = (byte)NetSimulate.m_electrics[i].Count();
-                    writer.Write(cellFaceCount);
-                    foreach (var item in NetSimulate.m_electrics[i])
-                    {
-                        writer.Write(item);
-                    }
+                    writer.Write(item.Key,true);
+                    writer.Write(item.Value);
                 }
             }
         }
@@ -47,16 +43,9 @@ namespace Game.NetWork.Packages
                 SubsystemElectricity.NetSimulate netSimulate = new SubsystemElectricity.NetSimulate();
                 netSimulate.StartStep = reader.ReadInt32();
                 ushort m_electricsCount = reader.ReadUInt16();
-                netSimulate.m_electrics = new List<IEnumerable<CellFace>>();
                 for (int p = 0; p < m_electricsCount; p++)
                 {
-                    byte cellFaceCount = reader.ReadByte();
-                    List<CellFace> cellFaces = new List<CellFace>();
-                    for (int t = 0; t < cellFaceCount; t++)
-                    {
-                        cellFaces.Add(reader.ReadCellFace());
-                    }
-                    netSimulate.m_electrics.Add(cellFaces);
+                    netSimulate.SaveData.Add(reader.ReadPoint3(true), reader.ReadSingle());
                 }
                 NetSimulates.Add(netSimulate);
             }

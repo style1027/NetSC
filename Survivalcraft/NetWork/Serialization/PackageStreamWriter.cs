@@ -77,10 +77,11 @@ namespace Game.NetWork
             Write((byte)data.Length);
             Write(data);
         }
-        public void Write(Point3 point)
+        public void Write(Point3 point, bool useByteY = false)
         {
             Write(point.X);
-            Write(point.Y);
+            if (useByteY) Write((byte)point.Y);
+            else Write(point.Y);
             Write(point.Z);
         }
         public void Write(Point2 point)
