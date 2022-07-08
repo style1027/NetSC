@@ -179,6 +179,20 @@ namespace Game
 
 		public TerrainRaycastResult? NetDigRaycast;
 
+		public void DoDrop()
+		{
+			IInventory inventory = ComponentMiner.Inventory;
+			int slotValue = inventory.GetSlotValue(inventory.ActiveSlotIndex);
+			int num3 = inventory.RemoveSlotItems(count: inventory.GetSlotCount(inventory.ActiveSlotIndex), slotIndex: inventory.ActiveSlotIndex);
+			inventory.OnSlotChanged(inventory.ActiveSlotIndex);
+			Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
+			if (slotValue != 0 && num3 != 0)
+			{
+				Vector3 position = ComponentBody.Position + new Vector3(0f, ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * ComponentBody.Matrix.Forward;
+				m_subsystemPickables.AddPickable(slotValue, num3, position, value2, null);
+			}
+		}
+
 		public void Update(float dt)
 		{
 			if (Time.PeriodicEvent(0.05, 0.0))
@@ -196,7 +210,7 @@ namespace Game
 				}
 			}
 
-			if (LastActiveSlot != ComponentMiner.Inventory.ActiveSlotIndex && PlayerData.IsMainPlayer)
+			if (PlayerData.IsMainPlayer && LastActiveSlot != ComponentMiner.Inventory.ActiveSlotIndex)
 			{
 				LastActiveSlot = (byte)ComponentMiner.Inventory.ActiveSlotIndex;
 				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(ComponentMiner.Inventory, ComponentMiner.Inventory.ActiveSlotIndex));
@@ -507,26 +521,13 @@ namespace Game
 				}
 				if (playerInput.Drop && ComponentMiner.Inventory != null)
 				{
-					IInventory inventory = ComponentMiner.Inventory;
-					int slotValue = inventory.GetSlotValue(inventory.ActiveSlotIndex);
-					int num3 = inventory.RemoveSlotItems(count: inventory.GetSlotCount(inventory.ActiveSlotIndex), slotIndex: inventory.ActiveSlotIndex);
-					Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
 					if (CommonLib.WorkType != WorkType.Client)
 					{
-						if (slotValue != 0 && num3 != 0)
-						{
-							Vector3 position = base.ComponentBody.Position + new Vector3(0f, base.ComponentBody.BoxSize.Y * 0.66f, 0f) + 0.25f * base.ComponentBody.Matrix.Forward;
-							m_subsystemPickables.AddPickable(slotValue, num3, position, value2, null);
-						}
+						DoDrop();
 					}
-					else {
-						CommonLib.Net.SendPackage(PackageFlag.DragDropRequest, w =>
-						{
-							w.Put(ComponentMiner.Inventory.Id);
-							w.Put(num3);
-							w.Put(ComponentMiner.Inventory.ActiveSlotIndex);
-							w.PutVector3(value2);
-						});
+					else
+					{
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.Drop));
 					}
 				}
 				if (lastDigEvent != digEvent || ComponentMiner.DigFaceChange)

@@ -343,8 +343,17 @@ namespace Game
 			WaterSwayAngle = valuesDictionary.GetValue<float>("WaterSwayAngle");
 			WaterTurnSpeed = valuesDictionary.GetValue<float>("WaterTurnSpeed");
 			Velocity = valuesDictionary.GetValue<Vector3>("Velocity");
-			MaxSmoothRiseHeight = valuesDictionary.GetValue<float>("MaxSmoothRiseHeight");
-			ParentBody = valuesDictionary.GetValue<EntityReference>("ParentBody").GetComponent<ComponentBody>(base.Entity, idToEntityMap, throwIfNotFound: false);
+			MaxSmoothRiseHeight = valuesDictionary.GetValue<float>("MaxSmoothRiseHeight");			
+			object i = valuesDictionary.GetValue<object>("ParentBody");
+			ushort parentEntityId = 0;
+			if (i is EntityReference) parentEntityId = 0;
+			else if (i is ushort) parentEntityId = (ushort)i;
+			if (parentEntityId > 0)
+			{
+				Project.FindEntityById(parentEntityId, (e) => {
+					ParentBody = e.FindComponent<ComponentBody>();
+				});
+			}
 			ParentBodyPositionOffset = valuesDictionary.GetValue<Vector3>("ParentBodyPositionOffset");
 			ParentBodyRotationOffset = valuesDictionary.GetValue<Quaternion>("ParentBodyRotationOffset");
 			IsSmoothRiseEnabled = true;
@@ -362,13 +371,12 @@ namespace Game
 			{
 				valuesDictionary.SetValue("Velocity", Velocity);
 			}
-			EntityReference value = EntityReference.FromId(ParentBody, entityToIdMap);
-			if (!value.IsNullOrEmpty())
+			if (ParentBody!=null)
 			{
-				valuesDictionary.SetValue("ParentBody", value);
+				valuesDictionary.SetValue("ParentBody", ParentBody.Entity.EntityId);
 				valuesDictionary.SetValue("ParentBodyPositionOffset", ParentBodyPositionOffset);
 				valuesDictionary.SetValue("ParentBodyRotationOffset", ParentBodyRotationOffset);
-			}
+			}else valuesDictionary.SetValue("ParentBody", 0);
 		}
 
 		public override void OnEntityRemoved()
@@ -639,7 +647,10 @@ namespace Game
 			}
 			return false;
 		}
-
+		/**
+		 * 骑乘位置控制
+		 * 下落位置控制
+		 * */
 		public void MoveWithCollision(float dt, Vector3 move)
 		{
 			Vector3 position = base.Position;
@@ -647,9 +658,6 @@ namespace Game
 			HandleAxisCollision(1, move.Y, ref position, isSmoothRising);
 			HandleAxisCollision(0, move.X, ref position, isSmoothRising);
 			HandleAxisCollision(2, move.Z, ref position, isSmoothRising);
-			//修复服务器和客户端下落的位置更新影响
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Local && Player != null && !Player.PlayerData.IsMainPlayer) return;
-			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client && Player == null) return;
 			Position = position;
 		}
 

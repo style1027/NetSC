@@ -453,7 +453,7 @@ namespace Game
 
 		public void RemoveActiveTool(int removeCount)
 		{
-			if (Inventory != null)
+			if (Inventory != null && NetWork.CommonLib.WorkType!=NetWork.WorkType.Client)
 			{
 				Inventory.RemoveSlotItems(Inventory.ActiveSlotIndex, removeCount);
 			}
@@ -461,7 +461,7 @@ namespace Game
 
 		public void DamageActiveTool(int damageCount)
 		{
-			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || Inventory == null)
+			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || Inventory == null || NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
 			{
 				return;
 			}

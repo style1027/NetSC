@@ -145,7 +145,6 @@ namespace Game
 										if (componentMiner.ComponentCreature.ComponentBody.ImmersionFactor > 0.4f)
 										{
 											m_subsystemAudio.PlaySound("Audio/MusketMisfire", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 3f, autoDelay: true);
-											NetWork.SoundContentHelper.SendAimSound(NetWork.SoundContent.MusketMisfireSound, componentMiner, componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition);
 										}
 										else
 										{
@@ -166,7 +165,6 @@ namespace Game
 											m_subsystemParticles.AddParticleSystem(new GunSmokeParticleSystem(m_subsystemTerrain, vector2 + 0.3f * vector3, vector3));
 											m_subsystemNoise.MakeNoise(vector2, 1f, 40f);
 											componentMiner.ComponentCreature.ComponentBody.ApplyImpulse(-4f * vector3);
-											NetWork.SoundContentHelper.SendAimSound(NetWork.SoundContent.MusketFireSound, componentMiner, componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition);
 										}
 										num2 = Terrain.MakeBlockValue(Terrain.ExtractContents(num2), 0, MusketBlock.SetLoadState(Terrain.ExtractData(num2), MusketBlock.LoadState.Empty));
 										num3 = 1;

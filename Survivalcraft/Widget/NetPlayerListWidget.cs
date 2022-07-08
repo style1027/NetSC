@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Engine.Graphics;
-using Game.NetWork;
+﻿using Game.NetWork;
 using Engine;
 namespace Game
 {
@@ -13,7 +7,8 @@ namespace Game
         public static Subtexture Plus= TextureAtlasManager.GetSubtexture("Textures/Atlas/Plus");
         public static Subtexture Reticle = TextureAtlasManager.GetSubtexture("Textures/Atlas/Reticle");
         public static Subtexture Sleep = TextureAtlasManager.GetSubtexture("Textures/Atlas/Sleep");
-        public class PlayerItemWidget : CanvasWidget {
+        public class PlayerItemWidget : CanvasWidget
+        {
             PlayerData Player;
             PlayerData Main;
             Subtexture Arrow = TextureAtlasManager.GetSubtexture("Textures/Gui/Arrow");
@@ -43,7 +38,6 @@ namespace Game
                 Children.Add(addf);
                 Children.Add(RectangleWhite);
                 Children.Add(RectangleRed);
-                labelWidget.Text=Player.Name;
                 distance.Color = Color.Yellow;
                 PlayerDirectionImage.Margin = new Vector2(24f, 0f);
                 distance.Margin = new Vector2(35f,0f);
@@ -57,6 +51,7 @@ namespace Game
             public override void Update()
             {
                 if (Player.ComponentPlayer == null || Main.ComponentPlayer == null) return;
+                labelWidget.Text = Player.Name;
                 if (addf.IsClicked) {
                     string opr = "邀请或加入";
                     bool IsInGroup = Main.Friends.Contains(Player.PlayerGUID);

@@ -85,6 +85,7 @@ namespace Game
 					m_lastAutosaveTime = realTime;
 					GameManager.SaveProject(waitForCompletion: false, showErrorDialog: true);
 				}
+				if (CommonLib.WorkType != WorkType.Local) CommonLib.Net.Update();
 				GameManager.UpdateProject();
 			}
 			ShowHideCursors(GameManager.Project == null || DialogsManager.HasDialogs(this) || DialogsManager.HasDialogs(RootWidget) || ScreensManager.CurrentScreen != this);

@@ -105,6 +105,7 @@ namespace GameEntitySystem
 
 		public Entity(Project project, ValuesDictionary valuesDictionary)
 		{
+			project.GenerateEntityId(this);
 			if (valuesDictionary.DatabaseObject.Type != project.GameDatabase.EntityTemplateType)
 			{
 				throw new InvalidOperationException("ValuesDictionary was not created from EntityTemplate.");
@@ -241,18 +242,12 @@ namespace GameEntitySystem
 
 		internal void FireEntityAddedEvent()
 		{
-			if (this.EntityAdded != null)
-			{
-				this.EntityAdded(this, EventArgs.Empty);
-			}
+			EntityAdded?.Invoke(this, EventArgs.Empty);
 		}
 
 		internal void FireEntityRemovedEvent()
 		{
-			if (this.EntityRemoved != null)
-			{
-				this.EntityRemoved(this, EventArgs.Empty);
-			}
+			EntityRemoved?.Invoke(this, EventArgs.Empty);
 		}
 	}
 }

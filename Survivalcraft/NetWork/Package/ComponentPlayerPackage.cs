@@ -19,7 +19,8 @@ namespace Game.NetWork.Packages
             CreativeFlyChange,
             IntoPlaying,
             Restart,
-            PlayerStat
+            PlayerStat,
+            Drop
         }
 
         public byte ID => (byte)PacketType.ComponentPlayer;
@@ -39,6 +40,7 @@ namespace Game.NetWork.Packages
         public Quaternion Rotation = default;
         public Vector2 LookOrder;
         public Vector2 LookAngles;
+        public Vector2 ChildLookAngles;
 
         public bool m_hasParentBody;
         public bool m_hasLocomotion;
@@ -75,8 +77,8 @@ namespace Game.NetWork.Packages
                     if (m_hasParentBody)
                     {
                         var body = player.ComponentBody.ParentBody;
-                        var loco = player.Entity.FindComponent<ComponentLocomotion>();
-                        LookAngles = loco.LookAngles;
+                        ChildLookAngles = player.ComponentBody.Locomotion.LookAngles;
+                        LookAngles = body.Locomotion.LookAngles;
                         Position = body.Position;
                         Velocity = body.Velocity;
                         Rotation = body.Rotation;
@@ -136,6 +138,7 @@ namespace Game.NetWork.Packages
             {
                 case PlayerAction.BodyUpdate:
                     writer.Write(m_hasParentBody);
+                    if (m_hasLocomotion) writer.Write(ChildLookAngles);
                     writer.Write(LookAngles);
                     writer.Write(Position);
                     writer.Write(Velocity);
@@ -173,6 +176,7 @@ namespace Game.NetWork.Packages
             {
                 case PlayerAction.BodyUpdate:
                     m_hasParentBody = reader.ReadBoolean();
+                    if (m_hasLocomotion) ChildLookAngles = reader.ReadVector2();
                     LookAngles = reader.ReadVector2();
                     Position = reader.ReadVector3();
                     Velocity = reader.ReadVector3();
@@ -204,7 +208,7 @@ namespace Game.NetWork.Packages
         }
         public void PlayerEvent(Action<ComponentPlayer> action)
         {
-            if (m_playerData != null && !m_playerData.IsMainPlayer &&m_playerData.ComponentPlayer!=null)
+            if (m_playerData != null && !m_playerData.IsMainPlayer && m_playerData.ComponentPlayer != null)
             {
                 action?.Invoke(m_playerData.ComponentPlayer);
             }
@@ -217,14 +221,18 @@ namespace Game.NetWork.Packages
             {
                 case PlayerAction.BodyUpdate:
                     PlayerEvent((player) => {
-                        if (m_hasParentBody && player.ComponentBody.ParentBody != null)
+                        if (m_hasParentBody )
                         {
-                            var body = player.ComponentBody.ParentBody;
-                            var loco = player.ComponentBody.Locomotion;
-                            loco.LookAngles = LookAngles;
-                            body.Position = Position;
-                            body.Velocity = Velocity;
-                            body.Rotation = Rotation;
+                            if (player.ComponentBody.ParentBody != null)
+                            {
+                                var body = player.ComponentBody.ParentBody;
+                                var loco = player.ComponentBody.Locomotion;
+                                loco.LookAngles = LookAngles;
+                                body.Position = Position;
+                                body.Velocity = Velocity;
+                                body.Rotation = Rotation;
+                                player.ComponentBody.Locomotion.LookAngles = ChildLookAngles;
+                            }
                         }
                         else
                         {
@@ -310,12 +318,17 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.Restart:
                     PlayerEvent((player)=> {
-                        if (player.PlayerData != null) player.PlayerData.readyToRestart = true;
+                        player.PlayerData.readyToRestart = true;
                     });
                     break;
                 case PlayerAction.PlayerStat:
                     PlayerEvent((player) => {
-                        if (player.PlayerData != null) player.PlayerData.Level = m_level;
+                        player.PlayerData.Level = m_level;
+                    });
+                    break;
+                case PlayerAction.Drop:
+                    PlayerEvent((player) => {
+                        player.DoDrop();
                     });
                     break;
             }

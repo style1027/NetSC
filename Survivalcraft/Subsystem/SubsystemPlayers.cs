@@ -118,11 +118,7 @@ namespace Game
 			{
 				try
 				{
-					if (disposeEntity)
-						Project.RemoveEntity(playerData.ComponentPlayer.Entity, disposeEntity);
-					else
-						ProjectNet.project.RemoveNetEntity(playerData.ComponentPlayer.Entity);
-
+					Project.RemoveEntity(playerData.ComponentPlayer.Entity, disposeEntity);
 				}
 				catch { }
 			}

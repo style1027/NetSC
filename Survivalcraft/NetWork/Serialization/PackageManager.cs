@@ -27,7 +27,9 @@ namespace Game.NetWork
         Projectile,
         ComponentMount,
         ComponentSickness,
-        ComponentFlu
+        ComponentFlu,
+        ComponentOnFire,
+        ComponentSleep
 
     }
     public class PackageManager
@@ -38,7 +40,6 @@ namespace Game.NetWork
         public static void Initialize()
         {
             Packages.Clear();
-            RegisterPackage(new Packages.AudioPackage());
             RegisterPackage(new Packages.ComponentClothingPackage());
             RegisterPackage(new Packages.ComponentFluPackage());
             RegisterPackage(new Packages.ComponentHealthPackage());
@@ -47,6 +48,7 @@ namespace Game.NetWork
             RegisterPackage(new Packages.ComponentMountPackage());
             RegisterPackage(new Packages.ComponentPlayerPackage());
             RegisterPackage(new Packages.ComponentSicknessPackage());
+            RegisterPackage(new Packages.ComponentSleepPackage());
             RegisterPackage(new Packages.ComponentVitalStatPackage());
             RegisterPackage(new Packages.EntityPackage());
             RegisterPackage(new Packages.MessagePackage());

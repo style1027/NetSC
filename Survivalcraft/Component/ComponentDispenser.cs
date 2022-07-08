@@ -39,7 +39,8 @@ namespace Game
 				}
 				return;
 			}
-			int num2 = RemoveSlotItems(num, 1);
+			int num2 = 0;
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)	num2 = RemoveSlotItems(num, 1);
 			for (int i = 0; i < num2; i++)
 			{
 				DispenseItem(coordinates, direction, slotValue, mode);

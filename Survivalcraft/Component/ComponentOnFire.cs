@@ -52,18 +52,18 @@ namespace Game
 
 		public void SetOnFire(ComponentCreature attacker, float duration)
 		{
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return;
+			NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentOnFirePackage(this, attacker, duration));
+			SetOnFireNet(attacker, duration);
+		}
+
+		public void SetOnFireNet(ComponentCreature attacker, float duration)
+		{
 			if (!IsOnFire)
 			{
 				Attacker = attacker;
 			}
 			m_fireDuration = MathUtils.Max(m_fireDuration, duration);
-
-			NetWork.CommonLib.Net.SendPackage(NetWork.PackageFlag.SetOnFire, w =>
-			{
-				w.Put(ComponentBody.CreatureID);
-				w.Put(attacker != null ? attacker.ComponentBody.CreatureID : (byte)0);
-				w.Put(duration);
-			});
 		}
 
 		public void Extinguish()

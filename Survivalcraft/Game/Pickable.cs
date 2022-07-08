@@ -14,6 +14,7 @@ namespace Game
 		public Vector3? LastPosition;
 		public byte? GetPickPlayer;
 		public Vector3 PostionFix;
+		public bool PlaySound;
 		public float distance;
 		public bool Net_ToRemove;
 	}

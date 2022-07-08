@@ -109,7 +109,6 @@ namespace Game
 			{
 				m_lastSoundTime = m_subsystemTime.GameTime;
 				m_subsystemAudio.PlayRandomSound(m_attackSound, 1f, m_random.Float(-0.1f, 0.1f), m_componentCreature.ComponentBody.Position, m_attackSoundMinDistance, autoDelay: false);
-				NetWork.SoundContentHelper.SendCreatureAttackSound(this);
 			}
 		}
 

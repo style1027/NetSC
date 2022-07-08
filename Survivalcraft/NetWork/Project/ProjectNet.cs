@@ -43,9 +43,9 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		private Dictionary<ushort, Entity> EntityMaps = new Dictionary<ushort, Entity>();
-
 		public const string Server_Version = "x110.6.4";
+
+		public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -106,15 +106,14 @@ namespace Game.NetWork
 				subsystemProjectiles = FindSubsystem<SubsystemProjectiles>();
 				inventories = FindSubsystem<SubsystemInventories>();
 				PackageManager.Initialize();
-
 				if (CommonLib.WorkType == WorkType.Client)
 				{
 					EntityAdded += (obj, arg) =>
 					{
-						EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
-						DisableBehaviors(arg.Entity);
+						GenerateEntityId(arg.Entity);
 					};
-					EntityRemoved += (obj, arg) => {
+					EntityRemoved += (obj, arg) =>
+					{
 						EntityMaps.Remove(arg.Entity.EntityId);
 					};
 					CommonLib.Net.OnRecieve += OnClientRecievePackage;
@@ -140,7 +139,7 @@ namespace Game.NetWork
 				{
 					EntityAdded += (obj, arg) =>
 					{
-						arg.Entity.EntityId = ProduceEntityId(arg.Entity);
+						GenerateEntityId(arg.Entity);
 						CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity, Packages.EntityPackage.EventType.Add));
 					};
 					EntityRemoved += (obj, arg) =>
@@ -173,22 +172,20 @@ namespace Game.NetWork
 
 				throw;
 			}
-
 		}
-		private ushort ProduceEntityId(Entity entity)
-		{
+
+        public override void GenerateEntityId(Entity entity)
+        {
 			for (ushort i = 0; i < ushort.MaxValue; i++)
 			{
 				if (!EntityMaps.ContainsKey(i))
 				{
-					EntityMaps.Add(i, entity);
 					entity.EntityId = i;
-					return i;
+					EntityMaps.Add(i,entity);
 				}
 			}
-			return 0;
 		}
-		public bool FindEntityById(ushort Id,Action<Entity> action=null)
+		public override bool FindEntityById(ushort Id, Action<Entity> action = null)
 		{
 			if (EntityMaps.TryGetValue(Id, out var entity))
 			{
@@ -244,6 +241,7 @@ namespace Game.NetWork
 			}
 
 		}
+
 		public void GrantClient(IClient client) {
 			if (client.State == ClientState.Playing) {
 				if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
@@ -254,45 +252,6 @@ namespace Game.NetWork
 				{
 					client.OnGranteStateChange(true);
 				}
-			}
-		}
-		public static void DisableBehaviors(Entity e)
-        {
-			var subUpdate = e.Project.FindSubsystem<SubsystemUpdate>();
-			foreach (var c in e.FindComponents<IUpdateable>())
-			{
-				if (c is ComponentBehavior || c is ComponentBehaviorSelector)
-				{
-					subUpdate.RemoveUpdateable(c);
-				}
-			}
-		}
-
-		public static void EnableBehaviors(Entity e)
-        {
-			var subUpdate = e.Project.FindSubsystem<SubsystemUpdate>();
-			foreach (var c in e.FindComponents<IUpdateable>())
-			{
-				if (c is ComponentBehavior || c is ComponentBehaviorSelector)
-				{
-					subUpdate.AddUpdateable(c);
-				}
-			}
-		}
-
-		public new Entity CreateEntity(ValuesDictionary valuesDictionary)
-		{
-			try
-			{
-				var entity = new Entity(this, valuesDictionary);
-				var idToEntityMap = new IdToEntityMap(new Dictionary<int, Entity>());
-				entity.publicLoadEntity(valuesDictionary, idToEntityMap);
-				return entity;
-			}
-			catch (Exception innerException)
-			{
-				if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.Stop();
-				throw new Exception($"Error creating entity from template \"{valuesDictionary.DatabaseObject.Name}\".", innerException);
 			}
 		}
 
@@ -307,7 +266,6 @@ namespace Game.NetWork
 			return panel as T;
         }
 
-
 		private void OnServerRecievePackage(Package p)
         {
 			switch (p.Flag)
@@ -321,32 +279,6 @@ namespace Game.NetWork
                 case PackageFlag.DragDropRequest:
 					{
 						ViewWidget.DragDropRequest(p);
-						break;
-                    }
-				case PackageFlag.SleepRequest://服务器响应Sleep请求,由于是点击Sleep按钮发生，所以需要判断CanSleep
-                    {
-						PlayerAction(p.Guid, pl => {
-							byte? cid = pl.PlayerData.ClientId;
-							if (!pl.ComponentSleep.CanSleep(out string reason))
-							{
-								if (cid.HasValue)
-								{//直接发送睡眠包改为可接收原因的睡眠包
-									CommonLib.Net.SendPackage(PackageFlag.SleepAllowWakeUp, w => { w.Put(cid.Value); w.Put(false); w.Put(reason); });
-								}
-							}
-							else {
-								if (cid.HasValue) {
-									//服务器返回结果
-									pl.ComponentSleep.Sleep(true);
-									CommonLib.Net.SendPackage(PackageFlag.SleepAllowWakeUp, w => { w.Put(cid.Value); w.Put(true); });
-								}
-							}
-						});
-						break;
-                    }
-				case PackageFlag.WakeUpRequest:
-                    {
-						PlayerAction(p.Guid, pl => pl.ComponentSleep.WakeUp());
 						break;
                     }
 				case PackageFlag.ChokeRequest:
@@ -523,41 +455,6 @@ namespace Game.NetWork
 					var pread = new PackageStreamReader(Revdata, size);
 					PackageManager.DecodePackages(pread,p.FromClient);
 					break;
-				case PackageFlag.Sleep:
-					{
-
-						PlayerAction(p.Reader.GetByte(), pl =>
-						{
-
-							if (p.Reader.GetBool() == false)
-							{
-								pl.ComponentGui.DisplaySmallMessage(p.Reader.GetString(), Color.White, blinking: false, playNotificationSound: false);
-							}
-							else pl.ComponentSleep.NetSleep(false);
-
-						});
-
-						break;
-					}
-				case PackageFlag.SleepAllowWakeUp:
-					{
-						PlayerAction(p.Reader.GetByte(), pl =>
-						{
-
-							if (p.Reader.GetBool() == false)
-							{
-								pl.ComponentGui.DisplaySmallMessage(p.Reader.GetString(), Color.White, blinking: false, playNotificationSound: false);
-							}
-							else pl.ComponentSleep.NetSleep(true);
-
-						});
-						break;
-					}
-				case PackageFlag.WakeUp:
-					{
-						PlayerAction(p.Reader.GetByte(), pl => pl.ComponentSleep.NetWakeUp());
-						break;
-					}
 				case PackageFlag.ExplodeCells:
 					{
 						subsystemExplosions.RecieveExplodeCells(p);
@@ -568,30 +465,10 @@ namespace Game.NetWork
 						CommonLib.RecieveChangeEditableItemData(p, this);
 						break;
 					}
-				case PackageFlag.UpdateElectricBlock:
-					{
-						CommonLib.RecieveUpdateElectricBlock(p, this);
-						break;
-					}
-				case PackageFlag.Sound:
-					{
-						SoundContentHelper.PlaySoundContent((SoundContent)p.Reader.GetByte(), p.Reader, this);
-						break;
-					}
 				case PackageFlag.ChangeSignBlock:
 					{
 						EditSignDialog.ReadSignData(p.Reader, out Point3 pos, out SignData data);
 						FindSubsystem<SubsystemSignBlockBehavior>().SetSignData(pos, data.Lines, data.Colors, data.Url);
-						break;
-					}
-				case PackageFlag.SetOnFire:
-					{
-						var onFire = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentOnFire>();
-						var creature = subsystemBodies.FindBodyByCreatureID(p.Reader.GetByte())?.Entity.FindComponent<ComponentCreature>();
-						if (onFire != null)
-						{
-							onFire.SetOnFire(creature, p.Reader.GetFloat());
-						}
 						break;
 					}
 				case PackageFlag.AddFurniture:
@@ -714,32 +591,6 @@ namespace Game.NetWork
 			if (pl != null) action(pl);
 		}
 
-		public void RemoveNetEntity(Entity entity)
-		{
-			if (entity.Project != this)
-			{
-				throw new Exception("Entity does not belong to this project.");
-			}
-			if (entity.IsAddedToProject)
-			{
-				m_entities.Remove(entity);
-				entity.m_isAddedToProject = false;
-				FireEntityRemovedEvents(entity);
-			}
-		}
-
-		private class NetPollUpdate : IUpdateable
-		{
-			public UpdateOrder UpdateOrder => UpdateOrder.Input;
-
-			public void Update(float dt)
-			{
-				CommonLib.Net.Update();
-			}
-		}
-
-		private IUpdateable netPollEvent = new NetPollUpdate();
-
 		public void Load(Dictionary<string, Subsystem> dictionary, ProjectData projectData)
 		{
 			var loadedSubsystems = new Dictionary<Subsystem, bool>();
@@ -747,72 +598,15 @@ namespace Game.NetWork
 			{
 				LoadSubsystem(value3, dictionary, loadedSubsystems, 0);
 			}
-			if (CommonLib.WorkType != WorkType.Client && projectData.EntityDataList != null)
+			if (projectData.EntityDataList != null)
 			{
-				List<Entity> entities = LoadEntities(projectData.EntityDataList, FindSubsystem<SubsystemPlayers>().PlayersData);
+				List<Entity> entities = LoadEntities(projectData.EntityDataList);
 				AddEntities(entities);
 			}
-
 			if (CommonLib.WorkType == WorkType.Client)
 			{
 				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)ClientState.Playing)));
-				var sUpdate = FindSubsystem<SubsystemUpdate>();
-                sUpdate.AddUpdateable(netPollEvent);
 			}
-			else if (CommonLib.WorkType == WorkType.Server)
-			{
-				var sUpdate = FindSubsystem<SubsystemUpdate>();
-				sUpdate.AddUpdateable(netPollEvent);
-			}
-		}
-
-		public List<Entity> LoadEntities(EntityDataList entityDataList, IEnumerable<PlayerData> playersData)
-		{
-			var list = new List<Entity>(entityDataList.EntitiesData.Count);
-			var tmpList = new List<EntityData>();
-			var dictionary = new Dictionary<int, Entity>();
-			var idToEntityMap = new IdToEntityMap(dictionary);
-			foreach (EntityData entitiesDatum in entityDataList.EntitiesData)
-			{
-				var entity = new Entity(this, entitiesDatum.ValuesDictionary);
-				var player = entity.FindComponent<ComponentPlayer>();
-				if (player != null)
-				{
-					if (CommonLib.WorkType == WorkType.Server)
-                    {
-						var guid = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player").GetValue<Guid>("PlayerGuid");
-						if (playersData.All(pd => pd.PlayerGUID != guid))
-						{
-							continue;
-						}
-                    }
-                    else if (CommonLib.WorkType == WorkType.Client)
-                    {
-						continue;
-					}
-				}
-				try
-				{
-					list.Add(entity);
-					if (entitiesDatum.Id != 0)
-					{
-						dictionary.Add(entitiesDatum.Id, entity);
-					}
-					tmpList.Add(entitiesDatum);
-				}
-				catch (Exception innerException)
-				{
-					throw new Exception($"Error creating entity from template \"{entitiesDatum.ValuesDictionary.DatabaseObject.Name}\".", innerException);
-				}
-			}
-			int num = 0;
-			foreach (EntityData entitiesDatum2 in tmpList)
-			{
-				list[num].publicLoadEntity(entitiesDatum2.ValuesDictionary, idToEntityMap);
-				num++;
-			}
-			return list;
-		}
-
+		}        
 	}
 }

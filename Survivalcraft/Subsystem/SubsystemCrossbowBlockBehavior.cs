@@ -107,7 +107,6 @@ namespace Game
 								{
 									data = CrossbowBlock.SetArrowType(data, null);
 									m_subsystemAudio.PlaySound("Audio/Bow", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 3f, 0.05f);
-									NetWork.SoundContentHelper.SendAimSound(NetWork.SoundContent.CrossbowShootSound, componentMiner, componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition);
 								}
 							}
 							if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
@@ -120,7 +119,6 @@ namespace Game
 							if (draw > 0)
 							{
 								m_subsystemAudio.PlaySound("Audio/CrossbowBoing", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 3f, 0f);
-								NetWork.SoundContentHelper.SendAimSound(NetWork.SoundContent.CrossbowBoingSound, componentMiner, componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition);
 							}
 							m_aimStartTimes.Remove(componentMiner);
 							return true;

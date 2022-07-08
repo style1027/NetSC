@@ -14,6 +14,8 @@ namespace Game.NetWork.Packages
         public IClient From { get; set; }
 
         public Vector3 LightningStrikePosition;
+        public Vector3 m_direction;
+        public bool isRequest;
 
         public SubsystemSkyPackage()
         {
@@ -23,25 +25,35 @@ namespace Game.NetWork.Packages
         {
             LightningStrikePosition = position;
         }
+        public SubsystemSkyPackage(Vector3 position,Vector3 direction)
+        {
+            LightningStrikePosition = position;
+            m_direction = direction;
+            isRequest = true;
+        }
 
         public void WriteData(PackageStreamWriter writer)
         {
             writer.Write(LightningStrikePosition);
+            writer.Write(isRequest);
+            writer.Write(m_direction);
         }
         public void ReadData(PackageStreamReader reader)
         {
             LightningStrikePosition = reader.ReadVector3();
+            isRequest = reader.ReadBoolean();
+            m_direction = reader.ReadVector3();
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             SubsystemSky sky = projectNet.FindSubsystem<SubsystemSky>();
-            sky.NetMakeLightingStrike(LightningStrikePosition);
-            if (isServer)
+            if (isRequest)
             {
-                Except = From;
-                netNode.QueuePackage(this);
+                projectNet.FindSubsystem<SubsystemWeather>().ManualLightingStrike(LightningStrikePosition,m_direction);
+                sky.MakeLightningStrike(LightningStrikePosition);
             }
+            else sky.NetMakeLightingStrike(LightningStrikePosition);
         }
     }
 }

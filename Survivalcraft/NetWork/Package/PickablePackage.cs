@@ -19,8 +19,8 @@ namespace Game.NetWork.Packages
             Create,
             Update,
             Delete,
-            PlayerGetPick,
-            RequestSync
+            RequestSync,
+            SetFlyToPosition
         }
 
         public PickType m_type;
@@ -30,11 +30,12 @@ namespace Game.NetWork.Packages
         public byte m_count;
         public Vector3 m_position;
         public Vector3 m_velocity;
+        public Vector3? m_flyToPosition;
         public byte? m_getPlayer;
         public Vector3 m_positionFix;
         public float m_distance;
         public Matrix? stuckMatrix;
-
+        public bool PlaySound;
 
         public PickablePackage()
         {
@@ -49,7 +50,9 @@ namespace Game.NetWork.Packages
             m_velocity = pickable.Velocity;
             m_getPlayer = pickable.GetPickPlayer;
             stuckMatrix = pickable.StuckMatrix;
+            m_flyToPosition = pickable.FlyToPosition;
             m_type = pickType;
+            PlaySound = pickable.PlaySound;
         }
 
         public void WriteData(PackageStreamWriter writer)
@@ -69,11 +72,11 @@ namespace Game.NetWork.Packages
                     writer.Write(m_position);
                     writer.Write(m_velocity);
                     break;
-                case PickType.PlayerGetPick:
-                    writer.Write(m_getPlayer.HasValue);
-                    if (m_getPlayer.HasValue) writer.Write(m_getPlayer.Value);
-                    writer.Write(m_positionFix);
-                    writer.Write(m_distance);
+                case PickType.SetFlyToPosition:
+                    writer.Write(m_flyToPosition.Value);
+                    break;
+                case PickType.Delete:
+                    writer.Write(PlaySound);
                     break;
             }
         }
@@ -94,11 +97,11 @@ namespace Game.NetWork.Packages
                     m_position = reader.ReadVector3();
                     m_velocity = reader.ReadVector3();
                     break;
-                case PickType.PlayerGetPick:
-                    m_getPlayer = null;
-                    if (reader.ReadBoolean()) m_getPlayer = reader.ReadByte();
-                    m_positionFix = reader.ReadVector3();
-                    m_distance = reader.ReadSingle();
+                case PickType.SetFlyToPosition:
+                    m_flyToPosition = reader.ReadVector3();
+                    break;
+                case PickType.Delete:
+                    PlaySound = reader.ReadBoolean();
                     break;
             }
         }
@@ -120,22 +123,18 @@ namespace Game.NetWork.Packages
                     break;
                 case PickType.Delete:
                     subsystemPickable.PickableAction(m_id, (pick) => {
+                        if (PlaySound) subsystemPickable.PlayPickableCollectedSound(pick);
                         subsystemPickable.m_pickables.Remove(pick);
                     });
-                    break;
-                case PickType.PlayerGetPick:
-                    if (m_getPlayer.HasValue)
-                    {
-                        subsystemPickable.PickableAction(m_id, (pickable) => {
-                            projectNet.PlayerAction(m_getPlayer.Value, (player) => {
-                                subsystemPickable.OnPlayerGetPickable(pickable, player, m_positionFix, m_distance);
-                            });
-                        });
-                    }
                     break;
                 case PickType.RequestSync:
                     subsystemPickable.PickableAction(m_id, (pick) => {
                         netNode.QueuePackage(new PickablePackage(pick, PickType.Create));
+                    });
+                    break;
+                case PickType.SetFlyToPosition:
+                    subsystemPickable.PickableAction(m_id, (pick) => {
+                        pick.FlyToPosition = m_flyToPosition;
                     });
                     break;
             }

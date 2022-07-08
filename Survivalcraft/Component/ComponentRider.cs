@@ -80,14 +80,6 @@ namespace Game
 			m_targetPositionOffset = componentMount.MountOffset + m_riderOffset;
 			m_targetRotationOffset = Quaternion.Identity;
 			ComponentCreature.ComponentLocomotion.IsCreativeFlyEnabled = false;
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				if (SubsystemPlayers.IsMainPlayer(Entity)) ProjectNet.EnableBehaviors(componentMount.Entity);
-			}
-			else if (CommonLib.WorkType == WorkType.Server && !SubsystemPlayers.IsMainPlayer(Entity))
-			{
-				ProjectNet.DisableBehaviors(componentMount.Entity);
-            }
 		}
 
 		public void StartMounting(ComponentMount componentMount)
@@ -123,15 +115,6 @@ namespace Game
 			m_isDismounting = true;
 			m_targetPositionOffset = Mount.MountOffset + m_riderOffset + new Vector3(x, Mount.DismountOffset.Y, Mount.DismountOffset.Z);
 			m_targetRotationOffset = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathUtils.Sign(x) * MathUtils.DegToRad(60f));
-
-			if (CommonLib.WorkType == WorkType.Client && SubsystemPlayers.IsMainPlayer(Entity))
-			{
-				ProjectNet.DisableBehaviors(Mount.Entity);
-			}
-			else if (CommonLib.WorkType == WorkType.Server && !SubsystemPlayers.IsMainPlayer(Entity))
-			{
-				ProjectNet.EnableBehaviors(Mount.Entity);
-			}
 		}
 
 		public void StartDismounting()
@@ -183,8 +166,10 @@ namespace Game
 			{
 				ComponentBody componentBody2 = ComponentCreature.ComponentBody;
 				ComponentBody parentBody = ComponentCreature.ComponentBody.ParentBody;
-				if ((CommonLib.WorkType != WorkType.Server || SubsystemPlayers.IsMainPlayer(Entity)) &&
-					Vector3.DistanceSquared(parentBody.Position + Vector3.Transform(componentBody2.ParentBodyPositionOffset, parentBody.Rotation), componentBody2.Position) > 0.160000011f)
+				float distance = Vector3.DistanceSquared(parentBody.Position + Vector3.Transform(componentBody2.ParentBodyPositionOffset, parentBody.Rotation), componentBody2.Position);
+				//服务器和客户端都由自己控制下马
+				if (CommonLib.WorkType != WorkType.Local && ComponentCreature.ComponentBody.Player != null && !ComponentCreature.ComponentBody.Player.PlayerData.IsMainPlayer) return;
+				if (distance > 0.160000011f)
 				{
 					m_outOfMountTime += dt;
 				}

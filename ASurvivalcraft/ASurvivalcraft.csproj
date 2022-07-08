@@ -1680,9 +1680,6 @@
     <Compile Include="..\Survivalcraft\NetWork\Enums\PackageFlag.cs">
       <Link>NetWork\PackageFlag.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\Enums\SoundContent.cs">
-      <Link>NetWork\SoundContent.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Enums\WorkType.cs">
       <Link>NetWork\WorkType.cs</Link>
     </Compile>
@@ -1697,9 +1694,6 @@
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package.cs">
       <Link>NetWork\Package.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\Package\AudioPackage.cs">
-      <Link>NetWork\AudioPackage.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentClothingPackage.cs">
       <Link>NetWork\ComponentClothingPackage.cs</Link>
@@ -1719,11 +1713,17 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentMountPackage.cs">
       <Link>NetWork\ComponentMountPackage.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentOnFirePackage.cs">
+      <Link>NetWork\ComponentOnFirePackage.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentPlayerPackage.cs">
       <Link>NetWork\ComponentPlayerPackage.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentSicknessPackage.cs">
       <Link>NetWork\ComponentSicknessPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentSleepPackage.cs">
+      <Link>NetWork\ComponentSleepPackage.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentVitalStatPackage.cs">
       <Link>NetWork\ComponentVitalStatPackage.cs</Link>

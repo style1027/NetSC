@@ -5,7 +5,7 @@
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{8DF9DBBC-F471-406E-A247-B07935723E07}</ProjectGuid>
-    <OutputType>Library</OutputType>
+    <OutputType>Exe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Game</RootNamespace>
     <AssemblyName>Survivalcraft</AssemblyName>
@@ -410,12 +410,13 @@
     <Compile Include="NetWork\Package\ComponentHealthPackage.cs" />
     <Compile Include="NetWork\Package\ComponentModelPackage.cs" />
     <Compile Include="NetWork\Package\ComponentMountPackage.cs" />
+    <Compile Include="NetWork\Package\ComponentOnFirePackage.cs" />
     <Compile Include="NetWork\Package\ComponentSicknessPackage.cs" />
+    <Compile Include="NetWork\Package\ComponentSleepPackage.cs" />
     <Compile Include="NetWork\Package\ProjectilePackage.cs" />
     <Compile Include="NetWork\Package\SubsystemElectricityPackage.cs" />
     <Compile Include="NetWork\Serialization\PackageManager.cs" />
     <Compile Include="NetWork\Serialization\PackageStreamReader.cs" />
-    <Compile Include="NetWork\Package\AudioPackage.cs" />
     <Compile Include="NetWork\Package\ComponentClothingPackage.cs" />
     <Compile Include="NetWork\Package\ComponentInventoryPackage.cs" />
     <Compile Include="NetWork\Package\ComponentPlayerPackage.cs" />
@@ -437,7 +438,6 @@
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
     <Compile Include="NetWork\ComponentNetworkTag.cs" />
-    <Compile Include="NetWork\Enums\SoundContent.cs" />
     <Compile Include="NetWork\Enums\EditableItemType.cs" />
     <Compile Include="NetWork\Enums\InteractType.cs" />
     <Compile Include="NetWork\NetNode.cs" />

@@ -395,17 +395,6 @@ namespace Game.NetWork
             }
         }
 
-        public static void SendUpdateElectricBlock(CellFace cellFace)
-        {
-            Net.SendPackage(PackageFlag.UpdateElectricBlock, w => w.PutCellFace(cellFace));
-        }
-
-        public static void RecieveUpdateElectricBlock(Package p, Project project)
-        {
-            var cellface = p.Reader.GetCellFace();
-            UpdateElectricGate(project, cellface);
-        }
-
         public static void SendChangeEditableItemData(int id, IEditableItemData data)
         {
             Net.SendPackage(PackageFlag.ChangeEditableItemData, w =>
@@ -561,11 +550,6 @@ namespace Game.NetWork
                     }
                 default:
                     return;
-            }
-            if (!isEditAsItem)
-            {
-                UpdateElectricGate(project, cellFace);
-                SendUpdateElectricBlock(cellFace);
             }
         }
         public static void GetStackTrace()

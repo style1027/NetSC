@@ -4,8 +4,6 @@ using GameEntitySystem;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Threading;
 using TemplatesDatabase;
 using Game.NetWork;
 using Game.NetWork.Packages;
@@ -176,23 +174,28 @@ namespace Game
 						pickable.ToRemove = true;
 					}
 					else
-					{
+					{						
 						pickable.Count = ComponentInventoryBase.AcquireItems(inventory, pickable.Value, pickable.Count);
 						if (pickable.Count == 0 || CommonLib.WorkType == WorkType.Client)
 						{
 							pickable.ToRemove = true;
-							m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
+							pickable.PlaySound = true;
+							PlayPickableCollectedSound(pickable);
 						}
 					}
 				}
 				else if (!pickable.StuckMatrix.HasValue)
 				{
 					pickable.FlyToPosition = PositionFix + 0.1f * MathUtils.Sqrt(distance) * tmpPlayer.ComponentBody.Velocity;
+					CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.SetFlyToPosition));
 				}
 			}
 
 		}
-
+		public void PlayPickableCollectedSound(Pickable pickable)
+		{
+			m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
+		}
 		public void PickableAction(ushort id, Action<Pickable> action)
 		{
 			bool flag = false;
@@ -262,7 +265,6 @@ namespace Game
 									if (CommonLib.WorkType != WorkType.Client)
 									{
 										OnPlayerGetPickable(pickable, tmpPlayer, v, num6);
-										CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.PlayerGetPick));
 									}
 								}
 							}

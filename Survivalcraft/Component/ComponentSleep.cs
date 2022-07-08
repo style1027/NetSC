@@ -1,6 +1,7 @@
 using System;
 using Engine;
 using Game.NetWork;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -83,24 +84,24 @@ namespace Game
 
 		public void Sleep(bool allowManualWakeup)
 		{
-			if (CommonLib.WorkType == WorkType.Client) return;
-			NetSleep(allowManualWakeup);
-			byte? cid = m_componentPlayer.PlayerData.ClientId;
-			if (cid.HasValue)
-            {//直接发送睡眠包改为可接收原因的睡眠包
-				CommonLib.Net.SendPackage(allowManualWakeup ? PackageFlag.SleepAllowWakeUp : PackageFlag.Sleep, w => { w.Put(cid.Value); w.Put(true);});
+			if (CommonLib.WorkType == WorkType.Client)
+			{
+				CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.SleepRequest, allowManualWakeup));
+				return;
 			}
+			CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.Sleep, allowManualWakeup, true));
+			NetSleep(allowManualWakeup);
 		}
 
 		public void WakeUp()
 		{
-			if (CommonLib.WorkType == WorkType.Client) return;
-			NetWakeUp();
-			byte? cid = m_componentPlayer.PlayerData.ClientId;
-			if (cid.HasValue)
+			if (CommonLib.WorkType == WorkType.Client)
 			{
-				CommonLib.Net.SendPackage(PackageFlag.WakeUp, w => w.Put(cid.Value));
+				CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.WakeupRequest));
+				return;
 			}
+			CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.WakeUp));
+			NetWakeUp();
 		}
 
 		public void NetSleep(bool allowManualWakeup)
@@ -157,10 +158,6 @@ namespace Game
 					{
 						if (m_componentPlayer.GameWidget.Input.Any && !DialogsManager.HasDialogs(m_componentPlayer.GameWidget))
 						{
-							if (CommonLib.WorkType == WorkType.Client)
-                            {
-								CommonLib.Net.SendPackage(PackageFlag.WakeUpRequest, null);
-                            }
 							m_componentPlayer.GameWidget.Input.Clear();
 							WakeUp();
 							m_subsystemTime.QueueGameTimeDelayedExecution(m_subsystemTime.GameTime + 2.0, delegate
