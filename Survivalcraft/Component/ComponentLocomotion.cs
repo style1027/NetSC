@@ -74,67 +74,67 @@ namespace Game
 		public float AccelerationFactor
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public float WalkSpeed
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public float LadderSpeed
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public float JumpSpeed
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public float FlySpeed
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public float CreativeFlySpeed
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public float SwimSpeed
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public float TurnSpeed
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public float LookSpeed
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public float InAirWalkFactor
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public float? SlipSpeed
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public Vector2 LookAngles
@@ -154,7 +154,7 @@ namespace Game
 		public int? LadderValue
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public Vector2? WalkOrder
@@ -262,31 +262,31 @@ namespace Game
 		public Vector2? LastWalkOrder
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public float LastJumpOrder
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public Vector3? LastFlyOrder
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public Vector3? LastSwimOrder
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public Vector2 LastTurnOrder
 		{
 			get;
-			private set;
+			set;
 		}
 
 		public bool IsCreativeFlyEnabled

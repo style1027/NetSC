@@ -3,6 +3,7 @@ using Engine.Graphics;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
+using System.Collections.Generic;
 
 namespace Game
 {
@@ -36,6 +37,8 @@ namespace Game
 
 		public float FlyPhase;
 
+		public List<bool> waitFeedList = new List<bool>();
+
 		public override void Update(float dt)
 		{
 			float num = Vector3.Dot(m_componentCreature.ComponentBody.Velocity, m_componentCreature.ComponentBody.Matrix.Forward);
@@ -58,8 +61,7 @@ namespace Game
 					}
 				}
 			}
-			float num3 = 0f;
-			num3 = (0f - m_walkBobHeight) * MathUtils.Sqr(MathUtils.Sin((float)Math.PI * 2f * base.MovementAnimationPhase));
+			float num3 = (0f - m_walkBobHeight) * MathUtils.Sqr(MathUtils.Sin((float)Math.PI * 2f * base.MovementAnimationPhase));
 			float num4 = MathUtils.Min(12f * m_subsystemTime.GameTimeDelta, 1f);
 			base.Bob += num4 * (num3 - base.Bob);
 			if (m_hasWings)
@@ -78,7 +80,19 @@ namespace Game
 					FlyPhase = MathUtils.Min(FlyPhase + m_flyAnimationSpeed * dt, 1f);
 				}
 			}
-			if (base.FeedOrder)
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			{
+				if (waitFeedList.Count > 0)
+				{
+					FeedOrder = true;
+					waitFeedList.RemoveAt(0);
+				}
+			}
+			else
+			{
+				if (FeedOrder) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.FeedOrder));
+			}
+			if (FeedOrder)
 			{
 				m_peckPhase += m_peckAnimationSpeed * dt;
 				if (m_peckPhase > 0.75f)
@@ -90,8 +104,7 @@ namespace Game
 			{
 				m_peckPhase = MathUtils.Remainder(MathUtils.Min(m_peckPhase + m_peckAnimationSpeed * dt, 1f), 1f);
 			}
-			base.FeedOrder = false;
-			base.Update(dt);
+			FeedOrder = false;
 		}
 
 		public override void Animate()

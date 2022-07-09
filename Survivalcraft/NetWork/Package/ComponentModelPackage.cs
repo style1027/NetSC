@@ -54,6 +54,15 @@ namespace Game.NetWork.Packages
                         break;
                 }
             }
+            else if (componentModel is ComponentBirdModel) {
+                modelType = ModelType.Bird;
+                switch (eventType)
+                {
+                    case EventType.FeedOrder:
+                        
+                        break;
+                }
+            }
         }
         public void WriteData(PackageStreamWriter writer)
         {
@@ -72,6 +81,12 @@ namespace Game.NetWork.Packages
                         case EventType.FeedOrder:
                             writer.Write(m_feedFactor);
                             break;
+                    }
+                    break;
+                case ModelType.Bird:
+                    switch (eventType)
+                    {
+                        case EventType.FeedOrder: break;
                     }
                     break;
 
@@ -96,6 +111,12 @@ namespace Game.NetWork.Packages
                             break;
                     }
                     break;
+                case ModelType.Bird:
+                    switch (eventType)
+                    {
+                        case EventType.FeedOrder: break;
+                    }
+                    break;
 
             }
         }
@@ -118,7 +139,10 @@ namespace Game.NetWork.Packages
                                 break;
                         }
                         break;
-
+                    case ModelType.Bird:
+                        ComponentBirdModel birdModel = model as ComponentBirdModel;
+                        birdModel.waitFeedList.Add(true);
+                        break;
                 }
 
             });

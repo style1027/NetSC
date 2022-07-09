@@ -21,12 +21,19 @@ namespace Game.NetWork.Packages
         public Vector3 Velocity;
         public Quaternion Rotation;
         public Vector3 m_Impulse;
+        public Vector3? FlyOrder;
 
         public Vector2? WalkOrder;
         public Vector2 LookOrder;
         public Vector2 LookAngles;
 
-        public bool hasLocomo;
+        public enum LocomotionFlag
+        {
+            None =0,
+            HasLookAngle = 2,
+            HasFlyOrder = 4
+        }
+        public LocomotionFlag m_locomotionFlag;
         public ComponentModel CreatureModel;
         public ModelType modelType = default;
         public enum ModelType
@@ -37,6 +44,7 @@ namespace Game.NetWork.Packages
             Bird,
             FightlessBird
         }
+
         public SubsystemBodyPackage()
         {
 
@@ -48,10 +56,15 @@ namespace Game.NetWork.Packages
             Velocity = body.Velocity;
             Rotation = body.Rotation;
             m_eventType = EventType.BodyUpdate;
-            hasLocomo = body.Locomotion != null;
-            if (hasLocomo)
+            if (body.Locomotion != null)
             {
+                m_locomotionFlag |= LocomotionFlag.HasLookAngle;
                 LookAngles = body.Locomotion.LookAngles;
+                if (body.Entity.FindComponent<ComponentBirdModel>() != null)
+                {
+                    m_locomotionFlag |= LocomotionFlag.HasFlyOrder;
+                    FlyOrder = body.Locomotion.LastFlyOrder;
+                }
             }
         }
         public SubsystemBodyPackage(ComponentBody body, Vector3 vector)
@@ -71,10 +84,14 @@ namespace Game.NetWork.Packages
                     writer.Write(Position);
                     writer.Write(Velocity);
                     writer.Write(Rotation);
-                    writer.Write(hasLocomo);
-                    if (hasLocomo)
+                    writer.WriteEnum(m_locomotionFlag);
+                    if (m_locomotionFlag.HasFlag(LocomotionFlag.HasLookAngle))
                     {
                         writer.Write(LookAngles);
+                    }
+                    if (m_locomotionFlag.HasFlag(LocomotionFlag.HasFlyOrder))
+                    {
+                        writer.Write(FlyOrder);
                     }
                     break;
                 case EventType.ApplyImpulse:
@@ -92,10 +109,14 @@ namespace Game.NetWork.Packages
                     Position = reader.ReadVector3();
                     Velocity = reader.ReadVector3();
                     Rotation = reader.ReadQuaternion();
-                    hasLocomo = reader.ReadBoolean();
-                    if (hasLocomo)
+                    m_locomotionFlag = reader.ReadEnum<LocomotionFlag>();
+                    if (m_locomotionFlag.HasFlag(LocomotionFlag.HasLookAngle))
                     {
                         LookAngles = reader.ReadVector2();
+                    }
+                    if (m_locomotionFlag.HasFlag(LocomotionFlag.HasFlyOrder))
+                    {
+                        FlyOrder = reader.ReadVector3Nullable();
                     }
                     break;
                 case EventType.ApplyImpulse:
@@ -113,9 +134,13 @@ namespace Game.NetWork.Packages
                         body.m_position = Position;
                         body.m_velocity = Velocity;
                         body.m_rotation = Rotation;
-                        if (hasLocomo)
+                        if (m_locomotionFlag.HasFlag(LocomotionFlag.HasLookAngle))
                         {
                             body.Locomotion.LookAngles = LookAngles;
+                        }
+                        if (m_locomotionFlag.HasFlag(LocomotionFlag.HasFlyOrder))
+                        {
+                            body.Locomotion.LastFlyOrder = FlyOrder;
                         }
                     });
                     break;

@@ -194,7 +194,7 @@ namespace Game
 		}
 		public void PlayPickableCollectedSound(Pickable pickable)
 		{
-			m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, autoDelay: false);
+			m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, false);
 		}
 		public void PickableAction(ushort id, Action<Pickable> action)
 		{
