@@ -323,8 +323,11 @@ namespace Game
 			return true;
 		}
 		public ComponentPlayer Player;
-		public ComponentLocomotion Locomotion; 
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+		public ComponentLocomotion Locomotion;
+		public ushort parentEntityId;
+		public bool loaded;
+
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			base.Load(valuesDictionary, idToEntityMap);
 			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
@@ -345,15 +348,7 @@ namespace Game
 			Velocity = valuesDictionary.GetValue<Vector3>("Velocity");
 			MaxSmoothRiseHeight = valuesDictionary.GetValue<float>("MaxSmoothRiseHeight");			
 			object i = valuesDictionary.GetValue<object>("ParentBody");
-			ushort parentEntityId = 0;
-			if (i is EntityReference) parentEntityId = 0;
-			else if (i is ushort) parentEntityId = (ushort)i;
-			if (parentEntityId > 0)
-			{
-				Project.FindEntityById(parentEntityId, (e) => {
-					ParentBody = e.FindComponent<ComponentBody>();
-				});
-			}
+			if (i is ushort) parentEntityId = (ushort)i;
 			ParentBodyPositionOffset = valuesDictionary.GetValue<Vector3>("ParentBodyPositionOffset");
 			ParentBodyRotationOffset = valuesDictionary.GetValue<Quaternion>("ParentBodyRotationOffset");
 			IsSmoothRiseEnabled = true;
@@ -391,6 +386,14 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			if (!loaded && parentEntityId > 0)
+			{
+				loaded = true;
+				Project.FindEntityById(parentEntityId, (e) => {
+					ParentBody = e.FindComponent<ComponentBody>();
+				});
+			}
+
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;
 			if (m_parentBody != null || m_velocity.LengthSquared() > 9.99999944E-11f || m_directMove != Vector3.Zero)
