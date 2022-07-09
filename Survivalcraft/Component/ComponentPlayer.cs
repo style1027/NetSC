@@ -184,7 +184,6 @@ namespace Game
 			IInventory inventory = ComponentMiner.Inventory;
 			int slotValue = inventory.GetSlotValue(inventory.ActiveSlotIndex);
 			int num3 = inventory.RemoveSlotItems(count: inventory.GetSlotCount(inventory.ActiveSlotIndex), slotIndex: inventory.ActiveSlotIndex);
-			inventory.OnSlotChanged(inventory.ActiveSlotIndex);
 			Vector3 value2 = 8f * Matrix.CreateFromQuaternion(base.ComponentCreatureModel.EyeRotation).Forward;
 			if (slotValue != 0 && num3 != 0)
 			{

@@ -77,9 +77,11 @@ namespace Game
 				}
 			}
 		}
+		public SubsystemTimeOfDay TimeOfDay;
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
+			TimeOfDay = Project.FindSubsystem<SubsystemTimeOfDay>();
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			WorldSettings = new WorldSettings();
 			WorldSettings.Load(valuesDictionary);
@@ -114,7 +116,7 @@ namespace Game
 			//客户端禁用时间计算
 			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
-				if (m_subsystemTime.PeriodicGameTimeEvent(0.2, 0.0)) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTimePackage(TotalElapsedGameTime));
+				if (m_subsystemTime.PeriodicGameTimeEvent(1.0, 0.0)) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTimePackage(TotalElapsedGameTime,TimeOfDay.TimeOfDayOffset));
 			}
 		}
 	}

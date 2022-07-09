@@ -105,7 +105,6 @@ namespace GameEntitySystem
 
 		public Entity(Project project, ValuesDictionary valuesDictionary)
 		{
-			project.GenerateEntityId(this);
 			if (valuesDictionary.DatabaseObject.Type != project.GameDatabase.EntityTemplateType)
 			{
 				throw new InvalidOperationException("ValuesDictionary was not created from EntityTemplate.");

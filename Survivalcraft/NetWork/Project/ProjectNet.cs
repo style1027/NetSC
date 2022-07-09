@@ -110,7 +110,7 @@ namespace Game.NetWork
 				{
 					EntityAdded += (obj, arg) =>
 					{
-						GenerateEntityId(arg.Entity);
+						EntityMaps.Add(arg.Entity.EntityId,arg.Entity);
 					};
 					EntityRemoved += (obj, arg) =>
 					{
@@ -182,6 +182,7 @@ namespace Game.NetWork
 				{
 					entity.EntityId = i;
 					EntityMaps.Add(i,entity);
+					return;
 				}
 			}
 		}
@@ -276,11 +277,6 @@ namespace Game.NetWork
 					var pread = new PackageStreamReader(Revdata,len);
 					PackageManager.DecodePackages(pread,p.FromClient);
 					break;
-                case PackageFlag.DragDropRequest:
-					{
-						ViewWidget.DragDropRequest(p);
-						break;
-                    }
 				case PackageFlag.ChokeRequest:
                     {
 						PlayerAction(p.Guid, pl =>
@@ -598,7 +594,7 @@ namespace Game.NetWork
 			{
 				LoadSubsystem(value3, dictionary, loadedSubsystems, 0);
 			}
-			if (projectData.EntityDataList != null)
+			if (projectData.EntityDataList != null && CommonLib.WorkType != WorkType.Client)
 			{
 				List<Entity> entities = LoadEntities(projectData.EntityDataList);
 				AddEntities(entities);

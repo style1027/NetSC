@@ -9,29 +9,34 @@
         public IClient From { get; set; }
 
         public double m_time;
+        public double m_timeOfDayOffset;
 
         public SubsystemTimePackage()
         {
         }
 
-        public SubsystemTimePackage(double TotalElapsedGameTime)
+        public SubsystemTimePackage(double TotalElapsedGameTime, double TimeOfDayOffset)
         {
             m_time = TotalElapsedGameTime;
+            m_timeOfDayOffset = TimeOfDayOffset;
         }
 
         public void WriteData(PackageStreamWriter writer)
         {
             writer.Write(m_time);
+            writer.Write(m_timeOfDayOffset);
         }
         public void ReadData(PackageStreamReader reader)
         {
             m_time = reader.ReadDouble();
+            m_timeOfDayOffset = reader.ReadDouble();
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             var m_info = projectNet.FindSubsystem<SubsystemGameInfo>();
             m_info.TotalElapsedGameTime = m_time;
+            m_info.TimeOfDay.TimeOfDayOffset = m_timeOfDayOffset;
         }
     }
 }

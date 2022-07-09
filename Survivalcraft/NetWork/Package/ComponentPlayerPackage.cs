@@ -20,7 +20,8 @@ namespace Game.NetWork.Packages
             IntoPlaying,
             Restart,
             PlayerStat,
-            Drop
+            Drop,
+            DragDrop
         }
 
         public byte ID => (byte)PacketType.ComponentPlayer;
@@ -41,6 +42,7 @@ namespace Game.NetWork.Packages
         public Vector2 LookOrder;
         public Vector2 LookAngles;
         public Vector2 ChildLookAngles;
+        public int m_inventory_id;
 
         public bool m_hasParentBody;
         public bool m_hasLocomotion;
@@ -48,6 +50,7 @@ namespace Game.NetWork.Packages
         public byte m_fromPlayerId;
         public ushort bodyId;
         public Vector3 m_hitPosition;
+        public int m_count;
         public Vector3 m_hitDirection;
 
         public ComponentPlayer.InteractEvent m_interactEvent;
@@ -73,12 +76,13 @@ namespace Game.NetWork.Packages
             switch (type)
             {
                 case PlayerAction.BodyUpdate:
-                    m_hasParentBody = player.ComponentBody.ParentBody != null;
+                    var body = player.ComponentBody.ParentBody;
+                    m_hasParentBody = body != null;
                     if (m_hasParentBody)
                     {
-                        var body = player.ComponentBody.ParentBody;
+                        m_hasLocomotion = body.Locomotion != null;
+                        if (m_hasLocomotion) LookAngles = body.Locomotion.LookAngles;
                         ChildLookAngles = player.ComponentBody.Locomotion.LookAngles;
-                        LookAngles = body.Locomotion.LookAngles;
                         Position = body.Position;
                         Velocity = body.Velocity;
                         Rotation = body.Rotation;
@@ -116,7 +120,15 @@ namespace Game.NetWork.Packages
             m_type = type;
             m_playerData = playerData;
         }
-
+        public ComponentPlayerPackage(PlayerData playerData, int inventory_id, int slotIndex, Vector3 postion, int count)
+        {
+            m_playerData = playerData;
+            m_type = PlayerAction.DragDrop;
+            m_inventory_id = inventory_id;
+            m_ActiveSlot = slotIndex;
+            m_hitPosition = postion;
+            m_count = count;
+        }
         public ComponentPlayerPackage(ComponentPlayer player, ComponentBody body, Vector3 hitPosition, Vector3 hitDirection)
         {
             m_playerData = player.PlayerData;
@@ -138,8 +150,9 @@ namespace Game.NetWork.Packages
             {
                 case PlayerAction.BodyUpdate:
                     writer.Write(m_hasParentBody);
-                    if (m_hasLocomotion) writer.Write(ChildLookAngles);
-                    writer.Write(LookAngles);
+                    writer.Write(m_hasLocomotion);
+                    if (m_hasParentBody) writer.Write(ChildLookAngles);
+                    if (m_hasLocomotion) writer.Write(LookAngles);
                     writer.Write(Position);
                     writer.Write(Velocity);
                     writer.Write(Rotation);
@@ -166,6 +179,12 @@ namespace Game.NetWork.Packages
                 case PlayerAction.PlayerStat:
                     writer.Write(m_level);
                     break;
+                case PlayerAction.DragDrop:
+                    writer.Write(m_inventory_id);
+                    writer.Write(m_ActiveSlot);
+                    writer.Write(m_hitPosition);
+                    writer.Write(m_count);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -176,8 +195,9 @@ namespace Game.NetWork.Packages
             {
                 case PlayerAction.BodyUpdate:
                     m_hasParentBody = reader.ReadBoolean();
-                    if (m_hasLocomotion) ChildLookAngles = reader.ReadVector2();
-                    LookAngles = reader.ReadVector2();
+                    m_hasLocomotion = reader.ReadBoolean();
+                    if (m_hasParentBody) ChildLookAngles = reader.ReadVector2();
+                    if (m_hasLocomotion) LookAngles = reader.ReadVector2();
                     Position = reader.ReadVector3();
                     Velocity = reader.ReadVector3();
                     Rotation = reader.ReadQuaternion();
@@ -203,6 +223,12 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.PlayerStat:
                     m_level = reader.ReadSingle();
+                    break;
+                case PlayerAction.DragDrop:
+                    m_inventory_id = reader.ReadInt32();
+                    m_ActiveSlot = reader.ReadInt32();
+                    m_hitPosition = reader.ReadVector3();
+                    m_count = reader.ReadInt32();
                     break;
             }
         }
@@ -329,6 +355,13 @@ namespace Game.NetWork.Packages
                 case PlayerAction.Drop:
                     PlayerEvent((player) => {
                         player.DoDrop();
+                    });
+                    break;
+                case PlayerAction.DragDrop:
+                    PlayerEvent((player) => {
+                        projectNet.FindSubsystem<SubsystemInventories>().FindInventoryById(m_inventory_id,(i)=> {
+                            player.ViewWidget.NetDragDrop(m_hitPosition, new InventoryDragData() { Inventory = i, SlotIndex = m_ActiveSlot }, m_count);
+                        });
                     });
                     break;
             }

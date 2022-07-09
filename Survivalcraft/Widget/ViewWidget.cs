@@ -66,38 +66,10 @@ namespace Game
 		{
 		}
 
-		public static void DragDropRequest(Package p)
-        {
-			if (GameManager.Project != null)
-            {
-				var r = p.Reader;
-				GameManager.Project.FindSubsystem<SubsystemInventories>().FindInventoryById(r.GetInt(), (inv) =>
-				{
-					var cam = GameManager.Project.FindSubsystem<SubsystemPlayers>().FindPlayerData(pl => pl.PlayerGUID == p.FromClient.GUID)?.GameWidget.ActiveCamera;
-					if (cam != null)
-					{
-						var count = r.GetInt();
-						var slotIndex = r.GetInt();
-						var worldPos = r.GetVector3();
-						int slotValue = inv.GetSlotValue(slotIndex);
-						int num = inv.RemoveSlotItems(slotIndex, count);
-						if (num > 0)
-						{
-							var pickables = GameManager.Project.FindSubsystem<SubsystemPickables>();
-							pickables.AddPickable(slotValue, num, cam.ViewPosition, worldPos, null);
-						}
-					}
-				});
-			}
-        }
-
-		public void NetDragDrop(Vector3 worldPos, InventoryDragData inventoryDragData)
+		public void NetDragDrop(Vector3 worldPos, InventoryDragData inventoryDragData,int count)
 		{
 			SubsystemPickables subsystemPickables = GameManager.Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
-			ComponentPlayer componentPlayer = GameWidget.PlayerData.ComponentPlayer;
 			int slotValue = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
-			int count = (componentPlayer != null && componentPlayer.ComponentInput.SplitSourceInventory == inventoryDragData.Inventory && componentPlayer.ComponentInput.SplitSourceSlotIndex == inventoryDragData.SlotIndex) ? 1 : ((inventoryDragData.DragMode != DragMode.SingleItem) ? inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex) : MathUtils.Min(inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex), 1));
-
 			int num = inventoryDragData.Inventory.RemoveSlotItems(inventoryDragData.SlotIndex, count);
 			if (num > 0)
 			{
@@ -110,23 +82,17 @@ namespace Game
 			var inventoryDragData = data as InventoryDragData;
 			Vector2 screenPos = dragWidget.WidgetToScreen(dragWidget.ActualSize / 2f);
 			Vector3 worldPos = Vector3.Normalize(GameWidget.ActiveCamera.ScreenToWorld(new Vector3(screenPos.X, screenPos.Y, 1f), Matrix.Identity) - GameWidget.ActiveCamera.ViewPosition) * 12f;
+			ComponentPlayer componentPlayer = GameWidget.PlayerData.ComponentPlayer;
+			int count = (componentPlayer != null && componentPlayer.ComponentInput.SplitSourceInventory == inventoryDragData.Inventory && componentPlayer.ComponentInput.SplitSourceSlotIndex == inventoryDragData.SlotIndex) ? 1 : ((inventoryDragData.DragMode != DragMode.SingleItem) ? inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex) : MathUtils.Min(inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex), 1));
 			if (inventoryDragData != null && GameManager.Project != null)
 			{
 				if (CommonLib.WorkType == WorkType.Client)
 				{
-					ComponentPlayer componentPlayer = GameWidget.PlayerData.ComponentPlayer;
-					int count = (componentPlayer != null && componentPlayer.ComponentInput.SplitSourceInventory == inventoryDragData.Inventory && componentPlayer.ComponentInput.SplitSourceSlotIndex == inventoryDragData.SlotIndex) ? 1 : ((inventoryDragData.DragMode != DragMode.SingleItem) ? inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex) : MathUtils.Min(inventoryDragData.Inventory.GetSlotCount(inventoryDragData.SlotIndex), 1));
-					CommonLib.Net.SendPackage(PackageFlag.DragDropRequest, w =>
-					{
-						w.Put(inventoryDragData.Inventory.Id);
-						w.Put(count);
-						w.Put(inventoryDragData.SlotIndex);
-						w.PutVector3(worldPos);
-					});
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(GameWidget.PlayerData,inventoryDragData.Inventory.Id, inventoryDragData.SlotIndex, worldPos,count));
 				}
 				else
 				{
-					NetDragDrop(worldPos, inventoryDragData);
+					NetDragDrop(worldPos, inventoryDragData, count);
 				}
 			}
 		}

@@ -38,8 +38,6 @@ namespace Game.NetWork.Packages
 
         public SubsystemTerrainPackage()
         {
-            Cells = new int[65536];
-            Shafts = new int[256];
         }
         public SubsystemTerrainPackage(List<Point2> points)
         {
@@ -87,18 +85,13 @@ namespace Game.NetWork.Packages
                     writer.Write(useLocalGenerate);
                     if (!useLocalGenerate)
                     {
-                        m_isLoad = subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(Chunk.Coords);
-                        writer.Write(m_isLoad);
-                        if (m_isLoad)
+                        for (int i = 0; i < Chunk.Cells.Length; i++)
                         {
-                            for (int i = 0; i < Chunk.Cells.Length; i++)
-                            {
-                                writer.Write(Chunk.Cells[i]);
-                            }
-                            for (int i = 0; i < Chunk.Shafts.Length; i++)
-                            {
-                                writer.Write(Chunk.Shafts[i]);
-                            }
+                            writer.Write(Chunk.Cells[i]);
+                        }
+                        for (int i = 0; i < Chunk.Shafts.Length; i++)
+                        {
+                            writer.Write(Chunk.Shafts[i]);
                         }
                     }
                     break;
@@ -124,21 +117,19 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case DataType.SyncTerrainChunk:
+                    Cells = new int[65536];
+                    Shafts = new int[256];
                     m_chunkCoords = reader.ReadPoint2();
                     useLocalGenerate = reader.ReadBoolean();
                     if (!useLocalGenerate)
                     {
-                        m_isLoad = reader.ReadBoolean();
-                        if (m_isLoad)
+                        for (int i = 0; i < 65536; i++)
                         {
-                            for (int i = 0; i < 65536; i++)
-                            {
-                                Cells[i] = reader.ReadInt32();
-                            }
-                            for (int i = 0; i < 256; i++)
-                            {
-                                Shafts[i] = reader.ReadInt32();
-                            }
+                            Cells[i] = reader.ReadInt32();
+                        }
+                        for (int i = 0; i < 256; i++)
+                        {
+                            Shafts[i] = reader.ReadInt32();
                         }
                     }
                     break;
@@ -162,19 +153,16 @@ namespace Game.NetWork.Packages
                         list = new List<Point2>();
                         subsystemTerrain.TerrainUpdater.waitChunkList.Add(From, list);
                     }
-#if DEBUG
-                    Log.Information($"开始请求Chunk数量{RelateChunks.Count}");
-#endif
                     list.AddRange(RelateChunks);
                     break;
                 case DataType.SyncTerrainChunk:
                     var chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(m_chunkCoords.X, m_chunkCoords.Y);
+                    if (chunk2 == null) chunk2 = subsystemTerrain.Terrain.AllocateChunk(m_chunkCoords.X, m_chunkCoords.Y);
                     if (useLocalGenerate)
                     {
 #if DEBUG
                         Log.Information($"使用本地生成Chunk{m_chunkCoords}");
 #endif
-                        if (chunk2 == null) chunk2 = subsystemTerrain.Terrain.AllocateChunk(m_chunkCoords.X,m_chunkCoords.Y);
                         chunk2.ThreadState = TerrainChunkState.InvalidContents1;
                         chunk2.IsRequested = false;
                         chunk2.IsLoaded = true;
@@ -187,23 +175,12 @@ namespace Game.NetWork.Packages
 #endif
                         if (chunk2 != null)
                         {
-                            if (m_isLoad)
-                            {
-                                chunk2.Cells = Cells;
-                                chunk2.Shafts = Shafts;
-                                chunk2.ThreadState = TerrainChunkState.InvalidLight;
-                                chunk2.IsRequested = false;
-                                chunk2.IsLoaded = true;
-                                chunk2.WasUpgraded = true;
-                            }
-                            else
-                            {
-                                chunk2.IsRequested = false;
-                                chunk2.IsLoaded = true;
-                                chunk2.ThreadState = TerrainChunkState.InvalidContents1;
-                                chunk2.WasUpgraded = true;
-
-                            }
+                            chunk2.Cells = Cells;
+                            chunk2.Shafts = Shafts;
+                            chunk2.ThreadState = TerrainChunkState.InvalidLight;
+                            chunk2.IsRequested = false;
+                            chunk2.IsLoaded = true;
+                            chunk2.WasUpgraded = true;
                         }
                     }
                     break;

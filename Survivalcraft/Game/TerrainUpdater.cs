@@ -318,6 +318,14 @@ namespace Game
 		{
 			if (CommonLib.WorkType == WorkType.Client)
 			{
+				foreach (var c in m_updateParameters.Chunks)
+				{
+					if (c.ThreadState == TerrainChunkState.NotLoaded && !c.IsRequested)
+					{
+						c.IsRequested = true;
+						RequestSyncChunkList.Add(c.Coords);
+					}
+				}
 				lock (RequestSyncChunkList)
 				{
 					if (RequestSyncChunkList.Count > 0)
@@ -337,11 +345,14 @@ namespace Game
 						TerrainChunk chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(coord.X,coord.Y);
 						if (chunk != null)
 						{
+							if (chunk.ThreadState > TerrainChunkState.InvalidContents4)
+							{
 #if DEBUG
-							Log.Information($"开始发送Chunk{chunk.Coords}");
+								Log.Information($"开始发送Chunk{chunk.Coords}");
 #endif
-							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, !m_subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(chunk.Coords)) { To = item.Key });
-							roRemove.Add(coord);
+								CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, !m_subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(chunk.Coords)) { To = item.Key });
+								roRemove.Add(coord);
+							}
 						}
 						else
 						{
@@ -750,18 +761,7 @@ namespace Game
 						}
 						else
 						{
-							if (CommonLib.WorkType == WorkType.Client)
-							{
-								if (!chunk.IsRequested)
-								{
-									lock (RequestSyncChunkList)
-									{
-										RequestSyncChunkList.Add(chunk.Coords);
-										chunk.IsRequested = true;
-									}
-								}
-							}
-							else
+							if (CommonLib.WorkType != WorkType.Client)
 							{
 								chunk.ThreadState = TerrainChunkState.InvalidContents1;
 								chunk.WasUpgraded = true;
