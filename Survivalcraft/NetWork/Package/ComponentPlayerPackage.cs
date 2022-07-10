@@ -19,7 +19,7 @@ namespace Game.NetWork.Packages
             CreativeFlyChange,
             IntoPlaying,
             Restart,
-            PlayerStat,
+            AddExperience,
             Drop,
             DragDrop
         }
@@ -63,7 +63,7 @@ namespace Game.NetWork.Packages
         public TerrainRaycastResult? m_netDigRaycast;
         public Ray3? m_netDigRay;
 
-        public float m_level;
+        public bool m_playSound;
 
         public ComponentPlayerPackage()
         {
@@ -109,9 +109,6 @@ namespace Game.NetWork.Packages
                     m_netInteractRay = player.NetInteract;
                     m_netInteractRaycast = player.NetPlaceRaycast;
                     break;
-                case PlayerAction.PlayerStat:
-                    m_level = m_playerData.Level;
-                    break;
             }
         }
         //Restart
@@ -119,6 +116,13 @@ namespace Game.NetWork.Packages
         {
             m_type = type;
             m_playerData = playerData;
+        }
+        public ComponentPlayerPackage(PlayerData playerData, int count,bool playSound)
+        {
+            m_playerData = playerData;
+            m_type = PlayerAction.AddExperience;
+            m_count = count;
+            m_playSound = playSound;
         }
         public ComponentPlayerPackage(PlayerData playerData, int inventory_id, int slotIndex, Vector3 postion, int count)
         {
@@ -176,8 +180,9 @@ namespace Game.NetWork.Packages
                     writer.Write(m_hitPosition);
                     writer.Write(m_hitDirection);
                     break;
-                case PlayerAction.PlayerStat:
-                    writer.Write(m_level);
+                case PlayerAction.AddExperience:
+                    writer.Write(m_count);
+                    writer.Write(m_playSound);
                     break;
                 case PlayerAction.DragDrop:
                     writer.Write(m_inventory_id);
@@ -221,8 +226,9 @@ namespace Game.NetWork.Packages
                     m_hitPosition = reader.ReadVector3();
                     m_hitDirection = reader.ReadVector3();
                     break;
-                case PlayerAction.PlayerStat:
-                    m_level = reader.ReadSingle();
+                case PlayerAction.AddExperience:
+                    m_count = reader.ReadInt32();
+                    m_playSound = reader.ReadBoolean();
                     break;
                 case PlayerAction.DragDrop:
                     m_inventory_id = reader.ReadInt32();
@@ -347,9 +353,9 @@ namespace Game.NetWork.Packages
                         player.PlayerData.readyToRestart = true;
                     });
                     break;
-                case PlayerAction.PlayerStat:
+                case PlayerAction.AddExperience:
                     PlayerEvent((player) => {
-                        player.PlayerData.Level = m_level;
+                        player.ComponentLevel.NetAddExperience(m_count,m_playSound);
                     });
                     break;
                 case PlayerAction.Drop:

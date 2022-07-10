@@ -95,7 +95,10 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (Time.PeriodicEvent(0.2, 0.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentFluPackage(this));
+			if (CommonLib.WorkType != WorkType.Client)
+			{
+				if (Time.PeriodicEvent(1.0, 0.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentFluPackage(this));
+			}
 
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{

@@ -23,7 +23,7 @@ namespace Game.NetWork.Packages
         }
 
         public EventType m_type;
-        public bool result;
+        public bool m_result;
         public bool allowManualWakeup;
 
         public ComponentSleepPackage()
@@ -35,13 +35,14 @@ namespace Game.NetWork.Packages
             m_entityId = sleep.Entity.EntityId;
             m_type = eventType;
             allowManualWakeup = allow;
+            m_result = result;
         }
         public void WriteData(PackageStreamWriter writer)
         {
             writer.Write(m_entityId);
             writer.WriteEnum(m_type);
             writer.Write(allowManualWakeup);
-            writer.Write(result);
+            writer.Write(m_result);
             writer.Write(reason);
         }
         public void ReadData(PackageStreamReader reader)
@@ -49,14 +50,14 @@ namespace Game.NetWork.Packages
             m_entityId = reader.ReadUInt16();
             m_type = reader.ReadEnum<EventType>();
             allowManualWakeup = reader.ReadBoolean();
-            result = reader.ReadBoolean();
+            m_result = reader.ReadBoolean();
             reason = reader.ReadString();
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             projectNet.FindEntityById(m_entityId,(e)=>{
-                ComponentSleep sleep = new ComponentSleep();
+                ComponentSleep sleep = e.FindComponent<ComponentSleep>();
                 switch (m_type) {
                     case EventType.SleepRequest:
                         if (sleep.CanSleep(out string reason2))
@@ -69,7 +70,10 @@ namespace Game.NetWork.Packages
                         }
                         break;
                     case EventType.Sleep:
-                        if (result) sleep.NetSleep(allowManualWakeup);
+#if DEBUG
+                        Log.Information($"执行睡觉 allow:{allowManualWakeup} result:{m_result} reason:{reason}");
+#endif
+                        if (m_result) sleep.NetSleep(allowManualWakeup);
                         else
                         {
                             var player = sleep.Entity.FindComponent<ComponentPlayer>();

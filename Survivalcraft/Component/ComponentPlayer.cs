@@ -507,9 +507,7 @@ namespace Game
 							{
 								ComponentMiner.Hit(bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection);
 							}
-							else {
-								CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection));
-							}
+							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection));
 						}
 					}
 				}

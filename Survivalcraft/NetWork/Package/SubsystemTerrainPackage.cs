@@ -69,12 +69,11 @@ namespace Game.NetWork.Packages
         }
         public void WriteData(PackageStreamWriter writer)
         {
-            var subsystemTerrain = writer.Project.FindSubsystem<SubsystemTerrain>();
             writer.Write((byte)m_type);
             switch (m_type)
             {
                 case DataType.RequestSyncChunks:
-                    writer.Write((byte)RelateChunks.Count);
+                    writer.Write(RelateChunks.Count);
                     foreach (var p in RelateChunks)
                     {
                         writer.Write(p);
@@ -109,7 +108,7 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case DataType.RequestSyncChunks:
-                    byte count = reader.ReadByte();
+                    int count = reader.ReadInt32();
                     for (int i = 0; i < count; i++)
                     {
                         Point2 Pointx = reader.ReadPoint2();
@@ -161,7 +160,7 @@ namespace Game.NetWork.Packages
                     if (useLocalGenerate)
                     {
 #if DEBUG
-                        Log.Information($"使用本地生成Chunk{m_chunkCoords}");
+//                        Log.Information($"使用本地生成Chunk{m_chunkCoords}");
 #endif
                         chunk2.ThreadState = TerrainChunkState.InvalidContents1;
                         chunk2.IsRequested = false;
@@ -171,7 +170,7 @@ namespace Game.NetWork.Packages
                     else
                     {
 #if DEBUG
-                        Log.Information($"开始接收Chunk{m_chunkCoords}");
+//                        Log.Information($"开始接收Chunk{m_chunkCoords}");
 #endif
                         if (chunk2 != null)
                         {

@@ -80,15 +80,21 @@ namespace Game.NetWork.Packages
                 case EventType.SyncStat:
                     projectNet.FindEntityById(entityId, (entity) => {
                         var flu = entity.FindComponent<ComponentFlu>();
-                        flu.m_sneezeDuration = m_sneezeDuration;
-                        flu.m_coughDuration = m_coughDuration;
-                        flu.m_fluDuration = m_fluDuration;
+                        if (flu != null)
+                        {
+                            flu.m_sneezeDuration = m_sneezeDuration;
+                            flu.m_coughDuration = m_coughDuration;
+                            flu.m_fluDuration = m_fluDuration;
+                        }
                     });
                     break;
                 case EventType.FluEffect:
                     projectNet.FindEntityById(entityId, (entity) => {
                         var flu = entity.FindComponent<ComponentFlu>();
-                        flu.FluEffect();
+                        if (flu != null)
+                        {
+                            flu.FluEffect();
+                        }
                     });
                     break;
             }

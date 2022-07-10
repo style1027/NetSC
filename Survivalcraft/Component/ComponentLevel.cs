@@ -65,6 +65,16 @@ namespace Game
 
 		public void AddExperience(int count, bool playSound)
 		{
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			{
+				NetAddExperience(count, playSound);
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(m_componentPlayer.PlayerData, count, playSound));
+			}
+		}
+
+
+		public void NetAddExperience(int count, bool playSound)
+		{
 			if (playSound)
 			{
 				m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 0.2f, m_random.Float(-0.1f, 0.4f), 0f, 0f);
@@ -427,11 +437,10 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (m_subsystemTime.PeriodicGameTimeEvent(180.0, 179.0) && NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+			if (m_subsystemTime.PeriodicGameTimeEvent(180.0, 179.0))
 			{
 				AddExperience(1, playSound: false);
 			}
-			if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0)) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(m_componentPlayer, NetWork.Packages.ComponentPlayerPackage.PlayerAction.PlayerStat));
 			StrengthFactor = CalculateStrengthFactor(null);
 			SpeedFactor = CalculateSpeedFactor(null);
 			HungerFactor = CalculateHungerFactor(null);

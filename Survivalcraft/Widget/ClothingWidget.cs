@@ -81,8 +81,10 @@ namespace Game
 			{
 				if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
 				{
-					NetWork.CommonLib.Net.SendPackage(NetWork.PackageFlag.SleepRequest, null);
-				}else {
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentSleepPackage(m_componentPlayer.ComponentSleep, NetWork.Packages.ComponentSleepPackage.EventType.SleepRequest, true));
+				}
+				else
+				{
 					if (!m_componentPlayer.ComponentSleep.CanSleep(out string reason))
 					{
 						m_componentPlayer.ComponentGui.DisplaySmallMessage(reason, Color.White, blinking: false, playNotificationSound: false);

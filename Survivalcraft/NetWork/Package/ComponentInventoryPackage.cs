@@ -62,7 +62,7 @@ namespace Game.NetWork.Packages
             m_generation = inventory.Generation;
         }
 
-        public ComponentInventoryPackage(IInventory inventory,bool forceUpdate=false)
+        public ComponentInventoryPackage(IInventory inventory, bool forceUpdate = false)
         {
             inventory.Generation++;
             m_inventory_id = inventory.Id;
@@ -154,12 +154,33 @@ namespace Game.NetWork.Packages
                 case EventType.ClothingSlotChange:
                     subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
                         var clothing = m_inventory as ComponentClothing;
-                        if (++m_inventory.Generation <= m_generation)
+                        if (m_inventory.Generation + 1 == m_generation)
                         {
                             m_inventory.Generation = m_generation;
                             m_inventory.SetSlotValue((int)m_clothingSlot, m_clothingList);
                         }
+                        if (isServer)
+                        {
+                            //服务器接收到了客户端不同步的Inventory，服务器下发最新的Inventory
+#if DEBUG
+                            Log.Information($"强制同步客户端[{From.ID}]的Inventory");
+                            netNode.QueuePackage(new ComponentInventoryPackage(clothing, m_clothingSlot) { To = From });
+#endif
+                        }
+                        else
+                        {
+                            //客户端接受服务器下发的Generation
+                            m_inventory.Generation = m_generation;
+                            for (int i = 0; i < Slots.Count; i++)
+                            {
+                                ComponentInventoryBase.Slot slot = new ComponentInventoryBase.Slot();
+                                slot.Count = Slots[i].count;
+                                slot.Value = Slots[i].value;
+                                m_inventory.SetSlotValue(Slots[i].index, slot);
+                            }
+                        }
                     });
+
                     if (isServer)
                     {
                         Except = From;
@@ -186,7 +207,7 @@ namespace Game.NetWork.Packages
                                 //服务器接收到了客户端不同步的Inventory，服务器下发最新的Inventory
 #if DEBUG
                                 Log.Information($"强制同步客户端[{From.ID}]的Inventory");
-                                netNode.QueuePackage(new ComponentInventoryPackage(m_inventory));
+                                netNode.QueuePackage(new ComponentInventoryPackage(m_inventory) { To = From });
 #endif
                             }
                             else

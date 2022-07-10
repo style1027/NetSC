@@ -212,6 +212,8 @@ namespace Game.NetWork
 						}
 						CommonLib.Net.SendPackage(PackageFlag.NetProject, w => {
 							w.Put(CommonLib.GetNowProject(this));
+							//发送服务器的默认视野范围
+							w.Put(SettingsManager.VisibilityRange);
 							w.Put(data != null);
 							if (data != null)
 							{

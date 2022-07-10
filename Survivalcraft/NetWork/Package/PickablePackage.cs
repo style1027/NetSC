@@ -108,7 +108,6 @@ namespace Game.NetWork.Packages
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
-            var subsystemGameInfo = projectNet.FindSubsystem<SubsystemGameInfo>();
             var subsystemPickable = projectNet.FindSubsystem<SubsystemPickables>();
             switch (m_type)
             {
@@ -123,6 +122,16 @@ namespace Game.NetWork.Packages
                     break;
                 case PickType.Delete:
                     subsystemPickable.PickableAction(m_id, (pick) => {
+                        if (Terrain.ExtractContents(pick.Value) == ExperienceBlock.Index)
+                        {
+                            if (pick.GetPickPlayer.HasValue)
+                            {
+                                if (projectNet.FindSubsystem<SubsystemPlayers>().FindPlayerByClientId(pick.GetPickPlayer.Value, out ComponentPlayer player))
+                                {
+                                    player.ComponentLevel.NetAddExperience(pick.Count, true);
+                                }
+                            }
+                        }
                         if (PlaySound) subsystemPickable.PlayPickableCollectedSound(pick);
                         subsystemPickable.m_pickables.Remove(pick);
                     });

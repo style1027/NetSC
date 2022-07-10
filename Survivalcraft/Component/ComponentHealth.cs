@@ -125,11 +125,6 @@ namespace Game
 				{
 					Health = MathUtils.Min(Health + amount, 1f);
 				}
-				//每2s同步一次生命值
-				if (Time.PeriodicEvent(2.0, 0.0))
-				{
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, Health));
-				}
 			}
 		}
 
