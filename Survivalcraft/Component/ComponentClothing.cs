@@ -283,8 +283,7 @@ namespace Game
 			SetClothes(ClothingSlot.Legs, HumanReadableConverter.ValuesListFromString<int>(';', value.GetValue<string>("Legs")));
 			SetClothes(ClothingSlot.Feet, HumanReadableConverter.ValuesListFromString<int>(';', value.GetValue<string>("Feet")));
 			Id = valuesDictionary.GetValue("Id", -1);
-			if (Id == -1)
-				Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId();
+			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId();
 			Generation = valuesDictionary.GetValue("Generation", (byte)0);
 			Display.DeviceReset += Display_DeviceReset;
 		}
@@ -527,8 +526,9 @@ namespace Game
 					Utilities.Dispose(ref m_innerClothedTexture);
 					Utilities.Dispose(ref m_outerClothedTexture);
 				}
-				else {
-					if (Time.PeriodicEvent(10.0, 0.0))
+				else
+				{
+					if (Time.PeriodicEvent(1.0, 0.0))
 					{
 						if (CommonLib.WorkType == WorkType.Client)
 						{
@@ -538,10 +538,9 @@ namespace Game
 						{
 							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentClothingPackage(m_componentPlayer.PlayerData.CharacterSkinName, NetWork.Packages.ComponentClothingPackage.DataType.WhoHas));
 						}
-						Log.Information(CommonLib.WorkType + " Request Skin " + m_componentPlayer.PlayerData.CharacterSkinName);
 					}
 				}
-				if (m_skinTexture==null) m_skinTexture = CharacterSkinsManager.LoadTexture("$Male1");
+				if (m_skinTexture == null) m_skinTexture = CharacterSkinsManager.LoadTexture("$Male1");
 			}
 			if (m_innerClothedTexture == null || m_innerClothedTexture.Width != m_skinTexture.Width || m_innerClothedTexture.Height != m_skinTexture.Height)
 			{
@@ -619,7 +618,6 @@ namespace Game
 
 		public virtual void OnSlotChanged(int slotIndex)
 		{
-			Generation++;
 			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, (ClothingSlot)slotIndex));
 		}
 		public bool AddNetSlotItems(int slotIndex, int value, int count)

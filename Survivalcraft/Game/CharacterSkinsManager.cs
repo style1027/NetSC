@@ -22,13 +22,11 @@ namespace Game
 
 		public static Dictionary<PlayerClass, Model> m_outerClothingModels = new Dictionary<PlayerClass, Model>();
 		
-		public static Dictionary<IClient, NetCharacterSkin> NetCharacterSkinsCache = new Dictionary<IClient, NetCharacterSkin>();
-
-		public static List<string> NetRequests = new List<string>();
-
 		public static ReadOnlyList<string> CharacterSkinsNames => new ReadOnlyList<string>(m_characterSkinNames);
 
 		public static event Action<string> CharacterSkinDeleted;
+
+		public static List<string> waitReplyList = new List<string>();
 
 		public static void Initialize()
 		{
@@ -51,73 +49,21 @@ namespace Game
 		public static bool HasSkinRes(string name)
 		{
 			if (IsBuiltIn(name)) return true;
-			else if (IsNetSkinContainsKey(name, out Image image)) return true;
 			else if (GetFileName(name, out string filename)) return true;
 			return false;
 		}
-
 		/// <summary>
-		/// 获取联机缓存的皮肤
+		/// 保存bytes皮肤数据为文件
 		/// </summary>
 		/// <param name="name"></param>
-		/// <param name="image"></param>
-		/// <returns></returns>
-		public static bool IsNetSkinContainsKey(string name, out Image image)
+		/// <param name="skinData"></param>
+		public static void SaveSkinToFile(string name, byte[] skinData)
 		{
-			foreach (NetCharacterSkin netCharacterSkin in NetCharacterSkinsCache.Values)
+			string path = Path.Combine(ModsManager.CharacterSkinsDirectoryName, name);
+			using (Stream s = Storage.OpenFile(path, OpenFileMode.CreateOrOpen))
 			{
-				if (netCharacterSkin.Cache.ContainsKey(name))
-				{
-					image = netCharacterSkin.Cache[name];
-					return true;
-				}
+				s.Write(skinData, 0, skinData.Length);
 			}
-			image = null;
-			return false;
-		}
-
-		/// <summary>
-		/// 添加联机缓存皮肤
-		/// </summary>
-		/// <param name="client"></param>
-		/// <param name="name"></param>
-		/// <param name="image"></param>
-		public static void AddNetSkin(IClient client,string name,Image image) {
-			if (IsNetSkinContainsKey(name, out Image image1))
-			{
-				image1 = image;
-			}
-			else
-			{
-				if (NetCharacterSkinsCache.TryGetValue(client, out NetCharacterSkin skins))
-				{
-					skins.Cache.Add(name, image);
-				}
-				else
-				{
-					NetCharacterSkin netCharacterSkin = new NetCharacterSkin();
-					netCharacterSkin.Cache.Add(name, image);
-					NetCharacterSkinsCache.Add(client, netCharacterSkin);
-				}
-			}
-			string file = Storage.CombinePaths(ModsManager.CharacterSkinsDirectoryName, name);
-			//缓存
-			if (Storage.FileExists(file))
-			{
-				using (var stream = Storage.OpenFile(file, OpenFileMode.CreateOrOpen))
-				{
-					Image.Save(image, stream, ImageFileFormat.Png, true);
-				}
-			}
-		}
-
-		/// <summary>
-		/// 移除联机缓存皮肤
-		/// </summary>
-		/// <param name="client"></param>
-		public static void RemoveNetSkin(IClient client)
-		{
-			NetCharacterSkinsCache.Remove(client);
 		}
 
 		public static PlayerClass? GetPlayerClass(string name)
@@ -138,8 +84,8 @@ namespace Game
 		/// </summary>
 		/// <param name="name"></param>
 		/// <param name="filename"></param>
-		/// <returns></returns>
-		public static bool GetFileName(string name,out string filename)
+		/// <returns>皮肤文件的绝对路径</returns>
+		public static bool GetFileName(string name, out string filename)
 		{
 			filename = null;
 			if (IsBuiltIn(name))
@@ -148,7 +94,8 @@ namespace Game
 			}
 			if (string.IsNullOrEmpty(name)) return false;
 			filename = Storage.CombinePaths(ModsManager.CharacterSkinsDirectoryName, name);
-			if (Storage.FileExists(filename)) {
+			if (Storage.FileExists(filename))
+			{
 				return true;
 			}
 			return false;
@@ -211,11 +158,11 @@ namespace Game
 		/// <param name="name"></param>
 		/// <param name="image"></param>
 		/// <returns></returns>
-		public static bool GetChatacterSkinImage(string name,out Texture2D image) {
+		public static bool GetChatacterSkinImage(string name, out Texture2D image)
+		{
 			image = null;
 			try
 			{
-
 				if (GetFileName(name, out string fileName))
 				{//在Storage里面
 					if (Storage.FileExists(fileName))
@@ -229,13 +176,9 @@ namespace Game
 					}
 					else return false;
 				}
-				else if (IsNetSkinContainsKey(name, out Image image1))
-				{//在联机缓存里面
-					image = Texture2D.Load(image1);
-				}
 				else
 				{//在Pak里面
-					image = ContentManager.Get<Texture2D>("Textures/Creatures/Human" + name.Substring(1).Replace(" ", ""));					
+					image = ContentManager.Get<Texture2D>("Textures/Creatures/Human" + name.Substring(1).Replace(" ", ""));
 				}
 				return true;
 			}

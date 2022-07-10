@@ -128,7 +128,6 @@ namespace Game.NetWork
 									{
 										subsystemPlayers.MakePlayerOffline(playerData);
 									}
-									CharacterSkinsManager.RemoveNetSkin(c);
 									break;
 								}
 						}
@@ -229,7 +228,6 @@ namespace Game.NetWork
 						{
 							subsystemPlayers.MakePlayerOffline(playerData);
 						}
-						CharacterSkinsManager.RemoveNetSkin(c);
 						break;
 					}
 				case ClientState.Playing:

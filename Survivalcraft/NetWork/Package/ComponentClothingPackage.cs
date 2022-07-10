@@ -22,6 +22,7 @@ namespace Game.NetWork.Packages
         public IClient From { get; set; }
 
         public string SkinName;
+        public byte[] m_skinData;
 
         public DataType m_type;
 
@@ -33,34 +34,17 @@ namespace Game.NetWork.Packages
         {
             m_type = type;
             SkinName = skinName;
-        }
-
-        public void WriteSkinData(string name, PackageStreamWriter writer)
-        {
-            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(ModsManager.CharacterSkinsDirectoryName, name), OpenFileMode.Read))
+            if (CharacterSkinsManager.HasSkinRes(SkinName))
             {
-                byte[] data = ModsManager.StreamToBytes(stream);
-                writer.Write(name);
-                writer.Write(data.Length);
-                writer.Write(data);
+                using (Stream stream = Storage.OpenFile(Storage.CombinePaths(ModsManager.CharacterSkinsDirectoryName, skinName), OpenFileMode.Read))
+                {
+                    m_skinData = ModsManager.StreamToBytes(stream);
+                }
             }
         }
-
-        public void ReadSkinData(PackageStreamReader reader)
-        {
-            SkinName = reader.ReadString();
-            int len = reader.ReadInt32();
-            byte[] data = reader.ReadBytes(len);
-            using (Stream stream = new MemoryStream(data))
-            {
-                var texture = Engine.Media.Image.Load(stream);
-                CharacterSkinsManager.AddNetSkin(From, SkinName, texture);
-            }
-        }
-
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.WriteEnum<DataType>(m_type);
+            writer.WriteEnum(m_type);
             switch (m_type)
             {
                 case DataType.WhoHas:
@@ -69,8 +53,9 @@ namespace Game.NetWork.Packages
                     break;
                 case DataType.WhoHasReply:
                 case DataType.ReplySkin:
-                    //服务器回复皮肤资源
-                    WriteSkinData(SkinName, writer);
+                    writer.Write(SkinName);
+                    writer.Write(m_skinData.Length);
+                    writer.Write(m_skinData);
                     break;
             }
         }
@@ -79,17 +64,15 @@ namespace Game.NetWork.Packages
             m_type = reader.ReadEnum<DataType>();
             switch (m_type)
             {
+                case DataType.WhoHas:
                 case DataType.RequestSkin:
                     SkinName = reader.ReadString();
                     break;
-                case DataType.ReplySkin:
-                    ReadSkinData(reader);
-                    break;
-                case DataType.WhoHas:
-                    SkinName = reader.ReadString();
-                    break;
                 case DataType.WhoHasReply:
-                    ReadSkinData(reader);
+                case DataType.ReplySkin:
+                    SkinName = reader.ReadString();
+                    int len = reader.ReadInt32();
+                    m_skinData = reader.ReadBytes(len);
                     break;
 
             }
@@ -102,24 +85,42 @@ namespace Game.NetWork.Packages
                 case DataType.RequestSkin:
                     if (CharacterSkinsManager.HasSkinRes(SkinName))
                     {
+#if DEBUG
+                        Log.Information($"响应请求皮肤数据{SkinName}[已有]");
+#endif
                         netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.ReplySkin));
                     }
                     else
                     {
-                        netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.WhoHas));
+                        if (!CharacterSkinsManager.waitReplyList.Contains(SkinName))
+                        {
+#if DEBUG
+                            Log.Information($"响应请求皮肤数据{SkinName}[没有]，并询问谁有");
+#endif
+                            netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.WhoHas));
+                            CharacterSkinsManager.waitReplyList.Add(SkinName);
+                        }
                     }
                     break;
+                //储存回复的资源
+                case DataType.WhoHasReply:
+                case DataType.ReplySkin:
+#if DEBUG
+                    Log.Information($"缓存皮肤数据{SkinName}");
+#endif
+                    if (CharacterSkinsManager.waitReplyList.Contains(SkinName)) CharacterSkinsManager.waitReplyList.Remove(SkinName);
+                    CharacterSkinsManager.SaveSkinToFile(SkinName, m_skinData);
+                    break;
+                //响应谁有这个资源
                 case DataType.WhoHas:
                     if (CharacterSkinsManager.HasSkinRes(SkinName))
                     {
-                        //客户端回应请求
+#if DEBUG
+                        Log.Information($"响应皮肤数据{SkinName}[我有]");
+#endif
                         netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.WhoHasReply));
                     }
                     break;
-                case DataType.WhoHasReply:
-                    netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.ReplySkin));
-                    break;
-
             }
         }
     }
