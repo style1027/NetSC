@@ -353,24 +353,14 @@ namespace Game
 
 		public static bool EnableAndroidAudioTrackCaching
 		{
-			get
-			{
-				return true;
-			}
-			set
-			{
-			}
+			get;
+			set;
 		}
 
 		public static bool UseReducedZRange
 		{
-			get
-			{
-				return false;
-			}
-			set
-			{
-			}
+			get;
+			set;
 		}
 
 		public static int IsolatedStorageMigrationCounter
