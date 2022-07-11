@@ -3,6 +3,7 @@ using Engine.Graphics;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
+using System.Collections.Generic;
 
 namespace Game
 {
@@ -41,6 +42,10 @@ namespace Game
 			{
 				if (m_bendOrder != value)
 				{
+					if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+					{
+						NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.BendOrder));
+					}
 					m_bendOrder = value;
 				}
 			}
@@ -53,13 +58,41 @@ namespace Game
 			{
 				if (m_DigInOrder != value)
 				{
+					if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+					{
+						NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.DigInOrder));
+					}
 					m_DigInOrder = value;
 				}
 			}
 		}
+		public List<bool> waitFeedList = new List<bool>();
+		public List<bool> waitAttackList = new List<bool>();
+		public List<float?> waitBendList = new List<float?>();
+		public List<float> waitDiginList = new List<float>();
 
 		public override void Update(float dt)
 		{
+			if (waitFeedList.Count > 0)
+			{
+				FeedOrder = true;
+				waitFeedList.RemoveAt(0);
+			}
+			if (waitAttackList.Count > 0)
+			{
+				AttackOrder = true;
+				waitAttackList.RemoveAt(0);
+			}
+			if (waitDiginList.Count > 0)
+			{
+				m_DigInOrder = waitDiginList[0];
+				waitDiginList.RemoveAt(0);
+			}
+			if (waitBendList.Count > 0)
+			{
+				m_bendOrder = waitBendList[0];
+				waitBendList.RemoveAt(0);
+			}
 			if (m_componentCreature.ComponentLocomotion.LastSwimOrder.HasValue && m_componentCreature.ComponentLocomotion.LastSwimOrder.Value != Vector3.Zero)
 			{
 				float num = (m_componentCreature.ComponentLocomotion.LastSwimOrder.Value.LengthSquared() > 0.99f) ? 1.75f : 1f;
@@ -99,6 +132,17 @@ namespace Game
 			float num3 = 0.33f * m_componentCreature.ComponentLocomotion.TurnSpeed;
 			float num4 = 1f * m_componentCreature.ComponentLocomotion.TurnSpeed;
             IsAttackHitMoment = false;
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+			{
+				if (AttackOrder)
+				{
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.AttackOrder));
+				}
+				if (FeedOrder)
+				{
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.FeedOrder));
+				}
+			}
 			if (AttackOrder || FeedOrder)
 			{
 				if (AttackOrder)

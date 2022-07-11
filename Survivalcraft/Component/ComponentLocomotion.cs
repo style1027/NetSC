@@ -306,17 +306,17 @@ namespace Game
 			{
 				if (componentPlayer == null)
 				{
-					if (m_componentCreature.ComponentBody.ChildBodies.Count == 0) return;
+					if (m_componentCreature.ComponentBody.ChildBodies.Count == 0) { return; }
 				}
-				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) return;
+				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { NormalMovement(dt); return; }
 			}
 			else if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
 			{
 				if (componentPlayer == null)
 				{
-					if (m_componentCreature.ComponentBody.ChildBodies.Count > 0) return;
+					if (m_componentCreature.ComponentBody.ChildBodies.Count > 0) { return; }
 				}
-				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) return;
+				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { NormalMovement(dt); return; }
 			}
 
 			SlipSpeed = null;

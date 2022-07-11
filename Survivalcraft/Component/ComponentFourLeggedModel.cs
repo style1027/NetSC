@@ -77,12 +77,21 @@ namespace Game
 			public float m_buttPhase;
 			public float m_buttFactor;
 		}
-		public List<AttackItem> waitAttackList = new List<AttackItem>();
-		public List<float> waitFeedList = new List<float>();
+		public List<bool> waitAttackList = new List<bool>();
+		public List<bool> waitFeedList = new List<bool>();
 
 		public override void Update(float dt)
 		{
-
+			if (waitAttackList.Count > 0)
+			{
+				AttackOrder = true;
+				waitAttackList.RemoveAt(0);
+			}
+			if (waitFeedList.Count > 0)
+			{
+				FeedOrder = true;
+				waitFeedList.RemoveAt(0);
+			}
 			float footstepsPhase = m_footstepsPhase;
 			float num = m_componentCreature.ComponentLocomotion.SlipSpeed ?? Vector3.Dot(m_componentCreature.ComponentBody.Velocity, m_componentCreature.ComponentBody.Matrix.Forward);
 			if (m_canCanter && num > 0.7f * m_componentCreature.ComponentLocomotion.WalkSpeed)
@@ -156,23 +165,6 @@ namespace Game
 				{
 					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.FeedOrder));
 				}
-			}
-			else
-			{
-				if (waitAttackList.Count > 0)
-				{
-					AttackOrder = true;
-					m_buttFactor = waitAttackList[0].m_buttFactor;
-					m_buttPhase = waitAttackList[0].m_buttPhase;
-					waitAttackList.RemoveAt(0);
-				}
-				if (waitFeedList.Count > 0)
-				{
-					FeedOrder = true;
-					m_feedFactor = waitFeedList[0];
-					waitFeedList.RemoveAt(0);
-				}
-
 			}
 			if (AttackOrder)
 			{

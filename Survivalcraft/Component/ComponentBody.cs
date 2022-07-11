@@ -551,7 +551,7 @@ namespace Game
 		public bool MoveToFreeSpace()
 		{
 			Vector3 boxSize = BoxSize;
-			Vector3 position = base.Position;
+			Vector3 position = Position;
 			for (int i = 0; i < m_freeSpaceOffsets.Length; i++)
 			{
 				Vector3? vector = null;

@@ -63,6 +63,7 @@ namespace Game.NetWork.Packages
         public TerrainRaycastResult? m_netDigRaycast;
         public Ray3? m_netDigRay;
 
+        public bool m_isCreativeFly;
         public bool m_playSound;
 
         public ComponentPlayerPackage()
@@ -108,6 +109,9 @@ namespace Game.NetWork.Packages
                     m_interactEvent = player.interactEvent;
                     m_netInteractRay = player.NetInteract;
                     m_netInteractRaycast = player.NetPlaceRaycast;
+                    break;
+                case PlayerAction.CreativeFlyChange:
+                    m_isCreativeFly = player.ComponentLocomotion.IsCreativeFlyEnabled;
                     break;
             }
         }
@@ -190,6 +194,9 @@ namespace Game.NetWork.Packages
                     writer.Write(m_hitPosition);
                     writer.Write(m_count);
                     break;
+                case PlayerAction.CreativeFlyChange:
+                    writer.Write(m_isCreativeFly);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -235,6 +242,9 @@ namespace Game.NetWork.Packages
                     m_ActiveSlot = reader.ReadInt32();
                     m_hitPosition = reader.ReadVector3();
                     m_count = reader.ReadInt32();
+                    break;
+                case PlayerAction.CreativeFlyChange:
+                    m_isCreativeFly = reader.ReadBoolean();
                     break;
             }
         }
@@ -322,7 +332,7 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.CreativeFlyChange:
                     PlayerEvent((player) => {
-                        player.ComponentLocomotion.IsCreativeFlyEnabled = !player.ComponentLocomotion.IsCreativeFlyEnabled;
+                        player.ComponentLocomotion.IsCreativeFlyEnabled = m_isCreativeFly;
                         if (isServer)
                         {
                             Except = From;

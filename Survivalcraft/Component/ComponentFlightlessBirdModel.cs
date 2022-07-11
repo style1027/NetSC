@@ -2,6 +2,7 @@ using Engine;
 using Engine.Graphics;
 using GameEntitySystem;
 using System;
+using System.Collections.Generic;
 using TemplatesDatabase;
 
 namespace Game
@@ -38,8 +39,21 @@ namespace Game
 
 		public float m_headAngleY;
 
+		public List<bool> waitFeedList = new List<bool>();
+		public List<bool> waitAttackList = new List<bool>();
+
 		public override void Update(float dt)
 		{
+			if (waitFeedList.Count > 0)
+			{
+				FeedOrder = true;
+				waitFeedList.RemoveAt(0);
+			}
+			if (waitAttackList.Count > 0)
+			{
+				AttackOrder = true;
+				waitAttackList.RemoveAt(0);
+			}
 			float footstepsPhase = m_footstepsPhase;
 			float num = m_componentCreature.ComponentLocomotion.SlipSpeed ?? Vector3.Dot(m_componentCreature.ComponentBody.Velocity, m_componentCreature.ComponentBody.Matrix.Forward);
 			if (MathUtils.Abs(num) > 0.2f)
@@ -61,7 +75,19 @@ namespace Game
 				m_componentCreature.ComponentCreatureSounds.PlayFootstepSound(1f);
 			}
 			m_feedFactor = FeedOrder ? MathUtils.Min(m_feedFactor + 2f * dt, 1f) : MathUtils.Max(m_feedFactor - 2f * dt, 0f);
-            IsAttackHitMoment = false;
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+			{
+				if (FeedOrder)
+				{
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.FeedOrder));
+				}
+				if (AttackOrder)
+				{
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.AttackOrder));
+				}
+			}
+
+			IsAttackHitMoment = false;
 			if (AttackOrder)
 			{
 				m_kickFactor = MathUtils.Min(m_kickFactor + 6f * dt, 1f);

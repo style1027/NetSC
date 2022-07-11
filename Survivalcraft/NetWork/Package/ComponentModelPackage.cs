@@ -18,7 +18,8 @@ namespace Game.NetWork.Packages
         {
             AttackOrder,
             FeedOrder,
-            Gait
+            BendOrder,
+            DigInOrder
         }
 
         public enum ModelType
@@ -27,9 +28,8 @@ namespace Game.NetWork.Packages
         }
         public ModelType modelType;
         public EventType eventType;
-        public float m_buttPhase;
-        public float m_buttFactor;
-        public float m_feedFactor;
+        public float? m_bend;
+        public float m_digin;
 
         public ComponentModelPackage()
         {
@@ -43,25 +43,27 @@ namespace Game.NetWork.Packages
             if (componentModel is ComponentFourLeggedModel flm)
             {
                 modelType = ModelType.FourLegged;
+            }
+            else if (componentModel is ComponentBirdModel)
+            {
+                modelType = ModelType.Bird;
+            }
+            else if (componentModel is ComponentFishModel fm)
+            {
+                modelType = ModelType.Fish;
                 switch (eventType)
                 {
-                    case EventType.AttackOrder:
-                        m_buttFactor = flm.m_buttFactor;
-                        m_buttPhase = flm.m_buttPhase;
+                    case EventType.BendOrder:
+                        m_bend = fm.BendOrder;
                         break;
-                    case EventType.FeedOrder:
-                        m_feedFactor = flm.m_feedFactor;
+                    case EventType.DigInOrder:
+                        m_digin = fm.DigInOrder;
                         break;
                 }
             }
-            else if (componentModel is ComponentBirdModel) {
-                modelType = ModelType.Bird;
-                switch (eventType)
-                {
-                    case EventType.FeedOrder:
-                        
-                        break;
-                }
+            else if (componentModel is ComponentFlightlessBirdModel)
+            {
+                modelType = ModelType.FlightlessBird;
             }
         }
         public void WriteData(PackageStreamWriter writer)
@@ -71,22 +73,15 @@ namespace Game.NetWork.Packages
             writer.Write(m_entityId);
             switch (modelType)
             {
-                case ModelType.FourLegged:
+                case ModelType.Fish:
                     switch (eventType)
                     {
-                        case EventType.AttackOrder:
-                            writer.Write(m_buttFactor);
-                            writer.Write(m_buttPhase);
+                        case EventType.BendOrder:
+                            writer.WriteSingleNullable(m_bend);
                             break;
-                        case EventType.FeedOrder:
-                            writer.Write(m_feedFactor);
+                        case EventType.DigInOrder:
+                            writer.Write(m_digin);
                             break;
-                    }
-                    break;
-                case ModelType.Bird:
-                    switch (eventType)
-                    {
-                        case EventType.FeedOrder: break;
                     }
                     break;
 
@@ -99,25 +94,17 @@ namespace Game.NetWork.Packages
             m_entityId = reader.ReadUInt16();
             switch (modelType)
             {
-                case ModelType.FourLegged:
+                case ModelType.Fish:
                     switch (eventType)
                     {
-                        case EventType.AttackOrder:
-                            m_buttFactor = reader.ReadSingle();
-                            m_buttPhase = reader.ReadSingle();
+                        case EventType.BendOrder:
+                            m_bend = reader.ReadSingleNullable();
                             break;
-                        case EventType.FeedOrder:
-                            m_feedFactor = reader.ReadSingle();
+                        case EventType.DigInOrder:
+                            m_digin = reader.ReadSingle();
                             break;
                     }
                     break;
-                case ModelType.Bird:
-                    switch (eventType)
-                    {
-                        case EventType.FeedOrder: break;
-                    }
-                    break;
-
             }
         }
 
@@ -129,22 +116,56 @@ namespace Game.NetWork.Packages
             {
                 case ModelType.FourLegged:
                     ComponentFourLeggedModel leggedModel = model as ComponentFourLeggedModel;
-                    switch (eventType)
-                    {
-                        case EventType.AttackOrder:
-                                leggedModel.waitAttackList.Add(new ComponentFourLeggedModel.AttackItem() { m_buttFactor = m_buttFactor, m_buttPhase = m_buttPhase });
+                        switch (eventType)
+                        {
+                            case EventType.AttackOrder:
+                                leggedModel.waitAttackList.Add(true);
                                 break;
                             case EventType.FeedOrder:
-                                leggedModel.waitFeedList.Add(m_feedFactor);
+                                leggedModel.waitFeedList.Add(true);
                                 break;
                         }
                         break;
                     case ModelType.Bird:
                         ComponentBirdModel birdModel = model as ComponentBirdModel;
-                        birdModel.waitFeedList.Add(true);
+                        switch (eventType)
+                        {
+                            case EventType.FeedOrder:
+                                birdModel.waitFeedList.Add(true);
+                                break;
+                        }
+                        break;
+                    case ModelType.Fish:
+                        ComponentFishModel fishModel = model as ComponentFishModel;
+                        switch (eventType)
+                        {
+                            case EventType.AttackOrder:
+                                fishModel.waitAttackList.Add(true);
+                                break;
+                            case EventType.FeedOrder:
+                                fishModel.waitFeedList.Add(true);
+                                break;
+                            case EventType.BendOrder:
+                                fishModel.waitBendList.Add(m_bend);
+                                break;
+                            case EventType.DigInOrder:
+                                fishModel.waitDiginList.Add(m_digin);
+                                break;
+                        }
+                        break;
+                    case ModelType.FlightlessBird:
+                        ComponentFlightlessBirdModel flightlessBirdModel = model as ComponentFlightlessBirdModel;
+                        switch (eventType)
+                        {
+                            case EventType.AttackOrder:
+                                flightlessBirdModel.waitAttackList.Add(true);
+                                break;
+                            case EventType.FeedOrder:
+                                flightlessBirdModel.waitFeedList.Add(true);
+                                break;
+                        }
                         break;
                 }
-
             });
         }
     }

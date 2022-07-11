@@ -69,9 +69,20 @@ namespace Game.NetWork.Packages
             m_eventType = EventType.InventorySync;
             m_generation = inventory.Generation;
             m_forceUpdate = false;
-            for (int i = 0; i < inventory.SlotsCount; i++)
+            if (inventory is ComponentCreativeInventory ci)
             {
-                Slots.Add(new Slot() { index = (byte)i, value = inventory.GetSlotValue(i), count = (byte)inventory.GetSlotCount(i) });
+                for (int i = 0; i < ci.OpenSlotsCount; i++)
+                {
+                    Slots.Add(new Slot() { index = (byte)i, value = inventory.GetSlotValue(i), count = (byte)inventory.GetSlotCount(i) });
+                }
+
+            }
+            else
+            {
+                for (int i = 0; i < inventory.SlotsCount; i++)
+                {
+                    Slots.Add(new Slot() { index = (byte)i, value = inventory.GetSlotValue(i), count = (byte)inventory.GetSlotCount(i) });
+                }
             }
         }
 

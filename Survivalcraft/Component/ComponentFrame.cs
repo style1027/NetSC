@@ -19,7 +19,7 @@ namespace Game
 
 		public bool allowPropertyChange = true;
 
-		public Vector3 Position
+		public virtual Vector3 Position
 		{
 			get
 			{
