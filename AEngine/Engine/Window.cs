@@ -229,7 +229,6 @@ namespace Engine
 			{
 				m_state = State.Inactive;
 				Keyboard.Clear();
-				Mixer.Deactivate();
 				Deactivated?.Invoke();
 			}
 		}
@@ -239,7 +238,6 @@ namespace Engine
 			if (m_state == State.Inactive)
 			{
 				m_state = State.Active;
-				Mixer.Activate();
 				View.EnableImmersiveMode();
 				Activated?.Invoke();
 			}

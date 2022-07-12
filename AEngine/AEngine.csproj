@@ -27,7 +27,7 @@
     <DebugType>portable</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DefineConstants>DEBUG;android</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
@@ -43,8 +43,8 @@
     <Reference Include="Java.Interop" />
     <Reference Include="Mono.Android" />
     <Reference Include="mscorlib" />
-    <Reference Include="OpenTK_1_0">
-      <HintPath>..\DllLibrary\OpenTK_1_0.dll</HintPath>
+    <Reference Include="OpenTK-1.0.1">
+      <HintPath>..\DllLibrary\OpenTK-1.0.1.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -58,19 +58,30 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Engine\Engine.Audio\BaseSound.cs">
+      <Link>Engine.Audio\BaseSound.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Audio\Mixer.cs">
+      <Link>Engine.Audio\Mixer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Audio\Sound.cs">
+      <Link>Engine.Audio\Sound.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Audio\SoundBuffer.cs">
+      <Link>Engine.Audio\SoundBuffer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Audio\SoundState.cs">
+      <Link>Engine.Audio\SoundState.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Audio\StreamingSound.cs">
+      <Link>Engine.Audio\StreamingSound.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine\Dispatcher.cs">
       <Link>Engine\Dispatcher.cs</Link>
     </Compile>
     <Compile Include="..\Engine\Engine\Log.cs">
       <Link>Engine\Log.cs</Link>
     </Compile>
-    <Compile Include="Engine.Audio\AudioTrackCache.cs" />
-    <Compile Include="Engine.Audio\BaseSound.cs" />
-    <Compile Include="Engine.Audio\Mixer.cs" />
-    <Compile Include="Engine.Audio\Sound.cs" />
-    <Compile Include="Engine.Audio\SoundBuffer.cs" />
-    <Compile Include="Engine.Audio\SoundState.cs" />
-    <Compile Include="Engine.Audio\StreamingSound.cs" />
     <Compile Include="Engine.Content\BitmapFontContentReader.cs" />
     <Compile Include="Engine.Content\BitmapFontContentWriter.cs" />
     <Compile Include="Engine.Content\ColorContentReader.cs" />
