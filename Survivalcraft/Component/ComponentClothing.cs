@@ -391,7 +391,8 @@ namespace Game
 								num4++;
 							}
 						}
-						if (flag2)
+						//·þÎñÆ÷¼ÆËãÄÍ¾Ã
+						if (flag2 && CommonLib.WorkType != WorkType.Client)
 						{
 							var slot = (ClothingSlot)enumValue2;
 							SetClothes(slot, m_clothesList);
@@ -618,7 +619,7 @@ namespace Game
 
 		public virtual void OnSlotChanged(int slotIndex)
 		{
-			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, (ClothingSlot)slotIndex));
+			SubsystemInventories.pushSyncItem(this, slotIndex);
 		}
 		public bool AddNetSlotItems(int slotIndex, int value, int count)
         {

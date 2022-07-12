@@ -83,7 +83,7 @@ namespace Game
 
 		public virtual void OnSlotChanged(int slotIndex)
 		{
-			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this));
+			SubsystemInventories.pushSyncItem(this,slotIndex);
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)

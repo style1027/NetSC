@@ -110,9 +110,8 @@ namespace Game
 		{
 			int data = Terrain.ExtractData(m_inventory.GetSlotValue(m_slotIndex));
 			int value = Terrain.MakeBlockValue(200, 0, CrossbowBlock.SetDraw(data, draw));
-			m_inventory.RemoveNetSlotItems(m_slotIndex, 1);
-			m_inventory.AddNetSlotItems(m_slotIndex, value, 1);
-			m_inventory.OnSlotChanged(m_slotIndex);
+			m_inventory.RemoveSlotItems(m_slotIndex, 1);
+			m_inventory.AddSlotItems(m_slotIndex, value, 1);
 		}
 
 		public static float DrawToPosition(int draw)

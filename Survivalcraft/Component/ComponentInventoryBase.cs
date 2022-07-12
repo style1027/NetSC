@@ -242,7 +242,7 @@ namespace Game
 
 		public virtual void OnSlotChanged(int slotIndex)
 		{
-			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this));
+			SubsystemInventories.pushSyncItem(this, slotIndex);
 		}
 
 		public virtual void AddSlotItems(int slotIndex, int value, int count)

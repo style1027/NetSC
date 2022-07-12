@@ -12,8 +12,10 @@ namespace Game
     public class SubsystemInventories : Subsystem
     {
         private int nextInventoryId = 0;
-
+        public static Dictionary<IInventory, List<int>> syncItems = new Dictionary<IInventory, List<int>>();
+        public static int Generation = 0;
         private Dictionary<int, IInventory> inventories = new Dictionary<int, IInventory>();
+
 
         public int ProduceInventoryId()
         {
@@ -30,7 +32,23 @@ namespace Game
             NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(id,NetWork.Packages.ComponentInventoryPackage.EventType.QueryErrorInventoryInfo));
             return false;
         }
-
+        public static void pushSyncItem(IInventory inventory, int slotIndex)
+        {
+            if (!syncItems.TryGetValue(inventory, out var list))
+            {
+                list = new List<int>();
+                syncItems.Add(inventory, list);
+            }
+            if (!list.Contains(slotIndex)) list.Add(slotIndex);
+        }
+        public static void flushSyncItems()
+        {
+            if (syncItems.Count > 0)
+            {
+                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
+                syncItems.Clear();
+            }
+        }
         public override void Load(ValuesDictionary valuesDictionary)
         {
             base.Load(valuesDictionary);
@@ -41,15 +59,6 @@ namespace Game
         {
             base.Save(valuesDictionary);
             valuesDictionary.SetValue("NextInventoryIndex", nextInventoryId);
-        }
-
-        public static ComponentNetworkTag AddNetworkTag(Entity entity, ushort id)
-        {
-            var f = entity.GetType().GetField("m_components", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            var components = (List<Component>)f.GetValue(entity);
-            var tag = new ComponentNetworkTag(id);
-            components.Add(tag);
-            return tag;
         }
 
         public override void OnEntityAdded(Entity entity)

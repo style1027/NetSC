@@ -503,7 +503,7 @@ namespace Game
 						{
 							Vector3 hitPosition = bodyRaycastResult.Value.HitPoint();
 							Vector3 hitDirection = playerInput.Hit.Value.Direction;
-							if (CommonLib.WorkType != WorkType.Client)
+							if (CommonLib.WorkType == WorkType.Client)
 							{
 								ComponentMiner.Hit(bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection);
 							}
