@@ -740,14 +740,7 @@ namespace Game
 				}
 				if (type.HasValue)
                 {
-					if (CommonLib.WorkType == WorkType.Client)
-					{
-						CommonLib.Net.SendPackage(PackageFlag.ChangeTimeOfDayRequest, w => w.Put(type.Value));
-					}
-					else
-					{
-						CommonLib.Net.SendPackage(PackageFlag.ChangeTimeOfDay, w => w.Put(type.Value));
-					}
+					CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTimePackage(m_subsystemTimeOfDay.m_subsystemGameInfo.TotalElapsedGameTime, m_subsystemTimeOfDay.TimeOfDayOffset));
 				}
 			}
 			if (ModalPanelWidget != null)

@@ -177,10 +177,13 @@ namespace Game
 			if (m_chokeButton.IsClicked)
 			{
 				if (CommonLib.WorkType == WorkType.Client)
-                {
-					CommonLib.Net.SendPackage(PackageFlag.ChokeRequest, null);
-                }
-				m_componentPlayer.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, "Choked"));
+				{
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(m_componentPlayer.ComponentHealth, null, 1f, LanguageControl.Get(fName, "Choked"), true));
+				}
+				else
+				{
+					m_componentPlayer.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, "Choked"));
+				}
 			}
 		}
 	}

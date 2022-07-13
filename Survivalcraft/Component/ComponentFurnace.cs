@@ -66,8 +66,12 @@ namespace Game
 			m_updateSmeltingRecipe = true;
 			return base.RemoveSlotItems(slotIndex, count);
 		}
-
-		public void Update(float dt)
+        public override void SetSlotValue(int slotIndex, object obj)
+        {
+			m_updateSmeltingRecipe = true;
+            base.SetSlotValue(slotIndex, obj);
+        }
+        public void Update(float dt)
 		{
 			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
 			{

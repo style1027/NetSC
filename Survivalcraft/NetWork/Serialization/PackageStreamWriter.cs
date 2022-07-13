@@ -26,11 +26,21 @@ namespace Game.NetWork
             dataLen = data.Length;
             return LZ4.LZ4Codec.Encode(data, 0, data.Length);
         }
-        public void WriteSingleNullable(float? v)
+        public void WriteSmallFloat(float f)
+        {
+            Write((short)(f * 32768f));
+        }
+        public void WriteNullable(float? v)
         {
             Write(v.HasValue);
             if (v.HasValue) Write(v.Value);
         }
+        public void WriteNullable(int? v)
+        {
+            Write(v.HasValue);
+            if (v.HasValue) Write(v.Value);
+        }
+
         public void Write(Color color)
         {
             Write(color.R);

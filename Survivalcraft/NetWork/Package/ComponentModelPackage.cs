@@ -12,6 +12,8 @@ namespace Game.NetWork.Packages
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
+        public bool sendProjectNotLoaded => false;
+
         public ushort m_entityId;
 
         public enum EventType
@@ -77,7 +79,7 @@ namespace Game.NetWork.Packages
                     switch (eventType)
                     {
                         case EventType.BendOrder:
-                            writer.WriteSingleNullable(m_bend);
+                            writer.WriteNullable(m_bend);
                             break;
                         case EventType.DigInOrder:
                             writer.Write(m_digin);

@@ -96,7 +96,7 @@ namespace Game.NetWork
             return p;
         }
 
-        public void SendPackage(PackageFlag flag, Action<NetDataWriter> f, IClient to = null, DeliveryMethod? m = null)
+        public void SendPackage(PackageFlag flag, Action<NetDataWriter> f, IClient to = null, DeliveryMethod m = DeliveryMethod.ReliableOrdered)
         {
             Send(MakePackage(flag, f), to, m);
         }
@@ -174,7 +174,7 @@ namespace Game.NetWork
             if (clients.ContainsKey(c.ID))
             {
                 clients.Remove(c.ID);
-                SendToAll(MakePackage(PackageFlag.RemoveClient, f => f.Put(c.ID)), true, DeliveryMethod.ReliableUnordered);
+                SendToAll(MakePackage(PackageFlag.RemoveClient, f => f.Put(c.ID)), true, DeliveryMethod.ReliableOrdered);
                 if (c.State != ClientState.NotConnected)
                 {
                     c.State = ClientState.NotConnected;
@@ -506,7 +506,7 @@ namespace Game.NetWork
             return CurrentStage == Stage.Connected;
         }
 
-        public void Send(Package p, IClient to = null, DeliveryMethod? method = null, byte? channel = null)
+        public void Send(Package p, IClient to = null, DeliveryMethod method = DeliveryMethod.ReliableOrdered, byte? channel = null)
         {
             try
             {
@@ -523,14 +523,14 @@ namespace Game.NetWork
                     }
                     if (to.Peer != null)
                     {
-                        DeliveryMethod m = method ?? CommonLib.GetDeliveryMethod(p.Flag);
+                        
                         if (channel.HasValue)
                         {
-                            to.Peer.Send(p.Writer, channel.Value, DeliveryMethod.Sequenced);
+                            to.Peer.Send(p.Writer, channel.Value, DeliveryMethod.ReliableOrdered);
                         }
                         else
                         {
-                            to.Peer.Send(p.Writer, m);
+                            to.Peer.Send(p.Writer, method);
                         }
 #if NET_STAT
                         if (!communicationByType.ContainsKey(p.Flag))
@@ -566,12 +566,12 @@ namespace Game.NetWork
             }
         }
 
-        public void SendToAllExcept(Package p, IClient except, bool sendToNotReady = false, DeliveryMethod? method = null)
+        public void SendToAllExcept(Package p, IClient except, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.Sequenced)
         {
             SendToAllExcept(p, except?.ID, sendToNotReady, method);
         }
 
-        public void SendToAllExcept(Package p, byte? except, bool sendToNotReady = false, DeliveryMethod? method = null)
+        public void SendToAllExcept(Package p, byte? except, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.Sequenced)
         {
             foreach (Client c in Peers)
             {
@@ -580,7 +580,7 @@ namespace Game.NetWork
             }
         }
 
-        public void SendToAll(Package p, bool sendToNotReady = false, DeliveryMethod? method = null)
+        public void SendToAll(Package p, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.Sequenced)
         {
             foreach (Client c in Peers)
             {

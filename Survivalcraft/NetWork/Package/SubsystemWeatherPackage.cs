@@ -12,7 +12,7 @@ namespace Game.NetWork.Packages
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
-
+        public bool sendProjectNotLoaded => false;
         public double m_precipitationStartTime;
         public double m_precipitationEndTime;
         public float m_lightningIntensity;

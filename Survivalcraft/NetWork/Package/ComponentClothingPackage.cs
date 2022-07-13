@@ -20,6 +20,7 @@ namespace Game.NetWork.Packages
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
+        public bool sendProjectNotLoaded => false;
 
         public string SkinName;
         public byte[] m_skinData;

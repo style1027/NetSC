@@ -14,7 +14,7 @@ namespace Game.NetWork.Packages
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get ; set; }
-
+        public bool sendProjectNotLoaded => false;
         public ushort m_targetId;
         public ushort m_fromId;
 

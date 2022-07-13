@@ -18,9 +18,18 @@ namespace Game.NetWork
             BaseStream.Write(data, 0, (int)data.Length);
             BaseStream.Position = 0L;
         }
+        public float GetSmallFloat()
+        {
+            return ReadUInt16() / 32768f;
+        }
         public float? ReadSingleNullable()
         {
             if (ReadBoolean()) return ReadSingle();
+            else return null;
+        }
+        public int? ReadIntNullable()
+        {
+            if (ReadBoolean()) return ReadInt32();
             else return null;
         }
         public Vector4 ReadVector4()

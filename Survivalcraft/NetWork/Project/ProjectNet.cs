@@ -277,26 +277,12 @@ namespace Game.NetWork
 					var pread = new PackageStreamReader(Revdata,len);
 					PackageManager.DecodePackages(pread,p.FromClient);
 					break;
-				case PackageFlag.ChokeRequest:
-                    {
-						PlayerAction(p.Guid, pl =>
-							pl.ComponentHealth.Injure(0.1f, null, true, LanguageControl.Get(VitalStatsWidget.fName, "Choked")));
-						break;
-					}
 				case PackageFlag.ClientKnowPlayer:
                     {
 						var guid = p.Reader.GetGuid();
 						p.FromClient.UpdateKnowsPlayer(guid);
 						break;
                     }
-				case PackageFlag.EatRequest:
-					{
-						PlayerAction(p.Guid, pl =>
-						{
-							pl.ComponentVitalStats.Eat(p.Reader.GetInt());
-						});
-						break;
-					}
 				case PackageFlag.ChangeEditableRequest:
                     {
 						CommonLib.RecieveEditItemRequest(p, p.Guid, this);
@@ -327,14 +313,6 @@ namespace Game.NetWork
                         }
 						break;
                     }
-				case PackageFlag.ChangeTimeOfDayRequest:
-                    {
-						byte type = p.Reader.GetByte();
-						subsystemTimeOfDay.TimeOfDayOffset += subsystemTimeOfDay.GetTimeOfDayOffset(type);
-						var reply = CommonLib.Net.MakePackage(PackageFlag.ChangeTimeOfDay, w => w.Put(type));
-						CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
-						break;
-					}
 				case PackageFlag.AddFurnitureRequest:
                     {
 						var vdict = CommonLib.ReadVDict(p.Reader.GetString());

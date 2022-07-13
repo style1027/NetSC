@@ -76,25 +76,6 @@ namespace Game.NetWork
                 return null;
             }
         }
-
-        public static DeliveryMethod GetDeliveryMethod(PackageFlag flag)
-        {
-            switch (flag)
-            {
-                case PackageFlag.ChangeBody:
-                case PackageFlag.PlayerInput:
-                    return DeliveryMethod.Unreliable;
-                case PackageFlag.ChunkRequest:
-                case PackageFlag.ChunkReply:
-                case PackageFlag.ChangeEditableRequest:
-                    return DeliveryMethod.ReliableUnordered;
-                case PackageFlag.AddPickable:
-                case PackageFlag.RemovePickable:
-                default:
-                    return DeliveryMethod.ReliableOrdered;
-            }
-        }
-
         public static void StartServer()
         {
             IsOfflineMode = true;
