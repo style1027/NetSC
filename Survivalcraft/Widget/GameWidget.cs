@@ -90,18 +90,18 @@ namespace Game
 			LoadContents(this, ContentManager.Get<XElement>("Widgets/GameWidget"));
 			bitmapButtonWidget=Children.Find<BitmapButtonWidget>("MsgButton");
 			NetPlayerlistButton = Children.Find<BitmapButtonWidget>("PlayerlistButton");
-			CanvasWidget canvas = Children.Find<CanvasWidget>("Gui");
-
 			bitmapButtonWidget.Text = "";
-			if (CommonLib.Net.IsConnected&&playerData.IsMainPlayer)
-			{
-				NetPlayerList.Margin = new Vector2(68,5);
-				canvas.Children.Add(messageWidget);
-				canvas.Children.Add(NetPlayerList);
-			}
 			messageWidget.IsVisible = false;
 			ViewWidget = Children.Find<ViewWidget>("View");
 			GuiWidget = Children.Find<ContainerWidget>("Gui");
+			if (CommonLib.Net.IsConnected && playerData.IsMainPlayer)
+			{
+				NetPlayerlistButton.IsChecked = true;
+				NetPlayerList.Margin = new Vector2(68, 5);
+				CanvasWidget controls = GuiWidget.Children.Find<CanvasWidget>("ControlsContainer");
+				controls.Children.Insert(0, messageWidget);
+				controls.Children.Insert(0, NetPlayerList);
+			}
 			m_cameras.Add(new FppCamera(this));
 			m_cameras.Add(new DeathCamera(this));
 			m_cameras.Add(new IntroCamera(this));
@@ -152,7 +152,8 @@ namespace Game
         }
         public override void Update()
 		{
-			if (NetPlayerlistButton.IsClicked) { 
+			if (NetPlayerlistButton.IsClicked)
+			{
 				NetPlayerList.IsVisible = !NetPlayerList.IsVisible;
 				NetPlayerlistButton.IsChecked = NetPlayerList.IsVisible;
 			}

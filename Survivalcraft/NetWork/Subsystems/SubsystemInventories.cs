@@ -52,13 +52,15 @@ namespace Game
         public override void Load(ValuesDictionary valuesDictionary)
         {
             base.Load(valuesDictionary);
-            nextInventoryId = valuesDictionary.GetValue<int>("NextInventoryIndex");
+            nextInventoryId = valuesDictionary.GetValue("NextInventoryIndex", 0);
+            Generation = valuesDictionary.GetValue("Generation", 0);
         }
 
         public override void Save(ValuesDictionary valuesDictionary)
         {
             base.Save(valuesDictionary);
             valuesDictionary.SetValue("NextInventoryIndex", nextInventoryId);
+            valuesDictionary.SetValue("Generation", Generation);
         }
 
         public override void OnEntityAdded(Entity entity)

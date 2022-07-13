@@ -188,10 +188,6 @@ namespace Game.NetWork.Packages
                     {
                         subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
                     }
-                    else
-                    {
-                        (subsystemTerrain.TerrainSerializer as TerrainSerializerNet).InvalidateChunk(m_X >> 4, m_Z >> 4);
-                    }
                     break;
             }
         }

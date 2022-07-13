@@ -503,11 +503,11 @@ namespace Game
 						{
 							Vector3 hitPosition = bodyRaycastResult.Value.HitPoint();
 							Vector3 hitDirection = playerInput.Hit.Value.Direction;
+							ComponentMiner.Hit(bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection);
 							if (CommonLib.WorkType == WorkType.Client)
 							{
-								ComponentMiner.Hit(bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection);
+								CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection));
 							}
-							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection));
 						}
 					}
 				}

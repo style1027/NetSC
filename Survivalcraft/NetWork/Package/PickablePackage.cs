@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Engine;
-
-using LiteNetLib.Utils;
+﻿using Engine;
+using System.Xml.Linq;
 
 namespace Game.NetWork.Packages
 {
@@ -53,6 +49,12 @@ namespace Game.NetWork.Packages
             m_flyToPosition = pickable.FlyToPosition;
             m_type = pickType;
             PlaySound = pickable.PlaySound;
+        }
+
+        public PickablePackage(ushort pickId)
+        {
+            m_id = pickId;
+            m_type = PickType.Delete;
         }
 
         public void WriteData(PackageStreamWriter writer)
@@ -112,7 +114,23 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case PickType.Create:
-                    subsystemPickable.CreatePickable(m_id, m_value, m_count, m_position, m_velocity, stuckMatrix);
+                    bool flag = false;
+                    Pickable tmp = null;
+                    foreach (var pick in subsystemPickable.Pickables)
+                    {
+                        if (pick.Id == m_id) { tmp = pick; flag = true; break; }
+                    }
+                    if (flag)
+                    {
+                        tmp.Value = m_value;
+                        tmp.Count = m_count;
+                        tmp.Velocity = m_velocity;
+                        tmp.StuckMatrix = stuckMatrix;
+                    }
+                    else
+                    {
+                        subsystemPickable.CreatePickable(m_id, m_value, m_count, m_position, m_velocity, stuckMatrix);
+                    }
                     break;
                 case PickType.Update:
                     subsystemPickable.PickableAction(m_id, (pick) => {
@@ -137,9 +155,13 @@ namespace Game.NetWork.Packages
                     });
                     break;
                 case PickType.RequestSync:
-                    subsystemPickable.PickableAction(m_id, (pick) => {
+                    flag = subsystemPickable.PickableAction(m_id, (pick) => {
                         netNode.QueuePackage(new PickablePackage(pick, PickType.Create));
                     });
+                    if (!flag)
+                    {
+                        netNode.QueuePackage(new PickablePackage(m_id));
+                    }
                     break;
                 case PickType.SetFlyToPosition:
                     subsystemPickable.PickableAction(m_id, (pick) => {
