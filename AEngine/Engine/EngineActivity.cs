@@ -39,6 +39,10 @@ namespace Engine
 		protected override void OnCreate(Bundle savedInstanceState)
 		{
 			base.OnCreate(savedInstanceState);
+			RequestWindowFeature(WindowFeatures.NoTitle);
+			Window.AddFlags(WindowManagerFlags.Fullscreen);
+			VolumeControlStream = Android.Media.Stream.Music;
+			RequestedOrientation = ScreenOrientation.SensorLandscape;
 			if (CheckSelfPermission(Manifest.Permission.WriteExternalStorage) != Permission.Granted)
 			{
 				RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 0);

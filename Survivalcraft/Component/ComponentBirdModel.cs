@@ -80,7 +80,7 @@ namespace Game
 					FlyPhase = MathUtils.Min(FlyPhase + m_flyAnimationSpeed * dt, 1f);
 				}
 			}
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
 			{
 				if (waitFeedList.Count > 0)
 				{
