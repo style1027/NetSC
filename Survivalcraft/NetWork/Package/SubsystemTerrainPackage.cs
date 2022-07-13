@@ -184,9 +184,19 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case DataType.ChangeCell:
-                    if (subsystemTerrain.Terrain.GetChunkAtCell(m_X, m_Z) != null)
+                    int chunkX = m_X >> 4;
+                    int chunkZ = m_Z >> 4;
+                    if (subsystemTerrain.Terrain.GetChunkAtCoords(chunkX, chunkZ) != null)
                     {
                         subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
+                    }
+                    else
+                    {
+                        TerrainChunk terrainChunk = subsystemTerrain.Terrain.AllocateChunk(chunkX, chunkZ);
+                        if (subsystemTerrain.TerrainSerializer.LoadChunk(terrainChunk))
+                        {
+                            subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
+                        }
                     }
                     break;
             }

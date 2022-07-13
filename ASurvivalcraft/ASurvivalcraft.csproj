@@ -1701,6 +1701,9 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentFluPackage.cs">
       <Link>NetWork\ComponentFluPackage.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentFurnacePackage.cs">
+      <Link>NetWork\ComponentFurnacePackage.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentHealthPackage.cs">
       <Link>NetWork\ComponentHealthPackage.cs</Link>
     </Compile>

@@ -4,7 +4,7 @@ using Engine;
 
 namespace Game.NetWork
 {
-    public enum PacketType : sbyte
+    public enum PacketType : byte
     {
         Pickable,
         SubsystemBody,
@@ -29,7 +29,8 @@ namespace Game.NetWork
         ComponentSickness,
         ComponentFlu,
         ComponentOnFire,
-        ComponentSleep
+        ComponentSleep,
+        ComponentFurnace
 
     }
     public class PackageManager
@@ -42,6 +43,7 @@ namespace Game.NetWork
             Packages.Clear();
             RegisterPackage(new Packages.ComponentClothingPackage());
             RegisterPackage(new Packages.ComponentFluPackage());
+            RegisterPackage(new Packages.ComponentFurnacePackage());
             RegisterPackage(new Packages.ComponentHealthPackage());
             RegisterPackage(new Packages.ComponentInventoryPackage());
             RegisterPackage(new Packages.ComponentModelPackage());

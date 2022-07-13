@@ -38,6 +38,8 @@ namespace Game
 
 		public float SmeltingProgress => m_smeltingProgress;
 
+		private bool isRun;
+
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public override int GetSlotCapacity(int slotIndex, int value)
@@ -67,6 +69,10 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
+			{
+				return;
+			}
 			Point3 coordinates = m_componentBlockEntity.Coordinates;
 			if (m_heatLevel > 0f)
 			{
@@ -134,6 +140,7 @@ namespace Game
 			if (m_smeltingRecipe != null)
 			{
 				m_smeltingProgress = MathUtils.Min(m_smeltingProgress + 0.15f * dt, 1f);
+				isRun = true;
 				if (m_smeltingProgress >= 1f)
 				{
 					for (int i = 0; i < m_furnaceSize; i++)
@@ -163,6 +170,18 @@ namespace Game
 			{
 				int cellValue = m_subsystemTerrain.Terrain.GetCellValue(coordinates.X, coordinates.Y, coordinates.Z);
 				m_subsystemTerrain.ChangeCell(coordinates.X, coordinates.Y, coordinates.Z, Terrain.ReplaceContents(cellValue, (m_heatLevel > 0f) ? 65 : 64));
+			}
+			if (isRun && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			{
+				if (m_smeltingRecipe == null && m_fireTimeRemaining == 0)
+				{
+					isRun = false;
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentFurnacePackage(Entity.EntityId, m_fireTimeRemaining, m_smeltingProgress, m_heatLevel));
+				}
+				else
+				{
+					if (Time.PeriodicEvent(0.1, 0.0)) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentFurnacePackage(Entity.EntityId, m_fireTimeRemaining, m_smeltingProgress, m_heatLevel));
+				}
 			}
 		}
 
