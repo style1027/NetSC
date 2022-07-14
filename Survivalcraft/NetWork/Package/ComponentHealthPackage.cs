@@ -84,7 +84,6 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case EventType.RequestInjure:
-                    break;
                 case EventType.Injure:
                     m_targetId = reader.ReadUInt16();
                     m_attackerId = reader.ReadUInt16();

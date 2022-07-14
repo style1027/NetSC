@@ -197,7 +197,7 @@ namespace Game
 			m_subsystemAudio.PlaySound("Audio/PickableCollected", 0.7f, -0.4f, pickable.Position, 2f, false);
 		}
 
-		public bool PickableAction(ushort id, Action<Pickable> action)
+		public bool PickableAction(ushort id, Action<Pickable> action, bool requestSync = true)
 		{
 			bool flag = false;
 			for (int i = 0; i < m_pickables.Count; i++)
@@ -209,7 +209,7 @@ namespace Game
 					break;
 				}
 			}
-			if (!flag && CommonLib.WorkType == WorkType.Client)
+			if (!flag && CommonLib.WorkType == WorkType.Client && requestSync)
 			{
 				CommonLib.Net.QueuePackage(new PickablePackage(new Pickable() { Id = id }, PickablePackage.PickType.RequestSync));
 			}
@@ -425,13 +425,9 @@ namespace Game
 
 			if (CommonLib.WorkType != WorkType.Client)
 			{
-				//·þÎñÆ÷¹ã²¥pickable
 				if (Time.PeriodicEvent(2.0, 0.0))
 				{
-					foreach (Pickable pickable in m_pickables)
-					{
-						CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Update));
-					}
+					CommonLib.Net.QueuePackage(new PickablePackage(m_pickables));
 				}
 				foreach (Pickable item in m_pickablesToRemove)
 				{

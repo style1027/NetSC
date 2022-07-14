@@ -1,5 +1,5 @@
 ﻿using Engine;
-using System.Xml.Linq;
+using System.Collections.Generic;
 
 namespace Game.NetWork.Packages
 {
@@ -32,10 +32,15 @@ namespace Game.NetWork.Packages
         public float m_distance;
         public Matrix? stuckMatrix;
         public bool PlaySound;
-
+        public List<Pickable> m_pickables = new List<Pickable>();
         public PickablePackage()
         {
 
+        }
+        public PickablePackage(List<Pickable> pickables)
+        {
+            m_type = PickType.Update;
+            m_pickables.AddRange(pickables);
         }
         public PickablePackage(Pickable pickable, PickType pickType)
         {
@@ -71,8 +76,13 @@ namespace Game.NetWork.Packages
                     writer.Write(stuckMatrix);
                     break;
                 case PickType.Update:
-                    writer.Write(m_position);
-                    writer.Write(m_velocity);
+                    writer.Write(m_pickables.Count);
+                    for (int i = 0; i < m_pickables.Count; i++)
+                    {
+                        var t = m_pickables[i];
+                        writer.Write(t.Id);
+                        writer.Write(t.Position);
+                    }
                     break;
                 case PickType.SetFlyToPosition:
                     writer.Write(m_flyToPosition.Value);
@@ -96,8 +106,14 @@ namespace Game.NetWork.Packages
                     stuckMatrix = reader.ReadMatrixNullable();
                     break;
                 case PickType.Update:
-                    m_position = reader.ReadVector3();
-                    m_velocity = reader.ReadVector3();
+                    int count = reader.ReadInt32();
+                    for (int i = 0; i < count; i++)
+                    {
+                        Pickable pickable = new Pickable();
+                        pickable.Id = reader.ReadUInt16();
+                        pickable.Position = reader.ReadVector3();
+                        m_pickables.Add(pickable);
+                    }
                     break;
                 case PickType.SetFlyToPosition:
                     m_flyToPosition = reader.ReadVector3();
@@ -133,13 +149,30 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case PickType.Update:
-                    subsystemPickable.PickableAction(m_id, (pick) => {
-                        pick.Velocity = m_velocity;
-                        pick.Position = m_position;
-                    });
+                    foreach (var c in m_pickables)
+                    {
+                        subsystemPickable.PickableAction(c.Id, (pick) => {
+                            pick.Position = c.Position;
+                        });
+                    }
+                    foreach (var c in subsystemPickable.Pickables)
+                    {
+                        if (m_pickables.Find(x => x.Id == c.Id) == null)
+                        {
+                            subsystemPickable.m_pickablesToRemove.Add(c);
+                        }
+                    }
+                    foreach (var c in subsystemPickable.m_pickablesToRemove)
+                    {
+#if DEBUG
+                        Log.Information($"移除失去同步的Pickable[{c.Id}]");
+#endif
+                        subsystemPickable.m_pickables.Remove(c);
+                    }
+                    subsystemPickable.m_pickablesToRemove.Clear();
                     break;
                 case PickType.Delete:
-                    subsystemPickable.PickableAction(m_id, (pick) => {
+                    flag = subsystemPickable.PickableAction(m_id, (pick) => {
                         if (Terrain.ExtractContents(pick.Value) == ExperienceBlock.Index)
                         {
                             if (pick.GetPickPlayer.HasValue)
@@ -152,7 +185,10 @@ namespace Game.NetWork.Packages
                         }
                         if (PlaySound) subsystemPickable.PlayPickableCollectedSound(pick);
                         subsystemPickable.m_pickables.Remove(pick);
-                    });
+                    }, false);
+#if DEBUG
+                    if (!flag) Log.Information("服务器和客户端同时不存在的pickable[" + m_id + "]");
+#endif
                     break;
                 case PickType.RequestSync:
                     flag = subsystemPickable.PickableAction(m_id, (pick) => {

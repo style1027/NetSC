@@ -12,7 +12,9 @@ namespace Game
 		public SubsystemProjectiles m_subsystemProjectiles;
 
 		public SubsystemAudio m_subsystemAudio;
+
 		public static string fName = "SubsystemBowBlockBehavior";
+
 		public Random m_random = new Random();
 
 		public Dictionary<ComponentMiner, double> m_aimStartTimes = new Dictionary<ComponentMiner, double>();
@@ -82,11 +84,11 @@ namespace Game
 									componentMiner.ComponentCreature.ComponentCreatureModel.AimHandAngleOrder = 1.2f;
 									componentMiner.ComponentCreature.ComponentCreatureModel.InHandItemOffsetOrder = new Vector3(0f, 0f, 0f);
 									componentMiner.ComponentCreature.ComponentCreatureModel.InHandItemRotationOrder = new Vector3(0f, -0.2f, 0f);
-									if (m_subsystemTime.PeriodicGameTimeEvent(0.10000000149011612, 0.0))
+									if (m_subsystemTime.PeriodicGameTimeEvent(0.1, 0.0))
 									{
-										int draw2 = MathUtils.Min(BowBlock.GetDraw(data) + 1, 15);
 										if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 										{
+											int draw2 = MathUtils.Min(BowBlock.GetDraw(data) + 1, 15);
 											inventory.RemoveSlotItems(activeSlotIndex, 1);
 											inventory.AddSlotItems(activeSlotIndex, Terrain.MakeBlockValue(num, 0, BowBlock.SetDraw(data, draw2)), 1);
 										}

@@ -550,7 +550,6 @@ namespace Game
 
 		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex, bool processingOnly)
 		{
-
 			int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
 			int num = sourceInventory.GetSlotCount(sourceSlotIndex);
@@ -564,12 +563,12 @@ namespace Game
 			bool flag = false;
 			if (slotProcessCapacity > 0)
 			{
-				int processCount = sourceInventory.RemoveNetSlotItems(sourceSlotIndex, MathUtils.Min(num, slotProcessCapacity));
+				int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, MathUtils.Min(num, slotProcessCapacity));
 				targetInventory.ProcessSlotItems(targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
 				if (processedValue != 0 && processedCount != 0)
 				{
 					int count = MathUtils.Min(sourceInventory.GetSlotCapacity(sourceSlotIndex, processedValue), processedCount);
-					sourceInventory.AddNetSlotItems(sourceSlotIndex, processedValue, count);
+					sourceInventory.AddSlotItems(sourceSlotIndex, processedValue, count);
 				}
 				flag = true;
 			}

@@ -219,7 +219,7 @@ namespace Game.NetWork
                 writer.Put(c.ID);
                 writer.PutGuid(c.GUID);
             }
-            p.Send(writer, DeliveryMethod.ReliableUnordered);
+            p.Send(writer, DeliveryMethod.ReliableOrdered);
         }
 
         private void WaitForClientList(NetPeer peer, NetPacketReader reader, DeliveryMethod method)
@@ -566,12 +566,12 @@ namespace Game.NetWork
             }
         }
 
-        public void SendToAllExcept(Package p, IClient except, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.Sequenced)
+        public void SendToAllExcept(Package p, IClient except, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.ReliableOrdered)
         {
             SendToAllExcept(p, except?.ID, sendToNotReady, method);
         }
 
-        public void SendToAllExcept(Package p, byte? except, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.Sequenced)
+        public void SendToAllExcept(Package p, byte? except, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.ReliableOrdered)
         {
             foreach (Client c in Peers)
             {
@@ -580,7 +580,7 @@ namespace Game.NetWork
             }
         }
 
-        public void SendToAll(Package p, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.Sequenced)
+        public void SendToAll(Package p, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.ReliableOrdered)
         {
             foreach (Client c in Peers)
             {
