@@ -308,15 +308,10 @@ namespace Game
 			{
 				if (Time.PeriodicEvent(0.1, 0.0))
 				{
-					int index = 1;
-					if (CommonLib.WorkType != WorkType.Client)
-					{
-						index = PlayerIndex;
-					}
-					float updateProgress2 = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(index, 0f, 64f);
+					float updateProgress2 = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, 0f, 64f);
 					UpdateSpawnDialog(null, null, 0.5f * updateProgress2, resetProgress: false);
 #if DEBUG
-					Log.Information("重连加载进度：" + updateProgress2);
+					//Log.Information("重连加载进度：" + updateProgress2);
 #endif
 					if (!(updateProgress2 < 1f) || !(Time.FrameStartTime - m_terrainWaitStartTime < 15.0))
 					{
@@ -351,14 +346,9 @@ namespace Game
 			{
                 if (Time.PeriodicEvent(0.1, 0.0))
                 {
-					int index = 1;
-					if (CommonLib.WorkType != WorkType.Client)
-					{
-						index = PlayerIndex;
-					}
-					float updateProgress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(index, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);
+					float updateProgress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);
 #if DEBUG
-					Log.Information("连接加载进度：" + updateProgress);
+					//Log.Information("连接加载进度：" + updateProgress);
 #endif
 					UpdateSpawnDialog(null, null, 0.5f + 0.5f * updateProgress, resetProgress: false);
                     if ((updateProgress >= 1f && Time.FrameStartTime - m_terrainWaitStartTime > 2.0) || Time.FrameStartTime - m_terrainWaitStartTime >= 15.0)

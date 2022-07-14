@@ -257,6 +257,7 @@ namespace Game
 
 		public void RemoveUpdateLocation(int locationIndex)
 		{
+			m_updateParameters.Locations.Remove(locationIndex);
 			m_pendingLocations[locationIndex] = null;
 		}
 		public event Action UpdateProgressFinished = null;
@@ -330,6 +331,9 @@ namespace Game
 				{
 					if (RequestSyncChunkList.Count > 0)
 					{
+#if DEBUG
+						Log.Information($"本次请求Chunks[{RequestSyncChunkList.Count}]");
+#endif
 						CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(RequestSyncChunkList));
 						RequestSyncChunkList.Clear();
 					}
@@ -339,29 +343,35 @@ namespace Game
 			{
 				foreach (var item in waitChunkList)
 				{
-					List<Point2> roRemove = new List<Point2>();
+					List<Point2> toRemove = new List<Point2>();
 					foreach (var coord in item.Value)
 					{
-						TerrainChunk chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(coord.X,coord.Y);
+						TerrainChunk chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(coord.X, coord.Y);
 						if (chunk != null)
 						{
 							if (chunk.ThreadState > TerrainChunkState.InvalidContents4)
 							{
-#if DEBUG
-								Log.Information($"开始发送Chunk{chunk.Coords}");
-#endif
 								CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, !m_subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(chunk.Coords)) { To = item.Key });
-								roRemove.Add(coord);
+								toRemove.Add(coord);
+							}
+							else
+							{
+								//fix me::卡在这里怎么办
 							}
 						}
 						else
 						{
-							//服务器手动更新区块
-							m_subsystemTerrain.Terrain.AllocateChunk(coord.X,coord.Y);
-							m_synchronousUpdateFrame = Time.FrameIndex + 1;
+							m_subsystemTerrain.Terrain.AllocateChunk(coord.X, coord.Y);
 						}
 					}
-					foreach (var item2 in roRemove)
+#if DEBUG
+					if (toRemove.Count > 0)
+					{
+						Log.Information($"清理Chunks请求队列[{toRemove.Count}]");
+					}
+#endif
+
+					foreach (var item2 in toRemove)
 					{
 						item.Value.Remove(item2);
 					}
@@ -372,6 +382,7 @@ namespace Game
 					waitChunkList.Remove(item);
 				}
 				waitChunkList_toRemove.Clear();
+
 			}
 			if (m_subsystemSky.SkyLightValue != m_lastSkylightValue)
 			{

@@ -111,8 +111,7 @@ namespace Game.NetWork.Packages
                     int count = reader.ReadInt32();
                     for (int i = 0; i < count; i++)
                     {
-                        Point2 Pointx = reader.ReadPoint2();
-                        RelateChunks.Add(Pointx);
+                        RelateChunks.Add(reader.ReadPoint2());
                     }
                     break;
                 case DataType.SyncTerrainChunk:
@@ -152,15 +151,19 @@ namespace Game.NetWork.Packages
                         list = new List<Point2>();
                         subsystemTerrain.TerrainUpdater.waitChunkList.Add(From, list);
                     }
+#if DEBUG
+                    Log.Information($"接收到请求Chunks数量[{RelateChunks.Count}]");
+#endif
                     list.AddRange(RelateChunks);
                     break;
                 case DataType.SyncTerrainChunk:
                     var chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(m_chunkCoords.X, m_chunkCoords.Y);
                     if (chunk2 == null) chunk2 = subsystemTerrain.Terrain.AllocateChunk(m_chunkCoords.X, m_chunkCoords.Y);
+                    subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
                     if (useLocalGenerate)
                     {
 #if DEBUG
-//                        Log.Information($"使用本地生成Chunk{m_chunkCoords}");
+                        //Log.Information($"使用本地生成Chunk{m_chunkCoords}");
 #endif
                         chunk2.ThreadState = TerrainChunkState.InvalidContents1;
                         chunk2.IsRequested = false;
@@ -170,7 +173,7 @@ namespace Game.NetWork.Packages
                     else
                     {
 #if DEBUG
-//                        Log.Information($"开始接收Chunk{m_chunkCoords}");
+                        //Log.Information($"开始接收Chunk{m_chunkCoords}");
 #endif
                         if (chunk2 != null)
                         {
