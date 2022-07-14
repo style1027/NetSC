@@ -94,9 +94,9 @@ namespace Game
 		{
             if (itemData.Container is IInventory obj)
             {
-                obj.RemoveNetSlotItems(itemData.IndexInContainer, itemData.Count);
+                obj.RemoveSlotItems(itemData.IndexInContainer, itemData.Count);
                 int slotCapacity = obj.GetSlotCapacity(itemData.IndexInContainer, newValue);
-                obj.AddNetSlotItems(itemData.IndexInContainer, newValue, MathUtils.Min(itemData.Count, slotCapacity));
+                obj.AddSlotItems(itemData.IndexInContainer, newValue, MathUtils.Min(itemData.Count, slotCapacity));
                 return true;
             }
             if (itemData.Container is WorldItem)
@@ -115,6 +115,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return;
 			if (Time.FrameStartTime >= m_nextAutomaticScanTime)
 			{
 				m_nextAutomaticScanTime = Time.FrameStartTime + 60.0;

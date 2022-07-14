@@ -207,6 +207,10 @@ namespace Game
 			Vector3 position = m_componentCreature.ComponentBody.Position;
 			if (Health > 0f && Health < 1f)
 			{
+				if (CommonLib.WorkType != WorkType.Client && Time.PeriodicEvent(2.0, 0.0))
+				{
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this));
+				}
 				float num = 0f;
 				if (m_componentPlayer != null)
 				{

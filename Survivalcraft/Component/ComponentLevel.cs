@@ -77,7 +77,7 @@ namespace Game
 		{
 			if (playSound)
 			{
-				m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 0.2f, m_random.Float(-0.1f, 0.4f), 0f, 0f);
+				m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 0.2f, m_random.Float(-0.1f, 0.4f), m_componentPlayer.ComponentBody.Position, 2f, false);
 			}
 			for (int i = 0; i < count; i++)
 			{
@@ -90,27 +90,27 @@ namespace Game
 					});
 					Time.QueueTimeDelayedExecution(Time.FrameStartTime + 0.5 + 0.0, delegate
 					{
-						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, -0.2f, 0f, 0f);
+						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, -0.2f, m_componentPlayer.ComponentBody.Position, 2f, false);
 					});
 					Time.QueueTimeDelayedExecution(Time.FrameStartTime + 0.5 + 0.15000000596046448, delegate
 					{
-						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, -0.03333333f, 0f, 0f);
+						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, -0.03333333f, m_componentPlayer.ComponentBody.Position, 2f, false);
 					});
 					Time.QueueTimeDelayedExecution(Time.FrameStartTime + 0.5 + 0.30000001192092896, delegate
 					{
-						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, 142f / (339f * (float)Math.PI), 0f, 0f);
+						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, 142f / (339f * (float)Math.PI), m_componentPlayer.ComponentBody.Position, 2f, false);
 					});
 					Time.QueueTimeDelayedExecution(Time.FrameStartTime + 0.5 + 0.45000001788139343, delegate
 					{
-						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, 23f / 60f, 0f, 0f);
+						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, 23f / 60f, m_componentPlayer.ComponentBody.Position, 2f, false);
 					});
 					Time.QueueTimeDelayedExecution(Time.FrameStartTime + 0.5 + 0.75, delegate
 					{
-						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, -0.03333333f, 0f, 0f);
+						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, -0.03333333f, m_componentPlayer.ComponentBody.Position, 2f, false);
 					});
 					Time.QueueTimeDelayedExecution(Time.FrameStartTime + 0.5 + 0.90000003576278687, delegate
 					{
-						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, 23f / 60f, 0f, 0f);
+						m_subsystemAudio.PlaySound("Audio/ExperienceCollected", 1f, 23f / 60f, m_componentPlayer.ComponentBody.Position, 2f, false);
 					});
 				}
 				m_componentPlayer.PlayerData.Level += num;

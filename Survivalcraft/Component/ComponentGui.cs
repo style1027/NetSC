@@ -225,7 +225,7 @@ namespace Game
 			m_messageWidget.DisplayMessage(text, color, blinking);
 			if (playNotificationSound)
 			{
-				m_subsystemAudio.PlaySound("Audio/UI/Message", 1f, 0f, 0f, 0f);
+				m_subsystemAudio.PlaySound("Audio/UI/Message", 1f, 0f, m_componentPlayer.ComponentBody.Position, 2f, false);
 			}
 		}
 

@@ -59,7 +59,7 @@ namespace Game
 				{
 					ComponentDispenser componentDispenser = blockEntity.Entity.FindComponent<ComponentDispenser>(throwOnError: true);
 					componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = new DispenserWidget(componentMiner.Inventory, componentDispenser);
-					AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
+					if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer) AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
 					return true;
 				}
 			}

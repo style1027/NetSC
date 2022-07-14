@@ -42,7 +42,7 @@ namespace Game
 			{
 				ComponentCraftingTable componentCraftingTable = blockEntity.Entity.FindComponent<ComponentCraftingTable>(throwOnError: true);
 				componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = new CraftingTableWidget(componentMiner.Inventory, componentCraftingTable);
-				AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
+				if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer) AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
 				return true;
 			}
 			return false;

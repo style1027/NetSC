@@ -52,7 +52,7 @@ namespace Game
 			{
 				ComponentChest componentChest = blockEntity.Entity.FindComponent<ComponentChest>(throwOnError: true);
 				componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = new ChestWidget(componentMiner.Inventory, componentChest);
-				AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
+				if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer) AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
 				return true;
 			}
 			return false;

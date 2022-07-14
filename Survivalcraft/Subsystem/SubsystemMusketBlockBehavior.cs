@@ -72,7 +72,7 @@ namespace Game
 									if (num4 > 0.5f && !MusketBlock.GetHammerState(Terrain.ExtractData(num2)))
 									{
 										num2 = Terrain.MakeBlockValue(num, 0, MusketBlock.SetHammerState(Terrain.ExtractData(num2), state: true));
-										m_subsystemAudio.PlaySound("Audio/HammerCock", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
+										m_subsystemAudio.PlaySound("Audio/HammerCock", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentPlayer.ComponentCreatureModel.EyePosition, 64f, false);
 									}
 									ComponentFirstPersonModel componentFirstPersonModel = componentMiner.Entity.FindComponent<ComponentFirstPersonModel>();
 									if (componentFirstPersonModel != null)
@@ -90,7 +90,7 @@ namespace Game
 								if (MusketBlock.GetHammerState(Terrain.ExtractData(num2)))
 								{
 									num2 = Terrain.MakeBlockValue(num, 0, MusketBlock.SetHammerState(Terrain.ExtractData(num2), state: false));
-									m_subsystemAudio.PlaySound("Audio/HammerUncock", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
+									m_subsystemAudio.PlaySound("Audio/HammerUncock", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentPlayer.ComponentCreatureModel.EyePosition, 64f, false);
 								}
 								m_aimStartTimes.Remove(componentMiner);
 								break;
@@ -144,7 +144,7 @@ namespace Game
 									{
 										if (componentMiner.ComponentCreature.ComponentBody.ImmersionFactor > 0.4f)
 										{
-											m_subsystemAudio.PlaySound("Audio/MusketMisfire", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 3f, autoDelay: true);
+											m_subsystemAudio.PlaySound("Audio/MusketMisfire", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 8f, autoDelay: true);
 										}
 										else
 										{
@@ -161,7 +161,7 @@ namespace Game
 													projectile.ProjectileStoppedAction = ProjectileStoppedAction.Disappear;
 												}
 											}
-											m_subsystemAudio.PlaySound("Audio/MusketFire", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 10f, autoDelay: true);
+											m_subsystemAudio.PlaySound("Audio/MusketFire", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 64f, autoDelay: true);
 											m_subsystemParticles.AddParticleSystem(new GunSmokeParticleSystem(m_subsystemTerrain, vector2 + 0.3f * vector3, vector3));
 											m_subsystemNoise.MakeNoise(vector2, 1f, 40f);
 											componentMiner.ComponentCreature.ComponentBody.ApplyImpulse(-4f * vector3);
@@ -172,7 +172,7 @@ namespace Game
 									if (MusketBlock.GetHammerState(Terrain.ExtractData(num2)))
 									{
 										num2 = Terrain.MakeBlockValue(Terrain.ExtractContents(num2), 0, MusketBlock.SetHammerState(Terrain.ExtractData(num2), state: false));
-										m_subsystemAudio.PlaySound("Audio/HammerRelease", 1f, m_random.Float(-0.1f, 0.1f), 0f, 0f);
+										m_subsystemAudio.PlaySound("Audio/HammerRelease", 1f, m_random.Float(-0.1f, 0.1f), componentMiner.ComponentCreature.ComponentCreatureModel.EyePosition, 64f, false);
 									}
 									m_aimStartTimes.Remove(componentMiner);
 									if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)

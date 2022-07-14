@@ -32,12 +32,22 @@ namespace Game.NetWork.Packages
         {
             HitResult,
             Injure,
-            RequestInjure
+            RequestInjure,
+            SyncHealth
         }
         public EventType m_type;
+
         public ComponentHealthPackage()
         {
         }
+
+        public ComponentHealthPackage(ComponentHealth health)
+        {
+            m_targetId = health.Entity.EntityId;
+            m_health = health.Health;
+            m_type = EventType.SyncHealth;
+        }
+
         public ComponentHealthPackage(ComponentHealth target, ComponentCreature attacker, float amount, string cuase, bool isRequest = false)
         {
             m_type = isRequest ? EventType.RequestInjure : EventType.Injure;
@@ -76,6 +86,10 @@ namespace Game.NetWork.Packages
                     writer.Write(m_color);
                     writer.Write(m_text);
                     break;
+                case EventType.SyncHealth:
+                    writer.Write(m_targetId);
+                    writer.Write(m_health);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -96,6 +110,10 @@ namespace Game.NetWork.Packages
                     m_velocity = reader.ReadVector3();
                     m_color = reader.ReadColor();
                     m_text = reader.ReadString();
+                    break;
+                case EventType.SyncHealth:
+                    m_targetId = reader.ReadUInt16();
+                    m_health = reader.ReadSingle();
                     break;
             }
         }
@@ -145,6 +163,11 @@ namespace Game.NetWork.Packages
                     float pitch = new Random().Float(-0.2f, 0.2f);
                     projectNet.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
                     projectNet.FindSubsystem<SubsystemAudio>().PlaySound("Audio/Swoosh", 1f, pitch, m_position, 3f, false);
+                    break;
+                case EventType.SyncHealth:
+                    projectNet.FindEntityById(m_targetId, (e) => {
+                        e.FindComponent<ComponentHealth>().Health = m_health;
+                    });
                     break;
             }
         }

@@ -85,7 +85,7 @@ namespace Game
 			{
 				ComponentFurnace componentFurnace = blockEntity.Entity.FindComponent<ComponentFurnace>(throwOnError: true);
 				componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = new FurnaceWidget(componentMiner.Inventory, componentFurnace);
-				AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
+				if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer) AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
 				return true;
 			}
 			return false;

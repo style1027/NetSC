@@ -163,7 +163,7 @@ namespace Game
 
 		public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
 		{
-			AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
+			if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer) AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
 			var point = new Point3(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
 			{
