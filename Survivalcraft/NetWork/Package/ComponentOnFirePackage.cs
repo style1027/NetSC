@@ -60,7 +60,7 @@ namespace Game.NetWork.Packages
                 {
                     projectNet.FindEntityById(m_attackerEntityId, (e2) => {
                         ComponentCreature creature = e2.FindComponent<ComponentCreature>();
-                        onFire.SetOnFire(creature, m_duration);
+                        onFire.SetOnFireNet(creature, m_duration);
                     });
                 }
             });

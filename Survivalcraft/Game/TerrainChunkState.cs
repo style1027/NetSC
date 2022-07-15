@@ -11,8 +11,7 @@ namespace Game
 		InvalidPropagatedLight,
 		InvalidVertices1,
 		InvalidVertices2,
-		Valid,
-		WaitServerReply
+		Valid
 	}
 
 }

@@ -3,44 +3,51 @@ using Engine.Graphics;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
-using System.Collections.Generic;
 
 namespace Game
 {
 	public class ComponentBirdModel : ComponentCreatureModel
 	{
-		public bool m_hasWings;
+		private bool m_hasWings;
 
-		public ModelBone m_bodyBone;
+		private ModelBone m_bodyBone;
 
-		public ModelBone m_neckBone;
+		private ModelBone m_neckBone;
 
-		public ModelBone m_headBone;
+		private ModelBone m_headBone;
 
-		public ModelBone m_leg1Bone;
+		private ModelBone m_leg1Bone;
 
-		public ModelBone m_leg2Bone;
+		private ModelBone m_leg2Bone;
 
-		public ModelBone m_wing1Bone;
+		private ModelBone m_wing1Bone;
 
-		public ModelBone m_wing2Bone;
+		private ModelBone m_wing2Bone;
 
-		public float m_flyAnimationSpeed;
+		private float m_flyAnimationSpeed;
 
-		public float m_walkAnimationSpeed;
+		private float m_walkAnimationSpeed;
 
-		public float m_peckAnimationSpeed;
+		private float m_peckAnimationSpeed;
 
-		public float m_walkBobHeight;
+		private float m_walkBobHeight;
 
-		public float m_peckPhase;
+		private float m_peckPhase;
 
-		public float FlyPhase;
-
-		public List<bool> waitFeedList = new List<bool>();
+		public float FlyPhase
+		{
+			get;
+			private set;
+		}
+		public System.Collections.Generic.List<bool> waitFeedList = new System.Collections.Generic.List<bool>();
 
 		public override void Update(float dt)
 		{
+			if (waitFeedList.Count > 0)
+			{
+				FeedOrder = true;
+				waitFeedList.RemoveAt(0);
+			}
 			float num = Vector3.Dot(m_componentCreature.ComponentBody.Velocity, m_componentCreature.ComponentBody.Matrix.Forward);
 			if (MathUtils.Abs(num) > 0.1f)
 			{
@@ -63,7 +70,7 @@ namespace Game
 			}
 			float num3 = (0f - m_walkBobHeight) * MathUtils.Sqr(MathUtils.Sin((float)Math.PI * 2f * base.MovementAnimationPhase));
 			float num4 = MathUtils.Min(12f * m_subsystemTime.GameTimeDelta, 1f);
-			base.Bob += num4 * (num3 - base.Bob);
+			Bob += num4 * (num3 - base.Bob);
 			if (m_hasWings)
 			{
 				if (m_componentCreature.ComponentLocomotion.LastFlyOrder.HasValue)
@@ -80,20 +87,12 @@ namespace Game
 					FlyPhase = MathUtils.Min(FlyPhase + m_flyAnimationSpeed * dt, 1f);
 				}
 			}
-			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
-			{
-				if (waitFeedList.Count > 0)
-				{
-					FeedOrder = true;
-					waitFeedList.RemoveAt(0);
-				}
-			}
-			else
-			{
-				if (FeedOrder) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.FeedOrder));
-			}
 			if (FeedOrder)
 			{
+				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+				{
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.FeedOrder));
+				}
 				m_peckPhase += m_peckAnimationSpeed * dt;
 				if (m_peckPhase > 0.75f)
 				{
@@ -105,6 +104,7 @@ namespace Game
 				m_peckPhase = MathUtils.Remainder(MathUtils.Min(m_peckPhase + m_peckAnimationSpeed * dt, 1f), 1f);
 			}
 			FeedOrder = false;
+			base.Update(dt);
 		}
 
 		public override void Animate()

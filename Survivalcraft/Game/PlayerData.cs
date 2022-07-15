@@ -247,14 +247,16 @@ namespace Game
                 {
 					m_stateMachine.TransitionTo("MakePlayerOffline");
 				}
-				else if (ComponentPlayer != null || CommonLib.WorkType == WorkType.Client)
+				else if (ComponentPlayer != null)
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 					m_stateMachine.TransitionTo("WaitForTerrain");
 				}
 				else
 				{
-					Log.Debug($"spawning new entity for player: {PlayerGUID}");
+#if DEBUG
+					Log.Debug($"准备生成玩家 ID: {PlayerGUID}");
+#endif
 					m_stateMachine.TransitionTo("PrepareSpawn");
 				}
 			}, null);
@@ -293,10 +295,8 @@ namespace Game
 				}
 				if (m_spawnMode == SpawnMode.Respawn)
 				{
-					if (CommonLib.WorkType != WorkType.Client)
-						UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 2), Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
-					else
-						UpdateSpawnDialog(string.Format("连接{0}的世界中 (等级 {1})", Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
+					if (CommonLib.WorkType != WorkType.Client) UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 2), Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
+					else UpdateSpawnDialog(string.Format("连接{0}的世界中 (等级 {1})", Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
 				}
 				else
 				{
@@ -311,7 +311,7 @@ namespace Game
 					float updateProgress2 = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, 0f, 64f);
 					UpdateSpawnDialog(null, null, 0.5f * updateProgress2, resetProgress: false);
 #if DEBUG
-					Log.Information("重连加载进度：" + updateProgress2);
+					//Log.Information("重连加载进度：" + updateProgress2);
 #endif
 					if (!(updateProgress2 < 1f) || !(Time.FrameStartTime - m_terrainWaitStartTime < 15.0))
 					{
@@ -348,7 +348,7 @@ namespace Game
                 {
 					float updateProgress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, MathUtils.Min(SettingsManager.VisibilityRange, 64f), 0f);
 #if DEBUG
-					Log.Information("连接加载进度：" + updateProgress);
+					//Log.Information("连接加载进度：" + updateProgress);
 #endif
 					UpdateSpawnDialog(null, null, 0.5f + 0.5f * updateProgress, resetProgress: false);
                     if ((updateProgress >= 1f && Time.FrameStartTime - m_terrainWaitStartTime > 2.0) || Time.FrameStartTime - m_terrainWaitStartTime >= 15.0)
@@ -402,7 +402,7 @@ namespace Game
 				//服务器更新客户端玩家的区域
 				if (!IsMainPlayer && CommonLib.WorkType != WorkType.Client)
 				{
-					m_subsystemTerrain.TerrainUpdater.PrepareForDrawing(GameWidget.ActiveCamera);
+					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, VisibiliyRange, 64f);
 				}
 			}, null);
 			m_stateMachine.AddState("PlayerDead", delegate

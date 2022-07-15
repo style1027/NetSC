@@ -10,7 +10,6 @@ namespace Game.NetWork
         SubsystemBody,
         SubsystemTerrain,
         ComponentPlayer,
-        Audio,
         ComponentVitalStat,
         ComponentClothing,
         PlayerData,
@@ -21,7 +20,6 @@ namespace Game.NetWork
         SubsystemInventory,
         ComponentModel,
         Entity,
-        ComponentCreatureModel,
         ComponentHealth,
         SubsystemElectricity,
         Projectile,
@@ -37,6 +35,7 @@ namespace Game.NetWork
     {
         private static Dictionary<byte, IPackage> Packages = new Dictionary<byte, IPackage>();
         private static List<IPackage> ReceivedPackages = new List<IPackage>();
+        private static PacketType Last;
 
         public static void Initialize()
         {
@@ -48,6 +47,7 @@ namespace Game.NetWork
             RegisterPackage(new Packages.ComponentInventoryPackage());
             RegisterPackage(new Packages.ComponentModelPackage());
             RegisterPackage(new Packages.ComponentMountPackage());
+            RegisterPackage(new Packages.ComponentOnFirePackage());
             RegisterPackage(new Packages.ComponentPlayerPackage());
             RegisterPackage(new Packages.ComponentSicknessPackage());
             RegisterPackage(new Packages.ComponentSleepPackage());
@@ -64,8 +64,6 @@ namespace Game.NetWork
             RegisterPackage(new Packages.SubsystemTimePackage());
             RegisterPackage(new Packages.SubsystemWeatherPackage());
         }
-
-        private static PacketType Last;
 
         public static void RegisterPackage(IPackage package)
         {
@@ -106,7 +104,7 @@ namespace Game.NetWork
                     else
                     {
 #if DEBUG
-                        Log.Information(string.Format("不存在的包类型{0}", type));
+                        Log.Information(string.Format($"不存在的包类型{type}"));
 #endif
                         break;
                     }
@@ -114,7 +112,7 @@ namespace Game.NetWork
                 else
                 {
 #if DEBUG
-                    Log.Information("error package,last is ::"+Last);
+                    Log.Information($"解包错误,最后的解包类型{Last}");
 #endif
                     break;
                 }

@@ -80,7 +80,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'NOGUI|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
     <OutputPath>bin\NOGUI\</OutputPath>
-    <DefineConstants>DEBUG;DESKTOP, NET_STAT,NOGUI</DefineConstants>
+    <DefineConstants>TRACE;DESKTOP, NET_STAT,NOGUI</DefineConstants>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DebugType>full</DebugType>
     <PlatformTarget>AnyCPU</PlatformTarget>
