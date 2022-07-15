@@ -160,10 +160,6 @@ namespace Game
 			public int Light;
 		}
 
-		private const int m_lightAttenuationWithDistance = 1;
-
-		private const float m_updateHysteresis = 8f;
-
 		private SubsystemTerrain m_subsystemTerrain;
 
 		public SubsystemSky m_subsystemSky;
@@ -357,6 +353,7 @@ namespace Game
 							else
 							{
 								//fix me::卡在这里怎么办
+								m_pauseEvent.Reset();
 							}
 						}
 						else

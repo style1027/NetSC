@@ -311,7 +311,7 @@ namespace Game
 					float updateProgress2 = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, 0f, 64f);
 					UpdateSpawnDialog(null, null, 0.5f * updateProgress2, resetProgress: false);
 #if DEBUG
-					//Log.Information("重连加载进度：" + updateProgress2);
+					Log.Information("重连加载进度：" + updateProgress2);
 #endif
 					if (!(updateProgress2 < 1f) || !(Time.FrameStartTime - m_terrainWaitStartTime < 15.0))
 					{
@@ -337,7 +337,7 @@ namespace Game
 			{
 				m_terrainWaitStartTime = Time.FrameStartTime;
 				Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
-				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(m_subsystemSky.VisibilityRange, 32f), 0f);
+				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(SettingsManager.VisibilityRange, 32f), 0f);
 				if (CommonLib.WorkType == WorkType.Server && ComponentPlayer != null && IsMainPlayer == false && m_spawnMode == SpawnMode.Respawn)
 				{
 					ComponentPlayer.ComponentHealth.IsInvulnerable = true;
@@ -346,9 +346,9 @@ namespace Game
 			{
                 if (Time.PeriodicEvent(0.1, 0.0))
                 {
-					float updateProgress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, MathUtils.Min(m_subsystemSky.VisibilityRange, 64f), 0f);
+					float updateProgress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, MathUtils.Min(SettingsManager.VisibilityRange, 64f), 0f);
 #if DEBUG
-					//Log.Information("连接加载进度：" + updateProgress);
+					Log.Information("连接加载进度：" + updateProgress);
 #endif
 					UpdateSpawnDialog(null, null, 0.5f + 0.5f * updateProgress, resetProgress: false);
                     if ((updateProgress >= 1f && Time.FrameStartTime - m_terrainWaitStartTime > 2.0) || Time.FrameStartTime - m_terrainWaitStartTime >= 15.0)
@@ -400,7 +400,10 @@ namespace Game
 					m_playerDeathTime = Time.RealTime;
 				}
 				//服务器更新客户端玩家的区域
-				if (!IsMainPlayer && CommonLib.WorkType != WorkType.Client) m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, VisibiliyRange, 64);
+				if (!IsMainPlayer && CommonLib.WorkType != WorkType.Client)
+				{
+					m_subsystemTerrain.TerrainUpdater.PrepareForDrawing(GameWidget.ActiveCamera);
+				}
 			}, null);
 			m_stateMachine.AddState("PlayerDead", delegate
 			{

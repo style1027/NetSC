@@ -43,7 +43,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "x110.6.4";
+		public const string Server_Version = "x22.07.15";
 
 		public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 

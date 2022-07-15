@@ -9,8 +9,6 @@ namespace Game
 	{
 		public SubsystemDrawing m_subsystemDrawing;
 
-		public SubsystemTerrain m_subsystemTerrain;
-
 		public RenderTarget2D m_scalingRenderTarget;
 
 		public GameWidget GameWidget
@@ -37,7 +35,6 @@ namespace Game
 			{
 				GameWidget = (GameWidget)parentWidget;
 				m_subsystemDrawing = GameWidget.SubsystemGameWidgets.Project.FindSubsystem<SubsystemDrawing>(true);
-				m_subsystemTerrain = GameWidget.SubsystemGameWidgets.Project.FindSubsystem<SubsystemTerrain>(true);
 				base.ChangeParent(parentWidget);
 				return;
 			}
@@ -58,7 +55,6 @@ namespace Game
 				else
 				{
 					if (GameWidget.PlayerData.IsMainPlayer) DrawToScreen(dc);
-					else if (CommonLib.WorkType == WorkType.Server) m_subsystemTerrain.TerrainUpdater.PrepareForDrawing(GameWidget.ActiveCamera);
 				}
 			}
 		}
