@@ -99,8 +99,8 @@ namespace Game
 				NetPlayerlistButton.IsChecked = true;
 				NetPlayerList.Margin = new Vector2(68, 5);
 				CanvasWidget controls = GuiWidget.Children.Find<CanvasWidget>("ControlsContainer");
-				controls.Children.Insert(0, messageWidget);
 				controls.Children.Insert(0, NetPlayerList);
+				controls.Children.Add(messageWidget);
 			}
 			m_cameras.Add(new FppCamera(this));
 			m_cameras.Add(new DeathCamera(this));
