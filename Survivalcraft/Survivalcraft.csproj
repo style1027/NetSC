@@ -1082,6 +1082,7 @@
     <Compile Include="Widget\NetMessageWidget.cs" />
     <Compile Include="Widget\NetPlayerListWidget.cs" />
     <Compile Include="Widget\PanoramaWidget.cs" />
+    <Compile Include="Widget\PlayerItemWidget.cs" />
     <Compile Include="Widget\PlayerModelWidget.cs" />
     <Compile Include="Widget\PlayerWidget.cs" />
     <Compile Include="Widget\RectangleWidget.cs" />

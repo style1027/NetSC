@@ -119,7 +119,7 @@ namespace Game
 			if (Time.FrameStartTime >= m_nextAutomaticScanTime)
 			{
 				m_nextAutomaticScanTime = Time.FrameStartTime + 60.0;
-				this.ItemsScanned?.Invoke(ScanItems());
+				ItemsScanned?.Invoke(ScanItems());
 			}
 		}
 

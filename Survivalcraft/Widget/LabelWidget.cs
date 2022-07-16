@@ -229,7 +229,6 @@ namespace Game
 					{
 						vector = new Vector2(x, num);
 						angle = 0f;
-						//_ = Display.ScissorRectangle;
 						flag = true;
 					}
 					else if (TextOrientation == TextOrientation.VerticalLeft)
@@ -244,7 +243,7 @@ namespace Game
 						{
 							fontBatch2D.QueueText(line, vector + 1f * new Vector2(FontScale), 0f, new Color((byte)0, (byte)0, (byte)0, color.A), anchor, new Vector2(FontScale), FontSpacing, angle);
 						}
-						fontBatch2D.QueueText(line, vector, 0f, color, anchor, new Vector2(FontScale), FontSpacing, angle);
+						fontBatch2D.QueueText(line, vector + Margin, 0f, color, anchor, new Vector2(FontScale), FontSpacing, angle);
 					}
 					num += num4;
 				}

@@ -58,8 +58,7 @@ namespace Game
 
         public static AutoCanvasWidget Parse(string text)
         {
-            var autoCanvasWidget = new AutoCanvasWidget();
-            autoCanvasWidget.Size = new Vector2(660, 180);
+            var autoCanvasWidget = new AutoCanvasWidget() { Size = new Vector2(660, 180) };
             try
             {
                 bool EnteBefore = false;
@@ -172,20 +171,21 @@ namespace Game
                 }
                 foreach (Item item2 in items)
                 {
-                    var labelWidget = new LabelWidget() { Text = item2.BeforeText, FontScale = 1f, WordWrap = true };
+                    var labelWidget = new LabelWidget() { Text = item2.BeforeText, Margin = new Vector2(0, -5), FontScale = 1f, WordWrap = true, };
                     autoCanvasWidget.Add(labelWidget);
                     if (!string.IsNullOrEmpty(item2.Name))
                     {
                         switch (item2.Name)
                         {
                             case "c":
-                                var labelWidget2 = new LabelWidget() { Text = item2.Content, Color = Color.White, FontScale = 1f, WordWrap = true ,VerticalAlignment=WidgetAlignment.Center};
+                                var labelWidget2 = new LabelWidget() { Text = item2.Content, Margin = new Vector2(0, -5), Color = Color.White, FontScale = 1f, WordWrap = true};
                                 if (colorMap.TryGetValue(item2.Value.ToLower(), out Color color))
                                 {
                                     labelWidget2.Color = color;
                                 }
-                                else {
-                                    Engine.Serialization.HumanReadableConverter.TryConvertFromString(typeof(Color),item2.Content,out object result);                                    
+                                else
+                                {
+                                    Engine.Serialization.HumanReadableConverter.TryConvertFromString(typeof(Color), item2.Content, out object result);
                                     Color color1 = (Color)result;
                                     labelWidget2.Color = color1;
                                 }
@@ -195,7 +195,7 @@ namespace Game
                                 int.TryParse(item2.Content, out int id);
                                 id = MathUtils.Clamp(id, 10, 90);
                                 var rectangle = new RectangleWidget();
-                                rectangle.Size = new Vector2(28f);
+                                rectangle.Size = new Vector2(24f);
                                 rectangle.VerticalAlignment = WidgetAlignment.Far;
                                 rectangle.HorizontalAlignment = WidgetAlignment.Center;
                                 rectangle.FillColor = Color.White;
@@ -205,7 +205,7 @@ namespace Game
                                 break;
                             case "b":
                                 int.TryParse(item2.Content, out int id2);
-                                var block = new BlockIconWidget();
+                                var block = new BlockIconWidget() { VerticalAlignment=WidgetAlignment.Center};
                                 block.Size = new Vector2(24f);
                                 block.Value = id2;
                                 autoCanvasWidget.Children.Add(block);
@@ -226,8 +226,8 @@ namespace Game
 
         static SimpleTextParse()
         {
-            Type type = typeof(Engine.Color);
-            var color = new Engine.Color();
+            Type type = typeof(Color);
+            var color = new Color();
             foreach (System.Reflection.FieldInfo fieldInfo in type.GetFields())
             {
                 if (fieldInfo.IsStatic)

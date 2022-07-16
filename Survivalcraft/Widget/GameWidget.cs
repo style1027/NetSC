@@ -82,13 +82,13 @@ namespace Game
 		public GameWidget(PlayerData playerData, int gameViewIndex)
 		{
 			PlayerData = playerData;
-			messageWidget = new NetMessageWidget(playerData);
 			NetPlayerList = new NetPlayerListWidget(playerData);
+			messageWidget = new NetMessageWidget(playerData, NetPlayerList);
 			GameWidgetIndex = gameViewIndex;
 			SubsystemGameWidgets = playerData.SubsystemGameWidgets;
 			subsystemTime = SubsystemGameWidgets.Project.FindSubsystem<SubsystemTime>();
 			LoadContents(this, ContentManager.Get<XElement>("Widgets/GameWidget"));
-			bitmapButtonWidget=Children.Find<BitmapButtonWidget>("MsgButton");
+			bitmapButtonWidget = Children.Find<BitmapButtonWidget>("MsgButton");
 			NetPlayerlistButton = Children.Find<BitmapButtonWidget>("PlayerlistButton");
 			bitmapButtonWidget.Text = "";
 			messageWidget.IsVisible = false;

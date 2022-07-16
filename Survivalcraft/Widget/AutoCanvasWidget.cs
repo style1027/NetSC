@@ -1,14 +1,13 @@
 ﻿using Engine;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Game
 {
     public class AutoCanvasWidget : CanvasWidget
     {
+        public AutoCanvasWidget()
+        {
+            VerticalAlignment = WidgetAlignment.Far;
+        }
         public void Add(Widget widget)
         {
             Children.Add(widget);
@@ -30,7 +29,6 @@ namespace Game
                 {
                     child.Measure(new Vector2(parentAvailableSize.X, 0f));
                     currentLineHeight = MathUtils.Max(currentLineHeight, child.DesiredSize.Y);
-
                     if (currentX + child.DesiredSize.X > parentAvailableSize.X)
                     {
                         currentY += currentLineHeight;

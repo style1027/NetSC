@@ -2352,6 +2352,9 @@
     <Compile Include="..\Survivalcraft\Widget\PanoramaWidget.cs">
       <Link>Widget\PanoramaWidget.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Widget\PlayerItemWidget.cs">
+      <Link>Widget\PlayerItemWidget.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Widget\PlayerModelWidget.cs">
       <Link>Widget\PlayerModelWidget.cs</Link>
     </Compile>

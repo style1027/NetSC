@@ -48,27 +48,48 @@ namespace Game
 
 		public PlayerData MainPlayerData = null;
 
-		public void AddMessage(string msg, string playerName = null)
-        {
-			CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(playerName, msg));
-			if (playerName == null)
-			{
-				OnMessageRecieved?.Invoke(string.Format("[{0}]{1}", "系统", msg));
-			}
-			else
-			{
-				OnMessageRecieved?.Invoke(string.Format("[{0}]{1}", playerName, msg)); 
-			}
+		public void AddMessage(string msg, string playerName = null, byte type = 0, List<byte> toClients = null)
+		{
+			CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(playerName, msg, type, toClients));
+			//本地加入自己的
+			if (toClients != null && CommonLib.MainPlayer != null && CommonLib.MainPlayer.PlayerData.ClientId.HasValue) toClients.Add(CommonLib.MainPlayer.PlayerData.ClientId.Value);
+			AddNetMessage(msg, playerName, type, toClients);
 		}
 
-		public void AddNetMessage(string msg)
-        {
+		public void AddNetMessage(string msg, string playerName = null, byte type = 0, List<byte> toClients = null)
+		{
+			string typeStr = "";
+			switch (type)
+			{
+				case 1: typeStr = "<c=blue>[队]</c>"; break;
+				case 2: typeStr = "<c=Violet>[私]</c>"; break;
+			}
+			string message = string.Format("{0}{1}{2}", typeStr, playerName == null ? "<c=red>[系统]</c>" : ("[" + playerName + "]"), msg);
+			if (toClients != null && toClients.Count > 0)
+			{
+				foreach (var playerData in m_subsystemPlayers.PlayersData)
+				{
+					if (playerData.ClientId.HasValue && playerData.IsMainPlayer && toClients.Contains(playerData.ClientId.Value))
+					{
+						insert(message, type);
+						break;
+					}
+				}
+			}
+			else if (type == 0) insert(message);
+		}
+
+		public void insert(string msg, byte type = 0)
+		{
+			//只保留全服消息
+			if (type == 0)
+			{
+				while (m_playerMessages.Count >= MaxMassageCount) m_playerMessages.Dequeue();
+				m_playerMessages.Enqueue(msg);
+			}
 			Log.Information(msg);
-			while (m_playerMessages.Count >= MaxMassageCount)
-				m_playerMessages.Dequeue();
-			m_playerMessages.Enqueue(msg);
 			OnMessageRecieved?.Invoke(msg);
-        }
+		}
 
 		public float CalculateSquaredDistanceFromNearestView(Vector3 p)
 		{
@@ -128,9 +149,9 @@ namespace Game
                 {
 					if (pair.Value is string msg)
                     {
-						AddNetMessage(msg);
-                    }
-                }
+						insert(msg);
+					}
+				}
             }
 		}
 
