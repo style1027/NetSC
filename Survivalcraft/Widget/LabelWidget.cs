@@ -241,7 +241,7 @@ namespace Game
 					{
 						if (DropShadow)
 						{
-							fontBatch2D.QueueText(line, vector + 1f * new Vector2(FontScale), 0f, new Color((byte)0, (byte)0, (byte)0, color.A), anchor, new Vector2(FontScale), FontSpacing, angle);
+							fontBatch2D.QueueText(line, vector + Margin + 1f * new Vector2(FontScale), 0f, new Color((byte)0, (byte)0, (byte)0, color.A), anchor, new Vector2(FontScale), FontSpacing, angle);
 						}
 						fontBatch2D.QueueText(line, vector + Margin, 0f, color, anchor, new Vector2(FontScale), FontSpacing, angle);
 					}

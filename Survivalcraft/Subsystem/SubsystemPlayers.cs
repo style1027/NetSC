@@ -289,6 +289,7 @@ namespace Game
         {
 			if (m_playersData.Contains(playerData))
             {
+				playerData.isSetStatus = false;
 				var componentPlayer = playerData.ComponentPlayer;
 				if (componentPlayer != null)
 				{

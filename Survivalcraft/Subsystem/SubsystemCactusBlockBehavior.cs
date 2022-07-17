@@ -54,7 +54,7 @@ namespace Game
 			var creature = componentBody.Entity.FindComponent<ComponentCreature>();
 			if (creature != null)
 			{
-				string cuase = "Spiked by cactus";
+				string cuase = "±ªœ…»À’∆¥Ã»Î";
 				float amount = 0.01f * MathUtils.Abs(velocity);
 				if (CommonLib.WorkType != WorkType.Client)
 				{

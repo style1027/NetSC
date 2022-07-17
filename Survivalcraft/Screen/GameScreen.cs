@@ -29,7 +29,6 @@ namespace Game
 
 				if (CommonLib.WorkType == WorkType.Client)
 				{
-					CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)ClientState.Playing)));
 					Window.Frame -= CommonLib.Net.Update;
 				}
 				else if (CommonLib.WorkType == WorkType.Server)

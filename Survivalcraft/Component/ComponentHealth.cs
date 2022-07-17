@@ -244,7 +244,8 @@ namespace Game
             }
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
 			{//ÑÒ½¬ÉËº¦
-				Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 1));
+				string cause = LanguageControl.Get(fName, 1);
+				Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, cause);
 				float num2 = 1.1f + 0.1f * (float)MathUtils.Sin(12.0 * m_subsystemTime.GameTime);
 				m_redScreenFactor = MathUtils.Max(m_redScreenFactor, num2 * 1.5f * m_componentCreature.ComponentBody.ImmersionFactor);
 			}
@@ -296,8 +297,16 @@ namespace Game
 				{
 					num7 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				//×Å»ðÉËº¦
-				if(CommonLib.WorkType != WorkType.Client) Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, 5));
+				string cuase = LanguageControl.Get(fName, 5);
+				//Íæ¼Ò TouchesFire ÉËº¦ÓÉ¿Í»§¶Ë¼ÆËã
+				if (CommonLib.WorkType == WorkType.Client && m_componentPlayer != null && !m_componentPlayer.PlayerData.IsMainPlayer && m_componentOnFire.TouchesFire)
+				{
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num7, cuase, true));
+				}
+				else
+				{
+					Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, 5));
+				}
 			}
 			if (num5 && CanStrand && m_componentCreature.ComponentBody.ImmersionFactor < 0.25f && (m_componentCreature.ComponentBody.StandingOnValue != 0 || m_componentCreature.ComponentBody.StandingOnBody != null))
 			{//¸éÇ³ÉËº¦

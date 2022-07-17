@@ -224,7 +224,7 @@ namespace Game
 		{
 			if (Friends.Contains(guid) == true) Friends.Remove(guid);
 		}
-
+		public bool isSetStatus = false;
 		public PlayerData(Project project)
 		{
 			m_project = project;
@@ -338,10 +338,6 @@ namespace Game
 				m_terrainWaitStartTime = Time.FrameStartTime;
 				Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
 				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(SettingsManager.VisibilityRange, 32f), 0f);
-				if (CommonLib.WorkType == WorkType.Server && ComponentPlayer != null && IsMainPlayer == false && m_spawnMode == SpawnMode.Respawn)
-				{
-					ComponentPlayer.ComponentHealth.IsInvulnerable = true;
-				}
 			}, delegate
 			{
                 if (Time.PeriodicEvent(0.1, 0.0))
@@ -402,11 +398,27 @@ namespace Game
 				//服务器更新客户端玩家的区域
 				if (!IsMainPlayer && CommonLib.WorkType != WorkType.Client)
 				{
+					if (!isSetStatus)
+					{
+						if (Client.State != ClientState.Playing)
+						{
+							ComponentPlayer.ComponentHealth.IsInvulnerable = true;
+						}
+						else
+						{
+#if DEBUG
+							Log.Information($"解除玩家[{Client.ID}]无敌");
+#endif
+							isSetStatus = true;
+							ComponentPlayer.ComponentHealth.IsInvulnerable = false;
+						}
+					}
 					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, VisibiliyRange, 64f);
 				}
 			}, null);
 			m_stateMachine.AddState("PlayerDead", delegate
 			{
+				isSetStatus = false;
 				GameWidget.ActiveCamera = GameWidget.FindCamera<DeathCamera>();
 				if (ComponentPlayer != null)
 				{
@@ -934,6 +946,10 @@ namespace Game
 
 		public void HideSpawnDialog()
 		{
+			if (CommonLib.WorkType == WorkType.Client)
+			{
+				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)ClientState.Playing)));
+			}
 			if (m_spawnDialog != null)
 			{
 				DialogsManager.HideDialog(m_spawnDialog);

@@ -11,6 +11,7 @@ namespace Game.NetWork
         NotConnected,
         Joining,
         Connected,
+        ProjectLoaded,
         Playing
     }
 }

@@ -36,9 +36,10 @@ namespace Game.NetWork.Packages
 
         public int m_ActiveSlot;
 
-        public Vector3 Position = default;
-        public Vector3 Velocity = default;
-        public Quaternion Rotation = default;
+        public Vector3 m_viewDirection;
+        public Vector3 Position;
+        public Vector3 Velocity;
+        public Quaternion Rotation;
         public Vector2 LookOrder;
         public Vector2 LookAngles;
         public Vector2 ChildLookAngles;
@@ -80,6 +81,7 @@ namespace Game.NetWork.Packages
                 case PlayerAction.BodyUpdate:
                     var body = player.ComponentBody.ParentBody;
                     m_hasParentBody = body != null;
+                    m_viewDirection = player.GameWidget.ActiveCamera.ViewDirection;
                     if (m_hasParentBody)
                     {
                         m_hasLocomotion = body.Locomotion != null;
@@ -159,10 +161,19 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case PlayerAction.BodyUpdate:
-                    writer.Write(m_hasParentBody);
-                    writer.Write(m_hasLocomotion);
-                    if (m_hasParentBody) writer.Write(ChildLookAngles);
-                    if (m_hasLocomotion) writer.Write(LookAngles);
+                    byte flag = 0;
+                    if (m_hasParentBody) flag |= 1;
+                    if (m_hasLocomotion) flag |= 2;
+                    writer.Write(flag);
+                    if (m_hasParentBody)
+                    {
+                        writer.Write(ChildLookAngles);
+                        if (m_hasLocomotion) writer.Write(LookAngles);
+                    }
+                    else
+                    {
+                        writer.Write(LookAngles);
+                    }
                     writer.Write(Position);
                     writer.Write(Velocity);
                     writer.Write(Rotation);
@@ -209,10 +220,19 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case PlayerAction.BodyUpdate:
-                    m_hasParentBody = reader.ReadBoolean();
-                    m_hasLocomotion = reader.ReadBoolean();
-                    if (m_hasParentBody) ChildLookAngles = reader.ReadVector2();
-                    if (m_hasLocomotion) LookAngles = reader.ReadVector2();
+                    byte flag = reader.ReadByte();
+                    if ((flag & 1) == 1) m_hasParentBody = true;
+                    if ((flag >> 1) == 1) m_hasLocomotion = true;
+
+                    if (m_hasParentBody)
+                    {
+                        ChildLookAngles = reader.ReadVector2();
+                        if (m_hasLocomotion) LookAngles = reader.ReadVector2();
+                    }
+                    else
+                    {
+                        LookAngles = reader.ReadVector2();
+                    }
                     Position = reader.ReadVector3();
                     Velocity = reader.ReadVector3();
                     Rotation = reader.ReadQuaternion();

@@ -152,6 +152,11 @@ namespace Game.NetWork
 				}
 
 				Load(dictionary, projectData);
+
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)ClientState.ProjectLoaded)));
+				}
 			}
 			catch
 			{
@@ -230,7 +235,7 @@ namespace Game.NetWork
 						}
 						break;
 					}
-				case ClientState.Playing:
+				case ClientState.ProjectLoaded:
 					{
 						foreach (Entity e in Entities)
 						{
@@ -576,10 +581,6 @@ namespace Game.NetWork
 			{
 				List<Entity> entities = LoadEntities(projectData.EntityDataList);
 				AddEntities(entities);
-			}
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)ClientState.Playing)));
 			}
 		}        
 	}

@@ -301,21 +301,43 @@ namespace Game
 
 		public virtual void Update(float dt)
 		{
-			//说明非玩家和非主玩家禁用update
 			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
 			{
+				//非玩家
 				if (componentPlayer == null)
 				{
+					//没有被骑乘
 					if (m_componentCreature.ComponentBody.ChildBodies.Count == 0) { return; }
+					//被骑乘
+					else
+					{
+						var pb = m_componentCreature.ComponentBody.ChildBodies[0];
+						//骑乘者不是主玩家
+						if (pb.Player != null && !pb.Player.PlayerData.IsMainPlayer)
+						{
+							return;
+						}
+					}
 				}
 				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { NormalMovement(dt); return; }
 			}
 			else if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
 			{
+				//非玩家
 				if (componentPlayer == null)
 				{
-					if (m_componentCreature.ComponentBody.ChildBodies.Count > 0) { return; }
+					//被骑乘
+					if (m_componentCreature.ComponentBody.ChildBodies.Count > 0)
+					{
+						var pb = m_componentCreature.ComponentBody.ChildBodies[0];
+						//骑乘者不是主玩家
+						if (pb.Player != null && !pb.Player.PlayerData.IsMainPlayer)
+						{
+							return;
+						}
+					}
 				}
+				//玩家且不是主玩家
 				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { NormalMovement(dt); return; }
 			}
 

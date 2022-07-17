@@ -98,7 +98,7 @@ namespace Game
 				{
 					int data3 = StairsBlock.SetRotation(StairsBlock.SetCornerType(data, StairsBlock.CornerType.OneQuarter), num2);
 					int value3 = Terrain.ReplaceData(value, data3);
-                    SubsystemTerrain.ChangeCell(x, y, z, value3, updateModificationCounter);
+                    SubsystemTerrain.ChangeCellNet(x, y, z, value3, updateModificationCounter);
 				}
 				return;
 			}
@@ -184,7 +184,7 @@ namespace Game
 			{
 				int data5 = StairsBlock.SetRotation(StairsBlock.SetCornerType(data, StairsBlock.CornerType.ThreeQuarters), num3);
 				int value4 = Terrain.ReplaceData(value, data5);
-                SubsystemTerrain.ChangeCell(x, y, z, value4, updateModificationCounter);
+                SubsystemTerrain.ChangeCellNet(x, y, z, value4, updateModificationCounter);
 			}
 		}
 	}
