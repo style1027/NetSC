@@ -56,8 +56,9 @@ namespace Game.NetWork.Packages
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
-            projectNet.FindEntityById(m_entityId,(e)=>{
+            projectNet.FindEntityById(m_entityId, (e) => {
                 ComponentSleep sleep = e.FindComponent<ComponentSleep>();
+                if (sleep == null) return;
                 switch (m_type) {
                     case EventType.SleepRequest:
                         if (sleep.CanSleep(out string reason2))

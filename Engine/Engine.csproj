@@ -423,6 +423,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <Compile Include="__DynamicallyInvokableAttribute.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Engine\Resources.Embedded.DebugFont.dat" />

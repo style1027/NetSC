@@ -16,6 +16,7 @@ namespace Game.NetWork.Packages
         public enum EventType
         {
             SyncStat,
+            RequestEat,
             Eat
         }
         public int m_foodValue;
@@ -26,7 +27,6 @@ namespace Game.NetWork.Packages
         public float Sleep = default;
         public float Wetness = default;
         public float Temperature = default;
-
         public ComponentVitalStatPackage()
         {
 
@@ -41,9 +41,9 @@ namespace Game.NetWork.Packages
             Wetness = vitalStats.Wetness;
             Temperature = vitalStats.Temperature;
         }
-        public ComponentVitalStatPackage(ComponentVitalStats vitalStats, int value)
+        public ComponentVitalStatPackage(ComponentVitalStats vitalStats, int value, bool isRequest = true)
         {
-            m_eventType = EventType.Eat;
+            m_eventType = isRequest ? EventType.RequestEat : EventType.Eat;
             m_foodValue = value;
             m_entityId = vitalStats.Entity.EntityId;
         }
@@ -62,6 +62,7 @@ namespace Game.NetWork.Packages
                     writer.Write(Temperature);
                     break;
                 case EventType.Eat:
+                case EventType.RequestEat:
                     writer.Write(m_foodValue);
                     break;
             }
@@ -80,6 +81,7 @@ namespace Game.NetWork.Packages
                     Temperature = reader.ReadSingle();
                     break;
                 case EventType.Eat:
+                case EventType.RequestEat:
                     m_foodValue = reader.ReadInt32();
                     break;
             }
@@ -102,10 +104,26 @@ namespace Game.NetWork.Packages
                         }
                     });
                     break;
+                case EventType.RequestEat:
+                    projectNet.FindEntityById(m_entityId, (entity) => {
+                        var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
+                        if (m_vitalStats != null)
+                        {
+                            int v = m_vitalStats.m_componentPlayer.ComponentMiner.ActiveBlockValue;
+                            if (v == m_foodValue)
+                            {
+                                m_vitalStats.Eat(m_foodValue);
+                            }
+                        }
+                    });
+                    break;
                 case EventType.Eat:
                     projectNet.FindEntityById(m_entityId, (entity) => {
                         var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
-                        if (m_vitalStats != null) m_vitalStats.Eat(m_foodValue);
+                        if (m_vitalStats != null)
+                        {
+                            m_vitalStats.NetEat(m_foodValue);
+                        }
                     });
                     break;
             }

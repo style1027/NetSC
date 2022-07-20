@@ -194,12 +194,12 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (PlayerData.IsMainPlayer && Time.PeriodicEvent(0.05, 0.0))
+			if (Time.PeriodicEvent(0.05, 0.0))
 			{
 				if (CommonLib.WorkType != WorkType.Client)
 				{
 					//服务器广播玩家数据
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate) { Except = PlayerData.Client });
 				}
 				else if (PlayerData.IsMainPlayer)
 				{

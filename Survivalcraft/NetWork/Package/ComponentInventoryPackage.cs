@@ -52,13 +52,18 @@ namespace Game.NetWork.Packages
             m_eventType = eventType;
         }
 
-        public ComponentInventoryPackage(Dictionary<IInventory, List<int>> syncItems)
+        public ComponentInventoryPackage(Dictionary<IInventory, List<int>> syncItems, int generation = -1)
         {
             m_slots = new Dictionary<int, List<Slot>>();
             m_syncItems = new Dictionary<IInventory, List<int>>();
-            SubsystemInventories.Generation++;
             m_eventType = EventType.InventorySync;
-            m_generation = SubsystemInventories.Generation;
+            if (generation < 0)
+            {
+                SubsystemInventories.Generation++;
+                m_generation = SubsystemInventories.Generation;
+            }
+            else m_generation = generation;
+
             foreach (var c in syncItems)
             {
                 if (!m_slots.TryGetValue(c.Key.Id, out var slots))
@@ -208,7 +213,63 @@ namespace Game.NetWork.Packages
                     });
                     break;
                 case EventType.InventorySync:
-                    if (SubsystemInventories.Generation + 1 == m_generation || !isServer)
+                    if (isServer && From.PlayerData != null)
+                    {
+                        bool isLostSync = false;
+                        //客户端没有失去同步，接受处理
+                        if (From.PlayerData.InventoryGeneration + 1 == m_generation)
+                        {
+                            From.PlayerData.InventoryGeneration = m_generation;
+                            foreach (var item in m_slots)
+                            {
+#if DEBUG
+                                Log.Information($"[{m_eventType}]处理箱子同步generate:[{SubsystemInventories.Generation}] id:[{item.Key}] count:[{item.Value.Count}]");
+#endif
+                                subsystemInventories.FindInventoryById(item.Key, (inventory) =>
+                                {
+                                    foreach (var item2 in item.Value)
+                                    {
+                                        if (item2.type == 0)
+                                        {
+                                            inventory.SetSlotValue(item2.slotIndex, item2.SlotItem);
+                                        }
+                                        else
+                                        {
+                                            inventory.SetSlotValue(item2.slotIndex, item2.clothingList);
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                        else
+                        {
+                            Log.Information($"客户端[{From.ID}]失去同步,发送服务器的数据");
+                            isLostSync = true;
+                        }
+                        //广播给其它客户端
+                        foreach (var c in netNode.Peers)
+                        {
+                            if (c.PlayerData == null) continue;
+                            if (!isLostSync && c == From) continue;
+                            //发送新包会导致+1，所以提前减去1
+                            m_syncItems = new Dictionary<IInventory, List<int>>();
+                            foreach (var item in m_slots)
+                            {
+                                List<int> vs = new List<int>();
+                                subsystemInventories.FindInventoryById(item.Key, (inventory) => {
+                                    foreach (var item2 in item.Value)
+                                    {
+                                        vs.Add(item2.slotIndex);
+                                    }
+                                    m_syncItems.Add(inventory, vs);
+                                });
+                            }
+                            var package = new ComponentInventoryPackage(m_syncItems, c.PlayerData.InventoryGeneration);
+                            package.To = c;
+                            netNode.QueuePackage(package);
+                        }
+                    }
+                    else
                     {
                         SubsystemInventories.Generation = m_generation;
                         foreach (var item in m_slots)
@@ -230,41 +291,7 @@ namespace Game.NetWork.Packages
                                 }
                             });
                         }
-                        if (isServer)
-                        {
-                            Except = From;
-                            netNode.QueuePackage(this);
-                        }
                     }
-                    else
-                    {
-                        if (isServer)
-                        {
-                            Except = From;
-                            //服务器接收到了客户端不同步的Inventory，服务器下发最新的Inventory
-#if DEBUG
-                            Log.Information($"强制同步客户端[{From.ID}]的Inventory");
-#endif
-                            //发送新包会导致+1，所以提前减去1
-                            SubsystemInventories.Generation--;
-                            m_syncItems = new Dictionary<IInventory, List<int>>();
-                            foreach (var item in m_slots)
-                            {
-                                List<int> vs = new List<int>();
-                                subsystemInventories.FindInventoryById(item.Key, (inventory) => {
-                                    foreach (var item2 in item.Value)
-                                    {
-                                        vs.Add(item2.slotIndex);
-                                    }
-                                    m_syncItems.Add(inventory, vs);
-                                });
-                            }
-                            netNode.QueuePackage(new ComponentInventoryPackage(m_syncItems) { To = From });
-                        }
-                    }
-
-                    subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
-                    });
                     break;
                 case EventType.QueryErrorInventoryInfo:
                     if (isServer)

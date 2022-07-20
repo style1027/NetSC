@@ -278,6 +278,7 @@ namespace Game
                     list.EntitiesData.Add(m_offlinePlayerEntities[playerGuid]);
 					m_offlinePlayerEntities.Remove(playerGuid);
 					var e = Project.LoadEntities(list)[0];
+					e.EntityId = 0;
 					if (e.FindComponent<ComponentPlayer>().PlayerData.PlayerGUID != playerGuid)
 						throw new Exception();
 					Project.AddEntity(e);
@@ -290,6 +291,7 @@ namespace Game
 			if (m_playersData.Contains(playerData))
             {
 				playerData.isSetStatus = false;
+				if (CommonLib.WorkType != WorkType.Client && playerData.Client != null) SubsystemTerrain.TerrainUpdater.waitChunkList_toRemove.Add(playerData.Client);
 				var componentPlayer = playerData.ComponentPlayer;
 				if (componentPlayer != null)
 				{

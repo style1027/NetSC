@@ -138,7 +138,6 @@ namespace Game
 		{
 			return new ReadOnlyList<int>(m_clothes[slot]);
 		}
-		public void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount) { }
 
 		public void SetClothes(ClothingSlot slot, IEnumerable<int> clothes)
 		{

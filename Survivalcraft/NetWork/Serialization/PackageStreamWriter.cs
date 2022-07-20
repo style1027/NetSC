@@ -5,8 +5,7 @@ using System.Xml.Linq;
 using GameEntitySystem;
 using Engine.Graphics;
 using Engine.Media;
-using System.Runtime.InteropServices;
-
+using System.Collections.Generic;
 namespace Game.NetWork
 {
     public class PackageStreamWriter : BinaryWriter
@@ -173,12 +172,17 @@ namespace Game.NetWork
             string str = XmlUtilities.XmlUtils.SaveXmlToString(xElement, true);
             Write(str);
         }
-        public void Write(Entity entity)
+
+        public void WriteEntityLoadList(List<Entity> entities)
         {
-            var elem = new XElement("Values");
-            var data = GameManager.Project.SaveEntities(new Entity[] { entity });
-            data.EntitiesData[0].Save(elem);
-            Write(entity.EntityId);
+            var elem = new XElement("Root");
+            var data = GameManager.Project.SaveEntities(entities);
+            foreach (var item in data.EntitiesData)
+            {
+                XElement entity = new XElement("Entity");
+                item.Save(entity);
+                elem.Add(entity);
+            }
             Write(elem);
         }
 

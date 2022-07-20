@@ -137,20 +137,15 @@ namespace Game.NetWork
             string str = ReadString();
             return XmlUtilities.XmlUtils.LoadXmlFromString(str, true);
         }
-        public Entity ReadEntity()
+
+        public List<Entity> ReadEntityLoadList()
         {
-            Entity entity;
-            var data = new EntityDataList
-            {
-                EntitiesData = new List<EntityData>(1)
-            };
-            ushort entityId = ReadUInt16();
+            List<Entity> entities = new List<Entity>();
             var elem = ReadXElement();
-            data.EntitiesData.Add(new EntityData(DatabaseManager.GameDatabase, elem));
-            entity = GameManager.Project.LoadEntities(data)[0];
-            entity.EntityId = entityId;
-            return entity;
+            EntityDataList entityDataList = new EntityDataList(GameManager.Project.GameDatabase, elem, false);
+            return GameManager.Project.LoadEntities(entityDataList);
         }
+
         public Texture2D ReadTexture2D()
         {
             int width = ReadInt32();

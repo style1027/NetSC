@@ -63,9 +63,14 @@ namespace Game
 		public float m_progress;
 
 		public List<Guid> Friends = new List<Guid>();
+
 		public List<Guid> BlackList = new List<Guid>();
+
 		private bool m_isMainPlayer;
+
 		public bool IsMainPlayer => m_isMainPlayer;
+
+		public int InventoryGeneration { get; set; }
 
 		public int PlayerIndex
 		{
@@ -446,6 +451,12 @@ namespace Game
 				Level = MathUtils.Max(MathUtils.Floor(Level / 2f), 1f);
 			}, delegate
 			{
+				//死掉后也继续更新
+				if (CommonLib.WorkType != WorkType.Client && !IsMainPlayer)
+				{
+					Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
+					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(SettingsManager.VisibilityRange, 32f), 0f);
+				}
 				if (CommonLib.WorkType == WorkType.Client && !IsMainPlayer)
 				{
 					NetRestart();
@@ -562,6 +573,7 @@ namespace Game
 				Friends.Add(guid);
 			}
 			m_isMainPlayer = PlayerGUID == CommonLib.UserId;
+			InventoryGeneration = SubsystemInventories.Generation;
 		}
 		public void Save(ValuesDictionary valuesDictionary)
 		{

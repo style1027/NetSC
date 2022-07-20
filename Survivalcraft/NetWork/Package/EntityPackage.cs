@@ -1,6 +1,8 @@
 ﻿using Engine;
 using GameEntitySystem;
-
+using System;
+using System.Collections.Generic;
+using System.Xml.Linq;
 namespace Game.NetWork.Packages
 {
     public class EntityPackage : IPackage
@@ -11,46 +13,64 @@ namespace Game.NetWork.Packages
         public IClient Except { get; set; }
         public IClient From { get; set; }
         public bool sendProjectNotLoaded => false;
-        public ushort m_entityId;
-        public Entity m_entity;
-        
+        public List<Entity> m_entities;
         public enum EventType
         {
-            Add,Remove
+            Remove,
+            LoadList
         }
+
         public EventType m_type;
+        public ushort m_entityId;
 
         public EntityPackage()
         {
         }
-        public EntityPackage(Entity entity, EventType eventType)
+        public EntityPackage(ushort id)
         {
-            m_type = eventType;
-            m_entityId = entity.EntityId;
-            m_entity = entity;
+            m_type = EventType.Remove;
+            m_entityId = id;
         }
+        public EntityPackage(Entity entity)
+        {
+            m_type = EventType.LoadList;
+            m_entities = new List<Entity>();
+            m_entities.Add(entity);
+        }
+
+        public EntityPackage(List<Entity> entities)
+        {
+            m_type = EventType.LoadList;
+            m_entities = new List<Entity>();
+            m_entities.AddRange(entities);
+        }
+
         public void WriteData(PackageStreamWriter writer)
         {
             writer.WriteEnum(m_type);
-            writer.Write(m_entityId);
             switch (m_type)
             {
-                case EventType.Add:
-                    writer.Write(m_entity);
+                case EventType.LoadList:
+                    writer.WriteEntityLoadList(m_entities);
+                    break;
+                case EventType.Remove:
+                    writer.Write(m_entityId);
                     break;
             }
         }
         public void ReadData(PackageStreamReader reader)
         {
             m_type = reader.ReadEnum<EventType>();
-            m_entityId = reader.ReadUInt16();
             switch (m_type)
             {
-                case EventType.Add:
-                    m_entity = reader.ReadEntity();
+                case EventType.LoadList:
+                    m_entities = reader.ReadEntityLoadList();
 #if DEBUG
-                    Log.Information($"接收到添加实体包{m_entity.ValuesDictionary.DatabaseObject.Name}");
+                    Log.Information($"接收到添加实体包，数量[{m_entities.Count}]");
 #endif
+                    break;
+                case EventType.Remove:
+                    m_entityId = reader.ReadUInt16();
                     break;
             }
         }
@@ -59,14 +79,12 @@ namespace Game.NetWork.Packages
         {
             switch (m_type)
             {
-                case EventType.Add:
-                    if (!projectNet.FindEntityById(m_entityId))
-                    {
+                case EventType.LoadList:
 #if DEBUG
-                        Log.Information($"处理添加实体包{m_entity.ValuesDictionary.DatabaseObject.Name}");
+                    Log.Information($"处理添加实体包，数量[{m_entities.Count}]");
 #endif
-                        projectNet.AddEntity(m_entity);
-                    }
+
+                    projectNet.AddEntities(m_entities);
                     break;
                 case EventType.Remove:
                     projectNet.FindEntityById(m_entityId, (entity) => {

@@ -7,11 +7,7 @@ using System.Linq;
 using System.Reflection;
 using TemplatesDatabase;
 using GameEntitySystem;
-using System.Diagnostics;
-using Engine.Graphics;
-using LiteNetLib.Utils;
-using Engine.Media;
-using System.IO;
+
 namespace Game.NetWork
 {
 	public class ProjectNet : Project
@@ -43,7 +39,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "x22.07.15";
+		public const string Server_Version = "x22.07.19";
 
 		public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 
@@ -110,7 +106,7 @@ namespace Game.NetWork
 				{
 					EntityAdded += (obj, arg) =>
 					{
-						EntityMaps.Add(arg.Entity.EntityId,arg.Entity);
+						if (arg.Entity.EntityId > 0) EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
 					};
 					EntityRemoved += (obj, arg) =>
 					{
@@ -133,22 +129,30 @@ namespace Game.NetWork
 						}
 					};
 				}
-
-				if (CommonLib.WorkType == WorkType.Server)
+				else
 				{
-					EntityAdded += (obj, arg) =>
-					{
-						GenerateEntityId(arg.Entity);
-						CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity, Packages.EntityPackage.EventType.Add));
+					//非客户端生成EntityID序号
+					EntityAdded += (obj, arg) => {
+						if (arg.Entity.EntityId == 0) GenerateEntityId(arg.Entity);
+						else EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
 					};
-					EntityRemoved += (obj, arg) =>
-					{
+					EntityRemoved += (obj, arg) => {
 						EntityMaps.Remove(arg.Entity.EntityId);
-						CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity, Packages.EntityPackage.EventType.Remove));
 					};
-					CommonLib.Net.OnRecieve += OnServerRecievePackage;
-					CommonLib.Net.OnClientStateChanged += GrantClient;
-					CommonLib.Net.OnClientStateChanged += OnClientStateChanged;
+					if (CommonLib.WorkType == WorkType.Server)
+					{
+						EntityAdded += (obj, arg) =>
+						{
+							CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity));
+						};
+						EntityRemoved += (obj, arg) =>
+						{
+							CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity.EntityId));
+						};
+						CommonLib.Net.OnRecieve += OnServerRecievePackage;
+						CommonLib.Net.OnClientStateChanged += GrantClient;
+						CommonLib.Net.OnClientStateChanged += OnClientStateChanged;
+					}
 				}
 
 				Load(dictionary, projectData);
@@ -180,7 +184,7 @@ namespace Game.NetWork
 
         public override void GenerateEntityId(Entity entity)
         {
-			for (ushort i = 0; i < ushort.MaxValue; i++)
+			for (ushort i = 1; i < ushort.MaxValue; i++)
 			{
 				if (!EntityMaps.ContainsKey(i))
 				{
@@ -190,6 +194,7 @@ namespace Game.NetWork
 				}
 			}
 		}
+
 		public override bool FindEntityById(ushort Id, Action<Entity> action = null)
 		{
 			if (EntityMaps.TryGetValue(Id, out var entity))
@@ -228,7 +233,7 @@ namespace Game.NetWork
 					}
 				case ClientState.NotConnected:
 					{
-						var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
+						var playerData = subsystemPlayers.PlayersData.Find(pd => pd.PlayerGUID == c.GUID);
 						if (playerData != null && !playerData.IsMainPlayer)
 						{
 							subsystemPlayers.MakePlayerOffline(playerData);
@@ -237,10 +242,7 @@ namespace Game.NetWork
 					}
 				case ClientState.ProjectLoaded:
 					{
-						foreach (Entity e in Entities)
-						{
-							CommonLib.Net.QueuePackage(new Packages.EntityPackage(e, Packages.EntityPackage.EventType.Add) { To = c });
-						}
+						CommonLib.Net.QueuePackage(new Packages.EntityPackage(m_entities.Keys.ToList()) { To = c });
 						subsystemPlayers.MakePlayerOnline(c.GUID);
 						break;
 					}
@@ -248,8 +250,10 @@ namespace Game.NetWork
 
 		}
 
-		public void GrantClient(IClient client) {
-			if (client.State == ClientState.Playing) {
+		public void GrantClient(IClient client)
+		{
+			if (client.State == ClientState.Playing)
+			{
 				if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
 				{
 					CommonLib.Net.RemoveClientImmediate(client, "未经验证的客户端");
@@ -568,6 +572,60 @@ namespace Game.NetWork
         {
 			var pl = subsystemPlayers.ComponentPlayers.FirstOrDefault(pll => pll.PlayerData.PlayerGUID == guid);
 			if (pl != null) action(pl);
+		}
+
+		public override List<Entity> LoadEntities(EntityDataList entityDataList)
+		{
+			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
+			Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
+			IdToEntityMap idToEntityMap = new IdToEntityMap(dictionary);
+			foreach (EntityData entitiesDatum in entityDataList.EntitiesData)
+			{
+				try
+				{
+					Entity entity = new Entity(this, entitiesDatum.ValuesDictionary);
+					list.Add(entity);
+					if (entitiesDatum.Id != 0)
+					{
+						entity.EntityId = (ushort)entitiesDatum.Id;
+						dictionary.Add(entitiesDatum.Id, entity);
+					}
+				}
+				catch (Exception innerException)
+				{
+					throw new Exception($"Error creating entity from template \"{entitiesDatum.ValuesDictionary.DatabaseObject.Name}\".", innerException);
+				}
+			}
+			int num = 0;
+			foreach (EntityData entitiesDatum2 in entityDataList.EntitiesData)
+			{
+				list[num].publicLoadEntity(entitiesDatum2.ValuesDictionary, idToEntityMap);
+				num++;
+			}
+			return list;
+		}
+
+		public override EntityDataList SaveEntities(IEnumerable<Entity> entities)
+		{
+			Dictionary<Entity, bool> dictionary = DetermineNotOwnedEntities(entities);
+			Dictionary<Entity, int> dictionary2 = new Dictionary<Entity, int>();
+			EntityToIdMap entityToIdMap = new EntityToIdMap(dictionary2);
+			foreach (Entity key in dictionary.Keys)
+			{
+				dictionary2.Add(key, key.EntityId);
+			}
+			EntityDataList entityDataList = new EntityDataList();
+			entityDataList.EntitiesData = new List<EntityData>(dictionary.Keys.Count);
+			foreach (Entity key2 in dictionary.Keys)
+			{
+				EntityData entityData = new EntityData();
+				entityData.Id = entityToIdMap.FindId(key2);
+				entityData.ValuesDictionary = new ValuesDictionary();
+				entityData.ValuesDictionary.DatabaseObject = key2.ValuesDictionary.DatabaseObject;
+				key2.InternalSaveEntity(entityData.ValuesDictionary, entityToIdMap);
+				entityDataList.EntitiesData.Add(entityData);
+			}
+			return entityDataList;
 		}
 
 		public void Load(Dictionary<string, Subsystem> dictionary, ProjectData projectData)

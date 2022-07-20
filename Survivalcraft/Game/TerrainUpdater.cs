@@ -115,20 +115,17 @@ namespace Game
 			m_synchronousUpdateFrame = Time.FrameIndex;
 		}
 
-		public void SetUpdateLocation(int locationIndex, Vector2 center, float visibilityDistance, float contentDistance)
+		public void SetUpdateLocation(int locationIndex, Vector2 center, float visibilityDistance, float contentDistance, bool forceUpdate = false)
 		{
 			contentDistance = MathUtils.Max(contentDistance, visibilityDistance);
 			m_updateParameters.Locations.TryGetValue(locationIndex, out UpdateLocation value);
-			if (contentDistance != value.ContentDistance || visibilityDistance != value.VisibilityDistance || !value.LastChunksUpdateCenter.HasValue || Vector2.DistanceSquared(center, value.LastChunksUpdateCenter.Value) > 64f)
+			if (forceUpdate || contentDistance != value.ContentDistance || visibilityDistance != value.VisibilityDistance || !value.LastChunksUpdateCenter.HasValue || Vector2.DistanceSquared(center, value.LastChunksUpdateCenter.Value) > 64f)
 			{
 				value.Center = center;
 				value.VisibilityDistance = visibilityDistance;
 				value.ContentDistance = contentDistance;
 				value.LastChunksUpdateCenter = center;
 				m_pendingLocations[locationIndex] = value;
-#if DEBUG
-				Log.Information($"设置更新区域:c[{center}] v[{visibilityDistance}] c[{contentDistance}] index[{locationIndex}]");
-#endif
 			}
 		}
 
@@ -137,6 +134,7 @@ namespace Game
 			m_updateParameters.Locations.Remove(locationIndex);
 			m_pendingLocations[locationIndex] = null;
 		}
+
 		public event Action UpdateProgressFinished = null;
 
 		public float GetUpdateProgress(int locationIndex, float visibilityDistance, float contentDistance)
@@ -198,7 +196,7 @@ namespace Game
 			{
 				foreach (var c in m_updateParameters.Chunks)
 				{
-					if (c.ThreadState == TerrainChunkState.NotLoaded && !c.IsRequested)
+					if (c.ThreadState == TerrainChunkState.NotLoaded && !m_subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(c.Coords)&& !c.IsRequested)
 					{
 						c.IsRequested = true;
 						RequestSyncChunkList.Add(c.Coords);
@@ -234,17 +232,33 @@ namespace Game
 							else
 							{
 #if DEBUG
-								bool flag = IsChunkInRange(chunk.Center, m_updateParameters.Locations.Values.ToArray());
-								if (!flag && Time.PeriodicEvent(2.0, 1.0))
+								if (Time.PeriodicEvent(2.0, 1.0))
 								{
 									Log.Information($"不可见请求区块{chunk.Coords} center: {chunk.Center}");
 								}
 #endif
+								if (item.Key.State >= ClientState.ProjectLoaded)
+								{
+									var playerData = item.Key.PlayerData;
+									if (playerData.ComponentPlayer != null) SetUpdateLocation(playerData.PlayerIndex, playerData.ComponentPlayer.ComponentBody.Position.XZ, playerData.VisibiliyRange, 64f, true);
+									else SetUpdateLocation(playerData.PlayerIndex, playerData.SpawnPosition.XZ, playerData.VisibiliyRange, 64f, true);
+								}
 							}
 						}
 						else
 						{
-							m_subsystemTerrain.Terrain.AllocateChunk(coord.X, coord.Y);
+#if DEBUG
+							if (Time.PeriodicEvent(2.0, 1.0))
+							{
+								Log.Information($"未加载请求区块{coord}");
+							}
+#endif
+							if (item.Key.State >= ClientState.ProjectLoaded)
+							{
+								var playerData = item.Key.PlayerData;
+								if (playerData.ComponentPlayer != null) SetUpdateLocation(playerData.PlayerIndex, playerData.ComponentPlayer.ComponentBody.Position.XZ, playerData.VisibiliyRange, 64f, true);
+								else SetUpdateLocation(playerData.PlayerIndex, playerData.SpawnPosition.XZ, playerData.VisibiliyRange, 64f, true);
+							}
 						}
 					}
 #if DEBUG
@@ -654,6 +668,7 @@ namespace Game
 								chunk.ThreadState = TerrainChunkState.InvalidContents1;
 								chunk.WasUpgraded = true;
 							}
+							else chunk.WasUpgraded = true;
 						}
 						break;
 					}

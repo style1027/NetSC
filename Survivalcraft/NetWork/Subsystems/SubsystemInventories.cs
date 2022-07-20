@@ -1,9 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -29,7 +25,7 @@ namespace Game
                 action?.Invoke(inventory);
                 return true;
             }
-            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(id,NetWork.Packages.ComponentInventoryPackage.EventType.QueryErrorInventoryInfo));
+            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(id, NetWork.Packages.ComponentInventoryPackage.EventType.QueryErrorInventoryInfo));
             return false;
         }
         public static void pushSyncItem(IInventory inventory, int slotIndex)
@@ -45,7 +41,21 @@ namespace Game
         {
             if (syncItems.Count > 0)
             {
-                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
+                if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
+                {
+                    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
+                }
+                else
+                {
+                    foreach (var c in NetWork.CommonLib.Net.Peers)
+                    {
+                        if (c.PlayerData != null)
+                        {
+                            ++c.PlayerData.InventoryGeneration;
+                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems, c.PlayerData.InventoryGeneration) { To = c });
+                        }
+                    }
+                }
                 syncItems.Clear();
             }
         }

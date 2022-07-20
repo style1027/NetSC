@@ -76,11 +76,104 @@
     <Compile Include="..\Engine\Engine.Audio\StreamingSound.cs">
       <Link>Engine.Audio\StreamingSound.cs</Link>
     </Compile>
+    <Compile Include="..\Engine\Engine\BoundingBox.cs">
+      <Link>Engine\BoundingBox.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\BoundingCircle.cs">
+      <Link>Engine\BoundingCircle.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\BoundingFrustum.cs">
+      <Link>Engine\BoundingFrustum.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\BoundingRectangle.cs">
+      <Link>Engine\BoundingRectangle.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\BoundingSphere.cs">
+      <Link>Engine\BoundingSphere.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Box.cs">
+      <Link>Engine\Box.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Color.cs">
+      <Link>Engine\Color.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\ConsoleLogSink.cs">
+      <Link>Engine\ConsoleLogSink.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\DebugLogSink.cs">
+      <Link>Engine\DebugLogSink.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine\Dispatcher.cs">
       <Link>Engine\Dispatcher.cs</Link>
     </Compile>
+    <Compile Include="..\Engine\Engine\DynamicArray.cs">
+      <Link>Engine\DynamicArray.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\DynamicArrayExtensions.cs">
+      <Link>Engine\DynamicArrayExtensions.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\ILogSink.cs">
+      <Link>Engine\ILogSink.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine\Log.cs">
       <Link>Engine\Log.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\LogType.cs">
+      <Link>Engine\LogType.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\MathUtils.cs">
+      <Link>Engine\MathUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Matrix.cs">
+      <Link>Engine\Matrix.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\OpenFileMode.cs">
+      <Link>Engine\OpenFileMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Plane.cs">
+      <Link>Engine\Plane.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Point2.cs">
+      <Link>Engine\Point2.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Point3.cs">
+      <Link>Engine\Point3.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Quaternion.cs">
+      <Link>Engine\Quaternion.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Random.cs">
+      <Link>Engine\Random.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Ray2.cs">
+      <Link>Engine\Ray2.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Ray3.cs">
+      <Link>Engine\Ray3.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\ReadOnlyList.cs">
+      <Link>Engine\ReadOnlyList.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Rectangle.cs">
+      <Link>Engine\Rectangle.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Time.cs">
+      <Link>Engine\Time.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\UnhandledExceptionInfo.cs">
+      <Link>Engine\UnhandledExceptionInfo.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Utilities.cs">
+      <Link>Engine\Utilities.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Vector2.cs">
+      <Link>Engine\Vector2.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Vector3.cs">
+      <Link>Engine\Vector3.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Vector4.cs">
+      <Link>Engine\Vector4.cs</Link>
     </Compile>
     <Compile Include="Engine.Content\BitmapFontContentReader.cs" />
     <Compile Include="Engine.Content\BitmapFontContentWriter.cs" />
@@ -282,41 +375,10 @@
     <Compile Include="Engine.Serialization\XElementSerializer.cs" />
     <Compile Include="Engine.Serialization\XmlInputArchive.cs" />
     <Compile Include="Engine.Serialization\XmlOutputArchive.cs" />
-    <Compile Include="Engine\BoundingBox.cs" />
-    <Compile Include="Engine\BoundingCircle.cs" />
-    <Compile Include="Engine\BoundingFrustum.cs" />
-    <Compile Include="Engine\BoundingRectangle.cs" />
-    <Compile Include="Engine\BoundingSphere.cs" />
-    <Compile Include="Engine\Box.cs" />
-    <Compile Include="Engine\Color.cs" />
-    <Compile Include="Engine\ConsoleLogSink.cs" />
-    <Compile Include="Engine\DebugLogSink.cs" />
-    <Compile Include="Engine\DynamicArray.cs" />
-    <Compile Include="Engine\DynamicArrayExtensions.cs" />
     <Compile Include="Engine\EngineActivity.cs" />
     <Compile Include="Engine\EngineView.cs" />
-    <Compile Include="Engine\ILogSink.cs" />
-    <Compile Include="Engine\LogType.cs" />
-    <Compile Include="Engine\MathUtils.cs" />
-    <Compile Include="Engine\Matrix.cs" />
-    <Compile Include="Engine\OpenFileMode.cs" />
-    <Compile Include="Engine\Plane.cs" />
-    <Compile Include="Engine\Point2.cs" />
-    <Compile Include="Engine\Point3.cs" />
-    <Compile Include="Engine\Quaternion.cs" />
-    <Compile Include="Engine\Random.cs" />
-    <Compile Include="Engine\Ray2.cs" />
-    <Compile Include="Engine\Ray3.cs" />
-    <Compile Include="Engine\ReadOnlyList.cs" />
-    <Compile Include="Engine\Rectangle.cs" />
     <Compile Include="Engine\Storage.cs" />
     <Compile Include="Engine\StreamLogSink.cs" />
-    <Compile Include="Engine\Time.cs" />
-    <Compile Include="Engine\UnhandledExceptionInfo.cs" />
-    <Compile Include="Engine\Utilities.cs" />
-    <Compile Include="Engine\Vector2.cs" />
-    <Compile Include="Engine\Vector3.cs" />
-    <Compile Include="Engine\Vector4.cs" />
     <Compile Include="Engine\Window.cs" />
     <Compile Include="Engine\WindowMode.cs" />
     <Compile Include="FluxJpeg.Core.Decoder\BlockUpsamplingMode.cs" />

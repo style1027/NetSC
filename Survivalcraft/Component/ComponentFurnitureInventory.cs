@@ -173,23 +173,6 @@ namespace Game
 			processedValue = 0;
 			processedCount = 0;
 		}
-		public virtual void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount)
-		{
-            int slotValue = GetSlotValue(slotIndex);
-			if (GetSlotCount(slotIndex) > 0 && slotValue != 0)
-			{
-				SubsystemBlockBehavior[] blockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true).GetBlockBehaviors(Terrain.ExtractContents(slotValue));
-				foreach (SubsystemBlockBehavior subsystemBlockBehavior in blockBehaviors)
-				{
-					int processInventoryItemCapacity = subsystemBlockBehavior.GetProcessInventoryItemCapacity(this, slotIndex, value);
-					if (processInventoryItemCapacity > 0)
-					{
-						subsystemBlockBehavior.ProcessInventoryItem(this, slotIndex, value, count, MathUtils.Min(processInventoryItemCapacity, processCount), out _, out _);
-						return;
-					}
-				}
-			}
-		}
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{

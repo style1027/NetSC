@@ -322,10 +322,12 @@ namespace Game
 			}
 			return true;
 		}
+
 		public ComponentPlayer Player;
+
 		public ComponentLocomotion Locomotion;
-		public ushort parentEntityId;
-		public bool loaded;
+
+		private ushort parentEntityId;
 
         public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
@@ -357,6 +359,11 @@ namespace Game
 			IsWaterDragEnabled = true;
 			Player = Entity.FindComponent<ComponentPlayer>();
 			Locomotion = Entity.FindComponent<ComponentLocomotion>();
+			if (parentEntityId > 0)
+			{
+				var entity = idToEntityMap.FindEntity(parentEntityId);
+				if (entity != null) ParentBody = entity.FindComponent<ComponentBody>();
+			}
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -386,14 +393,6 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (!loaded && parentEntityId > 0)
-			{
-				loaded = true;
-				Project.FindEntityById(parentEntityId, (e) => {
-					ParentBody = e.FindComponent<ComponentBody>();
-				});
-			}
-
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;
 			if (m_parentBody != null || m_velocity.LengthSquared() > 9.99999944E-11f || m_directMove != Vector3.Zero)

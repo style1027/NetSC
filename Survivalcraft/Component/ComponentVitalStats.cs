@@ -133,10 +133,17 @@ namespace Game
 
 		public bool Eat(int value)
         {
-			if (CommonLib.WorkType == WorkType.Client)
+			if (CommonLib.WorkType != WorkType.Client)
 			{
 				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this, value));
+				return false;
 			}
+			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this, value, false));
+			return NetEat(value);
+		}
+
+		public bool NetEat(int value) {
+
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
 			float num2 = obj.GetNutritionalValue(value);

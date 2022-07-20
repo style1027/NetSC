@@ -226,7 +226,7 @@ namespace GameEntitySystem
 			}
 		}
 
-		internal void InternalSaveEntity(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+		public void InternalSaveEntity(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			foreach (Component component in Components)
 			{
@@ -239,12 +239,12 @@ namespace GameEntitySystem
 			}
 		}
 
-		internal void FireEntityAddedEvent()
+		public void FireEntityAddedEvent()
 		{
 			EntityAdded?.Invoke(this, EventArgs.Empty);
 		}
 
-		internal void FireEntityRemovedEvent()
+		public void FireEntityRemovedEvent()
 		{
 			EntityRemoved?.Invoke(this, EventArgs.Empty);
 		}

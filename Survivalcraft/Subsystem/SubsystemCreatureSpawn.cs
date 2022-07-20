@@ -68,15 +68,19 @@ namespace Game
 
 		public const int m_totalLimit = 24;
 
-		public const int m_areaLimit = 3;
-
-		public const int m_areaRadius = 16;
-
 		public const int m_totalLimitConstant = 18;
+
+		public const int m_areaLimit = 3;
 
 		public const int m_areaLimitConstant = 4;
 
+		public const int m_areaRadius = 16;
+
 		public const int m_areaRadiusConstant = 42;
+
+		public const int m_maxPlayerAreaLimit = 48;
+
+		public const int m_maxPointLimit = 3;
 
 		public Dictionary<ComponentCreature, bool>.KeyCollection Creatures => m_creatures.Keys;
 
@@ -152,20 +156,15 @@ namespace Game
 		{
 			if (CommonLib.WorkType != WorkType.Client)
 			{
-				CreateEntityLogic(spawnEntityData,componentMiner,subsystemAudio,out ComponentFrame _);
+				Entity entity = DatabaseManager.CreateEntity(Project, spawnEntityData.TemplateName, throwIfNotFound: true);
+				var componentFrame = entity.FindComponent<ComponentFrame>();
+				componentFrame.Position = spawnEntityData.Position;
+				componentFrame.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
+				entity.FindComponent<ComponentSpawn>(throwOnError: true).SpawnDuration = 0f;
+				Project.AddEntity(entity);
+				if (componentMiner != null) componentMiner.RemoveActiveTool(1);
+				if (subsystemAudio != null) subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, spawnEntityData.Position, 3f, autoDelay: true);
 			}
-		}
-
-		public void CreateEntityLogic(SpawnEntityData spawnEntityData, ComponentMiner componentMiner, SubsystemAudio subsystemAudio, out ComponentFrame componentFrame)
-		{
-			Entity entity = DatabaseManager.CreateEntity(Project, spawnEntityData.TemplateName, throwIfNotFound: true);
-			componentFrame = entity.FindComponent<ComponentFrame>();
-			componentFrame.Position = spawnEntityData.Position;
-			componentFrame.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
-			entity.FindComponent<ComponentSpawn>(throwOnError: true).SpawnDuration = 0f;
-			Project.AddEntity(entity);
-			if(componentMiner!=null)componentMiner.RemoveActiveTool(1);
-			if(subsystemAudio!=null)subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, spawnEntityData.Position, 3f, autoDelay: true);
 		}
 
 		public void InitializeCreatureTypes()
@@ -958,13 +957,12 @@ namespace Game
 
 		public void SpawnRandomCreature()
 		{
-			if (CountCreatures(constantSpawn: false) < 24)
+			if (CountCreatures(constantSpawn: false) < (m_totalLimit * ProjectNet.subsystemPlayers.PlayersData.Count))
 			{
 				foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
 				{
-					int num = 48;
 					var v = new Vector2(gameWidget.ActiveCamera.ViewPosition.X, gameWidget.ActiveCamera.ViewPosition.Z);
-					if (CountCreaturesInArea(v - new Vector2(60f), v + new Vector2(60f), constantSpawn: false) >= num)
+					if (CountCreaturesInArea(v - new Vector2(60f), v + new Vector2(60f), constantSpawn: false) >= m_maxPlayerAreaLimit)
 					{
 						break;
 					}
@@ -974,7 +972,7 @@ namespace Game
 					{
 						Vector2 c2 = new Vector2(spawnPoint.Value.X, spawnPoint.Value.Z) - new Vector2(16f);
 						Vector2 c3 = new Vector2(spawnPoint.Value.X, spawnPoint.Value.Z) + new Vector2(16f);
-						if (CountCreaturesInArea(c2, c3, constantSpawn: false) >= 3)
+						if (CountCreaturesInArea(c2, c3, constantSpawn: false) >= m_maxPointLimit)
 						{
 							break;
 						}
@@ -993,9 +991,10 @@ namespace Game
 
 		public void SpawnChunkCreatures(SpawnChunk chunk, int maxAttempts, bool constantSpawn)
 		{
-			int num = constantSpawn ? 18 : 24;
-			int num2 = constantSpawn ? 4 : 3;
-			float v = constantSpawn ? 42 : 16;
+			int num = constantSpawn ? m_totalLimitConstant : m_totalLimit;
+			int num2 = constantSpawn ? m_areaLimitConstant : m_areaLimit;
+			float v = constantSpawn ? m_areaRadiusConstant : m_areaRadius;
+			num *= ProjectNet.subsystemPlayers.PlayersData.Count;
 			int num3 = CountCreatures(constantSpawn);
 			Vector2 c2 = new Vector2(chunk.Point.X * 16, chunk.Point.Y * 16) - new Vector2(v);
 			Vector2 c3 = new Vector2((chunk.Point.X + 1) * 16, (chunk.Point.Y + 1) * 16) + new Vector2(v);

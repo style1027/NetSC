@@ -21,15 +21,19 @@ namespace Game.NetWork
         }
 
         public readonly EventBasedNetListener listener;
+        
         public readonly NetManager netManager;
 
         public IClient Self { get; private set; }
+
         public IClient Server { get; private set; }
 
         public string Error { get; private set; }
 
         public Stage CurrentStage { get; private set; } = Stage.NotConnected;
+        
         public bool IsConnected => CurrentStage == Stage.Connected;
+        
         public bool IsServer => CurrentStage == Stage.Connected && Self == Server;
 
         private readonly Dictionary<int, IClient> clients = new Dictionary<int, IClient>();
@@ -37,9 +41,11 @@ namespace Game.NetWork
         private byte nextClientId = 1;
 
         private NetPeer pendingPeer = null;
+
         private IClient pendingClient => (IClient)pendingPeer?.Tag;
 
         public IEnumerable<IClient> Peers => clients.Values.Where(c => c != Self);
+
         private List<IPackage> PendingPackages = new List<IPackage>();
 
         // 当一个客户端收到一个消息
@@ -113,7 +119,7 @@ namespace Game.NetWork
             if (nextClientId == 255) nextClientId += 2;
             else if (nextClientId == 0) nextClientId++;
             byte id = nextClientId++;
-            var c = new Client(id, guid, ProjectNet.project, this);
+            var c = new Client(id, guid, ProjectNet.project);
             peer.Tag = c;
             c.SetPeer(peer);
             return c;
@@ -233,7 +239,7 @@ namespace Game.NetWork
                     for (int i = 0; i < count; i++)
                     {
                         var id = reader.GetByte();
-                        AddClient(new Client(id, reader.GetGuid(),ProjectNet.project,this));
+                        AddClient(new Client(id, reader.GetGuid(),ProjectNet.project));
                     }
                     Server = clients[0];
                     Server.SetPeer(peer);
@@ -334,7 +340,7 @@ namespace Game.NetWork
                 {
                     if (p.Flag == PackageFlag.AddClient)
                     {
-                        AddClient(new Client(p.Reader.GetByte(), p.Reader.GetGuid(),ProjectNet.project,this));
+                        AddClient(new Client(p.Reader.GetByte(), p.Reader.GetGuid(),ProjectNet.project));
                         return;
                     }
                     else if (p.Flag == PackageFlag.RemoveClient)
@@ -468,7 +474,7 @@ namespace Game.NetWork
             try
             {
                 isStopping = false;
-                Self = new Client(0, CommonLib.UserId, ProjectNet.project, this)
+                Self = new Client(0, CommonLib.UserId, ProjectNet.project)
                 {
                     ClientIsKnown = true,
 					State = ClientState.Connected

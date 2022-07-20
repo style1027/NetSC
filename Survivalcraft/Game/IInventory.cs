@@ -75,8 +75,6 @@ namespace Game
 
 		void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity);
 
-		void ProcessNetSlotItems(int slotIndex, int value, int count, int processCount);
-
 		void DropNetAllItems(Vector3 position);
 	}
 }

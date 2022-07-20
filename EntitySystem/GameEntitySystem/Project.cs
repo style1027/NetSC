@@ -256,7 +256,7 @@ namespace GameEntitySystem
 			EntityToIdMap entityToIdMap = new EntityToIdMap(dictionary2);
 			foreach (Entity key in dictionary.Keys)
 			{
-				dictionary2.Add(key, num);
+				dictionary2.Add(key, key.EntityId);
 				num++;
 			}
 			EntityDataList entityDataList = new EntityDataList();
