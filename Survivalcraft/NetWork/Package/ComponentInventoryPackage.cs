@@ -251,7 +251,6 @@ namespace Game.NetWork.Packages
                         {
                             if (c.PlayerData == null) continue;
                             if (!isLostSync && c == From) continue;
-                            //发送新包会导致+1，所以提前减去1
                             m_syncItems = new Dictionary<IInventory, List<int>>();
                             foreach (var item in m_slots)
                             {
@@ -264,7 +263,7 @@ namespace Game.NetWork.Packages
                                     m_syncItems.Add(inventory, vs);
                                 });
                             }
-                            var package = new ComponentInventoryPackage(m_syncItems, c.PlayerData.InventoryGeneration);
+                            var package = new ComponentInventoryPackage(m_syncItems, ++c.PlayerData.InventoryGeneration);
                             package.To = c;
                             netNode.QueuePackage(package);
                         }

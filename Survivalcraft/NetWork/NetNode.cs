@@ -711,6 +711,8 @@ namespace Game.NetWork
 
         public void Update()
         {
+            //发送物品同步数据
+            SubsystemInventories.flushSyncItems();
 
             foreach (var pair in clientsToRemove)
             {

@@ -138,8 +138,6 @@ namespace Game
 			{
 				playersDatum.Update();
 			}
-			//发送物品同步数据
-			SubsystemInventories.flushSyncItems();
 		}
 
 		public override void Dispose()
