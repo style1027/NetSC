@@ -56,7 +56,7 @@ namespace Game
 			{
 				string cuase = "±ªœ…»À’∆¥Ã»Î";
 				float amount = 0.01f * MathUtils.Abs(velocity);
-				if (CommonLib.WorkType != WorkType.Client)
+				if (CommonLib.WorkType != WorkType.Client && !creature.ComponentHealth.IsInvulnerable)
 				{
 					creature.ComponentHealth.NetInjure(amount, null, cuase);
 				}

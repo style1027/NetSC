@@ -432,6 +432,7 @@
     <Compile Include="NetWork\Package\SubsystemTerrainPackage.cs" />
     <Compile Include="NetWork\Package\SubsystemTimePackage.cs" />
     <Compile Include="NetWork\Package\SubsystemWeatherPackage.cs" />
+    <Compile Include="NetWork\Package\TerritoriyPackage.cs" />
     <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />
     <Compile Include="Widget\AutoCanvasWidget.cs" />
     <Compile Include="NetWork\SimpleTextParse.cs" />

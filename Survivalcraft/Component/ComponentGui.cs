@@ -620,7 +620,7 @@ namespace Game
 				Point3 value = m_componentPlayer.ComponentBlockHighlight.NearbyEditableCell.Value;
 				int cellValue = m_subsystemTerrain.Terrain.GetCellValue(value.X, value.Y, value.Z);
 				int contents = Terrain.ExtractContents(cellValue);
-				SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(contents);
+				SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(contents, m_componentPlayer.ComponentMiner, value);
 				for (int i = 0; i < blockBehaviors.Length && !blockBehaviors[i].OnEditBlock(value.X, value.Y, value.Z, cellValue, m_componentPlayer); i++)
 				{
 				}

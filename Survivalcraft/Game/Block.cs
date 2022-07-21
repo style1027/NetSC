@@ -275,7 +275,7 @@ namespace Game
 			result.CellFace = raycastResult.CellFace;
 			return result;
 		}
-		public virtual void OnBlockPlaced(ComponentPlayer player, int x, int y, int z, int newValue)
+		public virtual void OnBlockPlaced(ComponentMiner miner, int x, int y, int z, int newValue)
 		{
 
 		}

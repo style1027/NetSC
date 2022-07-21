@@ -129,10 +129,33 @@ namespace Game
 
 		public bool Dig(TerrainRaycastResult raycastResult, bool isEnd = false)
 		{
+			if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
+			{
+				bool flagTerritoriy = ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
+				if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
+				{
+					if (territoriy.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
+					{
+						ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有权限挖掘方块", Color.Yellow, false, true);
+						return false;
+					}
+				}
+			}
 			bool result = false;
 			m_lastDigFrameIndex = Time.FrameIndex;
 			CellFace cellFace = raycastResult.CellFace;
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
+			if (cellValue == Terrain.MakeBlockValue(BedrockBlock.Index, 0, 1))
+			{
+				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out territoriy))
+				{
+					if (ComponentPlayer.PlayerData.PlayerGUID != territoriy.OwnerGuid)
+					{
+						ComponentPlayer.ComponentGui.DisplaySmallMessage("只有领地拥有者才可挖掘", Color.Yellow, false, true);
+						return false;
+					}
+				}
+			}
 			int num = Terrain.ExtractContents(cellValue);
 			Block block = BlocksManager.Blocks[num];
 			int activeBlockValue = ActiveBlockValue;
@@ -188,6 +211,19 @@ namespace Game
 
 		public bool Place(TerrainRaycastResult raycastResult)
 		{
+			if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
+			{
+				bool flagTerritoriy = ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
+				if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
+				{
+					if (territoriy.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID)
+					{
+						if (!territoriy.AllowBlockBehavior) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有使用方块行为权限", Color.Yellow, false, true);
+						else if (!territoriy.AllowPlace) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有权限放置方块", Color.Yellow, false, true);
+						return false;
+					}
+				}
+			}
 			if (Place(raycastResult, ActiveBlockValue))
 			{
 				if (Inventory != null && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
@@ -235,13 +271,14 @@ namespace Game
 						}
 						if (!flag)
 						{
-							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value));
+							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value),this,new Point3(num2,num3,num4));
 							for (int i = 0; i < blockBehaviors.Length; i++)
 							{
 								blockBehaviors[i].OnItemPlaced(num2, num3, num4, ref placementData, value);
 							}
 							m_subsystemTerrain.DestroyCell(0, num2, num3, num4, placementData.Value, noDrop: false, noParticleSystem: false);
 							m_subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(placementData.CellFace.X, placementData.CellFace.Y, placementData.CellFace.Z), 5f, autoDelay: false);
+							block.OnBlockPlaced(this, raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z, value);
 							Poke(forceRestart: false);
 							if (ComponentCreature.PlayerStats != null)
 							{
@@ -265,7 +302,7 @@ namespace Game
 				Poke(forceRestart: false);
 				return false;
 			}
-			SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(num);
+			SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(num, this, Terrain.ToCell(ray.Position));
 			for (int i = 0; i < blockBehaviors.Length; i++)
 			{
 				if (blockBehaviors[i].OnUse(ray, this))
@@ -280,7 +317,7 @@ namespace Game
 		public bool Interact(TerrainRaycastResult raycastResult)
 		{
 			int cellContents = m_subsystemTerrain.Terrain.GetCellContents(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
-			SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents);
+			SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents, this, raycastResult.CellFace.Point);
 			for (int i = 0; i < blockBehaviors.Length; i++)
 			{
 				if (blockBehaviors[i].OnInteract(raycastResult, this))
@@ -373,7 +410,7 @@ namespace Game
 					Poke(forceRestart: false);
 					return true;
 				}
-				SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(num);
+				SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(num, this, Terrain.ToCell(aim.Position));
 				for (int i = 0; i < blockBehaviors.Length; i++)
 				{
 					if (blockBehaviors[i].OnAim(aim, this, state))
@@ -668,7 +705,8 @@ namespace Game
 		{
 			Block block = BlocksManager.Blocks[toolContents];
 			Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(digValue)];
-			float digResilience = block2.DigResilience;
+			BlockDigMethod digMethod = block2.GetDigMethod(digValue);
+			float digResilience = block2.GetDigResilience(digValue);
 			if (ComponentPlayer != null && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative)
 			{
 				if (digResilience < float.PositiveInfinity)
@@ -680,15 +718,15 @@ namespace Game
 			if (ComponentPlayer != null && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
 			{
 				float num = 0f;
-				if (block2.DigMethod == BlockDigMethod.Shovel && block.ShovelPower >= 2f)
+				if (digMethod == BlockDigMethod.Shovel && block.ShovelPower >= 2f)
 				{
 					num = block.ShovelPower;
 				}
-				else if (block2.DigMethod == BlockDigMethod.Quarry && block.QuarryPower >= 2f)
+				else if (digMethod == BlockDigMethod.Quarry && block.QuarryPower >= 2f)
 				{
 					num = block.QuarryPower;
 				}
-				else if (block2.DigMethod == BlockDigMethod.Hack && block.HackPower >= 2f)
+				else if (digMethod == BlockDigMethod.Hack && block.HackPower >= 2f)
 				{
 					num = block.HackPower;
 				}
@@ -700,15 +738,15 @@ namespace Game
 				return MathUtils.Max(digResilience / num, 0f);
 			}
 			float num2 = 0f;
-			if (block2.DigMethod == BlockDigMethod.Shovel)
+			if (digMethod == BlockDigMethod.Shovel)
 			{
 				num2 = block.ShovelPower;
 			}
-			else if (block2.DigMethod == BlockDigMethod.Quarry)
+			else if (digMethod == BlockDigMethod.Quarry)
 			{
 				num2 = block.QuarryPower;
 			}
-			else if (block2.DigMethod == BlockDigMethod.Hack)
+			else if (digMethod == BlockDigMethod.Hack)
 			{
 				num2 = block.HackPower;
 			}

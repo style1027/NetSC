@@ -14,12 +14,22 @@ namespace Game
 
 		public ReadOnlyList<SubsystemBlockBehavior> BlockBehaviors => new ReadOnlyList<SubsystemBlockBehavior>(m_blockBehaviors);
 
-		public SubsystemBlockBehavior[] GetBlockBehaviors(int contents,ComponentMiner miner=null, Point3? point=null)
+		public SubsystemBlockBehavior[] GetBlockBehaviors(int contents, ComponentMiner miner = null, Point3? point = null)
 		{
-			if (point.HasValue&&miner!=null) {
-				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(point.Value.X, point.Value.Z, out Territoriy territoriy)) {
-					if (miner.ComponentPlayer.PlayerData.PlayerGUID != territoriy.OwnerGuid && territoriy.AllowBlockBehavior == false) return null;				
-				}	
+			if (point.HasValue && miner != null)
+			{
+				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(point.Value.X, point.Value.Z, out Territoriy territoriy))
+				{
+					bool flagTerritoriy = miner.ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
+					if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
+					{
+						if (territoriy.OwnerGuid != miner.ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
+						{
+							miner.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有使用方块行为权限", Color.Yellow, false, true);
+							return new SubsystemBlockBehavior[0];
+						}
+					}
+				}
 			}
 			return m_blockBehaviorsByContents[contents];
 		}

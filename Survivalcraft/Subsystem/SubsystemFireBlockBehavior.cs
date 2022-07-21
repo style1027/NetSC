@@ -88,13 +88,21 @@ namespace Game
 			return false;
 		}
 
-		public bool SetCellOnFire(int x, int y, int z, float fireExpandability,ComponentMiner miner =null)
+		public bool SetCellOnFire(int x, int y, int z, float fireExpandability, ComponentMiner miner = null)
 		{
 			if (miner != null)
 			{
-				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out System.Guid owner))
+				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
 				{
-					if (owner != miner.ComponentPlayer.PlayerData.PlayerGUID) return false;
+					bool flagTerritoriy = miner.ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
+					if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
+					{
+						if (territoriy.OwnerGuid != miner.ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
+						{
+							miner.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有使用方块行为权限", Color.Yellow, false, true);
+							return false;
+						}
+					}
 				}
 			}
 			int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(x, y, z);

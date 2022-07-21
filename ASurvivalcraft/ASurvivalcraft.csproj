@@ -1764,6 +1764,9 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemWeatherPackage.cs">
       <Link>NetWork\SubsystemWeatherPackage.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\TerritoriyPackage.cs">
+      <Link>NetWork\TerritoriyPackage.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Project\ProjectNet.cs">
       <Link>NetWork\Project\ProjectNet.cs</Link>
     </Compile>

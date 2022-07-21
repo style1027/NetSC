@@ -28,7 +28,8 @@ namespace Game.NetWork
         ComponentFlu,
         ComponentOnFire,
         ComponentSleep,
-        ComponentFurnace
+        ComponentFurnace,
+        Territoriy
 
     }
     public class PackageManager
@@ -63,6 +64,7 @@ namespace Game.NetWork
             RegisterPackage(new Packages.SubsystemTerrainPackage());
             RegisterPackage(new Packages.SubsystemTimePackage());
             RegisterPackage(new Packages.SubsystemWeatherPackage());
+            RegisterPackage(new Packages.TerritoriyPackage());
         }
 
         public static void RegisterPackage(IPackage package)

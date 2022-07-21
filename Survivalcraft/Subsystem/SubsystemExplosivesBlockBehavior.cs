@@ -16,7 +16,7 @@ namespace Game
 
 			public float TimeToExplosion;
 
-			public Guid? FromPlayer;
+			public ComponentMiner Miner;
 
 			public FuseParticleSystem FuseParticleSystem;
 		}
@@ -83,7 +83,7 @@ namespace Game
 					explosiveData.TimeToExplosion -= dt;
 					if (explosiveData.TimeToExplosion <= 0f)
 					{
-						m_subsystemExplosions.TryExplodeBlock(explosiveData.Point.X, explosiveData.Point.Y, explosiveData.Point.Z, cellValue,explosiveData.FromPlayer);
+						m_subsystemExplosions.TryExplodeBlock(explosiveData.Point.X, explosiveData.Point.Y, explosiveData.Point.Z, cellValue,explosiveData.Miner);
 					}
 					float x = m_subsystemAudio.CalculateListenerDistance(new Vector3(point.X, point.Y, point.Z) + new Vector3(0.5f));
 					num = MathUtils.Min(num, x);
@@ -178,14 +178,14 @@ namespace Game
 			Utilities.Dispose(ref m_fuseSound);
 		}
 
-		public void AddExplosive(Point3 point, float timeToExplosion,ComponentMiner miner=null)
+		public void AddExplosive(Point3 point, float timeToExplosion, ComponentMiner miner = null)
 		{
 			if (!m_explosiveDataByPoint.ContainsKey(point))
 			{
 				var explosiveData = new ExplosiveData
 				{
 					Point = point,
-					FromPlayer = miner?.ComponentPlayer.PlayerData.PlayerGUID,
+					Miner = miner,
 					TimeToExplosion = timeToExplosion
 				};
 				m_explosiveDataByPoint.Add(point, explosiveData);

@@ -58,19 +58,30 @@ namespace Game
                 default: return base.GetPlacementValue(subsystemTerrain, componentMiner, value, raycastResult);
             }
         }
-        public override void OnBlockPlaced(ComponentPlayer player, int x, int y, int z, int newValue)
+        public override void OnBlockPlaced(ComponentMiner miner, int x, int y, int z, int newValue)
         {
             int id = Terrain.ExtractData(newValue);
+            var player = miner.ComponentPlayer;
+            var orign = Terrain.ToChunk(x, z) * 16;
             if (player != null && id == 1)
             {
-                if (SubsystemBedrockBlockBehavior.Territories.TryGetValue(player.PlayerData.PlayerGUID, out Territoriy territoriy) == false)
+                if (!SubsystemBedrockBlockBehavior.Territories.TryGetValue(player.PlayerData.PlayerGUID, out Territoriy territoriy))
                 {
+                    //检测是否会碰撞
+                    foreach (var item in SubsystemBedrockBlockBehavior.Territories)
+                    {
+                        if (Vector2.DistanceSquared(new Vector2(item.Value.Origin), new Vector2(orign)) <= 16 * SubsystemBedrockBlockBehavior.TerritoriySize)
+                        {
+                            miner.ComponentPlayer.ComponentGui.DisplaySmallMessage("范围内有其它玩家领地，生效失败!", Color.Red, false, true);
+                            return;
+                        }
+                    }
                     territoriy = new Territoriy();
                     territoriy.OwnerGuid = player.PlayerData.PlayerGUID;
                     SubsystemBedrockBlockBehavior.Territories.Add(player.PlayerData.PlayerGUID, territoriy);
                 }
                 territoriy.OwnChunkCoord = new Point3(x, y, z);
-                territoriy.Origin = Terrain.ToChunk(territoriy.OwnChunkCoord.X, territoriy.OwnChunkCoord.Z) * 16;
+                territoriy.Origin = orign;
             }
 
         }
@@ -79,7 +90,7 @@ namespace Game
             int id = Terrain.ExtractData(value);
             switch (id)
             {
-                case 1: { return "放置方块可拥有该方块周围25格区块的挖掘放置权限，每个玩家仅能拥有一个领地石，若放置多个，以最后放置的为准"; }
+                case 1: { return "放置后可拥有该方块周围3x3区块的挖掘放置权限，每个玩家仅能拥有一个领地石，若放置多个，以最后放置的为准"; }
                 default: return base.GetDescription(value);
             }
         }
