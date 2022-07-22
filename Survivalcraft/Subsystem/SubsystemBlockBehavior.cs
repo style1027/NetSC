@@ -71,7 +71,7 @@ namespace Game
 			return false;
 		}
 
-		public virtual void OnItemPlaced(int x, int y, int z, ref BlockPlacementData placementData, int itemValue)
+		public virtual void OnBlockPlaced(ComponentMiner miner, int x, int y, int z, ref BlockPlacementData placementData, int value)
 		{
 		}
 

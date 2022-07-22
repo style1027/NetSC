@@ -111,6 +111,32 @@ namespace Game
             territoriy = null;
             return false;
         }
+        public override void OnBlockPlaced(ComponentMiner miner, int x, int y, int z, ref BlockPlacementData placementData, int itemValue)
+        {
+            int id = Terrain.ExtractData(itemValue);
+            var player = miner.ComponentPlayer;
+            var orign = Terrain.ToChunk(x, z) * 16;
+            if (player != null && id == 1)
+            {
+                if (!SubsystemBedrockBlockBehavior.Territories.TryGetValue(player.PlayerData.PlayerGUID, out Territoriy territoriy))
+                {
+                    //检测是否会碰撞
+                    foreach (var item in SubsystemBedrockBlockBehavior.Territories)
+                    {
+                        if (Vector2.DistanceSquared(new Vector2(item.Value.Origin), new Vector2(orign)) <= 16 * SubsystemBedrockBlockBehavior.TerritoriySize)
+                        {
+                            miner.ComponentPlayer.ComponentGui.DisplaySmallMessage("范围内有其它玩家领地，生效失败!", Color.Red, false, true);
+                            return;
+                        }
+                    }
+                    territoriy = new Territoriy();
+                    territoriy.OwnerGuid = player.PlayerData.PlayerGUID;
+                    SubsystemBedrockBlockBehavior.Territories.Add(player.PlayerData.PlayerGUID, territoriy);
+                }
+                territoriy.OwnChunkCoord = new Point3(x, y, z);
+                territoriy.Origin = orign;
+            }
+        }
         public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
         {
             if (CheckIsInTerritoriy(x, z, out Territoriy territoriy))

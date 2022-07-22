@@ -1,10 +1,8 @@
 using Engine;
 using Engine.Audio;
-using Engine.Content;
 using GameEntitySystem;
 using System.Collections.Generic;
 using TemplatesDatabase;
-using Game.NetWork;
 
 namespace Game
 {
@@ -98,17 +96,16 @@ namespace Game
 
 		public void PlaySound(string name, float volume, float pitch, float pan, float delay)
 		{
-			double num = m_subsystemTime.GameTime + delay;
+			double num = m_subsystemTime.GameTime + (double)delay;
 			m_nextSoundTime = MathUtils.Min(m_nextSoundTime, num);
-			var soundInfo = new SoundInfo
+			m_queuedSounds.Add(new SoundInfo
 			{
 				Time = num,
 				Name = name,
 				Volume = volume,
 				Pitch = pitch,
 				Pan = pan
-			};
-			m_queuedSounds.Add(soundInfo);
+			});
 		}
 
 		public void PlaySound(string name, float volume, float pitch, Vector3 position, float minDistance, float delay)
@@ -129,7 +126,7 @@ namespace Game
 			if (readOnlyList.Count > 0)
 			{
 				int index = m_random.Int(0, readOnlyList.Count - 1);
-				PlaySound(readOnlyList[index].Name, volume, pitch, pan, delay);
+				PlaySound(readOnlyList[index].ContentPath, volume, pitch, pan, delay);
 			}
 			else
 			{
@@ -151,7 +148,7 @@ namespace Game
 
 		public Sound CreateSound(string name)
 		{
-			var sound = new Sound(ContentManager.Get<SoundBuffer>(name));
+			Sound sound = new Sound(ContentManager.Get<SoundBuffer>(name));
 			m_sounds.Add(sound);
 			return sound;
 		}
@@ -178,16 +175,10 @@ namespace Game
 		public void Update(float dt)
 		{
 			m_listenerPositions.Clear();
-
 			foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
 			{
-				if (gameWidget.PlayerData.IsMainPlayer)
-				{
-					m_listenerPositions.Add(gameWidget.ActiveCamera.ViewPosition);
-					break;
-				}
+				m_listenerPositions.Add(gameWidget.ActiveCamera.ViewPosition);
 			}
-
 			if (!(m_subsystemTime.GameTime >= m_nextSoundTime))
 			{
 				return;
@@ -215,8 +206,8 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
+			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemViews = base.Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
 		}
 
 		public override void Dispose()

@@ -144,6 +144,9 @@
     <Compile Include="..\Survivalcraft\Block\CactusBlock.cs">
       <Link>Block\CactusBlock.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Block\CairnBlock.cs">
+      <Link>Block\CairnBlock.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Block\CampfireBlock.cs">
       <Link>Block\CampfireBlock.cs</Link>
     </Compile>
@@ -729,6 +732,9 @@
     <Compile Include="..\Survivalcraft\Block\SevenSegmentDisplayBlock.cs">
       <Link>Block\SevenSegmentDisplayBlock.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Block\ShadowBlock.cs">
+      <Link>Block\ShadowBlock.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Block\ShovelBlock.cs">
       <Link>Block\ShovelBlock.cs</Link>
     </Compile>
@@ -1197,6 +1203,9 @@
     <Compile Include="..\Survivalcraft\Dialog\BuildFurnitureDialog.cs">
       <Link>Dialog\BuildFurnitureDialog.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\BulletinDialog.cs">
+      <Link>Dialog\BulletinDialog.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Dialog\BusyDialog.cs">
       <Link>Dialog\BusyDialog.cs</Link>
     </Compile>
@@ -1434,6 +1443,12 @@
     <Compile Include="..\Survivalcraft\Game\DispenserElectricElement.cs">
       <Link>Game\DispenserElectricElement.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\DrawBlockEnvironmentData.cs">
+      <Link>Game\DrawBlockEnvironmentData.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DrawBlockMode.cs">
+      <Link>Game\DrawBlockMode.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\ExternalContentEntry.cs">
       <Link>Game\ExternalContentEntry.cs</Link>
     </Compile>
@@ -1523,6 +1538,12 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Game\TerrainUpdater.cs">
       <Link>Game\TerrainUpdater.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TextureAtlasManager.cs">
+      <Link>Game\TextureAtlasManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\UserManager.cs">
+      <Link>Game\UserManager.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\VersionConverter10To14.cs">
       <Link>Game\VersionConverter10To14.cs</Link>
@@ -1635,6 +1656,54 @@
     <Compile Include="..\Survivalcraft\Game\WorldsManager.cs">
       <Link>Game\WorldsManager.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\BitmapFontReader.cs">
+      <Link>IContentReader\BitmapFontReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\DaeModelReader.cs">
+      <Link>IContentReader\DaeModelReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\IContentReader.cs">
+      <Link>IContentReader\IContentReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\ImageReader.cs">
+      <Link>IContentReader\ImageReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\JsonArrayReader.cs">
+      <Link>IContentReader\JsonArrayReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\JsonModelReader.cs">
+      <Link>IContentReader\JsonModelReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\JsonObjectReader.cs">
+      <Link>IContentReader\JsonObjectReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\MtllibStructReader.cs">
+      <Link>IContentReader\MtllibStructReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\ObjModelReader.cs">
+      <Link>IContentReader\ObjModelReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\ShaderReader.cs">
+      <Link>IContentReader\ShaderReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\SoundBufferReader.cs">
+      <Link>IContentReader\SoundBufferReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\StreamingSourceReader.cs">
+      <Link>IContentReader\StreamingSourceReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\StringReader.cs">
+      <Link>IContentReader\StringReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\SubtextureReader.cs">
+      <Link>IContentReader\SubtextureReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\Texture2DReader.cs">
+      <Link>IContentReader\Texture2DReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\IContentReader\XmlReader.cs">
+      <Link>IContentReader\XmlReader.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\ModsManager\Changes\BlocksManager.cs">
       <Link>ModsManager\Changes\BlocksManager.cs</Link>
     </Compile>
@@ -1650,11 +1719,38 @@
     <Compile Include="..\Survivalcraft\ModsManager\Changes\DatabaseManager.cs">
       <Link>ModsManager\Changes\DatabaseManager.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\FastDebugModEntity.cs">
+      <Link>ModsManager\FastDebugModEntity.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\JsonModelReader.cs">
+      <Link>ModsManager\JsonModelReader.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\ModsManager\LanguageControl.cs">
       <Link>ModsManager\LanguageControl.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\ModEntity.cs">
+      <Link>ModsManager\ModEntity.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\ModInfo.cs">
+      <Link>ModsManager\ModInfo.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\ModLoader.cs">
+      <Link>ModsManager\ModLoader.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\ModsManager\ModsManager.cs">
       <Link>ModsManager\ModsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\MtllibStruct.cs">
+      <Link>ModsManager\MtllibStruct.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\ObjModelReader.cs">
+      <Link>ModsManager\ObjModelReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\SurvivalCraftModEntity.cs">
+      <Link>ModsManager\SurvivalCraftModEntity.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ModsManager\SurvivalCraftModLoader.cs">
+      <Link>ModsManager\SurvivalCraftModLoader.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\AsyncDispatcher.cs">
       <Link>NetWork\AsyncDispatcher.cs</Link>
@@ -1829,6 +1925,9 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\ModifyWorldScreen.cs">
       <Link>Screen\ModifyWorldScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ModsManageContentScreen.cs">
+      <Link>Screen\ModsManageContentScreen.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\NagScreen.cs">
       <Link>Screen\NagScreen.cs</Link>
@@ -2292,6 +2391,9 @@
     <Compile Include="..\Survivalcraft\Widget\FixedSizePanelWidget.cs">
       <Link>Widget\FixedSizePanelWidget.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Widget\FontTextWidget.cs">
+      <Link>Widget\FontTextWidget.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Widget\FullInventoryWidget.cs">
       <Link>Widget\FullInventoryWidget.cs</Link>
     </Compile>
@@ -2421,6 +2523,12 @@
     <Compile Include="..\Survivalcraft\Widget\WidgetsList.cs">
       <Link>Widget\WidgetsList.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\ZipArchive\ZipArchive.cs">
+      <Link>ZipArchive\ZipArchive.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\ZipArchive\ZipArchiveEntry.cs">
+      <Link>ZipArchive\ZipArchiveEntry.cs</Link>
+    </Compile>
     <Compile Include="ContentProvider\AndroidSdCardExternalContentProvider.cs" />
     <Compile Include="Game\ClipboardManager.cs" />
     <Compile Include="Game\CommunityContentMode.cs" />
@@ -2439,7 +2547,6 @@
     <Compile Include="Game\DigitalToAnalogConverterElectricElement.cs" />
     <Compile Include="Game\DoorElectricElement.cs" />
     <Compile Include="Game\DragMode.cs" />
-    <Compile Include="Game\DrawBlockEnvironmentData.cs" />
     <Compile Include="ContentProvider\DropboxExternalContentProvider.cs" />
     <Compile Include="Game\ElectricConnection.cs" />
     <Compile Include="Game\ElectricConnectionPath.cs" />
@@ -2586,7 +2693,6 @@
     <Compile Include="Game\TerrainVertex.cs" />
     <Compile Include="Game\TextOrientation.cs" />
     <Compile Include="Game\TextureAtlas.cs" />
-    <Compile Include="Game\TextureAtlasManager.cs" />
     <Compile Include="Game\ThermometerElectricElement.cs" />
     <Compile Include="Game\TimeOfDayMode.cs" />
     <Compile Include="Game\TouchInput.cs" />
@@ -2599,7 +2705,6 @@
     <Compile Include="Game\TruthTableData.cs" />
     <Compile Include="Game\UpdateOrder.cs" />
     <Compile Include="Game\UserInfo.cs" />
-    <Compile Include="Game\UserManager.cs" />
     <Compile Include="Game\VersionConverter.cs" />
     <Compile Include="Game\ViewAngleMode.cs" />
     <Compile Include="Game\VrController.cs" />
@@ -2609,14 +2714,8 @@
     <Compile Include="Game\WaterSplashParticleSystem.cs" />
     <Compile Include="Game\WebBrowserManager.cs" />
     <Compile Include="Game\WhalePlumeParticleSystem.cs" />
-    <Compile Include="Game\WindowMode.cs" />
     <Compile Include="Game\WireDomainElectricElement.cs" />
     <Compile Include="Game\XorGateElectricElement.cs" />
-    <Compile Include="Game\ZipArchive.cs" />
-    <Compile Include="Game\ZipArchiveEntry.cs" />
-    <Compile Include="ModsManager\FileEntry.cs" />
-    <Compile Include="ModsManager\ModInfo.cs" />
-    <Compile Include="ModsManager\PluginLoaderAttribute.cs" />
     <Compile Include="Resources\Resource.designer.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SimpleJson.Reflection\ReflectionUtils.cs" />

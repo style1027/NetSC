@@ -19,6 +19,7 @@ namespace Game
 		public static ManualResetEvent m_saveCompleted = new ManualResetEvent(initialState: true);
 		public static Project Project => m_project;
 		public static WorldInfo WorldInfo => m_worldInfo;
+		public static event Action<Project> ProjectDisposed;
 
 		public static void LoadProject(WorldInfo worldInfo, ContainerWidget gamesWidget)
 		{
@@ -139,6 +140,7 @@ namespace Game
 		{
 			if (m_project != null)
 			{
+				ProjectDisposed?.Invoke(m_project);
 				m_project.Dispose();
 				m_project = null;
 				m_subsystemUpdate = null;

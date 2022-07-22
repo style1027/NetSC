@@ -76,6 +76,330 @@
     <Compile Include="..\Engine\Engine.Audio\StreamingSound.cs">
       <Link>Engine.Audio\StreamingSound.cs</Link>
     </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\LitShader.cs">
+      <Link>Engine.Graphics\LitShader.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\Model.cs">
+      <Link>Engine.Graphics\Model.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\ModelBone.cs">
+      <Link>Engine.Graphics\ModelBone.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\ModelMesh.cs">
+      <Link>Engine.Graphics\ModelMesh.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\ModelMeshPart.cs">
+      <Link>Engine.Graphics\ModelMeshPart.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\UnlitShader.cs">
+      <Link>Engine.Graphics\UnlitShader.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\BitmapFont.cs">
+      <Link>Engine.Media\BitmapFont.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\Bmp.cs">
+      <Link>Engine.Media\Bmp.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\Collada.cs">
+      <Link>Engine.Media\Collada.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\Image.cs">
+      <Link>Engine.Media\Image.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\ImageFileFormat.cs">
+      <Link>Engine.Media\ImageFileFormat.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\Jpg.cs">
+      <Link>Engine.Media\Jpg.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\ModelBoneData.cs">
+      <Link>Engine.Media\ModelBoneData.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\ModelBuffersData.cs">
+      <Link>Engine.Media\ModelBuffersData.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\ModelData.cs">
+      <Link>Engine.Media\ModelData.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\ModelFileFormat.cs">
+      <Link>Engine.Media\ModelFileFormat.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\ModelMeshData.cs">
+      <Link>Engine.Media\ModelMeshData.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\ModelMeshPartData.cs">
+      <Link>Engine.Media\ModelMeshPartData.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\Ogg.cs">
+      <Link>Engine.Media\Ogg.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\PeekStream.cs">
+      <Link>Engine.Media\PeekStream.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\Png.cs">
+      <Link>Engine.Media\Png.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\SoundData.cs">
+      <Link>Engine.Media\SoundData.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\SoundFileFormat.cs">
+      <Link>Engine.Media\SoundFileFormat.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\StreamingSource.cs">
+      <Link>Engine.Media\StreamingSource.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Media\Wav.cs">
+      <Link>Engine.Media\Wav.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Archive.cs">
+      <Link>Engine.Serialization\Archive.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\ArraySerializer.cs">
+      <Link>Engine.Serialization\ArraySerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\BinaryInputArchive.cs">
+      <Link>Engine.Serialization\BinaryInputArchive.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\BinaryOutputArchive.cs">
+      <Link>Engine.Serialization\BinaryOutputArchive.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\BooleanHumanReadableConverter.cs">
+      <Link>Engine.Serialization\BooleanHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\BooleanSerializer.cs">
+      <Link>Engine.Serialization\BooleanSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\BoundingBoxHumanReadableConverter.cs">
+      <Link>Engine.Serialization\BoundingBoxHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\BoundingCircleHumanReadableConverter.cs">
+      <Link>Engine.Serialization\BoundingCircleHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\BoundingRectangleHumanReadableConverter.cs">
+      <Link>Engine.Serialization\BoundingRectangleHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\BoundingSphereHumanReadableConverter.cs">
+      <Link>Engine.Serialization\BoundingSphereHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\BoxHumanReadableConverter.cs">
+      <Link>Engine.Serialization\BoxHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\BoxSerializer.cs">
+      <Link>Engine.Serialization\BoxSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\ByteHumanReadableConverter.cs">
+      <Link>Engine.Serialization\ByteHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\ByteSerializer.cs">
+      <Link>Engine.Serialization\ByteSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\CharHumanReadableConverter.cs">
+      <Link>Engine.Serialization\CharHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\CharSerializer.cs">
+      <Link>Engine.Serialization\CharSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\ColorHumanReadableConverter.cs">
+      <Link>Engine.Serialization\ColorHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\ColorSerializer.cs">
+      <Link>Engine.Serialization\ColorSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\DateTimeHumanReadableConverter.cs">
+      <Link>Engine.Serialization\DateTimeHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\DecimalHumanReadableConverter.cs">
+      <Link>Engine.Serialization\DecimalHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\DictionarySerializer.cs">
+      <Link>Engine.Serialization\DictionarySerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\DoubleHumanReadableConverter.cs">
+      <Link>Engine.Serialization\DoubleHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\DoubleSerializer.cs">
+      <Link>Engine.Serialization\DoubleSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\DynamicArraySerializer.cs">
+      <Link>Engine.Serialization\DynamicArraySerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\EngineBinaryReader.cs">
+      <Link>Engine.Serialization\EngineBinaryReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\EngineBinaryWriter.cs">
+      <Link>Engine.Serialization\EngineBinaryWriter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\EnumHumanReadableConverter.cs">
+      <Link>Engine.Serialization\EnumHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\GuidHumanReadableConverter.cs">
+      <Link>Engine.Serialization\GuidHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\GuidSerializer.cs">
+      <Link>Engine.Serialization\GuidSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\HashSetSerializer.cs">
+      <Link>Engine.Serialization\HashSetSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\HumanReadableConverter.cs">
+      <Link>Engine.Serialization\HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\HumanReadableConverterAttribute.cs">
+      <Link>Engine.Serialization\HumanReadableConverterAttribute.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\IHumanReadableConverter.cs">
+      <Link>Engine.Serialization\IHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\InputArchive.cs">
+      <Link>Engine.Serialization\InputArchive.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Int16HumanReadableConverter.cs">
+      <Link>Engine.Serialization\Int16HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Int16Serializer.cs">
+      <Link>Engine.Serialization\Int16Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Int32HumanReadableConverter.cs">
+      <Link>Engine.Serialization\Int32HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Int32Serializer.cs">
+      <Link>Engine.Serialization\Int32Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Int64HumanReadableConverter.cs">
+      <Link>Engine.Serialization\Int64HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Int64Serializer.cs">
+      <Link>Engine.Serialization\Int64Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\ISerializable.cs">
+      <Link>Engine.Serialization\ISerializable.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\ISerializer.cs">
+      <Link>Engine.Serialization\ISerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\KeyValuePairSerializer.cs">
+      <Link>Engine.Serialization\KeyValuePairSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\ListSerializer.cs">
+      <Link>Engine.Serialization\ListSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\MatrixHumanReadableConverter.cs">
+      <Link>Engine.Serialization\MatrixHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\MatrixSerializer.cs">
+      <Link>Engine.Serialization\MatrixSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\NullableSerializer.cs">
+      <Link>Engine.Serialization\NullableSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\OutputArchive.cs">
+      <Link>Engine.Serialization\OutputArchive.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\PlaneHumanReadableConverter.cs">
+      <Link>Engine.Serialization\PlaneHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\PlaneSerializer.cs">
+      <Link>Engine.Serialization\PlaneSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Point2HumanReadableConverter.cs">
+      <Link>Engine.Serialization\Point2HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Point2Serializer.cs">
+      <Link>Engine.Serialization\Point2Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Point3HumanReadableConverter.cs">
+      <Link>Engine.Serialization\Point3HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Point3Serializer.cs">
+      <Link>Engine.Serialization\Point3Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\QuaternionHumanReadableConverter.cs">
+      <Link>Engine.Serialization\QuaternionHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\QuaternionSerializer.cs">
+      <Link>Engine.Serialization\QuaternionSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\RectangleHumanReadableConverter.cs">
+      <Link>Engine.Serialization\RectangleHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\RectangleSerializer.cs">
+      <Link>Engine.Serialization\RectangleSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\SByteSerializer.cs">
+      <Link>Engine.Serialization\SByteSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\SingleHumanReadableConverter.cs">
+      <Link>Engine.Serialization\SingleHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\SingleSerializer.cs">
+      <Link>Engine.Serialization\SingleSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\SortedDictionarySerializer.cs">
+      <Link>Engine.Serialization\SortedDictionarySerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\SortedListSerializer.cs">
+      <Link>Engine.Serialization\SortedListSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\StringHumanReadableConverter.cs">
+      <Link>Engine.Serialization\StringHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\StringSerializer.cs">
+      <Link>Engine.Serialization\StringSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\SystemDrawingTypesConverters.cs">
+      <Link>Engine.Serialization\SystemDrawingTypesConverters.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\TypeCache.cs">
+      <Link>Engine.Serialization\TypeCache.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\UInt16HumanReadableConverter.cs">
+      <Link>Engine.Serialization\UInt16HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\UInt16Serializer.cs">
+      <Link>Engine.Serialization\UInt16Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\UInt32HumanReadableConverter.cs">
+      <Link>Engine.Serialization\UInt32HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\UInt32Serializer.cs">
+      <Link>Engine.Serialization\UInt32Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\UInt64HumanReadableConverter.cs">
+      <Link>Engine.Serialization\UInt64HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\UInt64Serializer.cs">
+      <Link>Engine.Serialization\UInt64Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Vector2HumanReadableConverter.cs">
+      <Link>Engine.Serialization\Vector2HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Vector2Serializer.cs">
+      <Link>Engine.Serialization\Vector2Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Vector3HumanReadableConverter.cs">
+      <Link>Engine.Serialization\Vector3HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Vector3Serializer.cs">
+      <Link>Engine.Serialization\Vector3Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Vector4HumanReadableConverter.cs">
+      <Link>Engine.Serialization\Vector4HumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Vector4Serializer.cs">
+      <Link>Engine.Serialization\Vector4Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\VersionHumanReadableConverter.cs">
+      <Link>Engine.Serialization\VersionHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\XElementSerializer.cs">
+      <Link>Engine.Serialization\XElementSerializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\XmlInputArchive.cs">
+      <Link>Engine.Serialization\XmlInputArchive.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\XmlOutputArchive.cs">
+      <Link>Engine.Serialization\XmlOutputArchive.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine\BoundingBox.cs">
       <Link>Engine\BoundingBox.cs</Link>
     </Compile>
@@ -175,37 +499,9 @@
     <Compile Include="..\Engine\Engine\Vector4.cs">
       <Link>Engine\Vector4.cs</Link>
     </Compile>
-    <Compile Include="Engine.Content\BitmapFontContentReader.cs" />
-    <Compile Include="Engine.Content\BitmapFontContentWriter.cs" />
-    <Compile Include="Engine.Content\ColorContentReader.cs" />
-    <Compile Include="Engine.Content\ColorContentWriter.cs" />
-    <Compile Include="Engine.Content\ContentCache.cs" />
-    <Compile Include="Engine.Content\ContentInfo.cs" />
-    <Compile Include="Engine.Content\ContentReaderAttribute.cs" />
-    <Compile Include="Engine.Content\ContentStream.cs" />
-    <Compile Include="Engine.Content\ContentWriterAttribute.cs" />
-    <Compile Include="Engine.Content\IContentReader.cs" />
-    <Compile Include="Engine.Content\IContentWriter.cs" />
-    <Compile Include="Engine.Content\ImageContentReader.cs" />
-    <Compile Include="Engine.Content\ImageContentWriter.cs" />
-    <Compile Include="Engine.Content\ModelContentReader.cs" />
-    <Compile Include="Engine.Content\ModelContentWriter.cs" />
-    <Compile Include="Engine.Content\ModelDataContentReader.cs" />
-    <Compile Include="Engine.Content\ModelDataContentWriter.cs" />
-    <Compile Include="Engine.Content\OptionalAttribute.cs" />
-    <Compile Include="Engine.Content\PadStream.cs" />
-    <Compile Include="Engine.Content\ShaderContentReader.cs" />
-    <Compile Include="Engine.Content\ShaderContentWriter.cs" />
-    <Compile Include="Engine.Content\SoundBufferContentReader.cs" />
-    <Compile Include="Engine.Content\SoundBufferContentWriter.cs" />
-    <Compile Include="Engine.Content\StreamingSourceContentReader.cs" />
-    <Compile Include="Engine.Content\StreamingSourceContentWriter.cs" />
-    <Compile Include="Engine.Content\StringContentReader.cs" />
-    <Compile Include="Engine.Content\StringContentWriter.cs" />
-    <Compile Include="Engine.Content\TextureContentReader.cs" />
-    <Compile Include="Engine.Content\TextureContentWriter.cs" />
-    <Compile Include="Engine.Content\XElementContentReader.cs" />
-    <Compile Include="Engine.Content\XElementContentWriter.cs" />
+    <Compile Include="..\Engine\Engine\WindowMode.cs">
+      <Link>Engine\WindowMode.cs</Link>
+    </Compile>
     <Compile Include="Engine.Graphics\BaseBatch.cs" />
     <Compile Include="Engine.Graphics\BaseFlatBatch.cs" />
     <Compile Include="Engine.Graphics\BaseFontBatch.cs" />
@@ -229,12 +525,7 @@
     <Compile Include="Engine.Graphics\GraphicsResource.cs" />
     <Compile Include="Engine.Graphics\IndexBuffer.cs" />
     <Compile Include="Engine.Graphics\IndexFormat.cs" />
-    <Compile Include="Engine.Graphics\LitShader.cs" />
     <Compile Include="Engine.Graphics\LockOnFirstUse.cs" />
-    <Compile Include="Engine.Graphics\Model.cs" />
-    <Compile Include="Engine.Graphics\ModelBone.cs" />
-    <Compile Include="Engine.Graphics\ModelMesh.cs" />
-    <Compile Include="Engine.Graphics\ModelMeshPart.cs" />
     <Compile Include="Engine.Graphics\PrimitivesRenderer2D.cs" />
     <Compile Include="Engine.Graphics\PrimitivesRenderer3D.cs" />
     <Compile Include="Engine.Graphics\PrimitiveType.cs" />
@@ -252,7 +543,6 @@
     <Compile Include="Engine.Graphics\TexturedBatch2D.cs" />
     <Compile Include="Engine.Graphics\TexturedBatch3D.cs" />
     <Compile Include="Engine.Graphics\TextureFilterMode.cs" />
-    <Compile Include="Engine.Graphics\UnlitShader.cs" />
     <Compile Include="Engine.Graphics\VertexBuffer.cs" />
     <Compile Include="Engine.Graphics\VertexDeclaration.cs" />
     <Compile Include="Engine.Graphics\VertexElement.cs" />
@@ -274,113 +564,11 @@
     <Compile Include="Engine.Input\Touch.cs" />
     <Compile Include="Engine.Input\TouchLocation.cs" />
     <Compile Include="Engine.Input\TouchLocationState.cs" />
-    <Compile Include="Engine.Media\BitmapFont.cs" />
-    <Compile Include="Engine.Media\Bmp.cs" />
-    <Compile Include="Engine.Media\Collada.cs" />
-    <Compile Include="Engine.Media\Image.cs" />
-    <Compile Include="Engine.Media\ImageFileFormat.cs" />
-    <Compile Include="Engine.Media\Jpg.cs" />
-    <Compile Include="Engine.Media\ModelBoneData.cs" />
-    <Compile Include="Engine.Media\ModelBuffersData.cs" />
-    <Compile Include="Engine.Media\ModelData.cs" />
-    <Compile Include="Engine.Media\ModelFileFormat.cs" />
-    <Compile Include="Engine.Media\ModelMeshData.cs" />
-    <Compile Include="Engine.Media\ModelMeshPartData.cs" />
-    <Compile Include="Engine.Media\Ogg.cs" />
-    <Compile Include="Engine.Media\PeekStream.cs" />
-    <Compile Include="Engine.Media\Png.cs" />
-    <Compile Include="Engine.Media\SoundData.cs" />
-    <Compile Include="Engine.Media\SoundFileFormat.cs" />
-    <Compile Include="Engine.Media\StreamingSource.cs" />
-    <Compile Include="Engine.Media\Wav.cs" />
-    <Compile Include="Engine.Serialization\Archive.cs" />
-    <Compile Include="Engine.Serialization\ArraySerializer.cs" />
-    <Compile Include="Engine.Serialization\BinaryInputArchive.cs" />
-    <Compile Include="Engine.Serialization\BinaryOutputArchive.cs" />
-    <Compile Include="Engine.Serialization\BooleanHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\BooleanSerializer.cs" />
-    <Compile Include="Engine.Serialization\BoundingBoxHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\BoundingCircleHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\BoundingRectangleHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\BoundingSphereHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\BoxHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\BoxSerializer.cs" />
-    <Compile Include="Engine.Serialization\ByteHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\ByteSerializer.cs" />
-    <Compile Include="Engine.Serialization\CharHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\CharSerializer.cs" />
-    <Compile Include="Engine.Serialization\ColorHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\ColorSerializer.cs" />
-    <Compile Include="Engine.Serialization\DateTimeHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\DecimalHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\DictionarySerializer.cs" />
-    <Compile Include="Engine.Serialization\DoubleHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\DoubleSerializer.cs" />
-    <Compile Include="Engine.Serialization\DynamicArraySerializer.cs" />
-    <Compile Include="Engine.Serialization\EngineBinaryReader.cs" />
-    <Compile Include="Engine.Serialization\EngineBinaryWriter.cs" />
-    <Compile Include="Engine.Serialization\EnumHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\GuidHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\GuidSerializer.cs" />
-    <Compile Include="Engine.Serialization\HashSetSerializer.cs" />
-    <Compile Include="Engine.Serialization\HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\HumanReadableConverterAttribute.cs" />
-    <Compile Include="Engine.Serialization\IHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\InputArchive.cs" />
-    <Compile Include="Engine.Serialization\Int16HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\Int16Serializer.cs" />
-    <Compile Include="Engine.Serialization\Int32HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\Int32Serializer.cs" />
-    <Compile Include="Engine.Serialization\Int64HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\Int64Serializer.cs" />
-    <Compile Include="Engine.Serialization\ISerializable.cs" />
-    <Compile Include="Engine.Serialization\ISerializer.cs" />
-    <Compile Include="Engine.Serialization\KeyValuePairSerializer.cs" />
-    <Compile Include="Engine.Serialization\ListSerializer.cs" />
-    <Compile Include="Engine.Serialization\MatrixHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\MatrixSerializer.cs" />
-    <Compile Include="Engine.Serialization\NullableSerializer.cs" />
-    <Compile Include="Engine.Serialization\OutputArchive.cs" />
-    <Compile Include="Engine.Serialization\PlaneHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\PlaneSerializer.cs" />
-    <Compile Include="Engine.Serialization\Point2HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\Point2Serializer.cs" />
-    <Compile Include="Engine.Serialization\Point3HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\Point3Serializer.cs" />
-    <Compile Include="Engine.Serialization\QuaternionHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\QuaternionSerializer.cs" />
-    <Compile Include="Engine.Serialization\RectangleHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\RectangleSerializer.cs" />
-    <Compile Include="Engine.Serialization\SByteSerializer.cs" />
-    <Compile Include="Engine.Serialization\SingleHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\SingleSerializer.cs" />
-    <Compile Include="Engine.Serialization\SortedDictionarySerializer.cs" />
-    <Compile Include="Engine.Serialization\SortedListSerializer.cs" />
-    <Compile Include="Engine.Serialization\StringHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\StringSerializer.cs" />
-    <Compile Include="Engine.Serialization\TypeCache.cs" />
-    <Compile Include="Engine.Serialization\UInt16HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\UInt16Serializer.cs" />
-    <Compile Include="Engine.Serialization\UInt32HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\UInt32Serializer.cs" />
-    <Compile Include="Engine.Serialization\UInt64HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\UInt64Serializer.cs" />
-    <Compile Include="Engine.Serialization\Vector2HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\Vector2Serializer.cs" />
-    <Compile Include="Engine.Serialization\Vector3HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\Vector3Serializer.cs" />
-    <Compile Include="Engine.Serialization\Vector4HumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\Vector4Serializer.cs" />
-    <Compile Include="Engine.Serialization\VersionHumanReadableConverter.cs" />
-    <Compile Include="Engine.Serialization\XElementSerializer.cs" />
-    <Compile Include="Engine.Serialization\XmlInputArchive.cs" />
-    <Compile Include="Engine.Serialization\XmlOutputArchive.cs" />
     <Compile Include="Engine\EngineActivity.cs" />
     <Compile Include="Engine\EngineView.cs" />
     <Compile Include="Engine\Storage.cs" />
     <Compile Include="Engine\StreamLogSink.cs" />
     <Compile Include="Engine\Window.cs" />
-    <Compile Include="Engine\WindowMode.cs" />
     <Compile Include="FluxJpeg.Core.Decoder\BlockUpsamplingMode.cs" />
     <Compile Include="FluxJpeg.Core.Decoder\JpegComponent.cs" />
     <Compile Include="FluxJpeg.Core.Decoder\JpegDecodeProgressChangedArgs.cs" />
@@ -509,6 +697,16 @@
     <Compile Include="NVorbis\VorbisStreamDecoder.cs" />
     <Compile Include="NVorbis\VorbisTime.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\Engine\Resources\Debugfont.lst">
+      <Link>Resources\Debugfont.lst</Link>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\Engine\Resources\Debugfont.png">
+      <Link>Resources\Debugfont.png</Link>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

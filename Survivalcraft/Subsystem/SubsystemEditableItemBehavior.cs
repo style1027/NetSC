@@ -52,9 +52,9 @@ namespace Game
 			return num;
 		}
 
-		public override void OnItemPlaced(int x, int y, int z, ref BlockPlacementData placementData, int itemValue)
-		{
-			int id = Terrain.ExtractData(itemValue);
+        public override void OnBlockPlaced(ComponentMiner miner, int x, int y, int z, ref BlockPlacementData placementData, int value)
+        {
+			int id = Terrain.ExtractData(value);
 			T itemData = GetItemData(id);
 			if (itemData != null)
 			{
@@ -63,7 +63,7 @@ namespace Game
 					CommonLib.SendChangeEditableItemData(new Point3(x, y, z), itemData);
 			}
 		}
-
+		
 		public override void OnItemHarvested(int x, int y, int z, int blockValue, ref BlockDropValue dropValue, ref int newBlockValue)
 		{
 			T blockData = GetBlockData(new Point3(x, y, z));

@@ -9,6 +9,8 @@ namespace Game
 {
 	public class LabelWidget : Widget
 	{
+		public static BitmapFont BitmapFont;
+
 		public string m_text;
 
 		public TextOrientation m_textOrientation;

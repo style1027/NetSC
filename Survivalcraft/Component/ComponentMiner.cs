@@ -274,11 +274,10 @@ namespace Game
 							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value),this,new Point3(num2,num3,num4));
 							for (int i = 0; i < blockBehaviors.Length; i++)
 							{
-								blockBehaviors[i].OnItemPlaced(num2, num3, num4, ref placementData, value);
+								blockBehaviors[i].OnBlockPlaced(this, num2, num3, num4, ref placementData, value);
 							}
 							m_subsystemTerrain.DestroyCell(0, num2, num3, num4, placementData.Value, noDrop: false, noParticleSystem: false);
 							m_subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(placementData.CellFace.X, placementData.CellFace.Y, placementData.CellFace.Z), 5f, autoDelay: false);
-							block.OnBlockPlaced(this, raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z, value);
 							Poke(forceRestart: false);
 							if (ComponentCreature.PlayerStats != null)
 							{
@@ -705,7 +704,7 @@ namespace Game
 		{
 			Block block = BlocksManager.Blocks[toolContents];
 			Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(digValue)];
-			BlockDigMethod digMethod = block2.GetDigMethod(digValue);
+			BlockDigMethod digMethod = block2.GetBlockDigMethod(digValue);
 			float digResilience = block2.GetDigResilience(digValue);
 			if (ComponentPlayer != null && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative)
 			{

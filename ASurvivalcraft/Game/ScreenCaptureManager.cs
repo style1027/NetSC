@@ -30,23 +30,23 @@ namespace Game
 					int height;
 					switch (SettingsManager.ScreenshotSize)
 					{
-					case ScreenshotSize.ScreenSize:
-					{
-						num = MathUtils.Max(Window.ScreenSize.X, Window.ScreenSize.Y);
-						height = MathUtils.Min(Window.ScreenSize.X, Window.ScreenSize.Y);
-						float num2 = (float)num / (float)height;
-						num = MathUtils.Min(num, 2048);
-						height = (int)MathUtils.Round((float)num / num2);
-						break;
-					}
-					case ScreenshotSize.FullHD:
-						num = 1920;
-						height = 1080;
-						break;
-					default:
-						num = 1920;
-						height = 1080;
-						break;
+						case ScreenshotSize.ScreenSize:
+							{
+								num = MathUtils.Max(Window.ScreenSize.X, Window.ScreenSize.Y);
+								height = MathUtils.Min(Window.ScreenSize.X, Window.ScreenSize.Y);
+								float num2 = (float)num / (float)height;
+								num = MathUtils.Min(num, 2048);
+								height = (int)MathUtils.Round((float)num / num2);
+								break;
+							}
+						case ScreenshotSize.FullHD:
+							num = 1920;
+							height = 1080;
+							break;
+						default:
+							num = 1920;
+							height = 1080;
+							break;
 					}
 					DateTime now = DateTime.Now;
 					Capture(num, height, $"Survivalcraft {now.Year:D4}-{now.Month:D2}-{now.Day:D2} {now.Hour:D2}-{now.Minute:D2}-{now.Second:D2}.png");
@@ -106,7 +106,7 @@ namespace Game
 							Texture2D texture2D = ContentManager.Get<Texture2D>("Textures/Gui/ScreenCaptureOverlay");
 							Vector2 vector = new Vector2((width - texture2D.Width) / 2, 0f);
 							Vector2 corner = vector + new Vector2(texture2D.Width, texture2D.Height);
-							primitivesRenderer2D.TexturedBatch(texture2D, useAlphaTest: false, 0, DepthStencilState.None).QueueQuad(vector, corner, 0f, new Vector2(0f, 0f), new Vector2(1f, 1f),Engine.Color.White);
+							primitivesRenderer2D.TexturedBatch(texture2D, useAlphaTest: false, 0, DepthStencilState.None).QueueQuad(vector, corner, 0f, new Vector2(0f, 0f), new Vector2(1f, 1f), Engine.Color.White);
 							primitivesRenderer2D.Flush();
 						}
 					}
@@ -119,9 +119,9 @@ namespace Game
 						}
 						SettingsManager.ResolutionMode = resolutionMode;
 					}
-					if (!Storage.DirectoryExists(ModsManager.baseDir+ "/ScreenCapture")) Storage.CreateDirectory(ModsManager.baseDir+ "/ScreenCapture");
-					string path =Storage.CombinePaths( Storage.GetSystemPath(ModsManager.baseDir+ "/ScreenCapture"),filename);					
-					using (FileStream stream = new FileStream(path, FileMode.Create))
+					string path = Storage.CombinePaths(ModsManager.ScreenCapturePath, filename);
+					if (!Storage.DirectoryExists(ModsManager.ScreenCapturePath)) Storage.CreateDirectory(ModsManager.ScreenCapturePath);
+					using (Stream stream = Storage.OpenFile(path, OpenFileMode.CreateOrOpen))
 					{
 						byte[] array = new byte[4 * renderTarget2D.Width * renderTarget2D.Height];
 						renderTarget2D.GetData(array, 0, new Rectangle(0, 0, renderTarget2D.Width, renderTarget2D.Height));
@@ -131,10 +131,11 @@ namespace Game
 						bitmap.Compress(Bitmap.CompressFormat.Png, 100, stream);
 					}
 					Intent intent = new Intent("android.intent.action.MEDIA_SCANNER_SCAN_FILE");
-					intent.SetData(Android.Net.Uri.FromFile(new Java.IO.File(path)));
+					intent.SetData(Android.Net.Uri.FromFile(new Java.IO.File(Storage.GetSystemPath(path))));
 					Window.Activity.SendBroadcast(intent);
 				}
 			}
+			ModsManager.HookAction("OnCapture", loader => { loader.OnCapture(); return false; });
 		}
 	}
 }

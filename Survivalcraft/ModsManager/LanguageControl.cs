@@ -1,4 +1,4 @@
-using Engine;
+﻿using Engine;
 using SimpleJson;
 using System.Collections.Generic;
 using System.IO;
@@ -7,158 +7,240 @@ namespace Game
 {
     public static class LanguageControl
     {
-        public static Dictionary<string, Dictionary<string, string>> items = new Dictionary<string, Dictionary<string, string>>();
-        public static Dictionary<string, Dictionary<string, Dictionary<string, string>>> items2 = new Dictionary<string, Dictionary<string, Dictionary<string, string>>>();
-        public enum LanguageType
+        public static JsonObject KeyWords = new JsonObject();
+        public static string Ok = default;
+        public static string Cancel = default;
+        public static string None = default;
+        public static string Nothing = default;
+        public static string Error = default;
+        public static string On = default;
+        public static string Off = default;
+        public static string Disable = default;
+        public static string Enable = default;
+        public static string Warning = default;
+        public static string Back = default;
+        public static string Allowed = default;
+        public static string NAllowed = default;
+        public static string Unknown = default;
+        public static string Yes = default;
+        public static string No = default;
+        public static string Unavailable = default;
+        public static string Exists = default;
+        public static string Success = default;
+        public static string Delete = default;
+        public static List<string> LanguageTypes = new List<string>();
+
+        public static void Initialize(string languageType)
         {
-            zh_CN,
-            en_US,
-            ot_OT
-        }
-        public static void Initialize(LanguageType languageType)
-        {
-            items.Clear();
-            items2.Clear();
-            string name = "app:lang/" + ModsManager.modSettings.languageType.ToString() + ".json";
-            LanguageControl.loadJson(Storage.OpenFile(name, OpenFileMode.Read));
+            Ok = default;
+            Cancel = default;
+            None = default;
+            Nothing = default;
+            Error = default;
+            On = default;
+            Off = default;
+            Disable = default;
+            Enable = default;
+            Warning = default;
+            Back = default;
+            Allowed = default;
+            NAllowed = default;
+            Unknown = default;
+            Yes = default;
+            No = default;
+            Unavailable = default;
+            Exists = default;
+            Success = default;
+            Delete = default;
+            KeyWords.Clear();
+            ModsManager.SetConfig("Language", languageType);
         }
         public static void loadJson(Stream stream)
         {
             string txt = new StreamReader(stream).ReadToEnd();
             if (txt.Length > 0)
             {//加载原版语言包
-                var obj = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(txt);
-                foreach (KeyValuePair<string, object> lla in obj)
+                var obj = SimpleJson.SimpleJson.DeserializeObject(txt);
+                loadJsonLogic(KeyWords, obj);
+            }
+            if (Ok == default) Ok = Get("Usual", "ok");
+            if (Cancel == default) Cancel = Get("Usual", "cancel");
+            if (None == default) None = Get("Usual", "none");
+            if (Nothing == default) Nothing = Get("Usual", "nothing");
+            if (Error == default) Error = Get("Usual", "error");
+            if (On == default) On = Get("Usual", "on");
+            if (Off == default) Off = Get("Usual", "off");
+            if (Disable == default) Disable = Get("Usual", "disable");
+            if (Enable == default) Enable = Get("Usual", "enable");
+            if (Warning == default) Warning = Get("Usual", "warning");
+            if (Back == default) Back = Get("Usual", "back");
+            if (Allowed == default) Allowed = Get("Usual", "allowed");
+            if (NAllowed == default) NAllowed = Get("Usual", "not allowed");
+            if (Unknown == default) Unknown = Get("Usual", "unknown");
+            if (Yes == default) Yes = Get("Usual", "yes");
+            if (No == default) No = Get("Usual", "no");
+            if (Unavailable == default) Unavailable = Get("Usual", "Unavailable");
+            if (Exists == default) Exists = Get("Usual", "exist");
+            if (Success == default) Success = Get("Usual", "success");
+            if (Delete == default) Success = Get("Usual", "delete");
+        }
+
+        public static void loadJsonLogic(JsonObject node, object obj) {
+            if (obj is JsonObject)
+            {
+                JsonObject jsonobj = obj as JsonObject;
+                foreach (var item in jsonobj)
                 {
-                    var json = (JsonObject)lla.Value;
-                    var values = new Dictionary<string, string>();
-                    var values2 = new Dictionary<string, Dictionary<string, string>>();
-                    foreach (KeyValuePair<string, object> llb in json)
+                    if (item.Value is string)
                     {
-                        var json2 = llb.Value as JsonObject;
-                        if (json2 != null)
+                        if (node.ContainsKey(item.Key))
                         {
-                            var values3 = new Dictionary<string, string>();
-                            foreach (KeyValuePair<string, object> llc in json2)
-                            {
-                                if (values3.ContainsKey(llc.Key))
-                                {
-                                    values3[llc.Key] = llc.Value.ToString();
-                                }
-                                else values3.Add(llc.Key, llc.Value.ToString());
-
-                                if (items2.TryGetValue(lla.Key, out var geta))
-                                {
-                                    if (geta.TryGetValue(llb.Key, out var getb))
-                                    {
-                                        if (getb.TryGetValue(llc.Key, out var getc)) getb[llc.Key] = llc.Value.ToString();
-                                    }
-                                }
-                            }
-                            if (!values2.ContainsKey(llb.Key)) values2.Add(llb.Key, values3);
+                            node[item.Key] = item.Value;
                         }
-                        else
-                        {
-                            if (!values.ContainsKey(llb.Key)) values.Add(llb.Key, llb.Value.ToString());//遇到重复自动覆盖
-                            if (items.TryGetValue(lla.Key, out var geta))
-                            {
-                                if (geta.TryGetValue(llb.Key, out var getb)) geta[llb.Key] = llb.Value.ToString();
-                            }
-
-                        }
+                        else node.Add(item.Key, item.Value);
                     }
-                    if (!items.ContainsKey(lla.Key)) items.Add(lla.Key, values);
-
-                    if (values2.Count > 0)
+                    else
                     {
-                        if (!items2.ContainsKey(lla.Key)) items2.Add(lla.Key, values2);
-                        if (items2.TryGetValue(lla.Key, out var ma))
-                        {//有Blocks级
-                            foreach (var dn in values2)
-                            {
-                                if (!ma.TryGetValue(dn.Key, out var mb))
-                                { //不存在Blocks:0
-                                    ma.Add(dn.Key, dn.Value);
-                                }
-                            }
+                        if (node.ContainsKey(item.Key))
+                        {
+                            loadJsonLogic(node[item.Key] as JsonObject,item.Value);
                         }
+                        else node.Add(item.Key, item.Value);
+                    }
+                }
+            }
+            else if (obj is JsonArray)
+            {
+                JsonArray jsonArray = obj as JsonArray;
+                for (int i = 0; i < jsonArray.Count; i++)
+                {
+                    if (jsonArray[i] is string)
+                    {
+                        if (node.ContainsKey(i.ToString()))
+                        {
+                            node[i.ToString()] = jsonArray[i];
+                        }
+                        else node.Add(i.ToString(), jsonArray[i]);
+                    }
+                    else {
+                        JsonObject keys = new JsonObject();
+                        if (node.ContainsKey(i.ToString()))
+                        {
+                            node[i.ToString()] = keys;
+                        }else node.Add(i.ToString(), jsonArray[i]);
+                        loadJsonLogic(keys, jsonArray[i]);
                     }
                 }
             }
         }
         public static string LName()
         {
-            return ModsManager.modSettings.languageType.ToString();
+            return ModsManager.Configs["Language"];
         }
         public static string Get(string className, int key)
         {//获得键值
             return Get(className, key.ToString());
         }
-
-        public static string Get(string className, string key)
-        {//获得键值
-            if (items.TryGetValue(className, out Dictionary<string, string> item))
-            {
-                if (item.TryGetValue(key, out string value))
-                {
-                    if (string.IsNullOrEmpty(value)) return key;
-                    else return value;
-                }
-            }
-            return key;
-        }
-        public static string GetBlock(string name, string prop)
+        public static string GetWorldPalette(int index)
         {
-            string[] hn = name.Split(new char[] { ':' });
-            if (items2.TryGetValue("Blocks", out Dictionary<string, Dictionary<string, string>> ma))
+            return Get("WorldPalette", "Colors", index.ToString());
+        }
+        public static string Get(params string[] key)
+        {
+            return Get(out bool r, key);
+        }
+        public static string Get(out bool r, params string[] key)
+        {//获得键值
+            r = false;
+            JsonObject obj = KeyWords;
+            JsonArray arr = null;
+            for (int i = 0; i < key.Length; i++)
             {
-                if (ma.TryGetValue(name, out Dictionary<string, string> mb))
+                bool flag = false;
+                if (arr != null)
                 {
-                    if (mb.TryGetValue(prop, out string mc)) return mc;
+                    int.TryParse(key[i], out int p);
+                    object obj2 = arr[p];
+                    if (obj2 is JsonObject jo)
+                    {
+                        obj = jo;
+                        arr = null;
+                        flag = true;
+                    }
+                    else if (obj2 is JsonArray ja)
+                    {
+                        obj = null;
+                        arr = ja;
+                        flag = true;
+                    }
+                    else
+                    {
+                        r = true;
+                        return obj2.ToString();
+                    }
                 }
-                else if (ma.TryGetValue(hn[0] + ":0", out Dictionary<string, string> mbc))
+                else
                 {
-                    if (hn[0] == "ClothingBlock") return string.Empty;
-                    if (mbc.TryGetValue(prop, out string mc)) return mc;
+                    if (obj.TryGetValue(key[i], out object obj2))
+                    {
+                        if (obj2 is JsonObject jo)
+                        {
+                            obj = jo;
+                            arr = null;
+                            flag = true;
+                        }
+                        else if (obj2 is JsonArray ja)
+                        {
+                            obj = null;
+                            arr = ja;
+                            flag = true;
+                        }
+                        else
+                        {
+                            r = true;
+                            return obj2.ToString();
+                        }
+                    }
                 }
-
+                if (!flag)
+                {
+                    return key[i];
+                }
             }
-            return string.Empty;
+            string str = "";
+            foreach (string s in key) str += s + ":";
+            return str;
+        }
+        public static string GetBlock(string blockName, string prop)
+        {
+            if (TryGetBlock(blockName, prop, out var result))
+            {
+                return result;
+            }
+            return result;
+        }
+        public static bool TryGetBlock(string blockName, string prop, out string result)
+        {
+            string[] nm = blockName.Split(new char[] { ':' }, StringSplitOptions.None);
+            result = Get(out bool r, "Blocks", nm.Length < 2 ? (blockName + ":0") : blockName, prop);
+            if (!r) result = Get(out r, "Blocks", nm[0] + ":0", prop);
+            return r;
         }
         public static string GetContentWidgets(string name, string prop)
         {
-            if (items2.TryGetValue("ContentWidgets", out Dictionary<string, Dictionary<string, string>> ma))
-            {
-                if (ma.TryGetValue(name, out Dictionary<string, string> mb))
-                    if (mb.TryGetValue(prop, out string mc)) return mc;
-            }
-            return string.Empty;
+            return Get("ContentWidgets", name, prop);
         }
         public static string GetContentWidgets(string name, int pos)
         {
-            return GetContentWidgets(name, pos.ToString());
+            return Get("ContentWidgets", name, pos.ToString());
         }
-
         public static string GetDatabase(string name, string prop)
         {
-            if (items2.TryGetValue("Database", out Dictionary<string, Dictionary<string, string>> ma))
-            {
-                if (ma.TryGetValue(name, out Dictionary<string, string> mb))
-                {
-                    if (mb.TryGetValue(prop, out string mc)) return mc;
-                }
-            }
-            return string.Empty;
+            return Get("Database", name, prop);
         }
         public static string GetFireworks(string name, string prop)
         {
-            if (items2.TryGetValue("FireworksBlock", out Dictionary<string, Dictionary<string, string>> ma))
-            {
-                if (ma.TryGetValue(name, out Dictionary<string, string> mb))
-                    if (mb.TryGetValue(prop, out string mc)) return mc;
-            }
-            return string.Empty;
+            return Get("FireworksBlock", name, prop);
         }
-
     }
 }

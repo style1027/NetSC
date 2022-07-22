@@ -4,6 +4,7 @@ using Game.NetWork;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Net;
 using System.Runtime.InteropServices;
 
 namespace Game
@@ -27,24 +28,18 @@ namespace Game
 		{
 			CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
-#if TRACE
+			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 			Log.RemoveAllLogSinks();
 			Log.AddLogSink(new GameLogSink());
-#endif
 			Window.HandleUri += HandleUriHandler;
 			Window.Deactivated += DeactivatedHandler;
 			Window.Frame += FrameHandler;
-			Window.Frame += AsyncDispatcher.Update;
-			Window.Closed += ModsManager.SaveSettings;
-
-			Window.UnhandledException += delegate(UnhandledExceptionInfo e)
+			Display.DeviceReset += ContentManager.Display_DeviceReset;
+			Window.UnhandledException += delegate (UnhandledExceptionInfo e)
 			{
 				ExceptionManager.ReportExceptionToUser("Unhandled exception.", e.Exception);
 				e.IsHandled = true;
 			};
-#if TRACE
-			Window.Run(480, 320, Engine.WindowMode.Resizable, "生存战争2.2API联机 Beta"+ProjectNet.Server_Version);
-#endif
 #if DEBUG
 			Window.Run(480, 320, Engine.WindowMode.Resizable, "[Debug]生存战争2.2API联机 Beta"+ProjectNet.Server_Version);
 #endif

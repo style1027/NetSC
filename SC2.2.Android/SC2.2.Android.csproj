@@ -86,16 +86,10 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
-    <AndroidAsset Include="Assets\DebugFont.dat" />
-    <AndroidAsset Include="..\Survivalcraft\Content.pak">
-      <Link>Assets\Content.pak</Link>
-    </AndroidAsset>
-    <AndroidAsset Include="Assets\lang\en_US.json" />
-    <AndroidAsset Include="Assets\lang\ot_OT.json" />
-    <AndroidAsset Include="Assets\lang\zh_CN.json" />
     <AndroidNativeLibrary Include="libopenal32.so">
       <Abi>arm64-v8a</Abi>
     </AndroidNativeLibrary>
+    <AndroidAsset Include="Assets\Content.zip" />
     <None Include="Properties\AndroidManifest.xml" />
   </ItemGroup>
   <ItemGroup>
@@ -156,10 +150,16 @@
       <Version>0.9.5.2</Version>
     </PackageReference>
   </ItemGroup>
+  <ItemGroup>
+    <AndroidAsset Include="Assets\Debugfont.lst" />
+  </ItemGroup>
+  <ItemGroup>
+    <AndroidAsset Include="Assets\Debugfont.png" />
+  </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />
   <ProjectExtensions>
     <VisualStudio>
-      <UserProperties XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" TriggeredFromHotReload="False" />
+      <UserProperties TriggeredFromHotReload="False" XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" />
     </VisualStudio>
   </ProjectExtensions>
 </Project>

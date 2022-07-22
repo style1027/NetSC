@@ -15,7 +15,7 @@ namespace Game
         {
             return new int[] { Terrain.MakeBlockValue(Index,0,1) };
         }
-        public override BlockDigMethod GetDigMethod(int value)
+        public override BlockDigMethod GetBlockDigMethod(int value)
         {
             int id = Terrain.ExtractData(value);
             switch (id)
@@ -58,33 +58,7 @@ namespace Game
                 default: return base.GetPlacementValue(subsystemTerrain, componentMiner, value, raycastResult);
             }
         }
-        public override void OnBlockPlaced(ComponentMiner miner, int x, int y, int z, int newValue)
-        {
-            int id = Terrain.ExtractData(newValue);
-            var player = miner.ComponentPlayer;
-            var orign = Terrain.ToChunk(x, z) * 16;
-            if (player != null && id == 1)
-            {
-                if (!SubsystemBedrockBlockBehavior.Territories.TryGetValue(player.PlayerData.PlayerGUID, out Territoriy territoriy))
-                {
-                    //检测是否会碰撞
-                    foreach (var item in SubsystemBedrockBlockBehavior.Territories)
-                    {
-                        if (Vector2.DistanceSquared(new Vector2(item.Value.Origin), new Vector2(orign)) <= 16 * SubsystemBedrockBlockBehavior.TerritoriySize)
-                        {
-                            miner.ComponentPlayer.ComponentGui.DisplaySmallMessage("范围内有其它玩家领地，生效失败!", Color.Red, false, true);
-                            return;
-                        }
-                    }
-                    territoriy = new Territoriy();
-                    territoriy.OwnerGuid = player.PlayerData.PlayerGUID;
-                    SubsystemBedrockBlockBehavior.Territories.Add(player.PlayerData.PlayerGUID, territoriy);
-                }
-                territoriy.OwnChunkCoord = new Point3(x, y, z);
-                territoriy.Origin = orign;
-            }
 
-        }
         public override string GetDescription(int value)
         {
             int id = Terrain.ExtractData(value);

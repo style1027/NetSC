@@ -44,98 +44,23 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\Engine\Engine.Content\BitmapFontContentReader.cs">
-      <Link>Engine.Content\BitmapFontContentReader.cs</Link>
+    <Compile Include="..\Engine\Engine.Graphics\LitShader.cs">
+      <Link>Engine.Graphics\LitShader.cs</Link>
     </Compile>
-    <Compile Include="..\Engine\Engine.Content\BitmapFontContentWriter.cs">
-      <Link>Engine.Content\BitmapFontContentWriter.cs</Link>
+    <Compile Include="..\Engine\Engine.Graphics\Model.cs">
+      <Link>Engine.Graphics\Model.cs</Link>
     </Compile>
-    <Compile Include="..\Engine\Engine.Content\ColorContentReader.cs">
-      <Link>Engine.Content\ColorContentReader.cs</Link>
+    <Compile Include="..\Engine\Engine.Graphics\ModelBone.cs">
+      <Link>Engine.Graphics\ModelBone.cs</Link>
     </Compile>
-    <Compile Include="..\Engine\Engine.Content\ColorContentWriter.cs">
-      <Link>Engine.Content\ColorContentWriter.cs</Link>
+    <Compile Include="..\Engine\Engine.Graphics\ModelMesh.cs">
+      <Link>Engine.Graphics\ModelMesh.cs</Link>
     </Compile>
-    <Compile Include="..\Engine\Engine.Content\ContentCache.cs">
-      <Link>Engine.Content\ContentCache.cs</Link>
+    <Compile Include="..\Engine\Engine.Graphics\ModelMeshPart.cs">
+      <Link>Engine.Graphics\ModelMeshPart.cs</Link>
     </Compile>
-    <Compile Include="..\Engine\Engine.Content\ContentInfo.cs">
-      <Link>Engine.Content\ContentInfo.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\ContentReaderAttribute.cs">
-      <Link>Engine.Content\ContentReaderAttribute.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\ContentStream.cs">
-      <Link>Engine.Content\ContentStream.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\ContentWriterAttribute.cs">
-      <Link>Engine.Content\ContentWriterAttribute.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\IContentReader.cs">
-      <Link>Engine.Content\IContentReader.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\IContentWriter.cs">
-      <Link>Engine.Content\IContentWriter.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\ImageContentReader.cs">
-      <Link>Engine.Content\ImageContentReader.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\ImageContentWriter.cs">
-      <Link>Engine.Content\ImageContentWriter.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\ModelContentReader.cs">
-      <Link>Engine.Content\ModelContentReader.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\ModelContentWriter.cs">
-      <Link>Engine.Content\ModelContentWriter.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\ModelDataContentReader.cs">
-      <Link>Engine.Content\ModelDataContentReader.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\ModelDataContentWriter.cs">
-      <Link>Engine.Content\ModelDataContentWriter.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\OptionalAttribute.cs">
-      <Link>Engine.Content\OptionalAttribute.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\PadStream.cs">
-      <Link>Engine.Content\PadStream.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\ShaderContentReader.cs">
-      <Link>Engine.Content\ShaderContentReader.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\ShaderContentWriter.cs">
-      <Link>Engine.Content\ShaderContentWriter.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\SoundBufferContentReader.cs">
-      <Link>Engine.Content\SoundBufferContentReader.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\SoundBufferContentWriter.cs">
-      <Link>Engine.Content\SoundBufferContentWriter.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\StreamingSourceContentReader.cs">
-      <Link>Engine.Content\StreamingSourceContentReader.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\StreamingSourceContentWriter.cs">
-      <Link>Engine.Content\StreamingSourceContentWriter.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\StringContentReader.cs">
-      <Link>Engine.Content\StringContentReader.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\StringContentWriter.cs">
-      <Link>Engine.Content\StringContentWriter.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\TextureContentReader.cs">
-      <Link>Engine.Content\TextureContentReader.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\TextureContentWriter.cs">
-      <Link>Engine.Content\TextureContentWriter.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\XElementContentReader.cs">
-      <Link>Engine.Content\XElementContentReader.cs</Link>
-    </Compile>
-    <Compile Include="..\Engine\Engine.Content\XElementContentWriter.cs">
-      <Link>Engine.Content\XElementContentWriter.cs</Link>
+    <Compile Include="..\Engine\Engine.Graphics\UnlitShader.cs">
+      <Link>Engine.Graphics\UnlitShader.cs</Link>
     </Compile>
     <Compile Include="..\Engine\Engine.Input\GamePadButton.cs">
       <Link>Engine.Input\GamePadButton.cs</Link>
@@ -607,12 +532,7 @@
     <Compile Include="Engine.Graphics\GraphicsResource.cs" />
     <Compile Include="Engine.Graphics\IndexBuffer.cs" />
     <Compile Include="Engine.Graphics\IndexFormat.cs" />
-    <Compile Include="Engine.Graphics\LitShader.cs" />
     <Compile Include="Engine.Graphics\LockOnFirstUse.cs" />
-    <Compile Include="Engine.Graphics\Model.cs" />
-    <Compile Include="Engine.Graphics\ModelBone.cs" />
-    <Compile Include="Engine.Graphics\ModelMesh.cs" />
-    <Compile Include="Engine.Graphics\ModelMeshPart.cs" />
     <Compile Include="Engine.Graphics\PrimitivesRenderer2D.cs" />
     <Compile Include="Engine.Graphics\PrimitivesRenderer3D.cs" />
     <Compile Include="Engine.Graphics\PrimitiveType.cs" />
@@ -630,7 +550,6 @@
     <Compile Include="Engine.Graphics\TexturedBatch2D.cs" />
     <Compile Include="Engine.Graphics\TexturedBatch3D.cs" />
     <Compile Include="Engine.Graphics\TextureFilterMode.cs" />
-    <Compile Include="Engine.Graphics\UnlitShader.cs" />
     <Compile Include="Engine.Graphics\VertexBuffer.cs" />
     <Compile Include="Engine.Graphics\VertexDeclaration.cs" />
     <Compile Include="Engine.Graphics\VertexElement.cs" />
@@ -775,11 +694,24 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources.Embedded.DebugFont.dat" />
-    <EmbeddedResource Include="Resources.Embedded.Lit.psh" />
-    <EmbeddedResource Include="Resources.Embedded.Lit.vsh" />
-    <EmbeddedResource Include="Resources.Embedded.Unlit.psh" />
-    <EmbeddedResource Include="Resources.Embedded.Unlit.vsh" />
+    <EmbeddedResource Include="..\Engine\Resources\Debugfont.lst">
+      <Link>Resources\Debugfont.lst</Link>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\Engine\Resources\Debugfont.png">
+      <Link>Resources\Debugfont.png</Link>
+    </EmbeddedResource>
+    <Content Include="..\Engine\Resources\Lit.psh">
+      <Link>Resources\Lit.psh</Link>
+    </Content>
+    <Content Include="..\Engine\Resources\Lit.vsh">
+      <Link>Resources\Lit.vsh</Link>
+    </Content>
+    <Content Include="..\Engine\Resources\Unlit.psh">
+      <Link>Resources\Unlit.psh</Link>
+    </Content>
+    <Content Include="..\Engine\Resources\Unlit.vsh">
+      <Link>Resources\Unlit.vsh</Link>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
