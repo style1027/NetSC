@@ -53,7 +53,7 @@ public static class ModsManager
     public const bool IsAndroid = true;
 
 #endif
-    public static string ModsPath = ExternelPath + "/Mods",
+    public static string ModsPath = ExternelPath + "/NetMods",
                          path;//移动端mods数据文件夹
     internal static ModEntity SurvivalCraftModEntity;
     internal static bool ConfigLoaded = false;
