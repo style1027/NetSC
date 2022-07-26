@@ -584,7 +584,7 @@ namespace Game
 					{
 						bool flag = false;
 						int value2 = m_componentPlayer.ComponentClothing.GetClothes(ClothingSlot.Feet).LastOrDefault();
-						if (Terrain.ExtractContents(value2) == 203)
+						if (Terrain.ExtractContents(value2) == ClothingBlock.Index)
 						{
 							flag = (ClothingBlock.GetClothingData(Terrain.ExtractData(value2)).MovementSpeedFactor > 1f);
 						}

@@ -482,6 +482,9 @@
     <Compile Include="..\Engine\Engine\Rectangle.cs">
       <Link>Engine\Rectangle.cs</Link>
     </Compile>
+    <Compile Include="..\Engine\Engine\Storage.cs">
+      <Link>Engine\Storage.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine\StreamLogSink.cs">
       <Link>Engine\StreamLogSink.cs</Link>
     </Compile>
@@ -564,7 +567,6 @@
     <Compile Include="Engine.Input\Keyboard.cs" />
     <Compile Include="Engine.Input\Mouse.cs" />
     <Compile Include="Engine.Input\Touch.cs" />
-    <Compile Include="Engine\Storage.cs" />
     <Compile Include="Engine\Window.cs" />
     <Compile Include="FluxJpeg.Core.Decoder\BlockUpsamplingMode.cs" />
     <Compile Include="FluxJpeg.Core.Decoder\JpegComponent.cs" />
