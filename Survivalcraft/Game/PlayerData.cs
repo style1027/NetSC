@@ -28,7 +28,7 @@ namespace Game
 
 		public Guid PlayerGUID = CommonLib.UserId;
 
-		public float VisibiliyRange
+		public int VisibiliyRange
 		{
 			get;
 			set;
@@ -557,6 +557,7 @@ namespace Game
 
 		public void Load(ValuesDictionary valuesDictionary)
 		{
+			VisibiliyRange = valuesDictionary.GetValue("VisibiliyRange", SettingsManager.VisibilityRange);
 			SpawnPosition = valuesDictionary.GetValue("SpawnPosition", Vector3.Zero);
 			FirstSpawnTime = valuesDictionary.GetValue("FirstSpawnTime", 0.0);
 			LastSpawnTime = valuesDictionary.GetValue("LastSpawnTime", 0.0);
@@ -577,6 +578,7 @@ namespace Game
 		}
 		public void Save(ValuesDictionary valuesDictionary)
 		{
+			valuesDictionary.SetValue("VisibiliyRange", VisibiliyRange);
 			valuesDictionary.SetValue("SpawnPosition", SpawnPosition);
 			valuesDictionary.SetValue("FirstSpawnTime", FirstSpawnTime);
 			valuesDictionary.SetValue("LastSpawnTime", LastSpawnTime);

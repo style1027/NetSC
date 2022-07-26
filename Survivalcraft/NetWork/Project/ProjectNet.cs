@@ -221,8 +221,16 @@ namespace Game.NetWork
 						}
 						CommonLib.Net.SendPackage(PackageFlag.NetProject, w => {
 							w.Put(CommonLib.GetNowProject(this));
+							var pl = subsystemPlayers.m_offlinePlayers.Find(p => p.PlayerGUID == c.GUID);
 							//发送服务器的默认视野范围
-							w.Put(SettingsManager.VisibilityRange);
+							if (pl != null)
+							{
+								w.Put(pl.VisibiliyRange);
+							}
+							else
+							{
+								w.Put(SettingsManager.VisibilityRange);
+							}
 							w.Put(data != null);
 							if (data != null)
 							{

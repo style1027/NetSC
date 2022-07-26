@@ -351,12 +351,6 @@ namespace Game
             set;
         }
 
-        public static bool EnableAndroidAudioTrackCaching
-        {
-            get;
-            set;
-        }
-
         public static bool UseReducedZRange
         {
             get;
@@ -445,7 +439,9 @@ namespace Game
 
         public static void Initialize()
         {
+            OfflineToken = Guid.NewGuid().ToString();
             DefaultServerPort = 28887;
+            DefaultBroadcastPort = 28888;
             DisplayLog = false;
             VisibilityRange = 128;
             m_resolutionMode = ResolutionMode.High;
@@ -466,10 +462,10 @@ namespace Game
             BlocksTextureFileName = string.Empty;
             LookControlMode = LookControlMode.EntireScreen;
             FlipVerticalAxis = false;
-#if android
+#if ANDROID
             UIScale = 1f;
 #endif
-#if desktop
+#if DESKTOP
             UIScale = 0.8f;
 #endif
             MoveSensitivity = 0.5f;

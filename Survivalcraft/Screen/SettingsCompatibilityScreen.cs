@@ -40,6 +40,9 @@ namespace Game
 #if DESKTOP
             m_useAudioTrackCachingButton.IsVisible = false;
             m_useReducedZRangeContainer.IsVisible = false;
+#else
+            m_useAudioTrackCachingButton.IsVisible = false;
+            m_useReducedZRangeContainer.IsVisible = true;
 #endif
         }
 
@@ -55,12 +58,6 @@ namespace Game
                 SettingsManager.UseReducedZRange = !SettingsManager.UseReducedZRange;
                 m_descriptionLabel.Text = StringsManager.GetString("Settings.Compatibility.UseReducedZRange.Description");
             }
-            if (m_useAudioTrackCachingButton.IsClicked)
-            {
-                SettingsManager.EnableAndroidAudioTrackCaching = !SettingsManager.EnableAndroidAudioTrackCaching;
-                m_descriptionLabel.Text = StringsManager.GetString("Settings.Compatibility.UseAudioTrackCaching.Description");
-            }
-
             if (m_viewGameLogButton.IsClicked)
             {
                 DialogsManager.ShowDialog(null, new ViewGameLogDialog());
@@ -71,7 +68,7 @@ namespace Game
                 SettingsManager.UseReducedZRange = false;
             }
             m_singlethreadedTerrainUpdateButton.Text = (SettingsManager.MultithreadedTerrainUpdate ? LanguageControl.Get("Usual", "off") : LanguageControl.Get("Usual", "on"));
-            m_useAudioTrackCachingButton.Text = (SettingsManager.EnableAndroidAudioTrackCaching ? LanguageControl.Get("Usual", "on") : LanguageControl.Get("Usual", "off"));
+
             m_useReducedZRangeButton.Text = (SettingsManager.UseReducedZRange ? LanguageControl.Get("Usual", "on") : LanguageControl.Get("Usual", "off"));
 
             m_resetDefaultsButton.IsEnabled = (!SettingsManager.MultithreadedTerrainUpdate || SettingsManager.UseReducedZRange);

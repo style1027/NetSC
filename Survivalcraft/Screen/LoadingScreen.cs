@@ -219,6 +219,9 @@ namespace Game
         private void InitScreens()
         {
 
+            AddLoadAction(delegate {
+                AddScreen("NetPlay", new NetPlayScreen());
+            });
             AddLoadAction(delegate
             {
                 AddScreen("Nag", new NagScreen());

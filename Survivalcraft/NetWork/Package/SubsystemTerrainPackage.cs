@@ -9,6 +9,7 @@ namespace Game.NetWork.Packages
         {
             RequestSyncChunks,
             SyncTerrainChunk,
+            ReplyResult,
             ChangeCell,
             ModifyCells
         }
@@ -44,11 +45,17 @@ namespace Game.NetWork.Packages
             m_type = DataType.RequestSyncChunks;
             RelateChunks.AddRange(points);
         }
-        public SubsystemTerrainPackage(TerrainChunk chunk,bool useLocalGenerate)
+        public SubsystemTerrainPackage(Point2 chunkCoord)
+        {
+            m_type = DataType.ReplyResult;
+            m_chunkCoords = chunkCoord;
+        }
+
+        public SubsystemTerrainPackage(TerrainChunk chunk, bool useLocalGenerate)
         {
             this.useLocalGenerate = useLocalGenerate;
             m_type = DataType.SyncTerrainChunk;
-            Chunk = chunk;            
+            Chunk = chunk;
             m_chunkCoords = Chunk.Coords;
         }
         public SubsystemTerrainPackage(List<Point3> modifyCells, List<int> modifyValues)
@@ -57,8 +64,6 @@ namespace Game.NetWork.Packages
             m_modifyCells = modifyCells;
             m_modifyValues = modifyValues;
         }
-
-
         public SubsystemTerrainPackage(int x,int y,int z,int v)
         {
             m_type = DataType.ChangeCell;
@@ -100,6 +105,9 @@ namespace Game.NetWork.Packages
                     writer.Write(m_Z);
                     writer.Write(m_value);
                     break;
+                case DataType.ReplyResult:
+                    writer.Write(m_chunkCoords);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -137,6 +145,10 @@ namespace Game.NetWork.Packages
                     m_Z = reader.ReadInt32();
                     m_value = reader.ReadInt32();
                     break;
+                case DataType.ReplyResult:
+                    m_chunkCoords = reader.ReadPoint2();
+                    break;
+
             }
         }
 
@@ -159,7 +171,6 @@ namespace Game.NetWork.Packages
                 case DataType.SyncTerrainChunk:
                     var chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(m_chunkCoords.X, m_chunkCoords.Y);
                     if (chunk2 == null) chunk2 = subsystemTerrain.Terrain.AllocateChunk(m_chunkCoords.X, m_chunkCoords.Y);
-                    subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
                     if (useLocalGenerate)
                     {
 #if DEBUG
@@ -200,6 +211,15 @@ namespace Game.NetWork.Packages
                         {
                             subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
                         }
+                    }
+                    break;
+                case DataType.ReplyResult:
+                    chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(m_chunkCoords.X, m_chunkCoords.Y);
+                    if (chunk2 != null)
+                    {
+                        chunk2.IsRequested = false;
+                        chunk2.WasUpgraded = true;
+                        chunk2.WasDowngraded = true;
                     }
                     break;
             }

@@ -4,23 +4,27 @@ namespace Game
 {
 	public class ButtonElectricElement : MountedElectricElement
 	{
+		public float m_pressedVoltage;
+
 		public float m_voltage;
 
 		public bool m_wasPressed;
 
-		public ButtonElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
+		public ButtonElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace, int value)
 			: base(subsystemElectricity, cellFace)
 		{
+			int voltageLevel = ButtonBlock.GetVoltageLevel(Terrain.ExtractData(value));
+			m_pressedVoltage = (float)voltageLevel / 15f;
 		}
 
 		public void Press()
 		{
-			if (!m_wasPressed && !IsSignalHigh(m_voltage))
+			if (!m_wasPressed && m_voltage == 0f)
 			{
 				m_wasPressed = true;
-				CellFace cellFace = CellFaces[0];
-                SubsystemElectricity.SubsystemAudio.PlaySound("Audio/Click", 1f, 0f, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f, autoDelay: true);
-                SubsystemElectricity.QueueElectricElementForSimulation(this, SubsystemElectricity.CircuitStep + 1);
+				CellFace cellFace = base.CellFaces[0];
+				base.SubsystemElectricity.SubsystemAudio.PlaySound("Audio/Click", 1f, 0f, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f, autoDelay: true);
+				base.SubsystemElectricity.QueueElectricElementForSimulation(this, base.SubsystemElectricity.CircuitStep + 1);
 			}
 		}
 
@@ -35,8 +39,8 @@ namespace Game
 			if (m_wasPressed)
 			{
 				m_wasPressed = false;
-				m_voltage = 1f;
-                SubsystemElectricity.QueueElectricElementForSimulation(this, SubsystemElectricity.CircuitStep + 10);
+				m_voltage = m_pressedVoltage;
+				base.SubsystemElectricity.QueueElectricElementForSimulation(this, base.SubsystemElectricity.CircuitStep + 10);
 			}
 			else
 			{

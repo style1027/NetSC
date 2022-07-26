@@ -76,14 +76,7 @@ namespace Game
 			}
 			if ((Input.Back && !Keyboard.BackButtonQuitsApp) || Input.IsKeyDownOnce(Key.Escape))
 			{
-				if (MarketplaceManager.IsTrialMode)
-				{
-					ScreensManager.SwitchScreen("Nag");
-				}
-				else
-				{
-					Window.Close();
-				}
+				Window.Close();
 			}
 		}
 	}

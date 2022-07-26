@@ -49,7 +49,7 @@ namespace Game
 
 			public DynamicArray<TerrainVertex> Vertices = new DynamicArray<TerrainVertex>();
 
-			public DynamicArray<ushort> Indices = new DynamicArray<ushort>();
+			public DynamicArray<int> Indices = new DynamicArray<int>();
 
 			public Vector3 GeometryOffset;
 
@@ -67,41 +67,39 @@ namespace Game
 
 			public MovingBlockSet()
 			{
-				var terrainGeometrySubset = new TerrainGeometrySubset(Vertices, Indices);
-                Geometry = new TerrainGeometry
-                {
-                    SubsetOpaque = terrainGeometrySubset,
-                    SubsetAlphaTest = terrainGeometrySubset,
-                    SubsetTransparent = terrainGeometrySubset,
-                    OpaqueSubsetsByFace = new TerrainGeometrySubset[6]
-                {
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset
-                },
-                    AlphaTestSubsetsByFace = new TerrainGeometrySubset[6]
-                {
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset
-                },
-                    TransparentSubsetsByFace = new TerrainGeometrySubset[6]
-                {
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset,
-                    terrainGeometrySubset
-                }
-                };
-            }
+				TerrainGeometrySubset terrainGeometrySubset = new TerrainGeometrySubset(Vertices, Indices);
+				Geometry = new TerrainGeometry();
+				Geometry.SubsetOpaque = terrainGeometrySubset;
+				Geometry.SubsetAlphaTest = terrainGeometrySubset;
+				Geometry.SubsetTransparent = terrainGeometrySubset;
+				Geometry.OpaqueSubsetsByFace = new TerrainGeometrySubset[6]
+				{
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset
+				};
+				Geometry.AlphaTestSubsetsByFace = new TerrainGeometrySubset[6]
+				{
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset
+				};
+				Geometry.TransparentSubsetsByFace = new TerrainGeometrySubset[6]
+				{
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset,
+					terrainGeometrySubset
+				};
+			}
 
 			public void UpdateBox()
 			{
@@ -109,18 +107,23 @@ namespace Game
 				Point3? point2 = null;
 				foreach (MovingBlock block in Blocks)
 				{
-					point = point.HasValue ? Point3.Min(point.Value, block.Offset) : block.Offset;
-					point2 = point2.HasValue ? Point3.Max(point2.Value, block.Offset) : block.Offset;
+					point = (point.HasValue ? Point3.Min(point.Value, block.Offset) : block.Offset);
+					point2 = (point2.HasValue ? Point3.Max(point2.Value, block.Offset) : block.Offset);
 				}
-				Box = point.HasValue
-                    ? new Box(point.Value.X, point.Value.Y, point.Value.Z, point2.Value.X - point.Value.X + 1, point2.Value.Y - point.Value.Y + 1, point2.Value.Z - point.Value.Z + 1)
-                    : default;
-            }
+				if (point.HasValue)
+				{
+					Box = new Box(point.Value.X, point.Value.Y, point.Value.Z, point2.Value.X - point.Value.X + 1, point2.Value.Y - point.Value.Y + 1, point2.Value.Z - point.Value.Z + 1);
+				}
+				else
+				{
+					Box = default(Box);
+				}
+			}
 
 			public BoundingBox BoundingBox(bool extendToFillCells)
 			{
-				var min = new Vector3(Position.X + Box.Left, Position.Y + Box.Top, Position.Z + Box.Near);
-				var max = new Vector3(Position.X + Box.Right, Position.Y + Box.Bottom, Position.Z + Box.Far);
+				Vector3 min = new Vector3(Position.X + (float)Box.Left, Position.Y + (float)Box.Top, Position.Z + (float)Box.Near);
+				Vector3 max = new Vector3(Position.X + (float)Box.Right, Position.Y + (float)Box.Bottom, Position.Z + (float)Box.Far);
 				if (extendToFillCells)
 				{
 					min.X = MathUtils.Floor(min.X);
@@ -170,7 +173,7 @@ namespace Game
 
 		public DynamicArray<TerrainVertex> m_vertices = new DynamicArray<TerrainVertex>();
 
-		public DynamicArray<ushort> m_indices = new DynamicArray<ushort>();
+		public DynamicArray<int> m_indices = new DynamicArray<int>();
 
 		public DynamicArray<IMovingBlockSet> m_result = new DynamicArray<IMovingBlockSet>();
 
@@ -180,11 +183,9 @@ namespace Game
 
 		public bool m_canGenerateGeometry;
 
-		public static bool DebugDrawMovingBlocks = false;
-
 		public static int[] m_drawOrders = new int[1]
 		{
-			10
+			150
 		};
 
 		public IReadOnlyList<IMovingBlockSet> MovingBlockSets => m_movingBlockSets;
@@ -199,7 +200,7 @@ namespace Game
 
 		public IMovingBlockSet AddMovingBlockSet(Vector3 position, Vector3 targetPosition, float speed, float acceleration, float drag, Vector2 smoothness, IEnumerable<MovingBlock> blocks, string id, object tag, bool testCollision)
 		{
-			var movingBlockSet = new MovingBlockSet
+			MovingBlockSet movingBlockSet = new MovingBlockSet
 			{
 				Position = position,
 				StartPosition = position,
@@ -231,7 +232,7 @@ namespace Game
 
 		public void RemoveMovingBlockSet(IMovingBlockSet movingBlockSet)
 		{
-			var movingBlockSet2 = (MovingBlockSet)movingBlockSet;
+			MovingBlockSet movingBlockSet2 = (MovingBlockSet)movingBlockSet;
 			if (m_movingBlockSets.Remove(movingBlockSet2))
 			{
 				m_removing.Add(movingBlockSet2);
@@ -254,7 +255,7 @@ namespace Game
 		{
 			foreach (MovingBlockSet movingBlockSet in m_movingBlockSets)
 			{
-				if (movingBlockSet.Id == id && Equals(movingBlockSet.Tag, tag))
+				if (movingBlockSet.Id == id && object.Equals(movingBlockSet.Tag, tag))
 				{
 					return movingBlockSet;
 				}
@@ -264,8 +265,8 @@ namespace Game
 
 		public MovingBlocksRaycastResult? Raycast(Vector3 start, Vector3 end, bool extendToFillCells)
 		{
-			var ray = new Ray3(start, Vector3.Normalize(end - start));
-			var boundingBox = new BoundingBox(Vector3.Min(start, end), Vector3.Max(start, end));
+			Ray3 ray = new Ray3(start, Vector3.Normalize(end - start));
+			BoundingBox boundingBox = new BoundingBox(Vector3.Min(start, end), Vector3.Max(start, end));
 			m_result.Clear();
 			FindMovingBlocks(boundingBox, extendToFillCells, m_result);
 			float num = float.MaxValue;
@@ -282,7 +283,7 @@ namespace Game
 			}
 			if (movingBlockSet != null)
 			{
-				MovingBlocksRaycastResult value = default;
+				MovingBlocksRaycastResult value = default(MovingBlocksRaycastResult);
 				value.Ray = ray;
 				value.Distance = num;
 				value.MovingBlockSet = movingBlockSet;
@@ -392,9 +393,9 @@ namespace Game
 			if (m_vertices.Count > 0)
 			{
 				Vector3 viewPosition = camera.ViewPosition;
-				var v = new Vector3(MathUtils.Floor(viewPosition.X), 0f, MathUtils.Floor(viewPosition.Z));
+				Vector3 v = new Vector3(MathUtils.Floor(viewPosition.X), 0f, MathUtils.Floor(viewPosition.Z));
 				Matrix value = Matrix.CreateTranslation(v - viewPosition) * camera.ViewMatrix.OrientationMatrix * camera.ProjectionMatrix;
-				Display.BlendState = BlendState.Opaque;
+				Display.BlendState = BlendState.AlphaBlend;
 				Display.DepthStencilState = DepthStencilState.Default;
 				Display.RasterizerState = RasterizerState.CullCounterClockwiseScissor;
 				m_shader.GetParameter("u_origin").SetValue(v.XZ);
@@ -404,20 +405,22 @@ namespace Game
 				m_shader.GetParameter("u_samplerState").SetValue(SamplerState.PointClamp);
 				m_shader.GetParameter("u_fogColor").SetValue(new Vector3(m_subsystemSky.ViewFogColor));
 				m_shader.GetParameter("u_fogStartInvLength").SetValue(new Vector2(m_subsystemSky.ViewFogRange.X, 1f / (m_subsystemSky.ViewFogRange.Y - m_subsystemSky.ViewFogRange.X)));
-				Display.DrawUserIndexed(PrimitiveType.TriangleList, m_shader, TerrainVertex.VertexDeclaration, m_vertices.Array, 0, m_vertices.Count, m_indices.Array, 0, m_indices.Count);
-			}
-			if (DebugDrawMovingBlocks)
-			{
-				DebugDraw();
+				VertexBuffer vertexBuffer = new VertexBuffer(TerrainVertex.VertexDeclaration, m_vertices.Count);
+				IndexBuffer indexBuffer = new IndexBuffer(IndexFormat.ThirtyTwoBits, m_indices.Count);
+				vertexBuffer.SetData(m_vertices.Array, 0, m_vertices.Count);
+				indexBuffer.SetData(m_indices.Array, 0, m_indices.Count);
+				Display.DrawIndexed(PrimitiveType.TriangleList, m_shader, vertexBuffer, indexBuffer, 0, indexBuffer.IndicesCount);
+				vertexBuffer.Dispose();
+				indexBuffer.Dispose();
 			}
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_subsystemAnimatedTextures = Project.FindSubsystem<SubsystemAnimatedTextures>(throwOnError: true);
+			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_subsystemAnimatedTextures = base.Project.FindSubsystem<SubsystemAnimatedTextures>(throwOnError: true);
 			m_shader = ContentManager.Get<Shader>("Shaders/AlphaTested");
 			foreach (ValuesDictionary value9 in valuesDictionary.GetValue<ValuesDictionary>("MovingBlockSets").Values)
 			{
@@ -429,14 +432,14 @@ namespace Game
 				Vector2 value6 = value9.GetValue("Smoothness", Vector2.Zero);
 				string value7 = value9.GetValue<string>("Id", null);
 				object value8 = value9.GetValue<object>("Tag", null);
-				var list = new List<MovingBlock>();
+				List<MovingBlock> list = new List<MovingBlock>();
 				string[] array = value9.GetValue<string>("Blocks").Split(new char[1]
 				{
 					';'
 				}, StringSplitOptions.RemoveEmptyEntries);
 				foreach (string obj2 in array)
 				{
-					MovingBlock item = default;
+					MovingBlock item = default(MovingBlock);
 					string[] array2 = obj2.Split(new char[1]
 					{
 						','
@@ -453,12 +456,12 @@ namespace Game
 
 		public override void Save(ValuesDictionary valuesDictionary)
 		{
-			var valuesDictionary2 = new ValuesDictionary();
+			ValuesDictionary valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("MovingBlockSets", valuesDictionary2);
 			int num = 0;
 			foreach (MovingBlockSet movingBlockSet in m_movingBlockSets)
 			{
-				var valuesDictionary3 = new ValuesDictionary();
+				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary2.SetValue(num.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				valuesDictionary3.SetValue("Position", movingBlockSet.Position);
 				valuesDictionary3.SetValue("TargetPosition", movingBlockSet.TargetPosition);
@@ -477,7 +480,7 @@ namespace Game
 				{
 					valuesDictionary3.SetValue("Tag", movingBlockSet.Tag);
 				}
-				var stringBuilder = new StringBuilder();
+				StringBuilder stringBuilder = new StringBuilder();
 				foreach (MovingBlock block in movingBlockSet.Blocks)
 				{
 					stringBuilder.Append(HumanReadableConverter.ConvertToString(block.Value));
@@ -501,11 +504,6 @@ namespace Game
 				m_blockGeometryGenerator.Terrain.Dispose();
 			}
 		}
-
-		public void DebugDraw()
-		{
-		}
-
 		public void MovingBlocksCollision(MovingBlockSet movingBlockSet)
 		{
 			BoundingBox boundingBox = movingBlockSet.BoundingBox(extendToFillCells: true);
@@ -530,14 +528,14 @@ namespace Game
 
 		public void TerrainCollision(MovingBlockSet movingBlockSet)
 		{
-			Point3 point = default;
-			point.X = (int)MathUtils.Floor(movingBlockSet.Box.Left + movingBlockSet.Position.X);
-			point.Y = (int)MathUtils.Floor(movingBlockSet.Box.Top + movingBlockSet.Position.Y);
-			point.Z = (int)MathUtils.Floor(movingBlockSet.Box.Near + movingBlockSet.Position.Z);
-			Point3 point2 = default;
-			point2.X = (int)MathUtils.Ceiling(movingBlockSet.Box.Right + movingBlockSet.Position.X);
-			point2.Y = (int)MathUtils.Ceiling(movingBlockSet.Box.Bottom + movingBlockSet.Position.Y);
-			point2.Z = (int)MathUtils.Ceiling(movingBlockSet.Box.Far + movingBlockSet.Position.Z);
+			Point3 point = default(Point3);
+			point.X = (int)MathUtils.Floor((float)movingBlockSet.Box.Left + movingBlockSet.Position.X);
+			point.Y = (int)MathUtils.Floor((float)movingBlockSet.Box.Top + movingBlockSet.Position.Y);
+			point.Z = (int)MathUtils.Floor((float)movingBlockSet.Box.Near + movingBlockSet.Position.Z);
+			Point3 point2 = default(Point3);
+			point2.X = (int)MathUtils.Ceiling((float)movingBlockSet.Box.Right + movingBlockSet.Position.X);
+			point2.Y = (int)MathUtils.Ceiling((float)movingBlockSet.Box.Bottom + movingBlockSet.Position.Y);
+			point2.Z = (int)MathUtils.Ceiling((float)movingBlockSet.Box.Far + movingBlockSet.Position.Z);
 			for (int i = point.X; i < point2.X; i++)
 			{
 				for (int j = point.Z; j < point2.Z; j++)
@@ -555,22 +553,22 @@ namespace Game
 
 		public void GenerateGeometry(MovingBlockSet movingBlockSet)
 		{
-			Point3 point = default;
-			point.X = (movingBlockSet.CurrentVelocity.X > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.X)) : (point.X = (int)MathUtils.Ceiling(movingBlockSet.Position.X));
-			point.Y = (movingBlockSet.CurrentVelocity.Y > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.Y)) : (point.Y = (int)MathUtils.Ceiling(movingBlockSet.Position.Y));
-			point.Z = (movingBlockSet.CurrentVelocity.Z > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.Z)) : (point.Z = (int)MathUtils.Ceiling(movingBlockSet.Position.Z));
+			Point3 point = default(Point3);
+			point.X = ((movingBlockSet.CurrentVelocity.X > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.X)) : (point.X = (int)MathUtils.Ceiling(movingBlockSet.Position.X)));
+			point.Y = ((movingBlockSet.CurrentVelocity.Y > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.Y)) : (point.Y = (int)MathUtils.Ceiling(movingBlockSet.Position.Y)));
+			point.Z = ((movingBlockSet.CurrentVelocity.Z > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.Z)) : (point.Z = (int)MathUtils.Ceiling(movingBlockSet.Position.Z)));
 			if (!(point != movingBlockSet.GeometryGenerationPosition))
 			{
 				return;
 			}
-			var p = new Point3(movingBlockSet.Box.Left, movingBlockSet.Box.Top, movingBlockSet.Box.Near);
-			var point2 = new Point3(movingBlockSet.Box.Width, movingBlockSet.Box.Height, movingBlockSet.Box.Depth);
+			Point3 p = new Point3(movingBlockSet.Box.Left, movingBlockSet.Box.Top, movingBlockSet.Box.Near);
+			Point3 point2 = new Point3(movingBlockSet.Box.Width, movingBlockSet.Box.Height, movingBlockSet.Box.Depth);
 			point2.Y = MathUtils.Min(point2.Y, 254);
 			if (m_blockGeometryGenerator == null)
 			{
 				int x = 2;
 				x = (int)MathUtils.NextPowerOf2((uint)x);
-				m_blockGeometryGenerator = new BlockGeometryGenerator(new Terrain(), m_subsystemTerrain, null, Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true), null, Project.FindSubsystem<SubsystemPalette>(throwOnError: true));
+				m_blockGeometryGenerator = new BlockGeometryGenerator(new Terrain(), m_subsystemTerrain, null, base.Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true), null, base.Project.FindSubsystem<SubsystemPalette>(throwOnError: true));
 				for (int i = 0; i < x; i++)
 				{
 					for (int j = 0; j < x; j++)
@@ -635,7 +633,7 @@ namespace Game
 			{
 				GenerateGeometry(movingBlockSet);
 				int count = m_vertices.Count;
-				ushort[] array = movingBlockSet.Indices.Array;
+				var array = movingBlockSet.Indices.Array;
 				_ = movingBlockSet.Indices.Count;
 				Vector3 vector = movingBlockSet.Position + movingBlockSet.GeometryOffset;
 				TerrainVertex[] array2 = movingBlockSet.Vertices.Array;
@@ -650,7 +648,7 @@ namespace Game
 				}
 				for (int j = 0; j < movingBlockSet.Indices.Count; j++)
 				{
-					m_indices.Add((ushort)(array[j] + count));
+					m_indices.Add((array[j] + count));
 				}
 			}
 		}

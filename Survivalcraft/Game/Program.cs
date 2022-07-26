@@ -29,8 +29,10 @@ namespace Game
 			CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+#if TRACE
 			Log.RemoveAllLogSinks();
 			Log.AddLogSink(new GameLogSink());
+#endif
 			Window.HandleUri += HandleUriHandler;
 			Window.Deactivated += DeactivatedHandler;
 			Window.Frame += FrameHandler;
@@ -41,7 +43,7 @@ namespace Game
 				e.IsHandled = true;
 			};
 #if DEBUG
-			Window.Run(480, 320, Engine.WindowMode.Resizable, "[Debug]生存战争2.2API联机 Beta"+ProjectNet.Server_Version);
+			Window.Run(480, 320, WindowMode.Resizable, "[Debug]生存战争2.2API联机 Beta"+ProjectNet.Server_Version);
 #endif
 		}
 

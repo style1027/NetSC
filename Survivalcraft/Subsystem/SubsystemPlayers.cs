@@ -187,6 +187,15 @@ namespace Game
 
 			if (CommonLib.WorkType != WorkType.Client)
             {
+				List<PlayerData> toOffline = new List<PlayerData>();
+				foreach (PlayerData playerData in m_playersData)
+				{
+					if (!playerData.IsMainPlayer) toOffline.Add(playerData);
+				}
+				foreach (var playerData in toOffline)
+				{
+					MakePlayerOffline(playerData, false);
+				}
 				foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
 				{
 					if (Guid.TryParseExact(item.Key, "N", out Guid res))

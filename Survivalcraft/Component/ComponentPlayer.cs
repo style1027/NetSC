@@ -151,6 +151,21 @@ namespace Game
 			None, Start, Cancel, End
 		}
 
+		public DragHostWidget m_dragHostWidget;
+
+		public DragHostWidget DragHostWidget
+		{
+			get
+			{
+				if (m_dragHostWidget == null)
+				{
+					m_dragHostWidget = ((GameWidget != null) ? GameWidget.Children.Find<DragHostWidget>(throwIfNotFound: false) : null);
+				}
+				return m_dragHostWidget;
+			}
+		}
+
+
 		public InteractEvent interactEvent;
 
 		public AimEvent aimEvent;

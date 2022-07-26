@@ -46,9 +46,6 @@
     <Reference Include="System.Core" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Xml.Linq" />
-    <Reference Include="System_Net_Http">
-      <HintPath>..\DllLibrary\System_Net_Http.dll</HintPath>
-    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Survivalcraft\Block\AdjustableDelayGateBlock.cs">
@@ -1245,6 +1242,9 @@
     <Compile Include="..\Survivalcraft\Dialog\EditTruthTableDialog.cs">
       <Link>Dialog\EditTruthTableDialog.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\EditVoltageLevelDialog.cs">
+      <Link>Dialog\EditVoltageLevelDialog.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Dialog\ExternalContentLinkDialog.cs">
       <Link>Dialog\ExternalContentLinkDialog.cs</Link>
     </Compile>
@@ -1314,12 +1314,6 @@
     <Compile Include="..\Survivalcraft\Game\AnalogToDigitalConverterElectricElement.cs">
       <Link>Game\AnalogToDigitalConverterElectricElement.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Game\AnalyticsManager.cs">
-      <Link>Game\AnalyticsManager.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\AnalyticsManagerUtils.cs">
-      <Link>Game\AnalyticsManagerUtils.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Game\AnalyticsParameter.cs">
       <Link>Game\AnalyticsParameter.cs</Link>
     </Compile>
@@ -1328,9 +1322,6 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Game\AStar.cs">
       <Link>Game\AStar.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\AudioManager.cs">
-      <Link>Game\AudioManager.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\AverageCountDebugItemAttribute.cs">
       <Link>Game\AverageCountDebugItemAttribute.cs</Link>
@@ -1380,9 +1371,6 @@
     <Compile Include="..\Survivalcraft\Game\BlocksTexturesCache.cs">
       <Link>Game\BlocksTexturesCache.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Game\BlocksTexturesManager.cs">
-      <Link>Game\BlocksTexturesManager.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Game\BodyRaycastResult.cs">
       <Link>Game\BodyRaycastResult.cs</Link>
     </Compile>
@@ -1413,9 +1401,6 @@
     <Compile Include="..\Survivalcraft\Game\CharacterSkinsCache.cs">
       <Link>Game\CharacterSkinsCache.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Game\CharacterSkinsManager.cs">
-      <Link>Game\CharacterSkinsManager.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Game\ChristmasTreeElectricElement.cs">
       <Link>Game\ChristmasTreeElectricElement.cs</Link>
     </Compile>
@@ -1431,14 +1416,8 @@
     <Compile Include="..\Survivalcraft\Game\CommunityContentEntry.cs">
       <Link>Game\CommunityContentEntry.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Game\CommunityContentManager.cs">
-      <Link>Game\CommunityContentManager.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Game\DetonatorElectricElement.cs">
       <Link>Game\DetonatorElectricElement.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\DialogsManager.cs">
-      <Link>Dialog\DialogsManager.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\DispenserElectricElement.cs">
       <Link>Game\DispenserElectricElement.cs</Link>
@@ -1452,26 +1431,17 @@
     <Compile Include="..\Survivalcraft\Game\ExternalContentEntry.cs">
       <Link>Game\ExternalContentEntry.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Game\ExternalContentManager.cs">
-      <Link>Game\ExternalContentManager.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Game\ExternalContentType.cs">
       <Link>Game\ExternalContentType.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\FurnitureInventoryPanel.cs">
       <Link>Game\FurnitureInventoryPanel.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Game\GameManager.cs">
-      <Link>Game\GameManager.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Game\IInventory.cs">
       <Link>Game\IInventory.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Game\MarketplaceManager.cs">
-      <Link>Game\MarketplaceManager.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\PerformanceManager.cs">
-      <Link>Game\PerformanceManager.cs</Link>
+    <Compile Include="..\Survivalcraft\Game\ModelShader.cs">
+      <Link>Game\ModelShader.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\Pickable.cs">
       <Link>Game\Pickable.cs</Link>
@@ -1487,9 +1457,6 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Game\Random.cs">
       <Link>Game\Random.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\SettingsManager.cs">
-      <Link>Game\SettingsManager.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\Terrain.cs">
       <Link>Game\Terrain.cs</Link>
@@ -1509,15 +1476,6 @@
     <Compile Include="..\Survivalcraft\Game\TerrainChunkState.cs">
       <Link>Game\TerrainChunkState.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Game\TerrainContentsGenerator21.cs">
-      <Link>Game\TerrainContentsGenerator21.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\TerrainContentsGenerator22.cs">
-      <Link>Game\TerrainContentsGenerator22.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\TerrainContentsGeneratorFlat.cs">
-      <Link>Game\TerrainContentsGeneratorFlat.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Game\TerrainGenerationMode.cs">
       <Link>Game\TerrainGenerationMode.cs</Link>
     </Compile>
@@ -1533,17 +1491,8 @@
     <Compile Include="..\Survivalcraft\Game\TerrainRenderer.cs">
       <Link>Game\TerrainRenderer.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Game\TerrainSerializer22.cs">
-      <Link>Game\TerrainSerializer22.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Game\TerrainUpdater.cs">
       <Link>Game\TerrainUpdater.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\TextureAtlasManager.cs">
-      <Link>Game\TextureAtlasManager.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\UserManager.cs">
-      <Link>Game\UserManager.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\VersionConverter10To14.cs">
       <Link>Game\VersionConverter10To14.cs</Link>
@@ -1635,12 +1584,6 @@
     <Compile Include="..\Survivalcraft\Game\VersionConverter21To22.cs">
       <Link>Game\VersionConverter21To22.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Game\VersionsManager.cs">
-      <Link>Game\VersionsManager.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\WebManager.cs">
-      <Link>Game\WebManager.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Game\WorldInfo.cs">
       <Link>Game\WorldInfo.cs</Link>
     </Compile>
@@ -1652,9 +1595,6 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Game\WorldSettings.cs">
       <Link>Game\WorldSettings.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\WorldsManager.cs">
-      <Link>Game\WorldsManager.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\IContentReader\BitmapFontReader.cs">
       <Link>IContentReader\BitmapFontReader.cs</Link>
@@ -1703,6 +1643,93 @@
     </Compile>
     <Compile Include="..\Survivalcraft\IContentReader\XmlReader.cs">
       <Link>IContentReader\XmlReader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\AnalyticsManager.cs">
+      <Link>Managers\AnalyticsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\AnalyticsManagerUtils.cs">
+      <Link>Managers\AnalyticsManagerUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\AudioManager.cs">
+      <Link>Managers\AudioManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\BlocksTexturesManager.cs">
+      <Link>Managers\BlocksTexturesManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\CharacterSkinsManager.cs">
+      <Link>Managers\CharacterSkinsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\CommunityContentManager.cs">
+      <Link>Managers\CommunityContentManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\DialogsManager.cs">
+      <Link>Managers\DialogsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\ExceptionManager.cs">
+      <Link>Managers\ExceptionManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\ExternalContentManager.cs">
+      <Link>Managers\ExternalContentManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\FurniturePacksManager.cs">
+      <Link>Managers\FurniturePacksManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\GameManager.cs">
+      <Link>Managers\GameManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\InstancedModelsManager.cs">
+      <Link>Managers\InstancedModelsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\LightingManager.cs">
+      <Link>Managers\LightingManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\MarketplaceManager.cs">
+      <Link>Managers\MarketplaceManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\MotdManager.cs">
+      <Link>Managers\MotdManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\MusicManager.cs">
+      <Link>Managers\MusicManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\PerformanceManager.cs">
+      <Link>Managers\PerformanceManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\PlantsManager.cs">
+      <Link>Managers\PlantsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\ProgressManager.cs">
+      <Link>Managers\ProgressManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\SettingsManager.cs">
+      <Link>Managers\SettingsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\ShaderCodeManager.cs">
+      <Link>Managers\ShaderCodeManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\StringsManager.cs">
+      <Link>Managers\StringsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\TextureAtlasManager.cs">
+      <Link>Managers\TextureAtlasManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\UserManager.cs">
+      <Link>Managers\UserManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\VersionsManager.cs">
+      <Link>Managers\VersionsManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\VrManager.cs">
+      <Link>Managers\VrManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\WebBrowserManager.cs">
+      <Link>Managers\WebBrowserManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\WebManager.cs">
+      <Link>Managers\WebManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Managers\WorldsManager.cs">
+      <Link>Managers\WorldsManager.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\ModsManager\Changes\BlocksManager.cs">
       <Link>ModsManager\Changes\BlocksManager.cs</Link>
@@ -1884,9 +1911,6 @@
     <Compile Include="..\Survivalcraft\NetWork\Subsystems\SubsystemInventories.cs">
       <Link>NetWork\Subsystems\SubsystemInventories.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\TerrainSerializerNet.cs">
-      <Link>NetWork\TerrainSerializerNet.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Screen\BestiaryDescriptionScreen.cs">
       <Link>Screen\BestiaryDescriptionScreen.cs</Link>
     </Compile>
@@ -2057,6 +2081,9 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Subsystem\SubsystemBulletBlockBehavior.cs">
       <Link>Subsystem\SubsystemBulletBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemButtonBlockBehavior.cs">
+      <Link>Subsystem\SubsystemButtonBlockBehavior.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Subsystem\SubsystemCactusBlockBehavior.cs">
       <Link>Subsystem\SubsystemCactusBlockBehavior.cs</Link>
@@ -2313,6 +2340,36 @@
     <Compile Include="..\Survivalcraft\Subsystem\SubsystemWoodBlockBehavior.cs">
       <Link>Subsystem\SubsystemWoodBlockBehavior.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\ITerrainContentsGenerator.cs">
+      <Link>TerrainSerializer\ITerrainContentsGenerator.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGenerator21.cs">
+      <Link>TerrainSerializer\TerrainContentsGenerator21.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGenerator22.cs">
+      <Link>TerrainSerializer\TerrainContentsGenerator22.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGenerator23.cs">
+      <Link>TerrainSerializer\TerrainContentsGenerator23.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorFlat.cs">
+      <Link>TerrainSerializer\TerrainContentsGeneratorFlat.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainSerializer129.cs">
+      <Link>TerrainSerializer\TerrainSerializer129.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainSerializer14.cs">
+      <Link>TerrainSerializer\TerrainSerializer14.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainSerializer22.cs">
+      <Link>TerrainSerializer\TerrainSerializer22.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainSerializer23.cs">
+      <Link>TerrainSerializer\TerrainSerializer23.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainSerializerNet.cs">
+      <Link>TerrainSerializer\TerrainSerializerNet.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Widget\ArrowLineWidget.cs">
       <Link>Widget\ArrowLineWidget.cs</Link>
     </Compile>
@@ -2530,7 +2587,8 @@
       <Link>ZipArchive\ZipArchiveEntry.cs</Link>
     </Compile>
     <Compile Include="ContentProvider\AndroidSdCardExternalContentProvider.cs" />
-    <Compile Include="Game\ClipboardManager.cs" />
+    <Compile Include="Game\ScreenCaptureManager.cs" />
+    <Compile Include="Managers\ClipboardManager.cs" />
     <Compile Include="Game\CommunityContentMode.cs" />
     <Compile Include="Game\CounterElectricElement.cs" />
     <Compile Include="Game\CraftingRecipe.cs" />
@@ -2543,7 +2601,6 @@
     <Compile Include="Game\DebugItemsContainerAttribute.cs" />
     <Compile Include="Game\DebugMenuItemAttribute.cs" />
     <Compile Include="Game\DelayGateElectricElement.cs" />
-    <Compile Include="Game\DeviceManager.cs" />
     <Compile Include="Game\DigitalToAnalogConverterElectricElement.cs" />
     <Compile Include="Game\DoorElectricElement.cs" />
     <Compile Include="Game\DragMode.cs" />
@@ -2557,7 +2614,6 @@
     <Compile Include="Game\EntityReferenceHumanReadableConverter.cs" />
     <Compile Include="Game\EnumUtils.cs" />
     <Compile Include="Game\EnvironmentBehaviorMode.cs" />
-    <Compile Include="Game\ExceptionManager.cs" />
     <Compile Include="Game\ExplosionParticleSystem.cs" />
     <Compile Include="Game\FenceGateElectricElement.cs" />
     <Compile Include="Game\FireParticleSystem.cs" />
@@ -2574,7 +2630,6 @@
     <Compile Include="Game\FurnitureElectricElement.cs" />
     <Compile Include="Game\FurnitureGeometry.cs" />
     <Compile Include="Game\FurnitureInteractionMode.cs" />
-    <Compile Include="Game\FurniturePacksManager.cs" />
     <Compile Include="Game\FurnitureSet.cs" />
     <Compile Include="Game\FuseParticleSystem.cs" />
     <Compile Include="Game\GameLogSink.cs" />
@@ -2594,17 +2649,14 @@
     <Compile Include="ContentProvider\IExternalContentProvider.cs" />
     <Compile Include="Game\INoiseListener.cs" />
     <Compile Include="Game\InstancedModelData.cs" />
-    <Compile Include="Game\InstancedModelsManager.cs" />
     <Compile Include="Game\IntroCamera.cs" />
     <Compile Include="Game\InventoryDragData.cs" />
-    <Compile Include="Game\ITerrainContentsGenerator.cs" />
     <Compile Include="Game\ITrailParticleSystem.cs" />
     <Compile Include="Game\IUpdateable.cs" />
     <Compile Include="Game\KillParticleSystem.cs" />
     <Compile Include="Game\LayoutDirection.cs" />
     <Compile Include="Game\LedElectricElement.cs" />
     <Compile Include="Game\LightBulbElectricElement.cs" />
-    <Compile Include="Game\LightingManager.cs" />
     <Compile Include="Game\LoadingCamera.cs" />
     <Compile Include="Game\LookControlMode.cs" />
     <Compile Include="Game\MagmaSplashParticleSystem.cs" />
@@ -2612,14 +2664,11 @@
     <Compile Include="Game\MemoryBankData.cs" />
     <Compile Include="Game\MemoryBankElectricElement.cs" />
     <Compile Include="Game\ModelRenderingMode.cs" />
-    <Compile Include="Game\ModelShader.cs" />
-    <Compile Include="Game\MotdManager.cs" />
     <Compile Include="Game\MotionDetectorElectricElement.cs" />
     <Compile Include="Game\MountedElectricElement.cs" />
     <Compile Include="Game\MoveControlMode.cs" />
     <Compile Include="Game\MulticoloredLedElectricElement.cs" />
     <Compile Include="Game\MultistateFurnitureElectricElement.cs" />
-    <Compile Include="Game\MusicManager.cs" />
     <Compile Include="Game\NandGateElectricElement.cs" />
     <Compile Include="Game\NorGateElectricElement.cs" />
     <Compile Include="Game\NotGateElectricElement.cs" />
@@ -2636,7 +2685,6 @@
     <Compile Include="Game\PhotodiodeElectricElement.cs" />
     <Compile Include="Game\PistonElectricElement.cs" />
     <Compile Include="Game\PistonMode.cs" />
-    <Compile Include="Game\PlantsManager.cs" />
     <Compile Include="Game\Platform.cs" />
     <Compile Include="Game\PlayerClass.cs" />
     <Compile Include="Game\PlayerInfo.cs" />
@@ -2648,7 +2696,6 @@
     <Compile Include="Game\PressurePlateElectricElement.cs" />
     <Compile Include="Game\Profiler.cs" />
     <Compile Include="Game\Progress.cs" />
-    <Compile Include="Game\ProgressManager.cs" />
     <Compile Include="Game\ProjectileStoppedAction.cs" />
     <Compile Include="Game\PukeParticleSystem.cs" />
     <Compile Include="Game\RainSplashParticleSystem.cs" />
@@ -2660,7 +2707,6 @@
     <Compile Include="Game\RotateableElectricElement.cs" />
     <Compile Include="Game\RunningAverage.cs" />
     <Compile Include="Game\ScannedItemData.cs" />
-    <Compile Include="Game\ScreenCaptureManager.cs" />
     <Compile Include="Game\Segment2.cs" />
     <Compile Include="Game\Segment3.cs" />
     <Compile Include="Game\SevenSegmentDisplayElectricElement.cs" />
@@ -2682,14 +2728,11 @@
     <Compile Include="Game\StartingPositionMode.cs" />
     <Compile Include="Game\StateMachine.cs" />
     <Compile Include="Game\StraightFlightCamera.cs" />
-    <Compile Include="Game\StringsManager.cs" />
     <Compile Include="Game\StringUtils.cs" />
     <Compile Include="Game\Subtexture.cs" />
     <Compile Include="Game\SwitchElectricElement.cs" />
     <Compile Include="Game\SwitchFurnitureElectricElement.cs" />
     <Compile Include="Game\TargetElectricElement.cs" />
-    <Compile Include="Game\TerrainSerializer129.cs" />
-    <Compile Include="Game\TerrainSerializer14.cs" />
     <Compile Include="Game\TerrainVertex.cs" />
     <Compile Include="Game\TextOrientation.cs" />
     <Compile Include="Game\TextureAtlas.cs" />
@@ -2710,9 +2753,7 @@
     <Compile Include="Game\VrController.cs" />
     <Compile Include="Game\VrControllerButton.cs" />
     <Compile Include="Game\VrEye.cs" />
-    <Compile Include="Game\VrManager.cs" />
     <Compile Include="Game\WaterSplashParticleSystem.cs" />
-    <Compile Include="Game\WebBrowserManager.cs" />
     <Compile Include="Game\WhalePlumeParticleSystem.cs" />
     <Compile Include="Game\WireDomainElectricElement.cs" />
     <Compile Include="Game\XorGateElectricElement.cs" />

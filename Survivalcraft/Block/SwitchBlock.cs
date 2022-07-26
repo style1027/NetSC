@@ -1,6 +1,6 @@
+using System;
 using Engine;
 using Engine.Graphics;
-using System;
 
 namespace Game
 {
@@ -10,9 +10,9 @@ namespace Game
 
 		public BlockMesh m_standaloneBlockMesh = new BlockMesh();
 
-		public BlockMesh[] m_blockMeshesByData = new BlockMesh[12];
+		public BlockMesh[] m_blockMeshesByIndex = new BlockMesh[12];
 
-		public BoundingBox[][] m_collisionBoxesByData = new BoundingBox[12][];
+		public BoundingBox[][] m_collisionBoxesByIndex = new BoundingBox[12][];
 
 		public override void Initialize()
 		{
@@ -24,20 +24,17 @@ namespace Game
 				for (int j = 0; j < 2; j++)
 				{
 					int num = (i << 1) | j;
-					Matrix m = (i >= 4) ? ((i != 4) ? (Matrix.CreateRotationX((float)Math.PI) * Matrix.CreateTranslation(0.5f, 1f, 0.5f)) : Matrix.CreateTranslation(0.5f, 0f, 0.5f)) : (Matrix.CreateRotationX((float)Math.PI / 2f) * Matrix.CreateTranslation(0f, 0f, -0.5f) * Matrix.CreateRotationY(i * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0.5f, 0.5f));
-					var m2 = Matrix.CreateRotationX((j == 0) ? MathUtils.DegToRad(30f) : MathUtils.DegToRad(-30f));
-					m_blockMeshesByData[num] = new BlockMesh();
-					m_blockMeshesByData[num].AppendModelMeshPart(model.FindMesh("Body").MeshParts[0], boneAbsoluteTransform * m, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
-					m_blockMeshesByData[num].AppendModelMeshPart(model.FindMesh("Lever").MeshParts[0], boneAbsoluteTransform2 * m2 * m, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
-					m_collisionBoxesByData[num] = new BoundingBox[1]
-					{
-						m_blockMeshesByData[num].CalculateBoundingBox()
-					};
+					Matrix matrix = ((i >= 4) ? ((i != 4) ? (Matrix.CreateRotationX((float)Math.PI) * Matrix.CreateTranslation(0.5f, 1f, 0.5f)) : Matrix.CreateTranslation(0.5f, 0f, 0.5f)) : (Matrix.CreateRotationX((float)Math.PI / 2f) * Matrix.CreateTranslation(0f, 0f, -0.5f) * Matrix.CreateRotationY((float)i * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0.5f, 0.5f)));
+					Matrix matrix2 = Matrix.CreateRotationX((j == 0) ? MathUtils.DegToRad(30f) : MathUtils.DegToRad(-30f));
+					m_blockMeshesByIndex[num] = new BlockMesh();
+					m_blockMeshesByIndex[num].AppendModelMeshPart(model.FindMesh("Body").MeshParts[0], boneAbsoluteTransform * matrix, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
+					m_blockMeshesByIndex[num].AppendModelMeshPart(model.FindMesh("Lever").MeshParts[0], boneAbsoluteTransform2 * matrix2 * matrix, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
+					m_collisionBoxesByIndex[num] = new BoundingBox[1] { m_blockMeshesByIndex[num].CalculateBoundingBox() };
 				}
 			}
-			Matrix m3 = Matrix.CreateRotationY(-(float)Math.PI / 2f) * Matrix.CreateRotationZ((float)Math.PI / 2f);
-			m_standaloneBlockMesh.AppendModelMeshPart(model.FindMesh("Body").MeshParts[0], boneAbsoluteTransform * m3, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
-			m_standaloneBlockMesh.AppendModelMeshPart(model.FindMesh("Lever").MeshParts[0], boneAbsoluteTransform2 * m3, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
+			Matrix matrix3 = Matrix.CreateRotationY(-(float)Math.PI / 2f) * Matrix.CreateRotationZ((float)Math.PI / 2f);
+			m_standaloneBlockMesh.AppendModelMeshPart(model.FindMesh("Body").MeshParts[0], boneAbsoluteTransform * matrix3, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
+			m_standaloneBlockMesh.AppendModelMeshPart(model.FindMesh("Lever").MeshParts[0], boneAbsoluteTransform2 * matrix3, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
 		}
 
 		public static bool GetLeverState(int value)
@@ -50,6 +47,16 @@ namespace Game
 			return Terrain.ReplaceData(value, state ? (Terrain.ExtractData(value) | 1) : (Terrain.ExtractData(value) & -2));
 		}
 
+		public static int GetVoltageLevel(int data)
+		{
+			return 15 - ((data >> 4) & 0xF);
+		}
+
+		public static int SetVoltageLevel(int data, int voltageLevel)
+		{
+			return (data & -241) | (15 - (voltageLevel & 0xF) << 4);
+		}
+
 		public override int GetFace(int value)
 		{
 			return (Terrain.ExtractData(value) >> 1) & 7;
@@ -57,28 +64,30 @@ namespace Game
 
 		public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain, ComponentMiner componentMiner, int value, TerrainRaycastResult raycastResult)
 		{
-			BlockPlacementData result = default;
+			BlockPlacementData result = default(BlockPlacementData);
 			result.Value = Terrain.ReplaceData(value, raycastResult.CellFace.Face << 1);
+			int data = SetVoltageLevel(Terrain.ExtractData(result.Value), GetVoltageLevel(Terrain.ExtractData(value)));
+			result.Value = Terrain.ReplaceData(value, data);
 			result.CellFace = raycastResult.CellFace;
 			return result;
 		}
 
 		public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value)
 		{
-			int num = Terrain.ExtractData(value);
-			if (num >= m_collisionBoxesByData.Length)
+			int num = CalculateIndex(value);
+			if (num >= m_collisionBoxesByIndex.Length)
 			{
 				return null;
 			}
-			return m_collisionBoxesByData[num];
+			return m_collisionBoxesByIndex[num];
 		}
 
 		public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
 		{
-			int num = Terrain.ExtractData(value);
-			if (num < m_blockMeshesByData.Length)
+			int num = CalculateIndex(value);
+			if (num < m_blockMeshesByIndex.Length)
 			{
-				generator.GenerateMeshVertices(this, x, y, z, m_blockMeshesByData[num], Color.White, null, geometry.SubsetOpaque);
+				generator.GenerateMeshVertices(this, x, y, z, m_blockMeshesByIndex[num], Color.White, null, geometry.SubsetOpaque);
 				generator.GenerateWireVertices(value, x, y, z, GetFace(value), 0.25f, Vector2.Zero, geometry.SubsetOpaque);
 			}
 		}
@@ -101,6 +110,13 @@ namespace Game
 				return ElectricConnectorType.Output;
 			}
 			return null;
+		}
+
+		public int CalculateIndex(int value)
+		{
+			int face = GetFace(value);
+			bool leverState = GetLeverState(value);
+			return (face << 1) | (leverState ? 1 : 0);
 		}
 	}
 }

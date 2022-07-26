@@ -19,7 +19,7 @@
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG</DefineConstants>
+    <DefineConstants>DEBUG;NOGUI</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
@@ -58,6 +58,9 @@
     </Compile>
     <Compile Include="..\Engine\Engine.Graphics\ModelMeshPart.cs">
       <Link>Engine.Graphics\ModelMeshPart.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\Shader.cs">
+      <Link>Engine.Graphics\Shader.cs</Link>
     </Compile>
     <Compile Include="..\Engine\Engine.Graphics\UnlitShader.cs">
       <Link>Engine.Graphics\UnlitShader.cs</Link>
@@ -539,7 +542,6 @@
     <Compile Include="Engine.Graphics\RasterizerState.cs" />
     <Compile Include="Engine.Graphics\RenderTarget2D.cs" />
     <Compile Include="Engine.Graphics\SamplerState.cs" />
-    <Compile Include="Engine.Graphics\Shader.cs" />
     <Compile Include="Engine.Graphics\ShaderMacro.cs" />
     <Compile Include="Engine.Graphics\ShaderParameter.cs" />
     <Compile Include="Engine.Graphics\ShaderParameterType.cs" />

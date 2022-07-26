@@ -86,6 +86,14 @@ namespace Game.NetWork
             broadcastNetManager = new NetManager(broadcastListener);
             broadcastNetManager.UnconnectedMessagesEnabled = true;
             broadcastNetManager.BroadcastReceiveEnabled = true;
+#if DEBUG
+            //模拟延迟和丢包
+            netManager.SimulateLatency = true;
+            netManager.SimulationMinLatency = 100;
+            netManager.SimulationMaxLatency = 1000;
+            netManager.SimulatePacketLoss = true;
+            netManager.SimulationPacketLossChance = 20;
+#endif
         }
         //添加到队列
         public void QueuePackage(IPackage package)

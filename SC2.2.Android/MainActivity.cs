@@ -1,7 +1,4 @@
-﻿using Android.App;
-using Android.Content;
-using Android.Content.PM;
-using Engine;
+﻿using Engine;
 
 namespace SC.Android
 {

@@ -94,7 +94,7 @@ namespace Game
 			set;
 		}
 
-		public TerrainSerializer22 TerrainSerializer
+		public TerrainSerializer23 TerrainSerializer
 		{
 			get;
 			set;
@@ -500,29 +500,31 @@ namespace Game
 			Terrain = new Terrain();
 			TerrainRenderer = new TerrainRenderer(this);
 			TerrainUpdater = new TerrainUpdater(this);
-			TerrainSerializer = CommonLib.WorkType != WorkType.Client
-                ? new TerrainSerializer22(Terrain, SubsystemGameInfo.DirectoryName)
-                : new TerrainSerializerNet(Terrain);
-            BlockGeometryGenerator = new BlockGeometryGenerator(Terrain, this, Project.FindSubsystem<SubsystemElectricity>(throwOnError: true), SubsystemFurnitureBlockBehavior, Project.FindSubsystem<SubsystemMetersBlockBehavior>(throwOnError: true), SubsystemPalette);
+			if (CommonLib.WorkType != WorkType.Client)
+			{
+				TerrainSerializer = new TerrainSerializer23(SubsystemGameInfo.DirectoryName);
+			}
+			else {
+				TerrainSerializer = new TerrainSerializerNet();
+			}
+			BlockGeometryGenerator = new BlockGeometryGenerator(Terrain, this, Project.FindSubsystem<SubsystemElectricity>(throwOnError: true), SubsystemFurnitureBlockBehavior, Project.FindSubsystem<SubsystemMetersBlockBehavior>(throwOnError: true), SubsystemPalette);
 			if (string.CompareOrdinal(SubsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.1") <= 0)
 			{
 				TerrainGenerationMode terrainGenerationMode = SubsystemGameInfo.WorldSettings.TerrainGenerationMode;
 				TerrainContentsGenerator = terrainGenerationMode == TerrainGenerationMode.FlatContinent || terrainGenerationMode == TerrainGenerationMode.FlatIsland
-                    ? new TerrainContentsGeneratorFlat(this)
-                    : (ITerrainContentsGenerator)new TerrainContentsGenerator21(this);
-            }
+					? new TerrainContentsGeneratorFlat(this)
+					: (ITerrainContentsGenerator)new TerrainContentsGenerator21(this);
+			}
 			else
 			{
 				TerrainGenerationMode terrainGenerationMode2 = SubsystemGameInfo.WorldSettings.TerrainGenerationMode;
 				TerrainContentsGenerator = terrainGenerationMode2 == TerrainGenerationMode.FlatContinent || terrainGenerationMode2 == TerrainGenerationMode.FlatIsland
-                    ? new TerrainContentsGeneratorFlat(this)
-                    : (ITerrainContentsGenerator)new TerrainContentsGenerator22(this);
-            }
-
-
+					? new TerrainContentsGeneratorFlat(this)
+					: (ITerrainContentsGenerator)new TerrainContentsGenerator23(this);
+			}
 		}
 
-		public override void Save(ValuesDictionary valuesDictionary)
+		public void SaveChunk()
 		{
 			TerrainUpdater.UpdateEvent.WaitOne();
 			try
@@ -537,7 +539,11 @@ namespace Game
 			{
 				TerrainUpdater.UpdateEvent.Set();
 			}
+		}
 
+		public override void Save(ValuesDictionary valuesDictionary)
+		{
+			SaveChunk();
 		}
 
 		public override void Dispose()

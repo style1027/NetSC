@@ -1,4 +1,6 @@
+#if !NOGUI
 using OpenTK.Graphics.ES20;
+#endif
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,9 +20,9 @@ namespace Engine.Graphics
 		internal struct VertexAttributeData
 		{
 			public int Size;
-
+#if !NOGUI
 			public All Type;
-
+#endif
 			public bool Normalize;
 
 			public int Offset;
@@ -118,7 +120,9 @@ namespace Engine.Graphics
 						Size = vertexElement.Format.GetElementsCount(),
 						Offset = vertexElement.Offset
 					};
+#if !NOGUI
 					GLWrapper.TranslateVertexElementFormat(vertexElement.Format, out value[shaderAttributeDatum.Location].Type, out value[shaderAttributeDatum.Location].Normalize);
+#endif
 				}
 				m_vertexAttributeDataByDeclaration.Add(vertexDeclaration, value);
 			}
@@ -207,6 +211,7 @@ namespace Engine.Graphics
 
 		internal void CompileShaders()
 		{
+#if !NOGUI
 			DeleteShaders();
 			Dictionary<string, string> dictionary = new Dictionary<string, string>();
 			Dictionary<string, string> dictionary2 = new Dictionary<string, string>();
@@ -313,10 +318,12 @@ namespace Engine.Graphics
 			{
 				throw new InvalidOperationException("u_glymul parameter has invalid type.");
 			}
+#endif
 		}
 
 		internal void DeleteShaders()
 		{
+#if !NOGUI
 			if (m_program != 0)
 			{
 				if (m_vertexShader != 0)
@@ -340,6 +347,7 @@ namespace Engine.Graphics
 				GL.DeleteShader(m_pixelShader);
 				m_pixelShader = 0;
 			}
+#endif
 		}
 
 		public ShaderParameter GetParameter(string name, bool allowNull = false)
@@ -356,7 +364,7 @@ namespace Engine.Graphics
 			return 16384;
 		}
 
-		protected virtual void PrepareForDrawingOverride()
+		public virtual void PrepareForDrawingOverride()
 		{
 		}
 

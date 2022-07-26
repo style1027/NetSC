@@ -220,7 +220,8 @@ public static class ModsManager
                     MethodInfo methodInfo = type.GetMethod("Add");
                     if (types.Length == 1)
                     {
-                        string tn = types[0].Name.ToLower();
+                        Type t = types[0];
+                        string tn = t.Name.ToLower();
                         switch (tn)
                         {
                             case "int32":
@@ -244,7 +245,18 @@ public static class ModsManager
                                 methodInfo.Invoke(list1, new object[] { r4 });
                                 break;
                             default:
-                                methodInfo.Invoke(list1, new object[] { item });
+                                if (item is JsonObject jo)
+                                {
+                                    object o = Activator.CreateInstance(t);
+                                    foreach (var f in t.GetFields())
+                                    {
+                                        if (jo.TryGetValue(f.Name, out object v))
+                                        {
+                                            f.SetValue(o, v);
+                                        }
+                                    }
+                                    methodInfo.Invoke(list1, new object[] { o });
+                                }
                                 break;
                         }
                     }

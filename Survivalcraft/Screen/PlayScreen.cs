@@ -143,10 +143,9 @@ namespace Game
 			DialogsManager.HideAllDialogs();
 			var worldInfo = (WorldInfo)item;
 			var modInfos = new List<ModInfo>();
-			string text = "";
 			if (worldInfo.WorldSettings.RunServer)
 			{
-				if (CommonLib.GetCurrentWorkType() != WorkType.Server)
+				if (CommonLib.WorkType != WorkType.Server)
 				{
 					try {
 						CommonLib.StartServer();
@@ -155,7 +154,7 @@ namespace Game
 						DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => { CommonLib.Net.StopImmediate(); DialogsManager.HideAllDialogs(); }));
 					}
 				}
-				if (CommonLib.GetCurrentWorkType() == WorkType.Server)
+				if (CommonLib.WorkType == WorkType.Server)
 				{
 					ScreensManager.SwitchScreen("GameLoading", item, null);
 				}

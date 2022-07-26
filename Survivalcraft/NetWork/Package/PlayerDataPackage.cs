@@ -25,7 +25,7 @@ namespace Game.NetWork.Packages
         public IClient Except { get; set; }
         public IClient From { get; set; }
         public bool sendProjectNotLoaded => false;
-        public float m_visibility;
+        public int m_visibility;
         public TemplatesDatabase.ValuesDictionary m_vd;
         public Guid m_playerGuid;
         public string m_playerName;
@@ -48,7 +48,7 @@ namespace Game.NetWork.Packages
             playerData.Save(m_vd);
 
         }
-        public PlayerDataPackage(PlayerData playerData, float visibility)
+        public PlayerDataPackage(PlayerData playerData, int visibility)
         {
             m_vd = new TemplatesDatabase.ValuesDictionary();
             m_type = DataType.VisibilityChange;
@@ -104,7 +104,7 @@ namespace Game.NetWork.Packages
                     break;
                 case DataType.VisibilityChange:
                     m_playerGuid = reader.ReadGuid();
-                    m_visibility = reader.ReadSingle();
+                    m_visibility = reader.ReadInt32();
                     break;
             }
         }

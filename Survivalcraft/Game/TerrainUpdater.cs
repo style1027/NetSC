@@ -80,6 +80,8 @@ namespace Game
 
 		public static bool LogTerrainUpdateStats;
 
+		public SubsystemAnimatedTextures m_subsystemAnimatedTextures;
+
 		public AutoResetEvent UpdateEvent => m_updateEvent;
 
 		public TerrainUpdater(SubsystemTerrain subsystemTerrain)
@@ -87,6 +89,7 @@ namespace Game
 			m_subsystemTerrain = subsystemTerrain;
 			m_subsystemSky = m_subsystemTerrain.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
 			m_subsystemBlockBehaviors = m_subsystemTerrain.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
+			m_subsystemAnimatedTextures = m_subsystemTerrain.Project.FindSubsystem<SubsystemAnimatedTextures>(true);
 			m_terrain = subsystemTerrain.Terrain;
 			m_updateParameters.Chunks = new TerrainChunk[0];
 			m_updateParameters.Locations = new Dictionary<int, UpdateLocation>();
@@ -196,7 +199,7 @@ namespace Game
 			{
 				foreach (var c in m_updateParameters.Chunks)
 				{
-					if (c.ThreadState == TerrainChunkState.NotLoaded && !m_subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(c.Coords)&& !c.IsRequested)
+					if (c.ThreadState == TerrainChunkState.NotLoaded && !m_subsystemTerrain.TerrainSerializer.HasChunk(c.Coords)&& !c.IsRequested)
 					{
 						c.IsRequested = true;
 						RequestSyncChunkList.Add(c.Coords);
@@ -226,39 +229,28 @@ namespace Game
 						{
 							if (chunk.ThreadState > TerrainChunkState.InvalidContents4)
 							{
-								CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, !m_subsystemTerrain.TerrainSerializer.m_chunkOffsets.ContainsKey(chunk.Coords)) { To = item.Key });
+								//检测有问题，暂时不用本地生成
+								CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, false) { To = item.Key });
 								toRemove.Add(coord);
 							}
 							else
 							{
 #if DEBUG
-								if (Time.PeriodicEvent(2.0, 1.0))
-								{
-									Log.Information($"不可见请求区块{chunk.Coords} center: {chunk.Center}");
-								}
+								Log.Information($"区块不在视野内{chunk.Coords}，清除");
 #endif
-								if (item.Key.State >= ClientState.ProjectLoaded)
-								{
-									var playerData = item.Key.PlayerData;
-									if (playerData.ComponentPlayer != null) SetUpdateLocation(playerData.PlayerIndex, playerData.ComponentPlayer.ComponentBody.Position.XZ, playerData.VisibiliyRange, 64f, true);
-									else SetUpdateLocation(playerData.PlayerIndex, playerData.SpawnPosition.XZ, playerData.VisibiliyRange, 64f, true);
-								}
+								//回复客户端加载失败，让客户端重新请求
+								CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk.Coords) { To = item.Key });
+								toRemove.Add(coord);
 							}
 						}
 						else
 						{
 #if DEBUG
-							if (Time.PeriodicEvent(2.0, 1.0))
-							{
-								Log.Information($"未加载请求区块{coord}");
-							}
+							Log.Information($"未加载请求区块{coord}，清除");
 #endif
-							if (item.Key.State >= ClientState.ProjectLoaded)
-							{
-								var playerData = item.Key.PlayerData;
-								if (playerData.ComponentPlayer != null) SetUpdateLocation(playerData.PlayerIndex, playerData.ComponentPlayer.ComponentBody.Position.XZ, playerData.VisibiliyRange, 64f, true);
-								else SetUpdateLocation(playerData.PlayerIndex, playerData.SpawnPosition.XZ, playerData.VisibiliyRange, 64f, true);
-							}
+							//回复客户端加载失败，让客户端重新请求
+							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(coord) { To = item.Key });
+							toRemove.Add(coord);
 						}
 					}
 #if DEBUG
@@ -407,7 +399,7 @@ namespace Game
 						chunkAtCoords.State = state;
 						if (forceGeometryRegeneration)
 						{
-							chunkAtCoords.Geometry.InvalidateSliceContentsHashes();
+							chunkAtCoords.InvalidateSliceContentsHashes();
 						}
 					}
 					chunkAtCoords.WasDowngraded = true;
@@ -425,7 +417,7 @@ namespace Game
 					terrainChunk.State = state;
 					if (forceGeometryRegeneration)
 					{
-						terrainChunk.Geometry.InvalidateSliceContentsHashes();
+						terrainChunk.InvalidateSliceContentsHashes();
 					}
 				}
 				terrainChunk.WasDowngraded = true;
@@ -461,7 +453,7 @@ namespace Game
 					}
 					m_subsystemTerrain.TerrainSerializer.SaveChunk(terrainChunk);
 					m_terrain.FreeChunk(terrainChunk);
-					m_subsystemTerrain.TerrainRenderer.DisposeTerrainChunkGeometryVertexIndexBuffers(terrainChunk.Geometry);
+					m_subsystemTerrain.TerrainRenderer.DisposeTerrainChunkGeometryVertexIndexBuffers(terrainChunk);
 				}
 			}
 			for (int j = 0; j < locations.Length; j++)
@@ -701,7 +693,7 @@ namespace Game
 						//客户端接收到区块就进行保存
 						if (CommonLib.WorkType == WorkType.Client)
 						{
-							m_subsystemTerrain.TerrainSerializer.SaveChunkBlocks(chunk);
+							m_subsystemTerrain.TerrainSerializer.SaveChunkData(chunk);
 						}
 						break;
 					}
@@ -979,9 +971,15 @@ namespace Game
 			}
 		}
 
-		private void GenerateChunkVertices(TerrainChunk chunk, bool even)
+		public void GenerateChunkVertices(TerrainChunk chunk, bool even)
 		{
 			m_subsystemTerrain.BlockGeometryGenerator.ResetCache();
+			if (!chunk.Draws.TryGetValue(m_subsystemAnimatedTextures.AnimatedBlocksTexture, out var terrainGeometry))
+			{
+				terrainGeometry = new TerrainGeometry[16];
+				for (int i = 0; i < 16; i++) { var t = new TerrainGeometry(chunk.Draws, i); terrainGeometry[i] = t; }
+				chunk.Draws.Add(m_subsystemAnimatedTextures.AnimatedBlocksTexture, terrainGeometry);
+			}
 			TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(chunk.Coords.X - 1, chunk.Coords.Y - 1);
 			TerrainChunk chunkAtCoords2 = m_terrain.GetChunkAtCoords(chunk.Coords.X, chunk.Coords.Y - 1);
 			TerrainChunk chunkAtCoords3 = m_terrain.GetChunkAtCoords(chunk.Coords.X + 1, chunk.Coords.Y - 1);
@@ -1016,17 +1014,16 @@ namespace Game
 				{
 					continue;
 				}
-				TerrainChunkSliceGeometry terrainChunkSliceGeometry = chunk.Geometry.Slices[i];
 				chunk.SliceContentsHashes[i] = CalculateChunkSliceContentsHash(chunk, i);
-				if (terrainChunkSliceGeometry.ContentsHash != 0 && terrainChunkSliceGeometry.ContentsHash == chunk.SliceContentsHashes[i])
+				int generateHash = chunk.GeneratedSliceContentsHashes[i];
+				if (generateHash != 0 && generateHash == chunk.SliceContentsHashes[i])
 				{
 					continue;
 				}
-				TerrainGeometrySubset[] subsets = terrainChunkSliceGeometry.Subsets;
-				foreach (TerrainGeometrySubset obj in subsets)
+				foreach (var c in chunk.Draws)
 				{
-					obj.Vertices.Clear();
-					obj.Indices.Clear();
+					var subsets = c.Value[i].Subsets;
+					for (int p = 0; p < subsets.Length; p++) { subsets[p].Vertices.Clear(); subsets[p].Indices.Clear(); }
 				}
 				for (int k = num; k < num3; k++)
 				{
@@ -1065,7 +1062,7 @@ namespace Game
 							int num10 = Terrain.ExtractContents(cellValueFast);
 							if (num10 != 0)
 							{
-								BlocksManager.Blocks[num10].GenerateTerrainVertices(m_subsystemTerrain.BlockGeometryGenerator, chunk.Geometry.Slices[i], cellValueFast, num5, m, num6);
+								BlocksManager.Blocks[num10].GenerateTerrainVertices(m_subsystemTerrain.BlockGeometryGenerator, terrainGeometry[i], cellValueFast, num5, m, num6);
 							}
 						}
 					}
