@@ -20,7 +20,9 @@ namespace Game
 
 		public static string fName = "PlayerData";
 
-		public Project m_project;
+		private Project m_project;
+
+		public Project Project => m_project;
 
 		public bool readyToRestart;
 

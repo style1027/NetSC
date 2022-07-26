@@ -1,6 +1,6 @@
 ﻿using Game.NetWork;
 using Engine;
-using Engine.Graphics;
+using GameEntitySystem;
 
 namespace Game
 {
@@ -9,31 +9,46 @@ namespace Game
         
         public ListPanelWidget players = new ListPanelWidget() { Direction=LayoutDirection.Vertical};
         private PlayerData MainPlayer;
+        private Project Project;
+        public SubsystemPlayers SubsystemPlayers;
         public NetPlayerListWidget(PlayerData Main) {
             MainPlayer = Main;
+            Project = Main.Project;
             Size = new Vector2(220, 120);
             Children.Add(players);
             VerticalAlignment = WidgetAlignment.Near;
             HorizontalAlignment = WidgetAlignment.Near;
             players.ItemSize = 30f;
             players.ItemWidgetFactory = (obj) => {
-                return new PlayerItemWidget(obj as PlayerData,MainPlayer);
+                return new PlayerItemWidget(obj as PlayerData, MainPlayer);
             };
-            foreach (PlayerData playerData in ProjectNet.subsystemPlayers.PlayersData)
+            SubsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
+            SubsystemPlayers.PlayerAdded += PlayerAdded;
+            SubsystemPlayers.PlayerRemoved += PlayerRemoved;
+            SortPlayerList();
+        }
+        public void SortPlayerList()
+        {
+            players.ClearItems();
+            System.Collections.Generic.List<PlayerData> Firends = new System.Collections.Generic.List<PlayerData>();
+            System.Collections.Generic.List<PlayerData> NFirends = new System.Collections.Generic.List<PlayerData>();
+            foreach (PlayerData playerData in SubsystemPlayers.PlayersData)
             {
-                if (playerData.IsMainPlayer)
+                if (!playerData.IsMainPlayer)
                 {
-                    continue;
+                    if (MainPlayer.Friends.Contains(playerData.PlayerGUID)) Firends.Add(playerData);
+                    else NFirends.Add(playerData);
                 }
-                players.AddItem(playerData);
             }
-            ProjectNet.subsystemPlayers.PlayerAdded += PlayerAdded;
-            ProjectNet.subsystemPlayers.PlayerRemoved += PlayerRemoved;
+            foreach (var item in Firends) players.AddItem(item);
+            foreach (var item in NFirends) players.AddItem(item);
+            Firends.Clear();
+            NFirends.Clear();
         }
         public override void Dispose()
         {
-            ProjectNet.subsystemPlayers.PlayerAdded -= PlayerAdded;
-            ProjectNet.subsystemPlayers.PlayerRemoved -= PlayerRemoved;
+            SubsystemPlayers.PlayerAdded -= PlayerAdded;
+            SubsystemPlayers.PlayerRemoved -= PlayerRemoved;
         }
         public void PlayerAdded(PlayerData playerData)
         {

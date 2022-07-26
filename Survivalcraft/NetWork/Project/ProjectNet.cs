@@ -204,6 +204,7 @@ namespace Game.NetWork
 			}
 			return false;
 		}
+		
 		public void OnClientStateChanged(IClient c)
 		{
 			switch (c.State)
@@ -257,12 +258,19 @@ namespace Game.NetWork
 			}
 
 		}
-
+		/// <summary>
+		/// 验证客户端
+		/// </summary>
+		/// <param name="client"></param>
 		public void GrantClient(IClient client)
 		{
 			if (client.State == ClientState.Playing)
 			{
-				if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
+				if (subsystemPlayers.BlackPlayerGuidList.Contains(client.GUID.ToString()))
+				{
+					CommonLib.Net.RemoveClientImmediate(client, "你被禁止加入该服务器");
+				}
+				else if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
 				{
 					CommonLib.Net.RemoveClientImmediate(client, "未经验证的客户端");
 				}

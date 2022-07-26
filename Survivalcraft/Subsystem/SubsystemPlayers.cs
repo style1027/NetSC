@@ -30,6 +30,7 @@ namespace Game
 		public event Action<PlayerData> PlayerAdded;
 		public event Action<PlayerData> PlayerRemoved;
 		private PlayerData m_mainPlayer;
+		public List<string> BlackPlayerGuidList = new List<string>();
 		public PlayerData MainPlayerData
 		{
 			get
@@ -175,6 +176,11 @@ namespace Game
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_nextPlayerIndex = valuesDictionary.GetValue<int>("NextPlayerIndex");
 			GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
+			var blackPlayers = valuesDictionary.GetValue("BlackPlayerGuidList", new ValuesDictionary());
+			foreach (string item in blackPlayers.Values)
+			{
+				BlackPlayerGuidList.Add(item);
+			}
 			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Players"))
 			{
 				var playerData = new PlayerData(Project);
@@ -213,6 +219,12 @@ namespace Game
 		{
 			var valuesDictionary2 = new ValuesDictionary();
 			var offlines = new ValuesDictionary();
+			var blackPlayers = new ValuesDictionary();
+			for (int i = 0; i < BlackPlayerGuidList.Count; i++)
+			{
+				blackPlayers.SetValue(i.ToString(), BlackPlayerGuidList[i]);
+			}
+			valuesDictionary.SetValue("BlackPlayerGuidList", blackPlayers);
 			valuesDictionary.SetValue("NextPlayerIndex", m_nextPlayerIndex);
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
 			valuesDictionary.SetValue("Players", valuesDictionary2);
