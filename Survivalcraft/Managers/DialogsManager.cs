@@ -95,6 +95,16 @@ namespace Game
 			}
 		}
 
+		public static void Alert(string msg)
+		{
+			ShowDialog(null, new MessageDialog("提示", msg, LanguageControl.Ok, null, null));
+		}
+
+		public static void Confirm(string msg, System.Action<MessageDialogButton> clickEvent)
+		{
+			ShowDialog(null, new MessageDialog("提示", msg, LanguageControl.Yes, LanguageControl.No, clickEvent));
+		}
+
 		public static void Update()
 		{
 			foreach (KeyValuePair<Dialog, AnimationData> animationDatum in m_animationData)

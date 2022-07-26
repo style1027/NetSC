@@ -97,16 +97,15 @@ namespace Game
             }
             if (manageUserBtn.IsClicked)
             {
-                dialog = new MessageDialog("提示", string.Format("是否将{0}拉入黑名单?",Player.Name), LanguageControl.Yes, LanguageControl.No, (btn) => {
+                dialog = new MessageDialog("提示", string.Format("是否将{0}拉入黑名单?", Player.Name), LanguageControl.Yes, LanguageControl.No, (btn) => {
                     DialogsManager.HideDialog(dialog);
                     if (btn == MessageDialogButton.Button1)
                     {
                         var sp = Main.Project.FindSubsystem<SubsystemPlayers>();
-                        sp.BlackPlayerGuidList.Add(Player.PlayerGUID.ToString());
-                        if (Player.Client != null) CommonLib.Net.RemoveClientImmediate(Player.Client, "服务器管理已将你拉入黑名单");
+                        sp.AddBlackList(Player);
                     }
                 });
-                DialogsManager.ShowDialog(null,dialog);
+                DialogsManager.ShowDialog(null, dialog);
             }
             if (Player.ComponentPlayer.ComponentSleep.IsSleeping)
             {

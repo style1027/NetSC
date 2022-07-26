@@ -33,6 +33,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'NOGUI|AnyCPU'">
     <OutputPath>bin\NOGUI\</OutputPath>
+    <DefineConstants>NOGUI</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />

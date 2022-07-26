@@ -282,8 +282,7 @@ namespace Game
 			localConnects.Clear();
 			lookingForServer = true;
 			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) => {
-				Stream stream = ModsManager.BytesToStream(data);
-				var streamReader = new StreamReader(stream);
+				var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
 				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
 				foreach (Connect c in connects.list)
 				{

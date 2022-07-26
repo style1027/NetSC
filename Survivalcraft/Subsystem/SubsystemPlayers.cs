@@ -312,6 +312,17 @@ namespace Game
 			}
 		}
 
+		public void AddBlackList(PlayerData playerData)
+		{
+			string guid = playerData.PlayerGUID.ToString();
+			if (!BlackPlayerGuidList.Contains(guid))
+			{
+				BlackPlayerGuidList.Add(guid);
+				if (playerData.Client != null) CommonLib.Net.RemoveClientImmediate(playerData.Client, "服务器管理已将你拉入黑名单");
+				DialogsManager.Alert($"已成功将{playerData.Name}拉入黑名单");
+			}
+		}
+
 		public void MakePlayerOffline(PlayerData playerData, bool showMsg = true)
         {
 			if (m_playersData.Contains(playerData))
