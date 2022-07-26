@@ -338,6 +338,8 @@ namespace Game
 
 		public Color GlobalColorTransform => m_globalColorTransform;
 
+		public virtual string Title { get; set; }
+
 		public virtual string Name { get; set; }
 
 		public object Tag { get; set; }

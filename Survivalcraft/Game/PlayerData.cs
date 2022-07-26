@@ -415,7 +415,7 @@ namespace Game
 							Log.Information($"½â³ýÍæ¼Ò[{Client.ID}]ÎÞµÐ");
 #endif
 							isSetStatus = true;
-							ComponentPlayer.ComponentHealth.IsInvulnerable = false;
+							if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative) ComponentPlayer.ComponentHealth.IsInvulnerable = false;
 						}
 					}
 					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, VisibiliyRange, 64f);

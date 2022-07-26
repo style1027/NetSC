@@ -44,6 +44,7 @@
     <Reference Include="mscorlib" />
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
@@ -1953,9 +1954,6 @@
     <Compile Include="..\Survivalcraft\Screen\ModsManageContentScreen.cs">
       <Link>Screen\ModsManageContentScreen.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Screen\NagScreen.cs">
-      <Link>Screen\NagScreen.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Screen\NetPlayScreen.cs">
       <Link>Screen\NetPlayScreen.cs</Link>
     </Compile>
@@ -2018,9 +2016,6 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\SettingsUiScreen.cs">
       <Link>Screen\SettingsUiScreen.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Screen\TrialEndedScreen.cs">
-      <Link>Screen\TrialEndedScreen.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\WorldOptionsScreen.cs">
       <Link>Screen\WorldOptionsScreen.cs</Link>
@@ -2788,9 +2783,6 @@
   <ItemGroup>
     <PackageReference Include="LiteNetLib">
       <Version>0.9.5.2</Version>
-    </PackageReference>
-    <PackageReference Include="lz4net">
-      <Version>1.0.15.93</Version>
     </PackageReference>
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />

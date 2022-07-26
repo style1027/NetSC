@@ -6,16 +6,17 @@ using GameEntitySystem;
 using System.Collections.Generic;
 using Engine.Graphics;
 using Engine.Media;
+using System.IO.Compression;
 
 namespace Game.NetWork
 {
     public class PackageStreamReader : BinaryReader
     {
 
-        public PackageStreamReader(byte[] CompressedData,int outputLen) : base(new MemoryStream())
+        public PackageStreamReader(byte[] CompressedData) : base(new MemoryStream())
         {
-            byte[] data = LZ4.LZ4Codec.Decode(CompressedData, 0, CompressedData.Length, outputLen);
-            BaseStream.Write(data, 0, (int)data.Length);
+            byte[] data = CommonLib.Decompress(CompressedData);
+            BaseStream.Write(data, 0, data.Length);
             BaseStream.Position = 0L;
         }
         public float GetSmallFloat()

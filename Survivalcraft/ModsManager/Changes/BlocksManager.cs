@@ -111,7 +111,7 @@ namespace Game
                 }
                 catch (Exception e)
                 {
-                    LoadingScreen.Warning("Loading Block " + block.GetType().FullName + " error." + e.Message);
+                    LoadingScreen.Warning($"º”‘ÿ∑ΩøÈ{block.GetType().FullName}¥ÌŒÛ:{e.Message}");
                 }
                 foreach (int value in block.GetCreativeValues())
                 {

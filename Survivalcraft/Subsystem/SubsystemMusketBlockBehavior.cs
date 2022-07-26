@@ -202,6 +202,15 @@ namespace Game
 								componentMiner.DamageActiveTool(num3);
 							}
 						}
+						else
+						{
+							//∑¿÷πøÕªß∂À…˘“Ù÷ÿ∏¥
+							if (num2 != slotValue)
+							{
+								inventory.RemoveNetSlotItems(activeSlotIndex, 1);
+								inventory.AddNetSlotItems(activeSlotIndex, num2, 1);
+							}
+						}
 					}
 				}
 			}

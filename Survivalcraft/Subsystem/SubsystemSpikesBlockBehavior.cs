@@ -73,7 +73,7 @@ namespace Game
 				if (m_subsystemTime.GameTime - value > 1.0)
 				{
 					m_lastInjuryTimes[componentCreature] = m_subsystemTime.GameTime;
-					if (CommonLib.WorkType != WorkType.Client) componentCreature.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: false, "Spiked by a trap");
+					if (CommonLib.WorkType != WorkType.Client) componentCreature.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: false, LanguageControl.Get(GetType().Name,0));
 				}
 			}
 		}

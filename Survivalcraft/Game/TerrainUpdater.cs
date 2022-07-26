@@ -195,7 +195,7 @@ namespace Game
 
 		public void Update()
 		{
-			if (CommonLib.WorkType == WorkType.Client)
+			if (CommonLib.WorkType == WorkType.Client && Time.PeriodicEvent(2.0, 0.0))
 			{
 				foreach (var c in m_updateParameters.Chunks)
 				{
@@ -354,7 +354,7 @@ namespace Game
 
 		public void PrepareForDrawing(Camera camera)
 		{
-			SetUpdateLocation(camera.GameWidget.PlayerData.PlayerIndex, camera.ViewPosition.XZ, m_subsystemSky.VisibilityRange, 64f);
+			SetUpdateLocation(camera.GameWidget.PlayerData.PlayerIndex, camera.ViewPosition.XZ, camera.GameWidget.PlayerData.VisibiliyRange, 64f);
 			if (m_synchronousUpdateFrame == Time.FrameIndex)
 			{
 				List<TerrainChunk> list = DetermineSynchronousUpdateChunks(camera.ViewPosition, camera.ViewDirection);

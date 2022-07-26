@@ -16,14 +16,10 @@ namespace Game.NetWork
         {
 
         }
-
-        public byte[] Data(out int dataLen)
+        public byte[] Data()
         {
             BaseStream.Seek(0, SeekOrigin.Begin);
-            byte[] data = new byte[BaseStream.Length];
-            BaseStream.Read(data, 0, (int)BaseStream.Length);
-            dataLen = data.Length;
-            return LZ4.LZ4Codec.Encode(data, 0, data.Length);
+            return CommonLib.Compress(BaseStream);
         }
         public void WriteSmallFloat(float f)
         {

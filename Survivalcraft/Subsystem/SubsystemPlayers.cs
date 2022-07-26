@@ -3,12 +3,10 @@ using GameEntitySystem;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using System.Linq;
-
-using System.Threading;
 using TemplatesDatabase;
 using Game.NetWork;
+
 namespace Game
 {
 	public class SubsystemPlayers : Subsystem, IUpdateable
@@ -213,18 +211,27 @@ namespace Game
 
 		public override void Save(ValuesDictionary valuesDictionary)
 		{
+			var valuesDictionary2 = new ValuesDictionary();
+			var offlines = new ValuesDictionary();
 			valuesDictionary.SetValue("NextPlayerIndex", m_nextPlayerIndex);
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
-			var valuesDictionary2 = new ValuesDictionary();
 			valuesDictionary.SetValue("Players", valuesDictionary2);
+			var offlinePlayers = new List<PlayerData>();
+			foreach (PlayerData item in m_playersData)
+			{
+				if (!item.IsMainPlayer) offlinePlayers.Add(item);
+			}
+			foreach (PlayerData item in offlinePlayers)
+			{
+				MakePlayerOffline(item);
+			}
+			offlinePlayers.Clear();
 			foreach (PlayerData playersDatum in m_playersData.Concat(m_offlinePlayers))
 			{
 				var valuesDictionary3 = new ValuesDictionary();
 				valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				playersDatum.Save(valuesDictionary3);
 			}
-
-			var offlines = new ValuesDictionary();
 			valuesDictionary.SetValue("OfflinePlayerEntities", offlines);
 			foreach (var pair in m_offlinePlayerEntities)
             {

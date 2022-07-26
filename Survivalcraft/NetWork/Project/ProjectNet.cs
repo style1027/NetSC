@@ -284,15 +284,19 @@ namespace Game.NetWork
 			return panel as T;
         }
 
+		private void DecodePackage(Package p)
+		{
+			byte[] Revdata = p.Reader.GetBytesWithLength();
+			var pread = new PackageStreamReader(Revdata);
+			PackageManager.DecodePackages(pread, p.FromClient);
+		}
+
 		private void OnServerRecievePackage(Package p)
         {
 			switch (p.Flag)
 			{
 				case PackageFlag.Package:
-					int len = p.Reader.GetInt();
-					byte[] Revdata = p.Reader.GetBytesWithLength();
-					var pread = new PackageStreamReader(Revdata,len);
-					PackageManager.DecodePackages(pread,p.FromClient);
+					DecodePackage(p);
 					break;
 				case PackageFlag.ClientKnowPlayer:
                     {
@@ -439,12 +443,7 @@ namespace Game.NetWork
 			switch (p.Flag)
 			{
 				case PackageFlag.Package:
-					int size = p.Reader.GetInt();
-					int len = p.Reader.GetInt();
-					byte[] Revdata = new byte[len];
-					p.Reader.GetBytes(Revdata, len);
-					var pread = new PackageStreamReader(Revdata, size);
-					PackageManager.DecodePackages(pread,p.FromClient);
+					DecodePackage(p);
 					break;
 				case PackageFlag.ExplodeCells:
 					{

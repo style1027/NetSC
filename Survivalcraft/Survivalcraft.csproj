@@ -96,9 +96,6 @@
     <Reference Include="LiteNetLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\LiteNetLib.0.9.5.2\lib\net35\LiteNetLib.dll</HintPath>
     </Reference>
-    <Reference Include="LZ4, Version=1.0.15.93, Culture=neutral, PublicKeyToken=62e1b5ec1eec9bdd, processorArchitecture=MSIL">
-      <HintPath>..\packages\lz4net.1.0.15.93\lib\net4-client\LZ4.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
@@ -502,7 +499,6 @@
     <Compile Include="Screen\MainMenuScreen.cs" />
     <Compile Include="Screen\ManageContentScreen.cs" />
     <Compile Include="Screen\ModifyWorldScreen.cs" />
-    <Compile Include="Screen\NagScreen.cs" />
     <Compile Include="Screen\NetPlayScreen.cs" />
     <Compile Include="Screen\NewWorldScreen.cs" />
     <Compile Include="Screen\PlayerScreen.cs" />
@@ -525,7 +521,6 @@
     <Compile Include="Screen\SettingsPerformanceScreen.cs" />
     <Compile Include="Screen\SettingsScreen.cs" />
     <Compile Include="Screen\SettingsUiScreen.cs" />
-    <Compile Include="Screen\TrialEndedScreen.cs" />
     <Compile Include="Screen\WorldOptionsScreen.cs" />
     <Compile Include="Subsystem\SubsystemAdjustableDelayGateBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemAmbientSounds.cs" />

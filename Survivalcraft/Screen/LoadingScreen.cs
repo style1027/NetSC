@@ -224,10 +224,6 @@ namespace Game
             });
             AddLoadAction(delegate
             {
-                AddScreen("Nag", new NagScreen());
-            });
-            AddLoadAction(delegate
-            {
                 AddScreen("MainMenu", new MainMenuScreen());
             });
             AddLoadAction(delegate
@@ -309,10 +305,6 @@ namespace Game
             AddLoadAction(delegate
             {
                 AddScreen("Game", new GameScreen());
-            });
-            AddLoadAction(delegate
-            {
-                AddScreen("TrialEnded", new TrialEndedScreen());
             });
             AddLoadAction(delegate
             {

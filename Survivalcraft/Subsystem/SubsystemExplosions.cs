@@ -413,7 +413,7 @@ namespace Game
 					{
 						if (territoriy.OwnerGuid != miner.ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
 						{
-							miner.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有使用方块行为权限", Color.Yellow, false, true);
+							miner.ComponentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(GetType().Name, 1), Color.Yellow, false, true);
 							return;
 						}
 					}
@@ -580,7 +580,7 @@ namespace Game
 				damage *= m_random.Float(0.5f, 1.5f);
 				body.ApplyImpulse(impulse);
 				//生物燃烧
-				body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, "Blasted by explosion");
+				body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, LanguageControl.Get(GetType().Name, 0));
 				body.Entity.FindComponent<ComponentDamage>()?.Damage(damage);
 				ComponentOnFire componentOnFire = body.Entity.FindComponent<ComponentOnFire>();
 				if (componentOnFire != null && m_random.Float(0f, 1f) < MathUtils.Min(damage - 0.1f, 0.5f))
