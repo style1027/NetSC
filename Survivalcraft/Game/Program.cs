@@ -42,9 +42,7 @@ namespace Game
 				ExceptionManager.ReportExceptionToUser("Unhandled exception.", e.Exception);
 				e.IsHandled = true;
 			};
-#if DEBUG
-			Window.Run(480, 320, WindowMode.Resizable, "[Debug]生存战争2.2API联机 Beta"+ProjectNet.Server_Version);
-#endif
+			Window.Run(480, 320, WindowMode.Resizable, "[Debug]生存战争2.2API联机 Beta" + ProjectNet.Server_Version);
 		}
 
 		public static void HandleUriHandler(Uri uri)
@@ -123,6 +121,7 @@ namespace Game
 				ExceptionManager.ReportExceptionToUser(null, e);
 				ScreensManager.SwitchScreen("MainMenu");
 			}
+#if !NOGUI
 			try
 			{
 				Display.RenderTarget = null;
@@ -143,6 +142,7 @@ namespace Game
 				ExceptionManager.ReportExceptionToUser(null, e2);
 				ScreensManager.SwitchScreen("MainMenu");
 			}
+#endif
 		}
 	}
 }

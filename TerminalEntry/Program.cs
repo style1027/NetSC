@@ -60,8 +60,6 @@ namespace TerminalEntry
             int frameNum = Time.FrameIndex;
             if (frameNum == 0)
             {
-                Log.RemoveAllLogSinks();
-                Log.AddLogSink(new GameLogSink());
                 term = new TerminalLogSink(ProcessLine, ProcessExit);
                 Log.AddLogSink(term);
                 Window.Frame -= Initialize;

@@ -34,6 +34,8 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'NOGUI|AnyCPU'">
     <OutputPath>bin\NOGUI\</OutputPath>
     <DefineConstants>NOGUI</DefineConstants>
+    <DebugType>full</DebugType>
+    <DebugSymbols>true</DebugSymbols>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />
@@ -705,18 +707,18 @@
     <EmbeddedResource Include="..\Engine\Resources\Debugfont.png">
       <Link>Resources\Debugfont.png</Link>
     </EmbeddedResource>
-    <Content Include="..\Engine\Resources\Lit.psh">
+    <EmbeddedResource Include="..\Engine\Resources\Lit.psh">
       <Link>Resources\Lit.psh</Link>
-    </Content>
-    <Content Include="..\Engine\Resources\Lit.vsh">
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\Engine\Resources\Lit.vsh">
       <Link>Resources\Lit.vsh</Link>
-    </Content>
-    <Content Include="..\Engine\Resources\Unlit.psh">
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\Engine\Resources\Unlit.psh">
       <Link>Resources\Unlit.psh</Link>
-    </Content>
-    <Content Include="..\Engine\Resources\Unlit.vsh">
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\Engine\Resources\Unlit.vsh">
       <Link>Resources\Unlit.vsh</Link>
-    </Content>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
