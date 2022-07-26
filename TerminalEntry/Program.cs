@@ -85,6 +85,27 @@ namespace TerminalEntry
             string[] args;
             switch (cmd.Name)
             {
+                case "help":
+                    Console.WriteLine("=======================================");
+                    Console.WriteLine("===========SC服务器指令列表============");
+                    Console.WriteLine("=======================================");
+                    Console.WriteLine("[help]                         查看帮助");
+                    Console.WriteLine("[ls]                   显示当前界面选项");
+                    Console.WriteLine("[click 0]           点击界面序号0的选项");
+                    Console.WriteLine("[touch 0]           触摸界面序号0的选项");
+                    Console.WriteLine("[text 0 1234] 输入1234到界面序号0的选项");
+                    Console.WriteLine("[back]                     执行界面返回");
+                    Console.WriteLine("[pws]                  查看当前屏幕名称");
+                    Console.WriteLine("[stop]                 关闭服务器名退出");
+                    Console.WriteLine("[say 1234]           发送1234到全服消息");
+                    Console.WriteLine("[pl]                   显示在线玩家列表");
+                    Console.WriteLine("[bpl]                显示黑名单玩家列表");
+                    Console.WriteLine("[abp 0]         将序号0的玩家移至黑名单");
+                    Console.WriteLine("[cbp 0]         将序号0的玩家移出黑名单");
+                    Console.WriteLine("=======================================");
+                    Console.WriteLine("=======================================");
+                    Console.WriteLine("=======================================");
+                    break;
                 case "click":
                     int first;
                     if (cmd.ReadArg(out first))
@@ -185,15 +206,49 @@ namespace TerminalEntry
                         }
                     }
                     break;
-                case "players":
+                case "pl":
                     if (GameManager.Project != null)
                     {
+                        int i = 0;
                         foreach (var pd in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
                         {
-                            Console.WriteLine(pd.Name);
+                            Console.WriteLine($"[{i++}]{pd.Name}|{pd.PlayerGUID}");
                         }
                     }
                     break;
+
+                case "abp":
+                    if (GameManager.Project != null)
+                    {
+                        int.TryParse(cmd.GetRest(), out int p);
+                        var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                        pl.AddBlackList(pl.PlayersData[p]);
+                        Console.WriteLine($"已成功将{pl.PlayersData[p].Name}移植黑名单");
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "bpl":
+                    if (GameManager.Project != null)
+                    {
+                        int i = 0;
+                        foreach (var pd in GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList)
+                        {
+                            Console.WriteLine($"[{i++}]{pd}");
+                        }
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "cbp":
+                    if (GameManager.Project != null)
+                    {
+                        int.TryParse(cmd.GetRest(), out int p);
+                        var li = GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList[p];
+                        GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList.Remove(li);
+                        Console.WriteLine($"已成功将{li}移出黑名单");
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+
 #if NETSTAT
                 case "netstat":
                     {
