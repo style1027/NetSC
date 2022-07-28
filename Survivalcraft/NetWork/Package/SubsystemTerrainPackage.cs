@@ -37,6 +37,8 @@ namespace Game.NetWork.Packages
 
         public bool useLocalGenerate;
 
+        public byte m_result;
+
         public SubsystemTerrainPackage()
         {
         }
@@ -45,8 +47,9 @@ namespace Game.NetWork.Packages
             m_type = DataType.RequestSyncChunks;
             RelateChunks.AddRange(points);
         }
-        public SubsystemTerrainPackage(Point2 chunkCoord)
+        public SubsystemTerrainPackage(Point2 chunkCoord, byte result)
         {
+            m_result = result;
             m_type = DataType.ReplyResult;
             m_chunkCoords = chunkCoord;
         }
@@ -107,6 +110,7 @@ namespace Game.NetWork.Packages
                     break;
                 case DataType.ReplyResult:
                     writer.Write(m_chunkCoords);
+                    writer.Write(m_result);
                     break;
             }
         }
@@ -147,6 +151,7 @@ namespace Game.NetWork.Packages
                     break;
                 case DataType.ReplyResult:
                     m_chunkCoords = reader.ReadPoint2();
+                    m_result = reader.ReadByte();
                     break;
 
             }
@@ -217,9 +222,17 @@ namespace Game.NetWork.Packages
                     chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(m_chunkCoords.X, m_chunkCoords.Y);
                     if (chunk2 != null)
                     {
-                        chunk2.IsRequested = false;
-                        chunk2.WasUpgraded = true;
-                        chunk2.WasDowngraded = true;
+                        //服务器上未加载的区块，客户端进行Free
+                        if (m_result == 1)
+                        {
+                            subsystemTerrain.Terrain.FreeChunk(chunk2);
+                        }
+                        else
+                        {
+                            chunk2.IsRequested = false;
+                            chunk2.WasUpgraded = true;
+                            chunk2.WasDowngraded = true;
+                        }
                     }
                     break;
             }

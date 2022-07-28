@@ -181,6 +181,7 @@ namespace Game
 
 		public void AddGameWidgetForPlayer(PlayerData playerData)
 		{
+			playerData.PlayerIndex = m_subsystemPlayers.PlayersData.IndexOf(playerData);
 			var gameWidget = CommonLib.WorkType != WorkType.Local ? new GameWidget(playerData, 0) : new GameWidget(playerData, playerData.PlayerIndex);
 			m_gameWidgets.Add(gameWidget);
 			GamesWidget.Children.Add(gameWidget);

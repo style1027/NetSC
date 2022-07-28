@@ -195,7 +195,7 @@ namespace Game
 
 		public void Update()
 		{
-			if (CommonLib.WorkType == WorkType.Client && Time.PeriodicEvent(1.0, 0.0))
+			if (CommonLib.WorkType == WorkType.Client)
 			{
 				foreach (var c in m_updateParameters.Chunks)
 				{
@@ -239,7 +239,7 @@ namespace Game
 								Log.Information($"区块不在视野内{chunk.Coords}，清除");
 #endif
 								//回复客户端加载失败，让客户端重新请求
-								CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk.Coords) { To = item.Key });
+								CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk.Coords, 0) { To = item.Key });
 								toRemove.Add(coord);
 							}
 						}
@@ -249,7 +249,7 @@ namespace Game
 							Log.Information($"未加载请求区块{coord}，清除");
 #endif
 							//回复客户端加载失败，让客户端重新请求
-							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(coord) { To = item.Key });
+							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(coord, 1) { To = item.Key });
 							toRemove.Add(coord);
 						}
 					}

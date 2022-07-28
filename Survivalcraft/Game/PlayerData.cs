@@ -420,7 +420,7 @@ namespace Game
 							if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative) ComponentPlayer.ComponentHealth.IsInvulnerable = false;
 						}
 					}
-					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, ComponentPlayer.ComponentBody.Position.XZ, VisibiliyRange, 64f);
+					m_subsystemTerrain.TerrainUpdater.PrepareForDrawing(ComponentPlayer.GameWidget.ActiveCamera);
 				}
 			}, null);
 			m_stateMachine.AddState("PlayerDead", delegate
