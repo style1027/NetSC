@@ -127,10 +127,12 @@ namespace Game
 
 		public void Update(float dt)
 		{
+#if !NOGUI
 			if (m_playersData.Count == 0 || m_playersData.All(p => !p.IsMainPlayer))
 			{
 				ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, Project);
 			}
+#endif
 			foreach (PlayerData playersDatum in m_playersData)
 			{
 				playersDatum.Update();
