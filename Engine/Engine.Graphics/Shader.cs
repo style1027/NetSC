@@ -177,7 +177,22 @@ namespace Engine.Graphics
 
 		private string PrependShaderMacros(string shaderCode, ShaderMacro[] shaderMacros, bool isVertexShader)
 		{
-			string str = "#version 110" + Environment.NewLine;
+			string str = "";
+
+			if (!shaderCode.StartsWith("#version "))
+				str += "#version 100" + Environment.NewLine;
+			else
+			{
+				string versioncode = shaderCode.Split(new char[] { '\n' })[0];
+				string versionnum = versioncode.Split(new char[] { ' ' })[1];
+
+				if (int.Parse(versionnum) >= 300 || versioncode.EndsWith("es"))
+					str += $"#version {versionnum} es" + Environment.NewLine;
+				else
+					str += $"#version {versionnum}" + Environment.NewLine;
+				shaderCode = "//" + shaderCode;
+			}
+
 			str = str + "#define GLSL" + Environment.NewLine;
 			if (isVertexShader)
 			{
@@ -214,7 +229,7 @@ namespace Engine.Graphics
 			m_vertexShader = GL.CreateShader(All.VertexShader);
 			GL.ShaderSource(m_vertexShader, @string);
 			GL.CompileShader(m_vertexShader);
-			GL.GetShader(m_vertexShader, OpenTK.Graphics.ES20.ShaderParameter.CompileStatus, out int @params);
+			GL.GetShader(m_vertexShader, All.CompileStatus, out int @params);
 			if (@params != 1)
 			{
 				string shaderInfoLog = GL.GetShaderInfoLog(m_vertexShader);

@@ -76,28 +76,26 @@ namespace Game
                 {
                     opr = "退出";
                 }
-                dialog = new MessageDialog("提示", string.Format("是否{0}{1}的队伍?", opr, Player.Name), LanguageControl.Yes, LanguageControl.No, (btn) => {
-                    DialogsManager.HideDialog(dialog);
+                DialogsManager.Confirm(string.Format("是否{0}{1}的队伍?", opr, Player.Name), btn => {
                     if (btn == MessageDialogButton.Button1)
                     {
                         int time = (int)(Time.RealTime - LastSendTime);
                         if (Time.RealTime >= addFirendPeriod && time <= addFirendPeriod)
                         {
-                            Main.ComponentPlayer?.ComponentGui.DisplaySmallMessage(string.Format("你已经发送过请求了，{0}s后可再次发送", (addFirendPeriod - time)), Color.White, false, true);
+                            DialogsManager.Alert(string.Format("你已经发送过请求了，{0}s后可再次发送", (addFirendPeriod - time)));
                         }
                         else
                         {
                             LastSendTime = Time.RealTime;
                             CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => { w.Put(IsInGroup); w.Put(Main.ClientId.Value); w.Put(Player.ClientId.Value); LastSendTime = Time.RealTime; });
-                            Main.ComponentPlayer?.ComponentGui.DisplaySmallMessage($"{opr}请求已发送", Color.White, false, true);
+                            DialogsManager.Alert($"{opr}请求已发送");
                         }
                     }
                 });
-                DialogsManager.ShowDialog(null, dialog);
             }
             if (manageUserBtn.IsClicked)
             {
-                dialog = new MessageDialog("提示", string.Format("是否将{0}拉入黑名单?", Player.Name), LanguageControl.Yes, LanguageControl.No, (btn) => {
+                DialogsManager.Confirm(string.Format("是否将{0}拉入黑名单?", Player.Name), (btn) => {
                     DialogsManager.HideDialog(dialog);
                     if (btn == MessageDialogButton.Button1)
                     {
@@ -105,7 +103,6 @@ namespace Game
                         sp.AddBlackList(Player);
                     }
                 });
-                DialogsManager.ShowDialog(null, dialog);
             }
             if (Player.ComponentPlayer.ComponentSleep.IsSleeping)
             {

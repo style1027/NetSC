@@ -102,7 +102,9 @@ namespace Game
 
 		public static void Confirm(string msg, System.Action<MessageDialogButton> clickEvent)
 		{
-			ShowDialog(null, new MessageDialog("提示", msg, LanguageControl.Yes, LanguageControl.No, clickEvent));
+			MessageDialog dialog = null;
+			dialog = new MessageDialog("提示", msg, LanguageControl.Yes, LanguageControl.No, e => { HideDialog(dialog); clickEvent(e); });
+			ShowDialog(null, dialog);
 		}
 
 		public static void Update()

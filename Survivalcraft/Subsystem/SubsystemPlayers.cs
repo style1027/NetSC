@@ -127,12 +127,10 @@ namespace Game
 
 		public void Update(float dt)
 		{
-#if !NOGUI
 			if (m_playersData.Count == 0 || m_playersData.All(p => !p.IsMainPlayer))
-            {
-                ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, Project);
-            }
-#endif
+			{
+				ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, Project);
+			}
 			foreach (PlayerData playersDatum in m_playersData)
 			{
 				playersDatum.Update();
@@ -190,16 +188,7 @@ namespace Game
 			}
 
 			if (CommonLib.WorkType != WorkType.Client)
-            {
-				List<PlayerData> toOffline = new List<PlayerData>();
-				foreach (PlayerData playerData in m_playersData)
-				{
-					if (!playerData.IsMainPlayer) toOffline.Add(playerData);
-				}
-				foreach (var playerData in toOffline)
-				{
-					MakePlayerOffline(playerData, false);
-				}
+			{
 				foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
 				{
 					if (Guid.TryParseExact(item.Key, "N", out Guid res))
@@ -217,8 +206,8 @@ namespace Game
 
 		public override void Save(ValuesDictionary valuesDictionary)
 		{
-			var valuesDictionary2 = new ValuesDictionary();
-			var offlines = new ValuesDictionary();
+			var OnlinePlayersListVD = new ValuesDictionary();
+			var OfflinePlayerEntitiesVD = new ValuesDictionary();
 			var blackPlayers = new ValuesDictionary();
 			for (int i = 0; i < BlackPlayerGuidList.Count; i++)
 			{
@@ -227,30 +216,23 @@ namespace Game
 			valuesDictionary.SetValue("BlackPlayerGuidList", blackPlayers);
 			valuesDictionary.SetValue("NextPlayerIndex", m_nextPlayerIndex);
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
-			valuesDictionary.SetValue("Players", valuesDictionary2);
-			var offlinePlayers = new List<PlayerData>();
-			foreach (PlayerData item in m_playersData)
-			{
-				if (!item.IsMainPlayer) offlinePlayers.Add(item);
-			}
-			foreach (PlayerData item in offlinePlayers)
-			{
-				MakePlayerOffline(item);
-			}
-			offlinePlayers.Clear();
+			valuesDictionary.SetValue("Players", OnlinePlayersListVD);
+			valuesDictionary.SetValue("OfflinePlayerEntities", OfflinePlayerEntitiesVD);
 			foreach (PlayerData playersDatum in m_playersData.Concat(m_offlinePlayers))
 			{
 				var valuesDictionary3 = new ValuesDictionary();
-				valuesDictionary2.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
+				OnlinePlayersListVD.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				playersDatum.Save(valuesDictionary3);
 			}
+
+			var offlines = new ValuesDictionary();
 			valuesDictionary.SetValue("OfflinePlayerEntities", offlines);
 			foreach (var pair in m_offlinePlayerEntities)
-            {
+			{
 				var dict = new ValuesDictionary();
 				offlines.SetValue(pair.Key.ToString("N"), dict);
 				pair.Value.Save(dict);
-            }
+			}
 		}
 
 		public override void OnEntityAdded(Entity entity)

@@ -50,7 +50,7 @@ namespace Game
                 if (string.IsNullOrEmpty(ip1.Text) || string.IsNullOrEmpty(name1.Text))
                 {
                     DialogsManager.HideAllDialogs();
-                    DialogsManager.ShowDialog(null, new MessageDialog("请输入IP或名称", "", "确定", "确定", (a) => { DialogsManager.HideAllDialogs(); }));
+                    DialogsManager.Alert("请输入IP或名称");
                 }
                 else {
                     DialogsManager.HideDialog(this);

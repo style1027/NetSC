@@ -89,7 +89,9 @@
     <AndroidNativeLibrary Include="libopenal32.so">
       <Abi>arm64-v8a</Abi>
     </AndroidNativeLibrary>
-    <AndroidAsset Include="Assets\Content.zip" />
+    <AndroidAsset Include="..\Survivalcraft\Content.zip">
+      <Link>Assets\Content.zip</Link>
+    </AndroidAsset>
     <None Include="Properties\AndroidManifest.xml" />
   </ItemGroup>
   <ItemGroup>
@@ -109,18 +111,6 @@
   <ItemGroup>
     <Folder Include="Resources\drawable\" />
     <Folder Include="Resources\layout\" />
-  </ItemGroup>
-  <ItemGroup>
-    <AndroidAsset Include="Assets\Lit.psh" />
-  </ItemGroup>
-  <ItemGroup>
-    <AndroidAsset Include="Assets\Lit.vsh" />
-  </ItemGroup>
-  <ItemGroup>
-    <AndroidAsset Include="Assets\Unlit.psh" />
-  </ItemGroup>
-  <ItemGroup>
-    <AndroidAsset Include="Assets\Unlit.vsh" />
   </ItemGroup>
   <ItemGroup>
     <AndroidResource Include="Resources\values\colors.xml" />
@@ -146,15 +136,39 @@
     <AndroidResource Include="Resources\values\styles.xml" />
   </ItemGroup>
   <ItemGroup>
-    <AndroidAsset Include="Assets\Debugfont.lst" />
+    <AndroidAsset Include="..\Engine\Resources\Debugfont.lst">
+      <Link>Assets\Debugfont.lst</Link>
+    </AndroidAsset>
   </ItemGroup>
   <ItemGroup>
-    <AndroidAsset Include="Assets\Debugfont.png" />
+    <AndroidAsset Include="..\Engine\Resources\Debugfont.png">
+      <Link>Assets\Debugfont.png</Link>
+    </AndroidAsset>
+  </ItemGroup>
+  <ItemGroup>
+    <AndroidAsset Include="..\Engine\Resources\Lit.psh">
+      <Link>Assets\Lit.psh</Link>
+    </AndroidAsset>
+  </ItemGroup>
+  <ItemGroup>
+    <AndroidAsset Include="..\Engine\Resources\Lit.vsh">
+      <Link>Assets\Lit.vsh</Link>
+    </AndroidAsset>
+  </ItemGroup>
+  <ItemGroup>
+    <AndroidAsset Include="..\Engine\Resources\Unlit.psh">
+      <Link>Assets\Unlit.psh</Link>
+    </AndroidAsset>
+  </ItemGroup>
+  <ItemGroup>
+    <AndroidAsset Include="..\Engine\Resources\Unlit.vsh">
+      <Link>Assets\Unlit.vsh</Link>
+    </AndroidAsset>
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />
   <ProjectExtensions>
     <VisualStudio>
-      <UserProperties XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" TriggeredFromHotReload="False" />
+      <UserProperties TriggeredFromHotReload="False" XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" />
     </VisualStudio>
   </ProjectExtensions>
 </Project>

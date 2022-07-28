@@ -17,7 +17,8 @@ namespace Game.NetWork.Packages
         public enum EventType
         {
             Remove,
-            LoadList
+            LoadList,
+            LoadOne
         }
 
         public EventType m_type;
@@ -33,7 +34,7 @@ namespace Game.NetWork.Packages
         }
         public EntityPackage(Entity entity)
         {
-            m_type = EventType.LoadList;
+            m_type = EventType.LoadOne;
             m_entities = new List<Entity>();
             m_entities.Add(entity);
         }
@@ -50,7 +51,11 @@ namespace Game.NetWork.Packages
             writer.WriteEnum(m_type);
             switch (m_type)
             {
+                case EventType.LoadOne:
                 case EventType.LoadList:
+#if DEBUG
+                    Log.Information($"发送添加实体包[{m_entities.Count}]");
+#endif
                     writer.WriteEntityLoadList(m_entities);
                     break;
                 case EventType.Remove:
@@ -63,10 +68,11 @@ namespace Game.NetWork.Packages
             m_type = reader.ReadEnum<EventType>();
             switch (m_type)
             {
+                case EventType.LoadOne:
                 case EventType.LoadList:
                     m_entities = reader.ReadEntityLoadList();
 #if DEBUG
-                    Log.Information($"接收到添加实体包，数量[{m_entities.Count}]");
+                    Log.Information($"接收到添加实体包[{m_type}]，数量[{m_entities.Count}]");
 #endif
                     break;
                 case EventType.Remove:
@@ -79,11 +85,11 @@ namespace Game.NetWork.Packages
         {
             switch (m_type)
             {
+                case EventType.LoadOne:
                 case EventType.LoadList:
 #if DEBUG
                     Log.Information($"处理添加实体包，数量[{m_entities.Count}]");
 #endif
-
                     projectNet.AddEntities(m_entities);
                     break;
                 case EventType.Remove:

@@ -141,10 +141,9 @@ namespace Game.NetWork
 
         public List<Entity> ReadEntityLoadList()
         {
-            List<Entity> entities = new List<Entity>();
             var elem = ReadXElement();
             EntityDataList entityDataList = new EntityDataList(GameManager.Project.GameDatabase, elem, false);
-            return GameManager.Project.LoadEntities(entityDataList);
+            return ((ProjectNet)GameManager.Project).LoadEntitiesAll(entityDataList);
         }
 
         public Texture2D ReadTexture2D()

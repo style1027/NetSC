@@ -897,20 +897,14 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // 未能找到类型或命名空间名“All”(是否缺少 using 指令或程序集引用?)
 		public static All TranslateIndexFormat(IndexFormat indexFormat)
-#pragma warning restore CS0246 // 未能找到类型或命名空间名“All”(是否缺少 using 指令或程序集引用?)
 		{
-			if (indexFormat == IndexFormat.SixteenBits)
-			{
-				return All.UnsignedShort;
-			}
+			if (indexFormat == IndexFormat.SixteenBits) return All.UnsignedShort;
+			else if (indexFormat == IndexFormat.ThirtyTwoBits) return All.UnsignedInt;
 			throw new InvalidOperationException("Unsupported index format.");
 		}
 
-#pragma warning disable CS0246 // 未能找到类型或命名空间名“ActiveUniformType”(是否缺少 using 指令或程序集引用?)
 		public static ShaderParameterType TranslateActiveUniformType(ActiveUniformType type)
-#pragma warning restore CS0246 // 未能找到类型或命名空间名“ActiveUniformType”(是否缺少 using 指令或程序集引用?)
 		{
 			switch (type)
 			{

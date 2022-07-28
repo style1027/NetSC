@@ -32,12 +32,13 @@ namespace Game.NetWork
         Territoriy
 
     }
+
     public class PackageManager
     {
         private static Dictionary<byte, IPackage> Packages = new Dictionary<byte, IPackage>();
         private static List<IPackage> ReceivedPackages = new List<IPackage>();
+        private static Dictionary<byte, Action<IPackage>> PackageHandle = new Dictionary<byte, Action<IPackage>>();
         private static PacketType Last;
-
         public static void Initialize()
         {
             Packages.Clear();
@@ -71,22 +72,51 @@ namespace Game.NetWork
         {
             Packages.Add(package.ID, package);
         }
-        public static void HandlePackages(ProjectNet projectNet,NetNode netNode,bool isServer)
+
+        public static void UnRegisterPackage(IPackage package)
+        {
+            if(Packages.ContainsKey(package.ID)) Packages.Remove(package.ID);
+        }
+
+        public static void RegisterPackageHanlde(PackageFlag packageFlag,Action<IPackage> action)
+        {
+            byte id = (byte)packageFlag;
+            if (!PackageHandle.ContainsKey(id))
+            {
+                PackageHandle[(byte)packageFlag] += action;
+            }
+            else PackageHandle[(byte)packageFlag] += action;
+
+        }
+
+        public static void UnRegisterPackageHanlde(PackageFlag packageFlag, Action<IPackage> action)
+        {
+            byte id = (byte)packageFlag;
+            if (PackageHandle.ContainsKey(id))
+            {
+                PackageHandle[id] -= action;
+            }
+        }
+
+        public static void HandlePackages(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             for (int i = 0; i < ReceivedPackages.Count; i++)
             {
+                var p = ReceivedPackages[i];
                 try
                 {
-                    ReceivedPackages[i].Handle(projectNet, netNode, isServer);
+                    p.Handle(projectNet, netNode, isServer);
+                    if (PackageHandle.TryGetValue(p.ID, out var hanlde)) hanlde?.Invoke(p);
                 }
                 catch (Exception e)
                 {
-                    Log.Information($"[{ReceivedPackages[i].GetType().Name}]处理出错:{e.Message}");
+                    Log.Information($"[{p.GetType().Name}]处理出错:{e.Message}");
                 }
             }
             ReceivedPackages.Clear();
         }
-        public static void DecodePackages(PackageStreamReader reader,IClient from)
+
+        public static void DecodePackages(PackageStreamReader reader, IClient from)
         {
             while (reader.BaseStream.Position < reader.BaseStream.Length)
             {

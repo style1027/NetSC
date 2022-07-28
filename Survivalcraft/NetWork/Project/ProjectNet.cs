@@ -115,6 +115,7 @@ namespace Game.NetWork
 					CommonLib.Net.OnRecieve += OnClientRecievePackage;
 					CommonLib.Net.OnClientStateChanged += (c) =>
 					{
+
 						switch (c.State)
 						{
 							case ClientState.NotConnected:
@@ -204,9 +205,18 @@ namespace Game.NetWork
 			}
 			return false;
 		}
-		
+		/// <summary>
+		/// 客户端连接状态变更
+		/// </summary>
+		/// <param name="c"></param>
 		public void OnClientStateChanged(IClient c)
 		{
+#if DEBUG
+			Log.Information($"客户端{c.ID}状态变更:{c.State}");
+#endif
+			CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => {
+				w.Put(c.ID); w.Put((byte)c.State);
+			}), c);
 			switch (c.State)
 			{
 
@@ -221,7 +231,7 @@ namespace Game.NetWork
 							}
 						}
 						CommonLib.Net.SendPackage(PackageFlag.NetProject, w => {
-							w.Put(CommonLib.GetNowProject(this));
+							w.PutBytesWithLength(CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this))));
 							var pl = subsystemPlayers.m_offlinePlayers.Find(p => p.PlayerGUID == c.GUID);
 							//发送服务器的默认视野范围
 							if (pl != null)
@@ -235,6 +245,7 @@ namespace Game.NetWork
 							w.Put(data != null);
 							if (data != null)
 							{
+								data = CommonLib.Compress(data);
 								w.PutBytesWithLength(data, 0, data.Length);
 							}
 						}, c);
@@ -594,16 +605,31 @@ namespace Game.NetWork
 			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
 			Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
 			IdToEntityMap idToEntityMap = new IdToEntityMap(dictionary);
+			var tmpList = new List<EntityData>();
 			foreach (EntityData entitiesDatum in entityDataList.EntitiesData)
 			{
 				try
 				{
 					Entity entity = new Entity(this, entitiesDatum.ValuesDictionary);
+					if (CommonLib.WorkType != WorkType.Local)
+					{
+						var player = entity.FindComponent<ComponentPlayer>();
+						if (player != null)
+						{
+							//说明：不加载没有对应PlayerData的玩家实体
+							var guid = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player").GetValue<Guid>("PlayerGuid");
+							if (subsystemPlayers.PlayersData.All(pd => pd.PlayerGUID != guid))
+							{
+								continue;
+							}
+						}
+					}
 					list.Add(entity);
 					if (entitiesDatum.Id != 0)
 					{
 						entity.EntityId = (ushort)entitiesDatum.Id;
 						dictionary.Add(entitiesDatum.Id, entity);
+						tmpList.Add(entitiesDatum);
 					}
 				}
 				catch (Exception innerException)
@@ -612,7 +638,7 @@ namespace Game.NetWork
 				}
 			}
 			int num = 0;
-			foreach (EntityData entitiesDatum2 in entityDataList.EntitiesData)
+			foreach (EntityData entitiesDatum2 in tmpList)
 			{
 				list[num].publicLoadEntity(entitiesDatum2.ValuesDictionary, idToEntityMap);
 				num++;
@@ -643,6 +669,70 @@ namespace Game.NetWork
 			return entityDataList;
 		}
 
+		/// <summary>
+		/// Entity包的加载方法
+		/// </summary>
+		/// <param name="entityDataList"></param>
+		/// <returns></returns>
+		public List<Entity> LoadEntitiesAll(EntityDataList entityDataList)
+		{
+			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
+			Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
+			IdToEntityMap idToEntityMap = new IdToEntityMap(dictionary);
+			var tmpList = new List<EntityData>();
+			foreach (EntityData entitiesDatum in entityDataList.EntitiesData)
+			{
+				try
+				{
+					Entity entity = new Entity(this, entitiesDatum.ValuesDictionary);
+					list.Add(entity);
+					if (entitiesDatum.Id != 0)
+					{
+						entity.EntityId = (ushort)entitiesDatum.Id;
+						dictionary.Add(entitiesDatum.Id, entity);
+						tmpList.Add(entitiesDatum);
+					}
+				}
+				catch (Exception innerException)
+				{
+					throw new Exception($"Error creating entity from template \"{entitiesDatum.ValuesDictionary.DatabaseObject.Name}\".", innerException);
+				}
+			}
+			int num = 0;
+			foreach (EntityData entitiesDatum2 in tmpList)
+			{
+				list[num].publicLoadEntity(entitiesDatum2.ValuesDictionary, idToEntityMap);
+				num++;
+			}
+			return list;
+		}
+
+		/// <summary>
+		/// Entity包的保存方法
+		/// </summary>
+		/// <param name="entities"></param>
+		/// <returns></returns>
+		public EntityDataList SaveEntitiesAll(IEnumerable<Entity> entities)
+		{
+			Dictionary<Entity, int> dictionary2 = new Dictionary<Entity, int>();
+			EntityToIdMap entityToIdMap = new EntityToIdMap(dictionary2);
+			foreach (Entity key in entities)
+			{
+				dictionary2.Add(key, key.EntityId);
+			}
+			EntityDataList entityDataList = new EntityDataList();
+			entityDataList.EntitiesData = new List<EntityData>(dictionary.Keys.Count);
+			foreach (Entity key2 in entities)
+			{
+				EntityData entityData = new EntityData();
+				entityData.Id = entityToIdMap.FindId(key2);
+				entityData.ValuesDictionary = new ValuesDictionary();
+				entityData.ValuesDictionary.DatabaseObject = key2.ValuesDictionary.DatabaseObject;
+				key2.InternalSaveEntity(entityData.ValuesDictionary, entityToIdMap);
+				entityDataList.EntitiesData.Add(entityData);
+			}
+			return entityDataList;
+		}
 		public void Load(Dictionary<string, Subsystem> dictionary, ProjectData projectData)
 		{
 			var loadedSubsystems = new Dictionary<Subsystem, bool>();
@@ -655,6 +745,6 @@ namespace Game.NetWork
 				List<Entity> entities = LoadEntities(projectData.EntityDataList);
 				AddEntities(entities);
 			}
-		}        
+		}
 	}
 }

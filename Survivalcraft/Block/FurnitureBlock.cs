@@ -564,7 +564,7 @@ namespace Game
 
 		public void DisplayError()
 		{
-			DialogsManager.ShowDialog(null, new MessageDialog("Error", "Too many different furniture designs", "确定", null, null));
+			DialogsManager.Alert("太多的不同家具了");
 		}
 
 		public static int GetRotation(int data)

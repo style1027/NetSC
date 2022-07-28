@@ -34,6 +34,7 @@ namespace Game
             System.Collections.Generic.List<PlayerData> NFirends = new System.Collections.Generic.List<PlayerData>();
             foreach (PlayerData playerData in SubsystemPlayers.PlayersData)
             {
+                if (playerData.Client == null) continue;
                 if (!playerData.IsMainPlayer)
                 {
                     if (MainPlayer.Friends.Contains(playerData.PlayerGUID)) Firends.Add(playerData);

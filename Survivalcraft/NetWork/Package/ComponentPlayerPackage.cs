@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Engine;
 
 namespace Game.NetWork.Packages
@@ -156,7 +152,7 @@ namespace Game.NetWork.Packages
             {
                 writer.Write(m_playerData.ClientId.Value);
             }
-            else writer.Write(0);
+            else writer.Write((byte)0);
             writer.WriteEnum(m_type);
             switch (m_type)
             {

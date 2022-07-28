@@ -66,14 +66,16 @@ namespace Game
 				ScreensManager.SwitchScreen("MainMenu");
 				if (CommonLib.Net.Error != null)
                 {
-					DialogsManager.ShowDialog(null, new AlertDialog("出错了", CommonLib.Net.Error, "确定", "复制信息", delegate
-					{
-						if(!string.IsNullOrEmpty(CommonLib.Net.Error))ClipboardManager.ClipboardString = CommonLib.Net.Error;
-					}, null));
+					DialogsManager.Confirm(CommonLib.Net.Error, (b) => {
+						if (b == MessageDialogButton.Button1)
+						{
+							if (!string.IsNullOrEmpty(CommonLib.Net.Error)) ClipboardManager.ClipboardString = CommonLib.Net.Error;
+						}
+					});
 				}
 				else
                 {
-					DialogsManager.ShowDialog(null, new AlertDialog("出错了", "与服务器断开连接", "确定", null, DialogsManager.HideAllDialogs));
+					DialogsManager.Alert("与服务器的连接中断");
 				}
 			}
 			if (GameManager.Project != null)

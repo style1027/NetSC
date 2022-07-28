@@ -54,8 +54,9 @@ namespace Game
 			}
 		}
 		List<Task> runningTasks = new List<Task>();
+
 		bool lookingForServer;
-		bool firstEnter = true;
+
 		List<Connect> localConnects = new List<Connect>();
 
 		public NetPlayScreen()
@@ -309,11 +310,7 @@ namespace Game
 		}
 		public override void Enter(object[] parameters)
 		{
-			if (firstEnter)
-			{
-				firstEnter = false;
-				RefreshConnects();
-			}
+			RefreshConnects();
 		}
 		public override void Update()
 		{

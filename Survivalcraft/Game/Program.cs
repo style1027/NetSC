@@ -90,7 +90,7 @@ namespace Game
 			m_frameBeginTime = realTime;
 			if (Engine.Input.Keyboard.IsKeyDown(Engine.Input.Key.F11))
 			{
-				SettingsManager.WindowMode = SettingsManager.WindowMode == Engine.WindowMode.Fullscreen ? Engine.WindowMode.Resizable : Engine.WindowMode.Fullscreen;
+				SettingsManager.WindowMode = SettingsManager.WindowMode == WindowMode.Fullscreen ? WindowMode.Resizable : WindowMode.Fullscreen;
             }
 
 			Window.PresentationInterval = (!VrManager.IsVrStarted) ? SettingsManager.PresentationInterval : 0;
@@ -109,6 +109,7 @@ namespace Game
 					MusicManager.Update();
 					ScreensManager.Update();
 					DialogsManager.Update();
+					AsyncDispatcher.Update();
 				}
 				else
 				{

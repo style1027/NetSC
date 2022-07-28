@@ -195,7 +195,7 @@ namespace Game
 
 		public void Update()
 		{
-			if (CommonLib.WorkType == WorkType.Client && Time.PeriodicEvent(2.0, 0.0))
+			if (CommonLib.WorkType == WorkType.Client && Time.PeriodicEvent(1.0, 0.0))
 			{
 				foreach (var c in m_updateParameters.Chunks)
 				{

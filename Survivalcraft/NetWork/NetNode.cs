@@ -173,6 +173,7 @@ namespace Game.NetWork
                 return;
             }
             if (c.Peer != null && c.Peer.ConnectionState != ConnectionState.Disconnected)
+            if (c.Peer != null && c.Peer.ConnectionState != ConnectionState.Disconnected)
             {
                 if (string.IsNullOrEmpty(reason))
                     c.Peer.Disconnect();
@@ -189,25 +190,26 @@ namespace Game.NetWork
             {
                 clients.Remove(c.ID);
                 SendToAll(MakePackage(PackageFlag.RemoveClient, f => f.Put(c.ID)), true, DeliveryMethod.ReliableOrdered);
-                if (c.State != ClientState.NotConnected)
-                {
-                    c.State = ClientState.NotConnected;
-                    OnClientStateChanged?.Invoke(c);
-                }
+                OnClientStateChanged?.Invoke(c);
             }
         }
-
-        public void RemoveAllClients()
+        /// <summary>
+        /// 服务器关闭，不执行OnClientStateChanged，防止多次Dispose
+        /// </summary>
+        /// <param name="reason"></param>
+        public void RemoveAllClients(string reason = null)
         {
             var cs = new List<IClient>(clients.Values);
             foreach (var c in cs)
             {
                 if (c == Self) continue;
                 if (c.Peer != null && c.Peer.ConnectionState != ConnectionState.Disconnected)
-                    c.Peer.Disconnect();
+                {
+                    if (reason != null) c.Peer.Disconnect(NetDataWriter.FromString(reason));
+                    else c.Peer.Disconnect();
+                }
                 clients.Remove(c.ID);
-                c.State = ClientState.NotConnected;
-                OnClientStateChanged?.Invoke(c);
+                c.State = ClientState.NotConnected;                
             }
         }
 
@@ -222,7 +224,10 @@ namespace Game.NetWork
         {
             return clients.Values.FirstOrDefault(c => c.GUID == guid);
         }
-
+        /// <summary>
+        /// 发送客户端列表
+        /// </summary>
+        /// <param name="p">发送对象</param>
         private void SendClientList(NetPeer p)
         {
             var writer = new NetDataWriter();
@@ -232,6 +237,7 @@ namespace Game.NetWork
             {
                 writer.Put(c.ID);
                 writer.PutGuid(c.GUID);
+                writer.Put((byte)c.State);
             }
             p.Send(writer, DeliveryMethod.ReliableOrdered);
         }
@@ -247,7 +253,7 @@ namespace Game.NetWork
                     for (int i = 0; i < count; i++)
                     {
                         var id = reader.GetByte();
-                        AddClient(new Client(id, reader.GetGuid(),ProjectNet.project));
+                        AddClient(new Client(id, reader.GetGuid(), ProjectNet.project) { State=(ClientState)reader.GetByte()});
                     }
                     Server = clients[0];
                     Server.SetPeer(peer);
@@ -302,17 +308,24 @@ namespace Game.NetWork
                 Log.Information(Error);
                 Log.Information("----End of message----");
             }
-            RemoveClient(peer.Tag as Client);
+            IClient client = peer.Tag as Client;
+            client.State = ClientState.NotConnected;
+            RemoveClient(client);
             if (peer == pendingPeer)
             {
                 pendingPeer = null;
             }
         }
-
+        /// <summary>
+        /// 第一层包处理事件
+        /// </summary>
+        /// <param name="peer"></param>
+        /// <param name="reader"></param>
+        /// <param name="deliveryMethod"></param>
         private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
         {
             if (CurrentStage == Stage.NotConnected) return;
-            var fromClient = peer.Tag as Client;
+            var fromClient = peer.Tag as IClient;
             Package p = null;
             try
             {
@@ -331,34 +344,51 @@ namespace Game.NetWork
 #endif
                 if (IsServer)
                 {
-                    if (p.Flag == PackageFlag.ClientState)
+                    switch (p.Flag)
                     {
-                        var state = (ClientState)p.Reader.GetByte();
-                        if (fromClient != null && fromClient.State != state)
-                        {
-                            fromClient.State = state;
-                            OnClientStateChanged?.Invoke(fromClient);
-                        }
-                        return;
+                        case PackageFlag.ClientState:
+                            var state = (ClientState)p.Reader.GetByte();
+                            if (fromClient != null && fromClient.State != state)
+                            {
+                                fromClient.State = state;
+                                OnClientStateChanged?.Invoke(fromClient);
+                            }
+                            break;
+                        default:
+                            OnRecieve?.Invoke(p);
+                            break;
                     }
-
-
                 }
                 else
                 {
-                    if (p.Flag == PackageFlag.AddClient)
+                    switch (p.Flag)
                     {
-                        AddClient(new Client(p.Reader.GetByte(), p.Reader.GetGuid(),ProjectNet.project));
-                        return;
-                    }
-                    else if (p.Flag == PackageFlag.RemoveClient)
-                    {
-                        var c = GetClientByID(p.Reader.GetByte());
-                        if (c != null) RemoveClient(c);
-                        return;
+                        case PackageFlag.ClientState:
+                            byte id = p.Reader.GetByte();
+                            var state = (ClientState)p.Reader.GetByte();
+                            fromClient = GetClientByID(id);
+                            if (fromClient != null && fromClient.State != state)
+                            {
+#if DEBUG
+                                Log.Information($"客户端{id}状态变更:{state}");
+#endif
+                                fromClient.State = state;
+                                OnClientStateChanged?.Invoke(fromClient);
+                            }
+                            break;
+                        case PackageFlag.AddClient:
+                            AddClient(new Client(p.Reader.GetByte(), p.Reader.GetGuid(), ProjectNet.project));
+                            break;
+                        case PackageFlag.RemoveClient:
+                            id = p.Reader.GetByte();
+                            var c = GetClientByID(id);
+                            if (c != null) RemoveClient(c);
+                            break;
+                        default:
+                            OnRecieve?.Invoke(p);
+                            break;
                     }
                 }
-                OnRecieve?.Invoke(p);
             }
             catch (Exception e)
             {
@@ -443,8 +473,9 @@ namespace Game.NetWork
                         w.Put((byte)PackageFlag.AddClient);
                         w.Put(pendingClient.ID);
                         w.PutGuid(pendingClient.GUID);
+                        w.Put((byte)pendingClient.State);
                         pendingClient.OnGranteStateChange(true);
-                        foreach (var c in clients.Values)
+                        foreach (var c in Peers)
                         {
                             if (c != Self)
                             {
@@ -499,6 +530,7 @@ namespace Game.NetWork
                 {
                     Log.Information($"开启服务器成功，端口 {netManager.LocalPort}");
                     Window.Frame += Update;
+                    Window.Closed += StopImmediate;
                     listener.ConnectionRequestEvent += ConnectionRequestEvent;
                     listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
                     listener.NetworkReceiveEvent += NetworkReceiveEvent;
@@ -681,6 +713,10 @@ namespace Game.NetWork
         {
             try
             {
+                if (CommonLib.WorkType == WorkType.Server)
+                {
+                    RemoveAllClients("服务器主动关闭");
+                }
                 netManager.Stop(true);
                 if (broadcastNetManager.IsRunning) broadcastNetManager.Stop();
             }

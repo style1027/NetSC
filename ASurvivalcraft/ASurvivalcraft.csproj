@@ -2203,6 +2203,9 @@
     <Compile Include="..\Survivalcraft\Subsystem\SubsystemStairsBlockBehavior.cs">
       <Link>Subsystem\SubsystemStairsBlockBehavior.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemSwitchBlockBehavior.cs">
+      <Link>Subsystem\SubsystemSwitchBlockBehavior.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Subsystem\SubsystemTerrain.cs">
       <Link>Subsystem\SubsystemTerrain.cs</Link>
     </Compile>

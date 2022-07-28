@@ -99,12 +99,12 @@ namespace Game
 			switch (p.Flag)
 			{
 				case PackageFlag.NetProject:
-					string projectXml = p.Reader.GetString();
+					string projectXml = System.Text.Encoding.UTF8.GetString(CommonLib.Decompress(p.Reader.GetBytesWithLength()));
 					int visibility = p.Reader.GetInt();
 					bool flag = p.Reader.GetBool();
 					if (flag)
 					{
-						m_blockTextureData = p.Reader.GetBytesWithLength();
+						m_blockTextureData = CommonLib.Decompress(p.Reader.GetBytesWithLength());
 						using (System.IO.MemoryStream stream = new System.IO.MemoryStream(m_blockTextureData))
 						{
 							CommonLib.BlockTexture = Engine.Graphics.Texture2D.Load(stream);

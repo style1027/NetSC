@@ -172,7 +172,7 @@ namespace Game.NetWork
         public void WriteEntityLoadList(List<Entity> entities)
         {
             var elem = new XElement("Root");
-            var data = GameManager.Project.SaveEntities(entities);
+            var data = ((ProjectNet)GameManager.Project).SaveEntitiesAll(entities);
             foreach (var item in data.EntitiesData)
             {
                 XElement entity = new XElement("Entity");

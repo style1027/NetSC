@@ -97,12 +97,12 @@ namespace Game
 					}, delegate(Exception error)
 					{
 						DialogsManager.HideDialog(busyDialog);
-						DialogsManager.ShowDialog(ParentWidget, new MessageDialog("Error", error.Message, "OK", null, null));
+						DialogsManager.Alert(error.Message);
 					});
 				}, delegate(Exception error)
 				{
 					DialogsManager.HideDialog(busyDialog);
-					DialogsManager.ShowDialog(ParentWidget, new MessageDialog("Error", error.Message, "OK", null, null));
+					DialogsManager.Alert(error.Message);
 				});
 			}
 		}

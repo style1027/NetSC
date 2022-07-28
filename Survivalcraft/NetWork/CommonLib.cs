@@ -82,11 +82,7 @@ namespace Game.NetWork
             WorkType = WorkType.Server;
             Net.OnUnconnectedRecieve += ReplyServerInfo;
             Net.OnBroadcastRecieve += ReplyDiscoveryRequest;
-#if NOGUI
-            Net.StartServer(SettingsManager.ServerPort, null);
-#else
             Net.StartServer(SettingsManager.ServerPort, SettingsManager.DefaultBroadcastPort);
-#endif
         }
 
         public static void ReplyServerInfo(IPEndPoint ep, Package p)

@@ -249,8 +249,8 @@ namespace Game
 			InputDevice = WidgetInputDevice.None;
 			m_stateMachine.AddState("FirstUpdate", null, delegate
 			{
-				if (CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(PlayerGUID) == null ||
-					CommonLib.WorkType == WorkType.Local && !IsMainPlayer)
+				//说明：没有在线的玩家让其离线
+				if (CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(PlayerGUID) == null || (CommonLib.WorkType == WorkType.Local && !IsMainPlayer))
                 {
 					m_stateMachine.TransitionTo("MakePlayerOffline");
 				}
