@@ -100,7 +100,6 @@ namespace Game
 			{
 				case PackageFlag.NetProject:
 					string projectXml = System.Text.Encoding.UTF8.GetString(CommonLib.Decompress(p.Reader.GetBytesWithLength()));
-					int visibility = p.Reader.GetInt();
 					bool flag = p.Reader.GetBool();
 					if (flag)
 					{
@@ -111,10 +110,6 @@ namespace Game
 						}
 					}
 					else m_blockTextureData = null;
-					SettingsManager.VisibilityRange = visibility;
-#if DEBUG
-					Console.WriteLine($"接受服务器视野范围{visibility}");
-#endif
 					m_projectXmlData = System.Text.Encoding.UTF8.GetBytes(projectXml);
 					ServerHasReply = true;
 					break;

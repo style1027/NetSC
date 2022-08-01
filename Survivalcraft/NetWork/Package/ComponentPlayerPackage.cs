@@ -40,7 +40,7 @@ namespace Game.NetWork.Packages
         public Vector2 LookAngles;
         public Vector2 ChildLookAngles;
         public int m_inventory_id;
-
+        public bool m_hasLadder;
         public bool m_hasParentBody;
         public bool m_hasLocomotion;
 
@@ -59,7 +59,7 @@ namespace Game.NetWork.Packages
         public Ray3? m_netAimRay;
         public TerrainRaycastResult? m_netDigRaycast;
         public Ray3? m_netDigRay;
-        public int? m_ladderValue;
+        public int m_ladderValue;
 
         public bool m_isCreativeFly;
         public bool m_playSound;
@@ -77,6 +77,7 @@ namespace Game.NetWork.Packages
                 case PlayerAction.BodyUpdate:
                     var body = player.ComponentBody.ParentBody;
                     m_hasParentBody = body != null;
+                    m_hasLadder = player.ComponentLocomotion.LadderValue.HasValue;
                     m_viewDirection = player.GameWidget.ActiveCamera.ViewDirection;
                     if (m_hasParentBody)
                     {
@@ -93,7 +94,7 @@ namespace Game.NetWork.Packages
                         Position = player.ComponentBody.Position;
                         Velocity = player.ComponentBody.Velocity;
                         Rotation = player.ComponentBody.Rotation;
-                        m_ladderValue = player.ComponentLocomotion.LadderValue;
+                        if (m_hasLadder) m_ladderValue = player.ComponentLocomotion.LadderValue.Value;
                     }
                     break;
                 case PlayerAction.DigEvent:
@@ -160,6 +161,7 @@ namespace Game.NetWork.Packages
                     byte flag = 0;
                     if (m_hasParentBody) flag |= 1;
                     if (m_hasLocomotion) flag |= 2;
+                    if (m_hasLadder) flag |= 4;
                     writer.Write(flag);
                     if (m_hasParentBody)
                     {
@@ -173,7 +175,7 @@ namespace Game.NetWork.Packages
                     writer.Write(Position);
                     writer.Write(Velocity);
                     writer.Write(Rotation);
-                    writer.WriteNullable(m_ladderValue);
+                    if(m_hasLadder) writer.Write(m_ladderValue);
                     break;
                 case PlayerAction.InteractEvent:
                     writer.WriteEnum(m_interactEvent);
@@ -219,6 +221,7 @@ namespace Game.NetWork.Packages
                     byte flag = reader.ReadByte();
                     if ((flag & 1) == 1) m_hasParentBody = true;
                     if ((flag >> 1) == 1) m_hasLocomotion = true;
+                    if ((flag >> 2) == 1) m_hasLadder = true;
 
                     if (m_hasParentBody)
                     {
@@ -232,7 +235,10 @@ namespace Game.NetWork.Packages
                     Position = reader.ReadVector3();
                     Velocity = reader.ReadVector3();
                     Rotation = reader.ReadQuaternion();
-                    m_ladderValue = reader.ReadIntNullable();
+                    if (m_hasLadder)
+                    {
+                        m_ladderValue = reader.ReadInt32();
+                    }
                     break;
                 case PlayerAction.InteractEvent:
                     m_interactEvent = reader.ReadEnum<ComponentPlayer.InteractEvent>();

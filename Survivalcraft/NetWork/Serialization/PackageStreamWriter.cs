@@ -63,10 +63,21 @@ namespace Game.NetWork
             Write(vector.Y);
             Write(vector.Z);
         }
+        public void WriteSmallVec3(Vector3 vector)
+        {
+            WriteSmallFloat(vector.X);
+            WriteSmallFloat(vector.Y);
+            WriteSmallFloat(vector.Z);
+        }
         public void Write(Vector3? vector)
         {
             Write(vector.HasValue);
             if(vector.HasValue) Write(vector.Value);
+        }
+        public void WriteSmallVector3Nuallable(Vector3? vector)
+        {
+            Write(vector.HasValue);
+            if (vector.HasValue) WriteSmallVec3(vector.Value);
         }
 
         public void Write(Vector2 vector)
@@ -74,6 +85,12 @@ namespace Game.NetWork
             Write(vector.X);
             Write(vector.Y);
         }
+        public void WriteSmallVec2(Vector2 vector)
+        {
+            WriteSmallFloat(vector.X);
+            WriteSmallFloat(vector.Y);
+        }
+
         public void Write(Vector2? vector)
         {
             Write(vector.HasValue);
@@ -105,6 +122,14 @@ namespace Game.NetWork
             Write(quaternion.Z);
             Write(quaternion.W);
         }
+        public void WriteSmallQuaternion(Quaternion quaternion)
+        {
+            WriteSmallFloat(quaternion.X);
+            WriteSmallFloat(quaternion.Y);
+            WriteSmallFloat(quaternion.Z);
+            WriteSmallFloat(quaternion.W);
+        }
+
         public void Write(Ray3 ray)
         {
             Write(ray.Position);
@@ -214,6 +239,7 @@ namespace Game.NetWork
             }
             else Write(false);
         }
+
     }
 }
 

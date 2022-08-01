@@ -267,7 +267,7 @@ namespace Game
 		}
 		public void MakePlayerOffline(PlayerData playerData, bool showMsg = true)
 		{
-			var pd = m_playersData.Find(p => p.PlayerGUID == playerData.PlayerGUID);
+			var pd = m_playersData.Find(p => playerData != null && p.PlayerGUID == playerData.PlayerGUID);
 			if (pd != null)
 			{
 				pd.isSetStatus = false;

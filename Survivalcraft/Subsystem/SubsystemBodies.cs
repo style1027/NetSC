@@ -2,6 +2,7 @@ using Engine;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
+using TemplatesDatabase;
 
 namespace Game
 {
@@ -139,6 +140,18 @@ namespace Game
 			}
 		}
 
+		public static bool IsBodyInRange(Vector2 position,TerrainUpdater.UpdateLocation location)
+		{
+			float distance = Vector2.DistanceSquared(location.Center, position);
+			float content = MathUtils.Sqr(location.ContentDistance);
+			if (distance <= content)
+			{
+				return true;
+			}
+			return false;
+		}
+
+
 		public void Update(float dt)
 		{
 			bool flag = Time.PeriodicEvent(0.05, 0.0);
@@ -151,17 +164,29 @@ namespace Game
 					{
 						foreach (var playerData in Project.FindSubsystem<SubsystemPlayers>().PlayersData)
 						{
-							if (playerData.ComponentPlayer != null && Vector3.DistanceSquared(playerData.ComponentPlayer.ComponentBody.Position, body.Position) < playerData.VisibiliyRange * playerData.VisibiliyRange)
+							if (playerData.IsMainPlayer) continue;
+							List<ComponentBody> boies = new List<ComponentBody>();
+							if (playerData.ComponentPlayer != null && m_terrainUpdater.UpdateLocations.ContainsKey(playerData.PlayerIndex) && IsBodyInRange(body.Position.XZ, m_terrainUpdater.UpdateLocations[playerData.PlayerIndex]))
 							{
-								if (body.Player == null && body.ChildBodies.Count == 0 && flag) NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(body) { To = playerData.Client });
+								if (body.Player == null && body.ChildBodies.Count == 0 && flag) boies.Add(body);
+							}
+							if (boies.Count > 0)
+							{
+								NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(boies) { To = playerData.Client });
 							}
 						}
 					}
 				}
 			}
 		}
+		public TerrainUpdater m_terrainUpdater;
+        public override void Load(ValuesDictionary valuesDictionary)
+        {
+            base.Load(valuesDictionary);
+			m_terrainUpdater = Project.FindSubsystem<SubsystemTerrain>().TerrainUpdater;
+        }
 
-		public void AddBody(ComponentBody componentBody)
+        public void AddBody(ComponentBody componentBody)
 		{
 			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{

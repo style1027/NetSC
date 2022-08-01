@@ -6,7 +6,6 @@ using GameEntitySystem;
 using System.Collections.Generic;
 using Engine.Graphics;
 using Engine.Media;
-using System.IO.Compression;
 
 namespace Game.NetWork
 {
@@ -19,9 +18,9 @@ namespace Game.NetWork
             BaseStream.Write(data, 0, data.Length);
             BaseStream.Position = 0L;
         }
-        public float GetSmallFloat()
+        public float ReadSmallFloat()
         {
-            return ReadUInt16() / 32768f;
+            return ReadInt16() / 32768f;
         }
         public float? ReadSingleNullable()
         {
@@ -47,16 +46,31 @@ namespace Game.NetWork
         {
             return new Vector3(ReadSingle(), ReadSingle(), ReadSingle());
         }
+        public Vector3 ReadSmallVec3()
+        {
+            return new Vector3(ReadSmallFloat(), ReadSmallFloat(), ReadSmallFloat());
+        }
+
         public Vector3? ReadVector3Nullable()
         {
             if (ReadBoolean()) return new Vector3(ReadSingle(), ReadSingle(), ReadSingle());
             else return null;
         }
+        public Vector3? ReadSmallVector3Nullable()
+        {
+            if (ReadBoolean()) return new Vector3(ReadSmallFloat(), ReadSmallFloat(), ReadSmallFloat());
+            else return null;
+        }
+
         public Vector2 ReadVector2()
         {
             return new Vector2(ReadSingle(), ReadSingle());
         }
 
+        public Vector2 ReadSmallVec2()
+        {
+            return new Vector2(ReadSmallFloat(), ReadSmallFloat());
+        }
         public Vector2? ReadVector2Nullable()
         {
             if (ReadBoolean()) return new Vector2(ReadSingle(), ReadSingle());
@@ -80,6 +94,11 @@ namespace Game.NetWork
         {
             return new Quaternion(ReadSingle(), ReadSingle(), ReadSingle(), ReadSingle());
         }
+        public Quaternion ReadSmallQuaternion()
+        {
+            return new Quaternion(ReadSmallFloat(), ReadSmallFloat(), ReadSmallFloat(), ReadSmallFloat());
+        }
+
         public Ray3 ReadRay3()
         {
             return new Ray3(ReadVector3(), ReadVector3());

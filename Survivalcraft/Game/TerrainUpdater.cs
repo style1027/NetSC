@@ -11,7 +11,7 @@ namespace Game
 {
 	public class TerrainUpdater
 	{
-		private struct UpdateLocation
+		public struct UpdateLocation
 		{
 			public Vector2 Center;
 
@@ -68,6 +68,8 @@ namespace Game
 
 		private UpdateParameters m_updateParameters;
 
+		public Dictionary<int, UpdateLocation> UpdateLocations => m_updateParameters.Locations;
+
 		private UpdateParameters m_threadUpdateParameters;
 
 		private int m_lastSkylightValue;
@@ -118,17 +120,31 @@ namespace Game
 			m_synchronousUpdateFrame = Time.FrameIndex;
 		}
 
-		public void SetUpdateLocation(int locationIndex, Vector2 center, float visibilityDistance, float contentDistance, bool forceUpdate = false)
+		public void SetLastChunksUpdateCenter(int locationIndex, Vector2? v)
+		{
+			if (m_updateParameters.Locations.TryGetValue(locationIndex, out UpdateLocation value))
+			{
+				value.LastChunksUpdateCenter = v;
+				m_pendingLocations[locationIndex] = value;
+			}
+		}
+
+		public void SetUpdateLocation(int locationIndex, Vector2 center, float visibilityDistance, float contentDistance)
 		{
 			contentDistance = MathUtils.Max(contentDistance, visibilityDistance);
 			m_updateParameters.Locations.TryGetValue(locationIndex, out UpdateLocation value);
-			if (forceUpdate || contentDistance != value.ContentDistance || visibilityDistance != value.VisibilityDistance || !value.LastChunksUpdateCenter.HasValue || Vector2.DistanceSquared(center, value.LastChunksUpdateCenter.Value) > 64f)
+			//如果这里一直执行会造成地形更新阻塞
+			if (contentDistance != value.ContentDistance || visibilityDistance != value.VisibilityDistance || !value.LastChunksUpdateCenter.HasValue || Vector2.DistanceSquared(center, value.LastChunksUpdateCenter.Value) > 64f)
 			{
 				value.Center = center;
 				value.VisibilityDistance = visibilityDistance;
 				value.ContentDistance = contentDistance;
 				value.LastChunksUpdateCenter = center;
 				m_pendingLocations[locationIndex] = value;
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					CommonLib.Net.QueuePackage(new PlayerDataPackage(value));
+				}
 			}
 		}
 
@@ -198,6 +214,10 @@ namespace Game
 			{
 				m_lastSkylightValue = m_subsystemSky.SkyLightValue;
 				DowngradeAllChunksState(TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);
+			}
+			if (m_updateParameters.Locations.Count == 0)
+			{
+				m_pendingLocations[-1] = new UpdateLocation() { Center = m_subsystemTerrain.Project.FindSubsystem<SubsystemPlayers>().GlobalSpawnPosition.XZ, VisibilityDistance = 0, ContentDistance = 0 };
 			}
 			if (!SettingsManager.MultithreadedTerrainUpdate)
 			{
@@ -354,7 +374,7 @@ namespace Game
 
 		public void PrepareForDrawing(Camera camera)
 		{
-			SetUpdateLocation(camera.GameWidget.PlayerData.PlayerIndex, camera.ViewPosition.XZ, camera.GameWidget.PlayerData.VisibiliyRange, 64f);
+			SetUpdateLocation(camera.GameWidget.PlayerData.PlayerIndex, camera.ViewPosition.XZ, SettingsManager.VisibilityRange, 64f);
 			if (m_synchronousUpdateFrame == Time.FrameIndex)
 			{
 				List<TerrainChunk> list = DetermineSynchronousUpdateChunks(camera.ViewPosition, camera.ViewDirection);

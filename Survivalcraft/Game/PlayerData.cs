@@ -30,12 +30,6 @@ namespace Game
 
 		public Guid PlayerGUID = CommonLib.UserId;
 
-		public int VisibiliyRange
-		{
-			get;
-			set;
-		} = SettingsManager.VisibilityRange;
-
 		public IClient Client => CommonLib.Net.GetClientByGUID(PlayerGUID);
 
 		public byte? ClientId => Client?.ID;
@@ -389,7 +383,6 @@ namespace Game
 							if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative) ComponentPlayer.ComponentHealth.IsInvulnerable = false;
 						}
 					}
-					m_subsystemTerrain.TerrainUpdater.PrepareForDrawing(ComponentPlayer.GameWidget.ActiveCamera);
 				}
 			}, null);
 			m_stateMachine.AddState("PlayerDead", delegate
@@ -426,7 +419,6 @@ namespace Game
 				if (CommonLib.WorkType != WorkType.Client && !IsMainPlayer)
 				{
 					Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
-					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(SettingsManager.VisibilityRange, 32f), 0f);
 				}
 				if (CommonLib.WorkType == WorkType.Client && !IsMainPlayer)
 				{
@@ -518,18 +510,10 @@ namespace Game
 		public void Update()
 		{
 			m_stateMachine.Update();
-			//客户端发送视野范围到服务器
-			if (VisibiliyRange != SettingsManager.VisibilityRange && IsMainPlayer && CommonLib.WorkType == WorkType.Client)
-			{
-				VisibiliyRange = SettingsManager.VisibilityRange;
-				CommonLib.Net.QueuePackage(new NetWork.Packages.PlayerDataPackage(this, SettingsManager.VisibilityRange));
-			}
-			if (CommonLib.WorkType != WorkType.Client) VisibiliyRange = SettingsManager.VisibilityRange;
 		}
 
 		public void Load(ValuesDictionary valuesDictionary)
 		{
-			VisibiliyRange = valuesDictionary.GetValue("VisibiliyRange", SettingsManager.VisibilityRange);
 			SpawnPosition = valuesDictionary.GetValue("SpawnPosition", Vector3.Zero);
 			FirstSpawnTime = valuesDictionary.GetValue("FirstSpawnTime", 0.0);
 			LastSpawnTime = valuesDictionary.GetValue("LastSpawnTime", 0.0);
@@ -551,7 +535,6 @@ namespace Game
 		}
 		public void Save(ValuesDictionary valuesDictionary)
 		{
-			valuesDictionary.SetValue("VisibiliyRange", VisibiliyRange);
 			valuesDictionary.SetValue("SpawnPosition", SpawnPosition);
 			valuesDictionary.SetValue("FirstSpawnTime", FirstSpawnTime);
 			valuesDictionary.SetValue("LastSpawnTime", LastSpawnTime);

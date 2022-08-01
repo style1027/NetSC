@@ -1,10 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.IO;
-using Engine;
 
 
 namespace Game.NetWork.Packages
@@ -18,7 +12,7 @@ namespace Game.NetWork.Packages
             Delete,
             ClientKnownPlayer,
             AddPlayer,
-            VisibilityChange
+            SetUpdateLocation
         }
         public byte ID => (byte)PacketType.PlayerData;
         public IClient To { get; set; }
@@ -32,12 +26,12 @@ namespace Game.NetWork.Packages
         public string m_skinName;
         public PlayerClass m_playerClass;
         public DataType m_type;
-
+        public TerrainUpdater.UpdateLocation m_updateLocation;
         public PlayerDataPackage()
         {
 
         }
-        public PlayerDataPackage(PlayerData playerData,DataType dataType)
+        public PlayerDataPackage(PlayerData playerData, DataType dataType)
         {
             m_vd = new TemplatesDatabase.ValuesDictionary();
             m_type = dataType;
@@ -48,13 +42,10 @@ namespace Game.NetWork.Packages
             playerData.Save(m_vd);
 
         }
-        public PlayerDataPackage(PlayerData playerData, int visibility)
+        public PlayerDataPackage(TerrainUpdater.UpdateLocation updateLocation)
         {
-            m_vd = new TemplatesDatabase.ValuesDictionary();
-            m_type = DataType.VisibilityChange;
-            m_visibility = visibility;
-            playerData.Save(m_vd);
-            m_playerGuid = playerData.PlayerGUID;
+            m_updateLocation = updateLocation;
+            m_type = DataType.SetUpdateLocation;
         }
 
         public void WriteData(PackageStreamWriter writer)
@@ -75,9 +66,11 @@ namespace Game.NetWork.Packages
                 case DataType.ClientKnownPlayer:
                     writer.Write(m_playerGuid);
                     break;
-                case DataType.VisibilityChange:
-                    writer.Write(m_playerGuid);
-                    writer.Write(m_visibility);
+                case DataType.SetUpdateLocation:
+                    writer.Write(m_updateLocation.Center);
+                    writer.Write((ushort)m_updateLocation.ContentDistance);
+                    writer.Write((ushort)m_updateLocation.VisibilityDistance);
+                    writer.Write(m_updateLocation.LastChunksUpdateCenter);
                     break;
             }
         }
@@ -102,9 +95,12 @@ namespace Game.NetWork.Packages
                     //客户端接收到添加玩家广播
                     m_vd = reader.ReadPlayerData();
                     break;
-                case DataType.VisibilityChange:
-                    m_playerGuid = reader.ReadGuid();
-                    m_visibility = reader.ReadInt32();
+                case DataType.SetUpdateLocation:
+                    m_updateLocation = new TerrainUpdater.UpdateLocation();
+                    m_updateLocation.Center = reader.ReadVector2();
+                    m_updateLocation.ContentDistance = reader.ReadUInt16();
+                    m_updateLocation.VisibilityDistance = reader.ReadUInt16();
+                    m_updateLocation.LastChunksUpdateCenter = reader.ReadVector2Nullable();
                     break;
             }
         }
@@ -147,14 +143,16 @@ namespace Game.NetWork.Packages
                     subsystemPlayers.AddPlayerData(playerData);
                     netNode.QueuePackage(new PlayerDataPackage(playerData, DataType.ClientKnownPlayer));
                     break;
-                case DataType.VisibilityChange:
-                    playerData = subsystemPlayers.m_playersData.Find(p => p.PlayerGUID == m_playerGuid);
-                    if (playerData != null)
+                case DataType.SetUpdateLocation:
+                    var player = subsystemPlayers.PlayersData.Find(x => x.Client == From);
+                    if (player != null)
                     {
-#if DEBUG
-                        Log.Information($"[{playerData.PlayerIndex}]接收到视野范围改变请求[{m_visibility}]");
+                        var updater = projectNet.FindSubsystem<SubsystemTerrain>().TerrainUpdater;
+                        updater.SetLastChunksUpdateCenter(player.PlayerIndex, m_updateLocation.LastChunksUpdateCenter);
+                        updater.SetUpdateLocation(player.PlayerIndex, m_updateLocation.Center, m_updateLocation.VisibilityDistance, m_updateLocation.ContentDistance);
+#if DEBUG||NOGUI
+                        Engine.Log.Information($"更改刷新范围:{m_updateLocation.Center},{m_updateLocation.ContentDistance},{m_updateLocation.VisibilityDistance}");
 #endif
-                        playerData.VisibiliyRange = m_visibility;
                     }
                     break;
             }
