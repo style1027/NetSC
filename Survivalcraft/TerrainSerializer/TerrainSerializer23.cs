@@ -17,8 +17,6 @@ namespace Game
 
 			int Load(Point2 coords, byte[] buffer);
 
-			bool Exists(Point2 coords);
-
 			void Save(Point2 coords, byte[] buffer, int size);
 		}
 
@@ -323,15 +321,6 @@ namespace Game
 					int num2 = ReadNode(i, null, 0, out nextNode);
 					Log.Information("    Node {0:0}: next={1:0}, dataSize={2}", i, nextNode, num2);
 				}
-			}
-
-            public bool Exists(Point2 coords)
-            {
-				if (!ChunkDescriptors.ContainsKey(coords))
-				{
-					return false;
-				}
-				return true;
 			}
         }
 
@@ -686,7 +675,8 @@ namespace Game
 
             public bool Exists(Point2 coords)
             {
-				return GetRegionStream(coords, false) != null;
+				Point2 region = new Point2(coords.X >> 4, coords.Y >> 4);
+				return GetRegionStream(region, false) != null;
 			}
 		}
 
@@ -720,11 +710,6 @@ namespace Game
 				SaveChunkData(chunk);
 				chunk.ModificationCounter = 0;
 			}
-		}
-
-		public bool HasChunk(Point2 Coords)
-		{
-			return m_storage.Exists(Coords);
 		}
 
 		public bool LoadChunkData(TerrainChunk chunk)

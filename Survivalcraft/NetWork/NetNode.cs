@@ -453,6 +453,10 @@ namespace Game.NetWork
                     {
                         error = "客户端和服务器token相同";
                     }
+                    else if (Peers.Where(c => c != Self && c.GUID == userId).FirstOrDefault() != null)
+                    {
+                        error = "你的ID与服务器中某个在线玩家的ID相同";
+                    }
                     else if (version != ProjectNet.Server_Version)
                     {
                         error = "客户端和服务器版本不一致";
@@ -734,6 +738,7 @@ namespace Game.NetWork
                 listener.ClearNetworkReceiveEvent();
                 listener.ClearPeerDisconnectedEvent();
                 listener.ClearDeliveryEvent();
+                listener.ClearPeerConnectedEvent();
 
                 OnRecieve = null;
                 OnClientStateChanged = null;

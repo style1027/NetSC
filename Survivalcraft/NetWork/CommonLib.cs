@@ -49,7 +49,7 @@ namespace Game.NetWork
                     IsOfflineMode = true;
                 }
                 m_workType = value;
-                UserId = new Guid(IsOfflineMode ? SettingsManager.OfflineToken : SettingsManager.ScpboxAccessToken);
+                UserId = new Guid(IsOfflineMode ? SettingsManager.OfflineToken : SettingsManager.CommunityAccessToken);
             }
         }
 
@@ -155,7 +155,9 @@ namespace Game.NetWork
             var xElement = new XElement("Project");
             project.Save().Save(xElement);
             xElement.Element("Entities").Remove();
-            return xElement.ToString();
+            string temp = xElement.ToString();
+//            new StreamWriter(File.Create("./t.xml")).Write(temp);
+            return temp;
         }
 
         public static Stream StreamCompress(Stream input)

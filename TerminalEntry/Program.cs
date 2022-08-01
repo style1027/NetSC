@@ -99,6 +99,8 @@ namespace TerminalEntry
                     Console.WriteLine("[stop]                 关闭服务器名退出");
                     Console.WriteLine("[say 1234]           发送1234到全服消息");
                     Console.WriteLine("[pl]                   显示在线玩家列表");
+                    Console.WriteLine("[rpl 0]                 踢出序号0的玩家");
+                    Console.WriteLine("[cpl]                    清空服务器玩家");
                     Console.WriteLine("[bpl]                显示黑名单玩家列表");
                     Console.WriteLine("[abp 0]         将序号0的玩家移至黑名单");
                     Console.WriteLine("[cbp 0]         将序号0的玩家移出黑名单");
@@ -248,7 +250,35 @@ namespace TerminalEntry
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;
-
+                case "cpl":
+                    if (GameManager.Project != null)                    
+                    {
+                        var p = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                        List<PlayerData> playerDatas = new List<PlayerData>();
+                        playerDatas.AddRange(p.PlayersData);
+                        p.m_offlinePlayerEntities.Clear();
+                        p.m_offlinePlayers.Clear();
+                        foreach (var pla in playerDatas)
+                        {
+                            p.RemovePlayerData(pla, true);
+                        }                        
+                        Console.WriteLine($"已成功清空玩家");
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "rpl":
+                    if (GameManager.Project != null)
+                    {
+                        var i = int.Parse(cmd.GetRest());
+                        var p = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                        if (i < p.PlayersData.Count)
+                        {
+                            Game.NetWork.CommonLib.Net.RemoveClient(p.PlayersData[i].Client, "你已被踢出服务器");
+                            Console.WriteLine($"已成功踢出玩家" + p.PlayersData[i].Name);
+                        }
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
 #if NETSTAT
                 case "netstat":
                     {

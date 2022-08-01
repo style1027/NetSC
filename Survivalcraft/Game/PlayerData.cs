@@ -100,36 +100,8 @@ namespace Game
 
 		public GameWidget GameWidget
 		{
-			get
-			{
-				if (m_gameWidget == null)
-				{
-					if (CommonLib.Net.IsConnected)
-					{
-						foreach (GameWidget gameWidget in SubsystemGameWidgets.GameWidgets)
-						{
-							if (gameWidget.PlayerData.PlayerGUID == PlayerGUID)
-							{
-								m_gameWidget = gameWidget;
-								break;
-							}
-						}
-					}
-					else
-					{
-						foreach (GameWidget gameWidget in SubsystemGameWidgets.GameWidgets)
-						{
-							if (PlayerIndex == gameWidget.PlayerData.PlayerIndex)
-							{
-								m_gameWidget = gameWidget;
-								break;
-							}
-						}
-					}
-					if (m_gameWidget == null) throw new Exception("没有找到玩家数据");
-				}
-				return m_gameWidget;
-			}
+			get;
+			set;
 		}
 
 		public Vector3 SpawnPosition
@@ -250,8 +222,8 @@ namespace Game
 			m_stateMachine.AddState("FirstUpdate", null, delegate
 			{
 				//说明：没有在线的玩家让其离线
-				if (CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(PlayerGUID) == null || (CommonLib.WorkType == WorkType.Local && !IsMainPlayer))
-                {
+				if ((CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(PlayerGUID) == null) || (CommonLib.WorkType == WorkType.Local && !IsMainPlayer))
+				{
 					m_stateMachine.TransitionTo("MakePlayerOffline");
 				}
 				else if (ComponentPlayer != null)
@@ -267,10 +239,7 @@ namespace Game
 					m_stateMachine.TransitionTo("PrepareSpawn");
 				}
 			}, null);
-			m_stateMachine.AddState("MakePlayerOffline", null, delegate
-			{
-				AsyncDispatcher.Dispatch(()=>SubsystemPlayers.MakePlayerOffline(this, false));
-			}, null);
+			m_stateMachine.AddState("MakePlayerOffline", delegate { AsyncDispatcher.Dispatch(() => SubsystemPlayers.MakePlayerOffline(this, false)); }, null, null);
 			m_stateMachine.AddState("PrepareSpawn", delegate
 			{
 				if (SpawnPosition == Vector3.Zero)
@@ -555,6 +524,7 @@ namespace Game
 				VisibiliyRange = SettingsManager.VisibilityRange;
 				CommonLib.Net.QueuePackage(new NetWork.Packages.PlayerDataPackage(this, SettingsManager.VisibilityRange));
 			}
+			if (CommonLib.WorkType != WorkType.Client) VisibiliyRange = SettingsManager.VisibilityRange;
 		}
 
 		public void Load(ValuesDictionary valuesDictionary)
@@ -572,7 +542,8 @@ namespace Game
 			InputDevice = valuesDictionary.GetValue("InputDevice", InputDevice);
 			m_stateMachine.TransitionTo("FirstUpdate");
 			ValuesDictionary pairs = valuesDictionary.GetValue("Friends",new ValuesDictionary());
-			foreach (Guid guid in pairs.Values) {
+			foreach (Guid guid in pairs.Values)
+			{
 				Friends.Add(guid);
 			}
 			m_isMainPlayer = PlayerGUID == CommonLib.UserId;

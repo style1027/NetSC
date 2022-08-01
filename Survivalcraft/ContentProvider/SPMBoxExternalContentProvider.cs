@@ -61,7 +61,7 @@ namespace Game
 
 		public bool RequiresLogin => true;
 
-		public bool IsLoggedIn => !string.IsNullOrEmpty(SettingsManager.ScpboxAccessToken);
+		public bool IsLoggedIn => !string.IsNullOrEmpty(SettingsManager.CommunityAccessToken);
 
 		public SPMBoxExternalContentProvider()
 		{
@@ -114,7 +114,7 @@ namespace Game
 		public void Logout()
 		{
 			m_loginProcessData = null;
-			SettingsManager.ScpboxAccessToken = string.Empty;
+			SettingsManager.CommunityAccessToken = string.Empty;
 		}
 
 		public void List(string path, CancellableProgress progress, Action<ExternalContentEntry> success, Action<Exception> failure)
@@ -124,7 +124,7 @@ namespace Game
 				VerifyLoggedIn();
                 var dictionary = new Dictionary<string, string>
                 {
-                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Authorization", "Bearer " + SettingsManager.CommunityAccessToken },
                     { "Content-Type", "application/json" }
                 };
                 var jsonObject = new JsonObject
@@ -168,7 +168,7 @@ namespace Game
                 };
                 var dictionary = new Dictionary<string, string>
                 {
-                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Authorization", "Bearer " + SettingsManager.CommunityAccessToken },
                     { "Dropbox-API-Arg", jsonObject.ToString() }
                 };
                 WebManager.Get(m_redirectUri + "/com/files/download", null, dictionary, progress, delegate (byte[] result)
@@ -199,7 +199,7 @@ namespace Game
                 };
                 var dictionary = new Dictionary<string, string>
                 {
-                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Authorization", "Bearer " + SettingsManager.CommunityAccessToken },
                     { "Content-Type", "application/octet-stream" },
                     { "Dropbox-API-Arg", jsonObject.ToString() }
                 };
@@ -224,7 +224,7 @@ namespace Game
 				VerifyLoggedIn();
                 var dictionary = new Dictionary<string, string>
                 {
-                    { "Authorization", "Bearer " + SettingsManager.ScpboxAccessToken },
+                    { "Authorization", "Bearer " + SettingsManager.CommunityAccessToken },
                     { "Content-Type", "application/json" }
                 };
                 var jsonObject = new JsonObject
@@ -268,7 +268,7 @@ namespace Game
 					if (code == 200)
 					{
 						var token = (JsonObject)json["data"];
-						SettingsManager.ScpboxAccessToken = token["accessToken"].ToString();
+						SettingsManager.CommunityAccessToken = token["accessToken"].ToString();
 						DialogsManager.HideAllDialogs();
 					}
 					else
@@ -305,7 +305,7 @@ namespace Game
 								{ "grant_type", "authorization_code" }
 							}, null, new MemoryStream(), loginProcessData.Progress, delegate (byte[] result)
 							{
-								SettingsManager.ScpboxAccessToken = ((IDictionary<string, object>)WebManager.JsonFromBytes(result))["access_token"].ToString();
+								SettingsManager.CommunityAccessToken = ((IDictionary<string, object>)WebManager.JsonFromBytes(result))["access_token"].ToString();
 								loginProcessData.Succeed(this);
 							}, delegate (Exception error)
 							{
@@ -354,7 +354,7 @@ namespace Game
 						}
 						throw new Exception("不能接收来自SPMBox的身份验证信息");
 					}
-					SettingsManager.ScpboxAccessToken = dictionary["access_token"];
+					SettingsManager.CommunityAccessToken = dictionary["access_token"];
 					loginProcessData.Succeed(this);
 				}
 				catch (Exception error)

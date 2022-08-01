@@ -1,7 +1,6 @@
 using Engine;
 using Engine.Graphics;
 using Game.NetWork;
-using System.Collections.Generic;
 using System.Xml.Linq;
 
 namespace Game
@@ -65,16 +64,12 @@ namespace Game
 				DialogsManager.HideAllDialogs();
 				ScreensManager.SwitchScreen("MainMenu");
 				if (CommonLib.Net.Error != null)
-                {
-					DialogsManager.Confirm(CommonLib.Net.Error, (b) => {
-						if (b == MessageDialogButton.Button1)
-						{
-							if (!string.IsNullOrEmpty(CommonLib.Net.Error)) ClipboardManager.ClipboardString = CommonLib.Net.Error;
-						}
-					});
+				{
+					ClipboardManager.ClipboardString = CommonLib.Net.Error;
+					DialogsManager.Alert(CommonLib.Net.Error);
 				}
 				else
-                {
+				{
 					DialogsManager.Alert("与服务器的连接中断");
 				}
 			}

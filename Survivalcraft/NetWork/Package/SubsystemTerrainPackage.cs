@@ -168,9 +168,6 @@ namespace Game.NetWork.Packages
                         list = new List<Point2>();
                         subsystemTerrain.TerrainUpdater.waitChunkList.Add(From, list);
                     }
-#if DEBUG
-                    Log.Information($"接收到请求Chunks数量[{RelateChunks.Count}]");
-#endif
                     list.AddRange(RelateChunks);
                     break;
                 case DataType.SyncTerrainChunk:
@@ -178,9 +175,6 @@ namespace Game.NetWork.Packages
                     if (chunk2 == null) chunk2 = subsystemTerrain.Terrain.AllocateChunk(m_chunkCoords.X, m_chunkCoords.Y);
                     if (useLocalGenerate)
                     {
-#if DEBUG
-                        //Log.Information($"使用本地生成Chunk{m_chunkCoords}");
-#endif
                         chunk2.ThreadState = TerrainChunkState.InvalidContents1;
                         chunk2.IsRequested = false;
                         chunk2.IsLoaded = true;
@@ -188,9 +182,6 @@ namespace Game.NetWork.Packages
                     }
                     else
                     {
-#if DEBUG
-                        //Log.Information($"开始接收Chunk{m_chunkCoords}");
-#endif
                         if (chunk2 != null)
                         {
                             chunk2.Cells = Cells;
@@ -199,6 +190,7 @@ namespace Game.NetWork.Packages
                             chunk2.IsRequested = false;
                             chunk2.IsLoaded = true;
                             chunk2.WasUpgraded = true;
+                            projectNet.FindSubsystem<SubsystemTerrain>().TerrainSerializer.SaveChunkData(chunk2);
                         }
                     }
                     break;
@@ -222,17 +214,9 @@ namespace Game.NetWork.Packages
                     chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(m_chunkCoords.X, m_chunkCoords.Y);
                     if (chunk2 != null)
                     {
-                        //服务器上未加载的区块，客户端进行Free
-                        if (m_result == 1)
-                        {
-                            subsystemTerrain.Terrain.FreeChunk(chunk2);
-                        }
-                        else
-                        {
-                            chunk2.IsRequested = false;
-                            chunk2.WasUpgraded = true;
-                            chunk2.WasDowngraded = true;
-                        }
+                        chunk2.IsRequested = false;
+                        chunk2.WasUpgraded = true;
+                        chunk2.WasDowngraded = true;
                     }
                     break;
             }

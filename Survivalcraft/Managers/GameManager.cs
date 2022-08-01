@@ -51,19 +51,17 @@ namespace Game
 			var memoryStream = new MemoryStream(data);
 			var valuesDictionary = new ValuesDictionary();
 			var valuesDictionary2 = new ValuesDictionary();
-			valuesDictionary.SetValue("GameInfo", valuesDictionary2);
-			valuesDictionary2.SetValue("WorldDirectoryName", "");
 			var valuesDictionary3 = new ValuesDictionary();
+			valuesDictionary.SetValue("GameInfo", valuesDictionary2);
 			valuesDictionary.SetValue("Views", valuesDictionary3);
+			valuesDictionary2.SetValue("WorldDirectoryName", "");
 			valuesDictionary3.SetValue("GamesWidget", gameWidget);
 			XElement projectNode = XmlUtils.LoadXmlFromStream(memoryStream, System.Text.Encoding.UTF8, throwOnError: true);
 			var projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
 			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
-			Log.Information("loaded net project");
-
 			if (CommonLib.WorkType == WorkType.Client)
-            {
+			{
 				foreach (var pd in Project.FindSubsystem<SubsystemPlayers>().AllPlayersData)
 				{
 					CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.PutGuid(pd.PlayerGUID));

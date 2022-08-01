@@ -213,7 +213,11 @@ namespace Game
                 ModsManager.ModListAllDo((modEntity) => { Info("等待剩下的任务完成:" + modEntity.modInfo?.PackageName); modEntity.Loader?.OnLoadingFinished(ModLoadingActoins); });
             });
             AddLoadAction(delegate {
+#if NOGUI
+                ScreensManager.SwitchScreen("Play");
+#else
                 ScreensManager.SwitchScreen("MainMenu");
+#endif
             });
         }
         private void InitScreens()

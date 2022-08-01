@@ -659,17 +659,20 @@ namespace Game
 			ComponentLevel = base.Entity.FindComponent<ComponentLevel>(throwOnError: true);
 			ComponentClothing = base.Entity.FindComponent<ComponentClothing>(throwOnError: true);
 			ComponentOuterClothingModel = base.Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);
+			
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
+			
 			try
 			{
 				PlayerGuid = valuesDictionary.GetValue("PlayerGuid", CommonLib.UserId);
 			}
-			catch (Exception e)
+			catch
 			{
 				PlayerGuid = CommonLib.UserId;
 			}
 
 			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
+
 			if (CommonLib.WorkType == WorkType.Client)
 			{
 				subsystemPlayers.MakePlayerOnline(PlayerGuid);
@@ -684,7 +687,9 @@ namespace Game
 				PlayerGuid = PlayerData.PlayerGUID;
 			}
 			if (PlayerData == null)
-				throw new Exception($"Player data not found for guid {PlayerGuid}");			
+			{
+				throw new Exception($"Player data not found for guid {PlayerGuid}");
+			}
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

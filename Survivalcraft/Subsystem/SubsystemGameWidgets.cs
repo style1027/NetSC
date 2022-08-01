@@ -181,20 +181,16 @@ namespace Game
 
 		public void AddGameWidgetForPlayer(PlayerData playerData)
 		{
-			playerData.PlayerIndex = m_subsystemPlayers.PlayersData.IndexOf(playerData);
-			var gameWidget = CommonLib.WorkType != WorkType.Local ? new GameWidget(playerData, 0) : new GameWidget(playerData, playerData.PlayerIndex);
+			var gameWidget = new GameWidget(playerData, playerData.PlayerIndex);
 			m_gameWidgets.Add(gameWidget);
 			GamesWidget.Children.Add(gameWidget);
-			if (playerData.IsMainPlayer)
-				mainPlayerWidget = gameWidget;
+			playerData.GameWidget = gameWidget;
 		}
 
 		public void RemoveGameWidget(GameWidget gameWidget)
 		{
 			m_gameWidgets.Remove(gameWidget);
 			GamesWidget.Children.Remove(gameWidget);
-			if (gameWidget == mainPlayerWidget)
-				mainPlayerWidget = null;
 		}
 	}
 }

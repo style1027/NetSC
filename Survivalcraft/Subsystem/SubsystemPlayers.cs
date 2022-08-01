@@ -74,7 +74,7 @@ namespace Game
 			return result;
 		}
 
-		public void AddPlayerData(PlayerData playerData, bool usePlayerIndex = false)
+		public void AddPlayerData(PlayerData playerData)
 		{
 			m_offlinePlayers.RemoveAll(p => p.PlayerGUID == playerData.PlayerGUID);
 
@@ -82,16 +82,10 @@ namespace Game
 			{
 				throw new InvalidOperationException("Player already added.");
 			}
-			if (usePlayerIndex)
-            {
-				m_nextPlayerIndex = MathUtils.Max(m_nextPlayerIndex, playerData.PlayerIndex);
-            }
-			else
-            {
-				playerData.PlayerIndex = m_nextPlayerIndex++;
-			}
 
 			m_playersData.Add(playerData);
+
+			playerData.PlayerIndex = PlayersData.IndexOf(playerData);
 
 			PlayerAdded?.Invoke(playerData);
 
@@ -121,7 +115,7 @@ namespace Game
 				}
 				catch { }
 			}
-			this.PlayerRemoved?.Invoke(playerData);
+			PlayerRemoved?.Invoke(playerData);
 			playerData.Dispose();
 		}
 
@@ -181,14 +175,16 @@ namespace Game
 			{
 				BlackPlayerGuidList.Add(item);
 			}
-			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Players"))
+			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Players").Values)
 			{
 				var playerData = new PlayerData(Project);
-				playerData.Load((ValuesDictionary)item.Value);
-				playerData.PlayerIndex = int.Parse(item.Key, CultureInfo.InvariantCulture);
+				playerData.Load(item);
+				playerData.PlayerIndex = m_playersData.Count;
 				m_playersData.Add(playerData);
 			}
-
+#if DEBUG
+			Log.Information($"本次加载玩家数量:{m_playersData.Count}");
+#endif
 			if (CommonLib.WorkType != WorkType.Client)
 			{
 				foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
@@ -220,13 +216,16 @@ namespace Game
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
 			valuesDictionary.SetValue("Players", OnlinePlayersListVD);
 			valuesDictionary.SetValue("OfflinePlayerEntities", OfflinePlayerEntitiesVD);
-			foreach (PlayerData playersDatum in m_playersData.Concat(m_offlinePlayers))
+			int num = 0;
+			foreach (PlayerData playersDatum in AllPlayersData)
 			{
 				var valuesDictionary3 = new ValuesDictionary();
-				OnlinePlayersListVD.SetValue(playersDatum.PlayerIndex.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
 				playersDatum.Save(valuesDictionary3);
+				OnlinePlayersListVD.SetValue(num++.ToString(), valuesDictionary3);
 			}
-
+#if DEBUG
+			Log.Information($"本次发送玩家数量:{AllPlayersData.Count()}");
+#endif
 			var offlines = new ValuesDictionary();
 			valuesDictionary.SetValue("OfflinePlayerEntities", offlines);
 			foreach (var pair in m_offlinePlayerEntities)
@@ -266,6 +265,33 @@ namespace Game
 				}
 			}
 		}
+		public void MakePlayerOffline(PlayerData playerData, bool showMsg = true)
+		{
+			var pd = m_playersData.Find(p => p.PlayerGUID == playerData.PlayerGUID);
+			if (pd != null)
+			{
+				pd.isSetStatus = false;
+				var updater = SubsystemTerrain.TerrainUpdater;
+				if (pd.Client!=null && updater.waitChunkList.ContainsKey(pd.Client)) updater.waitChunkList.Remove(pd.Client);
+				var componentPlayer = pd.ComponentPlayer;
+				if (componentPlayer != null)
+				{
+					if (showMsg)
+					{
+						Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(pd.Name + " 退出游戏");
+					}
+
+					var list = Project.SaveEntities(new Entity[] { componentPlayer.Entity });
+					var vdict = new ValuesDictionary();
+					list.EntitiesData[0].Save(vdict);
+					m_offlinePlayerEntities[pd.PlayerGUID] = new EntityData(Project.GameDatabase, vdict);
+					Project.RemoveEntity(componentPlayer.Entity, true);
+				}
+				RemovePlayerData(pd, true);
+				m_offlinePlayers.Add(pd);
+				SubsystemTerrain.TerrainUpdater.RemoveUpdateLocation(pd.PlayerIndex);
+			}
+		}
 
 		public void MakePlayerOnline(Guid playerGuid)
         {
@@ -273,12 +299,8 @@ namespace Game
 			if (pd != null)
 			{
 				m_offlinePlayers.Remove(pd);
-				var vd = new ValuesDictionary();
-				pd.Save(vd);
-				var pd2 = new PlayerData(Project);
-				pd2.Load(vd);
-				pd2.PlayerIndex = pd.PlayerIndex;
-				AddPlayerData(pd2, true);
+				pd.m_stateMachine.TransitionTo("FirstUpdate");
+				AddPlayerData(pd);
 				if (m_offlinePlayerEntities.ContainsKey(playerGuid) && CommonLib.WorkType == WorkType.Server)
 				{
                     var list = new EntityDataList
@@ -304,36 +326,6 @@ namespace Game
 				BlackPlayerGuidList.Add(guid);
 				if (playerData.Client != null) CommonLib.Net.RemoveClientImmediate(playerData.Client, "服务器管理已将你拉入黑名单");
 				DialogsManager.Alert($"已成功将{playerData.Name}拉入黑名单");
-			}
-		}
-
-		public void MakePlayerOffline(PlayerData playerData, bool showMsg = true)
-        {
-			if (m_playersData.Contains(playerData))
-            {
-				playerData.isSetStatus = false;
-				if (CommonLib.WorkType != WorkType.Client && playerData.Client != null) SubsystemTerrain.TerrainUpdater.waitChunkList_toRemove.Add(playerData.Client);
-				var componentPlayer = playerData.ComponentPlayer;
-				if (componentPlayer != null)
-				{
-					if (showMsg)
-					{
-						Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(componentPlayer.PlayerData.Name + " 退出游戏");
-					}
-
-					var list = Project.SaveEntities(new Entity[] { componentPlayer.Entity });
-					var vdict = new ValuesDictionary();
-					list.EntitiesData[0].Save(vdict);
-					m_offlinePlayerEntities[playerData.PlayerGUID] = new EntityData(Project.GameDatabase, vdict);
-
-					Project.RemoveEntity(componentPlayer.Entity, true);
-					playerData.m_stateMachine.TransitionTo(null);
-					componentPlayer.Project.FindSubsystem<SubsystemTerrain>().TerrainUpdater.RemoveUpdateLocation(playerData.PlayerIndex);
-				}
-				m_playersData.Remove(playerData);
-				m_offlinePlayers.Add(playerData);
-				PlayerRemoved?.Invoke(playerData);
-				playerData.Dispose();
 			}
 		}
 

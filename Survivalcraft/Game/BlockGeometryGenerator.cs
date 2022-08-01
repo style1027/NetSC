@@ -1,8 +1,6 @@
 using Engine;
 using System;
-using System.Runtime.CompilerServices;
-using Engine.Graphics;
-using System.Collections.Generic;
+
 namespace Game
 {
     public class BlockGeometryGenerator

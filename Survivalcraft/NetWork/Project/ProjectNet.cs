@@ -253,11 +253,7 @@ namespace Game.NetWork
 					}
 				case ClientState.NotConnected:
 					{
-						var playerData = subsystemPlayers.PlayersData.Find(pd => pd.PlayerGUID == c.GUID);
-						if (playerData != null && !playerData.IsMainPlayer)
-						{
-							subsystemPlayers.MakePlayerOffline(playerData);
-						}
+						subsystemPlayers.MakePlayerOffline(c.PlayerData);
 						break;
 					}
 				case ClientState.ProjectLoaded:

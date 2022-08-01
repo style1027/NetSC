@@ -1,0 +1,2 @@
+﻿1.服务器发送去除实体的Project.xml
+2.客户端接收到Project，SubsystemPlayers检查有没有自己的PlayerData，没有进入创建玩家界面，有则加载地形

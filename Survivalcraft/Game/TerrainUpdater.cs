@@ -135,7 +135,6 @@ namespace Game
 		public void RemoveUpdateLocation(int locationIndex)
 		{
 			m_updateParameters.Locations.Remove(locationIndex);
-			m_pendingLocations[locationIndex] = null;
 		}
 
 		public event Action UpdateProgressFinished = null;
@@ -195,84 +194,6 @@ namespace Game
 
 		public void Update()
 		{
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				foreach (var c in m_updateParameters.Chunks)
-				{
-					if (c.ThreadState == TerrainChunkState.NotLoaded && !m_subsystemTerrain.TerrainSerializer.HasChunk(c.Coords)&& !c.IsRequested)
-					{
-						c.IsRequested = true;
-						RequestSyncChunkList.Add(c.Coords);
-					}
-				}
-				lock (RequestSyncChunkList)
-				{
-					if (RequestSyncChunkList.Count > 0)
-					{
-#if DEBUG
-						Log.Information($"本次请求Chunks[{RequestSyncChunkList.Count}]");
-#endif
-						CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(RequestSyncChunkList));
-						RequestSyncChunkList.Clear();
-					}
-				}
-			}
-			else
-			{
-				foreach (var item in waitChunkList)
-				{
-					List<Point2> toRemove = new List<Point2>();
-					foreach (var coord in item.Value)
-					{
-						TerrainChunk chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(coord.X, coord.Y);
-						if (chunk != null)
-						{
-							if (chunk.ThreadState > TerrainChunkState.InvalidContents4)
-							{
-								//检测有问题，暂时不用本地生成
-								CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, false) { To = item.Key });
-								toRemove.Add(coord);
-							}
-							else
-							{
-#if DEBUG
-								Log.Information($"区块不在视野内{chunk.Coords}，清除");
-#endif
-								//回复客户端加载失败，让客户端重新请求
-								CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk.Coords, 0) { To = item.Key });
-								toRemove.Add(coord);
-							}
-						}
-						else
-						{
-#if DEBUG
-							Log.Information($"未加载请求区块{coord}，清除");
-#endif
-							//回复客户端加载失败，让客户端重新请求
-							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(coord, 1) { To = item.Key });
-							toRemove.Add(coord);
-						}
-					}
-#if DEBUG
-					if (toRemove.Count > 0)
-					{
-						Log.Information($"清理Chunks请求队列[{toRemove.Count}]");
-					}
-#endif
-
-					foreach (var item2 in toRemove)
-					{
-						item.Value.Remove(item2);
-					}
-					if (item.Value.Count == 0) waitChunkList_toRemove.Add(item.Key);
-				}
-				foreach (var item in waitChunkList_toRemove)
-				{
-					waitChunkList.Remove(item);
-				}
-				waitChunkList_toRemove.Clear();
-
-			}
 			if (m_subsystemSky.SkyLightValue != m_lastSkylightValue)
 			{
 				m_lastSkylightValue = m_subsystemSky.SkyLightValue;
@@ -341,15 +262,94 @@ namespace Game
 					}
 				}
 			}
-			TerrainChunk[] allocatedChunks = m_terrain.AllocatedChunks;
-			foreach (TerrainChunk terrainChunk in allocatedChunks)
+			foreach (TerrainChunk terrainChunk in m_terrain.AllocatedChunks)
 			{
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					if (terrainChunk.ThreadState == TerrainChunkState.NotLoaded)
+					{
+						if (!m_subsystemTerrain.TerrainSerializer.LoadChunk(terrainChunk) && !terrainChunk.IsRequested)
+						{
+							terrainChunk.IsRequested = true;
+							lock (RequestSyncChunkList)
+							{
+								RequestSyncChunkList.Add(terrainChunk.Coords);
+							}
+						}
+					}
+				}
+
 				if (terrainChunk.State >= TerrainChunkState.InvalidVertices1 && !terrainChunk.AreBehaviorsNotified)
 				{
 					terrainChunk.AreBehaviorsNotified = true;
 					NotifyBlockBehaviors(terrainChunk);
 				}
 			}
+			lock (RequestSyncChunkList)
+			{
+				if (RequestSyncChunkList.Count > 0 && Time.PeriodicEvent(0.5, 0.0))
+				{
+#if DEBUG
+					Log.Information($"本次请求Chunks[{RequestSyncChunkList.Count}]");
+#endif
+					CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(RequestSyncChunkList));
+					RequestSyncChunkList.Clear();
+				}
+			}
+			foreach (var item in waitChunkList)
+			{
+				List<Point2> toRemove = new List<Point2>();
+				foreach (var coord in item.Value)
+				{
+					TerrainChunk chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(coord.X, coord.Y);
+					if (chunk != null)
+					{
+						if (chunk.ThreadState > TerrainChunkState.InvalidContents4)
+						{
+							//检测有问题，暂时不用本地生成
+							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, false) { To = item.Key });
+							toRemove.Add(coord);
+						}
+						else
+						{
+#if DEBUG
+							Log.Information($"区块不在视野内{chunk.Coords}，清除");
+#endif
+							//回复客户端加载失败，让客户端重新请求
+							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk.Coords, 0) { To = item.Key });
+							toRemove.Add(coord);
+						}
+					}
+					else
+					{
+#if DEBUG
+						Log.Information($"未加载请求区块{coord}，清除");
+#endif
+
+						//回复客户端加载失败，让客户端重新请求
+						CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(coord, 1) { To = item.Key });
+						toRemove.Add(coord);
+					}
+				}
+#if DEBUG
+				if (toRemove.Count > 0)
+				{
+					Log.Information($"清理Chunks请求队列[{toRemove.Count}]");
+				}
+#endif
+
+				foreach (var item2 in toRemove)
+				{
+					item.Value.Remove(item2);
+				}
+				if (item.Value.Count == 0) waitChunkList_toRemove.Add(item.Key);
+			}
+			foreach (var item in waitChunkList_toRemove)
+			{
+				waitChunkList.Remove(item);
+			}
+			waitChunkList_toRemove.Clear();
+
 		}
 
 		public void PrepareForDrawing(Camera camera)
@@ -367,9 +367,21 @@ namespace Game
 						SendReceiveChunkStatesThread();
 						foreach (TerrainChunk item in list)
 						{
-							if (item.ThreadState < TerrainChunkState.Valid)
+							if (CommonLib.WorkType != WorkType.Client)
 							{
-								UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
+								while (item.ThreadState < TerrainChunkState.Valid)
+								{
+									UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
+								}
+							}
+							else
+							{
+								Task.Run(delegate {
+									while (item.ThreadState < TerrainChunkState.Valid)
+									{
+										UpdateChunkSingleStep(item, m_subsystemSky.SkyLightValue);
+									}
+								});
 							}
 						}
 						SendReceiveChunkStatesThread();
@@ -690,11 +702,6 @@ namespace Game
 						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass4(chunk);
 						chunk.ThreadState = TerrainChunkState.InvalidLight;
 						chunk.WasUpgraded = true;
-						//客户端接收到区块就进行保存
-						if (CommonLib.WorkType == WorkType.Client)
-						{
-							m_subsystemTerrain.TerrainSerializer.SaveChunkData(chunk);
-						}
 						break;
 					}
 				case TerrainChunkState.InvalidLight:

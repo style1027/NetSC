@@ -82,7 +82,7 @@ namespace Game
 				switch (connect.state)
 				{
 					case ConnectState.Avaliable:
-						labelWidget.Text = $"{connect} ({connect.usedTime:0} ms)";
+						labelWidget.Text = $"{connect} ({(connect.usedTime / 2):0} ms)";
 						labelWidget.Color = Color.LightGreen;
 						labelWidget2.Text = $"{connect.version} | 玩家{connect.playerCount}/{connect.maxCount} | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}";
 						break;
@@ -114,30 +114,32 @@ namespace Game
 		{
 			if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 			{
-				CommonLib.IsOfflineMode = string.IsNullOrEmpty(SettingsManager.ScpboxAccessToken);
+				CommonLib.IsOfflineMode = string.IsNullOrEmpty(SettingsManager.CommunityAccessToken);
 				string tip = CommonLib.IsOfflineMode ? "未登录社区，将使用离线模式" : "是否连接服务器（已登录）";
-				DialogsManager.ShowDialog(this, new AlertDialog("提示", tip, "是", "否", () =>
-				{
-					if (connect.HasPassword)
+				DialogsManager.Confirm(tip, btn => {
+					if (btn == MessageDialogButton.Button1)
 					{
-						string pwdx = string.Empty;
-						if (CheckConnectExists(connect, out Connect found))
+						if (connect.HasPassword)
 						{
-							found.savedPassword = connect.savedPassword;
-							pwdx = found.savedPassword;
+							string pwdx = string.Empty;
+							if (CheckConnectExists(connect, out Connect found))
+							{
+								found.savedPassword = connect.savedPassword;
+								pwdx = found.savedPassword;
+							}
+							DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", pwdx, 16, (pwd) =>
+							{
+								if (string.IsNullOrEmpty(pwd) == false) ConnectTo(connect, pwd);
+								else DialogsManager.HideAllDialogs();
+							}));
 						}
-						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", pwdx, 16, (pwd) =>
+						else
 						{
-							if (string.IsNullOrEmpty(pwd) == false) ConnectTo(connect, pwd);
-							else DialogsManager.HideAllDialogs();
-						}));
-					}
-					else
-					{
-						ConnectTo(connect);
+							ConnectTo(connect);
 
+						}
 					}
-				}, DialogsManager.HideAllDialogs));
+				});
 			}
 		}
 
@@ -155,7 +157,7 @@ namespace Game
 			}
 			else
 			{
-				DialogsManager.ShowDialog(null, new AlertDialog("提示", "连接服务器失败", "确定", null, DialogsManager.HideAllDialogs));
+				DialogsManager.Alert("连接服务器失败");
 			}
 		}
 		public void UpdateList()
