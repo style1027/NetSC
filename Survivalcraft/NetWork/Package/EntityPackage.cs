@@ -1,8 +1,5 @@
-﻿using Engine;
-using GameEntitySystem;
-using System;
+﻿using GameEntitySystem;
 using System.Collections.Generic;
-using System.Xml.Linq;
 namespace Game.NetWork.Packages
 {
     public class EntityPackage : IPackage
@@ -53,7 +50,7 @@ namespace Game.NetWork.Packages
             {
                 case EventType.LoadOne:
                 case EventType.LoadList:
-#if DEBUG
+#if ADEBUG
                     Log.Information($"发送添加实体包[{m_entities.Count}]");
 #endif
                     writer.WriteEntityLoadList(m_entities);
@@ -71,7 +68,7 @@ namespace Game.NetWork.Packages
                 case EventType.LoadOne:
                 case EventType.LoadList:
                     m_entities = reader.ReadEntityLoadList();
-#if DEBUG
+#if ADEBUG
                     Log.Information($"接收到添加实体包[{m_type}]，数量[{m_entities.Count}]");
 #endif
                     break;
@@ -87,7 +84,7 @@ namespace Game.NetWork.Packages
             {
                 case EventType.LoadOne:
                 case EventType.LoadList:
-#if DEBUG
+#if ADEBUG
                     Log.Information($"处理添加实体包，数量[{m_entities.Count}]");
 #endif
                     projectNet.AddEntities(m_entities);

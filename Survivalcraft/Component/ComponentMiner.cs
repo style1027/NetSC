@@ -33,6 +33,7 @@ namespace Game
 		public float m_digProgress;
 
 		public double m_lastHitTime;
+
 		public static string fName = "ComponentMiner";
 
 		public int m_lastDigFrameIndex;
@@ -545,7 +546,7 @@ namespace Game
 					{
 						string str = attacker.KillVerbs[s_random.Int(0, attacker.KillVerbs.Count - 1)];
 						string attackerName = attacker.DisplayName;
-						cause = string.Format(LanguageControl.Get(fName, 4), attackerName, str);
+						cause = string.Format(LanguageControl.Get(fName, 4), attackerName, LanguageControl.Get(fName, str));
 					}
 					else
 					{

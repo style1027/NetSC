@@ -151,7 +151,7 @@ namespace Game.NetWork.Packages
                         updater.SetLastChunksUpdateCenter(player.PlayerIndex, m_updateLocation.LastChunksUpdateCenter);
                         updater.SetUpdateLocation(player.PlayerIndex, m_updateLocation.Center, m_updateLocation.VisibilityDistance, m_updateLocation.ContentDistance);
 #if DEBUG||NOGUI
-                        Engine.Log.Information($"更改刷新范围:{m_updateLocation.Center},{m_updateLocation.ContentDistance},{m_updateLocation.VisibilityDistance}");
+                        Engine.Log.Information($"更改刷新范围:[{player.PlayerIndex}]{m_updateLocation.Center},{m_updateLocation.ContentDistance},{m_updateLocation.VisibilityDistance}");
 #endif
                     }
                     break;

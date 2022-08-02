@@ -77,7 +77,6 @@ namespace Game.NetWork.Packages
                 case PlayerAction.BodyUpdate:
                     var body = player.ComponentBody.ParentBody;
                     m_hasParentBody = body != null;
-                    m_hasLadder = player.ComponentLocomotion.LadderValue.HasValue;
                     m_viewDirection = player.GameWidget.ActiveCamera.ViewDirection;
                     if (m_hasParentBody)
                     {
@@ -90,6 +89,7 @@ namespace Game.NetWork.Packages
                     }
                     else
                     {
+                        m_hasLadder = player.ComponentLocomotion.LadderValue.HasValue;
                         LookAngles = player.ComponentLocomotion.LookAngles;
                         Position = player.ComponentBody.Position;
                         Velocity = player.ComponentBody.Velocity;
@@ -165,16 +165,16 @@ namespace Game.NetWork.Packages
                     writer.Write(flag);
                     if (m_hasParentBody)
                     {
-                        writer.Write(ChildLookAngles);
-                        if (m_hasLocomotion) writer.Write(LookAngles);
+                        writer.WriteSmallVec2(ChildLookAngles);
+                        if (m_hasLocomotion) writer.WriteSmallVec2(LookAngles);
                     }
                     else
                     {
-                        writer.Write(LookAngles);
+                        writer.WriteSmallVec2(LookAngles);
                     }
                     writer.Write(Position);
-                    writer.Write(Velocity);
-                    writer.Write(Rotation);
+                    writer.WriteSmallVec3(Velocity);
+                    writer.WriteSmallQuaternion(Rotation);
                     if(m_hasLadder) writer.Write(m_ladderValue);
                     break;
                 case PlayerAction.InteractEvent:
@@ -225,16 +225,16 @@ namespace Game.NetWork.Packages
 
                     if (m_hasParentBody)
                     {
-                        ChildLookAngles = reader.ReadVector2();
-                        if (m_hasLocomotion) LookAngles = reader.ReadVector2();
+                        ChildLookAngles = reader.ReadSmallVec2();
+                        if (m_hasLocomotion) LookAngles = reader.ReadSmallVec2();
                     }
                     else
                     {
-                        LookAngles = reader.ReadVector2();
+                        LookAngles = reader.ReadSmallVec2();
                     }
                     Position = reader.ReadVector3();
-                    Velocity = reader.ReadVector3();
-                    Rotation = reader.ReadQuaternion();
+                    Velocity = reader.ReadSmallVec3();
+                    Rotation = reader.ReadSmallQuaternion();
                     if (m_hasLadder)
                     {
                         m_ladderValue = reader.ReadInt32();
@@ -308,7 +308,8 @@ namespace Game.NetWork.Packages
                             player.ComponentBody.Velocity = Velocity;
                             player.ComponentBody.Rotation = Rotation;
                             player.ComponentLocomotion.LookAngles = LookAngles;
-                            player.ComponentLocomotion.LadderValue = m_ladderValue;
+                            if (m_hasLadder) player.ComponentLocomotion.LadderValue = m_ladderValue;
+                            else player.ComponentLocomotion.LadderValue = null;
                         }
                     });
                     break;

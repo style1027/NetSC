@@ -272,7 +272,8 @@ namespace Game
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 				}
-				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
+				//说明，客户端非主玩家不执行updateLocation
+				if(!(CommonLib.WorkType == WorkType.Client && !IsMainPlayer))m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
 				m_terrainWaitStartTime = Time.FrameStartTime;
 			}, delegate
 			{
@@ -307,7 +308,8 @@ namespace Game
 			{
 				m_terrainWaitStartTime = Time.FrameStartTime;
 				Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
-				m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(SettingsManager.VisibilityRange, 32f), 0f);
+				//说明，客户端非主玩家不执行UpdateLocation
+				if (!(CommonLib.WorkType == WorkType.Client && !IsMainPlayer)) m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(SettingsManager.VisibilityRange, 32f), 0f);
 			}, delegate
 			{
                 if (Time.PeriodicEvent(0.1, 0.0))

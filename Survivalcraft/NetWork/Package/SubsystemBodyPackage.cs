@@ -91,16 +91,16 @@ namespace Game.NetWork.Packages
             BodyItem bodyItem = new BodyItem();
             bodyItem.CreatureId = reader.ReadUInt16();
             bodyItem.Position = reader.ReadVector3();
-            bodyItem.Velocity = reader.ReadVector3();
-            bodyItem.Rotation = reader.ReadQuaternion();
+            bodyItem.Velocity = reader.ReadSmallVec3();
+            bodyItem.Rotation = reader.ReadSmallQuaternion();
             bodyItem.m_locomotionFlag = reader.ReadEnum<LocomotionFlag>();
             if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.HasLookAngle))
             {
-                bodyItem.LookAngles = reader.ReadVector2();
+                bodyItem.LookAngles = reader.ReadSmallVec2();
             }
             if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.HasFlyOrder))
             {
-                bodyItem.FlyOrder = reader.ReadVector3Nullable();
+                bodyItem.FlyOrder = reader.ReadSmallVector3Nullable();
             }
             return bodyItem;
         }
@@ -127,16 +127,16 @@ namespace Game.NetWork.Packages
         private void WriteItem(PackageStreamWriter writer, BodyItem bodyItem) {
             writer.Write(bodyItem.CreatureId);
             writer.Write(bodyItem.Position);
-            writer.Write(bodyItem.Velocity);
-            writer.Write(bodyItem.Rotation);
+            writer.WriteSmallVec3(bodyItem.Velocity);
+            writer.WriteSmallQuaternion(bodyItem.Rotation);
             writer.WriteEnum(bodyItem.m_locomotionFlag);
             if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.HasLookAngle))
             {
-                writer.Write(bodyItem.LookAngles);
+                writer.WriteSmallVec2(bodyItem.LookAngles);
             }
             if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.HasFlyOrder))
             {
-                writer.Write(bodyItem.FlyOrder);
+                writer.WriteSmallVector3Nuallable(bodyItem.FlyOrder);
             }
 
         }

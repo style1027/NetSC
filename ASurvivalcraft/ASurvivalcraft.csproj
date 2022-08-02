@@ -1717,6 +1717,9 @@
     <Compile Include="..\Survivalcraft\NetWork\Enums\WorkType.cs">
       <Link>NetWork\WorkType.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\HalfFloat.cs">
+      <Link>NetWork\HalfFloat.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Interface\Package\IClient.cs">
       <Link>NetWork\Interface\Packages\IClient.cs</Link>
     </Compile>

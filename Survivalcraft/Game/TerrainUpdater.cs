@@ -215,7 +215,7 @@ namespace Game
 				m_lastSkylightValue = m_subsystemSky.SkyLightValue;
 				DowngradeAllChunksState(TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);
 			}
-			if (m_updateParameters.Locations.Count == 0)
+			if (m_updateParameters.Locations.Count == 0 && CommonLib.WorkType == WorkType.Server)
 			{
 				m_pendingLocations[-1] = new UpdateLocation() { Center = m_subsystemTerrain.Project.FindSubsystem<SubsystemPlayers>().GlobalSpawnPosition.XZ, VisibilityDistance = 0, ContentDistance = 0 };
 			}
@@ -332,7 +332,7 @@ namespace Game
 						}
 						else
 						{
-#if DEBUG
+#if ADEBUG
 							Log.Information($"区块不在视野内{chunk.Coords}，清除");
 #endif
 							//回复客户端加载失败，让客户端重新请求
@@ -342,7 +342,7 @@ namespace Game
 					}
 					else
 					{
-#if DEBUG
+#if ADEBUG
 						Log.Information($"未加载请求区块{coord}，清除");
 #endif
 
@@ -351,7 +351,7 @@ namespace Game
 						toRemove.Add(coord);
 					}
 				}
-#if DEBUG
+#if ADEBUG
 				if (toRemove.Count > 0)
 				{
 					Log.Information($"清理Chunks请求队列[{toRemove.Count}]");

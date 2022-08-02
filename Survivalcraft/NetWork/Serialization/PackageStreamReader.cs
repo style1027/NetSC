@@ -20,7 +20,8 @@ namespace Game.NetWork
         }
         public float ReadSmallFloat()
         {
-            return ReadInt16() / 32768f;
+            byte[] d = ReadBytes(2);
+            return HalfFloat.HalfToFloat(d);
         }
         public float? ReadSingleNullable()
         {

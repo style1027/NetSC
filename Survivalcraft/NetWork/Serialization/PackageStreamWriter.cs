@@ -21,9 +21,10 @@ namespace Game.NetWork
             BaseStream.Seek(0, SeekOrigin.Begin);
             return CommonLib.Compress(BaseStream);
         }
+
         public void WriteSmallFloat(float f)
         {
-            Write((short)(f * 32768f));
+            Write(HalfFloat.FloatToHalf(f));
         }
         public void WriteNullable(float? v)
         {

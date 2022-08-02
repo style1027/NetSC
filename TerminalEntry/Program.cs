@@ -31,7 +31,7 @@ namespace TerminalEntry
         }
 
         static void Main(string[] args)
-        {
+        {           
             if (IsWindows())
             {
                 SetConsoleCtrlHandler(cancelHandler, true);

@@ -30,6 +30,7 @@ namespace Game
 		public event Action<PlayerData> PlayerAdded;
 		public event Action<PlayerData> PlayerRemoved;
 		private PlayerData m_mainPlayer;
+		private Dictionary<int, PlayerData> usedIndies = new Dictionary<int, PlayerData>();
 		public List<string> BlackPlayerGuidList = new List<string>();
 		public PlayerData MainPlayerData
 		{
@@ -73,6 +74,19 @@ namespace Game
 			}
 			return result;
 		}
+		public void FindUnusedIndex(PlayerData playerData)
+		{
+			for (int i = 0; i < MaxPlayers; i++)
+			{
+				if (!usedIndies.TryGetValue(i, out var p))
+				{
+					usedIndies.Add(i, playerData);
+					playerData.PlayerIndex = i;
+					return;
+				}
+			}
+			throw new Exception("为PlayerData注册PlayerIndex失败");
+		}
 
 		public void AddPlayerData(PlayerData playerData)
 		{
@@ -85,7 +99,7 @@ namespace Game
 
 			m_playersData.Add(playerData);
 
-			playerData.PlayerIndex = PlayersData.IndexOf(playerData);
+			FindUnusedIndex(playerData);
 
 			PlayerAdded?.Invoke(playerData);
 
@@ -107,6 +121,7 @@ namespace Game
 				throw new InvalidOperationException("Player does not exist.");
 			}
 			m_playersData.Remove(playerData);
+			if (usedIndies.ContainsKey(playerData.PlayerIndex)) usedIndies.Remove(playerData.PlayerIndex);
 			if (playerData.ComponentPlayer != null)
 			{
 				try
@@ -171,6 +186,7 @@ namespace Game
 			m_nextPlayerIndex = valuesDictionary.GetValue<int>("NextPlayerIndex");
 			GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
 			var blackPlayers = valuesDictionary.GetValue("BlackPlayerGuidList", new ValuesDictionary());
+			var m_usedIndies = valuesDictionary.GetValue("UsedIndies", new ValuesDictionary());
 			foreach (string item in blackPlayers.Values)
 			{
 				BlackPlayerGuidList.Add(item);
@@ -181,6 +197,7 @@ namespace Game
 				playerData.Load(item);
 				playerData.PlayerIndex = m_playersData.Count;
 				m_playersData.Add(playerData);
+				usedIndies.Add(playerData.PlayerIndex, playerData);
 			}
 #if DEBUG
 			Log.Information($"本次加载玩家数量:{m_playersData.Count}");
@@ -212,7 +229,6 @@ namespace Game
 				blackPlayers.SetValue(i.ToString(), BlackPlayerGuidList[i]);
 			}
 			valuesDictionary.SetValue("BlackPlayerGuidList", blackPlayers);
-			valuesDictionary.SetValue("NextPlayerIndex", m_nextPlayerIndex);
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
 			valuesDictionary.SetValue("Players", OnlinePlayersListVD);
 			valuesDictionary.SetValue("OfflinePlayerEntities", OfflinePlayerEntitiesVD);
