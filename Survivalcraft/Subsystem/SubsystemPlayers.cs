@@ -11,7 +11,7 @@ namespace Game
 {
 	public class SubsystemPlayers : Subsystem, IUpdateable
 	{
-		public static int MaxPlayers = 20;
+		public static int MaxPlayers = 100;
 		public SubsystemTime m_subsystemTime;
 		public List<PlayerData> m_playersData = new List<PlayerData>();
 		public List<PlayerData> m_offlinePlayers = new List<PlayerData>();
@@ -21,7 +21,6 @@ namespace Game
 		public ReadOnlyList<PlayerData> PlayersData => new ReadOnlyList<PlayerData>(m_playersData);
 		public IEnumerable<PlayerData> AllPlayersData => m_playersData.Concat(m_offlinePlayers);
 		public ReadOnlyList<ComponentPlayer> ComponentPlayers => new ReadOnlyList<ComponentPlayer>(m_componentPlayers);
-		public static Dictionary<int, float> FogEnds = new Dictionary<int, float>();
 		public Vector3 GlobalSpawnPosition
 		{
 			get;
@@ -81,7 +80,6 @@ namespace Game
 			{
 				if (!usedIndies.ContainsKey(i))
 				{
-					FogEnds.Add(i, 0f);
 					usedIndies.Add(i, playerData);
 					playerData.PlayerIndex = i;
 					return;
@@ -123,7 +121,6 @@ namespace Game
 				throw new InvalidOperationException("Player does not exist.");
 			}
 			m_playersData.Remove(playerData);
-			if (FogEnds.ContainsKey(playerData.PlayerIndex)) FogEnds.Remove(playerData.PlayerIndex);
 			if (usedIndies.ContainsKey(playerData.PlayerIndex)) usedIndies.Remove(playerData.PlayerIndex);
 			if (playerData.ComponentPlayer != null)
 			{
@@ -194,15 +191,16 @@ namespace Game
 			{
 				BlackPlayerGuidList.Add(item);
 			}
+
 			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Players").Values)
 			{
 				var playerData = new PlayerData(Project);
 				playerData.Load(item);
-				playerData.PlayerIndex = m_playersData.Count;
-				usedIndies.Add(playerData.PlayerIndex, playerData);
-				FogEnds.Add(playerData.PlayerIndex,0f);
+				if (!usedIndies.ContainsKey(playerData.PlayerIndex)) usedIndies.Add(playerData.PlayerIndex, playerData);
+				else FindUnusedIndex(playerData);
 				m_playersData.Add(playerData);
 			}
+			MaxPlayers = Math.Max(MaxPlayers, m_playersData.Count);
 #if DEBUG
 			Log.Information($"本次加载玩家数量:{m_playersData.Count}");
 #endif
@@ -253,7 +251,7 @@ namespace Game
 				var dict = new ValuesDictionary();
 				offlines.SetValue(pair.Key.ToString("N"), dict);
 				pair.Value.Save(dict);
-			}
+			}			
 		}
 
 		public override void OnEntityAdded(Entity entity)

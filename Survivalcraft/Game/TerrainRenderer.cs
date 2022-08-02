@@ -89,6 +89,7 @@ namespace Game
 			TerrainChunk[] allocatedChunks = m_subsystemTerrain.Terrain.AllocatedChunks;
 			foreach (TerrainChunk terrainChunk in allocatedChunks)
 			{
+				if (!terrainChunk.FogEnds.ContainsKey(gameWidgetIndex)) terrainChunk.FogEnds.Add(gameWidgetIndex, 0);
 				if (terrainChunk.NewGeometryData)
 				{
 					lock (terrainChunk.Geometry)
@@ -111,7 +112,7 @@ namespace Game
 					{
 						continue;
 					}
-					float num2 = SubsystemPlayers.FogEnds[gameWidgetIndex];
+					float num2 = terrainChunk.FogEnds[gameWidgetIndex];
 					if (num2 != 3.40282347E+38f)
 					{
 						if (num2 == 0f)
@@ -126,7 +127,7 @@ namespace Game
 				}
 				else
 				{
-					SubsystemPlayers.FogEnds[gameWidgetIndex] = 0f;
+					terrainChunk.FogEnds[gameWidgetIndex] = 0f;
 				}
 			}
 			ChunksDrawn = 0;
@@ -156,7 +157,7 @@ namespace Game
 			for (int i = 0; i < m_chunksToDraw.Count; i++)
 			{
 				TerrainChunk terrainChunk = m_chunksToDraw[i];
-				float num = MathUtils.Min(SubsystemPlayers.FogEnds[gameWidgetIndex], m_subsystemSky.ViewFogRange.Y);
+				float num = MathUtils.Min(terrainChunk.FogEnds[gameWidgetIndex], m_subsystemSky.ViewFogRange.Y);
 				float num2 = MathUtils.Min(m_subsystemSky.ViewFogRange.X, num - 1f);
 				parameter.SetValue(new Vector2(num2, 1f / (num - num2)));
 				int num3 = 16;
@@ -201,7 +202,7 @@ namespace Game
 			for (int i = 0; i < m_chunksToDraw.Count; i++)
 			{
 				TerrainChunk terrainChunk = m_chunksToDraw[i];
-				float num = MathUtils.Min(SubsystemPlayers.FogEnds[gameWidgetIndex], m_subsystemSky.ViewFogRange.Y);
+				float num = MathUtils.Min(terrainChunk.FogEnds[gameWidgetIndex], m_subsystemSky.ViewFogRange.Y);
 				float num2 = MathUtils.Min(m_subsystemSky.ViewFogRange.X, num - 1f);
 				parameter.SetValue(new Vector2(num2, 1f / (num - num2)));
 				int subsetsMask = 32;
@@ -229,7 +230,7 @@ namespace Game
 			for (int i = 0; i < m_chunksToDraw.Count; i++)
 			{
 				TerrainChunk terrainChunk = m_chunksToDraw[i];
-				float num = MathUtils.Min(SubsystemPlayers.FogEnds[gameWidgetIndex], m_subsystemSky.ViewFogRange.Y);
+				float num = MathUtils.Min(terrainChunk.FogEnds[gameWidgetIndex], m_subsystemSky.ViewFogRange.Y);
 				float num2 = MathUtils.Min(m_subsystemSky.ViewFogRange.X, num - 1f);
 				parameter.SetValue(new Vector2(num2, 1f / (num - num2)));
 				int subsetsMask = 64;
@@ -388,15 +389,15 @@ namespace Game
 			float x2 = Vector2.Distance(viewPosition.XZ, v2);
 			float x3 = Vector2.Distance(viewPosition.XZ, v3);
 			float x4 = Vector2.Distance(viewPosition.XZ, v4);
-			SubsystemPlayers.FogEnds[camera.GameWidget.GameWidgetIndex] = MathUtils.Max(MathUtils.Min(x, x2, x3, x4), 0.001f);
+			chunk.FogEnds[camera.GameWidget.GameWidgetIndex] = MathUtils.Max(MathUtils.Min(x, x2, x3, x4), 0.001f);
 		}
 
 		public void RunChunkFadeIn(Camera camera, TerrainChunk chunk)
 		{
-			SubsystemPlayers.FogEnds[camera.GameWidget.GameWidgetIndex] += 32f * Time.FrameDuration;
-			if (SubsystemPlayers.FogEnds[camera.GameWidget.GameWidgetIndex] >= m_subsystemSky.ViewFogRange.Y)
+			chunk.FogEnds[camera.GameWidget.GameWidgetIndex] += 32f * Time.FrameDuration;
+			if (chunk.FogEnds[camera.GameWidget.GameWidgetIndex] >= m_subsystemSky.ViewFogRange.Y)
 			{
-				SubsystemPlayers.FogEnds[camera.GameWidget.GameWidgetIndex] = 3.40282347E+38f;
+				chunk.FogEnds[camera.GameWidget.GameWidgetIndex] = 3.40282347E+38f;
 			}
 		}
 
