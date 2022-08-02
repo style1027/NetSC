@@ -62,8 +62,6 @@ namespace Game
 
 		public int ModificationCounter;
 
-		public float[] FogEnds = new float[SubsystemPlayers.MaxPlayers];
-
 		public int[] SliceContentsHashes = new int[16];
 
 		public bool AreBehaviorsNotified;

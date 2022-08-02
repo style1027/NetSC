@@ -21,6 +21,7 @@ namespace Game
 		public ReadOnlyList<PlayerData> PlayersData => new ReadOnlyList<PlayerData>(m_playersData);
 		public IEnumerable<PlayerData> AllPlayersData => m_playersData.Concat(m_offlinePlayers);
 		public ReadOnlyList<ComponentPlayer> ComponentPlayers => new ReadOnlyList<ComponentPlayer>(m_componentPlayers);
+		public static Dictionary<int, float> FogEnds = new Dictionary<int, float>();
 		public Vector3 GlobalSpawnPosition
 		{
 			get;
@@ -58,7 +59,6 @@ namespace Game
 			return false;
 		}
 
-
 		public ComponentPlayer FindNearestPlayer(Vector3 position)
 		{
 			ComponentPlayer result = null;
@@ -74,12 +74,14 @@ namespace Game
 			}
 			return result;
 		}
+
 		public void FindUnusedIndex(PlayerData playerData)
 		{
 			for (int i = 0; i < MaxPlayers; i++)
 			{
-				if (!usedIndies.TryGetValue(i, out var p))
+				if (!usedIndies.ContainsKey(i))
 				{
+					FogEnds.Add(i, 0f);
 					usedIndies.Add(i, playerData);
 					playerData.PlayerIndex = i;
 					return;
@@ -121,6 +123,7 @@ namespace Game
 				throw new InvalidOperationException("Player does not exist.");
 			}
 			m_playersData.Remove(playerData);
+			if (FogEnds.ContainsKey(playerData.PlayerIndex)) FogEnds.Remove(playerData.PlayerIndex);
 			if (usedIndies.ContainsKey(playerData.PlayerIndex)) usedIndies.Remove(playerData.PlayerIndex);
 			if (playerData.ComponentPlayer != null)
 			{
@@ -196,8 +199,9 @@ namespace Game
 				var playerData = new PlayerData(Project);
 				playerData.Load(item);
 				playerData.PlayerIndex = m_playersData.Count;
-				m_playersData.Add(playerData);
 				usedIndies.Add(playerData.PlayerIndex, playerData);
+				FogEnds.Add(playerData.PlayerIndex,0f);
+				m_playersData.Add(playerData);
 			}
 #if DEBUG
 			Log.Information($"本次加载玩家数量:{m_playersData.Count}");
