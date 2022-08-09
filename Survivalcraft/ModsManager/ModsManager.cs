@@ -666,7 +666,7 @@ public static class ModsManager
     public static void Modify(XElement source, XElement change)
     {
         if (FindElement(source, (item) => { if (item.Name.LocalName == change.Name.LocalName && item.Attribute("Guid") != null && change.Attribute("Guid") != null && item.Attribute("Guid").Value == change.Attribute("Guid").Value) return true; return false; }, out XElement xElement1))
-        {
+        {            
             foreach (XElement xElement in change.Elements())
             {
                 Modify(xElement1, xElement);
@@ -674,7 +674,18 @@ public static class ModsManager
         }
         else
         {
-            source.Add(change);
+            if (change.Name.LocalName.StartsWith("Parameter") || change.Name.LocalName == "MemberComponentTemplate")
+            {
+                if (FindElement(source, (item) => { if (item.Name.LocalName == change.Name.LocalName && item.Attribute("Name").Name == change.Attribute("Name").Name) return true; return false; }, out var x))
+                {
+                    Console.WriteLine($"重复的参数{x.Name.LocalName}:{x.Attribute("Name").Value}设置");
+                }
+                else
+                {
+                    source.Add(change);
+                }
+            }
+            else source.Add(change);
         }
     }
 

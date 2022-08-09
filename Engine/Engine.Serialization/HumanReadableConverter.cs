@@ -55,9 +55,10 @@ namespace Engine.Serialization
 			{
 				return GetConverter(type, throwIfNotFound: true).ConvertFromString(type, data);
 			}
-			catch (Exception innerException)
+			catch
 			{
-				throw new InvalidOperationException($"Cannot convert string \"{data}\" to value of type \"{type.FullName}\".", innerException);
+				return Guid.Empty;
+				//throw new InvalidOperationException($"Cannot convert string \"{data}\" to value of type \"{type.FullName}\".", innerException);
 			}
 		}
 

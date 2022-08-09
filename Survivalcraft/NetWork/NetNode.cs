@@ -447,11 +447,40 @@ namespace Game.NetWork
                 var version = request.Data.GetString();
                 var pwd = request.Data.GetString();
                 var pwd2 = ProjectNet.subsystemGameInfo.WorldSettings.Password;
+                var modCount = request.Data.GetInt();
+                string modError = "";
+                List<(string, string)> ClientModList = new List<(string, string)>();
+                for (int i = 0; i < modCount; i++)
+                {
+                    (string, string) item = (request.Data.GetString(), request.Data.GetString());
+                    var find = ModsManager.ModList.Find(x => x.modInfo.PackageName == item.Item1 && x.modInfo.Version == item.Item2);
+                    if (find == null)
+                    {
+                        modError += $"服务器没有安装客户端Mod[{item.Item1}:{item.Item2}]\n";
+                    }
+                    ClientModList.Add(item);
+                }
+                foreach (var item in ModsManager.ModList)
+                {
+                    (string, string)? find = ClientModList.Find(x => x.Item1 == item.modInfo.PackageName && x.Item2 == item.modInfo.Version);
+                    if (!find.HasValue)
+                    {
+                        modError += $"客户端没有安装服务器Mod[{item.modInfo.PackageName}:{item.modInfo.Version}]\n";
+                    }
+                }
                 if (magic == "Magic")
                 {
                     if (userId == CommonLib.UserId)
                     {
                         error = "客户端和服务器token相同";
+                    }
+                    else if (modCount != ModsManager.ModList.Count)
+                    {
+                        error = "客户端Mod数量和服务器Mod数量不一致";
+                    }
+                    else if (!string.IsNullOrEmpty(modError))
+                    {
+                        error = modError;
                     }
                     else if (Peers.Where(c => c != Self && c.GUID == userId).FirstOrDefault() != null)
                     {
@@ -666,6 +695,13 @@ namespace Game.NetWork
                 connData.PutGuid(CommonLib.UserId);
                 connData.Put(ProjectNet.Server_Version);
                 connData.Put(passwd);
+                connData.Put(ModsManager.ModList.Count);
+                for (int i = 0; i < ModsManager.ModList.Count; i++)
+                {
+                    var item = ModsManager.ModList[i];
+                    connData.Put(item.modInfo.PackageName);
+                    connData.Put(item.modInfo.Version);
+                }
                 netManager.Connect(ep, connData);
                 CurrentStage = Stage.WaitForClientList;
                 listener.NetworkReceiveEvent += WaitForClientList;
