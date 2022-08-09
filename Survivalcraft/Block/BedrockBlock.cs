@@ -11,6 +11,15 @@ namespace Game
             IsPlaceable = true;
             CraftingId = "BedrockBlock";
         }
+        public override int GetFaceTextureSlot(int face, int value)
+        {
+            int id = Terrain.ExtractData(value);
+            switch (id)
+            {
+                case 1: return 255;
+            }
+            return base.GetFaceTextureSlot(face, value);
+        }
         public override IEnumerable<int> GetCreativeValues()
         {
             return new int[] { Terrain.MakeBlockValue(Index,0,1) };
