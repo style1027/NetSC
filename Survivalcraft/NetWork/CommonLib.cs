@@ -120,7 +120,7 @@ namespace Game.NetWork
         }
 
         public static void ReadServerInfo(NetPlayScreen.Connect c, NetDataReader r, System.Diagnostics.Stopwatch s, IPEndPoint ip, bool isLocal = false)
-        {
+        {           
             c.version = r.GetString();
             c.playerCount = r.GetByte();
             c.maxCount = r.GetByte();

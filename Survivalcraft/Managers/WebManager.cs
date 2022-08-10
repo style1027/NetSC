@@ -1,6 +1,5 @@
 ﻿#if DESKTOP
 using Engine;
-using SimpleJson;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -63,14 +62,16 @@ namespace Game
 		public extern static bool InternetGetConnectedState(out int Description, int ReservedValue);
 		public static bool IsInternetConnectionAvailable()
 		{
+#if !NOGUI
 			try
 			{
-                return InternetGetConnectedState(out int Desc, 0);
-            }
+				return InternetGetConnectedState(out int Desc, 0);
+			}
 			catch (Exception e)
 			{
 				Log.Warning(ExceptionManager.MakeFullErrorMessage("Could not check internet connection availability.", e));
 			}
+#endif
 			return true;
 		}
 
@@ -87,7 +88,10 @@ namespace Game
 					{
 						throw new InvalidOperationException("Internet connection is unavailable.");
 					}
-					using (var client = new HttpClient())
+					HttpClientHandler handler = new HttpClientHandler();
+					handler.ClientCertificateOptions = ClientCertificateOption.Manual;
+					handler.ServerCertificateCustomValidationCallback = (httpRequestMessage, cert, cetChain, policyErrors) => { return true; };
+					using (var client = new HttpClient(handler))
 					{
 						Uri requestUri = (parameters != null && parameters.Count > 0) ? new Uri(string.Format("{0}?{1}", new object[2]
 						{
@@ -144,11 +148,7 @@ namespace Game
 				}
 				catch (Exception ex)
 				{
-					e = ex;
-					Dispatcher.Dispatch(delegate
-					{
-						failure(e);
-					});
+					Log.Error(ex.Message);
 				}
 			});
 		}
@@ -236,7 +236,11 @@ namespace Game
 					{
 						throw new InvalidOperationException("Internet connection is unavailable.");
 					}
-					using (var client = new HttpClient())
+					HttpClientHandler handler = new HttpClientHandler();
+					handler.ClientCertificateOptions = ClientCertificateOption.Manual;
+					handler.ServerCertificateCustomValidationCallback = (httpRequestMessage, cert, cetChain, policyErrors) => { return true; };
+
+					using (var client = new HttpClient(handler))
 					{
 						var dictionary = new Dictionary<string, string>();
 						if (headers != null)

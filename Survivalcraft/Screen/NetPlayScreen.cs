@@ -196,9 +196,9 @@ namespace Game
 				listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
 				{
 					if (ep.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return;
-					var p = new Package(null, r);
 					var c = new Connect();
-					CommonLib.ReadServerInfo(c, r, s, ep, true);
+					Package p = new Package(null, r);
+					CommonLib.ReadServerInfo(c, p.Reader, s, ep, true);
 					found(c);
 				};
 
@@ -237,7 +237,8 @@ namespace Game
 					{
 						if (ep.Address.Equals(cep.Address))
 						{
-							CommonLib.ReadServerInfo(c, r, s, ep);
+							Package p = new Package(null, r);
+							CommonLib.ReadServerInfo(c, p.Reader, s, ep);
 						}
 					};
 					while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
