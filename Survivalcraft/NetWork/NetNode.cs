@@ -476,7 +476,12 @@ namespace Game.NetWork
                     }
                     else if (modCount != ModsManager.ModList.Count)
                     {
-                        error = "客户端Mod数量和服务器Mod数量不一致";
+                        error = "客户端Mod数量和服务器Mod数量不一致\n服务器Mod列表:\n";
+                        int i = 1;
+                        foreach (var m in ModsManager.ModList)
+                        {
+                            error += $"{i++}.{m.modInfo.Name}:{m.modInfo.Version}";
+                        }
                     }
                     else if (!string.IsNullOrEmpty(modError))
                     {

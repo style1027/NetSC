@@ -159,7 +159,9 @@ namespace Game
                     AllowDig = items.GetValue<bool>("AllowDig"),
                     AllowPlace = items.GetValue<bool>("AllowPlace"),
                     OwnChunkCoord = items.GetValue<Point3>("OwnChunkCoord"),
-                    OwnerGuid= items.GetValue<Guid>("Guid")
+                    IsVisible = items.GetValue<bool>("IsVisible"),
+                    ApplyToFirend = items.GetValue<bool>("ApplyToFirend"),
+                    OwnerGuid = items.GetValue<Guid>("Guid")
                 };
                 territoriy.Origin = Terrain.ToChunk(territoriy.OwnChunkCoord.X, territoriy.OwnChunkCoord.Z) * 16;
                 Territories.Add(items.GetValue<Guid>("Guid"), territoriy);
@@ -177,6 +179,8 @@ namespace Game
                 valuePairs.SetValue("AllowDig", item.Value.AllowDig);
                 valuePairs.SetValue("AllowPlace", item.Value.AllowPlace);
                 valuePairs.SetValue("AllowBlockBehavior", item.Value.AllowBlockBehavior);
+                valuePairs.SetValue("ApplyToFirend", item.Value.ApplyToFirend);
+                valuePairs.SetValue("IsVisible", item.Value.IsVisible);
                 keys.SetValue(i++.ToString(), valuePairs);
             }
             valuesDictionary.SetValue("Territoriy", keys);

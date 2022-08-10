@@ -6,20 +6,21 @@ namespace Game
     public class PlayerItemWidget : CanvasWidget
     {
         static Subtexture Plus = TextureAtlasManager.GetSubtexture("Textures/Atlas/Plus");
-        static Subtexture Reticle = TextureAtlasManager.GetSubtexture("Textures/Atlas/Reticle");
+        static Subtexture Reticle = TextureAtlasManager.GetSubtexture("Textures/Gui/exit_group");
         static Subtexture Sleep = TextureAtlasManager.GetSubtexture("Textures/Atlas/Sleep");
         static Subtexture manageUser = TextureAtlasManager.GetSubtexture("Textures/Gui/manageUser");
         PlayerData Player;
         PlayerData Main;
         Subtexture Arrow = TextureAtlasManager.GetSubtexture("Textures/Gui/Arrow");
         LabelWidget labelWidget = new LabelWidget() { FontScale = 0.7f };
-        BitmapButtonWidget addFirendBtn = new BitmapButtonWidget() { Size = new Vector2(20f), HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center };
-        BitmapButtonWidget manageUserBtn = new BitmapButtonWidget() { Size = new Vector2(20f), HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center };
-        RectangleWidget addFirendBackground = new RectangleWidget() { FillColor = Color.White, Size = new Vector2(20f), HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center };
-        LabelWidget distance = new LabelWidget() { FontScale = 0.7f, VerticalAlignment = WidgetAlignment.Center, HorizontalAlignment = WidgetAlignment.Center };
-        ImageWidget PlayerDirectionImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center };
+        BitmapButtonWidget addFirendBtn = new BitmapButtonWidget() { Size = new Vector2(18f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
+        BitmapButtonWidget manageUserBtn = new BitmapButtonWidget() { Size = new Vector2(18f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
+        RectangleWidget addFirendBackground = new RectangleWidget() { FillColor = Color.White, Size = new Vector2(20f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
+        LabelWidget DistanceText = new LabelWidget() { FontScale = 0.7f, VerticalAlignment = WidgetAlignment.Center, HorizontalAlignment = WidgetAlignment.Center, TextAnchor = Engine.Graphics.TextAnchor.VerticalCenter };
+        ImageWidget PlayerDirectionImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center, Margin = new Vector2(2, 0) };
         RectangleWidget RectangleWhite = new RectangleWidget() { FillColor = Color.White, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
         RectangleWidget RectangleRed = new RectangleWidget() { FillColor = Color.Red, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
+        StackPanelWidget Container = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center };
         double LastSendTime = 0f;
         int addFirendPeriod = 15;
         public PlayerItemWidget(PlayerData playerData, PlayerData main)
@@ -30,31 +31,26 @@ namespace Game
             RectangleWhite.Size = new Vector2(220, 1);
             RectangleRed.Size = new Vector2(220, 1);
             PlayerDirectionImage.Texture = Arrow.Texture;
-            PlayerDirectionImage.Size = new Vector2(12f, 16f);
+            PlayerDirectionImage.Size = new Vector2(12f, 14f);
             PlayerDirectionImage.ColorTransForm = Color.LightGreen;
             addFirendBtn.NormalSubtexture = Plus;
             addFirendBtn.ClickedSubtexture = addFirendBtn.NormalSubtexture;
             Children.Add(labelWidget);
-            Children.Add(PlayerDirectionImage);
-            Children.Add(distance);
-            Children.Add(addFirendBackground);
-            Children.Add(addFirendBtn);
+            Children.Add(Container);
+
+            Container.Children.Add(DistanceText);
+            Container.Children.Add(PlayerDirectionImage);
+            Container.Children.Add(addFirendBackground);
+            Container.Children.Add(addFirendBtn);
             if (main.IsMainPlayer && CommonLib.WorkType == WorkType.Server)
             {
-                addFirendBtn.Margin = new Vector2(22,0);
                 manageUserBtn.NormalSubtexture = manageUser;
                 manageUserBtn.ClickedSubtexture = manageUser;
-                Children.Add(manageUserBtn);
+                Container.Children.Add(manageUserBtn);
             }
             Children.Add(RectangleWhite);
             Children.Add(RectangleRed);
-            distance.Color = Color.Yellow;
-            PlayerDirectionImage.Margin = new Vector2(24f, 0f);
-            distance.Margin = new Vector2(35f, 0f);
-        }
-
-        public override void Draw(DrawContext dc)
-        {
+            DistanceText.Color = Color.Yellow;
         }
 
         public float GetAngle(Vector3 direction, Vector3 start, Vector3 desc)
@@ -122,10 +118,10 @@ namespace Game
                     addFirendBtn.NormalSubtexture = Reticle;
                     labelWidget.Color = Color.Green;
                     PlayerDirectionImage.IsVisible = true;
-                    distance.IsVisible = true;
+                    DistanceText.IsVisible = true;
                     float dis = Vector2.Distance(Main.ComponentPlayer.ComponentBody.Position.XZ, Player.ComponentPlayer.ComponentBody.Position.XZ);
                     float angle = GetAngle(Main.ComponentPlayer.GameWidget.ActiveCamera.ViewDirection, Main.ComponentPlayer.ComponentBody.Position, Player.ComponentPlayer.ComponentBody.Position);
-                    distance.Text = $"{dis:0.0}m";
+                    DistanceText.Text = $"{dis:0.0}m";
                     PlayerDirectionImage.RotateAngle = angle;
                 }
                 else
@@ -133,7 +129,7 @@ namespace Game
                     RectangleRed.IsVisible = false;
                     addFirendBtn.NormalSubtexture = Plus;
                     labelWidget.Color = Color.White;
-                    distance.IsVisible = false;
+                    DistanceText.IsVisible = false;
                     PlayerDirectionImage.IsVisible = false;
                 }
             }
