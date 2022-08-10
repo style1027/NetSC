@@ -213,6 +213,17 @@ namespace Game
                 ModsManager.ModListAllDo((modEntity) => { Info("等待剩下的任务完成:" + modEntity.modInfo?.PackageName); modEntity.Loader?.OnLoadingFinished(ModLoadingActoins); });
             });
             AddLoadAction(delegate {
+                if (DateTime.Now > NetWork.ProjectNet.EndTime)
+                {
+                    if (!HasError)
+                    {
+                        DialogsManager.Confirm("此版本已不再进行测试，请加入QQ群【1011032552】关注最新测试消息", btn => { Environment.Exit(0); });
+                        HasError = true;
+                    }
+                    return;
+                }
+
+
 #if NOGUI
                 ScreensManager.SwitchScreen("Play");
 #else
@@ -372,6 +383,7 @@ namespace Game
             InitActions();
             base.Enter(parameters);
         }
+        private bool HasError;
         public override void Update()
         {
             if (Input.Back || Input.Cancel) DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Warning, "Quit?", LanguageControl.Ok, LanguageControl.No, (vt) => {

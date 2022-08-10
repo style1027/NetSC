@@ -41,6 +41,9 @@ namespace Game.NetWork
 
 		public const string Server_Version = "x22.07.26";
 
+		//2022-08-11 0:0:0过期
+		public static DateTime EndTime = new DateTime(2022, 8, 11, 0, 0, 0);
+
 		public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)

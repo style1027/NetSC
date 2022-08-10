@@ -13,7 +13,7 @@
         public bool m_allowDig;
         public bool m_applyToFirend;
         public bool m_allowBehavior;
-
+        public bool m_isVisible;
         public TerritoriyPackage()
         {
         }
@@ -25,6 +25,7 @@
             m_allowDig = territoriy.AllowDig;
             m_allowPlace = territoriy.AllowPlace;
             m_applyToFirend = territoriy.ApplyToFirend;
+            m_isVisible = territoriy.IsVisible;
         }
 
         public void WriteData(PackageStreamWriter writer)
@@ -35,6 +36,7 @@
             if (m_allowDig) flag |= 2;
             if (m_allowPlace) flag |= 4;
             if (m_applyToFirend) flag |= 8;
+            if (m_isVisible) flag |= 16;
             writer.Write(flag);
         }
         public void ReadData(PackageStreamReader reader)
@@ -45,6 +47,7 @@
             if (((flag >> 1) & 1) == 1) m_allowDig = true;
             if (((flag >> 2) & 1) == 1) m_allowPlace = true;
             if (((flag >> 3) & 1) == 1) m_applyToFirend = true;
+            if (((flag >> 4) & 1) == 1) m_isVisible = true;
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
@@ -55,6 +58,7 @@
                 territoriy.AllowDig = m_allowDig;
                 territoriy.AllowPlace = m_allowPlace;
                 territoriy.ApplyToFirend = m_applyToFirend;
+                territoriy.IsVisible = m_isVisible;
                 if (isServer)
                 {
                     Except = From;

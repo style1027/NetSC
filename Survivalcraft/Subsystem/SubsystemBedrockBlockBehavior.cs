@@ -44,6 +44,7 @@ namespace Game
                     show.CheckStatusChanged += (flag) =>
                     {
                         territoriy.IsVisible = flag;
+                        NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
                     };
                     dig.CheckStatusChanged += (flag) =>
                     {
