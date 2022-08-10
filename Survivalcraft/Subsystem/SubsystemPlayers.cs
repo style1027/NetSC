@@ -76,7 +76,7 @@ namespace Game
 
 		public void FindUnusedIndex(PlayerData playerData)
 		{
-			for (int i = 0; i < MaxPlayers; i++)
+			for (int i = 0; i < int.MaxValue; i++)
 			{
 				if (!usedIndies.ContainsKey(i))
 				{
@@ -85,7 +85,6 @@ namespace Game
 					return;
 				}
 			}
-			throw new Exception("ÎªPlayerData×¢²áPlayerIndexÊ§°Ü");
 		}
 
 		public void AddPlayerData(PlayerData playerData)

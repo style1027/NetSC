@@ -213,6 +213,7 @@ namespace Game
                 ModsManager.ModListAllDo((modEntity) => { Info("等待剩下的任务完成:" + modEntity.modInfo?.PackageName); modEntity.Loader?.OnLoadingFinished(ModLoadingActoins); });
             });
             AddLoadAction(delegate {
+#if !NOGUI
                 if (DateTime.Now > NetWork.ProjectNet.EndTime)
                 {
                     if (!HasError)
@@ -222,7 +223,7 @@ namespace Game
                     }
                     return;
                 }
-
+#endif
 
 #if NOGUI
                 ScreensManager.SwitchScreen("Play");

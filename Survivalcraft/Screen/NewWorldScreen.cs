@@ -31,10 +31,9 @@ namespace Game
 
 		public WorldSettings m_worldSettings;
 
-		public CheckboxWidget RunServer;
+		public CheckboxWidget RunServer, NeedLogin;
 
-		public UniformSpacingPanelWidget ServerConfigPanelWidget;
-		public UniformSpacingPanelWidget MaxPlayerConfigPanelWidget;
+		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget;
 
 		public TextBoxWidget Password;
 		public TextBoxWidget MaxPlayer;
@@ -54,7 +53,9 @@ namespace Game
 			m_playButton = Children.Find<ButtonWidget>("Play");
 			ServerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("ServerConfig");
 			MaxPlayerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("MaxPlayerConfig");
+			LoginConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("LoginConfig");
 			RunServer = Children.Find<CheckboxWidget>("RunServer");
+			NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
 			Password = Children.Find<TextBoxWidget>("Password");
 			MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
 			m_nameTextBox.TextChanged += delegate
@@ -79,6 +80,7 @@ namespace Game
 			}
 #if NOGUI
 			RunServer.IsChecked = true;
+			NeedLogin.IsChecked = true;
 #else
 			RunServer.IsChecked = false;
 #endif
@@ -88,6 +90,7 @@ namespace Game
 		{
 			ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
+			LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			if (m_gameModeButton.IsClicked)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
@@ -118,6 +121,7 @@ namespace Game
 			if (m_playButton.IsClicked && WorldsManager.ValidateWorldName(m_nameTextBox.Text))
 			{
 				m_worldSettings.RunServer = RunServer.IsChecked;
+				m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
 				m_worldSettings.Password = Password.Text;
 				WorldInfo worldInfo = WorldsManager.CreateWorld(m_worldSettings);
 				if (m_worldSettings.GameMode != GameMode.Creative)

@@ -29,6 +29,8 @@ namespace Game
 
 		public bool IsFriendlyFireEnabled = true;
 
+		public bool IsNeedCommunityLogin = true;
+
 		public TerrainGenerationMode TerrainGenerationMode;
 
 		public Vector2 IslandSize = new Vector2(400f, 400f);
@@ -103,6 +105,7 @@ namespace Game
 			SeaLevelOffset = valuesDictionary.GetValue("SeaLevelOffset", 0);
 			BiomeSize = valuesDictionary.GetValue("BiomeSize", 1f);
 			RunServer = valuesDictionary.GetValue("RunServer", false);
+			IsNeedCommunityLogin = valuesDictionary.GetValue("IsNeedCommunityLogin", true);
 			BlocksTextureName = valuesDictionary.GetValue("BlockTextureName", string.Empty);
 			Palette = new WorldPalette(valuesDictionary.GetValue("Palette", new ValuesDictionary()));
 		}
@@ -121,6 +124,7 @@ namespace Game
 			valuesDictionary.SetValue("IsFriendlyFireEnabled", IsFriendlyFireEnabled);
 			valuesDictionary.SetValue("Password",Password);
 			valuesDictionary.SetValue("RunServer",RunServer);
+			valuesDictionary.SetValue("IsNeedCommunityLogin", IsNeedCommunityLogin);
 			if (!liveModifiableParametersOnly)
 			{
 				valuesDictionary.SetValue("WorldSeedString", Seed);

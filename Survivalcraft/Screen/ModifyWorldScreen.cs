@@ -34,13 +34,12 @@ namespace Game
 
 		public static string fName = "ModifyWorldScreen";
 
+		public CheckboxWidget RunServer, NeedLogin;
 
-		public CheckboxWidget RunServer;
-
-		public UniformSpacingPanelWidget ServerConfigPanelWidget;
-		public UniformSpacingPanelWidget MaxPlayerConfigPanelWidget;
+		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget;
 
 		public TextBoxWidget Password;
+
 		public TextBoxWidget MaxPlayer;
 
 		public ModifyWorldScreen()
@@ -59,13 +58,16 @@ namespace Game
 
 			MaxPlayerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("MaxPlayerConfig");
 			ServerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("ServerConfig");
+			LoginConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("LoginConfig");
 			RunServer = Children.Find<CheckboxWidget>("RunServer");
+			NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
 			Password = Children.Find<TextBoxWidget>("Password");
 			MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
 			m_nameTextBox.TextChanged += delegate
 			{
 				m_worldSettings.Name = m_nameTextBox.Text;
 			};
+			
 		}
 
 		public override void Enter(object[] parameters)
@@ -75,8 +77,9 @@ namespace Game
 				m_directoryName = (string)parameters[0];
 				m_worldSettings = (WorldSettings)parameters[1];
 				m_originalWorldSettingsData.Clear();
-				m_worldSettings.Save(m_originalWorldSettingsData, liveModifiableParametersOnly: true);
+				m_worldSettings.Save(m_originalWorldSettingsData, true);
 				RunServer.IsChecked = m_worldSettings.RunServer;
+				NeedLogin.IsChecked = m_worldSettings.IsNeedCommunityLogin;
 			}
 		}
 
@@ -86,6 +89,7 @@ namespace Game
 			SubsystemPlayers.MaxPlayers = Engine.MathUtils.Max(reslut, 1);
 			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
+			LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			if (m_gameModeButton.IsClicked && m_worldSettings.GameMode != GameMode.Cruel)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
@@ -97,6 +101,7 @@ namespace Game
 				m_descriptionLabel.Text = StringsManager.GetString("GameMode." + m_worldSettings.GameMode.ToString() + ".Description");
 			}
 			m_worldSettings.RunServer = RunServer.IsChecked;
+			m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
 			m_worldSettings.Password = Password.Text;
 			m_currentWorldSettingsData.Clear();
 			m_worldSettings.Save(m_currentWorldSettingsData, liveModifiableParametersOnly: true);

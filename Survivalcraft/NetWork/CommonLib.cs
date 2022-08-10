@@ -91,30 +91,51 @@ namespace Game.NetWork
             {
                 Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlag.ServerInfoReply, w =>
                 {
-                    w.Put(ProjectNet.Server_Version);
-                    w.Put((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
-                    w.Put((byte)SubsystemPlayers.MaxPlayers);
-                    w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
-                    w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));
+                    WriteServerInfo(w);
                 }).Writer, ep);
             }
         }
-
         public static void ReplyDiscoveryRequest(IPEndPoint ep, Package p)
         {
             if (p.Flag == PackageFlag.DiscoveryRequest && WorkType == WorkType.Server && GameManager.Project != null)
             {
                 Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlag.DiscoveryReply, w =>
                 {
-                    w.Put(GameManager.WorldInfo.WorldSettings.Name);
-                    w.Put(ProjectNet.Server_Version);
-                    w.Put((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
-                    w.Put((byte)SubsystemPlayers.MaxPlayers);
-                    w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
-                    w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));
+                    WriteServerInfo(w);
                 }).Writer, ep);
             }
         }
+        /// <summary>
+        /// 写入服务器信息
+        /// </summary>
+        /// <param name="w"></param>
+        public static void WriteServerInfo(NetDataWriter w)
+        {
+            w.Put(ProjectNet.Server_Version);
+            w.Put((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
+            w.Put((byte)SubsystemPlayers.MaxPlayers);
+            w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
+            w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));
+            w.Put(ProjectNet.subsystemGameInfo.WorldSettings.IsNeedCommunityLogin);
+        }
+
+        public static void ReadServerInfo(NetPlayScreen.Connect c, NetDataReader r, System.Diagnostics.Stopwatch s, IPEndPoint ip, bool isLocal = false)
+        {
+            c.version = r.GetString();
+            c.playerCount = r.GetByte();
+            c.maxCount = r.GetByte();
+            c.gameMode = (GameMode)r.GetByte();
+            c.HasPassword = r.GetBool();
+            c.IsNeedLoginCommunity = r.GetBool();
+            c.state = NetPlayScreen.ConnectState.Avaliable;
+            c.usedTime = s.ElapsedMilliseconds;
+            if (isLocal)
+            {
+                c.name = "[本地] " + c.name;
+                c.ip = ip.Address.ToString() + ":" + ip.Port;
+            }
+        }
+
 
         public static string GetInnerIp()
         {

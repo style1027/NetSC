@@ -97,7 +97,12 @@ namespace Game
 		{
 			m_mode = (Mode)parameters[0];
 			m_playerData = m_mode == Mode.Edit ? (PlayerData)parameters[1] : new PlayerData((Project)parameters[1]);
-            if (m_mode == Mode.Initial)
+			if (CommonLib.WorkType == WorkType.Client)
+			{
+				m_playerData.Name = NetNode.CommunityNickName;
+			}
+
+			if (m_mode == Mode.Initial)
 			{
 				m_playerClassButton.IsEnabled = true;
 				m_addButton.IsVisible = false;
@@ -213,10 +218,7 @@ namespace Game
 			{
 				if (CommonLib.WorkType > 0)
 				{
-					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) =>
-					{
-						DialogsManager.HideAllDialogs();
-					}));
+					DialogsManager.Alert("不可进行操作");
 				}
 				else
 				{
@@ -228,29 +230,25 @@ namespace Game
 			{
 				if (CommonLib.WorkType == WorkType.Server)
 				{
-					DialogsManager.ShowDialog(this,new MessageDialog("确定操作","你确定要踢出这个玩家吗?","确定","取消",(a)=> {
+					DialogsManager.Confirm("你确定要踢出这个玩家吗", btn => {
 						var client = CommonLib.Net.GetClientByGUID(m_playerData.PlayerGUID);
-						if(a == MessageDialogButton.Button1) CommonLib.Net.RemoveClient(client);
+						if (btn == MessageDialogButton.Button1) CommonLib.Net.RemoveClient(client);
 						else DialogsManager.HideAllDialogs();
-					}));
+					});
 				}
 				else if (CommonLib.WorkType == WorkType.Client)
 				{
-					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) => {
-						DialogsManager.HideAllDialogs();
-					}));
+					DialogsManager.Alert("不可进行操作");
 				}
 				else
 				{
-					DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("Usual", "warning"), LanguageControl.Get(fName, 3), LanguageControl.Get("Usual", "ok"), LanguageControl.Get("Usual", "cancel"), delegate (MessageDialogButton b)
-					{
-						if (b == MessageDialogButton.Button1)
+					DialogsManager.Confirm(LanguageControl.Get(fName, 3),btn=> {
+						if (btn == MessageDialogButton.Button1)
 						{
 							m_playerData.SubsystemPlayers.RemovePlayerData(m_playerData);
 							ScreensManager.SwitchScreen("Players", m_playerData.SubsystemPlayers);
 						}
-					}));
-
+					});
 				}
 			}
 			if (m_playButton.IsClicked && VerifyName())
@@ -327,7 +325,7 @@ namespace Game
 			{
 				return true;
 			}
-			DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("Usual", "error"), LanguageControl.Get(fName,12), LanguageControl.Get("Usual", "ok"), null, null));
+			DialogsManager.Alert(LanguageControl.Get(fName, 12));
 			return false;
 		}
 	}

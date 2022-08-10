@@ -39,6 +39,7 @@ namespace Game
 			public GameMode gameMode;
 			public bool HasPassword;
 			public byte maxCount;
+			public bool IsNeedLoginCommunity;
 			public string savedPassword = string.Empty;
 			public override int GetHashCode() => ip.GetHashCode();
 
@@ -79,12 +80,13 @@ namespace Game
 				{
 					Name = "line2"
 				};
+				string needLogin = connect.IsNeedLoginCommunity ? " | 需要登录社区" : "";
 				switch (connect.state)
 				{
 					case ConnectState.Avaliable:
 						labelWidget.Text = $"{connect} ({(connect.usedTime / 2):0} ms)";
 						labelWidget.Color = Color.LightGreen;
-						labelWidget2.Text = $"{connect.version} | 玩家{connect.playerCount}/{connect.maxCount} | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}";
+						labelWidget2.Text = $"{connect.version} | 玩家{connect.playerCount}/{connect.maxCount} | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}{needLogin}";
 						break;
 					case ConnectState.Checking:
 						labelWidget.Text = $"{connect} （检查连接中...）";
@@ -115,31 +117,31 @@ namespace Game
 			if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 			{
 				CommonLib.IsOfflineMode = string.IsNullOrEmpty(SettingsManager.CommunityAccessToken);
-				string tip = CommonLib.IsOfflineMode ? "未登录社区，将使用离线模式" : "是否连接服务器（已登录）";
-				DialogsManager.Confirm(tip, btn => {
-					if (btn == MessageDialogButton.Button1)
+				if (CommonLib.IsOfflineMode && connect.IsNeedLoginCommunity)
+				{
+					DialogsManager.Alert("请登录社区后再进行操作");
+				}
+				else
+				{
+					if (connect.HasPassword)
 					{
-						if (connect.HasPassword)
+						string pwdx = string.Empty;
+						if (CheckConnectExists(connect, out Connect found))
 						{
-							string pwdx = string.Empty;
-							if (CheckConnectExists(connect, out Connect found))
-							{
-								found.savedPassword = connect.savedPassword;
-								pwdx = found.savedPassword;
-							}
-							DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", pwdx, 16, (pwd) =>
-							{
-								if (string.IsNullOrEmpty(pwd) == false) ConnectTo(connect, pwd);
-								else DialogsManager.HideAllDialogs();
-							}));
+							found.savedPassword = connect.savedPassword;
+							pwdx = found.savedPassword;
 						}
-						else
+						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", pwdx, 16, (pwd) =>
 						{
-							ConnectTo(connect);
-
-						}
+							if (string.IsNullOrEmpty(pwd) == false) ConnectTo(connect, pwd);
+							else DialogsManager.HideAllDialogs();
+						}));
 					}
-				});
+					else
+					{
+						ConnectTo(connect);
+					}
+				}
 			}
 		}
 
@@ -196,15 +198,7 @@ namespace Game
 					if (ep.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return;
 					var p = new Package(null, r);
 					var c = new Connect();
-					c.ip = ep.Address.ToString() + ":" + ep.Port;
-					c.name = "[本地] " + r.GetString();
-					c.version = r.GetString();
-					c.playerCount = r.GetByte();
-					c.maxCount = r.GetByte();
-					c.gameMode = (GameMode)r.GetByte();
-					c.HasPassword = r.GetBool();
-					c.state = ConnectState.Avaliable;
-					c.usedTime = s.ElapsedMilliseconds;
+					CommonLib.ReadServerInfo(c, r, s, ep, true);
 					found(c);
 				};
 
@@ -243,14 +237,7 @@ namespace Game
 					{
 						if (ep.Address.Equals(cep.Address))
 						{
-							var p = new Package(null, r);
-							c.version = r.GetString();
-							c.playerCount = r.GetByte();
-							c.maxCount = r.GetByte();
-							c.gameMode = (GameMode)r.GetByte();
-							c.HasPassword = r.GetBool();
-							c.state = ConnectState.Avaliable;
-							c.usedTime = s.ElapsedMilliseconds;
+							CommonLib.ReadServerInfo(c, r, s, ep);
 						}
 					};
 					while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)

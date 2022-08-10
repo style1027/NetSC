@@ -51,25 +51,22 @@ namespace Game
 			{
 				if (CommonLib.WorkType != WorkType.Local)
 				{
-					DialogsManager.ShowDialog(this, new MessageDialog("提示", "不可进行操作", "确定", "取消", (a) =>
-					{
-						DialogsManager.HideAllDialogs();
-					}));
+					DialogsManager.Alert("不可进行操作");
 				}
 				else
 				{
 					SubsystemGameInfo subsystemGameInfo = m_subsystemPlayers.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 					if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
 					{
-						DialogsManager.ShowDialog(null, new MessageDialog("Unavailable", "Cannot add players in cruel mode.", "确定", null, null));
+						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, "不可在参考模式添加玩家", LanguageControl.Ok, null, null));
 					}
 					else if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
 					{
-						DialogsManager.ShowDialog(null, new MessageDialog("Unavailable", "Cannot add players in adventure mode.", "确定", null, null));
+						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, "不可在冒险模式添加玩家", LanguageControl.Ok, null, null));
 					}
 					else if (m_subsystemPlayers.PlayersData.Count >= 4)
 					{
-						DialogsManager.ShowDialog(null, new MessageDialog("Unavailable", $"A maximum of {4} players are allowed.", "确定", null, null));
+						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, $"超出最大玩家数量{SubsystemPlayers.MaxPlayers}", LanguageControl.Ok, null, null));
 					}
 					else
 					{
