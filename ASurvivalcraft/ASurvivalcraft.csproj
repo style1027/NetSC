@@ -1825,6 +1825,9 @@
     <Compile Include="..\Survivalcraft\NetWork\Subsystems\SubsystemInventories.cs">
       <Link>NetWork\Subsystems\SubsystemInventories.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\WebTime.cs">
+      <Link>NetWork\WebTime.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Screen\BestiaryDescriptionScreen.cs">
       <Link>Screen\BestiaryDescriptionScreen.cs</Link>
     </Compile>

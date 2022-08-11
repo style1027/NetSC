@@ -476,7 +476,7 @@ namespace Game.NetWork
                         {
                             nickname = "Anonymous_" + token.Substring(0, 6);
                         }
-                        Log.Information($"{DateTime.Now.ToString("Y-m-d H:i:s")}用户登录名称[{nickname}]，ID[{dataId}]");
+                        Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}用户登录名称[{nickname}]，ID[{dataId}]");
                     }
                     List<(string, string)> ClientModList = new List<(string, string)>();
                     for (int i = 0; i < modCount; i++)

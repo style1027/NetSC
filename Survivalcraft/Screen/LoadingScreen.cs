@@ -214,7 +214,15 @@ namespace Game
             });
             AddLoadAction(delegate {
 #if !NOGUI
-                if (DateTime.Now > NetWork.ProjectNet.EndTime)
+                if (!WebManager.IsInternetConnectionAvailable())
+                {
+                    if (!HasError)
+                    {
+                        DialogsManager.Confirm("ÇëÏÈ¿ªÆôÍøÂç", btn => { Environment.Exit(0); });
+                        HasError = true;
+                    }
+                }
+                if (NetWork.WebTime.getWebTime() > NetWork.ProjectNet.EndTime)
                 {
                     if (!HasError)
                     {

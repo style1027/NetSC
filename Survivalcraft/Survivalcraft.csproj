@@ -465,6 +465,7 @@
     <Compile Include="NetWork\Package\SubsystemTimePackage.cs" />
     <Compile Include="NetWork\Package\SubsystemWeatherPackage.cs" />
     <Compile Include="NetWork\Package\TerritoriyPackage.cs" />
+    <Compile Include="NetWork\WebTime.cs" />
     <Compile Include="Screen\ModsManageContentScreen.cs" />
     <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemButtonBlockBehavior.cs" />
