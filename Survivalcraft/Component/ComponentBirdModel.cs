@@ -37,7 +37,7 @@ namespace Game
 		public float FlyPhase
 		{
 			get;
-			private set;
+			set;
 		}
 		public System.Collections.Generic.List<bool> waitFeedList = new System.Collections.Generic.List<bool>();
 

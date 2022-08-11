@@ -214,23 +214,24 @@ namespace Game
             });
             AddLoadAction(delegate {
 #if !NOGUI
-                if (!WebManager.IsInternetConnectionAvailable())
+
+                if (!HasError)
                 {
-                    if (!HasError)
+                    if (!WebManager.IsInternetConnectionAvailable())
                     {
                         DialogsManager.Confirm("请先开启网络", btn => { Environment.Exit(0); });
                         HasError = true;
+                        return;
                     }
-                }
-                if (NetWork.WebTime.getWebTime() > NetWork.ProjectNet.EndTime)
-                {
-                    if (!HasError)
+                    if (NetWork.WebTime.getWebTime() > NetWork.ProjectNet.EndTime)
                     {
                         DialogsManager.Confirm("此版本已不再进行测试，请加入QQ群【1011032552】关注最新测试消息", btn => { Environment.Exit(0); });
                         HasError = true;
+                        return;
                     }
-                    return;
                 }
+                else return;                
+
 #endif
 
 #if NOGUI

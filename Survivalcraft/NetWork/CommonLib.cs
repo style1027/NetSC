@@ -249,20 +249,6 @@ namespace Game.NetWork
             return dict;
         }
 
-        public static string SerializePlayerData(PlayerData pd)
-        {
-            var vd = new ValuesDictionary();
-            pd.Save(vd);
-            return SerializeVDict(vd);
-        }
-
-        public static PlayerData DeseralizePlayerData(string str)
-        {
-            var vd = ReadVDict(str);
-            var pd = new PlayerData(GameManager.Project);
-            pd.Load(vd);
-            return pd;
-        }
 
 		/// <summary>
 		/// 获取时间戳，单位0.1ms
@@ -308,14 +294,10 @@ namespace Game.NetWork
                     }
                 case EditableItemType.AdjustableDelayGate:
                 case EditableItemType.Battery:
-                    {
-                        int delay = (int)obj;
-                        w.Put((byte)delay);
-                        break;
-                    }
                 case EditableItemType.Piston:
                     {
-                        w.Put((int)obj);
+                        int data = (int)obj;
+                        w.Put(data);
                         break;
                     }
                 default: break;
@@ -331,7 +313,6 @@ namespace Game.NetWork
                     return ReadEditableItemData(r, type);
                 case EditableItemType.AdjustableDelayGate:
                 case EditableItemType.Battery:
-                    return r.GetByte();
                 case EditableItemType.Piston:
                     return r.GetInt();
                 default:
@@ -502,7 +483,8 @@ namespace Game.NetWork
                     }
                 case EditableItemType.AdjustableDelayGate:
                     {
-                        int delay = (byte)itemData;
+                        Type type = itemData.GetType();
+                        int delay = (int)itemData;
                         if (isEditAsItem)
                         {
                             ReplaceDataAtSlot(inventory, slotIndex, d => AdjustableDelayGateBlock.SetDelay(d, delay));

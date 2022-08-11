@@ -43,77 +43,6 @@ namespace Game.NetWork
             return new Guid(buffer);
         }
 
-        public static void PutSmallFloat(this NetDataWriter w, float f)
-        {
-            w.Put((short)(f * 32768f));
-        }
-
-        public static float GetSmallFloat(this NetDataReader r)
-        {
-            return r.GetShort() / 32768f;
-        }
-
-        public static void PutNormalizedVector2(this NetDataWriter w, Vector2 vector)
-        {
-            w.PutVector2(vector);
-        }
-
-        public static Vector2 GetNormalizedVector2(this NetDataReader r)
-        {
-            return r.GetVector2();
-        }
-        public static void PutNormalizedVector3(this NetDataWriter w, Vector3 vector)
-        {
-            w.PutVector3(vector);
-        }
-        public static Vector3 GetNormalizedVector3(this NetDataReader r)
-        {
-            return r.GetVector3();
-        }
-        public static void PutVector2(this NetDataWriter w, Vector2 vector)
-        {
-            w.Put(vector.X);
-            w.Put(vector.Y);
-        }
-        public static Vector2 GetVector2(this NetDataReader r)
-        {
-            Vector2 vector = Vector2.Zero;
-            vector.X = r.GetFloat();
-            vector.Y = r.GetFloat();
-            return vector;
-        }
-        public static void PutVector3(this NetDataWriter w, Vector3 vector)
-        {
-            w.Put(vector.X);
-            w.Put(vector.Y);
-            w.Put(vector.Z);
-        }
-        public static Vector3 GetVector3(this NetDataReader r)
-        {
-            Vector3 vector = Vector3.Zero;
-            vector.X = r.GetFloat();
-            vector.Y = r.GetFloat();
-            vector.Z = r.GetFloat();
-            return vector;
-        }
-        public static void PutVector3Nullable(this NetDataWriter w, Vector3? vector)
-        {
-            w.Put(vector.HasValue);
-            if (vector.HasValue)
-            {
-                w.Put(vector.Value.X);
-                w.Put(vector.Value.Y);
-                w.Put(vector.Value.Z);
-            }
-        }
-        public static Vector3? GetVector3Nullable(this NetDataReader r)
-        {
-            if (r.GetBool())
-            {
-                return new Vector3(r.GetFloat(), r.GetFloat(), r.GetFloat());
-            }
-            return null;
-        }
         public static void PutPoint2(this NetDataWriter w, Point2 point)
         {
             w.Put(point.X);
@@ -158,28 +87,6 @@ namespace Game.NetWork
             return point;
         }
 
-        public static void PutQuaternion(this NetDataWriter w, Quaternion quaternion)
-        {
-            w.PutSmallFloat(quaternion.X);
-            w.PutSmallFloat(quaternion.Y);
-            w.PutSmallFloat(quaternion.Z);
-        }
-        public static Quaternion GetQuaternion(this NetDataReader r)
-        {
-            float x = r.GetSmallFloat();
-            float y = r.GetSmallFloat();
-            float z = r.GetSmallFloat();
-            return new Quaternion(x, y, z, MathUtils.Sqrt(1 - x * x - y * y - z * z));
-        }
-        public static void PutRay3(this NetDataWriter w, Ray3 ray3)
-        {
-            w.PutVector3(ray3.Position);
-            w.PutNormalizedVector3(ray3.Direction);
-        }
-        public static Ray3 GetRay3(this NetDataReader r)
-        {
-            return new Ray3(r.GetVector3(), r.GetNormalizedVector3());
-        }
         public static void PutCellFace(this NetDataWriter w, CellFace cellFace)
         {
             w.Put(cellFace.X);
@@ -190,97 +97,6 @@ namespace Game.NetWork
         public static CellFace GetCellFace(this NetDataReader r)
         {
             return new CellFace(r.GetInt(), r.GetInt(), r.GetInt(), r.GetByte());
-        }
-
-        public static void PutTerrainRayCast(this NetDataWriter w, TerrainRaycastResult terrainRaycastResult)
-        {
-            w.PutCellFace(terrainRaycastResult.CellFace);
-            w.PutRay3(terrainRaycastResult.Ray);
-            w.Put(terrainRaycastResult.CollisionBoxIndex);
-            w.Put(terrainRaycastResult.Distance);
-            w.Put(terrainRaycastResult.Value);
-        }
-        public static TerrainRaycastResult GetTerrainRayCast(this NetDataReader r)
-        {
-            return new TerrainRaycastResult()
-            {
-                CellFace = r.GetCellFace(),
-                Ray = r.GetRay3(),
-                CollisionBoxIndex = r.GetInt(),
-                Distance = r.GetFloat(),
-                Value = r.GetInt()
-            };
-        }
-
-        public static void PutBlockPlaceMentData(this NetDataWriter w, BlockPlacementData blockPlacementData)
-        {
-            w.PutCellFace(blockPlacementData.CellFace);
-            w.Put(blockPlacementData.Value);
-        }
-
-        public static BlockPlacementData GetBlockPlaceMentData(this NetDataReader r)
-        {
-            return new BlockPlacementData() { CellFace = r.GetCellFace(), Value = r.GetInt() };
-        }
-
-        public static void PutTerrainChunk(this NetDataWriter w, TerrainChunk chunk)
-        {
-            using (var ms = new MemoryStream())
-            {
-                var cs = CommonLib.StreamCompress(ms);
-                var bw = new BinaryWriter(cs);
-                for (int i = 0; i < chunk.Cells.Length; i++)
-                {
-                    bw.Write(chunk.Cells[i]);
-                }
-                for (int i = 0; i < chunk.Shafts.Length; i++)
-                {
-                    bw.Write(chunk.Shafts[i]);
-                }
-                cs.Close();
-                w.PutBytesWithLength(ms.GetBuffer(), 0, (int)ms.Position);
-            }
-        }
-
-        public static void GetTerrainChunk(this NetDataReader r, TerrainChunk terrainChunk)
-        {
-            using (var ms = new MemoryStream(r.GetBytesWithLength()))
-            {
-                var br = new BinaryReader(CommonLib.StreamDecompress(ms));
-                for (int i = 0; i < terrainChunk.Cells.Length; i++)
-                {
-                    terrainChunk.Cells[i]= br.ReadInt32();
-                }
-                for (int i = 0; i < terrainChunk.Shafts.Length; i++)
-                {
-                    terrainChunk.Shafts[i] = br.ReadInt32();
-                }
-            }
-        }
-
-        public static void PutEntity(this NetDataWriter w, Entity entity)
-        {
-            var elem = new XElement("Values");
-            var data = GameManager.Project.SaveEntities(new Entity[] { entity });
-            data.EntitiesData[0].Save(elem);
-            var tag = entity.FindComponent<ComponentNetworkTag>();
-            if (tag != null)
-            {
-                elem.SetAttributeValue("NetworkId", tag.Id.ToString());
-            }
-            else
-            {
-                throw new Exception("sending entity without network id\n" + XmlUtilities.XmlUtils.SaveXmlToString(elem, true));
-            }
-            string str = XmlUtilities.XmlUtils.SaveXmlToString(elem, true);
-            using (var ms = new MemoryStream())
-            {
-                var cs = CommonLib.StreamCompress(ms);
-                var bw = new BinaryWriter(cs);
-                bw.Write(str);
-                cs.Close();
-                w.PutBytesWithLength(ms.GetBuffer(), 0, (int)ms.Position);
-            }
         }
 
         public static void PutStreamWithLength(this NetDataWriter w, Stream s)

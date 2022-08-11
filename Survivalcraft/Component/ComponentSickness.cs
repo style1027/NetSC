@@ -54,7 +54,11 @@ namespace Game
 		}
 
 		public void EndSickness() {
-			m_sicknessDuration = 0f;
+			if (CommonLib.WorkType != WorkType.Client)
+			{
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentSicknessPackage(this));
+				m_sicknessDuration = 0f;
+			}
 		}
 		public void Puke()
 		{
@@ -82,6 +86,7 @@ namespace Game
 			}
 			if (m_pukeParticleSystem == null && (!m_lastPukeTime.HasValue || m_subsystemTime.GameTime - m_lastPukeTime > 50.0))
 			{
+
 				Puke();
 			}
 			else
@@ -100,11 +105,6 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.WorkType != WorkType.Client)
-			{
-				if (Time.PeriodicEvent(0.2, 0.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentSicknessPackage(this));
-			}
-
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				m_sicknessDuration = 0f;
@@ -118,7 +118,7 @@ namespace Game
 					if (CommonLib.WorkType != WorkType.Client)
 					{
 						NauseaEffect();
-						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentSicknessPackage(this, true));
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentSicknessPackage(this));
 					}
 				}
 			}

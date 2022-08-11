@@ -13,11 +13,11 @@ namespace Game
         PlayerData Main;
         Subtexture Arrow = TextureAtlasManager.GetSubtexture("Textures/Gui/Arrow");
         LabelWidget labelWidget = new LabelWidget() { FontScale = 0.7f };
-        BitmapButtonWidget addFirendBtn = new BitmapButtonWidget() { Size = new Vector2(18f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
-        BitmapButtonWidget manageUserBtn = new BitmapButtonWidget() { Size = new Vector2(18f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
-        RectangleWidget addFirendBackground = new RectangleWidget() { FillColor = Color.White, Size = new Vector2(20f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
-        LabelWidget DistanceText = new LabelWidget() { FontScale = 0.7f, VerticalAlignment = WidgetAlignment.Center, HorizontalAlignment = WidgetAlignment.Center, TextAnchor = Engine.Graphics.TextAnchor.VerticalCenter };
+        BitmapButtonWidget addFirendBtn = new BitmapButtonWidget() { Size = new Vector2(16f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
+        BitmapButtonWidget manageUserBtn = new BitmapButtonWidget() { Size = new Vector2(14f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
+        LabelWidget DistanceText = new LabelWidget() { FontScale = 0.7f };
         ImageWidget PlayerDirectionImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center, Margin = new Vector2(2, 0) };
+        ImageWidget SleepImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center, Margin = new Vector2(2, 0) };
         RectangleWidget RectangleWhite = new RectangleWidget() { FillColor = Color.White, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
         RectangleWidget RectangleRed = new RectangleWidget() { FillColor = Color.Red, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
         StackPanelWidget Container = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center };
@@ -30,9 +30,11 @@ namespace Game
             Main = main;
             RectangleWhite.Size = new Vector2(220, 1);
             RectangleRed.Size = new Vector2(220, 1);
-            PlayerDirectionImage.Texture = Arrow.Texture;
+            PlayerDirectionImage.SubTexture = Arrow;
             PlayerDirectionImage.Size = new Vector2(12f, 14f);
+            SleepImage.Size = new Vector2(14f);
             PlayerDirectionImage.ColorTransForm = Color.LightGreen;
+            SleepImage.SubTexture = Sleep;
             addFirendBtn.NormalSubtexture = Plus;
             addFirendBtn.ClickedSubtexture = addFirendBtn.NormalSubtexture;
             Children.Add(labelWidget);
@@ -40,7 +42,7 @@ namespace Game
 
             Container.Children.Add(DistanceText);
             Container.Children.Add(PlayerDirectionImage);
-            Container.Children.Add(addFirendBackground);
+            Container.Children.Add(SleepImage);
             Container.Children.Add(addFirendBtn);
             if (main.IsMainPlayer && CommonLib.WorkType == WorkType.Server)
             {
@@ -102,15 +104,16 @@ namespace Game
             }
             if (Player.ComponentPlayer.ComponentSleep.IsSleeping)
             {
-                addFirendBackground.IsVisible = true;
-                addFirendBtn.NormalSubtexture = Sleep;
-                addFirendBtn.Color = Color.SkyBlue;
+                addFirendBtn.IsVisible = false;
+                SleepImage.Padding = new Vector2(2);
+                SleepImage.IsVisible = true;
+                SleepImage.Background = Color.White;
+                DistanceText.IsVisible = false;
                 PlayerDirectionImage.IsVisible = false;
             }
             else
             {
-                addFirendBackground.IsVisible = false;
-                addFirendBtn.Color = Color.White;
+                SleepImage.IsVisible = false;
                 if (Main.Friends.Contains(Player.PlayerGUID))
                 {
                     RectangleRed.IsVisible = true;

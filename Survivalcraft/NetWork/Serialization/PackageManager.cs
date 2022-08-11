@@ -29,7 +29,8 @@ namespace Game.NetWork
         ComponentOnFire,
         ComponentSleep,
         ComponentFurnace,
-        Territoriy
+        Territoriy,
+        PistonBlock
 
     }
 
@@ -57,6 +58,7 @@ namespace Game.NetWork
             RegisterPackage(new Packages.EntityPackage());
             RegisterPackage(new Packages.MessagePackage());
             RegisterPackage(new Packages.PickablePackage());
+            RegisterPackage(new Packages.PistonBlockPackage());
             RegisterPackage(new Packages.PlayerDataPackage());
             RegisterPackage(new Packages.ProjectilePackage());
             RegisterPackage(new Packages.SubsystemBodyPackage());

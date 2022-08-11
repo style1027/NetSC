@@ -17,7 +17,8 @@ namespace Game.NetWork.Packages
             Restart,
             AddExperience,
             Drop,
-            DragDrop
+            DragDrop,
+            SyncStat
         }
 
         public byte ID => (byte)PacketType.ComponentPlayer;
@@ -63,7 +64,7 @@ namespace Game.NetWork.Packages
 
         public bool m_isCreativeFly;
         public bool m_playSound;
-
+        public TemplatesDatabase.ValuesDictionary m_stat;
         public ComponentPlayerPackage()
         {
 
@@ -113,6 +114,10 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.CreativeFlyChange:
                     m_isCreativeFly = player.ComponentLocomotion.IsCreativeFlyEnabled;
+                    break;
+                case PlayerAction.SyncStat:
+                    m_stat = new TemplatesDatabase.ValuesDictionary();
+                    player.PlayerStats.Save(m_stat);
                     break;
             }
         }
@@ -209,6 +214,9 @@ namespace Game.NetWork.Packages
                 case PlayerAction.CreativeFlyChange:
                     writer.Write(m_isCreativeFly);
                     break;
+                case PlayerAction.SyncStat:
+                    writer.Write(m_stat);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -271,6 +279,9 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.CreativeFlyChange:
                     m_isCreativeFly = reader.ReadBoolean();
+                    break;
+                case PlayerAction.SyncStat:
+                    m_stat = reader.ReadValuesDictionary();
                     break;
             }
         }
@@ -406,6 +417,11 @@ namespace Game.NetWork.Packages
                         projectNet.FindSubsystem<SubsystemInventories>().FindInventoryById(m_inventory_id,(i)=> {
                             player.ViewWidget.NetDragDrop(m_hitPosition, new InventoryDragData() { Inventory = i, SlotIndex = m_ActiveSlot }, m_count);
                         });
+                    });
+                    break;
+                case PlayerAction.SyncStat:
+                    PlayerEvent((player) => {
+                        player.PlayerStats.Load(m_stat);
                     });
                     break;
             }

@@ -221,6 +221,9 @@ namespace Game
 					//客户端广播自己的数据
 
 					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
+
+					//发送统计数据
+					if (Time.PeriodicEvent(10, 5.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.SyncStat));
 				}
 			}
 

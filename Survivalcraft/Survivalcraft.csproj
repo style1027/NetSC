@@ -438,6 +438,7 @@
     <Compile Include="NetWork\HalfFloat.cs" />
     <Compile Include="NetWork\Interface\Package\IClient.cs" />
     <Compile Include="NetWork\Interface\Package\IPackage.cs" />
+    <Compile Include="NetWork\Package\PistonBlockPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFluPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFurnacePackage.cs" />
     <Compile Include="NetWork\Package\ComponentHealthPackage.cs" />

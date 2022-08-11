@@ -495,11 +495,6 @@ namespace Game.NetWork
 						FurnitureInventoryPanel.RecieveFurniturePacket(p, FindSubsystem<SubsystemFurnitureBlockBehavior>(), FindPlayerPanel<FurnitureInventoryPanel>());
 						break;
 					}
-				case PackageFlag.ResetPiston:
-					{
-						FindSubsystem<SubsystemPistonBlockBehavior>().RecieveResetPiston(p);
-						break;
-					}
 				case PackageFlag.AddFriendReuqest:
 					{
 						bool JoinOrQuit = p.Reader.GetBool();

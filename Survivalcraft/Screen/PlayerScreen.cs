@@ -97,7 +97,7 @@ namespace Game
 		{
 			m_mode = (Mode)parameters[0];
 			m_playerData = m_mode == Mode.Edit ? (PlayerData)parameters[1] : new PlayerData((Project)parameters[1]);
-			if (CommonLib.WorkType == WorkType.Client)
+			if (CommonLib.WorkType == WorkType.Client && m_playerData.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
 			{
 				m_playerData.Name = NetNode.CommunityNickName;
 			}

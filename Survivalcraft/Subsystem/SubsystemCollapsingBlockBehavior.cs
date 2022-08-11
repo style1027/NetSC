@@ -110,7 +110,7 @@ namespace Game
 				foreach (MovingBlock item in list)
 				{
 					Point3 point = p + item.Offset;
-					SubsystemTerrain.ChangeCellNoSend(point.X, point.Y, point.Z, 0);
+					SubsystemTerrain.ChangeCellNet(point.X, point.Y, point.Z, 0);
 				}
 			}
 		}
@@ -135,7 +135,7 @@ namespace Game
 					}
 					return false;
 				}
-				if (block.BlockIndex == 238)
+				if (block.BlockIndex == PistonHeadBlock.Index)
 				{
 					return true;
 				}

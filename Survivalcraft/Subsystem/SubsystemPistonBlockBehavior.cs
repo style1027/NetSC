@@ -114,7 +114,7 @@ namespace Game
 			int data = Terrain.ExtractData(value);
 			switch (num)
 			{
-			case 237:
+			case PistonBlock.Index:
 			{
 				StopPiston(new Point3(x, y, z));
 				int face2 = PistonBlock.GetFace(data);
@@ -122,13 +122,13 @@ namespace Game
 				int cellValue3 = m_subsystemTerrain.Terrain.GetCellValue(x + point2.X, y + point2.Y, z + point2.Z);
 				int num4 = Terrain.ExtractContents(cellValue3);
 				int data4 = Terrain.ExtractData(cellValue3);
-				if (num4 == 238 && PistonHeadBlock.GetFace(data4) == face2)
+				if (num4 == PistonHeadBlock.Index && PistonHeadBlock.GetFace(data4) == face2)
 				{
 					m_subsystemTerrain.DestroyCell(0, x + point2.X, y + point2.Y, z + point2.Z, 0, noDrop: false, noParticleSystem: false);
 				}
 				break;
 			}
-			case 238:
+			case PistonHeadBlock.Index:
 				if (!m_allowPistonHeadRemove)
 				{
 					int face = PistonHeadBlock.GetFace(data);
@@ -139,15 +139,15 @@ namespace Game
 					int num3 = Terrain.ExtractContents(cellValue2);
 					int data2 = Terrain.ExtractData(cellValue);
 					int data3 = Terrain.ExtractData(cellValue2);
-					if (num2 == 238 && PistonHeadBlock.GetFace(data2) == face)
+					if (num2 == PistonHeadBlock.Index && PistonHeadBlock.GetFace(data2) == face)
 					{
 						m_subsystemTerrain.DestroyCell(0, x + point.X, y + point.Y, z + point.Z, 0, noDrop: false, noParticleSystem: false);
 					}
-					if (num3 == 237 && PistonBlock.GetFace(data3) == face)
+					if (num3 == PistonBlock.Index && PistonBlock.GetFace(data3) == face)
 					{
 						m_subsystemTerrain.DestroyCell(0, x - point.X, y - point.Y, z - point.Z, 0, noDrop: false, noParticleSystem: false);
 					}
-					else if (num3 == 238 && PistonHeadBlock.GetFace(data3) == face)
+					else if (num3 == PistonHeadBlock.Index && PistonHeadBlock.GetFace(data3) == face)
 					{
 						m_subsystemTerrain.DestroyCell(0, x - point.X, y - point.Y, z - point.Z, 0, noDrop: false, noParticleSystem: false);
 					}
@@ -297,34 +297,20 @@ namespace Game
 			}
 		}
 
-		public void SendResetPiston(Point3 pos, int data)
-        {
-			CommonLib.Net.SendPackage(PackageFlag.ResetPiston, w =>
+		public bool MovePiston(Point3 position, int length)
+		{
+			if (CommonLib.WorkType != WorkType.Client)
 			{
-				w.PutTerrainPoint3(pos);
-				w.Put(data);
-			});
-        }
-
-		public void RecieveResetPiston(Package p)
-        {
-			var pos = p.Reader.GetTerrainPoint3();
-			var data = p.Reader.GetInt();
-
-			StopPiston(pos);
-			m_subsystemTerrain.ChangeCellNet(pos.X, pos.Y, pos.Z, Terrain.MakeBlockValue(237, 0, data));
+				CommonLib.Net.QueuePackage(new NetWork.Packages.PistonBlockPackage(position, (byte)length, NetWork.Packages.PistonBlockPackage.ActionType.StartPiston));
+				return MovePistonNet(position, length);
+			}
+			return false;
 		}
 
-		public bool MovePiston(Point3 position, int length)
+		public bool MovePistonNet(Point3 position, int length)
 		{
 			Terrain terrain = m_subsystemTerrain.Terrain;
 			int data = Terrain.ExtractData(terrain.GetCellValue(position.X, position.Y, position.Z));
-			
-			if (CommonLib.WorkType == WorkType.Client && PistonBlock.GetWaitingForTerrain(data))
-            {
-                return true;
-			}
-
 			int face = PistonBlock.GetFace(data);
 			PistonMode mode = PistonBlock.GetMode(data);
 			int maxExtension = PistonBlock.GetMaxExtension(data);
@@ -399,7 +385,7 @@ namespace Game
 							{
 								if (movingBlock.Offset != Point3.Zero)
 								{
-									m_subsystemTerrain.ChangeCellNoSend(position.X + movingBlock.Offset.X, position.Y + movingBlock.Offset.Y, position.Z + movingBlock.Offset.Z, 0);
+									m_subsystemTerrain.ChangeCellNet(position.X + movingBlock.Offset.X, position.Y + movingBlock.Offset.Y, position.Z + movingBlock.Offset.Z, 0);
 								}
 							}
 						}
@@ -407,10 +393,8 @@ namespace Game
 						{
 							m_allowPistonHeadRemove = false;
 						}
-						if (CommonLib.WorkType == WorkType.Client) data = PistonBlock.SetWaitingForTerrain(data, true);
-						m_subsystemTerrain.ChangeCellNoSend(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, PistonBlock.SetIsExtended(data, isExtended: true)));
+						m_subsystemTerrain.ChangeCellNet(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, PistonBlock.SetIsExtended(data, isExtended: true)));
 						m_subsystemAudio.PlaySound("Audio/Piston", 1f, 0f, new Vector3(position), 2f, autoDelay: true);
-						//if (CommonLib.WorkType == WorkType.Server) SendMovePiston(position, length - num, m_movingBlocks, 0);
 					}
 				}
 				return false;
@@ -456,7 +440,7 @@ namespace Game
 					{
 						foreach (MovingBlock movingBlock2 in m_movingBlocks)
 						{
-							m_subsystemTerrain.ChangeCellNoSend(position.X + movingBlock2.Offset.X, position.Y + movingBlock2.Offset.Y, position.Z + movingBlock2.Offset.Z, 0);
+							m_subsystemTerrain.ChangeCellNet(position.X + movingBlock2.Offset.X, position.Y + movingBlock2.Offset.Y, position.Z + movingBlock2.Offset.Z, 0);
 						}
 					}
 					finally
@@ -464,8 +448,6 @@ namespace Game
 						m_allowPistonHeadRemove = false;
 					}
 					m_subsystemAudio.PlaySound("Audio/Piston", 1f, 0f, new Vector3(position), 2f, autoDelay: true);
-					if (CommonLib.WorkType == WorkType.Client) data = PistonBlock.SetWaitingForTerrain(data, true);
-					m_subsystemTerrain.Terrain.SetCellValueFast(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, data));
 				}
 				return false;
 			}
@@ -474,18 +456,23 @@ namespace Game
 
 		public void StopPiston(Point3 position)
 		{
+			if (CommonLib.WorkType != WorkType.Client)
+			{
+				StopPistonNet(position);
+				CommonLib.Net.QueuePackage(new NetWork.Packages.PistonBlockPackage(position, 0, NetWork.Packages.PistonBlockPackage.ActionType.StopPiston));
+			}
+		}
+		public void StopPistonNet(Point3 position)
+		{
 			IMovingBlockSet movingBlockSet = m_subsystemMovingBlocks.FindMovingBlocks("Piston", position);
 			if (movingBlockSet != null)
 			{
-				m_subsystemMovingBlocks.RemoveMovingBlockSet(movingBlockSet);
-                if (CommonLib.WorkType == WorkType.Client) return;
-
-                int cellValue = m_subsystemTerrain.Terrain.GetCellValue(position.X, position.Y, position.Z);
+				int cellValue = m_subsystemTerrain.Terrain.GetCellValue(position.X, position.Y, position.Z);
 				int num = Terrain.ExtractContents(cellValue);
 				int data = Terrain.ExtractData(cellValue);
-				bool flag = num == 237;
+				bool flag = num == PistonBlock.Index;
 				bool isExtended = false;
-
+				m_subsystemMovingBlocks.RemoveMovingBlockSet(movingBlockSet);
 				foreach (MovingBlock block in movingBlockSet.Blocks)
 				{
 					int x = Terrain.ToCell(MathUtils.Round(movingBlockSet.Position.X)) + block.Offset.X;
@@ -494,24 +481,22 @@ namespace Game
 					if (!(new Point3(x, y, z) == position))
 					{
 						int num2 = Terrain.ExtractContents(block.Value);
-						if (flag || num2 != 238)
+						if (flag || num2 != PistonHeadBlock.Index)
 						{
-							m_subsystemTerrain.DestroyCell(0, x, y, z, block.Value, noDrop: false, noParticleSystem: false);
-							if (num2 == 238)
+							m_subsystemTerrain.DestroyCellNet(0, x, y, z, block.Value, false, false);
+							if (num2 == PistonHeadBlock.Index)
 							{
 								isExtended = true;
 							}
 						}
 					}
 				}
-				data = PistonBlock.SetWaitingForTerrain(data, false);
 				if (flag)
 				{
-					data = PistonBlock.SetIsExtended(data, isExtended);
-					m_subsystemTerrain.ChangeCellNoSend(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, data));
+					m_subsystemTerrain.ChangeCellNet(position.X, position.Y, position.Z, Terrain.MakeBlockValue(237, 0, PistonBlock.SetIsExtended(data, isExtended)));
 				}
-				SendResetPiston(position, data);
 			}
+
 		}
 
 		public void MovingBlocksCollidedWithTerrain(IMovingBlockSet movingBlockSet, Point3 p)
@@ -522,7 +507,7 @@ namespace Game
 			}
 			var point = (Point3)movingBlockSet.Tag;
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-			if (Terrain.ExtractContents(cellValue) != 237)
+			if (Terrain.ExtractContents(cellValue) != PistonBlock.Index)
 			{
 				return;
 			}
@@ -537,7 +522,7 @@ namespace Game
 				}
 				else
 				{
-					SubsystemTerrain.DestroyCell(0, p.X, p.Y, p.Z, 0, noDrop: false, noParticleSystem: false);
+					SubsystemTerrain.DestroyCellNet(0, p.X, p.Y, p.Z, 0, noDrop: false, false);
 				}
 			}
 		}
@@ -549,7 +534,7 @@ namespace Game
 				return;
 			}
 			var key = (Point3)movingBlockSet.Tag;
-			if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z)) == 237)
+			if (Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z)) == PistonBlock.Index)
 			{
 				if (!m_actions.TryGetValue(key, out QueuedAction value))
 				{
@@ -567,64 +552,65 @@ namespace Game
 			int data = Terrain.ExtractData(value);
 			switch (num)
 			{
-			case 27:
-			case 45:
-			case 64:
-			case 65:
-			case 216:
-				return false;
-			case 227:
-				return true;
-			case 237:
-				return !PistonBlock.GetIsExtended(data);
-			case 238:
-				return false;
-			case 131:
-			case 132:
-			case 244:
-				return false;
-			case 127:
-				return false;
-			case 126:
-				return false;
-			case 1:
-				return y > 1;
-			default:
-			{
-				Block block = BlocksManager.Blocks[num];
-				if (block is BottomSuckerBlock)
-				{
+				case CraftingTableBlock.Index:
+				case ChestBlock.Index:
+				case FurnaceBlock.Index:
+				case LitFurnaceBlock.Index:
+				case DispenserBlock.Index:
 					return false;
-				}
-				if (block is MountedElectricElementBlock)
-				{
-					isEnd = true;
-					return ((MountedElectricElementBlock)block).GetFace(value) == pistonFace;
-				}
-				if (block is DoorBlock || block is TrapdoorBlock)
-				{
-					return false;
-				}
-				if (block is LadderBlock)
-				{
-					isEnd = true;
-					return pistonFace == LadderBlock.GetFace(data);
-				}
-				if (block is AttachedSignBlock)
-				{
-					isEnd = true;
-					return pistonFace == AttachedSignBlock.GetFace(data);
-				}
-				if (block.IsNonDuplicable)
-				{
-					return false;
-				}
-				if (block.IsCollidable)
-				{
+				case FurnitureBlock.Index:
 					return true;
-				}
-				return false;
-			}
+				case PistonBlock.Index:
+					return !PistonBlock.GetIsExtended(data);
+				case PistonHeadBlock.Index:
+					return false;
+				case PumpkinBlock.Index:
+				case JackOLanternBlock.Index:
+				case RottenPumpkinBlock.Index:
+					return false;
+				case CactusBlock.Index:
+					return false;
+				case DiamondBlock.Index:
+					return false;
+				case BedrockBlock.Index:
+					if (data == 1) return false;
+					return y > 1;
+				default:
+					{
+						Block block = BlocksManager.Blocks[num];
+						if (block is BottomSuckerBlock)
+						{
+							return false;
+						}
+						if (block is MountedElectricElementBlock)
+						{
+							isEnd = true;
+							return ((MountedElectricElementBlock)block).GetFace(value) == pistonFace;
+						}
+						if (block is DoorBlock || block is TrapdoorBlock)
+						{
+							return false;
+						}
+						if (block is LadderBlock)
+						{
+							isEnd = true;
+							return pistonFace == LadderBlock.GetFace(data);
+						}
+						if (block is AttachedSignBlock)
+						{
+							isEnd = true;
+							return pistonFace == AttachedSignBlock.GetFace(data);
+						}
+						if (block.IsNonDuplicable)
+						{
+							return false;
+						}
+						if (block.IsCollidable)
+						{
+							return true;
+						}
+						return false;
+					}
 			}
 		}
 

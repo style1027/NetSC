@@ -448,137 +448,150 @@ namespace Game.NetWork
         {
             if (pendingClient != null) return;
 
-            string error = null;
             try
             {
                 var magic = request.Data.GetString();
                 var userId = request.Data.GetGuid();
                 var version = request.Data.GetString();
                 var pwd = request.Data.GetString();
-                var pwd2 = ProjectNet.subsystemGameInfo.WorldSettings.Password;
                 var modCount = request.Data.GetInt();
-                string modError = "";
                 string token = userId.ToString().Replace("-", "");
-                string nickname = null;
-                WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/checkuser?token=" + token, null, null, new CancellableProgress(), data => {
-                    string ret = System.Text.Encoding.UTF8.GetString(data);
-                    SimpleJson.JsonObject jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(ret);
-                    if (jsonObj["code"].ToString() != "200")
+                string modError = string.Empty;
+                string nickname = string.Empty;
+
+                if (ProjectNet.project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
+                {
+                    WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/checkuser?token=" + token, null, null, new CancellableProgress(), data =>
                     {
-                        modError = "用户校验失败，请重新登录社区";
-                    }
-                    else
-                    {
-                        SimpleJson.JsonObject dataInfo = (jsonObj["data"] as SimpleJson.JsonObject);
-                        nickname = dataInfo["nickname"].ToString();
-                        string dataId = dataInfo["id"].ToString();
-                        if (string.IsNullOrEmpty(nickname))
+                        string ret = System.Text.Encoding.UTF8.GetString(data);
+                        SimpleJson.JsonObject jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(ret);
+                        if (jsonObj["code"].ToString() != "200")
                         {
-                            nickname = "Anonymous_" + token.Substring(0, 6);
-                        }
-                        Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}用户登录名称[{nickname}]，ID[{dataId}]");
-                    }
-                    List<(string, string)> ClientModList = new List<(string, string)>();
-                    for (int i = 0; i < modCount; i++)
-                    {
-                        (string, string) item = (request.Data.GetString(), request.Data.GetString());
-                        var find = ModsManager.ModList.Find(x => x.modInfo.PackageName == item.Item1 && x.modInfo.Version == item.Item2);
-                        if (find == null)
-                        {
-                            modError += $"服务器没有安装客户端Mod[{item.Item1}:{item.Item2}]\n";
-                        }
-                        ClientModList.Add(item);
-                    }
-                    foreach (var item in ModsManager.ModList)
-                    {
-                        (string, string)? find = ClientModList.Find(x => x.Item1 == item.modInfo.PackageName && x.Item2 == item.modInfo.Version);
-                        if (!find.HasValue)
-                        {
-                            modError += $"客户端没有安装服务器Mod[{item.modInfo.PackageName}:{item.modInfo.Version}]\n";
-                        }
-                    }
-                    if (magic == "Magic")
-                    {
-                        if (userId == CommonLib.UserId)
-                        {
-                            error = "客户端和服务器token相同";
-                        }
-                        else if (modCount != ModsManager.ModList.Count)
-                        {
-                            error = "客户端Mod数量和服务器Mod数量不一致\n服务器Mod列表:\n";
-                            int i = 1;
-                            foreach (var m in ModsManager.ModList)
-                            {
-                                error += $"{i++}.{m.modInfo.Name}:{m.modInfo.Version}\n";
-                            }
-                        }
-                        else if (!string.IsNullOrEmpty(modError))
-                        {
-                            error = modError;
-                        }
-                        else if (Peers.Where(c => c != Self && c.GUID == userId).FirstOrDefault() != null)
-                        {
-                            error = "你的ID与服务器中某个在线玩家的ID相同";
-                        }
-                        else if (version != ProjectNet.Server_Version)
-                        {
-                            error = "客户端和服务器版本不一致";
-                        }
-                        else if (ProjectNet.subsystemPlayers.PlayersData.Count >= SubsystemPlayers.MaxPlayers)
-                        {
-                            error = "在线人数达到最大，拒绝加入";
-                        }
-                        else if (!string.IsNullOrEmpty(pwd2) && pwd != pwd2)
-                        {
-                            error = "密码验证错误";
+                            modError = "用户校验失败，请重新登录社区";
                         }
                         else
                         {
-                            pendingPeer = request.Accept();
-                            Client From = CreateClient(pendingPeer, userId);
-                            var w = new NetDataWriter();
-                            w.Put((byte)PackageFlag.AddClient);
-                            w.Put(pendingClient.ID);
-                            w.PutGuid(pendingClient.GUID);
-                            pendingClient.OnGranteStateChange(true);
-
-                            foreach (var c in Peers)
+                            SimpleJson.JsonObject dataInfo = (jsonObj["data"] as SimpleJson.JsonObject);
+                            nickname = dataInfo["nickname"].ToString();
+                            string dataId = dataInfo["id"].ToString();
+                            if (string.IsNullOrEmpty(nickname))
                             {
-                                if (c != Self)
-                                {
-                                    c.ClientIsKnown = false;
-                                    c.Peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
-                                }
+                                nickname = "Anonymous_" + token.Substring(0, 6);
                             }
-
-                            NetDataWriter w2 = new NetDataWriter();
-                            w2.Put((byte)PackageFlag.GetNickName);
-                            w2.Put(nickname);
-                            From.Peer.SendWithDeliveryEvent(w2, 0, DeliveryMethod.ReliableOrdered, From);
+                            Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}用户登录名称[{nickname}]，ID[{dataId}]");
                         }
-                        error = error ?? "错误的连接请求";
-                        Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + error));
-                        if (pendingPeer == null)
-                        {
-                            request.Reject();
-                            var w = new NetDataWriter();
-                            w.Put((byte)PackageFlag.ConnectionReject);
-                            w.Put(error);
-                            netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                        }
+                        AcceptClient(magic, userId, version, pwd, modCount, nickname, modError, request);
 
-                        DeliveryEvent(null, null);
-                    }
-
-                },e=> {
-                    DialogsManager.Alert("");
-                });
+                    }, e =>
+                    {
+                        DialogsManager.Alert(e.Message);
+                    });
+                }
+                else AcceptClient(magic, userId, version, pwd, modCount, nickname, modError, request);
             }
             catch
             {
             }
         }
+        public void AcceptClient(string magic, Guid userId, string version, string pwd, int modCount,string nickname, string modError, ConnectionRequest request)
+        {
+            string error = null;
+            var pwd2 = ProjectNet.subsystemGameInfo.WorldSettings.Password;
+            string token = userId.ToString().Replace("-", "");
 
+            List<(string, string)> ClientModList = new List<(string, string)>();
+            for (int i = 0; i < modCount; i++)
+            {
+                (string, string) item = (request.Data.GetString(), request.Data.GetString());
+                var find = ModsManager.ModList.Find(x => x.modInfo.PackageName == item.Item1 && x.modInfo.Version == item.Item2);
+                if (find == null)
+                {
+                    modError += $"服务器没有安装客户端Mod[{item.Item1}:{item.Item2}]\n";
+                }
+                ClientModList.Add(item);
+            }
+            foreach (var item in ModsManager.ModList)
+            {
+                (string, string)? find = ClientModList.Find(x => x.Item1 == item.modInfo.PackageName && x.Item2 == item.modInfo.Version);
+                if (!find.HasValue)
+                {
+                    modError += $"客户端没有安装服务器Mod[{item.modInfo.PackageName}:{item.modInfo.Version}]\n";
+                }
+            }
+            if (magic == "Magic")
+            {
+                if (userId == CommonLib.UserId)
+                {
+                    error = "客户端和服务器token相同";
+                }
+                else if (modCount != ModsManager.ModList.Count)
+                {
+                    error = "客户端Mod数量和服务器Mod数量不一致\n服务器Mod列表:\n";
+                    int i = 1;
+                    foreach (var m in ModsManager.ModList)
+                    {
+                        error += $"{i++}.{m.modInfo.Name}:{m.modInfo.Version}\n";
+                    }
+                }
+                else if (!string.IsNullOrEmpty(modError))
+                {
+                    error = modError;
+                }
+                else if (Peers.Where(c => c != Self && c.GUID == userId).FirstOrDefault() != null)
+                {
+                    error = "你的ID与服务器中某个在线玩家的ID相同";
+                }
+                else if (version != ProjectNet.Server_Version)
+                {
+                    error = "客户端和服务器版本不一致";
+                }
+                else if (ProjectNet.subsystemPlayers.PlayersData.Count >= SubsystemPlayers.MaxPlayers)
+                {
+                    error = "在线人数达到最大，拒绝加入";
+                }
+                else if (!string.IsNullOrEmpty(pwd2) && pwd != pwd2)
+                {
+                    error = "密码验证错误";
+                }
+                else
+                {
+                    pendingPeer = request.Accept();
+                    Client From = CreateClient(pendingPeer, userId);
+                    var w = new NetDataWriter();
+                    w.Put((byte)PackageFlag.AddClient);
+                    w.Put(pendingClient.ID);
+                    w.PutGuid(pendingClient.GUID);
+                    pendingClient.OnGranteStateChange(true);
+
+                    foreach (var c in Peers)
+                    {
+                        if (c != Self)
+                        {
+                            c.ClientIsKnown = false;
+                            c.Peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
+                        }
+                    }
+
+                    NetDataWriter w2 = new NetDataWriter();
+                    w2.Put((byte)PackageFlag.GetNickName);
+                    w2.Put(nickname);
+                    From.Peer.SendWithDeliveryEvent(w2, 0, DeliveryMethod.ReliableOrdered, From);
+                }
+                error = error ?? "错误的连接请求";
+                Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + error));
+                if (pendingPeer == null)
+                {
+                    request.Reject();
+                    var w = new NetDataWriter();
+                    w.Put((byte)PackageFlag.ConnectionReject);
+                    w.Put(error);
+                    netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+                }
+
+                DeliveryEvent(null, null);
+            }
+
+        }
         public bool StartServer(int port, int? broadcastPort)
         {
             if (netManager.IsRunning)

@@ -388,7 +388,7 @@ namespace Game
 			CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTerrainPackage(x, y, z, value));
 		}
 
-		public void DestroyCellEffect(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)
+		public void DestroyCellNet(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem, bool needSend = false)
 		{
 			int cellValue = Terrain.GetCellValue(x, y, z);
 			int num = Terrain.ExtractContents(cellValue);
@@ -423,44 +423,13 @@ namespace Game
 					m_subsystemParticles.AddParticleSystem(block.CreateDebrisParticleSystem(this, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), cellValue, 1f));
 				}
 			}
+			if (needSend) ChangeCell(x, y, z, newValue);
+			else ChangeCellNet(x, y, z, newValue);
 		}
 
 		public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)
 		{
-			int cellValue = Terrain.GetCellValue(x, y, z);
-			int num = Terrain.ExtractContents(cellValue);
-			Block block = BlocksManager.Blocks[num];
-			if (num != 0)
-			{
-				bool showDebris = true;
-				if (!noDrop)
-				{
-					m_dropValues.Clear();
-					block.GetDropValues(this, cellValue, newValue, toolLevel, m_dropValues, out showDebris);
-					for (int i = 0; i < m_dropValues.Count; i++)
-					{
-						BlockDropValue dropValue = m_dropValues[i];
-						if (dropValue.Count > 0)
-						{
-							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(dropValue.Value));
-							for (int j = 0; j < blockBehaviors.Length; j++)
-							{
-								blockBehaviors[j].OnItemHarvested(x, y, z, cellValue, ref dropValue, ref newValue);
-							}
-							if (dropValue.Count > 0 && Terrain.ExtractContents(dropValue.Value) != 0)
-							{
-								Vector3 position = new Vector3(x, y, z) + new Vector3(0.5f);
-								m_subsystemPickables.AddPickable(dropValue.Value, dropValue.Count, position, null, null);
-							}
-						}
-					}
-				}
-				if (showDebris && !noParticleSystem && m_subsystemViews.CalculateDistanceFromNearestView(new Vector3(x, y, z)) < 16f)
-				{
-					m_subsystemParticles.AddParticleSystem(block.CreateDebrisParticleSystem(this, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), cellValue, 1f));
-				}
-			}
-			ChangeCell(x, y, z, newValue);
+			DestroyCellNet(toolLevel, x, y, z, newValue, noDrop, noParticleSystem, true);
 		}
 
 		public void Draw(Camera camera, int drawOrder)

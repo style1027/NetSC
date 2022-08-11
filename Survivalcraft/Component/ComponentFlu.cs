@@ -49,12 +49,6 @@ namespace Game
 
 		public void StartFlu()
         {
-			if (CommonLib.WorkType == WorkType.Client) return;
-			StartFluNet();
-		}
-
-		public void StartFluNet()
-		{
 			if (m_fluDuration == 0f)
 			{
 				m_componentPlayer.PlayerStats.TimesHadFlu++;
@@ -66,27 +60,17 @@ namespace Game
 			});
 		}
 
+
 		public void Sneeze()
         {
-			if (CommonLib.WorkType == WorkType.Client) return;
-			SneezeNet();
-		}
-
-		public void SneezeNet()
-		{
 			m_sneezeDuration = 1f;
 			m_componentPlayer.ComponentCreatureSounds.PlaySneezeSound();
-            Project.FindSubsystem<SubsystemNoise>(throwOnError: true).MakeNoise(m_componentPlayer.ComponentBody.Position, 0.25f, 10f);
+			Project.FindSubsystem<SubsystemNoise>(throwOnError: true).MakeNoise(m_componentPlayer.ComponentBody.Position, 0.25f, 10f);
 		}
+
 
 		public void Cough()
         {
-			if (CommonLib.WorkType == WorkType.Client) return;
-			CoughNet();
-		}
-
-		public void CoughNet()
-		{
 			m_lastCoughTime = m_subsystemTime.GameTime;
 			m_coughDuration = 4f;
 			m_componentPlayer.ComponentCreatureSounds.PlayCoughSound();
@@ -95,11 +79,10 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (CommonLib.WorkType != WorkType.Client)
+			if (CommonLib.WorkType != WorkType.Client && Time.PeriodicEvent(1.0, 0.5))
 			{
-				if (Time.PeriodicEvent(1.0, 0.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentFluPackage(this));
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentFluPackage(this, NetWork.Packages.ComponentFluPackage.EventType.SyncStat));
 			}
-
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || !m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				m_fluDuration = 0f;
@@ -144,6 +127,7 @@ namespace Game
 						if (CommonLib.WorkType != WorkType.Client)
 						{
 							StartFlu();
+							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentFluPackage(this, NetWork.Packages.ComponentFluPackage.EventType.StartFlu));
 						}
 					}
 					if (m_subsystemTime.GameTime - m_lastMessageTime > 60.0)
@@ -157,6 +141,7 @@ namespace Game
 					if (CommonLib.WorkType != WorkType.Client)
 					{
 						Sneeze();
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentFluPackage(this, NetWork.Packages.ComponentFluPackage.EventType.Sneeze));
 					}
 				}
 			}
