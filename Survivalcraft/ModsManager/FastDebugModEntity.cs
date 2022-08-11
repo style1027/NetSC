@@ -9,7 +9,7 @@ namespace Game
     public class FastDebugModEntity : ModEntity
     {
         public Dictionary<string, FileInfo> FModFiles = new Dictionary<string, FileInfo>();
-
+        public override bool IsSystemMod => true;
         public FastDebugModEntity()
         {
             modInfo = new ModInfo() { Name="[Debug]",PackageName="debug"};

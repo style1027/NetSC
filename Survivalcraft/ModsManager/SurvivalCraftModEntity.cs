@@ -9,7 +9,7 @@ namespace Game
 {
     public class SurvivalCraftModEntity : ModEntity
     {
-
+        public override bool IsSystemMod => true;
         public SurvivalCraftModEntity()
         {
             List<IContentReader.IContentReader> readers = new List<IContentReader.IContentReader>();

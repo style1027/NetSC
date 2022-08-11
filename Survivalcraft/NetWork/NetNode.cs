@@ -500,17 +500,18 @@ namespace Game.NetWork
             string token = userId.ToString().Replace("-", "");
 
             List<(string, string)> ClientModList = new List<(string, string)>();
+            var mList = ModsManager.ModList.FindAll(m => !m.IsSystemMod);
             for (int i = 0; i < modCount; i++)
             {
                 (string, string) item = (request.Data.GetString(), request.Data.GetString());
-                var find = ModsManager.ModList.Find(x => x.modInfo.PackageName == item.Item1 && x.modInfo.Version == item.Item2);
+                var find = mList.Find(x => x.modInfo.PackageName == item.Item1 && x.modInfo.Version == item.Item2);
                 if (find == null)
                 {
                     modError += $"服务器没有安装客户端Mod[{item.Item1}:{item.Item2}]\n";
                 }
                 ClientModList.Add(item);
             }
-            foreach (var item in ModsManager.ModList)
+            foreach (var item in mList)
             {
                 (string, string)? find = ClientModList.Find(x => x.Item1 == item.modInfo.PackageName && x.Item2 == item.modInfo.Version);
                 if (!find.HasValue)
@@ -524,11 +525,11 @@ namespace Game.NetWork
                 {
                     error = "客户端和服务器token相同";
                 }
-                else if (modCount != ModsManager.ModList.Count)
+                else if (modCount != mList.Count)
                 {
                     error = "客户端Mod数量和服务器Mod数量不一致\n服务器Mod列表:\n";
                     int i = 1;
-                    foreach (var m in ModsManager.ModList)
+                    foreach (var m in mList)
                     {
                         error += $"{i++}.{m.modInfo.Name}:{m.modInfo.Version}\n";
                     }
@@ -748,10 +749,11 @@ namespace Game.NetWork
                 connData.PutGuid(CommonLib.UserId);
                 connData.Put(ProjectNet.Server_Version);
                 connData.Put(passwd);
+                var mList = ModsManager.ModList.FindAll(m => !m.IsSystemMod);
                 connData.Put(ModsManager.ModList.Count);
-                for (int i = 0; i < ModsManager.ModList.Count; i++)
+                for (int i = 0; i < mList.Count; i++)
                 {
-                    var item = ModsManager.ModList[i];
+                    var item = mList[i];
                     connData.Put(item.modInfo.PackageName);
                     connData.Put(item.modInfo.Version);
                 }

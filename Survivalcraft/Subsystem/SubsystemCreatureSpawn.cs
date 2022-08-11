@@ -953,6 +953,7 @@ namespace Game
 				},
 				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Hyena", point, m_random.Int(1, 2)).Count
 			});
+			ModsManager.HookAction("InitializeCreatureTypes", loader => { loader.InitializeCreatureTypes(this, m_creatureTypes); return false; });
 		}
 
 		public void SpawnRandomCreature()

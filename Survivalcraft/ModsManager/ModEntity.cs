@@ -13,6 +13,7 @@ using GameEntitySystem;
 namespace Game {
     public class ModEntity
     {
+        public virtual bool IsSystemMod => false;
         public ModInfo modInfo;
         public Texture2D Icon;
         public ZipArchive ModArchive;
