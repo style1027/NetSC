@@ -528,11 +528,28 @@ namespace Game.NetWork
                 else if (modCount != mList.Count)
                 {
                     error = "客户端Mod数量和服务器Mod数量不一致\n服务器Mod列表:\n";
-                    int i = 1;
-                    foreach (var m in mList)
+                    if (mList.Count > 0)
                     {
-                        error += $"{i++}.{m.modInfo.Name}:{m.modInfo.Version}\n";
+                        int i = 1;
+                        foreach (var m in mList)
+                        {
+                            error += $"{i++}.{m.modInfo.Name}:{m.modInfo.Version}\n";
+                        }
                     }
+                    else
+                    {
+                        error += "无\n";
+                    }
+                    error += "客户端Mod列表:\n";
+                    if (ClientModList.Count > 0)
+                    {
+                        int i = 1;
+                        foreach (var m in ClientModList)
+                        {
+                            error += $"{i++}.{m.Item1}:{m.Item2}\n";
+                        }
+                    }
+                    else error += "无";
                 }
                 else if (!string.IsNullOrEmpty(modError))
                 {
@@ -750,7 +767,7 @@ namespace Game.NetWork
                 connData.Put(ProjectNet.Server_Version);
                 connData.Put(passwd);
                 var mList = ModsManager.ModList.FindAll(m => !m.IsSystemMod);
-                connData.Put(ModsManager.ModList.Count);
+                connData.Put(mList.Count);
                 for (int i = 0; i < mList.Count; i++)
                 {
                     var item = mList[i];
