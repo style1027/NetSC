@@ -42,7 +42,7 @@ namespace Game.NetWork
 		public const string Server_Version = "x22.08.11";
 
 		//2022-08-11 0:0:0过期
-		public static DateTime EndTime = new DateTime(2022, 8, 17, 0, 0, 0);
+		public static DateTime EndTime = new DateTime(2022, 8, 24, 0, 0, 0);
 
 		public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 

@@ -60,7 +60,20 @@ namespace Game
 			generator.GenerateWireVertices(value, x, y, z, GetHingeFace(num), 0.01f, centerOffset, geometry.SubsetOpaque);
 		}
 
-		public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
+		public float tx = 0.09375f;
+		public float ty = 0.375f;
+
+        public override TerrainVertex SetDiggingCrackingTextureTransform(TerrainVertex vertex)
+        {
+			float fx = vertex.Tx / 32767f;
+			float fy = vertex.Ty / 37267f;
+			if (fx <= tx) vertex.Tx = 0;
+			else vertex.Tx = 32767;
+			if (fy <= ty) vertex.Ty = 0;
+			else vertex.Ty = 32767;
+			return vertex;
+        }
+        public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
 		{
 			BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, color, 0.75f * size, ref matrix, environmentData);
 		}

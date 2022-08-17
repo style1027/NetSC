@@ -687,6 +687,7 @@ namespace Game
 			else
 			{
 				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerIndex == playerIndex);
+				if (PlayerData == null) PlayerData = subsystemPlayers.PlayersData.FirstOrDefault();
 				PlayerGuid = PlayerData.PlayerGUID;
 			}
 			if (PlayerData == null)
