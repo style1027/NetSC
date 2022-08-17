@@ -82,7 +82,7 @@ namespace Game.NetWork
             WorkType = WorkType.Server;
             Net.OnUnconnectedRecieve += ReplyServerInfo;
             Net.OnBroadcastRecieve += ReplyDiscoveryRequest;
-            Net.StartServer(SettingsManager.ServerPort, SettingsManager.DefaultBroadcastPort);
+            Net.StartServer(SettingsManager.ServerPort, SettingsManager.BroadcastPort);
         }
 
         public static void ReplyServerInfo(IPEndPoint ep, Package p)
@@ -154,7 +154,7 @@ namespace Game.NetWork
         {
             if (Uri.TryCreate("http://" + ip, UriKind.Absolute, out Uri uri))
             {
-                int port = uri.IsDefaultPort ? SettingsManager.DefaultServerPort : uri.Port;
+                int port = uri.IsDefaultPort ? SettingsManager.ServerPort : uri.Port;
                 if (IPAddress.TryParse(uri.Host, out IPAddress addr))
                 {
                     ep = new IPEndPoint(addr, port);

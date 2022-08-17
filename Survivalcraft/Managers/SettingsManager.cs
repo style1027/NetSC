@@ -28,12 +28,10 @@ namespace Game
         public static bool UsePrimaryMemoryBank { get; set; }
 
         public static bool AllowInitialIntro { get; set; }
-
-        public static int DefaultServerPort { get; set; }
-
+        
         public static int ServerPort { get; set; }
 
-        public static int DefaultBroadcastPort { get; set; }
+        public static int BroadcastPort { get; set; }
 
         public static string OfflineToken { get; set; }
 
@@ -446,8 +444,8 @@ namespace Game
         public static void Initialize()
         {
             OfflineToken = Guid.NewGuid().ToString();
-            DefaultServerPort = 28887;
-            DefaultBroadcastPort = 28888;
+            ServerPort = 28887;
+            BroadcastPort = 28888;
             DisplayLog = false;
             VisibilityRange = 128;
             m_resolutionMode = ResolutionMode.High;

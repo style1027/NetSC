@@ -204,7 +204,7 @@ namespace Game
 
 				while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
 				{
-					net.SendBroadcast(new Package(null, PackageFlag.DiscoveryRequest).Writer, SettingsManager.DefaultBroadcastPort);
+					net.SendBroadcast(new Package(null, PackageFlag.DiscoveryRequest).Writer, SettingsManager.BroadcastPort);
 					Thread.Sleep(500);
 				}
 			}
