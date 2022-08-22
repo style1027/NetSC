@@ -1000,6 +1000,9 @@ namespace Game
 
 		public void GenerateChunkVertices(TerrainChunk chunk, bool even)
 		{
+#if NOGUI
+			return;
+#endif
 			m_subsystemTerrain.BlockGeometryGenerator.ResetCache();
 			if (!chunk.Draws.TryGetValue(m_subsystemAnimatedTextures.AnimatedBlocksTexture, out var terrainGeometry))
 			{

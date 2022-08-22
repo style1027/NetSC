@@ -263,13 +263,7 @@ namespace Game
                                 SubsystemTerrain.DestroyCell(0, item2.Key.X, item2.Key.Y, item2.Key.Z, 0, noDrop: true, noParticleSystem: true);
 							}
 						}
-						int value = Terrain.MakeBlockValue(227, 0, FurnitureBlock.SetDesignIndex(0, design.Index, design.ShadowStrengthFactor, design.IsLightEmitter));
-						int num3 = MathUtils.Clamp(design.Resolution, 4, 8);
-						Matrix matrix = componentMiner.ComponentCreature.ComponentBody.Matrix;
-						Vector3 position = matrix.Translation + 1f * matrix.Forward + 1f * Vector3.UnitY;
-						m_subsystemPickables.AddPickable(value, num3, position, null, null);
-						componentMiner.DamageActiveTool(1);
-						componentMiner.Poke(forceRestart: false);
+						int num3 = AddPickable(componentMiner.ComponentPlayer,design);
 						for (int i = 0; i < 3; i++)
 						{
 							Time.QueueTimeDelayedExecution(Time.FrameStartTime + i * 0.25f, delegate
@@ -288,6 +282,19 @@ namespace Game
 			{
 				DialogsManager.ShowDialog(componentMiner.ComponentPlayer.GuiWidget, dialog);
 			}
+		}
+
+		public int AddPickable(ComponentPlayer player, FurnitureDesign design)
+		{
+			var componentMiner = player.ComponentMiner;
+			int value = Terrain.MakeBlockValue(227, 0, FurnitureBlock.SetDesignIndex(0, design.Index, design.ShadowStrengthFactor, design.IsLightEmitter));
+			int num3 = MathUtils.Clamp(design.Resolution, 4, 8);
+			Matrix matrix = componentMiner.ComponentCreature.ComponentBody.Matrix;
+			Vector3 position = matrix.Translation + 1f * matrix.Forward + 1f * Vector3.UnitY;
+			m_subsystemPickables.AddPickable(value, num3, position, null, null);
+			componentMiner.DamageActiveTool(1);
+			componentMiner.Poke(forceRestart: false);
+			return num3;
 		}
 
 		public void SwitchToNextState(int x, int y, int z, bool playSound)
@@ -554,15 +561,6 @@ namespace Game
 			m_furnitureDesigns[index] = design;
 			design.Index = index;
 			design.m_terrainUseCount = 0;
-
-			if (CommonLib.WorkType == WorkType.Server)
-            {
-				CommonLib.Net.SendPackage(PackageFlag.AddFurniture, w =>
-				{
-					w.Put(design.Index);
-					w.Put(CommonLib.SerializeVDict(design.Save()));
-				});
-            }
 		}
 
 		public void AddTerrainFurniture(int value)

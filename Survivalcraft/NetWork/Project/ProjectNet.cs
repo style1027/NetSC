@@ -352,6 +352,17 @@ namespace Game.NetWork
 						{
 							CommonLib.Net.SendPackage(PackageFlag.AddFurniture, w => w.Put(-1), p.FromClient);
 						}
+						else {
+							//解决客户端敲家具不掉落问题
+							PlayerAction(p.FromClient.ID, (player) => {
+								FindSubsystem<SubsystemFurnitureBlockBehavior>().AddPickable(player, furniture);
+								CommonLib.Net.SendPackage(PackageFlag.AddFurniture, w =>
+								{
+									w.Put(furniture.Index);
+									w.Put(CommonLib.SerializeVDict(furniture.Save()));
+								});
+							});
+						}
 						break;
                     }
 				case PackageFlag.NewFurnitureSetRequest:

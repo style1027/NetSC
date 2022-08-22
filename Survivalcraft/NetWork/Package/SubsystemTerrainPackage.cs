@@ -92,7 +92,8 @@ namespace Game.NetWork.Packages
                     writer.Write(useLocalGenerate);
                     if (!useLocalGenerate)
                     {
-                        for (int i = 0; i < Chunk.Cells.Length; i++)
+                        writer.Write(Chunk.Cells.Count);
+                        for (int i = 0; i < Chunk.Cells.Count; i++)
                         {
                             writer.Write(Chunk.Cells[i]);
                         }
@@ -133,7 +134,8 @@ namespace Game.NetWork.Packages
                     useLocalGenerate = reader.ReadBoolean();
                     if (!useLocalGenerate)
                     {
-                        for (int i = 0; i < 65536; i++)
+                        int count2 = reader.ReadInt32();
+                        for (int i = 0; i < count2; i++)
                         {
                             Cells[i] = reader.ReadInt32();
                         }
@@ -184,7 +186,8 @@ namespace Game.NetWork.Packages
                     {
                         if (chunk2 != null)
                         {
-                            chunk2.Cells = Cells;
+                            chunk2.Cells.Clear();
+                            chunk2.Cells.AddRange(Cells);
                             chunk2.Shafts = Shafts;
                             chunk2.ThreadState = TerrainChunkState.InvalidLight;
                             chunk2.IsRequested = false;

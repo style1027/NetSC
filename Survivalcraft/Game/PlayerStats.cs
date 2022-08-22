@@ -188,6 +188,8 @@ namespace Game
 
 		public void Load(ValuesDictionary valuesDictionary)
 		{
+			DeathRecordsString = string.Empty;
+			m_deathRecords.Clear();
 			foreach (FieldInfo stat in Stats)
 			{
 				if (valuesDictionary.ContainsKey(stat.Name))
