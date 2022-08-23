@@ -98,6 +98,8 @@ namespace Game
 			set;
 		}
 
+		public Vector3? ClientCachePosition;
+
 		public Vector3 SpawnPosition
 		{
 			get;
@@ -273,7 +275,10 @@ namespace Game
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 				}
 				//说明，客户端非主玩家不执行updateLocation
-				if(!(CommonLib.WorkType == WorkType.Client && !IsMainPlayer))m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
+				if (!(CommonLib.WorkType == WorkType.Client && !IsMainPlayer))
+				{
+					m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
+				}
 				m_terrainWaitStartTime = Time.FrameStartTime;
 			}, delegate
 			{
@@ -308,6 +313,11 @@ namespace Game
 			{
 				m_terrainWaitStartTime = Time.FrameStartTime;
 				Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
+				if (ClientCachePosition.HasValue)
+				{
+					center = ClientCachePosition.Value.XZ;
+					ClientCachePosition = null;
+				}				
 				//说明，客户端非主玩家不执行UpdateLocation
 				if (!(CommonLib.WorkType == WorkType.Client && !IsMainPlayer)) m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(SettingsManager.VisibilityRange, 32f), 0f);
 			}, delegate
@@ -570,6 +580,21 @@ namespace Game
 				if (FirstSpawnTime < 0.0)
 				{
 					FirstSpawnTime = m_subsystemGameInfo.TotalElapsedGameTime;
+				}
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					if (IsMainPlayer)
+					{
+						//如果客户端接收到实体，则立即进入WaitForTerrain，防止卡住
+						if (m_stateMachine.CurrentState == "PrepareSpawn")
+						{
+							ClientCachePosition = ComponentPlayer.ComponentBody.Position;
+#if DEBUG
+							Log.Information("TransTo WaitForTerrain");
+#endif
+							m_stateMachine.TransitionTo("WaitForTerrain");
+						}
+					}
 				}
 			}
 		}

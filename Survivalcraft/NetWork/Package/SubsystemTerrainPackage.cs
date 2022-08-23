@@ -35,8 +35,6 @@ namespace Game.NetWork.Packages
 
         public List<int> m_modifyValues = new List<int>(0);
 
-        public bool useLocalGenerate;
-
         public byte m_result;
 
         public SubsystemTerrainPackage()
@@ -54,9 +52,8 @@ namespace Game.NetWork.Packages
             m_chunkCoords = chunkCoord;
         }
 
-        public SubsystemTerrainPackage(TerrainChunk chunk, bool useLocalGenerate)
+        public SubsystemTerrainPackage(TerrainChunk chunk)
         {
-            this.useLocalGenerate = useLocalGenerate;
             m_type = DataType.SyncTerrainChunk;
             Chunk = chunk;
             m_chunkCoords = Chunk.Coords;
@@ -89,18 +86,13 @@ namespace Game.NetWork.Packages
                     break;
                 case DataType.SyncTerrainChunk:
                     writer.Write(Chunk.Coords);
-                    writer.Write(useLocalGenerate);
-                    if (!useLocalGenerate)
+                    for (int i = 0; i < Chunk.Cells.Length; i++)
                     {
-                        writer.Write(Chunk.Cells.Count);
-                        for (int i = 0; i < Chunk.Cells.Count; i++)
-                        {
-                            writer.Write(Chunk.Cells[i]);
-                        }
-                        for (int i = 0; i < Chunk.Shafts.Length; i++)
-                        {
-                            writer.Write(Chunk.Shafts[i]);
-                        }
+                        writer.Write(Chunk.Cells[i]);
+                    }
+                    for (int i = 0; i < Chunk.Shafts.Length; i++)
+                    {
+                        writer.Write(Chunk.Shafts[i]);
                     }
                     break;
                 case DataType.ChangeCell:
@@ -131,18 +123,13 @@ namespace Game.NetWork.Packages
                     Cells = new int[65536];
                     Shafts = new int[256];
                     m_chunkCoords = reader.ReadPoint2();
-                    useLocalGenerate = reader.ReadBoolean();
-                    if (!useLocalGenerate)
+                    for (int i = 0; i < 65536; i++)
                     {
-                        int count2 = reader.ReadInt32();
-                        for (int i = 0; i < count2; i++)
-                        {
-                            Cells[i] = reader.ReadInt32();
-                        }
-                        for (int i = 0; i < 256; i++)
-                        {
-                            Shafts[i] = reader.ReadInt32();
-                        }
+                        Cells[i] = reader.ReadInt32();
+                    }
+                    for (int i = 0; i < 256; i++)
+                    {
+                        Shafts[i] = reader.ReadInt32();
                     }
                     break;
                 case DataType.ChangeCell:
@@ -175,41 +162,31 @@ namespace Game.NetWork.Packages
                 case DataType.SyncTerrainChunk:
                     var chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(m_chunkCoords.X, m_chunkCoords.Y);
                     if (chunk2 == null) chunk2 = subsystemTerrain.Terrain.AllocateChunk(m_chunkCoords.X, m_chunkCoords.Y);
-                    if (useLocalGenerate)
+                    if (chunk2 != null)
                     {
-                        chunk2.ThreadState = TerrainChunkState.InvalidContents1;
+                        chunk2.Cells = Cells;
+                        chunk2.Shafts = Shafts;
+                        chunk2.ThreadState = TerrainChunkState.InvalidLight;
                         chunk2.IsRequested = false;
                         chunk2.IsLoaded = true;
                         chunk2.WasUpgraded = true;
-                    }
-                    else
-                    {
-                        if (chunk2 != null)
-                        {
-                            chunk2.Cells.Clear();
-                            chunk2.Cells.AddRange(Cells);
-                            chunk2.Shafts = Shafts;
-                            chunk2.ThreadState = TerrainChunkState.InvalidLight;
-                            chunk2.IsRequested = false;
-                            chunk2.IsLoaded = true;
-                            chunk2.WasUpgraded = true;
-                            projectNet.FindSubsystem<SubsystemTerrain>().TerrainSerializer.SaveChunkData(chunk2);
-                        }
                     }
                     break;
                 case DataType.ChangeCell:
                     int chunkX = m_X >> 4;
                     int chunkZ = m_Z >> 4;
-                    if (subsystemTerrain.Terrain.GetChunkAtCoords(chunkX, chunkZ) != null)
+                    TerrainChunk chunk = subsystemTerrain.Terrain.GetChunkAtCoords(chunkX, chunkZ);
+                    if (chunk != null)
                     {
-                        subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
+                        chunk.Terrain.SetCellValueFast(m_X, m_Y, m_Z, m_value);
                     }
                     else
                     {
                         TerrainChunk terrainChunk = subsystemTerrain.Terrain.AllocateChunk(chunkX, chunkZ);
                         if (subsystemTerrain.TerrainSerializer.LoadChunk(terrainChunk))
                         {
-                            subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
+                            terrainChunk.Terrain.SetCellValueFast(m_X, m_Y, m_Z, m_value);
+                            subsystemTerrain.TerrainSerializer.SaveChunkData(terrainChunk);
                         }
                     }
                     break;

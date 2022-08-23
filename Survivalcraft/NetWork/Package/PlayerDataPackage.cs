@@ -150,7 +150,7 @@ namespace Game.NetWork.Packages
                         var updater = projectNet.FindSubsystem<SubsystemTerrain>().TerrainUpdater;
                         updater.SetLastChunksUpdateCenter(player.PlayerIndex, m_updateLocation.LastChunksUpdateCenter);
                         updater.SetUpdateLocation(player.PlayerIndex, m_updateLocation.Center, m_updateLocation.VisibilityDistance, m_updateLocation.ContentDistance);
-#if DEBUG||NOGUI
+#if DEBUG
                         Engine.Log.Information($"更改刷新范围:[{player.PlayerIndex}]{m_updateLocation.Center},{m_updateLocation.ContentDistance},{m_updateLocation.VisibilityDistance}");
 #endif
                     }

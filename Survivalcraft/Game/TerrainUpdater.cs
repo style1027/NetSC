@@ -133,7 +133,7 @@ namespace Game
 		{
 			contentDistance = MathUtils.Max(contentDistance, visibilityDistance);
 			m_updateParameters.Locations.TryGetValue(locationIndex, out UpdateLocation value);
-			//如果这里一直执行会造成地形更新阻塞
+			//如果这里一直执行会阻塞地形更新
 			if (contentDistance != value.ContentDistance || visibilityDistance != value.VisibilityDistance || !value.LastChunksUpdateCenter.HasValue || Vector2.DistanceSquared(center, value.LastChunksUpdateCenter.Value) > 64f)
 			{
 				value.Center = center;
@@ -288,7 +288,7 @@ namespace Game
 				{
 					if (terrainChunk.ThreadState == TerrainChunkState.NotLoaded)
 					{
-						if (!m_subsystemTerrain.TerrainSerializer.LoadChunk(terrainChunk) && !terrainChunk.IsRequested)
+						if (!terrainChunk.IsRequested)
 						{
 							terrainChunk.IsRequested = true;
 							lock (RequestSyncChunkList)
@@ -327,7 +327,7 @@ namespace Game
 						if (chunk.ThreadState > TerrainChunkState.InvalidContents4)
 						{
 							//检测有问题，暂时不用本地生成
-							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, false) { To = item.Key });
+							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk) { To = item.Key });
 							toRemove.Add(coord);
 						}
 						else
@@ -679,20 +679,23 @@ namespace Game
 			{
 				case TerrainChunkState.NotLoaded:
 					{
-						if (m_subsystemTerrain.TerrainSerializer.LoadChunk(chunk))
+						if (CommonLib.WorkType == WorkType.Client)
 						{
-							chunk.ThreadState = TerrainChunkState.InvalidLight;
 							chunk.WasUpgraded = true;
-							chunk.IsLoaded = true;
 						}
 						else
 						{
-							if (CommonLib.WorkType != WorkType.Client)
+							if (m_subsystemTerrain.TerrainSerializer.LoadChunk(chunk))
+							{
+								chunk.ThreadState = TerrainChunkState.InvalidLight;
+								chunk.WasUpgraded = true;
+								chunk.IsLoaded = true;
+							}
+							else
 							{
 								chunk.ThreadState = TerrainChunkState.InvalidContents1;
 								chunk.WasUpgraded = true;
 							}
-							else chunk.WasUpgraded = true;
 						}
 						break;
 					}
