@@ -126,6 +126,9 @@
 		"6": "Stranded on land",
 		"7": "Suffocated"
 	},
+	"ComponentBody": [
+		"Crushed"
+	],
 	"PlayerWidget": [ "{0} Controlled by {1}", "In game for {0} days", "Never spawned yet" ],
 	"CrossbowWidget": {
 		"0": "Pull",

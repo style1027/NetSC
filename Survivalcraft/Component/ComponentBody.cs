@@ -421,9 +421,18 @@ namespace Game
 			if (!MoveToFreeSpace())
 			{
 				ComponentHealth componentHealth = base.Entity.FindComponent<ComponentHealth>();
-				if (componentHealth != null)
+				if (componentHealth != null )
 				{
-					componentHealth.Injure(1f, null, ignoreInvulnerability: true, "Crushed");
+					string reason = LanguageControl.Get("ComponentBody", 0);
+					//卡住地形中受伤
+					if (Player != null && NetWork.CommonLib.WorkType == NetWork.WorkType.Client && Player.PlayerData.IsMainPlayer)
+					{
+						NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(Player.ComponentHealth, null, 1f, reason, true));
+					}
+					else
+					{
+						componentHealth.Injure(1f, null, ignoreInvulnerability: true, reason);
+					}
 				}
 				else
 				{

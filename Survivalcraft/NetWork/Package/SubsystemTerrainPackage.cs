@@ -178,17 +178,14 @@ namespace Game.NetWork.Packages
                     TerrainChunk chunk = subsystemTerrain.Terrain.GetChunkAtCoords(chunkX, chunkZ);
                     if (chunk != null)
                     {
-                        chunk.Terrain.SetCellValueFast(m_X, m_Y, m_Z, m_value);
+                        subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
                     }
-                    else
+#if DEBUG
+                    if (chunk == null && CommonLib.WorkType == WorkType.Server)
                     {
-                        TerrainChunk terrainChunk = subsystemTerrain.Terrain.AllocateChunk(chunkX, chunkZ);
-                        if (subsystemTerrain.TerrainSerializer.LoadChunk(terrainChunk))
-                        {
-                            terrainChunk.Terrain.SetCellValueFast(m_X, m_Y, m_Z, m_value);
-                            subsystemTerrain.TerrainSerializer.SaveChunkData(terrainChunk);
-                        }
+                        Log.Information($"客户端操作未加载的区块{chunkX},{chunkZ}");
                     }
+#endif
                     break;
                 case DataType.ReplyResult:
                     chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(m_chunkCoords.X, m_chunkCoords.Y);

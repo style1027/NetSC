@@ -15,7 +15,7 @@ namespace Game.NetWork.Packages
             BodyUpdate,
             ApplyImpulse
         }
-        private struct BodyItem 
+        private struct BodyItem
         {
             public ushort CreatureId;
             public Vector3 Position;
@@ -32,7 +32,7 @@ namespace Game.NetWork.Packages
 
         public enum LocomotionFlag
         {
-            None =0,
+            None = 0,
             HasLookAngle = 2,
             HasFlyOrder = 4
         }
@@ -124,7 +124,8 @@ namespace Game.NetWork.Packages
         }
 
 
-        private void WriteItem(PackageStreamWriter writer, BodyItem bodyItem) {
+        private void WriteItem(PackageStreamWriter writer, BodyItem bodyItem)
+        {
             writer.Write(bodyItem.CreatureId);
             writer.Write(bodyItem.Position);
             writer.WriteSmallVec3(bodyItem.Velocity);
@@ -156,7 +157,7 @@ namespace Game.NetWork.Packages
             }
         }
 
-  
+
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             switch (m_eventType)
