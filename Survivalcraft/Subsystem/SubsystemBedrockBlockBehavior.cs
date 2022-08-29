@@ -19,7 +19,7 @@ namespace Game
 
 
 
-    public class SubsystemBedrockBlockBehavior : SubsystemBlockBehavior,IDrawable
+    public class SubsystemBedrockBlockBehavior : SubsystemBlockBehavior, IDrawable
     {
         public static int TerritoriySize = 2;
         //所有的领地
@@ -29,60 +29,63 @@ namespace Game
         public int[] DrawOrders => new int[] { 2 };
         public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
         {
-            if (CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
+            if ((Terrain.ExtractData(raycastResult.Value) & 0x1) == 1)
             {
-                if (territoriy.OwnerGuid == componentMiner.ComponentPlayer.PlayerData.PlayerGUID)
+                if (CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
                 {
-                    CanvasWidget canvasWidget = new CanvasWidget() { Size = new Vector2(360, 260), HorizontalAlignment = WidgetAlignment.Near };
-                    RectangleWidget rectangle = new RectangleWidget() { FillColor = Color.Black, OutlineColor = Color.White, OutlineThickness = 2f };
-                    StackPanelWidget stackPanel = new StackPanelWidget() { Margin = new Vector2(10, 0), HorizontalAlignment = WidgetAlignment.Near, VerticalAlignment = WidgetAlignment.Center, Direction = LayoutDirection.Vertical };
-                    CheckboxWidget show = new CheckboxWidget() { Text = "显示范围", Size = new Vector2(36f) };
-                    CheckboxWidget dig = new CheckboxWidget() { Text = "允许挖掘", Size = new Vector2(36f) };
-                    CheckboxWidget place = new CheckboxWidget() { Text = "允许放置", Size = new Vector2(36f) };
-                    CheckboxWidget behavior = new CheckboxWidget() { Text = "允许方块行为", Size = new Vector2(36f) };
-                    CheckboxWidget applyToFriend = new CheckboxWidget() { Text = "队友开放", Size = new Vector2(36f) };
-                    show.CheckStatusChanged += (flag) =>
+                    if (territoriy.OwnerGuid == componentMiner.ComponentPlayer.PlayerData.PlayerGUID)
                     {
-                        territoriy.IsVisible = flag;
-                        NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
-                    };
-                    dig.CheckStatusChanged += (flag) =>
-                    {
-                        territoriy.AllowDig = flag;
-                        NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
-                    };
-                    place.CheckStatusChanged += (flag) =>
-                    {
-                        territoriy.AllowPlace = flag;
-                        NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
-                    };
-                    behavior.CheckStatusChanged += (flag) =>
-                    {
-                        territoriy.AllowBlockBehavior = flag;
-                        NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
-                    };
-                    applyToFriend.CheckStatusChanged += (flag) =>
-                    {
-                        territoriy.ApplyToFirend = flag;
-                        NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
-                    };
-                    show.IsChecked = territoriy.IsVisible;
-                    dig.IsChecked = territoriy.AllowDig;
-                    place.IsChecked = territoriy.AllowPlace;
-                    behavior.IsChecked = territoriy.AllowBlockBehavior;
-                    applyToFriend.IsChecked = territoriy.ApplyToFirend;
-                    canvasWidget.Children.Add(rectangle);
-                    canvasWidget.Children.Add(stackPanel);
-                    stackPanel.Children.Add(show);
-                    stackPanel.Children.Add(dig);
-                    stackPanel.Children.Add(place);
-                    stackPanel.Children.Add(behavior);
-                    stackPanel.Children.Add(applyToFriend);
-                    componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget == null ? canvasWidget : null;
+                        CanvasWidget canvasWidget = new CanvasWidget() { Size = new Vector2(360, 260), HorizontalAlignment = WidgetAlignment.Near };
+                        RectangleWidget rectangle = new RectangleWidget() { FillColor = Color.Black, OutlineColor = Color.White, OutlineThickness = 2f };
+                        StackPanelWidget stackPanel = new StackPanelWidget() { Margin = new Vector2(10, 0), HorizontalAlignment = WidgetAlignment.Near, VerticalAlignment = WidgetAlignment.Center, Direction = LayoutDirection.Vertical };
+                        CheckboxWidget show = new CheckboxWidget() { Text = "显示范围", Size = new Vector2(36f) };
+                        CheckboxWidget dig = new CheckboxWidget() { Text = "允许挖掘", Size = new Vector2(36f) };
+                        CheckboxWidget place = new CheckboxWidget() { Text = "允许放置", Size = new Vector2(36f) };
+                        CheckboxWidget behavior = new CheckboxWidget() { Text = "允许方块行为", Size = new Vector2(36f) };
+                        CheckboxWidget applyToFriend = new CheckboxWidget() { Text = "队友开放", Size = new Vector2(36f) };
+                        show.CheckStatusChanged += (flag) =>
+                        {
+                            territoriy.IsVisible = flag;
+                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
+                        };
+                        dig.CheckStatusChanged += (flag) =>
+                        {
+                            territoriy.AllowDig = flag;
+                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
+                        };
+                        place.CheckStatusChanged += (flag) =>
+                        {
+                            territoriy.AllowPlace = flag;
+                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
+                        };
+                        behavior.CheckStatusChanged += (flag) =>
+                        {
+                            territoriy.AllowBlockBehavior = flag;
+                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
+                        };
+                        applyToFriend.CheckStatusChanged += (flag) =>
+                        {
+                            territoriy.ApplyToFirend = flag;
+                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
+                        };
+                        show.IsChecked = territoriy.IsVisible;
+                        dig.IsChecked = territoriy.AllowDig;
+                        place.IsChecked = territoriy.AllowPlace;
+                        behavior.IsChecked = territoriy.AllowBlockBehavior;
+                        applyToFriend.IsChecked = territoriy.ApplyToFirend;
+                        canvasWidget.Children.Add(rectangle);
+                        canvasWidget.Children.Add(stackPanel);
+                        stackPanel.Children.Add(show);
+                        stackPanel.Children.Add(dig);
+                        stackPanel.Children.Add(place);
+                        stackPanel.Children.Add(behavior);
+                        stackPanel.Children.Add(applyToFriend);
+                        componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget == null ? canvasWidget : null;
+                    }
+                    else componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("你没有该领地石使用权限", Color.Yellow, false, true);
                 }
-                else componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("你没有该领地石使用权限", Color.Yellow, false, true);
+                else componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("该领地石未生效", Color.Yellow, false, true);
             }
-            else componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage("该领地石未生效", Color.Yellow, false, true);
             return base.OnInteract(raycastResult, componentMiner);
         }
         public static bool CheckIsInTerritoriy(int x, int z, out Guid Owner)

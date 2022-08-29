@@ -55,7 +55,7 @@ namespace Game.NetWork.Packages
         {
             projectNet.FindEntityById(m_entityId,(e)=> {
                 ComponentOnFire onFire = e.FindComponent<ComponentOnFire>();
-                if (m_attackerEntityId == 0) onFire.SetOnFire(null, m_duration);
+                if (m_attackerEntityId == 0) onFire.SetOnFireNet(null, m_duration);
                 else
                 {
                     projectNet.FindEntityById(m_attackerEntityId, (e2) => {
