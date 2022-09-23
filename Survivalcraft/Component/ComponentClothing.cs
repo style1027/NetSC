@@ -205,14 +205,6 @@ namespace Game
 				{
 					LeastInsulatedSlot = ClothingSlot.Feet;
 				}
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, (int)slot, clothes));
-				}
-				else
-				{
-					OnSlotChange((int)slot);
-				}
 			}
 
 		}
@@ -258,6 +250,7 @@ namespace Game
 				}
 			}
 			SetClothes(slot, list);
+			OnSlotChange((int)slot);
 			return MathUtils.Max(attackPower, 0f);
 		}
 
@@ -366,6 +359,7 @@ namespace Game
 					{
 						var slot = (ClothingSlot)enumValue;
 						SetClothes(slot, m_clothesList);
+						OnSlotChange((int)slot);
 					}
 				}
 			}
@@ -409,6 +403,7 @@ namespace Game
 						{
 							var slot = (ClothingSlot)enumValue2;
 							SetClothes(slot, m_clothesList);
+							OnSlotChange((int)slot);
 						}
 					}
 				}
@@ -489,6 +484,14 @@ namespace Game
                     value
                 };
 				SetClothes(clothingData.Slot, list);
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, (int)clothingData.Slot, list));
+				}
+				else
+				{
+					OnSlotChange((int)clothingData.Slot);
+				}
 			}
 		}
 
@@ -659,6 +662,7 @@ namespace Game
 				{
 					list.RemoveAt(list.Count - 1);
 					SetClothes((ClothingSlot)slotIndex, list);
+					OnSlotChange(slotIndex);
 					return 1;
 				}
 			}
