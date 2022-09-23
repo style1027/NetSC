@@ -10,6 +10,7 @@ namespace Game
 
 		public static void PlaySound(string name, float volume, float pitch, float pan)
 		{
+#if !NOGUI
 			if (SettingsManager.SoundsVolume > 0f)
 			{
                 if (volume * SettingsManager.SoundsVolume > MinAudibleVolume)
@@ -23,6 +24,7 @@ namespace Game
 					}
 				}
 			}
+#endif
 		}
 
 		public static float ToEnginePitch(float pitch)

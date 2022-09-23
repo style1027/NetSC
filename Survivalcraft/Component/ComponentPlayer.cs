@@ -139,6 +139,7 @@ namespace Game
 			Start,
 			Place
 		}
+
 		public enum AimEvent
 		{
 			None,
@@ -146,10 +147,48 @@ namespace Game
 			Cancel,
 			Complete
 		}
+
 		public enum DigEvent
 		{
-			None, Start, Cancel, End
+			None,
+			Start,
+			Cancel,
+			End
 		}
+
+		public struct DigEventItem
+		{
+			public DigEvent digEvent;
+			public Ray3? NetDigRay;
+			public TerrainRaycastResult? NetDigRaycast;
+		}
+
+		public struct AimEventItem
+		{
+			public AimEvent aimEvent;
+			public Ray3? NetAim;
+		}
+
+		public struct InteractEventItem
+		{
+			public InteractEvent interactEvent;
+			public Ray3 NetInteractRay;
+			public TerrainRaycastResult? NetPlaceRaycast;
+		}
+
+
+		public InteractEventItem interactEvent;
+
+		public AimEventItem aimEvent;
+
+		public DigEventItem digEvent;
+
+		public InteractEventItem last_interactEvent;
+
+		public AimEventItem last_aimEvent;
+
+		public DigEventItem last_digEvent;
+
 
 		public DragHostWidget m_dragHostWidget;
 
@@ -165,34 +204,29 @@ namespace Game
 			}
 		}
 
+		public List<AimEventItem> aimEvents = new List<AimEventItem>();
 
-		public InteractEvent interactEvent;
+		public List<DigEventItem> digEvents = new List<DigEventItem>();
 
-		public AimEvent aimEvent;
-
-		public DigEvent digEvent;
-
-		public InteractEvent lastInteractEvent;
-
-		public AimEvent lastAimEvent;
-
-		public DigEvent lastDigEvent;
-
-		public List<AimEvent> aimEvents = new List<AimEvent>();
-		public List<DigEvent> digEvents = new List<DigEvent>();
-		public List<InteractEvent> interactEvents = new List<InteractEvent>();
+		public List<InteractEventItem> interactEvents = new List<InteractEventItem>();
 
 		public byte LastActiveSlot;
 
 		public Ray3 NetInteract;
 
-		public Ray3? NetAim;
 
-		public Ray3? NetDigRay;
-
-		public TerrainRaycastResult? NetPlaceRaycast;
-
-		public TerrainRaycastResult? NetDigRaycast;
+		public void AddDigEvent(DigEvent digEvent, Ray3? digRay, TerrainRaycastResult? raycastResult)
+		{
+			digEvents.Add(new DigEventItem() { digEvent = digEvent, NetDigRay = digRay, NetDigRaycast = raycastResult });
+		}
+		public void AddAimEvent(AimEvent aimEvent, Ray3? aimRay)
+		{
+			aimEvents.Add(new AimEventItem() { aimEvent = aimEvent, NetAim = aimRay});
+		}
+		public void AddInteractEvent(InteractEvent interactEvent, Ray3 digRay, TerrainRaycastResult? raycastResult)
+		{
+			interactEvents.Add(new InteractEventItem() { interactEvent = interactEvent, NetInteractRay = digRay, NetPlaceRaycast = raycastResult });
+		}
 
 		public void DoDrop()
 		{
@@ -230,7 +264,7 @@ namespace Game
 			if (PlayerData.IsMainPlayer && LastActiveSlot != ComponentMiner.Inventory.ActiveSlotIndex)
 			{
 				LastActiveSlot = (byte)ComponentMiner.Inventory.ActiveSlotIndex;
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(ComponentMiner.Inventory, ComponentMiner.Inventory.ActiveSlotIndex));
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(ComponentMiner.Inventory.Id, ComponentMiner.Inventory.ActiveSlotIndex));
 			}
 			PlayerInput playerInput = ComponentInput.PlayerInput;
 			if (ComponentInput.IsControlledByTouch && m_aim.HasValue)
@@ -315,34 +349,30 @@ namespace Game
 					digEvent = digEvents[0];
 					digEvents.RemoveAt(0);
 				}
-				if (digEvent == DigEvent.Start)
+				if (digEvent.digEvent == DigEvent.Start)
 				{
-					if (NetDigRay.HasValue)
+					if (digEvent.NetDigRay.HasValue)
 					{
-						if (NetDigRaycast.HasValue) ComponentMiner.Dig(NetDigRaycast.Value);
-						m_isAimBlocked = true;
+						if (digEvent.NetDigRaycast.HasValue) ComponentMiner.Dig(digEvent.NetDigRaycast.Value);
 					}
 				}
-				else if (digEvent == DigEvent.Cancel)
+				else if (digEvent.digEvent == DigEvent.Cancel)
 				{
-					NetDigRaycast = null;
-					NetDigRay = null;
-					m_isAimBlocked = true;
 					digEvent = default;
+					digEvent.NetDigRaycast = null;
+					digEvent.NetDigRay = null;
 					ComponentMiner.DigCellFace = null;
 					ComponentMiner.m_digProgress = 0f;
 				}
-				else if (digEvent == DigEvent.End)
+				else if (digEvent.digEvent == DigEvent.End)
 				{
-					if (NetDigRay.HasValue)
+					if (digEvent.NetDigRay.HasValue)
 					{
 						ComponentMiner.m_digProgress = 1f;
-						ComponentInput.IsControlledByTouch = false;
-						if (NetDigRaycast.HasValue) ComponentMiner.Dig(NetDigRaycast.Value, true);
-						NetDigRaycast = null;
-						NetDigRay = null;
+						if (digEvent.NetDigRaycast.HasValue) ComponentMiner.Dig(digEvent.NetDigRaycast.Value, true);
+						digEvent.NetDigRaycast = null;
+						digEvent.NetDigRay = null;
 						ComponentMiner.DigCellFace = null;
-						m_isAimBlocked = true;
 					}
 					digEvent = default;
 				}
@@ -352,21 +382,21 @@ namespace Game
 					aimEvent = aimEvents[0];
 					aimEvents.RemoveAt(0);
 				}
-				if (aimEvent == AimEvent.InProgress)
+				if (aimEvent.aimEvent == AimEvent.InProgress)
 				{
-					if (NetAim.HasValue) ComponentMiner.Aim(NetAim.Value, AimState.InProgress);
+					if (aimEvent.NetAim.HasValue) ComponentMiner.Aim(aimEvent.NetAim.Value, AimState.InProgress);
 				}
-				else if (aimEvent == AimEvent.Cancel)
+				else if (aimEvent.aimEvent == AimEvent.Cancel)
 				{
-					if (NetAim.HasValue) ComponentMiner.Aim(NetAim.Value, AimState.Cancelled);
-					NetAim = null;
+					if (aimEvent.NetAim.HasValue) ComponentMiner.Aim(aimEvent.NetAim.Value, AimState.Cancelled);
+					aimEvent.NetAim = null;
 					aimEvent = default;
 				}
-				else if (aimEvent == AimEvent.Complete)
+				else if (aimEvent.aimEvent == AimEvent.Complete)
 				{
-					if (NetAim.HasValue) ComponentMiner.Aim(NetAim.Value, AimState.Completed);
+					if (aimEvent.NetAim.HasValue) ComponentMiner.Aim(aimEvent.NetAim.Value, AimState.Completed);
 					m_isAimBlocked = false;
-					NetAim = null;
+					aimEvent.NetAim = null;
 					aimEvent = default;
 
 				}
@@ -376,17 +406,17 @@ namespace Game
 					interactEvent = interactEvents[0];
 					interactEvents.RemoveAt(0);
 				}
-				if (interactEvent == InteractEvent.Start)
+				if (interactEvent.interactEvent == InteractEvent.Start)
 				{
 					if (!ComponentMiner.Use(NetInteract))
 					{
-						if(NetPlaceRaycast.HasValue) ComponentMiner.Interact(NetPlaceRaycast.Value);
+						if(interactEvent.NetPlaceRaycast.HasValue) ComponentMiner.Interact(interactEvent.NetPlaceRaycast.Value);
 					}
 					interactEvent = default;
 				}
-				else if (interactEvent == InteractEvent.Place)
+				else if (interactEvent.interactEvent == InteractEvent.Place)
 				{
-					if (NetPlaceRaycast.HasValue) ComponentMiner.Place(NetPlaceRaycast.Value);
+					if (interactEvent.NetPlaceRaycast.HasValue) ComponentMiner.Place(interactEvent.NetPlaceRaycast.Value);
 					interactEvent = default;
 				}
 
@@ -396,23 +426,23 @@ namespace Game
 			#region 本地处理Interact，Aim，Dig事件
 			if (CommonLib.WorkType == WorkType.Local || (CommonLib.WorkType != WorkType.Local && PlayerData.IsMainPlayer))
 			{
-				digEvent = DigEvent.None;
-				interactEvent = InteractEvent.None;
-				aimEvent = AimEvent.None;
+				digEvent = default;
+				interactEvent = default;
+				aimEvent = default;
 				bool flag = false;
 				if (playerInput.Interact.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 				{
-					interactEvent = InteractEvent.Start;
+					interactEvent.interactEvent = InteractEvent.Start;
 					NetInteract = playerInput.Interact.Value;
 					if (!ComponentMiner.Use(NetInteract))
 					{
 						TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(playerInput.Interact.Value, RaycastMode.Interaction);
 						if (terrainRaycastResult.HasValue)
 						{
-							NetPlaceRaycast = terrainRaycastResult.Value;
+							interactEvent.NetPlaceRaycast = terrainRaycastResult.Value;
 							if (!ComponentMiner.Interact(terrainRaycastResult.Value))
 							{
-								interactEvent = InteractEvent.Place;
+								interactEvent.interactEvent = InteractEvent.Place;
 								if (ComponentMiner.Place(terrainRaycastResult.Value))
 								{
 									m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
@@ -446,11 +476,11 @@ namespace Game
 						if (ComponentInput.IsControlledByVr || (vector.X >= (float)size.X * 0.02f && vector.X < (float)size.X * 0.98f && vector.Y >= (float)size.Y * 0.02f && vector.Y < (float)size.Y * 0.98f))
 						{
 							m_aim = value;
-							aimEvent = AimEvent.InProgress;
-							NetAim = value;
+							aimEvent.aimEvent = AimEvent.InProgress;
+							aimEvent.NetAim = value;
 							if (ComponentMiner.Aim(value, AimState.InProgress))
 							{
-								aimEvent = AimEvent.Cancel;
+								aimEvent.aimEvent = AimEvent.Cancel;
 								ComponentMiner.Aim(m_aim.Value, AimState.Cancelled);
 								m_aim = null;
 								m_isAimBlocked = true;
@@ -469,8 +499,8 @@ namespace Game
 						}
 						else if (m_aim.HasValue)
 						{
-							NetAim = m_aim;
-							aimEvent = AimEvent.Cancel;
+							aimEvent.NetAim = m_aim;
+							aimEvent.aimEvent = AimEvent.Cancel;
 							ComponentMiner.Aim(m_aim.Value, AimState.Cancelled);
 							m_aim = null;
 							m_isAimBlocked = true;
@@ -482,8 +512,8 @@ namespace Game
 					m_isAimBlocked = false;
 					if (m_aim.HasValue)
 					{
-						NetAim = m_aim;
-						aimEvent = AimEvent.Complete;
+						aimEvent.NetAim = m_aim;
+						aimEvent.aimEvent = AimEvent.Complete;
 						ComponentMiner.Aim(m_aim.Value, AimState.Completed);
 						m_aim = null;
 						m_lastActionTime = m_subsystemTime.GameTime;
@@ -494,20 +524,20 @@ namespace Game
 				if (playerInput.Dig.HasValue && !flag && !m_isDigBlocked && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 				{
 					TerrainRaycastResult? terrainRaycastResult2 = ComponentMiner.Raycast<TerrainRaycastResult>(playerInput.Dig.Value, RaycastMode.Digging);
-					digEvent = DigEvent.Start;
-					NetDigRay = playerInput.Dig;
-					NetDigRaycast = terrainRaycastResult2;
+					digEvent.digEvent = DigEvent.Start;
+					digEvent.NetDigRay = playerInput.Dig;
+					digEvent.NetDigRaycast = terrainRaycastResult2;
 					if (terrainRaycastResult2.HasValue)
 					{
 						if (ComponentMiner.Dig(terrainRaycastResult2.Value))
 						{
-							digEvent = DigEvent.End;
+							digEvent.digEvent = DigEvent.End;
 							m_lastActionTime = m_subsystemTime.GameTime;
 							m_subsystemTerrain.TerrainUpdater.RequestSynchronousUpdate();
 						}
 					}
 				}
-				if (lastDigEvent == DigEvent.Start && digEvent == DigEvent.None) digEvent = DigEvent.Cancel;
+				if (last_digEvent.digEvent == DigEvent.Start && digEvent.digEvent == DigEvent.None) digEvent.digEvent = DigEvent.Cancel;
 
 				#region 玩家攻击事件
 				if (playerInput.Hit.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
@@ -545,21 +575,21 @@ namespace Game
 						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.Drop));
 					}
 				}
-				if (lastDigEvent != digEvent || ComponentMiner.DigFaceChange)
+				if (last_digEvent.digEvent != digEvent.digEvent || ComponentMiner.DigFaceChange)
 				{
 					ComponentMiner.DigFaceChange = false;
-					lastDigEvent = digEvent;
+					last_digEvent = digEvent;
 					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.DigEvent));
 				}
-				if (lastInteractEvent != interactEvent)
+				if (last_interactEvent.interactEvent != interactEvent.interactEvent)
 				{
-					lastInteractEvent = interactEvent;
+					last_interactEvent = interactEvent;
 					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.InteractEvent));
 				}
 
-				if (lastAimEvent != aimEvent)
+				if (last_aimEvent.aimEvent != aimEvent.aimEvent)
 				{
-					lastAimEvent = aimEvent;
+					last_aimEvent = aimEvent;
 					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.AimEvent));
 				}
 

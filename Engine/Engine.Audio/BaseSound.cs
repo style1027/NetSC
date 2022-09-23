@@ -129,6 +129,7 @@ namespace Engine.Audio
 
 		public void Play()
 		{
+#if !NOGUI
 			lock (m_stateSync)
 			{
 				if (State == SoundState.Stopped || State == SoundState.Paused)
@@ -137,6 +138,7 @@ namespace Engine.Audio
 					InternalPlay();
 				}
 			}
+#endif
 		}
 
 		public void Pause()

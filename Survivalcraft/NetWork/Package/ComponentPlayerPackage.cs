@@ -20,7 +20,18 @@ namespace Game.NetWork.Packages
             DragDrop,
             SyncStat
         }
+        public enum ChangFlag :byte
+        {
+            HasParentBody = 1,
+            HasLocomotion = 2,
+            hasLadder = 4,
+            PositionChange = 8,
+            RoationChange = 16,
+            VelocityChange = 32,
+            LookAnglesChange = 64,
+            ChildAnglesChange = 128,
 
+        }
         public byte ID => (byte)PacketType.ComponentPlayer;
         public IClient To { get; set; }
         public IClient Except { get; set; }
@@ -33,7 +44,6 @@ namespace Game.NetWork.Packages
 
         public int m_ActiveSlot;
 
-        public Vector3 m_viewDirection;
         public Vector3 Position;
         public Vector3 Velocity;
         public Quaternion Rotation;
@@ -41,9 +51,7 @@ namespace Game.NetWork.Packages
         public Vector2 LookAngles;
         public Vector2 ChildLookAngles;
         public int m_inventory_id;
-        public bool m_hasLadder;
-        public bool m_hasParentBody;
-        public bool m_hasLocomotion;
+        public ChangFlag changFlag;
 
         public byte m_fromPlayerId;
         public ushort bodyId;
@@ -77,40 +85,91 @@ namespace Game.NetWork.Packages
             {
                 case PlayerAction.BodyUpdate:
                     var body = player.ComponentBody.ParentBody;
-                    m_hasParentBody = body != null;
-                    m_viewDirection = player.GameWidget.ActiveCamera.ViewDirection;
-                    if (m_hasParentBody)
+                    if (body != null) changFlag |= ChangFlag.HasParentBody;
+                    if (changFlag.HasFlag(ChangFlag.HasParentBody))
                     {
-                        m_hasLocomotion = body.Locomotion != null;
-                        if (m_hasLocomotion) LookAngles = body.Locomotion.LookAngles;
-                        ChildLookAngles = player.ComponentBody.Locomotion.LookAngles;
-                        Position = body.Position;
-                        Velocity = body.Velocity;
-                        Rotation = body.Rotation;
+                        if (body.Locomotion != null) changFlag |= ChangFlag.HasLocomotion;
+                        if (changFlag.HasFlag(ChangFlag.HasLocomotion))
+                        {
+                            if (body.Locomotion.LookAnglesChange)
+                            {
+                                changFlag |= ChangFlag.LookAnglesChange;
+                                LookAngles = body.Locomotion.LookAngles;
+                                body.Locomotion.LookAnglesChange = false;
+                            }
+                        }
+                        if (player.ComponentLocomotion.LookAnglesChange)
+                        {
+                            changFlag |= ChangFlag.ChildAnglesChange;
+                            player.ComponentLocomotion.LookAnglesChange = false;
+                            ChildLookAngles = player.ComponentLocomotion.LookAngles;
+                        }
+                        if (body.IsPositionChanged)
+                        {
+                            changFlag |= ChangFlag.PositionChange;
+                            Position = body.Position;
+                            body.IsPositionChanged = false;
+                        }
+                        if (body.VelocityChanged)
+                        {
+                            changFlag |= ChangFlag.VelocityChange;
+                            Velocity = body.Velocity;
+                            body.VelocityChanged = false;
+                        }
+                        if (body.IsRotationChanged)
+                        {
+                            changFlag |= ChangFlag.RoationChange;
+                            Rotation = body.Rotation;
+                            body.IsRotationChanged = false;
+                        }
                     }
                     else
                     {
-                        m_hasLadder = player.ComponentLocomotion.LadderValue.HasValue;
-                        LookAngles = player.ComponentLocomotion.LookAngles;
-                        Position = player.ComponentBody.Position;
-                        Velocity = player.ComponentBody.Velocity;
-                        Rotation = player.ComponentBody.Rotation;
-                        if (m_hasLadder) m_ladderValue = player.ComponentLocomotion.LadderValue.Value;
+                        if (player.ComponentLocomotion.LadderValue.HasValue)
+                        {
+                            changFlag |= ChangFlag.hasLadder;
+                            m_ladderValue = player.ComponentLocomotion.LadderValue.Value;
+                        }
+                        if (player.ComponentLocomotion.LookAnglesChange)
+                        {
+                            player.ComponentLocomotion.LookAnglesChange = false;
+                            changFlag |= ChangFlag.LookAnglesChange;
+                            LookAngles = player.ComponentLocomotion.LookAngles;
+                        }
+                        body = player.ComponentBody;
+                        if (body.IsPositionChanged)
+                        {
+                            changFlag |= ChangFlag.PositionChange;
+                            Position = body.Position;
+                            body.IsPositionChanged = false;
+                        }
+                        if (body.VelocityChanged)
+                        {
+                            changFlag |= ChangFlag.VelocityChange;
+                            Velocity = body.Velocity;
+                            body.VelocityChanged = false;
+                        }
+                        if (body.IsRotationChanged)
+                        {
+                            changFlag |= ChangFlag.RoationChange;
+                            Rotation = body.Rotation;
+                            body.IsRotationChanged = false;
+                        }
                     }
                     break;
                 case PlayerAction.DigEvent:
-                    m_digEvent = player.digEvent;
-                    m_netDigRay = player.NetDigRay;
-                    m_netDigRaycast = player.NetDigRaycast;
+                    m_digEvent = player.digEvent.digEvent;
+                    m_netDigRay = player.digEvent.NetDigRay;
+                    m_netDigRaycast = player.digEvent.NetDigRaycast;
                     break;
                 case PlayerAction.AimEvent:
-                    m_aimEvent = player.aimEvent;
-                    m_netAimRay = player.NetAim;
+                    m_aimEvent = player.aimEvent.aimEvent;
+                    m_netAimRay = player.aimEvent.NetAim;
                     break;
                 case PlayerAction.InteractEvent:
-                    m_interactEvent = player.interactEvent;
-                    m_netInteractRay = player.NetInteract;
-                    m_netInteractRaycast = player.NetPlaceRaycast;
+                    m_interactEvent = player.interactEvent.interactEvent;
+                    m_netInteractRay = player.interactEvent.NetInteractRay;
+                    m_netInteractRaycast = player.interactEvent.NetPlaceRaycast;
                     break;
                 case PlayerAction.CreativeFlyChange:
                     m_isCreativeFly = player.ComponentLocomotion.IsCreativeFlyEnabled;
@@ -163,24 +222,23 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case PlayerAction.BodyUpdate:
-                    byte flag = 0;
-                    if (m_hasParentBody) flag |= 1;
-                    if (m_hasLocomotion) flag |= 2;
-                    if (m_hasLadder) flag |= 4;
-                    writer.Write(flag);
-                    if (m_hasParentBody)
+                    writer.WriteEnum(changFlag);
+                    if (changFlag.HasFlag(ChangFlag.HasParentBody))
                     {
-                        writer.WriteSmallVec2(ChildLookAngles);
-                        if (m_hasLocomotion) writer.WriteSmallVec2(LookAngles);
+                        if (changFlag.HasFlag(ChangFlag.HasLocomotion)) if (changFlag.HasFlag(ChangFlag.LookAnglesChange))
+                            {
+                                writer.Write(LookAngles);
+                            }
+                        if (changFlag.HasFlag(ChangFlag.ChildAnglesChange)) writer.Write(ChildLookAngles);
                     }
                     else
                     {
-                        writer.WriteSmallVec2(LookAngles);
+                        if (changFlag.HasFlag(ChangFlag.LookAnglesChange)) writer.Write(LookAngles);
                     }
-                    writer.Write(Position);
-                    writer.WriteSmallVec3(Velocity);
-                    writer.WriteSmallQuaternion(Rotation);
-                    if(m_hasLadder) writer.Write(m_ladderValue);
+                    if (changFlag.HasFlag(ChangFlag.PositionChange)) writer.Write(Position);
+                    if (changFlag.HasFlag(ChangFlag.VelocityChange)) writer.Write(Velocity);
+                    if (changFlag.HasFlag(ChangFlag.RoationChange)) writer.Write(Rotation);
+                    if (changFlag.HasFlag(ChangFlag.hasLadder)) writer.Write(m_ladderValue);
                     break;
                 case PlayerAction.InteractEvent:
                     writer.WriteEnum(m_interactEvent);
@@ -226,27 +284,23 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case PlayerAction.BodyUpdate:
-                    byte flag = reader.ReadByte();
-                    if ((flag & 1) == 1) m_hasParentBody = true;
-                    if ((flag >> 1) == 1) m_hasLocomotion = true;
-                    if ((flag >> 2) == 1) m_hasLadder = true;
-
-                    if (m_hasParentBody)
+                    changFlag = reader.ReadEnum<ChangFlag>();
+                    if (changFlag.HasFlag(ChangFlag.HasParentBody))
                     {
-                        ChildLookAngles = reader.ReadSmallVec2();
-                        if (m_hasLocomotion) LookAngles = reader.ReadSmallVec2();
+                        if (changFlag.HasFlag(ChangFlag.HasLocomotion)) if (changFlag.HasFlag(ChangFlag.LookAnglesChange))
+                            {
+                                LookAngles = reader.ReadVector2();
+                            }
+                        if (changFlag.HasFlag(ChangFlag.ChildAnglesChange)) ChildLookAngles = reader.ReadVector2();
                     }
                     else
                     {
-                        LookAngles = reader.ReadSmallVec2();
+                        if (changFlag.HasFlag(ChangFlag.LookAnglesChange)) LookAngles = reader.ReadVector2();
                     }
-                    Position = reader.ReadVector3();
-                    Velocity = reader.ReadSmallVec3();
-                    Rotation = reader.ReadSmallQuaternion();
-                    if (m_hasLadder)
-                    {
-                        m_ladderValue = reader.ReadInt32();
-                    }
+                    if (changFlag.HasFlag(ChangFlag.PositionChange)) Position = reader.ReadVector3();
+                    if (changFlag.HasFlag(ChangFlag.VelocityChange)) Velocity = reader.ReadVector3();
+                    if (changFlag.HasFlag(ChangFlag.RoationChange)) Rotation = reader.ReadQuaternion();
+                    if (changFlag.HasFlag(ChangFlag.hasLadder)) m_ladderValue = reader.ReadInt32();
                     break;
                 case PlayerAction.InteractEvent:
                     m_interactEvent = reader.ReadEnum<ComponentPlayer.InteractEvent>();
@@ -300,39 +354,40 @@ namespace Game.NetWork.Packages
             {
                 case PlayerAction.BodyUpdate:
                     PlayerEvent((player) => {
-                        if (m_hasParentBody )
+                        if (changFlag.HasFlag(ChangFlag.HasParentBody))
                         {
                             if (player.ComponentBody.ParentBody != null)
                             {
                                 var body = player.ComponentBody.ParentBody;
-                                var loco = player.ComponentBody.Locomotion;
-                                loco.LookAngles = LookAngles;
-                                body.Position = Position;
-                                body.Velocity = Velocity;
-                                body.Rotation = Rotation;
-                                player.ComponentBody.Locomotion.LookAngles = ChildLookAngles;
+                                if (changFlag.HasFlag(ChangFlag.HasLocomotion))
+                                {
+                                    if (changFlag.HasFlag(ChangFlag.LookAnglesChange))
+                                    {
+                                        var loco = body.Locomotion;
+                                        loco.LookAngles = LookAngles;
+                                    }
+                                }
+                                if (changFlag.HasFlag(ChangFlag.PositionChange)) body.Position = Position;
+                                if (changFlag.HasFlag(ChangFlag.VelocityChange)) body.Velocity = Velocity;
+                                if (changFlag.HasFlag(ChangFlag.RoationChange)) body.Rotation = Rotation;
+                                if (changFlag.HasFlag(ChangFlag.ChildAnglesChange)) player.ComponentBody.Locomotion.LookAngles = ChildLookAngles;
                             }
                         }
                         else
                         {
-                            player.ComponentBody.Position = Position;
-                            player.ComponentBody.Velocity = Velocity;
-                            player.ComponentBody.Rotation = Rotation;
-                            player.ComponentLocomotion.LookAngles = LookAngles;
-                            if (m_hasLadder) player.ComponentLocomotion.LadderValue = m_ladderValue;
+                            var body = player.ComponentBody;
+                            if (changFlag.HasFlag(ChangFlag.LookAnglesChange)) player.ComponentLocomotion.LookAngles = LookAngles;
+                            if (changFlag.HasFlag(ChangFlag.PositionChange)) body.Position = Position;
+                            if (changFlag.HasFlag(ChangFlag.VelocityChange)) body.Velocity = Velocity;
+                            if (changFlag.HasFlag(ChangFlag.RoationChange)) body.Rotation = Rotation;
+                            if (changFlag.HasFlag(ChangFlag.hasLadder)) player.ComponentLocomotion.LadderValue = m_ladderValue;
                             else player.ComponentLocomotion.LadderValue = null;
                         }
                     });
                     break;
                 case PlayerAction.InteractEvent:
                     PlayerEvent((player) => {
-#if DEBUG
-                        Log.Information($"处理交互事件{m_interactEvent}");
-#endif
-
-                        player.interactEvents.Add(m_interactEvent);
-                        player.NetInteract = m_netInteractRay;
-                        player.NetPlaceRaycast = m_netInteractRaycast;
+                        player.AddInteractEvent(m_interactEvent, m_netInteractRay, m_netInteractRaycast);
                         if (isServer)
                         {
                             Except = From;
@@ -342,11 +397,7 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.AimEvent:
                     PlayerEvent((player) => {
-#if DEBUG
-                        Log.Information($"处理瞄准事件{m_aimEvent}");
-#endif
-                        player.aimEvents.Add(m_aimEvent);
-                        player.NetAim = m_netAimRay;
+                        player.AddAimEvent(m_aimEvent, m_netAimRay);
                         if (isServer)
                         {
                             Except = From;
@@ -356,12 +407,7 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.DigEvent:
                     PlayerEvent((player) => {
-#if DEBUG
-                        Log.Information($"处理挖掘事件{m_digEvent}");
-#endif
-                        player.digEvents.Add(m_digEvent);
-                        player.NetDigRaycast = m_netDigRaycast;
-                        player.NetDigRay = m_netDigRay;
+                        player.AddDigEvent(m_digEvent,m_netDigRay,m_netDigRaycast);
                         if (isServer)
                         {
                             Except = From;

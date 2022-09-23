@@ -174,6 +174,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
+#if !NOGUI
 			m_listenerPositions.Clear();
 			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
 			{
@@ -213,6 +214,7 @@ namespace Game
 					num++;
 				}
 			}
+#endif
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

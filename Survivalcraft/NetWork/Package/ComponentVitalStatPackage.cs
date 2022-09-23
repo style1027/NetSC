@@ -17,7 +17,8 @@ namespace Game.NetWork.Packages
         {
             SyncStat,
             RequestEat,
-            Eat
+            Eat,
+            SyncStama
         }
         public int m_foodValue;
         public EventType m_eventType;
@@ -36,11 +37,17 @@ namespace Game.NetWork.Packages
             m_eventType = EventType.SyncStat;
             m_entityId = vitalStats.Entity.EntityId;
             Food = vitalStats.Food;
-            Stamina = vitalStats.Stamina;
             Sleep = vitalStats.Sleep;
             Wetness = vitalStats.Wetness;
             Temperature = vitalStats.Temperature;
         }
+        public ComponentVitalStatPackage(ComponentVitalStats vitalStats,float stama)
+        {
+            m_eventType = EventType.SyncStama;
+            m_entityId = vitalStats.Entity.EntityId;
+            Stamina = stama;
+        }
+
         public ComponentVitalStatPackage(ComponentVitalStats vitalStats, int value, bool isRequest = true)
         {
             m_eventType = isRequest ? EventType.RequestEat : EventType.Eat;
@@ -56,10 +63,12 @@ namespace Game.NetWork.Packages
             {
                 case EventType.SyncStat:
                     writer.Write(Food);
-                    writer.Write(Stamina);
                     writer.Write(Sleep);
                     writer.Write(Wetness);
                     writer.Write(Temperature);
+                    break;
+                case EventType.SyncStama:
+                    writer.Write(Stamina);
                     break;
                 case EventType.Eat:
                 case EventType.RequestEat:
@@ -75,10 +84,12 @@ namespace Game.NetWork.Packages
             {
                 case EventType.SyncStat:
                     Food = reader.ReadSingle();
-                    Stamina = reader.ReadSingle();
                     Sleep = reader.ReadSingle();
                     Wetness = reader.ReadSingle();
                     Temperature = reader.ReadSingle();
+                    break;
+                case EventType.SyncStama:
+                    Stamina = reader.ReadSingle();
                     break;
                 case EventType.Eat:
                 case EventType.RequestEat:
@@ -97,10 +108,18 @@ namespace Game.NetWork.Packages
                         if (m_vitalStats != null)
                         {
                             m_vitalStats.Food = Food;
-                            m_vitalStats.Stamina = Stamina;
                             m_vitalStats.Sleep = Sleep;
                             m_vitalStats.Wetness = Wetness;
                             m_vitalStats.Temperature = Temperature;
+                        }
+                    });
+                    break;
+                case EventType.SyncStama:
+                    projectNet.FindEntityById(m_entityId, (entity) => {
+                        var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
+                        if (m_vitalStats != null)
+                        {
+                            m_vitalStats.Stamina = Stamina;
                         }
                     });
                     break;

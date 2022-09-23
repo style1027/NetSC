@@ -150,6 +150,8 @@ namespace Game
 			set;
 		}
 
+		public bool VelocityChanged;
+
 		public Vector3 Velocity
 		{
 			get
@@ -164,6 +166,7 @@ namespace Game
 				}
 				else
 				{
+					VelocityChanged = true;
 					m_velocity = value;
 				}
 			}
@@ -301,6 +304,14 @@ namespace Game
 		}
 
 		public void ApplyImpulse(Vector3 impulse)
+		{
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+			{
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(this, impulse));
+				ApplyImpulseNet(impulse);
+			}
+		}
+		public void ApplyImpulseNet(Vector3 impulse)
 		{
 			m_totalImpulse += impulse;
 		}

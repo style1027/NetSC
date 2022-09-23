@@ -193,10 +193,10 @@ namespace Game
         {
             foreach (var c in Territories.Values)
             {
-                if (c.IsVisible)
+                if (c.IsVisible && Vector2.DistanceSquared(camera.ViewPosition.XZ, new Vector2(c.Origin)) <= 36f)
                 {
                     FlatBatch3D flatBatch = primitives.FlatBatch();
-                    flatBatch.QueueBoundingBox(new BoundingBox(new Vector3(c.Origin.X - 16 * TerritoriySize, c.OwnChunkCoord.Y, c.Origin.Y - 16 * TerritoriySize), new Vector3(c.Origin.X + 16 * TerritoriySize, 256, c.Origin.Y + 16 * TerritoriySize)), Color.Green);
+                    flatBatch.QueueBoundingBox(new BoundingBox(new Vector3(c.Origin.X - 16 * TerritoriySize, c.OwnChunkCoord.Y, c.Origin.Y - 16 * TerritoriySize), new Vector3(c.Origin.X + 16 * TerritoriySize, 256, c.Origin.Y + 16 * TerritoriySize)), c.OwnerGuid == camera.GameWidget.PlayerData.PlayerGUID ? Color.Green : Color.Yellow);
                     primitives.Flush(camera.ViewProjectionMatrix);
                     break;
                 }

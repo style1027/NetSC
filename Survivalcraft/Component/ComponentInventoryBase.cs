@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using TemplatesDatabase;
 using Game.NetWork;
-using System;
 namespace Game
 {
 	public abstract class ComponentInventoryBase : Component, IInventory
@@ -221,30 +220,40 @@ namespace Game
 			m_slots[slotIndex].Value = slot.Value;
 		}
 
-		public virtual void OnSlotChanged(int slotIndex)
-		{
-			SubsystemInventories.pushSyncItem(this, slotIndex);
-		}
-
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{
-			if (AddNetSlotItems(slotIndex, value, count))
+			if (CommonLib.WorkType == WorkType.Client)
 			{
-				if (count > 0)
-				{
-					OnSlotChanged(slotIndex);
-				}
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, count, value));
+			}
+			else
+			{
+				AddNetSlotItems(slotIndex, value, count);
+				OnSlotChange(slotIndex);
 			}
 		}
 
 		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
-			count = RemoveNetSlotItems(slotIndex, count);
-			if (count != 0)
+			if (CommonLib.WorkType == WorkType.Client)
 			{
-				OnSlotChanged(slotIndex);
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, count));
+				return MathUtils.Min(count, GetSlotCount(slotIndex)); ;
 			}
-			return count;
+			else
+			{
+				count = RemoveNetSlotItems(slotIndex, count);
+				OnSlotChange(slotIndex);
+				return count;
+			}
+		}
+
+		public virtual void OnSlotChange(int slotIndex)
+		{
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex));
+			}
 		}
 
 		public virtual bool AddNetSlotItems(int slotIndex, int value, int count)
@@ -254,7 +263,6 @@ namespace Game
 				Slot slot = m_slots[slotIndex];
 				if ((GetSlotCount(slotIndex) != 0 && GetSlotValue(slotIndex) != value) || GetSlotCount(slotIndex) + count > GetSlotCapacity(slotIndex, value))
 				{
-					Log.Debug($"未能添加物品[{slotIndex}][{value}][{count}][{GetSlotValue(slotIndex)}]");
 					return false;
 				}
 				slot.Value = value;
@@ -284,14 +292,6 @@ namespace Game
 				DropSlotItems(i, position, m_random.Float(5f, 10f) * Vector3.Normalize(new Vector3(m_random.Float(-1f, 1f), m_random.Float(1f, 2f), m_random.Float(-1f, 1f))));
 			}
 		}
-		public virtual void DropNetAllItems(Vector3 position)
-        {
-			for (int i = 0; i < SlotsCount; i++)
-			{
-				DropNetSlotItems(i, position, m_random.Float(5f, 10f) * Vector3.Normalize(new Vector3(m_random.Float(-1f, 1f), m_random.Float(1f, 2f), m_random.Float(-1f, 1f))));
-			}
-
-		}
 		public virtual void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
 		{
 			int slotCount = GetSlotCount(slotIndex);
@@ -305,18 +305,6 @@ namespace Game
 				}
 			}
 		}
-		public virtual void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
-		{
-			int slotCount = GetSlotCount(slotIndex);
-			if (slotCount > 0)
-			{
-				int slotValue = GetSlotValue(slotIndex);
-				int num = RemoveSlotItems(slotIndex, slotCount);
-				if (num > 0)
-				{
-					Project.FindSubsystem<SubsystemPickables>(throwOnError: true).AddPickable(slotValue, num, position, velocity, null);
-				}
-			}
-		}
+
 	}
 }

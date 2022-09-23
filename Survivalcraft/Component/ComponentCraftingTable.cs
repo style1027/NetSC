@@ -62,14 +62,14 @@ namespace Game
 							{
 								int index = i % 3 + m_craftingGridSize * (i / 3);
 								m_slots[index].Count = MathUtils.Max(m_slots[index].Count - num / m_matchedRecipe.ResultCount, 0);
-								OnSlotChanged(index);
+								OnSlotChange(index);
 							}
 						}
 						if (m_matchedRecipe.RemainsValue != 0 && m_matchedRecipe.RemainsCount > 0)
 						{
 							m_slots[RemainsSlotIndex].Value = m_matchedRecipe.RemainsValue;
 							m_slots[RemainsSlotIndex].Count += num / m_matchedRecipe.ResultCount * m_matchedRecipe.RemainsCount;
-							OnSlotChanged(RemainsSlotIndex);
+							OnSlotChange(RemainsSlotIndex);
 						}
 						ComponentPlayer componentPlayer = FindInteractingPlayer();
 						if (componentPlayer != null && componentPlayer.PlayerStats != null)
@@ -134,7 +134,7 @@ namespace Game
 				m_slots[ResultSlotIndex].Value = 0;
 				m_slots[ResultSlotIndex].Count = 0;
 			}
-			OnSlotChanged(ResultSlotIndex);
+			OnSlotChange(ResultSlotIndex);
 			if (craftingRecipe != null && !string.IsNullOrEmpty(craftingRecipe.Message))
 			{
 				componentPlayer?.ComponentGui.DisplaySmallMessage(craftingRecipe.Message, Color.White, blinking: true, playNotificationSound: true);

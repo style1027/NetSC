@@ -157,6 +157,18 @@ namespace Game
 
 		public void ProcessRidingOrders()
 		{
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Local)
+			{
+				if (m_componentCreature.ComponentBody.ChildBodies.Count > 0)
+				{
+					//±»Æï³Ë
+					var body = m_componentCreature.ComponentBody.ChildBodies[0];
+					if (body.Player != null && !body.Player.PlayerData.IsMainPlayer)
+					{
+						return;
+					}
+				}
+			}
 			m_speedLevel = MathUtils.Clamp(m_speedLevel + SpeedOrder, 0, m_speedLevels.Length - 1);
 			if (m_speedLevel == m_speedLevels.Length - 1 && SpeedOrder > 0)
 			{

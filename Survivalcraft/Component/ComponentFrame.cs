@@ -17,7 +17,8 @@ namespace Game
 
 		public ushort CreatureID = 0;
 
-		public bool allowPropertyChange = true;
+		public bool IsRotationChanged = false;
+		public bool IsPositionChanged = false;
 
 		public virtual Vector3 Position
 		{
@@ -31,6 +32,7 @@ namespace Game
 				{
 					m_cachedMatrixValid = false;
 					m_position = value;
+					IsPositionChanged = true;
 					PositionChanged?.Invoke(this);
 				}
 			}
@@ -49,7 +51,8 @@ namespace Game
 				{
 					m_cachedMatrixValid = false;
 					m_rotation = value;
-					this.RotationChanged?.Invoke(this);
+					IsRotationChanged = true;
+					RotationChanged?.Invoke(this);
 				}
 			}
 		}

@@ -66,8 +66,6 @@ namespace Game
 
 		public bool IsMainPlayer => m_isMainPlayer;
 
-		public int InventoryGeneration { get; set; }
-
 		public int PlayerIndex
 		{
 			get;
@@ -543,7 +541,6 @@ namespace Game
 				Friends.Add(guid);
 			}
 			m_isMainPlayer = PlayerGUID == CommonLib.UserId;
-			InventoryGeneration = SubsystemInventories.Generation;
 		}
 		public void Save(ValuesDictionary valuesDictionary)
 		{

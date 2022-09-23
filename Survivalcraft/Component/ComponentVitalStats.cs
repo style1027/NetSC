@@ -133,7 +133,7 @@ namespace Game
 
 		public bool Eat(int value)
         {
-			if (CommonLib.WorkType != WorkType.Client)
+			if (CommonLib.WorkType == WorkType.Client)
 			{
 				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this, value));
 				return false;
@@ -221,10 +221,20 @@ namespace Game
 				UpdateSleep();
 				UpdateTemperature();
 				UpdateWetness();
-				if (CommonLib.WorkType != WorkType.Client)
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					//本地计算耐力同步到服务器
+					if (Time.PeriodicEvent(1.0, 0.5))
+					{
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this));
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this,Stamina));
+					}
+				}
+				else
 				{
 					if (Time.PeriodicEvent(1.0, 0.5))
 					{
+						Log.Information("Stama::" + Stamina);
 						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this));
 					}
 				}
@@ -371,7 +381,7 @@ namespace Game
 			bool flag = m_componentPlayer.ComponentBody.ImmersionDepth > num2;
 			bool flag2 = m_componentPlayer.ComponentBody.ImmersionFactor > 0.33f && !m_componentPlayer.ComponentBody.StandingOnValue.HasValue;
 			_ = m_componentPlayer.ComponentSickness.IsPuking;
-			if (m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Harmless && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
+			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Harmless && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				float num3 = 1f / MathUtils.Max(m_componentPlayer.ComponentLevel.SpeedFactor, 0.75f);
 				if (m_componentPlayer.ComponentSickness.IsSick || m_componentPlayer.ComponentFlu.HasFlu)

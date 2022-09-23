@@ -117,6 +117,7 @@ namespace XmlUtilities
 			xmlWriterSettings.Indent = true;
 			xmlWriterSettings.Encoding = Encoding.UTF8;
 			xmlWriterSettings.CloseOutput = true;
+			xmlWriterSettings.CheckCharacters = true;
 			using (XmlWriter xmlWriter = XmlWriter.Create(textWriter, xmlWriterSettings))
 			{
 				node.Save(xmlWriter);

@@ -133,7 +133,7 @@ namespace Game
 						m_fireTimeRemaining = block.FuelFireDuration;
 						m_heatLevel = block.FuelHeatLevel;
 					}
-					OnSlotChanged(FuelSlotIndex);
+					OnSlotChange(FuelSlotIndex);
 				}
 			}
 			if (m_fireTimeRemaining <= 0f)
@@ -152,18 +152,18 @@ namespace Game
 						if (m_slots[i].Count > 0)
 						{
 							m_slots[i].Count--;
-							OnSlotChanged(i);
+							OnSlotChange(i);
 						}
 					}
 					m_slots[ResultSlotIndex].Value = m_smeltingRecipe.ResultValue;
 					m_slots[ResultSlotIndex].Count += m_smeltingRecipe.ResultCount;
-					OnSlotChanged(ResultSlotIndex);
 					if (m_smeltingRecipe.RemainsValue != 0 && m_smeltingRecipe.RemainsCount > 0)
 					{
 						m_slots[RemainsSlotIndex].Value = m_smeltingRecipe.RemainsValue;
 						m_slots[RemainsSlotIndex].Count += m_smeltingRecipe.RemainsCount;
-						OnSlotChanged(RemainsSlotIndex);
+						OnSlotChange(RemainsSlotIndex);
 					}
+					OnSlotChange(ResultSlotIndex);
 					m_smeltingRecipe = null;
 					m_smeltingProgress = 0f;
 					m_updateSmeltingRecipe = true;

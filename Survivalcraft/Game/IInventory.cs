@@ -26,13 +26,13 @@ namespace Game
 
 		byte Generation { get; set; }
 
-		void OnSlotChanged(int slotIndex);
-
 		void SetSlotValue(int slotIndex, object obj);
 
 		int GetSlotValue(int slotIndex);
 
 		int GetSlotCount(int slotIndex);
+
+		void OnSlotChange(int slotIndex);
 
 		/// <summary>
 		/// 获取某个物品的容量
@@ -73,8 +73,5 @@ namespace Game
 
 		void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity);
 
-		void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity);
-
-		void DropNetAllItems(Vector3 position);
 	}
 }

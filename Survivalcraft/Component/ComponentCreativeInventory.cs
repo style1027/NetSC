@@ -80,12 +80,13 @@ namespace Game
 			ComponentInventoryBase.Slot slot = (ComponentInventoryBase.Slot)obj;
 			m_slots[slotIndex] = slot.Value;
 		}
-
-		public virtual void OnSlotChanged(int slotIndex)
+		public virtual void OnSlotChange(int slotIndex)
 		{
-			SubsystemInventories.pushSyncItem(this,slotIndex);
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex));
+			}
 		}
-
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_activeSlotIndex = valuesDictionary.GetValue<int>("ActiveSlotIndex");
@@ -208,12 +209,14 @@ namespace Game
 
 		public void AddSlotItems(int slotIndex, int value, int count)
 		{
-			if (AddNetSlotItems(slotIndex, value, count))
+			if (CommonLib.WorkType == WorkType.Client)
 			{
-				if (count > 0)
-				{
-					OnSlotChanged(slotIndex);
-				}
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, count, value));
+			}
+			else
+			{
+				AddNetSlotItems(slotIndex, value, count);
+				OnSlotChange(slotIndex);
 			}
 		}
 
@@ -229,7 +232,37 @@ namespace Game
 			}
 			return false;
 		}
+		public int RemoveSlotItems(int slotIndex, int count)
+		{
+			if (CommonLib.WorkType == WorkType.Client)
+			{
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, count));
+				return 1;
+			}
+			else
+			{
+				count = RemoveNetSlotItems(slotIndex, count);
+				OnSlotChange(slotIndex);
+				return count;
+			}
+		}
 
+		public int RemoveNetSlotItems(int slotIndex, int count)
+		{
+			if (slotIndex >= 0 && slotIndex < OpenSlotsCount)
+			{
+				int num = Terrain.ExtractContents(m_slots[slotIndex]);
+				if (BlocksManager.Blocks[num].IsNonDuplicable)
+				{
+					m_slots[slotIndex] = 0;
+				}
+				if (count >= 9999)
+				{
+					m_slots[slotIndex] = 0;
+				}
+			}
+			return 1;
+		}
 		public virtual void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
 		{
 			int slotCount = GetSlotCount(slotIndex);
@@ -257,34 +290,6 @@ namespace Game
 				processedValue = value;
 				processedCount = count;
 			}
-		}
-
-		public int RemoveSlotItems(int slotIndex, int count)
-		{
-			int value = m_slots[slotIndex];
-			count = RemoveNetSlotItems(slotIndex, count);
-			if (m_slots[slotIndex] != value)
-			{
-				OnSlotChanged(slotIndex);
-			}
-			return count;
-		}
-
-		public int RemoveNetSlotItems(int slotIndex, int count)
-		{
-			if (slotIndex >= 0 && slotIndex < OpenSlotsCount)
-			{
-				int num = Terrain.ExtractContents(m_slots[slotIndex]);
-				if (BlocksManager.Blocks[num].IsNonDuplicable)
-				{
-					m_slots[slotIndex] = 0;
-				}
-				if (count >= 9999)
-				{
-					m_slots[slotIndex] = 0;
-				}
-			}
-			return 1;
 		}
 
         public void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity)

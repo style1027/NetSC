@@ -33,8 +33,11 @@ namespace Game.NetWork.Packages
         public enum LocomotionFlag
         {
             None = 0,
-            HasLookAngle = 2,
-            HasFlyOrder = 4
+            LookAngleChange = 2,
+            FlyOrderChange = 4,
+            RotationChange = 8,
+            VelocityChange = 16,
+            PositionChange = 32
         }
         public ComponentModel CreatureModel;
         public ModelType modelType = default;
@@ -63,18 +66,33 @@ namespace Game.NetWork.Packages
         {
             BodyItem bodyItem = new BodyItem();
             bodyItem.CreatureId = body.CreatureID;
-            bodyItem.Position = body.Position;
-            bodyItem.Velocity = body.Velocity;
-            bodyItem.Rotation = body.Rotation;
-            if (body.Locomotion != null)
+            if (body.IsPositionChanged)
             {
-                bodyItem.m_locomotionFlag |= LocomotionFlag.HasLookAngle;
-                bodyItem.LookAngles = body.Locomotion.LookAngles;
-                if (body.Entity.FindComponent<ComponentBirdModel>() != null)
-                {
-                    bodyItem.m_locomotionFlag |= LocomotionFlag.HasFlyOrder;
-                    bodyItem.FlyOrder = body.Locomotion.LastFlyOrder;
-                }
+                bodyItem.Position = body.Position;
+                body.IsPositionChanged = false;
+                bodyItem.m_locomotionFlag |= LocomotionFlag.PositionChange;
+            }
+            if (body.IsRotationChanged)
+            {
+                bodyItem.Rotation = body.Rotation;
+                body.IsRotationChanged = false;
+                bodyItem.m_locomotionFlag |= LocomotionFlag.RotationChange;
+            }
+            if (body.VelocityChanged)
+            {
+                bodyItem.Velocity = body.Velocity;
+                body.VelocityChanged = false;
+                bodyItem.m_locomotionFlag |= LocomotionFlag.VelocityChange;
+            }
+            if (body.Locomotion != null && body.Locomotion.LookAnglesChange)
+            {
+                body.Locomotion.LookAnglesChange = false;
+                bodyItem.m_locomotionFlag |= LocomotionFlag.LookAngleChange;
+            }
+            if (body.Locomotion != null && body.Locomotion.FlyOrderChange)
+            {
+                bodyItem.m_locomotionFlag |= LocomotionFlag.FlyOrderChange;
+                bodyItem.FlyOrder = body.Locomotion.LastFlyOrder;
             }
             m_bodyList.Add(bodyItem);
         }
@@ -90,17 +108,26 @@ namespace Game.NetWork.Packages
         {
             BodyItem bodyItem = new BodyItem();
             bodyItem.CreatureId = reader.ReadUInt16();
-            bodyItem.Position = reader.ReadVector3();
-            bodyItem.Velocity = reader.ReadSmallVec3();
-            bodyItem.Rotation = reader.ReadSmallQuaternion();
             bodyItem.m_locomotionFlag = reader.ReadEnum<LocomotionFlag>();
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.HasLookAngle))
+            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.PositionChange))
             {
-                bodyItem.LookAngles = reader.ReadSmallVec2();
+                bodyItem.Position = reader.ReadVector3();
             }
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.HasFlyOrder))
+            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.RotationChange))
             {
-                bodyItem.FlyOrder = reader.ReadSmallVector3Nullable();
+                bodyItem.Rotation = reader.ReadQuaternion();
+            }
+            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.VelocityChange))
+            {
+                bodyItem.Velocity = reader.ReadVector3();
+            }
+            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.LookAngleChange))
+            {
+                bodyItem.LookAngles = reader.ReadVector2();
+            }
+            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.FlyOrderChange))
+            {
+                bodyItem.FlyOrder = reader.ReadVector3Nullable();
             }
             return bodyItem;
         }
@@ -127,17 +154,26 @@ namespace Game.NetWork.Packages
         private void WriteItem(PackageStreamWriter writer, BodyItem bodyItem)
         {
             writer.Write(bodyItem.CreatureId);
-            writer.Write(bodyItem.Position);
-            writer.WriteSmallVec3(bodyItem.Velocity);
-            writer.WriteSmallQuaternion(bodyItem.Rotation);
             writer.WriteEnum(bodyItem.m_locomotionFlag);
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.HasLookAngle))
+            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.PositionChange))
             {
-                writer.WriteSmallVec2(bodyItem.LookAngles);
+                writer.Write(bodyItem.Position);
             }
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.HasFlyOrder))
+            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.RotationChange))
             {
-                writer.WriteSmallVector3Nuallable(bodyItem.FlyOrder);
+                writer.Write(bodyItem.Rotation);
+            }
+            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.VelocityChange))
+            {
+                writer.Write(bodyItem.Velocity);
+            }
+            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.LookAngleChange))
+            {
+                writer.Write(bodyItem.LookAngles);
+            }
+            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.FlyOrderChange))
+            {
+                writer.Write(bodyItem.FlyOrder);
             }
 
         }
@@ -166,16 +202,25 @@ namespace Game.NetWork.Packages
                     foreach (var item in m_bodyList)
                     {
                         projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(item.CreatureId, (body) => {
-                            body.m_position = item.Position;
-                            body.m_velocity = item.Velocity;
-                            body.m_rotation = item.Rotation;
-                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.HasLookAngle))
+                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.PositionChange))
+                            {
+                                body.m_position = item.Position;
+                            }
+                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.RotationChange))
+                            {
+                                body.Rotation = item.Rotation;
+                            }
+                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.VelocityChange))
+                            {
+                                body.Velocity = item.Velocity;
+                            }
+                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.LookAngleChange))
                             {
                                 body.Locomotion.LookAngles = item.LookAngles;
                             }
-                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.HasFlyOrder))
+                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.FlyOrderChange))
                             {
-                                body.Locomotion.LastFlyOrder = item.FlyOrder;
+                                body.Locomotion.FlyOrder = item.FlyOrder;
                             }
                         });
                     }

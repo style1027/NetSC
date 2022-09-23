@@ -622,7 +622,6 @@ namespace Game
 			{
 				Vector3 impulse = num4 * Vector3.Normalize(hitDirection + s_random.Vector3(0.1f) + 0.2f * Vector3.UnitY);
 				target.ApplyImpulse(impulse);
-				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(target, impulse));
 				ComponentLocomotion componentLocomotion = target.Entity.FindComponent<ComponentLocomotion>();
 				if (componentLocomotion != null)
 				{

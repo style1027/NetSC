@@ -92,7 +92,7 @@ namespace Game
 							Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
 							using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
 							{
-								XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
+								XmlUtils.SaveXmlToStream(xElement, stream, System.Text.Encoding.UTF8, throwOnError: true);
 							}
 						}
 						if (realTime - m_lastAutoBackupTime > 1200) {

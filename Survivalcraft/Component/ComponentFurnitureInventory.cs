@@ -76,8 +76,12 @@ namespace Game
 				}
 			}
 		}
-		public virtual void OnSlotChanged(int slotIndex)
+		public virtual void OnSlotChange(int slotIndex)
 		{
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex));
+			}
 		}
 		public virtual void SetSlotValue(int slotIndex, object obj)
 		{

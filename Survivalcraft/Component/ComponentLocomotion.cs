@@ -136,6 +136,7 @@ namespace Game
 			get;
 			set;
 		}
+		public bool LookAnglesChange;
 
 		public Vector2 LookAngles
 		{
@@ -147,6 +148,7 @@ namespace Game
 			{
 				value.X = MathUtils.Clamp(value.X, 0f - MathUtils.DegToRad(140f), MathUtils.DegToRad(140f));
 				value.Y = MathUtils.Clamp(value.Y, 0f - MathUtils.DegToRad(82f), MathUtils.DegToRad(82f));
+				if (m_lookAngles != value) LookAnglesChange = true;
 				m_lookAngles = value;
 			}
 		}
@@ -176,6 +178,8 @@ namespace Game
 				}
 			}
 		}
+		
+		public bool FlyOrderChange;
 
 		public Vector3? FlyOrder
 		{
@@ -185,6 +189,7 @@ namespace Game
 			}
 			set
 			{
+				if (m_flyOrder != value) FlyOrderChange = true;
 				m_flyOrder = value;
 				if (m_flyOrder.HasValue)
 				{

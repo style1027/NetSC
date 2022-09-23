@@ -65,16 +65,9 @@ namespace Game
 				case 2: typeStr = "<c=Violet>[私]</c>"; break;
 			}
 			string message = string.Format("{0}{1}{2}", typeStr, playerName == null ? "<c=red>[系统]</c>" : ("[" + playerName + "]"), msg);
-			if (toClients != null && toClients.Count > 0)
+			if (toClients != null && toClients.Count > 0 && toClients.Contains(CommonLib.Net.Self.ID))
 			{
-				foreach (var playerData in m_subsystemPlayers.PlayersData)
-				{
-					if (playerData.ClientId.HasValue && playerData.IsMainPlayer && toClients.Contains(playerData.ClientId.Value))
-					{
-						insert(message, type);
-						break;
-					}
-				}
+				insert(message, type);
 			}
 			else if (type == 0) insert(message);
 		}

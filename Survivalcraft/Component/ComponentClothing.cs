@@ -205,8 +205,16 @@ namespace Game
 				{
 					LeastInsulatedSlot = ClothingSlot.Feet;
 				}
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, (int)slot, clothes));
+				}
+				else
+				{
+					OnSlotChange((int)slot);
+				}
 			}
-			
+
 		}
 
 		public float ApplyArmorProtection(float attackPower)
@@ -250,7 +258,6 @@ namespace Game
 				}
 			}
 			SetClothes(slot, list);
-			OnSlotChanged((int)slot);
 			return MathUtils.Max(attackPower, 0f);
 		}
 
@@ -320,6 +327,14 @@ namespace Game
 			Display.DeviceReset -= Display_DeviceReset;
 		}
 
+		public virtual void OnSlotChange(int slotIndex)
+		{
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex));
+			}
+		}
+
 		public void Update(float dt)
 		{
 			if (m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled && m_subsystemTime.PeriodicGameTimeEvent(0.5, 0.0))
@@ -351,7 +366,6 @@ namespace Game
 					{
 						var slot = (ClothingSlot)enumValue;
 						SetClothes(slot, m_clothesList);
-						OnSlotChanged(enumValue);
 					}
 				}
 			}
@@ -395,7 +409,6 @@ namespace Game
 						{
 							var slot = (ClothingSlot)enumValue2;
 							SetClothes(slot, m_clothesList);
-							OnSlotChanged(enumValue2);
 						}
 					}
 				}
@@ -476,7 +489,6 @@ namespace Game
                     value
                 };
 				SetClothes(clothingData.Slot, list);
-				OnSlotChanged((int)clothingData.Slot);
 			}
 		}
 
@@ -486,11 +498,11 @@ namespace Game
 			SubsystemPickables subsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
 			for (int i = 0; i < SlotsCount; i++)
 			{
-				int slotCount = GetSlotCount(i);
-				if (slotCount > 0)
+				int x = GetClothes((ClothingSlot)i).Count;
+				for (int j = 0; j < x; j++)
 				{
 					int slotValue = GetSlotValue(i);
-					int count = RemoveSlotItems(i, slotCount);
+					int count = RemoveSlotItems(i, 1);
 					Vector3 value = random.Float(5f, 10f) * Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(1f, 2f), random.Float(-1f, 1f)));
 					subsystemPickables.AddPickable(slotValue, count, position, value, null);
 				}
@@ -609,6 +621,7 @@ namespace Game
 				}
 			}
 		}
+
 		public virtual void SetSlotValue(int slotIndex, object obj)
 		{
 			List<int> list = (List<int>)obj;
@@ -616,10 +629,6 @@ namespace Game
 			SetClothes(slot, list);
 		}
 
-		public virtual void OnSlotChanged(int slotIndex)
-		{
-			SubsystemInventories.pushSyncItem(this, slotIndex);
-		}
 		public bool AddNetSlotItems(int slotIndex, int value, int count)
         {
 			return false;
@@ -627,12 +636,18 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			count = RemoveNetSlotItems(slotIndex, count);
-			if (count > 0)
+			if (CommonLib.WorkType == WorkType.Client)
 			{
-				OnSlotChanged(slotIndex);
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, count));
+				if (GetClothes((ClothingSlot)slotIndex).Count > 0) return 1;
+				else return 0;
 			}
-			return count;
+			else
+			{
+				count = RemoveNetSlotItems(slotIndex, count);
+				OnSlotChange(slotIndex);
+				return count;
+			}
 		}
 
 		public int RemoveNetSlotItems(int slotIndex, int count)
