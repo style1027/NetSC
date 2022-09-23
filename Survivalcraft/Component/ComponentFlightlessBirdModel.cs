@@ -47,12 +47,12 @@ namespace Game
 			if (waitFeedList.Count > 0)
 			{
 				FeedOrder = true;
-				waitFeedList.RemoveAt(0);
+				waitFeedList.Clear();
 			}
 			if (waitAttackList.Count > 0)
 			{
 				AttackOrder = true;
-				waitAttackList.RemoveAt(0);
+				waitAttackList.Clear();
 			}
 			float footstepsPhase = m_footstepsPhase;
 			float num = m_componentCreature.ComponentLocomotion.SlipSpeed ?? Vector3.Dot(m_componentCreature.ComponentBody.Velocity, m_componentCreature.ComponentBody.Matrix.Forward);

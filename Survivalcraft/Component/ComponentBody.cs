@@ -305,7 +305,7 @@ namespace Game
 
 		public void ApplyImpulse(Vector3 impulse)
 		{
-			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
 				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(this, impulse));
 				ApplyImpulseNet(impulse);
@@ -337,6 +337,8 @@ namespace Game
 		public ComponentPlayer Player;
 
 		public ComponentLocomotion Locomotion;
+
+		public ComponentBirdModel BirdModel;
 
 		private ushort parentEntityId;
 
@@ -370,6 +372,7 @@ namespace Game
 			IsWaterDragEnabled = true;
 			Player = Entity.FindComponent<ComponentPlayer>();
 			Locomotion = Entity.FindComponent<ComponentLocomotion>();
+			BirdModel = Entity.FindComponent<ComponentBirdModel>();
 			if (parentEntityId > 0)
 			{
 				var entity = idToEntityMap.FindEntity(parentEntityId);

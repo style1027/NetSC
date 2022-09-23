@@ -293,11 +293,10 @@ namespace Game
 				var componentPlayer = pd.ComponentPlayer;
 				if (componentPlayer != null)
 				{
-					if (showMsg)
+					if (showMsg && CommonLib.WorkType == WorkType.Server)
 					{
 						Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(pd.Name + " ÍË³öÓÎÏ·");
 					}
-
 					var list = Project.SaveEntities(new Entity[] { componentPlayer.Entity });
 					var vdict = new ValuesDictionary();
 					list.EntitiesData[0].Save(vdict);

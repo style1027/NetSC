@@ -21,26 +21,17 @@ namespace Game.NetWork.Packages
             public Vector3 Position;
             public Vector3 Velocity;
             public Quaternion Rotation;
-            public Vector3? FlyOrder;
             public Vector2 LookAngles;
-            public LocomotionFlag m_locomotionFlag;
+            public Vector3? FlyOrder;
+            public ModelType modelType;
         }
 
         public ushort CreatureId;
         public Vector3 m_Impulse;
         public EventType m_eventType;
 
-        public enum LocomotionFlag
-        {
-            None = 0,
-            LookAngleChange = 2,
-            FlyOrderChange = 4,
-            RotationChange = 8,
-            VelocityChange = 16,
-            PositionChange = 32
-        }
         public ComponentModel CreatureModel;
-        public ModelType modelType = default;
+
         public enum ModelType
         {
             None,
@@ -66,29 +57,18 @@ namespace Game.NetWork.Packages
         {
             BodyItem bodyItem = new BodyItem();
             bodyItem.CreatureId = body.CreatureID;
-            if (body.IsPositionChanged)
+            bodyItem.Position = body.Position;
+            bodyItem.Rotation = body.Rotation;
+            bodyItem.Velocity = body.Velocity;
+            if (body.Locomotion != null)
             {
-                bodyItem.Position = body.Position;
-                bodyItem.m_locomotionFlag |= LocomotionFlag.PositionChange;
+                bodyItem.LookAngles = body.Locomotion.LookAngles;
+                bodyItem.modelType |= ModelType.FourLegged;
             }
-            if (body.IsRotationChanged)
+            if (body.BirdModel != null)
             {
-                bodyItem.Rotation = body.Rotation;
-                bodyItem.m_locomotionFlag |= LocomotionFlag.RotationChange;
-            }
-            if (body.VelocityChanged)
-            {
-                bodyItem.Velocity = body.Velocity;
-                bodyItem.m_locomotionFlag |= LocomotionFlag.VelocityChange;
-            }
-            if (body.Locomotion != null && body.Locomotion.LookAnglesChange)
-            {
-                bodyItem.m_locomotionFlag |= LocomotionFlag.LookAngleChange;
-            }
-            if (body.Locomotion != null && body.Locomotion.FlyOrderChange)
-            {
-                bodyItem.m_locomotionFlag |= LocomotionFlag.FlyOrderChange;
                 bodyItem.FlyOrder = body.Locomotion.LastFlyOrder;
+                bodyItem.modelType |= ModelType.Bird;
             }
             m_bodyList.Add(bodyItem);
         }
@@ -104,24 +84,15 @@ namespace Game.NetWork.Packages
         {
             BodyItem bodyItem = new BodyItem();
             bodyItem.CreatureId = reader.ReadUInt16();
-            bodyItem.m_locomotionFlag = reader.ReadEnum<LocomotionFlag>();
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.PositionChange))
-            {
-                bodyItem.Position = reader.ReadVector3();
-            }
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.RotationChange))
-            {
-                bodyItem.Rotation = reader.ReadQuaternion();
-            }
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.VelocityChange))
-            {
-                bodyItem.Velocity = reader.ReadVector3();
-            }
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.LookAngleChange))
+            bodyItem.Position = reader.ReadVector3();
+            bodyItem.Rotation = reader.ReadQuaternion();
+            bodyItem.Velocity = reader.ReadVector3();
+            bodyItem.modelType = reader.ReadEnum<ModelType>();
+            if (bodyItem.modelType.HasFlag(ModelType.FourLegged))
             {
                 bodyItem.LookAngles = reader.ReadVector2();
             }
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.FlyOrderChange))
+            if (bodyItem.modelType.HasFlag(ModelType.Bird))
             {
                 bodyItem.FlyOrder = reader.ReadVector3Nullable();
             }
@@ -150,24 +121,15 @@ namespace Game.NetWork.Packages
         private void WriteItem(PackageStreamWriter writer, BodyItem bodyItem)
         {
             writer.Write(bodyItem.CreatureId);
-            writer.WriteEnum(bodyItem.m_locomotionFlag);
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.PositionChange))
-            {
-                writer.Write(bodyItem.Position);
-            }
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.RotationChange))
-            {
-                writer.Write(bodyItem.Rotation);
-            }
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.VelocityChange))
-            {
-                writer.Write(bodyItem.Velocity);
-            }
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.LookAngleChange))
+            writer.Write(bodyItem.Position);
+            writer.Write(bodyItem.Rotation);
+            writer.Write(bodyItem.Velocity);
+            writer.WriteEnum(bodyItem.modelType);
+            if (bodyItem.modelType.HasFlag(ModelType.FourLegged))
             {
                 writer.Write(bodyItem.LookAngles);
             }
-            if (bodyItem.m_locomotionFlag.HasFlag(LocomotionFlag.FlyOrderChange))
+            if (bodyItem.modelType.HasFlag(ModelType.Bird))
             {
                 writer.Write(bodyItem.FlyOrder);
             }
@@ -198,32 +160,23 @@ namespace Game.NetWork.Packages
                     foreach (var item in m_bodyList)
                     {
                         projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(item.CreatureId, (body) => {
-                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.PositionChange))
-                            {
-                                body.m_position = item.Position;
-                            }
-                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.RotationChange))
-                            {
-                                body.Rotation = item.Rotation;
-                            }
-                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.VelocityChange))
-                            {
-                                body.Velocity = item.Velocity;
-                            }
-                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.LookAngleChange))
+                            body.m_position = item.Position;
+                            body.Rotation = item.Rotation;
+                            body.Velocity = item.Velocity;
+                            if (body.Locomotion != null && item.modelType.HasFlag(ModelType.FourLegged))
                             {
                                 body.Locomotion.LookAngles = item.LookAngles;
                             }
-                            if (item.m_locomotionFlag.HasFlag(LocomotionFlag.FlyOrderChange))
+                            if (body.BirdModel != null && item.modelType.HasFlag(ModelType.Bird))
                             {
-                                body.Locomotion.FlyOrder = item.FlyOrder;
+                                body.Locomotion.LastFlyOrder = item.FlyOrder;
                             }
                         });
                     }
                     break;
                 case EventType.ApplyImpulse:
                     projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(CreatureId, (body) => {
-                        body.ApplyImpulse(m_Impulse);
+                        body.ApplyImpulseNet(m_Impulse);
                     });
                     break;
             }

@@ -176,10 +176,6 @@ namespace Game
 							}
 						}
 					}
-					body.IsPositionChanged = false;
-					body.IsRotationChanged = false;
-					body.VelocityChanged = false;
-					if (body.Locomotion != null) body.Locomotion.LookAnglesChange = false;
 				}
 			}
 		}
