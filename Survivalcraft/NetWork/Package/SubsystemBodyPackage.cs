@@ -69,24 +69,20 @@ namespace Game.NetWork.Packages
             if (body.IsPositionChanged)
             {
                 bodyItem.Position = body.Position;
-                body.IsPositionChanged = false;
                 bodyItem.m_locomotionFlag |= LocomotionFlag.PositionChange;
             }
             if (body.IsRotationChanged)
             {
                 bodyItem.Rotation = body.Rotation;
-                body.IsRotationChanged = false;
                 bodyItem.m_locomotionFlag |= LocomotionFlag.RotationChange;
             }
             if (body.VelocityChanged)
             {
                 bodyItem.Velocity = body.Velocity;
-                body.VelocityChanged = false;
                 bodyItem.m_locomotionFlag |= LocomotionFlag.VelocityChange;
             }
             if (body.Locomotion != null && body.Locomotion.LookAnglesChange)
             {
-                body.Locomotion.LookAnglesChange = false;
                 bodyItem.m_locomotionFlag |= LocomotionFlag.LookAngleChange;
             }
             if (body.Locomotion != null && body.Locomotion.FlyOrderChange)
