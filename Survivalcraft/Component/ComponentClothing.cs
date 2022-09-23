@@ -289,7 +289,7 @@ namespace Game
 			SetClothes(ClothingSlot.Legs, HumanReadableConverter.ValuesListFromString<int>(';', value.GetValue<string>("Legs")));
 			SetClothes(ClothingSlot.Feet, HumanReadableConverter.ValuesListFromString<int>(';', value.GetValue<string>("Feet")));
 			Id = valuesDictionary.GetValue("Id", -1);
-			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId();
+			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId(this);
 			Generation = valuesDictionary.GetValue("Generation", (byte)0);
 			Display.DeviceReset += Display_DeviceReset;
 		}

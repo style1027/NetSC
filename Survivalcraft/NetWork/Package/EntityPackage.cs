@@ -50,9 +50,6 @@ namespace Game.NetWork.Packages
             {
                 case EventType.LoadOne:
                 case EventType.LoadList:
-#if ADEBUG
-                    Log.Information($"发送添加实体包[{m_entities.Count}]");
-#endif
                     writer.WriteEntityLoadList(m_entities);
                     break;
                 case EventType.Remove:
@@ -68,9 +65,6 @@ namespace Game.NetWork.Packages
                 case EventType.LoadOne:
                 case EventType.LoadList:
                     m_entities = reader.ReadEntityLoadList();
-#if ADEBUG
-                    Log.Information($"接收到添加实体包[{m_type}]，数量[{m_entities.Count}]");
-#endif
                     break;
                 case EventType.Remove:
                     m_entityId = reader.ReadUInt16();
@@ -84,9 +78,6 @@ namespace Game.NetWork.Packages
             {
                 case EventType.LoadOne:
                 case EventType.LoadList:
-#if ADEBUG
-                    Log.Information($"处理添加实体包，数量[{m_entities.Count}]");
-#endif
                     projectNet.AddEntities(m_entities);
                     break;
                 case EventType.Remove:

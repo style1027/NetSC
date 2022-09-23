@@ -94,7 +94,7 @@ namespace Game
 			CategoryIndex = valuesDictionary.GetValue<int>("CategoryIndex");
 			PageIndex = valuesDictionary.GetValue<int>("PageIndex");
 			Id = valuesDictionary.GetValue("Id", -1);
-			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId();
+			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId(this);
 
 			for (int i = 0; i < OpenSlotsCount; i++)
 			{

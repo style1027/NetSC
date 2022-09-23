@@ -103,7 +103,7 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			Id = valuesDictionary.GetValue("Id", -1);
-			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId();
+			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId(this);
 			int value = valuesDictionary.GetValue<int>("SlotsCount");
 			for (int i = 0; i < value; i++)
 			{

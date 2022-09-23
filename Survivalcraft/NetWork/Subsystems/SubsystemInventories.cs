@@ -12,9 +12,17 @@ namespace Game
         private Dictionary<int, IInventory> inventories = new Dictionary<int, IInventory>();
 
 
-        public int ProduceInventoryId()
+        public int ProduceInventoryId(IInventory inventory)
         {
-            return ++nextInventoryId;
+            for (int i = 0; i < int.MaxValue; i++)
+            {
+                if (!inventories.ContainsKey(i))
+                {
+                    inventories.Add(i, inventory);
+                    return i;
+                }
+            }
+            throw new Exception("生成箱子ID失败");
         }
 
         public bool FindInventoryById(int id, Action<IInventory> action = null)

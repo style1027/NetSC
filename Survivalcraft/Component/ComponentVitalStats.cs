@@ -234,7 +234,6 @@ namespace Game
 				{
 					if (Time.PeriodicEvent(1.0, 0.5))
 					{
-						Log.Information("Stama::" + Stamina);
 						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this));
 					}
 				}
