@@ -177,13 +177,7 @@ namespace Game.NetWork
             project.Save().Save(xElement);
             xElement.Element("Entities").Remove();
             string temp = xElement.ToString();
-//            new StreamWriter(File.Create("./t.xml")).Write(temp);
             return temp;
-        }
-
-        public static Stream StreamCompress(Stream input)
-        {
-            return new GZipStream(input, CompressionLevel.Optimal, true);
         }
         
         public static byte[] Compress(Stream stream)
@@ -199,7 +193,7 @@ namespace Game.NetWork
             byte[] data = null;
             using (var outStream = new MemoryStream())
             {
-                using (var zipStream = new GZipStream(outStream, CompressionLevel.Optimal, true))
+                using (var zipStream = new DeflateStream(outStream, CompressionMode.Compress))
                 {
                     zipStream.Write(datas, 0, datas.Length);
                 }
@@ -207,31 +201,19 @@ namespace Game.NetWork
             }
             return data;
         }
-        
-        public static Stream StreamDecompress(Stream input)
-        {
-            MemoryStream memoryStream = new MemoryStream();
-            Stream stream = new GZipStream(input, CompressionMode.Decompress);
-            stream.CopyTo(memoryStream);
-            memoryStream.Position = 0L;
-            return memoryStream;
-        }
 
         public static byte[] Decompress(byte[] inputBytes)
         {
-
+            var outStream = new MemoryStream();
             using (var inputStream = new MemoryStream(inputBytes))
             {
-                using (var outStream = new MemoryStream())
+                using (var zipStream = new DeflateStream(inputStream, CompressionMode.Decompress))
                 {
-                    using (var zipStream = new GZipStream(inputStream, CompressionMode.Decompress))
-                    {
-                        zipStream.CopyTo(outStream);
-                        zipStream.Close();
-                        return outStream.ToArray();
-                    }
+                    zipStream.CopyTo(outStream);
+                    zipStream.Close();
                 }
             }
+            return outStream.ToArray();
         }
 
         public static string SerializeVDict(ValuesDictionary dict)

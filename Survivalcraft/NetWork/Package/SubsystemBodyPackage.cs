@@ -160,7 +160,7 @@ namespace Game.NetWork.Packages
                     foreach (var item in m_bodyList)
                     {
                         projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(item.CreatureId, (body) => {
-                            body.m_position = item.Position;
+                            body.Position = item.Position;
                             body.Rotation = item.Rotation;
                             body.Velocity = item.Velocity;
                             if (body.Locomotion != null && item.modelType.HasFlag(ModelType.FourLegged))

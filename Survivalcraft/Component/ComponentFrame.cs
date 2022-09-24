@@ -17,9 +17,6 @@ namespace Game
 
 		public ushort CreatureID = 0;
 
-		public bool IsRotationChanged = false;
-		public bool IsPositionChanged = false;
-
 		public virtual Vector3 Position
 		{
 			get
@@ -32,7 +29,6 @@ namespace Game
 				{
 					m_cachedMatrixValid = false;
 					m_position = value;
-					IsPositionChanged = true;
 					PositionChanged?.Invoke(this);
 				}
 			}
@@ -51,7 +47,6 @@ namespace Game
 				{
 					m_cachedMatrixValid = false;
 					m_rotation = value;
-					IsRotationChanged = true;
 					RotationChanged?.Invoke(this);
 				}
 			}
@@ -73,6 +68,7 @@ namespace Game
 		public byte Generation = 0;
 
 		public event Action<ComponentFrame> PositionChanged;
+
 		public event Action<ComponentFrame> RotationChanged;
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
