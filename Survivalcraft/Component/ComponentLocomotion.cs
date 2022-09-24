@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System.Linq;
 using TemplatesDatabase;
@@ -304,15 +305,17 @@ namespace Game
 
 		public ComponentPlayer componentPlayer;
 
+		public NetVector2 NetLookAngles;
+
 		public virtual void Update(float dt)
 		{
-			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
+			if (CommonLib.WorkType == WorkType.Client)
 			{
 				//非玩家
 				if (componentPlayer == null)
 				{
 					//没有被骑乘
-					if (m_componentCreature.ComponentBody.ChildBodies.Count == 0) { return; }
+					if (m_componentCreature.ComponentBody.ChildBodies.Count == 0) { LookAngles = NetLookAngles.Get(); return; }
 					//被骑乘
 					else
 					{
@@ -324,9 +327,9 @@ namespace Game
 						}
 					}
 				}
-				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { NormalMovement(dt); return; }
+				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { LookAngles = NetLookAngles.Get(); NormalMovement(dt); return; }				
 			}
-			else if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
+			else if (CommonLib.WorkType == WorkType.Server)
 			{
 				//非玩家
 				if (componentPlayer == null)
@@ -338,12 +341,14 @@ namespace Game
 						//骑乘者不是主玩家
 						if (pb.Player != null && !pb.Player.PlayerData.IsMainPlayer)
 						{
+							LookAngles = NetLookAngles.Get();
 							return;
 						}
 					}
 				}
 				//玩家且不是主玩家
-				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { NormalMovement(dt); return; }
+				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { LookAngles = NetLookAngles.Get(); NormalMovement(dt); return; }
+				
 			}
 
 			SlipSpeed = null;
@@ -487,6 +492,7 @@ namespace Game
 				FlySpeed *= m_random.Float(0.85f, 1f);
 				SwimSpeed *= m_random.Float(0.85f, 1f);
 			}
+			NetLookAngles = new NetVector2(LookAngles);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

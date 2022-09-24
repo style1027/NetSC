@@ -2748,7 +2748,7 @@
 			"Resilience": "恢复力",
 			"Speed": "速度",
 			"Hunger": "饥饿",
-			"Choked": "窒息"
+			"Choked": "自杀"
 		},
 		"EditMemoryBankDialogAPI": [
 			"M 板编辑器",

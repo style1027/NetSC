@@ -60,7 +60,7 @@ namespace Game
 				{
 					creature.ComponentHealth.Injure(amount, null, false, cuase);
 				}
-				else CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(creature.ComponentHealth, null, amount, cuase, true));
+				else CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(creature.ComponentHealth, null, amount, cuase, false, true));
 			}
 		}
 

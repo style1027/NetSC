@@ -1729,6 +1729,18 @@
     <Compile Include="..\Survivalcraft\NetWork\NetNode.cs">
       <Link>NetWork\NetNode.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\NetSimulate\NetPosition.cs">
+      <Link>NetWork\NetPosition.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\NetSimulate\NetRotaion.cs">
+      <Link>NetWork\NetRotaion.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\NetSimulate\NetSimulate.cs">
+      <Link>NetWork\NetSimulate.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\NetSimulate\NetVector2.cs">
+      <Link>NetWork\NetVector2.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package.cs">
       <Link>NetWork\Package.cs</Link>
     </Compile>

@@ -135,7 +135,7 @@ namespace Game
 				return;
 			}
             NetInjure(amount, attacker, cause);
-			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, attacker, amount, cause));
+			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, attacker, amount, cause, ignoreInvulnerability));
 		}
 
 		public void NetInjure(float amount, ComponentCreature attacker, string cause)
@@ -268,7 +268,7 @@ namespace Game
 						}
 						else
 						{
-							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num4, cuase, true));
+							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num4, cuase, false, true));
 						}
 					}
 				}
@@ -301,7 +301,7 @@ namespace Game
 				//玩家 TouchesFire 伤害由客户端计算
 				if (CommonLib.WorkType == WorkType.Client && m_componentPlayer != null && !m_componentPlayer.PlayerData.IsMainPlayer && m_componentOnFire.TouchesFire)
 				{
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num7, cuase, true));
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num7, cuase, false, true));
 				}
 				else
 				{

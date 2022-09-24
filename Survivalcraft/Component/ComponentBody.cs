@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -378,6 +379,9 @@ namespace Game
 				var entity = idToEntityMap.FindEntity(parentEntityId);
 				if (entity != null) ParentBody = entity.FindComponent<ComponentBody>();
 			}
+			netPosition = new NetPosition(Position);
+			netRotation = new NetRotation(Rotation);
+			netVelocity = new NetPosition(Velocity);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -405,8 +409,30 @@ namespace Game
 			}
 		}
 
+		public NetPosition netPosition;
+		public NetRotation netRotation;
+		public NetPosition netVelocity;
+
 		public void Update(float dt)
-		{
+		{			
+			if (CommonLib.WorkType == WorkType.Client)
+			{
+				if ((Player != null && !Player.PlayerData.IsMainPlayer) || Player == null)
+				{
+					Position = netPosition.Get();
+					Rotation = netRotation.Get();
+					Velocity = netVelocity.Get();
+				}
+			}
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				if ((Player != null && !Player.PlayerData.IsMainPlayer))
+				{
+					Position = netPosition.Get();
+					Rotation = netRotation.Get();
+					Velocity = netVelocity.Get();
+				}
+			}
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;
 			if (m_parentBody != null || m_velocity.LengthSquared() > 9.99999944E-11f || m_directMove != Vector3.Zero)
@@ -439,9 +465,9 @@ namespace Game
 				{
 					string reason = LanguageControl.Get("ComponentBody", 0);
 					//卡住地形中受伤
-					if (Player != null && NetWork.CommonLib.WorkType == NetWork.WorkType.Client && Player.PlayerData.IsMainPlayer)
+					if (Player != null && CommonLib.WorkType == WorkType.Client && Player.PlayerData.IsMainPlayer)
 					{
-						NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(Player.ComponentHealth, null, 1f, reason, true));
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(Player.ComponentHealth, null, 1f, reason, true, true));
 					}
 					else
 					{

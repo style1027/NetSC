@@ -160,12 +160,12 @@ namespace Game.NetWork.Packages
                     foreach (var item in m_bodyList)
                     {
                         projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(item.CreatureId, (body) => {
-                            body.Position = item.Position;
-                            body.Rotation = item.Rotation;
-                            body.Velocity = item.Velocity;
+                            body.netPosition.SetNext(item.Position);
+                            body.netRotation.SetNext(item.Rotation);
+                            body.netVelocity.SetNext(item.Velocity);
                             if (body.Locomotion != null && item.modelType.HasFlag(ModelType.FourLegged))
                             {
-                                body.Locomotion.LookAngles = item.LookAngles;
+                                body.Locomotion.NetLookAngles.SetNext(item.LookAngles);
                             }
                             if (body.BirdModel != null && item.modelType.HasFlag(ModelType.Bird))
                             {

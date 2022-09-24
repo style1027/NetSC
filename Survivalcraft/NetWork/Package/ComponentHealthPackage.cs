@@ -14,6 +14,7 @@ namespace Game.NetWork.Packages
         public ushort m_attackerId;
         public string m_cuase;
         public ushort m_targetId;
+        public bool m_ignoreInvulnerability;
 
         public Vector3 m_position;
         public Vector3 m_velocity;
@@ -42,7 +43,7 @@ namespace Game.NetWork.Packages
             m_type = EventType.SyncHealth;
         }
 
-        public ComponentHealthPackage(ComponentHealth target, ComponentCreature attacker, float amount, string cuase, bool isRequest = false)
+        public ComponentHealthPackage(ComponentHealth target, ComponentCreature attacker, float amount, string cuase, bool ignoreInvulnerability = false, bool isRequest = false)
         {
             m_type = isRequest ? EventType.RequestInjure : EventType.Injure;
             m_amount = amount;
@@ -50,6 +51,7 @@ namespace Game.NetWork.Packages
             m_health = target.Health;
             m_targetId = target.Entity.EntityId;
             m_cuase = cuase;
+            m_ignoreInvulnerability = ignoreInvulnerability;
         }
 
         public ComponentHealthPackage(Vector3 position, Vector3 velocity, Color color, string text)
@@ -71,6 +73,7 @@ namespace Game.NetWork.Packages
                     writer.Write(m_targetId);
                     writer.Write(m_attackerId);
                     writer.Write(m_health);
+                    writer.Write(m_ignoreInvulnerability);
                     writer.Write(m_amount);
                     writer.Write(m_cuase);
                     break;
@@ -96,6 +99,7 @@ namespace Game.NetWork.Packages
                     m_targetId = reader.ReadUInt16();
                     m_attackerId = reader.ReadUInt16();
                     m_health = reader.ReadSingle();
+                    m_ignoreInvulnerability = reader.ReadBoolean();
                     m_amount = reader.ReadSingle();
                     m_cuase = reader.ReadString();
                     break;
@@ -121,13 +125,13 @@ namespace Game.NetWork.Packages
                         var health = entity.FindComponent<ComponentHealth>();
                         if (m_attackerId == 0)
                         {
-                            health.Injure(m_amount, null, false, m_cuase);
+                            health.Injure(m_amount, null, m_ignoreInvulnerability, m_cuase);
                         }
                         else
                         {
                             projectNet.FindEntityById(m_attackerId, (entity2) => {
                                 var attacker = entity2.FindComponent<ComponentCreature>();
-                                health.Injure(m_amount, attacker, false, m_cuase);
+                                health.Injure(m_amount, attacker, m_ignoreInvulnerability, m_cuase);
                             });
                         }
                     });

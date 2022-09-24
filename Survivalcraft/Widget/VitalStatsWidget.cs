@@ -178,11 +178,11 @@ namespace Game
 			{
 				if (CommonLib.WorkType == WorkType.Client)
 				{
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(m_componentPlayer.ComponentHealth, null, 1f, LanguageControl.Get(fName, "Choked"), true));
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(m_componentPlayer.ComponentHealth, null, 1f, LanguageControl.GetContentWidgets(fName, "Choked"), true, true));
 				}
 				else
 				{
-					m_componentPlayer.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, "Choked"));
+					m_componentPlayer.ComponentHealth.Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.GetContentWidgets(fName, "Choked"));
 				}
 			}
 		}

@@ -316,22 +316,22 @@ namespace Game.NetWork.Packages
                                     if (changFlag.HasFlag(ChangFlag.LookAnglesChange))
                                     {
                                         var loco = body.Locomotion;
-                                        loco.LookAngles = LookAngles;
+                                        loco.NetLookAngles.SetNext(LookAngles);
                                     }
                                 }
-                                body.Position = Position;
-                                body.Velocity = Velocity;
-                                body.Rotation = Rotation;
-                                player.ComponentBody.Locomotion.LookAngles = ChildLookAngles;
+                                body.netPosition.SetNext(Position);
+                                body.netRotation.SetNext(Rotation);
+                                body.netVelocity.SetNext(Velocity);
+                                player.ComponentBody.Locomotion.NetLookAngles.SetNext(ChildLookAngles);
                             }
                         }
                         else
                         {
                             var body = player.ComponentBody;
-                            player.ComponentLocomotion.LookAngles = LookAngles;
-                            body.Position = Position;
-                            body.Velocity = Velocity;
-                            body.Rotation = Rotation;
+                            player.ComponentLocomotion.NetLookAngles.SetNext(LookAngles);
+                            body.netPosition.SetNext(Position);
+                            body.netRotation.SetNext(Rotation);
+                            body.netVelocity.SetNext(Velocity);
                             if (changFlag.HasFlag(ChangFlag.hasLadder)) player.ComponentLocomotion.LadderValue = m_ladderValue;
                             else player.ComponentLocomotion.LadderValue = null;
                         }

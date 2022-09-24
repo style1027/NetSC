@@ -154,7 +154,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			bool flag = Time.PeriodicEvent(0.05, 0.0);
+			bool flag = Time.PeriodicEvent(0.1, 0.0);
 			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
 				foreach (ComponentBody body in Bodies)
