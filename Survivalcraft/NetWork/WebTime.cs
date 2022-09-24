@@ -23,7 +23,7 @@ namespace Game.NetWork
                 IPEndPoint ipEndPoint = new IPEndPoint(addresses[0], 123);
                 Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
                 socket.Connect(ipEndPoint);
-                socket.ReceiveTimeout = 3000;
+                socket.ReceiveTimeout = 10;
                 socket.Send(ntpData);
                 socket.Receive(ntpData);
                 socket.Close();
@@ -41,6 +41,7 @@ namespace Game.NetWork
             }
             catch
             {
+                DialogsManager.Confirm("网络检查不通过,请确保网络通畅再打开游戏!", btn => { Environment.Exit(0); });
                 return new DateTime(0);
             }
         }
