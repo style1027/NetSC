@@ -73,12 +73,6 @@ namespace SC2.Droid
 			// aapt resource value: 0x7F020000
 			public const int icon = 2130837504;
 			
-			// aapt resource value: 0x7F020001
-			public const int icon_round = 2130837505;
-			
-			// aapt resource value: 0x7F020002
-			public const int launcher_foreground = 2130837506;
-			
 			static Mipmap()
 			{
 				global::Android.Runtime.ResourceIdManager.UpdateIdValues();
