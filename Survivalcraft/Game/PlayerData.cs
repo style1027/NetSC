@@ -461,7 +461,11 @@ namespace Game
 		{
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
 			{
-				DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new GameMenuDialog(ComponentPlayer));
+				//禁用更新，防止一直出现dialog
+				m_stateMachine.TransitionTo(null);
+				DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new MessageDialog("提示", "你已在残酷模式死亡，不可复活！", LanguageControl.Yes, LanguageControl.No, btn => {
+					CommonLib.Net.StopImmediate();
+				}));
 			}
 			else if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure && !m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed)
 			{

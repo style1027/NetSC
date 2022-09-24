@@ -424,15 +424,6 @@ namespace Game
 					Velocity = netVelocity.Get();
 				}
 			}
-			if (CommonLib.WorkType == WorkType.Server)
-			{
-				if ((Player != null && !Player.PlayerData.IsMainPlayer))
-				{
-					Position = netPosition.Get();
-					Rotation = netRotation.Get();
-					Velocity = netVelocity.Get();
-				}
-			}
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;
 			if (m_parentBody != null || m_velocity.LengthSquared() > 9.99999944E-11f || m_directMove != Vector3.Zero)
