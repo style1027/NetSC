@@ -417,13 +417,35 @@ namespace Game
 		{			
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				if ((Player != null && !Player.PlayerData.IsMainPlayer) || Player == null)
+				if ((Player != null && !Player.PlayerData.IsMainPlayer) || (Player == null && ChildBodies.Count == 0) || (ChildBodies.Count > 0 && ChildBodies[0].Player != null && !ChildBodies[0].Player.PlayerData.IsMainPlayer))
 				{
 					Position = netPosition.Get();
 					Rotation = netRotation.Get();
 					Velocity = netVelocity.Get();
 				}
+				else
+				{
+					netPosition.SetNext(Position);
+					netRotation.SetNext(Rotation);
+					netVelocity.SetNext(Velocity);
+				}
 			}
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+				if ((Player != null && !Player.PlayerData.IsMainPlayer) || (Player == null && ChildBodies.Count > 0 && (ChildBodies[0].Player != null && !ChildBodies[0].Player.PlayerData.IsMainPlayer)))
+				{
+					Position = netPosition.Get();
+					Rotation = netRotation.Get();
+					Velocity = netVelocity.Get();
+				}
+				else
+				{
+					netPosition.SetNext(Position);
+					netRotation.SetNext(Rotation);
+					netVelocity.SetNext(Velocity);
+				}
+			}
+
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;
 			if (m_parentBody != null || m_velocity.LengthSquared() > 9.99999944E-11f || m_directMove != Vector3.Zero)

@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using GameEntitySystem;
-
-namespace Game.NetWork.Packages
+﻿namespace Game.NetWork.Packages
 {
     public class ComponentMountPackage : IPackage
     {
@@ -63,9 +56,6 @@ namespace Game.NetWork.Packages
                 case EventType.Dismount:
                     projectNet.FindEntityById(m_fromId, (entity) =>
                     {
-#if DEBUG
-                        Engine.Log.Information($"开始骑乘下马{m_fromId},{m_targetId}");
-#endif
                         var rider = entity.FindComponent<ComponentRider>();
                         rider?.StartNetDismounting();
                     });
@@ -78,9 +68,6 @@ namespace Game.NetWork.Packages
                     });
                     break;
                 case EventType.Mount:
-#if DEBUG
-                    Engine.Log.Information($"开始骑乘上马{m_fromId},{m_targetId}");
-#endif
                     projectNet.FindEntityById(m_fromId, (entity) => {
                         var rider = entity.FindComponent<ComponentRider>();
                         projectNet.FindEntityById(m_targetId, (entity2) =>

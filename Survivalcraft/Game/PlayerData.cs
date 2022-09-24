@@ -899,8 +899,14 @@ namespace Game
 			Vector2 v = ComponentIntro.FindOceanDirection(m_subsystemTerrain.TerrainContentsGenerator, position.XZ);
 			string entityTemplateName = (PlayerClass == PlayerClass.Male) ? "MalePlayer" : "FemalePlayer";
 			Entity entity2 = DatabaseManager.CreateEntity(m_project, entityTemplateName, overrides, throwIfNotFound: true);
-			entity2.FindComponent<ComponentBody>(throwOnError: true).Position = position;
-			entity2.FindComponent<ComponentBody>(throwOnError: true).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, Vector2.Angle(v, -Vector2.UnitY));
+			var body = entity2.FindComponent<ComponentBody>(throwOnError: true);
+			body.Position = position;
+			body.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, Vector2.Angle(v, -Vector2.UnitY));
+			if (CommonLib.WorkType != WorkType.Local)
+			{
+				body.netPosition = new NetPosition(body.Position);
+				body.netRotation = new NetRotation(body.Rotation);
+			}
 			m_project.AddEntity(entity2);
 			if (componentMount != null)
 			{

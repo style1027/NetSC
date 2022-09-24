@@ -313,11 +313,8 @@ namespace Game.NetWork.Packages
                                 var body = player.ComponentBody.ParentBody;
                                 if (changFlag.HasFlag(ChangFlag.HasLocomotion))
                                 {
-                                    if (changFlag.HasFlag(ChangFlag.LookAnglesChange))
-                                    {
-                                        var loco = body.Locomotion;
-                                        loco.NetLookAngles.SetNext(LookAngles);
-                                    }
+                                    var loco = body.Locomotion;
+                                    loco.NetLookAngles.SetNext(LookAngles);
                                 }
                                 body.netPosition.SetNext(Position);
                                 body.netRotation.SetNext(Rotation);

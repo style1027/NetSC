@@ -323,11 +323,12 @@ namespace Game
 						//骑乘者不是主玩家
 						if (pb.Player != null && !pb.Player.PlayerData.IsMainPlayer)
 						{
+							LookAngles = NetLookAngles.Get();
 							return;
 						}
 					}
 				}
-				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { LookAngles = NetLookAngles.Get(); NormalMovement(dt); return; }				
+				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { LookAngles = NetLookAngles.Get(); NormalMovement(dt); return; }
 			}
 			else if (CommonLib.WorkType == WorkType.Server)
 			{
@@ -348,7 +349,7 @@ namespace Game
 				}
 				//玩家且不是主玩家
 				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { LookAngles = NetLookAngles.Get(); NormalMovement(dt); return; }
-				
+
 			}
 
 			SlipSpeed = null;

@@ -212,9 +212,6 @@ namespace Game
 
 		public byte LastActiveSlot;
 
-		public Ray3 NetInteract;
-
-
 		public void AddDigEvent(DigEvent digEvent, Ray3? digRay, TerrainRaycastResult? raycastResult)
 		{
 			digEvents.Add(new DigEventItem() { digEvent = digEvent, NetDigRay = digRay, NetDigRaycast = raycastResult });
@@ -408,7 +405,7 @@ namespace Game
 				}
 				if (interactEvent.interactEvent == InteractEvent.Start)
 				{
-					if (!ComponentMiner.Use(NetInteract))
+					if (!ComponentMiner.Use(interactEvent.NetInteractRay))
 					{
 						if(interactEvent.NetPlaceRaycast.HasValue) ComponentMiner.Interact(interactEvent.NetPlaceRaycast.Value);
 					}
@@ -433,8 +430,8 @@ namespace Game
 				if (playerInput.Interact.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 				{
 					interactEvent.interactEvent = InteractEvent.Start;
-					NetInteract = playerInput.Interact.Value;
-					if (!ComponentMiner.Use(NetInteract))
+					interactEvent.NetInteractRay = playerInput.Interact.Value;
+					if (!ComponentMiner.Use(interactEvent.NetInteractRay))
 					{
 						TerrainRaycastResult? terrainRaycastResult = ComponentMiner.Raycast<TerrainRaycastResult>(playerInput.Interact.Value, RaycastMode.Interaction);
 						if (terrainRaycastResult.HasValue)
