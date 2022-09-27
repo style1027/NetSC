@@ -29,8 +29,8 @@ namespace Game
 			CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-#if TRACE
-			Log.RemoveAllLogSinks();
+#if DEBUG
+			//Log.RemoveAllLogSinks();
 			Log.AddLogSink(new GameLogSink());
 #endif
 			Window.HandleUri += HandleUriHandler;

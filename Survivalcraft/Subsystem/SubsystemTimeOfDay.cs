@@ -10,7 +10,7 @@ namespace Game
 
 		public bool TimeOfDayEnabled = true;
 
-		public const float DayDuration = 1200f;
+		public float DayDuration = 1200;
 
 		public float TimeOfDay
 		{
@@ -83,6 +83,7 @@ namespace Game
 		{
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			TimeOfDayOffset = valuesDictionary.GetValue<double>("TimeOfDayOffset");
+			DayDuration *= m_subsystemGameInfo.WorldSettings.DaySpeed;
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary)

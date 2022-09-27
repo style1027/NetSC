@@ -8,6 +8,8 @@ namespace Game
 	{
 		public TextBoxWidget m_nameTextBox;
 
+		public TextBoxWidget m_daySpeedTextBox;
+
 		public LabelWidget m_seedLabel;
 
 		public ButtonWidget m_gameModeButton;
@@ -36,7 +38,7 @@ namespace Game
 
 		public CheckboxWidget RunServer, NeedLogin;
 
-		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget;
+		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, TimeOfDaySpeedConfig;
 
 		public TextBoxWidget Password;
 
@@ -47,6 +49,7 @@ namespace Game
 			XElement node = ContentManager.Get<XElement>("Screens/ModifyWorldScreen");
 			LoadContents(this, node);
 			m_nameTextBox = Children.Find<TextBoxWidget>("Name");
+			m_daySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
 			m_seedLabel = Children.Find<LabelWidget>("Seed");
 			m_gameModeButton = Children.Find<ButtonWidget>("GameMode");
 			m_worldOptionsButton = Children.Find<ButtonWidget>("WorldOptions");
@@ -59,6 +62,7 @@ namespace Game
 			MaxPlayerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("MaxPlayerConfig");
 			ServerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("ServerConfig");
 			LoginConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("LoginConfig");
+			TimeOfDaySpeedConfig = Children.Find<UniformSpacingPanelWidget>("TimeOfDaySpeedConfig");
 			RunServer = Children.Find<CheckboxWidget>("RunServer");
 			NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
 			Password = Children.Find<TextBoxWidget>("Password");
@@ -80,6 +84,7 @@ namespace Game
 				m_worldSettings.Save(m_originalWorldSettingsData, true);
 				RunServer.IsChecked = m_worldSettings.RunServer;
 				NeedLogin.IsChecked = m_worldSettings.IsNeedCommunityLogin;
+				m_daySpeedTextBox.Text = m_worldSettings.DaySpeed.ToString();
 			}
 		}
 
@@ -90,6 +95,7 @@ namespace Game
 			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;
+			TimeOfDaySpeedConfig.IsVisible = RunServer.IsChecked;
 			if (m_gameModeButton.IsClicked && m_worldSettings.GameMode != GameMode.Cruel)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
@@ -103,6 +109,9 @@ namespace Game
 			m_worldSettings.RunServer = RunServer.IsChecked;
 			m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
 			m_worldSettings.Password = Password.Text;
+			float.TryParse(m_daySpeedTextBox.Text,out float daySpeed);
+			if (daySpeed <= 0f) daySpeed = 1f;
+			m_worldSettings.DaySpeed = daySpeed;
 			m_currentWorldSettingsData.Clear();
 			m_worldSettings.Save(m_currentWorldSettingsData, liveModifiableParametersOnly: true);
 			bool flag  = !CompareValueDictionaries(m_originalWorldSettingsData, m_currentWorldSettingsData);

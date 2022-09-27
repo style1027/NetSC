@@ -2615,7 +2615,8 @@
 			"Create Server",
 			"Room Password",
 			"Max Online Players",
-			"Need Login Community"
+			"Need Login Community",
+			"TimeOfDaySpeed"
 		],
 		"NewWorldScreen": [
 			"Start A New World",
@@ -2631,7 +2632,8 @@
 			"Create Server",
 			"Room Password",
 			"Max Online Players",
-			"Need Login Community"
+			"Need Login Community",
+			"TimeOfDaySpeed"
 		],
 		"PlayScreen": {
 			"1": "Existing Worlds",

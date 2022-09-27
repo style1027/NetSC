@@ -262,7 +262,7 @@ namespace Game
 					if (!IsInvulnerable)
 					{
 						string cuase = LanguageControl.Get(fName, 2);
-						if (CommonLib.WorkType == WorkType.Server && m_componentPlayer!=null && m_componentPlayer.PlayerData.IsMainPlayer)
+						if (CommonLib.WorkType == WorkType.Server && ((m_componentPlayer != null && m_componentPlayer.PlayerData.IsMainPlayer) || m_componentPlayer == null))
 						{
 							Injure(num4, null, false, cuase);
 						}

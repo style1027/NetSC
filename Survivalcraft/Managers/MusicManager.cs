@@ -123,9 +123,9 @@ namespace Game
 					m_sound = new StreamingSound(streamingSource, volume, 1f, 0f, isLooped: false, disposeOnStop: false, 1f);
 					m_sound.Play();
 				}
-				catch
+				catch(System.Exception e)
 				{
-					Log.Warning("Error playing music \"{0}\".", name);
+					Log.Warning("Error playing music \"{0}\".{1}", name, e.Message);
 				}
 			}
 		}

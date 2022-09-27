@@ -419,9 +419,9 @@ namespace Game
 			{
 				if ((Player != null && !Player.PlayerData.IsMainPlayer) || (Player == null && ChildBodies.Count == 0) || (ChildBodies.Count > 0 && ChildBodies[0].Player != null && !ChildBodies[0].Player.PlayerData.IsMainPlayer))
 				{
-					Position = netPosition.Get();
-					Rotation = netRotation.Get();
-					Velocity = netVelocity.Get();
+					Position = netPosition.Get(dt);
+					Rotation = netRotation.Get(dt);
+					Velocity = netVelocity.Get(dt);
 				}
 				else
 				{
@@ -434,9 +434,9 @@ namespace Game
 			{
 				if ((Player != null && !Player.PlayerData.IsMainPlayer) || (Player == null && ChildBodies.Count > 0 && (ChildBodies[0].Player != null && !ChildBodies[0].Player.PlayerData.IsMainPlayer)))
 				{
-					Position = netPosition.Get();
-					Rotation = netRotation.Get();
-					Velocity = netVelocity.Get();
+					Position = netPosition.Get(dt);
+					Rotation = netRotation.Get(dt);
+					Velocity = netVelocity.Get(dt);
 				}
 				else
 				{

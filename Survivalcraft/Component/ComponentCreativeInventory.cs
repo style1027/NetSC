@@ -82,10 +82,7 @@ namespace Game
 		}
 		public virtual void OnSlotChange(int slotIndex)
 		{
-			if (CommonLib.WorkType == WorkType.Server)
-			{
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex));
-			}
+			SubsystemInventories.pushSyncItem(this, slotIndex);
 		}
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
@@ -209,15 +206,8 @@ namespace Game
 
 		public void AddSlotItems(int slotIndex, int value, int count)
 		{
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, count, value));
-			}
-			else
-			{
-				AddNetSlotItems(slotIndex, value, count);
-				OnSlotChange(slotIndex);
-			}
+			AddNetSlotItems(slotIndex, value, count);
+			OnSlotChange(slotIndex);
 		}
 
 		public bool AddNetSlotItems(int slotIndex, int value, int count)
@@ -234,17 +224,9 @@ namespace Game
 		}
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, count));
-				return 1;
-			}
-			else
-			{
-				count = RemoveNetSlotItems(slotIndex, count);
-				OnSlotChange(slotIndex);
-				return count;
-			}
+			count = RemoveNetSlotItems(slotIndex, count);
+			OnSlotChange(slotIndex);
+			return count;
 		}
 
 		public int RemoveNetSlotItems(int slotIndex, int count)

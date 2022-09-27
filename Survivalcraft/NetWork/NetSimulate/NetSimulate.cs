@@ -22,9 +22,9 @@ namespace Game.NetWork
 			times = 0;
 		}
 
-		public T Get()
+		public T Get(float dt)
 		{
-			times += 0.1f;
+			times += dt * 8;
 			return LerpFunc(Base, Next, times);
 		}
 	}

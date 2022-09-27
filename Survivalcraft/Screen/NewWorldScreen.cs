@@ -11,6 +11,8 @@ namespace Game
 
 		public TextBoxWidget m_seedTextBox;
 
+		public TextBoxWidget m_daySpeedTextBox;
+
 		public ButtonWidget m_gameModeButton;
 
 		public ButtonWidget m_startingPositionButton;
@@ -33,9 +35,10 @@ namespace Game
 
 		public CheckboxWidget RunServer, NeedLogin;
 
-		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget;
+		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget,TimeOfDaySpeedConfig;
 
 		public TextBoxWidget Password;
+
 		public TextBoxWidget MaxPlayer;
 
 		public NewWorldScreen()
@@ -44,6 +47,7 @@ namespace Game
 			LoadContents(this, node);
 			m_nameTextBox = Children.Find<TextBoxWidget>("Name");
 			m_seedTextBox = Children.Find<TextBoxWidget>("Seed");
+			m_daySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
 			m_gameModeButton = Children.Find<ButtonWidget>("GameMode");
 			m_startingPositionButton = Children.Find<ButtonWidget>("StartingPosition");
 			m_worldOptionsButton = Children.Find<ButtonWidget>("WorldOptions");
@@ -54,6 +58,7 @@ namespace Game
 			ServerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("ServerConfig");
 			MaxPlayerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("MaxPlayerConfig");
 			LoginConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("LoginConfig");
+			TimeOfDaySpeedConfig = Children.Find<UniformSpacingPanelWidget>("TimeOfDaySpeedConfig");
 			RunServer = Children.Find<CheckboxWidget>("RunServer");
 			NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
 			Password = Children.Find<TextBoxWidget>("Password");
@@ -66,6 +71,7 @@ namespace Game
 			{
 				m_worldSettings.Seed = m_seedTextBox.Text;
 			};
+			m_daySpeedTextBox.Text = "1.0";
 		}
 
 		public override void Enter(object[] parameters)
@@ -91,6 +97,7 @@ namespace Game
 			ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;
+			TimeOfDaySpeedConfig.IsVisible = RunServer.IsChecked;
 			if (m_gameModeButton.IsClicked)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
@@ -123,6 +130,9 @@ namespace Game
 				m_worldSettings.RunServer = RunServer.IsChecked;
 				m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
 				m_worldSettings.Password = Password.Text;
+				float.TryParse(m_daySpeedTextBox.Text,out float daySpeed);
+				if (daySpeed <= 0) daySpeed = 1f;
+				m_worldSettings.DaySpeed = daySpeed;
 				WorldInfo worldInfo = WorldsManager.CreateWorld(m_worldSettings);
 				if (m_worldSettings.GameMode != GameMode.Creative)
 				{

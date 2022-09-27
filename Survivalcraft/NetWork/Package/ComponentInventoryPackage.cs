@@ -1,5 +1,6 @@
 ﻿using Engine;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Game.NetWork.Packages
 {
@@ -8,11 +9,18 @@ namespace Game.NetWork.Packages
         public enum EventType
         {
             ActiveSlotChange,
+            InventorySync,
             QueryErrorInventoryInfo,
             FurnaceSync,
-            RequestAddSlotItems,
-            RequestRemoveSlotItems,
-            SetSlotData
+            SyncGeneration
+        }
+        public class Slot
+        {
+            public int slotIndex;
+            public byte Generaion;
+            public byte type;
+            public ComponentInventoryBase.Slot SlotItem;
+            public List<int> clothingList;
         }
 
         public byte ID => (byte)PacketType.SubsystemInventory;
@@ -22,128 +30,131 @@ namespace Game.NetWork.Packages
         public bool sendProjectNotLoaded => false;
         public EventType m_eventType;
 
+        public byte m_generation;
         public int m_inventory_id;
         public int m_activeSlot;
-        public int m_slotValue;
-        public int m_slotCount;
-        public byte m_slotType;
-        public List<int> m_clothingList = new List<int>();
 
 
+        public Dictionary<int, List<Slot>> m_slots;
+        public Dictionary<IInventory, List<int>> m_syncItems;
 
         public ComponentInventoryPackage()
         {
-
         }
-
-        public ComponentInventoryPackage(int inventory_id, int activeSlot)
+        public ComponentInventoryPackage(IInventory inventory, int activeSlot)
         {
-            m_inventory_id = inventory_id;
+            m_inventory_id = inventory.Id;
             m_activeSlot = activeSlot;
             m_eventType = EventType.ActiveSlotChange;
         }
-
-        public ComponentInventoryPackage(int inventory_id)
+        public ComponentInventoryPackage(int inventory_id, int generation)
         {
             m_inventory_id = inventory_id;
-            m_eventType = EventType.QueryErrorInventoryInfo;
+            m_generation = (byte)generation;
+            m_eventType = EventType.SyncGeneration;
         }
 
-        public ComponentInventoryPackage(IInventory inventory, int slotIndex, int slotCount, int slotValue)
+        public ComponentInventoryPackage(int inventory_id, EventType eventType)
         {
-            m_eventType = EventType.RequestAddSlotItems;
-            m_inventory_id = inventory.Id;
-            m_activeSlot = slotIndex;
-            m_slotCount = slotCount;
-            m_slotValue = slotValue;
-            m_slotType = 0;
+            m_inventory_id = inventory_id;
+            m_eventType = eventType;
         }
-
-        public ComponentInventoryPackage(IInventory inventory, int slotIndex, IEnumerable<int> clothingList)
+        //客户端/服务器发送包后相关的Inventory的Generation就+1
+        //服务器接收到包，判断Inventory的Generation是否为本地+1，为通过验证，不为就驳回并强制同步成服务器的数据
+        public ComponentInventoryPackage(Dictionary<IInventory, List<int>> syncItems)
         {
-            m_eventType = EventType.RequestAddSlotItems;
-            m_inventory_id = inventory.Id;
-            m_activeSlot = slotIndex;
-            m_clothingList.AddRange(clothingList);
-            m_slotType = 1;
-        }
+            m_slots = new Dictionary<int, List<Slot>>();
+            m_syncItems = new Dictionary<IInventory, List<int>>();
+            m_eventType = EventType.InventorySync;
 
-        public ComponentInventoryPackage(IInventory inventory, int slotIndex, int slotCount)
-        {
-            m_inventory_id = inventory.Id;
-            m_eventType = EventType.RequestRemoveSlotItems;
-            m_activeSlot = slotIndex;
-            m_slotCount = slotCount;
-        }
-
-        public ComponentInventoryPackage(IInventory inventory, int slotIndex)
-        {
-            m_inventory_id = inventory.Id;
-            m_eventType = EventType.SetSlotData;
-            if (inventory is ComponentInventoryBase || inventory is ComponentCreativeInventory) m_slotType = 0;
-            else if (inventory is ComponentClothing) m_slotType = 1;
-            else m_slotType = 2;
-            m_activeSlot = slotIndex;
-            switch (m_slotType)
+            foreach (var c in syncItems)
             {
-                case 0:
-                    m_slotCount = inventory.GetSlotCount(slotIndex);
-                    m_slotValue = inventory.GetSlotValue(slotIndex);
-                    break;
-                case 1:
-                    var cc = inventory as ComponentClothing;
-                    m_clothingList.AddRange(cc.GetClothes((ClothingSlot)m_activeSlot));
-                    break;
+                if (!m_slots.TryGetValue(c.Key.Id, out var slots))
+                {
+                    c.Key.Generation++;
+                    slots = new List<Slot>();
+                    m_slots.Add(c.Key.Id, slots);
+                }
+                if (c.Key is ComponentClothing clothing)
+                {
+                    foreach (var index in c.Value)
+                    {
+                        Slot slot = new Slot();
+                        slot.type = 1;
+                        slot.Generaion = c.Key.Generation;
+                        slot.slotIndex = index;
+                        slot.clothingList = clothing.GetClothes((ClothingSlot)index).ToList();
+                        var tmp = slots.Find(x => x.slotIndex == index);
+                        if (tmp == null) slots.Add(slot);
+                        else
+                        {
+                            int p = slots.IndexOf(tmp);
+                            slots[p] = slot;
+                        }
+                    }
+                }
+                else
+                {
+                    foreach (var index in c.Value)
+                    {
+                        Slot slot = new Slot();
+                        slot.type = 0;
+                        slot.slotIndex = index;
+                        slot.Generaion = c.Key.Generation;
+                        slot.SlotItem = new ComponentInventoryBase.Slot() { Count = c.Key.GetSlotCount(index), Value = c.Key.GetSlotValue(index) };
+                        var tmp = slots.Find(x => x.slotIndex == index);
+                        if (tmp == null) slots.Add(slot);
+                        else
+                        {
+                            int p = slots.IndexOf(tmp);
+                            slots[p] = slot;
+                        }
+                    }
+                }
             }
         }
 
         public void WriteData(PackageStreamWriter writer)
         {
             writer.WriteEnum(m_eventType);
-            writer.Write(m_inventory_id);
             switch (m_eventType)
             {
+                case EventType.QueryErrorInventoryInfo:
+                    writer.Write(m_inventory_id);
+                    break;
+                case EventType.SyncGeneration:
+                    writer.Write(m_generation);
+                    break;
                 case EventType.ActiveSlotChange:
+                    writer.Write(m_inventory_id);
                     writer.Write(m_activeSlot);
                     break;
-                case EventType.RequestAddSlotItems:
-                    writer.Write(m_slotType);
-                    writer.Write(m_activeSlot);
-                    switch (m_slotType)
+                case EventType.InventorySync:
+                    writer.Write(m_slots.Count);
+                    foreach (var item in m_slots)
                     {
-                        case 0:
-                            writer.Write(m_slotCount);
-                            writer.Write(m_slotValue);
-                            break;
-                        case 1:
-                            writer.Write((byte)m_clothingList.Count);
-                            foreach (int v in m_clothingList)
+                        writer.Write(item.Key);//inventory id
+                        writer.Write(item.Value.Count);//list count
+                        foreach (var item2 in item.Value)
+                        {
+                            writer.Write(item2.Generaion);
+                            writer.Write(item2.slotIndex);
+                            writer.Write(item2.type);
+                            if (item2.type == 0)
                             {
-                                writer.Write(v);
+                                writer.Write(item2.SlotItem.Count);
+                                writer.Write(item2.SlotItem.Value);
                             }
-                            break;
-                    }
-                    break;
-                case EventType.RequestRemoveSlotItems:
-                    writer.Write(m_activeSlot);
-                    writer.Write(m_slotCount);
-                    break;
-                case EventType.SetSlotData:
-                    writer.Write(m_activeSlot);
-                    writer.Write(m_slotType);
-                    switch (m_slotType)
-                    {
-                        case 0:
-                            writer.Write(m_slotCount);
-                            writer.Write(m_slotValue);
-                            break;
-                        case 1:
-                            writer.Write((byte)m_clothingList.Count);
-                            foreach (int v in m_clothingList)
+                            else
                             {
-                                writer.Write(v);
+                                writer.Write((byte)item2.clothingList.Count);
+                                foreach (var item3 in item2.clothingList)
+                                {
+                                    writer.Write(item3);
+                                }
+
                             }
-                            break;
+                        }
                     }
                     break;
             }
@@ -151,50 +162,48 @@ namespace Game.NetWork.Packages
         public void ReadData(PackageStreamReader reader)
         {
             m_eventType = reader.ReadEnum<EventType>();
-            m_inventory_id = reader.ReadInt32();
             switch (m_eventType)
             {
+                case EventType.QueryErrorInventoryInfo:
+                    m_inventory_id = reader.ReadInt32();
+                    break;
+                case EventType.SyncGeneration:
+                    m_generation = reader.ReadByte();
+                    break;
                 case EventType.ActiveSlotChange:
+                    m_inventory_id = reader.ReadInt32();
                     m_activeSlot = reader.ReadInt32();
                     break;
-                case EventType.RequestAddSlotItems:
-                    m_slotType = reader.ReadByte();
-                    m_activeSlot = reader.ReadInt32();
-                    switch (m_slotType)
+                case EventType.InventorySync:
+                    m_slots = new Dictionary<int, List<Slot>>();
+                    int count = reader.ReadInt32();
+                    for (int i = 0; i < count; i++)
                     {
-                        case 0:
-                            m_slotCount = reader.ReadInt32();
-                            m_slotValue = reader.ReadInt32();
-                            break;
-                        case 1:
-                            byte count = reader.ReadByte();
-                            for (byte i = 0; i < count; i++)
+                        int inventoryId = reader.ReadInt32();
+                        int listCount = reader.ReadInt32();
+                        List<Slot> slots = new List<Slot>();
+                        for (int k = 0; k < listCount; k++)
+                        {
+                            Slot slot = new Slot();
+                            slot.Generaion = reader.ReadByte();
+                            slot.slotIndex = reader.ReadInt32();
+                            slot.type = reader.ReadByte();
+                            if (slot.type == 0)
                             {
-                                m_clothingList.Add(reader.ReadInt32());
+                                slot.SlotItem = new ComponentInventoryBase.Slot() { Count = reader.ReadInt32(), Value = reader.ReadInt32() };
                             }
-                            break;
-                    }
-                    break;
-                case EventType.RequestRemoveSlotItems:
-                    m_activeSlot = reader.ReadInt32();
-                    m_slotCount = reader.ReadInt32();
-                    break;
-                case EventType.SetSlotData:
-                    m_activeSlot = reader.ReadInt32();
-                    m_slotType = reader.ReadByte();
-                    switch (m_slotType)
-                    {
-                        case 0:
-                            m_slotCount = reader.ReadInt32();
-                            m_slotValue = reader.ReadInt32();
-                            break;
-                        case 1:
-                            byte count = reader.ReadByte();
-                            for (byte i = 0; i < count; i++)
+                            else
                             {
-                                m_clothingList.Add(reader.ReadInt32());
+                                slot.clothingList = new List<int>();
+                                int listCount2 = reader.ReadByte();
+                                for (int j = 0; j < listCount2; j++)
+                                {
+                                    slot.clothingList.Add(reader.ReadInt32());
+                                }
                             }
-                            break;
+                            slots.Add(slot);
+                        }
+                        m_slots.Add(inventoryId, slots);
                     }
                     break;
             }
@@ -215,6 +224,77 @@ namespace Game.NetWork.Packages
                         }
                     });
                     break;
+                case EventType.InventorySync:
+                    if (isServer)
+                    {
+                        bool isLostSync = false;
+                        foreach (var item in m_slots)
+                        {
+                            subsystemInventories.FindInventoryById(item.Key, (inventory) =>
+                            {
+                                foreach (var item2 in item.Value)
+                                {
+                                    if (item2.Generaion != inventory.Generation + 1)
+                                    {
+                                        isLostSync = true;
+                                        continue;
+                                    }
+                                    if (item2.type == 0)
+                                    {
+                                        inventory.SetSlotValue(item2.slotIndex, item2.SlotItem);
+                                    }
+                                    else
+                                    {
+                                        inventory.SetSlotValue(item2.slotIndex, item2.clothingList);
+                                    }
+                                }
+                            });
+                        }
+                        //广播给其它客户端
+                        m_syncItems = new Dictionary<IInventory, List<int>>();
+                        foreach (var item in m_slots)
+                        {
+                            List<int> vs = new List<int>();
+                            subsystemInventories.FindInventoryById(item.Key, (inventory) => {
+                                foreach (var item2 in item.Value)
+                                {
+                                    vs.Add(item2.slotIndex);
+                                }
+                                m_syncItems.Add(inventory, vs);
+                            });
+                        }
+                        //无论有没有发送对象都+1
+                        var package = new ComponentInventoryPackage(m_syncItems);
+                        if(!isLostSync)package.Except = From;
+                        netNode.QueuePackage(package);
+                    }
+                    else
+                    {
+                        foreach (var item in m_slots)
+                        {
+                            subsystemInventories.FindInventoryById(item.Key, (inventory) => {
+                                foreach (var item2 in item.Value)
+                                {
+                                    inventory.Generation = item2.Generaion;
+                                    if (item2.type == 0)
+                                    {
+                                        inventory.SetSlotValue(item2.slotIndex, item2.SlotItem);
+                                    }
+                                    else
+                                    {
+                                        inventory.SetSlotValue(item2.slotIndex, item2.clothingList);
+                                    }
+                                }
+                            });
+                        }
+                    }
+                    break;
+                case EventType.SyncGeneration:
+                    subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
+                        m_inventory.Generation = m_generation;
+                    });
+
+                    break;
                 case EventType.QueryErrorInventoryInfo:
                     if (isServer)
                     {
@@ -227,37 +307,6 @@ namespace Game.NetWork.Packages
                             Log.Information($"请求错误的箱子ID[{m_inventory_id}]来自[{m_inventory.GetType().Name}][{extra}]");
                         });
                     }
-                    break;
-                case EventType.RequestAddSlotItems:
-                    subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
-                        switch (m_slotType)
-                        {
-                            case 0:
-                                m_inventory.AddSlotItems(m_activeSlot, m_slotValue, m_slotCount);
-                                break;
-                            case 1:
-                                (m_inventory as ComponentClothing).SetClothes((ClothingSlot)m_activeSlot, m_clothingList);
-                                break;
-                        }
-                    });
-                    break;
-                case EventType.RequestRemoveSlotItems:
-                    subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
-                        m_inventory.RemoveSlotItems(m_activeSlot, m_slotCount);
-                    });
-                    break;
-                case EventType.SetSlotData:
-                    subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
-                        switch (m_slotType)
-                        {
-                            case 0:
-                                m_inventory.SetSlotValue(m_activeSlot, new ComponentInventoryBase.Slot() { Count = m_slotCount, Value = m_slotValue });
-                                break;
-                            case 1:
-                                m_inventory.SetSlotValue(m_activeSlot, m_clothingList);
-                                break;
-                        }
-                    });
                     break;
             }
         }

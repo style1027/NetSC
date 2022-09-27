@@ -14,7 +14,7 @@ namespace Game
 
         public int ProduceInventoryId(IInventory inventory)
         {
-            for (int i = 0; i < int.MaxValue; i++)
+            for (int i = 1; i < int.MaxValue; i++)
             {
                 if (!inventories.ContainsKey(i))
                 {
@@ -32,8 +32,38 @@ namespace Game
                 action?.Invoke(inventory);
                 return true;
             }
-            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(id));
+            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(id,NetWork.Packages.ComponentInventoryPackage.EventType.QueryErrorInventoryInfo));
             return false;
+        }
+        public static void pushSyncItem(IInventory inventory, int slotIndex)
+        {
+            if (!syncItems.TryGetValue(inventory, out var list))
+            {
+                list = new List<int>();
+                syncItems.Add(inventory, list);
+            }
+            if (!list.Contains(slotIndex)) list.Add(slotIndex);
+        }
+        public static void flushSyncItems()
+        {
+            if (syncItems.Count > 0)
+            {
+                if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
+                {
+                    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
+                }
+                else
+                {
+                    foreach (var c in NetWork.CommonLib.Net.Peers)
+                    {
+                        if (c.PlayerData != null)
+                        {
+                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems) { To = c });
+                        }
+                    }
+                }
+                syncItems.Clear();
+            }
         }
         public override void Load(ValuesDictionary valuesDictionary)
         {

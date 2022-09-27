@@ -24,13 +24,7 @@ namespace Game.NetWork.Packages
         {
             HasParentBody = 1,
             HasLocomotion = 2,
-            hasLadder = 4,
-            PositionChange = 8,
-            RoationChange = 16,
-            VelocityChange = 32,
-            LookAnglesChange = 64,
-            ChildAnglesChange = 128,
-
+            HasLadder = 4
         }
         public byte ID => (byte)PacketType.ComponentPlayer;
         public IClient To { get; set; }
@@ -101,7 +95,7 @@ namespace Game.NetWork.Packages
                         body = player.ComponentBody;
                         if (player.ComponentLocomotion.LadderValue.HasValue)
                         {
-                            changFlag |= ChangFlag.hasLadder;
+                            changFlag |= ChangFlag.HasLadder;
                             m_ladderValue = player.ComponentLocomotion.LadderValue.Value;
                         }
                     }
@@ -190,7 +184,7 @@ namespace Game.NetWork.Packages
                     writer.Write(Position);
                     writer.Write(Velocity);
                     writer.Write(Rotation);
-                    if (changFlag.HasFlag(ChangFlag.hasLadder)) writer.Write(m_ladderValue);
+                    if (changFlag.HasFlag(ChangFlag.HasLadder)) writer.Write(m_ladderValue);
                     break;
                 case PlayerAction.InteractEvent:
                     writer.WriteEnum(m_interactEvent);
@@ -252,7 +246,7 @@ namespace Game.NetWork.Packages
                     Position = reader.ReadVector3();
                     Velocity = reader.ReadVector3();
                     Rotation = reader.ReadQuaternion();
-                    if(changFlag.HasFlag(ChangFlag.hasLadder)) m_ladderValue = reader.ReadInt32();
+                    if(changFlag.HasFlag(ChangFlag.HasLadder)) m_ladderValue = reader.ReadInt32();
                     break;
                 case PlayerAction.InteractEvent:
                     m_interactEvent = reader.ReadEnum<ComponentPlayer.InteractEvent>();
@@ -329,7 +323,7 @@ namespace Game.NetWork.Packages
                             body.netPosition.SetNext(Position);
                             body.netRotation.SetNext(Rotation);
                             body.netVelocity.SetNext(Velocity);
-                            if (changFlag.HasFlag(ChangFlag.hasLadder)) player.ComponentLocomotion.LadderValue = m_ladderValue;
+                            if (changFlag.HasFlag(ChangFlag.HasLadder)) player.ComponentLocomotion.LadderValue = m_ladderValue;
                             else player.ComponentLocomotion.LadderValue = null;
                         }
                     });

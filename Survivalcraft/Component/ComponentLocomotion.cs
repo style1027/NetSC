@@ -315,7 +315,7 @@ namespace Game
 				if (componentPlayer == null)
 				{
 					//没有被骑乘
-					if (m_componentCreature.ComponentBody.ChildBodies.Count == 0) { LookAngles = NetLookAngles.Get(); return; }
+					if (m_componentCreature.ComponentBody.ChildBodies.Count == 0) { LookAngles = NetLookAngles.Get(dt); return; }
 					//被骑乘
 					else
 					{
@@ -323,12 +323,12 @@ namespace Game
 						//骑乘者不是主玩家
 						if (pb.Player != null && !pb.Player.PlayerData.IsMainPlayer)
 						{
-							LookAngles = NetLookAngles.Get();
+							LookAngles = NetLookAngles.Get(dt);
 							return;
 						}
 					}
 				}
-				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { LookAngles = NetLookAngles.Get(); NormalMovement(dt); return; }
+				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { LookAngles = NetLookAngles.Get(dt); NormalMovement(dt); return; }
 			}
 			else if (CommonLib.WorkType == WorkType.Server)
 			{
@@ -342,13 +342,13 @@ namespace Game
 						//骑乘者不是主玩家
 						if (pb.Player != null && !pb.Player.PlayerData.IsMainPlayer)
 						{
-							LookAngles = NetLookAngles.Get();
+							LookAngles = NetLookAngles.Get(dt);
 							return;
 						}
 					}
 				}
 				//玩家且不是主玩家
-				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { LookAngles = NetLookAngles.Get(); NormalMovement(dt); return; }
+				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { LookAngles = NetLookAngles.Get(dt); NormalMovement(dt); return; }
 
 			}
 

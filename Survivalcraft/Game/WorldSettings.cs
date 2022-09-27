@@ -59,6 +59,8 @@ namespace Game
 
 		public WorldPalette Palette = new WorldPalette();
 
+		public float DaySpeed;
+
 		public void ResetOptionsForNonCreativeMode()
 		{
 			if (TerrainGenerationMode == TerrainGenerationMode.FlatContinent)
@@ -98,6 +100,7 @@ namespace Game
 			TerrainLevel = valuesDictionary.GetValue("TerrainLevel", 64);
 			Password = valuesDictionary.GetValue("Password", string.Empty);
 			ShoreRoughness = valuesDictionary.GetValue("ShoreRoughness", 0f);
+			DaySpeed = valuesDictionary.GetValue("DaySpeed", 1f);
 			TerrainBlockIndex = valuesDictionary.GetValue("TerrainBlockIndex", 8);
 			TerrainOceanBlockIndex = valuesDictionary.GetValue("TerrainOceanBlockIndex", 18);
 			TemperatureOffset = valuesDictionary.GetValue("TemperatureOffset", 0f);
@@ -117,6 +120,7 @@ namespace Game
 			valuesDictionary.SetValue("GameMode", GameMode);
 			valuesDictionary.SetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode);
 			valuesDictionary.SetValue("TimeOfDayMode", TimeOfDayMode);
+			valuesDictionary.SetValue("DaySpeed", DaySpeed);
 			valuesDictionary.SetValue("AreWeatherEffectsEnabled", AreWeatherEffectsEnabled);
 			valuesDictionary.SetValue("IsAdventureRespawnAllowed", IsAdventureRespawnAllowed);
 			valuesDictionary.SetValue("AreAdventureSurvivalMechanicsEnabled", AreAdventureSurvivalMechanicsEnabled);

@@ -240,28 +240,11 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (Time.PeriodicEvent(0.1f, 0.0))
-			{
-				if (CommonLib.WorkType != WorkType.Client)
-				{
-					//服务器广播玩家数据
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate) { Except = PlayerData.Client });
-				}
-				else if (PlayerData.IsMainPlayer)
-				{
-					//客户端广播自己的数据
-
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
-
-					//发送统计数据
-					if (Time.PeriodicEvent(10, 5.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.SyncStat));
-				}
-			}
 
 			if (PlayerData.IsMainPlayer && LastActiveSlot != ComponentMiner.Inventory.ActiveSlotIndex)
 			{
 				LastActiveSlot = (byte)ComponentMiner.Inventory.ActiveSlotIndex;
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(ComponentMiner.Inventory.Id, ComponentMiner.Inventory.ActiveSlotIndex));
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(ComponentMiner.Inventory, ComponentMiner.Inventory.ActiveSlotIndex));
 			}
 			PlayerInput playerInput = ComponentInput.PlayerInput;
 			if (ComponentInput.IsControlledByTouch && m_aim.HasValue)
@@ -338,6 +321,27 @@ namespace Game
 			base.ComponentLocomotion.LookOrder += playerInput.Look * (SettingsManager.FlipVerticalAxis ? new Vector2(0f, -1f) : new Vector2(0f, 1f));
 			int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
+
+
+			if (Time.PeriodicEvent(0.1f, 0.0))
+			{
+				if (CommonLib.WorkType != WorkType.Client)
+				{
+					//服务器广播玩家数据
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate) { Except = PlayerData.Client });
+				}
+				else if (PlayerData.IsMainPlayer)
+				{
+					//客户端广播自己的数据
+
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
+
+					//发送统计数据
+					if (Time.PeriodicEvent(10, 5.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.SyncStat));
+				}
+			}
+
+
 			#region 服务器处理Interact，Aim，Dig事件
 			if (CommonLib.WorkType != WorkType.Local && !PlayerData.IsMainPlayer)
 			{

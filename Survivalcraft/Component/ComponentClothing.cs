@@ -322,10 +322,7 @@ namespace Game
 
 		public virtual void OnSlotChange(int slotIndex)
 		{
-			if (CommonLib.WorkType == WorkType.Server)
-			{
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex));
-			}
+			SubsystemInventories.pushSyncItem(this,slotIndex);
 		}
 
 		public void Update(float dt)
@@ -403,7 +400,7 @@ namespace Game
 						{
 							var slot = (ClothingSlot)enumValue2;
 							SetClothes(slot, m_clothesList);
-							OnSlotChange((int)slot);
+							OnSlotChange(enumValue2);
 						}
 					}
 				}
@@ -484,14 +481,7 @@ namespace Game
                     value
                 };
 				SetClothes(clothingData.Slot, list);
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, (int)clothingData.Slot, list));
-				}
-				else
-				{
-					OnSlotChange((int)clothingData.Slot);
-				}
+				OnSlotChange((int)clothingData.Slot);
 			}
 		}
 
@@ -639,18 +629,9 @@ namespace Game
 
 		public int RemoveSlotItems(int slotIndex, int count)
 		{
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, count));
-				if (GetClothes((ClothingSlot)slotIndex).Count > 0) return 1;
-				else return 0;
-			}
-			else
-			{
-				count = RemoveNetSlotItems(slotIndex, count);
-				OnSlotChange(slotIndex);
-				return count;
-			}
+			count = RemoveNetSlotItems(slotIndex, count);
+			OnSlotChange(slotIndex);
+			return count;
 		}
 
 		public int RemoveNetSlotItems(int slotIndex, int count)
@@ -662,7 +643,6 @@ namespace Game
 				{
 					list.RemoveAt(list.Count - 1);
 					SetClothes((ClothingSlot)slotIndex, list);
-					OnSlotChange(slotIndex);
 					return 1;
 				}
 			}

@@ -78,10 +78,7 @@ namespace Game
 		}
 		public virtual void OnSlotChange(int slotIndex)
 		{
-			if (CommonLib.WorkType == WorkType.Server)
-			{
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex));
-			}
+			SubsystemInventories.pushSyncItem(this, slotIndex);
 		}
 		public virtual void SetSlotValue(int slotIndex, object obj)
 		{
@@ -95,6 +92,7 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			Id = valuesDictionary.GetValue("Id", -1);
+			Generation = valuesDictionary.GetValue<byte>("Generation", 0);
 			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId(this);
 			m_subsystemFurnitureBlockBehavior = Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true);
 			string furnitureSetName = valuesDictionary.GetValue<string>("FurnitureSet");
@@ -105,6 +103,7 @@ namespace Game
 		{
 			valuesDictionary.SetValue("FurnitureSet", (FurnitureSet != null) ? FurnitureSet.Name : string.Empty);
 			valuesDictionary.SetValue("Id", Id);
+			valuesDictionary.SetValue("Generation", Generation);
 		}
 
 		public int GetSlotValue(int slotIndex)

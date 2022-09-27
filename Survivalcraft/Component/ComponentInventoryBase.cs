@@ -222,38 +222,20 @@ namespace Game
 
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, count, value));
-			}
-			else
-			{
-				AddNetSlotItems(slotIndex, value, count);
-				OnSlotChange(slotIndex);
-			}
+			AddNetSlotItems(slotIndex, value, count);
+			OnSlotChange(slotIndex);
 		}
 
 		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex, count));
-				return MathUtils.Min(count, GetSlotCount(slotIndex)); ;
-			}
-			else
-			{
-				count = RemoveNetSlotItems(slotIndex, count);
-				OnSlotChange(slotIndex);
-				return count;
-			}
+			count = RemoveNetSlotItems(slotIndex, count);
+			OnSlotChange(slotIndex);
+			return count;
 		}
 
 		public virtual void OnSlotChange(int slotIndex)
 		{
-			if (CommonLib.WorkType == WorkType.Server)
-			{
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(this, slotIndex));
-			}
+			SubsystemInventories.pushSyncItem(this, slotIndex);
 		}
 
 		public virtual bool AddNetSlotItems(int slotIndex, int value, int count)
