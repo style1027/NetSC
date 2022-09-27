@@ -53,17 +53,19 @@ namespace Game
 		void AddSlotItems(int slotIndex, int value, int count);
 
 		bool AddNetSlotItems(int slotIndex, int value, int count);
+
 		/// <summary>
 		/// 当某个物品拖向另一个物品时执行
 		/// </summary>
-		/// <param name="slotIndex">目标物品的位置</param>
-		/// <param name="value">来自物品的value</param>
-		/// <param name="count">来自物品的总数量</param>
-		/// <param name="processCount">来自物品的可用数量</param>
-		/// <param name="processedValue">操作后来自物品的value</param>
-		/// <param name="processedCount">操作后来自物品的剩余数量</param>
-
-		void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount);
+		/// <param name="sourceInventory">源Inventory</param>
+		/// <param name="sourceSlotIndex">源slotIndex</param>
+		/// <param name="slotIndex">目标slotIndex</param>
+		/// <param name="value">源方块值</param>
+		/// <param name="count">源方块数量</param>
+		/// <param name="processCount"></param>
+		/// <param name="processedValue"></param>
+		/// <param name="processedCount"></param>
+		void ProcessSlotItems(IInventory sourceInventory, int sourceSlotIndex, int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount);
 
 		int RemoveSlotItems(int slotIndex, int count);
 

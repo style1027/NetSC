@@ -131,18 +131,16 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-		public bool Eat(int value)
+		public bool Eat(IInventory inventory,int slotIndex, int value)
         {
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this, value));
-				return false;
+				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this, inventory, slotIndex, value));
 			}
-			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this, value, false));
-			return NetEat(value);
+			return NetEat(inventory, slotIndex, value);
 		}
 
-		public bool NetEat(int value) {
+		public bool NetEat(IInventory inventory, int slotIndex, int value) {
 
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];

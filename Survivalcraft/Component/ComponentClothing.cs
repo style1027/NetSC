@@ -282,7 +282,9 @@ namespace Game
 			SetClothes(ClothingSlot.Legs, HumanReadableConverter.ValuesListFromString<int>(';', value.GetValue<string>("Legs")));
 			SetClothes(ClothingSlot.Feet, HumanReadableConverter.ValuesListFromString<int>(';', value.GetValue<string>("Feet")));
 			Id = valuesDictionary.GetValue("Id", -1);
-			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId(this);
+			var subInventory = Project.FindSubsystem<SubsystemInventories>();
+			if (Id == -1) Id = subInventory.ProduceInventoryId(this);
+			else subInventory.RegisterInventory(this);
 			Generation = valuesDictionary.GetValue("Generation", (byte)0);
 			Display.DeviceReset += Display_DeviceReset;
 		}
@@ -446,7 +448,7 @@ namespace Game
 		{
 		}
 
-		public void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
+		public void ProcessSlotItems(IInventory sourceInventory,int sourceSlotIndex, int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
 		{
 			processedCount = 0;
 			processedValue = 0;
@@ -467,7 +469,7 @@ namespace Game
 					processedValue = value;
 					processedCount = processCount;
 				}
-				else if (!m_componentVitalStats.Eat(value))
+				else if (!m_componentVitalStats.Eat(sourceInventory, sourceSlotIndex, value))
 				{
 					processedValue = value;
 					processedCount = processCount;

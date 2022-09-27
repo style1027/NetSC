@@ -19,10 +19,24 @@ namespace Game
                 if (!inventories.ContainsKey(i))
                 {
                     inventories.Add(i, inventory);
+                    Engine.Log.Information("新增Inventory::" + inventory.Id);
                     return i;
                 }
             }
-            throw new Exception("生成箱子ID失败");
+            throw new Exception("新增Inventory失败");
+        }
+
+        public void RegisterInventory(IInventory inventory)
+        {
+            if (!inventories.ContainsKey(inventory.Id))
+            {
+                inventories.Add(inventory.Id, inventory);
+                Engine.Log.Information("注册Inventory::" + inventory.Id);
+            }
+            else
+            {
+                throw new Exception("箱子ID冲突::" + inventory.Id);
+            }
         }
 
         public bool FindInventoryById(int id, Action<IInventory> action = null)
@@ -76,15 +90,6 @@ namespace Game
             base.Save(valuesDictionary);
             valuesDictionary.SetValue("NextInventoryIndex", nextInventoryId);
         }
-
-        public override void OnEntityAdded(Entity entity)
-        {
-            foreach (IInventory i in entity.FindComponents<IInventory>())
-            {
-                inventories[i.Id] = i;
-            }
-        }
-
         public override void OnEntityRemoved(Entity entity)
         {
             foreach (IInventory i in entity.FindComponents<IInventory>())

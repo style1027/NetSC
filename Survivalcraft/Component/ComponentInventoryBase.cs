@@ -103,7 +103,9 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			Id = valuesDictionary.GetValue("Id", -1);
-			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId(this);
+			var subInventory = Project.FindSubsystem<SubsystemInventories>();
+			if (Id == -1) Id = subInventory.ProduceInventoryId(this);
+			else subInventory.RegisterInventory(this);
 			int value = valuesDictionary.GetValue<int>("SlotsCount");
 			for (int i = 0; i < value; i++)
 			{
@@ -192,7 +194,7 @@ namespace Game
 			return 0;
 		}
 
-		public virtual void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
+		public virtual void ProcessSlotItems(IInventory sourceInventory, int sourceSlotIndex, int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
 		{
 			int slotCount = GetSlotCount(slotIndex);
 			int slotValue = GetSlotValue(slotIndex);

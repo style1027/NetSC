@@ -93,7 +93,9 @@ namespace Game
 		{
 			Id = valuesDictionary.GetValue("Id", -1);
 			Generation = valuesDictionary.GetValue<byte>("Generation", 0);
-			if (Id == -1) Id = Project.FindSubsystem<SubsystemInventories>().ProduceInventoryId(this);
+			var subInventory = Project.FindSubsystem<SubsystemInventories>();
+			if (Id == -1) Id = subInventory.ProduceInventoryId(this);
+			else subInventory.RegisterInventory(this);
 			m_subsystemFurnitureBlockBehavior = Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true);
 			string furnitureSetName = valuesDictionary.GetValue<string>("FurnitureSet");
 			FurnitureSet = m_subsystemFurnitureBlockBehavior.FurnitureSets.FirstOrDefault((FurnitureSet f) => f.Name == furnitureSetName);
@@ -156,7 +158,7 @@ namespace Game
 		{
 		}
 
-		public virtual void ProcessSlotItems(int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
+		public virtual void ProcessSlotItems(IInventory sourceInventory, int sourceSlotIndex, int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
 		{
 			int slotCount = GetSlotCount(slotIndex);
 			int slotValue = GetSlotValue(slotIndex);

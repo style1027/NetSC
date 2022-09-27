@@ -564,7 +564,7 @@ namespace Game
 			if (slotProcessCapacity > 0)
 			{
 				int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, MathUtils.Min(num, slotProcessCapacity));
-				targetInventory.ProcessSlotItems(targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
+				targetInventory.ProcessSlotItems(sourceInventory, sourceSlotIndex, targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
 				if (processedValue != 0 && processedCount != 0)
 				{
 					int count = MathUtils.Min(sourceInventory.GetSlotCapacity(sourceSlotIndex, processedValue), processedCount);

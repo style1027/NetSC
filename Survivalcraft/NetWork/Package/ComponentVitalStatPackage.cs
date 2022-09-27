@@ -20,6 +20,8 @@ namespace Game.NetWork.Packages
             Eat,
             SyncStama
         }
+        public int m_inventoryId;
+        public int m_slotIndex;
         public int m_foodValue;
         public EventType m_eventType;
         public ushort m_entityId;
@@ -48,10 +50,12 @@ namespace Game.NetWork.Packages
             Stamina = stama;
         }
 
-        public ComponentVitalStatPackage(ComponentVitalStats vitalStats, int value, bool isRequest = true)
+        public ComponentVitalStatPackage(ComponentVitalStats vitalStats,IInventory inventory, int slotIndex, int value)
         {
-            m_eventType = isRequest ? EventType.RequestEat : EventType.Eat;
+            m_eventType = EventType.Eat;
             m_foodValue = value;
+            m_inventoryId = inventory.Id;
+            m_slotIndex = slotIndex;
             m_entityId = vitalStats.Entity.EntityId;
         }
 
@@ -71,7 +75,8 @@ namespace Game.NetWork.Packages
                     writer.Write(Stamina);
                     break;
                 case EventType.Eat:
-                case EventType.RequestEat:
+                    writer.Write(m_inventoryId);
+                    writer.Write(m_slotIndex);
                     writer.Write(m_foodValue);
                     break;
             }
@@ -92,7 +97,8 @@ namespace Game.NetWork.Packages
                     Stamina = reader.ReadSingle();
                     break;
                 case EventType.Eat:
-                case EventType.RequestEat:
+                    m_inventoryId = reader.ReadInt32();
+                    m_slotIndex = reader.ReadInt32();
                     m_foodValue = reader.ReadInt32();
                     break;
             }
@@ -123,25 +129,14 @@ namespace Game.NetWork.Packages
                         }
                     });
                     break;
-                case EventType.RequestEat:
-                    projectNet.FindEntityById(m_entityId, (entity) => {
-                        var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
-                        if (m_vitalStats != null)
-                        {
-                            int v = m_vitalStats.m_componentPlayer.ComponentMiner.ActiveBlockValue;
-                            if (v == m_foodValue)
-                            {
-                                m_vitalStats.Eat(m_foodValue);
-                            }
-                        }
-                    });
-                    break;
                 case EventType.Eat:
                     projectNet.FindEntityById(m_entityId, (entity) => {
                         var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
                         if (m_vitalStats != null)
                         {
-                            m_vitalStats.NetEat(m_foodValue);
+                            projectNet.FindSubsystem<SubsystemInventories>().FindInventoryById(m_inventoryId, inventory => {
+                                m_vitalStats.NetEat(inventory, m_slotIndex, m_foodValue);
+                            });
                         }
                     });
                     break;
