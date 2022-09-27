@@ -164,9 +164,6 @@ namespace Game.NetWork.Packages
                     }
                     foreach (var c in subsystemPickable.m_pickablesToRemove)
                     {
-#if DEBUG
-                        Log.Information($"移除失去同步的Pickable[{c.Id}]");
-#endif
                         subsystemPickable.m_pickables.Remove(c);
                     }
                     subsystemPickable.m_pickablesToRemove.Clear();
@@ -186,9 +183,6 @@ namespace Game.NetWork.Packages
                         if (PlaySound) subsystemPickable.PlayPickableCollectedSound(pick);
                         subsystemPickable.m_pickables.Remove(pick);
                     }, false);
-#if DEBUG
-                    if (!flag) Log.Information("服务器和客户端同时不存在的pickable[" + m_id + "]");
-#endif
                     break;
                 case PickType.RequestSync:
                     flag = subsystemPickable.PickableAction(m_id, (pick) => {
