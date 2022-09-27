@@ -284,7 +284,7 @@ namespace Game
 			Id = valuesDictionary.GetValue("Id", -1);
 			var subInventory = Project.FindSubsystem<SubsystemInventories>();
 			if (Id == -1) Id = subInventory.ProduceInventoryId(this);
-			else subInventory.RegisterInventory(this);
+			else Id = subInventory.RegisterInventory(this);
 			Generation = valuesDictionary.GetValue("Generation", (byte)0);
 			Display.DeviceReset += Display_DeviceReset;
 		}

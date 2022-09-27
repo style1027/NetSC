@@ -93,7 +93,7 @@ namespace Game
 			Id = valuesDictionary.GetValue("Id", -1);
 			var subInventory = Project.FindSubsystem<SubsystemInventories>();
 			if (Id == -1) Id = subInventory.ProduceInventoryId(this);
-			else subInventory.RegisterInventory(this);
+			else Id = subInventory.RegisterInventory(this);
 			for (int i = 0; i < OpenSlotsCount; i++)
 			{
 				m_slots.Add(0);

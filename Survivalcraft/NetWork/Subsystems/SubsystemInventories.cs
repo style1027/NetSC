@@ -19,23 +19,26 @@ namespace Game
                 if (!inventories.ContainsKey(i))
                 {
                     inventories.Add(i, inventory);
-                    Engine.Log.Information("新增Inventory::" + inventory.Id);
+                    Engine.Log.Information("新增Inventory::" + i);
                     return i;
                 }
             }
             throw new Exception("新增Inventory失败");
         }
 
-        public void RegisterInventory(IInventory inventory)
+        public int RegisterInventory(IInventory inventory)
         {
             if (!inventories.ContainsKey(inventory.Id))
             {
                 inventories.Add(inventory.Id, inventory);
                 Engine.Log.Information("注册Inventory::" + inventory.Id);
+                return inventory.Id;
             }
             else
             {
-                throw new Exception("箱子ID冲突::" + inventory.Id);
+                int id = ProduceInventoryId(inventory);
+                Engine.Log.Information("箱子ID冲突::" + inventory.Id + "重新注册ID::" + id);
+                return id;
             }
         }
 

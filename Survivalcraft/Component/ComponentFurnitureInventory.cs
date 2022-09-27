@@ -95,7 +95,7 @@ namespace Game
 			Generation = valuesDictionary.GetValue<byte>("Generation", 0);
 			var subInventory = Project.FindSubsystem<SubsystemInventories>();
 			if (Id == -1) Id = subInventory.ProduceInventoryId(this);
-			else subInventory.RegisterInventory(this);
+			else Id = subInventory.RegisterInventory(this);
 			m_subsystemFurnitureBlockBehavior = Project.FindSubsystem<SubsystemFurnitureBlockBehavior>(throwOnError: true);
 			string furnitureSetName = valuesDictionary.GetValue<string>("FurnitureSet");
 			FurnitureSet = m_subsystemFurnitureBlockBehavior.FurnitureSets.FirstOrDefault((FurnitureSet f) => f.Name == furnitureSetName);
