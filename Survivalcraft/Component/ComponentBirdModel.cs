@@ -46,7 +46,7 @@ namespace Game
 			if (waitFeedList.Count > 0)
 			{
 				FeedOrder = true;
-				waitFeedList.RemoveAt(0);
+				waitFeedList.Clear();
 			}
 			float num = Vector3.Dot(m_componentCreature.ComponentBody.Velocity, m_componentCreature.ComponentBody.Matrix.Forward);
 			if (MathUtils.Abs(num) > 0.1f)

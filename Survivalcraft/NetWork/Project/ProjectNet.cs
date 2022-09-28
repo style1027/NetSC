@@ -39,7 +39,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "x22.09.27";
+		public const string Server_Version = "x22.09.28";
 
 		//2022-08-11 0:0:0过期
 		public static DateTime EndTime = new DateTime(2022, 10, 9, 0, 0, 0);
@@ -463,6 +463,9 @@ namespace Game.NetWork
 			switch (p.Flag)
 			{
 				case PackageFlag.Package:
+					//先处理UI操作，Inventory序号增加后再处理客户端过来的包
+					//发送物品同步数据
+					SubsystemInventories.flushSyncItems();
 					DecodePackage(p);
 					break;
 				case PackageFlag.ExplodeCells:

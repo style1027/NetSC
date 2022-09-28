@@ -65,20 +65,7 @@ namespace Game
         {
             if (syncItems.Count > 0)
             {
-                if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
-                {
-                    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
-                }
-                else
-                {
-                    foreach (var c in NetWork.CommonLib.Net.Peers)
-                    {
-                        if (c.PlayerData != null)
-                        {
-                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems) { To = c });
-                        }
-                    }
-                }
+                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
                 syncItems.Clear();
             }
         }

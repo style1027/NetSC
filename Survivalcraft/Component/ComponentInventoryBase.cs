@@ -68,18 +68,15 @@ namespace Game
 
 		public static int AcquireItems(IInventory inventory, int value, int count)
 		{
-			if (CommonLib.WorkType != WorkType.Client)
+			while (count > 0)
 			{
-				while (count > 0)
+				int num = FindAcquireSlotForItem(inventory, value);
+				if (num < 0)
 				{
-					int num = FindAcquireSlotForItem(inventory, value);
-					if (num < 0)
-					{
-						break;
-					}
-					inventory.AddSlotItems(num, value, 1);
-					count--;
+					break;
 				}
+				inventory.AddSlotItems(num, value, 1);
+				count--;
 			}
 			return count;
 		}

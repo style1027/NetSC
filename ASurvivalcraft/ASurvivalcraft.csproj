@@ -1438,6 +1438,9 @@
     <Compile Include="..\Survivalcraft\Game\FurnitureInventoryPanel.cs">
       <Link>Game\FurnitureInventoryPanel.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\GameLogSink.cs">
+      <Link>Game\GameLogSink.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\IInventory.cs">
       <Link>Game\IInventory.cs</Link>
     </Compile>
@@ -2657,7 +2660,6 @@
     <Compile Include="Game\FurnitureInteractionMode.cs" />
     <Compile Include="Game\FurnitureSet.cs" />
     <Compile Include="Game\FuseParticleSystem.cs" />
-    <Compile Include="Game\GameLogSink.cs" />
     <Compile Include="Game\GameMode.cs" />
     <Compile Include="Game\GlowPoint.cs" />
     <Compile Include="Game\GlowPointType.cs" />

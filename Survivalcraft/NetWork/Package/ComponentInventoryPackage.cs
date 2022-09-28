@@ -61,6 +61,7 @@ namespace Game.NetWork.Packages
         }
         //客户端/服务器发送包后相关的Inventory的Generation就+1
         //服务器接收到包，判断Inventory的Generation是否为本地+1，为通过验证，不为就驳回并强制同步成服务器的数据
+        // isLostSync 如果为true，则返回所有格子的数据??
         public ComponentInventoryPackage(Dictionary<IInventory, List<int>> syncItems)
         {
             m_slots = new Dictionary<int, List<Slot>>();
@@ -225,11 +226,12 @@ namespace Game.NetWork.Packages
                     });
                     break;
                 case EventType.InventorySync:
+                    bool isLostSync = false;
                     if (isServer)
                     {
-                        bool isLostSync = false;
                         foreach (var item in m_slots)
                         {
+                            if (isLostSync) break;
                             subsystemInventories.FindInventoryById(item.Key, (inventory) =>
                             {
                                 foreach (var item2 in item.Value)
@@ -237,18 +239,30 @@ namespace Game.NetWork.Packages
                                     if (item2.Generaion != inventory.Generation + 1)
                                     {
                                         isLostSync = true;
-                                        continue;
-                                    }
-                                    if (item2.type == 0)
-                                    {
-                                        inventory.SetSlotValue(item2.slotIndex, item2.SlotItem);
-                                    }
-                                    else
-                                    {
-                                        inventory.SetSlotValue(item2.slotIndex, item2.clothingList);
+                                        break;
                                     }
                                 }
                             });
+                        }
+                        if (!isLostSync)
+                        {
+                            foreach (var item in m_slots)
+                            {
+                                subsystemInventories.FindInventoryById(item.Key, (inventory) =>
+                                {
+                                    foreach (var item2 in item.Value)
+                                    {
+                                        if (item2.type == 0)
+                                        {
+                                            inventory.SetSlotValue(item2.slotIndex, item2.SlotItem);
+                                        }
+                                        else
+                                        {
+                                            inventory.SetSlotValue(item2.slotIndex, item2.clothingList);
+                                        }
+                                    }
+                                });
+                            }
                         }
                         //广播给其它客户端
                         m_syncItems = new Dictionary<IInventory, List<int>>();
@@ -265,11 +279,12 @@ namespace Game.NetWork.Packages
                         }
                         //无论有没有发送对象都+1
                         var package = new ComponentInventoryPackage(m_syncItems);
-                        if(!isLostSync)package.Except = From;
+                        if (!isLostSync)package.Except = From;
                         netNode.QueuePackage(package);
                     }
                     else
                     {
+                        //客户端接受服务器的包
                         foreach (var item in m_slots)
                         {
                             subsystemInventories.FindInventoryById(item.Key, (inventory) => {
@@ -286,6 +301,7 @@ namespace Game.NetWork.Packages
                                     }
                                 }
                             });
+
                         }
                     }
                     break;

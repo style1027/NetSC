@@ -19,9 +19,8 @@ namespace Game
 				{
 					throw new InvalidOperationException("GameLogSink already created.");
 				}
-				string text = ModsManager.LogPath;
-				string path = Storage.CombinePaths(text, "Game.log");
-				Storage.CreateDirectory(text);
+				string path = Storage.CombinePaths(ModsManager.LogPath, "Game.log");
+				Storage.CreateDirectory(ModsManager.LogPath);
 				m_stream = Storage.OpenFile(path, OpenFileMode.CreateOrOpen);
 				if (m_stream.Length > 10485760)
 				{

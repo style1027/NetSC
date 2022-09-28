@@ -868,6 +868,10 @@ namespace Game.NetWork
 
         public void Update()
         {
+            //先处理UI操作，Inventory序号增加后再处理客户端过来的包
+            //发送物品同步数据
+            SubsystemInventories.flushSyncItems();
+
             foreach (var pair in clientsToRemove)
             {
                 RemoveClientImmediate(pair.Key, pair.Value);
