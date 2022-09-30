@@ -86,18 +86,12 @@ namespace Game.NetWork.Packages
                 case DataType.RequestSkin:
                     if (CharacterSkinsManager.HasSkinRes(SkinName))
                     {
-#if DEBUG
-                        Log.Information($"响应请求皮肤数据{SkinName}[已有]");
-#endif
                         netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.ReplySkin));
                     }
                     else
                     {
                         if (!CharacterSkinsManager.waitReplyList.Contains(SkinName))
                         {
-#if DEBUG
-                            Log.Information($"响应请求皮肤数据{SkinName}[没有]，并询问谁有");
-#endif
                             netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.WhoHas));
                             CharacterSkinsManager.waitReplyList.Add(SkinName);
                         }
@@ -106,9 +100,6 @@ namespace Game.NetWork.Packages
                 //储存回复的资源
                 case DataType.WhoHasReply:
                 case DataType.ReplySkin:
-#if DEBUG
-                    Log.Information($"缓存皮肤数据{SkinName}");
-#endif
                     if (CharacterSkinsManager.waitReplyList.Contains(SkinName)) CharacterSkinsManager.waitReplyList.Remove(SkinName);
                     CharacterSkinsManager.SaveSkinToFile(SkinName, m_skinData);
                     break;
@@ -116,9 +107,6 @@ namespace Game.NetWork.Packages
                 case DataType.WhoHas:
                     if (CharacterSkinsManager.HasSkinRes(SkinName))
                     {
-#if DEBUG
-                        Log.Information($"响应皮肤数据{SkinName}[我有]");
-#endif
                         netNode.QueuePackage(new ComponentClothingPackage(SkinName, DataType.WhoHasReply));
                     }
                     break;

@@ -42,6 +42,8 @@ namespace Game
 
 		public ContainerWidget m_leftControlsContainerWidget;
 
+		public int CloseTime;
+
 		public ContainerWidget m_rightControlsContainerWidget;
 
 		public ContainerWidget m_moveContainerWidget;
@@ -243,9 +245,22 @@ namespace Game
 
 		public void Update(float dt)
 		{
+			if (CloseTime > 0)
+			{
+				CloseTimeLable.IsVisible = true;
+				CloseTimeLable.Text = "距离服务器关闭还有" + CloseTime + "秒";
+			}
+			if (Time.PeriodicEvent(1.0, 0.9)) CloseTime--;
+			if (CloseTimeLable.IsVisible && CloseTime == 0)
+			{
+				CommonLib.Net.StopImmediate();
+			}
 			HandleInput();
 			UpdateWidgets();
 		}
+
+		public LabelWidget CloseTimeLable = new LabelWidget() { Name = "CloseTime", HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Near, IsVisible = false };
+
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
@@ -256,6 +271,7 @@ namespace Game
 			m_subsystemBlockBehaviors = Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
 			m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
 			ContainerWidget guiWidget = m_componentPlayer.GuiWidget;
+			guiWidget.Children.Insert(0, CloseTimeLable);
 			m_backButtonWidget = guiWidget.Children.Find<ButtonWidget>("BackButton");
 			m_inventoryButtonWidget = guiWidget.Children.Find<ButtonWidget>("InventoryButton");
 			m_clothingButtonWidget = guiWidget.Children.Find<ButtonWidget>("ClothingButton");
@@ -320,6 +336,7 @@ namespace Game
 
 		public override void Dispose()
 		{
+			m_componentPlayer.GuiWidget.Children.Remove(CloseTimeLable);
 			ModalPanelWidget = null;
 			m_keyboardHelpDialog = null;
 			if (ShortInventoryWidget != null)

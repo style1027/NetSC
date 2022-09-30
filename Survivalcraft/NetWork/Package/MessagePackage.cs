@@ -56,8 +56,12 @@
             m_gameWidgets.AddNetMessage(m_message, m_playerName, m_messageType, m_toClients);
             if (isServer)
             {
-                Except = From;
-                netNode.QueuePackage(this);
+                bool flag = projectNet.FindSubsystem<SubsystemPlayers>().NoMsgPlayerGuidList.Contains(From.GUID.ToString());
+                if (!flag)
+                {
+                    Except = From;
+                    netNode.QueuePackage(this);
+                }
             }
         }
     }

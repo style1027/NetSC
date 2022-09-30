@@ -269,9 +269,6 @@ namespace Game.NetWork
                 else if (flag == PackageFlag.GetNickName)
                 {
                     CommunityNickName = reader.GetString();
-#if DEBUG
-                    Log.Information("接收昵称" + CommunityNickName);
-#endif
                 }
                 else
                 {
@@ -288,7 +285,6 @@ namespace Game.NetWork
 
         private void DeliveryEvent(NetPeer peer, object userData)
         {
-            Log.Information("接收到DeliveryEvent");
             var c = userData as Client;
             if (c != null)
             {
@@ -298,7 +294,6 @@ namespace Game.NetWork
             //暂时去掉了
             if (pendingClient != null)
             {
-                Log.Information("发送ClientList");
                 AddClient(pendingClient);
                 SendClientList(pendingPeer);
                 pendingPeer = null;
@@ -376,9 +371,6 @@ namespace Game.NetWork
                             fromClient = GetClientByID(id);
                             if (fromClient != null && fromClient.State != state)
                             {
-#if DEBUG
-                                Log.Information($"客户端{id}状态变更:{state}");
-#endif
                                 fromClient.State = state;
                                 OnClientStateChanged?.Invoke(fromClient);
                             }

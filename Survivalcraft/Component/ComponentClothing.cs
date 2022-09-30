@@ -527,7 +527,6 @@ namespace Game
 			{
 				if (CharacterSkinsManager.HasSkinRes(m_componentPlayer.PlayerData.CharacterSkinName))
 				{
-					Log.Information("Apply Skin " + m_componentPlayer.PlayerData.CharacterSkinName);
 					m_skinTexture = CharacterSkinsManager.LoadTexture(m_componentPlayer.PlayerData.CharacterSkinName);
 					m_skinTextureName = m_componentPlayer.PlayerData.CharacterSkinName;
 					Utilities.Dispose(ref m_innerClothedTexture);

@@ -199,7 +199,6 @@ namespace Game
 				{
 					m_componentPlayer.ComponentSickness.StartSickness();
 				}
-				Log.Information("成功吃掉食物"+value);
 				m_componentPlayer.PlayerStats.FoodItemsEaten++;
 				return true;
 			}

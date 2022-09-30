@@ -12,7 +12,10 @@ namespace Game.NetWork.Packages
             Delete,
             ClientKnownPlayer,
             AddPlayer,
-            SetUpdateLocation
+            SetUpdateLocation,
+            CloseTime,
+            AddNoMsg,
+            RemoveNoMsg
         }
         public byte ID => (byte)PacketType.PlayerData;
         public IClient To { get; set; }
@@ -42,6 +45,19 @@ namespace Game.NetWork.Packages
             playerData.Save(m_vd);
 
         }
+        public PlayerDataPackage(Guid guid,bool add)
+        {
+            m_type = add ? DataType.AddNoMsg : DataType.RemoveNoMsg;
+            m_playerGuid = guid;
+        }
+
+        public PlayerDataPackage(int time,string msg)
+        {
+            m_playerName = msg;
+            m_type = DataType.CloseTime;
+            m_visibility = time;
+        }
+
         public PlayerDataPackage(TerrainUpdater.UpdateLocation updateLocation)
         {
             m_updateLocation = updateLocation;
@@ -72,6 +88,14 @@ namespace Game.NetWork.Packages
                     writer.Write((ushort)m_updateLocation.VisibilityDistance);
                     writer.Write(m_updateLocation.LastChunksUpdateCenter);
                     break;
+                case DataType.CloseTime:
+                    writer.Write(m_visibility);
+                    writer.Write(m_playerName);
+                    break;
+                case DataType.AddNoMsg:
+                case DataType.RemoveNoMsg:
+                    writer.Write(m_playerGuid);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -101,6 +125,14 @@ namespace Game.NetWork.Packages
                     m_updateLocation.ContentDistance = reader.ReadUInt16();
                     m_updateLocation.VisibilityDistance = reader.ReadUInt16();
                     m_updateLocation.LastChunksUpdateCenter = reader.ReadVector2Nullable();
+                    break;
+                case DataType.CloseTime:
+                    m_visibility = reader.ReadInt32();
+                    m_playerName = reader.ReadString();
+                    break;
+                case DataType.AddNoMsg:
+                case DataType.RemoveNoMsg:
+                    m_playerGuid = reader.ReadGuid();
                     break;
             }
         }
@@ -150,10 +182,23 @@ namespace Game.NetWork.Packages
                         var updater = projectNet.FindSubsystem<SubsystemTerrain>().TerrainUpdater;
                         updater.SetLastChunksUpdateCenter(player.PlayerIndex, m_updateLocation.LastChunksUpdateCenter);
                         updater.SetUpdateLocation(player.PlayerIndex, m_updateLocation.Center, m_updateLocation.VisibilityDistance, m_updateLocation.ContentDistance);
-#if DEBUG
-                        Engine.Log.Information($"更改刷新范围:[{player.PlayerIndex}]{m_updateLocation.Center},{m_updateLocation.ContentDistance},{m_updateLocation.VisibilityDistance}");
-#endif
                     }
+                    break;
+                case DataType.CloseTime:
+                    var p3 = projectNet.FindSubsystem<SubsystemPlayers>().MainPlayer;
+                    if (p3 != null)
+                    {
+                        p3.ComponentGui.CloseTime = m_visibility;
+                        DialogsManager.ShowDialog(null, new MessageDialog("服务器关闭提醒", m_playerName, LanguageControl.Yes, LanguageControl.No, btn => {
+                            DialogsManager.HideAllDialogs();
+                        }));
+                    }
+                    break;
+                case DataType.AddNoMsg:
+                    projectNet.FindSubsystem<SubsystemPlayers>().NoMsgPlayerGuidList.Add(m_playerGuid.ToString());
+                    break;
+                case DataType.RemoveNoMsg:
+                    projectNet.FindSubsystem<SubsystemPlayers>().NoMsgPlayerGuidList.Remove(m_playerGuid.ToString());
                     break;
             }
         }

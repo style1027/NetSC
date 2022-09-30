@@ -19,7 +19,6 @@ namespace Game
                 if (!inventories.ContainsKey(i))
                 {
                     inventories.Add(i, inventory);
-                    Engine.Log.Information("新增Inventory::" + i);
                     return i;
                 }
             }
@@ -31,13 +30,11 @@ namespace Game
             if (!inventories.ContainsKey(inventory.Id))
             {
                 inventories.Add(inventory.Id, inventory);
-                Engine.Log.Information("注册Inventory::" + inventory.Id);
                 return inventory.Id;
             }
             else
             {
                 int id = ProduceInventoryId(inventory);
-                Engine.Log.Information("箱子ID冲突::" + inventory.Id + "重新注册ID::" + id);
                 return id;
             }
         }

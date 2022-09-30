@@ -382,10 +382,6 @@ namespace Game
 			netPosition = new NetPosition(Position);
 			netRotation = new NetRotation(Rotation);
 			netVelocity = new NetPosition(Velocity);
-			if (Position == Vector3.Zero)
-			{
-				Log.Information("实体" + Entity.ValuesDictionary.DatabaseObject.Name + "的初始位置为0");
-			}
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

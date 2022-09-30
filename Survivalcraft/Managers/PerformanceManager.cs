@@ -153,7 +153,7 @@ namespace Game
 						}
 					}
 				}
-				m_primitivesRenderer.FontBatch(BitmapFont.DebugFont, 0, null, null, null, SamplerState.PointClamp).QueueText(m_statsString, new Vector2(viewport.Width, 0f), 0f, Color.White, TextAnchor.Right, scale, Vector2.Zero);
+				m_primitivesRenderer.FontBatch(BitmapFont.DebugFont, 0, null, null, null, SamplerState.PointClamp).QueueText(m_statsString, new Vector2(0f, 0f), 0f, Color.White, TextAnchor.Left, scale, Vector2.Zero);
 			}
 			if (SettingsManager.DisplayFpsRibbon)
 			{

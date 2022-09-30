@@ -155,8 +155,15 @@ namespace Game
                     }
                     if (!string.IsNullOrEmpty(EditText.Text))
                     {
-                        m_subsystemGameWidgets.AddMessage(EditText.Text, PlayerData.Name, MessageType, vs);
-                        EditText.Text = string.Empty;
+                        if (PlayerData.Project.FindSubsystem<SubsystemPlayers>().NoMsgPlayerGuidList.Contains(PlayerData.PlayerGUID.ToString()))
+                        {
+                            DialogsManager.Alert("你已被禁言，不可以发送消息");
+                        }
+                        else
+                        {
+                            m_subsystemGameWidgets.AddMessage(EditText.Text, PlayerData.Name, MessageType, vs);
+                            EditText.Text = string.Empty;
+                        }
                     }
                 }
             }

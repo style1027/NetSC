@@ -387,7 +387,6 @@ namespace Game.NetWork
             if (isId)
             {
                 int id = r.GetUShort();
-                Log.Information($"recieve editable item: {id}");
                 if (isMemoryBank)
                 {
                     var data = (MemoryBankData)ReadEditableItemData(r, EditableItemType.MemoryBank);

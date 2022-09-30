@@ -71,9 +71,6 @@ namespace Game.NetWork.Packages
                         }
                         break;
                     case EventType.Sleep:
-#if DEBUG
-                        Log.Information($"执行睡觉 allow:{allowManualWakeup} result:{m_result} reason:{reason}");
-#endif
                         if (m_result) sleep.NetSleep(allowManualWakeup);
                         else
                         {

@@ -86,28 +86,31 @@ namespace TerminalEntry
             switch (cmd.Name)
             {
                 case "help":
-                    Console.WriteLine("=======================================");
-                    Console.WriteLine("===========SC服务器指令列表============");
-                    Console.WriteLine("=======================================");
-                    Console.WriteLine("[help]                         查看帮助");
-                    Console.WriteLine("[ls]                   显示当前界面选项");
-                    Console.WriteLine("[click 0]           点击界面序号0的选项");
-                    Console.WriteLine("[touch 0]           触摸界面序号0的选项");
-                    Console.WriteLine("[text 0 1234] 输入1234到界面序号0的选项");
-                    Console.WriteLine("[back]                     执行界面返回");
-                    Console.WriteLine("[pws]                  查看当前屏幕名称");
-                    Console.WriteLine("[stop]                 关闭服务器名退出");
-                    Console.WriteLine("[say 1234]           发送1234到全服消息");
-                    Console.WriteLine("[pl]                   显示在线玩家列表");
-                    Console.WriteLine("[rpl 0]                 踢出序号0的玩家");
-                    Console.WriteLine("[cpl]                    清空服务器玩家");
-                    Console.WriteLine("[bpl]                显示黑名单玩家列表");
-                    Console.WriteLine("[abp 0]         将序号0的玩家移至黑名单");
-                    Console.WriteLine("[cbp 0]         将序号0的玩家移出黑名单");
-                    Console.WriteLine("[clr]                释放服务器无用内存");
-                    Console.WriteLine("=======================================");
-                    Console.WriteLine("=======================================");
-                    Console.WriteLine("=======================================");
+                    Console.WriteLine("=========================================================");
+                    Console.WriteLine("=====================SC服务器指令列表====================");
+                    Console.WriteLine("=========================================================");
+                    Console.WriteLine("[help]                                           查看帮助");
+                    Console.WriteLine("[ls]                                     显示当前界面选项");
+                    Console.WriteLine("[click 0]                             点击界面序号0的选项");
+                    Console.WriteLine("[touch 0]                             触摸界面序号0的选项");
+                    Console.WriteLine("[text 0 1234]                   输入1234到界面序号0的选项");
+                    Console.WriteLine("[back]                                       执行界面返回");
+                    Console.WriteLine("[pws]                                    查看当前屏幕名称");
+                    Console.WriteLine("[stop]                                   关闭服务器并退出");
+                    Console.WriteLine("[say 1234]                             发送1234到全服消息");
+                    Console.WriteLine("[pl]                                     显示在线玩家列表");
+                    Console.WriteLine("[rpl 0]                                   踢出序号0的玩家");
+                    Console.WriteLine("[cpl]                                      清空服务器玩家");
+                    Console.WriteLine("[bpl]                                  显示黑名单玩家列表");
+                    Console.WriteLine("[abp 0]                           将序号0的玩家移至黑名单");
+                    Console.WriteLine("[cbp 0]                           将序号0的玩家移出黑名单");
+                    Console.WriteLine("[anmp 0]                                将序号0的玩家禁言");
+                    Console.WriteLine("[rnmp 0]                            将序号0的玩家解除禁言");
+                    Console.WriteLine("[clr]                                  释放服务器无用内存");
+                    Console.WriteLine("[close 9 例行维护]   9s后关闭服务器并全服弹窗通知例行维护");
+                    Console.WriteLine("=========================================================");
+                    Console.WriteLine("=========================================================");
+                    Console.WriteLine("=========================================================");
                     break;
                 case "click":
                     int first;
@@ -177,6 +180,21 @@ namespace TerminalEntry
                         }
                     }
                     break;
+                case "close":
+                    if (GameManager.Project != null)
+                    {
+                        args = new string[2];
+                        if (cmd.ReadArgs(args))
+                        {
+                            int.TryParse(args[0], out int time);
+                            if (time <= 0) time = 15;
+                            Game.NetWork.CommonLib.Net.QueuePackage(new Game.NetWork.Packages.PlayerDataPackage(time, args[1]));
+                            Console.WriteLine("服务器将于" + time + "秒后关闭");
+                            Time.QueueTimeDelayedExecution(Time.FrameStartTime + time, delegate { ProcessExit(); });
+                        }
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
                 case "back":
                     FindContainerInFocus().Input.Back = true;
                     FindContainerInFocus().Update();
@@ -207,6 +225,7 @@ namespace TerminalEntry
                         {
                             GameManager.Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(msg);
                         }
+                        else Console.WriteLine("操作失败，Project未加载");
                     }
                     break;
                 case "pl":
@@ -226,7 +245,17 @@ namespace TerminalEntry
                         int.TryParse(cmd.GetRest(), out int p);
                         var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
                         pl.AddBlackList(pl.PlayersData[p]);
-                        Console.WriteLine($"已成功将{pl.PlayersData[p].Name}移植黑名单");
+                        Console.WriteLine($"已成功将{pl.PlayersData[p].Name}移至黑名单");
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "anmp":
+                    if (GameManager.Project != null)
+                    {
+                        int.TryParse(cmd.GetRest(), out int p);
+                        var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                        pl.AddNoMsgList(pl.PlayersData[p]);
+                        Console.WriteLine($"已成功将{pl.PlayersData[p].Name}禁言");
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;
@@ -252,6 +281,16 @@ namespace TerminalEntry
                         var li = GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList[p];
                         GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList.Remove(li);
                         Console.WriteLine($"已成功将{li}移出黑名单");
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "rnmp":
+                    if (GameManager.Project != null)
+                    {
+                        int.TryParse(cmd.GetRest(), out int p);
+                        var li = GameManager.Project.FindSubsystem<SubsystemPlayers>().NoMsgPlayerGuidList[p];
+                        GameManager.Project.FindSubsystem<SubsystemPlayers>().NoMsgPlayerGuidList.Remove(li);
+                        Console.WriteLine($"已成功将{li}解除禁言");
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;

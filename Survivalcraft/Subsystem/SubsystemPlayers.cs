@@ -32,6 +32,7 @@ namespace Game
 		private PlayerData m_mainPlayer;
 		private Dictionary<int, PlayerData> usedIndies = new Dictionary<int, PlayerData>();
 		public List<string> BlackPlayerGuidList = new List<string>();
+		public List<string> NoMsgPlayerGuidList = new List<string>();
 		public PlayerData MainPlayerData
 		{
 			get
@@ -189,10 +190,14 @@ namespace Game
 			m_nextPlayerIndex = valuesDictionary.GetValue<int>("NextPlayerIndex");
 			GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
 			var blackPlayers = valuesDictionary.GetValue("BlackPlayerGuidList", new ValuesDictionary());
-			var m_usedIndies = valuesDictionary.GetValue("UsedIndies", new ValuesDictionary());
 			foreach (string item in blackPlayers.Values)
 			{
 				BlackPlayerGuidList.Add(item);
+			}
+			var noMsgPlayers = valuesDictionary.GetValue("NoMsgPlayerGuidList", new ValuesDictionary());
+			foreach (string item in noMsgPlayers.Values)
+			{
+				NoMsgPlayerGuidList.Add(item);
 			}
 
 			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Players").Values)
@@ -204,9 +209,6 @@ namespace Game
 				m_playersData.Add(playerData);
 			}
 			MaxPlayers = Math.Max(MaxPlayers, m_playersData.Count);
-#if DEBUG
-			Log.Information($"本次加载玩家数量:{m_playersData.Count}");
-#endif
 			if (CommonLib.WorkType != WorkType.Client)
 			{
 				foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
@@ -234,6 +236,12 @@ namespace Game
 				blackPlayers.SetValue(i.ToString(), BlackPlayerGuidList[i]);
 			}
 			valuesDictionary.SetValue("BlackPlayerGuidList", blackPlayers);
+			var noMsgPlayers = new ValuesDictionary();
+			for (int i = 0; i < NoMsgPlayerGuidList.Count; i++)
+			{
+				blackPlayers.SetValue(i.ToString(), NoMsgPlayerGuidList[i]);
+			}
+			valuesDictionary.SetValue("NoMsgPlayerGuidList", noMsgPlayers);
 			valuesDictionary.SetValue("GlobalSpawnPosition", GlobalSpawnPosition);
 			valuesDictionary.SetValue("Players", OnlinePlayersListVD);
 			valuesDictionary.SetValue("OfflinePlayerEntities", OfflinePlayerEntitiesVD);
@@ -244,9 +252,6 @@ namespace Game
 				playersDatum.Save(valuesDictionary3);
 				OnlinePlayersListVD.SetValue(num++.ToString(), valuesDictionary3);
 			}
-#if DEBUG
-			Log.Information($"本次发送玩家数量:{AllPlayersData.Count()}");
-#endif
 			var offlines = new ValuesDictionary();
 			valuesDictionary.SetValue("OfflinePlayerEntities", offlines);
 			foreach (var pair in m_offlinePlayerEntities)
@@ -335,6 +340,30 @@ namespace Game
 						throw new Exception();
 					Project.AddEntity(e);
                 }
+			}
+		}
+
+		public void AddNoMsgList(PlayerData playerData)
+		{
+			string guid = playerData.PlayerGUID.ToString();
+			if (!NoMsgPlayerGuidList.Contains(guid))
+			{
+				NoMsgPlayerGuidList.Add(guid);
+				DialogsManager.Alert($"已成功将{playerData.Name}禁言");
+				CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(null, "你已被管理员禁言", 0, new List<byte>() { playerData.ClientId.Value }));
+				CommonLib.Net.QueuePackage(new NetWork.Packages.PlayerDataPackage(playerData.PlayerGUID, true));
+			}
+		}
+
+		public void RemoveNoMsgList(PlayerData playerData)
+		{
+			string guid = playerData.PlayerGUID.ToString();
+			if (NoMsgPlayerGuidList.Contains(guid))
+			{
+				NoMsgPlayerGuidList.Remove(guid);
+				DialogsManager.Alert($"已成功将{playerData.Name}解除禁言");
+				CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(null, "你已被管理员解除禁言", 0, new List<byte>() { playerData.ClientId.Value }));
+				CommonLib.Net.QueuePackage(new NetWork.Packages.PlayerDataPackage(playerData.PlayerGUID, false));
 			}
 		}
 

@@ -333,22 +333,11 @@ namespace Game
 					}
 					else
 					{
-#if ADEBUG
-						Log.Information($"未加载请求区块{coord}，清除");
-#endif
-
 						//回复客户端加载失败，让客户端重新请求
 						CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(coord, 1) { To = item.Key });
 						toRemove.Add(coord);
 					}
 				}
-#if ADEBUG
-				if (toRemove.Count > 0)
-				{
-					Log.Information($"清理Chunks请求队列[{toRemove.Count}]");
-				}
-#endif
-
 				foreach (var item2 in toRemove)
 				{
 					item.Value.Remove(item2);

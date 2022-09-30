@@ -284,9 +284,6 @@ namespace Game
 				{
 					float updateProgress2 = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, 0f, 64f);
 					UpdateSpawnDialog(null, null, 0.5f * updateProgress2, resetProgress: false);
-#if DEBUG
-					//Log.Information("重连加载进度：" + updateProgress2);
-#endif
 					if (!(updateProgress2 < 1f) || !(Time.FrameStartTime - m_terrainWaitStartTime < 15.0))
 					{
 						switch (m_spawnMode)
@@ -323,9 +320,6 @@ namespace Game
                 if (Time.PeriodicEvent(0.1, 0.0))
                 {
 					float updateProgress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, MathUtils.Min(SettingsManager.VisibilityRange, 64f), 0f);
-#if DEBUG
-					//Log.Information("连接加载进度：" + updateProgress);
-#endif
 					UpdateSpawnDialog(null, null, 0.5f + 0.5f * updateProgress, resetProgress: false);
                     if ((updateProgress >= 1f && Time.FrameStartTime - m_terrainWaitStartTime > 2.0) || Time.FrameStartTime - m_terrainWaitStartTime >= 15.0)
                     {
@@ -333,7 +327,6 @@ namespace Game
                         {
                             if (CommonLib.WorkType != WorkType.Client)
 							{
-								Log.Information($"{m_spawnMode}ing {Name} at {SpawnPosition}");
 								SpawnPlayer(SpawnPosition, m_spawnMode);
                             }
                             else
@@ -386,9 +379,6 @@ namespace Game
 						}
 						else
 						{
-#if DEBUG
-							Log.Information($"解除玩家[{Client.ID}]无敌");
-#endif
 							isSetStatus = true;
 							if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative) ComponentPlayer.ComponentHealth.IsInvulnerable = false;
 						}
@@ -590,9 +580,6 @@ namespace Game
 						if (m_stateMachine.CurrentState == "PrepareSpawn")
 						{
 							ClientCachePosition = ComponentPlayer.ComponentBody.Position;
-#if DEBUG
-							Log.Information("TransTo WaitForTerrain");
-#endif
 							m_stateMachine.TransitionTo("WaitForTerrain");
 						}
 					}
