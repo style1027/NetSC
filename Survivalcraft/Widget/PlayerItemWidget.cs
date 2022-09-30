@@ -9,9 +9,9 @@ namespace Game
         static Subtexture Reticle = TextureAtlasManager.GetSubtexture("Textures/Gui/exit_group");
         static Subtexture Sleep = TextureAtlasManager.GetSubtexture("Textures/Atlas/Sleep");
         static Subtexture manageUser = TextureAtlasManager.GetSubtexture("Textures/Gui/manageUser");
+        static Subtexture Arrow = TextureAtlasManager.GetSubtexture("Textures/Gui/Arrow");
         PlayerData Player;
         PlayerData Main;
-        Subtexture Arrow = TextureAtlasManager.GetSubtexture("Textures/Gui/Arrow");
         LabelWidget labelWidget = new LabelWidget() { FontScale = 0.7f };
         BitmapButtonWidget addFirendBtn = new BitmapButtonWidget() { Size = new Vector2(16f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
         BitmapButtonWidget manageUserBtn = new BitmapButtonWidget() { Size = new Vector2(14f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
@@ -20,7 +20,7 @@ namespace Game
         ImageWidget SleepImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center, Margin = new Vector2(2, 0) };
         RectangleWidget RectangleWhite = new RectangleWidget() { FillColor = Color.White, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
         RectangleWidget RectangleRed = new RectangleWidget() { FillColor = Color.Red, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
-        StackPanelWidget Container = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Center };
+        StackPanelWidget Container = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Far};
         double LastSendTime = 0f;
         int addFirendPeriod = 15;
         public PlayerItemWidget(PlayerData playerData, PlayerData main)
@@ -31,9 +31,9 @@ namespace Game
             RectangleWhite.Size = new Vector2(220, 1);
             RectangleRed.Size = new Vector2(220, 1);
             PlayerDirectionImage.SubTexture = Arrow;
-            PlayerDirectionImage.Size = new Vector2(12f, 14f);
-            SleepImage.Size = new Vector2(14f);
+            PlayerDirectionImage.Size = new Vector2(12f,14f);
             PlayerDirectionImage.ColorTransForm = Color.LightGreen;
+            SleepImage.Size = new Vector2(14f);
             SleepImage.SubTexture = Sleep;
             addFirendBtn.NormalSubtexture = Plus;
             addFirendBtn.ClickedSubtexture = addFirendBtn.NormalSubtexture;

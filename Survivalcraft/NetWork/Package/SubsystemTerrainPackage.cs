@@ -11,7 +11,8 @@ namespace Game.NetWork.Packages
             SyncTerrainChunk,
             ReplyResult,
             ChangeCell,
-            ModifyCells
+            ModifyCells,
+            RequestChangeCell
         }
         public byte ID => (byte)PacketType.SubsystemTerrain;
         public IClient To { get; set; }
@@ -64,9 +65,9 @@ namespace Game.NetWork.Packages
             m_modifyCells = modifyCells;
             m_modifyValues = modifyValues;
         }
-        public SubsystemTerrainPackage(int x,int y,int z,int v)
+        public SubsystemTerrainPackage(int x,int y,int z,int v,bool request=false)
         {
-            m_type = DataType.ChangeCell;
+            m_type = request ? DataType.RequestChangeCell : DataType.ChangeCell;
             m_X = x;
             m_Y = (byte)y;
             m_Z = z;
@@ -95,6 +96,7 @@ namespace Game.NetWork.Packages
                         writer.Write(Chunk.Shafts[i]);
                     }
                     break;
+                case DataType.RequestChangeCell:
                 case DataType.ChangeCell:
                     writer.Write(m_X);
                     writer.Write(m_Y);
@@ -132,6 +134,7 @@ namespace Game.NetWork.Packages
                         Shafts[i] = reader.ReadInt32();
                     }
                     break;
+                case DataType.RequestChangeCell:
                 case DataType.ChangeCell:
                     m_X = reader.ReadInt32();
                     m_Y = reader.ReadByte();
@@ -172,20 +175,22 @@ namespace Game.NetWork.Packages
                         chunk2.WasUpgraded = true;
                     }
                     break;
+                case DataType.RequestChangeCell:
                 case DataType.ChangeCell:
                     int chunkX = m_X >> 4;
                     int chunkZ = m_Z >> 4;
                     TerrainChunk chunk = subsystemTerrain.Terrain.GetChunkAtCoords(chunkX, chunkZ);
                     if (chunk != null)
                     {
-                        subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
+                        if (m_type == DataType.RequestChangeCell)
+                        {
+                            subsystemTerrain.ChangeCell(m_X, m_Y, m_Z, m_value);
+                        }
+                        else
+                        {
+                            subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
+                        }
                     }
-#if DEBUG
-                    if (chunk == null && CommonLib.WorkType == WorkType.Server)
-                    {
-                        Log.Information($"客户端操作未加载的区块{chunkX},{chunkZ}");
-                    }
-#endif
                     break;
                 case DataType.ReplyResult:
                     chunk2 = subsystemTerrain.Terrain.GetChunkAtCoords(m_chunkCoords.X, m_chunkCoords.Y);

@@ -57,7 +57,7 @@ namespace Game
 
 		public void ItemsScanned(ReadOnlyList<ScannedItemData> items)
 		{
-			int num = (int)((m_subsystemGameInfo.TotalElapsedGameTime - m_lastRotTime) / 60.0);
+			int num = (int)((m_subsystemGameInfo.TotalElapsedGameTime - m_lastRotTime) / m_rotPeriod);
 			if (num > 0)
 			{
 				if (m_isRotEnabled && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)

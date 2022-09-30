@@ -17,8 +17,7 @@ namespace Game.NetWork.Packages
         {
             SyncStat,
             RequestEat,
-            Eat,
-            SyncStama
+            Eat
         }
         public int m_inventoryId;
         public int m_slotIndex;
@@ -40,14 +39,9 @@ namespace Game.NetWork.Packages
             m_entityId = vitalStats.Entity.EntityId;
             Food = vitalStats.Food;
             Sleep = vitalStats.Sleep;
+            Stamina = vitalStats.Stamina;
             Wetness = vitalStats.Wetness;
             Temperature = vitalStats.Temperature;
-        }
-        public ComponentVitalStatPackage(ComponentVitalStats vitalStats,float stama)
-        {
-            m_eventType = EventType.SyncStama;
-            m_entityId = vitalStats.Entity.EntityId;
-            Stamina = stama;
         }
 
         public ComponentVitalStatPackage(ComponentVitalStats vitalStats,IInventory inventory, int slotIndex, int value)
@@ -70,8 +64,6 @@ namespace Game.NetWork.Packages
                     writer.Write(Sleep);
                     writer.Write(Wetness);
                     writer.Write(Temperature);
-                    break;
-                case EventType.SyncStama:
                     writer.Write(Stamina);
                     break;
                 case EventType.Eat:
@@ -92,8 +84,6 @@ namespace Game.NetWork.Packages
                     Sleep = reader.ReadSingle();
                     Wetness = reader.ReadSingle();
                     Temperature = reader.ReadSingle();
-                    break;
-                case EventType.SyncStama:
                     Stamina = reader.ReadSingle();
                     break;
                 case EventType.Eat:
@@ -113,19 +103,19 @@ namespace Game.NetWork.Packages
                         var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
                         if (m_vitalStats != null)
                         {
-                            m_vitalStats.Food = Food;
-                            m_vitalStats.Sleep = Sleep;
-                            m_vitalStats.Wetness = Wetness;
-                            m_vitalStats.Temperature = Temperature;
-                        }
-                    });
-                    break;
-                case EventType.SyncStama:
-                    projectNet.FindEntityById(m_entityId, (entity) => {
-                        var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
-                        if (m_vitalStats != null)
-                        {
-                            m_vitalStats.Stamina = Stamina;
+                            if (isServer)
+                            {
+                                //服务器只同步耐力
+                                m_vitalStats.Stamina = Stamina;
+                            }
+                            else
+                            {
+                                //客户端不同步耐力
+                                m_vitalStats.Food = Food;
+                                m_vitalStats.Sleep = Sleep;
+                                m_vitalStats.Wetness = Wetness;
+                                m_vitalStats.Temperature = Temperature;
+                            }
                         }
                     });
                     break;
@@ -135,7 +125,11 @@ namespace Game.NetWork.Packages
                         if (m_vitalStats != null)
                         {
                             projectNet.FindSubsystem<SubsystemInventories>().FindInventoryById(m_inventoryId, inventory => {
-                                m_vitalStats.NetEat(inventory, m_slotIndex, m_foodValue);
+                                int v = inventory.GetSlotValue(m_slotIndex);
+                                if (v == m_foodValue)
+                                {
+                                    m_vitalStats.NetEat(inventory, m_slotIndex, m_foodValue);
+                                }
                             });
                         }
                     });

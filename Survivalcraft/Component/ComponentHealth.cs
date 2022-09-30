@@ -252,6 +252,7 @@ namespace Game
 			float num3 = MathUtils.Abs(m_componentCreature.ComponentBody.CollisionVelocityChange.Y);
 			if (!m_wasStanding && num3 > FallResilience)
 			{//掉落伤害，这里需要客户端计算伤害同步到服务器
+				Log.Information("CollisionVelocityChangeY::" + num3);
 				float num4 = MathUtils.Sqr(MathUtils.Max(num3 - FallResilience, 0f)) / 15f;
 				if (m_componentPlayer != null)
 				{

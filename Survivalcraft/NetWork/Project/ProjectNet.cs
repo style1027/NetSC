@@ -39,7 +39,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "x22.09.28";
+		public const string Server_Version = "x22.09.30";
 
 		//2022-08-11 0:0:0过期
 		public static DateTime EndTime = new DateTime(2022, 10, 9, 0, 0, 0);
@@ -109,7 +109,10 @@ namespace Game.NetWork
 				{
 					EntityAdded += (obj, arg) =>
 					{
-						if (arg.Entity.EntityId > 0) EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
+						if (arg.Entity.EntityId > 0)
+						{
+							EntityMaps[arg.Entity.EntityId] = arg.Entity;
+						}
 					};
 					EntityRemoved += (obj, arg) =>
 					{
@@ -214,9 +217,6 @@ namespace Game.NetWork
 		/// <param name="c"></param>
 		public void OnClientStateChanged(IClient c)
 		{
-#if DEBUG
-			Log.Information($"客户端{c.ID}状态变更:{c.State}");
-#endif
 			CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => {
 				w.Put(c.ID); w.Put((byte)c.State);
 			}), c);
@@ -346,6 +346,12 @@ namespace Game.NetWork
 				case PackageFlag.AddFurnitureRequest:
                     {
 						var vdict = CommonLib.ReadVDict(p.Reader.GetString());
+						Dictionary<Point3, int> vd = new Dictionary<Point3, int>();
+						int count = p.Reader.GetInt();
+						for (int i = 0; i < count; i++)
+						{
+							vd.Add(p.Reader.GetPoint3(), p.Reader.GetInt());
+						}
 						var furniture = new FurnitureDesign(0, subsystemTerrain, vdict);
 						furniture = FindSubsystem<SubsystemFurnitureBlockBehavior>().TryAddDesign(furniture);
 						if (furniture == null)
@@ -362,6 +368,11 @@ namespace Game.NetWork
 									w.Put(CommonLib.SerializeVDict(furniture.Save()));
 								});
 							});
+							//解决客户端敲家具地形不改变问题
+						}
+						foreach (KeyValuePair<Point3, int> item2 in vd)
+						{
+							subsystemTerrain.DestroyCell(0, item2.Key.X, item2.Key.Y, item2.Key.Z, 0, noDrop: true, noParticleSystem: true);
 						}
 						break;
                     }

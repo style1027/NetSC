@@ -38,7 +38,8 @@ namespace Game.NetWork.Packages
             FourLegged,
             Fish,
             Bird,
-            FightlessBird
+            FightlessBird,
+            SneakFlag
         }
         private List<BodyItem> m_bodyList = new List<BodyItem>();
         public SubsystemBodyPackage()
@@ -60,6 +61,7 @@ namespace Game.NetWork.Packages
             bodyItem.Position = body.Position;
             bodyItem.Rotation = body.Rotation;
             bodyItem.Velocity = body.Velocity;
+            if (body.IsSneaking) bodyItem.modelType |= ModelType.SneakFlag;
             if (body.Locomotion != null)
             {
                 bodyItem.LookAngles = body.Locomotion.LookAngles;
@@ -163,6 +165,8 @@ namespace Game.NetWork.Packages
                             body.netPosition.SetNext(item.Position);
                             body.netRotation.SetNext(item.Rotation);
                             body.netVelocity.SetNext(item.Velocity);
+                            if (item.modelType.HasFlag(ModelType.SneakFlag)) body.IsSneaking = true;
+                            else body.IsSneaking = false;
                             if (body.Locomotion != null && item.modelType.HasFlag(ModelType.FourLegged))
                             {
                                 body.Locomotion.NetLookAngles.SetNext(item.LookAngles);

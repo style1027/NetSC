@@ -140,8 +140,8 @@ namespace Game
 			return NetEat(inventory, slotIndex, value);
 		}
 
-		public bool NetEat(IInventory inventory, int slotIndex, int value) {
-
+		public bool NetEat(IInventory inventory, int slotIndex, int value)
+		{
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
 			float num2 = obj.GetNutritionalValue(value);
@@ -199,6 +199,7 @@ namespace Game
 				{
 					m_componentPlayer.ComponentSickness.StartSickness();
 				}
+				Log.Information("成功吃掉食物"+value);
 				m_componentPlayer.PlayerStats.FoodItemsEaten++;
 				return true;
 			}
@@ -225,7 +226,6 @@ namespace Game
 					if (Time.PeriodicEvent(1.0, 0.5))
 					{
 						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this));
-						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this,Stamina));
 					}
 				}
 				else
@@ -305,7 +305,7 @@ namespace Game
 			bool flag = m_componentPlayer.ComponentBody.ImmersionDepth > num2;
 			bool flag2 = m_componentPlayer.ComponentBody.ImmersionFactor > 0.33f && !m_componentPlayer.ComponentBody.StandingOnValue.HasValue;
 			bool flag3 = m_subsystemTime.PeriodicGameTimeEvent(240.0, 13.0) && !m_componentPlayer.ComponentSickness.IsSick;
-			if (m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
+			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				float hungerFactor = m_componentPlayer.ComponentLevel.HungerFactor;
 				Food -= hungerFactor * gameTimeDelta / 2880f;

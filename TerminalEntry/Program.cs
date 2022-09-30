@@ -104,6 +104,7 @@ namespace TerminalEntry
                     Console.WriteLine("[bpl]                显示黑名单玩家列表");
                     Console.WriteLine("[abp 0]         将序号0的玩家移至黑名单");
                     Console.WriteLine("[cbp 0]         将序号0的玩家移出黑名单");
+                    Console.WriteLine("[clr]                释放服务器无用内存");
                     Console.WriteLine("=======================================");
                     Console.WriteLine("=======================================");
                     Console.WriteLine("=======================================");
@@ -228,6 +229,10 @@ namespace TerminalEntry
                         Console.WriteLine($"已成功将{pl.PlayersData[p].Name}移植黑名单");
                     }
                     else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "clr":
+                    GC.Collect();
+                    Console.WriteLine("清理成功");
                     break;
                 case "bpl":
                     if (GameManager.Project != null)

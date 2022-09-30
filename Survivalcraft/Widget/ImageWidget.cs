@@ -34,14 +34,16 @@ namespace Game
         {
             if (Texture != null)
             {
-                FlatBatch2D flatBatch2D = dc.PrimitivesRenderer2D.FlatBatch(1);
-                TexturedBatch2D texturedBatch2D = dc.PrimitivesRenderer2D.TexturedBatch(Texture, true, 2, DepthStencilState.None, null, BlendState.NonPremultiplied, SamplerState.PointWrap);
+                FlatBatch2D flatBatch2D = dc.PrimitivesRenderer2D.FlatBatch();
+                TexturedBatch2D texturedBatch2D = dc.PrimitivesRenderer2D.TexturedBatch(Texture, true);
+                int startF = flatBatch2D.TriangleVertices.Count;
+                int startT = texturedBatch2D.TriangleVertices.Count;
                 texturedBatch2D.QueueQuad(Vector2.Zero + Padding, Size, 1f, startPoint, endPoint, ColorTransForm);
-                texturedBatch2D.TransformTriangles(Matrix.CreateTranslation(-Size.X / 2f, -Size.Y / 2f, 0f) * Matrix.CreateRotationZ(RotateAngle) * Matrix.CreateTranslation(Size.X / 2f, Size.Y / 2f, 0f) * GlobalTransform);
+                texturedBatch2D.TransformTriangles(Matrix.CreateTranslation(-Size.X / 2f, -Size.Y / 2f, 0f) * Matrix.CreateRotationZ(RotateAngle) * Matrix.CreateTranslation(Size.X / 2f, Size.Y / 2f, 0f) * GlobalTransform, startT);
                 if (Background.HasValue)
                 {
                     flatBatch2D.QueueQuad(Vector2.Zero, Size, 0f, Background.Value);
-                    flatBatch2D.TransformTriangles(GlobalTransform);
+                    flatBatch2D.TransformTriangles(GlobalTransform, startF);
                 }
             }
         }

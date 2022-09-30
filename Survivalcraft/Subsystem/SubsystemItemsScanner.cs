@@ -118,14 +118,14 @@ namespace Game
 			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return;
 			if (Time.FrameStartTime >= m_nextAutomaticScanTime)
 			{
-				m_nextAutomaticScanTime = Time.FrameStartTime + 60.0;
+				m_nextAutomaticScanTime = Time.FrameStartTime + m_automaticScanPeriod;
 				ItemsScanned?.Invoke(ScanItems());
 			}
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_nextAutomaticScanTime = Time.FrameStartTime + 60.0;
+			m_nextAutomaticScanTime = Time.FrameStartTime + m_automaticScanPeriod;
 		}
 
 		public void ScanInventory(IInventory inventory, List<ScannedItemData> items)

@@ -98,6 +98,7 @@ namespace Game
 			m_threadUpdateParameters.Chunks = new TerrainChunk[0];
 			m_threadUpdateParameters.Locations = new Dictionary<int, UpdateLocation>();
 			SettingsManager.SettingChanged += SettingsManager_SettingChanged;
+			SetUpdateLocation(-1, Vector2.Zero, 4, 4);
 		}
 
 		public void Dispose()
@@ -215,10 +216,6 @@ namespace Game
 				m_lastSkylightValue = m_subsystemSky.SkyLightValue;
 				DowngradeAllChunksState(TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);
 			}
-			if (m_updateParameters.Locations.Count == 0 && CommonLib.WorkType == WorkType.Server)
-			{
-				m_pendingLocations[-1] = new UpdateLocation() { Center = m_subsystemTerrain.Project.FindSubsystem<SubsystemPlayers>().GlobalSpawnPosition.XZ, VisibilityDistance = 0, ContentDistance = 0 };
-			}
 			if (!SettingsManager.MultithreadedTerrainUpdate)
 			{
 				if (m_task != null)
@@ -309,9 +306,6 @@ namespace Game
 			{
 				if (RequestSyncChunkList.Count > 0 && Time.PeriodicEvent(0.5, 0.0))
 				{
-#if DEBUG
-					Log.Information($"本次请求Chunks[{RequestSyncChunkList.Count}]");
-#endif
 					CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(RequestSyncChunkList));
 					RequestSyncChunkList.Clear();
 				}
@@ -332,9 +326,6 @@ namespace Game
 						}
 						else
 						{
-#if ADEBUG
-							Log.Information($"区块不在视野内{chunk.Coords}，清除");
-#endif
 							//回复客户端加载失败，让客户端重新请求
 							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk.Coords, 0) { To = item.Key });
 							toRemove.Add(coord);

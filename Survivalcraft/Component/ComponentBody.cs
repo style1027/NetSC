@@ -382,6 +382,10 @@ namespace Game
 			netPosition = new NetPosition(Position);
 			netRotation = new NetRotation(Rotation);
 			netVelocity = new NetPosition(Velocity);
+			if (Position == Vector3.Zero)
+			{
+				Log.Information("实体" + Entity.ValuesDictionary.DatabaseObject.Name + "的初始位置为0");
+			}
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -474,18 +478,19 @@ namespace Game
 			if (!MoveToFreeSpace())
 			{
 				ComponentHealth componentHealth = base.Entity.FindComponent<ComponentHealth>();
-				if (componentHealth != null )
+				if (componentHealth != null)
 				{
 					string reason = LanguageControl.Get("ComponentBody", 0);
 					//卡住地形中受伤
 					if (Player != null && CommonLib.WorkType == WorkType.Client && Player.PlayerData.IsMainPlayer)
 					{
-						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(Player.ComponentHealth, null, 1f, reason, true, true));
+						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(Player.ComponentHealth, null, 0.1f, reason, true, true));
 					}
 					else
 					{
-						componentHealth.Injure(1f, null, ignoreInvulnerability: true, reason);
+						componentHealth.Injure(0.1f, null, ignoreInvulnerability: true, reason);
 					}
+					Log.Information("卡死位置：" + Position);
 				}
 				else
 				{

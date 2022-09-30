@@ -246,6 +246,12 @@ namespace Game
 						{
 							var dict = design.Save();
 							w.Put(CommonLib.SerializeVDict(dict));
+							w.Put(valuesDictionary.Count);
+							foreach (var item in valuesDictionary)
+							{
+								w.PutPoint3(item.Key);
+								w.Put(item.Value);
+							}
 						});
 						return;
                     }
@@ -256,11 +262,11 @@ namespace Game
 					}
 					else
 					{
-						if (m_subsystemGameInfo.WorldSettings.GameMode != 0)
+						if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative)
 						{
 							foreach (KeyValuePair<Point3, int> item2 in valuesDictionary)
 							{
-                                SubsystemTerrain.DestroyCell(0, item2.Key.X, item2.Key.Y, item2.Key.Z, 0, noDrop: true, noParticleSystem: true);
+								SubsystemTerrain.DestroyCell(0, item2.Key.X, item2.Key.Y, item2.Key.Z, 0, noDrop: true, noParticleSystem: true);
 							}
 						}
 						int num3 = AddPickable(componentMiner.ComponentPlayer,design);
@@ -313,7 +319,7 @@ namespace Game
 					continue;
 				}
 				int cellValue = SubsystemTerrain.Terrain.GetCellValue(item.X, item.Y, item.Z);
-				if (Terrain.ExtractContents(cellValue) != 227)
+				if (Terrain.ExtractContents(cellValue) != FurnitureBlock.Index)
 				{
 					continue;
 				}
@@ -324,7 +330,7 @@ namespace Game
 				{
 					int data2 = FurnitureBlock.SetDesignIndex(data, design.LinkedDesign.Index, design.LinkedDesign.ShadowStrengthFactor, design.LinkedDesign.IsLightEmitter);
 					int value = Terrain.ReplaceData(cellValue, data2);
-                    SubsystemTerrain.ChangeCell(item.X, item.Y, item.Z, value);
+					SubsystemTerrain.ChangeCell(item.X, item.Y, item.Z, value);
 					if (design.InteractionMode == FurnitureInteractionMode.ConnectedMultistate)
 					{
 						list.Add(new Point3(item.X - 1, item.Y, item.Z));
