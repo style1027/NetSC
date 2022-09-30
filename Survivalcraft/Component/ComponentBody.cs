@@ -418,7 +418,7 @@ namespace Game
 		public NetPosition netVelocity;
 
 		public void Update(float dt)
-		{			
+		{
 			if (CommonLib.WorkType == WorkType.Client)
 			{
 				if ((Player != null && !Player.PlayerData.IsMainPlayer) || (Player == null && ChildBodies.Count == 0) || (ChildBodies.Count > 0 && ChildBodies[0].Player != null && !ChildBodies[0].Player.PlayerData.IsMainPlayer))
@@ -449,7 +449,6 @@ namespace Game
 					netVelocity.SetNext(Velocity);
 				}
 			}
-
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;
 			if (m_parentBody != null || m_velocity.LengthSquared() > 9.99999944E-11f || m_directMove != Vector3.Zero)
@@ -475,22 +474,14 @@ namespace Game
 			FindBodiesCollisionBoxes(position, m_bodiesCollisionBoxes);
 			m_movingBlocksCollisionBoxes.Clear();
 			FindMovingBlocksCollisionBoxes(position, m_movingBlocksCollisionBoxes);
+			//卡住地形中受伤
 			if (!MoveToFreeSpace())
 			{
 				ComponentHealth componentHealth = base.Entity.FindComponent<ComponentHealth>();
 				if (componentHealth != null)
 				{
 					string reason = LanguageControl.Get("ComponentBody", 0);
-					//卡住地形中受伤
-					if (Player != null && CommonLib.WorkType == WorkType.Client && Player.PlayerData.IsMainPlayer)
-					{
-						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(Player.ComponentHealth, null, 0.1f, reason, true, true));
-					}
-					else
-					{
-						componentHealth.Injure(0.1f, null, ignoreInvulnerability: true, reason);
-					}
-					Log.Information("卡死位置：" + Position);
+					componentHealth.Injure(1f, null, ignoreInvulnerability: true, reason);
 				}
 				else
 				{

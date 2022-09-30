@@ -6,8 +6,13 @@ namespace Game.NetWork
     {
         public NetVector2(Vector2 vector) : base(vector)
         {
-            LerpFunc = Vector2.Lerp;
+            LerpFunc = delegate (Vector2 b, Vector2 e, float f) {
+                if (f <= 1f)
+                {
+                    return Vector2.Lerp(b, e, f);
+                }
+                else return e;
+            };
         }
-
     }
 }
