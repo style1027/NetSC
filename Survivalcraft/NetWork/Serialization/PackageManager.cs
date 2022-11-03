@@ -30,7 +30,8 @@ namespace Game.NetWork
         ComponentSleep,
         ComponentFurnace,
         Territoriy,
-        PistonBlock
+        PistonBlock,
+        Furniture
 
     }
 
@@ -55,6 +56,7 @@ namespace Game.NetWork
             RegisterPackage(new Packages.ComponentSicknessPackage());
             RegisterPackage(new Packages.ComponentSleepPackage());
             RegisterPackage(new Packages.ComponentVitalStatPackage());
+            RegisterPackage(new Packages.FurniturePackage());
             RegisterPackage(new Packages.EntityPackage());
             RegisterPackage(new Packages.MessagePackage());
             RegisterPackage(new Packages.PickablePackage());

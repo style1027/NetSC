@@ -39,10 +39,10 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "x22.09.30";
+		public const string Server_Version = "x22.09.30.2";
 
 		//2022-08-11 0:0:0过期
-		public static DateTime EndTime = new DateTime(2022, 10, 9, 0, 0, 0);
+		public static DateTime EndTime = new DateTime(2022, 11, 30, 0, 0, 0);
 
 		public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 
@@ -161,7 +161,10 @@ namespace Game.NetWork
 						CommonLib.Net.OnClientStateChanged += OnClientStateChanged;
 					}
 				}
-
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					SettingsManager.VisibilityRange = Math.Min(256, SettingsManager.VisibilityRange);
+				}
 				Load(dictionary, projectData);
 
 				if (CommonLib.WorkType == WorkType.Client)
@@ -343,49 +346,6 @@ namespace Game.NetWork
                         }
 						break;
                     }
-				case PackageFlag.AddFurnitureRequest:
-                    {
-						var vdict = CommonLib.ReadVDict(p.Reader.GetString());
-						Dictionary<Point3, int> vd = new Dictionary<Point3, int>();
-						int count = p.Reader.GetInt();
-						for (int i = 0; i < count; i++)
-						{
-							vd.Add(p.Reader.GetPoint3(), p.Reader.GetInt());
-						}
-						var furniture = new FurnitureDesign(0, subsystemTerrain, vdict);
-						furniture = FindSubsystem<SubsystemFurnitureBlockBehavior>().TryAddDesign(furniture);
-						if (furniture == null)
-						{
-							CommonLib.Net.SendPackage(PackageFlag.AddFurniture, w => w.Put(-1), p.FromClient);
-						}
-						else {
-							//解决客户端敲家具不掉落问题
-							PlayerAction(p.FromClient.ID, (player) => {
-								FindSubsystem<SubsystemFurnitureBlockBehavior>().AddPickable(player, furniture);
-								CommonLib.Net.SendPackage(PackageFlag.AddFurniture, w =>
-								{
-									w.Put(furniture.Index);
-									w.Put(CommonLib.SerializeVDict(furniture.Save()));
-								});
-							});
-							//解决客户端敲家具地形不改变问题
-						}
-						foreach (KeyValuePair<Point3, int> item2 in vd)
-						{
-							subsystemTerrain.DestroyCell(0, item2.Key.X, item2.Key.Y, item2.Key.Z, 0, noDrop: true, noParticleSystem: true);
-						}
-						break;
-                    }
-				case PackageFlag.NewFurnitureSetRequest:
-				case PackageFlag.DeleteFurnitureSetRequest:
-				case PackageFlag.RenameFurnitureSetRequest:
-				case PackageFlag.MoveFurnitureSetRequest:
-				case PackageFlag.ImportFurnitureSetRequest:
-				case PackageFlag.AddToFurnitureSetRequest:
-                    {
-						FurnitureInventoryPanel.RecieveFurniturePacket(p, FindSubsystem<SubsystemFurnitureBlockBehavior>(), FindPlayerPanel<FurnitureInventoryPanel>());
-						break;
-                    }
 				case PackageFlag.AddFriendReuqest: {
 						bool JoinOrQuit = p.Reader.GetBool();
 						byte from = p.Reader.GetByte();
@@ -493,31 +453,6 @@ namespace Game.NetWork
 					{
 						EditSignDialog.ReadSignData(p.Reader, out Point3 pos, out SignData data);
 						FindSubsystem<SubsystemSignBlockBehavior>().SetSignData(pos, data.Lines, data.Colors, data.Url);
-						break;
-					}
-				case PackageFlag.AddFurniture:
-					{
-						int index = p.Reader.GetInt();
-						if (index == -1)
-						{
-							subsystemPlayers.MainPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(SubsystemFurnitureBlockBehavior.fName, 3), Color.White, blinking: true, playNotificationSound: false);
-						}
-						else
-						{
-							var vdict = CommonLib.ReadVDict(p.Reader.GetString());
-							var furniture = new FurnitureDesign(0, subsystemTerrain, vdict);
-							FindSubsystem<SubsystemFurnitureBlockBehavior>().AddDesign(index, furniture);
-							FindPlayerPanel<FurnitureInventoryPanel>()?.Invalidate();
-						}
-						break;
-					}
-				case PackageFlag.NewFurnitureSet:
-				case PackageFlag.DeleteFurnitureSet:
-				case PackageFlag.RenameFurnitureSet:
-				case PackageFlag.MoveFurnitureSet:
-				case PackageFlag.AddToFurnitureSet:
-					{
-						FurnitureInventoryPanel.RecieveFurniturePacket(p, FindSubsystem<SubsystemFurnitureBlockBehavior>(), FindPlayerPanel<FurnitureInventoryPanel>());
 						break;
 					}
 				case PackageFlag.AddFriendReuqest:

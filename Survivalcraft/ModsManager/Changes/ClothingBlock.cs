@@ -276,7 +276,7 @@ namespace Game
             return (data & -256) | (clothingIndex & 0xFF);
         }
 
-        public static ClothingData GetClothingData(int data)
+        public override ClothingData GetClothingData(int data)
         {
             int num = GetClothingIndex(data);
             return m_clothingData[num];

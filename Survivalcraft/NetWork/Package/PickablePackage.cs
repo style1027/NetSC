@@ -174,10 +174,9 @@ namespace Game.NetWork.Packages
                         {
                             if (pick.GetPickPlayer.HasValue)
                             {
-                                if (projectNet.FindSubsystem<SubsystemPlayers>().FindPlayerByClientId(pick.GetPickPlayer.Value, out ComponentPlayer player))
-                                {
+                                projectNet.FindSubsystem<SubsystemPlayers>().FindPlayerByClientId(pick.GetPickPlayer.Value, (player) => {
                                     player.ComponentLevel.NetAddExperience(pick.Count, true);
-                                }
+                                });
                             }
                         }
                         if (PlaySound) subsystemPickable.PlayPickableCollectedSound(pick);

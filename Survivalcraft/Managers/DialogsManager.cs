@@ -94,6 +94,10 @@ namespace Game
 				HideDialog(array[i]);
 			}
 		}
+		public static void Alert(string title,string msg)
+		{
+			ShowDialog(null, new MessageDialog(title, msg, LanguageControl.Ok, null, null));
+		}
 
 		public static void Alert(string msg)
 		{

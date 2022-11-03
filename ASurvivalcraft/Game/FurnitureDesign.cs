@@ -1002,7 +1002,7 @@ namespace Game
 								Vector3 vector = item.Size();
 								if ((item.Volume() - b.Volume() - b2.Volume()) / MathUtils.Min(vector.X, vector.Y, vector.Z) < 0.4f)
 								{
-									goto end_IL_0263;
+									break;
 								}
 							}
 						}
@@ -1040,9 +1040,6 @@ namespace Game
 						}
 					}
 					return;
-					continue;
-					end_IL_0263:
-					break;
 				}
 				list2.RemoveAt(num);
 				list2.RemoveAt((num < l) ? (l - 1) : l);

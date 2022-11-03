@@ -101,7 +101,7 @@ namespace Game
 		public FurnitureDesign TryAddDesignChain(FurnitureDesign design, bool garbageCollectIfNeeded)
 		{
 			FurnitureDesign furnitureDesign = FindMatchingDesignChain(design);
-			if (furnitureDesign != null || CommonLib.WorkType == WorkType.Client)
+			if (furnitureDesign != null)
 			{
 				return furnitureDesign;
 			}
@@ -240,48 +240,11 @@ namespace Game
 			{
 				if (result)
 				{
-					if (CommonLib.WorkType == WorkType.Client)
-                    {
-						CommonLib.Net.SendPackage(PackageFlag.AddFurnitureRequest, w =>
-						{
-							var dict = design.Save();
-							w.Put(CommonLib.SerializeVDict(dict));
-							w.Put(valuesDictionary.Count);
-							foreach (var item in valuesDictionary)
-							{
-								w.PutPoint3(item.Key);
-								w.Put(item.Value);
-							}
-						});
-						return;
-                    }
-					design = TryAddDesign(design);
-					if (design == null)
+					if (CommonLib.WorkType != WorkType.Client)
 					{
-						componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,3), Color.White, blinking: true, playNotificationSound: false);
+						CreateDesign(componentMiner, design, valuesDictionary, start, startValue);
 					}
-					else
-					{
-						if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative)
-						{
-							foreach (KeyValuePair<Point3, int> item2 in valuesDictionary)
-							{
-								SubsystemTerrain.DestroyCell(0, item2.Key.X, item2.Key.Y, item2.Key.Z, 0, noDrop: true, noParticleSystem: true);
-							}
-						}
-						int num3 = AddPickable(componentMiner.ComponentPlayer,design);
-						for (int i = 0; i < 3; i++)
-						{
-							Time.QueueTimeDelayedExecution(Time.FrameStartTime + i * 0.25f, delegate
-							{
-								m_subsystemSoundMaterials.PlayImpactSound(startValue, new Vector3(start.Point), 1f);
-							});
-						}
-						if (componentMiner.ComponentCreature.PlayerStats != null)
-						{
-							componentMiner.ComponentCreature.PlayerStats.FurnitureItemsMade += num3;
-						}
-					}
+					CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(design, valuesDictionary, start, startValue, CommonLib.WorkType == WorkType.Client));
 				}
 			});
 			if (componentMiner.ComponentPlayer != null)
@@ -289,7 +252,47 @@ namespace Game
 				DialogsManager.ShowDialog(componentMiner.ComponentPlayer.GuiWidget, dialog);
 			}
 		}
+		public FurnitureDesign CreateDesign(ComponentMiner componentMiner, FurnitureDesign design, Dictionary<Point3, int> valuesDictionary, CellFace start, int startValue, bool tryAdd = true)
+		{
+			if (tryAdd)
+			{
+				design = TryAddDesign(design);
+			}
+			else
+			{
+				AddDesign(design.Index, design);
+			}
+			if (design == null)
+			{
+				componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 3), Color.White, blinking: true, playNotificationSound: false);
+				Log.Information("创建家具失败");
+			}
+			else
+			{
+				if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative)
+				{
+					foreach (KeyValuePair<Point3, int> item2 in valuesDictionary)
+					{
+						SubsystemTerrain.DestroyCell(0, item2.Key.X, item2.Key.Y, item2.Key.Z, 0, noDrop: true, noParticleSystem: true);
+					}
+				}
+				int num3 = AddPickable(componentMiner.ComponentPlayer, design);
+				for (int i = 0; i < 3; i++)
+				{
+					Time.QueueTimeDelayedExecution(Time.FrameStartTime + i * 0.25f, delegate
+					{
+						m_subsystemSoundMaterials.PlayImpactSound(startValue, new Vector3(start.Point), 1f);
+					});
+				}
+				if (componentMiner.ComponentCreature.PlayerStats != null)
+				{
+					componentMiner.ComponentCreature.PlayerStats.FurnitureItemsMade += num3;
+				}
+				Log.Information("创建家具Index" + design.Index);
+			}
+			return design;
 
+		}
 		public int AddPickable(ComponentPlayer player, FurnitureDesign design)
 		{
 			var componentMiner = player.ComponentMiner;
@@ -703,7 +706,7 @@ namespace Game
 
 		public void AddParticleSystems(int value, int x, int y, int z)
 		{
-			if (Terrain.ExtractContents(value) != 227)
+			if (Terrain.ExtractContents(value) != FurnitureBlock.Index)
 			{
 				return;
 			}

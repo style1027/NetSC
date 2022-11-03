@@ -1,4 +1,3 @@
-using Engine;
 using System;
 using System.Windows.Forms;
 
@@ -14,7 +13,14 @@ namespace Game
 			}
 			set
 			{
-				Clipboard.SetText(value);
+				try
+				{
+					Clipboard.SetText(value);
+				}
+				catch(Exception e)
+				{
+					DialogsManager.Alert("¸´ÖÆÎÄ±¾Ê§°Ü£º" + e.Message);
+				}
 			}
 		}
 	}

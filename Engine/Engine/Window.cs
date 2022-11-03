@@ -213,10 +213,7 @@ namespace Engine
 					ex = new Exception($"Unknown exception. Additional information: {args.ExceptionObject}");
 				}
 				UnhandledExceptionInfo unhandledExceptionInfo = new UnhandledExceptionInfo(ex);
-				if (Window.UnhandledException != null)
-				{
-					Window.UnhandledException(unhandledExceptionInfo);
-				}
+				UnhandledException?.Invoke(unhandledExceptionInfo);
 				if (!unhandledExceptionInfo.IsHandled)
 				{
 					Log.Error("Application terminating due to unhandled exception {0}", unhandledExceptionInfo.Exception);

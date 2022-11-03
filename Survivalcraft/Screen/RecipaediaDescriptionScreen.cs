@@ -148,7 +148,7 @@ namespace Game
 			}
 			if (block is ClothingBlock)
 			{
-				ClothingData clothingData = ClothingBlock.GetClothingData(Terrain.ExtractData(value));
+				ClothingData clothingData = BlocksManager.Blocks[Terrain.ExtractContents(value)].GetClothingData(Terrain.ExtractData(value));
 				dictionary.Add(LanguageControl.Get(fName, 19), clothingData.CanBeDyed ? LanguageControl.Yes : LanguageControl.No);
 				dictionary.Add(LanguageControl.Get(fName, 20), $"{(int)(clothingData.ArmorProtection * 100f)}%");
 				dictionary.Add(LanguageControl.Get(fName, 21), clothingData.Sturdiness.ToString());

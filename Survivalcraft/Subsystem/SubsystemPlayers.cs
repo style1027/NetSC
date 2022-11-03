@@ -160,27 +160,21 @@ namespace Game
 			}
 		}
 
-		public bool FindPlayerByClient(Client client, out ComponentPlayer componentPlayer)
+		public void FindPlayerByClient(Client client, Action<ComponentPlayer> action)
 		{
 			PlayerData playerData = m_playersData.Find(p => p.PlayerGUID==client.GUID);
 			if (playerData != null)
 			{
-				componentPlayer = playerData.ComponentPlayer;
-				return true;
+				action.Invoke(playerData.ComponentPlayer);
 			}
-			componentPlayer = null;
-			return false;
 		}
-		public bool FindPlayerByClientId(byte id, out ComponentPlayer componentPlayer)
+		public void FindPlayerByClientId(byte id, Action<ComponentPlayer> action)
 		{
 			PlayerData playerData = m_playersData.Find(p => p.ClientId == id);
 			if (playerData != null)
 			{
-				componentPlayer = playerData.ComponentPlayer;
-				return true;
+				action.Invoke(playerData.ComponentPlayer);
 			}
-			componentPlayer = null;
-			return false;
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

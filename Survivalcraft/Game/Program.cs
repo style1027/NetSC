@@ -36,7 +36,8 @@ namespace Game
 			Display.DeviceReset += ContentManager.Display_DeviceReset;
 			Window.UnhandledException += delegate (UnhandledExceptionInfo e)
 			{
-				ExceptionManager.ReportExceptionToUser("Unhandled exception.", e.Exception);
+				DialogsManager.Alert("未处理的异常" + e.Exception.Message, e.Exception.StackTrace);
+				Log.Error(e.Exception.Message);
 				e.IsHandled = true;
 			};
 #if DEBUG

@@ -226,7 +226,7 @@ namespace Game
 			{
 				int slotValue = ComponentFurnitureInventory.GetSlotValue(i);
 				int slotCount = ComponentFurnitureInventory.GetSlotCount(i);
-				if (slotValue != 0 && slotCount > 0 && Terrain.ExtractContents(slotValue) == 227)
+				if (slotValue != 0 && slotCount > 0 && Terrain.ExtractContents(slotValue) == FurnitureBlock.Index)
 				{
 					int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(slotValue));
 					FurnitureDesign design = SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
@@ -257,151 +257,13 @@ namespace Game
 			m_assignedPage = ComponentFurnitureInventory.PageIndex;
 		}
 
-		public static void RecieveFurniturePacket(Package p, SubsystemFurnitureBlockBehavior fb, FurnitureInventoryPanel fip)
-        {
-			var r = p.Reader;
-			switch (p.Flag)
-			{
-				case PackageFlag.NewFurnitureSetRequest:
-				case PackageFlag.NewFurnitureSet:
-                    {
-						var s = r.GetString();
-						var importFrom = r.EndOfData ? null : r.GetString();
-						FurnitureSet furnitureSet = fb.NewFurnitureSet(s, importFrom);
-						if (fip != null)
-                        {
-							fip.ComponentFurnitureInventory.FurnitureSet = furnitureSet;
-							fip.Populate();
-							if (p.FromClient == CommonLib.Net.Self)
-							{
-								fip.m_furnitureSetList.ScrollToItem(furnitureSet);
-							}
-						}
-						if (p.Flag == PackageFlag.NewFurnitureSetRequest && CommonLib.WorkType == WorkType.Server)
-						{
-							CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.NewFurnitureSet, w =>
-							{
-								w.Put(s);
-							}), p.FromClient);
-						}
-						break;
-					}
-				case PackageFlag.DeleteFurnitureSetRequest:
-				case PackageFlag.DeleteFurnitureSet:
-					{
-						var name = r.GetString();
-
-						var furnitureSet = fb.m_furnitureSets.FirstOrDefault(f => f.Name == name);
-						if (furnitureSet != null)
-						{
-							int num = fb.FurnitureSets.IndexOf(furnitureSet);
-							fb.DeleteFurnitureSet(furnitureSet);
-							fb.GarbageCollectDesigns();
-							if (fip != null)
-							{
-								if (fip.ComponentFurnitureInventory.FurnitureSet?.Name == name)
-									fip.ComponentFurnitureInventory.FurnitureSet = (num > 0) ? fb.FurnitureSets[num - 1] : null;
-								fip.Invalidate();
-							}
-						}
-						if (p.Flag == PackageFlag.DeleteFurnitureSetRequest && CommonLib.WorkType == WorkType.Server)
-						{
-							CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.DeleteFurnitureSet, w =>
-							{
-								w.Put(name);
-							}), p.FromClient);
-						}
-						break;
-					}
-				case PackageFlag.RenameFurnitureSetRequest:
-				case PackageFlag.RenameFurnitureSet:
-                    {
-						var name = r.GetString();
-						var s = r.GetString();
-
-						var furnitureSet = fb.m_furnitureSets.FirstOrDefault(f => f.Name == name);
-						if (furnitureSet != null)
-						{
-							furnitureSet.Name = s;
-							if (fip != null)
-								fip.Invalidate();
-						}
-						if (p.Flag == PackageFlag.RenameFurnitureSetRequest && CommonLib.WorkType == WorkType.Server)
-						{
-							CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.RenameFurnitureSet, w =>
-							{
-								w.Put(name);
-								w.Put(s);
-							}), p.FromClient);
-						}
-						break;
-					}
-				case PackageFlag.MoveFurnitureSetRequest:
-				case PackageFlag.MoveFurnitureSet:
-					{
-						var name = r.GetString();
-						var move = r.GetInt();
-
-						var furnitureSet = fb.m_furnitureSets.FirstOrDefault(f => f.Name == name);
-						if (furnitureSet != null)
-						{
-							fb.MoveFurnitureSet(furnitureSet, move);
-							if (fip != null)
-								fip.Invalidate();
-						}
-						if (p.Flag == PackageFlag.MoveFurnitureSetRequest && CommonLib.WorkType == WorkType.Server)
-						{
-							CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.MoveFurnitureSet, w =>
-							{
-								w.Put(name);
-								w.Put(move);
-							}), p.FromClient);
-						}
-						break;
-					}
-				case PackageFlag.AddToFurnitureSetRequest:
-				case PackageFlag.AddToFurnitureSet:
-					{
-						var index = r.GetInt();
-						FurnitureSet furnitureSet;
-						if (r.EndOfData)
-                        {
-							furnitureSet = null;
-                        }
-						else
-                        {
-							var name = r.GetString();
-							furnitureSet = fb.m_furnitureSets.FirstOrDefault(f => f.Name == name);
-						}
-
-						var furniture = fb.m_furnitureDesigns.FirstOrDefault(f => f.Index == index);
-						if (furniture != null)
-						{
-							fb.AddToFurnitureSet(furniture, furnitureSet);
-							if (fip != null)
-								fip.Invalidate();
-						}
-						if (p.Flag == PackageFlag.AddToFurnitureSetRequest && CommonLib.WorkType == WorkType.Server)
-						{
-							CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.AddToFurnitureSet,
-								WriteAddToFurnitureSet(furniture, furnitureSet)), p.FromClient);
-						}
-						break;
-					}
-			}
-        }
-
-		public static Action<LiteNetLib.Utils.NetDataWriter> WriteAddToFurnitureSet(FurnitureDesign design, FurnitureSet furnitureSet)
-        {
-			return w =>
-			{
-				w.Put(design.Index);
-				if (furnitureSet != null)
-                {
-					w.Put(furnitureSet.Name);
-				}
-			};
-        }
+		public void NewFurnitueSetLogic(string s,string from = null)
+		{
+			FurnitureSet furnitureSet = SubsystemFurnitureBlockBehavior.NewFurnitureSet(s, from);
+			ComponentFurnitureInventory.FurnitureSet = furnitureSet;
+			Populate();
+			m_furnitureSetList.ScrollToItem(furnitureSet);
+		}
 
 		public void NewFurnitureSet()
 		{
@@ -414,12 +276,8 @@ namespace Game
 			{
 				if (s != null)
 				{
-					var pack = CommonLib.Net.MakePackage(PackageFlag.NewFurnitureSetRequest, w => w.Put(s));
-					if (CommonLib.WorkType == WorkType.Client)
-                    {
-						CommonLib.Net.Send(pack);
-                    }
-					RecieveFurniturePacket(pack.GetReadOnly(), SubsystemFurnitureBlockBehavior, this);
+					NewFurnitueSetLogic(s);
+					CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(s));
 				}
 #if DESKTOP
 			}));
@@ -428,23 +286,35 @@ namespace Game
 #endif
 		}
 
+		public void DeleteFurnitureSetLogic(FurnitureSet furnitureSet)
+		{
+			if (furnitureSet != null)
+			{
+				int num = SubsystemFurnitureBlockBehavior.FurnitureSets.IndexOf(furnitureSet);
+				SubsystemFurnitureBlockBehavior.DeleteFurnitureSet(furnitureSet);
+				SubsystemFurnitureBlockBehavior.GarbageCollectDesigns();
+				ComponentFurnitureInventory.FurnitureSet = ((num > 0) ? SubsystemFurnitureBlockBehavior.FurnitureSets[num - 1] : null);
+				Invalidate();
+			}
+		}
 		public void DeleteFurnitureSet()
 		{
 			var furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
 			if (furnitureSet != null)
 			{
-				var pack = CommonLib.Net.MakePackage(PackageFlag.DeleteFurnitureSetRequest, w =>
-				{
-					w.Put(furnitureSet.Name);
-				});
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					CommonLib.Net.Send(pack);
-				}
-				RecieveFurniturePacket(pack.GetReadOnly(), SubsystemFurnitureBlockBehavior, this);
+				DeleteFurnitureSetLogic(furnitureSet);
+				CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(furnitureSet.Name));
 			}
 		}
+		public void RenameFurnitureSetLogic(FurnitureSet furnitureSet,string s)
+		{
+			if (furnitureSet != null)
+			{
+				furnitureSet.Name = s;
+				Invalidate();
+			}
 
+		}
 		public void RenameFurnitureSet()
 		{
 			var furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
@@ -455,36 +325,27 @@ namespace Game
 				{
 					if (s != null)
 					{
-						var pack = CommonLib.Net.MakePackage(PackageFlag.RenameFurnitureSetRequest, w =>
-						{
-							w.Put(furnitureSet.Name);
-							w.Put(s);
-						});
-						if (CommonLib.WorkType == WorkType.Client)
-						{
-							CommonLib.Net.Send(pack);
-						}
-						RecieveFurniturePacket(pack.GetReadOnly(), SubsystemFurnitureBlockBehavior, this);
+						RenameFurnitureSetLogic(furnitureSet, s);
+						CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(furnitureSet.Name, s));
 					}
 				});
 			}
 		}
-
+		public void MoveFurnitureSetLogic(FurnitureSet furnitureSet, int move)
+		{
+			if (furnitureSet != null)
+			{
+				SubsystemFurnitureBlockBehavior.MoveFurnitureSet(furnitureSet, move);
+				Invalidate();
+			}
+		}
 		public void MoveFurnitureSet(int move)
 		{
 			var furnitureSet = m_furnitureSetList.SelectedItem as FurnitureSet;
 			if (furnitureSet != null)
 			{
-				var pack = CommonLib.Net.MakePackage(PackageFlag.MoveFurnitureSetRequest, w =>
-				{
-					w.Put(furnitureSet.Name);
-					w.Put(move);
-				});
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					CommonLib.Net.Send(pack);
-				}
-				RecieveFurniturePacket(pack.GetReadOnly(), SubsystemFurnitureBlockBehavior, this);
+				MoveFurnitureSetLogic(furnitureSet, move);
+				CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(furnitureSet, move));
 			}
 		}
 
@@ -515,18 +376,16 @@ namespace Game
 			{
 				FurnitureSet furnitureSet = SubsystemFurnitureBlockBehavior.NewFurnitureSet(FurniturePacksManager.GetDisplayName(text), text);
 				if (CommonLib.WorkType == WorkType.Server)
-                {
-					CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.NewFurnitureSet, w =>
-					{
-						w.Put(furnitureSet.Name);
-						w.Put(furnitureSet.ImportedFrom);
-					}));
+				{
+					CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(furnitureSet));
 				}
 				foreach (FurnitureDesign item2 in list2)
 				{
 					SubsystemFurnitureBlockBehavior.AddToFurnitureSet(item2, furnitureSet);
 					if (CommonLib.WorkType == WorkType.Server)
-						CommonLib.Net.SendPackage(PackageFlag.AddToFurnitureSet, WriteAddToFurnitureSet(item2, furnitureSet));
+					{
+						CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(item2, furnitureSet));
+					}
 				}
 				ComponentFurnitureInventory.FurnitureSet = furnitureSet;
 			}
@@ -548,7 +407,7 @@ namespace Game
 			FurniturePacksManager.UpdateFurniturePacksList();
 			if (FurniturePacksManager.FurniturePackNames.Count() == 0)
 			{
-				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new MessageDialog(LanguageControl.Get(fName, 18), LanguageControl.Get(fName, 19), LanguageControl.Get("Usual", "ok"), null, null));
+				DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new MessageDialog(LanguageControl.Get(fName, 18), LanguageControl.Get(fName, 19), LanguageControl.Ok, null, null));
 			}
 			else
 			{
@@ -557,16 +416,11 @@ namespace Game
 					try
 					{
 						string text = (string)s;
-						if (CommonLib.WorkType == WorkType.Client)
-                        {
-							CommonLib.Net.SendPackage(PackageFlag.ImportFurnitureSetRequest, w => w.Put(text));
-							return;
-						}
 						ImportFurnitureSet(subsystemTerrain, text);
 					}
 					catch (Exception ex)
 					{
-						DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new MessageDialog(LanguageControl.Get(fName, 5), ex.Message, LanguageControl.Get("Usual", "ok"), null, null));
+						DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, new MessageDialog(LanguageControl.Get(fName, 5), ex.Message, LanguageControl.Ok, null, null));
 					}
 				}));
 			}

@@ -442,6 +442,7 @@
     <Compile Include="NetWork\NetSimulate\NetRotaion.cs" />
     <Compile Include="NetWork\NetSimulate\NetSimulate.cs" />
     <Compile Include="NetWork\NetSimulate\NetVector2.cs" />
+    <Compile Include="NetWork\Package\FurniturePackage.cs" />
     <Compile Include="NetWork\Package\PistonBlockPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFluPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFurnacePackage.cs" />

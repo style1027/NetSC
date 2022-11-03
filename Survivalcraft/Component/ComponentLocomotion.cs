@@ -598,7 +598,7 @@ namespace Game
 						int value2 = m_componentPlayer.ComponentClothing.GetClothes(ClothingSlot.Feet).LastOrDefault();
 						if (Terrain.ExtractContents(value2) == ClothingBlock.Index)
 						{
-							flag = (ClothingBlock.GetClothingData(Terrain.ExtractData(value2)).MovementSpeedFactor > 1f);
+							flag = (BlocksManager.Blocks[Terrain.ExtractContents(value2)].GetClothingData(Terrain.ExtractData(value2)).MovementSpeedFactor > 1f);
 						}
 						if (!flag && vector2.LengthSquared() / velocity.LengthSquared() > 0.99f && WalkOrder.Value.LengthSquared() > 0.99f)
 						{

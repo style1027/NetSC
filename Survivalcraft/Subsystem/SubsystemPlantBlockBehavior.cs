@@ -46,33 +46,33 @@ namespace Game
 			int num2 = Terrain.ExtractContents(cellValue);
 			switch (num)
 			{
-			case 131:
-			case 244:
-				if (num2 != 8 && num2 != 2 && num2 != 168)
-				{
-                        SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
-				}
-				break;
-			case 132:
-			{
-				Block block = BlocksManager.Blocks[num2];
-				if (block.IsFaceTransparent(SubsystemTerrain, 4, cellValue) && !(block is FenceBlock))
-				{
-                            SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
-				}
-				break;
-			}
-			default:
-				if (num2 != 8 && num2 != 2 && num2 != 7 && num2 != 168)
-				{
-                        SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
-				}
-				break;
+				case 131:
+				case 244:
+					if (num2 != 8 && num2 != 2 && num2 != 168)
+					{
+						SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
+					}
+					break;
+				case 132:
+					{
+						Block block = BlocksManager.Blocks[num2];
+						if (block.IsFaceTransparent(SubsystemTerrain, 4, cellValue) && !(block is FenceBlock))
+						{
+							SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
+						}
+						break;
+					}
+				default:
+					if (num2 != 8 && num2 != 2 && num2 != 7 && num2 != 168)
+					{
+						SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
+					}
+					break;
 			}
 		}
-		public void NetOnPoll(int value, int x, int y, int z, int pollPass)
+		public override void OnPoll(int value, int x, int y, int z, int pollPass)
 		{
-			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0 || y <= 0 || y >= 255 || CommonLib.WorkType == WorkType.Client)
+			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != EnvironmentBehaviorMode.Living || y <= 0 || y >= 255 || CommonLib.WorkType == WorkType.Client)
 			{
 				return;
 			}
@@ -100,12 +100,6 @@ namespace Game
 					GrowPumpkin(value, x, y, z, pollPass);
 					break;
 			}
-
-		}
-		public override void OnPoll(int value, int x, int y, int z, int pollPass)
-		{
-			//CommonLib.SendOpratePackage(CommonLib.SerializeSubssytemPlantOnPoll(value, x, y, z, pollPass), PackageFlag.SubsystemPlantOnPoll,false);
-			NetOnPoll(value,x,y,z,pollPass);
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)
@@ -114,25 +108,19 @@ namespace Game
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 		}
-		public void NetUpdate() {
-
-			foreach (KeyValuePair<Point3, Replacement> item in m_toReplace)
-			{
-				Point3 key = item.Key;
-				if (Terrain.ReplaceLight(SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z), 0) == Terrain.ReplaceLight(item.Value.RequiredValue, 0))
-				{
-                    SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, item.Value.Value);
-				}
-			}
-			m_toReplace.Clear();
-
-		}
 		public void Update(float dt)
 		{
-			if (CommonLib.WorkType == WorkType.Client) return;
 			if (m_subsystemTime.PeriodicGameTimeEvent(30.0, 0.0))
 			{
-				NetUpdate();
+				foreach (KeyValuePair<Point3, Replacement> item in m_toReplace)
+				{
+					Point3 key = item.Key;
+					if (Terrain.ReplaceLight(SubsystemTerrain.Terrain.GetCellValue(key.X, key.Y, key.Z), 0) == Terrain.ReplaceLight(item.Value.RequiredValue, 0))
+					{
+						SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, item.Value.Value);
+					}
+				}
+				m_toReplace.Clear();
 			}
 		}
 

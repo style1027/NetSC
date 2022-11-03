@@ -2047,12 +2047,12 @@ namespace Game
 							}
 							if (num7.HasValue && num7 != num9)
 							{
-								goto end_IL_019b;
+								break;
 							}
 							num7 = num9;
 							if (chunk.GetCellContentsFast(num8, num9, j) != 8)
 							{
-								goto end_IL_019b;
+								break;
 							}
 						}
 						num8++;
@@ -2078,9 +2078,6 @@ namespace Game
 							}
 						}
 					}
-					break;
-					continue;
-					end_IL_019b:
 					break;
 				}
 			}

@@ -92,8 +92,12 @@ namespace Game
 			}
 		};
 
+		public string LangKey;
+
 		public override void Initialize()
 		{
+			LangKey = GetType().Name;
+
 			for (int i = 0; i < 4; i++)
 			{
 				m_matrices[i] = Matrix.CreateTranslation(new Vector3(-0.5f, 0f, -0.5f)) * Matrix.CreateRotationY(i * (float)Math.PI / 2f) * Matrix.CreateTranslation(new Vector3(0.5f, 0f, 0.5f));
@@ -349,7 +353,7 @@ namespace Game
 			data = SetRotation(data, 0);
 			dropValues.Add(new BlockDropValue
 			{
-				Value = Terrain.MakeBlockValue(227, 0, data),
+				Value = Terrain.MakeBlockValue(Index, 0, data),
 				Count = 1
 			});
 		}
@@ -376,7 +380,6 @@ namespace Game
 
 		public int Paint(SubsystemTerrain terrain, int value, int? color)
 		{
-			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return value;
 			int data = Terrain.ExtractData(value);
 			int designIndex = GetDesignIndex(data);
 			FurnitureDesign design = terrain.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
@@ -391,6 +394,7 @@ namespace Game
 				if (furnitureDesign != null)
 				{
 					int data2 = SetDesignIndex(data, furnitureDesign.Index, furnitureDesign.ShadowStrengthFactor, furnitureDesign.IsLightEmitter);
+					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(list[0], true));
 					return Terrain.ReplaceData(value, data2);
 				}
 				DisplayError();
@@ -415,7 +419,7 @@ namespace Game
 					continue;
 				}
 				CraftingRecipesManager.DecodeIngredient(ingredients[i], out string craftingId, out int? data);
-				if (craftingId == BlocksManager.Blocks[227].CraftingId)
+				if (craftingId == BlocksManager.Blocks[Index].CraftingId)
 				{
 					FurnitureDesign design = terrain.SubsystemFurnitureBlockBehavior.GetDesign(GetDesignIndex(data.GetValueOrDefault()));
 					if (design == null)
@@ -424,17 +428,17 @@ namespace Game
 					}
 					list.Add(design);
 				}
-				else if (craftingId == BlocksManager.Blocks[142].CraftingId)
+				else if (craftingId == BlocksManager.Blocks[ButtonBlock.Index].CraftingId)
 				{
 					num++;
 				}
-				else if (craftingId == BlocksManager.Blocks[141].CraftingId)
+				else if (craftingId == BlocksManager.Blocks[SwitchBlock.Index].CraftingId)
 				{
 					num2++;
 				}
 				else
 				{
-					if (!(craftingId == BlocksManager.Blocks[133].CraftingId))
+					if (!(craftingId == BlocksManager.Blocks[WireBlock.Index].CraftingId))
 					{
 						return null;
 					}
@@ -451,11 +455,12 @@ namespace Game
 					DisplayError();
 					return null;
 				}
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(furnitureDesign2, true));
 				return new CraftingRecipe
 				{
-					ResultValue = Terrain.MakeBlockValue(227, 0, SetDesignIndex(0, furnitureDesign2.Index, furnitureDesign2.ShadowStrengthFactor, furnitureDesign2.IsLightEmitter)),
+					ResultValue = Terrain.MakeBlockValue(Index, 0, SetDesignIndex(0, furnitureDesign2.Index, furnitureDesign2.ShadowStrengthFactor, furnitureDesign2.IsLightEmitter)),
 					ResultCount = 1,
-					Description = "Combine furniture into interactive design",
+					Description = LanguageControl.Get(LangKey, 0),
 					Ingredients = (string[])ingredients.Clone()
 				};
 			}
@@ -473,11 +478,12 @@ namespace Game
 					DisplayError();
 					return null;
 				}
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(furnitureDesign3, true));
 				return new CraftingRecipe
 				{
-					ResultValue = Terrain.MakeBlockValue(227, 0, SetDesignIndex(0, furnitureDesign3.Index, furnitureDesign3.ShadowStrengthFactor, furnitureDesign3.IsLightEmitter)),
+					ResultValue = Terrain.MakeBlockValue(Index, 0, SetDesignIndex(0, furnitureDesign3.Index, furnitureDesign3.ShadowStrengthFactor, furnitureDesign3.IsLightEmitter)),
 					ResultCount = 1,
-					Description = "Combine furniture into interactive design",
+					Description = LanguageControl.Get(LangKey, 0),
 					Ingredients = (string[])ingredients.Clone()
 				};
 			}
@@ -495,11 +501,12 @@ namespace Game
 					DisplayError();
 					return null;
 				}
+				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(furnitureDesign4, true));
 				return new CraftingRecipe
 				{
-					ResultValue = Terrain.MakeBlockValue(227, 0, SetDesignIndex(0, furnitureDesign4.Index, furnitureDesign4.ShadowStrengthFactor, furnitureDesign4.IsLightEmitter)),
+					ResultValue = Terrain.MakeBlockValue(Index, 0, SetDesignIndex(0, furnitureDesign4.Index, furnitureDesign4.ShadowStrengthFactor, furnitureDesign4.IsLightEmitter)),
 					ResultCount = 1,
-					Description = "Combine furniture into interactive design",
+					Description = LanguageControl.Get(LangKey, 0),
 					Ingredients = (string[])ingredients.Clone()
 				};
 			}
@@ -564,7 +571,7 @@ namespace Game
 
 		public void DisplayError()
 		{
-			DialogsManager.Alert("太多的不同家具了");
+			DialogsManager.Alert(LanguageControl.Get(LangKey, 1));
 		}
 
 		public static int GetRotation(int data)
