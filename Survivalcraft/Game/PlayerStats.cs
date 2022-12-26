@@ -158,7 +158,7 @@ namespace Game
 		public long FurnitureItemsMade;
 
 		[Stat]
-		public GameMode EasiestModeUsed = (GameMode)2147483647;
+		public GameMode EasiestModeUsed = GameMode.Creative;
 
 		[Stat]
 		public float HighestLevel;

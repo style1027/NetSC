@@ -900,12 +900,11 @@ namespace Game
 				entity2.FindComponent<ComponentRider>(throwOnError: true).StartMounting(componentMount);
 			}
 			LastSpawnTime = m_subsystemGameInfo.TotalElapsedGameTime;
-			int num = ++SpawnsCount;
 		}
 
 		public string GetEntityTemplateName()
 		{
-			if (PlayerClass != 0)
+			if (PlayerClass == PlayerClass.Female)
 			{
 				return "FemalePlayer";
 			}

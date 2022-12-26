@@ -223,12 +223,6 @@ namespace Game
                         HasError = true;
                         return;
                     }
-                    if (NetWork.WebTime.getWebTime() > NetWork.ProjectNet.EndTime)
-                    {
-                        DialogsManager.Confirm("此版本已不再进行测试，请加入QQ群【1011032552】关注最新测试消息", btn => { Environment.Exit(0); });
-                        HasError = true;
-                        return;
-                    }
                 }
                 else return;                
 

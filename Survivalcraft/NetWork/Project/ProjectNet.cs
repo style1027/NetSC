@@ -39,10 +39,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "x22.09.30.2";
-
-		//2022-08-11 0:0:0过期
-		public static DateTime EndTime = new DateTime(2022, 11, 30, 0, 0, 0);
+		public const string Server_Version = "x23.1.1";
 
 		public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 

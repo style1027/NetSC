@@ -124,10 +124,7 @@ namespace Game.NetWork
             {
                 if (p.GUID == guid) RemoveClient(p);
             }
-            if (nextClientId == 255) nextClientId += 2;
-            else if (nextClientId == 0) nextClientId++;
-            byte id = nextClientId++;
-            var c = new Client(id, guid, ProjectNet.project);
+            var c = new Client(nextClientId++, guid, ProjectNet.project);
             peer.Tag = c;
             c.SetPeer(peer);
             return c;
@@ -830,6 +827,7 @@ namespace Game.NetWork
             }
             finally
             {
+                nextClientId = 1;
                 CurrentStage = Stage.NotConnected;
                 Window.Closed -= StopImmediate;
                 Window.Frame -= Update;

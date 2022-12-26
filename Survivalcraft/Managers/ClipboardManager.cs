@@ -15,7 +15,7 @@ namespace Game
 			{
 				try
 				{
-					Clipboard.SetText(value);
+					Clipboard.SetDataObject(value);
 				}
 				catch(Exception e)
 				{
