@@ -651,13 +651,6 @@ namespace Game.NetWork
                         {
                             to.Peer.Send(p.Writer, method);
                         }
-#if NET_STAT
-                        if (!communicationByType.ContainsKey(p.Flag))
-                        {
-                            communicationByType[p.Flag] = 0;
-                        }
-                        communicationByType[p.Flag] += p.Writer.Length;
-#endif
 #if LOG_MSG
                         Log.Debug($"sent package to {_server.peer.EndPoint}: {p.Flag}");
 #endif
