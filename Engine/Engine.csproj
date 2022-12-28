@@ -397,13 +397,15 @@
     <None Include="Engine\Resources.Embedded.DebugFont.dat" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\Survivalcraft\icon.ico">
+      <Link>Resources\icon.ico</Link>
+    </EmbeddedResource>
     <Content Include="Engine\Resources.Embedded.Lit.psh" />
     <Content Include="Engine\Resources.Embedded.Lit.vsh" />
     <Content Include="Engine\Resources.Embedded.Unlit.psh" />
     <Content Include="Engine\Resources.Embedded.Unlit.vsh" />
     <EmbeddedResource Include="Resources\Debugfont.lst" />
     <EmbeddedResource Include="Resources\Debugfont.png" />
-    <EmbeddedResource Include="Resources\icon.ico" />
     <EmbeddedResource Include="Resources\Unlit.vsh" />
     <EmbeddedResource Include="Resources\Unlit.psh" />
     <EmbeddedResource Include="Resources\Lit.vsh" />

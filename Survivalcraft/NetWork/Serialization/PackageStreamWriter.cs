@@ -64,12 +64,14 @@ namespace Game.NetWork
             Write(vector.Y);
             Write(vector.Z);
         }
+
         public void WriteSmallVec3(Vector3 vector)
         {
             WriteSmallFloat(vector.X);
             WriteSmallFloat(vector.Y);
             WriteSmallFloat(vector.Z);
         }
+
         public void Write(Vector3? vector)
         {
             Write(vector.HasValue);

@@ -85,7 +85,7 @@ namespace Game
 			{
 				pickable.Velocity = velocity.Value;
 			}
-			else if (Terrain.ExtractContents(value) == 248)
+			else if (Terrain.ExtractContents(value) == ExperienceBlock.Index)
 			{
 				Vector2 vector = m_random.Vector2(1.5f, 2f);
 				pickable.Velocity = new Vector3(vector.X, 3f, vector.Y);
@@ -457,18 +457,18 @@ namespace Game
 			m_subsystemFluidBlockBehavior = Project.FindSubsystem<SubsystemFluidBlockBehavior>(throwOnError: true);
 			foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Pickables").Values.Where((object v) => v is ValuesDictionary))
 			{
-				Pickable pickable = new Pickable();
-				pickable.Id = item.GetValue<ushort>("Id", 0);
-				pickable.Value = item.GetValue<int>("Value");
-				pickable.Count = item.GetValue<int>("Count");
-				pickable.Position = item.GetValue<Vector3>("Position");
-				pickable.Velocity = item.GetValue<Vector3>("Velocity");
-				pickable.CreationTime = item.GetValue("CreationTime", 0.0);
-				if (pickable.Id == 0) pickable.Id = FindAvailableId();
-				else useMaps.Add(pickable.Id);
-				if (item.ContainsKey("StuckMatrix"))
+                Pickable pickable = new Pickable();
+                pickable.Id = item.GetValue("Id", pickable.Id);
+                pickable.Value = item.GetValue("Value", pickable.Value);
+                pickable.Count = item.GetValue("Count", pickable.Count);
+                pickable.Position = item.GetValue("Position", pickable.Position);
+                pickable.Velocity = item.GetValue("Velocity", pickable.Velocity);
+                pickable.CreationTime = item.GetValue("CreationTime", pickable.CreationTime);
+                if (pickable.Id == 0) pickable.Id = FindAvailableId();
+                else useMaps.Add(pickable.Id);
+                if (item.ContainsKey("StuckMatrix"))
 				{
-					pickable.StuckMatrix = item.GetValue<Matrix>("StuckMatrix");
+					pickable.StuckMatrix = item.GetValue("StuckMatrix", pickable.StuckMatrix);
 				}
 				m_pickables.Add(pickable);
 			}

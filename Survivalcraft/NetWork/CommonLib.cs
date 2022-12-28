@@ -117,6 +117,7 @@ namespace Game.NetWork
             w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
             w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));
             w.Put(ProjectNet.subsystemGameInfo.WorldSettings.IsNeedCommunityLogin);
+            w.Put(ProjectNet.subsystemTimeOfDay.CalculateTimeOfDay());
         }
 
         public static void ReadServerInfo(NetPlayScreen.Connect c, NetDataReader r, System.Diagnostics.Stopwatch s, IPEndPoint ip, bool isLocal = false)
@@ -127,6 +128,7 @@ namespace Game.NetWork
             c.gameMode = (GameMode)r.GetByte();
             c.HasPassword = r.GetBool();
             c.IsNeedLoginCommunity = r.GetBool();
+            c.TimeOfDay = r.GetFloat();
             c.state = NetPlayScreen.ConnectState.Avaliable;
             c.usedTime = s.ElapsedMilliseconds;
             if (isLocal)

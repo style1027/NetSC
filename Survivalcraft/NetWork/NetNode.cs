@@ -7,7 +7,6 @@ using System.Net;
 using System.Diagnostics;
 using System.Threading;
 using LiteNetLib.Utils;
-using System.IO;
 
 namespace Game.NetWork
 {
@@ -55,20 +54,8 @@ namespace Game.NetWork
         public event Action<IPEndPoint, Package> OnBroadcastRecieve;
         public static string CommunityNickName = "";
         private readonly NetManager broadcastNetManager;
-
         private Dictionary<IClient, string> clientsToRemove = new Dictionary<IClient, string>();
         private bool isStopping;
-
-#if NET_STAT
-        private const double showNetStatPeriod = 5.0;
-        private const int topPackageFlagToShow = 5;
-
-        private bool isNewNetStateCycle = false;
-        private uint netStatCycles = 0;
-        //private long lastBytesRecieved;
-        //private long lastBytesSent;
-        private Dictionary<PackageFlag, long> communicationByType = new Dictionary<PackageFlag, long>();
-#endif
 
         public NetNode()
         {
@@ -331,13 +318,6 @@ namespace Game.NetWork
                 p = new Package(fromClient, reader);
                 if (!IsServer && peer.Id != Server.Peer.Id) return;
 
-#if NET_STAT
-                if (!communicationByType.ContainsKey(p.Flag))
-                {
-                    communicationByType[p.Flag] = 0;
-                }
-                communicationByType[p.Flag] += p.Reader.UserDataSize;
-#endif
 #if LOG_MSG
                 Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
 #endif
@@ -845,16 +825,9 @@ namespace Game.NetWork
             }
         }
 
-#if NET_STAT
-        public void CollectNetStat(uint cycles)
-        {
-            if (netStatCycles == 0)
-            {
-                isNewNetStateCycle = true;
-            }
-            netStatCycles = cycles;
-        }
-#endif
+        public long sec_length;
+        public long sec_length_total;
+        public long sec_total;
 
         public void Update()
         {
@@ -885,7 +858,9 @@ namespace Game.NetWork
                                 if (packet.To != null && packet.To != c) continue;
                                 if (packet.Except != null && packet.Except == c) continue;
                                 writer.Write(packet.ID);
+#if DEBUG
                                 writer.Write((byte)0x15);
+#endif
                                 packet.WriteData(writer);
                                 hasWrite = true;
                             }
@@ -895,9 +870,22 @@ namespace Game.NetWork
                                 byte[] data = writer.Data();
                                 package.Writer.PutBytesWithLength(data, 0, data.Length);
                                 Send(package, c);
+                                sec_length += data.Length;
                             }
                         }
                     }
+#if DEBUG
+                    if (Time.PeriodicEvent(1.0, 0.0))
+                    {
+                        sec_length_total += sec_length;
+                        sec_total++;
+                        float f = (sec_length / 1024f);
+                        float f2 = (sec_length_total / 1024f);
+                        sec_length = 0;
+                        Log.Information($"1s内累计发送包长度：{f:0.000}kb /// {sec_total}s内累计发送包长度：{f2:0.000}kb");
+                    }
+#endif
+
                     PendingPackages.Clear();
                 }
             }

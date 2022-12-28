@@ -45,7 +45,7 @@ namespace Game
 			}
 		}
 
-		public byte Generation { get; set; }
+		public ushort Generation { get; set; }
 
 		public static int FindAcquireSlotForItem(IInventory inventory, int value)
 		{
@@ -124,7 +124,7 @@ namespace Game
 					slot.Count = value3.GetValue<int>("Count");
 				}
 			}
-			Generation = valuesDictionary.GetValue("Generation", (byte)0);
+			Generation = valuesDictionary.GetValue("Generation", Generation);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

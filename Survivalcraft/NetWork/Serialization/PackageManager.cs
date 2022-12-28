@@ -125,8 +125,12 @@ namespace Game.NetWork
             while (reader.BaseStream.Position < reader.BaseStream.Length)
             {
                 byte type = reader.ReadByte();
+#if DEBUG
                 byte check = reader.ReadByte();
                 if (check == 0x15)
+#else
+                if (true)
+#endif
                 {
                     if (Packages.TryGetValue(type, out var pp))
                     {

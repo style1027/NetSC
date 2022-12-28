@@ -41,7 +41,7 @@ namespace Game
 
 		public int SlotsCount => m_slots.Count;
 
-		public byte Generation { get; set; }
+		public ushort Generation { get; set; }
 
 		public void DropAllItems(Vector3 position)
 		{ 
@@ -119,7 +119,7 @@ namespace Game
 				}
 			}
 
-			Generation = valuesDictionary.GetValue("Generation", (byte)0);
+			Generation = valuesDictionary.GetValue("Generation", Generation);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)

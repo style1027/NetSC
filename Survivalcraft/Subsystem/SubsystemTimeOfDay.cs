@@ -1,5 +1,6 @@
 using Engine;
 using GameEntitySystem;
+using System.Xml.Linq;
 using TemplatesDatabase;
 
 namespace Game
@@ -20,7 +21,7 @@ namespace Game
 				{
 					if (m_subsystemGameInfo.WorldSettings.TimeOfDayMode == TimeOfDayMode.Changing)
 					{
-						return CalculateTimeOfDay(m_subsystemGameInfo.TotalElapsedGameTime);
+						return CalculateTimeOfDay();
 					}
 					if (m_subsystemGameInfo.WorldSettings.TimeOfDayMode == TimeOfDayMode.Day)
 					{
@@ -69,14 +70,37 @@ namespace Game
 			}
 		}
 
-		public double CalculateDay(double totalElapsedGameTime)
+        public static string GetTimeOfDayText(float timeOfDay)
+        {
+            if (timeOfDay >= 0f && timeOfDay < 0.25f)
+            {
+                return LanguageControl.Get(ComponentGui.fName, 18);
+            }
+            else if (timeOfDay >= 0.25f && timeOfDay < 0.5f)
+            {
+                return LanguageControl.Get(ComponentGui.fName, 15);
+
+            }
+            else if (timeOfDay >= 0.5f && timeOfDay < 0.75f)
+            {
+                return LanguageControl.Get(ComponentGui.fName, 16);
+            }
+            else
+            {
+                return LanguageControl.Get(ComponentGui.fName, 17);
+            }
+        }
+
+        public double CalculateDay(double totalElapsedGameTime)
 		{
 			return (totalElapsedGameTime + (TimeOfDayOffset + 0.30000001192092896) * DayDuration) / DayDuration;
 		}
 
-		public float CalculateTimeOfDay(double totalElapsedGameTime)
+		public float CalculateTimeOfDay()
 		{
-			return (float)MathUtils.Remainder(totalElapsedGameTime + (TimeOfDayOffset + 0.30000001192092896) * DayDuration, DayDuration) / DayDuration;
+			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
+
+            return (float)MathUtils.Remainder(totalElapsedGameTime + (TimeOfDayOffset + 0.30000001192092896) * DayDuration, DayDuration) / DayDuration;
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

@@ -609,7 +609,7 @@ namespace Game
 			}
 			foreach (ScannedItemData item in allExistingItems)
 			{
-				if (Terrain.ExtractContents(item.Value) == 227)
+				if (Terrain.ExtractContents(item.Value) == FurnitureBlock.Index)
 				{
 					int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(item.Value));
 					FurnitureDesign design = GetDesign(designIndex);
@@ -631,18 +631,25 @@ namespace Game
 					}
 				}
 			}
+			List<int> list = new List<int>();
 			for (int k = 0; k < m_furnitureDesigns.Length; k++)
 			{
 				if (m_furnitureDesigns[k] != null && !m_furnitureDesigns[k].m_gcUsed && m_furnitureDesigns[k].FurnitureSet == null)
 				{
-					if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.SendPackage(PackageFlag.RemoveFurniture, w => w.Put(k));
-					m_furnitureDesigns[k].Index = -1;
-					m_furnitureDesigns[k] = null;
-				}
-			}
-		}
+                    var item = m_furnitureDesigns[k];
+                    list.Add(item.Index);
+                    item.Index = -1;
+                    m_furnitureDesigns[k] = null;
+                }
+            }
 
-		public static bool IsValueAllowed(int value)
+            if (CommonLib.WorkType == WorkType.Server)
+            {
+                CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(list));
+            }
+        }
+
+        public static bool IsValueAllowed(int value)
 		{
 			switch (Terrain.ExtractContents(value))
 			{

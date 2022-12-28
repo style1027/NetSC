@@ -1,10 +1,10 @@
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
-using Game.NetWork;
 
 namespace Game
 {
@@ -82,7 +82,9 @@ namespace Game
 
 		public Vector2 m_legAngles2;
 
-		public override void Update(float dt)
+		public bool hasData = false;
+
+        public override void Update(float dt)
 		{
 			m_sneakFactor = m_componentCreature.ComponentBody.IsSneaking
                 ? MathUtils.Min(m_sneakFactor + 2f * dt, 1f)
@@ -183,11 +185,19 @@ namespace Game
 					}
 				}
 			}
-			m_rowLeft = RowLeftOrder;
-			m_rowRight = RowRightOrder;
-			if ((m_rowLeft || m_rowRight) && componentMount != null && componentMount.ComponentBody.ImmersionFactor > 0f && MathUtils.Floor(1.1000000238418579 * m_subsystemTime.GameTime) != MathUtils.Floor(1.1000000238418579 * (m_subsystemTime.GameTime - m_subsystemTime.GameTimeDelta)))
+
+            if (!hasData)
+            {
+                m_rowLeft = RowLeftOrder;
+                m_rowRight = RowRightOrder;
+            }
+			//保持一段时间
+            else if (Time.PeriodicEvent(1.0, 0.9)) hasData = false;
+
+            if ((m_rowLeft || m_rowRight) && componentMount != null && componentMount.ComponentBody.ImmersionFactor > 0f && MathUtils.Floor(1.1000000238418579 * m_subsystemTime.GameTime) != MathUtils.Floor(1.1000000238418579 * (m_subsystemTime.GameTime - m_subsystemTime.GameTimeDelta)))
 			{
-				m_subsystemAudio.PlayRandomSound("Audio/Rowing", m_random.Float(0.4f, 0.6f), m_random.Float(-0.3f, 0.2f), m_componentCreature.ComponentBody.Position, 3f, autoDelay: true);
+				NetWork.CommonLib.Net.QueuePackage(new ComponentModelPackage(this,ComponentModelPackage.EventType.None));
+                m_subsystemAudio.PlayRandomSound("Audio/Rowing", m_random.Float(0.4f, 0.6f), m_random.Float(-0.3f, 0.2f), m_componentCreature.ComponentBody.Position, 3f, autoDelay: true);
 			}
 			float num6 = MathUtils.Floor(m_footstepsPhase);
 			if (m_footstepsPhase > num6 && footstepsPhase <= num6)

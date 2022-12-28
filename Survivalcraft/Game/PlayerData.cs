@@ -373,9 +373,9 @@ namespace Game
 				{
 					if (!isSetStatus)
 					{
-						if (Client.State != ClientState.Playing)
-						{
-							ComponentPlayer.ComponentHealth.IsInvulnerable = true;
+                        if (Client != null && Client.State != ClientState.Playing)
+                        {
+                            ComponentPlayer.ComponentHealth.IsInvulnerable = true;
 						}
 						else
 						{

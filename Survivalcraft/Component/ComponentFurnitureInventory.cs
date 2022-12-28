@@ -15,13 +15,17 @@ namespace Game
 		public List<int> m_slots = new List<int>();
 
 		public const int m_largeNumber = 9999;
+
 		public const int maxDesign = 65535;
+
 		public int PageIndex
 		{
 			get;
 			set;
 		}
+		
 		public int Id { get; set; }
+
 		public FurnitureSet FurnitureSet
 		{
 			get;
@@ -54,7 +58,7 @@ namespace Game
 			}
 		}
 
-		public byte Generation { get; set; }
+		public ushort Generation { get; set; }
 
 		public void FillSlots()
 		{
@@ -70,7 +74,7 @@ namespace Game
 					if (design.Index == num)
 					{
 						int data = FurnitureBlock.SetDesignIndex(0, i, design.ShadowStrengthFactor, design.IsLightEmitter);
-						int item = Terrain.MakeBlockValue(227, 0, data);
+						int item = Terrain.MakeBlockValue(FurnitureBlock.Index, 0, data);
 						m_slots.Add(item);
 					}
 				}
@@ -92,7 +96,7 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			Id = valuesDictionary.GetValue("Id", -1);
-			Generation = valuesDictionary.GetValue<byte>("Generation", 0);
+			Generation = valuesDictionary.GetValue("Generation", Generation);
 			var subInventory = Project.FindSubsystem<SubsystemInventories>();
 			if (Id == -1) Id = subInventory.ProduceInventoryId(this);
 			else Id = subInventory.RegisterInventory(this);

@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -151,12 +152,14 @@ namespace Game
 			return false;
 		}
 
+        Dictionary<IClient, List<ComponentBody>> ToSendList = new Dictionary<IClient, List<ComponentBody>>();
 
-		public void Update(float dt)
+        public void Update(float dt)
 		{
 			bool flag = Time.PeriodicEvent(0.1, 0.0);
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			if (CommonLib.WorkType != WorkType.Client)
 			{
+				ToSendList.Clear();
 				foreach (ComponentBody body in Bodies)
 				{
 					UpdateBody(body);
@@ -165,20 +168,29 @@ namespace Game
 						foreach (var playerData in Project.FindSubsystem<SubsystemPlayers>().PlayersData)
 						{
 							if (playerData.IsMainPlayer) continue;
-							List<ComponentBody> boies = new List<ComponentBody>();
 							if (playerData.ComponentPlayer != null && m_terrainUpdater.UpdateLocations.ContainsKey(playerData.PlayerIndex) && IsBodyInRange(body.Position.XZ, m_terrainUpdater.UpdateLocations[playerData.PlayerIndex]))
 							{
-								if (body.Player == null && body.ChildBodies.Count == 0 && flag) boies.Add(body);
-							}
-							if (boies.Count > 0)
-							{
-								NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(boies) { To = playerData.Client });
+								if (body.Player == null && body.ChildBodies.Count == 0 && flag)
+								{
+                                    if (!ToSendList.TryGetValue(playerData.Client, out var list)) { list = new List<ComponentBody>(); ToSendList.Add(playerData.Client, list); }
+                                    list.Add(body);
+								}
 							}
 						}
 					}
 				}
-			}
-		}
+                if (ToSendList.Count > 0)
+                {
+                    foreach (var item in ToSendList)
+                    {
+                        if (item.Value.Count > 0)
+                        {
+                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(item.Value) { To = item.Key });
+                        }
+                    }
+                }
+            }
+        }
 		public TerrainUpdater m_terrainUpdater;
         public override void Load(ValuesDictionary valuesDictionary)
         {

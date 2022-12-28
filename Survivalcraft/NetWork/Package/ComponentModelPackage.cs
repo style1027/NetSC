@@ -12,10 +12,11 @@
 
         public enum EventType
         {
+            None,
             AttackOrder,
             FeedOrder,
             BendOrder,
-            DigInOrder
+            DigInOrder            
         }
 
         public enum ModelType
@@ -26,6 +27,8 @@
         public EventType eventType;
         public float? m_bend;
         public float m_digin;
+        public bool m_rowLeft;
+        public bool m_rowRight;
 
         public ComponentModelPackage()
         {
@@ -36,7 +39,7 @@
             this.eventType = eventType;
             m_entityId = componentModel.Entity.EntityId;
 
-            if (componentModel is ComponentFourLeggedModel flm)
+            if (componentModel is ComponentFourLeggedModel)
             {
                 modelType = ModelType.FourLegged;
             }
@@ -61,6 +64,13 @@
             {
                 modelType = ModelType.FlightlessBird;
             }
+            else if (componentModel is ComponentHumanModel hm)
+            {
+                modelType = ModelType.Human;
+                m_rowLeft = hm.m_rowLeft;
+                m_rowRight = hm.m_rowRight;
+
+            }
         }
         public void WriteData(PackageStreamWriter writer)
         {
@@ -79,6 +89,10 @@
                             writer.Write(m_digin);
                             break;
                     }
+                    break;
+                case ModelType.Human:
+                    writer.Write(m_rowLeft);
+                    writer.Write(m_rowRight);
                     break;
 
             }
@@ -101,6 +115,10 @@
                             break;
                     }
                     break;
+                case ModelType.Human:
+                    m_rowLeft = reader.ReadBoolean();
+                    m_rowRight = reader.ReadBoolean();
+                    break;
             }
         }
 
@@ -111,7 +129,7 @@
             switch (modelType)
             {
                 case ModelType.FourLegged:
-                    ComponentFourLeggedModel leggedModel = model as ComponentFourLeggedModel;
+                        var leggedModel = model as ComponentFourLeggedModel;
                         switch (eventType)
                         {
                             case EventType.AttackOrder:
@@ -123,7 +141,7 @@
                         }
                         break;
                     case ModelType.Bird:
-                        ComponentBirdModel birdModel = model as ComponentBirdModel;
+                        var birdModel = model as ComponentBirdModel;
                         switch (eventType)
                         {
                             case EventType.FeedOrder:
@@ -132,7 +150,7 @@
                         }
                         break;
                     case ModelType.Fish:
-                        ComponentFishModel fishModel = model as ComponentFishModel;
+                        var fishModel = model as ComponentFishModel;
                         switch (eventType)
                         {
                             case EventType.AttackOrder:
@@ -150,7 +168,7 @@
                         }
                         break;
                     case ModelType.FlightlessBird:
-                        ComponentFlightlessBirdModel flightlessBirdModel = model as ComponentFlightlessBirdModel;
+                        var flightlessBirdModel = model as ComponentFlightlessBirdModel;
                         switch (eventType)
                         {
                             case EventType.AttackOrder:
@@ -159,6 +177,19 @@
                             case EventType.FeedOrder:
                                 flightlessBirdModel.waitFeedList.Add(true);
                                 break;
+                        }
+                        break;
+                    case ModelType.Human:
+                        var humanModel = model as ComponentHumanModel;
+                        humanModel.hasData = true;
+                        humanModel.m_rowLeft = m_rowLeft;
+                        humanModel.m_rowRight = m_rowRight;
+                        var m_random = new Random();
+                        projectNet.FindSubsystem<SubsystemAudio>().PlayRandomSound("Audio/Rowing", m_random.Float(0.4f, 0.6f), m_random.Float(-0.3f, 0.2f), humanModel.m_componentCreature.ComponentBody.Position, 3f, autoDelay: true);
+                        if (isServer)
+                        {
+                            Except = From;
+                            netNode.QueuePackage(this);
                         }
                         break;
                 }

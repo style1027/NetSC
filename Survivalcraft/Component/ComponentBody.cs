@@ -1,5 +1,6 @@
 using Engine;
 using Game.NetWork;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -151,27 +152,34 @@ namespace Game
 			set;
 		}
 
-		public bool VelocityChanged;
+		public Vector3? SendVelocity;
+		public Vector3 lastVelocity;
 
-		public Vector3 Velocity
+
+        public Vector3 Velocity
 		{
 			get
 			{
-				return m_velocity;
+                if (m_velocity.LengthSquared() < 0.00001f) m_velocity = Vector3.Zero;
+				if (lastVelocity != m_velocity)
+				{
+					lastVelocity = m_velocity;
+					SendVelocity = m_velocity;
+				}
+                return m_velocity;
 			}
 			set
 			{
-				if (value.LengthSquared() > 625f)
+                if (value.LengthSquared() > 625f)
 				{
 					m_velocity = 25f * Vector3.Normalize(value);
-				}
-				else
+                }
+                else
 				{
-					VelocityChanged = true;
-					m_velocity = value;
+                    m_velocity = value;
 				}
-			}
-		}
+            }
+        }
 
 		public bool IsSneaking
 		{
@@ -284,7 +292,7 @@ namespace Game
 			}
 		}
 
-		public event Action<ComponentBody> CollidedWithBody;
+		public Action<ComponentBody> CollidedWithBody;
 
 		static ComponentBody()
 		{
@@ -306,13 +314,13 @@ namespace Game
 
 		public void ApplyImpulse(Vector3 impulse)
 		{
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-			{
-				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(this, impulse));
-				ApplyImpulseNet(impulse);
-			}
-		}
-		public void ApplyImpulseNet(Vector3 impulse)
+            if (CommonLib.WorkType != WorkType.Client)
+            {
+                CommonLib.Net.QueuePackage(new SubsystemBodyPackage(this, impulse));
+                ApplyImpulseNet(impulse);
+            }
+        }
+        public void ApplyImpulseNet(Vector3 impulse)
 		{
 			m_totalImpulse += impulse;
 		}
@@ -381,7 +389,7 @@ namespace Game
 			}
 			netPosition = new NetPosition(Position);
 			netRotation = new NetRotation(Rotation);
-			netVelocity = new NetPosition(Velocity);
+			netVelocity = new NetVelocity(Velocity);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -411,7 +419,7 @@ namespace Game
 
 		public NetPosition netPosition;
 		public NetRotation netRotation;
-		public NetPosition netVelocity;
+		public NetVelocity netVelocity;
 
 		public void Update(float dt)
 		{
@@ -419,11 +427,11 @@ namespace Game
 			{
 				if ((Player != null && !Player.PlayerData.IsMainPlayer) || (Player == null && ChildBodies.Count == 0) || (ChildBodies.Count > 0 && ChildBodies[0].Player != null && !ChildBodies[0].Player.PlayerData.IsMainPlayer))
 				{
-					Position = netPosition.Get(dt);
-					Rotation = netRotation.Get(dt);
+                    Position = netPosition.Get(dt);
+                    Rotation = netRotation.Get(dt);
 					Velocity = netVelocity.Get(dt);
-				}
-				else
+                }
+                else
 				{
 					netPosition.SetNext(Position);
 					netRotation.SetNext(Rotation);
@@ -434,11 +442,11 @@ namespace Game
 			{
 				if ((Player != null && !Player.PlayerData.IsMainPlayer) || (Player == null && ChildBodies.Count > 0 && (ChildBodies[0].Player != null && !ChildBodies[0].Player.PlayerData.IsMainPlayer)))
 				{
-					Position = netPosition.Get(dt);
-					Rotation = netRotation.Get(dt);
-					Velocity = netVelocity.Get(dt);
-				}
-				else
+                    Position = netPosition.Get(dt);
+                    Rotation = netRotation.Get(dt);
+                    Velocity = netVelocity.Get(dt);
+                }
+                else
 				{
 					netPosition.SetNext(Position);
 					netRotation.SetNext(Rotation);
@@ -538,7 +546,7 @@ namespace Game
 			StandingOnVelocity = Vector3.Zero;
 			Vector3 velocity = m_velocity;
 			float num5 = m_velocity.Length();
-			if (num5 > 0f)
+            if (num5 > 0f)
 			{
 				float x = 0.45f * MathUtils.Min(BoxSize.X, BoxSize.Y, BoxSize.Z) / num5;
 				float num6 = dt;
@@ -709,7 +717,7 @@ namespace Game
 		 * */
 		public void MoveWithCollision(float dt, Vector3 move)
 		{
-			Vector3 position = base.Position;
+            Vector3 position = base.Position;
 			bool isSmoothRising = IsSmoothRiseEnabled && MaxSmoothRiseHeight > 0f && HandleSmoothRise(ref move, position, dt);
 			HandleAxisCollision(1, move.Y, ref position, isSmoothRising);
 			HandleAxisCollision(0, move.X, ref position, isSmoothRising);
@@ -782,8 +790,9 @@ namespace Game
 			}
 			BoundingBox box = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f) + v, position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f) - v);
 			CollisionBox pushingCollisionBox2;
+			//客户端num2为0
 			float num2 = CalculatePushBack(box, axis, m_bodiesCollisionBoxes, out pushingCollisionBox2);
-			if (MathUtils.Abs(num) > MathUtils.Abs(num2))
+            if (MathUtils.Abs(num) > MathUtils.Abs(num2))
 			{
 				if (num == 0f)
 				{
@@ -800,58 +809,63 @@ namespace Game
 						blockBehaviors[i].OnCollide(cellFace, GetVectorComponent(m_velocity, axis), this);
 					}
 				}
-				switch (axis)
-				{
-				case 0:
-					position.X += num;
-					m_velocity.X = pushingCollisionBox.BlockVelocity.X;
-					break;
-				case 1:
-					position.Y += num;
-					m_velocity.Y = pushingCollisionBox.BlockVelocity.Y;
-					if (move < 0f)
-					{
-						StandingOnValue = pushingCollisionBox.BlockValue;
-						StandingOnBody = pushingCollisionBox.ComponentBody;
-						StandingOnVelocity = pushingCollisionBox.BlockVelocity;
-					}
-					break;
-				default:
-					position.Z += num;
-					m_velocity.Z = pushingCollisionBox.BlockVelocity.Z;
-					break;
-				}
-			}
+                switch (axis)
+                {
+                    case 0:
+                        position.X += num;
+                        m_velocity.X = pushingCollisionBox.BlockVelocity.X;
+                        break;
+                    case 1:
+                        position.Y += num;
+                        m_velocity.Y = pushingCollisionBox.BlockVelocity.Y;
+                        if (move < 0f)
+                        {
+                            StandingOnValue = pushingCollisionBox.BlockValue;
+                            StandingOnBody = pushingCollisionBox.ComponentBody;
+                            StandingOnVelocity = pushingCollisionBox.BlockVelocity;
+                        }
+                        break;
+                    default:
+                        position.Z += num;
+                        m_velocity.Z = pushingCollisionBox.BlockVelocity.Z;
+                        break;
+                }
+            }
 			else
 			{
 				if (num2 == 0f)
 				{
 					return;
 				}
-				ComponentBody componentBody = pushingCollisionBox2.ComponentBody;
-				switch (axis)
-				{
-				case 0:
-					InelasticCollision(m_velocity.X, componentBody.m_velocity.X, Mass, componentBody.Mass, 0.5f, out m_velocity.X, out componentBody.m_velocity.X);
-					position.X += num2;
-					break;
-				case 1:
-					InelasticCollision(m_velocity.Y, componentBody.m_velocity.Y, Mass, componentBody.Mass, 0.5f, out m_velocity.Y, out componentBody.m_velocity.Y);
-					position.Y += num2;
-					if (move < 0f)
-					{
-						StandingOnValue = pushingCollisionBox2.BlockValue;
-						StandingOnBody = pushingCollisionBox2.ComponentBody;
-						StandingOnVelocity = new Vector3(componentBody.m_velocity.X, 0f, componentBody.m_velocity.Z);
-					}
-					break;
-				default:
-					InelasticCollision(m_velocity.Z, componentBody.m_velocity.Z, Mass, componentBody.Mass, 0.5f, out m_velocity.Z, out componentBody.m_velocity.Z);
-					position.Z += num2;
-					break;
-				}
-				CollidedWithBody?.Invoke(componentBody);
-				if(componentBody!=null)componentBody.CollidedWithBody?.Invoke(this);
+                //碰撞对方，使对方发生移动
+                ComponentBody componentBody = pushingCollisionBox2.ComponentBody;
+                switch (axis)
+                {
+                    case 0:
+                        InelasticCollision(m_velocity.X, componentBody.m_velocity.X, Mass, componentBody.Mass, 0.5f, out m_velocity.X, out componentBody.m_velocity.X);
+                        position.X += num2;
+                        break;
+                    case 1:
+                        InelasticCollision(m_velocity.Y, componentBody.m_velocity.Y, Mass, componentBody.Mass, 0.5f, out m_velocity.Y, out componentBody.m_velocity.Y);
+                        position.Y += num2;
+                        if (move < 0f)
+                        {
+                            StandingOnValue = pushingCollisionBox2.BlockValue;
+                            StandingOnBody = pushingCollisionBox2.ComponentBody;
+                            StandingOnVelocity = new Vector3(componentBody.m_velocity.X, 0f, componentBody.m_velocity.Z);
+                        }
+                        break;
+                    default:
+                        InelasticCollision(m_velocity.Z, componentBody.m_velocity.Z, Mass, componentBody.Mass, 0.5f, out m_velocity.Z, out componentBody.m_velocity.Z);
+                        position.Z += num2;
+                        break;
+                }
+                if (CommonLib.WorkType == WorkType.Client && Player != null && Player.PlayerData.IsMainPlayer)
+                {
+                    CommonLib.Net.QueuePackage(new SubsystemBodyPackage(this, componentBody, componentBody.m_velocity));
+                }
+                CollidedWithBody?.Invoke(componentBody);
+				componentBody.CollidedWithBody?.Invoke(this);
 			}
 		}
 

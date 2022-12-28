@@ -18,7 +18,7 @@ namespace Game
 
 		public void Dispense()
 		{
-			Point3 coordinates = m_componentBlockEntity.Coordinates;
+            Point3 coordinates = m_componentBlockEntity.Coordinates;
 			int data = Terrain.ExtractData(m_subsystemTerrain.Terrain.GetCellValue(coordinates.X, coordinates.Y, coordinates.Z));
 			int direction = DispenserBlock.GetDirection(data);
 			DispenserBlock.Mode mode = DispenserBlock.GetMode(data);
@@ -39,15 +39,26 @@ namespace Game
 				}
 				return;
 			}
-			int num2 = 0;
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)	num2 = RemoveSlotItems(num, 1);
-			for (int i = 0; i < num2; i++)
-			{
-				DispenseItem(coordinates, direction, slotValue, mode);
-			}
-		}
+            if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
+            {
+                int num2 = GetSlotCount(num) > 0 ? 1 : 0;
+                for (int i = 0; i < num2; i++)
+                {
+                    DispenseItem(coordinates, direction, slotValue, mode);
+                }
+            }
+            else
+            {
+                int num2 = RemoveSlotItems(num, 1);
+                for (int i = 0; i < num2; i++)
+                {
+                    DispenseItem(coordinates, direction, slotValue, mode);
+                }
+            }
 
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+        }
+
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			base.Load(valuesDictionary, idToEntityMap);
 			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);

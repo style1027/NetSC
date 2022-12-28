@@ -1,31 +1,33 @@
 ﻿using System;
+using System.Collections.Generic;
+
 namespace Game.NetWork
 {
     public abstract class NetSimulate<T>
     {
-		private T Base;
-		private T Next;
-		private float times;
+		protected T Base;
+        protected T Next;
+		private float ElapsedTime;
 		protected Func<T, T, float, T> LerpFunc;
 
 		public NetSimulate(T v)
 		{
 			Base = v;
 			Next = v;
-			times = 0;
+            ElapsedTime = 0;
 		}
 
-		public void SetNext(T v)
+		public virtual void SetNext(T v)
 		{
 			Base = Next;
 			Next = v;
-			times = 0;
+            ElapsedTime = 0;
 		}
 
-		public T Get(float dt)
+		public virtual T Get(float dt)
 		{
-			times += dt * 8;
-			return LerpFunc(Base, Next, times);
-		}
-	}
+            ElapsedTime += dt * 8;
+            return LerpFunc(Base, Next, ElapsedTime);
+        }
+    }
 }

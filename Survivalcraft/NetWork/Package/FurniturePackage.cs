@@ -20,7 +20,8 @@ namespace Game.NetWork.Packages
             RenameFurnitureSet,
             MoveFurnitureSet,
             AddToFurnitureSet,
-            TryAddDesignChain
+            TryAddDesignChain,
+            RemoveFurnitureDesigns
         }
         public EventType eventType;
         public bool sendProjectNotLoaded => false;
@@ -30,6 +31,7 @@ namespace Game.NetWork.Packages
         public CellFace cellFace;
         public int startValue;
         public Dictionary<Point3, int> list = new Dictionary<Point3, int>();
+        public List<int> toRemoveList = new List<int>();
 
         public FurniturePackage()
         {
@@ -41,6 +43,13 @@ namespace Game.NetWork.Packages
             addXml = furnitureSet.Name;
             fromName = furnitureSet.ImportedFrom;
         }
+
+        public FurniturePackage(List<int> list)
+        {
+            eventType = EventType.RemoveFurnitureDesigns;
+            toRemoveList.AddRange(list);
+        }
+
 
         public FurniturePackage(string designName)
         {
@@ -118,6 +127,13 @@ namespace Game.NetWork.Packages
                     writer.Write(fromName != null);
                     if (fromName != null) writer.Write(fromName);
                     break;
+                case EventType.RemoveFurnitureDesigns:
+                    writer.Write(toRemoveList.Count);
+                    foreach (var item in toRemoveList)
+                    {
+                        writer.Write(item);
+                    }
+                    break;
                 case EventType.Add:
                 case EventType.RequestAdd:
                     writer.Write(furnitureIndex);
@@ -158,6 +174,13 @@ namespace Game.NetWork.Packages
                 case EventType.NewFurnitureSet:
                     addXml = reader.ReadString();
                     if (reader.ReadBoolean()) fromName = reader.ReadString();
+                    break;
+                case EventType.RemoveFurnitureDesigns:
+                    int c = reader.ReadInt32();
+                    for (int i = 0; i < c; i++)
+                    {
+                        toRemoveList.Add(reader.ReadInt32());
+                    }
                     break;
                 case EventType.Add:
                 case EventType.RequestAdd:
@@ -276,6 +299,22 @@ namespace Game.NetWork.Packages
                         //回复添加家具包
                         netNode.QueuePackage(new FurniturePackage(furniture, list, cellFace, startValue));
                     });
+                    break;
+                case EventType.RemoveFurnitureDesigns:
+                    for (int k = 0; k < subsystemFurnitureBlockBehavior.m_furnitureDesigns.Length; k++)
+                    {
+                        var obj = subsystemFurnitureBlockBehavior.m_furnitureDesigns[k];
+                        if (obj == null) continue;
+                        foreach (var item in toRemoveList)
+                        {
+                            if (obj.Index == item)
+                            {
+                                obj.Index = -1;
+                                subsystemFurnitureBlockBehavior.m_furnitureDesigns[k] = null;
+                                break;
+                            }
+                        }
+                    }
                     break;
             }
         }

@@ -17,7 +17,7 @@ namespace Game.NetWork.Packages
         public class Slot
         {
             public int slotIndex;
-            public byte Generaion;
+            public ushort Generaion;
             public byte type;
             public ComponentInventoryBase.Slot SlotItem;
             public List<int> clothingList;
@@ -30,7 +30,7 @@ namespace Game.NetWork.Packages
         public bool sendProjectNotLoaded => false;
         public EventType m_eventType;
 
-        public byte m_generation;
+        public ushort m_generation;
         public int m_inventory_id;
         public int m_activeSlot;
 
@@ -47,10 +47,10 @@ namespace Game.NetWork.Packages
             m_activeSlot = activeSlot;
             m_eventType = EventType.ActiveSlotChange;
         }
-        public ComponentInventoryPackage(int inventory_id, int generation)
+        public ComponentInventoryPackage(int inventory_id, ushort generation)
         {
             m_inventory_id = inventory_id;
-            m_generation = (byte)generation;
+            m_generation = generation;
             m_eventType = EventType.SyncGeneration;
         }
 
@@ -169,7 +169,7 @@ namespace Game.NetWork.Packages
                     m_inventory_id = reader.ReadInt32();
                     break;
                 case EventType.SyncGeneration:
-                    m_generation = reader.ReadByte();
+                    m_generation = reader.ReadUInt16();
                     break;
                 case EventType.ActiveSlotChange:
                     m_inventory_id = reader.ReadInt32();
@@ -186,7 +186,7 @@ namespace Game.NetWork.Packages
                         for (int k = 0; k < listCount; k++)
                         {
                             Slot slot = new Slot();
-                            slot.Generaion = reader.ReadByte();
+                            slot.Generaion = reader.ReadUInt16();
                             slot.slotIndex = reader.ReadInt32();
                             slot.type = reader.ReadByte();
                             if (slot.type == 0)

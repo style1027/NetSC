@@ -13,7 +13,8 @@ namespace Game.NetWork.Packages
         public enum EventType
         {
             BodyUpdate,
-            ApplyImpulse
+            ApplyImpulse,
+            HandleAxisCollision
         }
         private struct BodyItem
         {
@@ -23,29 +24,28 @@ namespace Game.NetWork.Packages
             public Quaternion Rotation;
             public Vector2 LookAngles;
             public Vector3? FlyOrder;
-            public ModelType modelType;
+            public ChangeFlag changeFlag;
         }
 
         public ushort CreatureId;
+        public ushort TargetCreatureId;
         public Vector3 m_Impulse;
         public EventType m_eventType;
 
         public ComponentModel CreatureModel;
 
-        public enum ModelType
+        public enum ChangeFlag : byte
         {
-            None,
-            FourLegged,
-            Fish,
-            Bird,
-            FightlessBird,
-            SneakFlag
+            None = 0,
+            LookAnglesChange = 1,
+            FlyOrderChange = 2,
+            PositionChange = 4,
+            RotationChange = 8,
+            VelocityChange = 16
         }
-        private List<BodyItem> m_bodyList = new List<BodyItem>();
-        public SubsystemBodyPackage()
-        {
 
-        }
+        private List<BodyItem> m_bodyList = new List<BodyItem>();
+        public SubsystemBodyPackage() { }
         public SubsystemBodyPackage(List<ComponentBody> bodies)
         {
             m_eventType = EventType.BodyUpdate;
@@ -54,23 +54,43 @@ namespace Game.NetWork.Packages
                 AddItem(b);
             }
         }
+
         public void AddItem(ComponentBody body)
         {
             BodyItem bodyItem = new BodyItem();
             bodyItem.CreatureId = body.CreatureID;
-            bodyItem.Position = body.Position;
-            bodyItem.Rotation = body.Rotation;
-            bodyItem.Velocity = body.Velocity;
-            if (body.IsSneaking) bodyItem.modelType |= ModelType.SneakFlag;
+            if (body.SendPosition.HasValue)
+            {
+                bodyItem.changeFlag |= ChangeFlag.PositionChange;
+                bodyItem.Position = body.SendPosition.Value;
+                body.SendPosition = null;
+            }
+            if (body.SendRotation.HasValue)
+            {
+                bodyItem.changeFlag |= ChangeFlag.RotationChange;
+                bodyItem.Rotation = body.SendRotation.Value;
+                body.SendRotation = null;
+            }
+            if (body.SendVelocity.HasValue)
+            {
+                bodyItem.changeFlag |= ChangeFlag.VelocityChange;
+                bodyItem.Velocity = body.SendVelocity.Value;
+                body.SendVelocity = null;
+            }
             if (body.Locomotion != null)
             {
-                bodyItem.LookAngles = body.Locomotion.LookAngles;
-                bodyItem.modelType |= ModelType.FourLegged;
-            }
-            if (body.BirdModel != null)
-            {
-                bodyItem.FlyOrder = body.Locomotion.LastFlyOrder;
-                bodyItem.modelType |= ModelType.Bird;
+                if (body.Locomotion.SendLookAngles.HasValue)
+                {
+                    bodyItem.changeFlag |= ChangeFlag.LookAnglesChange;
+                    bodyItem.LookAngles = body.Locomotion.SendLookAngles.Value;
+                    body.Locomotion.SendLookAngles = null;
+                }
+                if (body.Locomotion.FlyOrderChange)
+                {
+                    bodyItem.changeFlag |= ChangeFlag.FlyOrderChange;
+                    bodyItem.FlyOrder = body.Locomotion.LastFlyOrder;
+                    body.Locomotion.FlyOrderChange = false;
+                }
             }
             m_bodyList.Add(bodyItem);
         }
@@ -82,24 +102,69 @@ namespace Game.NetWork.Packages
             m_Impulse = vector;
         }
 
+        public SubsystemBodyPackage(ComponentBody from, ComponentBody target, Vector3 velocity)
+        {
+            m_eventType = EventType.HandleAxisCollision;
+            CreatureId = from.CreatureID;
+            TargetCreatureId = target.CreatureID;
+            m_Impulse = velocity;
+        }
+
         private BodyItem ReadItem(PackageStreamReader reader)
         {
             BodyItem bodyItem = new BodyItem();
+            bodyItem.changeFlag = reader.ReadEnum<ChangeFlag>();
             bodyItem.CreatureId = reader.ReadUInt16();
-            bodyItem.Position = reader.ReadVector3();
-            bodyItem.Rotation = reader.ReadQuaternion();
-            bodyItem.Velocity = reader.ReadVector3();
-            bodyItem.modelType = reader.ReadEnum<ModelType>();
-            if (bodyItem.modelType.HasFlag(ModelType.FourLegged))
+            if (bodyItem.changeFlag.HasFlag(ChangeFlag.PositionChange))
+            {
+                bodyItem.Position = reader.ReadVector3();
+            }
+            if (bodyItem.changeFlag.HasFlag(ChangeFlag.RotationChange))
+            {
+                bodyItem.Rotation = reader.ReadQuaternion();
+            }
+            if (bodyItem.changeFlag.HasFlag(ChangeFlag.VelocityChange))
+            {
+                bodyItem.Velocity = reader.ReadVector3();
+            }
+            if (bodyItem.changeFlag.HasFlag(ChangeFlag.LookAnglesChange))
             {
                 bodyItem.LookAngles = reader.ReadVector2();
             }
-            if (bodyItem.modelType.HasFlag(ModelType.Bird))
+            if (bodyItem.changeFlag.HasFlag(ChangeFlag.FlyOrderChange))
             {
                 bodyItem.FlyOrder = reader.ReadVector3Nullable();
             }
             return bodyItem;
         }
+
+        private void WriteItem(PackageStreamWriter writer, BodyItem bodyItem)
+        {
+            writer.WriteEnum(bodyItem.changeFlag);
+            writer.Write(bodyItem.CreatureId);
+            if (bodyItem.changeFlag.HasFlag(ChangeFlag.PositionChange))
+            {
+                writer.Write(bodyItem.Position);
+            }
+            if (bodyItem.changeFlag.HasFlag(ChangeFlag.RotationChange))
+            {
+                writer.Write(bodyItem.Rotation);
+            }
+            if (bodyItem.changeFlag.HasFlag(ChangeFlag.VelocityChange))
+            {
+                writer.Write(bodyItem.Velocity);
+            }
+            if (bodyItem.changeFlag.HasFlag(ChangeFlag.LookAnglesChange))
+            {
+                writer.Write(bodyItem.LookAngles);
+            }
+            if (bodyItem.changeFlag.HasFlag(ChangeFlag.FlyOrderChange))
+            {
+                writer.Write(bodyItem.FlyOrder);
+            }
+
+        }
+
         public void ReadData(PackageStreamReader reader)
         {
             m_eventType = reader.ReadEnum<EventType>();
@@ -112,6 +177,11 @@ namespace Game.NetWork.Packages
                         m_bodyList.Add(ReadItem(reader));
                     }
                     break;
+                case EventType.HandleAxisCollision:
+                    CreatureId = reader.ReadUInt16();
+                    TargetCreatureId = reader.ReadUInt16();
+                    m_Impulse = reader.ReadVector3();
+                    break;
                 case EventType.ApplyImpulse:
                     CreatureId = reader.ReadUInt16();
                     m_Impulse = reader.ReadVector3();
@@ -119,24 +189,6 @@ namespace Game.NetWork.Packages
             }
         }
 
-
-        private void WriteItem(PackageStreamWriter writer, BodyItem bodyItem)
-        {
-            writer.Write(bodyItem.CreatureId);
-            writer.Write(bodyItem.Position);
-            writer.Write(bodyItem.Rotation);
-            writer.Write(bodyItem.Velocity);
-            writer.WriteEnum(bodyItem.modelType);
-            if (bodyItem.modelType.HasFlag(ModelType.FourLegged))
-            {
-                writer.Write(bodyItem.LookAngles);
-            }
-            if (bodyItem.modelType.HasFlag(ModelType.Bird))
-            {
-                writer.Write(bodyItem.FlyOrder);
-            }
-
-        }
         public void WriteData(PackageStreamWriter writer)
         {
             writer.WriteEnum(m_eventType);
@@ -145,6 +197,11 @@ namespace Game.NetWork.Packages
                 case EventType.BodyUpdate:
                     writer.Write((ushort)m_bodyList.Count);
                     foreach (var i in m_bodyList) WriteItem(writer, i);
+                    break;
+                case EventType.HandleAxisCollision:
+                    writer.Write(CreatureId);
+                    writer.Write(TargetCreatureId);
+                    writer.Write(m_Impulse);
                     break;
                 case EventType.ApplyImpulse:
                     writer.Write(CreatureId);
@@ -162,21 +219,41 @@ namespace Game.NetWork.Packages
                     foreach (var item in m_bodyList)
                     {
                         projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(item.CreatureId, (body) => {
-                            body.netPosition.SetNext(item.Position);
-                            body.netRotation.SetNext(item.Rotation);
-                            body.netVelocity.SetNext(item.Velocity);
-                            if (item.modelType.HasFlag(ModelType.SneakFlag)) body.IsSneaking = true;
-                            else body.IsSneaking = false;
-                            if (body.Locomotion != null && item.modelType.HasFlag(ModelType.FourLegged))
+                            if (item.changeFlag.HasFlag(ChangeFlag.PositionChange))
                             {
-                                body.Locomotion.NetLookAngles.SetNext(item.LookAngles);
+                                body.netPosition.SetNext(item.Position);
                             }
-                            if (body.BirdModel != null && item.modelType.HasFlag(ModelType.Bird))
+                            if (item.changeFlag.HasFlag(ChangeFlag.RotationChange))
                             {
-                                body.Locomotion.LastFlyOrder = item.FlyOrder;
+                                body.netRotation.SetNext(item.Rotation);
+                            }
+                            if (item.changeFlag.HasFlag(ChangeFlag.VelocityChange))
+                            {
+                                body.netVelocity.SetNext(item.Velocity);
+                            }
+                            if (body.Locomotion != null)
+                            {
+                                if (item.changeFlag.HasFlag(ChangeFlag.LookAnglesChange))
+                                {
+                                    body.Locomotion.NetLookAngles.SetNext(item.LookAngles);
+                                }
+                                if (item.changeFlag.HasFlag(ChangeFlag.FlyOrderChange))
+                                {
+                                    body.Locomotion.LastFlyOrder = item.FlyOrder;
+                                }
                             }
                         });
                     }
+                    break;
+                case EventType.HandleAxisCollision:
+                    projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(CreatureId, (from) => {
+                        projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(TargetCreatureId, (target) => {
+                            target.Velocity = m_Impulse;
+                            target.netVelocity.SetNext(m_Impulse);
+                            from.CollidedWithBody?.Invoke(target);
+                            target.CollidedWithBody?.Invoke(from);
+                        });
+                    });
                     break;
                 case EventType.ApplyImpulse:
                     projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(CreatureId, (body) => {

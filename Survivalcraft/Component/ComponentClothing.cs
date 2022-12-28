@@ -132,7 +132,7 @@ namespace Game
 			}
 		}
 
-		public byte Generation { get; set; }
+		public ushort Generation { get; set; }
 
 		public ReadOnlyList<int> GetClothes(ClothingSlot slot)
 		{
@@ -285,7 +285,7 @@ namespace Game
 			var subInventory = Project.FindSubsystem<SubsystemInventories>();
 			if (Id == -1) Id = subInventory.ProduceInventoryId(this);
 			else Id = subInventory.RegisterInventory(this);
-			Generation = valuesDictionary.GetValue("Generation", (byte)0);
+			Generation = valuesDictionary.GetValue("Generation", Generation);
 			Display.DeviceReset += Display_DeviceReset;
 		}
 

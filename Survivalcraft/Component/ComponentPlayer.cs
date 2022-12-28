@@ -5,7 +5,7 @@ using System.Linq;
 using TemplatesDatabase;
 using System;
 using Game.NetWork;
-
+using Game.NetWork.Packages;
 
 namespace Game
 {
@@ -133,7 +133,9 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-		public enum InteractEvent
+        public Guid PlayerGuid;
+
+        public enum InteractEvent
 		{
 			None,
 			Start,
@@ -189,7 +191,6 @@ namespace Game
 
 		public DigEventItem last_digEvent;
 
-
 		public DragHostWidget m_dragHostWidget;
 
 		public DragHostWidget DragHostWidget
@@ -244,7 +245,7 @@ namespace Game
 			if (PlayerData.IsMainPlayer && LastActiveSlot != ComponentMiner.Inventory.ActiveSlotIndex)
 			{
 				LastActiveSlot = (byte)ComponentMiner.Inventory.ActiveSlotIndex;
-				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(ComponentMiner.Inventory, ComponentMiner.Inventory.ActiveSlotIndex));
+				CommonLib.Net.QueuePackage(new ComponentInventoryPackage(ComponentMiner.Inventory, ComponentMiner.Inventory.ActiveSlotIndex));
 			}
 			PlayerInput playerInput = ComponentInput.PlayerInput;
 			if (ComponentInput.IsControlledByTouch && m_aim.HasValue)
@@ -301,24 +302,24 @@ namespace Game
 				}
 				componentSteedBehavior.TurnOrder = playerInput.Move.X;
 				componentSteedBehavior.JumpOrder = (playerInput.Jump ? 1 : 0);
-				base.ComponentLocomotion.LookOrder = new Vector2(playerInput.Look.X, 0f);
+				ComponentLocomotion.LookOrder = new Vector2(playerInput.Look.X, 0f);
 			}
 			else if (componentBoat != null)
 			{
 				componentBoat.TurnOrder = playerInput.Move.X;
 				componentBoat.MoveOrder = playerInput.Move.Z;
-				base.ComponentLocomotion.LookOrder = new Vector2(playerInput.Look.X, 0f);
-				base.ComponentCreatureModel.RowLeftOrder = (playerInput.Move.X < -0.2f || playerInput.Move.Z > 0.2f);
-				base.ComponentCreatureModel.RowRightOrder = (playerInput.Move.X > 0.2f || playerInput.Move.Z > 0.2f);
-			}
-			else
+				ComponentLocomotion.LookOrder = new Vector2(playerInput.Look.X, 0f);
+				ComponentCreatureModel.RowLeftOrder = (playerInput.Move.X < -0.2f || playerInput.Move.Z > 0.2f);
+				ComponentCreatureModel.RowRightOrder = (playerInput.Move.X > 0.2f || playerInput.Move.Z > 0.2f);
+            }
+            else
 			{
-				base.ComponentLocomotion.WalkOrder = (base.ComponentBody.IsSneaking ? (0.66f * new Vector2(playerInput.SneakMove.X, playerInput.SneakMove.Z)) : new Vector2(playerInput.Move.X, playerInput.Move.Z));
-				base.ComponentLocomotion.FlyOrder = new Vector3(0f, playerInput.Move.Y, 0f);
-				base.ComponentLocomotion.TurnOrder = playerInput.Look * new Vector2(1f, 0f);
-				base.ComponentLocomotion.JumpOrder = MathUtils.Max(playerInput.Jump ? 1 : 0, base.ComponentLocomotion.JumpOrder);
+				ComponentLocomotion.WalkOrder = (base.ComponentBody.IsSneaking ? (0.66f * new Vector2(playerInput.SneakMove.X, playerInput.SneakMove.Z)) : new Vector2(playerInput.Move.X, playerInput.Move.Z));
+				ComponentLocomotion.FlyOrder = new Vector3(0f, playerInput.Move.Y, 0f);
+				ComponentLocomotion.TurnOrder = playerInput.Look * new Vector2(1f, 0f);
+				ComponentLocomotion.JumpOrder = MathUtils.Max(playerInput.Jump ? 1 : 0, base.ComponentLocomotion.JumpOrder);
 			}
-			base.ComponentLocomotion.LookOrder += playerInput.Look * (SettingsManager.FlipVerticalAxis ? new Vector2(0f, -1f) : new Vector2(0f, 1f));
+			ComponentLocomotion.LookOrder += playerInput.Look * (SettingsManager.FlipVerticalAxis ? new Vector2(0f, -1f) : new Vector2(0f, 1f));
 			int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 
@@ -328,16 +329,16 @@ namespace Game
 				if (CommonLib.WorkType != WorkType.Client)
 				{
 					//服务器广播玩家数据
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate) { Except = PlayerData.Client });
+					CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.BodyUpdate) { Except = PlayerData.Client });
 				}
 				else if (PlayerData.IsMainPlayer)
 				{
 					//客户端广播自己的数据
 
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.BodyUpdate));
+					CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.BodyUpdate));
 
 					//发送统计数据
-					if (Time.PeriodicEvent(10, 5.0)) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.SyncStat));
+					if (Time.PeriodicEvent(10, 5.0)) CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.SyncStat));
 				}
 			}
 
@@ -555,7 +556,7 @@ namespace Game
 							ComponentMiner.Hit(bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection);
 							if (CommonLib.WorkType == WorkType.Client)
 							{
-								CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection));
+								CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, bodyRaycastResult.Value.ComponentBody, hitPosition, hitDirection));
 							}
 						}
 					}
@@ -573,25 +574,25 @@ namespace Game
 					}
 					else
 					{
-						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.Drop));
+						CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.Drop));
 					}
 				}
 				if (last_digEvent.digEvent != digEvent.digEvent || ComponentMiner.DigFaceChange)
 				{
 					ComponentMiner.DigFaceChange = false;
 					last_digEvent = digEvent;
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.DigEvent));
+					CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.DigEvent));
 				}
 				if (last_interactEvent.interactEvent != interactEvent.interactEvent)
 				{
 					last_interactEvent = interactEvent;
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.InteractEvent));
+					CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.InteractEvent));
 				}
 
 				if (last_aimEvent.aimEvent != aimEvent.aimEvent)
 				{
 					last_aimEvent = aimEvent;
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.AimEvent));
+					CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.AimEvent));
 				}
 
 				if (!playerInput.PickBlockType.HasValue || flag)
@@ -668,8 +669,6 @@ namespace Game
 			}
 			#endregion			
 		}
-
-		public Guid PlayerGuid;
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{

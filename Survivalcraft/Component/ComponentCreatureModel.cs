@@ -1,5 +1,6 @@
 using Engine;
 using GameEntitySystem;
+using System.Collections.Generic;
 using TemplatesDatabase;
 
 namespace Game
@@ -33,7 +34,6 @@ namespace Game
 		public float HeadShakeOrder { get; set; }
 
 		public bool LastAttackOrder;
-
 
 		public bool LastFeedOrder;
 
@@ -100,7 +100,7 @@ namespace Game
 			}
 		}
 
-		public UpdateOrder UpdateOrder
+        public UpdateOrder UpdateOrder
 		{
 			get
 			{
@@ -167,7 +167,7 @@ namespace Game
 
 		public virtual void Update(float dt)
 		{
-			if (LookRandomOrder)
+            if (LookRandomOrder)
 			{
 				Matrix matrix = m_componentCreature.ComponentBody.Matrix;
 				var v = Vector3.Normalize(m_randomLookPoint - m_componentCreature.ComponentCreatureModel.EyePosition);
