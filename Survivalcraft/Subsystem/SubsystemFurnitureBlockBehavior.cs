@@ -645,6 +645,7 @@ namespace Game
 
             if (CommonLib.WorkType == WorkType.Server)
             {
+				Log.Information("gc furnitures");
                 CommonLib.Net.QueuePackage(new NetWork.Packages.FurniturePackage(list));
             }
         }

@@ -35,7 +35,7 @@ namespace Game.NetWork
 
     }
 
-    public class PackageManager
+    public static class PackageManager
     {
         private static Dictionary<byte, IPackage> Packages = new Dictionary<byte, IPackage>();
         private static List<IPackage> ReceivedPackages = new List<IPackage>();
@@ -71,6 +71,8 @@ namespace Game.NetWork
             RegisterPackage(new Packages.SubsystemWeatherPackage());
             RegisterPackage(new Packages.TerritoriyPackage());
         }
+
+        private static Dictionary<ClientState, List<IPackage>> blockedPackages = new Dictionary<ClientState, List<IPackage>>();
 
         public static void RegisterPackage(IPackage package)
         {

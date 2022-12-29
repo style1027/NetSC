@@ -2,14 +2,34 @@
 
 namespace Game.NetWork
 {
-    public class NetPosition:NetSimulate<Vector3>
+    public class NetPosition
     {
-        public NetPosition(Vector3 vector) : base(vector)
+        protected Vector3 Base;
+        protected Vector3 Next;
+        private float ElapsedTime;
+
+        public NetPosition(Vector3 v)
         {
-            LerpFunc = delegate (Vector3 b, Vector3 e, float f) {
-                if (f >= 1f) return e;
-                return Vector3.Lerp(b, e, f);
-            };
+            Base = v;
+            Next = v;
+            ElapsedTime = 0;
+        }
+
+        public void SetNext(Vector3 v)
+        {
+            // 如果输入为0，无视
+            if (v == Vector3.Zero)
+                return;
+            Base = Next;
+            Next = v;
+            ElapsedTime = 0;
+        }
+
+        public Vector3 Get(float dt)
+        {
+            ElapsedTime += dt * 8;
+            if (ElapsedTime >= 1f) return Next;
+            return Vector3.Lerp(Base, Next, ElapsedTime);
         }
     }
 }
