@@ -288,7 +288,7 @@ namespace Game
 			foreach (ComponentSpawn item in m_spawns.Keys)
 			{
 				ComponentFrame frame = item.Entity.FindComponent<ComponentFrame>();
-				if (frame != null && frame.CreatureID == CreatureID) item.Despawn();
+				if (frame != null && frame.Entity.EntityId == CreatureID) item.Despawn();
 			}
 		}
 

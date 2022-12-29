@@ -26,7 +26,9 @@ namespace GameEntitySystem
 
 		public Dictionary<Entity, bool>.KeyCollection Entities => m_entities.Keys;
 
-		public event EventHandler<EntityAddRemoveEventArgs> EntityAdded;
+        public event EventHandler<EntityAddRemoveEventArgs> BeforeEntityAdded;
+
+        public event EventHandler<EntityAddRemoveEventArgs> EntityAdded;
 
 		public event EventHandler<EntityAddRemoveEventArgs> EntityRemoved;
 
@@ -311,7 +313,8 @@ namespace GameEntitySystem
 
 		public virtual void FireEntityAddedEvents(Entity entity)
 		{
-			foreach (Component component in entity.Components)
+            BeforeEntityAdded?.Invoke(this, new EntityAddRemoveEventArgs(entity));
+            foreach (Component component in entity.Components)
 			{
 				component.OnEntityAdded();
 			}

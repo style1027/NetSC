@@ -337,14 +337,14 @@ namespace Game
 
 					CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.BodyUpdate));
 
-					//发送统计数据
-					if (Time.PeriodicEvent(10, 5.0)) CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.SyncStat));
 				}
 			}
+            //发送统计数据
+            if (Time.PeriodicEvent(10, 9.0)) CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.SyncStat));
 
 
-			#region 服务器处理Interact，Aim，Dig事件
-			if (CommonLib.WorkType != WorkType.Local && !PlayerData.IsMainPlayer)
+            #region 服务器处理Interact，Aim，Dig事件
+            if (CommonLib.WorkType != WorkType.Local && !PlayerData.IsMainPlayer)
 			{
 				if (digEvents.Count > 0)
 				{
