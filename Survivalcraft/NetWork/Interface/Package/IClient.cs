@@ -21,8 +21,6 @@ namespace Game.NetWork
 
         ClientState State { get; set; }
 
-        bool ClientIsKnown { get; set; }
-
         void OnGranteStateChange(bool state);
 
         void SetPeer(NetPeer peer);
