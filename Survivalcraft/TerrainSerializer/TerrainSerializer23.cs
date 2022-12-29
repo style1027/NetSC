@@ -51,6 +51,8 @@ namespace Game
 
             private TerrainSerializer23 terrainSerializer;
 
+			private object m_lock = new object();
+
             public void Dispose()
 			{
 				while (OpenedStreams.Count > 0)
@@ -90,23 +92,26 @@ namespace Game
 
 			public int Load(Point2 coords, byte[] buffer)
 			{
-				Point2 region = new Point2(coords.X >> 4, coords.Y >> 4);
-				Point2 chunk = new Point2(coords.X & 0xF, coords.Y & 0xF);
-				Stream regionStream = GetRegionStream(region, createNew: false);
-				if (regionStream != null)
-				{
-					using (BinaryReader reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true))
-					{
-						DirectoryEntry directoryEntry = ReadDirectoryEntry(reader, chunk);
-						if (directoryEntry.Offset > 0)
-						{
-							ReadData(reader, directoryEntry.Offset, buffer, directoryEntry.Size);
-							return directoryEntry.Size;
-						}
-					}
-				}
-				return -1;
-			}
+                lock (m_lock)
+                {
+                    Point2 region = new Point2(coords.X >> 4, coords.Y >> 4);
+                    Point2 chunk = new Point2(coords.X & 0xF, coords.Y & 0xF);
+                    Stream regionStream = GetRegionStream(region, createNew: false);
+                    if (regionStream != null)
+                    {
+                        using (BinaryReader reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true))
+                        {
+                            DirectoryEntry directoryEntry = ReadDirectoryEntry(reader, chunk);
+                            if (directoryEntry.Offset > 0)
+                            {
+                                ReadData(reader, directoryEntry.Offset, buffer, directoryEntry.Size);
+                                return directoryEntry.Size;
+                            }
+                        }
+                    }
+                    return -1;
+                }
+            }
 
 			public void Save(Point2 coords, byte[] buffer, int size)
 			{
@@ -380,24 +385,27 @@ namespace Game
 
             public bool Exists(Point2 coords)
             {
-				bool exists = false;
-                Point2 region = new Point2(coords.X >> 4, coords.Y >> 4);
-                Point2 chunk = new Point2(coords.X & 0xF, coords.Y & 0xF);
-                Stream regionStream = GetRegionStream(region, createNew: false);
-                if (regionStream != null)
+                lock (m_lock)
                 {
-                    using (BinaryReader reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true))
+                    bool exists = false;
+                    Point2 region = new Point2(coords.X >> 4, coords.Y >> 4);
+                    Point2 chunk = new Point2(coords.X & 0xF, coords.Y & 0xF);
+                    Stream regionStream = GetRegionStream(region, createNew: false);
+                    if (regionStream != null)
                     {
-                        DirectoryEntry directoryEntry = ReadDirectoryEntry(reader, chunk);
-                        if (directoryEntry.Offset > 0)
+                        using (BinaryReader reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true))
                         {
-                            exists = true;
+                            DirectoryEntry directoryEntry = ReadDirectoryEntry(reader, chunk);
+                            if (directoryEntry.Offset > 0)
+                            {
+                                exists = true;
+                            }
                         }
                     }
+                    return exists;
                 }
-                return exists;
-			}
-		}
+            }
+        }
 
 
 		private const int WorstCaseChunkDataSize = 262400;
