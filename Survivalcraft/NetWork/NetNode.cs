@@ -174,6 +174,7 @@ namespace Game.NetWork
             {
                 clients.Remove(c.ID);
                 SendToAll(MakePackage(PackageFlag.RemoveClient, f => f.Put(c.ID)), true, DeliveryMethod.ReliableOrdered);
+                c.State = ClientState.NotConnected;
                 OnClientStateChanged?.Invoke(c);
             }
         }
