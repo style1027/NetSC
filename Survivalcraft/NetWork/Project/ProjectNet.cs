@@ -104,8 +104,11 @@ namespace Game.NetWork
 				PackageManager.Initialize();
 				if (CommonLib.WorkType == WorkType.Client)
 				{
-					EntityAdded += (obj, arg) =>
+                    BeforeEntityAdded += (obj, arg) =>
 					{
+#if DEBUG
+						Log.Information($"创建实体ID{arg.Entity.EntityId}");
+#endif
 						if (arg.Entity.EntityId > 0)
 						{
 							EntityMaps[arg.Entity.EntityId] = arg.Entity;
@@ -118,7 +121,6 @@ namespace Game.NetWork
 					CommonLib.Net.OnRecieve += OnClientRecievePackage;
 					CommonLib.Net.OnClientStateChanged += (c) =>
 					{
-
 						switch (c.State)
 						{
 							case ClientState.NotConnected:
@@ -136,7 +138,7 @@ namespace Game.NetWork
 				else
 				{
 					//非客户端生成EntityID序号
-					EntityAdded += (obj, arg) => {
+					BeforeEntityAdded += (obj, arg) => {
 						if (arg.Entity.EntityId == 0) GenerateEntityId(arg.Entity);
 						else EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
 					};
@@ -145,7 +147,7 @@ namespace Game.NetWork
 					};
 					if (CommonLib.WorkType == WorkType.Server)
 					{
-						EntityAdded += (obj, arg) =>
+                        BeforeEntityAdded += (obj, arg) =>
 						{
 							CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity));
 						};
@@ -209,6 +211,9 @@ namespace Game.NetWork
 				action?.Invoke(entity);
 				return true;
 			}
+#if DEBUG
+			else Log.Information($"没有找到ID为{Id}的Entity");
+#endif
 			return false;
 		}
 		/// <summary>

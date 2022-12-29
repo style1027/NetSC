@@ -58,24 +58,21 @@ namespace Game.NetWork.Packages
         public void AddItem(ComponentBody body)
         {
             BodyItem bodyItem = new BodyItem();
-            bodyItem.CreatureId = body.CreatureID;
+            bodyItem.CreatureId = body.Entity.EntityId;
             if (body.SendPosition.HasValue)
             {
                 bodyItem.changeFlag |= ChangeFlag.PositionChange;
                 bodyItem.Position = body.SendPosition.Value;
-                body.SendPosition = null;
             }
             if (body.SendRotation.HasValue)
             {
                 bodyItem.changeFlag |= ChangeFlag.RotationChange;
                 bodyItem.Rotation = body.SendRotation.Value;
-                body.SendRotation = null;
             }
             if (body.SendVelocity.HasValue)
             {
                 bodyItem.changeFlag |= ChangeFlag.VelocityChange;
                 bodyItem.Velocity = body.SendVelocity.Value;
-                body.SendVelocity = null;
             }
             if (body.Locomotion != null)
             {
@@ -83,13 +80,11 @@ namespace Game.NetWork.Packages
                 {
                     bodyItem.changeFlag |= ChangeFlag.LookAnglesChange;
                     bodyItem.LookAngles = body.Locomotion.SendLookAngles.Value;
-                    body.Locomotion.SendLookAngles = null;
                 }
                 if (body.Locomotion.FlyOrderChange)
                 {
                     bodyItem.changeFlag |= ChangeFlag.FlyOrderChange;
                     bodyItem.FlyOrder = body.Locomotion.LastFlyOrder;
-                    body.Locomotion.FlyOrderChange = false;
                 }
             }
             m_bodyList.Add(bodyItem);
@@ -97,7 +92,7 @@ namespace Game.NetWork.Packages
 
         public SubsystemBodyPackage(ComponentBody body, Vector3 vector)
         {
-            CreatureId = body.CreatureID;
+            CreatureId = body.Entity.EntityId;
             m_eventType = EventType.ApplyImpulse;
             m_Impulse = vector;
         }
@@ -105,8 +100,8 @@ namespace Game.NetWork.Packages
         public SubsystemBodyPackage(ComponentBody from, ComponentBody target, Vector3 velocity)
         {
             m_eventType = EventType.HandleAxisCollision;
-            CreatureId = from.CreatureID;
-            TargetCreatureId = target.CreatureID;
+            CreatureId = from.Entity.EntityId;
+            TargetCreatureId = target.Entity.EntityId;
             m_Impulse = velocity;
         }
 

@@ -4,6 +4,7 @@ using GameEntitySystem;
 using System;
 using System.Collections.Generic;
 using TemplatesDatabase;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 
 namespace Game
 {
@@ -19,11 +20,17 @@ namespace Game
 
 		public Dictionary<ComponentBody, Point2>.KeyCollection Bodies => m_areaByComponentBody.Keys;
 
-		public Dictionary<ushort, ComponentBody> IdBodies = new Dictionary<ushort, ComponentBody>();
+		private Dictionary<ushort, ComponentBody> IdBodies = new Dictionary<ushort, ComponentBody>();
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-		public void FindBodiesAroundPoint(Vector2 point, float radius, DynamicArray<ComponentBody> result)
+        private Dictionary<IClient, List<ComponentBody>> ToSendList = new Dictionary<IClient, List<ComponentBody>>();
+
+		public SubsystemPlayers m_subsystemPlayers;
+
+        public TerrainUpdater m_terrainUpdater;
+
+        public void FindBodiesAroundPoint(Vector2 point, float radius, DynamicArray<ComponentBody> result)
 		{
 			int num = (int)MathUtils.Floor((point.X - radius) / 8f);
 			int num2 = (int)MathUtils.Floor((point.Y - radius) / 8f);
@@ -107,43 +114,36 @@ namespace Game
 			return value;
 		}
 
-		private bool[] IdMaps = new bool[256];
-
 		public override void OnEntityAdded(Entity entity)
 		{
 			foreach (ComponentBody item in entity.FindComponents<ComponentBody>())
 			{
 				AddBody(item);
-			}
-		}
-		public byte FindAvailableId()
-		{
-			for (int i = 0; i < 256; i++)
-			{
-				if (!IdMaps[i]) return (byte)i;
-			}
-			return 0;
-		}
-		public ComponentBody FindBodyByCreatureID(ushort CreatureId, Action<ComponentBody> action = null)
-		{
-			if (IdBodies.TryGetValue(CreatureId, out var body))
-			{
-				action?.Invoke(body);
-			}
-			return body;
-		}
+            }
+        }
 
-		public override void OnEntityRemoved(Entity entity)
+		public void FindBodyByCreatureID(ushort CreatureId, Action<ComponentBody> action = null)
+		{
+            Project.FindEntityById(CreatureId, e => {
+                var body = e.FindComponent<ComponentBody>();
+                if (body != null) action?.Invoke(body);
+#if DEBUG
+                else Log.Information($"没有找到ID为{CreatureId}的生物");
+#endif
+            });
+        }
+
+        public override void OnEntityRemoved(Entity entity)
 		{
 			foreach (ComponentBody item in entity.FindComponents<ComponentBody>())
 			{
 				RemoveBody(item);
-			}
-		}
+            }
+        }
 
-		public static bool IsBodyInRange(Vector2 position,TerrainUpdater.UpdateLocation location)
-		{
-			float distance = Vector2.DistanceSquared(location.Center, position);
+        public static bool IsBodyInRange(Vector2 position, TerrainUpdater.UpdateLocation location)
+        {
+            float distance = Vector2.DistanceSquared(location.Center, position);
 			float content = MathUtils.Sqr(location.ContentDistance);
 			if (distance <= content)
 			{
@@ -152,64 +152,75 @@ namespace Game
 			return false;
 		}
 
-        Dictionary<IClient, List<ComponentBody>> ToSendList = new Dictionary<IClient, List<ComponentBody>>();
-
         public void Update(float dt)
 		{
-			bool flag = Time.PeriodicEvent(0.1, 0.0);
-			if (CommonLib.WorkType != WorkType.Client)
-			{
-				ToSendList.Clear();
-				foreach (ComponentBody body in Bodies)
-				{
-					UpdateBody(body);
-					if (flag)
-					{
-						foreach (var playerData in Project.FindSubsystem<SubsystemPlayers>().PlayersData)
-						{
-							if (playerData.IsMainPlayer) continue;
-							if (playerData.ComponentPlayer != null && m_terrainUpdater.UpdateLocations.ContainsKey(playerData.PlayerIndex) && IsBodyInRange(body.Position.XZ, m_terrainUpdater.UpdateLocations[playerData.PlayerIndex]))
-							{
-								if (body.Player == null && body.ChildBodies.Count == 0 && flag)
-								{
-                                    if (!ToSendList.TryGetValue(playerData.Client, out var list)) { list = new List<ComponentBody>(); ToSendList.Add(playerData.Client, list); }
+            if (CommonLib.WorkType != WorkType.Client)
+            {
+                bool flag = Time.PeriodicEvent(0.1, 0.0);
+                ToSendList.Clear();
+                foreach (ComponentBody body in Bodies)
+                {
+                    UpdateBody(body);
+                    if (flag)
+                    {
+                        foreach (var playerData in m_subsystemPlayers.PlayersData)
+                        {
+                            if (playerData.IsMainPlayer) continue;
+                            if (playerData.ComponentPlayer != null && m_terrainUpdater.UpdateLocations.ContainsKey(playerData.PlayerIndex) && IsBodyInRange(body.Position.XZ, m_terrainUpdater.UpdateLocations[playerData.PlayerIndex]))
+                            {
+                                if (!ToSendList.TryGetValue(playerData.Client, out var list)) { list = new List<ComponentBody>(); ToSendList.Add(playerData.Client, list); }
+                                if (body.Player == null && body.ChildBodies.Count == 0 && flag)
+                                {
                                     list.Add(body);
-								}
-							}
-						}
-					}
-				}
+                                }
+                            }
+                        }
+                    }
+                }
                 if (ToSendList.Count > 0)
                 {
                     foreach (var item in ToSendList)
                     {
                         if (item.Value.Count > 0)
                         {
-                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(item.Value) { To = item.Key });
+                            CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(item.Value) { To = item.Key });
+                        }
+                    }
+                    //在这里重置标志
+                    foreach (var item in ToSendList)
+                    {
+                        foreach (var body in item.Value)
+                        {
+                            body.SendPosition = null;
+                            body.SendRotation = null;
+                            body.SendVelocity = null;
+                            if (body.Locomotion != null)
+                            {
+                                body.Locomotion.SendLookAngles = null;
+                                body.Locomotion.FlyOrderChange = false;
+                            }
                         }
                     }
                 }
             }
+            else
+            {
+                foreach (ComponentBody body in Bodies)
+                {
+                    UpdateBody(body);
+                }
+            }
         }
-		public TerrainUpdater m_terrainUpdater;
         public override void Load(ValuesDictionary valuesDictionary)
         {
             base.Load(valuesDictionary);
 			m_terrainUpdater = Project.FindSubsystem<SubsystemTerrain>().TerrainUpdater;
+			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
         }
 
         public void AddBody(ComponentBody componentBody)
 		{
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-			{
-				componentBody.CreatureID = FindAvailableId();
-				IdMaps[componentBody.CreatureID] = true;
-			}
-			if (!IdBodies.ContainsKey(componentBody.CreatureID))
-			{
-				IdBodies.Add(componentBody.CreatureID, componentBody);
-			}
-			Vector3 position = componentBody.Position;
+            Vector3 position = componentBody.Position;
 			Point2 point = new Point2((int)MathUtils.Floor(position.X / 8f), (int)MathUtils.Floor(position.Z / 8f));
 			m_areaByComponentBody.Add(componentBody, point);
 			if (!m_componentBodiesByArea.TryGetValue(point, out DynamicArray<ComponentBody> value))
@@ -223,11 +234,6 @@ namespace Game
 
 		public void RemoveBody(ComponentBody componentBody)
 		{
-			if (IdBodies.ContainsKey(componentBody.CreatureID))
-			{
-				IdBodies.Remove(componentBody.CreatureID);
-				IdMaps[componentBody.CreatureID] = false;
-			}
 			if (m_areaByComponentBody.TryGetValue(componentBody, out var key))
 			{
 				m_areaByComponentBody.Remove(componentBody);

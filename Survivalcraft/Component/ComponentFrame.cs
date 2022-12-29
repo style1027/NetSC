@@ -15,8 +15,6 @@ namespace Game
 
 		public Matrix m_cachedMatrix;
 
-        public ushort CreatureID;
-
         public virtual Vector3 Position
 		{
 			get
@@ -77,7 +75,6 @@ namespace Game
 		{
 			Position = valuesDictionary.GetValue<Vector3>("Position");
 			Rotation = valuesDictionary.GetValue<Quaternion>("Rotation");
-			CreatureID = valuesDictionary.GetValue("CreatetureID", CreatureID);
             RotationChanged += (obj) => {
                 SendRotation = obj.Rotation;
             };
@@ -90,7 +87,6 @@ namespace Game
 		{
 			valuesDictionary.SetValue("Position", Position);
 			valuesDictionary.SetValue("Rotation", Rotation);
-            valuesDictionary.SetValue("CreatetureID", CreatureID);
         }
     }
 }

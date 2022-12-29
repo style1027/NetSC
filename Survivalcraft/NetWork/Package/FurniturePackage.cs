@@ -202,8 +202,9 @@ namespace Game.NetWork.Packages
             FurnitureSet furnitureSet = null;
             FurnitureDesign furniture = null;
             TemplatesDatabase.ValuesDictionary vdict = null;
-            FurnitureInventoryPanel furnitureInventoryPanel = projectNet.FindPlayerPanel<FurnitureInventoryPanel>();
             SubsystemPlayers subsystemPlayers = projectNet.FindSubsystem<SubsystemPlayers>();
+            if (subsystemPlayers.MainPlayer == null) return;
+            FurnitureInventoryPanel furnitureInventoryPanel = projectNet.FindPlayerPanel<FurnitureInventoryPanel>();
             SubsystemTerrain subsystemTerrain = projectNet.FindSubsystem<SubsystemTerrain>();
             SubsystemFurnitureBlockBehavior subsystemFurnitureBlockBehavior = projectNet.FindSubsystem<SubsystemFurnitureBlockBehavior>();
             switch (eventType)
