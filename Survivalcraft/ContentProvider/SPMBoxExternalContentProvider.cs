@@ -260,24 +260,7 @@ namespace Game
 			try
 			{
 				var login = new LoginDialog();
-				login.succ = delegate (byte[] a) {
-					var streamReader = new StreamReader(new MemoryStream(a));
-					var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
-					int code = int.Parse(json["code"].ToString());
-					string msg = json["msg"].ToString();
-					if (code == 200)
-					{
-						var token = (JsonObject)json["data"];
-						SettingsManager.CommunityAccessToken = token["accessToken"].ToString();
-						DialogsManager.HideAllDialogs();
-					}
-					else
-					{
-						login.tip.Text = msg;
-					}
-				};
-				login.fail = delegate (Exception e) { login.tip.Text = e.ToString(); };
-				DialogsManager.ShowDialog(null, login);
+                DialogsManager.ShowDialog(null, login);
 			}
 			catch (Exception error)
 			{

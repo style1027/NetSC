@@ -121,9 +121,14 @@ namespace Game
 				CommonLib.IsOfflineMode = string.IsNullOrEmpty(SettingsManager.CommunityAccessToken);
 				if (CommonLib.IsOfflineMode && connect.IsNeedLoginCommunity)
 				{
-					DialogsManager.Alert("请登录社区后再进行操作");
-				}
-				else
+                    DialogsManager.Confirm("请登录社区后再进行操作", btn => {
+                        if (btn == MessageDialogButton.Button1)
+                        {
+                            DialogsManager.ShowDialog(null, new LoginDialog());
+                        }
+                    });
+                }
+                else
 				{
 					if (connect.HasPassword)
 					{
