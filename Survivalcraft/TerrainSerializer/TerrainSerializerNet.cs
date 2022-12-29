@@ -15,7 +15,7 @@ namespace Game.NetWork
 		{
 			if (Storage.DirectoryExists(path)) Delete(path);
 			else Storage.CreateDirectory(path);
-			m_storage = new RegionFileStorage();
+			m_storage = new RegionFileStorage(this);
 			m_storage.Open(path, "");
 		}
 

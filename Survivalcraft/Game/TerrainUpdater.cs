@@ -320,9 +320,8 @@ namespace Game
 					{
 						if (chunk.ThreadState > TerrainChunkState.InvalidContents4)
 						{
-							//检测有问题，暂时不用本地生成
-							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk) { To = item.Key });
-							toRemove.Add(coord);
+                            CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, !m_subsystemTerrain.TerrainSerializer.m_storage.Exists(chunk.Coords)) { To = item.Key });
+                            toRemove.Add(coord);
 						}
 						else
 						{

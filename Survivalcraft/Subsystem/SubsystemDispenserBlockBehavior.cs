@@ -31,12 +31,10 @@ namespace Game
 
 		public override void OnBlockAdded(int value, int oldValue, int x, int y, int z)
 		{
-			if (CommonLib.WorkType != WorkType.Client) {
-				m_subsystemBlockEntities.CreateBlockEntity("Dispenser",new Point3(x,y,z));
-			}
-		}
+            m_subsystemBlockEntities.CreateBlockEntity("Dispenser", new Point3(x, y, z));
+        }
 
-		public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
+        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
 		{
 			ComponentBlockEntity blockEntity = m_subsystemBlockEntities.GetBlockEntity(x, y, z);
 			if (blockEntity != null)

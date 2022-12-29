@@ -425,7 +425,7 @@ namespace Game
 
 			if (CommonLib.WorkType != WorkType.Client)
 			{
-				if (Time.PeriodicEvent(2.0, 0.0))
+				if (Time.PeriodicEvent(5.0, 0.0))
 				{
 					CommonLib.Net.QueuePackage(new PickablePackage(m_pickables));
 				}

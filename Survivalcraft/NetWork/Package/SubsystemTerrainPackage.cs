@@ -29,7 +29,7 @@ namespace Game.NetWork.Packages
         public byte m_Y;
         public int m_Z;
         public int m_value;
-        public bool m_isLoad;
+        public bool m_useLocal;
         public Point2 m_chunkCoords;
 
         public List<Point3> m_modifyCells = new List<Point3>(0);
@@ -53,11 +53,12 @@ namespace Game.NetWork.Packages
             m_chunkCoords = chunkCoord;
         }
 
-        public SubsystemTerrainPackage(TerrainChunk chunk)
+        public SubsystemTerrainPackage(TerrainChunk chunk,bool useLocal)
         {
             m_type = DataType.SyncTerrainChunk;
             Chunk = chunk;
             m_chunkCoords = Chunk.Coords;
+            m_useLocal = useLocal;
         }
         public SubsystemTerrainPackage(List<Point3> modifyCells, List<int> modifyValues)
         {
@@ -86,14 +87,18 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case DataType.SyncTerrainChunk:
+                    writer.Write(m_useLocal);
                     writer.Write(Chunk.Coords);
-                    for (int i = 0; i < Chunk.Cells.Length; i++)
+                    if (!m_useLocal)
                     {
-                        writer.Write(Chunk.Cells[i]);
-                    }
-                    for (int i = 0; i < Chunk.Shafts.Length; i++)
-                    {
-                        writer.Write(Chunk.Shafts[i]);
+                        for (int i = 0; i < Chunk.Cells.Length; i++)
+                        {
+                            writer.Write(Chunk.Cells[i]);
+                        }
+                        for (int i = 0; i < Chunk.Shafts.Length; i++)
+                        {
+                            writer.Write(Chunk.Shafts[i]);
+                        }
                     }
                     break;
                 case DataType.RequestChangeCell:
@@ -122,16 +127,20 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case DataType.SyncTerrainChunk:
-                    Cells = new int[65536];
-                    Shafts = new int[256];
+                    m_useLocal = reader.ReadBoolean();
                     m_chunkCoords = reader.ReadPoint2();
-                    for (int i = 0; i < 65536; i++)
+                    if (!m_useLocal)
                     {
-                        Cells[i] = reader.ReadInt32();
-                    }
-                    for (int i = 0; i < 256; i++)
-                    {
-                        Shafts[i] = reader.ReadInt32();
+                        Cells = new int[65536];
+                        Shafts = new int[256];
+                        for (int i = 0; i < 65536; i++)
+                        {
+                            Cells[i] = reader.ReadInt32();
+                        }
+                        for (int i = 0; i < 256; i++)
+                        {
+                            Shafts[i] = reader.ReadInt32();
+                        }
                     }
                     break;
                 case DataType.RequestChangeCell:
@@ -167,9 +176,16 @@ namespace Game.NetWork.Packages
                     if (chunk2 == null) chunk2 = subsystemTerrain.Terrain.AllocateChunk(m_chunkCoords.X, m_chunkCoords.Y);
                     if (chunk2 != null)
                     {
-                        chunk2.Cells = Cells;
-                        chunk2.Shafts = Shafts;
-                        chunk2.ThreadState = TerrainChunkState.InvalidLight;
+                        if (m_useLocal)
+                        {
+                            chunk2.ThreadState = TerrainChunkState.InvalidContents1;
+                        }
+                        else
+                        {
+                            chunk2.Cells = Cells;
+                            chunk2.Shafts = Shafts;
+                            chunk2.ThreadState = TerrainChunkState.InvalidLight;
+                        }
                         chunk2.IsRequested = false;
                         chunk2.IsLoaded = true;
                         chunk2.WasUpgraded = true;

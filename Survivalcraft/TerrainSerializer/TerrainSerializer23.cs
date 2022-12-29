@@ -18,311 +18,9 @@ namespace Game
 			int Load(Point2 coords, byte[] buffer);
 
 			void Save(Point2 coords, byte[] buffer, int size);
+
+			bool Exists(Point2 coords);
 		}
-
-		public class SingleFileStorage : IStorage, IDisposable
-		{
-			private struct ChunkDescriptor
-			{
-				public int Index;
-
-				public Point2 Coords;
-
-				public int StartNode;
-			}
-
-			private const string FileName = "Chunks32fs.dat";
-
-			private const uint FileHeaderMagic = 3735923200u;
-
-			private const int FileHeaderSize = 786444;
-
-			private const int FileHeaderFreeNodeOffset = 8;
-
-			private const int FileHeaderChunkDescriptorsOffset = 12;
-
-			private const int FileHeaderChunkDescriptorsCount = 65536;
-
-			private const int FileHeaderChunkDescriptorSize = 12;
-
-			private const uint NodeHeaderMagic = 3735927296u;
-
-			private const int NodeHeaderSize = 8;
-
-			private Stream Stream;
-
-			private BinaryReader Reader;
-
-			private BinaryWriter Writer;
-
-			private Dictionary<Point2, ChunkDescriptor> ChunkDescriptors = new Dictionary<Point2, ChunkDescriptor>();
-
-			private int FreeNode;
-
-			private int NodeSize;
-
-			private int NodeDataSize => NodeSize - 8;
-
-			public void Open(string directoryName, string suffix)
-			{
-				string path = Storage.CombinePaths(directoryName, "Chunks32fs.dat" + suffix);
-				try
-				{
-					Stream = Storage.OpenFile(path, OpenFileMode.CreateOrOpen);
-					Reader = new BinaryReader(Stream);
-					Writer = new BinaryWriter(Stream);
-					if (Stream.Length == 0L)
-					{
-						FreeNode = -1;
-						NodeSize = 1024;
-						Writer.Write(ReverseEndianness(3735923200u));
-						Writer.Write(NodeSize);
-						Writer.Write(FreeNode);
-						for (int i = 0; i < 65536; i++)
-						{
-							WriteChunkDescriptor(new ChunkDescriptor
-							{
-								Index = i,
-								StartNode = -1
-							});
-						}
-					}
-				}
-				catch (Exception ex)
-				{
-					Storage.DeleteFile(path);
-					throw ex;
-				}
-				Stream.Position = 0L;
-				if (ReverseEndianness(Reader.ReadUInt32()) != 3735923200u)
-				{
-					throw new InvalidOperationException("Invalid chunks file header magic.");
-				}
-				NodeSize = Reader.ReadInt32();
-				if (NodeSize < 64 || NodeSize > 65536)
-				{
-					throw new InvalidOperationException("Invalid chunks file header node size.");
-				}
-				FreeNode = Reader.ReadInt32();
-				for (int j = 0; j < 65536; j++)
-				{
-					ChunkDescriptor value = ReadChunkDescriptor(j);
-					if (value.StartNode >= 0)
-					{
-						ChunkDescriptors.Add(value.Coords, value);
-					}
-				}
-			}
-
-			public void Dispose()
-			{
-				if (Stream != null)
-				{
-					Stream.Dispose();
-				}
-			}
-
-			public int Load(Point2 p, byte[] buffer)
-			{
-				if (!ChunkDescriptors.TryGetValue(p, out var value))
-				{
-					return -1;
-				}
-				int nextNode = value.StartNode;
-				int num = 0;
-				while (nextNode >= 0)
-				{
-					num += ReadNode(nextNode, buffer, num, out nextNode);
-				}
-				return num;
-			}
-
-			public void Save(Point2 p, byte[] buffer, int size)
-			{
-				int count = Math.Max((size + NodeDataSize - 1) / NodeDataSize, 1);
-				List<int> freeNodes = GetFreeNodes(count);
-				ReadNode(freeNodes.Last(), null, 0, out var nextNode);
-				int num = 0;
-				for (int i = 0; i < freeNodes.Count; i++)
-				{
-					int num2 = Math.Min(size - num, NodeDataSize);
-					WriteNode(freeNodes[i], buffer, num, num2, (i < freeNodes.Count - 1) ? freeNodes[i + 1] : (-1));
-					num += num2;
-				}
-				if (!ChunkDescriptors.TryGetValue(p, out var value))
-				{
-					ChunkDescriptor chunkDescriptor = default(ChunkDescriptor);
-					chunkDescriptor.Index = ChunkDescriptors.Count % 65536;
-					chunkDescriptor.Coords = p;
-					chunkDescriptor.StartNode = freeNodes.First();
-					value = chunkDescriptor;
-					SetAndWriteFreeNode(nextNode);
-				}
-				else
-				{
-					int node = FindLastNode(value.StartNode);
-					WriteNode(node, null, 0, 0, nextNode);
-					SetAndWriteFreeNode(value.StartNode);
-					value.StartNode = freeNodes.First();
-				}
-				WriteChunkDescriptor(value);
-				ChunkDescriptors[p] = value;
-			}
-
-			private List<int> GetFreeNodes(int count)
-			{
-				List<int> list = new List<int>();
-				int nextNode = FreeNode;
-				while (nextNode >= 0 && list.Count < count)
-				{
-					list.Add(nextNode);
-					ReadNode(nextNode, null, 0, out nextNode);
-				}
-				if (list.Count < count)
-				{
-					int num = count - list.Count;
-					int num2 = (int)((Stream.Length - 786444) / NodeSize);
-					int num3 = num2 + num - 1;
-					Stream.SetLength(Stream.Length + NodeSize * num);
-					WriteNode(num3, null, 0, 0, -1);
-					if (list.Count > 0)
-					{
-						WriteNode(list.Last(), null, 0, 0, num2);
-					}
-					else
-					{
-						SetAndWriteFreeNode(num2);
-					}
-					for (int i = num2; i <= num3; i++)
-					{
-						list.Add(i);
-					}
-				}
-				return list;
-			}
-
-			private int FindLastNode(int startNode)
-			{
-				int num = startNode;
-				while (true)
-				{
-					ReadNode(num, null, 0, out var nextNode);
-					if (nextNode < 0)
-					{
-						break;
-					}
-					num = nextNode;
-				}
-				return num;
-			}
-
-			private void SetAndWriteFreeNode(int freeNode)
-			{
-				Stream.Position = 8L;
-				Writer.Write(freeNode);
-				FreeNode = freeNode;
-			}
-
-			private ChunkDescriptor ReadChunkDescriptor(int i)
-			{
-				Stream.Position = 12 + i * 12;
-				ChunkDescriptor result = default(ChunkDescriptor);
-				result.Index = i;
-				result.Coords.X = Reader.ReadInt32();
-				result.Coords.Y = Reader.ReadInt32();
-				result.StartNode = Reader.ReadInt32();
-				return result;
-			}
-
-			private void WriteChunkDescriptor(ChunkDescriptor desc)
-			{
-				Stream.Position = 12 + desc.Index * 12;
-				Writer.Write(desc.Coords.X);
-				Writer.Write(desc.Coords.Y);
-				Writer.Write(desc.StartNode);
-			}
-
-			private int ReadNode(int node, byte[] data, int offset, out int nextNode)
-			{
-				if (node < 0 || node >= (Stream.Length - 786444) / NodeSize)
-				{
-					throw new InvalidOperationException("Invalid node.");
-				}
-				Stream.Position = 786444 + node * NodeSize;
-				if (ReverseEndianness(Reader.ReadUInt32()) != 3735927296u)
-				{
-					throw new InvalidOperationException("Invalid node magic.");
-				}
-				int nodeHeader = Reader.ReadInt32();
-				ParseNodeHeader(node, nodeHeader, out var dataSize, out nextNode);
-				if (data != null && Stream.Read(data, offset, dataSize) != dataSize)
-				{
-					throw new InvalidOperationException("Truncated ChunksFile.");
-				}
-				return dataSize;
-			}
-
-			private void WriteNode(int node, byte[] data, int offset, int size, int nextNode)
-			{
-				if (node < 0 || node >= (Stream.Length - 786444) / NodeSize)
-				{
-					throw new InvalidOperationException("Invalid node.");
-				}
-				Stream.Position = 786444 + node * NodeSize;
-				int value = MakeNodeHeader(node, size, nextNode);
-				Writer.Write(ReverseEndianness(3735927296u));
-				Writer.Write(value);
-				if (data != null)
-				{
-					Stream.Write(data, offset, size);
-				}
-			}
-
-			private int MakeNodeHeader(int node, int dataSize, int nextNode)
-			{
-				if (nextNode < 0)
-				{
-					return (dataSize << 1) | 1;
-				}
-				return nextNode - (node + 1) << 1;
-			}
-
-			private void ParseNodeHeader(int node, int nodeHeader, out int dataSize, out int nextNode)
-			{
-				if (((uint)nodeHeader & (true ? 1u : 0u)) != 0)
-				{
-					dataSize = nodeHeader >> 1;
-					nextNode = -1;
-				}
-				else
-				{
-					dataSize = NodeDataSize;
-					nextNode = node + 1 + (nodeHeader >> 1);
-				}
-			}
-
-			private static uint ReverseEndianness(uint n)
-			{
-				return ((n & 0xFF000000u) >> 24) | ((n & 0xFF0000) >> 8) | ((n & 0xFF00) << 8) | (n << 24);
-			}
-
-			public void LogDebugInfo()
-			{
-				Log.Information("{0} chunks:", ChunkDescriptors.Count);
-				foreach (KeyValuePair<Point2, ChunkDescriptor> chunkDescriptor in ChunkDescriptors)
-				{
-					Log.Information("    Chunk {0}: p=({1}), startNode={2}", chunkDescriptor.Value.Index, chunkDescriptor.Key, chunkDescriptor.Value.StartNode);
-				}
-				int num = (int)((Stream.Length - 786444) / NodeSize);
-				Log.Information("{0} nodes, FreeNode={1:0}:", num, FreeNode);
-				for (int i = 0; i < num; i++)
-				{
-					int nextNode;
-					int num2 = ReadNode(i, null, 0, out nextNode);
-					Log.Information("    Node {0:0}: next={1:0}, dataSize={2}", i, nextNode, num2);
-				}
-			}
-        }
 
 		public class RegionFileStorage : IStorage, IDisposable
 		{
@@ -351,7 +49,9 @@ namespace Game
 
 			private Queue<Stream> OpenedStreams = new Queue<Stream>();
 
-			public void Dispose()
+            private TerrainSerializer23 terrainSerializer;
+
+            public void Dispose()
 			{
 				while (OpenedStreams.Count > 0)
 				{
@@ -359,7 +59,12 @@ namespace Game
 				}
 			}
 
-			public void Open(string directoryName, string suffix)
+            public RegionFileStorage(TerrainSerializer23 terrainSerializer23)
+            {
+                terrainSerializer = terrainSerializer23;
+            }
+
+            public void Open(string directoryName, string suffix)
 			{
 				RegionsDirectoryName = Storage.CombinePaths(directoryName, "Regions" + suffix);
 				Storage.CreateDirectory(RegionsDirectoryName);
@@ -675,8 +380,22 @@ namespace Game
 
             public bool Exists(Point2 coords)
             {
-				Point2 region = new Point2(coords.X >> 4, coords.Y >> 4);
-				return GetRegionStream(region, false) != null;
+				bool exists = false;
+                Point2 region = new Point2(coords.X >> 4, coords.Y >> 4);
+                Point2 chunk = new Point2(coords.X & 0xF, coords.Y & 0xF);
+                Stream regionStream = GetRegionStream(region, createNew: false);
+                if (regionStream != null)
+                {
+                    using (BinaryReader reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true))
+                    {
+                        DirectoryEntry directoryEntry = ReadDirectoryEntry(reader, chunk);
+                        if (directoryEntry.Offset > 0)
+                        {
+                            exists = true;
+                        }
+                    }
+                }
+                return exists;
 			}
 		}
 
@@ -693,7 +412,7 @@ namespace Game
 
 		public TerrainSerializer23(string directoryName, string suffix = "")
 		{
-			m_storage = new RegionFileStorage();
+			m_storage = new RegionFileStorage(this);
 			m_storage.Open(directoryName, suffix);
 		}
 		public TerrainSerializer23() { }
