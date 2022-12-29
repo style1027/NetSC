@@ -40,6 +40,8 @@ namespace Game.NetWork
         private byte nextClientId = 1;
 
         private NetPeer pendingPeer = null;
+        // 只有这些客户端同意以后新客户端才能加入
+        private HashSet<byte> agreeOnPendingPeer = new HashSet<byte>();
 
         private IClient pendingClient => (IClient)pendingPeer?.Tag;
 
@@ -273,11 +275,9 @@ namespace Game.NetWork
             var c = userData as Client;
             if (c != null)
             {
-                c.ClientIsKnown = true;
+                agreeOnPendingPeer.Remove(c.ID);
             }
-            //clients.Values.All(cc => cc.knowsClients)
-            //暂时去掉了
-            if (pendingClient != null)
+            if (agreeOnPendingPeer.Count == 0 && pendingClient != null)
             {
                 AddClient(pendingClient);
                 SendClientList(pendingPeer);
@@ -555,7 +555,7 @@ namespace Game.NetWork
                     {
                         if (c != Self)
                         {
-                            c.ClientIsKnown = false;
+                            agreeOnPendingPeer.Add(c.ID);
                             c.Peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
                         }
                     }
@@ -563,7 +563,7 @@ namespace Game.NetWork
                     NetDataWriter w2 = new NetDataWriter();
                     w2.Put((byte)PackageFlag.GetNickName);
                     w2.Put(nickname);
-                    From.Peer.SendWithDeliveryEvent(w2, 0, DeliveryMethod.ReliableOrdered, From);
+                    From.Peer.Send(w2, DeliveryMethod.ReliableOrdered);
                 }
                 error = error ?? "错误的连接请求";
                 Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + error));
@@ -589,7 +589,6 @@ namespace Game.NetWork
                 isStopping = false;
                 Self = new Client(0, CommonLib.UserId, ProjectNet.project)
                 {
-                    ClientIsKnown = true,
 					State = ClientState.Connected
 				};
 				clients.Clear();

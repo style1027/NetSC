@@ -33,8 +33,6 @@ namespace Game.NetWork
 
         public ClientState State { get; set; }
 
-        public bool ClientIsKnown { get; set; }
-
         public PlayerData PlayerData{ get { return m_project.FindSubsystem<SubsystemPlayers>().PlayersData.Find(w => w.PlayerGUID == GUID); } }
 
         public Client(byte id, Guid guid, ProjectNet projectNet)

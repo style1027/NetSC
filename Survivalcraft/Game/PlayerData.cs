@@ -354,6 +354,10 @@ namespace Game
 			m_stateMachine.AddState("Playing", delegate
 			{
 				HideSpawnDialog();
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)ClientState.Playing)));
+				}
 			}, delegate
 			{
 				if (ComponentPlayer == null)
@@ -936,10 +940,6 @@ namespace Game
 
 		public void HideSpawnDialog()
 		{
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)ClientState.Playing)));
-			}
 			if (m_spawnDialog != null)
 			{
 				DialogsManager.HideDialog(m_spawnDialog);
