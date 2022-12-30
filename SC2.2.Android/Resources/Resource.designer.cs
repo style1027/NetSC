@@ -25,8 +25,6 @@ namespace SC2.Droid
 		
 		public static void UpdateIdValues()
 		{
-			global::Survivalcraft.Resource.String.app_name = global::SC2.Droid.Resource.String.app_name;
-			global::Survivalcraft.Resource.String.hello = global::SC2.Droid.Resource.String.hello;
 		}
 		
 		public partial class Attribute
@@ -83,30 +81,11 @@ namespace SC2.Droid
 			}
 		}
 		
-		public partial class String
-		{
-			
-			// aapt resource value: 0x7F030000
-			public const int app_name = 2130903040;
-			
-			// aapt resource value: 0x7F030001
-			public const int hello = 2130903041;
-			
-			static String()
-			{
-				global::Android.Runtime.ResourceIdManager.UpdateIdValues();
-			}
-			
-			private String()
-			{
-			}
-		}
-		
 		public partial class Style
 		{
 			
-			// aapt resource value: 0x7F040000
-			public const int MainTheme = 2130968576;
+			// aapt resource value: 0x7F030000
+			public const int MainTheme = 2130903040;
 			
 			static Style()
 			{

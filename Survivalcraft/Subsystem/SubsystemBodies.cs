@@ -4,7 +4,6 @@ using GameEntitySystem;
 using System;
 using System.Collections.Generic;
 using TemplatesDatabase;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 
 namespace Game
 {
