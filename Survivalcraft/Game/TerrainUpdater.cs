@@ -320,7 +320,7 @@ namespace Game
 					{
 						if (chunk.ThreadState > TerrainChunkState.InvalidContents4)
 						{
-                            CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, !m_subsystemTerrain.TerrainSerializer.m_storage.Exists(chunk.Coords)) { To = item.Key });
+                            CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, false) { To = item.Key });
                             toRemove.Add(coord);
 						}
 						else
