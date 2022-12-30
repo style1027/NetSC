@@ -313,7 +313,23 @@ namespace Game
 			foreach (var item in waitChunkList)
 			{
 				List<Point2> toRemove = new List<Point2>();
-				foreach (var coord in item.Value)
+                List<Point2> toDeal = new List<Point2>();
+				//每0.5s处理10个chunk
+                if (Time.PeriodicEvent(0.5, 0.4))
+                {
+                    for (int i = 0; i < 10; i++)
+                    {
+						if (i < item.Value.Count)
+						{
+							toDeal.Add(item.Value[i]);
+						}
+						else break;
+                    }
+#if DEBUG
+					Log.Information($"本次处理{toDeal.Count}");
+#endif
+				}
+                foreach (var coord in toDeal)
 				{
 					TerrainChunk chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(coord.X, coord.Y);
 					if (chunk != null)
