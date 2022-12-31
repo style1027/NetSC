@@ -98,7 +98,10 @@ namespace Game
 			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			TimeOfDaySpeedConfig.IsVisible = RunServer.IsChecked;
-			if (m_gameModeButton.IsClicked)
+            int.TryParse(MaxPlayer.Text, out int reslut);
+            m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
+
+            if (m_gameModeButton.IsClicked)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
 				m_worldSettings.GameMode = (GameMode)((enumValues.IndexOf((int)m_worldSettings.GameMode) + 1) % enumValues.Count);
@@ -125,6 +128,7 @@ namespace Game
 			{
 				ScreensManager.SwitchScreen("WorldOptions", m_worldSettings, false);
 			}
+
 			if (m_playButton.IsClicked && WorldsManager.ValidateWorldName(m_nameTextBox.Text))
 			{
 				m_worldSettings.RunServer = RunServer.IsChecked;
@@ -138,12 +142,11 @@ namespace Game
 				{
 					m_worldSettings.ResetOptionsForNonCreativeMode();
 				}
-				if (RunServer.IsChecked)
+
+                if (RunServer.IsChecked)
 				{
-					int.TryParse(MaxPlayer.Text,out int reslut);
-					SubsystemPlayers.MaxPlayers = Engine.MathUtils.Max(reslut, 1);
 					try
-					{
+                    {
 						CommonLib.StartServer();
 						if (CommonLib.GetCurrentWorkType() == WorkType.Server)
 						{

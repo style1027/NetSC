@@ -64,9 +64,9 @@ namespace Game
 					{
 						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, "不可在冒险模式添加玩家", LanguageControl.Ok, null, null));
 					}
-					else if (m_subsystemPlayers.PlayersData.Count >= 4)
+					else if (m_subsystemPlayers.PlayersData.Count >= ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount)
 					{
-						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, $"超出最大玩家数量{SubsystemPlayers.MaxPlayers}", LanguageControl.Ok, null, null));
+						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, $"超出最大玩家数量{ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount}", LanguageControl.Ok, null, null));
 					}
 					else
 					{

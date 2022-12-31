@@ -32,14 +32,14 @@ namespace Game
 			public string name;
 			public string ip;
 			public string version;
-			public byte playerCount;
+			public ushort playerCount;
 			public ConnectState state;
 			public float TimeOfDay;
 			public long ValidTime;
 			public long usedTime;
 			public GameMode gameMode;
 			public bool HasPassword;
-			public byte maxCount;
+			public ushort maxCount;
 			public bool IsNeedLoginCommunity;
 			public string savedPassword = string.Empty;
 			public override int GetHashCode() => ip.GetHashCode();

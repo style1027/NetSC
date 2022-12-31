@@ -112,8 +112,8 @@ namespace Game.NetWork
         public static void WriteServerInfo(NetDataWriter w)
         {
             w.Put(ProjectNet.Server_Version);
-            w.Put((byte)ProjectNet.subsystemPlayers.PlayersData.Count);
-            w.Put((byte)SubsystemPlayers.MaxPlayers);
+            w.Put((ushort)ProjectNet.subsystemPlayers.PlayersData.Count);
+            w.Put(ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount);
             w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
             w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));
             w.Put(ProjectNet.subsystemGameInfo.WorldSettings.IsNeedCommunityLogin);
@@ -123,8 +123,8 @@ namespace Game.NetWork
         public static void ReadServerInfo(NetPlayScreen.Connect c, NetDataReader r, System.Diagnostics.Stopwatch s, IPEndPoint ip, bool isLocal = false)
         {           
             c.version = r.GetString();
-            c.playerCount = r.GetByte();
-            c.maxCount = r.GetByte();
+            c.playerCount = r.GetUShort();
+            c.maxCount = r.GetUShort();
             c.gameMode = (GameMode)r.GetByte();
             c.HasPassword = r.GetBool();
             c.IsNeedLoginCommunity = r.GetBool();

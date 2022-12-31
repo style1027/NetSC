@@ -91,7 +91,7 @@ namespace Game
 		public override void Update()
 		{
 			int.TryParse(MaxPlayer.Text, out int reslut);
-			SubsystemPlayers.MaxPlayers = Engine.MathUtils.Max(reslut, 1);
+			m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
 			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;

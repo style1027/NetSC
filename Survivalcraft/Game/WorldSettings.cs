@@ -17,6 +17,8 @@ namespace Game
 
 		public TimeOfDayMode TimeOfDayMode;
 
+		public ushort MaxOnlinePlayerCount = 20;
+
 		public StartingPositionMode StartingPositionMode;
 
 		public bool AreWeatherEffectsEnabled = true;
@@ -109,7 +111,8 @@ namespace Game
 			BiomeSize = valuesDictionary.GetValue("BiomeSize", 1f);
 			RunServer = valuesDictionary.GetValue("RunServer", false);
 			IsNeedCommunityLogin = valuesDictionary.GetValue("IsNeedCommunityLogin", true);
-			BlocksTextureName = valuesDictionary.GetValue("BlockTextureName", string.Empty);
+            MaxOnlinePlayerCount = valuesDictionary.GetValue("MaxOnlinePlayerCount", MaxOnlinePlayerCount);
+            BlocksTextureName = valuesDictionary.GetValue("BlockTextureName", string.Empty);
 			Palette = new WorldPalette(valuesDictionary.GetValue("Palette", new ValuesDictionary()));
 		}
 
@@ -146,6 +149,7 @@ namespace Game
 			}
 			valuesDictionary.SetValue("BlockTextureName", BlocksTextureName);
 			valuesDictionary.SetValue("Palette", Palette.Save());
-		}
-	}
+            valuesDictionary.SetValue("MaxOnlinePlayerCount", MaxOnlinePlayerCount);
+        }
+    }
 }

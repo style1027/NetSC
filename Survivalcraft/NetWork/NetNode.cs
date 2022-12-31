@@ -533,7 +533,7 @@ namespace Game.NetWork
                 {
                     error = "客户端和服务器版本不一致";
                 }
-                else if (ProjectNet.subsystemPlayers.PlayersData.Count >= SubsystemPlayers.MaxPlayers)
+                else if (ProjectNet.subsystemPlayers.PlayersData.Count >= ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount)
                 {
                     error = "在线人数达到最大，拒绝加入";
                 }
@@ -867,7 +867,7 @@ namespace Game.NetWork
                             }
                         }
                     }
-#if DEBUG
+#if NETSTAT
                     if (Time.PeriodicEvent(1.0, 0.0))
                     {
                         sec_length_total += sec_length;

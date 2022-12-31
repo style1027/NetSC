@@ -11,7 +11,6 @@ namespace Game
 {
     public class SubsystemPlayers : Subsystem, IUpdateable
     {
-        public static int MaxPlayers = 100;
         public SubsystemTime m_subsystemTime;
         public List<PlayerData> m_playersData = new List<PlayerData>();
         public List<PlayerData> m_offlinePlayers = new List<PlayerData>();
@@ -103,6 +102,9 @@ namespace Game
 
             PlayerAdded?.Invoke(playerData);
 
+#if DEBUG
+            Log.Information($"×¢²áPlayerIndex::{playerData.PlayerIndex}");
+#endif
             if (playerData.m_stateMachine.CurrentState == null)
             {
                 playerData.m_stateMachine.TransitionTo("FirstUpdate");
@@ -202,7 +204,6 @@ namespace Game
                 else FindUnusedIndex(playerData);
                 m_playersData.Add(playerData);
             }
-            MaxPlayers = Math.Max(MaxPlayers, m_playersData.Count);
             if (CommonLib.WorkType != WorkType.Client)
             {
                 foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
