@@ -81,7 +81,8 @@ namespace Game
 				m_directoryName = (string)parameters[0];
 				m_worldSettings = (WorldSettings)parameters[1];
 				m_originalWorldSettingsData.Clear();
-				m_worldSettings.Save(m_originalWorldSettingsData, true);
+				MaxPlayer.Text = m_worldSettings.MaxOnlinePlayerCount.ToString();
+                m_worldSettings.Save(m_originalWorldSettingsData, true);
 				RunServer.IsChecked = m_worldSettings.RunServer;
 				NeedLogin.IsChecked = m_worldSettings.IsNeedCommunityLogin;
 				m_daySpeedTextBox.Text = m_worldSettings.DaySpeed.ToString();
