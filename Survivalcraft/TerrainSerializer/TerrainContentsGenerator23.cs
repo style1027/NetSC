@@ -333,7 +333,8 @@ namespace Game
 		{
 			Vector2 vector = Vector2.Zero;
 			float num = float.MinValue;
-			for (int i = 0; i < 1000; i += 5)
+			Random random = new Random();
+            for (int i = 0; i < 1000; i += 5)
 			{
 				for (int j = 0; j <= 12; j += 4)
 				{
@@ -343,13 +344,13 @@ namespace Game
 						float x;
 						if (k == 0)
 						{
-							num2 = m_oceanCorner.Y + (float)i;
-							x = CalculateOceanShoreX(num2) + (float)j;
+							num2 = m_oceanCorner.Y + i;
+							x = CalculateOceanShoreX(num2) + j + random.Int(-100, 100);
 						}
 						else
 						{
-							x = m_oceanCorner.X + (float)i;
-							num2 = CalculateOceanShoreZ(x) + (float)j;
+							x = m_oceanCorner.X + i;
+							num2 = CalculateOceanShoreZ(x) + j + random.Int(-100, 100);
 						}
 						float num3 = ScoreSpawnPosition(Terrain.ToCell(x), Terrain.ToCell(num2));
 						if (num3 > num)

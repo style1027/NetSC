@@ -1,4 +1,6 @@
-﻿namespace Game.NetWork.Packages
+﻿using Engine;
+
+namespace Game.NetWork.Packages
 {
     public class ComponentMountPackage : IPackage
     {

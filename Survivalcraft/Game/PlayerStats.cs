@@ -42,7 +42,7 @@ namespace Game
 
 			public string Save()
 			{
-				var stringBuilder = new StringBuilder();
+                var stringBuilder = new StringBuilder();
 				stringBuilder.Append(Day.ToString("R", CultureInfo.InvariantCulture));
 				stringBuilder.Append(',');
 				stringBuilder.Append(Location.X.ToString("R", CultureInfo.InvariantCulture));
@@ -227,6 +227,6 @@ namespace Game
 				object value = stat.GetValue(this);
 				valuesDictionary.SetValue(stat.Name, value);
 			}
-		}
-	}
+        }
+    }
 }

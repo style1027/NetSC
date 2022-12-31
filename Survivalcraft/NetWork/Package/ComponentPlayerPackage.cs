@@ -410,11 +410,14 @@ namespace Game.NetWork.Packages
                         {
                             body.netVelocity.SetNext(Velocity);
                         }
-                        if (changFlag.HasFlag(ChangFlag.LadderChange))
+                        if (body.Locomotion != null)
                         {
-                            player.ComponentLocomotion.LadderValue = m_ladderValue;
+                            if (changFlag.HasFlag(ChangFlag.LadderChange))
+                            {
+                                body.Locomotion.LadderValue = m_ladderValue;
+                            }
+                            else body.Locomotion.LadderValue = null;
                         }
-                        else player.ComponentLocomotion.LadderValue = null;
                     });
                     break;
                 case PlayerAction.InteractEvent:

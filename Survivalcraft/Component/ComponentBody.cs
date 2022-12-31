@@ -425,7 +425,7 @@ namespace Game
 		{
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				if ((Player != null && !Player.PlayerData.IsMainPlayer) || (Player == null && ChildBodies.Count == 0) || (ChildBodies.Count > 0 && ChildBodies[0].Player != null && !ChildBodies[0].Player.PlayerData.IsMainPlayer))
+				if ((Player != null && !Player.PlayerData.IsMainPlayer && Player.ComponentBody.ParentBody == null) || (Player == null && ChildBodies.Count == 0) || (ChildBodies.Count > 0 && ChildBodies[0].Player != null && !ChildBodies[0].Player.PlayerData.IsMainPlayer))
 				{
                     Position = netPosition.Get(dt);
                     Rotation = netRotation.Get(dt);
@@ -440,8 +440,8 @@ namespace Game
 			}
 			if (CommonLib.WorkType == WorkType.Server)
 			{
-				if ((Player != null && !Player.PlayerData.IsMainPlayer) || (Player == null && ChildBodies.Count > 0 && (ChildBodies[0].Player != null && !ChildBodies[0].Player.PlayerData.IsMainPlayer)))
-				{
+                if ((Player != null && !Player.PlayerData.IsMainPlayer && Player.ComponentBody.ParentBody == null) || (Player == null && ChildBodies.Count > 0 && (ChildBodies[0].Player != null && !ChildBodies[0].Player.PlayerData.IsMainPlayer)))
+                {
                     Position = netPosition.Get(dt);
                     Rotation = netRotation.Get(dt);
                     Velocity = netVelocity.Get(dt);

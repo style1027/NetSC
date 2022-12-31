@@ -1225,11 +1225,11 @@
     <Compile Include="..\Survivalcraft\Dialog\EditColorDialog.cs">
       <Link>Dialog\EditColorDialog.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Dialog\EditMemeryDialogB.cs">
-      <Link>Dialog\EditMemeryDialogB.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Dialog\EditMemoryBankDialog.cs">
       <Link>Dialog\EditMemoryBankDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\EditMemoryBankDialogAPI.cs">
+      <Link>Dialog\EditMemoryBankDialogAPI.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Dialog\EditPaletteDialog.cs">
       <Link>Dialog\EditPaletteDialog.cs</Link>
@@ -1788,6 +1788,9 @@
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\EntityPackage.cs">
       <Link>NetWork\EntityPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ExplosionsPackage.cs">
+      <Link>NetWork\ExplosionsPackage.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\FurniturePackage.cs">
       <Link>NetWork\FurniturePackage.cs</Link>

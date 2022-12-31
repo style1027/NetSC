@@ -323,24 +323,19 @@ namespace Game
 			int num = Terrain.ExtractContents(ComponentMiner.ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 
-
-			if (Time.PeriodicEvent(0.1f, 0.0))
-			{
-				if (CommonLib.WorkType != WorkType.Client)
-				{
-					//服务器广播玩家数据
-					CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.BodyUpdate) { Except = PlayerData.Client });
-				}
-				else if (PlayerData.IsMainPlayer)
-				{
-					//客户端广播自己的数据
-
-					CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.BodyUpdate));
-
-				}
-			}
-            //发送统计数据
-            if (Time.PeriodicEvent(10, 9.0)) CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.SyncStat));
+            if (Time.PeriodicEvent(0.1f, 0.0))
+            {
+                if (CommonLib.WorkType != WorkType.Client)
+                {
+                    //服务器广播玩家数据
+                    CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.BodyUpdate) { Except = PlayerData.Client });
+                }
+                else if (PlayerData.IsMainPlayer)
+                {
+                    //客户端广播自己的数据
+                    CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.BodyUpdate));
+                }
+            }
 
 
             #region 服务器处理Interact，Aim，Dig事件

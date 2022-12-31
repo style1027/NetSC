@@ -443,6 +443,7 @@
     <Compile Include="NetWork\NetSimulate\NetSimulate.cs" />
     <Compile Include="NetWork\NetSimulate\NetVector2.cs" />
     <Compile Include="NetWork\NetSimulate\NetVelocity.cs" />
+    <Compile Include="NetWork\Package\ExplosionsPackage.cs" />
     <Compile Include="NetWork\Package\FurniturePackage.cs" />
     <Compile Include="NetWork\Package\PistonBlockPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFluPackage.cs" />
@@ -1097,7 +1098,7 @@
     <Compile Include="Widget\CrossbowWidget.cs" />
     <Compile Include="Widget\DispenserWidget.cs" />
     <Compile Include="Widget\DragHostWidget.cs" />
-    <Compile Include="Dialog\EditMemeryDialogB.cs" />
+    <Compile Include="Dialog\EditMemoryBankDialogAPI.cs" />
     <Compile Include="Widget\FireWidget.cs" />
     <Compile Include="Widget\FixedSizePanelWidget.cs" />
     <Compile Include="Widget\FontTextWidget.cs" />

@@ -1,7 +1,5 @@
 using GameEntitySystem;
 using System;
-using System.Runtime.CompilerServices;
-using System.Threading;
 using TemplatesDatabase;
 
 namespace Game
@@ -24,7 +22,7 @@ namespace Game
 
 		public float _SpawnDuration;
 
-		public float SpawnDuration { get { if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return 0; return _SpawnDuration; } set { _SpawnDuration = value; } }
+		public float SpawnDuration { get; set; }
 
 		public float DespawnDuration { get; set; }
 
@@ -32,9 +30,11 @@ namespace Game
 
 		public event Action<ComponentSpawn> Despawned;
 
+		public ComponentBody Body;
+
 		public void Despawn()
 		{
-			if (!DespawnTime.HasValue)
+            if (!DespawnTime.HasValue)
 			{
 				DespawnTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			}
@@ -42,6 +42,7 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
+			Body = Entity.FindComponent<ComponentBody>();
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			ComponentFrame = Entity.FindComponent<ComponentFrame>(throwOnError: true);
 			ComponentCreature = Entity.FindComponent<ComponentCreature>();

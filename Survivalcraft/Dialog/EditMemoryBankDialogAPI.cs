@@ -1,12 +1,11 @@
 ﻿using Engine;
 using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace Game
 {
-    public class EditMemeryDialogB : Dialog
+    public class EditMemoryBankDialogAPI : Dialog
     {
         public MemoryBankData memory;
         public DynamicArray<byte> Data = new DynamicArray<byte>();
@@ -17,17 +16,23 @@ namespace Game
         public int setPosN = 0;//第几位数
         public int lastvalue = 0;
         public bool isclick = true;
-        public static string fName = "EditMemeryDialogB";
         public List<ClickTextWidget> list = new List<ClickTextWidget>();
-        public EditMemeryDialogB(MemoryBankData memoryBankData, Action onCancel)
+
+        public byte LastOutput
+        {
+            get;
+            set;
+        }
+
+        public EditMemoryBankDialogAPI(MemoryBankData memoryBankData, Action onCancel)
         {
             memory = memoryBankData;
             Data.Clear();
             Data.AddRange(memory.Data);
-            var canvasWidget = new CanvasWidget() { Size = new Vector2(600f, float.PositiveInfinity), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
+            var canvasWidget = new CanvasWidget() { Size = new Vector2(600f, 500f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
             var rectangleWidget = new RectangleWidget() { FillColor = new Color(0, 0, 0, 255), OutlineColor = new Color(128, 128, 128, 128), OutlineThickness = 2 };
             var stackPanel = new StackPanelWidget() { Direction = LayoutDirection.Vertical };
-            var labelWidget = new LabelWidget() { Text = LanguageControl.GetContentWidgets(fName, 0), HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0, 10) };
+            var labelWidget = new LabelWidget() { Text = LanguageControl.GetContentWidgets(GetType().Name, 0), HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0, 10) };
             var stackPanelWidget = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Near, VerticalAlignment = WidgetAlignment.Near, Margin = new Vector2(10f, 10f) };
             Children.Add(canvasWidget);
             canvasWidget.Children.Add(rectangleWidget);
@@ -98,7 +103,7 @@ namespace Game
         {
             return SaveString(saveLastOutput: true);
         }
-        public byte LastOutput { get; set; }
+
         public string SaveString(bool saveLastOutput)
         {
             var stringBuilder = new StringBuilder();
@@ -115,6 +120,7 @@ namespace Game
             }
             return stringBuilder.ToString();
         }
+
         public Widget initData()
         {
             var stack = new StackPanelWidget() { Direction = LayoutDirection.Vertical, VerticalAlignment = WidgetAlignment.Center, HorizontalAlignment = WidgetAlignment.Far, Margin = new Vector2(10, 0) };
@@ -126,7 +132,8 @@ namespace Game
                     int addr = (i - 1) * 16 + (j - 1);
                     if (j > 0 && i > 0)
                     {
-                        var clickTextWidget = new ClickTextWidget(new Vector2(22), string.Format("{0}", MemoryBankData.m_hexChars[Read(addr)]), delegate () {
+                        var clickTextWidget = new ClickTextWidget(new Vector2(22), string.Format("{0}", MemoryBankData.m_hexChars[Read(addr)]), delegate ()
+                        {
                             AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
                             clickpos = addr;
                             isclick = true;
@@ -145,7 +152,8 @@ namespace Game
                             line.Children.Add(click);
                             continue;
                         };
-                        var clickTextWidget = new ClickTextWidget(new Vector2(22), MemoryBankData.m_hexChars[p].ToString(), delegate () {
+                        var clickTextWidget = new ClickTextWidget(new Vector2(22), MemoryBankData.m_hexChars[p].ToString(), delegate ()
+                        {
 
                         });
                         clickTextWidget.labelWidget.Color = Color.DarkGray;
@@ -159,17 +167,17 @@ namespace Game
 
         public Widget makeFuncButton(string txt, Action func)
         {
-            var clickText = new ClickTextWidget(new Vector2(50, 40), txt, func, true)
-            {
-                Margin = new Vector2(5, 2)
-            };
-            clickText.labelWidget.FontScale = 1f;
-            clickText.labelWidget.Color = Color.Black;
+            var clickText = new ClickTextWidget(new Vector2(40), txt, func, true);
+            clickText.BorderColor = Color.White;
+            clickText.Margin = new Vector2(2);
+            clickText.labelWidget.FontScale = txt.Length > 1 ? 0.7f : 1f;
+            clickText.labelWidget.Color = Color.White;
             return clickText;
         }
+
         public Widget initButton()
         {
-            var stack = new StackPanelWidget() { Direction = LayoutDirection.Vertical };
+            var stack = new StackPanelWidget() { Direction = LayoutDirection.Vertical, VerticalAlignment = WidgetAlignment.Center, HorizontalAlignment = WidgetAlignment.Far, Margin = new Vector2(10, 10) };
             for (int i = 0; i < 6; i++)
             {
                 var stackPanelWidget = new StackPanelWidget() { Direction = LayoutDirection.Horizontal };
@@ -242,7 +250,7 @@ namespace Game
                     }
                     else if (cc == 16)
                     {
-                        stackPanelWidget.Children.Add(makeFuncButton(LanguageControl.GetContentWidgets(fName, 1), delegate ()
+                        stackPanelWidget.Children.Add(makeFuncButton(LanguageControl.GetContentWidgets(GetType().Name, 1), delegate ()
                         {
                             AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
                             for (int ai = 0; ai < Data.Count; ai++)
@@ -256,7 +264,7 @@ namespace Game
                     }
                     else if (cc == 17)
                     {
-                        stackPanelWidget.Children.Add(makeFuncButton(LanguageControl.GetContentWidgets(fName, 2), delegate ()
+                        stackPanelWidget.Children.Add(makeFuncButton(LanguageControl.GetContentWidgets(GetType().Name, 2), delegate ()
                         {
                             AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
                             var tmp = new DynamicArray<byte>();
@@ -277,14 +285,15 @@ namespace Game
                 }
                 stack.Children.Add(stackPanelWidget);
             }
-            var labelWidget = new LabelWidget() { FontScale = 0.8f, Text = LanguageControl.GetContentWidgets(fName, 3), HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 10f), Color = Color.DarkGray };
+            var labelWidget = new LabelWidget() { FontScale = 0.8f, Text = LanguageControl.GetContentWidgets(GetType().Name, 3), HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 10f), Color = Color.DarkGray };
             stack.Children.Add(labelWidget);
             stack.Children.Add(makeTextBox(delegate (TextBoxWidget textBoxWidget)
             {
                 LoadString(textBoxWidget.Text);
                 isclick = true;
             }, memory.SaveString(false)));
-            stack.Children.Add(makeButton(LanguageControl.GetContentWidgets(fName, 4), delegate () {
+            stack.Children.Add(makeButton(LanguageControl.GetContentWidgets(GetType().Name, 4), delegate ()
+            {
                 for (int i = 0; i < Data.Count; i++)
                 {
                     memory.Write(i, Data[i]);
@@ -293,13 +302,15 @@ namespace Game
                 AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
                 DialogsManager.HideDialog(this);
             }));
-            stack.Children.Add(makeButton(LanguageControl.GetContentWidgets(fName, 5), delegate () {
+            stack.Children.Add(makeButton(LanguageControl.GetContentWidgets(GetType().Name, 5), delegate ()
+            {
                 AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
                 DialogsManager.HideDialog(this);
                 isclick = true;
             }));
             return stack;
         }
+
         public Widget makeTextBox(Action<TextBoxWidget> ac, string text = "")
         {
             var canvasWidget = new CanvasWidget() { HorizontalAlignment = WidgetAlignment.Center };
@@ -314,41 +325,41 @@ namespace Game
             canvasWidget.Children.Add(stack);
             return canvasWidget;
         }
+
         public Widget makeButton(string txt, Action tas)
         {
             var clickTextWidget = new ClickTextWidget(new Vector2(120, 30), txt, tas);
-            clickTextWidget.rectangleWidget.OutlineColor = Color.White;
-            clickTextWidget.BackGround = Color.Gray;
-            clickTextWidget.rectangleWidget.OutlineThickness = 2;
+            clickTextWidget.BorderColor = Color.White;
             clickTextWidget.Margin = new Vector2(0, 3);
             clickTextWidget.labelWidget.FontScale = 0.7f;
             clickTextWidget.labelWidget.Color = Color.Green;
             return clickTextWidget;
         }
+
         public override void Update()
         {
-            int i = 0;
+            if (Input.Back || Input.Cancel)
+            {
+                DialogsManager.HideDialog(this);
+            }
             if (isSetPos)
             {
-                list[clickpos].rectangleWidget.OutlineColor = Color.Red;//设定选择颜色
-                list[clickpos].rectangleWidget.OutlineThickness = 1;
+                list[clickpos].BorderColor = Color.Red;//设定选择颜色
                 return;
             }
             if (!isclick) return;
-            foreach (ClickTextWidget clickText in list)
+            for (int i = 0; i < list.Count; i++)
             {
                 if (i == clickpos)
                 {
-                    list[i].rectangleWidget.OutlineColor = Color.Yellow;//设定选择颜色
-                    list[i].rectangleWidget.OutlineThickness = 1;
+                    list[i].BorderColor = Color.Yellow;//设定选择颜色
                 }
                 else
                 {
-                    list[i].rectangleWidget.OutlineColor = Color.Transparent;//设定选择颜色
+                    list[i].BorderColor = Color.Transparent;//设定选择颜色
                 }
                 list[i].labelWidget.Text = string.Format("{0}", MemoryBankData.m_hexChars[Read(i)]);
-                list[i].IsDrawRequired = false;
-                ++i;
+
             }
             isclick = false;
         }

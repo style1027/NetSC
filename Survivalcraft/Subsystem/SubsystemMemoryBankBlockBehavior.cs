@@ -22,7 +22,7 @@ namespace Game
 			int id = Terrain.ExtractData(value);
 			MemoryBankData memoryBankData = GetItemData(id);
 			memoryBankData = memoryBankData != null ? (MemoryBankData)memoryBankData.Copy() : new MemoryBankData();
-            DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditMemeryDialogB(memoryBankData, delegate ()
+            DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditMemoryBankDialogAPI(memoryBankData, delegate ()
 			{
 				if (CommonLib.WorkType == WorkType.Client)
 				{
@@ -39,7 +39,7 @@ namespace Game
 		public override bool OnEditBlock(int x, int y, int z, int value, ComponentPlayer componentPlayer)
 		{
 			MemoryBankData memoryBankData = GetBlockData(new Point3(x, y, z)) ?? new MemoryBankData();
-			DialogsManager.ShowDialog(componentPlayer.GuiWidget,new EditMemeryDialogB(memoryBankData, delegate()
+			DialogsManager.ShowDialog(componentPlayer.GuiWidget,new EditMemoryBankDialogAPI(memoryBankData, delegate()
 			{
 				int face = ((MemoryBankBlock)BlocksManager.Blocks[186]).GetFace(value);
 				

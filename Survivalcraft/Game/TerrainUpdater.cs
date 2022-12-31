@@ -317,7 +317,7 @@ namespace Game
 				//每0.5s处理10个chunk
                 if (Time.PeriodicEvent(0.5, 0.4))
                 {
-                    for (int i = 0; i < 10; i++)
+                    for (int i = 0; i < 12; i++)
                     {
 						if (i < item.Value.Count)
 						{
@@ -325,9 +325,6 @@ namespace Game
 						}
 						else break;
                     }
-#if DEBUG
-					Log.Information($"本次处理{toDeal.Count}");
-#endif
 				}
                 foreach (var coord in toDeal)
 				{

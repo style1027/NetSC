@@ -1,5 +1,6 @@
 using Engine;
 using Game.NetWork;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using System.Collections.Generic;
 using TemplatesDatabase;
@@ -626,57 +627,71 @@ namespace Game
 			}
 			var position = new Vector3(point.X, point.Y, point.Z);
 			float delay = m_subsystemAudio.CalculateDelay(num);
-			if (num2 > 1000000f)
-			{
-				if (playExplosionSound)
-				{
-					m_subsystemAudio.PlaySound("Audio/ExplosionEnormous", 1f, m_random.Float(-0.1f, 0.1f), position, 40f, delay);
-				}
-				m_subsystemNoise.MakeNoise(position, 1f, 100f);
-			}
-			else if (num2 > 100000f)
-			{
-				if (playExplosionSound)
-				{
-					m_subsystemAudio.PlaySound("Audio/ExplosionHuge", 1f, m_random.Float(-0.2f, 0.2f), position, 30f, delay);
-				}
-				m_subsystemNoise.MakeNoise(position, 1f, 70f);
-			}
-			else if (num2 > 20000f)
-			{
-				if (playExplosionSound)
-				{
-					m_subsystemAudio.PlaySound("Audio/ExplosionLarge", 1f, m_random.Float(-0.2f, 0.2f), position, 26f, delay);
-				}
-				m_subsystemNoise.MakeNoise(position, 1f, 50f);
-			}
-			else if (num2 > 4000f)
-			{
-				if (playExplosionSound)
-				{
-					m_subsystemAudio.PlaySound("Audio/ExplosionMedium", 1f, m_random.Float(-0.2f, 0.2f), position, 24f, delay);
-				}
-				m_subsystemNoise.MakeNoise(position, 1f, 40f);
-			}
-			else if (num2 > 100f)
-			{
-				if (playExplosionSound)
-				{
-					m_subsystemAudio.PlaySound("Audio/ExplosionSmall", 1f, m_random.Float(-0.2f, 0.2f), position, 22f, delay);
-				}
-				m_subsystemNoise.MakeNoise(position, 1f, 35f);
-			}
-			else if (num2 > 0f)
-			{
-				if (playExplosionSound)
-				{
-					m_subsystemAudio.PlaySound("Audio/ExplosionTiny", 1f, m_random.Float(-0.2f, 0.2f), position, 20f, delay);
-				}
-				m_subsystemNoise.MakeNoise(position, 1f, 30f);
-			}
-		}
+            if (CommonLib.WorkType != WorkType.Client)
+            {
+                PlayExplosionSound(position, num2, delay, playExplosionSound);
+                if (playExplosionSound)
+                {
+                    CommonLib.Net.QueuePackage(new ExplosionsPackage(position, num2, delay));
+                }
+            }
+        }
 
-		public void CalculateImpulseAndDamage(ComponentBody componentBody, float? obstaclePressure, out Vector3 impulse, out float damage)
+        public void PlayExplosionSound(Vector3 position, float level, float delay, bool playExplosionSound)
+        {
+
+            if (level > 1000000f)
+            {
+                if (playExplosionSound)
+                {
+                    m_subsystemAudio.PlaySound("Audio/ExplosionEnormous", 1f, m_random.Float(-0.1f, 0.1f), position, 40f, delay);
+                }
+                m_subsystemNoise.MakeNoise(position, 1f, 100f);
+            }
+            else if (level > 100000f)
+            {
+                if (playExplosionSound)
+                {
+                    m_subsystemAudio.PlaySound("Audio/ExplosionHuge", 1f, m_random.Float(-0.2f, 0.2f), position, 30f, delay);
+                }
+                m_subsystemNoise.MakeNoise(position, 1f, 70f);
+            }
+            else if (level > 20000f)
+            {
+                if (playExplosionSound)
+                {
+                    m_subsystemAudio.PlaySound("Audio/ExplosionLarge", 1f, m_random.Float(-0.2f, 0.2f), position, 26f, delay);
+                }
+                m_subsystemNoise.MakeNoise(position, 1f, 50f);
+            }
+            else if (level > 4000f)
+            {
+                if (playExplosionSound)
+                {
+                    m_subsystemAudio.PlaySound("Audio/ExplosionMedium", 1f, m_random.Float(-0.2f, 0.2f), position, 24f, delay);
+                }
+                m_subsystemNoise.MakeNoise(position, 1f, 40f);
+            }
+            else if (level > 100f)
+            {
+                if (playExplosionSound)
+                {
+                    m_subsystemAudio.PlaySound("Audio/ExplosionSmall", 1f, m_random.Float(-0.2f, 0.2f), position, 22f, delay);
+                }
+                m_subsystemNoise.MakeNoise(position, 1f, 35f);
+            }
+            else if (level > 0f)
+            {
+                if (playExplosionSound)
+                {
+                    m_subsystemAudio.PlaySound("Audio/ExplosionTiny", 1f, m_random.Float(-0.2f, 0.2f), position, 20f, delay);
+                }
+                m_subsystemNoise.MakeNoise(position, 1f, 30f);
+            }
+
+        }
+
+        public void CalculateImpulseAndDamage(ComponentBody componentBody, float? obstaclePressure, out Vector3 impulse, out float damage)
 		{
 			CalculateImpulseAndDamage(0.5f * (componentBody.BoundingBox.Min + componentBody.BoundingBox.Max), componentBody.Mass, obstaclePressure, out impulse, out damage);
 		}

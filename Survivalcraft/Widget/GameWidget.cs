@@ -79,7 +79,9 @@ namespace Game
 		public BitmapButtonWidget bitmapButtonWidget;
 		public NetPlayerListWidget NetPlayerList;
 		public BitmapButtonWidget NetPlayerlistButton;
-		public GameWidget(PlayerData playerData, int gameViewIndex)
+		public CanvasWidget ControlsWidget;
+
+        public GameWidget(PlayerData playerData, int gameViewIndex)
 		{
 			PlayerData = playerData;
 			NetPlayerList = new NetPlayerListWidget(playerData);
@@ -94,15 +96,15 @@ namespace Game
 			messageWidget.IsVisible = false;
 			ViewWidget = Children.Find<ViewWidget>("View");
 			GuiWidget = Children.Find<ContainerWidget>("Gui");
-			if (CommonLib.Net.IsConnected && playerData.IsMainPlayer)
-			{
-				NetPlayerlistButton.IsChecked = true;
-				NetPlayerList.Margin = new Vector2(68, 5);
-				CanvasWidget controls = GuiWidget.Children.Find<CanvasWidget>("ControlsContainer");
-				controls.Children.Insert(0, NetPlayerList);
-				controls.Children.Add(messageWidget);
-			}
-			m_cameras.Add(new FppCamera(this));
+            if (CommonLib.Net.IsConnected && playerData.IsMainPlayer)
+            {
+                NetPlayerlistButton.IsChecked = true;
+                NetPlayerList.Margin = new Vector2(68, 5);
+                ControlsWidget = GuiWidget.Children.Find<CanvasWidget>("ControlsContainer");
+                ControlsWidget.Children.Insert(0, NetPlayerList);
+                ControlsWidget.Children.Add(messageWidget);
+            }
+            m_cameras.Add(new FppCamera(this));
 			m_cameras.Add(new DeathCamera(this));
 			m_cameras.Add(new IntroCamera(this));
 			m_cameras.Add(new TppCamera(this));
@@ -144,23 +146,43 @@ namespace Game
 #if NOGUI
 			IsVisible = false;
 #else
-			if (CommonLib.WorkType != WorkType.Local) {
-				IsVisible = PlayerData.IsMainPlayer;
-			}
+            if (CommonLib.WorkType != WorkType.Local)
+            {
+                IsVisible = PlayerData.IsMainPlayer;
+            }
 #endif
-			base.MeasureOverride(parentAvailableSize);
+            base.MeasureOverride(parentAvailableSize);
         }
         public override void Update()
 		{
-			if (NetPlayerlistButton.IsClicked)
+			var player = PlayerData.ComponentPlayer;
+            if (player != null)
+            {
+                if (player.ComponentSleep.IsSleeping && ControlsWidget.Children.Contains(NetPlayerList))
+                {
+                    ControlsWidget.Children.Remove(NetPlayerList);
+                    ControlsWidget.Children.Remove(messageWidget);
+                    GuiWidget.Children.Add(NetPlayerList);
+                    GuiWidget.Children.Add(messageWidget);
+                }
+                if (!player.ComponentSleep.IsSleeping && GuiWidget.Children.Contains(NetPlayerList))
+                {
+                    GuiWidget.Children.Remove(NetPlayerList);
+                    GuiWidget.Children.Remove(messageWidget);
+                    ControlsWidget.Children.Insert(0, NetPlayerList);
+                    ControlsWidget.Children.Add(messageWidget);
+                }
+            }
+            if (NetPlayerlistButton.IsClicked)
 			{
 				NetPlayerList.IsVisible = !NetPlayerList.IsVisible;
 				NetPlayerlistButton.IsChecked = NetPlayerList.IsVisible;
 			}
-			if (bitmapButtonWidget.IsClicked) {
-				messageWidget.IsVisible = !messageWidget.IsVisible;
-			}
-			WidgetInputDevice widgetInputDevice = DetermineInputDevices();
+            if (bitmapButtonWidget.IsClicked)
+            {
+                messageWidget.IsVisible = !messageWidget.IsVisible;
+            }
+            WidgetInputDevice widgetInputDevice = DetermineInputDevices();
 			if (WidgetsHierarchyInput == null || WidgetsHierarchyInput.Devices != widgetInputDevice)
 			{
                 WidgetsHierarchyInput = new WidgetInput(widgetInputDevice);

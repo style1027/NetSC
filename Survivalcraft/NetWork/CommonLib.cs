@@ -483,7 +483,7 @@ namespace Game.NetWork
                     }
                 case EditableItemType.Battery:
                     {
-                        int voltage = (byte)itemData;
+                        int voltage = (int)itemData;
                         if (isEditAsItem)
                         {
                             ReplaceDataAtSlot(inventory, slotIndex, d => BatteryBlock.SetVoltageLevel(d, voltage));

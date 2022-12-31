@@ -31,7 +31,8 @@ namespace Game.NetWork
         ComponentFurnace,
         Territoriy,
         PistonBlock,
-        Furniture
+        Furniture,
+        Explosion
 
     }
 
@@ -70,6 +71,7 @@ namespace Game.NetWork
             RegisterPackage(new Packages.SubsystemTimePackage());
             RegisterPackage(new Packages.SubsystemWeatherPackage());
             RegisterPackage(new Packages.TerritoriyPackage());
+            RegisterPackage(new Packages.ExplosionsPackage());
         }
 
         public static void RegisterPackage(IPackage package)

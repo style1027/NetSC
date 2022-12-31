@@ -17,9 +17,6 @@ namespace Game.NetWork
 
         public void SetNext(Vector3 v)
         {
-            // 如果输入为0，无视
-            if (v == Vector3.Zero)
-                return;
             Base = Next;
             Next = v;
             ElapsedTime = 0;
