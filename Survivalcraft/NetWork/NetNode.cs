@@ -302,6 +302,11 @@ namespace Game.NetWork
             {
                 pendingPeer = null;
             }
+            else
+            {
+                agreeOnPendingPeer.Remove(client.ID);
+                DeliveryEvent(null, null);
+            }
         }
         /// <summary>
         /// 第一层包处理事件
