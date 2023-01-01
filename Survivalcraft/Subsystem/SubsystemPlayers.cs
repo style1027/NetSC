@@ -115,7 +115,6 @@ namespace Game
                 Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(playerData.Name + " º”»Î”Œœ∑");
             }
             SubsystemTerrain.TerrainUpdater.SetLastChunksUpdateCenter(-1, null);
-            Time.QueueTimeDelayedExecution(Time.FrameStartTime + 15, GC.Collect);
         }
 
         public void RemovePlayerData(PlayerData playerData, bool disposeEntity = true)
@@ -137,7 +136,6 @@ namespace Game
             PlayerRemoved?.Invoke(playerData);
             playerData.Dispose();
             SubsystemTerrain.TerrainUpdater.SetLastChunksUpdateCenter(-1, null);
-            Time.QueueTimeDelayedExecution(Time.FrameStartTime + 15, GC.Collect);
         }
 
         public void Update(float dt)

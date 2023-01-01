@@ -363,18 +363,28 @@ namespace Game
 				}
 				else if (digEvent.digEvent == DigEvent.End)
 				{
+					bool flag = false;
 					if (digEvent.NetDigRay.HasValue)
 					{
 						ComponentMiner.m_digProgress = 1f;
-						if (digEvent.NetDigRaycast.HasValue) ComponentMiner.Dig(digEvent.NetDigRaycast.Value, true);
-						digEvent.NetDigRaycast = null;
+						if (digEvent.NetDigRaycast.HasValue)
+						{
+                            if (ComponentMiner.Dig(digEvent.NetDigRaycast.Value, true)) { flag = true; }
+                        }
+                        digEvent.NetDigRaycast = null;
 						digEvent.NetDigRay = null;
 						ComponentMiner.DigCellFace = null;
 					}
 					digEvent = default;
-				}
+                    if (!flag)
+                    {
+						Log.Information("Î´ÄÜ³É¹¦ÍÚ¾ò");
+                        Log.Information("DigRay:" + (digEvent.NetDigRay.HasValue ? "null" : digEvent.NetDigRay.Value.ToString()));
+                        Log.Information("NetDigRaycast:" + (digEvent.NetDigRaycast.HasValue ? "null" : digEvent.NetDigRaycast.Value.ToString()));
+                    }
+                }
 
-				if (aimEvents.Count > 0)
+                if (aimEvents.Count > 0)
 				{
 					aimEvent = aimEvents[0];
 					aimEvents.RemoveAt(0);
