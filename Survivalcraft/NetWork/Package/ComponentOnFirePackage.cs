@@ -114,13 +114,16 @@ namespace Game.NetWork.Packages
                 case EventType.ComponentOnFire:
                     projectNet.FindEntityById(m_entityId, (e) => {
                         ComponentOnFire onFire = e.FindComponent<ComponentOnFire>();
-                        if (m_attackerEntityId == 0) onFire.SetOnFireNet(null, m_duration);
-                        else
+                        if (onFire != null)
                         {
-                            projectNet.FindEntityById(m_attackerEntityId, (e2) => {
-                                ComponentCreature creature = e2.FindComponent<ComponentCreature>();
-                                onFire.SetOnFireNet(creature, m_duration);
-                            });
+                            if (m_attackerEntityId == 0) onFire.SetOnFireNet(null, m_duration);
+                            else
+                            {
+                                projectNet.FindEntityById(m_attackerEntityId, (e2) => {
+                                    ComponentCreature creature = e2.FindComponent<ComponentCreature>();
+                                    onFire.SetOnFireNet(creature, m_duration);
+                                });
+                            }
                         }
                     });
                     break;

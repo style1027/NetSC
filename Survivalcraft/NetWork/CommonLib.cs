@@ -112,7 +112,7 @@ namespace Game.NetWork
         public static void WriteServerInfo(NetDataWriter w)
         {
             w.Put(ProjectNet.Server_Version);
-            w.Put((ushort)ProjectNet.subsystemPlayers.PlayersData.Count);
+            w.Put((ushort)Net.ClientCount);
             w.Put(ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount);
             w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
             w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));

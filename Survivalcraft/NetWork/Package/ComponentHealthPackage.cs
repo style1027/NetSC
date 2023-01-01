@@ -123,16 +123,19 @@ namespace Game.NetWork.Packages
                 case EventType.RequestInjure:
                     projectNet.FindEntityById(m_targetId, (entity) => {
                         var health = entity.FindComponent<ComponentHealth>();
-                        if (m_attackerId == 0)
+                        if (health != null)
                         {
-                            health.Injure(m_amount, null, m_ignoreInvulnerability, m_cuase);
-                        }
-                        else
-                        {
-                            projectNet.FindEntityById(m_attackerId, (entity2) => {
-                                var attacker = entity2.FindComponent<ComponentCreature>();
-                                health.Injure(m_amount, attacker, m_ignoreInvulnerability, m_cuase);
-                            });
+                            if (m_attackerId == 0)
+                            {
+                                health.Injure(m_amount, null, m_ignoreInvulnerability, m_cuase);
+                            }
+                            else
+                            {
+                                projectNet.FindEntityById(m_attackerId, (entity2) => {
+                                    var attacker = entity2.FindComponent<ComponentCreature>();
+                                    health.Injure(m_amount, attacker, m_ignoreInvulnerability, m_cuase);
+                                });
+                            }
                         }
                     });
 
@@ -141,18 +144,21 @@ namespace Game.NetWork.Packages
                     projectNet.FindEntityById(m_targetId, (entity) => {
                         var health = entity.FindComponent<ComponentHealth>();
                         ComponentCreature attacker = null;
-                        if (m_attackerId == 0)
+                        if (health != null)
                         {
-                            health.NetInjure(m_amount, null, m_cuase);
-                            health.Health = m_health;
-                        }
-                        else
-                        {
-                            projectNet.FindEntityById(m_attackerId, (entity2) => {
-                                attacker = entity2.FindComponent<ComponentCreature>();
-                                health.NetInjure(m_amount, attacker, m_cuase);
+                            if (m_attackerId == 0)
+                            {
+                                health.NetInjure(m_amount, null, m_cuase);
                                 health.Health = m_health;
-                            });
+                            }
+                            else
+                            {
+                                projectNet.FindEntityById(m_attackerId, (entity2) => {
+                                    attacker = entity2.FindComponent<ComponentCreature>();
+                                    health.NetInjure(m_amount, attacker, m_cuase);
+                                    health.Health = m_health;
+                                });
+                            }
                         }
                     });
                     break;
@@ -164,7 +170,8 @@ namespace Game.NetWork.Packages
                     break;
                 case EventType.SyncHealth:
                     projectNet.FindEntityById(m_targetId, (e) => {
-                        e.FindComponent<ComponentHealth>().Health = m_health;
+                        var h = e.FindComponent<ComponentHealth>();
+                        if (h != null) h.Health = m_health;
                     });
                     break;
             }

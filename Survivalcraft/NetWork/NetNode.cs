@@ -35,6 +35,8 @@ namespace Game.NetWork
         
         public bool IsServer => CurrentStage == Stage.Connected && Self == Server;
 
+        public int ClientCount => clients.Count;
+
         private readonly Dictionary<int, IClient> clients = new Dictionary<int, IClient>();
 
         private NetPeer pendingPeer = null;
@@ -429,6 +431,15 @@ namespace Game.NetWork
         private void ConnectionRequestEvent(ConnectionRequest request)
         {
             Log.Information("接收到连接请求 " + request.RemoteEndPoint);
+            if (ProjectNet.project == null)
+            {
+                request.Reject();
+                var w = new NetDataWriter();
+                w.Put((byte)PackageFlag.ConnectionReject);
+                w.Put("请等待服务器启动完成后加入");
+                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+                return;
+            }
             if (pendingClient != null)
             {
                 request.Reject();
@@ -803,8 +814,6 @@ namespace Game.NetWork
                     listener.NetworkReceiveEvent += NetworkReceiveEvent;
                     listener.ConnectionRequestEvent += ConnectionRequestEvent;
                     listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
-                    listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
-                    listener.DeliveryEvent += DeliveryEvent;
                     SendPackage(PackageFlag.ClientState, w => w.Put((byte) ClientState.Connected), Server);
                 }
             }

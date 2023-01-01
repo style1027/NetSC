@@ -361,27 +361,27 @@ namespace Game
 					ComponentMiner.DigCellFace = null;
 					ComponentMiner.m_digProgress = 0f;
 				}
-				else if (digEvent.digEvent == DigEvent.End)
-				{
-					bool flag = false;
-					if (digEvent.NetDigRay.HasValue)
-					{
-						ComponentMiner.m_digProgress = 1f;
-						if (digEvent.NetDigRaycast.HasValue)
-						{
+                else if (digEvent.digEvent == DigEvent.End)
+                {
+                    bool flag = false;
+                    if (digEvent.NetDigRay.HasValue)
+                    {
+                        ComponentMiner.m_digProgress = 1f;
+                        if (digEvent.NetDigRaycast.HasValue)
+                        {
                             if (ComponentMiner.Dig(digEvent.NetDigRaycast.Value, true)) { flag = true; }
                         }
-                        digEvent.NetDigRaycast = null;
-						digEvent.NetDigRay = null;
-						ComponentMiner.DigCellFace = null;
-					}
-					digEvent = default;
+                    }
                     if (!flag)
                     {
-						Log.Information("未能成功挖掘");
-                        Log.Information("DigRay:" + (digEvent.NetDigRay.HasValue ? "null" : digEvent.NetDigRay.Value.ToString()));
-                        Log.Information("NetDigRaycast:" + (digEvent.NetDigRaycast.HasValue ? "null" : digEvent.NetDigRaycast.Value.ToString()));
+                        Log.Information("未能成功挖掘");
+                        Log.Information("DigRay:" + (!digEvent.NetDigRay.HasValue ? "null" : digEvent.NetDigRay.Value.ToString()));
+                        Log.Information("NetDigRaycast:" + (!digEvent.NetDigRaycast.HasValue ? "null" : digEvent.NetDigRaycast.Value.ToString()));
                     }
+                    digEvent = default;
+                    digEvent.NetDigRaycast = null;
+                    digEvent.NetDigRay = null;
+                    ComponentMiner.DigCellFace = null;
                 }
 
                 if (aimEvents.Count > 0)

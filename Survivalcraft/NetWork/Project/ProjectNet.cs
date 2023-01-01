@@ -46,7 +46,6 @@ namespace Game.NetWork
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
 			spawnDialog = new SpawnDialog();
-			project = this;
 			try
 			{
 				gameScreen = ScreensManager.FindScreen<GameScreen>("Game");
@@ -189,7 +188,8 @@ namespace Game.NetWork
 
 				throw;
 			}
-		}
+            project = this;
+        }
 
         public override void GenerateEntityId(Entity entity)
         {
