@@ -180,7 +180,7 @@ namespace Game
 			}
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
 			bool flag2 = flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f);
-			if (!ComponentPlayer.PlayerData.IsMainPlayer) flag2 = isEnd;
+			if (!ComponentPlayer.PlayerData.IsMainPlayer) { flag2 = isEnd; m_digProgress = 1f; }
 			if (flag2)
 			{
 				if (m_digProgress >= 1f)
