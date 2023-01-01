@@ -37,8 +37,6 @@ namespace Game.NetWork
 
         private readonly Dictionary<int, IClient> clients = new Dictionary<int, IClient>();
 
-        private byte nextClientId = 1;
-
         private NetPeer pendingPeer = null;
         // 只有这些客户端同意以后新客户端才能加入
         private HashSet<byte> agreeOnPendingPeer = new HashSet<byte>();
@@ -75,14 +73,6 @@ namespace Game.NetWork
             broadcastNetManager = new NetManager(broadcastListener);
             broadcastNetManager.UnconnectedMessagesEnabled = true;
             broadcastNetManager.BroadcastReceiveEnabled = true;
-#if DEBUG
-            //模拟延迟和丢包
-            netManager.SimulateLatency = true;
-            netManager.SimulationMinLatency = 100;
-            netManager.SimulationMaxLatency = 1000;
-            netManager.SimulatePacketLoss = true;
-            netManager.SimulationPacketLossChance = 20;
-#endif
         }
         //添加到队列
         public void QueuePackage(IPackage package)
@@ -104,6 +94,16 @@ namespace Game.NetWork
             Send(MakePackage(flag, f), to, m);
         }
 
+        private byte FindUnusedIndex()
+        {
+            for (byte i = 0; i < 255; i++)
+            {
+                if (!clients.ContainsKey(i)) return i;
+            }
+            throw new Exception("服务器连接人数已满");
+        }
+
+
         // 创建客户
         private Client CreateClient(NetPeer peer, Guid guid)
         {
@@ -113,7 +113,7 @@ namespace Game.NetWork
             {
                 if (p.GUID == guid) RemoveClient(p);
             }
-            var c = new Client(nextClientId++, guid, ProjectNet.project);
+            var c = new Client(FindUnusedIndex(), guid, ProjectNet.project);
             peer.Tag = c;
             c.SetPeer(peer);
             return c;
@@ -158,7 +158,9 @@ namespace Game.NetWork
                 Stop();
                 return;
             }
+
             if (c.Peer != null && c.Peer.ConnectionState != ConnectionState.Disconnected)
+
             if (c.Peer != null && c.Peer.ConnectionState != ConnectionState.Disconnected)
             {
                 if (string.IsNullOrEmpty(reason))
@@ -171,6 +173,11 @@ namespace Game.NetWork
                 Stop();
                 CurrentStage = Stage.NotConnected;
                 return;
+            }
+            if (agreeOnPendingPeer.Contains(c.ID))
+            {
+                agreeOnPendingPeer.Remove(c.ID);
+                DeliveryEvent(null, null);
             }
             if (clients.ContainsKey(c.ID))
             {
@@ -240,7 +247,8 @@ namespace Game.NetWork
                     for (int i = 0; i < count; i++)
                     {
                         var id = reader.GetByte();
-                        AddClient(new Client(id, reader.GetGuid(), ProjectNet.project) { State = (ClientState)reader.GetByte() });
+                        var client = new Client(id, reader.GetGuid(), ProjectNet.project) { State = (ClientState)reader.GetByte() };
+                        AddClient(client);
                     }
                     Server = clients[0];
                     Server.SetPeer(peer);
@@ -287,7 +295,7 @@ namespace Game.NetWork
 
         private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
         {
-            Log.Information($"{peer.EndPoint} disconnected, reason: " + disconnectInfo.Reason);
+            Log.Information($"{peer.EndPoint}连接关闭: " + disconnectInfo.Reason);
             if (disconnectInfo.AdditionalData != null && disconnectInfo.AdditionalData.TryGetString(out string str))
             {
                 Log.Information("----Additional message----");
@@ -416,7 +424,29 @@ namespace Game.NetWork
 
         private void ConnectionRequestEvent(ConnectionRequest request)
         {
-            if (pendingClient != null) return;
+            Log.Information("接收到连接请求 " + request.RemoteEndPoint);
+
+            if (pendingClient != null)
+            {
+                request.Reject();
+                var w = new NetDataWriter();
+                w.Put((byte)PackageFlag.ConnectionReject);
+                w.Put("当前服务器连接请求太多，请稍候再试");
+                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+                Log.Information("当前服务器连接请求太多，请稍候再试" + request.RemoteEndPoint);
+                Log.Information("pendingClient::" + pendingClient.ID + "//" + pendingClient.Peer.EndPoint);
+
+                foreach (var c in clients)
+                {
+                    if (c.Value != null)
+                    {
+                        Log.Information("ClientList::" + c.Key + "//" + c.Value.Peer?.EndPoint);
+                        if (c.Value == pendingClient) RemoveClient(c.Value);
+                    }
+                    else Log.Information("c.value is null");
+                }
+                return;
+            }
 
             try
             {
@@ -459,8 +489,14 @@ namespace Game.NetWork
                 }
                 else AcceptClient(magic, userId, version, pwd, modCount, nickname, modError, request);
             }
-            catch
+            catch(Exception e)
             {
+                request.Reject();
+                var w = new NetDataWriter();
+                w.Put((byte)PackageFlag.ConnectionReject);
+                w.Put("ConnectionRequestEvent Error:" + e.Message);
+                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+                Log.Information("ConnectionRequestEvent Error:" + e.Message);
             }
         }
         public void AcceptClient(string magic, Guid userId, string version, string pwd, int modCount,string nickname, string modError, ConnectionRequest request)
@@ -550,12 +586,13 @@ namespace Game.NetWork
                     w.Put(pendingClient.ID);
                     w.PutGuid(pendingClient.GUID);
                     pendingClient.OnGranteStateChange(true);
-
+                    agreeOnPendingPeer.Clear();
                     foreach (var c in Peers)
                     {
                         if (c != Self)
                         {
                             agreeOnPendingPeer.Add(c.ID);
+                            Log.Information("发送SendWithDeliveryEvent");
                             c.Peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
                         }
                     }
@@ -566,7 +603,6 @@ namespace Game.NetWork
                     From.Peer.Send(w2, DeliveryMethod.ReliableOrdered);
                 }
                 error = error ?? "错误的连接请求";
-                Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + error));
                 if (pendingPeer == null)
                 {
                     request.Reject();
@@ -575,8 +611,18 @@ namespace Game.NetWork
                     w.Put(error);
                     netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
                 }
+                Log.Information("received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + error));
 
                 DeliveryEvent(null, null);
+            }
+            else
+            {
+                request.Reject();
+                var w = new NetDataWriter();
+                w.Put((byte)PackageFlag.ConnectionReject);
+                w.Put("非法请求");
+                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+                Log.Information("非Magic连接请求!" + request.RemoteEndPoint.ToString());
             }
 
         }
@@ -604,6 +650,9 @@ namespace Game.NetWork
                     Log.Information($"开启服务器成功，端口 {netManager.LocalPort}");
                     Window.Frame += Update;
                     Window.Closed += StopImmediate;
+                    listener.NetworkErrorEvent += (obj, arg) => {
+                        Log.Information("服务端网络错误::"+arg);
+                    };
                     listener.ConnectionRequestEvent += ConnectionRequestEvent;
                     listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
                     listener.NetworkReceiveEvent += NetworkReceiveEvent;
@@ -740,6 +789,9 @@ namespace Game.NetWork
                 CurrentStage = Stage.WaitForClientList;
                 listener.NetworkReceiveEvent += WaitForClientList;
                 listener.NetworkReceiveUnconnectedEvent += HandleConnectionReject;
+                listener.NetworkErrorEvent += (obj, arg) => {
+                    Log.Information("连接错误" + arg);
+                };
                 var time = Stopwatch.StartNew();
                 //Fix me::客户端中断连接口再次连接会卡住
                 while (CurrentStage == Stage.WaitForClientList && time.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
@@ -800,7 +852,6 @@ namespace Game.NetWork
             }
             finally
             {
-                nextClientId = 1;
                 CurrentStage = Stage.NotConnected;
                 Window.Closed -= StopImmediate;
                 Window.Frame -= Update;
@@ -851,7 +902,7 @@ namespace Game.NetWork
                                 if (packet.To != null && packet.To != c) continue;
                                 if (packet.Except != null && packet.Except == c) continue;
                                 writer.Write(packet.ID);
-#if DEBUG
+#if VERIFY
                                 writer.Write((byte)0x15);
 #endif
                                 packet.WriteData(writer);

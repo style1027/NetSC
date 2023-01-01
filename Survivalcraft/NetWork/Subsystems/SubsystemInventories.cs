@@ -1,14 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using Game.NetWork;
 using GameEntitySystem;
-using TemplatesDatabase;
 
 namespace Game
 {
     public class SubsystemInventories : Subsystem
     {
-        private int nextInventoryId = 0;
-        public static Dictionary<IInventory, List<int>> syncItems = new Dictionary<IInventory, List<int>>();
+        private static Dictionary<IInventory, List<int>> syncItems = new Dictionary<IInventory, List<int>>();
+
         private Dictionary<int, IInventory> inventories = new Dictionary<int, IInventory>();
 
 
@@ -34,8 +34,16 @@ namespace Game
             }
             else
             {
-                int id = ProduceInventoryId(inventory);
-                return id;
+                if (CommonLib.WorkType == WorkType.Client)
+                {
+                    inventories[inventory.Id] = inventory;
+                    return inventory.Id;
+                }
+                else
+                {
+                    int id = ProduceInventoryId(inventory);
+                    return id;
+                }
             }
         }
 
@@ -46,7 +54,7 @@ namespace Game
                 action?.Invoke(inventory);
                 return true;
             }
-            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(id,NetWork.Packages.ComponentInventoryPackage.EventType.QueryErrorInventoryInfo));
+            CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(id, NetWork.Packages.ComponentInventoryPackage.EventType.QueryErrorInventoryInfo));
             return false;
         }
         public static void pushSyncItem(IInventory inventory, int slotIndex)
@@ -62,20 +70,9 @@ namespace Game
         {
             if (syncItems.Count > 0)
             {
-                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
+                CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
                 syncItems.Clear();
             }
-        }
-        public override void Load(ValuesDictionary valuesDictionary)
-        {
-            base.Load(valuesDictionary);
-            nextInventoryId = valuesDictionary.GetValue("NextInventoryIndex", 0);
-        }
-
-        public override void Save(ValuesDictionary valuesDictionary)
-        {
-            base.Save(valuesDictionary);
-            valuesDictionary.SetValue("NextInventoryIndex", nextInventoryId);
         }
         public override void OnEntityRemoved(Entity entity)
         {

@@ -129,67 +129,77 @@
             switch (modelType)
             {
                 case ModelType.FourLegged:
-                        var leggedModel = model as ComponentFourLeggedModel;
-                        switch (eventType)
+                        if (model is ComponentFourLeggedModel leggedModel)
                         {
-                            case EventType.AttackOrder:
-                                leggedModel.waitAttackList.Add(true);
-                                break;
-                            case EventType.FeedOrder:
-                                leggedModel.waitFeedList.Add(true);
-                                break;
+                            switch (eventType)
+                            {
+                                case EventType.AttackOrder:
+                                    leggedModel.waitAttackList.Add(true);
+                                    break;
+                                case EventType.FeedOrder:
+                                    leggedModel.waitFeedList.Add(true);
+                                    break;
+                            }
                         }
                         break;
                     case ModelType.Bird:
-                        var birdModel = model as ComponentBirdModel;
-                        switch (eventType)
+                        if (model is ComponentBirdModel birdModel)
                         {
-                            case EventType.FeedOrder:
-                                birdModel.waitFeedList.Add(true);
-                                break;
+                            switch (eventType)
+                            {
+                                case EventType.FeedOrder:
+                                    birdModel.waitFeedList.Add(true);
+                                    break;
+                            }
                         }
                         break;
                     case ModelType.Fish:
-                        var fishModel = model as ComponentFishModel;
-                        switch (eventType)
+                        if (model is ComponentFishModel fishModel)
                         {
-                            case EventType.AttackOrder:
-                                fishModel.waitAttackList.Add(true);
-                                break;
-                            case EventType.FeedOrder:
-                                fishModel.waitFeedList.Add(true);
-                                break;
-                            case EventType.BendOrder:
-                                fishModel.waitBendList.Add(m_bend);
-                                break;
-                            case EventType.DigInOrder:
-                                fishModel.waitDiginList.Add(m_digin);
-                                break;
+                            switch (eventType)
+                            {
+                                case EventType.AttackOrder:
+                                    fishModel.waitAttackList.Add(true);
+                                    break;
+                                case EventType.FeedOrder:
+                                    fishModel.waitFeedList.Add(true);
+                                    break;
+                                case EventType.BendOrder:
+                                    fishModel.waitBendList.Add(m_bend);
+                                    break;
+                                case EventType.DigInOrder:
+                                    fishModel.waitDiginList.Add(m_digin);
+                                    break;
+                            }
                         }
                         break;
                     case ModelType.FlightlessBird:
-                        var flightlessBirdModel = model as ComponentFlightlessBirdModel;
-                        switch (eventType)
+                        if (model is ComponentFlightlessBirdModel flightlessBirdModel)
                         {
-                            case EventType.AttackOrder:
-                                flightlessBirdModel.waitAttackList.Add(true);
-                                break;
-                            case EventType.FeedOrder:
-                                flightlessBirdModel.waitFeedList.Add(true);
-                                break;
+                            switch (eventType)
+                            {
+                                case EventType.AttackOrder:
+                                    flightlessBirdModel.waitAttackList.Add(true);
+                                    break;
+                                case EventType.FeedOrder:
+                                    flightlessBirdModel.waitFeedList.Add(true);
+                                    break;
+                            }
                         }
                         break;
                     case ModelType.Human:
-                        var humanModel = model as ComponentHumanModel;
-                        humanModel.hasData = true;
-                        humanModel.m_rowLeft = m_rowLeft;
-                        humanModel.m_rowRight = m_rowRight;
-                        var m_random = new Random();
-                        projectNet.FindSubsystem<SubsystemAudio>().PlayRandomSound("Audio/Rowing", m_random.Float(0.4f, 0.6f), m_random.Float(-0.3f, 0.2f), humanModel.m_componentCreature.ComponentBody.Position, 3f, autoDelay: true);
-                        if (isServer)
+                        if (model is ComponentHumanModel humanModel)
                         {
-                            Except = From;
-                            netNode.QueuePackage(this);
+                            humanModel.hasData = true;
+                            humanModel.m_rowLeft = m_rowLeft;
+                            humanModel.m_rowRight = m_rowRight;
+                            var m_random = new Random();
+                            projectNet.FindSubsystem<SubsystemAudio>().PlayRandomSound("Audio/Rowing", m_random.Float(0.4f, 0.6f), m_random.Float(-0.3f, 0.2f), humanModel.m_componentCreature.ComponentBody.Position, 3f, autoDelay: true);
+                            if (isServer)
+                            {
+                                Except = From;
+                                netNode.QueuePackage(this);
+                            }
                         }
                         break;
                 }

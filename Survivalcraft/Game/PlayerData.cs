@@ -238,9 +238,10 @@ namespace Game
 			{
 				if (SpawnPosition == Vector3.Zero)
 				{
-					if (SubsystemPlayers.GlobalSpawnPosition == Vector3.Zero)
-					{
-						PlayerData playerData = SubsystemPlayers.PlayersData.FirstOrDefault((PlayerData pd) => pd.SpawnPosition != Vector3.Zero);
+                    if (CommonLib.WorkType != WorkType.Local) SubsystemPlayers.GlobalSpawnPosition = Vector3.Zero;
+                    if (SubsystemPlayers.GlobalSpawnPosition == Vector3.Zero)
+                    {
+                        PlayerData playerData = SubsystemPlayers.PlayersData.FirstOrDefault((PlayerData pd) => pd.SpawnPosition != Vector3.Zero);
 						if (playerData != null && CommonLib.WorkType==WorkType.Local)
 						{
 							SpawnPosition = playerData.SpawnPosition;
@@ -254,7 +255,7 @@ namespace Game
 #endif
                             m_spawnMode = CommonLib.WorkType == WorkType.Server ? SpawnMode.InitialNoIntro : SpawnMode.InitialIntro;
 						}
-                        if (CommonLib.WorkType == WorkType.Local) SubsystemPlayers.GlobalSpawnPosition = SpawnPosition;
+                        SubsystemPlayers.GlobalSpawnPosition = SpawnPosition;
                     }
                     else
 					{
