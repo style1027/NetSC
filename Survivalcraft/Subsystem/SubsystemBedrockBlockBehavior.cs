@@ -15,6 +15,12 @@ namespace Game
         public bool AllowBlockBehavior;
         public bool IsVisible;
         public bool ApplyToFirend;
+        public BoundingBox BoundBox;
+
+        public void CalculateBox(int TerritoriySize)
+        {
+            BoundBox = new BoundingBox(new Vector3(Origin.X - 16 * TerritoriySize, OwnChunkCoord.Y, Origin.Y - 16 * TerritoriySize), new Vector3(Origin.X + 16 * TerritoriySize, 256, Origin.Y + 16 * TerritoriySize));
+        }
     }
 
 
@@ -122,23 +128,24 @@ namespace Game
             var orign = Terrain.ToChunk(x, z) * 16;
             if (player != null && id == 1)
             {
-                if (!SubsystemBedrockBlockBehavior.Territories.TryGetValue(player.PlayerData.PlayerGUID, out Territoriy territoriy))
+                if (!Territories.TryGetValue(player.PlayerData.PlayerGUID, out Territoriy territoriy))
                 {
+                    territoriy = new Territoriy();
+                    territoriy.OwnerGuid = player.PlayerData.PlayerGUID;
+                    territoriy.OwnChunkCoord = new Point3(x, y, z);
+                    territoriy.Origin = orign;
+                    territoriy.CalculateBox(TerritoriySize);
                     //检测是否会碰撞
-                    foreach (var item in SubsystemBedrockBlockBehavior.Territories)
+                    foreach (var item in Territories)
                     {
-                        if (Vector2.DistanceSquared(new Vector2(item.Value.Origin), new Vector2(orign)) <= 16 * SubsystemBedrockBlockBehavior.TerritoriySize)
+                        if (territoriy.BoundBox.Intersection(item.Value.BoundBox))
                         {
                             miner.ComponentPlayer.ComponentGui.DisplaySmallMessage("范围内有其它玩家领地，生效失败!", Color.Red, false, true);
                             return;
                         }
                     }
-                    territoriy = new Territoriy();
-                    territoriy.OwnerGuid = player.PlayerData.PlayerGUID;
-                    SubsystemBedrockBlockBehavior.Territories.Add(player.PlayerData.PlayerGUID, territoriy);
+                    Territories.Add(player.PlayerData.PlayerGUID, territoriy);
                 }
-                territoriy.OwnChunkCoord = new Point3(x, y, z);
-                territoriy.Origin = orign;
             }
         }
         public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
@@ -168,6 +175,7 @@ namespace Game
                     OwnerGuid = items.GetValue<Guid>("Guid")
                 };
                 territoriy.Origin = Terrain.ToChunk(territoriy.OwnChunkCoord.X, territoriy.OwnChunkCoord.Z) * 16;
+                territoriy.CalculateBox(TerritoriySize);
                 Territories.Add(items.GetValue<Guid>("Guid"), territoriy);
             }
         }
@@ -193,10 +201,15 @@ namespace Game
         {
             foreach (var c in Territories.Values)
             {
-                if (c.IsVisible && Vector2.DistanceSquared(camera.ViewPosition.XZ, new Vector2(c.Origin)) <= 36f)
+                bool drawFlag = true;
+                if (c.OwnerGuid == camera.GameWidget.PlayerData.PlayerGUID)
+                {
+                    drawFlag = c.IsVisible;
+                }
+                if (drawFlag && c.BoundBox.Contains(camera.ViewPosition))
                 {
                     FlatBatch3D flatBatch = primitives.FlatBatch();
-                    flatBatch.QueueBoundingBox(new BoundingBox(new Vector3(c.Origin.X - 16 * TerritoriySize, c.OwnChunkCoord.Y, c.Origin.Y - 16 * TerritoriySize), new Vector3(c.Origin.X + 16 * TerritoriySize, 256, c.Origin.Y + 16 * TerritoriySize)), c.OwnerGuid == camera.GameWidget.PlayerData.PlayerGUID ? Color.Green : Color.Yellow);
+                    flatBatch.QueueBoundingBox(c.BoundBox, c.OwnerGuid == camera.GameWidget.PlayerData.PlayerGUID ? Color.Green : Color.Yellow);
                     primitives.Flush(camera.ViewProjectionMatrix);
                     break;
                 }

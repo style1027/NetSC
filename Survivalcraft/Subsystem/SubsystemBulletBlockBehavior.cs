@@ -26,9 +26,14 @@ namespace Game
 				Block obj = BlocksManager.Blocks[num];
 				if (worldItem.Velocity.Length() > 30f)
 				{
-					m_subsystemExplosions.TryExplodeBlock(cellFace.Value.X, cellFace.Value.Y, cellFace.Value.Z, cellValue);
-				}
-				if (obj.Density >= 1.5f && worldItem.Velocity.Length() > 30f)
+					ComponentMiner miner = null;
+                    if (worldItem is Projectile proj)
+                    {
+						miner = proj.Owner.Entity.FindComponent<ComponentMiner>();
+                    }
+                    m_subsystemExplosions.TryExplodeBlock(cellFace.Value.X, cellFace.Value.Y, cellFace.Value.Z, cellValue, miner);
+                }
+                if (obj.Density >= 1.5f && worldItem.Velocity.Length() > 30f)
 				{
 					float num2 = 1f;
 					float minDistance = 8f;
