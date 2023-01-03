@@ -279,19 +279,34 @@ public static class ModsManager
         {
             modEntity.SaveSettings(xElement);
         }
+        using (Stream stream = Storage.OpenFile(ModsManager.ModsSetPath, OpenFileMode.Create))
+        {
+            XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
+        }
     }
     public static void SaveSettings(XElement xElement)
     {
         XElement element = new XElement("Configs");
+        XElement servers = new XElement("Servers");
         foreach (var c in Configs)
         {
             element.SetAttributeValue(c.Key, c.Value);
         }
+        foreach (Connect connect in Connects)
+        {
+            XElement lc = XmlUtils.AddElement(servers, "Server");
+            lc.SetAttributeValue("IP", connect.ip);
+            lc.SetAttributeValue("Name", connect.name);
+            lc.SetAttributeValue("Pass", connect.savedPassword);
+        }
         xElement.Add(element);
+        xElement.Add(servers);
     }
     public static void LoadSettings(XElement xElement)
     {
+        Connects.Clear();
         var config = xElement.Element("Configs");
+        var servers = xElement.Element("Servers");
         if (config != null)
         {
             foreach (var c in config.Attributes())
@@ -299,6 +314,13 @@ public static class ModsManager
                 if (!Configs.ContainsKey(c.Name.LocalName)) SetConfig(c.Name.LocalName, c.Value);
             }
             ConfigLoaded = true;
+        }
+        if (servers != null)
+        {
+            foreach (var elem in servers.Elements())
+            {
+                Connects.Add(new Connect() { ip = elem.Attribute("IP").Value, name = elem.Attribute("Name").Value, savedPassword = elem.Attribute("Pass").Value });
+            }
         }
     }
 
@@ -309,11 +331,9 @@ public static class ModsManager
             modEntity.LoadSettings(xElement);
         }
     }
-    public static void SetConfig(string key,string value) {
-        if (!Configs.TryGetValue(key, out string mm))
-        {
-            Configs.Add(key, value);
-        }
+
+    public static void SetConfig(string key, string value)
+    {
         Configs[key] = value;
     }
 
@@ -416,13 +436,11 @@ public static class ModsManager
             string ks = Storage.CombinePaths(path, item);
             using (Stream stream = Storage.OpenFile(ks, OpenFileMode.Read))
             {
-                Stream keepOpenStream = new MemoryStream();
-                stream.CopyTo(keepOpenStream);
                 try
                 {
                     if (ms == ".scmod")
                     {
-                        var modEntity = new ModEntity(Game.ZipArchive.Open(keepOpenStream, true));
+                        var modEntity = new ModEntity(stream);
                         if (modEntity.modInfo == null) continue;
                         if (string.IsNullOrEmpty(modEntity.modInfo.PackageName)) continue;
                         ModList.Add(modEntity);
@@ -431,8 +449,6 @@ public static class ModsManager
                 catch (Exception e)
                 {
                     AddException(e);
-                    stream.Close();
-                    keepOpenStream.Close();
                 }
             }
         }
@@ -505,8 +521,13 @@ public static class ModsManager
 
     public static string GetMd5(string input)
     {
+        return GetMd5(Encoding.Default.GetBytes(input));
+    }
+
+    public static string GetMd5(byte[] input)
+    {
         var md5Hasher = MD5.Create();
-        byte[] data = md5Hasher.ComputeHash(Encoding.Default.GetBytes(input));
+        byte[] data = md5Hasher.ComputeHash(input);
         var sBuilder = new StringBuilder();
         for (int i = 0; i < data.Length; i++)
         {

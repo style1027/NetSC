@@ -350,16 +350,6 @@ namespace Game.NetWork
             inventory.AddSlotItems(slotIndex, Terrain.ReplaceData(value, newData(Terrain.ExtractData(value))), count);
         }
 
-        public static void UpdateElectricGate(Project project, CellFace cellFace)
-        {
-            SubsystemElectricity subsystemElectricity = project.FindSubsystem<SubsystemElectricity>(throwOnError: true);
-            ElectricElement electricElement = subsystemElectricity.GetElectricElement(cellFace.X, cellFace.Y, cellFace.Z, cellFace.Face);
-            if (electricElement != null)
-            {
-                subsystemElectricity.QueueElectricElementForSimulation(electricElement, subsystemElectricity.CircuitStep + 1);
-            }
-        }
-
         public static void SendChangeEditableItemData(int id, IEditableItemData data)
         {
             Net.SendPackage(PackageFlag.ChangeEditableItemData, w =>
@@ -517,24 +507,7 @@ namespace Game.NetWork
                     return;
             }
         }
-        public static void GetStackTrace()
-        {
-            System.Diagnostics.StackTrace st = new System.Diagnostics.StackTrace();
-            System.Diagnostics.StackFrame[] sfs = st.GetFrames();
-            string _filterdName = "ResponseWrite,ResponseWriteError,";
-            string _fullName = string.Empty, _methodName = string.Empty;
-            for (int i = 1; i < sfs.Length; ++i)
-            {
-                if (System.Diagnostics.StackFrame.OFFSET_UNKNOWN == sfs[i].GetILOffset()) break;
-                _methodName = sfs[i].GetMethod().Name;//方法名称
-                if (_filterdName.Contains(_methodName)) continue;
-                Type type = sfs[i].GetMethod().ReflectedType;
-                Log.Information(type.FullName + "." + _methodName + "()->" + _fullName);
-            }
-            st = null;
-            sfs = null;
-            _filterdName = _methodName = null;
-        }
+
         public static void RecieveEditItemRequest(Package package, Guid guid, Project project)
         {
             var r = package.Reader;

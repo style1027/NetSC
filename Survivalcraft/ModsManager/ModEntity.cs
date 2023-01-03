@@ -2,18 +2,16 @@ using System.IO;
 using System.Collections.Generic;
 using Engine.Graphics;
 using Engine;
-using System.Text;
-using SimpleJson;
 using System.Reflection;
 using System;
 using System.Xml.Linq;
 using System.Linq;
-using GameEntitySystem;
 
 namespace Game {
     public class ModEntity
     {
         public virtual bool IsSystemMod => false;
+        public string ResourcesMd5 = string.Empty;
         public ModInfo modInfo;
         public Texture2D Icon;
         public ZipArchive ModArchive;
@@ -23,9 +21,13 @@ namespace Game {
         public ModLoader Loader { get { return ModLoader_; } set { ModLoader_ = value; } }
         private ModLoader ModLoader_;
         public ModEntity() { }
-        public ModEntity(ZipArchive zipArchive)
+        public ModEntity(Stream scmodSteam)
         {
-            ModArchive = zipArchive;
+            byte[] data = new byte[scmodSteam.Length];
+            scmodSteam.Read(data, 0, (int)scmodSteam.Length);
+            scmodSteam.Seek(0, SeekOrigin.Begin);
+            ResourcesMd5 = ModsManager.GetMd5(data);
+            ModArchive = ZipArchive.Open(scmodSteam);
             InitResources();
         }
         public virtual void LoadIcon(Stream stream) {

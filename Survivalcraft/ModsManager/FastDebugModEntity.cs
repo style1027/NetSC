@@ -9,10 +9,12 @@ namespace Game
     public class FastDebugModEntity : ModEntity
     {
         public Dictionary<string, FileInfo> FModFiles = new Dictionary<string, FileInfo>();
+
         public override bool IsSystemMod => true;
+
         public FastDebugModEntity()
         {
-            modInfo = new ModInfo() { Name="[Debug]",PackageName="debug"};
+            modInfo = new ModInfo() { Name = "[Debug]", PackageName = "debug" };
             InitResources();
         }
 
@@ -28,6 +30,14 @@ namespace Game
                 modInfo = new ModInfo() { Name = "FastDebug", Version = "1.0.0", ApiVersion = ModsManager.APIVersion, Author = "Mod", Description = "调试Mod插件", ScVersion = "2.3.0.0", PackageName = "com.fastdebug" };
             }
             GetFile("icon.png", (stream) => { LoadIcon(stream); });
+            foreach (var c in FModFiles)
+            {
+                GetFile(c.Key, stream => {
+                    byte[] data = new byte[stream.Length];
+                    stream.Read(data, 0, data.Length);
+                    ResourcesMd5 += ModsManager.GetMd5(data);
+                });
+            }
         }
 
         public void ReadDirResouces(string basepath, string path)

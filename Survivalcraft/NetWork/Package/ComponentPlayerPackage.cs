@@ -34,10 +34,9 @@ namespace Game.NetWork.Packages
         }
         public byte ID => (byte)PacketType.ComponentPlayer;
         public IClient To { get; set; }
-        public IClient Except { get; set; }
-        public ClientState RequireState => ClientState.Playing;
-        public bool sendProjectNotLoaded => false;
+        public IClient Except { get; set; }        
         public IClient From { get; set; }
+        public ClientState MinNeedState => ClientState.ProjectLoaded;
 
         public PlayerData m_playerData;
         public PlayerAction m_type;

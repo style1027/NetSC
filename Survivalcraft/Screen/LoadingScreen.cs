@@ -213,20 +213,6 @@ namespace Game
                 ModsManager.ModListAllDo((modEntity) => { Info("等待剩下的任务完成:" + modEntity.modInfo?.PackageName); modEntity.Loader?.OnLoadingFinished(ModLoadingActoins); });
             });
             AddLoadAction(delegate {
-#if !NOGUI
-
-                if (!HasError)
-                {
-                    if (!WebManager.IsInternetConnectionAvailable())
-                    {
-                        DialogsManager.Confirm("请先开启网络", btn => { Environment.Exit(0); });
-                        HasError = true;
-                        return;
-                    }
-                }
-                else return;                
-
-#endif
 
 #if NOGUI
                 ScreensManager.SwitchScreen("Play");

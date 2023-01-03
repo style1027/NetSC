@@ -393,9 +393,9 @@ namespace Game
 			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
 				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentOnFirePackage(x, y, z, expandability));
-			}
-			AddFireNet(x, y, z, expandability);
-		}
+                AddFireNet(x, y, z, expandability);
+            }
+        }
 		public void AddFireNet(int x, int y, int z, float expandability)
 		{
 			Point3 point = new Point3(x, y, z);
@@ -411,17 +411,19 @@ namespace Game
 
 		private void RemoveFire(int x, int y, int z)
 		{
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-			{
-				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentOnFirePackage(x, y, z));
-				RemoveFireNet(x, y, z);
-			}
-		}
+            if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+            {
+                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentOnFirePackage(x, y, z));
+                RemoveFireNet(x, y, z);
+            }
+        }
+
 		public void RemoveFireNet(int x, int y, int z)
 		{
 			Point3 key = new Point3(x, y, z);
 			m_fireData.Remove(key);
 		}
+
 		private void InitializeFireDataTimes(FireData fireData)
 		{
 			InitializeFireDataTime(fireData, 0);

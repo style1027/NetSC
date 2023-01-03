@@ -39,7 +39,7 @@ namespace Game.NetWork
 
 		public static ProjectNet project;
 
-		public const string Server_Version = "x23.01.01.2";
+		public const string Server_Version = "x23.01.03";
 
 		public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 
@@ -104,20 +104,14 @@ namespace Game.NetWork
 				if (CommonLib.WorkType == WorkType.Client)
 				{
                     BeforeEntityAdded += (obj, arg) =>
-					{
-#if DEBUG
-						Log.Information($"创建实体ID{arg.Entity.EntityId}");
-#endif
-						if (arg.Entity.EntityId > 0)
-						{
-							EntityMaps[arg.Entity.EntityId] = arg.Entity;
-						}
+                    {
+						EntityMaps[arg.Entity.EntityId] = arg.Entity;
 					};
-					EntityRemoved += (obj, arg) =>
-					{
-						EntityMaps.Remove(arg.Entity.EntityId);
-					};
-					CommonLib.Net.OnRecieve += OnClientRecievePackage;
+                    EntityRemoved += (obj, arg) =>
+                    {
+                        EntityMaps.Remove(arg.Entity.EntityId);
+                    };
+                    CommonLib.Net.OnRecieve += OnClientRecievePackage;
 					CommonLib.Net.OnClientStateChanged += (c) =>
 					{
 						switch (c.State)
@@ -136,17 +130,28 @@ namespace Game.NetWork
 				}
 				else
 				{
-					//非客户端生成EntityID序号
-					BeforeEntityAdded += (obj, arg) => {
-						if (arg.Entity.EntityId == 0) GenerateEntityId(arg.Entity);
-						else EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
-					};
-					EntityRemoved += (obj, arg) => {
+                    //非客户端生成EntityID序号
+                    BeforeEntityAdded += (obj, arg) => {
+                        if (arg.Entity.EntityId == 0) GenerateEntityId(arg.Entity);
+                        else
+                        {
+                            if (EntityMaps.ContainsKey(arg.Entity.EntityId))
+                            {
+                                GenerateEntityId(arg.Entity);
+                            }
+                            else
+                            {
+
+                                EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
+                            }
+                        }
+                    };
+                    EntityRemoved += (obj, arg) => {
 						EntityMaps.Remove(arg.Entity.EntityId);
 					};
 					if (CommonLib.WorkType == WorkType.Server)
 					{
-                        BeforeEntityAdded += (obj, arg) =>
+                        EntityAdded += (obj, arg) =>
 						{
 							CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity));
 						};
@@ -163,6 +168,7 @@ namespace Game.NetWork
 				{
 					SettingsManager.VisibilityRange = Math.Min(256, SettingsManager.VisibilityRange);
 				}
+
 				Load(dictionary, projectData);
 
 				if (CommonLib.WorkType == WorkType.Client)
@@ -212,7 +218,7 @@ namespace Game.NetWork
 				return true;
 			}
 #if DEBUG
-			else Log.Information($"没有找到ID为{Id}的Entity");
+			Log.Information($"没有找到对应实体{Id}");
 #endif
 			return false;
 		}
@@ -222,10 +228,8 @@ namespace Game.NetWork
 		/// <param name="c"></param>
 		public void OnClientStateChanged(IClient c)
 		{
-			CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => {
-				w.Put(c.ID); w.Put((byte)c.State);
-			}), c);
-			switch (c.State)
+            if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => { w.Put(c.ID); w.Put((byte)c.State); }), c);
+            switch (c.State)
 			{
 
 				case ClientState.Connected:
@@ -257,9 +261,15 @@ namespace Game.NetWork
 					}
 				case ClientState.ProjectLoaded:
 					{
-						CommonLib.Net.QueuePackage(new Packages.EntityPackage(m_entities.Keys.ToList()) { To = c });
-						subsystemPlayers.MakePlayerOnline(c.GUID);
-						break;
+                        var e = subsystemPlayers.MakePlayerOnline(c.GUID);
+						//去除刚刚生成的实体，因为会发送一个AddEntity的LoadOne包
+						List<Entity> sendList = new List<Entity>();
+                        foreach (var obj in m_entities.Keys)
+                        {
+							if (obj != e) sendList.Add(obj);
+                        }
+                        CommonLib.Net.QueuePackage(new Packages.EntityPackage(sendList) { To = c });
+                        break;
 					}
 			}
 
@@ -616,12 +626,12 @@ namespace Game.NetWork
 			return entityDataList;
 		}
 
-		/// <summary>
-		/// Entity包的加载方法
-		/// </summary>
-		/// <param name="entityDataList"></param>
-		/// <returns></returns>
-		public List<Entity> LoadEntitiesAll(EntityDataList entityDataList)
+        /// <summary>
+        /// Entity包的加载方法
+        /// </summary>
+        /// <param name="entityDataList"></param>
+        /// <returns></returns>
+        public List<Entity> LoadEntitiesAll(EntityDataList entityDataList)
 		{
 			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
 			Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
@@ -633,14 +643,11 @@ namespace Game.NetWork
 				{
 					Entity entity = new Entity(this, entitiesDatum.ValuesDictionary);
 					list.Add(entity);
-					if (entitiesDatum.Id != 0)
-					{
-						entity.EntityId = (ushort)entitiesDatum.Id;
-						dictionary.Add(entitiesDatum.Id, entity);
-						tmpList.Add(entitiesDatum);
-					}
-				}
-				catch (Exception innerException)
+                    entity.EntityId = (ushort)entitiesDatum.Id;
+                    dictionary.Add(entitiesDatum.Id, entity);
+                    tmpList.Add(entitiesDatum);
+                }
+                catch (Exception innerException)
 				{
 					throw new Exception($"Error creating entity from template \"{entitiesDatum.ValuesDictionary.DatabaseObject.Name}\".", innerException);
 				}

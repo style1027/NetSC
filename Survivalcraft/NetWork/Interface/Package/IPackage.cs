@@ -12,7 +12,7 @@ namespace Game.NetWork
         IClient To { get; set; }
         IClient Except { get; set; }
         IClient From { get; set; }
-        bool sendProjectNotLoaded { get; }
+        ClientState MinNeedState { get; }
         void WriteData(PackageStreamWriter writer);
         void ReadData(PackageStreamReader reader);
         void Handle(ProjectNet projectNet,NetNode netNode,bool isServer);

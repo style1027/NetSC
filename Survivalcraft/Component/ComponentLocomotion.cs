@@ -182,27 +182,29 @@ namespace Game
 		
 		public bool FlyOrderChange;
 
-
-		public Vector3? FlyOrder
+        public Vector3? FlyOrder
 		{
 			get
 			{
 				return m_flyOrder;
 			}
-			set
-			{
-				if (m_flyOrder != value) FlyOrderChange = true;
-				m_flyOrder = value;
-				if (m_flyOrder.HasValue)
-				{
-					float num = m_flyOrder.Value.LengthSquared();
-					if (num > 1f)
-					{
-						m_flyOrder = m_flyOrder.Value / MathUtils.Sqrt(num);
-					}
-				}
-			}
-		}
+            set
+            {
+                if (m_flyOrder != value)
+                {
+                    FlyOrderChange = true;
+                }
+                m_flyOrder = value;
+                if (m_flyOrder.HasValue)
+                {
+                    float num = m_flyOrder.Value.LengthSquared();
+                    if (num > 1f)
+                    {
+                        m_flyOrder = m_flyOrder.Value / MathUtils.Sqrt(num);
+                    }
+                }
+            }
+        }
 
 		public Vector3? SwimOrder
 		{
@@ -455,7 +457,7 @@ namespace Game
 			LastJumpOrder = JumpOrder;
 			WalkOrder = null;
 			FlyOrder = null;
-			SwimOrder = null;
+            SwimOrder = null;
 			TurnOrder = Vector2.Zero;
 			JumpOrder = 0f;
 			LookOrder = new Vector2(m_lookAutoLevelX ? (-10f * LookAngles.X / LookSpeed) : 0f, m_lookAutoLevelY ? (-10f * LookAngles.Y / LookSpeed) : 0f);

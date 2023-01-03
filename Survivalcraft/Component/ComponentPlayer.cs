@@ -363,20 +363,13 @@ namespace Game
 				}
                 else if (digEvent.digEvent == DigEvent.End)
                 {
-                    bool flag = false;
                     if (digEvent.NetDigRay.HasValue)
                     {
                         ComponentMiner.m_digProgress = 1f;
                         if (digEvent.NetDigRaycast.HasValue)
                         {
-                            if (ComponentMiner.Dig(digEvent.NetDigRaycast.Value, true)) { flag = true; }
+							ComponentMiner.Dig(digEvent.NetDigRaycast.Value, true);
                         }
-                    }
-                    if (!flag)
-                    {
-                        Log.Information("Î´ÄÜ³É¹¦ÍÚ¾ò");
-                        Log.Information("DigRay:" + (!digEvent.NetDigRay.HasValue ? "null" : digEvent.NetDigRay.Value.ToString()));
-                        Log.Information("NetDigRaycast:" + (!digEvent.NetDigRaycast.HasValue ? "null" : digEvent.NetDigRaycast.Value.ToString()));
                     }
                     digEvent = default;
                     digEvent.NetDigRaycast = null;

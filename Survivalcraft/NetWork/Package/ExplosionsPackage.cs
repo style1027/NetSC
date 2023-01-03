@@ -9,7 +9,7 @@ namespace Game.NetWork.Packages
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
-        public bool sendProjectNotLoaded => false;
+        public ClientState MinNeedState => ClientState.ProjectLoaded;
 
         public Vector3 m_position;
         public float m_level;

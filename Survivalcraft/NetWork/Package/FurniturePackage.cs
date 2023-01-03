@@ -24,7 +24,7 @@ namespace Game.NetWork.Packages
             RemoveFurnitureDesigns
         }
         public EventType eventType;
-        public bool sendProjectNotLoaded => false;
+        public ClientState MinNeedState => ClientState.ProjectLoaded;
         public string addXml;
         public string fromName;
         public int furnitureIndex;

@@ -6,7 +6,7 @@
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
-        public bool sendProjectNotLoaded => false;
+        public ClientState MinNeedState => ClientState.ProjectLoaded;
 
         public System.Guid m_guid;
         public bool m_allowPlace;

@@ -114,6 +114,7 @@ namespace Game
 			if (found == null) found = localConnects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
 			return found != null;
 		}
+
 		public void OnItemClick(object item)
 		{
 			if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
@@ -169,6 +170,7 @@ namespace Game
 				DialogsManager.Alert("连接服务器失败");
 			}
 		}
+
 		public void UpdateList()
 		{
 			var selected = (Connect)m_worldsListWidget.SelectedItem;

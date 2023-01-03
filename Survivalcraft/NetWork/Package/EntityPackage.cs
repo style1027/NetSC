@@ -1,4 +1,5 @@
-﻿using GameEntitySystem;
+﻿using Engine;
+using GameEntitySystem;
 using System.Collections.Generic;
 namespace Game.NetWork.Packages
 {
@@ -9,7 +10,7 @@ namespace Game.NetWork.Packages
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
-        public bool sendProjectNotLoaded => false;
+        public ClientState MinNeedState => ClientState.ProjectLoaded;
         public List<Entity> m_entities;
         public enum EventType
         {
@@ -32,8 +33,10 @@ namespace Game.NetWork.Packages
         public EntityPackage(Entity entity)
         {
             m_type = EventType.LoadOne;
-            m_entities = new List<Entity>();
-            m_entities.Add(entity);
+            m_entities = new List<Entity>
+            {
+                entity
+            };
         }
 
         public EntityPackage(List<Entity> entities)

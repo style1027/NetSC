@@ -12,7 +12,7 @@ namespace Game.NetWork.Packages
         public IClient From { get; set; }
         public SubsystemElectricity m_subsystem;
         public List<SubsystemElectricity.NetSimulate> NetSimulates = new List<SubsystemElectricity.NetSimulate>();
-        public bool sendProjectNotLoaded => false;
+        public ClientState MinNeedState => ClientState.ProjectLoaded;
         public SubsystemElectricityPackage()
         {
         }

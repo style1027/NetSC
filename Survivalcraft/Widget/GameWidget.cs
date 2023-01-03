@@ -96,11 +96,11 @@ namespace Game
 			messageWidget.IsVisible = false;
 			ViewWidget = Children.Find<ViewWidget>("View");
 			GuiWidget = Children.Find<ContainerWidget>("Gui");
+            ControlsWidget = GuiWidget.Children.Find<CanvasWidget>("ControlsContainer");
             if (CommonLib.Net.IsConnected && playerData.IsMainPlayer)
             {
                 NetPlayerlistButton.IsChecked = true;
                 NetPlayerList.Margin = new Vector2(68, 5);
-                ControlsWidget = GuiWidget.Children.Find<CanvasWidget>("ControlsContainer");
                 ControlsWidget.Children.Insert(0, NetPlayerList);
                 ControlsWidget.Children.Add(messageWidget);
             }

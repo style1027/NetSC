@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using GameEntitySystem;
-
+﻿using Engine;
 namespace Game.NetWork.Packages
 {
     public class ProjectilePackage : IPackage
@@ -14,7 +8,7 @@ namespace Game.NetWork.Packages
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
-        public bool sendProjectNotLoaded => false;
+        public ClientState MinNeedState => ClientState.ProjectLoaded;
         public enum ProjectileTailInfo : byte
         {
             None = 0,
@@ -25,17 +19,17 @@ namespace Game.NetWork.Packages
 
         public int m_value;
         public ProjectileTailInfo m_tailInfo;
-        public Engine.Vector3 m_position;
-        public Engine.Vector3 m_velocity;
-        public Engine.Vector3 m_angularVelocity;
-        public Engine.Vector3 m_trailOfffset;
+        public Vector3 m_position;
+        public Vector3 m_velocity;
+        public Vector3 m_angularVelocity;
+        public Vector3 m_trailOfffset;
         public ushort m_ownerId;
         public bool m_isFireProjectile;
 
         public byte m_particlesCount;
         public float m_size;
         public float m_duration;
-        public Engine.Color m_color;
+        public Color m_color;
 
         public ProjectilePackage()
         {

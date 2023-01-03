@@ -311,7 +311,7 @@ namespace Game
             }
         }
 
-        public void MakePlayerOnline(Guid playerGuid)
+        public Entity MakePlayerOnline(Guid playerGuid)
         {
             var pd = m_offlinePlayers.FirstOrDefault(p => p.PlayerGUID == playerGuid);
             if (pd != null)
@@ -329,11 +329,12 @@ namespace Game
                     m_offlinePlayerEntities.Remove(playerGuid);
                     var e = Project.LoadEntities(list)[0];
                     e.EntityId = 0;
-                    if (e.FindComponent<ComponentPlayer>().PlayerData.PlayerGUID != playerGuid)
-                        throw new Exception();
+                    if (e.FindComponent<ComponentPlayer>().PlayerData.PlayerGUID != playerGuid) throw new Exception("缓存PlayerData与实际PlayerData不对应?");
                     Project.AddEntity(e);
+                    return e;
                 }
             }
+            return null;
         }
 
         public void AddNoMsgList(PlayerData playerData)

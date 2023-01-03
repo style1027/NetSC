@@ -7,6 +7,8 @@ using System.Net;
 using System.Diagnostics;
 using System.Threading;
 using LiteNetLib.Utils;
+using Game.NetWork.Packages;
+using System.Text;
 
 namespace Game.NetWork
 {
@@ -461,7 +463,7 @@ namespace Game.NetWork
                 var pwd = request.Data.GetString();
                 var modCount = request.Data.GetInt();
                 string token = userId.ToString().Replace("-", "");
-                string modError = string.Empty;
+                StringBuilder ConnectionError = new StringBuilder();
                 string nickname = string.Empty;
 
                 if (ProjectNet.project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
@@ -472,7 +474,7 @@ namespace Game.NetWork
                         SimpleJson.JsonObject jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(ret);
                         if (jsonObj["code"].ToString() != "200")
                         {
-                            modError = "用户校验失败，请重新登录社区";
+                            ConnectionError.AppendLine("用户校验失败，请重新登录社区");
                         }
                         else
                         {
@@ -485,14 +487,14 @@ namespace Game.NetWork
                             }
                             Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}用户登录名称[{nickname}]，ID[{dataId}]");
                         }
-                        AcceptClient(magic, userId, version, pwd, modCount, nickname, modError, request);
+                        AcceptClient(magic, userId, version, pwd, modCount, nickname, ConnectionError, request);
 
                     }, e =>
                     {
                         DialogsManager.Alert(e.Message);
                     });
                 }
-                else AcceptClient(magic, userId, version, pwd, modCount, nickname, modError, request);
+                else AcceptClient(magic, userId, version, pwd, modCount, nickname, ConnectionError, request);
             }
             catch(Exception e)
             {
@@ -505,83 +507,110 @@ namespace Game.NetWork
             }
         }
 
-        public void AcceptClient(string magic, Guid userId, string version, string pwd, int modCount,string nickname, string modError, ConnectionRequest request)
+        private struct ResCheck
         {
-            string error = null;
+            public bool systemMod;
+            public string resMd5;
+            public string modName;
+            public string modVer;
+        }
+
+        public void AcceptClient(string magic, Guid userId, string version, string pwd, int modCount,string nickname, StringBuilder ConnectionError, ConnectionRequest request)
+        {
             var pwd2 = ProjectNet.subsystemGameInfo.WorldSettings.Password;
             string token = userId.ToString().Replace("-", "");
-
-            List<(string, string)> ClientModList = new List<(string, string)>();
-            var mList = ModsManager.ModList.FindAll(m => !m.IsSystemMod);
+            var reader = request.Data;
+            List<ResCheck> ClientModList = new List<ResCheck>();
+            var mList = ModsManager.ModList;
             for (int i = 0; i < modCount; i++)
             {
-                (string, string) item = (request.Data.GetString(), request.Data.GetString());
-                var find = mList.Find(x => x.modInfo.PackageName == item.Item1 && x.modInfo.Version == item.Item2);
+                ResCheck check = default;
+                check.systemMod = reader.GetBool();
+                check.resMd5 = reader.GetString();
+                check.modName = reader.GetString();
+                check.modVer = reader.GetString();
+                var find = mList.Find(x => x.modInfo.PackageName == check.modName && x.modInfo.Version == check.modVer);
                 if (find == null)
                 {
-                    modError += $"服务器没有安装客户端Mod[{item.Item1}:{item.Item2}]\n";
+                    ConnectionError.AppendLine($"服务器没有安装客户端Mod[{check.modName}:{check.modVer}]");
                 }
-                ClientModList.Add(item);
+                else
+                {
+                    if (find.ResourcesMd5 != check.resMd5)
+                    {
+                        ConnectionError.AppendLine($"资源包{check.modName}校验不通过");
+                        ConnectionError.AppendLine($"[服务端]{find.ResourcesMd5}");
+                        ConnectionError.AppendLine($"[客户端]{check.resMd5}");
+                    }
+                }
+                ClientModList.Add(check);
             }
             foreach (var item in mList)
             {
-                (string, string)? find = ClientModList.Find(x => x.Item1 == item.modInfo.PackageName && x.Item2 == item.modInfo.Version);
+                ResCheck? find = ClientModList.Find(x => x.modName == item.modInfo.PackageName && x.modVer == item.modInfo.Version);
                 if (!find.HasValue)
                 {
-                    modError += $"客户端没有安装服务器Mod[{item.modInfo.PackageName}:{item.modInfo.Version}]\n";
+                    ConnectionError.AppendLine($"客户端没有安装服务器Mod[{item.modInfo.PackageName}:{item.modInfo.Version}]");
+                }
+                else
+                {
+
                 }
             }
             if (magic == "Magic")
             {
                 if (userId == CommonLib.UserId)
                 {
-                    error = "客户端和服务器token相同";
+                    ConnectionError.AppendLine("客户端和服务器token相同");
                 }
                 else if (modCount != mList.Count)
                 {
-                    error = "客户端Mod数量和服务器Mod数量不一致\n服务器Mod列表:\n";
+                    ConnectionError.AppendLine("客户端Mod数量和服务器Mod数量不一致");
                     if (mList.Count > 0)
                     {
                         int i = 1;
                         foreach (var m in mList)
                         {
-                            error += $"{i++}.{m.modInfo.Name}:{m.modInfo.Version}\n";
+                            ConnectionError.AppendLine($"[服务器]{i++}.{m.modInfo.Name}:{m.modInfo.Version}");
                         }
                     }
                     else
                     {
-                        error += "无\n";
+                        ConnectionError.Append("[服务器]无");
                     }
-                    error += "客户端Mod列表:\n";
                     if (ClientModList.Count > 0)
                     {
                         int i = 1;
                         foreach (var m in ClientModList)
                         {
-                            error += $"{i++}.{m.Item1}:{m.Item2}\n";
+                            ConnectionError.Append($"[客户端]{i++}.{m.modName}:{m.modVer}");
                         }
                     }
-                    else error += "无";
-                }
-                else if (!string.IsNullOrEmpty(modError))
-                {
-                    error = modError;
+                    else ConnectionError.AppendLine("[客户端]无");
                 }
                 else if (Peers.Where(c => c != Self && c.GUID == userId).FirstOrDefault() != null)
                 {
-                    error = "你的ID与服务器中某个在线玩家的ID相同";
+                    ConnectionError.AppendLine("你的ID与服务器中某个在线玩家的ID相同");
                 }
                 else if (version != ProjectNet.Server_Version)
                 {
-                    error = "客户端和服务器版本不一致";
+                    ConnectionError.AppendLine("客户端和服务器版本不一致");
                 }
                 else if (clients.Count >= ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount)
                 {
-                    error = "在线人数达到最大，拒绝加入";
+                    ConnectionError.AppendLine("在线人数达到最大，拒绝加入");
                 }
                 else if (!string.IsNullOrEmpty(pwd2) && pwd != pwd2)
                 {
-                    error = "密码验证错误";
+                    ConnectionError.AppendLine("密码验证错误");
+                }
+                else if (ConnectionError.Length > 0)
+                {
+                    request.Reject();
+                    var w = new NetDataWriter();
+                    w.Put((byte)PackageFlag.ConnectionReject);
+                    w.Put(ConnectionError.ToString());
+                    netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
                 }
                 else
                 {
@@ -606,8 +635,7 @@ namespace Game.NetWork
                     w2.Put(nickname);
                     From.Peer.Send(w2, DeliveryMethod.ReliableOrdered);
                 }
-
-                Log.Information("Received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + error));
+                Log.Information("Received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + ConnectionError.ToString()));
                 DeliveryEvent(null, null);
             }
             else
@@ -773,11 +801,13 @@ namespace Game.NetWork
                 connData.PutGuid(CommonLib.UserId);
                 connData.Put(ProjectNet.Server_Version);
                 connData.Put(passwd);
-                var mList = ModsManager.ModList.FindAll(m => !m.IsSystemMod);
+                var mList = ModsManager.ModList;
                 connData.Put(mList.Count);
                 for (int i = 0; i < mList.Count; i++)
                 {
                     var item = mList[i];
+                    connData.Put(item.IsSystemMod);
+                    connData.Put(item.ResourcesMd5);
                     connData.Put(item.modInfo.PackageName);
                     connData.Put(item.modInfo.Version);
                 }
@@ -895,12 +925,15 @@ namespace Game.NetWork
                             {
                                 if (packet.To != null && packet.To != c) continue;
                                 if (packet.Except != null && packet.Except == c) continue;
-                                writer.Write(packet.ID);
+                                if (c.State >= packet.MinNeedState || CommonLib.WorkType == WorkType.Client)
+                                {
+                                    writer.Write(packet.ID);
 #if VERIFY
                                 writer.Write((byte)0x15);
 #endif
-                                packet.WriteData(writer);
-                                hasWrite = true;
+                                    packet.WriteData(writer);
+                                    hasWrite = true;
+                                }
                             }
                             if (hasWrite)
                             {

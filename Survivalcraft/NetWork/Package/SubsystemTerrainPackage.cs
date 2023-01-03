@@ -18,7 +18,7 @@ namespace Game.NetWork.Packages
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
-        public bool sendProjectNotLoaded => false;
+        public ClientState MinNeedState => ClientState.ProjectLoaded;
         public DataType m_type;
         public List<Point2> RelateChunks = new List<Point2>();
         public TerrainChunk Chunk;

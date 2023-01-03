@@ -580,20 +580,14 @@ namespace Game
 				{
 					FirstSpawnTime = m_subsystemGameInfo.TotalElapsedGameTime;
 				}
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					if (IsMainPlayer)
-					{
-						//如果客户端接收到实体，则立即进入WaitForTerrain，防止卡住
-						if (m_stateMachine.CurrentState == "PrepareSpawn")
-						{
-							ClientCachePosition = ComponentPlayer.ComponentBody.Position;
-							m_stateMachine.TransitionTo("WaitForTerrain");
-						}
-					}
-				}
-			}
-		}
+                if (CommonLib.WorkType == WorkType.Client && IsMainPlayer && m_stateMachine.CurrentState == "PrepareSpawn")
+                {
+                    //如果客户端接收到实体，则立即进入WaitForTerrain，防止卡住
+                    ClientCachePosition = ComponentPlayer.ComponentBody.Position;
+                    m_stateMachine.TransitionTo("WaitForTerrain");
+                }
+            }
+        }
 
 		public void OnEntityRemoved(Entity entity)
 		{
