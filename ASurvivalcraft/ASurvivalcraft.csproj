@@ -1804,9 +1804,6 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\PickablePackage.cs">
       <Link>NetWork\PickablePackage.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\Package\PistonBlockPackage.cs">
-      <Link>NetWork\PistonBlockPackage.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\PlayerDataPackage.cs">
       <Link>NetWork\PlayerDataPackage.cs</Link>
     </Compile>

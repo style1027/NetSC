@@ -27,7 +27,7 @@ namespace Game
 
     public class SubsystemBedrockBlockBehavior : SubsystemBlockBehavior, IDrawable
     {
-        public static int TerritoriySize = 2;
+        public static int TerritoriySize = 1;
         //所有的领地
         public static Dictionary<Guid, Territoriy> Territories = new Dictionary<Guid, Territoriy>();
         public override int[] HandledBlocks => new int[] { 1 };

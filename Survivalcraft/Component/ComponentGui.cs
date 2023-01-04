@@ -225,7 +225,11 @@ namespace Game
 		public void DisplaySmallMessage(string text, Color color, bool blinking, bool playNotificationSound)
 		{
 			m_messageWidget.DisplayMessage(text, color, blinking);
-			if (playNotificationSound)
+            if (CommonLib.WorkType != WorkType.Local)
+            {
+				playNotificationSound = m_componentPlayer.PlayerData.IsMainPlayer;
+            }
+            if (playNotificationSound)
 			{
 				m_subsystemAudio.PlaySound("Audio/UI/Message", 1f, 0f, m_componentPlayer.ComponentBody.Position, 2f, false);
 			}

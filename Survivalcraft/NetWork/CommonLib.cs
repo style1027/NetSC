@@ -173,13 +173,19 @@ namespace Game.NetWork
 
         public static string GetNowProject(Project project)
         {
-            var xElement = new XElement("Project");
-            project.Save().Save(xElement);
-            xElement.Element("Entities").Remove();
-            string temp = xElement.ToString();
-            return temp;
+            if (project is ProjectNet net)
+            {
+                net.SendToClientMode = true;
+                var xElement = new XElement("Project");
+                project.Save().Save(xElement);
+                xElement.Element("Entities").Remove();
+                string temp = xElement.ToString();
+                net.SendToClientMode = false;
+                return temp;
+            }
+            return string.Empty;
         }
-        
+
         public static byte[] Compress(Stream stream)
         {
             stream.Position = 0L;

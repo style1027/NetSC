@@ -135,9 +135,9 @@ namespace Game
 				bool flagTerritoriy = ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
 				if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
 				{
-					if (territoriy.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
-					{
-						ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有权限挖掘方块", Color.Yellow, false, true);
+                    if (territoriy.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
+                    {
+                        if(Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有权限挖掘方块", Color.Yellow, false, false);
 						return false;
 					}
 				}
@@ -219,8 +219,14 @@ namespace Game
 				{
 					if (territoriy.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID)
 					{
-						if (!territoriy.AllowBlockBehavior) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有使用方块行为权限", Color.Yellow, false, true);
-						else if (!territoriy.AllowPlace) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有权限放置方块", Color.Yellow, false, true);
+						if (!territoriy.AllowBlockBehavior)
+						{
+							if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有使用方块行为权限", Color.Yellow, false, false);
+						}
+						else if (!territoriy.AllowPlace)
+						{
+                            if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有权限放置方块", Color.Yellow, false, false);
+						}
 						return false;
 					}
 				}

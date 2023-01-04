@@ -203,6 +203,8 @@ namespace Game
                 else FindUnusedIndex(playerData);
                 m_playersData.Add(playerData);
             }
+
+            //只有服务器加载离线玩家
             if (CommonLib.WorkType != WorkType.Client)
             {
                 foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
@@ -211,10 +213,6 @@ namespace Game
                     {
                         var entityData = new EntityData(Project.GameDatabase, (ValuesDictionary)item.Value);
                         m_offlinePlayerEntities.Add(res, entityData);
-                    }
-                    else
-                    {
-                        continue;
                     }
                 }
             }
@@ -248,6 +246,8 @@ namespace Game
             }
             var offlines = new ValuesDictionary();
             valuesDictionary.SetValue("OfflinePlayerEntities", offlines);
+            //同步Project情况下不保存m_offlinePlayerEntities数据
+            if (Project is ProjectNet net && net.SendToClientMode) return;
             foreach (var pair in m_offlinePlayerEntities)
             {
                 var dict = new ValuesDictionary();

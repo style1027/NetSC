@@ -446,7 +446,6 @@
     <Compile Include="NetWork\Package\ExplosionsPackage.cs" />
     <Compile Include="NetWork\Package\FurniturePackage.cs" />
     <Compile Include="NetWork\Package\MovingBlockPackage.cs" />
-    <Compile Include="NetWork\Package\PistonBlockPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFluPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFurnacePackage.cs" />
     <Compile Include="NetWork\Package\ComponentHealthPackage.cs" />
