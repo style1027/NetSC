@@ -625,10 +625,10 @@ namespace Game
 					projectile2.Velocity += (impulse3 + new Vector3(0f, 0.1f * impulse3.Length(), 0f)) * m_random.Float(0.75f, 1f);
 				}
 			}
-			var position = new Vector3(point.X, point.Y, point.Z);
-			float delay = m_subsystemAudio.CalculateDelay(num);
             if (CommonLib.WorkType != WorkType.Client)
             {
+                var position = new Vector3(point.X, point.Y, point.Z);
+                float delay = m_subsystemAudio.CalculateDelay(num);
                 PlayExplosionSound(position, num2, delay, playExplosionSound);
                 if (playExplosionSound)
                 {

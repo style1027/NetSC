@@ -7,6 +7,7 @@ using Game;
 using Engine;
 using Engine.Input;
 using System.Runtime.InteropServices;
+using Game.NetWork;
 
 namespace TerminalEntry
 {
@@ -99,6 +100,7 @@ namespace TerminalEntry
                     Console.WriteLine("[stop]                                   关闭服务器并退出");
                     Console.WriteLine("[say 1234]                             发送1234到全服消息");
                     Console.WriteLine("[pl]                                     显示在线玩家列表");
+                    Console.WriteLine("[cl]                                   显示在线客户端列表");
                     Console.WriteLine("[rpl 0]                                   踢出序号0的玩家");
                     Console.WriteLine("[cpl]                                      清空服务器玩家");
                     Console.WriteLine("[bpl]                                  显示黑名单玩家列表");
@@ -238,7 +240,23 @@ namespace TerminalEntry
                         }
                     }
                     break;
-
+                case "cl":
+                    if (GameManager.Project != null)
+                    {
+                        int i = 1;
+                        foreach (var c in CommonLib.Net.Peers)
+                        {
+                            string peer = "peer:null";
+                            string player = "playerData:null";
+                            if (c.Peer != null) peer = c.Peer.EndPoint.ToString();
+                            if (c.PlayerData != null)
+                            {
+                                player = c.PlayerData.Name;
+                            }
+                            Log.Information($"{i}.{peer}|{player}");
+                        }
+                    }
+                    break;
                 case "abp":
                     if (GameManager.Project != null)
                     {

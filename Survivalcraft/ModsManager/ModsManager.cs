@@ -430,6 +430,7 @@ public static class ModsManager
     /// <param name="path"></param>
     public static void GetScmods(string path)
     {
+#if MOD
         foreach (string item in Storage.ListFileNames(path))
         {
             string ms = Storage.GetExtension(item);
@@ -456,6 +457,7 @@ public static class ModsManager
         {
             GetScmods(Storage.CombinePaths(path, dir));
         }
+#endif
     }
 
     public static string StreamToString(Stream stream)

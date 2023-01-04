@@ -168,6 +168,7 @@ namespace Game
                 action.Invoke(playerData.ComponentPlayer);
             }
         }
+
         public void FindPlayerByClientId(byte id, Action<ComponentPlayer> action)
         {
             PlayerData playerData = m_playersData.Find(p => p.ClientId == id);

@@ -50,7 +50,11 @@ namespace Game
 		public ButtonWidget m_deleteButton;
 
 		public ButtonWidget m_playButton;
+
 		public static string fName = "PlayerScreen";
+
+		public double EnterTime;
+
 		public WidgetInputDevice[] m_inputDevices = new WidgetInputDevice[5]
 		{
 			WidgetInputDevice.None,
@@ -95,6 +99,7 @@ namespace Game
 
 		public override void Enter(object[] parameters)
 		{
+			EnterTime = Engine.Time.RealTime;
 			m_mode = (Mode)parameters[0];
 			m_playerData = m_mode == Mode.Edit ? (PlayerData)parameters[1] : new PlayerData((Project)parameters[1]);
 			if (CommonLib.WorkType == WorkType.Client && m_playerData.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
@@ -138,7 +143,12 @@ namespace Game
 
 		public override void Update()
 		{
-			if (DialogsManager.Dialogs.Contains(m_fetchingPlayerDialog))
+            if (Engine.Time.RealTime - EnterTime > 120 && CommonLib.WorkType==WorkType.Client && CommonLib.Net.netManager.IsRunning)
+            {
+				//客户端卡在新增玩家界面两分钟自动中断连接
+				CommonLib.Net.Stop();
+            }
+            if (DialogsManager.Dialogs.Contains(m_fetchingPlayerDialog))
             {
 				if (m_playerData.SubsystemPlayers.FindPlayerData(p => p.IsMainPlayer) != null)
                 {

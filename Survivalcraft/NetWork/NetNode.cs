@@ -7,7 +7,6 @@ using System.Net;
 using System.Diagnostics;
 using System.Threading;
 using LiteNetLib.Utils;
-using Game.NetWork.Packages;
 using System.Text;
 
 namespace Game.NetWork
@@ -447,7 +446,7 @@ namespace Game.NetWork
                 request.Reject();
                 var w = new NetDataWriter();
                 w.Put((byte)PackageFlag.ConnectionReject);
-                w.Put("当前服务器连接请求太多，请稍候再试");
+                w.Put($"当前服务器连接请求太多，请稍候再试，等待客户端回应数{agreeOnPendingPeer.Count}");
                 netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
                 Log.Information("当前服务器连接请求太多，请稍候再试" + request.RemoteEndPoint);
 

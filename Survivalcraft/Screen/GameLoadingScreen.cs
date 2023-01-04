@@ -78,7 +78,7 @@ namespace Game
 				SetSpwanDialogMessage("等待服务器回应", 0.6f);
 			}, delegate
 			{
-				if (CommonLib.GetCurrentWorkType() == WorkType.Client)
+				if (CommonLib.Net.CurrentStage == NetNode.Stage.Connected)
 				{
 					GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
 					m_projectXmlData = null;
