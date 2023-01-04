@@ -104,9 +104,10 @@ namespace Game
 			});
 		}
 
-		public static CraftingRecipe FindMatchingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, float playerLevel)
+		public static CraftingRecipe FindMatchingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, ComponentPlayer componentPlayer)
 		{
-			CraftingRecipe craftingRecipe = null;
+            float playerLevel = componentPlayer?.PlayerData.Level ?? 1f;
+            CraftingRecipe craftingRecipe = null;
 			Block[] blocks = BlocksManager.Blocks;
 			for (int i = 0; i < blocks.Length; i++)
 			{
@@ -153,7 +154,14 @@ namespace Game
 			}
             if (craftingRecipe != null)
             {
-                if (terrain.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsBlockDiable(craftingRecipe.ResultValue)) return null;
+				if (terrain.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsBlockDiable(craftingRecipe.ResultValue))
+				{
+                    if (componentPlayer != null)
+                    {
+                        componentPlayer.ComponentGui.DisplaySmallMessage("此物品已被禁用", Color.Red, false, true);
+                    }
+                    return null;
+                }
             }
             return craftingRecipe;
 		}

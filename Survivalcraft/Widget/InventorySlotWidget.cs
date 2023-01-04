@@ -535,7 +535,17 @@ namespace Game
 			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
 			int slotCount = sourceInventory.GetSlotCount(sourceSlotIndex);
 			int slotCount2 = targetInventory.GetSlotCount(targetSlotIndex);
-			if (slotCount2 == 0 || slotValue == slotValue2)
+			bool flag = sourceInventory.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsBlockDiable(slotValue);
+            if (flag)
+            {
+                if (sourceInventory is Component component)
+                {
+                    var player = component.Entity.FindComponent<ComponentPlayer>();
+                    if (player != null) player.ComponentGui.DisplaySmallMessage("此物品已被禁用", Color.Red, false, true);
+                }
+                return false;
+            }
+            if (slotCount2 == 0 || slotValue == slotValue2)
 			{
 				int num = MathUtils.Min(targetInventory.GetSlotCapacity(targetSlotIndex, slotValue) - slotCount2, slotCount, count);
 				if (num > 0)
@@ -556,7 +566,19 @@ namespace Game
 			int slotCount = targetInventory.GetSlotCount(targetSlotIndex);
 			int slotCapacity = targetInventory.GetSlotCapacity(targetSlotIndex, slotValue);
 			int slotProcessCapacity = targetInventory.GetSlotProcessCapacity(targetSlotIndex, slotValue);
-			if (dragMode == DragMode.SingleItem)
+            bool flagx = sourceInventory.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsBlockDiable(slotValue);
+            if (flagx)
+            {
+                if (sourceInventory is Component component)
+                {
+                    var player = component.Entity.FindComponent<ComponentPlayer>();
+                    if (player != null) player.ComponentGui.DisplaySmallMessage("此物品已被禁用", Color.Red, false, true);
+                }
+                return false;
+            }
+
+
+            if (dragMode == DragMode.SingleItem)
 			{
 				num = MathUtils.Min(num, 1);
 			}

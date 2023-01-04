@@ -248,7 +248,7 @@ namespace Game
 			int num = Terrain.ExtractContents(value);
             if (m_subsystemGameInfo.WorldSettings.IsBlockDiable(value))
             {
-                ComponentPlayer.ComponentGui.DisplaySmallMessage("此物品已被禁用，不能放置", Color.White, false, true);
+                ComponentPlayer.ComponentGui.DisplaySmallMessage("此物品已被禁用", Color.Red, false, true);
                 return false;
             }
             if (BlocksManager.Blocks[num].IsPlaceable)

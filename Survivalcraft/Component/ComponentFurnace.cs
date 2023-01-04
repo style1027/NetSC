@@ -232,9 +232,8 @@ namespace Game
 					}
 				}
 				ComponentPlayer componentPlayer = FindInteractingPlayer();
-				float playerLevel = componentPlayer?.PlayerData.Level ?? 1f;
 				CraftingRecipe craftingRecipe = null;
-				craftingRecipe = CraftingRecipesManager.FindMatchingRecipe(m_subsystemTerrain, m_matchedIngredients, heatLevel, playerLevel);
+				craftingRecipe = CraftingRecipesManager.FindMatchingRecipe(m_subsystemTerrain, m_matchedIngredients, heatLevel, componentPlayer);
 				if (craftingRecipe != null && craftingRecipe.ResultValue != 0)
 				{
 					if (craftingRecipe.RequiredHeatLevel <= 0f)
