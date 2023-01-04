@@ -19,7 +19,7 @@ namespace Game
             HorizontalAlignment = WidgetAlignment.Near;
             players.ItemSize = 30f;
             players.ItemWidgetFactory = (obj) => {
-                return new PlayerItemWidget(obj as PlayerData, MainPlayer);
+                return new PlayerItemWidget(obj as PlayerData, MainPlayer,this);
             };
             SubsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
             SubsystemPlayers.PlayerAdded += PlayerAdded;
@@ -44,6 +44,19 @@ namespace Game
             foreach (var item in NFirends) players.AddItem(item);
             Firends.Clear();
             NFirends.Clear();
+            if (MainPlayer.ServerManager)
+            {
+                foreach (var xc in SubsystemPlayers.BlackPlayerGuidList)
+                {
+                    var guid = new System.Guid(xc);
+                    var playerData = SubsystemPlayers.PlayersData.Find(x => x.PlayerGUID == guid);
+                    if (playerData == null)
+                    {
+                        playerData = SubsystemPlayers.m_offlinePlayers.Find(x => x.PlayerGUID == guid);
+                    }
+                    if (playerData != null) players.AddItem(playerData);
+                }
+            }
         }
         public override void Dispose()
         {
@@ -52,12 +65,14 @@ namespace Game
         }
         public void PlayerAdded(PlayerData playerData)
         {
-            players.AddItem(playerData);
+            SortPlayerList();
         }
         public void PlayerRemoved(PlayerData playerData)
         {
-            players.RemoveItem(playerData);
-
+            SortPlayerList();
+        }
+        public override void Update()
+        {
         }
     }
 }

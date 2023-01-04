@@ -14,8 +14,8 @@ namespace Game
 		{
 			private int EncodeValue;
             private int EncodeCount;
-			private int keyCount;
-            private int keyValue;
+            private int keyCount = new Random().Int(1, 15);
+            private int keyValue = new Random().Int(1, 15);
             private int GetBit(int size)
             {
                 return (int)(Math.Pow(2, size)) - 1;
@@ -30,7 +30,6 @@ namespace Game
                 }
                 set
                 {
-                    keyValue = new Random().Int(1, 15);
                     int tmp = (value >> (32 - keyValue));
                     EncodeValue = (value << keyValue) | tmp;
                 }
@@ -44,7 +43,6 @@ namespace Game
                 }
                 set
                 {
-                    keyCount = new Random().Int(1, 15);
                     int tmp = (value >> (32 - keyCount));
                     EncodeCount = (value << keyCount) | tmp;
                 }

@@ -1,5 +1,6 @@
 ﻿using Engine;
 using Game.NetWork;
+using System.Linq;
 
 namespace Game
 {
@@ -23,8 +24,11 @@ namespace Game
         StackPanelWidget Container = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Far};
         double LastSendTime = 0f;
         int addFirendPeriod = 15;
-        public PlayerItemWidget(PlayerData playerData, PlayerData main)
+        NetPlayerListWidget listWidget;
+
+        public PlayerItemWidget(PlayerData playerData, PlayerData main, NetPlayerListWidget listWidget)
         {
+            this.listWidget = listWidget;
             Size = new Vector2(220, 30);
             Player = playerData;
             Main = main;
@@ -39,7 +43,6 @@ namespace Game
             addFirendBtn.ClickedSubtexture = addFirendBtn.NormalSubtexture;
             Children.Add(labelWidget);
             Children.Add(Container);
-
             Container.Children.Add(DistanceText);
             Container.Children.Add(PlayerDirectionImage);
             Container.Children.Add(SleepImage);
@@ -61,11 +64,48 @@ namespace Game
             Vector2 s = new Vector2(start.X, start.Z);
             return (float)Vector2.Angle(new Vector2(direction.X, direction.Z), e - s);
         }
+        
         Dialog dialog = null;
+
         public override void Update()
         {
-            if (Player.ComponentPlayer == null || Main.ComponentPlayer == null) return;
             labelWidget.Text = Player.Name;
+            if (manageUserBtn.IsClicked)
+            {
+                var subsystemPlayer = Main.Project.FindSubsystem<SubsystemPlayers>();
+                if (subsystemPlayer.BlackPlayerGuidList.Contains(Player.PlayerGUID.ToString()))
+                {
+                    DialogsManager.Confirm(string.Format("是否将{0}移出黑名单?", Player.Name), (btn) =>
+                    {
+                        DialogsManager.HideDialog(dialog);
+                        if (btn == MessageDialogButton.Button1)
+                        {
+                            subsystemPlayer.BlackPlayerGuidList.Remove(Player.PlayerGUID.ToString());
+                            listWidget.SortPlayerList();
+                            Log.Information($"{Main.Name}将{Player.Name}移出黑名单");
+                        }
+                    });
+
+                }
+                else
+                {
+                    DialogsManager.Confirm(string.Format("是否将{0}加入黑名单?", Player.Name), (btn) =>
+                    {
+                        DialogsManager.HideDialog(dialog);
+                        if (btn == MessageDialogButton.Button1)
+                        {
+                            subsystemPlayer.AddBlackList(Player);
+                            Log.Information($"{Main.Name}将{Player.Name}加入黑名单");
+                        }
+                    });
+                }
+            }
+
+            if (Player.ComponentPlayer == null || Main.ComponentPlayer == null)
+            {
+                labelWidget.Color = Color.DarkGray;
+                return;
+            }
             if (addFirendBtn.IsClicked)
             {
                 string opr = "邀请或加入";
@@ -88,17 +128,6 @@ namespace Game
                             CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => { w.Put(IsInGroup); w.Put(Main.ClientId.Value); w.Put(Player.ClientId.Value); LastSendTime = Time.RealTime; });
                             DialogsManager.Alert($"{opr}请求已发送");
                         }
-                    }
-                });
-            }
-            if (manageUserBtn.IsClicked)
-            {
-                DialogsManager.Confirm(string.Format("是否将{0}拉入黑名单?", Player.Name), (btn) => {
-                    DialogsManager.HideDialog(dialog);
-                    if (btn == MessageDialogButton.Button1)
-                    {
-                        var sp = Main.Project.FindSubsystem<SubsystemPlayers>();
-                        sp.AddBlackList(Player);
                     }
                 });
             }

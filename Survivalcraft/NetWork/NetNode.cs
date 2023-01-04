@@ -845,6 +845,7 @@ namespace Game.NetWork
                     listener.NetworkReceiveEvent += NetworkReceiveEvent;
                     listener.ConnectionRequestEvent += ConnectionRequestEvent;
                     listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
+                    listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
                     SendPackage(PackageFlag.ClientState, w => w.Put((byte) ClientState.Connected), Server);
                 }
             }

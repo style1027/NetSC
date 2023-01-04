@@ -306,9 +306,9 @@ namespace Game
                     m_offlinePlayerEntities[pd.PlayerGUID] = new EntityData(Project.GameDatabase, vdict);
                     Project.RemoveEntity(componentPlayer.Entity, true);
                 }
-                RemovePlayerData(pd, true);
                 m_offlinePlayers.Add(pd);
                 SubsystemTerrain.TerrainUpdater.RemoveUpdateLocation(pd.PlayerIndex);
+                RemovePlayerData(pd, true);
             }
         }
 

@@ -123,6 +123,10 @@ namespace Game
             string[] arr = DisableBlocks.Split(new char[] { ';' });
             foreach (var item in arr)
             {
+                if (string.IsNullOrEmpty(item))
+                {
+                    continue;
+                }
                 CraftingRecipesManager.DecodeIngredient(item, out string craftId, out int? Data);
                 var blocks = BlocksManager.FindBlocksByCraftingId(craftId);
                 foreach (var b in blocks)
