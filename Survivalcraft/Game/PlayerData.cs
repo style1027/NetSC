@@ -36,6 +36,8 @@ namespace Game
 
 		public SubsystemTerrain m_subsystemTerrain;
 
+		public bool ServerManager;
+
 		public SubsystemGameInfo m_subsystemGameInfo;
 
 		public SubsystemSky m_subsystemSky;
@@ -536,15 +538,17 @@ namespace Game
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
 			InputDevice = valuesDictionary.GetValue("InputDevice", InputDevice);
-			m_stateMachine.TransitionTo("FirstUpdate");
+            ServerManager = valuesDictionary.GetValue("ServerManager", ServerManager);
+            m_stateMachine.TransitionTo("FirstUpdate");
 			ValuesDictionary pairs = valuesDictionary.GetValue("Friends",new ValuesDictionary());
 			foreach (Guid guid in pairs.Values)
 			{
 				Friends.Add(guid);
 			}
 			m_isMainPlayer = PlayerGUID == CommonLib.UserId;
-		}
-		public void Save(ValuesDictionary valuesDictionary)
+            if (IsMainPlayer && CommonLib.WorkType == WorkType.Server) ServerManager = true;
+        }
+        public void Save(ValuesDictionary valuesDictionary)
 		{
 			valuesDictionary.SetValue("SpawnPosition", SpawnPosition);
 			valuesDictionary.SetValue("FirstSpawnTime", FirstSpawnTime);
@@ -556,7 +560,8 @@ namespace Game
 			valuesDictionary.SetValue("Level", Level);
 			valuesDictionary.SetValue("CharacterSkinName", CharacterSkinName);
 			valuesDictionary.SetValue("InputDevice", InputDevice);
-			ValuesDictionary friends = new ValuesDictionary();
+            valuesDictionary.SetValue("ServerManager", ServerManager);
+            ValuesDictionary friends = new ValuesDictionary();
 			int i = 0;
 			foreach (Guid guid in Friends) {
 				friends.SetValue(i++.ToString(),guid);

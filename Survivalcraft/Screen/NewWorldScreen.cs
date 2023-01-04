@@ -35,13 +35,15 @@ namespace Game
 
 		public CheckboxWidget RunServer, NeedLogin;
 
-		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget,TimeOfDaySpeedConfig;
+		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget,TimeOfDaySpeedConfig, DisableBlocksPanel;
 
 		public TextBoxWidget Password;
 
 		public TextBoxWidget MaxPlayer;
 
-		public NewWorldScreen()
+        public TextBoxWidget DisableBlocks;
+
+        public NewWorldScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/NewWorldScreen");
 			LoadContents(this, node);
@@ -59,11 +61,14 @@ namespace Game
 			MaxPlayerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("MaxPlayerConfig");
 			LoginConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("LoginConfig");
 			TimeOfDaySpeedConfig = Children.Find<UniformSpacingPanelWidget>("TimeOfDaySpeedConfig");
-			RunServer = Children.Find<CheckboxWidget>("RunServer");
+            DisableBlocksPanel = Children.Find<UniformSpacingPanelWidget>("DisableBlocksPanel");
+            RunServer = Children.Find<CheckboxWidget>("RunServer");
 			NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
 			Password = Children.Find<TextBoxWidget>("Password");
 			MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
-			m_nameTextBox.TextChanged += delegate
+			DisableBlocks = Children.Find<TextBoxWidget>("DisableBlocks");
+
+            m_nameTextBox.TextChanged += delegate
 			{
 				m_worldSettings.Name = m_nameTextBox.Text;
 			};
@@ -98,9 +103,10 @@ namespace Game
 			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			TimeOfDaySpeedConfig.IsVisible = RunServer.IsChecked;
+			DisableBlocksPanel.IsVisible = RunServer.IsChecked;
             int.TryParse(MaxPlayer.Text, out int reslut);
             m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
-
+			m_worldSettings.DisableBlocks = DisableBlocks.Text;
             if (m_gameModeButton.IsClicked)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));

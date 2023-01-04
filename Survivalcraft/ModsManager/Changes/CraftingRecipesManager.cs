@@ -151,7 +151,11 @@ namespace Game
 					};
 				}
 			}
-			return craftingRecipe;
+            if (craftingRecipe != null)
+            {
+                if (terrain.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsBlockDiable(craftingRecipe.ResultValue)) return null;
+            }
+            return craftingRecipe;
 		}
 
 		public static int DecodeResult(string result)

@@ -4,16 +4,53 @@ using System.Collections.Generic;
 using System.Globalization;
 using TemplatesDatabase;
 using Game.NetWork;
+using System;
+
 namespace Game
 {
 	public abstract class ComponentInventoryBase : Component, IInventory
 	{
 		public sealed class Slot
 		{
-			public int Value;
-			public int Count;
-		}
-		public List<Slot> m_slots = new List<Slot>();
+			private int EncodeValue;
+            private int EncodeCount;
+			private int keyCount;
+            private int keyValue;
+            private int GetBit(int size)
+            {
+                return (int)(Math.Pow(2, size)) - 1;
+            }
+            //说明 简单防止内存修改作弊
+            public int Value
+            {
+                get
+                {
+                    int tmp = (EncodeValue & GetBit(keyValue)) << (32 - keyValue);
+                    return (EncodeValue >> keyValue) | tmp;
+                }
+                set
+                {
+                    keyValue = new Random().Int(1, 15);
+                    int tmp = (value >> (32 - keyValue));
+                    EncodeValue = (value << keyValue) | tmp;
+                }
+            }
+            public int Count
+            {
+                get
+                {
+                    int tmp = (EncodeCount & GetBit(keyCount)) << (32 - keyCount);
+                    return (EncodeCount >> keyCount) | tmp;
+                }
+                set
+                {
+                    keyCount = new Random().Int(1, 15);
+                    int tmp = (value >> (32 - keyCount));
+                    EncodeCount = (value << keyCount) | tmp;
+                }
+            }
+        }
+        public List<Slot> m_slots = new List<Slot>();
 
 		public Random m_random = new Random();
 

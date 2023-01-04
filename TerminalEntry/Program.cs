@@ -20,6 +20,7 @@ namespace TerminalEntry
         [DllImport("kernel32.dll")]
         private static extern bool SetConsoleCtrlHandler(ControlCtrlDelegate HandlerRoutine, bool Add);
         private static ControlCtrlDelegate cancelHandler = new ControlCtrlDelegate(HandlerRoutine);
+        private static List<string> param = new List<string>();
         public static bool IsWindows() {
             string os = Environment.OSVersion.Platform.ToString();
             if (os.ToLower().Contains("win")) return true;
@@ -43,6 +44,7 @@ namespace TerminalEntry
             }
             ScreensManager.OnEnterScreen += OnEnterScreen;
             Window.Frame += Initialize;
+            foreach (var c in args) { param.Add(c); }
             Game.Program.Main();
         }
 
@@ -71,6 +73,24 @@ namespace TerminalEntry
         {
             term.DropTask(last_ls);
             last_ls = term.TriggerCmd("ls", 20);
+            if (ScreensManager.CurrentScreen is PlayScreen && param.Count > 0)
+            {
+                foreach (var item in param)
+                {
+                    string[] arr = item.Split(new char[] { '=' });
+                    if (arr[0] == "world")
+                    {
+                        int position = 0;
+                        int.TryParse(arr[1], out position);
+                        position -= 1;
+                        var screen = ScreensManager.FindScreen<PlayScreen>("Play");
+                        WorldsManager.UpdateWorldsList();
+                        if (position < WorldsManager.WorldInfos.Count) screen.Play(WorldsManager.WorldInfos[position]);
+                        else Log.Information("不存在的存档坐标" + position);
+                    }
+                }
+                param.Clear();
+            }
         }
 
         private static void ProcessLine(string line)
@@ -93,7 +113,6 @@ namespace TerminalEntry
                     Console.WriteLine("[help]                                           查看帮助");
                     Console.WriteLine("[ls]                                     显示当前界面选项");
                     Console.WriteLine("[click 0]                             点击界面序号0的选项");
-                    Console.WriteLine("[touch 0]                             触摸界面序号0的选项");
                     Console.WriteLine("[text 0 1234]                   输入1234到界面序号0的选项");
                     Console.WriteLine("[back]                                       执行界面返回");
                     Console.WriteLine("[pws]                                    查看当前屏幕名称");
@@ -108,11 +127,14 @@ namespace TerminalEntry
                     Console.WriteLine("[cbp 0]                           将序号0的玩家移出黑名单");
                     Console.WriteLine("[anmp 0]                                将序号0的玩家禁言");
                     Console.WriteLine("[rnmp 0]                            将序号0的玩家解除禁言");
+                    Console.WriteLine("[amg 0]                           将序号0的玩家设为管理员");
+                    Console.WriteLine("[rmg 0]                           将序号0的玩家取消管理员");
                     Console.WriteLine("[clr]                                  释放服务器无用内存");
                     Console.WriteLine("[close 9 例行维护]   9s后关闭服务器并全服弹窗通知例行维护");
                     Console.WriteLine("=========================================================");
+                    Console.WriteLine("=====================启动参数============================");
                     Console.WriteLine("=========================================================");
-                    Console.WriteLine("=========================================================");
+                    Console.WriteLine("[world=1]                   快速启动存档列表中第1个的存档");
                     break;
                 case "click":
                     int first;
@@ -236,7 +258,8 @@ namespace TerminalEntry
                         int i = 0;
                         foreach (var pd in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
                         {
-                            Console.WriteLine($"[{i++}]{pd.Name}|{pd.PlayerGUID}");
+                            string gl = pd.ServerManager ? "|管理员" : string.Empty;
+                            Console.WriteLine($"[{i++}]{pd.Name}|{pd.PlayerGUID}{gl}");
                         }
                     }
                     break;
@@ -264,6 +287,26 @@ namespace TerminalEntry
                         var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
                         pl.AddBlackList(pl.PlayersData[p]);
                         Console.WriteLine($"已成功将{pl.PlayersData[p].Name}移至黑名单");
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "amg":
+                    if (GameManager.Project != null)
+                    {
+                        int.TryParse(cmd.GetRest(), out int p);
+                        var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                        pl.PlayersData[p].ServerManager = true;
+                        Console.WriteLine($"已成功将{pl.PlayersData[p].Name}设为管理员");
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "rmg":
+                    if (GameManager.Project != null)
+                    {
+                        int.TryParse(cmd.GetRest(), out int p);
+                        var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                        pl.PlayersData[p].ServerManager = false;
+                        Console.WriteLine($"已成功取消{pl.PlayersData[p].Name}管理员");
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;

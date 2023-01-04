@@ -20,6 +20,8 @@ namespace Game
 
         public LabelWidget m_descriptionLabel;
 
+        public UniformSpacingPanelWidget AudioCrack;
+
         public SettingsCompatibilityScreen()
         {
             XElement node = ContentManager.Get<XElement>("Screens/SettingsCompatibilityScreen");
@@ -32,16 +34,17 @@ namespace Game
             m_viewGameLogButton = Children.Find<ButtonWidget>("ViewGameLogButton");
             m_resetDefaultsButton = Children.Find<ButtonWidget>("ResetDefaultsButton");
             m_descriptionLabel = Children.Find<LabelWidget>("Description");
+            AudioCrack = Children.Find<UniformSpacingPanelWidget>("DisableAudioTrackCachingContainer");
         }
 
         public override void Enter(object[] parameters)
         {
             m_descriptionLabel.Text = string.Empty;
-#if DESKTOP
+            AudioCrack.IsVisible = false;
             m_useAudioTrackCachingButton.IsVisible = false;
+#if DESKTOP
             m_useReducedZRangeContainer.IsVisible = false;
 #else
-            m_useAudioTrackCachingButton.IsVisible = false;
             m_useReducedZRangeContainer.IsVisible = true;
 #endif
         }
@@ -67,9 +70,9 @@ namespace Game
                 SettingsManager.MultithreadedTerrainUpdate = true;
                 SettingsManager.UseReducedZRange = false;
             }
-            m_singlethreadedTerrainUpdateButton.Text = (SettingsManager.MultithreadedTerrainUpdate ? LanguageControl.Get("Usual", "off") : LanguageControl.Get("Usual", "on"));
+            m_singlethreadedTerrainUpdateButton.Text = (SettingsManager.MultithreadedTerrainUpdate ? LanguageControl.Off : LanguageControl.On);
 
-            m_useReducedZRangeButton.Text = (SettingsManager.UseReducedZRange ? LanguageControl.Get("Usual", "on") : LanguageControl.Get("Usual", "off"));
+            m_useReducedZRangeButton.Text = (SettingsManager.UseReducedZRange ? LanguageControl.On : LanguageControl.Off);
 
             m_resetDefaultsButton.IsEnabled = (!SettingsManager.MultithreadedTerrainUpdate || SettingsManager.UseReducedZRange);
             if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)

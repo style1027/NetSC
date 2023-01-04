@@ -14,10 +14,10 @@ namespace Game
         PlayerData Main;
         LabelWidget labelWidget = new LabelWidget() { FontScale = 0.7f };
         BitmapButtonWidget addFirendBtn = new BitmapButtonWidget() { Size = new Vector2(16f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
-        BitmapButtonWidget manageUserBtn = new BitmapButtonWidget() { Size = new Vector2(14f), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
+        BitmapButtonWidget manageUserBtn = new BitmapButtonWidget() { Size = new Vector2(14f), Margin = new Vector2(5, 0), HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center };
         LabelWidget DistanceText = new LabelWidget() { FontScale = 0.7f };
-        ImageWidget PlayerDirectionImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center, Margin = new Vector2(2, 0) };
-        ImageWidget SleepImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center, Margin = new Vector2(2, 0) };
+        ImageWidget PlayerDirectionImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center, Margin = new Vector2(5, 0) };
+        ImageWidget SleepImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center, Margin = new Vector2(5, 0) };
         RectangleWidget RectangleWhite = new RectangleWidget() { FillColor = Color.White, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
         RectangleWidget RectangleRed = new RectangleWidget() { FillColor = Color.Red, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
         StackPanelWidget Container = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Far};
@@ -44,7 +44,7 @@ namespace Game
             Container.Children.Add(PlayerDirectionImage);
             Container.Children.Add(SleepImage);
             Container.Children.Add(addFirendBtn);
-            if (main.IsMainPlayer && CommonLib.WorkType == WorkType.Server)
+            if (main.ServerManager)
             {
                 manageUserBtn.NormalSubtexture = manageUser;
                 manageUserBtn.ClickedSubtexture = manageUser;

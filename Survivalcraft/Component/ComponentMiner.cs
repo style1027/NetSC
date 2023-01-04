@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Globalization;
@@ -130,10 +131,10 @@ namespace Game
 
 		public bool Dig(TerrainRaycastResult raycastResult, bool isEnd = false)
 		{
-			if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
+			if (!ComponentPlayer.PlayerData.ServerManager && SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
 			{
-				bool flagTerritoriy = ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
-				if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
+                bool flagTerritoriy = ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
+                if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
 				{
                     if (territoriy.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
                     {
@@ -148,7 +149,7 @@ namespace Game
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
 			if (cellValue == Terrain.MakeBlockValue(BedrockBlock.Index, 0, 1))
 			{
-				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out territoriy))
+				if (!ComponentPlayer.PlayerData.ServerManager && SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out territoriy))
 				{
 					if (ComponentPlayer.PlayerData.PlayerGUID != territoriy.OwnerGuid)
 					{
@@ -212,7 +213,7 @@ namespace Game
 
 		public bool Place(TerrainRaycastResult raycastResult)
 		{
-			if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
+			if (!ComponentPlayer.PlayerData.ServerManager && SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
 			{
 				bool flagTerritoriy = ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
 				if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
@@ -233,7 +234,7 @@ namespace Game
 			}
 			if (Place(raycastResult, ActiveBlockValue))
 			{
-				if (Inventory != null && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+				if (Inventory != null && CommonLib.WorkType != WorkType.Client)
 				{
 					Inventory.RemoveSlotItems(Inventory.ActiveSlotIndex, 1);
 				}
@@ -245,7 +246,12 @@ namespace Game
 		public bool Place(TerrainRaycastResult raycastResult, int value)
 		{
 			int num = Terrain.ExtractContents(value);
-			if (BlocksManager.Blocks[num].IsPlaceable)
+            if (m_subsystemGameInfo.WorldSettings.IsBlockDiable(value))
+            {
+                ComponentPlayer.ComponentGui.DisplaySmallMessage("此物品已被禁用，不能放置", Color.White, false, true);
+                return false;
+            }
+            if (BlocksManager.Blocks[num].IsPlaceable)
 			{
 				Block block = BlocksManager.Blocks[num];
 				BlockPlacementData placementData = block.GetPlacementValue(m_subsystemTerrain, this, value, raycastResult);
@@ -386,9 +392,9 @@ namespace Game
 				Vector3 position = hitPoint + 0.75f * hitDirection;
 				Vector3 velocity = 1f * hitDirection + ComponentCreature.ComponentBody.Velocity;
 				string text = LanguageControl.Get(fName, 2);
-				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+				if (CommonLib.WorkType != WorkType.Client)
 				{
-					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(position, velocity, Color.White, text));
+					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(position, velocity, Color.White, text));
 					HitValueParticleSystem particleSystem = new HitValueParticleSystem(position, velocity, Color.White, text);
 					base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 				}
@@ -496,7 +502,7 @@ namespace Game
 
 		public void RemoveActiveTool(int removeCount)
 		{
-			if (Inventory != null && NetWork.CommonLib.WorkType!=NetWork.WorkType.Client)
+			if (Inventory != null && CommonLib.WorkType!=WorkType.Client)
 			{
 				Inventory.RemoveSlotItems(Inventory.ActiveSlotIndex, removeCount);
 			}
@@ -504,7 +510,7 @@ namespace Game
 
 		public void DamageActiveTool(int damageCount)
 		{
-			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || Inventory == null || NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
+			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || Inventory == null || CommonLib.WorkType == WorkType.Client)
 			{
 				return;
 			}
@@ -589,9 +595,9 @@ namespace Game
 							string text2 = (0f - num2).ToString("0", CultureInfo.InvariantCulture);
 							Vector3 position = hitPoint + 0.75f * hitDirection;
 							Vector3 velocity = 1f * hitDirection + attacker.ComponentBody.Velocity;
-							if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+							if (CommonLib.WorkType != WorkType.Client)
 							{
-								NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(position, velocity, Color.White, text2));
+								CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(position, velocity, Color.White, text2));
 								HitValueParticleSystem particleSystem = new HitValueParticleSystem(position, velocity, Color.White, text2);
 								target.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 							}

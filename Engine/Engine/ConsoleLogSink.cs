@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 
 namespace Engine
@@ -16,38 +17,31 @@ namespace Engine
 			if (logType >= MinimumLogType)
 			{
 				string value;
-				TextWriter textWriter;
 				switch (logType)
 				{
 				case LogType.Debug:
 					value = "DEBUG: ";
-					textWriter = Console.Out;
 					break;
 				case LogType.Verbose:
 					value = "INFO: ";
-					textWriter = Console.Out;
 					break;
 				case LogType.Information:
 					value = "INFO: ";
-					textWriter = Console.Out;
 					break;
 				case LogType.Warning:
 					value = "WARNING: ";
-					textWriter = Console.Out;
 					break;
 				case LogType.Error:
 					value = "ERROR: ";
-					textWriter = Console.Error;
 					break;
 				default:
 					value = string.Empty;
-					textWriter = Console.Out;
 					break;
 				}
-				textWriter.Write(DateTime.Now.ToString("HH:mm:ss.fff"));
-				textWriter.Write(" ");
-				textWriter.Write(value);
-				textWriter.WriteLine(message);
+				Trace.Write(DateTime.Now.ToString("HH:mm:ss.fff"));
+                Trace.Write(" ");
+                Trace.Write(value);
+                Trace.WriteLine(message);
 			}
 		}
 

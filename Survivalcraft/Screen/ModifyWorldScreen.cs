@@ -38,13 +38,15 @@ namespace Game
 
 		public CheckboxWidget RunServer, NeedLogin;
 
-		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, TimeOfDaySpeedConfig;
+		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, TimeOfDaySpeedConfig, DisableBlocksPanel;
 
 		public TextBoxWidget Password;
 
 		public TextBoxWidget MaxPlayer;
 
-		public ModifyWorldScreen()
+        public TextBoxWidget DisableBlocks;
+
+        public ModifyWorldScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/ModifyWorldScreen");
 			LoadContents(this, node);
@@ -63,11 +65,13 @@ namespace Game
 			ServerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("ServerConfig");
 			LoginConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("LoginConfig");
 			TimeOfDaySpeedConfig = Children.Find<UniformSpacingPanelWidget>("TimeOfDaySpeedConfig");
-			RunServer = Children.Find<CheckboxWidget>("RunServer");
+            DisableBlocksPanel = Children.Find<UniformSpacingPanelWidget>("DisableBlocksPanel");
+            RunServer = Children.Find<CheckboxWidget>("RunServer");
 			NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
 			Password = Children.Find<TextBoxWidget>("Password");
 			MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
-			m_nameTextBox.TextChanged += delegate
+            DisableBlocks = Children.Find<TextBoxWidget>("DisableBlocks");
+            m_nameTextBox.TextChanged += delegate
 			{
 				m_worldSettings.Name = m_nameTextBox.Text;
 			};
@@ -86,6 +90,7 @@ namespace Game
 				RunServer.IsChecked = m_worldSettings.RunServer;
 				NeedLogin.IsChecked = m_worldSettings.IsNeedCommunityLogin;
 				m_daySpeedTextBox.Text = m_worldSettings.DaySpeed.ToString();
+				DisableBlocks.Text = m_worldSettings.DisableBlocks;
 			}
 		}
 
@@ -93,10 +98,13 @@ namespace Game
 		{
 			int.TryParse(MaxPlayer.Text, out int reslut);
 			m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
+			m_worldSettings.DisableBlocks = DisableBlocks.Text;
 			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;
 			TimeOfDaySpeedConfig.IsVisible = RunServer.IsChecked;
+			DisableBlocksPanel.IsVisible = RunServer.IsChecked;
+
 			if (m_gameModeButton.IsClicked && m_worldSettings.GameMode != GameMode.Cruel)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));

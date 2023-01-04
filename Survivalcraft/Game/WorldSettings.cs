@@ -63,6 +63,8 @@ namespace Game
 
 		public float DaySpeed;
 
+		public string DisableBlocks = string.Empty;
+
 		public void ResetOptionsForNonCreativeMode()
 		{
 			if (TerrainGenerationMode == TerrainGenerationMode.FlatContinent)
@@ -113,10 +115,25 @@ namespace Game
 			IsNeedCommunityLogin = valuesDictionary.GetValue("IsNeedCommunityLogin", true);
             MaxOnlinePlayerCount = valuesDictionary.GetValue("MaxOnlinePlayerCount", MaxOnlinePlayerCount);
             BlocksTextureName = valuesDictionary.GetValue("BlockTextureName", string.Empty);
+			DisableBlocks = valuesDictionary.GetValue("DisableBlocks", DisableBlocks);
 			Palette = new WorldPalette(valuesDictionary.GetValue("Palette", new ValuesDictionary()));
 		}
-
-		public void Save(ValuesDictionary valuesDictionary, bool liveModifiableParametersOnly)
+        public bool IsBlockDiable(int v)
+        {
+            string[] arr = DisableBlocks.Split(new char[] { ';' });
+            foreach (var item in arr)
+            {
+                CraftingRecipesManager.DecodeIngredient(item, out string craftId, out int? Data);
+                var blocks = BlocksManager.FindBlocksByCraftingId(craftId);
+                foreach (var b in blocks)
+                {
+                    int vv = Terrain.MakeBlockValue(b.BlockIndex, 0, Data.HasValue ? Data.Value : 0);
+                    if (v == vv) return true;
+                }
+            }
+            return false;
+        }
+        public void Save(ValuesDictionary valuesDictionary, bool liveModifiableParametersOnly)
 		{
 			valuesDictionary.SetValue("WorldName", Name);
 			valuesDictionary.SetValue("OriginalSerializationVersion", OriginalSerializationVersion);
@@ -150,6 +167,7 @@ namespace Game
 			valuesDictionary.SetValue("BlockTextureName", BlocksTextureName);
 			valuesDictionary.SetValue("Palette", Palette.Save());
             valuesDictionary.SetValue("MaxOnlinePlayerCount", MaxOnlinePlayerCount);
+			valuesDictionary.SetValue("DisableBlocks", DisableBlocks);
         }
     }
 }
