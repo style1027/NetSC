@@ -49,7 +49,9 @@ namespace Game
 			AutoDespawn = valuesDictionary.GetValue<bool>("AutoDespawn");
 			double value = valuesDictionary.GetValue<double>("SpawnTime");
 			double value2 = valuesDictionary.GetValue<double>("DespawnTime");
-			SpawnDuration = 2f;
+			//解决客户端动物隐形问题
+			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) SpawnDuration = 0f;
+			else SpawnDuration = 2f;
 			DespawnDuration = 2f;
 			SpawnTime = (value < 0.0) ? m_subsystemGameInfo.TotalElapsedGameTime : value;
 			DespawnTime = (value2 >= 0.0) ? new double?(value2) : null;
