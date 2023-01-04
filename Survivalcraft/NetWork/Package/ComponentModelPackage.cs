@@ -6,7 +6,7 @@
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
-        public ClientState MinNeedState => ClientState.ProjectLoaded;
+        public ClientState MinNeedState => ClientState.Playing;
 
         public ushort m_entityId;
 

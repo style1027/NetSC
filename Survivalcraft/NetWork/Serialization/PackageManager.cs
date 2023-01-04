@@ -30,9 +30,9 @@ namespace Game.NetWork
         ComponentSleep,
         ComponentFurnace,
         Territoriy,
-        PistonBlock,
         Furniture,
-        Explosion
+        Explosion,
+        MovingBlockSet
 
     }
 
@@ -60,8 +60,8 @@ namespace Game.NetWork
             RegisterPackage(new Packages.FurniturePackage());
             RegisterPackage(new Packages.EntityPackage());
             RegisterPackage(new Packages.MessagePackage());
+            RegisterPackage(new Packages.MovingBlockPackage());
             RegisterPackage(new Packages.PickablePackage());
-            RegisterPackage(new Packages.PistonBlockPackage());
             RegisterPackage(new Packages.PlayerDataPackage());
             RegisterPackage(new Packages.ProjectilePackage());
             RegisterPackage(new Packages.SubsystemBodyPackage());

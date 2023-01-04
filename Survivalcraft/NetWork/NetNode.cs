@@ -50,6 +50,8 @@ namespace Game.NetWork
 
         private List<IPackage> PendingPackages = new List<IPackage>();
 
+        public event Action Stopped;
+
         // 当一个客户端收到一个消息
         public event Action<Package> OnRecieve;
         public event Action<IClient> OnClientStateChanged;
@@ -868,6 +870,7 @@ namespace Game.NetWork
                 }
                 netManager.Stop(true);
                 if (broadcastNetManager.IsRunning) broadcastNetManager.Stop();
+                Stopped?.Invoke();
             }
             catch (Exception e)
             {
@@ -875,7 +878,7 @@ namespace Game.NetWork
             }
             finally
             {
-                CurrentStage = Stage.NotConnected;
+                Stopped = null;
                 Window.Closed -= StopImmediate;
                 Window.Frame -= Update;
                 listener.ClearConnectionRequestEvent();
@@ -884,11 +887,11 @@ namespace Game.NetWork
                 listener.ClearPeerDisconnectedEvent();
                 listener.ClearDeliveryEvent();
                 listener.ClearPeerConnectedEvent();
-
                 OnRecieve = null;
                 OnClientStateChanged = null;
                 OnUnconnectedRecieve = null;
                 OnBroadcastRecieve = null;
+                CurrentStage = Stage.NotConnected;
             }
         }
 

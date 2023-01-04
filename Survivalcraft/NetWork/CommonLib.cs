@@ -26,8 +26,6 @@ namespace Game.NetWork
 
         public static NetNode Net = new NetNode();
 
-        public static bool ReadyToPlay = false;
-
         public static Texture2D BlockTexture;
 
         public static bool IsOfflineMode;

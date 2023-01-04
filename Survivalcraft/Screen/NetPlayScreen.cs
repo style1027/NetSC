@@ -55,7 +55,7 @@ namespace Game
 				return $"{name} | {ip}";
 			}
 		}
-		List<Task> runningTasks = new List<Task>();
+		List<Thread> runningTasks = new List<Thread>();
 
 		bool lookingForServer;
 
@@ -228,71 +228,86 @@ namespace Game
 				end?.Invoke();
 			}
 		}
+
+		private static object lockSync = new object();
+
 		private static void CheckConnect(Connect c)
 		{
-			var listener = new EventBasedNetListener();
-			var net = new NetManager(listener);
-			Action update = net.PollEvents;
-			try
-			{
-				net.UnconnectedMessagesEnabled = true;
-				net.Start();
-				Window.Frame += update;
-				c.state = ConnectState.Checking;
-				if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
-				{
-					var s = Stopwatch.StartNew();
-					listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
-					{
-						if (ep.Address.Equals(cep.Address))
-						{
-							Package p = new Package(null, r);
-							CommonLib.ReadServerInfo(c, p.Reader, s, ep);
-						}
-					};
-					while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
-					{
-						net.SendUnconnectedMessage(new Package(null, PackageFlag.ServerInfoRequest).Writer, cep);
-						Thread.Sleep(500);
-					}
-				}
-				if (c.state == ConnectState.Checking)
-				{
-					c.state = ConnectState.Unavaliable;
-				}
-			}
-			catch (Exception e)
-			{
-				Log.Error(e);
-				c.state = ConnectState.Unavaliable;
-			}
-			finally
-			{
-				net.Stop();
-				Window.Frame -= update;
-			}
-		}
-		private void RefreshConnects()
+            lock (lockSync)
+            {
+                var listener = new EventBasedNetListener();
+                var net = new NetManager(listener);
+                Action update = net.PollEvents;
+                try
+                {
+                    net.UnconnectedMessagesEnabled = true;
+                    net.Start();
+                    Window.Frame += update;
+                    c.state = ConnectState.Checking;
+                    if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
+                    {
+                        var s = Stopwatch.StartNew();
+                        listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
+                        {
+                            if (ep.Address.Equals(cep.Address))
+                            {
+                                Package p = new Package(null, r);
+                                CommonLib.ReadServerInfo(c, p.Reader, s, ep);
+                            }
+                        };
+                        while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
+                        {
+                            net.SendUnconnectedMessage(new Package(null, PackageFlag.ServerInfoRequest).Writer, cep);
+                            Thread.Sleep(500);
+                        }
+                    }
+                    if (c.state == ConnectState.Checking)
+                    {
+                        c.state = ConnectState.Unavaliable;
+                    }
+                }
+                catch (Exception e)
+                {
+                    Log.Error(e);
+                    c.state = ConnectState.Unavaliable;
+                }
+                finally
+                {
+                    net.Stop();
+                    Window.Frame -= update;
+                }
+            }
+        }
+
+        private void AddIntoCheckList(Connect connect)
+        {
+            var thread = new Thread(() => CheckConnect(connect)) { IsBackground = true };
+            thread.Start();
+            runningTasks.Add(thread);
+        }
+
+        private void RefreshConnects()
 		{
 			foreach (Connect c in ModsManager.Connects)
 			{
 				c.state = ConnectState.Checking;
-				runningTasks.Add(Task.Run(() => CheckConnect(c)));
+				AddIntoCheckList(c);
 			}
 			localConnects.Clear();
 			lookingForServer = true;
 			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) => {
 				var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
 				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
-				foreach (Connect c in connects.list)
-				{
-					if (!CheckConnectExists(c, out Connect found)) {
-						c.state = ConnectState.Checking;
-						localConnects.Add(c);
-						runningTasks.Add(Task.Run(() => CheckConnect(c)));
-					}
-				}
-				UpdateList();
+                foreach (Connect c in connects.list)
+                {
+                    if (!CheckConnectExists(c, out Connect found))
+                    {
+                        c.state = ConnectState.Checking;
+                        localConnects.Add(c);
+                        AddIntoCheckList(c);
+                    }
+                }
+                UpdateList();
 			}, (exp) => { });
 			Task.Run(() => DiscoverLocalServers(c =>
 			{
@@ -311,11 +326,26 @@ namespace Game
 		{
 			RefreshConnects();
 		}
-		public override void Update()
+        public override void Leave()
+        {
+            for (int i = 0; i < runningTasks.Count; i++)
+            {
+                try
+                {
+                    runningTasks[i].Abort();
+                }
+                catch
+                {
+
+                }
+            }
+            runningTasks.Clear();
+        }
+        public override void Update()
 		{
 			for (int i = runningTasks.Count - 1; i >= 0; i--)
 			{
-				if (runningTasks[i].IsCompleted)
+				if (runningTasks[i].ThreadState==System.Threading.ThreadState.Stopped)
 				{
 					runningTasks.RemoveAt(i);
 					UpdateList();
@@ -350,7 +380,7 @@ namespace Game
 						ip = ip
 					};
 					ModsManager.Connects.Add(connect);
-					runningTasks.Add(Task.Run(() => CheckConnect(connect)));
+					AddIntoCheckList(connect);
 					UpdateList();
 				}));
 			}

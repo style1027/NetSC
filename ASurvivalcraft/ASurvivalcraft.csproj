@@ -1798,6 +1798,9 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\MessagePackage.cs">
       <Link>NetWork\MessagePackage.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\MovingBlockPackage.cs">
+      <Link>NetWork\MovingBlockPackage.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\PickablePackage.cs">
       <Link>NetWork\PickablePackage.cs</Link>
     </Compile>

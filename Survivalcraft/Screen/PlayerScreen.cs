@@ -147,7 +147,12 @@ namespace Game
             {
 				//客户端卡在新增玩家界面两分钟自动中断连接
 				CommonLib.Net.Stop();
+                CommonLib.Net.Stopped += () => {
+                    ScreensManager.SwitchScreen("MainMenu");
+                    DialogsManager.Alert("客户端主动关闭连接");
+                };
             }
+
             if (DialogsManager.Dialogs.Contains(m_fetchingPlayerDialog))
             {
 				if (m_playerData.SubsystemPlayers.FindPlayerData(p => p.IsMainPlayer) != null)

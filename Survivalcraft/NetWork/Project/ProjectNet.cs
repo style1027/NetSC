@@ -34,8 +34,6 @@ namespace Game.NetWork
 		public static SubsystemExplosions subsystemExplosions;
 		public static SubsystemProjectiles subsystemProjectiles;
 		public static SubsystemInventories inventories;
-		public static GameScreen gameScreen;
-		public static SpawnDialog spawnDialog;
 
 		public static ProjectNet project;
 
@@ -45,10 +43,8 @@ namespace Game.NetWork
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{
-			spawnDialog = new SpawnDialog();
 			try
 			{
-				gameScreen = ScreensManager.FindScreen<GameScreen>("Game");
 				dictionary.Clear();
 				m_gameDatabase = gameDatabase;
 				m_projectTemplate = projectData.ValuesDictionary.DatabaseObject;
@@ -127,8 +123,9 @@ namespace Game.NetWork
 								}
 						}
 					};
-				}
-				else
+                    SettingsManager.VisibilityRange = Math.Min(256, SettingsManager.VisibilityRange);
+                }
+                else
 				{
                     //非客户端生成EntityID序号
                     BeforeEntityAdded += (obj, arg) => {
@@ -163,10 +160,6 @@ namespace Game.NetWork
 						CommonLib.Net.OnClientStateChanged += GrantClient;
 						CommonLib.Net.OnClientStateChanged += OnClientStateChanged;
 					}
-				}
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					SettingsManager.VisibilityRange = Math.Min(256, SettingsManager.VisibilityRange);
 				}
 
 				Load(dictionary, projectData);

@@ -45,7 +45,7 @@ namespace Game
 
 		public void MovingBlocksCollidedWithTerrain(IMovingBlockSet movingBlockSet, Point3 p)
 		{
-			if (movingBlockSet.Id == "CollapsingBlock")
+			if (movingBlockSet.Id == IdString)
 			{
 				int cellValue = SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z);
 				if (IsCollapseSupportBlock(cellValue))
@@ -59,29 +59,27 @@ namespace Game
 			}
 		}
 
-		public void MovingBlocksStopped(IMovingBlockSet movingBlockSet)
-		{
-			if (movingBlockSet.Id == "CollapsingBlock")
-			{
-				if (CommonLib.WorkType != WorkType.Client)
+        public void MovingBlocksStopped(IMovingBlockSet movingBlockSet)
+        {
+            if (movingBlockSet.Id == IdString)
+            {
+                Point3 p = Terrain.ToCell(MathUtils.Round(movingBlockSet.Position.X), MathUtils.Round(movingBlockSet.Position.Y), MathUtils.Round(movingBlockSet.Position.Z));
+                foreach (MovingBlock block in movingBlockSet.Blocks)
                 {
-					Point3 p = Terrain.ToCell(MathUtils.Round(movingBlockSet.Position.X), MathUtils.Round(movingBlockSet.Position.Y), MathUtils.Round(movingBlockSet.Position.Z));
-					foreach (MovingBlock block in movingBlockSet.Blocks)
-					{
-						Point3 point = p + block.Offset;
-						SubsystemTerrain.DestroyCell(0, point.X, point.Y, point.Z, block.Value, noDrop: false, noParticleSystem: false);
-					}
-				}
-				m_subsystemMovingBlocks.RemoveMovingBlockSet(movingBlockSet);
-				if (movingBlockSet.Blocks.Count > 0)
-				{
-					m_subsystemSoundMaterials.PlayImpactSound(movingBlockSet.Blocks[0].Value, movingBlockSet.Position, 1f);
-				}
-			}
-		}
+                    Point3 point = p + block.Offset;
+                    SubsystemTerrain.DestroyCell(0, point.X, point.Y, point.Z, block.Value, noDrop: false, noParticleSystem: false);
+                }
+                m_subsystemMovingBlocks.RemoveMovingBlockSet(movingBlockSet);
+                if (movingBlockSet.Blocks.Count > 0)
+                {
+                    m_subsystemSoundMaterials.PlayImpactSound(movingBlockSet.Blocks[0].Value, movingBlockSet.Position, 1f);
+                }
+            }
+        }
 
-		public void TryCollapseColumn(Point3 p)
+        public void TryCollapseColumn(Point3 p)
 		{
+			if (CommonLib.WorkType == WorkType.Client) return;
 			if (p.Y <= 0)
 			{
 				return;
@@ -105,12 +103,12 @@ namespace Game
 					Offset = new Point3(0, i - p.Y, 0)
 				});
 			}
-			if (list.Count != 0 && m_subsystemMovingBlocks.AddMovingBlockSet(new Vector3(p), new Vector3(p.X, -list.Count - 1, p.Z), 0f, 10f, 0.7f, new Vector2(0f), list, "CollapsingBlock", null, testCollision: true) != null)
+			if (list.Count != 0 && m_subsystemMovingBlocks.AddMovingBlockSet(new Vector3(p), new Vector3(p.X, -list.Count - 1, p.Z), 0f, 10f, 0.7f, new Vector2(0f), list, IdString, null, testCollision: true) != null)
 			{
 				foreach (MovingBlock item in list)
 				{
 					Point3 point = p + item.Offset;
-					SubsystemTerrain.ChangeCellNet(point.X, point.Y, point.Z, 0);
+					SubsystemTerrain.ChangeCell(point.X, point.Y, point.Z, 0);
 				}
 			}
 		}

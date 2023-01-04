@@ -1,6 +1,7 @@
 using Engine;
 using Engine.Graphics;
 using Engine.Serialization;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -226,21 +227,33 @@ namespace Game
 			{
 				GenerateGeometry(movingBlockSet);
 			}
-			m_movingBlockSets.Add(movingBlockSet);
-			return movingBlockSet;
-		}
-
-		public void RemoveMovingBlockSet(IMovingBlockSet movingBlockSet)
-		{
-			MovingBlockSet movingBlockSet2 = (MovingBlockSet)movingBlockSet;
-			if (m_movingBlockSets.Remove(movingBlockSet2))
+			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
-				m_removing.Add(movingBlockSet2);
-				movingBlockSet2.RemainCounter = 4;
+				m_movingBlockSets.Add(movingBlockSet);
+				NetWork.CommonLib.Net.QueuePackage(new MovingBlockPackage(movingBlockSet));
 			}
+            return movingBlockSet;
 		}
 
-		public void FindMovingBlocks(BoundingBox boundingBox, bool extendToFillCells, DynamicArray<IMovingBlockSet> result)
+        public void RemoveMovingBlockSet(IMovingBlockSet movingBlockSet)
+        {
+            if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return;
+			RemoveMovingBlockSetLogic(movingBlockSet);
+            NetWork.CommonLib.Net.QueuePackage(new MovingBlockPackage(movingBlockSet, false));
+        }
+
+        public void RemoveMovingBlockSetLogic(IMovingBlockSet movingBlockSet)
+        {
+            MovingBlockSet movingBlockSet2 = (MovingBlockSet)movingBlockSet;
+            if (m_movingBlockSets.Remove(movingBlockSet2))
+            {
+                m_removing.Add(movingBlockSet2);
+                movingBlockSet2.RemainCounter = 4;
+            }
+
+        }
+
+        public void FindMovingBlocks(BoundingBox boundingBox, bool extendToFillCells, DynamicArray<IMovingBlockSet> result)
 		{
 			foreach (MovingBlockSet movingBlockSet in m_movingBlockSets)
 			{
@@ -361,14 +374,23 @@ namespace Game
 					}
 				}
 			}
-			foreach (MovingBlockSet item in m_stopped)
-			{
-				this.Stopped?.Invoke(item);
-			}
-			m_stopped.Clear();
-		}
+            if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+            {
+                foreach (MovingBlockSet item in m_stopped)
+                {
+					DoStop(item);
+                    NetWork.CommonLib.Net.QueuePackage(new MovingBlockPackage(item, true));
+                }
+            }
+            m_stopped.Clear();
+        }
 
-		public void Draw(Camera camera, int drawOrder)
+        public void DoStop(MovingBlockSet item)
+        {
+            Stopped?.Invoke(item);
+        }
+
+        public void Draw(Camera camera, int drawOrder)
 		{
 			m_vertices.Clear();
 			m_indices.Clear();
@@ -424,33 +446,7 @@ namespace Game
 			m_shader = ContentManager.Get<Shader>("Shaders/AlphaTested");
 			foreach (ValuesDictionary value9 in valuesDictionary.GetValue<ValuesDictionary>("MovingBlockSets").Values)
 			{
-				Vector3 value = value9.GetValue<Vector3>("Position");
-				Vector3 value2 = value9.GetValue<Vector3>("TargetPosition");
-				float value3 = value9.GetValue<float>("Speed");
-				float value4 = value9.GetValue<float>("Acceleration");
-				float value5 = value9.GetValue<float>("Drag");
-				Vector2 value6 = value9.GetValue("Smoothness", Vector2.Zero);
-				string value7 = value9.GetValue<string>("Id", null);
-				object value8 = value9.GetValue<object>("Tag", null);
-				List<MovingBlock> list = new List<MovingBlock>();
-				string[] array = value9.GetValue<string>("Blocks").Split(new char[1]
-				{
-					';'
-				}, StringSplitOptions.RemoveEmptyEntries);
-				foreach (string obj2 in array)
-				{
-					MovingBlock item = default(MovingBlock);
-					string[] array2 = obj2.Split(new char[1]
-					{
-						','
-					}, StringSplitOptions.RemoveEmptyEntries);
-					item.Value = HumanReadableConverter.ConvertFromString<int>(array2[0]);
-					item.Offset.X = HumanReadableConverter.ConvertFromString<int>(array2[1]);
-					item.Offset.Y = HumanReadableConverter.ConvertFromString<int>(array2[2]);
-					item.Offset.Z = HumanReadableConverter.ConvertFromString<int>(array2[3]);
-					list.Add(item);
-				}
-				AddMovingBlockSet(value, value2, value3, value4, value5, value6, list, value7, value8, testCollision: false);
+				LoadAndAddMovingItem(value9);
 			}
 		}
 
@@ -461,43 +457,77 @@ namespace Game
 			int num = 0;
 			foreach (MovingBlockSet movingBlockSet in m_movingBlockSets)
 			{
-				ValuesDictionary valuesDictionary3 = new ValuesDictionary();
-				valuesDictionary2.SetValue(num.ToString(CultureInfo.InvariantCulture), valuesDictionary3);
-				valuesDictionary3.SetValue("Position", movingBlockSet.Position);
-				valuesDictionary3.SetValue("TargetPosition", movingBlockSet.TargetPosition);
-				valuesDictionary3.SetValue("Speed", movingBlockSet.Speed);
-				valuesDictionary3.SetValue("Acceleration", movingBlockSet.Acceleration);
-				valuesDictionary3.SetValue("Drag", movingBlockSet.Drag);
-				if (movingBlockSet.Smoothness != Vector2.Zero)
-				{
-					valuesDictionary3.SetValue("Smoothness", movingBlockSet.Smoothness);
-				}
-				if (movingBlockSet.Id != null)
-				{
-					valuesDictionary3.SetValue("Id", movingBlockSet.Id);
-				}
-				if (movingBlockSet.Tag != null)
-				{
-					valuesDictionary3.SetValue("Tag", movingBlockSet.Tag);
-				}
-				StringBuilder stringBuilder = new StringBuilder();
-				foreach (MovingBlock block in movingBlockSet.Blocks)
-				{
-					stringBuilder.Append(HumanReadableConverter.ConvertToString(block.Value));
-					stringBuilder.Append(',');
-					stringBuilder.Append(HumanReadableConverter.ConvertToString(block.Offset.X));
-					stringBuilder.Append(',');
-					stringBuilder.Append(HumanReadableConverter.ConvertToString(block.Offset.Y));
-					stringBuilder.Append(',');
-					stringBuilder.Append(HumanReadableConverter.ConvertToString(block.Offset.Z));
-					stringBuilder.Append(';');
-				}
-				valuesDictionary3.SetValue("Blocks", stringBuilder.ToString());
-				num++;
+                valuesDictionary2.SetValue(num++.ToString(CultureInfo.InvariantCulture), SaveMovingItem(movingBlockSet));
 			}
 		}
 
-		public override void Dispose()
+        public IMovingBlockSet LoadAndAddMovingItem(ValuesDictionary value9)
+        {
+            Vector3 value = value9.GetValue<Vector3>("Position");
+            Vector3 value2 = value9.GetValue<Vector3>("TargetPosition");
+            float value3 = value9.GetValue<float>("Speed");
+            float value4 = value9.GetValue<float>("Acceleration");
+            float value5 = value9.GetValue<float>("Drag");
+            Vector2 value6 = value9.GetValue("Smoothness", Vector2.Zero);
+            string value7 = value9.GetValue<string>("Id", null);
+            object value8 = value9.GetValue<object>("Tag", null);
+            List<MovingBlock> list = new List<MovingBlock>();
+            string[] array = value9.GetValue<string>("Blocks").Split(new char[1]
+            {
+                    ';'
+            }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (string obj2 in array)
+            {
+                MovingBlock item = default;
+                string[] array2 = obj2.Split(new char[1]
+                {
+                        ','
+                }, StringSplitOptions.RemoveEmptyEntries);
+                item.Value = HumanReadableConverter.ConvertFromString<int>(array2[0]);
+                item.Offset.X = HumanReadableConverter.ConvertFromString<int>(array2[1]);
+                item.Offset.Y = HumanReadableConverter.ConvertFromString<int>(array2[2]);
+                item.Offset.Z = HumanReadableConverter.ConvertFromString<int>(array2[3]);
+                list.Add(item);
+            }
+            return AddMovingBlockSet(value, value2, value3, value4, value5, value6, list, value7, value8, testCollision: false);
+        }
+
+        public static ValuesDictionary SaveMovingItem(MovingBlockSet movingBlockSet)
+        {
+            ValuesDictionary valuesDictionary3 = new ValuesDictionary();
+            valuesDictionary3.SetValue("Position", movingBlockSet.Position);
+            valuesDictionary3.SetValue("TargetPosition", movingBlockSet.TargetPosition);
+            valuesDictionary3.SetValue("Speed", movingBlockSet.Speed);
+            valuesDictionary3.SetValue("Acceleration", movingBlockSet.Acceleration);
+            valuesDictionary3.SetValue("Drag", movingBlockSet.Drag);
+            if (movingBlockSet.Smoothness != Vector2.Zero)
+            {
+                valuesDictionary3.SetValue("Smoothness", movingBlockSet.Smoothness);
+            }
+            if (movingBlockSet.Id != null)
+            {
+                valuesDictionary3.SetValue("Id", movingBlockSet.Id);
+            }
+            if (movingBlockSet.Tag != null)
+            {
+                valuesDictionary3.SetValue("Tag", movingBlockSet.Tag);
+            }
+            StringBuilder stringBuilder = new StringBuilder();
+            foreach (MovingBlock block in movingBlockSet.Blocks)
+            {
+                stringBuilder.Append(HumanReadableConverter.ConvertToString(block.Value));
+                stringBuilder.Append(',');
+                stringBuilder.Append(HumanReadableConverter.ConvertToString(block.Offset.X));
+                stringBuilder.Append(',');
+                stringBuilder.Append(HumanReadableConverter.ConvertToString(block.Offset.Y));
+                stringBuilder.Append(',');
+                stringBuilder.Append(HumanReadableConverter.ConvertToString(block.Offset.Z));
+                stringBuilder.Append(';');
+            }
+            valuesDictionary3.SetValue("Blocks", stringBuilder.ToString());
+            return valuesDictionary3;
+        }
+        public override void Dispose()
 		{
 			if (m_blockGeometryGenerator != null && m_blockGeometryGenerator.Terrain != null)
 			{
