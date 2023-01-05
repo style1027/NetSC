@@ -21,5 +21,8 @@ namespace Game
 		public string Description;
 
 		public string Message;
-	}
+
+		public bool IsAdHocCraftingRecipe;
+
+    }
 }

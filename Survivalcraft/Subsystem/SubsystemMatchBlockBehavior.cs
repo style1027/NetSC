@@ -27,7 +27,7 @@ namespace Game
 			{
 				CellFace cellFace = ((TerrainRaycastResult)obj).CellFace;
 				//±¬Õ¨
-				if (m_subsystemExplosivesBlockBehavior.IgniteFuse(cellFace.X, cellFace.Y, cellFace.Z,componentMiner))
+				if (m_subsystemExplosivesBlockBehavior.IgniteFuse(cellFace.X, cellFace.Y, cellFace.Z,componentMiner.ComponentPlayer.PlayerData))
 				{
 					m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);
 					componentMiner.RemoveActiveTool(1);

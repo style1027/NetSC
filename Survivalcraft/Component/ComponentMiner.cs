@@ -213,7 +213,8 @@ namespace Game
 
 		public bool Place(TerrainRaycastResult raycastResult)
 		{
-			if (!ComponentPlayer.PlayerData.ServerManager && SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
+			SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy);
+            if (!ComponentPlayer.PlayerData.ServerManager && territoriy != null)
 			{
 				bool flagTerritoriy = ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
 				if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
@@ -232,7 +233,12 @@ namespace Game
 					}
 				}
 			}
-			if (Place(raycastResult, ActiveBlockValue))
+            if (SubsystemBedrockBlockBehavior.Territories.ContainsKey(ComponentPlayer.PlayerGuid) && ActiveBlockValue == Terrain.MakeBlockValue(BedrockBlock.Index, 0, 1))
+            {
+                ComponentPlayer.ComponentGui.DisplaySmallMessage("你需要挖掉原来的领地石才能放置新的", Color.Red, false, true);
+                return false;
+            }
+            if (Place(raycastResult, ActiveBlockValue))
 			{
 				if (Inventory != null && CommonLib.WorkType != WorkType.Client)
 				{
@@ -289,8 +295,10 @@ namespace Game
 							{
 								blockBehaviors[i].OnBlockPlaced(this, num2, num3, num4, ref placementData, value);
 							}
-							m_subsystemTerrain.DestroyCell(0, num2, num3, num4, placementData.Value, noDrop: false, noParticleSystem: false);
-							m_subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(placementData.CellFace.X, placementData.CellFace.Y, placementData.CellFace.Z), 5f, autoDelay: false);
+
+                            m_subsystemTerrain.DestroyCell(0, num2, num3, num4, placementData.Value, noDrop: false, noParticleSystem: false, this);
+
+                            m_subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, new Vector3(placementData.CellFace.X, placementData.CellFace.Y, placementData.CellFace.Z), 5f, autoDelay: false);
 							Poke(forceRestart: false);
 							if (ComponentCreature.PlayerStats != null)
 							{

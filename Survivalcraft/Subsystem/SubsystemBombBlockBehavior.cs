@@ -69,8 +69,12 @@ namespace Game
 				{
 					if (m_subsystemGameInfo.TotalElapsedGameTime - key.CreationTime > 5.0)
 					{
-                        var miner = key.Owner.Entity.FindComponent<ComponentMiner>();
-                        m_subsystemExplosions.TryExplodeBlock(Terrain.ToCell(key.Position.X), Terrain.ToCell(key.Position.Y), Terrain.ToCell(key.Position.Z), key.Value, miner);
+						ComponentPlayer player = null;
+                        if (key.Owner != null)
+                        {
+                            player = key.Owner.Entity.FindComponent<ComponentPlayer>();
+                        }
+                        m_subsystemExplosions.TryExplodeBlock(Terrain.ToCell(key.Position.X), Terrain.ToCell(key.Position.Y), Terrain.ToCell(key.Position.Z), key.Value, player == null ? null : player.PlayerData);
                         key.ToRemove = true;
 					}
 				}

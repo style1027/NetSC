@@ -33,8 +33,10 @@ namespace Game
 		public virtual void OnBlockAdded(int value, int oldValue, int x, int y, int z)
 		{
 		}
-
-		public virtual void OnBlockRemoved(int value, int newValue, int x, int y, int z)
+        public virtual void OnBlockAdded(int value, int oldValue, int x, int y, int z, ComponentMiner miner)
+        {
+        }
+        public virtual void OnBlockRemoved(int value, int newValue, int x, int y, int z)
 		{
 		}
 

@@ -16,10 +16,12 @@ namespace Game
         public bool IsVisible;
         public bool ApplyToFirend;
         public BoundingBox BoundBox;
+        public BoundingBox ViewBoundBox;
 
         public void CalculateBox(int TerritoriySize)
         {
             BoundBox = new BoundingBox(new Vector3(Origin.X - 16 * TerritoriySize, OwnChunkCoord.Y, Origin.Y - 16 * TerritoriySize), new Vector3(Origin.X + 16 * TerritoriySize, 256, Origin.Y + 16 * TerritoriySize));
+            ViewBoundBox = new BoundingBox(new Vector3(Origin.X - 16 * TerritoriySize, OwnChunkCoord.Y, Origin.Y - 16 * (TerritoriySize + 1)), new Vector3(Origin.X + 16 * TerritoriySize, 256, Origin.Y + 16 * (TerritoriySize + 1)));
         }
     }
 
@@ -130,7 +132,7 @@ namespace Game
             {
                 if (!Territories.TryGetValue(player.PlayerData.PlayerGUID, out Territoriy territoriy))
                 {
-                    territoriy = new Territoriy();
+                    territoriy = new Territoriy() { IsVisible = true, AllowBlockBehavior = true, AllowDig = true, AllowPlace = true };
                     territoriy.OwnerGuid = player.PlayerData.PlayerGUID;
                     territoriy.OwnChunkCoord = new Point3(x, y, z);
                     territoriy.Origin = orign;
@@ -206,7 +208,7 @@ namespace Game
                 {
                     drawFlag = c.IsVisible;
                 }
-                if (drawFlag && c.BoundBox.Contains(camera.ViewPosition))
+                if (drawFlag && c.ViewBoundBox.Contains(camera.ViewPosition))
                 {
                     FlatBatch3D flatBatch = primitives.FlatBatch();
                     flatBatch.QueueBoundingBox(c.BoundBox, c.OwnerGuid == camera.GameWidget.PlayerData.PlayerGUID ? Color.Green : Color.Yellow);

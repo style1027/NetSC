@@ -16,7 +16,7 @@ namespace Game
 
 			public float TimeToExplosion;
 
-			public ComponentMiner Miner;
+			public PlayerData Miner;
 
 			public FuseParticleSystem FuseParticleSystem;
 		}
@@ -41,9 +41,9 @@ namespace Game
 
 		public override int[] HandledBlocks => new int[0];
 
-		public bool IgniteFuse(int x, int y, int z,ComponentMiner miner=null)
-		{
-			int cellContents = m_subsystemTerrain.Terrain.GetCellContents(x, y, z);
+        public bool IgniteFuse(int x, int y, int z, PlayerData miner = null)
+        {
+            int cellContents = m_subsystemTerrain.Terrain.GetCellContents(x, y, z);
 			if (BlocksManager.Blocks[cellContents] is GunpowderKegBlock)
 			{
 				//—” ±±¨’®
@@ -178,7 +178,7 @@ namespace Game
 			Utilities.Dispose(ref m_fuseSound);
 		}
 
-		public void AddExplosive(Point3 point, float timeToExplosion, ComponentMiner miner = null)
+		public void AddExplosive(Point3 point, float timeToExplosion, PlayerData miner = null)
 		{
 			if (!m_explosiveDataByPoint.ContainsKey(point))
 			{

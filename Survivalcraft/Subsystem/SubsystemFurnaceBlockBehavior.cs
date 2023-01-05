@@ -18,24 +18,22 @@ namespace Game
 			65
 		};
 
-		public override void OnBlockAdded(int value, int oldValue, int x, int y, int z)
-		{
-			if (Terrain.ExtractContents(oldValue) != 64 && Terrain.ExtractContents(oldValue) != 65)
-			{
-				if (CommonLib.WorkType != WorkType.Client)
-				{
-					m_subsystemBlockEntities.CreateBlockEntity("Furnace", new Point3(x, y, z));
-				}
-			}
-			if (Terrain.ExtractContents(value) == 65)
-			{
-				AddFire(value, x, y, z);
-			}
-		}
+        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z, ComponentMiner miner)
+        {
+            if (Terrain.ExtractContents(oldValue) != FurnaceBlock.Index && Terrain.ExtractContents(oldValue) != LitFurnaceBlock.Index)
+            {
+                m_subsystemBlockEntities.CreateBlockEntity("Furnace", new Point3(x, y, z), miner);
+            }
+            if (Terrain.ExtractContents(value) == FurnaceBlock.Index)
+            {
+                AddFire(value, x, y, z);
+            }
+        }
 
-		public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
+        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
 		{
-			if (Terrain.ExtractContents(newValue) != 64 && Terrain.ExtractContents(newValue) != 65 && CommonLib.WorkType != WorkType.Client)
+			if (CommonLib.WorkType == WorkType.Client) return;
+			if (Terrain.ExtractContents(newValue) != FurnaceBlock.Index && Terrain.ExtractContents(newValue) != LitFurnaceBlock.Index)
 			{
 				ComponentBlockEntity blockEntity = SubsystemTerrain.Project.FindSubsystem<SubsystemBlockEntities>(throwOnError: true).GetBlockEntity(x, y, z);
 				if (blockEntity != null)
@@ -48,7 +46,7 @@ namespace Game
                     SubsystemTerrain.Project.RemoveEntity(blockEntity.Entity, disposeEntity: true);
 				}
 			}
-			if (Terrain.ExtractContents(value) == 65)
+			if (Terrain.ExtractContents(value) == LitFurnaceBlock.Index)
 			{
 				RemoveFire(x, y, z);
 			}
@@ -56,7 +54,7 @@ namespace Game
 
 		public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded)
 		{
-			if (Terrain.ExtractContents(value) == 65)
+			if (Terrain.ExtractContents(value) == LitFurnaceBlock.Index)
 			{
 				AddFire(value, x, y, z);
 			}

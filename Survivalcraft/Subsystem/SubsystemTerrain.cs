@@ -329,9 +329,9 @@ namespace Game
 			return list;
 		}
 
-		public void ChangeCellNet(int x, int y, int z, int value, bool updateModificationCounter = true)
+        public void ChangeCellNet(int x, int y, int z, int value, bool updateModificationCounter = true, ComponentMiner miner = null)
         {
-			int cellValueFast = Terrain.GetCellValueFast(x, y, z);
+            int cellValueFast = Terrain.GetCellValueFast(x, y, z);
 			value = Terrain.ReplaceLight(value, 0);
 			cellValueFast = Terrain.ReplaceLight(cellValueFast, 0);
 			if (value == cellValueFast)
@@ -361,9 +361,10 @@ namespace Game
 				SubsystemBlockBehavior[] blockBehaviors2 = m_subsystemBlockBehaviors.GetBlockBehaviors(num2);
 				for (int j = 0; j < blockBehaviors2.Length; j++)
 				{
-					blockBehaviors2[j].OnBlockAdded(value, cellValueFast, x, y, z);
-				}
-			}
+                    if (miner == null) blockBehaviors2[j].OnBlockAdded(value, cellValueFast, x, y, z);
+                    else blockBehaviors2[j].OnBlockAdded(value, cellValueFast, x, y, z, miner);
+                }
+            }
 			else
 			{
 				SubsystemBlockBehavior[] blockBehaviors3 = m_subsystemBlockBehaviors.GetBlockBehaviors(num2);
@@ -374,65 +375,58 @@ namespace Game
 			}
 		}
 
-		public void ChangeCellNoSend(int x, int y, int z, int value, bool updateModificationCounter = true)
+		public void ChangeCellNoSend(int x, int y, int z, int value, bool updateModificationCounter = true, ComponentMiner miner = null)
         {
-			ChangeCellNet(x, y, z, value, updateModificationCounter);
-			//To to
-			//NotSendCell(x, y, z);
+            ChangeCellNet(x, y, z, value, updateModificationCounter, miner);
         }
 
-		public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true)
+        public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true, ComponentMiner miner = null)
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
-			ChangeCellNet(x, y, z, value, updateModificationCounter);
-			CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTerrainPackage(x, y, z, value));
+            ChangeCellNet(x, y, z, value, updateModificationCounter, miner);
+            CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTerrainPackage(x, y, z, value));
 		}
 
-		public void DestroyCellNet(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem, bool needSend = false)
-		{
-			int cellValue = Terrain.GetCellValue(x, y, z);
-			int num = Terrain.ExtractContents(cellValue);
-			Block block = BlocksManager.Blocks[num];
-			if (num != 0)
-			{
-				bool showDebris = true;
-				if (!noDrop)
-				{
-					m_dropValues.Clear();
-					block.GetDropValues(this, cellValue, newValue, toolLevel, m_dropValues, out showDebris);
-					for (int i = 0; i < m_dropValues.Count; i++)
-					{
-						BlockDropValue dropValue = m_dropValues[i];
-						if (dropValue.Count > 0)
-						{
-							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(dropValue.Value));
-							for (int j = 0; j < blockBehaviors.Length; j++)
-							{
-								blockBehaviors[j].OnItemHarvested(x, y, z, cellValue, ref dropValue, ref newValue);
-							}
-							if (dropValue.Count > 0 && Terrain.ExtractContents(dropValue.Value) != 0)
-							{
-								Vector3 position = new Vector3(x, y, z) + new Vector3(0.5f);
-								m_subsystemPickables.AddPickable(dropValue.Value, dropValue.Count, position, null, null);
-							}
-						}
-					}
-				}
-				if (showDebris && !noParticleSystem && m_subsystemViews.CalculateDistanceFromNearestView(new Vector3(x, y, z)) < 16f)
-				{
-					m_subsystemParticles.AddParticleSystem(block.CreateDebrisParticleSystem(this, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), cellValue, 1f));
-				}
-			}
-			if (needSend) ChangeCell(x, y, z, newValue);
-			else ChangeCellNet(x, y, z, newValue);
-		}
+        public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem, ComponentMiner miner = null)
+        {
+            if (CommonLib.WorkType == WorkType.Client) return;
+            int cellValue = Terrain.GetCellValue(x, y, z);
+            int num = Terrain.ExtractContents(cellValue);
+            Block block = BlocksManager.Blocks[num];
+            if (num != 0)
+            {
+                bool showDebris = true;
+                if (!noDrop)
+                {
+                    m_dropValues.Clear();
+                    block.GetDropValues(this, cellValue, newValue, toolLevel, m_dropValues, out showDebris);
+                    for (int i = 0; i < m_dropValues.Count; i++)
+                    {
+                        BlockDropValue dropValue = m_dropValues[i];
+                        if (dropValue.Count > 0)
+                        {
+                            SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(dropValue.Value));
+                            for (int j = 0; j < blockBehaviors.Length; j++)
+                            {
+                                blockBehaviors[j].OnItemHarvested(x, y, z, cellValue, ref dropValue, ref newValue);
+                            }
+                            if (dropValue.Count > 0 && Terrain.ExtractContents(dropValue.Value) != 0)
+                            {
+                                Vector3 position = new Vector3(x, y, z) + new Vector3(0.5f);
+                                m_subsystemPickables.AddPickable(dropValue.Value, dropValue.Count, position, null, null);
+                            }
+                        }
+                    }
+                }
+                if (showDebris && !noParticleSystem && m_subsystemViews.CalculateDistanceFromNearestView(new Vector3(x, y, z)) < 16f)
+                {
+                    m_subsystemParticles.AddParticleSystem(block.CreateDebrisParticleSystem(this, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), cellValue, 1f));
+                }
+            }
+            ChangeCell(x, y, z, newValue, true,miner);
+        }
 
-		public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem)
-		{
-			DestroyCellNet(toolLevel, x, y, z, newValue, noDrop, noParticleSystem, true);
-		}
-
-		public void Draw(Camera camera, int drawOrder)
+        public void Draw(Camera camera, int drawOrder)
 		{
 			if (TerrainRenderingEnabled)
 			{

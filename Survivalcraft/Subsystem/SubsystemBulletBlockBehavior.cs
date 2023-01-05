@@ -26,12 +26,12 @@ namespace Game
 				Block obj = BlocksManager.Blocks[num];
 				if (worldItem.Velocity.Length() > 30f)
 				{
-					ComponentMiner miner = null;
+                    ComponentPlayer player = null;
                     if (worldItem is Projectile proj)
                     {
-						miner = proj.Owner.Entity.FindComponent<ComponentMiner>();
+                        player = proj.Owner.Entity.FindComponent<ComponentPlayer>();
                     }
-                    m_subsystemExplosions.TryExplodeBlock(cellFace.Value.X, cellFace.Value.Y, cellFace.Value.Z, cellValue, miner);
+                    m_subsystemExplosions.TryExplodeBlock(cellFace.Value.X, cellFace.Value.Y, cellFace.Value.Z, cellValue, player.PlayerData);
                 }
                 if (obj.Density >= 1.5f && worldItem.Velocity.Length() > 30f)
 				{

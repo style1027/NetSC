@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using TemplatesDatabase;
 using Game.NetWork;
-using System;
 
 namespace Game
 {
@@ -174,7 +173,7 @@ namespace Game
 		{
 			if (slotIndex >= 0 && slotIndex < m_slots.Count)
 			{
-				return BlocksManager.Blocks[Terrain.ExtractContents(value)].MaxStacking;
+				return BlocksManager.Blocks[Terrain.ExtractContents(value)].GetMaxStacking(value);
 			}
 			return 0;
 		}

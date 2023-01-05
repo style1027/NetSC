@@ -140,7 +140,7 @@ namespace Game
 
 			public bool NoExplosionSound;
 
-			public ComponentMiner Miner;
+			public PlayerData Miner;
 		}
 
 		public struct ProcessPoint
@@ -231,7 +231,7 @@ namespace Game
 			}
 		}
 
-		public bool TryExplodeBlock(int x, int y, int z, int value, ComponentMiner miner = null)
+		public bool TryExplodeBlock(int x, int y, int z, int value, PlayerData miner = null)
 		{
 			if (CommonLib.WorkType != WorkType.Client)
 			{
@@ -242,7 +242,7 @@ namespace Game
 				return false;
 			}
 		}
-		public bool TryNetExplodeBlock(int x, int y, int z, int value,ComponentMiner miner = null)
+		public bool TryNetExplodeBlock(int x, int y, int z, int value,PlayerData miner = null)
 		{
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
@@ -256,9 +256,10 @@ namespace Game
 			return false;
 		}
 
-		public void AddExplosion(int x, int y, int z, float pressure, bool isIncendiary, bool noExplosionSound,ComponentMiner miner=null)
+		public void AddExplosion(int x, int y, int z, float pressure, bool isIncendiary, bool noExplosionSound,PlayerData miner = null)
 		{
-			if (pressure > 0f && CommonLib.WorkType != WorkType.Client)
+			if (CommonLib.WorkType == WorkType.Client) return;
+			if (pressure > 0f)
 			{
 				m_queuedExplosions.Add(new ExplosionData
 				{
@@ -268,7 +269,7 @@ namespace Game
 					Pressure = pressure,
 					IsIncendiary = isIncendiary,
 					NoExplosionSound = noExplosionSound,
-					Miner= miner
+					Miner = miner
 				});
 			}
 		}
@@ -331,10 +332,10 @@ namespace Game
 			m_subsystemParticles.AddParticleSystem(m_explosionParticleSystem);
 		}
 
-		public void SimulateExplosion(int x, int y, int z, float pressure, bool isIncendiary,ComponentMiner miner=null)
+		public void SimulateExplosion(int x, int y, int z, float pressure, bool isIncendiary,PlayerData miner = null)
 		{
 			float num = MathUtils.Max(0.13f * MathUtils.Pow(pressure, 0.5f), 1f);
-			m_subsystemTerrain.ChangeCell(x, y, z, Terrain.MakeBlockValue(0));
+			m_subsystemTerrain.ChangeCell(x, y, z, 0);
 			var processed = new SparseSpatialArray<bool>(x, y, z, outside: true);
 			var list = new List<ProcessPoint>();
 			var list2 = new List<ProcessPoint>();
@@ -403,23 +404,21 @@ namespace Game
 
 		}
 
-		public void TryAddPoint(int x, int y, int z, int axis, float currentPressure, bool isIncendiary, List<ProcessPoint> toProcess, SparseSpatialArray<bool> processed,ComponentMiner miner = null)
+		public void TryAddPoint(int x, int y, int z, int axis, float currentPressure, bool isIncendiary, List<ProcessPoint> toProcess, SparseSpatialArray<bool> processed,PlayerData playerData = null)
 		{
-			if (miner != null)
-			{
-				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
-				{
-					bool flagTerritoriy = miner.ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
-					if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
-					{
-						if (territoriy.OwnerGuid != miner.ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
-						{
-							miner.ComponentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(GetType().Name, 1), Color.Yellow, false, true);
-							return;
-						}
-					}
-				}
-			}
+            if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
+            {
+				if (playerData == null) return;
+                bool flagTerritoriy = playerData.Friends.Contains(territoriy.OwnerGuid);
+                if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
+                {
+                    if (territoriy.OwnerGuid != playerData.PlayerGUID && !territoriy.AllowDig)
+                    {
+                        playerData.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(GetType().Name, 1), Color.Yellow, false, true);
+                        return;
+                    }
+                }
+            }
 			if (processed.Get(x, y, z))
 			{
 				return;

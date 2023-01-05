@@ -111,7 +111,7 @@ namespace Game
 			Block[] blocks = BlocksManager.Blocks;
 			for (int i = 0; i < blocks.Length; i++)
 			{
-				CraftingRecipe adHocCraftingRecipe = blocks[i].GetAdHocCraftingRecipe(terrain, ingredients, heatLevel, playerLevel);
+				CraftingRecipe adHocCraftingRecipe = blocks[i].GetAdHocCraftingRecipe(terrain, ingredients, heatLevel, componentPlayer);
 				if (adHocCraftingRecipe != null && MatchRecipe(adHocCraftingRecipe.Ingredients, ingredients))
 				{
 					craftingRecipe = adHocCraftingRecipe;
@@ -122,7 +122,7 @@ namespace Game
 			{
 				foreach (CraftingRecipe recipe in Recipes)
 				{
-					if (MatchRecipe(recipe.Ingredients, ingredients))
+					if (!recipe.IsAdHocCraftingRecipe && MatchRecipe(recipe.Ingredients, ingredients))
 					{
 						craftingRecipe = recipe;
 						break;

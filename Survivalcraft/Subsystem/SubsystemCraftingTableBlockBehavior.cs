@@ -12,16 +12,13 @@ namespace Game
 			27
 		};
 		public SubsystemBlockEntities m_subsystemBlockEntities;
-		public override void OnBlockAdded(int value, int oldValue, int x, int y, int z)
-		{
-			if (CommonLib.WorkType != WorkType.Client)
-			{
-				m_subsystemBlockEntities.CreateBlockEntity("CraftingTable", new Point3(x, y, z));
-			}
 
-		}
+        public override void OnBlockAdded(int value, int oldValue, int x, int y, int z, ComponentMiner miner)
+        {
+            m_subsystemBlockEntities.CreateBlockEntity("CraftingTable", new Point3(x, y, z), miner);
+        }
 
-		public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
+        public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
 		{
 			ComponentBlockEntity blockEntity = SubsystemTerrain.Project.FindSubsystem<SubsystemBlockEntities>(throwOnError: true).GetBlockEntity(x, y, z);
 			if (blockEntity != null)

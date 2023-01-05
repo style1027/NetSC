@@ -16,23 +16,21 @@ namespace Game
 			return value;
 		}
 
-		public void CreateBlockEntity(string EntityName, Point3 point)
-		{
-			if (CommonLib.WorkType != WorkType.Client)
-			{
-                _ = CreateBlockEntityLogic(EntityName, point);
-            }
-		}
+        public void CreateBlockEntity(string EntityName, Point3 point, ComponentMiner miner)
+        {
+			if (CommonLib.WorkType == WorkType.Client) return;
+            CreateBlockEntityLogic(EntityName, point, miner);
+        }
 
-		public Entity CreateBlockEntityLogic(string EntityName, Point3 point)
+        public void CreateBlockEntityLogic(string EntityName, Point3 point, ComponentMiner miner)
 		{
 			DatabaseObject databaseObject = Project.GameDatabase.Database.FindDatabaseObject(EntityName, Project.GameDatabase.EntityTemplateType, throwIfNotFound: true);
 			var valuesDictionary = new ValuesDictionary();
 			valuesDictionary.PopulateFromDatabaseObject(databaseObject);
 			valuesDictionary.GetValue<ValuesDictionary>("BlockEntity").SetValue("Coordinates", point);
-			Entity entity = Project.CreateEntity(valuesDictionary);
+            valuesDictionary.GetValue<ValuesDictionary>("BlockEntity").SetValue("Owner", miner.ComponentPlayer.PlayerGuid);
+            Entity entity = Project.CreateEntity(valuesDictionary);
             Project.AddEntity(entity);
-			return entity;
 		}
 
 		public override void OnEntityAdded(Entity entity)
