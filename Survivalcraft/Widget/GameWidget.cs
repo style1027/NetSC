@@ -182,6 +182,14 @@ namespace Game
             {
                 messageWidget.IsVisible = !messageWidget.IsVisible;
             }
+            if (Input.IsKeyDownOnce(Engine.Input.Key.Tab))
+            {
+                messageWidget.IsVisible = !messageWidget.IsVisible;
+                if (messageWidget.IsVisible)
+                {
+                    messageWidget.EditText.HasFocus = true;
+                }
+            }
             WidgetInputDevice widgetInputDevice = DetermineInputDevices();
 			if (WidgetsHierarchyInput == null || WidgetsHierarchyInput.Devices != widgetInputDevice)
 			{

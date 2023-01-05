@@ -114,7 +114,7 @@ namespace Game
                     }
                     else
                     {
-                        this.FocusLost?.Invoke(this);
+                        FocusLost?.Invoke(this);
                     }
                 }
             }

@@ -12,41 +12,8 @@ namespace Game
 	{
 		public sealed class Slot
 		{
-			private int EncodeValue;
-            private int EncodeCount;
-            private int keyCount = new Random().Int(1, 15);
-            private int keyValue = new Random().Int(1, 15);
-            private int GetBit(int size)
-            {
-                return (int)(Math.Pow(2, size)) - 1;
-            }
-            //说明 简单防止内存修改作弊
-            public int Value
-            {
-                get
-                {
-                    int tmp = (EncodeValue & GetBit(keyValue)) << (32 - keyValue);
-                    return (EncodeValue >> keyValue) | tmp;
-                }
-                set
-                {
-                    int tmp = (value >> (32 - keyValue));
-                    EncodeValue = (value << keyValue) | tmp;
-                }
-            }
-            public int Count
-            {
-                get
-                {
-                    int tmp = (EncodeCount & GetBit(keyCount)) << (32 - keyCount);
-                    return (EncodeCount >> keyCount) | tmp;
-                }
-                set
-                {
-                    int tmp = (value >> (32 - keyCount));
-                    EncodeCount = (value << keyCount) | tmp;
-                }
-            }
+			public int Value;
+			public int Count;
         }
         public List<Slot> m_slots = new List<Slot>();
 

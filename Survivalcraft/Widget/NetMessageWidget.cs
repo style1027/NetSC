@@ -23,7 +23,6 @@ namespace Game
         private NetPlayerListWidget m_netPlayerListWidget;
         //更多内容选项
         public CanvasWidget MoreCanvas = new CanvasWidget() { IsVisible = false };
-        private StackPanelWidget ListPanel = new StackPanelWidget() { Direction=LayoutDirection.Vertical};
         private byte MessageType = 0;
         public NetMessageWidget(PlayerData playerData, NetPlayerListWidget netPlayerListWidget)
         {
@@ -105,6 +104,13 @@ namespace Game
 
         public override void Update()
         {
+            //Enter发送消息
+            if (EditText.HasFocus && Input.IsKeyDownOnce(Engine.Input.Key.Enter))
+            {
+                SendMessageButton.m_clickableWidget.IsClicked = true;
+                EditText.HasFocus = false;
+            }
+            if (PlayerData.ComponentPlayer != null) PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !EditText.HasFocus;
             if (MessageTypeButton.IsClicked)
             {
                 switch (MessageType)

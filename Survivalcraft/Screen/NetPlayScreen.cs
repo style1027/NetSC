@@ -229,53 +229,48 @@ namespace Game
 			}
 		}
 
-		private static object lockSync = new object();
-
 		private static void CheckConnect(Connect c)
 		{
-            lock (lockSync)
+            var listener = new EventBasedNetListener();
+            var net = new NetManager(listener);
+            Action update = net.PollEvents;
+            try
             {
-                var listener = new EventBasedNetListener();
-                var net = new NetManager(listener);
-                Action update = net.PollEvents;
-                try
+                net.UnconnectedMessagesEnabled = true;
+                net.Start();
+                Window.Frame += update;
+                c.state = ConnectState.Checking;
+                if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
                 {
-                    net.UnconnectedMessagesEnabled = true;
-                    net.Start();
-                    Window.Frame += update;
-                    c.state = ConnectState.Checking;
-                    if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
+                    var s = Stopwatch.StartNew();
+                    listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
                     {
-                        var s = Stopwatch.StartNew();
-                        listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
+                        if (ep.Address.Equals(cep.Address))
                         {
-                            if (ep.Address.Equals(cep.Address))
-                            {
-                                Package p = new Package(null, r);
-                                CommonLib.ReadServerInfo(c, p.Reader, s, ep);
-                            }
-                        };
-                        while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
-                        {
-                            net.SendUnconnectedMessage(new Package(null, PackageFlag.ServerInfoRequest).Writer, cep);
-                            Thread.Sleep(500);
+                            Package p = new Package(null, r);
+                            CommonLib.ReadServerInfo(c, p.Reader, s, ep);
                         }
-                    }
-                    if (c.state == ConnectState.Checking)
+                    };
+                    while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
                     {
-                        c.state = ConnectState.Unavaliable;
+                        net.SendUnconnectedMessage(new Package(null, PackageFlag.ServerInfoRequest).Writer, cep);
+                        Thread.Sleep(500);
                     }
                 }
-                catch (Exception e)
+                if (c.state == ConnectState.Checking)
                 {
-                    Log.Error(e);
                     c.state = ConnectState.Unavaliable;
                 }
-                finally
-                {
-                    net.Stop();
-                    Window.Frame -= update;
-                }
+            }
+            catch (Exception e)
+            {
+                Log.Error(e);
+                c.state = ConnectState.Unavaliable;
+            }
+            finally
+            {
+                net.Stop();
+                Window.Frame -= update;
             }
         }
 
