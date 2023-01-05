@@ -82,17 +82,17 @@ namespace Game
 
 		public override void Update(float dt)
 		{
-			if (waitAttackList.Count > 0)
-			{
-				AttackOrder = true;
-				waitAttackList.Clear();
-			}
-			if (waitFeedList.Count > 0)
-			{
-				FeedOrder = true;
-				waitFeedList.Clear();
-			}
-			float footstepsPhase = m_footstepsPhase;
+            if (waitAttackList.Count > 0)
+            {
+                AttackOrder = true;
+                if (Time.PeriodicEvent(0.4, 0.3)) waitAttackList.Clear();
+            }
+            if (waitFeedList.Count > 0)
+            {
+                FeedOrder = true;
+                if (Time.PeriodicEvent(0.4, 0.3)) waitFeedList.Clear();
+            }
+            float footstepsPhase = m_footstepsPhase;
 			float num = m_componentCreature.ComponentLocomotion.SlipSpeed ?? Vector3.Dot(m_componentCreature.ComponentBody.Velocity, m_componentCreature.ComponentBody.Matrix.Forward);
 			if (m_canCanter && num > 0.7f * m_componentCreature.ComponentLocomotion.WalkSpeed)
 			{

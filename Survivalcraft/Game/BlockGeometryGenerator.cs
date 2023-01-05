@@ -170,7 +170,6 @@ namespace Game
 
         public void GenerateCubeVertices(Block block, int value, int x, int y, int z, Color color, TerrainGeometrySubset[] subsetsByFace)
         {
-            int blockIndex = block.BlockIndex;
             TerrainChunk chunkAtCell = Terrain.GetChunkAtCell(x, z);
             TerrainChunk chunkAtCell2 = Terrain.GetChunkAtCell(x, z + 1);
             TerrainChunk chunkAtCell3 = Terrain.GetChunkAtCell(x + 1, z);

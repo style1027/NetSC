@@ -190,6 +190,10 @@ namespace Game
                     messageWidget.EditText.HasFocus = true;
                 }
             }
+			if (!messageWidget.IsVisible)
+			{
+				messageWidget.EditText.HasFocus = false;
+			}
             WidgetInputDevice widgetInputDevice = DetermineInputDevices();
 			if (WidgetsHierarchyInput == null || WidgetsHierarchyInput.Devices != widgetInputDevice)
 			{

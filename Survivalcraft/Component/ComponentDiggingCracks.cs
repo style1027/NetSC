@@ -3,6 +3,8 @@ using Engine.Graphics;
 using GameEntitySystem;
 using TemplatesDatabase;
 using System.Collections.Generic;
+using System;
+
 namespace Game
 {
 	public class ComponentDiggingCracks : Component, IDrawable
@@ -34,7 +36,11 @@ namespace Game
 			200
 		};
 
-		public int[] DrawOrders => m_drawOrders;
+		private SubsystemPlayers m_players;
+
+        private SubsystemSky m_sky;
+
+        public int[] DrawOrders => m_drawOrders;
 
 		public DynamicArray<TerrainChunkGeometry.Buffer> Buffers = new DynamicArray<TerrainChunkGeometry.Buffer>();
 
@@ -49,7 +55,18 @@ namespace Game
 			{
 				return;
 			}
-			Point3 point = m_componentMiner.DigCellFace.Value.Point;
+            Point3 point = m_componentMiner.DigCellFace.Value.Point;
+            if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
+            {
+                if (m_players.MainPlayer != null)
+                {
+					if (Vector3.DistanceSquared(m_players.MainPlayer.GameWidget.ActiveCamera.ViewPosition, new Vector3(point)) > MathUtils.Sqr(SettingsManager.VisibilityRange))
+					{
+						return;
+					}
+                }
+                else return;
+            }
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
 			int num = Terrain.ExtractContents(cellValue);
 			Block block = BlocksManager.Blocks[num];
@@ -95,6 +112,8 @@ namespace Game
 		}
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
+			m_players = Project.FindSubsystem<SubsystemPlayers>();
+			m_sky = Project.FindSubsystem<SubsystemSky>();
 			defaultTexture = Project.FindSubsystem<SubsystemAnimatedTextures>().AnimatedBlocksTexture;
 			DrawItem = new Dictionary<Texture2D, TerrainGeometry[]>();
 			var list = new TerrainGeometry[16];

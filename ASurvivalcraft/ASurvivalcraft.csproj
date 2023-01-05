@@ -1417,6 +1417,9 @@
     <Compile Include="..\Survivalcraft\Game\CommunityContentEntry.cs">
       <Link>Game\CommunityContentEntry.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\CraftingRecipe.cs">
+      <Link>Game\CraftingRecipe.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\DetonatorElectricElement.cs">
       <Link>Game\DetonatorElectricElement.cs</Link>
     </Compile>
@@ -2628,7 +2631,6 @@
     <Compile Include="Managers\ClipboardManager.cs" />
     <Compile Include="Game\CommunityContentMode.cs" />
     <Compile Include="Game\CounterElectricElement.cs" />
-    <Compile Include="Game\CraftingRecipe.cs" />
     <Compile Include="Game\CreativeInventoryPanel.cs" />
     <Compile Include="Game\CreatureCategory.cs" />
     <Compile Include="Game\DataSizeFormatter.cs" />

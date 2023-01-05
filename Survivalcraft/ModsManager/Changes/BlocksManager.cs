@@ -108,6 +108,7 @@ namespace Game
                 try
                 {
                     block.Initialize();
+                    if (string.IsNullOrEmpty(block.CraftingId)) block.CraftingId = block.GetType().Name.ToString();
                 }
                 catch (Exception e)
                 {

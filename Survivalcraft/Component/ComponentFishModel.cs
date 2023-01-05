@@ -76,22 +76,22 @@ namespace Game
 			if (waitFeedList.Count > 0)
 			{
 				FeedOrder = true;
-				waitFeedList.Clear();
+                if (Time.PeriodicEvent(0.4, 0.3)) waitFeedList.Clear();
 			}
 			if (waitAttackList.Count > 0)
 			{
 				AttackOrder = true;
-				waitAttackList.Clear();
+                if (Time.PeriodicEvent(0.4, 0.3)) waitAttackList.Clear();
 			}
 			if (waitDiginList.Count > 0)
 			{
 				m_DigInOrder = waitDiginList[0];
-				waitDiginList.Clear();
+                if (Time.PeriodicEvent(0.4, 0.3)) waitDiginList.Clear();
 			}
 			if (waitBendList.Count > 0)
 			{
 				m_bendOrder = waitBendList[0];
-				waitBendList.Clear();
+                if (Time.PeriodicEvent(0.4, 0.3)) waitBendList.Clear();
 			}
 			if (m_componentCreature.ComponentLocomotion.LastSwimOrder.HasValue && m_componentCreature.ComponentLocomotion.LastSwimOrder.Value != Vector3.Zero)
 			{

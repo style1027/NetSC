@@ -361,8 +361,12 @@ namespace Game
 				SubsystemBlockBehavior[] blockBehaviors2 = m_subsystemBlockBehaviors.GetBlockBehaviors(num2);
 				for (int j = 0; j < blockBehaviors2.Length; j++)
 				{
-                    if (miner == null) blockBehaviors2[j].OnBlockAdded(value, cellValueFast, x, y, z);
-                    else blockBehaviors2[j].OnBlockAdded(value, cellValueFast, x, y, z, miner);
+					if (miner == null) blockBehaviors2[j].OnBlockAdded(value, cellValueFast, x, y, z);
+					else
+					{
+                        blockBehaviors2[j].OnBlockAdded(value, cellValueFast, x, y, z);
+                        blockBehaviors2[j].OnBlockAdded(value, cellValueFast, x, y, z, miner);
+                    }
                 }
             }
 			else

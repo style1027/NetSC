@@ -12,40 +12,40 @@ namespace Game
 
 		public override int[] HandledBlocks => new int[3]
 		{
-			31,
-			17,
-			132
-		};
+			TorchBlock.Index,
+            WickerLampBlock.Index,
+            JackOLanternBlock.Index
+        };
 
 		public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
 		{
-			int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
-			switch (Terrain.ExtractContents(cellValueFast))
-			{
-			case 31:
-			{
-				Point3 point = CellFace.FaceToPoint3(Terrain.ExtractData(cellValueFast));
-				int x2 = x - point.X;
-				int y2 = y - point.Y;
-				int z2 = z - point.Z;
-				int cellContents2 = SubsystemTerrain.Terrain.GetCellContents(x2, y2, z2);
-				if (!BlocksManager.Blocks[cellContents2].IsCollidable)
-				{
+            int cellValueFast = SubsystemTerrain.Terrain.GetCellValueFast(x, y, z);
+            switch (Terrain.ExtractContents(cellValueFast))
+            {
+                case TorchBlock.Index:
+                    {
+                        Point3 point = CellFace.FaceToPoint3(Terrain.ExtractData(cellValueFast));
+                        int x2 = x - point.X;
+                        int y2 = y - point.Y;
+                        int z2 = z - point.Z;
+                        int cellContents2 = SubsystemTerrain.Terrain.GetCellContents(x2, y2, z2);
+                        if (!BlocksManager.Blocks[cellContents2].IsCollidable)
+                        {
                             SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
-				}
-				break;
-			}
-			case 132:
-			{
-				int cellContents = SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
-				if (!BlocksManager.Blocks[cellContents].IsCollidable)
-				{
+                        }
+                        break;
+                    }
+                case JackOLanternBlock.Index:
+                    {
+                        int cellContents = SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z);
+                        if (!BlocksManager.Blocks[cellContents].IsCollidable)
+                        {
                             SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
-				}
-				break;
-			}
-			}
-		}
+                        }
+                        break;
+                    }
+            }
+        }
 
 		public override void OnBlockAdded(int value, int oldValue, int x, int y, int z)
 		{
@@ -94,39 +94,39 @@ namespace Game
 		{
 			Vector3 v;
 			float size;
-			switch (Terrain.ExtractContents(value))
-			{
-			case 31:
-				switch (Terrain.ExtractData(value))
-				{
-				case 0:
-					v = new Vector3(0.5f, 0.58f, 0.27f);
-					break;
-				case 1:
-					v = new Vector3(0.27f, 0.58f, 0.5f);
-					break;
-				case 2:
-					v = new Vector3(0.5f, 0.58f, 0.73f);
-					break;
-				case 3:
-					v = new Vector3(0.73f, 0.58f, 0.5f);
-					break;
-				default:
-					v = new Vector3(0.5f, 0.53f, 0.5f);
-					break;
-				}
-				size = 0.15f;
-				break;
-			case 132:
-				v = new Vector3(0.5f, 0.1f, 0.5f);
-				size = 0.1f;
-				break;
-			default:
-				v = new Vector3(0.5f, 0.2f, 0.5f);
-				size = 0.2f;
-				break;
-			}
-			var fireParticleSystem = new FireParticleSystem(new Vector3(x, y, z) + v, size, 24f);
+            switch (Terrain.ExtractContents(value))
+            {
+				case TorchBlock.Index:
+                    switch (Terrain.ExtractData(value))
+                    {
+                        case 0:
+                            v = new Vector3(0.5f, 0.58f, 0.27f);
+                            break;
+                        case 1:
+                            v = new Vector3(0.27f, 0.58f, 0.5f);
+                            break;
+                        case 2:
+                            v = new Vector3(0.5f, 0.58f, 0.73f);
+                            break;
+                        case 3:
+                            v = new Vector3(0.73f, 0.58f, 0.5f);
+                            break;
+                        default:
+                            v = new Vector3(0.5f, 0.53f, 0.5f);
+                            break;
+                    }
+                    size = 0.15f;
+                    break;
+                case JackOLanternBlock.Index:
+                    v = new Vector3(0.5f, 0.1f, 0.5f);
+                    size = 0.1f;
+                    break;
+                default:
+                    v = new Vector3(0.5f, 0.2f, 0.5f);
+                    size = 0.2f;
+                    break;
+            }
+            var fireParticleSystem = new FireParticleSystem(new Vector3(x, y, z) + v, size, 24f);
 			m_subsystemParticles.AddParticleSystem(fireParticleSystem);
 			m_particleSystemsByCell[new Point3(x, y, z)] = fireParticleSystem;
 		}

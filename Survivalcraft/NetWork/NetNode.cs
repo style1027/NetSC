@@ -605,14 +605,6 @@ namespace Game.NetWork
                 {
                     ConnectionError.AppendLine("密码验证错误");
                 }
-                else if (ConnectionError.Length > 0)
-                {
-                    request.Reject();
-                    var w = new NetDataWriter();
-                    w.Put((byte)PackageFlag.ConnectionReject);
-                    w.Put(ConnectionError.ToString());
-                    netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                }
                 else
                 {
                     pendingPeer = request.Accept();
@@ -630,14 +622,24 @@ namespace Game.NetWork
                             c.Peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
                         }
                     }
-
                     NetDataWriter w2 = new NetDataWriter();
                     w2.Put((byte)PackageFlag.GetNickName);
                     w2.Put(nickname);
                     From.Peer.Send(w2, DeliveryMethod.ReliableOrdered);
                 }
-                Log.Information("Received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + ConnectionError.ToString()));
-                DeliveryEvent(null, null);
+                if (ConnectionError.Length > 0)
+                {
+                    request.Reject();
+                    var w = new NetDataWriter();
+                    w.Put((byte)PackageFlag.ConnectionReject);
+                    w.Put(ConnectionError.ToString());
+                    netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+                }
+                else
+                {
+                    Log.Information("Received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + ConnectionError.ToString()));
+                    DeliveryEvent(null, null);
+                }
             }
             else
             {
