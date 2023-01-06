@@ -1,4 +1,6 @@
 using Engine;
+using Game.NetWork;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using System.Linq;
 using TemplatesDatabase;
@@ -41,13 +43,37 @@ namespace Game
 
 		public override float ImportanceLevel => m_importanceLevel;
 
-		public void Update(float dt)
-		{
-			m_stateMachine.Update();
-			m_collidedWithBody = null;
-		}
 
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+        private bool m_isDigIn;
+
+        public bool IsDigIn
+        {
+            get { return m_isDigIn; }
+            set
+            {
+                if (m_isDigIn != value)
+                {
+                    m_isDigIn = value;
+                    if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.QueuePackage(new ComponentBehaviorPackage(this, m_isDigIn));
+                }
+            }
+        }
+
+        public void Update(float dt)
+		{
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                if (IsDigIn) m_componentFishModel.DigInOrder = m_maxDigInDepth;
+                else m_componentFishModel.DigInOrder = 0f;
+            }
+            else
+            {
+                m_stateMachine.Update();
+                m_collidedWithBody = null;
+            }
+        }
+
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
@@ -103,6 +129,7 @@ namespace Game
 			{
 				m_digInTime = m_subsystemTime.GameTime;
 				m_digOutTime = m_digInTime + m_random.Float(30f, 60f);
+				IsDigIn = true;
 			}, delegate
 			{
 				m_componentFishModel.DigInOrder = m_maxDigInDepth;
@@ -119,7 +146,7 @@ namespace Game
 				{
 					m_stateMachine.TransitionTo("Inactive");
 				}
-			}, null);
+			}, () => { IsDigIn = false; });
 			m_stateMachine.TransitionTo("Inactive");
 		}
 

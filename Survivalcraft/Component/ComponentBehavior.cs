@@ -1,4 +1,3 @@
-using Game.NetWork;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -7,10 +6,12 @@ namespace Game
 	public abstract class ComponentBehavior : Component
 	{
 		public bool m_active;
+
 		public abstract float ImportanceLevel
 		{
 			get;
 		}
+
 		public StateMachine m_stateMachine = new StateMachine();
 
 		public virtual bool IsActive
@@ -25,12 +26,9 @@ namespace Game
 
 		public virtual string DebugInfo => string.Empty;
 
-		public ushort behaviorId;
-
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
         {
             base.Load(valuesDictionary, idToEntityMap);
-			behaviorId = (ushort)GetType().FullName.GetHashCode();
 		}
 	}
 }

@@ -11,7 +11,6 @@ namespace Game.NetWork.Packages
             SyncTerrainChunk,
             ReplyResult,
             ChangeCell,
-            ModifyCells,
             RequestChangeCell
         }
         public byte ID => (byte)PacketType.SubsystemTerrain;
@@ -60,12 +59,7 @@ namespace Game.NetWork.Packages
             m_chunkCoords = Chunk.Coords;
             m_useLocal = useLocal;
         }
-        public SubsystemTerrainPackage(List<Point3> modifyCells, List<int> modifyValues)
-        {
-            m_type = DataType.ModifyCells;
-            m_modifyCells = modifyCells;
-            m_modifyValues = modifyValues;
-        }
+
         public SubsystemTerrainPackage(int x,int y,int z,int v,bool request=false)
         {
             m_type = request ? DataType.RequestChangeCell : DataType.ChangeCell;

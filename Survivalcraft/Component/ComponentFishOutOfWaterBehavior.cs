@@ -1,4 +1,6 @@
 using Engine;
+using Game.NetWork;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -26,12 +28,35 @@ namespace Game
 
 		public override float ImportanceLevel => m_importanceLevel;
 
-		public void Update(float dt)
-		{
-			m_stateMachine.Update();
-		}
+        private bool m_isBend;
 
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+        public bool IsBend
+        {
+            get { return m_isBend; }
+            set
+            {
+                if (m_isBend != value)
+                {
+                    m_isBend = value;
+                    if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.QueuePackage(new ComponentBehaviorPackage(this, m_isBend));
+                }
+            }
+        }
+
+        public void Update(float dt)
+		{
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                if (IsBend) m_componentFishModel.BendOrder = 2f * (2f * MathUtils.Saturate(SimplexNoise.OctavedNoise((float)MathUtils.Remainder(m_subsystemTime.GameTime, 1000.0), 1.2f * m_componentCreature.ComponentLocomotion.TurnSpeed, 1, 1f, 1f)) - 1f);
+                else m_componentFishModel.BendOrder = null;
+            }
+            else
+            {
+                m_stateMachine.Update();
+            }
+        }
+
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
@@ -56,7 +81,7 @@ namespace Game
 					m_stateMachine.TransitionTo("Jump");
 				}
 			}, null);
-			m_stateMachine.AddState("Jump", null, delegate
+			m_stateMachine.AddState("Jump", () => { IsBend = true; }, delegate
 			{
 				m_componentFishModel.BendOrder = 2f * (2f * MathUtils.Saturate(SimplexNoise.OctavedNoise((float)MathUtils.Remainder(m_subsystemTime.GameTime, 1000.0), 1.2f * m_componentCreature.ComponentLocomotion.TurnSpeed, 1, 1f, 1f)) - 1f);
 				if (!IsActive)
@@ -77,7 +102,7 @@ namespace Game
 					m_componentCreature.ComponentLocomotion.TurnOrder = new Vector2(0f - m_componentFishModel.BendOrder.Value, 0f);
 					m_componentCreature.ComponentLocomotion.WalkOrder = m_direction;
 				}
-			}, null);
+			}, () =>{ IsBend = false; });
 			m_stateMachine.TransitionTo("Inactive");
 		}
 

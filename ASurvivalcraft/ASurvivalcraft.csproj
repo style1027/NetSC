@@ -1753,6 +1753,9 @@
     <Compile Include="..\Survivalcraft\NetWork\Package.cs">
       <Link>NetWork\Package.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentBehaviorPackage.cs">
+      <Link>NetWork\ComponentBehaviorPackage.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentClothingPackage.cs">
       <Link>NetWork\ComponentClothingPackage.cs</Link>
     </Compile>
@@ -1767,9 +1770,6 @@
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentInventoryPackage.cs">
       <Link>NetWork\ComponentInventoryPackage.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\Package\ComponentModelPackage.cs">
-      <Link>NetWork\ComponentModelPackage.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentMountPackage.cs">
       <Link>NetWork\ComponentMountPackage.cs</Link>

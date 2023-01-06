@@ -449,7 +449,7 @@
     <Compile Include="NetWork\Package\ComponentFluPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFurnacePackage.cs" />
     <Compile Include="NetWork\Package\ComponentHealthPackage.cs" />
-    <Compile Include="NetWork\Package\ComponentModelPackage.cs" />
+    <Compile Include="NetWork\Package\ComponentBehaviorPackage.cs" />
     <Compile Include="NetWork\Package\ComponentMountPackage.cs" />
     <Compile Include="NetWork\Package\ComponentOnFirePackage.cs" />
     <Compile Include="NetWork\Package\ComponentSicknessPackage.cs" />

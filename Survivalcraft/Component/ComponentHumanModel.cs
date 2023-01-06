@@ -196,7 +196,7 @@ namespace Game
 
             if ((m_rowLeft || m_rowRight) && componentMount != null && componentMount.ComponentBody.ImmersionFactor > 0f && MathUtils.Floor(1.1000000238418579 * m_subsystemTime.GameTime) != MathUtils.Floor(1.1000000238418579 * (m_subsystemTime.GameTime - m_subsystemTime.GameTimeDelta)))
 			{
-				NetWork.CommonLib.Net.QueuePackage(new ComponentModelPackage(this,ComponentModelPackage.EventType.None));
+                NetWork.CommonLib.Net.QueuePackage(new ComponentBehaviorPackage(this));
                 m_subsystemAudio.PlayRandomSound("Audio/Rowing", m_random.Float(0.4f, 0.6f), m_random.Float(-0.3f, 0.2f), m_componentCreature.ComponentBody.Position, 3f, autoDelay: true);
 			}
 			float num6 = MathUtils.Floor(m_footstepsPhase);

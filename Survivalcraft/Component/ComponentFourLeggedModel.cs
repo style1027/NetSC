@@ -3,7 +3,6 @@ using Engine.Graphics;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
-using System.Collections.Generic;
 
 namespace Game
 {
@@ -72,26 +71,8 @@ namespace Game
 
 		public float m_headAngleY;
 
-		public struct AttackItem
-		{
-			public float m_buttPhase;
-			public float m_buttFactor;
-		}
-		public List<bool> waitAttackList = new List<bool>();
-		public List<bool> waitFeedList = new List<bool>();
-
 		public override void Update(float dt)
 		{
-            if (waitAttackList.Count > 0)
-            {
-                AttackOrder = true;
-                if (Time.PeriodicEvent(0.4, 0.3)) waitAttackList.Clear();
-            }
-            if (waitFeedList.Count > 0)
-            {
-                FeedOrder = true;
-                if (Time.PeriodicEvent(0.4, 0.3)) waitFeedList.Clear();
-            }
             float footstepsPhase = m_footstepsPhase;
 			float num = m_componentCreature.ComponentLocomotion.SlipSpeed ?? Vector3.Dot(m_componentCreature.ComponentBody.Velocity, m_componentCreature.ComponentBody.Matrix.Forward);
 			if (m_canCanter && num > 0.7f * m_componentCreature.ComponentLocomotion.WalkSpeed)
@@ -155,17 +136,6 @@ namespace Game
 			}
 			m_feedFactor = FeedOrder ? MathUtils.Min(m_feedFactor + 2f * dt, 1f) : MathUtils.Max(m_feedFactor - 2f * dt, 0f);
             IsAttackHitMoment = false;
-			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Server)
-			{
-				if (AttackOrder)
-				{
-					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.AttackOrder));
-				}
-				if (FeedOrder)
-				{
-					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.FeedOrder));
-				}
-			}
 			if (AttackOrder)
 			{
 				m_buttFactor = MathUtils.Min(m_buttFactor + 4f * dt, 1f);

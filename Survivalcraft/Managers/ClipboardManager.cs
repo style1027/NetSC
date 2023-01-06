@@ -9,7 +9,7 @@ namespace Game
 		{
 			get
 			{
-				return Clipboard.GetText();
+				return Clipboard.GetDataObject().ToString();
 			}
 			set
 			{

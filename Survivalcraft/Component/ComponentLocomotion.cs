@@ -497,9 +497,10 @@ namespace Game
 				SwimSpeed *= m_random.Float(0.85f, 1f);
 			}
 			NetLookAngles = new NetVector2(LookAngles);
-		}
+            if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && IsCreativeFlyEnabled) IsCreativeFlyEnabled = false;
+        }
 
-		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+        public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			valuesDictionary.SetValue("IsCreativeFlyEnabled", IsCreativeFlyEnabled);
 		}

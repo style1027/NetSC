@@ -1,6 +1,8 @@
 using Engine;
 using GameEntitySystem;
 using TemplatesDatabase;
+using Game.NetWork;
+using Game.NetWork.Packages;
 
 namespace Game
 {
@@ -74,7 +76,22 @@ namespace Game
 
 		public override float ImportanceLevel => m_importanceLevel;
 
-		public void Attack(ComponentCreature componentCreature, float maxRange, float maxChaseTime, bool isPersistent)
+		private bool m_isAttack;
+
+        public bool IsAttack
+        {
+            get { return m_isAttack; }
+            set
+            {
+                if (m_isAttack != value)
+                {
+                    m_isAttack = value;
+                    if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.QueuePackage(new ComponentBehaviorPackage(this, m_isAttack));
+                }
+            }
+        }
+
+        public void Attack(ComponentCreature componentCreature, float maxRange, float maxChaseTime, bool isPersistent)
 		{
 			m_target = componentCreature;
 			m_nextUpdateTime = 0.0;
@@ -86,36 +103,48 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			m_autoChaseSuppressionTime -= dt;
-			if (IsActive && m_target != null)
-			{
-				m_chaseTime -= dt;
-				m_componentCreature.ComponentCreatureModel.LookAtOrder = m_target.ComponentCreatureModel.EyePosition;
-				if (IsTargetInAttackRange(m_target.ComponentBody))
-				{
-					m_componentCreatureModel.AttackOrder = true;
-				}
-				if (m_componentCreatureModel.IsAttackHitMoment)
-				{
-					ComponentBody hitBody = GetHitBody(m_target.ComponentBody, out Vector3 hitPoint);
-					if (hitBody != null)
-					{
-						float x = m_isPersistent ? m_random.Float(8f, 10f) : 2f;
-						m_chaseTime = MathUtils.Max(m_chaseTime, x);
-						m_componentMiner.Hit(hitBody, hitPoint, m_componentCreature.ComponentBody.Matrix.Forward);
-						m_componentCreature.ComponentCreatureSounds.PlayAttackSound();
-					}
-				}
-			}
-			if (m_subsystemTime.GameTime >= m_nextUpdateTime)
-			{
-				m_dt = m_random.Float(0.25f, 0.35f) + MathUtils.Min((float)(m_subsystemTime.GameTime - m_nextUpdateTime), 0.1f);
-				m_nextUpdateTime = m_subsystemTime.GameTime + m_dt;
-				m_stateMachine.Update();
-			}
-		}
+            //¿Í»§¶ËÂß¼­
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                m_componentCreatureModel.AttackOrder = IsAttack;
 
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+            }
+            else
+            {
+                m_autoChaseSuppressionTime -= dt;
+                if (IsActive && m_target != null)
+                {
+                    m_chaseTime -= dt;
+                    m_componentCreature.ComponentCreatureModel.LookAtOrder = m_target.ComponentCreatureModel.EyePosition;
+                    if (IsTargetInAttackRange(m_target.ComponentBody))
+                    {
+                        m_componentCreatureModel.AttackOrder = true;
+                        IsAttack = true;
+                    }
+                    else IsAttack = false;
+
+                    if (m_componentCreatureModel.IsAttackHitMoment)
+                    {
+                        ComponentBody hitBody = GetHitBody(m_target.ComponentBody, out Vector3 hitPoint);
+                        if (hitBody != null)
+                        {
+                            float x = m_isPersistent ? m_random.Float(8f, 10f) : 2f;
+                            m_chaseTime = MathUtils.Max(m_chaseTime, x);
+                            m_componentMiner.Hit(hitBody, hitPoint, m_componentCreature.ComponentBody.Matrix.Forward);
+                            m_componentCreature.ComponentCreatureSounds.PlayAttackSound();
+                        }
+                    }
+                }
+                if (m_subsystemTime.GameTime >= m_nextUpdateTime)
+                {
+                    m_dt = m_random.Float(0.25f, 0.35f) + MathUtils.Min((float)(m_subsystemTime.GameTime - m_nextUpdateTime), 0.1f);
+                    m_nextUpdateTime = m_subsystemTime.GameTime + m_dt;
+                    m_stateMachine.Update();
+                }
+            }
+        }
+
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);

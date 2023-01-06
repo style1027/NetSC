@@ -18,7 +18,7 @@ namespace Game.NetWork
         SubsystemSky,
         SubsystemWeather,
         SubsystemInventory,
-        ComponentModel,
+        ComponentBehavior,
         Entity,
         ComponentHealth,
         SubsystemElectricity,
@@ -50,7 +50,7 @@ namespace Game.NetWork
             RegisterPackage(new Packages.ComponentFurnacePackage());
             RegisterPackage(new Packages.ComponentHealthPackage());
             RegisterPackage(new Packages.ComponentInventoryPackage());
-            RegisterPackage(new Packages.ComponentModelPackage());
+            RegisterPackage(new Packages.ComponentBehaviorPackage());
             RegisterPackage(new Packages.ComponentMountPackage());
             RegisterPackage(new Packages.ComponentOnFirePackage());
             RegisterPackage(new Packages.ComponentPlayerPackage());

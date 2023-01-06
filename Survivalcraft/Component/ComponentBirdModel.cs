@@ -39,15 +39,9 @@ namespace Game
 			get;
 			set;
 		}
-		public System.Collections.Generic.List<bool> waitFeedList = new System.Collections.Generic.List<bool>();
 
 		public override void Update(float dt)
 		{
-			if (waitFeedList.Count > 0)
-			{
-				FeedOrder = true;
-                if (Time.PeriodicEvent(0.4, 0.3)) waitFeedList.Clear();
-			}
 			float num = Vector3.Dot(m_componentCreature.ComponentBody.Velocity, m_componentCreature.ComponentBody.Matrix.Forward);
 			if (MathUtils.Abs(num) > 0.1f)
 			{
@@ -89,10 +83,6 @@ namespace Game
 			}
 			if (FeedOrder)
 			{
-				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-				{
-					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentModelPackage(this, NetWork.Packages.ComponentModelPackage.EventType.FeedOrder));
-				}
 				m_peckPhase += m_peckAnimationSpeed * dt;
 				if (m_peckPhase > 0.75f)
 				{

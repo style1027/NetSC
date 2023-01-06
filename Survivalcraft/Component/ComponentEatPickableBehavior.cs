@@ -1,4 +1,6 @@
 using Engine;
+using Game.NetWork;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -47,16 +49,38 @@ namespace Game
 
 		public override float ImportanceLevel => m_importanceLevel;
 
-		public void Update(float dt)
-		{
-			if (m_satiation > 0f)
-			{
-				m_satiation = MathUtils.Max(m_satiation - 0.01f * m_subsystemTime.GameTimeDelta, 0f);
-			}
-			m_stateMachine.Update();
-		}
+        private bool m_isFeed;
 
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+        public bool IsFeed
+        {
+            get { return m_isFeed; }
+            set
+            {
+                if (m_isFeed != value)
+                {
+                    m_isFeed = value;
+                    if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.QueuePackage(new ComponentBehaviorPackage(this, m_isFeed));
+                }
+            }
+        }
+
+        public void Update(float dt)
+		{
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                m_componentCreature.ComponentCreatureModel.FeedOrder = IsFeed;
+            }
+            else
+            {
+                if (m_satiation > 0f)
+                {
+                    m_satiation = MathUtils.Max(m_satiation - 0.01f * m_subsystemTime.GameTimeDelta, 0f);
+                }
+                m_stateMachine.Update();
+            }
+        }
+
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_subsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
@@ -85,7 +109,7 @@ namespace Game
 			};
 			m_stateMachine.AddState("Inactive", delegate
 			{
-				m_importanceLevel = 0f;
+                m_importanceLevel = 0f;
 				m_pickable = null;
 			}, delegate
 			{
@@ -112,7 +136,7 @@ namespace Game
 			}, null);
 			m_stateMachine.AddState("Move", delegate
 			{
-				if (m_pickable != null)
+                if (m_pickable != null)
 				{
 					float speed = (m_satiation == 0f) ? m_random.Float(0.5f, 0.7f) : 0.5f;
 					int maxPathfindingPositions = (m_satiation == 0f) ? 1000 : 500;
@@ -172,13 +196,14 @@ namespace Game
 			}, null);
 			m_stateMachine.AddState("Eat", delegate
 			{
-				m_eatTime = m_random.Float(4f, 5f);
+                IsFeed = true;
+                m_eatTime = m_random.Float(4f, 5f);
 				m_blockedTime = 0f;
 			}, delegate
 			{
 				if (!IsActive)
 				{
-					m_stateMachine.TransitionTo("Inactive");
+                    m_stateMachine.TransitionTo("Inactive");
 				}
 				if (m_pickable == null)
 				{
@@ -234,7 +259,9 @@ namespace Game
 				{
 					m_componentCreature.ComponentCreatureSounds.PlayFootstepSound(2f);
 				}
-			}, null);
+			}, () => {
+                IsFeed = false;
+            });
 			m_stateMachine.TransitionTo("Inactive");
 		}
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TemplatesDatabase;
 using Engine.Graphics;
 using Engine;
+
 namespace Game
 {
     public class Territoriy
@@ -39,6 +40,18 @@ namespace Game
         {
             if ((Terrain.ExtractData(raycastResult.Value) & 0x1) == 1)
             {
+                if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+                {
+                    if (componentMiner.ActiveBlockValue != 0)
+                    {
+                        Block b = BlocksManager.Blocks[Terrain.ExtractContents(componentMiner.ActiveBlockValue)];
+                        int data = Terrain.ExtractData(componentMiner.ActiveBlockValue);
+                        string tmp = $"{b.CraftingId}:{data}";
+                        ClipboardManager.ClipboardString = tmp;
+                        componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage($"禁用方块ID:{tmp}", Color.White, false, true);
+                        return true;
+                    }
+                }
                 if (CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
                 {
                     if (territoriy.OwnerGuid == componentMiner.ComponentPlayer.PlayerData.PlayerGUID)

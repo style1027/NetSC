@@ -50,7 +50,9 @@ namespace Game
 		{
 			base.Load(valuesDictionary, idToEntityMap);
 			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			foreach (ComponentBehavior item in Entity.FindComponents<ComponentBehavior>())
+			//客户端禁用组件行为
+            if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return;
+            foreach (ComponentBehavior item in Entity.FindComponents<ComponentBehavior>())
 			{
 				m_behaviors.Add(item);
 			}

@@ -1,4 +1,6 @@
 using Engine;
+using Game.NetWork;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -28,28 +30,50 @@ namespace Game
 
 		public override float ImportanceLevel => m_importanceLevel;
 
-		public void Update(float dt)
-		{
-			if (string.IsNullOrEmpty(m_stateMachine.CurrentState))
-			{
-				m_stateMachine.TransitionTo("Move");
-			}
-			if (m_random.Float(0f, 1f) < 0.033f * dt)
-			{
-				m_importanceLevel = m_random.Float(1f, 2.5f);
-			}
-			m_dt = dt;
-			if (IsActive)
-			{
-				m_stateMachine.Update();
-			}
-			else
-			{
-				m_stateMachine.TransitionTo("Inactive");
-			}
-		}
+        private bool m_isFeed;
 
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+        public bool IsFeed
+        {
+            get { return m_isFeed; }
+            set
+            {
+                if (m_isFeed != value)
+                {
+                    m_isFeed = value;
+                    if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.QueuePackage(new ComponentBehaviorPackage(this, m_isFeed));
+                }
+            }
+        }
+
+        public void Update(float dt)
+		{
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+				m_componentCreature.ComponentCreatureModel.FeedOrder = IsFeed;
+            }
+            else
+            {
+                if (string.IsNullOrEmpty(m_stateMachine.CurrentState))
+                {
+                    m_stateMachine.TransitionTo("Move");
+                }
+                if (m_random.Float(0f, 1f) < 0.033f * dt)
+                {
+                    m_importanceLevel = m_random.Float(1f, 2.5f);
+                }
+                m_dt = dt;
+                if (IsActive)
+                {
+                    m_stateMachine.Update();
+                }
+                else
+                {
+                    m_stateMachine.TransitionTo("Inactive");
+                }
+            }
+        }
+
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
@@ -122,7 +146,9 @@ namespace Game
 				if (m_componentCreature.ComponentBody.StandingOnValue.HasValue)
 				{
 					m_componentBirdModel.FeedOrder = true;
+					IsFeed = true;
 				}
+				else IsFeed = false;
 				if (m_peckTime <= 0f)
 				{
 					if (m_random.Float(0f, 1f) < 0.25f)
@@ -134,7 +160,7 @@ namespace Game
 						m_stateMachine.TransitionTo("Wait");
 					}
 				}
-			}, null);
+			}, () => { IsFeed = false; });
 		}
 	}
 }

@@ -1,4 +1,6 @@
 using Engine;
+using Game.NetWork;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -30,7 +32,22 @@ namespace Game
 
 		public override float ImportanceLevel => m_importanceLevel;
 
-		public void Feed(Vector3 feedPosition)
+        private bool m_isFeed;
+
+        public bool IsFeed
+        {
+            get { return m_isFeed; }
+            set
+            {
+                if (m_isFeed != value)
+                {
+                    m_isFeed = value;
+                    if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.QueuePackage(new ComponentBehaviorPackage(this, m_isFeed));
+                }
+            }
+        }
+
+        public void Feed(Vector3 feedPosition)
 		{
 			m_importanceLevel = 5f;
 			m_feedPosition = feedPosition;
@@ -38,10 +55,17 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			m_stateMachine.Update();
-		}
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+				m_componentCreature.ComponentCreatureModel.FeedOrder = IsFeed;
+            }
+            else
+            {
+                m_stateMachine.Update();
+            }
+        }
 
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
@@ -150,6 +174,7 @@ namespace Game
 				if (m_componentCreature.ComponentBody.StandingOnValue.HasValue)
 				{
 					m_componentCreature.ComponentCreatureModel.FeedOrder = true;
+					IsFeed = true;
 					if (m_random.Float(0f, 1f) < 0.1f * m_subsystemTime.GameTimeDelta)
 					{
 						m_componentCreature.ComponentCreatureSounds.PlayIdleSound(skipIfRecentlyPlayed: false);
@@ -186,7 +211,7 @@ namespace Game
 				{
 					m_stateMachine.TransitionTo("Inactive");
 				}
-			}, null);
+			}, () => { IsFeed = false; });
 			m_stateMachine.TransitionTo("Inactive");
 		}
 	}
