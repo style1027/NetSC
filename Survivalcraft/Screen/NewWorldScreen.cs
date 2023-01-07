@@ -11,8 +11,6 @@ namespace Game
 
 		public TextBoxWidget m_seedTextBox;
 
-		public TextBoxWidget m_daySpeedTextBox;
-
 		public ButtonWidget m_gameModeButton;
 
 		public ButtonWidget m_startingPositionButton;
@@ -35,13 +33,9 @@ namespace Game
 
 		public CheckboxWidget RunServer, NeedLogin;
 
-		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget,TimeOfDaySpeedConfig, DisableBlocksPanel;
+        public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, DaySpeedConfig, DisableBlocksPanel, RecoverySpeedConfig;
 
-		public TextBoxWidget Password;
-
-		public TextBoxWidget MaxPlayer;
-
-        public TextBoxWidget DisableBlocks;
+        public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox ,DisableBlocks, RecoverySpeed;
 
         public NewWorldScreen()
 		{
@@ -49,7 +43,6 @@ namespace Game
 			LoadContents(this, node);
 			m_nameTextBox = Children.Find<TextBoxWidget>("Name");
 			m_seedTextBox = Children.Find<TextBoxWidget>("Seed");
-			m_daySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
 			m_gameModeButton = Children.Find<ButtonWidget>("GameMode");
 			m_startingPositionButton = Children.Find<ButtonWidget>("StartingPosition");
 			m_worldOptionsButton = Children.Find<ButtonWidget>("WorldOptions");
@@ -60,13 +53,20 @@ namespace Game
 			ServerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("ServerConfig");
 			MaxPlayerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("MaxPlayerConfig");
 			LoginConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("LoginConfig");
-			TimeOfDaySpeedConfig = Children.Find<UniformSpacingPanelWidget>("TimeOfDaySpeedConfig");
+			DaySpeedConfig = Children.Find<UniformSpacingPanelWidget>("DaySpeedConfig");
+            RecoverySpeedConfig = Children.Find<UniformSpacingPanelWidget>("RecoverySpeedConfig");
             DisableBlocksPanel = Children.Find<UniformSpacingPanelWidget>("DisableBlocksPanel");
             RunServer = Children.Find<CheckboxWidget>("RunServer");
 			NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
 			Password = Children.Find<TextBoxWidget>("Password");
 			MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
 			DisableBlocks = Children.Find<TextBoxWidget>("DisableBlocks");
+            DaySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
+            RecoverySpeed = Children.Find<TextBoxWidget>("RecoverySpeed");
+
+            DaySpeedTextBox.Text = "1.0";
+
+            RecoverySpeed.Text = "1.0";
 
             m_nameTextBox.TextChanged += delegate
 			{
@@ -76,37 +76,47 @@ namespace Game
 			{
 				m_worldSettings.Seed = m_seedTextBox.Text;
 			};
-			m_daySpeedTextBox.Text = "1.0";
 		}
 
 		public override void Enter(object[] parameters)
 		{
-			if (ScreensManager.PreviousScreen.GetType() != typeof(WorldOptionsScreen))
-			{
-				m_worldSettings = new WorldSettings
-				{
-					Name = WorldsManager.NewWorldNames[m_random.Int(0, WorldsManager.NewWorldNames.Count - 1)],
-					OriginalSerializationVersion = VersionsManager.SerializationVersion
-				};
-			}
+            if (ScreensManager.PreviousScreen.GetType() != typeof(WorldOptionsScreen))
+            {
+                m_worldSettings = new WorldSettings
+                {
+                    Name = WorldsManager.NewWorldNames[m_random.Int(0, WorldsManager.NewWorldNames.Count - 1)],
+                    OriginalSerializationVersion = VersionsManager.SerializationVersion
+                };
 #if NOGUI
-			RunServer.IsChecked = true;
-			NeedLogin.IsChecked = true;
-#else
-			RunServer.IsChecked = false;
+                m_worldSettings.RunServer = true;
+                m_worldSettings.IsNeedCommunityLogin = true;
 #endif
-		}
+            }
+            RunServer.IsChecked = m_worldSettings.RunServer;
+            NeedLogin.IsChecked = m_worldSettings.IsNeedCommunityLogin;
+        }
 
-		public override void Update()
+        public override void Update()
 		{
-			ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
-			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
-			LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;
-			TimeOfDaySpeedConfig.IsVisible = RunServer.IsChecked;
-			DisableBlocksPanel.IsVisible = RunServer.IsChecked;
+            m_worldSettings.RunServer = RunServer.IsChecked;
+            ServerConfigPanelWidget.IsVisible = m_worldSettings.RunServer;
+			MaxPlayerConfigPanelWidget.IsVisible = m_worldSettings.RunServer;
+			LoginConfigPanelWidget.IsVisible = m_worldSettings.RunServer;
+            DaySpeedConfig.IsVisible = m_worldSettings.RunServer;
+            RecoverySpeedConfig.IsVisible = m_worldSettings.RunServer;
+            DisableBlocksPanel.IsVisible = m_worldSettings.RunServer;
             int.TryParse(MaxPlayer.Text, out int reslut);
             m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
 			m_worldSettings.DisableBlocks = DisableBlocks.Text;
+            m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
+            m_worldSettings.Password = Password.Text;
+            float.TryParse(DaySpeedTextBox.Text, out float daySpeed);
+            float.TryParse(RecoverySpeed.Text, out float recoverSpeed);
+            if (daySpeed <= 0f || daySpeed > 1f) daySpeed = 1f;
+            if (recoverSpeed <= 0f) recoverSpeed = 1f;
+            m_worldSettings.DaySpeed = daySpeed;
+            m_worldSettings.RecoverFator = recoverSpeed;
+
             if (m_gameModeButton.IsClicked)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
@@ -137,13 +147,8 @@ namespace Game
 
 			if (m_playButton.IsClicked && WorldsManager.ValidateWorldName(m_nameTextBox.Text))
 			{
-				m_worldSettings.RunServer = RunServer.IsChecked;
-				m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
-				m_worldSettings.Password = Password.Text;
-				float.TryParse(m_daySpeedTextBox.Text,out float daySpeed);
-				if (daySpeed <= 0) daySpeed = 1f;
-				m_worldSettings.DaySpeed = daySpeed;
-				WorldInfo worldInfo = WorldsManager.CreateWorld(m_worldSettings);
+
+                WorldInfo worldInfo = WorldsManager.CreateWorld(m_worldSettings);
 				if (m_worldSettings.GameMode != GameMode.Creative)
 				{
 					m_worldSettings.ResetOptionsForNonCreativeMode();
@@ -151,22 +156,18 @@ namespace Game
 
                 if (RunServer.IsChecked)
 				{
-					try
+                    if (CommonLib.StartServer())
                     {
-						CommonLib.StartServer();
-						if (CommonLib.GetCurrentWorkType() == WorkType.Server)
-						{
-							ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
-						}
-
-					}
-					catch (Exception e) {
-						DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => {
-							CommonLib.Net.StopImmediate(); DialogsManager.HideAllDialogs();
-						}));
-					}
-				}
-				else
+                        ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
+                    }
+                    else
+                    {
+                        DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => {
+                            CommonLib.Net.StopImmediate(); DialogsManager.HideAllDialogs();
+                        }));
+                    }
+                }
+                else
 				{
 					ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
 				}

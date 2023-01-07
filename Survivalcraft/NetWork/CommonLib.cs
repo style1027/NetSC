@@ -2,15 +2,11 @@ using System;
 using System.Net;
 using System.IO;
 using Engine;
-using System.Collections.Generic;
 using GameEntitySystem;
 using System.Xml.Linq;
 using System.IO.Compression;
 using System.Linq;
 using Engine.Graphics;
-using System.Globalization;
-
-using LiteNetLib;
 using TemplatesDatabase;
 using LiteNetLib.Utils;
 
@@ -74,13 +70,15 @@ namespace Game.NetWork
                 return null;
             }
         }
-        public static void StartServer()
+        public static bool StartServer()
         {
-            IsOfflineMode = true;
-            WorkType = WorkType.Server;
+            IsOfflineMode = true;            
             Net.OnUnconnectedRecieve += ReplyServerInfo;
             Net.OnBroadcastRecieve += ReplyDiscoveryRequest;
-            Net.StartServer(SettingsManager.ServerPort, SettingsManager.BroadcastPort);
+            bool flag =  Net.StartServer(SettingsManager.ServerPort, SettingsManager.BroadcastPort);
+            if (flag) WorkType = WorkType.Server;
+            else WorkType = WorkType.Local;
+            return flag;
         }
 
         public static void ReplyServerInfo(IPEndPoint ep, Package p)

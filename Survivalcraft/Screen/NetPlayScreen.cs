@@ -82,7 +82,7 @@ namespace Game
 					Name = "line2"
 				};
 				string needLogin = connect.IsNeedLoginCommunity ? " | 需要登录社区" : "";
-				string timeOfDay = $" | {SubsystemTimeOfDay.GetTimeOfDayText(connect.TimeOfDay)}";
+				string timeOfDay = $" | ";
 				switch (connect.state)
 				{
 					case ConnectState.Avaliable:

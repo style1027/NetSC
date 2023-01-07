@@ -11,37 +11,35 @@ namespace Game
 
 		public bool TimeOfDayEnabled = true;
 
-		public float DayDuration = 1200;
+		private float DayDuration = 1200;
 
-		public float TimeOfDay
+		private double OffsetFix = 0.30000001192092896;
+
+        public float SunriseOffset = 0.25f;
+
+        public float DayOffset = 0.5f;
+
+        public float SunsetOffset = 0.75f;
+
+        public float NightOffset = 1f;
+
+        public float TimeOfDay
 		{
 			get
 			{
 				if (TimeOfDayEnabled)
 				{
-					if (m_subsystemGameInfo.WorldSettings.TimeOfDayMode == TimeOfDayMode.Changing)
-					{
-						return CalculateTimeOfDay();
-					}
-					if (m_subsystemGameInfo.WorldSettings.TimeOfDayMode == TimeOfDayMode.Day)
-					{
-						return MathUtils.Remainder(0.5f, 1f);
-					}
-					if (m_subsystemGameInfo.WorldSettings.TimeOfDayMode == TimeOfDayMode.Night)
-					{
-						return MathUtils.Remainder(1f, 1f);
-					}
-					if (m_subsystemGameInfo.WorldSettings.TimeOfDayMode == TimeOfDayMode.Sunrise)
-					{
-						return MathUtils.Remainder(0.25f, 1f);
-					}
-					if (m_subsystemGameInfo.WorldSettings.TimeOfDayMode == TimeOfDayMode.Sunset)
-					{
-						return MathUtils.Remainder(0.75f, 1f);
-					}
-					return 0.5f;
-				}
-				return 0.5f;
+                    switch (m_subsystemGameInfo.WorldSettings.TimeOfDayMode)
+                    {
+                        case TimeOfDayMode.Changing: return CalculateTimeOfDay();
+                        case TimeOfDayMode.Day: return DayOffset;
+                        case TimeOfDayMode.Night: return NightOffset;
+                        case TimeOfDayMode.Sunrise: return SunriseOffset;
+                        case TimeOfDayMode.Sunset: return SunsetOffset;
+                        default: return SunsetOffset;
+                    }
+                }
+				return SunsetOffset;
 			}
 		}
 
@@ -53,64 +51,50 @@ namespace Game
 			set;
 		}
 
-		public double GetTimeOfDayOffset(byte type)
+        public string GetTimeOfDayText(float timeOfDay)
         {
-			switch (type)
-            {
-				case 0:
-					return MathUtils.Remainder(MathUtils.Remainder(0.25f, 1f) - TimeOfDay, 1f);
-				case 1:
-					return MathUtils.Remainder(MathUtils.Remainder(0.5f, 1f) - TimeOfDay, 1f);
-				case 2:
-					return MathUtils.Remainder(MathUtils.Remainder(0.75f, 1f) - TimeOfDay, 1f);
-				case 3:
-					return MathUtils.Remainder(MathUtils.Remainder(1f, 1f) - TimeOfDay, 1f);
-				default:
-					return TimeOfDayOffset;
-			}
-		}
-
-        public static string GetTimeOfDayText(float timeOfDay)
-        {
-            if (timeOfDay >= 0f && timeOfDay < 0.25f)
-            {
-                return LanguageControl.Get(ComponentGui.fName, 18);
-            }
-            else if (timeOfDay >= 0.25f && timeOfDay < 0.5f)
+            float num6 = MathUtils.Remainder(SunriseOffset - timeOfDay, 1f);
+            float num7 = MathUtils.Remainder(DayOffset - timeOfDay, 1f);
+            float num8 = MathUtils.Remainder(SunsetOffset - timeOfDay, 1f);
+            float num9 = MathUtils.Remainder(NightOffset - timeOfDay, 1f);
+            float num10 = MathUtils.Min(num6, num7, num8, num9);
+            if (num6 == num10)
             {
                 return LanguageControl.Get(ComponentGui.fName, 15);
-
             }
-            else if (timeOfDay >= 0.5f && timeOfDay < 0.75f)
+            else if (num7 == num10)
             {
                 return LanguageControl.Get(ComponentGui.fName, 16);
             }
-            else
+            else if (num8 == num10)
             {
                 return LanguageControl.Get(ComponentGui.fName, 17);
             }
+            else if (num9 == num10)
+            {
+                return LanguageControl.Get(ComponentGui.fName, 18);
+            }
+            return string.Empty;
         }
 
         public double CalculateDay(double totalElapsedGameTime)
 		{
-			return (totalElapsedGameTime + (TimeOfDayOffset + 0.30000001192092896) * DayDuration) / DayDuration;
+			return (totalElapsedGameTime + (TimeOfDayOffset + OffsetFix) * DayDuration) / DayDuration;
 		}
 
 		public float CalculateTimeOfDay()
 		{
-			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
+            return (float)MathUtils.Remainder(m_subsystemGameInfo.TotalElapsedGameTime + (TimeOfDayOffset + OffsetFix) * DayDuration, DayDuration) / DayDuration;
+        }
 
-            return (float)MathUtils.Remainder(totalElapsedGameTime + (TimeOfDayOffset + 0.30000001192092896) * DayDuration, DayDuration) / DayDuration;
-		}
-
-		public override void Load(ValuesDictionary valuesDictionary)
+        public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			TimeOfDayOffset = valuesDictionary.GetValue<double>("TimeOfDayOffset");
-			DayDuration *= m_subsystemGameInfo.WorldSettings.DaySpeed;
-		}
+            DayDuration *= m_subsystemGameInfo.WorldSettings.DaySpeed;
+        }
 
-		public override void Save(ValuesDictionary valuesDictionary)
+        public override void Save(ValuesDictionary valuesDictionary)
 		{
 			valuesDictionary.SetValue("TimeOfDayOffset", TimeOfDayOffset);
 		}

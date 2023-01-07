@@ -677,9 +677,6 @@ namespace Game.NetWork
                     Log.Information($"开启服务器成功，端口 {netManager.LocalPort}");
                     Window.Frame += Update;
                     Window.Closed += StopImmediate;
-                    listener.NetworkErrorEvent += (obj, arg) => {
-                        Log.Information("服务端网络错误::"+arg);
-                    };
                     listener.ConnectionRequestEvent += ConnectionRequestEvent;
                     listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
                     listener.NetworkReceiveEvent += NetworkReceiveEvent;

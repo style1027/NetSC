@@ -120,8 +120,8 @@ namespace Game
 		public void Heal(float amount)
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
-            //开服后，睡觉恢复速度加快20倍
-            if (CommonLib.WorkType == WorkType.Server && m_componentPlayer != null && m_componentPlayer.ComponentSleep.m_subsystemUpdate.UpdatesPerFrame == 1 && m_componentPlayer.ComponentSleep.IsSleeping) amount *= 20;
+            //开服后，睡觉恢复速度加快5倍
+            if (CommonLib.WorkType == WorkType.Server && m_componentPlayer != null && m_componentPlayer.ComponentSleep.m_subsystemUpdate.UpdatesPerFrame == 1 && m_componentPlayer.ComponentSleep.IsSleeping) amount *= m_subsystemGameInfo.WorldSettings.RecoverFator;
             if (amount > 0f)
             {
                 Health = MathUtils.Min(Health + amount, 1f);

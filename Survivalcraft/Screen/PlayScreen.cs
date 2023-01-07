@@ -97,21 +97,10 @@ namespace Game
 #else
 				var alertDialog = new AlertDialog("提示","是否创建服务器","是","否",()=> {
 #endif
-					try
-					{
-						CommonLib.StartServer();
-						if (CommonLib.Net.IsServer)
-						{
-							Play(m_worldsListWidget.SelectedItem);
-						}
-
-					}
-					catch (Exception e)
-					{
-						DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败", "确定", null, (txt) => { CommonLib.Net.StopImmediate(); DialogsManager.HideAllDialogs(); }));
-
-					}
-				}, DialogsManager.HideAllDialogs);
+					var info = (WorldInfo)(m_worldsListWidget.SelectedItem);
+					info.WorldSettings.RunServer = true;
+                    Play(m_worldsListWidget.SelectedItem);
+                }, DialogsManager.HideAllDialogs);
 				DialogsManager.ShowDialog(null, alertDialog);
 			}
 			if (Children.Find<ButtonWidget>("NewWorld").IsClicked)
@@ -145,21 +134,16 @@ namespace Game
 			var modInfos = new List<ModInfo>();
 			if (worldInfo.WorldSettings.RunServer)
 			{
-				if (CommonLib.WorkType != WorkType.Server)
-				{
-					try {
-						CommonLib.StartServer();
-					}
-					catch (Exception e) {
-						DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => { CommonLib.Net.StopImmediate(); DialogsManager.HideAllDialogs(); }));
-					}
-				}
-				if (CommonLib.WorkType == WorkType.Server)
-				{
-					ScreensManager.SwitchScreen("GameLoading", item, null);
-				}
-			}
-			else
+                if (CommonLib.StartServer())
+                {
+                    ScreensManager.SwitchScreen("GameLoading", item, null);
+                }
+                else
+                {
+                    DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败：端口被占用", "确定", null, (txt) => { CommonLib.Net.StopImmediate(); DialogsManager.HideAllDialogs(); }));
+                }
+            }
+            else
 			{
 				ScreensManager.SwitchScreen("GameLoading", item, null);
 			}

@@ -30,7 +30,7 @@ namespace Game
 					{
 						if (m_serverEndPoint != null)
 						{
-							SetSpwanDialogMessage("连接服务器", 0.2f);
+							SetSpwanDialogMessage("连接服务器...", 0.2f);
 							CommonLib.BlockTexture = null;
 							CommonLib.Net.ConnectServer(m_serverEndPoint, m_password);
 							CommonLib.Net.OnRecieve += OnReceive;

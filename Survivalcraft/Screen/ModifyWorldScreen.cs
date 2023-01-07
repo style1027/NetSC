@@ -8,8 +8,6 @@ namespace Game
 	{
 		public TextBoxWidget m_nameTextBox;
 
-		public TextBoxWidget m_daySpeedTextBox;
-
 		public LabelWidget m_seedLabel;
 
 		public ButtonWidget m_gameModeButton;
@@ -38,20 +36,16 @@ namespace Game
 
 		public CheckboxWidget RunServer, NeedLogin;
 
-		public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, TimeOfDaySpeedConfig, DisableBlocksPanel;
+        public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, DaySpeedConfig, DisableBlocksPanel, RecoverySpeedConfig;
 
-		public TextBoxWidget Password;
-
-		public TextBoxWidget MaxPlayer;
-
-        public TextBoxWidget DisableBlocks;
+        public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox, DisableBlocks, RecoverySpeed;
 
         public ModifyWorldScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/ModifyWorldScreen");
 			LoadContents(this, node);
 			m_nameTextBox = Children.Find<TextBoxWidget>("Name");
-			m_daySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
+            DaySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
 			m_seedLabel = Children.Find<LabelWidget>("Seed");
 			m_gameModeButton = Children.Find<ButtonWidget>("GameMode");
 			m_worldOptionsButton = Children.Find<ButtonWidget>("WorldOptions");
@@ -64,13 +58,17 @@ namespace Game
 			MaxPlayerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("MaxPlayerConfig");
 			ServerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("ServerConfig");
 			LoginConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("LoginConfig");
-			TimeOfDaySpeedConfig = Children.Find<UniformSpacingPanelWidget>("TimeOfDaySpeedConfig");
+			DaySpeedConfig = Children.Find<UniformSpacingPanelWidget>("DaySpeedConfig");
+            RecoverySpeedConfig = Children.Find<UniformSpacingPanelWidget>("RecoverySpeedConfig");
             DisableBlocksPanel = Children.Find<UniformSpacingPanelWidget>("DisableBlocksPanel");
             RunServer = Children.Find<CheckboxWidget>("RunServer");
-			NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
-			Password = Children.Find<TextBoxWidget>("Password");
-			MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
+            NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
+            Password = Children.Find<TextBoxWidget>("Password");
+            MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
             DisableBlocks = Children.Find<TextBoxWidget>("DisableBlocks");
+            DaySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
+            RecoverySpeed = Children.Find<TextBoxWidget>("RecoverySpeed");
+
             m_nameTextBox.TextChanged += delegate
 			{
 				m_worldSettings.Name = m_nameTextBox.Text;
@@ -89,23 +87,26 @@ namespace Game
                 m_worldSettings.Save(m_originalWorldSettingsData, true);
 				RunServer.IsChecked = m_worldSettings.RunServer;
 				NeedLogin.IsChecked = m_worldSettings.IsNeedCommunityLogin;
-				m_daySpeedTextBox.Text = m_worldSettings.DaySpeed.ToString();
+                DaySpeedTextBox.Text = m_worldSettings.DaySpeed.ToString();
+				RecoverySpeed.Text = m_worldSettings.RecoverFator.ToString();
 				DisableBlocks.Text = m_worldSettings.DisableBlocks;
 			}
 		}
 
 		public override void Update()
 		{
-			int.TryParse(MaxPlayer.Text, out int reslut);
-			m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
-			m_worldSettings.DisableBlocks = DisableBlocks.Text;
-			MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
-			ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
-			LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;
-			TimeOfDaySpeedConfig.IsVisible = RunServer.IsChecked;
-			DisableBlocksPanel.IsVisible = RunServer.IsChecked;
+            ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
+            MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
+            LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;
+            DaySpeedConfig.IsVisible = RunServer.IsChecked;
+            RecoverySpeedConfig.IsVisible = RunServer.IsChecked;
+            DisableBlocksPanel.IsVisible = RunServer.IsChecked;
+			
+            int.TryParse(MaxPlayer.Text, out int reslut);
+            m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
+            m_worldSettings.DisableBlocks = DisableBlocks.Text;
 
-			if (m_gameModeButton.IsClicked && m_worldSettings.GameMode != GameMode.Cruel)
+            if (m_gameModeButton.IsClicked && m_worldSettings.GameMode != GameMode.Cruel)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
 				do
@@ -118,10 +119,15 @@ namespace Game
 			m_worldSettings.RunServer = RunServer.IsChecked;
 			m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
 			m_worldSettings.Password = Password.Text;
-			float.TryParse(m_daySpeedTextBox.Text,out float daySpeed);
-			if (daySpeed <= 0f) daySpeed = 1f;
-			m_worldSettings.DaySpeed = daySpeed;
-			m_currentWorldSettingsData.Clear();
+
+            float.TryParse(DaySpeedTextBox.Text, out float daySpeed);
+            float.TryParse(RecoverySpeed.Text, out float recoverSpeed);
+            if (daySpeed <= 0f || daySpeed > 1f) daySpeed = 1f;
+            if (recoverSpeed <= 0f) recoverSpeed = 1f;
+            m_worldSettings.DaySpeed = daySpeed;
+            m_worldSettings.RecoverFator = recoverSpeed;
+
+            m_currentWorldSettingsData.Clear();
 			m_worldSettings.Save(m_currentWorldSettingsData, liveModifiableParametersOnly: true);
 			bool flag  = !CompareValueDictionaries(m_originalWorldSettingsData, m_currentWorldSettingsData);
 			bool flag2 = WorldsManager.ValidateWorldName(m_worldSettings.Name);

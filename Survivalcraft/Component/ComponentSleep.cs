@@ -136,9 +136,9 @@ namespace Game
 		{
 			if (IsSleeping && m_componentPlayer.ComponentHealth.Health > 0f)
 			{
-				//开服后，睡觉恢复速度加快20倍
+				//开服后，睡觉恢复速度加快5倍
 				float amount = 0.33f * Time.FrameDuration;
-				if (CommonLib.WorkType == WorkType.Server && m_componentPlayer.ComponentSleep.m_subsystemUpdate.UpdatesPerFrame == 1 && m_componentPlayer.ComponentSleep.IsSleeping) amount *= 20;
+				if (CommonLib.WorkType == WorkType.Server && m_componentPlayer.ComponentSleep.m_subsystemUpdate.UpdatesPerFrame == 1 && m_componentPlayer.ComponentSleep.IsSleeping) amount *= m_subsystemGameInfo.WorldSettings.RecoverFator;
                 m_sleepFactor = MathUtils.Min(m_sleepFactor + amount, 1f);
 				m_minWetness = MathUtils.Min(m_minWetness, m_componentPlayer.ComponentVitalStats.Wetness);
 				m_componentPlayer.PlayerStats.TimeSlept += m_subsystemGameInfo.TotalElapsedGameTimeDelta;

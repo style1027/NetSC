@@ -725,10 +725,10 @@ namespace Game
 			}
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && (m_timeOfDayButtonWidget.IsClicked || playerInput.TimeOfDay))
 			{
-				float num2 = MathUtils.Remainder(0.25f, 1f);
-				float num3 = MathUtils.Remainder(0.5f, 1f);
-				float num4 = MathUtils.Remainder(0.75f, 1f);
-				float num5 = MathUtils.Remainder(1f, 1f);
+				float num2 = m_subsystemTimeOfDay.SunriseOffset;
+				float num3 = m_subsystemTimeOfDay.DayOffset;
+				float num4 = m_subsystemTimeOfDay.SunsetOffset;
+				float num5 = m_subsystemTimeOfDay.NightOffset;
 				float num6 = MathUtils.Remainder(num2 - m_subsystemTimeOfDay.TimeOfDay, 1f);
 				float num7 = MathUtils.Remainder(num3 - m_subsystemTimeOfDay.TimeOfDay, 1f);
 				float num8 = MathUtils.Remainder(num4 - m_subsystemTimeOfDay.TimeOfDay, 1f);

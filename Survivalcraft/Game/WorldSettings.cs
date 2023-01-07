@@ -63,6 +63,8 @@ namespace Game
 
 		public float DaySpeed;
 
+		public float RecoverFator;
+
 		public string DisableBlocks = string.Empty;
 
 		public void ResetOptionsForNonCreativeMode()
@@ -105,7 +107,8 @@ namespace Game
 			Password = valuesDictionary.GetValue("Password", string.Empty);
 			ShoreRoughness = valuesDictionary.GetValue("ShoreRoughness", 0f);
 			DaySpeed = valuesDictionary.GetValue("DaySpeed", 1f);
-			TerrainBlockIndex = valuesDictionary.GetValue("TerrainBlockIndex", 8);
+            RecoverFator = valuesDictionary.GetValue("RecoverFator", 1f);
+            TerrainBlockIndex = valuesDictionary.GetValue("TerrainBlockIndex", 8);
 			TerrainOceanBlockIndex = valuesDictionary.GetValue("TerrainOceanBlockIndex", 18);
 			TemperatureOffset = valuesDictionary.GetValue("TemperatureOffset", 0f);
 			HumidityOffset = valuesDictionary.GetValue("HumidityOffset", 0f);
@@ -144,8 +147,9 @@ namespace Game
 			valuesDictionary.SetValue("GameMode", GameMode);
 			valuesDictionary.SetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode);
 			valuesDictionary.SetValue("TimeOfDayMode", TimeOfDayMode);
-			valuesDictionary.SetValue("DaySpeed", DaySpeed);
-			valuesDictionary.SetValue("AreWeatherEffectsEnabled", AreWeatherEffectsEnabled);
+            valuesDictionary.SetValue("RecoverFator", RecoverFator);
+            valuesDictionary.SetValue("DaySpeed", DaySpeed);
+            valuesDictionary.SetValue("AreWeatherEffectsEnabled", AreWeatherEffectsEnabled);
 			valuesDictionary.SetValue("IsAdventureRespawnAllowed", IsAdventureRespawnAllowed);
 			valuesDictionary.SetValue("AreAdventureSurvivalMechanicsEnabled", AreAdventureSurvivalMechanicsEnabled);
 			valuesDictionary.SetValue("AreSupernaturalCreaturesEnabled", AreSupernaturalCreaturesEnabled);
