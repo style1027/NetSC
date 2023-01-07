@@ -72,12 +72,12 @@ namespace Game.NetWork
         }
         public static bool StartServer()
         {
-            IsOfflineMode = true;            
+            IsOfflineMode = true;
+            WorkType = WorkType.Server;
             Net.OnUnconnectedRecieve += ReplyServerInfo;
             Net.OnBroadcastRecieve += ReplyDiscoveryRequest;
             bool flag =  Net.StartServer(SettingsManager.ServerPort, SettingsManager.BroadcastPort);
-            if (flag) WorkType = WorkType.Server;
-            else WorkType = WorkType.Local;
+            if (!flag) WorkType = WorkType.Local;
             return flag;
         }
 
