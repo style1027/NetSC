@@ -307,8 +307,8 @@ namespace Game
 			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				float hungerFactor = m_componentPlayer.ComponentLevel.HungerFactor;
-				//开服后睡觉饥饿速度加快20倍
-				if (CommonLib.WorkType == WorkType.Server && m_componentPlayer.ComponentSleep.IsSleeping) hungerFactor *= 20;
+				//开服后，睡觉饥饿速度加快20倍
+				if (CommonLib.WorkType == WorkType.Server && m_componentPlayer.ComponentSleep.m_subsystemUpdate.UpdatesPerFrame == 1 && m_componentPlayer.ComponentSleep.IsSleeping) hungerFactor *= 20;
 				Food -= hungerFactor * gameTimeDelta / 2880f;
 				if (flag2 | flag)
 				{
