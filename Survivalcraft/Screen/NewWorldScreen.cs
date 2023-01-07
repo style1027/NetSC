@@ -68,6 +68,8 @@ namespace Game
 
             RecoverySpeed.Text = "1.0";
 
+			DisableBlocks.MaximumLength = int.MaxValue;
+
             m_nameTextBox.TextChanged += delegate
 			{
 				m_worldSettings.Name = m_nameTextBox.Text;

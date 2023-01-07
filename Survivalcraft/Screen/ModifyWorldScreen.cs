@@ -68,7 +68,7 @@ namespace Game
             DisableBlocks = Children.Find<TextBoxWidget>("DisableBlocks");
             DaySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
             RecoverySpeed = Children.Find<TextBoxWidget>("RecoverySpeed");
-
+			DisableBlocks.MaximumLength = int.MaxValue;
             m_nameTextBox.TextChanged += delegate
 			{
 				m_worldSettings.Name = m_nameTextBox.Text;
