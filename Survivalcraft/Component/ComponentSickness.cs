@@ -31,7 +31,9 @@ namespace Game
 		public double? m_lastMessageTime;
 
 		public double? m_lastPukeTime;
+
 		public static string fName = "ComponentSickness";
+
 		public bool IsSick => m_sicknessDuration > 0f;
 
 		public bool IsPuking => m_pukeParticleSystem != null;
@@ -112,7 +114,9 @@ namespace Game
 			}
 			if (m_sicknessDuration > 0f)
 			{
-				m_sicknessDuration = MathUtils.Max(m_sicknessDuration - dt, 0f);
+				//开服后，睡觉疾病恢复速度x20
+                if (m_componentPlayer.ComponentSleep.IsSleeping && CommonLib.WorkType == WorkType.Server) dt *= 20;
+                m_sicknessDuration = MathUtils.Max(m_sicknessDuration - dt, 0f);
 				if (m_componentPlayer.ComponentHealth.Health > 0f && !m_componentPlayer.ComponentSleep.IsSleeping && m_subsystemTime.PeriodicGameTimeEvent(3.0, -0.0099999997764825821) && (!m_lastNauseaTime.HasValue || m_subsystemTime.GameTime - m_lastNauseaTime > 15.0))
 				{
 					if (CommonLib.WorkType != WorkType.Client)
