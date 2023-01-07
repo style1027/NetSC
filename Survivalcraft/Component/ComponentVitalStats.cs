@@ -307,6 +307,8 @@ namespace Game
 			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				float hungerFactor = m_componentPlayer.ComponentLevel.HungerFactor;
+				//开服后睡觉饥饿速度加快20倍
+				if (CommonLib.WorkType == WorkType.Server && m_componentPlayer.ComponentSleep.IsSleeping) hungerFactor *= 20;
 				Food -= hungerFactor * gameTimeDelta / 2880f;
 				if (flag2 | flag)
 				{
@@ -456,7 +458,7 @@ namespace Game
 			float gameTimeDelta = m_subsystemTime.GameTimeDelta;
 			bool flag = m_componentPlayer.ComponentBody.ImmersionFactor > 0.05f;
 			bool flag2 = m_subsystemTime.PeriodicGameTimeEvent(240.0, 9.0);
-			if (m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
+			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				if (m_componentPlayer.ComponentSleep.SleepFactor == 1f)
 				{
@@ -464,7 +466,8 @@ namespace Game
 				}
 				else if (!flag && (!m_lastAttackedTime.HasValue || m_subsystemTime.GameTime - m_lastAttackedTime > 10.0))
 				{
-					Sleep -= gameTimeDelta / 1800f;
+					float amount = gameTimeDelta / 1800f;
+                    Sleep -= amount;
 					if (Sleep < 0.075f && ((m_lastSleep >= 0.075f) | flag2))
 					{
 						m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 19), Color.White, blinking: true, playNotificationSound: true);

@@ -243,7 +243,8 @@ namespace Game
 
 		public void DespawnChunks()
 		{
-			var list = new List<ComponentSpawn>(0);
+			if (CommonLib.WorkType == WorkType.Client) return;
+            var list = new List<ComponentSpawn>();
 			foreach (ComponentSpawn key in m_spawns.Keys)
 			{
 				if (key.AutoDespawn && !key.IsDespawning)
@@ -267,34 +268,23 @@ namespace Game
 					}
 				}
 			}
-			if (CommonLib.WorkType != WorkType.Client)
-			{
-				foreach (ComponentSpawn item in list)
-				{
-					Point2 point = Terrain.ToChunk(item.ComponentFrame.Position.XZ);
-					GetOrCreateSpawnChunk(point).SpawnsData.Add(new SpawnEntityData
-					{
-						TemplateName = item.Entity.ValuesDictionary.DatabaseObject.Name,
-						Position = item.ComponentFrame.Position,
-						ConstantSpawn = item.ComponentCreature?.ConstantSpawn ?? false
-					});
-					item.Despawn();
-				}
-			}
+            foreach (ComponentSpawn item in list)
+            {
+                Point2 point = Terrain.ToChunk(item.ComponentFrame.Position.XZ);
+                GetOrCreateSpawnChunk(point).SpawnsData.Add(new SpawnEntityData
+                {
+                    TemplateName = item.Entity.ValuesDictionary.DatabaseObject.Name,
+                    Position = item.ComponentFrame.Position,
+                    ConstantSpawn = item.ComponentCreature?.ConstantSpawn ?? false
+                });
+                item.Despawn();
+            }
 		}
 
-		public void NetDespawn(int CreatureID)
+		
+		public void SpawnEntity(SpawnEntityData data)
 		{
-			foreach (ComponentSpawn item in m_spawns.Keys)
-			{
-				ComponentFrame frame = item.Entity.FindComponent<ComponentFrame>();
-				if (frame != null && frame.Entity.EntityId == CreatureID) item.Despawn();
-			}
-		}
-
-		public Entity SpawnEntity(SpawnEntityData data)
-		{
-			if (CommonLib.WorkType == WorkType.Client) return null;
+			if (CommonLib.WorkType == WorkType.Client) return;
 			try
 			{
 				Entity entity = DatabaseManager.CreateEntity(Project, data.TemplateName, throwIfNotFound: true);
@@ -307,12 +297,10 @@ namespace Game
 					componentCreature.ConstantSpawn = data.ConstantSpawn;
 				}
 				Project.AddEntity(entity);
-				return entity;
 			}
 			catch (Exception ex)
 			{
 				Log.Error($"未能生成实体 \"{data.TemplateName}\". 原因: {ex.Message}");
-				return null;
 			}
 		}
 		public void LoadSpawnsData(string data, List<SpawnEntityData> creaturesData)

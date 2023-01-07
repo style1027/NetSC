@@ -265,7 +265,9 @@ namespace Game
 			if (design == null)
 			{
 				componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 3), Color.White, blinking: true, playNotificationSound: false);
+#if DEBUG
 				Log.Information("创建家具失败");
+#endif
 			}
 			else
 			{
@@ -288,7 +290,9 @@ namespace Game
 				{
 					componentMiner.ComponentCreature.PlayerStats.FurnitureItemsMade += num3;
 				}
-				Log.Information("创建家具Index" + design.Index);
+#if DEBUG
+				Log.Information("创建家具：Index" + design.Index);
+#endif
 			}
 			return design;
 

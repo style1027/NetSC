@@ -45,6 +45,10 @@ namespace Game
 
         public LabelWidget PageLabel => m_pageLabel;
 
+        public FurnitureInventoryPanel furnitureInventoryPanel;
+
+        public CreativeInventoryPanel creativeInventoryPanel;
+
         public CreativeInventoryWidget(Entity entity)
         {
             m_componentCreativeInventory = entity.FindComponent<ComponentCreativeInventory>(throwOnError: true);
@@ -57,15 +61,15 @@ namespace Game
             m_pageDownButton = Children.Find<ButtonWidget>("PageDownButton");
             m_pageLabel = Children.Find<LabelWidget>("PageLabel");
             m_panelContainer = Children.Find<ContainerWidget>("PanelContainer");
-            var creativeInventoryPanel = new CreativeInventoryPanel(this)
+            creativeInventoryPanel = new CreativeInventoryPanel(this)
+            {
+                IsVisible = false
+            };
+            furnitureInventoryPanel = new FurnitureInventoryPanel(this)
             {
                 IsVisible = false
             };
             m_panelContainer.Children.Add(creativeInventoryPanel);
-            var furnitureInventoryPanel = new FurnitureInventoryPanel(this)
-            {
-                IsVisible = false
-            };
             m_panelContainer.Children.Add(furnitureInventoryPanel);
             foreach (string category in BlocksManager.Categories)
             {

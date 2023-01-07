@@ -119,16 +119,16 @@ namespace Game
 
 		public void Heal(float amount)
 		{
-			if (CommonLib.WorkType != WorkType.Client)
-			{
-				if (amount > 0f)
-				{
-					Health = MathUtils.Min(Health + amount, 1f);
-				}
-			}
-		}
+			if (CommonLib.WorkType == WorkType.Client) return;
+            //开服后，睡觉恢复速度加快20倍
+            if (CommonLib.WorkType == WorkType.Server && m_componentPlayer != null && m_componentPlayer.ComponentSleep.IsSleeping) amount *= 20;
+            if (amount > 0f)
+            {
+                Health = MathUtils.Min(Health + amount, 1f);
+            }
+        }
 
-		public void Injure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
+        public void Injure(float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause)
 		{
 			if (!(amount > 0f) || (!ignoreInvulnerability && IsInvulnerable) || CommonLib.WorkType == WorkType.Client)
 			{

@@ -82,29 +82,33 @@ namespace Game
 			return true;
 		}
 
-		public void Sleep(bool allowManualWakeup)
-		{
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.SleepRequest, allowManualWakeup));
-				return;
-			}
-			CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.Sleep, allowManualWakeup, true));
-			NetSleep(allowManualWakeup);
-		}
+        public void Sleep(bool allowManualWakeup)
+        {
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.SleepRequest, allowManualWakeup));
+            }
+            else
+            {
+                NetSleep(allowManualWakeup);
+                CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.Sleep, allowManualWakeup, true));
+            }
+        }
 
-		public void WakeUp()
-		{
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.WakeupRequest));
-				return;
-			}
-			CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.WakeUp));
-			NetWakeUp();
-		}
+        public void WakeUp()
+        {
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.WakeupRequest));
+            }
+            else
+            {
+                NetWakeUp();
+                CommonLib.Net.QueuePackage(new ComponentSleepPackage(this, ComponentSleepPackage.EventType.WakeUp));
+            }
+        }
 
-		public void NetSleep(bool allowManualWakeup)
+        public void NetSleep(bool allowManualWakeup)
 		{
 			if (!IsSleeping)
 			{
@@ -132,7 +136,10 @@ namespace Game
 		{
 			if (IsSleeping && m_componentPlayer.ComponentHealth.Health > 0f)
 			{
-				m_sleepFactor = MathUtils.Min(m_sleepFactor + 0.33f * Time.FrameDuration, 1f);
+				//开服后，睡觉恢复速度加快20倍
+				float amount = 0.33f * Time.FrameDuration;
+				if (CommonLib.WorkType == WorkType.Server) amount *= 20;
+                m_sleepFactor = MathUtils.Min(m_sleepFactor + amount, 1f);
 				m_minWetness = MathUtils.Min(m_minWetness, m_componentPlayer.ComponentVitalStats.Wetness);
 				m_componentPlayer.PlayerStats.TimeSlept += m_subsystemGameInfo.TotalElapsedGameTimeDelta;
 				if ((m_componentPlayer.ComponentVitalStats.Sleep >= 1f || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) && m_subsystemTimeOfDay.TimeOfDay > 0.3f && m_subsystemTimeOfDay.TimeOfDay < 0.599999964f && m_sleepStartTime.HasValue && m_subsystemGameInfo.TotalElapsedGameTime > m_sleepStartTime + 180.0)

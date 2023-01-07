@@ -54,7 +54,9 @@ namespace Game
                 action?.Invoke(inventory);
                 return true;
             }
+#if DEBUG
             CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(id, NetWork.Packages.ComponentInventoryPackage.EventType.QueryErrorInventoryInfo));
+#endif
             return false;
         }
         public static void pushSyncItem(IInventory inventory, int slotIndex)

@@ -192,6 +192,21 @@ namespace Game.NetWork
             project = this;
         }
 
+        public override void AddEntity(Entity entity)
+        {
+#if DEBUG
+            if (CommonLib.WorkType == WorkType.Client) Log.Information($"添加实体{entity.EntityId}");
+#endif
+            base.AddEntity(entity);
+        }
+        public override void RemoveEntity(Entity entity, bool disposeEntity)
+        {
+#if DEBUG
+            if (CommonLib.WorkType == WorkType.Client) Log.Information($"移出实体{entity.EntityId}");
+#endif
+            base.RemoveEntity(entity, disposeEntity);
+        }
+
         public override void GenerateEntityId(Entity entity)
         {
 			for (ushort i = 1; i < ushort.MaxValue; i++)
@@ -292,15 +307,16 @@ namespace Game.NetWork
 			}
 		}
 
-		public T FindPlayerPanel<T>() where T : class
+		public FurnitureInventoryPanel FindFurnitureInventorPanel(IClient client)
         {
-			var panel = subsystemPlayers.MainPlayer.ComponentGui.ModalPanelWidget;
-			if (panel is CreativeInventoryWidget ci)
+			var player = subsystemPlayers.PlayersData.Find(x => x.Client == client);
+            if (player != null && player.ComponentPlayer != null)
             {
-				var t = ci.m_panelContainer.Children.Find<T>();
-				if (t != null) return t;
+				var creativeWidget = new CreativeInventoryWidget(player.ComponentPlayer.Entity);
+				return creativeWidget.furnitureInventoryPanel;
+				
             }
-			return panel as T;
+            return null;
         }
 
 		private void DecodePackage(Package p)
