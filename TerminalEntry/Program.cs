@@ -398,7 +398,7 @@ namespace TerminalEntry
                     }
 #endif
                 default:
-                    Console.WriteLine("unknown command: " + cmd.Name);
+                    Console.WriteLine($"unknown command: {cmd.Name}");
                     break;
             }
         }

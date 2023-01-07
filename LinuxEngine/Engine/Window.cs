@@ -29,7 +29,7 @@ namespace Engine
 		{
 			get
 			{
-				return new Point2(800, 600);
+				return Size;
 			}
 		}
 
@@ -37,12 +37,12 @@ namespace Engine
 		{
 			get
 			{
-				VerifyWindowOpened();
+				
 				return WindowMode.Fullscreen;
 			}
 			set
 			{
-				VerifyWindowOpened();
+				
 			}
 		}
 
@@ -50,46 +50,30 @@ namespace Engine
 		{
 			get
 			{
-				VerifyWindowOpened();
+				
 				return Point2.Zero;
 			}
 			set
 			{
-				VerifyWindowOpened();
+				
 			}
 		}
 
 		public static Point2 Size
 		{
-			get
-			{
-				VerifyWindowOpened();
-				return new Point2(800, 600);
-			}
-			set
-			{
-				VerifyWindowOpened();
-			}
+			get;set;
 		}
 
 		public static string Title
 		{
-			get
-			{
-				VerifyWindowOpened();
-				return "Survivalcraft";
-			}
-			set
-			{
-				VerifyWindowOpened();
-			}
+			get;set;
 		}
 
 		public static int PresentationInterval
 		{
 			get
 			{
-				VerifyWindowOpened();
+				
 				if (!m_swapInterval.HasValue)
 				{
 					return 0;
@@ -98,7 +82,7 @@ namespace Engine
 			}
 			set
 			{
-				VerifyWindowOpened();
+				
 				value = MathUtils.Clamp(value, 0, 4);
 				if (value != PresentationInterval)
 				{
@@ -166,7 +150,9 @@ namespace Engine
 			{
 				throw new ArgumentOutOfRangeException("size");
 			}
-			AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs args)
+            Size = new Point2(width, height);
+			Title = title;
+            AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs args)
 			{
 				Exception ex = args.ExceptionObject as Exception;
 				if (ex == null)
@@ -174,9 +160,9 @@ namespace Engine
 					ex = new Exception($"Unknown exception. Additional information: {args.ExceptionObject}");
 				}
 				UnhandledExceptionInfo unhandledExceptionInfo = new UnhandledExceptionInfo(ex);
-				if (Window.UnhandledException != null)
+				if (UnhandledException != null)
 				{
-					Window.UnhandledException(unhandledExceptionInfo);
+					UnhandledException(unhandledExceptionInfo);
 				}
 				if (!unhandledExceptionInfo.IsHandled)
 				{
@@ -184,19 +170,10 @@ namespace Engine
 					Environment.Exit(1);
 				}
 			};
-			//m_gameWindow = new GameWindow(400, 300, mode, title, GameWindowFlags.Default, DisplayDevice.Default, 2, 0, GraphicsContextFlags.Default);
 			m_dpiScale = Size.X / 400f;
 			width = ((width == 0) ? (ScreenSize.X * 3 / 4) : width);
 			height = ((height == 0) ? (ScreenSize.Y * 3 / 4) : height);
 			WindowMode = windowMode;
-			//GL.GetInteger(GetPName.RedBits, out int data);
-			//GL.GetInteger(GetPName.RedBits, out data);
-			//GL.GetInteger(GetPName.GreenBits, out int data2);
-			//GL.GetInteger(GetPName.BlueBits, out int data3);
-			//GL.GetInteger(GetPName.AlphaBits, out int data4);
-			//GL.GetInteger(GetPName.DepthBits, out int data5);
-			//GL.GetInteger(GetPName.StencilBits, out int data6);
-			//Log.Information("OpenGL framebuffer created, R={0} G={1} B={2} A={3}, D={4} S={5}", data, data2, data3, data4, data5, data6);
 			_watchUpdate.Start();
 			LoadHandler(null, null);
 			Console.WriteLine("Initialized");
@@ -220,7 +197,7 @@ namespace Engine
 
 		public static void Close()
 		{
-			VerifyWindowOpened();
+			
 			m_closing = true;
 		}
 

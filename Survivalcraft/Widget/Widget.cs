@@ -168,10 +168,10 @@ namespace Game
 				}
 			}
 		}
-		public Action<Vector2> MeasureOverride1;
-		public Action Update1;
 
-		public class DrawItem : IComparable<DrawItem>
+		public Action<Vector2> MeasureOverride1;
+
+        public class DrawItem : IComparable<DrawItem>
 		{
 			public int Layer;
 
@@ -188,6 +188,8 @@ namespace Game
 		}
 
 		public bool m_isVisible;
+
+		public static Vector2? GlobalClickPoint;
 
 		public bool m_isEnabled;
 
@@ -884,7 +886,7 @@ namespace Game
 					}
 				}
 			}
-			if (widget.Update1 == null) widget.Update(); else widget.Update1();
-		}
+			widget.Update();
+        }
 	}
 }
