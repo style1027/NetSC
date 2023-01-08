@@ -56,6 +56,14 @@
             m_gameWidgets.AddNetMessage(m_message, m_playerName, m_messageType, m_toClients);
             if (isServer)
             {
+#if NOGUI
+
+                if(Game.Server.CmdManager.HandleMessage(m_playerName, netNode,From,m_message) == true)
+                {
+                    return;
+                }
+#endif
+
                 bool flag = projectNet.FindSubsystem<SubsystemPlayers>().NoMsgPlayerGuidList.Contains(From.GUID.ToString());
                 if (!flag)
                 {

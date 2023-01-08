@@ -86,9 +86,13 @@ namespace Game
 			ExternalContentManager.Initialize();
 			ContentManager.Initialize();
 			ScreensManager.Initialize();
-		}
 
-		public static void Run()
+#if NOGUI
+			Game.Server.ServerManager.Initialize();
+#endif
+        }
+
+        public static void Run()
 		{
 			double realTime = Time.RealTime;
 			LastFrameTime = (float)(realTime - m_frameBeginTime);

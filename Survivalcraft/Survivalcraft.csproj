@@ -96,6 +96,9 @@
     <Reference Include="LiteNetLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\LiteNetLib.0.9.5.2\lib\net35\LiteNetLib.dll</HintPath>
     </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
@@ -476,6 +479,24 @@
     <Compile Include="NetWork\TestNumSerial.cs" />
     <Compile Include="NetWork\WebTime.cs" />
     <Compile Include="Screen\ModsManageContentScreen.cs" />
+    <Compile Include="Server\AbstractProcessCmd.cs" />
+    <Compile Include="Server\AuthLevelManager.cs" />
+    <Compile Include="Server\BanManager.cs" />
+    <Compile Include="Server\CmdManager.cs" />
+    <Compile Include="Server\Creator\CreatorGenerationAlgorithm.cs" />
+    <Compile Include="Server\EssentialCmd\CmdAuth.cs" />
+    <Compile Include="Server\EssentialCmd\CmdBan.cs" />
+    <Compile Include="Server\EssentialCmd\CmdClear.cs" />
+    <Compile Include="Server\EssentialCmd\CmdHelp.cs" />
+    <Compile Include="Server\EssentialCmd\CmdKick.cs" />
+    <Compile Include="Server\EssentialCmd\CmdKill.cs" />
+    <Compile Include="Server\EssentialCmd\CmdPlayer.cs" />
+    <Compile Include="Server\EssentialCmd\CmdStop.cs" />
+    <Compile Include="Server\EssentialCmd\CmdTest.cs" />
+    <Compile Include="Server\EssentialCmd\CmdTp.cs" />
+    <Compile Include="Server\PlayerEvent\PlayerDigAndPlaceBlockEventManager.cs" />
+    <Compile Include="Server\Plugins\PlayerDigPlaceRecord.cs" />
+    <Compile Include="Server\ServerManager.cs" />
     <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemButtonBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemSwitchBlockBehavior.cs" />
