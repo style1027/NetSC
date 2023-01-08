@@ -361,6 +361,12 @@ namespace Game
             set;
         }
 
+        public static bool EnableMod
+        {
+            get;
+            set;
+        }
+
         public static int IsolatedStorageMigrationCounter
         {
             get;
@@ -447,6 +453,7 @@ namespace Game
             ServerPort = 28887;
             BroadcastPort = 28888;
             DisplayLog = false;
+            EnableMod = false;
             VisibilityRange = 128;
             m_resolutionMode = ResolutionMode.High;
             ViewAngleMode = ViewAngleMode.Normal;

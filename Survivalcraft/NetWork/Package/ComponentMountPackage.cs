@@ -59,7 +59,14 @@ namespace Game.NetWork.Packages
                     projectNet.FindEntityById(m_fromId, (entity) =>
                     {
                         var rider = entity.FindComponent<ComponentRider>();
+                        //rider是骑乘者
                         rider?.StartNetDismounting();
+                        if (!isServer)
+                        {
+                            //禁用骑乘生物的组件行为
+                            var select = rider.Mount.Entity.FindComponent<ComponentBehaviorSelector>();
+                            if (select != null) select.IsDisableBehavior = true;
+                        }
                     });
                     break;
                 case EventType.DismountRequest:
@@ -75,7 +82,16 @@ namespace Game.NetWork.Packages
                         projectNet.FindEntityById(m_targetId, (entity2) =>
                         {
                             var mount = entity2.FindComponent<ComponentMount>();
-                            if (mount != null && rider != null) rider.StartNetMounting(mount);
+                            if (mount != null && rider != null)
+                            {
+                                rider.StartNetMounting(mount);
+                                if (!isServer)
+                                {
+                                    //启动骑乘生物的组件行为
+                                    var select = rider.Mount.Entity.FindComponent<ComponentBehaviorSelector>();
+                                    if (select != null) select.IsDisableBehavior = false;
+                                }
+                            }
                         });
                     });
                     break;
@@ -85,7 +101,10 @@ namespace Game.NetWork.Packages
                         projectNet.FindEntityById(m_targetId, (entity2) =>
                         {
                             var mount = entity2.FindComponent<ComponentMount>();
-                            if (mount != null && rider != null) rider.StartMounting(mount);
+                            if (mount != null && rider != null)
+                            {
+                                rider.StartMounting(mount);
+                            }
                         });
                     });
                     break;

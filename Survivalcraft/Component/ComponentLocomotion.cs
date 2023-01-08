@@ -22,8 +22,6 @@ namespace Game
 
 		private ComponentLevel m_componentLevel;
 
-		private ComponentClothing m_componentClothing;
-
 		private ComponentMount m_componentMount;
 
 		private ComponentRider m_componentRider;
@@ -472,7 +470,6 @@ namespace Game
 			m_componentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
 			m_componentPlayer = base.Entity.FindComponent<ComponentPlayer>();
 			m_componentLevel = base.Entity.FindComponent<ComponentLevel>();
-			m_componentClothing = base.Entity.FindComponent<ComponentClothing>();
 			m_componentMount = base.Entity.FindComponent<ComponentMount>();
 			m_componentRider = base.Entity.FindComponent<ComponentRider>();
 			IsCreativeFlyEnabled = valuesDictionary.GetValue<bool>("IsCreativeFlyEnabled");

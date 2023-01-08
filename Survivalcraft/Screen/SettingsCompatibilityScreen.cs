@@ -18,6 +18,8 @@ namespace Game
 
         public ButtonWidget m_resetDefaultsButton;
 
+        public ButtonWidget m_enableModButton;
+
         public LabelWidget m_descriptionLabel;
 
         public UniformSpacingPanelWidget AudioCrack;
@@ -30,6 +32,7 @@ namespace Game
             m_useAudioTrackCachingButton = Children.Find<ButtonWidget>("UseAudioTrackCachingButton");
             m_disableAudioTrackCachingContainer = Children.Find<ContainerWidget>("DisableAudioTrackCachingContainer");
             m_useReducedZRangeButton = Children.Find<ButtonWidget>("UseReducedZRangeButton");
+            m_enableModButton = Children.Find<ButtonWidget>("EnableMod");
             m_useReducedZRangeContainer = Children.Find<ContainerWidget>("UseReducedZRangeContainer");
             m_viewGameLogButton = Children.Find<ButtonWidget>("ViewGameLogButton");
             m_resetDefaultsButton = Children.Find<ButtonWidget>("ResetDefaultsButton");
@@ -61,6 +64,10 @@ namespace Game
                 SettingsManager.UseReducedZRange = !SettingsManager.UseReducedZRange;
                 m_descriptionLabel.Text = StringsManager.GetString("Settings.Compatibility.UseReducedZRange.Description");
             }
+            if (m_enableModButton.IsClicked)
+            {
+                SettingsManager.EnableMod = !SettingsManager.EnableMod;
+            }
             if (m_viewGameLogButton.IsClicked)
             {
                 DialogsManager.ShowDialog(null, new ViewGameLogDialog());
@@ -74,7 +81,10 @@ namespace Game
 
             m_useReducedZRangeButton.Text = (SettingsManager.UseReducedZRange ? LanguageControl.On : LanguageControl.Off);
 
+            m_enableModButton.Text = (SettingsManager.EnableMod ? LanguageControl.On : LanguageControl.Off);
+
             m_resetDefaultsButton.IsEnabled = (!SettingsManager.MultithreadedTerrainUpdate || SettingsManager.UseReducedZRange);
+
             if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
             {
                 ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);

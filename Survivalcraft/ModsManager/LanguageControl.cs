@@ -141,6 +141,10 @@ namespace Game
         {//获得键值
             return Get(className, key.ToString());
         }
+        public static string AutoGet(object className, int key)
+        {//获得键值
+            return Get(className.GetType().Name, key.ToString());
+        }
         public static string GetWorldPalette(int index)
         {
             return Get("WorldPalette", "Colors", index.ToString());

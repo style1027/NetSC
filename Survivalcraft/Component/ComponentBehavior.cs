@@ -14,17 +14,19 @@ namespace Game
 
 		public StateMachine m_stateMachine = new StateMachine();
 
-		public virtual bool IsActive
-		{
-			get {
-				return m_active;
-			}
-			set {
-				m_active = value;
-			}
-		}
+        public virtual bool IsActive
+        {
+            get
+            {
+                return m_active;
+            }
+            set
+            {
+                m_active = value;
+            }
+        }
 
-		public virtual string DebugInfo => string.Empty;
+        public virtual string DebugInfo => string.Empty;
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
         {
