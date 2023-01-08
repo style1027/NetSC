@@ -21,7 +21,7 @@ namespace Game.NetWork
         }
 
         public readonly EventBasedNetListener listener;
-        
+
         public readonly NetManager netManager;
 
         public IClient Self { get; private set; }
@@ -31,12 +31,20 @@ namespace Game.NetWork
         public string Error { get; private set; }
 
         public Stage CurrentStage { get; private set; } = Stage.NotConnected;
-        
+
         public bool IsConnected => CurrentStage == Stage.Connected;
-        
+
         public bool IsServer => CurrentStage == Stage.Connected && Self == Server;
 
-        public int ClientCount => clients.Count;
+        public int ClientCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (var c in clients) { if (c.Value != Self) count++; }
+                return count;
+            }
+        }
 
         private readonly Dictionary<int, IClient> clients = new Dictionary<int, IClient>();
 
