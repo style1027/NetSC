@@ -30,55 +30,6 @@ namespace Game.Server.EssentialCmd
         public override void Load()
         {
         }
-        /*
-                private void SendHelpMessage()
-                {
-                    string message = "\n" +
-                        "/tp to (玩家)    -传送到该玩家的位置上\n" +
-                        "/tp to (玩家1) (玩家2)    -将玩家1传送到玩家2的位置\n" +
-                        "/tp to (x) (y) (x)    -传送至对应的位置\n" +
-                        "/tp to (玩家) (x) (y) (z)    -传送玩家到对应的位置\n" +
-                        "/tp replace (玩家1) (玩家2)    -玩家1和玩家2替换位置";
-                    SendMessage("tp", message);
-                }*/
-
-        /*        public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
-                {
-                    if (CommonLib.WorkType == WorkType.Client) return null;
-                    //服务器广播pickable
-                    var pickable = CreatePickable(null, value, count, position, velocity, stuckMatrix);
-                    pickable.Net_ToRemove = true;
-                    CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Create));
-                    return pickable;
-                }*/
-
-        private static ushort thdId = 0;
-        public Pickable CreatePickable(ushort? id, int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
-        {
-            thdId++;
-            Random m_random = new Random();
-            Pickable pickable = new Pickable();
-            pickable.Id = id.HasValue ? id.Value : thdId;
-            pickable.Value = value;
-            pickable.Count = count;
-            pickable.Position = position;
-            pickable.StuckMatrix = stuckMatrix;
-            pickable.CreationTime = 0;
-            if (velocity.HasValue)
-            {
-                pickable.Velocity = velocity.Value;
-            }
-            else if (Terrain.ExtractContents(value) == ExperienceBlock.Index)
-            {
-                Vector2 vector = m_random.Vector2(1.5f, 2f);
-                pickable.Velocity = new Vector3(vector.X, 3f, vector.Y);
-            }
-            else
-            {
-                pickable.Velocity = new Vector3(m_random.Float(-0.5f, 0.5f), m_random.Float(1f, 1.2f), m_random.Float(-0.5f, 0.5f));
-            }
-            return pickable;
-        }
 
         public override void ProcessCmd()
         {
@@ -92,9 +43,25 @@ namespace Game.Server.EssentialCmd
                         player.ComponentBody.Position = new Vector3(0,-10,0);
                         CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, ComponentPlayerPackage.PlayerAction.PositionSet));*/
 
-            var player = m_client.PlayerData.ComponentPlayer;
-            player.ComponentBody.Position = new Vector3(0, -10, 0);
-            CommonLib.Net.RemoveClient(m_client, "");
+            SendMessage("test", "\n测试001");
+            if (m_messageDatas.Length > 1)
+            {
+                if (m_messageDatas[1] == "1")
+                {
+                    var player = m_client.PlayerData.ComponentPlayer;
+                    player.ComponentBody.Position = new Vector3(0, -10, 0);
+                    CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, ComponentPlayerPackage.PlayerAction.BodyUpdate));
+                }
+                else if (m_messageDatas[1] == "2")
+                {
+                    var player = m_client.PlayerData.ComponentPlayer;
+                    Log.Information("Guid : " + player.PlayerGuid.ToString());
+                    player.ComponentBody.Position = new Vector3(0, -10, 0);
+                    Log.Information("Set Position");
+                    CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, ComponentPlayerPackage.PlayerAction.PositionSet));
+                    Log.Information("Send pack");
+                }
+            }
 
 
             /*            Task.Run(delegate

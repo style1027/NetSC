@@ -192,7 +192,16 @@ namespace Game
 						Poke(forceRestart: true);
 					}
 					BlockPlacementData digValue = block.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
-					m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, noDrop: false, noParticleSystem: false);
+
+#if NOGUI
+					// 玩家破坏方块行为捕捉
+					if (Game.Server.PlayerEvent.PlayerDigAndPlaceBlockEventManager.PlayerDigEvent(this.ComponentPlayer, new Point3(digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z), cellValue, block2.ToolLevel) == false)
+                    {
+                        return false;
+                    }
+#endif
+
+                    m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, noDrop: false, noParticleSystem: false);
 					m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
 					DamageActiveTool(1);
 					if (ComponentCreature.PlayerStats != null)
@@ -295,6 +304,14 @@ namespace Game
 							{
 								blockBehaviors[i].OnBlockPlaced(this, num2, num3, num4, ref placementData, value);
 							}
+
+#if NOGUI
+							// 玩家放置方块行为捕捉
+							if (Game.Server.PlayerEvent.PlayerDigAndPlaceBlockEventManager.PlayerPlaceEvent(this.ComponentPlayer, new Point3(num2, num3, num4), placementData.Value) == false)
+                            {
+                                return false;
+                            }
+#endif
 
                             m_subsystemTerrain.DestroyCell(0, num2, num3, num4, placementData.Value, noDrop: false, noParticleSystem: false, this);
 

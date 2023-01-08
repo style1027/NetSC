@@ -18,7 +18,8 @@ namespace Game.NetWork.Packages
             AddExperience,
             Drop,
             DragDrop,
-            SyncStat
+            SyncStat,
+            PositionSet
         }
         public enum ChangFlag :byte
         {
@@ -155,6 +156,10 @@ namespace Game.NetWork.Packages
                     m_stat = new TemplatesDatabase.ValuesDictionary();
                     player.PlayerStats.Save(m_stat);
                     break;
+                case PlayerAction.PositionSet:
+                    Position = player.ComponentBody.Position;
+                    Velocity = player.ComponentBody.Velocity;
+                    break;
             }
         }
         //Restart
@@ -270,6 +275,10 @@ namespace Game.NetWork.Packages
                 case PlayerAction.SyncStat:
                     writer.Write(m_stat);
                     break;
+                case PlayerAction.PositionSet:
+                    writer.Write(Position);
+                    writer.Write(Velocity);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -298,18 +307,22 @@ namespace Game.NetWork.Packages
                             LookAngles = reader.ReadVector2();
                         }
                     }
+                    
                     if (changFlag.HasFlag(ChangFlag.PositionChange))
                     {
                         Position = reader.ReadVector3();
                     }
+                    
                     if (changFlag.HasFlag(ChangFlag.RotationChange))
                     {
                         Rotation = reader.ReadQuaternion();
                     }
+                    
                     if (changFlag.HasFlag(ChangFlag.VelocityChange))
                     {
                         Velocity = reader.ReadVector3();
                     }
+                    
                     if (changFlag.HasFlag(ChangFlag.LadderChange))
                     {
                         m_ladderValue = reader.ReadInt32();
@@ -350,11 +363,15 @@ namespace Game.NetWork.Packages
                 case PlayerAction.SyncStat:
                     m_stat = reader.ReadValuesDictionary();
                     break;
+                case PlayerAction.PositionSet:
+                    Position = reader.ReadVector3();
+                    Velocity = reader.ReadVector3();
+                    break;
             }
         }
         public void PlayerEvent(Action<ComponentPlayer> action)
         {
-            if (m_playerData != null && !m_playerData.IsMainPlayer && m_playerData.ComponentPlayer != null)
+            if (m_playerData != null && m_playerData.ComponentPlayer != null)
             {
                 action?.Invoke(m_playerData.ComponentPlayer);
             }
@@ -502,6 +519,22 @@ namespace Game.NetWork.Packages
                 case PlayerAction.SyncStat:
                     PlayerEvent((player) => {
                         player.PlayerStats.Load(m_stat);
+                    });
+                    break;
+                case PlayerAction.PositionSet:
+                    PlayerEvent((player) => {
+                        player.ComponentBody.Position = Position;
+                        player.ComponentBody.Velocity = Velocity;
+
+#if NOGUI
+
+                        if (isServer)   // ??? 客户端居然要求服务器改变位置，基本可以确定开挂
+                        {
+                            // 注：此处的包，可能是客户端B改变客户端C的位置然后发的包
+                            Log.Information($"玩家 {player.PlayerData.Name} ,IP: {From.Peer.EndPoint.Address} 有开挂的嫌疑，原因：要求服务器改变其位置");
+                        }
+
+#endif
                     });
                     break;
             }

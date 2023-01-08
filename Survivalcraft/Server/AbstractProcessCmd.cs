@@ -1,5 +1,6 @@
 ﻿#if NOGUI
 
+using Engine;
 using Game.NetWork;
 using Game.NetWork.Packages;
 using System;
@@ -58,7 +59,7 @@ namespace Game.Server
         {
             if(m_isServer == true)
             {
-                Console.WriteLine($"[{title}]: {message}");
+                Log.Information ($"[{title}]: {message}");
             }
             else
             {

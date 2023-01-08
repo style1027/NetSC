@@ -25,6 +25,7 @@ namespace Game.Server
             ProcessCmdList.Add(new CmdKick());
             ProcessCmdList.Add(new CmdKill());
             ProcessCmdList.Add(new CmdPlayer());
+            ProcessCmdList.Add(new CmdTp());
 
 
 
