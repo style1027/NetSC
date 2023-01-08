@@ -59,7 +59,7 @@ namespace Game.Server
         {
             if(m_isServer == true)
             {
-                Log.Information ($"[{title}]: {message}");
+                Console.WriteLine($"[{title}]: {message}");
             }
             else
             {

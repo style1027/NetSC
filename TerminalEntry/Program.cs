@@ -398,6 +398,14 @@ namespace TerminalEntry
                     }
 #endif
                 default:
+
+#if NOGUI
+                    if (Game.Server.CmdManager.HandleMessage("系统", null, null, line, true) == true)
+                    {
+                        return;
+                    }
+#endif
+
                     Console.WriteLine($"unknown command: {cmd.Name}");
                     break;
             }

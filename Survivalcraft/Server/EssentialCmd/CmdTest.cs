@@ -19,7 +19,7 @@ namespace Game.Server.EssentialCmd
 
         public override string Introduce => "/test    -测试专用2";
 
-        public override int AuthLevel => 100;
+        public override int AuthLevel => 999;
 
         public override DisplayType Display => DisplayType.All;
 
@@ -33,15 +33,11 @@ namespace Game.Server.EssentialCmd
 
         public override void ProcessCmd()
         {
-            /*            ComponentPlayerPackage();
-                        var player = m_client.PlayerData.ComponentPlayer;
-                        ComponentPlayer componentPlayer = new ComponentPlayer();
-
-
-             */
-            /*            var player = m_client.PlayerData.ComponentPlayer;
-                        player.ComponentBody.Position = new Vector3(0,-10,0);
-                        CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, ComponentPlayerPackage.PlayerAction.PositionSet));*/
+            if(m_isServer == true)
+            {
+                SendMessage("test","控制台不能使用哦");
+                return;
+            }
 
             SendMessage("test", "\n测试001");
             if (m_messageDatas.Length > 1)
@@ -64,55 +60,7 @@ namespace Game.Server.EssentialCmd
             }
 
 
-            /*            Task.Run(delegate
-                        {
-                            var player = m_client.PlayerData.ComponentPlayer;
-                            while (true)
-                            {
-                                *//*                    List<ComponentBody> componentBodies = new List<ComponentBody>();
-                                                    componentBodies.Add(player.ComponentBody);
-                                                    CommonLib.Net.QueuePackage(new SubsystemBodyPackage(componentBodies));*//*
 
-                                player.ComponentBody.Position = new Vector3(0, -10, 0);
-                                CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, ComponentPlayerPackage.PlayerAction.PositionSet));
-
-
-            *//*                    player.ComponentBody.Position = new Vector3(0, 128, 0);
-                                player.ComponentBody.SendPosition = new Vector3(0, 128, 0);
-                                CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, ComponentPlayerPackage.PlayerAction.BodyUpdate));*//*
-
-                                Thread.Sleep(1000);
-
-                                *//*                    player.ComponentBody.Position = new Vector3(0, 128, 0);
-                                                    player.ComponentBody.SendPosition = new Vector3(0, 128, 0);
-                                                    CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, ComponentPlayerPackage.PlayerAction.BodyUpdate));
-
-                                                    CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, ComponentPlayerPackage.PlayerAction.BodyUpdate));
-                                                    Thread.Sleep(1000);*//*
-                            }
-                        });*/
-
-
-            /*
-            player.ComponentBody.Position = new Vector3(0, 128, 0);
-            player.ComponentBody.SendPosition = new Vector3(0, 128, 0);
-            CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, ComponentPlayerPackage.PlayerAction.BodyUpdate));
-
-
-            Ray3 ray3 = new Ray3(player.ComponentBody.Position, player.ComponentBody.Position + new Vector3(100, 100, 100));
-            player.aimEvent.NetAim = ray3;
-            CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, ComponentPlayerPackage.PlayerAction.AimEvent));
-
-
-            /*            var player = m_client.PlayerData.ComponentPlayer;
-                        var subsystemPickables = GameManager.Project.FindSubsystem<SubsystemPickables>();
-                        Vector3 position = player.ComponentBody.Position;
-                        position += new Vector3(3, 3, 3);
-                        var pickable = subsystemPickables.AddPickable(1, 1, position, null, null);
-
-                        var pickable2 = CreatePickable(null, 1, 1000, position, null, null);
-                        pickable2.Id = pickable.Id;
-                        CommonLib.Net.QueuePackage(new PickablePackage(pickable2, PickablePackage.PickType.Create));*/
         }
 
     }

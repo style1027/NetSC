@@ -60,6 +60,7 @@ namespace Game.Server.Plugins
                 Log.Information(mes);
             }
 
+            // 虚空监狱
             void CreateCage()
             {
                 int boxSize = 3;
@@ -82,12 +83,13 @@ namespace Game.Server.Plugins
             {
                 case 0:
                     WriteMessage($"尝试放置空气？在 {point.X},{point.Y},{point.Z}");
-                    CreateCage();
+                    // CreateCage();
                     return false;
                 case 1:
                     if(data == 0 && light == 0)
                     {
                         WriteMessage($"尝试放置基岩在 {point.X},{point.Y},{point.Z}");
+                        // 放基岩？那就给他建个虚空监狱
                         CreateCage();
                         return false;
                     }
@@ -100,16 +102,16 @@ namespace Game.Server.Plugins
                 case 235:
                 case 236:
                     WriteMessage($"放置炸药桶在 {point.X},{point.Y},{point.Z}");
-                    CreateCage();
+                    // CreateCage();
                     return true;
 
                 case 216:
                     WriteMessage($"尝试放置发射器在 {point.X},{point.Y},{point.Z}");
-                    CreateCage();
-                    return false;
+                    // CreateCage();
+                    return true;
                 case 237:
                     WriteMessage($"尝试放置活塞在 {point.X},{point.Y},{point.Z}");
-                    return false;
+                    return true;
             }
             return true;
         }

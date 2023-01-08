@@ -20,9 +20,9 @@ namespace Game.Server
     {
         public class BanJsonClass
         {
-            public List<string> BanUserList;
-            public List<string> BanUserIpList;
-            public List<string> BanIpList;
+            public List<string> BanUserList = new List<string>();
+            public List<string> BanUserIpList = new List<string>();
+            public List<string> BanIpList = new List<string>();
         }
 
         private static string BanConfigFilePath = Directory.GetCurrentDirectory() + "/Configs/BanConfig.json";
@@ -63,6 +63,15 @@ namespace Game.Server
                 return true;
             }    
             else if(banJsonClass.BanIpList.Contains(ipAddress) == true)
+            {
+                return true;
+            }
+            return false;
+        }
+
+        public static bool IsBanIp(string ipAddress)
+        {
+            if (banJsonClass.BanIpList.Contains(ipAddress) == true)
             {
                 return true;
             }

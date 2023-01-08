@@ -60,6 +60,11 @@ namespace Game.Server.EssentialCmd
                     switch(m_messageDatas.Length)
                     {
                         case 3:
+                            if(m_isServer == true)
+                            {
+                                SendMessage("tp","控制台不能使用");
+                                return;
+                            }
                             foreach (var player in subsystemPlayers.PlayersData)
                             {
                                 if (player.Name == m_messageDatas[2])
@@ -106,6 +111,11 @@ namespace Game.Server.EssentialCmd
                             }
                             break; 
                         case 5:
+                            if (m_isServer == true)
+                            {
+                                SendMessage("tp", "控制台不能使用");
+                                return;
+                            }
                             {
                                 int x, y, z;
                                 if (int.TryParse(m_messageDatas[2], out x) == false || int.TryParse(m_messageDatas[3], out y) == false || int.TryParse(m_messageDatas[4], out z) == false)

@@ -56,7 +56,7 @@ namespace Game.Server
 
         public static ReadOnlyList<AbstractProcessCmd> GetProcessCmdList() => new ReadOnlyList<AbstractProcessCmd>(ProcessCmdList);
 
-        public static bool HandleMessage(string username, NetNode netNode, IClient client, string message)
+        public static bool HandleMessage(string username, NetNode netNode, IClient client, string message, bool isTerminal = false)
         {
             if (message[0] == '/')
             {
@@ -70,8 +70,11 @@ namespace Game.Server
                         if (processCmdObj.Cmd == messageDatas[0])
                         {
                             isProcess = true;
-
-                            if (AuthLevelManager.GetUserLevel(username) >= processCmdObj.AuthLevel)
+                            if(isTerminal == true)
+                            {
+                                processCmdObj.Process(username, netNode, client, messageDatas, true);
+                            }
+                            else if (AuthLevelManager.GetUserLevel(username) >= processCmdObj.AuthLevel)
                             {
                                 processCmdObj.Process(username, netNode, client, messageDatas, false);
                             }

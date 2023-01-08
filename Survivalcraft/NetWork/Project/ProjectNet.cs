@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using TemplatesDatabase;
 using GameEntitySystem;
+using Game.Server;
 
 namespace Game.NetWork
 {
@@ -292,6 +293,15 @@ namespace Game.NetWork
 		{
 			if (client.State == ClientState.Playing)
 			{
+#if NOGUI
+
+				if(BanManager.IsBan(client.PlayerData.Name, client.Peer.EndPoint.Address.ToString()) == true)
+				{
+                    CommonLib.Net.RemoveClientImmediate(client, "你被禁止加入该服务器");
+                    return;
+				}
+#endif
+
 				if (subsystemPlayers.BlackPlayerGuidList.Contains(client.GUID.ToString()))
 				{
 					CommonLib.Net.RemoveClientImmediate(client, "你被禁止加入该服务器");

@@ -58,7 +58,7 @@ namespace Game.Server.EssentialCmd
                         break;
                     }
                     var processObj = processCmdList[index];
-                    if (processObj.Display == DisplayType.All || (processObj.Display == DisplayType.Authority && processObj.AuthLevel <= userAuthLevel))
+                    if (processObj.Display == DisplayType.All || (processObj.Display == DisplayType.Authority && processObj.AuthLevel <= userAuthLevel) || m_isServer == true)
                     {
                         message += "\n" + processCmdList[index].Introduce;
                     }

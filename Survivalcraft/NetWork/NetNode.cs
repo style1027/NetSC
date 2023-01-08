@@ -442,6 +442,22 @@ namespace Game.NetWork
         private void ConnectionRequestEvent(ConnectionRequest request)
         {
             Log.Information("接收到连接请求 " + request.RemoteEndPoint);
+
+#if NOGUI
+
+            if(Game.Server.BanManager.IsBanIp(request.RemoteEndPoint.Address.ToString()) == true)
+            {
+                request.Reject();
+                var w = new NetDataWriter();
+                w.Put((byte)PackageFlag.ConnectionReject);
+                w.Put($"不好意思，你已经被封号了");
+                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+                Log.Information($"ip {request.RemoteEndPoint.Address.ToString()} 在封禁列表里面，拒绝其连接请求");
+                return;
+            }
+
+#endif
+
             if (ProjectNet.project == null)
             {
                 request.Reject();
@@ -495,6 +511,26 @@ namespace Game.NetWork
                                 nickname = "Anonymous_" + token.Substring(0, 6);
                             }
                             Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}用户登录名称[{nickname}]，ID[{dataId}]");
+
+
+#if NOGUI
+
+                            if (Game.Server.BanManager.IsBan(nickname, request.RemoteEndPoint.Address.ToString()) == true)
+                            {
+                                request.Reject();
+                                var w = new NetDataWriter();
+                                w.Put((byte)PackageFlag.ConnectionReject);
+                                w.Put($"不好意思，你已经被封号了");
+                                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+                                Log.Information($"玩家 {nickname} 在封禁列表里面，拒绝其连接请求");
+                                return;
+                            }
+
+#endif
+
+
+
+
                         }
                         AcceptClient(magic, userId, version, pwd, modCount, nickname, ConnectionError, request);
 
