@@ -493,8 +493,11 @@
     <Compile Include="Server\EssentialCmd\CmdPlayer.cs" />
     <Compile Include="Server\EssentialCmd\CmdStop.cs" />
     <Compile Include="Server\EssentialCmd\CmdTest.cs" />
+    <Compile Include="Server\EssentialCmd\CmdTime.cs" />
     <Compile Include="Server\EssentialCmd\CmdTp.cs" />
+    <Compile Include="Server\EssentialCmd\CmdWhite.cs" />
     <Compile Include="Server\PlayerEvent\PlayerDigAndPlaceBlockEventManager.cs" />
+    <Compile Include="Server\PlayerEvent\PlayerMoveEventManager.cs" />
     <Compile Include="Server\Plugins\PlayerDigPlaceRecord.cs" />
     <Compile Include="Server\ServerManager.cs" />
     <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />

@@ -44,9 +44,7 @@ namespace Game.Server.EssentialCmd
             {
                 if (m_messageDatas[1] == "1")
                 {
-                    var player = m_client.PlayerData.ComponentPlayer;
-                    player.ComponentBody.Position = new Vector3(0, -10, 0);
-                    CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, ComponentPlayerPackage.PlayerAction.BodyUpdate));
+                    CommonLib.Net.QueuePackage(new MessagePackage("大标题","小标题",5, 2));
                 }
                 else if (m_messageDatas[1] == "2")
                 {

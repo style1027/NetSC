@@ -32,7 +32,14 @@ namespace Game.NetWork
         Territoriy,
         Furniture,
         Explosion,
-        MovingBlockSet
+        MovingBlockSet,
+
+
+
+
+
+
+        ModPackage  = 255                   // 为后面的mod数据传输做保留
 
     }
 
