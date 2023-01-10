@@ -155,7 +155,6 @@ namespace Game
 
         public void PlayAttackSoundLogic()
         {
-            if (CommonLib.WorkType == WorkType.Client) return;
             if (!string.IsNullOrEmpty(m_attackSound) && m_subsystemTime.GameTime > m_lastSoundTime + 1.0)
             {
                 m_lastSoundTime = m_subsystemTime.GameTime;

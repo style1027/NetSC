@@ -257,23 +257,27 @@ namespace Game
 				{
 					num4 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				if (m_componentPlayer != null)
-				{
-					if (!IsInvulnerable)
-					{
-						string cuase = LanguageControl.Get(fName, 2);
-						if (CommonLib.WorkType == WorkType.Server && ((m_componentPlayer != null && m_componentPlayer.PlayerData.IsMainPlayer) || m_componentPlayer == null))
-						{
-							Injure(num4, null, false, cuase);
-						}
-						else
-						{
-							CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num4, cuase, false, true));
-						}
-					}
-				}
-			}
-			m_wasStanding = m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null;
+                string cuase = LanguageControl.Get(fName, 2);
+                bool flagMainRider = (m_componentCreature.ComponentBody.ChildBodies.Count > 0 && m_componentCreature.ComponentBody.ChildBodies[0].Player != null && m_componentCreature.ComponentBody.ChildBodies[0].Player.PlayerData.IsMainPlayer);
+                bool flagMainPlayer = (m_componentPlayer != null && m_componentPlayer.PlayerData.IsMainPlayer);
+                bool flagNoRider = m_componentCreature.ComponentBody.ChildBodies.Count == 0;
+                if (CommonLib.WorkType == WorkType.Local)
+                {
+                    Injure(num4, null, false, cuase);
+                }
+                if (CommonLib.WorkType == WorkType.Server)
+                {
+                    //是(主玩家、主玩家骑乘的生物、没有被玩家骑乘的生物)计算伤害
+                    if (flagMainPlayer || flagMainRider || flagNoRider) Injure(num4, null, false, cuase);
+                }
+                else
+                {
+                    //是(主玩家、被主玩家骑乘的生物)计算伤害，请求给服务器
+                    if (flagMainPlayer || flagMainRider) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num4, cuase, false, true));
+                }
+
+            }
+            m_wasStanding = m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null;
 			if ((position.Y < 0f || position.Y > 296f) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))
 			{//掉出世界伤害
 				Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, 3));
@@ -292,19 +296,26 @@ namespace Game
 			}
 			if (num5 && (m_componentOnFire.IsOnFire || m_componentOnFire.TouchesFire))
 			{
-				float num7 = 1f / FireResilience;
+                bool flagMainRider = (m_componentCreature.ComponentBody.ChildBodies.Count > 0 && m_componentCreature.ComponentBody.ChildBodies[0].Player != null && m_componentCreature.ComponentBody.ChildBodies[0].Player.PlayerData.IsMainPlayer);
+                bool flagMainPlayer = (m_componentPlayer != null && m_componentPlayer.PlayerData.IsMainPlayer);
+                bool flagNoRider = m_componentCreature.ComponentBody.ChildBodies.Count == 0;
+                float num7 = 1f / FireResilience;
 				if (m_componentPlayer != null)
 				{
 					num7 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
 				string cuase = LanguageControl.Get(fName, 5);
 				//玩家 TouchesFire 伤害由客户端计算
-				if (CommonLib.WorkType == WorkType.Client && m_componentPlayer != null && !m_componentPlayer.PlayerData.IsMainPlayer && m_componentOnFire.TouchesFire)
+				if (CommonLib.WorkType == WorkType.Client)
 				{
-					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num7, cuase, false, true));
+                    if (flagMainPlayer || flagMainRider) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num7, cuase, false, true));
 				}
-				else
-				{
+                if (CommonLib.WorkType == WorkType.Server)
+                {
+                    if (flagMainPlayer || flagMainRider || flagNoRider) Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, 5));
+                }
+                else
+                {
 					Injure(num7, m_componentOnFire.Attacker, ignoreInvulnerability: false, LanguageControl.Get(fName, 5));
 				}
 			}
