@@ -2,9 +2,11 @@ using Engine;
 using Engine.Graphics;
 using Engine.Media;
 using Game.NetWork;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using System.Linq;
 using System.Xml.Linq;
+using static Game.TerrainBrush;
 
 namespace Game
 {
@@ -531,10 +533,26 @@ namespace Game
 
 		public static bool HandleMoveItem(IInventory sourceInventory, int sourceSlotIndex, IInventory targetInventory, int targetSlotIndex, int count)
 		{
+			InventorySlot sourceInventorySlot = new InventorySlot();
+			sourceInventorySlot.inventoryId = sourceInventory.Id;
+			sourceInventorySlot.slotIndex = sourceSlotIndex;
+			InventorySlot targetInventorySlot = new InventorySlot();
+			targetInventorySlot.inventoryId = targetInventory.Id;
+			targetInventorySlot.slotIndex = targetSlotIndex;
+			targetInventorySlot.count = count;
+
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+				IPackage package = new ComponentInventoryPackage(sourceInventorySlot, targetInventorySlot, ComponentInventoryPackage.EventType.HandleMoveItem);
+				CommonLib.Net.QueuePackage(package);
+            }
+
             int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
 			int slotCount = sourceInventory.GetSlotCount(sourceSlotIndex);
 			int slotCount2 = targetInventory.GetSlotCount(targetSlotIndex);
+
+			/*
 			bool flag = sourceInventory.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsBlockDiable(slotValue);
             if (flag)
             {
@@ -545,28 +563,48 @@ namespace Game
                 }
                 return false;
             }
+			*/
+
             if (slotCount2 == 0 || slotValue == slotValue2)
 			{
 				int num = MathUtils.Min(targetInventory.GetSlotCapacity(targetSlotIndex, slotValue) - slotCount2, slotCount, count);
 				if (num > 0)
 				{
-					int count2 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num);
+                    int count2 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num);
 					targetInventory.AddSlotItems(targetSlotIndex, slotValue, count2);
-					return true;
+                    return true;
 				}
 			}
 			return false;
 		}
 
+		// 拖拽物品
 		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex, bool processingOnly)
 		{
-			int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
-			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
-			int num = sourceInventory.GetSlotCount(sourceSlotIndex);
-			int slotCount = targetInventory.GetSlotCount(targetSlotIndex);
-			int slotCapacity = targetInventory.GetSlotCapacity(targetSlotIndex, slotValue);
-			int slotProcessCapacity = targetInventory.GetSlotProcessCapacity(targetSlotIndex, slotValue);
-            bool flagx = sourceInventory.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsBlockDiable(slotValue);
+            InventorySlot sourceInventorySlot = new InventorySlot();
+            sourceInventorySlot.inventoryId = sourceInventory.Id;
+            sourceInventorySlot.slotIndex = sourceSlotIndex;
+            InventorySlot targetInventorySlot = new InventorySlot();
+            targetInventorySlot.inventoryId = targetInventory.Id;
+            targetInventorySlot.slotIndex = targetSlotIndex;
+
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                ComponentInventoryPackage package = new ComponentInventoryPackage(sourceInventorySlot, targetInventorySlot, ComponentInventoryPackage.EventType.HandleDragDrop);
+				package.m_dragMode = dragMode;
+				package.m_processingOnly = processingOnly;
+                CommonLib.Net.QueuePackage(package);
+            }
+
+            int sourceValue = sourceInventory.GetSlotValue(sourceSlotIndex);
+			int targetValue = targetInventory.GetSlotValue(targetSlotIndex);
+			int sourceCount = sourceInventory.GetSlotCount(sourceSlotIndex);
+			int targetCount = targetInventory.GetSlotCount(targetSlotIndex);
+			int slotCapacity = targetInventory.GetSlotCapacity(targetSlotIndex, sourceValue);
+			int slotProcessCapacity = targetInventory.GetSlotProcessCapacity(targetSlotIndex, sourceValue);
+
+			/*
+            bool flagx = sourceInventory.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsBlockDiable(sourceValue);
             if (flagx)
             {
                 if (sourceInventory is Component component)
@@ -576,41 +614,46 @@ namespace Game
                 }
                 return false;
             }
+			*/
 
 
             if (dragMode == DragMode.SingleItem)
 			{
-				num = MathUtils.Min(num, 1);
+				sourceCount = MathUtils.Min(sourceCount, 1);
 			}
 			bool flag = false;
 			if (slotProcessCapacity > 0)
 			{
-				int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, MathUtils.Min(num, slotProcessCapacity));
-				targetInventory.ProcessSlotItems(sourceInventory, sourceSlotIndex, targetSlotIndex, slotValue, num, processCount, out int processedValue, out int processedCount);
+				// 这个可能就是拖拽衣服到角色身上，还有拖拽箭到弓上的实现
+				int num6 = MathUtils.Min(sourceCount, slotProcessCapacity);
+                int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, num6);
+				targetInventory.ProcessSlotItems(sourceInventory, sourceSlotIndex, targetSlotIndex, sourceValue, sourceCount, processCount, out int processedValue, out int processedCount);
 				if (processedValue != 0 && processedCount != 0)
 				{
 					int count = MathUtils.Min(sourceInventory.GetSlotCapacity(sourceSlotIndex, processedValue), processedCount);
 					sourceInventory.AddSlotItems(sourceSlotIndex, processedValue, count);
 				}
-				flag = true;
+                flag = true;
 			}
-			else if (!processingOnly && (slotCount == 0 || slotValue == slotValue2) && slotCount < slotCapacity)
+			else if (!processingOnly && (targetCount == 0 || sourceValue == targetValue) && targetCount < slotCapacity)
 			{
-				int num2 = MathUtils.Min(slotCapacity - slotCount, num);
+				// 这个应该跟上面的移动一样吧
+				int num2 = MathUtils.Min(slotCapacity - targetCount, sourceCount);
 				if (num2 > 0)
 				{
 					int count2 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num2);
-					targetInventory.AddSlotItems(targetSlotIndex, slotValue, count2);
-					flag = true;
+					targetInventory.AddSlotItems(targetSlotIndex, sourceValue, count2);
+                    flag = true;
 				}
 			}
-			else if (!processingOnly && targetInventory.GetSlotCapacity(targetSlotIndex, slotValue) >= num && sourceInventory.GetSlotCapacity(sourceSlotIndex, slotValue2) >= slotCount && sourceInventory.GetSlotCount(sourceSlotIndex) == num)
+			else if (!processingOnly && targetInventory.GetSlotCapacity(targetSlotIndex, sourceValue) >= sourceCount && sourceInventory.GetSlotCapacity(sourceSlotIndex, targetValue) >= targetCount && sourceInventory.GetSlotCount(sourceSlotIndex) == sourceCount)
 			{
-				int count3 = targetInventory.RemoveSlotItems(targetSlotIndex, slotCount);
-				int count4 = sourceInventory.RemoveSlotItems(sourceSlotIndex, num);
-				targetInventory.AddSlotItems(targetSlotIndex, slotValue, count4);
-				sourceInventory.AddSlotItems(sourceSlotIndex, slotValue2, count3);
-				flag = true;
+				// 这个是替换2个物品的位置？？？？
+				int count3 = targetInventory.RemoveSlotItems(targetSlotIndex, targetCount);
+				int count4 = sourceInventory.RemoveSlotItems(sourceSlotIndex, sourceCount);
+				targetInventory.AddSlotItems(targetSlotIndex, sourceValue, count4);
+				sourceInventory.AddSlotItems(sourceSlotIndex, targetValue, count3);
+                flag = true;
 			}
 			if (flag)
 			{

@@ -59,6 +59,16 @@ namespace Game
 #endif
             return false;
         }
+
+        public IInventory GetInventoryById(int id)
+        {
+            if(inventories.TryGetValue(id, out var inventory))
+            {
+                return inventory;
+            }
+            return null;
+        }
+
         public static void pushSyncItem(IInventory inventory, int slotIndex)
         {
             if (!syncItems.TryGetValue(inventory, out var list))

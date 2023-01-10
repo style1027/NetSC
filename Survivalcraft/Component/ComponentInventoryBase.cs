@@ -49,6 +49,14 @@ namespace Game
                     EncodeCount = value ^ countKey;
                 }
             }
+
+			/*
+			public int Value { get; set; }
+			public int Count { get; set; }
+			*/
+
+
+
         }
 
         public List<Slot> m_slots = new List<Slot>();
@@ -277,7 +285,11 @@ namespace Game
 
 		public virtual void OnSlotChange(int slotIndex)
 		{
-			SubsystemInventories.pushSyncItem(this, slotIndex);
+			// 只有服务器能够发同步，禁止客户端的数据来同步服务器
+			if (CommonLib.WorkType == WorkType.Server)
+			{
+                SubsystemInventories.pushSyncItem(this, slotIndex);
+            }
 		}
 
 		public virtual bool AddNetSlotItems(int slotIndex, int value, int count)

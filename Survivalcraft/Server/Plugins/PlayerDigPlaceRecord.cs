@@ -14,7 +14,7 @@ using Game.Server.Creator;
 
 namespace Game.Server.Plugins
 {
-    public class PlayerDigPlaceRecord : IPlayerDigAndPlaceHandle
+    public class PlayerDigPlaceRecord : IPlayerBreakAndPlaceHandle
     {
         public byte FirstLevel => 0;
         private static void WriteRecord(string message)
@@ -31,7 +31,7 @@ namespace Game.Server.Plugins
             }
         }
 
-        public bool PlayerDigEvent(ComponentPlayer componentPlayer, Point3 point, int digBlockValue, int toolLevel)
+        public bool PlayerBreakEvent(ComponentPlayer componentPlayer, Point3 point, int digBlockValue, int toolLevel)
         {
             void WriteMessage(string message)
             {

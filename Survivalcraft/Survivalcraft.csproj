@@ -496,7 +496,8 @@
     <Compile Include="Server\EssentialCmd\CmdTime.cs" />
     <Compile Include="Server\EssentialCmd\CmdTp.cs" />
     <Compile Include="Server\EssentialCmd\CmdWhite.cs" />
-    <Compile Include="Server\PlayerEvent\PlayerDigAndPlaceBlockEventManager.cs" />
+    <Compile Include="Server\PlayerEvent\PlayerBreakAndPlaceBlockEventManager.cs" />
+    <Compile Include="Server\PlayerEvent\PlayerInventoryEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerMoveEventManager.cs" />
     <Compile Include="Server\Plugins\PlayerDigPlaceRecord.cs" />
     <Compile Include="Server\ServerManager.cs" />

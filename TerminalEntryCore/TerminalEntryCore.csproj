@@ -11,15 +11,18 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NOGUI|AnyCPU'">
     <Optimize>True</Optimize>
     <DefineConstants>$(DefineConstants)TRACE;</DefineConstants>
+    <WarningLevel>3</WarningLevel>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <DefineConstants>$(DefineConstants)TRACE;</DefineConstants>
+    <WarningLevel>3</WarningLevel>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
     <DefineConstants>$(DefineConstants)TRACE;</DefineConstants>
     <Optimize>True</Optimize>
+    <WarningLevel>3</WarningLevel>
   </PropertyGroup>
 
   <ItemGroup>

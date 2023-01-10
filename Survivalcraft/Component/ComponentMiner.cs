@@ -195,7 +195,7 @@ namespace Game
 
 #if NOGUI
 					// 玩家破坏方块行为捕捉
-					if (Game.Server.PlayerEvent.PlayerDigAndPlaceBlockEventManager.PlayerDigEvent(this.ComponentPlayer, new Point3(digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z), cellValue, block2.ToolLevel) == false)
+					if (Game.Server.PlayerEvent.PlayerBreakAndPlaceBlockEventManager.PlayerBreakEvent(this.ComponentPlayer, new Point3(digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z), cellValue, block2.ToolLevel) == false)
                     {
                         return false;
                     }
@@ -307,7 +307,7 @@ namespace Game
 
 #if NOGUI
 							// 玩家放置方块行为捕捉
-							if (Game.Server.PlayerEvent.PlayerDigAndPlaceBlockEventManager.PlayerPlaceEvent(this.ComponentPlayer, new Point3(num2, num3, num4), placementData.Value) == false)
+							if (Game.Server.PlayerEvent.PlayerBreakAndPlaceBlockEventManager.PlayerPlaceEvent(this.ComponentPlayer, new Point3(num2, num3, num4), placementData.Value) == false)
                             {
                                 return false;
                             }

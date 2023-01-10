@@ -1,18 +1,35 @@
 ﻿using Engine;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using static Game.TerrainBrush;
 
 namespace Game.NetWork.Packages
 {
+        public class InventorySlot
+        {
+            public int inventoryId;
+            public int slotIndex;
+            public int value;
+            public int count;
+        }
     public class ComponentInventoryPackage : IPackage
     {
         public enum EventType
         {
             ActiveSlotChange,                           // 活动插槽更改，拿物品的那几个主界面槽位
-            InventorySync,
+            InventorySync,                                // 同步背包
+
+            // 下面3个可以考虑去掉，但是暂时搁置并保留
             QueryErrorInventoryInfo,
             FurnaceSync,
-            SyncGeneration
+            SyncGeneration,
+            // =============================
+
+            SetSlotsItem,                                   // 设置背包内的物品
+            SetInventory,                                   // 设置整个背包
+            HandleMoveItem,                             // InventorySlotWidget 中的处理函数同名
+            HandleDragDrop,                              // InventorySlotWidget 中的处理函数同名
         }
         public class Slot
         {
@@ -33,6 +50,13 @@ namespace Game.NetWork.Packages
         public ushort m_generation;
         public int m_inventory_id;
         public int m_activeSlot;
+
+
+        public InventorySlot m_sourceInventorySlot;
+        public InventorySlot m_targetInventorySlot;
+        public DragMode m_dragMode;
+        public bool m_processingOnly;
+
 
 
         public Dictionary<int, List<Slot>> m_slots;
@@ -59,6 +83,20 @@ namespace Game.NetWork.Packages
             m_inventory_id = inventory_id;
             m_eventType = eventType;
         }
+
+        public ComponentInventoryPackage(InventorySlot sourceInventorySlot, InventorySlot targetInventorySlot, EventType type)
+        {
+            m_sourceInventorySlot = sourceInventorySlot;
+            m_targetInventorySlot = targetInventorySlot;
+            m_eventType = type;
+        }
+
+        public ComponentInventoryPackage(InventorySlot inventorySlot)
+        {
+            m_sourceInventorySlot = inventorySlot;
+            m_eventType = EventType.SetSlotsItem;
+        }
+
         //客户端/服务器发送包后相关的Inventory的Generation就+1
         //服务器接收到包，判断Inventory的Generation是否为本地+1，为通过验证，不为就驳回并强制同步成服务器的数据
         // isLostSync 如果为true，则返回所有格子的数据??
@@ -158,6 +196,27 @@ namespace Game.NetWork.Packages
                         }
                     }
                     break;
+                case EventType.HandleMoveItem:
+                    writer.Write(m_sourceInventorySlot.inventoryId);
+                    writer.Write(m_sourceInventorySlot.slotIndex);
+                    writer.Write(m_targetInventorySlot.inventoryId);
+                    writer.Write(m_targetInventorySlot.slotIndex);
+                    writer.Write(m_targetInventorySlot.count);
+                    break;
+                case EventType.HandleDragDrop:
+                    writer.Write(m_sourceInventorySlot.inventoryId);
+                    writer.Write(m_sourceInventorySlot.slotIndex);
+                    writer.WriteEnum(m_dragMode);
+                    writer.Write(m_targetInventorySlot.inventoryId);
+                    writer.Write(m_targetInventorySlot.slotIndex);
+                    writer.Write(m_processingOnly);
+                    break;
+                case EventType.SetSlotsItem:
+                    writer.Write(m_sourceInventorySlot.inventoryId);
+                    writer.Write(m_sourceInventorySlot.slotIndex);
+                    writer.Write(m_sourceInventorySlot.value);
+                    writer.Write(m_sourceInventorySlot.count);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -207,18 +266,52 @@ namespace Game.NetWork.Packages
                         m_slots.Add(inventoryId, slots);
                     }
                     break;
+
+
+                case EventType.HandleMoveItem:
+                    m_sourceInventorySlot = new InventorySlot();
+                    m_sourceInventorySlot.inventoryId= reader.ReadInt32();
+                    m_sourceInventorySlot.slotIndex = reader.ReadInt32();
+                    m_targetInventorySlot = new InventorySlot();
+                    m_targetInventorySlot.inventoryId = reader.ReadInt32();
+                    m_targetInventorySlot.slotIndex= reader.ReadInt32();
+                    m_targetInventorySlot.count = reader.ReadInt32();
+                    break;
+                case EventType.HandleDragDrop:
+                    m_sourceInventorySlot = new InventorySlot();
+                    m_sourceInventorySlot.inventoryId = reader.ReadInt32();
+                    m_sourceInventorySlot.slotIndex = reader.ReadInt32();
+                    m_dragMode = reader.ReadEnum<DragMode>();
+                    m_targetInventorySlot = new InventorySlot();
+                    m_targetInventorySlot.inventoryId = reader.ReadInt32();
+                    m_targetInventorySlot.slotIndex = reader.ReadInt32();
+                    m_processingOnly = reader.ReadBoolean();
+                    break;
+                case EventType.SetSlotsItem:
+                    {
+                        m_sourceInventorySlot = new InventorySlot();
+                        m_sourceInventorySlot.inventoryId = reader.ReadInt32();
+                        m_sourceInventorySlot.slotIndex = reader.ReadInt32();
+                        m_sourceInventorySlot.value = reader.ReadInt32();
+                        m_sourceInventorySlot.count = reader.ReadInt32();
+                    }
+                    break;
             }
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             var subsystemInventories = projectNet.FindSubsystem<SubsystemInventories>();
+
+            IInventory sourceInventoryObject = null;
+            IInventory targetInventoryObject = null;
+
             switch (m_eventType)
             {
                 case EventType.ActiveSlotChange:
                     subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
                         m_inventory.ActiveSlotIndex = m_activeSlot;
-                        if (isServer)
+                        if (isServer == true)
                         {
                             Except = From;
                             netNode.QueuePackage(this);
@@ -226,9 +319,12 @@ namespace Game.NetWork.Packages
                     });
                     break;
                 case EventType.InventorySync:
-                    bool isLostSync = false;
-                    if (isServer)
+                    // bool isLostSync = false;
+                    if (isServer == true)
                     {
+                        // 服务器不接受来自客户端的同步！敢发可以直接踢出服务器
+
+                        /*
                         foreach (var item in m_slots)
                         {
                             if (isLostSync) break;
@@ -281,6 +377,7 @@ namespace Game.NetWork.Packages
                         var package = new ComponentInventoryPackage(m_syncItems);
                         if (!isLostSync)package.Except = From;
                         netNode.QueuePackage(package);
+                        */
                     }
                     else
                     {
@@ -322,6 +419,74 @@ namespace Game.NetWork.Packages
                             }
                             Log.Information($"请求错误的箱子ID[{m_inventory_id}]来自[{m_inventory.GetType().Name}][{extra}]");
                         });
+                    }
+                    break;
+
+
+
+                case EventType.HandleMoveItem:
+                    sourceInventoryObject = subsystemInventories.GetInventoryById(m_sourceInventorySlot.inventoryId);
+                    targetInventoryObject = subsystemInventories.GetInventoryById(m_targetInventorySlot.inventoryId);
+                    if(sourceInventoryObject != null && sourceInventoryObject != null)
+                    {
+                        // 数据捕捉
+#if NOGUI
+
+
+
+
+#endif
+                        InventorySlotWidget.HandleMoveItem(sourceInventoryObject, m_sourceInventorySlot.slotIndex, targetInventoryObject, m_targetInventorySlot.slotIndex, m_targetInventorySlot.count);
+                    }
+                    else
+                    {
+                        // 服务器找不到背包？怀疑是来打服的！！！
+#if NOGUI
+
+#endif
+                    }
+                    break;
+                case EventType.HandleDragDrop:
+                    sourceInventoryObject = subsystemInventories.GetInventoryById(m_sourceInventorySlot.inventoryId);
+                    targetInventoryObject = subsystemInventories.GetInventoryById(m_targetInventorySlot.inventoryId);
+                    if (sourceInventoryObject != null && sourceInventoryObject != null)
+                    {
+                        // 数据捕捉
+#if NOGUI
+
+
+
+
+#endif
+                        InventorySlotWidget.HandleDragDrop(sourceInventoryObject, m_sourceInventorySlot.slotIndex, m_dragMode, targetInventoryObject, m_targetInventorySlot.slotIndex, m_processingOnly);
+                    }
+                    else
+                    {
+                        // 服务器找不到背包？怀疑是来打服的！！！
+#if NOGUI
+
+#endif
+                    }
+                    break;
+                case EventType.SetSlotsItem:
+                    if (isServer == false)
+                    {
+                        sourceInventoryObject = subsystemInventories.GetInventoryById(m_sourceInventorySlot.inventoryId);
+                        if(sourceInventoryObject != null && sourceInventoryObject is ComponentInventoryBase componentInventoryBase)
+                        {
+                            ComponentInventoryBase.Slot slot = new ComponentInventoryBase.Slot();
+                            slot.Value = m_sourceInventorySlot.value;
+                            slot.Count = m_sourceInventorySlot.count;
+                            componentInventoryBase.SetSlotValue(m_sourceInventorySlot.slotIndex, slot);
+                        }
+                    }
+                    else
+                    {
+                        // 客户端要求服务器端改背包？？这简直是造反！！！
+#if NOGUI
+
+
+#endif
                     }
                     break;
             }

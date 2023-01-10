@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace Game.Server.PlayerEvent
 {
 
-    public interface IPlayerDigAndPlaceHandle
+    public interface IPlayerBreakAndPlaceHandle
     {
         // 优先等级，暂时未实现
         byte FirstLevel { get; }
@@ -21,12 +21,12 @@ namespace Game.Server.PlayerEvent
         bool PlayerPlaceEvent(ComponentPlayer componentPlayer, Point3 point, int placeBlockValue);
 
         // 玩家破坏方块，返回值确定是否允许破坏
-        bool PlayerDigEvent(ComponentPlayer componentPlayer, Point3 point, int digBlockValue, int toolLevel);
+        bool PlayerBreakEvent(ComponentPlayer componentPlayer, Point3 point, int digBlockValue, int toolLevel);
 
     }
-    public static class PlayerDigAndPlaceBlockEventManager
+    public static class PlayerBreakAndPlaceBlockEventManager
     {
-        private static List<IPlayerDigAndPlaceHandle> m_eventObjectList = new List<IPlayerDigAndPlaceHandle>();
+        private static List<IPlayerBreakAndPlaceHandle> m_eventObjectList = new List<IPlayerBreakAndPlaceHandle>();
         public static bool PlayerPlaceEvent(ComponentPlayer componentPlayer, Point3 point, int placeBlockValue)
         {
             bool isCanPlace = true;
@@ -41,12 +41,12 @@ namespace Game.Server.PlayerEvent
             return isCanPlace;
         }
 
-        public static bool PlayerDigEvent(ComponentPlayer componentPlayer, Point3 point, int digBlockValue, int toolLevel)
+        public static bool PlayerBreakEvent(ComponentPlayer componentPlayer, Point3 point, int digBlockValue, int toolLevel)
         {
             bool isCanDig = true;
             foreach (var handler in m_eventObjectList)
             {
-                bool getBool = handler.PlayerDigEvent(componentPlayer, point, digBlockValue, toolLevel);
+                bool getBool = handler.PlayerBreakEvent(componentPlayer, point, digBlockValue, toolLevel);
                 if (isCanDig == true)
                 {
                     isCanDig = getBool;
@@ -55,7 +55,7 @@ namespace Game.Server.PlayerEvent
             return isCanDig;
         }
 
-        public static void AddObject(IPlayerDigAndPlaceHandle handleObject)
+        public static void AddObject(IPlayerBreakAndPlaceHandle handleObject)
         {
             if(m_eventObjectList.Contains(handleObject) == false)
             {
@@ -63,7 +63,7 @@ namespace Game.Server.PlayerEvent
             }
         }
 
-        public static void RemoveObject(IPlayerDigAndPlaceHandle handleObject)
+        public static void RemoveObject(IPlayerBreakAndPlaceHandle handleObject)
         {
             if(m_eventObjectList.Contains(handleObject) == true)
             {

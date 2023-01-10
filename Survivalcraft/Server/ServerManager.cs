@@ -18,7 +18,7 @@ namespace Game.Server
             CmdManager.Initialize();
             BanManager.Initialize();
 
-            PlayerDigAndPlaceBlockEventManager.AddObject(new PlayerDigPlaceRecord());
+            PlayerBreakAndPlaceBlockEventManager.AddObject(new PlayerDigPlaceRecord());
         }
     }
 }
