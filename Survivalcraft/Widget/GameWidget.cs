@@ -185,10 +185,8 @@ namespace Game
             if (Input.IsKeyDownOnce(Engine.Input.Key.Tab))
             {
                 messageWidget.IsVisible = !messageWidget.IsVisible;
-                if (messageWidget.IsVisible)
-                {
-                    messageWidget.EditText.HasFocus = true;
-                }
+                messageWidget.EditText.HasFocus = messageWidget.IsVisible;
+                PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !messageWidget.EditText.HasFocus;
             }
 			if (!messageWidget.IsVisible)
 			{

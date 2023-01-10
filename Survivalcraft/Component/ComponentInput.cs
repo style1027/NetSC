@@ -149,7 +149,7 @@ namespace Game
                     input.MousePosition = value;
                 }
             }
-            else
+            else if(AllowHandleInput)
             {
                 input.IsMouseCursorVisible = false;
                 Vector2 zero = Vector2.Zero;

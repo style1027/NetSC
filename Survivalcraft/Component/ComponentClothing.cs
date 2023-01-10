@@ -329,7 +329,8 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled && m_subsystemTime.PeriodicGameTimeEvent(0.5, 0.0))
+			//计算等级需求
+			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled && m_subsystemTime.PeriodicGameTimeEvent(0.5, 0.0))
 			{
 				foreach (int enumValue in EnumUtils.GetEnumValues(typeof(ClothingSlot)))
 				{
@@ -354,15 +355,16 @@ namespace Game
 							num++;
 						}
 					}
-					if (flag)
-					{
-						var slot = (ClothingSlot)enumValue;
+                    if (flag && CommonLib.WorkType != WorkType.Client)
+                    {
+                        var slot = (ClothingSlot)enumValue;
 						SetClothes(slot, m_clothesList);
 						OnSlotChange((int)slot);
 					}
 				}
 			}
-			if (m_subsystemGameInfo.WorldSettings.GameMode != 0 && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0) && ((m_componentLocomotion.LastWalkOrder.HasValue && m_componentLocomotion.LastWalkOrder.Value != Vector2.Zero) || (m_componentLocomotion.LastSwimOrder.HasValue && m_componentLocomotion.LastSwimOrder.Value != Vector3.Zero) || m_componentLocomotion.LastJumpOrder != 0f))
+			//计算耐久损耗
+			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0) && ((m_componentLocomotion.LastWalkOrder.HasValue && m_componentLocomotion.LastWalkOrder.Value != Vector2.Zero) || (m_componentLocomotion.LastSwimOrder.HasValue && m_componentLocomotion.LastSwimOrder.Value != Vector3.Zero) || m_componentLocomotion.LastJumpOrder != 0f))
 			{
 				if (m_lastTotalElapsedGameTime.HasValue)
 				{
