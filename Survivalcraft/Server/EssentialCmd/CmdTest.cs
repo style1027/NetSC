@@ -21,7 +21,7 @@ namespace Game.Server.EssentialCmd
 
         public override int AuthLevel => 999;
 
-        public override DisplayType Display => DisplayType.All;
+        public override DisplayType Display => DisplayType.Authority;
 
         public override void Close()
         {
