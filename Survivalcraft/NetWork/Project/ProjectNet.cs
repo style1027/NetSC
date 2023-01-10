@@ -7,8 +7,9 @@ using System.Linq;
 using System.Reflection;
 using TemplatesDatabase;
 using GameEntitySystem;
+#if NOGUI
 using Game.Server;
-
+#endif
 namespace Game.NetWork
 {
 	public class ProjectNet : Project
