@@ -8,7 +8,7 @@ namespace Game.NetWork.Packages
     {
         public enum EventType
         {
-            ActiveSlotChange,
+            ActiveSlotChange,                           // 活动插槽更改，拿物品的那几个主界面槽位
             InventorySync,
             QueryErrorInventoryInfo,
             FurnaceSync,
