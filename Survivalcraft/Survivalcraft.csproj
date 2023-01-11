@@ -448,6 +448,7 @@
     <Compile Include="NetWork\NetSimulate\NetVelocity.cs" />
     <Compile Include="NetWork\Package\ExplosionsPackage.cs" />
     <Compile Include="NetWork\Package\FurniturePackage.cs" />
+    <Compile Include="NetWork\Package\InventoryOpenPackage.cs" />
     <Compile Include="NetWork\Package\MovingBlockPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFluPackage.cs" />
     <Compile Include="NetWork\Package\ComponentFurnacePackage.cs" />
@@ -500,6 +501,7 @@
     <Compile Include="Server\PlayerEvent\PlayerIntoPlayingEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerInventoryEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerMoveEventManager.cs" />
+    <Compile Include="Server\PlayerEvent\PlayerInventoryOpenEventManager.cs" />
     <Compile Include="Server\Plugins\PlayerDigPlaceRecord.cs" />
     <Compile Include="Server\ServerManager.cs" />
     <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />

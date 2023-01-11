@@ -1,5 +1,6 @@
 using Engine;
 using Game.NetWork;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 using System.Collections.Generic;
 using TemplatesDatabase;
@@ -78,7 +79,13 @@ namespace Game
 
 		public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
 		{
-			ComponentBlockEntity blockEntity = SubsystemTerrain.Project.FindSubsystem<SubsystemBlockEntities>(throwOnError: true).GetBlockEntity(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                IPackage package = new InventoryOpenPackage(new Point3(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z));
+                CommonLib.Net.QueuePackage(package);
+                return true;
+            }
+            ComponentBlockEntity blockEntity = SubsystemTerrain.Project.FindSubsystem<SubsystemBlockEntities>(throwOnError: true).GetBlockEntity(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
 			if (blockEntity != null && componentMiner.ComponentPlayer != null)
 			{
 				ComponentFurnace componentFurnace = blockEntity.Entity.FindComponent<ComponentFurnace>(throwOnError: true);
