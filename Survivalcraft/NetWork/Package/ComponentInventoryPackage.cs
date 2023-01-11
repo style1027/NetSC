@@ -422,8 +422,6 @@ namespace Game.NetWork.Packages
                     }
                     break;
 
-
-
                 case EventType.HandleMoveItem:
                     sourceInventoryObject = subsystemInventories.GetInventoryById(m_sourceInventorySlot.inventoryId);
                     targetInventoryObject = subsystemInventories.GetInventoryById(m_targetInventorySlot.inventoryId);
@@ -431,10 +429,29 @@ namespace Game.NetWork.Packages
                     {
                         // 数据捕捉
 #if NOGUI
+                        if(Game.Server.PlayerEvent.PlayerInventoryEventManager.PlayerHandleMoveItem(
+                            From.PlayerData.ComponentPlayer,
+                            sourceInventoryObject,
+                            m_sourceInventorySlot.slotIndex,
+                            targetInventoryObject,
+                            m_targetInventorySlot.slotIndex,
+                            m_targetInventorySlot.count) == false)
+                        {
+                            // sourceInventoryObject.OnSlotChange(m_sourceInventorySlot.slotIndex); // 这是广播操作，还是算了吧
 
-
-
-
+                            // 不允许操作，那么就同步一下
+                            m_sourceInventorySlot.value = sourceInventoryObject.GetSlotValue(m_sourceInventorySlot.slotIndex);
+                            m_sourceInventorySlot.count = sourceInventoryObject.GetSlotCount(m_sourceInventorySlot.slotIndex);
+                            m_targetInventorySlot.value = targetInventoryObject.GetSlotValue(m_targetInventorySlot.slotIndex);
+                            m_targetInventorySlot.count= targetInventoryObject.GetSlotCount(m_targetInventorySlot.slotIndex);
+                            ComponentInventoryPackage package = new ComponentInventoryPackage(m_sourceInventorySlot);
+                            package.To = From;
+                            ComponentInventoryPackage package2 = new ComponentInventoryPackage(m_targetInventorySlot);
+                            package2.To = From;
+                            CommonLib.Net.QueuePackage(package);
+                            CommonLib.Net.QueuePackage(package2);
+                            return;
+                        }
 #endif
                         InventorySlotWidget.HandleMoveItem(sourceInventoryObject, m_sourceInventorySlot.slotIndex, targetInventoryObject, m_targetInventorySlot.slotIndex, m_targetInventorySlot.count);
                     }
@@ -442,7 +459,7 @@ namespace Game.NetWork.Packages
                     {
                         // 服务器找不到背包？怀疑是来打服的！！！
 #if NOGUI
-
+                        Log.Information($"{From.PlayerData.Name} 提交了个服务器没有的背包 {sourceInventoryObject.Id} 或 {targetInventoryObject.Id}  的物品移动");
 #endif
                     }
                     break;
@@ -453,10 +470,28 @@ namespace Game.NetWork.Packages
                     {
                         // 数据捕捉
 #if NOGUI
-
-
-
-
+                        if (Game.Server.PlayerEvent.PlayerInventoryEventManager.PlayerHandleDragDrop(
+                            From.PlayerData.ComponentPlayer,
+                            sourceInventoryObject,
+                            m_sourceInventorySlot.slotIndex,
+                            m_dragMode,
+                            targetInventoryObject,
+                            m_targetInventorySlot.slotIndex,
+                            m_processingOnly) == false)
+                        {
+                            // 不允许操作，那么就同步一下
+                            m_sourceInventorySlot.value = sourceInventoryObject.GetSlotValue(m_sourceInventorySlot.slotIndex);
+                            m_sourceInventorySlot.count = sourceInventoryObject.GetSlotCount(m_sourceInventorySlot.slotIndex);
+                            m_targetInventorySlot.value = targetInventoryObject.GetSlotValue(m_targetInventorySlot.slotIndex);
+                            m_targetInventorySlot.count = targetInventoryObject.GetSlotCount(m_targetInventorySlot.slotIndex);
+                            ComponentInventoryPackage package = new ComponentInventoryPackage(m_sourceInventorySlot);
+                            package.To = From;
+                            ComponentInventoryPackage package2 = new ComponentInventoryPackage(m_targetInventorySlot);
+                            package2.To = From;
+                            CommonLib.Net.QueuePackage(package);
+                            CommonLib.Net.QueuePackage(package2);
+                            return;
+                        }
 #endif
                         InventorySlotWidget.HandleDragDrop(sourceInventoryObject, m_sourceInventorySlot.slotIndex, m_dragMode, targetInventoryObject, m_targetInventorySlot.slotIndex, m_processingOnly);
                     }
@@ -464,11 +499,12 @@ namespace Game.NetWork.Packages
                     {
                         // 服务器找不到背包？怀疑是来打服的！！！
 #if NOGUI
-
+                        Log.Information($"{From.PlayerData.Name} 提交了个服务器没有的背包 {sourceInventoryObject.Id} 或 {targetInventoryObject.Id}  的物品处理");
 #endif
                     }
                     break;
                 case EventType.SetSlotsItem:
+                    Console.WriteLine("SetSlotsItem");
                     if (isServer == false)
                     {
                         sourceInventoryObject = subsystemInventories.GetInventoryById(m_sourceInventorySlot.inventoryId);
@@ -484,8 +520,7 @@ namespace Game.NetWork.Packages
                     {
                         // 客户端要求服务器端改背包？？这简直是造反！！！
 #if NOGUI
-
-
+                        Log.Information($"{From.PlayerData.Name} 疑似开怪 ：要求服务器修改背包物品");
 #endif
                     }
                     break;

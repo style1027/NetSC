@@ -1,4 +1,7 @@
-﻿using Engine;
+﻿#if NOGUI
+
+
+using Engine;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -53,3 +56,6 @@ namespace Game.Server.PlayerEvent
 
     }
 }
+
+
+#endif

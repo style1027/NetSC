@@ -414,14 +414,6 @@ namespace Game.NetWork.Packages
                                 player.ComponentLocomotion.NetLookAngles.SetNext(LookAngles);
                             }
                         }
-                        if (changFlag.HasFlag(ChangFlag.PositionChange))
-                        {
-                            body.netPosition.SetNext(Position);
-                        }
-                        if (changFlag.HasFlag(ChangFlag.RotationChange))
-                        {
-                            body.netRotation.SetNext(Rotation);
-                        }
                         if (changFlag.HasFlag(ChangFlag.VelocityChange))
                         {
                             body.netVelocity.SetNext(Velocity);
@@ -433,6 +425,23 @@ namespace Game.NetWork.Packages
                                 body.Locomotion.LadderValue = m_ladderValue;
                             }
                             else body.Locomotion.LadderValue = null;
+                        }
+
+                        if (changFlag.HasFlag(ChangFlag.PositionChange))
+                        {
+#if NOGUI
+                            if(Game.Server.PlayerEvent.PlayerMoveEventManager.PlayerMoveEvent(player, Position) == false)
+                            {
+                                player.ComponentBody.Velocity = Vector3.Zero;
+                                CommonLib.Net.QueuePackage(new ComponentPlayerPackage(player, PlayerAction.PositionSet));
+                                return;
+                            }
+#endif
+                            body.netPosition.SetNext(Position);
+                        }
+                        if (changFlag.HasFlag(ChangFlag.RotationChange))
+                        {
+                            body.netRotation.SetNext(Rotation);
                         }
                     });
                     break;
@@ -492,6 +501,9 @@ namespace Game.NetWork.Packages
                 case PlayerAction.IntoPlaying:
                     PlayerEvent((player) => {
                         player.ComponentHealth.IsInvulnerable = false;
+#if NOGUI
+                        Game.Server.PlayerEvent.PlayerIntoPlayingEventManager.PlayerIntoPlayingEvent(player);
+#endif
                     });
                     break;
                 case PlayerAction.Restart:
@@ -506,13 +518,33 @@ namespace Game.NetWork.Packages
                     break;
                 case PlayerAction.Drop:
                     PlayerEvent((player) => {
+#if NOGUI
+
+                        if(Game.Server.PlayerEvent.PlayerInventoryEventManager.PlayerDrop(player) == false)
+                        {
+                            return;
+                        }
+#endif
                         player.DoDrop();
                     });
                     break;
                 case PlayerAction.DragDrop:
+                    // 我去，别这样搞啊，回调地狱可是会很头疼的！！！！！
                     PlayerEvent((player) => {
-                        projectNet.FindSubsystem<SubsystemInventories>().FindInventoryById(m_inventory_id,(i)=> {
-                            player.ViewWidget.NetDragDrop(m_hitPosition, new InventoryDragData() { Inventory = i, SlotIndex = m_ActiveSlot }, m_count);
+                        projectNet.FindSubsystem<SubsystemInventories>().FindInventoryById(m_inventory_id,(inventory)=> {
+                            // 丢弃背包内的物品，不是活动栏的
+#if NOGUI
+                            if (Game.Server.PlayerEvent.PlayerInventoryEventManager.PlayerDrapDrop(
+                                player,
+                                m_hitPosition, 
+                                new InventoryDragData() { Inventory = inventory, SlotIndex = m_ActiveSlot }, 
+                                m_count) == false)
+                            {
+                                return;
+                            }
+
+#endif 
+                            player.ViewWidget.NetDragDrop(m_hitPosition, new InventoryDragData() { Inventory = inventory, SlotIndex = m_ActiveSlot }, m_count);
                         });
                     });
                     break;

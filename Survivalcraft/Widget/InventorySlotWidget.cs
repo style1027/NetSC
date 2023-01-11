@@ -545,6 +545,7 @@ namespace Game
             {
 				IPackage package = new ComponentInventoryPackage(sourceInventorySlot, targetInventorySlot, ComponentInventoryPackage.EventType.HandleMoveItem);
 				CommonLib.Net.QueuePackage(package);
+				//return false; // 这样搞的话客户端太难受了
             }
 
             int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
@@ -594,6 +595,7 @@ namespace Game
 				package.m_dragMode = dragMode;
 				package.m_processingOnly = processingOnly;
                 CommonLib.Net.QueuePackage(package);
+                // return false; // 这样搞的话客户端太难受了
             }
 
             int sourceValue = sourceInventory.GetSlotValue(sourceSlotIndex);

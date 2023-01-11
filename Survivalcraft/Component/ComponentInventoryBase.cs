@@ -323,6 +323,7 @@ namespace Game
 
 		public virtual void DropAllItems(Vector3 position)
 		{
+			// 这是背包破坏后的物品调出，例如拆掉箱子
 			for (int i = 0; i < SlotsCount; i++)
 			{
 				DropSlotItems(i, position, m_random.Float(5f, 10f) * Vector3.Normalize(new Vector3(m_random.Float(-1f, 1f), m_random.Float(1f, 2f), m_random.Float(-1f, 1f))));
@@ -330,7 +331,7 @@ namespace Game
 		}
 		public virtual void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
 		{
-			int slotCount = GetSlotCount(slotIndex);
+            int slotCount = GetSlotCount(slotIndex);
 			if (slotCount > 0)
 			{
 				int slotValue = GetSlotValue(slotIndex);
