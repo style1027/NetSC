@@ -502,7 +502,7 @@
     <Compile Include="Server\PlayerEvent\PlayerInventoryEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerMoveEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerInventoryOpenEventManager.cs" />
-    <Compile Include="Server\Plugins\PlayerDigPlaceRecord.cs" />
+    <Compile Include="Server\Plugins\PlayerBreakPlaceRecord.cs" />
     <Compile Include="Server\ServerManager.cs" />
     <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemButtonBlockBehavior.cs" />

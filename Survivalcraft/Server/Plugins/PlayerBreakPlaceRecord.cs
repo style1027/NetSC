@@ -14,7 +14,7 @@ using Game.Server.Creator;
 
 namespace Game.Server.Plugins
 {
-    public class PlayerDigPlaceRecord : IPlayerBreakAndPlaceHandle
+    public class PlayerBreakPlaceRecord : IPlayerBreakAndPlaceHandle
     {
         public byte FirstLevel => 0;
         private static void WriteRecord(string message)
