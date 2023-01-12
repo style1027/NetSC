@@ -21,14 +21,6 @@ namespace Game.Server.EssentialCmd
 
         public override DisplayType Display => DisplayType.All;
 
-        public override void Close()
-        {
-        }
-
-        public override void Load()
-        {
-        }
-
         private void SendHelpMessage()
         {
             string message = "\n" +
@@ -60,7 +52,7 @@ namespace Game.Server.EssentialCmd
                     switch(m_messageDatas.Length)
                     {
                         case 3:
-                            if(m_isServer == true)
+                            if(m_isTerminal == true)
                             {
                                 SendMessage("tp","控制台不能使用");
                                 return;
@@ -111,7 +103,7 @@ namespace Game.Server.EssentialCmd
                             }
                             break; 
                         case 5:
-                            if (m_isServer == true)
+                            if (m_isTerminal == true)
                             {
                                 SendMessage("tp", "控制台不能使用");
                                 return;

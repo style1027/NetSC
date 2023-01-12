@@ -497,12 +497,14 @@
     <Compile Include="Server\EssentialCmd\CmdTime.cs" />
     <Compile Include="Server\EssentialCmd\CmdTp.cs" />
     <Compile Include="Server\EssentialCmd\CmdWhite.cs" />
+    <Compile Include="Server\Plugins\BlockRecordPlugin.cs" />
+    <Compile Include="Server\ServerPlugin.cs" />
     <Compile Include="Server\PlayerEvent\PlayerBreakAndPlaceBlockEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerIntoPlayingEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerInventoryEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerMoveEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerInventoryOpenEventManager.cs" />
-    <Compile Include="Server\Plugins\PlayerBreakPlaceRecord.cs" />
+    <Compile Include="Server\Plugins\ServerEssentialPlugin.cs" />
     <Compile Include="Server\ServerManager.cs" />
     <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemButtonBlockBehavior.cs" />

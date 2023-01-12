@@ -58,7 +58,7 @@ namespace Game.Server.EssentialCmd
                         break;
                     }
                     var processObj = processCmdList[index];
-                    if (processObj.Display == DisplayType.All || (processObj.Display == DisplayType.Authority && processObj.AuthLevel <= userAuthLevel) || m_isServer == true)
+                    if (processObj.Display == DisplayType.All || (processObj.Display == DisplayType.Authority && processObj.AuthLevel <= userAuthLevel) || m_isTerminal == true)
                     {
                         message += "\n" + processCmdList[index].Introduce;
                     }
@@ -68,13 +68,7 @@ namespace Game.Server.EssentialCmd
             }
         }
 
-        public override void Load()
-        {
-        }
 
-        public override void Close()
-        {
-        }
     }
 }
 

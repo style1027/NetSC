@@ -14,17 +14,9 @@ namespace Game.Server.EssentialCmd
 
         public override string Introduce => "/stop    -关闭服务器";
 
-        public override int AuthLevel => 100;
+        public override int AuthLevel => 99999;
 
         public override DisplayType Display => DisplayType.Authority;
-
-        public override void Close()
-        {
-        }
-
-        public override void Load()
-        {
-        }
 
         public override void ProcessCmd()
         {

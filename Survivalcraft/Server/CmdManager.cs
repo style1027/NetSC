@@ -34,7 +34,7 @@ namespace Game.Server
             // ProcessCmdList.Add(new CmdTp());
         }
 
-        public static void AddProcessCmdFunction(AbstractProcessCmd processCmdObj)
+        public static void AddProcessCmdObject(AbstractProcessCmd processCmdObj)
         {
             if(ProcessCmdList.Contains(processCmdObj) == false)
             {
@@ -42,12 +42,12 @@ namespace Game.Server
             }
         }
 
-        public static bool ContainsProcessCmdFunction(AbstractProcessCmd processCmdObj)
+        public static bool ContainsProcessCmdObject(AbstractProcessCmd processCmdObj)
         {
             return ProcessCmdList.Contains(processCmdObj);
         }
 
-        public static void RemoveProcessCmdFunction(AbstractProcessCmd processCmdObj)
+        public static void RemoveProcessCmdObject(AbstractProcessCmd processCmdObj)
         {
             if (ProcessCmdList.Contains(processCmdObj) == true)
             {
@@ -59,6 +59,7 @@ namespace Game.Server
 
         public static bool HandleMessage(string username, NetNode netNode, IClient client, string message, bool isTerminal = false)
         {
+            if (netNode == null) netNode = CommonLib.Net;
             if (message[0] == '/')
             {
                 message = message.Substring(1);
@@ -102,21 +103,7 @@ namespace Game.Server
             return false;
         }
 
-        public static void Load()
-        {
-            foreach(var processCmdObj in ProcessCmdList)
-            {
-                processCmdObj.Load();
-            }
-        }
 
-        public static void Close()
-        {
-            foreach (var processCmdObj in ProcessCmdList)
-            {
-                processCmdObj.Close();
-            }
-        }
 
     }
 }

@@ -95,6 +95,11 @@ namespace Game
 								XmlUtils.SaveXmlToStream(xElement, stream, System.Text.Encoding.UTF8, throwOnError: true);
 							}
 						}
+
+#if NOGUI
+						Game.Server.ServerManager.Save();
+#endif
+
 						if (realTime - m_lastAutoBackupTime > 1200) {
 							m_lastAutoBackupTime = realTime;
 							WorldsManager.MakeQuickWorldBackup(GameManager.m_worldInfo.DirectoryName);

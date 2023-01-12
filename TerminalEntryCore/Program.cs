@@ -400,7 +400,7 @@ namespace TerminalEntryCore
                 default:
 
 #if NOGUI
-                    if (Game.Server.CmdManager.HandleMessage("系统", null, null, line, true) == true)
+                    if (Game.Server.CmdManager.HandleMessage("系统", CommonLib.Net, null, line, true) == true)
                     {
                         return;
                     }

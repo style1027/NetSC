@@ -19,16 +19,6 @@ namespace Game.Server.EssentialCmd
 
         public override DisplayType Display => throw new NotImplementedException();
 
-        public override void Close()
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void Load()
-        {
-            throw new NotImplementedException();
-        }
-
         public override void ProcessCmd()
         {
             throw new NotImplementedException();

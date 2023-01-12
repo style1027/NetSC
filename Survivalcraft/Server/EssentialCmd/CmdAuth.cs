@@ -24,14 +24,6 @@ namespace Game.Server.EssentialCmd
 
         // 一页显示8条数据
         private const int pageCmdCount = 8;
-
-        public override void Close()
-        {
-        }
-
-        public override void Load()
-        {
-        }
         
         private void SendHelpMessage()
         {

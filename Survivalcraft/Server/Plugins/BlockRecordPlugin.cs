@@ -1,8 +1,8 @@
 ﻿#if NOGUI
 
-using Engine;
 using Game.NetWork.Packages;
 using Game.NetWork;
+using Game.Server.Creator;
 using Game.Server.PlayerEvent;
 using System;
 using System.Collections.Generic;
@@ -10,33 +10,51 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Game.Server.Creator;
+using Engine;
 
 namespace Game.Server.Plugins
 {
-    public class PlayerBreakPlaceRecord : IPlayerBreakAndPlaceHandle
+    public class BlockRecordPlugin : ServerPlugin, IPlayerBreakAndPlaceHandle
     {
         public byte FirstLevel => 0;
-        private static void WriteRecord(string message)
+
+        private string m_recordMessage = "";
+        public BlockRecordPlugin()
         {
+        }
+
+        public override int Version => 10000;
+
+        public override string Name => "方块记录";
+
+        public override void Initialize()
+        {
+            PlayerBreakAndPlaceBlockEventManager.AddObject(this);
+        }
+
+        public override void Save()
+        {
+            if(m_recordMessage == string.Empty)
+            {
+                return;
+            }
             using (FileStream fileStream = File.Open("./BlockRecord.txt", FileMode.OpenOrCreate))
             {
                 fileStream.Position = fileStream.Length;
                 using (StreamWriter streamWriter = new StreamWriter(fileStream, Encoding.UTF8))
                 {
-                    streamWriter.Write(DateTime.Now.ToString("HH:mm:ss.fff"));
-                    streamWriter.Write(" ");
-                    streamWriter.WriteLine(message);
+                    streamWriter.WriteLine(m_recordMessage);
                 }
             }
+            m_recordMessage = string.Empty;
         }
 
         public bool PlayerBreakEvent(ComponentPlayer componentPlayer, Point3 point, int digBlockValue, int toolLevel)
         {
             void WriteMessage(string message)
             {
-                string mes = $"{componentPlayer.PlayerData.Name} IP:{componentPlayer.PlayerData.Client.Peer.EndPoint} GUID:{componentPlayer.PlayerData.Client.GUID}  " + message;
-                WriteRecord(mes);
+                string mes = $"{DateTime.Now.ToString("HH:mm:ss.fff")} {componentPlayer.PlayerData.Name} IP:{componentPlayer.PlayerData.Client.Peer.EndPoint} GUID:{componentPlayer.PlayerData.Client.GUID} ITEMID:{digBlockValue}  " + message;
+                m_recordMessage += mes + "\n";
                 Log.Information(mes);
             }
             switch (digBlockValue)
@@ -55,8 +73,8 @@ namespace Game.Server.Plugins
         {
             void WriteMessage(string message)
             {
-                string mes = $"{componentPlayer.PlayerData.Name} IP:{componentPlayer.PlayerData.Client.Peer.EndPoint} GUID:{componentPlayer.PlayerData.Client.GUID}  " + message;
-                WriteRecord(mes);
+                string mes = $"{DateTime.Now.ToString("HH:mm:ss.fff")} {componentPlayer.PlayerData.Name} IP:{componentPlayer.PlayerData.Client.Peer.EndPoint} GUID:{componentPlayer.PlayerData.Client.GUID}  ITEMID:{placeBlockValue} " + message;
+                m_recordMessage += mes + "\n";
                 Log.Information(mes);
             }
 
@@ -86,7 +104,7 @@ namespace Game.Server.Plugins
                     // CreateCage();
                     return false;
                 case 1:
-                    if(data == 0 && light == 0)
+                    if (data == 0 && light == 0)
                     {
                         WriteMessage($"尝试放置基岩在 {point.X},{point.Y},{point.Z}");
                         // 放基岩？那就给他建个虚空监狱
@@ -115,6 +133,7 @@ namespace Game.Server.Plugins
             }
             return true;
         }
+
 
 
     }

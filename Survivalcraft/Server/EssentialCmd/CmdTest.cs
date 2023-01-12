@@ -23,17 +23,9 @@ namespace Game.Server.EssentialCmd
 
         public override DisplayType Display => DisplayType.Authority;
 
-        public override void Close()
-        {
-        }
-
-        public override void Load()
-        {
-        }
-
         public override void ProcessCmd()
         {
-            if(m_isServer == true)
+            if(m_isTerminal == true)
             {
                 SendMessage("test","控制台不能使用哦");
                 return;

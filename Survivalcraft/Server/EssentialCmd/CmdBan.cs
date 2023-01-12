@@ -21,14 +21,6 @@ namespace Game.Server.EssentialCmd
         // 一页显示5条被封禁的数据
         private const int pageCount = 8;
 
-        public override void Close()
-        {
-        }
-
-        public override void Load()
-        {
-        }
-
         private void SendHelpMessage()
         {
             string message = "\n" +

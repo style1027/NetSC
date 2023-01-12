@@ -37,7 +37,7 @@ namespace Game.Server
             LoadBanConfig();
         }
 
-        public static async void LoadBanConfig()
+        public static void LoadBanConfig()
         {
             if (File.Exists(BanConfigFilePath) == false)
             {
@@ -45,7 +45,7 @@ namespace Game.Server
             }
             using (StreamReader file = File.OpenText(BanConfigFilePath))
             {
-                string jsonText = await file.ReadToEndAsync();
+                string jsonText = file.ReadToEnd();
                 banJsonClass = JsonConvert.DeserializeObject<BanJsonClass>(jsonText);
             }
         }
@@ -78,7 +78,7 @@ namespace Game.Server
             return false;
         }
 
-        public static async void SaveBanConfig()
+        public static void SaveBanConfig()
         {
             string jsonText = JsonConvert.SerializeObject(banJsonClass);
 
@@ -86,7 +86,7 @@ namespace Game.Server
             {
                 using (StreamWriter fileWrite = new StreamWriter(fileStream))
                 {
-                    await fileWrite.WriteAsync(jsonText);
+                    fileWrite.Write(jsonText);
                 }
             }
         }
@@ -131,7 +131,7 @@ namespace Game.Server
             if(banJsonClass.BanUserList.Contains(name) == false)
             {
                 banJsonClass.BanUserList.Add(name);
-                SaveBanConfig();
+                // SaveBanConfig();
 
                 if(GameManager.Project != null)
                 {
@@ -156,7 +156,7 @@ namespace Game.Server
             if (banJsonClass.BanUserList.Contains(name) == true)
             {
                 banJsonClass.BanUserList.Remove(name);
-                SaveBanConfig();
+                // SaveBanConfig();
                 return true;
             }
             return false;
@@ -168,7 +168,7 @@ namespace Game.Server
             if(banJsonClass.BanIpList.Contains(ipAddress) == false)
             {
                 banJsonClass.BanIpList.Add(ipAddress);
-                SaveBanConfig();
+                // SaveBanConfig();
 
                 if (GameManager.Project != null)
                 {
@@ -191,7 +191,7 @@ namespace Game.Server
             if (banJsonClass.BanIpList.Contains(ipAddress) == true)
             {
                 banJsonClass.BanIpList.Remove(ipAddress);
-                SaveBanConfig();
+                // SaveBanConfig();
                 return true;
             }
             return false;
@@ -203,7 +203,7 @@ namespace Game.Server
             if(banJsonClass.BanUserIpList.Contains(name) == false)
             {
                 banJsonClass.BanUserIpList.Add(name);
-                SaveBanConfig();
+                // SaveBanConfig();
                 if (GameManager.Project != null)
                 {
                     var subsystemPlayers = GameManager.Project.FindSubsystem<SubsystemPlayers>();
@@ -226,7 +226,7 @@ namespace Game.Server
             if (banJsonClass.BanUserIpList.Contains(name) == true)
             {
                 banJsonClass.BanUserIpList.Remove(name);
-                SaveBanConfig();
+                // SaveBanConfig();
                 return true;
             }
             return false;

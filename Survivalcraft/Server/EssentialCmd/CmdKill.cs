@@ -19,14 +19,6 @@ namespace Game.Server.EssentialCmd
 
         public override DisplayType Display => DisplayType.Authority;
 
-        public override void Close()
-        {
-        }
-
-        public override void Load()
-        {
-        }
-
         private void SendHelpMessage()
         {
             string message = "\n" +

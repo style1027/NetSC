@@ -33,7 +33,7 @@ namespace Game.Server
         protected NetNode m_netNode;
         protected IClient m_client;
         protected string[] m_messageDatas;
-        protected bool m_isServer;
+        protected bool m_isTerminal;
 
         /// <summary>
         /// 处理命令
@@ -42,14 +42,14 @@ namespace Game.Server
         /// <param name="netNode">网络</param>
         /// <param name="client">客户端连接对象</param>
         /// <param name="messageDatas">消息命令</param>
-        /// <param name="isServer">是否是服务器发的指令</param>
-        public virtual void Process(string username, NetNode netNode, IClient client, string[] messageDatas, bool isServer = false)
+        /// <param name="isTerminal">是否是服务器发的指令</param>
+        public virtual void Process(string username, NetNode netNode, IClient client, string[] messageDatas, bool isTerminal = false)
         {
             m_username = username;
             m_netNode = netNode;
             m_client = client;
             m_messageDatas = messageDatas;
-            m_isServer = isServer;
+            m_isTerminal = isTerminal;
             ProcessCmd();
         }
 
@@ -57,7 +57,7 @@ namespace Game.Server
 
         public void SendMessage(string title, string message)
         {
-            if(m_isServer == true)
+            if(m_isTerminal == true)
             {
                 Console.WriteLine($"[{title}]: {message}");
             }
@@ -68,12 +68,11 @@ namespace Game.Server
                 m_netNode.QueuePackage(messagePackget);
             }
         }
-        // 下面保留接口，还未实现
 
-        // 每次开启服务器的时候调用
-        public abstract void Load();
-        // 结束服务器的时候调用
-        public abstract void Close();
+
+
+
+
     }
 }
 

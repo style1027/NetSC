@@ -20,13 +20,6 @@ namespace Game.Server.EssentialCmd
         public override DisplayType Display => DisplayType.All;
         // 一页显示8条数据
         private const int pageCount = 8;
-        public override void Close()
-        {
-        }
-
-        public override void Load()
-        {
-        }
 
         private void SendHelpMessage()
         {

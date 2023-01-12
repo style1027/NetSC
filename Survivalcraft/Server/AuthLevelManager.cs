@@ -28,7 +28,7 @@ namespace Game.Server
             LoadLevelConfig();
         }
 
-        public static async void LoadLevelConfig()
+        public static void LoadLevelConfig()
         {
             if(File.Exists(LevelConfigFilePath) == false)
             {
@@ -36,12 +36,12 @@ namespace Game.Server
             }
             using (StreamReader file = File.OpenText(LevelConfigFilePath))
             {
-                string jsonText = await file.ReadToEndAsync();
+                string jsonText = file.ReadToEnd();
                 UserLevelDictionary = JsonConvert.DeserializeObject<Dictionary<string,int>>(jsonText);
             }
         }
 
-        public static async void SaveLevelConfig()
+        public static void SaveLevelConfig()
         {
             string jsonText = JsonConvert.SerializeObject(UserLevelDictionary);
 
@@ -49,7 +49,7 @@ namespace Game.Server
             {
                 using (StreamWriter fileWrite = new StreamWriter(fileStream))
                 {
-                    await fileWrite.WriteAsync(jsonText);
+                    fileWrite.Write(jsonText);
                 }
             }
         }
@@ -57,7 +57,7 @@ namespace Game.Server
         public static void SetUserLevel(string username, int level)
         {
             UserLevelDictionary[username] = level;
-            SaveLevelConfig();
+            // SaveLevelConfig();
         }
 
         public static int GetUserLevel(string username)
@@ -67,7 +67,7 @@ namespace Game.Server
                 return UserLevelDictionary[username];
             }
             UserLevelDictionary[username] = 0;
-            SaveLevelConfig();
+            // SaveLevelConfig();
             return 0;
         }
      }
