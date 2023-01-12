@@ -533,27 +533,14 @@ namespace Game
 
 		public static bool HandleMoveItem(IInventory sourceInventory, int sourceSlotIndex, IInventory targetInventory, int targetSlotIndex, int count)
 		{
-			InventorySlot sourceInventorySlot = new InventorySlot();
-			sourceInventorySlot.inventoryId = sourceInventory.Id;
-			sourceInventorySlot.slotIndex = sourceSlotIndex;
-			InventorySlot targetInventorySlot = new InventorySlot();
-			targetInventorySlot.inventoryId = targetInventory.Id;
-			targetInventorySlot.slotIndex = targetSlotIndex;
-			targetInventorySlot.count = count;
 
-            if (CommonLib.WorkType == WorkType.Client)
-            {
-				IPackage package = new ComponentInventoryPackage(sourceInventorySlot, targetInventorySlot, ComponentInventoryPackage.EventType.HandleMoveItem);
-				CommonLib.Net.QueuePackage(package);
-				//return false; // 这样搞的话客户端太难受了
-            }
 
             int slotValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 			int slotValue2 = targetInventory.GetSlotValue(targetSlotIndex);
 			int slotCount = sourceInventory.GetSlotCount(sourceSlotIndex);
 			int slotCount2 = targetInventory.GetSlotCount(targetSlotIndex);
 
-			/*
+
 			bool flag = sourceInventory.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsBlockDiable(slotValue);
             if (flag)
             {
@@ -564,7 +551,28 @@ namespace Game
                 }
                 return false;
             }
-			*/
+
+
+
+            InventorySlot sourceInventorySlot = new InventorySlot();
+            sourceInventorySlot.inventoryId = sourceInventory.Id;
+            sourceInventorySlot.slotIndex = sourceSlotIndex;
+            InventorySlot targetInventorySlot = new InventorySlot();
+            targetInventorySlot.inventoryId = targetInventory.Id;
+            targetInventorySlot.slotIndex = targetSlotIndex;
+            targetInventorySlot.count = count;
+
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                IPackage package = new ComponentInventoryPackage(sourceInventorySlot, targetInventorySlot, ComponentInventoryPackage.EventType.HandleMoveItem);
+                CommonLib.Net.QueuePackage(package);
+                //return false; // 这样搞的话客户端太难受了
+            }
+
+
+
+
+
 
             if (slotCount2 == 0 || slotValue == slotValue2)
 			{
@@ -582,22 +590,6 @@ namespace Game
 		// 拖拽物品
 		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex, bool processingOnly)
 		{
-            InventorySlot sourceInventorySlot = new InventorySlot();
-            sourceInventorySlot.inventoryId = sourceInventory.Id;
-            sourceInventorySlot.slotIndex = sourceSlotIndex;
-            InventorySlot targetInventorySlot = new InventorySlot();
-            targetInventorySlot.inventoryId = targetInventory.Id;
-            targetInventorySlot.slotIndex = targetSlotIndex;
-
-            if (CommonLib.WorkType == WorkType.Client)
-            {
-                ComponentInventoryPackage package = new ComponentInventoryPackage(sourceInventorySlot, targetInventorySlot, ComponentInventoryPackage.EventType.HandleDragDrop);
-				package.m_dragMode = dragMode;
-				package.m_processingOnly = processingOnly;
-                CommonLib.Net.QueuePackage(package);
-                // return false; // 这样搞的话客户端太难受了
-            }
-
             int sourceValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 			int targetValue = targetInventory.GetSlotValue(targetSlotIndex);
 			int sourceCount = sourceInventory.GetSlotCount(sourceSlotIndex);
@@ -605,7 +597,6 @@ namespace Game
 			int slotCapacity = targetInventory.GetSlotCapacity(targetSlotIndex, sourceValue);
 			int slotProcessCapacity = targetInventory.GetSlotProcessCapacity(targetSlotIndex, sourceValue);
 
-			/*
             bool flagx = sourceInventory.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsBlockDiable(sourceValue);
             if (flagx)
             {
@@ -616,7 +607,23 @@ namespace Game
                 }
                 return false;
             }
-			*/
+
+
+            InventorySlot sourceInventorySlot = new InventorySlot();
+            sourceInventorySlot.inventoryId = sourceInventory.Id;
+            sourceInventorySlot.slotIndex = sourceSlotIndex;
+            InventorySlot targetInventorySlot = new InventorySlot();
+            targetInventorySlot.inventoryId = targetInventory.Id;
+            targetInventorySlot.slotIndex = targetSlotIndex;
+
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                ComponentInventoryPackage package = new ComponentInventoryPackage(sourceInventorySlot, targetInventorySlot, ComponentInventoryPackage.EventType.HandleDragDrop);
+                package.m_dragMode = dragMode;
+                package.m_processingOnly = processingOnly;
+                CommonLib.Net.QueuePackage(package);
+                // return false; // 这样搞的话客户端太难受了
+            }
 
 
             if (dragMode == DragMode.SingleItem)
