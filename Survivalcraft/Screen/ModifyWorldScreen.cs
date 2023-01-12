@@ -34,9 +34,9 @@ namespace Game
 
 		public static string fName = "ModifyWorldScreen";
 
-		public CheckboxWidget RunServer, NeedLogin;
+        public CheckboxWidget RunServer, NeedLogin, RandomSpawPostion;
 
-        public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, DaySpeedConfig, DisableBlocksPanel, RecoverySpeedConfig;
+        public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, DaySpeedConfig, DisableBlocksPanel, RecoverySpeedConfig, RandomSpawnPostionPanel;
 
         public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox, DisableBlocks, RecoverySpeed;
 
@@ -61,14 +61,17 @@ namespace Game
 			DaySpeedConfig = Children.Find<UniformSpacingPanelWidget>("DaySpeedConfig");
             RecoverySpeedConfig = Children.Find<UniformSpacingPanelWidget>("RecoverySpeedConfig");
             DisableBlocksPanel = Children.Find<UniformSpacingPanelWidget>("DisableBlocksPanel");
+            RandomSpawnPostionPanel = Children.Find<UniformSpacingPanelWidget>("RandomSpawnPositionPanel");
             RunServer = Children.Find<CheckboxWidget>("RunServer");
             NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
+            RandomSpawPostion = Children.Find<CheckboxWidget>("RandomSpawnPosition");
             Password = Children.Find<TextBoxWidget>("Password");
             MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
             DisableBlocks = Children.Find<TextBoxWidget>("DisableBlocks");
             DaySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
             RecoverySpeed = Children.Find<TextBoxWidget>("RecoverySpeed");
-			DisableBlocks.MaximumLength = int.MaxValue;
+
+            DisableBlocks.MaximumLength = int.MaxValue;
             m_nameTextBox.TextChanged += delegate
 			{
 				m_worldSettings.Name = m_nameTextBox.Text;
@@ -84,14 +87,15 @@ namespace Game
 				m_worldSettings = (WorldSettings)parameters[1];
 				m_originalWorldSettingsData.Clear();
 				MaxPlayer.Text = m_worldSettings.MaxOnlinePlayerCount.ToString();
-                m_worldSettings.Save(m_originalWorldSettingsData, true);
 				RunServer.IsChecked = m_worldSettings.RunServer;
 				NeedLogin.IsChecked = m_worldSettings.IsNeedCommunityLogin;
+				RandomSpawPostion.IsChecked = m_worldSettings.RandomSpawnPosition;
                 DaySpeedTextBox.Text = m_worldSettings.DaySpeed.ToString();
 				RecoverySpeed.Text = m_worldSettings.RecoverFator.ToString();
 				DisableBlocks.Text = m_worldSettings.DisableBlocks;
-			}
-		}
+                m_worldSettings.Save(m_originalWorldSettingsData, true);
+            }
+        }
 
 		public override void Update()
 		{
@@ -101,6 +105,7 @@ namespace Game
             DaySpeedConfig.IsVisible = RunServer.IsChecked;
             RecoverySpeedConfig.IsVisible = RunServer.IsChecked;
             DisableBlocksPanel.IsVisible = RunServer.IsChecked;
+			RandomSpawnPostionPanel.IsVisible = RunServer.IsChecked;
 			
             int.TryParse(MaxPlayer.Text, out int reslut);
             m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
@@ -119,6 +124,7 @@ namespace Game
 			m_worldSettings.RunServer = RunServer.IsChecked;
 			m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
 			m_worldSettings.Password = Password.Text;
+            m_worldSettings.RandomSpawnPosition = RandomSpawPostion.IsChecked;
 
             float.TryParse(DaySpeedTextBox.Text, out float daySpeed);
             float.TryParse(RecoverySpeed.Text, out float recoverSpeed);
@@ -126,7 +132,6 @@ namespace Game
             if (recoverSpeed <= 0f) recoverSpeed = 1f;
             m_worldSettings.DaySpeed = daySpeed;
             m_worldSettings.RecoverFator = recoverSpeed;
-
             m_currentWorldSettingsData.Clear();
 			m_worldSettings.Save(m_currentWorldSettingsData, liveModifiableParametersOnly: true);
 			bool flag  = !CompareValueDictionaries(m_originalWorldSettingsData, m_currentWorldSettingsData);

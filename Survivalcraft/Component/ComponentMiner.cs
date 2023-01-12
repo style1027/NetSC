@@ -557,10 +557,12 @@ namespace Game
 
 		public static void AttackBody(ComponentBody target, ComponentCreature attacker, Vector3 hitPoint, Vector3 hitDirection, float attackPower, bool isMeleeAttack)
 		{
-			if (attacker != null && attacker is ComponentPlayer && target.Entity.FindComponent<ComponentPlayer>() != null && !target.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true).WorldSettings.IsFriendlyFireEnabled)
+			if (attacker != null && attacker is ComponentPlayer attckPlayer && target.Player != null)
 			{
-				attacker.Entity.FindComponent<ComponentGui>(throwOnError: true).DisplaySmallMessage(LanguageControl.Get(fName, 3), Color.White, blinking: true, playNotificationSound: true);
-				return;
+                bool allowHit = !target.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true).WorldSettings.IsFriendlyFireEnabled;
+                if (allowHit && attckPlayer.PlayerData.Friends.Contains(target.Player.PlayerGuid)) allowHit = false;
+                if (!allowHit) attacker.Entity.FindComponent<ComponentGui>(throwOnError: true).DisplaySmallMessage(LanguageControl.Get(fName, 3), Color.White, blinking: true, playNotificationSound: true);
+                return;
 			}
 			if (attackPower > 0f)
 			{

@@ -67,6 +67,8 @@ namespace Game
 
 		public string DisableBlocks = string.Empty;
 
+		public bool RandomSpawnPosition;
+
 		public void ResetOptionsForNonCreativeMode()
 		{
 			if (TerrainGenerationMode == TerrainGenerationMode.FlatContinent)
@@ -120,6 +122,7 @@ namespace Game
             BlocksTextureName = valuesDictionary.GetValue("BlockTextureName", string.Empty);
 			DisableBlocks = valuesDictionary.GetValue("DisableBlocks", DisableBlocks);
 			Palette = new WorldPalette(valuesDictionary.GetValue("Palette", new ValuesDictionary()));
+			RandomSpawnPosition = valuesDictionary.GetValue("RandomSpawnPosition", RandomSpawnPosition);
 		}
         public bool IsBlockDiable(int v)
         {
@@ -176,6 +179,7 @@ namespace Game
 			valuesDictionary.SetValue("Palette", Palette.Save());
             valuesDictionary.SetValue("MaxOnlinePlayerCount", MaxOnlinePlayerCount);
 			valuesDictionary.SetValue("DisableBlocks", DisableBlocks);
+			valuesDictionary.SetValue("RandomSpawnPosition", RandomSpawnPosition);
         }
     }
 }

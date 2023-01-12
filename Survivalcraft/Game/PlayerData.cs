@@ -240,7 +240,7 @@ namespace Game
 			{
 				if (SpawnPosition == Vector3.Zero)
 				{
-                    if (CommonLib.WorkType != WorkType.Local) SubsystemPlayers.GlobalSpawnPosition = Vector3.Zero;
+                    if (CommonLib.WorkType != WorkType.Local && m_subsystemGameInfo.WorldSettings.RandomSpawnPosition) SubsystemPlayers.GlobalSpawnPosition = Vector3.Zero;
                     if (SubsystemPlayers.GlobalSpawnPosition == Vector3.Zero)
                     {
                         PlayerData playerData = SubsystemPlayers.PlayersData.FirstOrDefault((PlayerData pd) => pd.SpawnPosition != Vector3.Zero);
@@ -463,11 +463,21 @@ namespace Game
 			{
 				//禁用更新，防止一直出现dialog
 				m_stateMachine.TransitionTo(null);
-				DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new MessageDialog("提示", "你已在残酷模式死亡，不可复活！", LanguageControl.Yes, LanguageControl.No, btn => {
+				DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new MessageDialog("提示", "你已在残酷模式死亡，不可复活！", LanguageControl.Yes, LanguageControl.No, btn =>
+				{
 					CommonLib.Net.StopImmediate();
 				}));
 			}
-			else if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure && !m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed)
+            else if (!m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed)
+            {
+                //禁用更新，防止一直出现dialog
+                m_stateMachine.TransitionTo(null);
+                DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new MessageDialog("提示", "服务器禁止了玩家重生！", LanguageControl.Yes, LanguageControl.No, btn =>
+                {
+                    CommonLib.Net.StopImmediate();
+                }));
+            }
+            else if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure && !m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed)
 			{
 				ScreensManager.SwitchScreen("GameLoading", GameManager.WorldInfo, "AdventureRestart");
 			}

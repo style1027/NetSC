@@ -31,9 +31,9 @@ namespace Game
 
 		public WorldSettings m_worldSettings;
 
-		public CheckboxWidget RunServer, NeedLogin;
+		public CheckboxWidget RunServer, NeedLogin,RandomSpawPostion;
 
-        public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, DaySpeedConfig, DisableBlocksPanel, RecoverySpeedConfig;
+        public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, DaySpeedConfig, DisableBlocksPanel, RecoverySpeedConfig, RandomSpawnPostionPanel;
 
         public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox ,DisableBlocks, RecoverySpeed;
 
@@ -56,9 +56,11 @@ namespace Game
 			DaySpeedConfig = Children.Find<UniformSpacingPanelWidget>("DaySpeedConfig");
             RecoverySpeedConfig = Children.Find<UniformSpacingPanelWidget>("RecoverySpeedConfig");
             DisableBlocksPanel = Children.Find<UniformSpacingPanelWidget>("DisableBlocksPanel");
+			RandomSpawnPostionPanel = Children.Find<UniformSpacingPanelWidget>("RandomSpawnPositionPanel");
             RunServer = Children.Find<CheckboxWidget>("RunServer");
 			NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
-			Password = Children.Find<TextBoxWidget>("Password");
+            RandomSpawPostion = Children.Find<CheckboxWidget>("RandomSpawnPosition");
+            Password = Children.Find<TextBoxWidget>("Password");
 			MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
 			DisableBlocks = Children.Find<TextBoxWidget>("DisableBlocks");
             DaySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
@@ -96,6 +98,7 @@ namespace Game
             }
             RunServer.IsChecked = m_worldSettings.RunServer;
             NeedLogin.IsChecked = m_worldSettings.IsNeedCommunityLogin;
+			RandomSpawPostion.IsChecked = m_worldSettings.RandomSpawnPosition;
         }
 
         public override void Update()
@@ -107,6 +110,7 @@ namespace Game
             DaySpeedConfig.IsVisible = m_worldSettings.RunServer;
             RecoverySpeedConfig.IsVisible = m_worldSettings.RunServer;
             DisableBlocksPanel.IsVisible = m_worldSettings.RunServer;
+			RandomSpawnPostionPanel.IsVisible = m_worldSettings.RunServer;
             int.TryParse(MaxPlayer.Text, out int reslut);
             m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
 			m_worldSettings.DisableBlocks = DisableBlocks.Text;
@@ -118,7 +122,7 @@ namespace Game
             if (recoverSpeed <= 0f) recoverSpeed = 1f;
             m_worldSettings.DaySpeed = daySpeed;
             m_worldSettings.RecoverFator = recoverSpeed;
-
+			m_worldSettings.RandomSpawnPosition = RandomSpawPostion.IsChecked;
             if (m_gameModeButton.IsClicked)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
