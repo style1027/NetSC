@@ -1798,6 +1798,9 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\FurniturePackage.cs">
       <Link>NetWork\FurniturePackage.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\InventoryOpenPackage.cs">
+      <Link>NetWork\InventoryOpenPackage.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\MessagePackage.cs">
       <Link>NetWork\MessagePackage.cs</Link>
     </Compile>
