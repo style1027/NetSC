@@ -80,7 +80,7 @@ namespace Game.NetWork
             RegisterPackage(new Packages.SubsystemWeatherPackage());
             RegisterPackage(new Packages.TerritoriyPackage());
             RegisterPackage(new Packages.ExplosionsPackage());
-            RegisterPackage(new Packages.InventoryOpenPackage());
+            RegisterPackage(new Packages.BlockEditPackage());
         }
 
         public static void RegisterPackage(IPackage package)

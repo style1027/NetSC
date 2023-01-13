@@ -1,4 +1,6 @@
 using Engine;
+using Game.NetWork;
+using Game.NetWork.Packages;
 using System.Xml.Linq;
 
 namespace Game
@@ -77,7 +79,7 @@ namespace Game
 				}
 				if (!m_dragStartOffset.HasValue)
 				{
-					return;
+                    return;
 				}
 				if (Input.Press.HasValue)
 				{
@@ -93,7 +95,9 @@ namespace Game
 					m_dragStartOffset = null;
 					if (draw == 15)
 					{
-						AudioManager.PlaySound("Audio/UI/ItemMoved", 1f, 0f, 0f);
+						CommonLib.Net.QueuePackage(new BlockEditPackage(m_inventory, m_slotIndex, BlockEditPackage.EventType.CrossbowPull));
+
+                        AudioManager.PlaySound("Audio/UI/ItemMoved", 1f, 0f, 0f);
 						return;
 					}
 					SetDraw(0);
@@ -110,6 +114,7 @@ namespace Game
 		{
 			int data = Terrain.ExtractData(m_inventory.GetSlotValue(m_slotIndex));
 			int value = Terrain.MakeBlockValue(200, 0, CrossbowBlock.SetDraw(data, draw));
+			
 			m_inventory.RemoveSlotItems(m_slotIndex, 1);
 			m_inventory.AddSlotItems(m_slotIndex, value, 1);
 		}

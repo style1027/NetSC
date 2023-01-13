@@ -11,7 +11,7 @@ namespace Game.Server.PlayerEvent
 {
     public interface IPlayerInventoryOpenHandle
     {
-        byte firstLevel { get; }
+        byte FirstLevel { get; }
 
         bool PlayerOpenInventoryEvent(PlayerData playerData, IInventory inventory);
 

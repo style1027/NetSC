@@ -92,11 +92,11 @@ namespace Game.Server
 
                     }
                 }
-                if(isProcess == false)
+                if(isProcess == false && isTerminal == false)
                 {
-                    var messagePackget = new MessagePackage(null, "命令不存在", 0, null);
-                    messagePackget.To = client;
-                    netNode.QueuePackage(messagePackget);
+                     var messagePackget = new MessagePackage(null, "命令不存在", 0, null);
+                     messagePackget.To = client;
+                     netNode.QueuePackage(messagePackget);
                 }
                 return true;
             }

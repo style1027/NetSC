@@ -1,4 +1,5 @@
 ﻿using Engine;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Game.NetWork.Packages
 {
-    public class InventoryOpenPackage : IPackage
+    public class BlockEditPackage : IPackage
     {
         public byte ID => (byte)PacketType.InventoryOpen;
         public IClient To { get; set; }
@@ -18,37 +19,39 @@ namespace Game.NetWork.Packages
 
         public enum EventType
         {
-            InventoryID,
-            Point
+            OpenInventoryByID,                  // 打开背包，通过背包id， 注：背包指的是IInventory
+            OpenInventoryByPoint,              // 打开背包，通过位置，通常是BlockEntity，例如箱子，炉子
+            CrossbowPull                            // 十字弩拉弓
         }
 
         public int m_inventoryId;
+        public int m_slotIndex;
 
         public EventType m_type;
 
         public Point3 m_point3;
 
-        public InventoryOpenPackage()
+        public BlockEditPackage()
         {
-
         }
 
-        public InventoryOpenPackage(int inventoryId)
-        {
-            m_inventoryId= inventoryId;
-            m_type= EventType.InventoryID;
-        }
-
-        public InventoryOpenPackage(IInventory inventory)
+        public BlockEditPackage(IInventory inventory)
         {
             m_inventoryId = inventory.Id;
-            m_type= EventType.InventoryID;
+            m_type= EventType.OpenInventoryByID;
         }
 
-        public InventoryOpenPackage(Point3 point3)
+        public BlockEditPackage(Point3 point3)
         {
             m_point3= point3;
-            m_type = EventType.Point;
+            m_type = EventType.OpenInventoryByPoint;
+        }
+
+        public BlockEditPackage(IInventory inventory, int slotIndex, EventType type)
+        {
+            m_inventoryId = inventory.Id;
+            m_slotIndex = slotIndex;
+            m_type = type;
         }
 
         public void WriteData(PackageStreamWriter writer)
@@ -56,11 +59,15 @@ namespace Game.NetWork.Packages
             writer.WriteEnum(m_type);
             switch(m_type)
             {
-                case EventType.InventoryID:
+                case EventType.OpenInventoryByID:
                     writer.Write(m_inventoryId);
                     break;
-                case EventType.Point:
+                case EventType.OpenInventoryByPoint:
                     writer.Write(m_point3);
+                    break;
+                case EventType.CrossbowPull:
+                    writer.Write(m_inventoryId);
+                    writer.Write(m_slotIndex);
                     break;
             }
         }
@@ -70,21 +77,30 @@ namespace Game.NetWork.Packages
             m_type = reader.ReadEnum<EventType>();
             switch(m_type)
             {
-                case EventType.InventoryID:
+                case EventType.OpenInventoryByID:
                     m_inventoryId = reader.ReadInt32();
                     break;
-                case EventType.Point:
+                case EventType.OpenInventoryByPoint:
                     m_point3 = reader.ReadPoint3();
+                    break;
+                case EventType.CrossbowPull:
+                    m_inventoryId = reader.ReadInt32();
+                    m_slotIndex = reader.ReadInt32();
                     break;
             }
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
+            if(From == null) // 会出现空么？？？？？
+            {
+                Log.Information("出现空玩家打开背包");
+                return;
+            }
             var subsystemInventories = projectNet.FindSubsystem<SubsystemInventories>();
             switch (m_type)
             {
-                case EventType.InventoryID:
+                case EventType.OpenInventoryByID:
                     if(isServer)
                     {
                         IInventory inventory = subsystemInventories.GetInventoryById(m_inventoryId);
@@ -96,7 +112,7 @@ namespace Game.NetWork.Packages
                                 return;
                             }
 #endif
-                            IPackage package = new InventoryOpenPackage(inventory);
+                            IPackage package = new BlockEditPackage(inventory);
                             package.To = From;
                             CommonLib.Net.QueuePackage(package);
                         }
@@ -129,7 +145,7 @@ namespace Game.NetWork.Packages
                         }
                     }
                     break;
-                 case EventType.Point:
+                 case EventType.OpenInventoryByPoint:
                     if(isServer)
                     {
                         var subsystemBlockEntities = projectNet.FindSubsystem<SubsystemBlockEntities>();
@@ -145,10 +161,24 @@ namespace Game.NetWork.Packages
                                     return;
                                 }
 #endif
-                                IPackage package = new InventoryOpenPackage(inventory);
+                                IPackage package = new BlockEditPackage(inventory);
                                 package.To = From;
                                 CommonLib.Net.QueuePackage(package);
                             }
+                        }
+                    }
+                    break;
+                case EventType.CrossbowPull:
+                    {
+                        IInventory inventory = subsystemInventories.GetInventoryById(m_inventoryId);
+
+                        int theItemValue = inventory.GetSlotValue(m_slotIndex);
+                        if(Terrain.ExtractContents(theItemValue) == 200)
+                        {
+                            int data = Terrain.ExtractData(theItemValue);
+                            int value = Terrain.MakeBlockValue(200, 0, CrossbowBlock.SetDraw(data, 15));
+                            inventory.RemoveSlotItems(m_slotIndex, 1);
+                            inventory.AddSlotItems(m_slotIndex, value, 1);
                         }
                     }
                     break;
