@@ -47,7 +47,7 @@ namespace Game
 		{
             if (CommonLib.WorkType == WorkType.Client && CommonLib.MainPlayer == componentMiner.ComponentPlayer)
             {
-				IPackage package = new BlockEditPackage(new Point3(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z));
+				IPackage package = new BlockEditPackage(new Point3(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z), BlockEditPackage.EventType.OpenInventoryByPoint);
                 CommonLib.Net.QueuePackage(package);
 				return true;
             }
@@ -55,9 +55,12 @@ namespace Game
             ComponentBlockEntity blockEntity = m_subsystemBlockEntities.GetBlockEntity(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
 			if (blockEntity != null && componentMiner.ComponentPlayer != null)
 			{
-				ComponentChest componentChest = blockEntity.Entity.FindComponent<ComponentChest>(throwOnError: true);
-				componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = new ChestWidget(componentMiner.Inventory, componentChest);
-				if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer) AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
+				if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer)
+				{
+					ComponentChest componentChest = blockEntity.Entity.FindComponent<ComponentChest>(throwOnError: true);
+					componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = new ChestWidget(componentMiner.Inventory, componentChest);
+					AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
+				}
 				return true;
 			}
 			return false;

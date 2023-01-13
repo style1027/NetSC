@@ -504,7 +504,7 @@ namespace Game
 			var inventoryDragData = data as InventoryDragData;
 			if (m_inventory != null && inventoryDragData != null)
 			{
-				HandleDragDrop(inventoryDragData.Inventory, inventoryDragData.SlotIndex, inventoryDragData.DragMode, m_inventory, m_slotIndex, ProcessingOnly);
+				HandleDragDrop(inventoryDragData.Inventory, inventoryDragData.SlotIndex, inventoryDragData.DragMode, m_inventory, m_slotIndex, ProcessingOnly, m_componentPlayer );
 			}
 		}
 
@@ -588,7 +588,7 @@ namespace Game
 		}
 
 		// 拖拽物品
-		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex, bool processingOnly)
+		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex, bool processingOnly, ComponentPlayer componentPlayer = null)
 		{
             int sourceValue = sourceInventory.GetSlotValue(sourceSlotIndex);
 			int targetValue = targetInventory.GetSlotValue(targetSlotIndex);
@@ -664,7 +664,8 @@ namespace Game
 				sourceInventory.AddSlotItems(sourceSlotIndex, targetValue, count3);
                 flag = true;
 			}
-			if (flag)
+
+			if (flag && componentPlayer != null && componentPlayer.PlayerData.IsMainPlayer) // 一堆人移动物品的话，会导致房主出现一堆杂音，没法比只好房主没有声音了
 			{
 				AudioManager.PlaySound("Audio/UI/ItemMoved", 1f, 0f, 0f);
 			}

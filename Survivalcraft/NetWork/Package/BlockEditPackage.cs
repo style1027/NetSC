@@ -1,7 +1,7 @@
 ﻿using Engine;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -21,7 +21,8 @@ namespace Game.NetWork.Packages
         {
             OpenInventoryByID,                  // 打开背包，通过背包id， 注：背包指的是IInventory
             OpenInventoryByPoint,              // 打开背包，通过位置，通常是BlockEntity，例如箱子，炉子
-            CrossbowPull                            // 十字弩拉弓
+            CrossbowPull,                            // 十字弩拉弓
+            EditSign,                                     // 编辑牌子
         }
 
         public int m_inventoryId;
@@ -41,10 +42,10 @@ namespace Game.NetWork.Packages
             m_type= EventType.OpenInventoryByID;
         }
 
-        public BlockEditPackage(Point3 point3)
+        public BlockEditPackage(Point3 point3, EventType type)
         {
             m_point3= point3;
-            m_type = EventType.OpenInventoryByPoint;
+            m_type = type;
         }
 
         public BlockEditPackage(IInventory inventory, int slotIndex, EventType type)
@@ -69,6 +70,9 @@ namespace Game.NetWork.Packages
                     writer.Write(m_inventoryId);
                     writer.Write(m_slotIndex);
                     break;
+                case EventType.EditSign:
+                    writer.Write(m_point3);
+                    break;
             }
         }
 
@@ -86,6 +90,9 @@ namespace Game.NetWork.Packages
                 case EventType.CrossbowPull:
                     m_inventoryId = reader.ReadInt32();
                     m_slotIndex = reader.ReadInt32();
+                    break;
+                case EventType.EditSign:
+                    m_point3 = reader.ReadPoint3();
                     break;
             }
         }
@@ -141,7 +148,13 @@ namespace Game.NetWork.Packages
                                 player.ComponentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = new DispenserWidget(player.ComponentMiner.Inventory, componentDispenser);
                                 AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
                             }
-                            // 其实后面还得做个工具台，不过暂时先不弄了，东西应该放箱子里面才对
+                            // 工具台
+                            else if(inventory is ComponentCraftingTable componentCraftingTable)
+                            {
+                                player.ComponentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = new CraftingTableWidget(player.ComponentMiner.Inventory, componentCraftingTable);
+                                AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
+                            }
+
                         }
                     }
                     break;
@@ -169,6 +182,7 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case EventType.CrossbowPull:
+                    if(isServer)
                     {
                         IInventory inventory = subsystemInventories.GetInventoryById(m_inventoryId);
 
@@ -180,6 +194,20 @@ namespace Game.NetWork.Packages
                             inventory.RemoveSlotItems(m_slotIndex, 1);
                             inventory.AddSlotItems(m_slotIndex, value, 1);
                         }
+                    }
+                    break;
+                case EventType.EditSign:
+                    if(isServer == true)
+                    {
+#if NOGUI
+
+#endif
+                        To = From;
+                        CommonLib.Net.QueuePackage(this);
+                    }
+                    else
+                    {
+                        DialogsManager.ShowDialog(CommonLib.MainPlayer.GuiWidget, new EditSignDialog(projectNet.FindSubsystem<SubsystemSignBlockBehavior>(), m_point3));
                     }
                     break;
             }

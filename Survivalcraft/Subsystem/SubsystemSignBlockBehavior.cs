@@ -1,6 +1,8 @@
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
+using Game.NetWork;
+using Game.NetWork.Packages;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -162,7 +164,6 @@ namespace Game
 
         public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
         {
-            AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
             var point = new Point3(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
             if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
             {
@@ -174,7 +175,18 @@ namespace Game
             }
             else if (componentMiner.ComponentPlayer != null)
             {
-                DialogsManager.ShowDialog(componentMiner.ComponentPlayer.GuiWidget, new EditSignDialog(this, point));
+                if(CommonLib.WorkType == WorkType.Client && componentMiner.ComponentPlayer == CommonLib.MainPlayer)
+                {
+                    IPackage package = new BlockEditPackage(new Point3(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z), BlockEditPackage.EventType.EditSign);
+                    CommonLib.Net.QueuePackage(package);
+                    AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
+                    return true;
+                }
+                if(componentMiner.ComponentPlayer.PlayerData.IsMainPlayer)
+                {
+                    DialogsManager.ShowDialog(componentMiner.ComponentPlayer.GuiWidget, new EditSignDialog(this, point));
+                    AudioManager.PlaySound("Audio/UI/ButtonClick", 1f, 0f, 0f);
+                }
             }
             return true;
         }
