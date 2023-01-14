@@ -82,8 +82,8 @@ namespace Game
 					Name = "line2"
 				};
 				string needLogin = connect.IsNeedLoginCommunity ? " | 需要登录社区" : "";
-				string timeOfDay = $" | ";
-				switch (connect.state)
+                string timeOfDay = $" | {SubsystemTimeOfDay.GetTimeOfDayText(connect.TimeOfDay)}";
+                switch (connect.state)
 				{
 					case ConnectState.Avaliable:
 						labelWidget.Text = $"{connect} ({(connect.usedTime / 2):0} ms)";

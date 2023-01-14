@@ -68,9 +68,9 @@ namespace Game
 			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
 				NetAddExperience(count, playSound);
-				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(m_componentPlayer.PlayerData, count, playSound));
-			}
-		}
+                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(m_componentPlayer.PlayerData, count, playSound, m_componentPlayer.PlayerData.Level));
+            }
+        }
 
 
 		public void NetAddExperience(int count, bool playSound)

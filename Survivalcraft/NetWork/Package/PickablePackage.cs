@@ -170,15 +170,6 @@ namespace Game.NetWork.Packages
                     break;
                 case PickType.Delete:
                     flag = subsystemPickable.PickableAction(m_id, (pick) => {
-                        if (Terrain.ExtractContents(pick.Value) == ExperienceBlock.Index)
-                        {
-                            if (pick.GetPickPlayer.HasValue)
-                            {
-                                projectNet.FindSubsystem<SubsystemPlayers>().FindPlayerByClientId(pick.GetPickPlayer.Value, (player) => {
-                                    player.ComponentLevel.NetAddExperience(pick.Count, true);
-                                });
-                            }
-                        }
                         if (PlaySound) subsystemPickable.PlayPickableCollectedSound(pick);
                         subsystemPickable.m_pickables.Remove(pick);
                     }, false);

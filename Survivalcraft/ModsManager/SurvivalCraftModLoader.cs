@@ -71,6 +71,7 @@ namespace Game
                     playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(LanguageControl.Get(PlayerData.fName, 6), string.Format(LanguageControl.Get(PlayerData.fName, 9), arg), 30f, 1.5f);
                 }
             }
+            //死亡等级减半
             playerData.Level = MathUtils.Max(MathUtils.Floor(playerData.Level / 2f), 1f);
         }
         public override void OnModelRendererDrawExtra(SubsystemModelsRenderer modelsRenderer, ComponentModel componentModel, Camera camera, float? alphaThreshold)

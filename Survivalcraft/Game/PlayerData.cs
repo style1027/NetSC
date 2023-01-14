@@ -422,6 +422,7 @@ namespace Game
 					}
 					IsDead = true;
 				}
+				//À¿Õˆµ»º∂ºı∞Î
 				Level = MathUtils.Max(MathUtils.Floor(Level / 2f), 1f);
 			}, delegate
 			{

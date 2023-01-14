@@ -51,30 +51,25 @@ namespace Game
 			set;
 		}
 
-        public string GetTimeOfDayText(float timeOfDay)
+        public static string GetTimeOfDayText(float timeOfDay)
         {
-            float num6 = MathUtils.Remainder(SunriseOffset - timeOfDay, 1f);
-            float num7 = MathUtils.Remainder(DayOffset - timeOfDay, 1f);
-            float num8 = MathUtils.Remainder(SunsetOffset - timeOfDay, 1f);
-            float num9 = MathUtils.Remainder(NightOffset - timeOfDay, 1f);
-            float num10 = MathUtils.Min(num6, num7, num8, num9);
-            if (num6 == num10)
-            {
-                return LanguageControl.Get(ComponentGui.fName, 15);
-            }
-            else if (num7 == num10)
-            {
-                return LanguageControl.Get(ComponentGui.fName, 16);
-            }
-            else if (num8 == num10)
-            {
-                return LanguageControl.Get(ComponentGui.fName, 17);
-            }
-            else if (num9 == num10)
+            if (timeOfDay >= 0f && timeOfDay < 0.25f)
             {
                 return LanguageControl.Get(ComponentGui.fName, 18);
             }
-            return string.Empty;
+            else if (timeOfDay >= 0.25f && timeOfDay < 0.5f)
+            {
+                return LanguageControl.Get(ComponentGui.fName, 15);
+
+            }
+            else if (timeOfDay >= 0.5f && timeOfDay < 0.75f)
+            {
+                return LanguageControl.Get(ComponentGui.fName, 16);
+            }
+            else
+            {
+                return LanguageControl.Get(ComponentGui.fName, 17);
+            }
         }
 
         public double CalculateDay(double totalElapsedGameTime)

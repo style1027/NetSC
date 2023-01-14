@@ -69,10 +69,11 @@ namespace Game.NetWork.Packages
         public TerrainRaycastResult? m_netDigRaycast;
         public Ray3? m_netDigRay;
         public int m_ladderValue;
-
+        public float m_level;
         public bool m_isCreativeFly;
         public bool m_playSound;
         public TemplatesDatabase.ValuesDictionary m_stat;
+
         public ComponentPlayerPackage()
         {
 
@@ -168,12 +169,13 @@ namespace Game.NetWork.Packages
             m_type = type;
             m_playerData = playerData;
         }
-        public ComponentPlayerPackage(PlayerData playerData, int count,bool playSound)
+        public ComponentPlayerPackage(PlayerData playerData, int count,bool playSound,float level)
         {
             m_playerData = playerData;
             m_type = PlayerAction.AddExperience;
             m_count = count;
             m_playSound = playSound;
+            m_level = level;
         }
         public ComponentPlayerPackage(PlayerData playerData, int inventory_id, int slotIndex, Vector3 postion, int count)
         {
@@ -262,6 +264,7 @@ namespace Game.NetWork.Packages
                 case PlayerAction.AddExperience:
                     writer.Write(m_count);
                     writer.Write(m_playSound);
+                    writer.Write(m_level);
                     break;
                 case PlayerAction.DragDrop:
                     writer.Write(m_inventory_id);
@@ -350,6 +353,7 @@ namespace Game.NetWork.Packages
                 case PlayerAction.AddExperience:
                     m_count = reader.ReadInt32();
                     m_playSound = reader.ReadBoolean();
+                    m_level = reader.ReadSingle();
                     break;
                 case PlayerAction.DragDrop:
                     m_inventory_id = reader.ReadInt32();
@@ -514,6 +518,7 @@ namespace Game.NetWork.Packages
                 case PlayerAction.AddExperience:
                     PlayerEvent((player) => {
                         player.ComponentLevel.NetAddExperience(m_count,m_playSound);
+                        player.PlayerData.Level = m_level;
                     });
                     break;
                 case PlayerAction.Drop:
