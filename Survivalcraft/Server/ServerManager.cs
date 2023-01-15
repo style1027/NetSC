@@ -31,6 +31,7 @@ namespace Game.Server
             */
             serverPluginList.Add(new ServerEssentialPlugin());
             serverPluginList.Add(new BlockRecordPlugin());
+            serverPluginList.Add(new InventoryRecordPlugin());
 
 
 

@@ -153,7 +153,12 @@ namespace Game.NetWork.Packages
                     var playerData2 = subsystemPlayers.FindPlayerData(p => { return p.PlayerGUID == m_playerGuid; });
                     if (playerData2 != null)
                     {
-                        playerData2.Name = m_playerName;
+                        // 有名字了就不能修改了
+                        if (playerData2.Name == string.Empty)
+                        {
+                            playerData2.Name = m_playerName;
+                        }
+
                         playerData2.CharacterSkinName = m_skinName;
                         playerData2.m_playerClass = m_playerClass;
                         if (isServer)
