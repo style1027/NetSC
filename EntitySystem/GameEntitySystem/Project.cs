@@ -367,7 +367,8 @@ namespace GameEntitySystem
 
 		public virtual void LoadSubsystem(Subsystem subsystem, Dictionary<string, Subsystem> subsystemsByName, Dictionary<Subsystem, bool> loadedSubsystems, int depth)
 		{
-			if (depth > 100)
+            double realTime1 = Time.RealTime;
+            if (depth > 100)
 			{
 				throw new InvalidOperationException($"Too deep dependencies recursion while loading subsystem \"{subsystem.ValuesDictionary.DatabaseObject.Name}\".");
 			}
@@ -395,6 +396,8 @@ namespace GameEntitySystem
 			}
 			subsystem.Load(subsystem.ValuesDictionary);
 			loadedSubsystems.Add(subsystem, value: true);
+
+			Console.WriteLine($"Load Subsystem Name : {subsystem.GetType().Name} time: {MathUtils.Round((Time.RealTime - realTime1) * 1000.0)}ms");
 		}
 	}
 }

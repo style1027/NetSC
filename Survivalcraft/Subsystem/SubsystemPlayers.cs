@@ -199,10 +199,31 @@ namespace Game
             {
                 var playerData = new PlayerData(Project);
                 playerData.Load(item);
-                if (!usedIndies.ContainsKey(playerData.PlayerIndex)) usedIndies.Add(playerData.PlayerIndex, playerData);
-                else FindUnusedIndex(playerData);
+                if ((CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(playerData.PlayerGUID) == null) || (CommonLib.WorkType == WorkType.Local && !playerData.IsMainPlayer))
+                {
+                    m_offlinePlayers.Add(playerData);
+                    continue;
+                }
+                else if (!usedIndies.ContainsKey(playerData.PlayerIndex))
+                {
+                    usedIndies.Add(playerData.PlayerIndex, playerData);
+                }
+                else
+                {
+                    FindUnusedIndex(playerData);
+                }
                 m_playersData.Add(playerData);
             }
+
+            /*
+            foreach(var playerData in m_playersData)
+            {
+                if ((CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(playerData.PlayerGUID) == null) || (CommonLib.WorkType == WorkType.Local && !playerData.IsMainPlayer))
+                {
+                    MakePlayerOffline(playerData, false);
+                }
+            }
+            */
 
             //只有服务器加载离线玩家
             if (CommonLib.WorkType != WorkType.Client)

@@ -25,6 +25,7 @@ namespace Game
 
 		public void Draw(Camera camera)
 		{
+#if !(NOGUI)
 			m_sortedDrawables.Clear();
 			foreach (IDrawable key2 in m_drawables.Keys)
 			{
@@ -45,6 +46,7 @@ namespace Game
 				{
 				}
 			}
+#endif
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

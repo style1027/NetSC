@@ -133,6 +133,7 @@ namespace Game
 			GamesWidget = valuesDictionary.GetValue<GamesWidget>("GamesWidget");
 			foreach (PlayerData playersDatum in m_subsystemPlayers.PlayersData)
 			{
+				Console.WriteLine("Widget load : "+ playersDatum.Name);
 				AddGameWidgetForPlayer(playersDatum);
 			}
 			var listDict = valuesDictionary.GetValue<ValuesDictionary>("Messages", null);
