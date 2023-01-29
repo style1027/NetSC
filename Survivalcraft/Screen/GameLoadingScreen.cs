@@ -72,7 +72,7 @@ namespace Game
 						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(CommonLib.MainPlayer, NetWork.Packages.ComponentPlayerPackage.PlayerAction.IntoPlaying));
 					}
                     // ScreensManager.SwitchScreen("Game");
-                    m_stateMachine.TransitionTo("WaitPlayersLoad");
+                    ScreensManager.SwitchScreen("Game");
                 }
 			}, null);
 			m_stateMachine.AddState("WaitServerReply", delegate
@@ -87,30 +87,10 @@ namespace Game
 					m_blockTextureData = null;
 					GC.Collect();
 
-                    m_stateMachine.TransitionTo("WaitPlayersLoad");
-				}
+                    ScreensManager.SwitchScreen("Game");
+                }
 			}, null);
 
-
-			m_stateMachine.AddState("WaitPlayersLoad",delegate
-			{
-                SetSpwanDialogMessage("加载服务器玩家数据", 0.6f);
-            },delegate
-			{
-                double realTime1 = Time.RealTime;
-
-                Task task = Task.Run(delegate
-				{
-					var subsystemPlayers = GameManager.Project.FindSubsystem<SubsystemPlayers>();
-					subsystemPlayers.Update(0);
-                    subsystemPlayers.Update(0);
-                });
-				task.Wait();
-
-                // Console.WriteLine($"wait player load {(Time.RealTime - realTime1) * 1000.0}ms");
-
-                ScreensManager.SwitchScreen("Game");
-            },null);
 
 			m_stateMachine.AddState("RestoringSnapshot", null, delegate
 			{

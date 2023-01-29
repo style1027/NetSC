@@ -136,6 +136,7 @@ namespace Game
 				Console.WriteLine("Widget load : "+ playersDatum.Name);
 				AddGameWidgetForPlayer(playersDatum);
 			}
+			/*
 			var listDict = valuesDictionary.GetValue<ValuesDictionary>("Messages", null);
 			if (CommonLib.WorkType == WorkType.Client && listDict != null)
             {
@@ -147,10 +148,12 @@ namespace Game
 					}
 				}
             }
+			*/
 		}
 
         public override void Save(ValuesDictionary valuesDictionary)
         {
+			/*
 			if (CommonLib.WorkType == WorkType.Server)
 			{
 				var listDict = new ValuesDictionary();
@@ -161,6 +164,7 @@ namespace Game
 				}
 				valuesDictionary.Add("Messages", listDict);
 			}
+			*/
         }
 
         public override void Dispose()
