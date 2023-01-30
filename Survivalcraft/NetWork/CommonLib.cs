@@ -111,7 +111,15 @@ namespace Game.NetWork
             w.Put((ushort)(Net.ClientCount));
             w.Put(ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount);
             w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
+
+#if NOGUI
+            bool needPassword = (string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password) == false) || Game.Server.Plugins.PasswordCore.IsUse;
+            w.Put(needPassword);
+#else
             w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));
+#endif
+
+
             w.Put(ProjectNet.subsystemGameInfo.WorldSettings.IsNeedCommunityLogin);
             w.Put(ProjectNet.subsystemTimeOfDay.CalculateTimeOfDay());
         }

@@ -108,6 +108,7 @@
                         m_gameWidgets.AddNetMessage(m_message, m_playerName, m_messageType, m_toClients);
                         if (isServer)
                         {
+                            this.m_playerName = From.PlayerData.Name;
 #if NOGUI
 
                             if (Game.Server.CmdManager.HandleMessage(m_playerName, netNode, From, m_message) == true)

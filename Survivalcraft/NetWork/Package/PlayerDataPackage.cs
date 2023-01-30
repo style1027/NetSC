@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Engine;
+using System;
 
 
 namespace Game.NetWork.Packages
@@ -157,6 +158,10 @@ namespace Game.NetWork.Packages
                         if (playerData2.Name == string.Empty)
                         {
                             playerData2.Name = m_playerName;
+                        }
+                        else
+                        {
+                            Log.Information($"已经拒绝 {playerData2.Name} 改名成 {m_playerName}的请求");
                         }
 
                         playerData2.CharacterSkinName = m_skinName;

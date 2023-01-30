@@ -8,7 +8,6 @@ using System.Diagnostics;
 using System.Threading;
 using LiteNetLib.Utils;
 using System.Text;
-
 namespace Game.NetWork
 {
     public class NetNode
@@ -512,8 +511,17 @@ namespace Game.NetWork
                             }
                             Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}用户登录名称[{nickname}]，ID[{dataId}]");
 
-
 #if NOGUI
+                            if (Game.Server.Plugins.PasswordCore.IsUse && Game.Server.Plugins.PasswordCore.GetPassword(nickname) != pwd)
+                            {
+                                request.Reject();
+                                var w = new NetDataWriter();
+                                w.Put((byte)PackageFlag.ConnectionReject);
+                                w.Put($"不好意思，你的密码错误");
+                                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+                                Log.Information($"玩家 {nickname} 的密码输入错误: {pwd}");
+                                return;
+                            }
 
                             if (Game.Server.BanManager.IsBan(nickname, request.RemoteEndPoint.Address.ToString()) == true)
                             {

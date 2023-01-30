@@ -204,7 +204,7 @@ namespace Game
                     m_offlinePlayers.Add(playerData);
                     continue;
                 }
-                else if (!usedIndies.ContainsKey(playerData.PlayerIndex))
+                else if (usedIndies.ContainsKey(playerData.PlayerIndex) == false)
                 {
                     usedIndies.Add(playerData.PlayerIndex, playerData);
                 }

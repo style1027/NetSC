@@ -110,6 +110,10 @@ namespace Game.Server.Plugins
                         // 放基岩？那就给他建个虚空监狱
                         CreateCage();
                         return false;
+                    }else if(data == 1)
+                    {
+                        WriteMessage($"尝试放置领地石 ${placeBlockValue} 在 {point.X},{point.Y},{point.Z}");
+                        return true;
                     }
                     WriteMessage($"尝试放置基岩id的方块 ${placeBlockValue} 在 {point.X},{point.Y},{point.Z}");
                     return true;
@@ -120,12 +124,9 @@ namespace Game.Server.Plugins
                 case 235:
                 case 236:
                     WriteMessage($"放置炸药桶在 {point.X},{point.Y},{point.Z}");
-                    // CreateCage();
                     return true;
-
                 case 216:
                     WriteMessage($"尝试放置发射器在 {point.X},{point.Y},{point.Z}");
-                    // CreateCage();
                     return true;
                 case 237:
                     WriteMessage($"尝试放置活塞在 {point.X},{point.Y},{point.Z}");

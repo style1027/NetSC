@@ -268,7 +268,8 @@ namespace Game
 			Slot slot = (Slot)obj;
 			m_slots[slotIndex].Count = slot.Count;
 			m_slots[slotIndex].Value = slot.Value;
-		}
+            OnSlotChange(slotIndex);
+        }
 
 		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{

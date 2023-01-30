@@ -32,13 +32,21 @@ namespace Game.Server.Plugins
         {
             int valueID = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
 
+            Point3 point = new Point3(componentPlayer.ComponentBody.Position);
+
             switch (valueID)
             {
+                case 40:
+                    Log.Information($"{componentPlayer.PlayerData.Name} 扔掉铁锭，数量 {count} , 玩家位置 {point.X},{point.Y},{point.Z}");
+                    break;
+                case 42:
+                    Log.Information($"{componentPlayer.PlayerData.Name} 扔掉铜锭，数量 {count} , 玩家位置 {point.X},{point.Y},{point.Z}");
+                    break;
                 case 111:
-                    Log.Information($"{componentPlayer.PlayerData.Name} 扔掉钻石，数量 {count}");
+                    Log.Information($"{componentPlayer.PlayerData.Name} 扔掉钻石，数量 {count} , 玩家位置 {point.X},{point.Y},{point.Z}");
                     break;
                 case 126:
-                    Log.Information($"{componentPlayer.PlayerData.Name} 扔掉钻石块，数量 {count}");
+                    Log.Information($"{componentPlayer.PlayerData.Name} 扔掉钻石块，数量 {count} , 玩家位置 {point.X},{point.Y},{point.Z}");
                     break;
             }
 
@@ -64,7 +72,7 @@ namespace Game.Server.Plugins
         public bool PlayerHandleDragDrop(ComponentPlayer componentPlayer, IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex, bool processingOnly)
         {
             var gameMode = componentPlayer.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode;
-            if(gameMode != GameMode.Creative)
+            if (gameMode != GameMode.Creative)
             {
                 if (sourceInventory is ComponentCreativeInventory || targetInventory is ComponentCreativeInventory)
                 {
@@ -76,13 +84,22 @@ namespace Game.Server.Plugins
 
             int valueID = sourceInventory.GetSlotValue(sourceSlotIndex);
             int count = sourceInventory.GetSlotCount(sourceSlotIndex);
+
+            Point3 point = new Point3(componentPlayer.ComponentBody.Position);
+
             switch (valueID)
             {
+                case 40:
+                    Log.Information($"{componentPlayer.PlayerData.Name} 移动铁锭，数量 {count} , 玩家位置 {point.X},{point.Y},{point.Z}");
+                    break;
+                case 42:
+                    Log.Information($"{componentPlayer.PlayerData.Name} 移动铜锭，数量 {count} , 玩家位置 {point.X},{point.Y},{point.Z}");
+                    break;
                 case 111:
-                    Log.Information($"{componentPlayer.PlayerData.Name} 移动钻石，数量 {count}");
+                    Log.Information($"{componentPlayer.PlayerData.Name} 移动钻石，数量 {count} , 玩家位置 {point.X},{point.Y},{point.Z}");
                     break;
                 case 126:
-                    Log.Information($"{componentPlayer.PlayerData.Name} 移动钻石块，数量 {count}");
+                    Log.Information($"{componentPlayer.PlayerData.Name} 移动钻石块，数量 {count} , 玩家位置 {point.X},{point.Y},{point.Z}");
                     break;
             }
             return true;
@@ -105,10 +122,10 @@ namespace Game.Server.Plugins
             switch (valueID)
             {
                 case 111:
-                    Log.Information($"{componentPlayer.PlayerData.Name} 移动钻石，数量 {count}");
+                    Log.Information($"{componentPlayer.PlayerData.Name} 处理移动钻石，数量 {count} 背包:{sourceInventory.Id} 到 {targetInventory.Id}");
                     break;
                 case 126:
-                    Log.Information($"{componentPlayer.PlayerData.Name} 移动钻石块，数量 {count}");
+                    Log.Information($"{componentPlayer.PlayerData.Name} 处理移动钻石块，数量 {count} 背包:{sourceInventory.Id} 到 {targetInventory.Id}");
                     break;
             }
 
