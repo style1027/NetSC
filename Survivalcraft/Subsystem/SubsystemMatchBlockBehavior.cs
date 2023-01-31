@@ -26,8 +26,16 @@ namespace Game
 			if (obj is TerrainRaycastResult)
 			{
 				CellFace cellFace = ((TerrainRaycastResult)obj).CellFace;
-				//±¬Õ¨
-				if (m_subsystemExplosivesBlockBehavior.IgniteFuse(cellFace.X, cellFace.Y, cellFace.Z,componentMiner.ComponentPlayer.PlayerData))
+#if NOGUI
+
+                if (Game.Server.Event.FireEventManager.FireTerrain(cellFace, componentMiner) == false)
+                {
+                    return false;
+                }
+
+#endif
+                //±¬Õ¨
+                if (m_subsystemExplosivesBlockBehavior.IgniteFuse(cellFace.X, cellFace.Y, cellFace.Z,componentMiner.ComponentPlayer.PlayerData))
 				{
 					m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);
 					componentMiner.RemoveActiveTool(1);
@@ -43,7 +51,15 @@ namespace Game
 			}
 			else if (obj is BodyRaycastResult)
 			{
-				ComponentOnFire componentOnFire = ((BodyRaycastResult)obj).ComponentBody.Entity.FindComponent<ComponentOnFire>();
+#if NOGUI
+
+                if (Game.Server.Event.FireEventManager.Fire(ray, componentMiner) == false)
+                {
+                    return false;
+                }
+
+#endif
+                ComponentOnFire componentOnFire = ((BodyRaycastResult)obj).ComponentBody.Entity.FindComponent<ComponentOnFire>();
 				if (componentOnFire != null)
 				{
 					if (m_subsystemGameInfo.WorldSettings.GameMode < GameMode.Challenging || m_random.Float(0f, 1f) < 0.33f)

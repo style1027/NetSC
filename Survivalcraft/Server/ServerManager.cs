@@ -34,6 +34,7 @@ namespace Game.Server
             serverPluginList.Add(new InventoryRecordPlugin());
             serverPluginList.Add(new PasswordPlugin());
             serverPluginList.Add(new LimitPlugin());
+            serverPluginList.Add(new MatchRecordPlugin());
 
 
 

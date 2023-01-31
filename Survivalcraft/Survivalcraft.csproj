@@ -499,11 +499,13 @@
     <Compile Include="Server\EssentialCmd\CmdTp.cs" />
     <Compile Include="Server\EssentialCmd\CmdWhite.cs" />
     <Compile Include="Server\Event\ExplodeEventManager.cs" />
+    <Compile Include="Server\Event\FireEventManager.cs" />
     <Compile Include="Server\Plugins\BlockRecordPlugin.cs" />
     <Compile Include="Server\Plugins\InventoryRecordPlugin.cs" />
     <Compile Include="Server\Plugins\LimitPlugin\CmdLimit.cs" />
     <Compile Include="Server\Plugins\LimitPlugin\LimitCore.cs" />
     <Compile Include="Server\Plugins\LimitPlugin\LimitPlugin.cs" />
+    <Compile Include="Server\Plugins\MatchRecordPlugin.cs" />
     <Compile Include="Server\Plugins\PasswordPlugin\CmdPassword.cs" />
     <Compile Include="Server\Plugins\PasswordPlugin\PasswordCore.cs" />
     <Compile Include="Server\Plugins\PasswordPlugin\PasswordPlugin.cs" />
