@@ -259,6 +259,14 @@ namespace Game
 		public void AddExplosion(int x, int y, int z, float pressure, bool isIncendiary, bool noExplosionSound,PlayerData miner = null)
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
+
+#if NOGUI
+
+			Game.Server.Event.ExplodeEventManager.Explode(x, y, z, ref pressure, isIncendiary, noExplosionSound, miner);
+
+#endif
+
+
 			if (pressure > 0f)
 			{
 				m_queuedExplosions.Add(new ExplosionData

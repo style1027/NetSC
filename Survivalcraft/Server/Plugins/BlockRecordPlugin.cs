@@ -49,6 +49,10 @@ namespace Game.Server.Plugins
             m_recordMessage = string.Empty;
         }
 
+        public override void Load()
+        {
+
+        }
         public bool PlayerBreakEvent(ComponentPlayer componentPlayer, Point3 point, int digBlockValue, int toolLevel)
         {
             void WriteMessage(string message)

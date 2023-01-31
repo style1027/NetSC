@@ -20,7 +20,7 @@ namespace Game.Server.Plugins
             public Dictionary<string, string> PlayerPassword { get; set; }
             public PasswordData()
             {
-                IsUse = true;
+                IsUse = false;
                 DefaultPassword = "123456";
                 PlayerPassword = new Dictionary<string, string>();
             }

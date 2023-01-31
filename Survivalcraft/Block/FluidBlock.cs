@@ -12,7 +12,7 @@ namespace Game
 
 		public bool[] m_theSameFluidsByIndex;
 
-		public readonly int MaxLevel;
+		public int MaxLevel;
 
 		public FluidBlock(int maxLevel)
 		{

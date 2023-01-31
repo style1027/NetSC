@@ -6,10 +6,10 @@ namespace Game
 	{
 		public const int Index = 18;
 
-		public new static int MaxLevel = 7;
+		public static int WaterMaxLevel = 7;
 
 		public WaterBlock()
-			: base(MaxLevel)
+			: base(WaterMaxLevel)
 		{
 		}
 

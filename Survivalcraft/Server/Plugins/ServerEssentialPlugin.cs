@@ -26,6 +26,10 @@ namespace Game.Server.Plugins
             AuthLevelManager.SaveLevelConfig();
             BanManager.SaveBanConfig();
         }
+        public override void Load()
+        {
+
+        }
     }
 }
 

@@ -44,8 +44,12 @@ namespace Game
 			Log.Information("Loaded world, GameMode={0}, StartingPosition={1}, WorldName={2}, VisibilityRange={3}, Resolution={4}", worldInfo.WorldSettings.GameMode, worldInfo.WorldSettings.StartingPositionMode, worldInfo.WorldSettings.Name, SettingsManager.VisibilityRange.ToString(), SettingsManager.ResolutionMode.ToString());
 			AnalyticsManager.LogEvent("[GameManager] Loaded world", new AnalyticsParameter("GameMode", worldInfo.WorldSettings.GameMode.ToString()), new AnalyticsParameter("EnvironmentBehaviorMode", worldInfo.WorldSettings.EnvironmentBehaviorMode.ToString()), new AnalyticsParameter("TerrainGenerationMode", worldInfo.WorldSettings.TerrainGenerationMode.ToString()), new AnalyticsParameter("WorldDirectory", worldInfo.DirectoryName), new AnalyticsParameter("WorldName", worldInfo.WorldSettings.Name), new AnalyticsParameter("WorldSeedString", worldInfo.WorldSettings.Seed), new AnalyticsParameter("VisibilityRange", SettingsManager.VisibilityRange.ToString()), new AnalyticsParameter("Resolution", SettingsManager.ResolutionMode.ToString()));
 			GC.Collect();
-		}
-		public static void LoadNetProject(byte[] data, ContainerWidget gameWidget)
+
+#if NOGUI
+            Game.Server.ServerManager.Load();
+#endif
+        }
+        public static void LoadNetProject(byte[] data, ContainerWidget gameWidget)
 		{
 			DisposeProject();
 			var memoryStream = new MemoryStream(data);
@@ -67,9 +71,9 @@ namespace Game
 					CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.PutGuid(pd.PlayerGUID));
 				}
 			}
-		}
+        }
 
-		public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
+        public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
 		{
 			if (m_project != null && CommonLib.WorkType != WorkType.Client)
 			{

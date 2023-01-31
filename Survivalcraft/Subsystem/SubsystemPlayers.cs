@@ -195,33 +195,15 @@ namespace Game
                 NoMsgPlayerGuidList.Add(item);
             }
 
+
+            /*
             foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Players").Values)
             {
                 var playerData = new PlayerData(Project);
                 playerData.Load(item);
-                if ((CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(playerData.PlayerGUID) == null) || (CommonLib.WorkType == WorkType.Local && !playerData.IsMainPlayer))
-                {
-                    m_offlinePlayers.Add(playerData);
-                    continue;
-                }
-                else if (usedIndies.ContainsKey(playerData.PlayerIndex) == false)
-                {
-                    usedIndies.Add(playerData.PlayerIndex, playerData);
-                }
-                else
-                {
-                    FindUnusedIndex(playerData);
-                }
+                if (!usedIndies.ContainsKey(playerData.PlayerIndex)) usedIndies.Add(playerData.PlayerIndex, playerData);
+                else FindUnusedIndex(playerData);
                 m_playersData.Add(playerData);
-            }
-
-            /*
-            foreach(var playerData in m_playersData)
-            {
-                if ((CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(playerData.PlayerGUID) == null) || (CommonLib.WorkType == WorkType.Local && !playerData.IsMainPlayer))
-                {
-                    MakePlayerOffline(playerData, false);
-                }
             }
             */
 
@@ -236,7 +218,57 @@ namespace Game
                         m_offlinePlayerEntities.Add(res, entityData);
                     }
                 }
+
+                foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Players").Values)
+                {
+                    var playerData = new PlayerData(Project);
+                    playerData.Load(item);
+                    if ((CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(playerData.PlayerGUID) == null) || (CommonLib.WorkType == WorkType.Local && !playerData.IsMainPlayer))
+                    {
+                        if (m_offlinePlayerEntities.ContainsKey(playerData.PlayerGUID) == true)
+                        {
+                            m_offlinePlayers.Add(playerData);
+                            continue;
+                        }
+                    }
+
+                    if (usedIndies.ContainsKey(playerData.PlayerIndex) == false)
+                    {
+                        usedIndies.Add(playerData.PlayerIndex, playerData);
+                    }
+                    else
+                    {
+                        FindUnusedIndex(playerData);
+                    }
+                    m_playersData.Add(playerData);
+                }
             }
+
+            else
+            {
+                foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Players").Values)
+                {
+                    var playerData = new PlayerData(Project);
+                    playerData.Load(item);
+                    if ((CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(playerData.PlayerGUID) == null) || (CommonLib.WorkType == WorkType.Local && !playerData.IsMainPlayer))
+                    {
+                        m_offlinePlayers.Add(playerData);
+                        continue;
+                    }
+                    else if (usedIndies.ContainsKey(playerData.PlayerIndex) == false)
+                    {
+                        usedIndies.Add(playerData.PlayerIndex, playerData);
+                    }
+                    else
+                    {
+                        FindUnusedIndex(playerData);
+                    }
+                    m_playersData.Add(playerData);
+                }
+            }
+
+
+
         }
 
         public override void Save(ValuesDictionary valuesDictionary)

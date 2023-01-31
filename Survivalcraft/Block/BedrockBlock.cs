@@ -43,8 +43,8 @@ namespace Game
         {
             if (player != null)
             {
-                int needDay = 10;
-                int day = (int)((player.Project.FindSubsystem<SubsystemGameInfo>().TotalElapsedGameTime - player.PlayerData.FirstSpawnTime) / 1200.0);
+                int needLevel = 5;
+                int userLevel = (int)player.PlayerData.Level;
                 bool flag = true;
                 for (int i = 0; i < 9; i++)
                 {
@@ -52,9 +52,9 @@ namespace Game
                 }
                 if (flag)
                 {
-                    if (day < needDay)
+                    if (userLevel >= needLevel)
                     {
-                        player.ComponentGui.DisplaySmallMessage($"需要生存天数大于{needDay}天才能制作领地石，当前生存{day}天", Color.Red, false, true);
+                        player.ComponentGui.DisplaySmallMessage($"需要等级大于或等于{needLevel}级才能制作领地石，当前等级{userLevel}级", Color.Red, false, true);
                         return null;
                     }
                     else

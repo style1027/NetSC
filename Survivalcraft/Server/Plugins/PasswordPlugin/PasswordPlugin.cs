@@ -24,6 +24,10 @@ namespace Game.Server.Plugins
         {
             PasswordCore.SaveConfig();
         }
+        public override void Load()
+        {
+            
+        }
     }
 }
 

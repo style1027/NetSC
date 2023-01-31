@@ -17,6 +17,8 @@ namespace Game.Server
         public abstract string Name { get; }    // 插件名称
         public abstract void Initialize();
 
+        public abstract void Load();
+
         public abstract void Save();
 
     }

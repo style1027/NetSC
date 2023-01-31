@@ -28,6 +28,10 @@ namespace Game.Server.Plugins
         {
         }
 
+        public override void Load()
+        {
+
+        }
         public bool PlayerDrapDrop(ComponentPlayer componentPlayer, Vector3 worldPos, InventoryDragData inventoryDragData, int count)
         {
             int valueID = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);

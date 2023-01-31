@@ -299,19 +299,18 @@ namespace Game
 						}
 						if (!flag)
 						{
-							SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value),this,new Point3(num2,num3,num4));
-							for (int i = 0; i < blockBehaviors.Length; i++)
-							{
-								blockBehaviors[i].OnBlockPlaced(this, num2, num3, num4, ref placementData, value);
-							}
-
 #if NOGUI
-							// 玩家放置方块行为捕捉
-							if (Game.Server.PlayerEvent.PlayerBreakAndPlaceBlockEventManager.PlayerPlaceEvent(this.ComponentPlayer, new Point3(num2, num3, num4), placementData.Value) == false)
+                            // 玩家放置方块行为捕捉
+                            if (Game.Server.PlayerEvent.PlayerBreakAndPlaceBlockEventManager.PlayerPlaceEvent(this.ComponentPlayer, new Point3(num2, num3, num4), placementData.Value) == false)
                             {
                                 return false;
                             }
 #endif
+                            SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(Terrain.ExtractContents(placementData.Value),this,new Point3(num2,num3,num4));
+							for (int i = 0; i < blockBehaviors.Length; i++)
+							{
+								blockBehaviors[i].OnBlockPlaced(this, num2, num3, num4, ref placementData, value);
+							}
 
                             m_subsystemTerrain.DestroyCell(0, num2, num3, num4, placementData.Value, noDrop: false, noParticleSystem: false, this);
 

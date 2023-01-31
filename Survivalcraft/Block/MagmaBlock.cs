@@ -6,10 +6,10 @@ namespace Game
 	{
 		public const int Index = 92;
 
-		public new static int MaxLevel = 4;
+		public static int MagmaMaxLevel = 4;
 
 		public MagmaBlock()
-			: base(MaxLevel)
+			: base(MagmaMaxLevel)
 		{
 		}
 

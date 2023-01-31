@@ -33,6 +33,7 @@ namespace Game.Server
             serverPluginList.Add(new BlockRecordPlugin());
             serverPluginList.Add(new InventoryRecordPlugin());
             serverPluginList.Add(new PasswordPlugin());
+            serverPluginList.Add(new LimitPlugin());
 
 
 
@@ -79,6 +80,14 @@ namespace Game.Server
             foreach(var plugin in serverPluginList)
             {
                 plugin.Save();
+            }
+        }
+
+        public static void Load()
+        {
+            foreach (var plugin in serverPluginList)
+            {
+                plugin.Load();
             }
         }
 
