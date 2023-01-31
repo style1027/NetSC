@@ -34,7 +34,7 @@ namespace Game.NetWork
         Explosion,
         MovingBlockSet,
         InventoryOpen,                          // 打开某些方块或动物实体的背包，比如：箱子，熔炉，发射器
-
+        SubsystemPlayers,
 
 
 
@@ -81,6 +81,7 @@ namespace Game.NetWork
             RegisterPackage(new Packages.TerritoriyPackage());
             RegisterPackage(new Packages.ExplosionsPackage());
             RegisterPackage(new Packages.BlockEditPackage());
+            RegisterPackage(new Packages.SubsystemPlayersPackage());
         }
 
         public static void RegisterPackage(IPackage package)

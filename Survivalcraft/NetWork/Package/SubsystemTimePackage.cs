@@ -1,4 +1,6 @@
-﻿namespace Game.NetWork.Packages
+﻿using Engine;
+
+namespace Game.NetWork.Packages
 {
     public class SubsystemTimePackage : IPackage
     {
@@ -35,8 +37,15 @@
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             var m_info = projectNet.FindSubsystem<SubsystemGameInfo>();
-            m_info.TotalElapsedGameTime = m_time;
-            m_info.TimeOfDay.TimeOfDayOffset = m_timeOfDayOffset;
+            if (m_info.WorldSettings.GameMode == GameMode.Creative || isServer == false)
+            {
+                m_info.TotalElapsedGameTime = m_time;
+                m_info.TimeOfDay.TimeOfDayOffset = m_timeOfDayOffset;
+            }
+            else
+            {
+                Log.Information($"{From.PlayerData.Name} 打算在非创造模式下修改时间");
+            }
         }
     }
 }

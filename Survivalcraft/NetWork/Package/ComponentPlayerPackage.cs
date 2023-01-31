@@ -33,6 +33,7 @@ namespace Game.NetWork.Packages
             ChildLookAnglesChange = 64,
 
         }
+        public bool NeedHandleMainPlayer = true;
         public byte ID => (byte)PacketType.ComponentPlayer;
         public IClient To { get; set; }
         public IClient Except { get; set; }        
@@ -384,6 +385,10 @@ namespace Game.NetWork.Packages
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             m_playerData = projectNet.FindSubsystem<SubsystemPlayers>().FindPlayerData((playerData) => { return playerData.ClientId.HasValue && playerData.ClientId.Value == m_fromPlayerId; });
+            if(NeedHandleMainPlayer == false && m_playerData.IsMainPlayer)
+            {
+                return;
+            }
             switch (m_type)
             {
                 case PlayerAction.BodyUpdate:

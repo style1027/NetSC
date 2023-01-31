@@ -460,6 +460,7 @@
     <Compile Include="NetWork\Package\ComponentSleepPackage.cs" />
     <Compile Include="NetWork\Package\ProjectilePackage.cs" />
     <Compile Include="NetWork\Package\SubsystemElectricityPackage.cs" />
+    <Compile Include="NetWork\Package\SubsystemPlayersPackage.cs" />
     <Compile Include="NetWork\Serialization\PackageManager.cs" />
     <Compile Include="NetWork\Serialization\PackageStreamReader.cs" />
     <Compile Include="NetWork\Package\ComponentClothingPackage.cs" />

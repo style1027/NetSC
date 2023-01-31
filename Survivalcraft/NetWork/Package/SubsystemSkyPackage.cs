@@ -47,13 +47,21 @@ namespace Game.NetWork.Packages
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
-            SubsystemSky sky = projectNet.FindSubsystem<SubsystemSky>();
-            if (isRequest)
+            if(projectNet.FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode == GameMode.Creative || isServer == false)
             {
-                projectNet.FindSubsystem<SubsystemWeather>().ManualLightingStrike(LightningStrikePosition,m_direction);
-                sky.MakeLightningStrike(LightningStrikePosition);
+                SubsystemSky sky = projectNet.FindSubsystem<SubsystemSky>();
+                if (isRequest)
+                {
+                    projectNet.FindSubsystem<SubsystemWeather>().ManualLightingStrike(LightningStrikePosition, m_direction);
+                    sky.MakeLightningStrike(LightningStrikePosition);
+                }
+                else sky.NetMakeLightingStrike(LightningStrikePosition);
             }
-            else sky.NetMakeLightingStrike(LightningStrikePosition);
+            else
+            {
+                Log.Information($"{From.PlayerData.Name} 打算在非创造模式下使用闪电");
+            }
+
         }
     }
 }
