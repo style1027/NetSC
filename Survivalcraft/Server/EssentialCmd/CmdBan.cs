@@ -32,7 +32,7 @@ namespace Game.Server.EssentialCmd
                 "/ban ip user (玩家)    -通过名字封禁玩家所有ip\n" +
                 "/ban ip ruser (玩家)    -通过名字解除被封禁所有ip的玩家\n" +
                 "/ban ip list (数字)    -查看封禁的ip列表\n" +
-                "/ban ip user list (数字)    -查康被封禁所有ip玩家列表\n"+
+                "/ban ip user list (数字)    -查看被封禁所有ip玩家列表\n"+
                 "/ban indexi (数字)    -通过索引封禁登录玩家所有ip\n" +
                 "/ban indexu (数字)    -通过索引封禁玩家";
             SendMessage("ban", message);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Engine;
 namespace Game
@@ -52,7 +53,7 @@ namespace Game
                 }
                 if (flag)
                 {
-                    if (userLevel >= needLevel)
+                    if (userLevel < needLevel)
                     {
                         player.ComponentGui.DisplaySmallMessage($"需要等级大于或等于{needLevel}级才能制作领地石，当前等级{userLevel}级", Color.Red, false, true);
                         return null;

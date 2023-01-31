@@ -12,7 +12,7 @@ namespace Game.Server.PlayerEvent
 {
     public interface IPlayerMoveHandle
     {
-        byte firstLevel { get; }
+        byte FirstLevel { get; }
 
         bool PlayerMoveEvent(ComponentPlayer componentPlayer, Vector3 position);
     }
