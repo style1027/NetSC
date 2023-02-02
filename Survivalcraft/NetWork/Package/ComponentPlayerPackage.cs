@@ -385,7 +385,7 @@ namespace Game.NetWork.Packages
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             m_playerData = projectNet.FindSubsystem<SubsystemPlayers>().FindPlayerData((playerData) => { return playerData.ClientId.HasValue && playerData.ClientId.Value == m_fromPlayerId; });
-            if(NeedHandleMainPlayer == false && m_playerData.IsMainPlayer)
+            if(NeedHandleMainPlayer == false && m_playerData.IsMainPlayer && m_type != PlayerAction.AddExperience)
             {
                 return;
             }
