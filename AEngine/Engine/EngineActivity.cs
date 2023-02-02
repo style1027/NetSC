@@ -44,7 +44,10 @@ namespace Engine
 			RequestedOrientation = ScreenOrientation.SensorLandscape;
 			if (CheckSelfPermission(Manifest.Permission.WriteExternalStorage) != Permission.Granted)
 			{
-				RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 0);
+				RequestPermissions(new string[] {
+                    Manifest.Permission.ReadExternalStorage,
+                    Manifest.Permission.WriteExternalStorage 
+				}, 1);
 			}
 			else Start();
 		}
