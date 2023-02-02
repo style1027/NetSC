@@ -157,7 +157,15 @@ namespace Game.NetWork.Packages
                         // 有名字了就不能修改了
                         if (playerData2.Name == string.Empty)
                         {
-                            playerData2.Name = m_playerName;
+                            Client client = From as Client;
+                            if (client != null && string.IsNullOrEmpty(client.Nickname) == false)
+                            {
+                                playerData2.Name = client.Nickname;
+                            }
+                            else
+                            {
+                                playerData2.Name = m_playerName;
+                            }
                         }
                         else
                         {

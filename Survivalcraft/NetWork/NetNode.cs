@@ -661,6 +661,7 @@ namespace Game.NetWork
                 {
                     pendingPeer = request.Accept();
                     Client From = CreateClient(pendingPeer, userId);
+                    From.Nickname = nickname;
                     var w = new NetDataWriter();
                     w.Put((byte)PackageFlag.AddClient);
                     w.Put(pendingClient.ID);

@@ -19,6 +19,8 @@ namespace Game.NetWork
 
         private NetPeer m_peer;
 
+        public string Nickname { get; set; }
+
         public byte ID => m_id;
 
         public Guid GUID => m_guid;
