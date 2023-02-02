@@ -112,6 +112,12 @@ namespace Game
 
             if (CommonLib.WorkType == WorkType.Server)
             {
+                Client client = playerData.Client as Client;
+                if(client != null && string.IsNullOrEmpty(client.Nickname) == false)
+                {
+                    playerData.Name = client.Nickname;
+                }
+
                 Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(playerData.Name + " º”»Î”Œœ∑");
             }
             SubsystemTerrain.TerrainUpdater.SetLastChunksUpdateCenter(-1, null);

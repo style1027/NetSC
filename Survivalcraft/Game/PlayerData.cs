@@ -558,6 +558,12 @@ namespace Game
 			}
 			m_isMainPlayer = PlayerGUID == CommonLib.UserId;
             if (IsMainPlayer && CommonLib.WorkType == WorkType.Server) ServerManager = true;
+
+			Client client = this.Client as Client;
+			if(client != null && string.IsNullOrEmpty(client.Nickname) == false)
+			{
+				Name = client.Nickname;
+            }
         }
         public void Save(ValuesDictionary valuesDictionary)
 		{
