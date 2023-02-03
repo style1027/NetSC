@@ -26,7 +26,10 @@ namespace Game.Server.Plugins
                 "/limit water (数字)    -水流的流动范围\n" +
                 "/limit magma (数字)    -岩浆的流动范围\n" +
                 "/limit explode on    -允许爆炸产生\n" +
-                "/limit explode off    -不允许爆炸产生";
+                "/limit explode off    -不允许爆炸产生\n" +
+                "/limit view off    -关闭视野限制\n" +
+                "/limit view on    -开启视野限制\n" +
+                "/limit view (数字)    -设置视野范围，例如:4 就是 4*16=64视野";
             SendMessage("limit", message);
         }
 
@@ -80,6 +83,30 @@ namespace Game.Server.Plugins
                         return;
                     }
                 }
+
+                if (m_messageDatas[1] == "view")
+                {
+                    if(m_messageDatas[2] == "on")
+                    {
+                        LimitCore.DataDictionary.LimitView = true;
+                        SendMessage("limit", $"视野限制开启，现在限制的视野是 {LimitCore.DataDictionary.LimitViewLength * 16} 格");
+                        return;
+                    }
+                    if(m_messageDatas[2] == "off")
+                    {
+                        LimitCore.DataDictionary.LimitView = false;
+                        SendMessage("limit", $"视野限制关闭");
+                        return;
+                    }
+                    if (int.TryParse(m_messageDatas[2],out range))
+                    {
+                        LimitCore.DataDictionary.LimitViewLength = range;
+                        SendMessage("limit", $"设置限制视野为 {LimitCore.DataDictionary.LimitViewLength * 16} 格");
+                        return;
+                    }
+                }
+
+
             }
 
             SendHelpMessage();

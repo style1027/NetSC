@@ -11,7 +11,7 @@ namespace Game.Server.Plugins
 {
     public class LimitPlugin : ServerPlugin, IExplodeEventHandle
     {
-        public override int Version => 10000;
+        public override int Version => 10100;
 
         public override string Name => "限制插件";
 

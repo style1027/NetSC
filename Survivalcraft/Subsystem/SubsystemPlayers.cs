@@ -118,6 +118,10 @@ namespace Game
                     playerData.Name = client.Nickname;
                 }
 
+#if NOGUI
+                Game.Server.PlayerEvent.PlayerEnterGameEventManager.PlayerEnter(playerData);
+#endif
+
                 Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(playerData.Name + " 加入游戏");
             }
             SubsystemTerrain.TerrainUpdater.SetLastChunksUpdateCenter(-1, null);
@@ -357,6 +361,9 @@ namespace Game
                 {
                     if (showMsg && CommonLib.WorkType == WorkType.Server)
                     {
+#if NOGUI
+                        Game.Server.PlayerEvent.PlayerEnterGameEventManager.PlayerEnter(pd);
+#endif
                         Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(pd.Name + " 退出游戏");
                     }
                     var list = Project.SaveEntities(new Entity[] { componentPlayer.Entity });

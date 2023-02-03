@@ -20,6 +20,8 @@ namespace Game.Server.Plugins
             public int MagmaLength { get; set; }
             public bool LimitBlockBreak { get; set; }
             public bool LimitExplode { get; set; }
+            public bool LimitView { get; set; }
+            public int LimitViewLength { get; set; }
 
             public LimitData()
             {
@@ -27,6 +29,8 @@ namespace Game.Server.Plugins
                 MagmaLength = MagmaBlock.MagmaMaxLevel;
                 LimitBlockBreak = true;
                 LimitExplode = false;
+                LimitView = false;
+                LimitViewLength = 4;        // 4 * 16 = 64 视野， 再 x2 就是128 个方块
             }
         }
 
@@ -56,7 +60,14 @@ namespace Game.Server.Plugins
             using (StreamReader file = File.OpenText(ConfigFilePath))
             {
                 string jsonText = file.ReadToEnd();
-                DataDictionary = JsonConvert.DeserializeObject<LimitData>(jsonText);
+                try
+                {
+                    DataDictionary = JsonConvert.DeserializeObject<LimitData>(jsonText);
+                }
+                catch
+                {
+                    Log.Error("限制插件数据格式化错误，请重新进行设置即可");
+                }
             }
         }
 

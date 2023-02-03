@@ -501,6 +501,7 @@
     <Compile Include="Server\EssentialCmd\CmdWhite.cs" />
     <Compile Include="Server\Event\ExplodeEventManager.cs" />
     <Compile Include="Server\Event\FireEventManager.cs" />
+    <Compile Include="Server\PlayerEvent\PlayerEnterGameEventManager.cs" />
     <Compile Include="Server\Plugins\BlockRecordPlugin.cs" />
     <Compile Include="Server\Plugins\InventoryRecordPlugin.cs" />
     <Compile Include="Server\Plugins\LimitPlugin\CmdLimit.cs" />

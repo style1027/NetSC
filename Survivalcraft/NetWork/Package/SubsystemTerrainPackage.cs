@@ -158,6 +158,22 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case DataType.RequestSyncChunks:
+
+#if NOGUI
+
+                    if(Game.Server.Plugins.LimitCore.DataDictionary.LimitView == true)
+                    {
+                        int value = Game.Server.Plugins.LimitCore.DataDictionary.LimitViewLength * 2 + 1;
+                        int limitCount = value * value;
+                        if (RelateChunks.Count > limitCount)
+                        {
+                            CommonLib.Net.RemoveClient(From, $"服务器限制视野范围为{value * 16}格，请不要突破这个距离");
+                            Log.Information($"玩家 {From.PlayerData.Name} 请求地图块数量突破{limitCount}个，也就是超过了 {value * 16} 的视野");
+                            return;
+                        }
+                    }
+
+#endif
                     if (!subsystemTerrain.TerrainUpdater.waitChunkList.TryGetValue(From, out var list))
                     {
                         list = new List<Point2>();
