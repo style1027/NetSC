@@ -163,12 +163,13 @@ namespace Game.NetWork.Packages
 
                     if(Game.Server.Plugins.LimitCore.DataDictionary.LimitView == true)
                     {
-                        int value = Game.Server.Plugins.LimitCore.DataDictionary.LimitViewLength * 2 + 1;
+                        int limitValue =  Game.Server.Plugins.LimitCore.DataDictionary.LimitViewLength;
+                        int value = limitValue * 2;
                         int limitCount = value * value;
                         if (RelateChunks.Count > limitCount)
                         {
-                            CommonLib.Net.RemoveClient(From, $"服务器限制视野范围为{value * 16}格，请不要突破这个距离");
-                            Log.Information($"玩家 {From.PlayerData.Name} 请求地图块数量突破{limitCount}个，也就是超过了 {value * 16} 的视野");
+                            CommonLib.Net.RemoveClient(From, $"服务器限制视野范围为{limitValue * 16}格，请不要突破这个距离");
+                            Log.Information($"玩家 {From.PlayerData.Name} 请求地图块数量突破{limitCount}个，也就是超过了 {limitValue * 16} 的视野");
                             return;
                         }
                     }

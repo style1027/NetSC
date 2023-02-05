@@ -75,7 +75,8 @@
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidUseAapt2>true</AndroidUseAapt2>
     <MandroidI18n />
-    <AndroidSupportedAbis>arm64-v8a</AndroidSupportedAbis>
+    <AndroidSupportedAbis>
+    </AndroidSupportedAbis>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Mono.Android" />
@@ -90,8 +91,11 @@
   </ItemGroup>
   <ItemGroup>
     <AndroidAsset Include="Assets\DebugFont.dat" />
-    <AndroidNativeLibrary Include="libopenal32.so">
+    <AndroidNativeLibrary Include="openal\arm64-v8a\libopenal32.so">
       <Abi>arm64-v8a</Abi>
+    </AndroidNativeLibrary>
+    <AndroidNativeLibrary Include="openal\armeabi-v7a\libopenal32.so">
+      <Abi>armeabi-v7a</Abi>
     </AndroidNativeLibrary>
     <AndroidAsset Include="..\Survivalcraft\Content.zip">
       <Link>Assets\Content.zip</Link>
