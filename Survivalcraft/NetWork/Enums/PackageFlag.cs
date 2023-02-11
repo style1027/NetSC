@@ -30,7 +30,7 @@ namespace Game.NetWork
         DiscoveryReply,
         AddClient,
         RemoveClient,
-        NetProject,
+        ClientJoin,
         ServerInfoReply,
         ChangeEditableItemData,
         ExplodeCells,

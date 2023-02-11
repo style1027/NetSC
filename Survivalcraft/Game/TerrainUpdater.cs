@@ -68,7 +68,11 @@ namespace Game
 
 		private UpdateParameters m_updateParameters;
 
-		public Dictionary<int, UpdateLocation> UpdateLocations => m_updateParameters.Locations;
+		public event Action<TerrainChunk> OnChunkInit;
+
+        public event Action<TerrainChunk> OnChunkDiscard;
+
+        public Dictionary<int, UpdateLocation> UpdateLocations => m_updateParameters.Locations;
 
 		private UpdateParameters m_threadUpdateParameters;
 
@@ -471,6 +475,7 @@ namespace Game
 				if (!IsChunkInRange(terrainChunk.Center, locations))
 				{
 					result = true;
+					OnChunkDiscard?.Invoke(terrainChunk);
 					foreach (SubsystemBlockBehavior blockBehavior in m_subsystemBlockBehaviors.BlockBehaviors)
 					{
 						blockBehavior.OnChunkDiscarding(terrainChunk);
@@ -1164,6 +1169,7 @@ namespace Game
 
 		private void NotifyBlockBehaviors(TerrainChunk chunk)
 		{
+			OnChunkInit?.Invoke(chunk);
 			foreach (SubsystemBlockBehavior blockBehavior in m_subsystemBlockBehaviors.BlockBehaviors)
 			{
 				blockBehavior.OnChunkInitialized(chunk);

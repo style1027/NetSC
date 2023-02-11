@@ -118,10 +118,10 @@ namespace Game.NetWork
 						{
 							case ClientState.NotConnected:
 								{
-									var playerData = subsystemPlayers.PlayersData.FirstOrDefault(pd => pd.PlayerGUID == c.GUID);
+									var playerData = subsystemPlayers.PlayersData.Find(pd => pd.PlayerGUID == c.GUID);
 									if (playerData != null && !playerData.IsMainPlayer)
 									{
-										subsystemPlayers.MakePlayerOffline(playerData);
+										subsystemPlayers.MakePlayerOffline(playerData.PlayerGUID);
 									}
 									break;
 								}
@@ -240,57 +240,77 @@ namespace Game.NetWork
 		/// <param name="c"></param>
 		public void OnClientStateChanged(IClient c)
 		{
-            if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => { w.Put(c.ID); w.Put((byte)c.State); }), c);
-            switch (c.State)
-			{
-
-				case ClientState.Connected:
-					{
-						byte[] data = null;
-						if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
-						{
-							using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
-							{
-								data = ModsManager.StreamToBytes(s);
-							}
-						}
-						CommonLib.Net.SendPackage(PackageFlag.NetProject, w => {
-							w.PutBytesWithLength(CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this))));
-							var pl = subsystemPlayers.m_offlinePlayers.Find(p => p.PlayerGUID == c.GUID);
-							w.Put(data != null);
-							if (data != null)
-							{
-								data = CommonLib.Compress(data);
-								w.PutBytesWithLength(data, 0, data.Length);
-							}
-						}, c);
-						break;
-					}
-				case ClientState.NotConnected:
-					{
-						subsystemPlayers.MakePlayerOffline(c.PlayerData);
-						break;
-					}
-				case ClientState.ProjectLoaded:
-					{
-                        var e = subsystemPlayers.MakePlayerOnline(c.GUID);
-						//去除刚刚生成的实体，因为会发送一个AddEntity的LoadOne包
-						List<Entity> sendList = new List<Entity>();
-                        foreach (var obj in m_entities.Keys)
+            if (CommonLib.WorkType == WorkType.Server)
+            {
+                CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => { w.Put(c.ID); w.Put((byte)c.State); }), c);
+                switch (c.State)
+                {
+                    case ClientState.Connected:
                         {
-							if (obj != e) sendList.Add(obj);
+                            byte[] textureData = null;
+                            if (subsystemPlayers.MakePlayerOnline(c.GUID, out PlayerData playerData, out Entity entity))
+                            {
+                                subsystemPlayers.AddPlayerData(playerData);
+								c.CachePlayerData = playerData;
+								c.CachePlayerEntity = entity;
+                            }
+                            if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
+                            {
+                                using (var s = Storage.OpenFile(BlocksTexturesManager.GetFileName(subsystemGameInfo.WorldSettings.BlocksTextureName), OpenFileMode.Read))
+                                {
+                                    textureData = ModsManager.StreamToBytes(s);
+                                }
+                            }
+                            string xmlData = CommonLib.GetNowProject(this);
+                            CommonLib.Net.SendPackage(PackageFlag.ClientJoin, w => { w.Put(textureData != null); if (textureData != null) w.PutBytesWithLength(textureData); w.Put(xmlData); }, c);
+                            break;
                         }
-                        CommonLib.Net.QueuePackage(new Packages.EntityPackage(sendList) { To = c });
+                    case ClientState.NotConnected:
+                        {
+                            subsystemPlayers.MakePlayerOffline(c.GUID);
+                            break;
+                        }
+                    case ClientState.ProjectLoaded:
+                        {
+                            List<Entity> sendList = new List<Entity>();
+                            foreach (var obj in m_entities.Keys)
+                            {
+                                sendList.Add(obj);
+                            }
+                            //向客户端广播实体列表
+                            CommonLib.Net.QueuePackage(new Packages.EntityPackage(sendList) { To = c });
+                            //如果创建了PlayerData向其它客户端广播创建PlayerData
+                            if (c.CachePlayerData != null)
+                            {
+                                CommonLib.Net.QueuePackage(new Packages.PlayerDataPackage(c.CachePlayerData, Packages.PlayerDataPackage.DataType.AddPlayer) { Except = c });
+                                c.CachePlayerData = null;
+                            }
+                            //如果有实体，添加到Project中并广播给其它客户端
+                            if (c.CachePlayerEntity != null)
+                            {
+                                AddEntity(c.CachePlayerEntity);
+								c.CachePlayerEntity = null;
+                            }
+                            break;
+                        }
+                }
+            }
+            else
+            {
+                switch (c.State)
+                {
+                    case ClientState.NotConnected:
+                        subsystemPlayers.MakePlayerOffline(c.GUID);
                         break;
-					}
-			}
+                }
+            }
 
-		}
-		/// <summary>
-		/// 验证客户端
-		/// </summary>
-		/// <param name="client"></param>
-		public void GrantClient(IClient client)
+        }
+        /// <summary>
+        /// 验证客户端
+        /// </summary>
+        /// <param name="client"></param>
+        public void GrantClient(IClient client)
 		{
 			if (client.State == ClientState.Playing)
 			{
@@ -403,8 +423,6 @@ namespace Game.NetWork
 										 }
 										 else
 										 {
-											 fromp.AddFriend(top.PlayerGUID);
-											 top.AddFriend(fromp.PlayerGUID);
 											 CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
 										 }
 									 }, () => {
@@ -420,8 +438,6 @@ namespace Game.NetWork
 								}
 								else
 								{
-									fromp.RemoveFriend(top.PlayerGUID);
-									top.RemoveFriend(fromp.PlayerGUID);
 									CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => {  w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
 								}
 							}
@@ -447,13 +463,9 @@ namespace Game.NetWork
 						{
 							if (JoinOrResult == false && result == true)
 							{
-								fromp.AddFriend(top.PlayerGUID);
-								top.AddFriend(fromp.PlayerGUID);
 							}
 							else
 							{
-								fromp.RemoveFriend(top.PlayerGUID);
-								top.RemoveFriend(fromp.PlayerGUID);
 							}
 							CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result);w.Put(JoinOrResult); });
 						}
@@ -552,13 +564,9 @@ namespace Game.NetWork
 						{
 							if (JoinOrQuit == false && result)
 							{
-								fromp.AddFriend(top.PlayerGUID);
-								top.AddFriend(fromp.PlayerGUID);
 							}
 							else
 							{
-								fromp.RemoveFriend(top.PlayerGUID);
-								top.RemoveFriend(fromp.PlayerGUID);
 							}
 						}
 						break;

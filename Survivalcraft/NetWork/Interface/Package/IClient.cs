@@ -1,4 +1,5 @@
 ﻿using System;
+using GameEntitySystem;
 using LiteNetLib;
 
 namespace Game.NetWork
@@ -10,6 +11,10 @@ namespace Game.NetWork
         NetPeer Peer { get; }
 
         PlayerData PlayerData { get; }
+
+        PlayerData CachePlayerData { get; set; }
+
+        Entity CachePlayerEntity { get; set; }
 
         byte ID { get; }
 

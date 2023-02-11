@@ -22,7 +22,7 @@ namespace Game.NetWork.Packages
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
-        public ClientState MinNeedState => ClientState.ProjectLoaded;
+        public ClientState MinNeedState => ClientState.Joining;
         public int m_visibility;
         public TemplatesDatabase.ValuesDictionary m_vd;
         public Guid m_playerGuid;

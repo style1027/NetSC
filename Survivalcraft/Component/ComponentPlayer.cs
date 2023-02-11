@@ -689,35 +689,11 @@ namespace Game
 			ComponentFlu = base.Entity.FindComponent<ComponentFlu>(throwOnError: true);
 			ComponentLevel = base.Entity.FindComponent<ComponentLevel>(throwOnError: true);
 			ComponentClothing = base.Entity.FindComponent<ComponentClothing>(throwOnError: true);
-			ComponentOuterClothingModel = base.Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);
-			
+			ComponentOuterClothingModel = base.Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);			
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
-			
-			try
-			{
-				PlayerGuid = valuesDictionary.GetValue("PlayerGuid", CommonLib.UserId);
-			}
-			catch
-			{
-				PlayerGuid = CommonLib.UserId;
-			}
-
+            PlayerGuid = valuesDictionary.GetValue("PlayerGuid", CommonLib.UserId);
 			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
-
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				subsystemPlayers.MakePlayerOnline(PlayerGuid);
-			}
-			if (ProjectNet.subsystemGameInfo.WorldSettings.RunServer)
-			{
-				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerGUID == PlayerGuid);
-			}
-			else
-			{
-				PlayerData = subsystemPlayers.PlayersData.FirstOrDefault((PlayerData d) => d.PlayerIndex == playerIndex);
-				if (PlayerData == null) PlayerData = subsystemPlayers.PlayersData.FirstOrDefault();
-				PlayerGuid = PlayerData.PlayerGUID;
-			}
+            PlayerData = subsystemPlayers.PlayersData.Find((PlayerData d) => d.PlayerGUID == PlayerGuid);
 			if (PlayerData == null)
 			{
 				throw new Exception($"Player data not found for guid {PlayerGuid}");

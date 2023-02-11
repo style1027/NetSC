@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using GameEntitySystem;
 using LiteNetLib;
 
 namespace Game.NetWork
@@ -14,6 +15,8 @@ namespace Game.NetWork
         private bool m_granted = false;
 
         private ProjectNet m_project;
+
+        private SubsystemPlayers m_sp;
 
         private HashSet<Guid> m_recievedPlayers = new HashSet<Guid>();
 
@@ -35,7 +38,11 @@ namespace Game.NetWork
 
         public ClientState State { get; set; }
 
-        public PlayerData PlayerData{ get { return m_project.FindSubsystem<SubsystemPlayers>().PlayersData.Find(w => w.PlayerGUID == GUID); } }
+        public PlayerData PlayerData { get { return m_project.FindSubsystem<SubsystemPlayers>().MainPlayerData; } }
+
+        public PlayerData CachePlayerData { get; set; }
+
+        public Entity CachePlayerEntity { get; set; }
 
         public Client(byte id, Guid guid, ProjectNet projectNet)
         {

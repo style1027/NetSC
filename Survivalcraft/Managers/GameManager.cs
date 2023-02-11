@@ -42,17 +42,15 @@ namespace Game
 			}
 			m_worldInfo = worldInfo;
 			Log.Information("Loaded world, GameMode={0}, StartingPosition={1}, WorldName={2}, VisibilityRange={3}, Resolution={4}", worldInfo.WorldSettings.GameMode, worldInfo.WorldSettings.StartingPositionMode, worldInfo.WorldSettings.Name, SettingsManager.VisibilityRange.ToString(), SettingsManager.ResolutionMode.ToString());
-			AnalyticsManager.LogEvent("[GameManager] Loaded world", new AnalyticsParameter("GameMode", worldInfo.WorldSettings.GameMode.ToString()), new AnalyticsParameter("EnvironmentBehaviorMode", worldInfo.WorldSettings.EnvironmentBehaviorMode.ToString()), new AnalyticsParameter("TerrainGenerationMode", worldInfo.WorldSettings.TerrainGenerationMode.ToString()), new AnalyticsParameter("WorldDirectory", worldInfo.DirectoryName), new AnalyticsParameter("WorldName", worldInfo.WorldSettings.Name), new AnalyticsParameter("WorldSeedString", worldInfo.WorldSettings.Seed), new AnalyticsParameter("VisibilityRange", SettingsManager.VisibilityRange.ToString()), new AnalyticsParameter("Resolution", SettingsManager.ResolutionMode.ToString()));
 			GC.Collect();
 
 #if NOGUI
             Game.Server.ServerManager.Load();
 #endif
         }
-        public static void LoadNetProject(byte[] data, ContainerWidget gameWidget)
+        public static void LoadNetProject(string xmlData, ContainerWidget gameWidget)
 		{
 			DisposeProject();
-			var memoryStream = new MemoryStream(data);
 			var valuesDictionary = new ValuesDictionary();
 			var valuesDictionary2 = new ValuesDictionary();
 			var valuesDictionary3 = new ValuesDictionary();
@@ -60,17 +58,19 @@ namespace Game
 			valuesDictionary.SetValue("Views", valuesDictionary3);
 			valuesDictionary2.SetValue("WorldDirectoryName", "");
 			valuesDictionary3.SetValue("GamesWidget", gameWidget);
-			XElement projectNode = XmlUtils.LoadXmlFromStream(memoryStream, System.Text.Encoding.UTF8, throwOnError: true);
+			XElement projectNode = XmlUtils.LoadXmlFromString(xmlData, true);
 			var projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
 			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				foreach (var pd in Project.FindSubsystem<SubsystemPlayers>().AllPlayersData)
+				foreach (var pd in Project.FindSubsystem<SubsystemPlayers>().PlayersData)
 				{
 					CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.PutGuid(pd.PlayerGUID));
 				}
 			}
+            Log.Information("Loaded Net World");
+            GC.Collect();
         }
 
         public static void SaveProject(bool waitForCompletion, bool showErrorDialog)

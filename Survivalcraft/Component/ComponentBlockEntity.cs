@@ -15,12 +15,7 @@ namespace Game
         {
             get
             {
-                var p = SubPlayers.PlayersData.Find(x => x.PlayerGUID == Owner);
-                if (p == null)
-                {
-                    p = SubPlayers.m_offlinePlayers.Find(x => x.PlayerGUID == Owner);
-                }
-                return p;
+                return SubPlayers.PlayersData.Find(x => x.PlayerGUID == Owner);
             }
         }
 

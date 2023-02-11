@@ -50,10 +50,6 @@ namespace Game
                 {
                     var guid = new System.Guid(xc);
                     var playerData = SubsystemPlayers.PlayersData.Find(x => x.PlayerGUID == guid);
-                    if (playerData == null)
-                    {
-                        playerData = SubsystemPlayers.m_offlinePlayers.Find(x => x.PlayerGUID == guid);
-                    }
                     if (playerData != null) players.AddItem(playerData);
                 }
             }

@@ -192,14 +192,8 @@ namespace Game
 			}
 		}
 
-		public void AddFriend(Guid guid) {
-			if (Friends.Contains(guid) == false) Friends.Add(guid);
-		}
-		public void RemoveFriend(Guid guid)
-		{
-			if (Friends.Contains(guid) == true) Friends.Remove(guid);
-		}
 		public bool isSetStatus = false;
+
 		public PlayerData(Project project)
 		{
 			m_project = project;
@@ -235,7 +229,7 @@ namespace Game
 					m_stateMachine.TransitionTo("PrepareSpawn");
 				}
 			}, null);
-			m_stateMachine.AddState("MakePlayerOffline", delegate { AsyncDispatcher.Dispatch(() => SubsystemPlayers.MakePlayerOffline(this, false)); }, null, null);
+			m_stateMachine.AddState("MakePlayerOffline", delegate { AsyncDispatcher.Dispatch(() => SubsystemPlayers.MakePlayerOffline(PlayerGUID, false)); }, null, null);
 			m_stateMachine.AddState("PrepareSpawn", delegate
 			{
 				if (SpawnPosition == Vector3.Zero)
