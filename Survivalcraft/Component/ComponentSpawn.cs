@@ -32,7 +32,9 @@ namespace Game
 
 		public ComponentBody Body;
 
-		public void Despawn()
+		public bool ConstantSpawn;
+
+        public void Despawn()
 		{
             if (!DespawnTime.HasValue)
 			{

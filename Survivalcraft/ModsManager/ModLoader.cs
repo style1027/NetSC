@@ -231,7 +231,7 @@ namespace Game
         /// <param name="spawn"></param>
         /// <param name="entity"></param>
         /// <param name="spawnEntityData"></param>
-        public virtual void SpawnEntity(SubsystemSpawn spawn, Entity entity, SpawnEntityData spawnEntityData, out bool Spawned)
+        public virtual void SpawnEntity(SubsystemSpawn spawn, Entity entity, out bool Spawned)
         {
             Spawned = false;
         }
@@ -336,23 +336,7 @@ namespace Game
         public virtual void SetHitValueParticleSystem(HitValueParticleSystem hitValueParticleSystem, bool Hit)
         {
         }
-        /// <summary>
-        /// 当储存生物数据时
-        /// </summary>
-        /// <param name="spawn"></param>
-        /// <param name="spawnEntityData"></param>
-        public virtual void OnSaveSpawnData(ComponentSpawn spawn,SpawnEntityData spawnEntityData)
-        {
 
-
-        }
-        /// <summary>
-        /// 当读取生物数据时
-        /// </summary>
-        public virtual void OnReadSpawnData(Entity entity, SpawnEntityData spawnEntityData)
-        {
-
-        }
         /// <summary>
         /// 区块地形生成时
         /// 注意此方法运行在子线程中

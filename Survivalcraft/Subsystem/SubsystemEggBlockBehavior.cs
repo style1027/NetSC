@@ -27,9 +27,9 @@ namespace Game
 				if (m_subsystemCreatureSpawn.Creatures.Count < 35)
 				{
 					EggBlock.EggType eggType = m_eggBlock.GetEggType(data);
-					m_subsystemCreatureSpawn.CreateEntity(new SpawnEntityData() { TemplateName = eggType.TemplateName, Position = worldItem.Position, ConstantSpawn = true },null,null);
-				}
-				else
+                    m_subsystemCreatureSpawn.CreateEntity(eggType.TemplateName, worldItem.Position, null, null);
+                }
+                else
 				{
 					((worldItem as Projectile)?.Owner as ComponentPlayer)?.ComponentGui.DisplaySmallMessage("太多生物了", Color.White, blinking: true, playNotificationSound: false);
 				}

@@ -133,18 +133,10 @@ namespace Game.NetWork
 				{
                     //非客户端生成EntityID序号
                     BeforeEntityAdded += (obj, arg) => {
-                        if (arg.Entity.EntityId == 0) GenerateEntityId(arg.Entity);
+                        if (arg.Entity.EntityId == 0 || EntityMaps.ContainsKey(arg.Entity.EntityId)) GenerateEntityId(arg.Entity);
                         else
                         {
-                            if (EntityMaps.ContainsKey(arg.Entity.EntityId))
-                            {
-                                GenerateEntityId(arg.Entity);
-                            }
-                            else
-                            {
-
-                                EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
-                            }
+                            EntityMaps.Add(arg.Entity.EntityId, arg.Entity);
                         }
                     };
                     EntityRemoved += (obj, arg) => {

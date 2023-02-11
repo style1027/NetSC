@@ -5,7 +5,9 @@ using GameEntitySystem;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Text;
+using System.Xml.Linq;
 using TemplatesDatabase;
 
 namespace Game
@@ -50,6 +52,11 @@ namespace Game
 
 		public event Action<SpawnChunk> SpawningChunk;
 
+		public Dictionary<Point2, List<Entity>> ToSaveList = new Dictionary<Point2, List<Entity>>();
+
+		public string entityFileDir;
+
+
 		public SpawnChunk GetSpawnChunk(Point2 point)
 		{
 			m_chunks.TryGetValue(point, out SpawnChunk value);
@@ -58,7 +65,9 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (m_subsystemTime.GameTime >= m_nextDiscardOldChunksTime)
+            if (CommonLib.WorkType == WorkType.Client) return;
+
+            if (m_subsystemTime.GameTime >= m_nextDiscardOldChunksTime)
 			{
 				m_nextDiscardOldChunksTime = m_subsystemTime.GameTime + 60.0;
 				DiscardOldChunks();
@@ -78,16 +87,19 @@ namespace Game
 				m_nextDespawnTime = m_subsystemTime.GameTime + 2.0;
 				DespawnChunks();
 			}
-		}
 
-		public override void Load(ValuesDictionary valuesDictionary)
+        }
+
+        public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
 			m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
 			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Chunks"))
+			entityFileDir = Storage.CombinePaths(m_subsystemGameInfo.DirectoryName, $"SpawnEntities/");
+			if (!Storage.DirectoryExists(entityFileDir)) Storage.CreateDirectory(entityFileDir);
+            foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Chunks"))
 			{
 				var valuesDictionary2 = (ValuesDictionary)item.Value;
                 var spawnChunk = new SpawnChunk
@@ -96,11 +108,6 @@ namespace Game
                     IsSpawned = valuesDictionary2.GetValue<bool>("IsSpawned"),
                     LastVisitedTime = valuesDictionary2.GetValue<double>("LastVisitedTime")
                 };
-                string value = valuesDictionary2.GetValue("SpawnsData", string.Empty);
-				if (!string.IsNullOrEmpty(value))
-				{
-					LoadSpawnsData(value, spawnChunk.SpawnsData);
-				}
 				m_chunks[spawnChunk.Point] = spawnChunk;
 			}
 		}
@@ -117,14 +124,25 @@ namespace Game
 					valuesDictionary2.SetValue(HumanReadableConverter.ConvertToString(value2.Point), valuesDictionary3);
 					valuesDictionary3.SetValue("IsSpawned", value2.IsSpawned);
 					valuesDictionary3.SetValue("LastVisitedTime", value2.LastVisitedTime.Value);
-					string value = SaveSpawnsData(value2.SpawnsData);
-					if (!string.IsNullOrEmpty(value))
-					{
-						valuesDictionary3.SetValue("SpawnsData", value);
-					}
 				}
 			}
-		}
+
+            if (ToSaveList.Count > 0)
+            {
+                foreach (var c in ToSaveList)
+                {
+                    var spawnListFilePath = Storage.CombinePaths(entityFileDir, $"{c.Key}.dat");
+                    XElement xElement = new XElement("E");
+                    Project.SaveEntities(c.Value).Save(xElement);
+                    using (var stream = Storage.OpenFile(spawnListFilePath, OpenFileMode.CreateOrOpen))
+                    {
+                        stream.SetLength(0);
+                        xElement.Save(stream);
+                    }
+                }
+                ToSaveList.Clear();
+            }
+        }
 
 		public override void OnEntityAdded(Entity entity)
 		{
@@ -197,7 +215,7 @@ namespace Game
 
 		public void SpawnChunks()
 		{
-			var list = new List<SpawnChunk>();
+            var list = new List<SpawnChunk>();
 			foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
 			{
 				var v = new Vector2(gameWidget.ActiveCamera.ViewPosition.X, gameWidget.ActiveCamera.ViewPosition.Z);
@@ -217,31 +235,59 @@ namespace Game
 							{
 								var point3 = new Point2(i, j);
 								SpawnChunk orCreateSpawnChunk = GetOrCreateSpawnChunk(point3);
-								foreach (SpawnEntityData spawnsDatum in orCreateSpawnChunk.SpawnsData)
-								{
-									SpawnEntity(spawnsDatum);
-								}
-								orCreateSpawnChunk.SpawnsData.Clear();
-								this.SpawningChunk?.Invoke(orCreateSpawnChunk);
-								orCreateSpawnChunk.IsSpawned = true;
+                                var spawnListFilePath = Storage.CombinePaths(entityFileDir, $"{point3}.dat");
+                                //加载缓存的生物数据
+                                if (Storage.FileExists(spawnListFilePath))
+                                {
+                                    using (var stream = Storage.OpenFile(spawnListFilePath, OpenFileMode.Read))
+                                    {
+
+                                        var e = XElement.Load(stream);
+                                        var entityData = new EntityData(Project.GameDatabase, e);
+                                        var enlist = new EntityDataList
+                                        {
+                                            EntitiesData = new List<EntityData>()
+                                        };
+                                        enlist.EntitiesData.Add(entityData);
+                                        var elist = Project.LoadEntities(enlist);
+                                        orCreateSpawnChunk.SpawnsData.AddRange(elist);
+                                    }
+                                    Project.AddEntities(orCreateSpawnChunk.SpawnsData);
+                                }
+                                SpawningChunk?.Invoke(orCreateSpawnChunk);
+                                orCreateSpawnChunk.SpawnsData.Clear();
+                                orCreateSpawnChunk.IsSpawned = true;
 							}
 						}
 					}
 				}
 			}
-			foreach (SpawnChunk item in list)
-			{
-				foreach (SpawnEntityData spawnsDatum2 in item.SpawnsData)
-				{
-					SpawnEntity(spawnsDatum2);
-				}
-				item.SpawnsData.Clear();
-			}
 		}
 
-		public void DespawnChunks()
+        public void SpawnEntity(string templateName, Vector3 position, bool ConstantSpawn)
+        {
+            if (CommonLib.WorkType == WorkType.Client) return;
+            try
+            {
+                Entity entity = DatabaseManager.CreateEntity(Project, templateName, throwIfNotFound: true);
+                ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
+                componentBody.Position = position;
+                componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
+                ComponentCreature componentCreature = entity.FindComponent<ComponentCreature>();
+                if (componentCreature != null)
+                {
+                    componentCreature.ConstantSpawn = ConstantSpawn;
+                }
+                Project.AddEntity(entity);
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"未能生成实体 \"{templateName}\". 原因: {ex.Message}");
+            }
+        }
+
+        public void DespawnChunks()
 		{
-			if (CommonLib.WorkType == WorkType.Client) return;
             var list = new List<ComponentSpawn>();
 			foreach (ComponentSpawn key in m_spawns.Keys)
 			{
@@ -266,100 +312,23 @@ namespace Game
 					}
 				}
 			}
+
             foreach (ComponentSpawn item in list)
             {
                 Point2 point = Terrain.ToChunk(item.ComponentFrame.Position.XZ);
-                GetOrCreateSpawnChunk(point).SpawnsData.Add(new SpawnEntityData
-                {
-                    TemplateName = item.Entity.ValuesDictionary.DatabaseObject.Name,
-                    Position = item.ComponentFrame.Position,
-                    ConstantSpawn = item.ComponentCreature?.ConstantSpawn ?? false
-                });
+                GetOrCreateSpawnChunk(point).SpawnsData.Add(item.Entity);
                 item.Despawn();
+                item.Despawned += obj => {
+                    Vector3 p = obj.ComponentFrame.Position;
+                    Point2 cd = Terrain.ToChunk(new Vector2(p.X, p.Z));
+                    if (!ToSaveList.TryGetValue(cd, out var elist))
+                    {
+                        elist = new List<Entity>();
+                        ToSaveList.Add(cd, elist);
+                    }
+                    if(!elist.Contains(obj.Entity))elist.Add(obj.Entity);
+                };
             }
-		}
-
-		
-		public void SpawnEntity(SpawnEntityData data)
-		{
-			if (CommonLib.WorkType == WorkType.Client) return;
-			try
-			{
-				Entity entity = DatabaseManager.CreateEntity(Project, data.TemplateName, throwIfNotFound: true);
-				ComponentBody componentBody = entity.FindComponent<ComponentBody>(throwOnError: true);
-				componentBody.Position = data.Position;
-				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
-				ComponentCreature componentCreature = entity.FindComponent<ComponentCreature>();
-				if (componentCreature != null)
-				{
-					componentCreature.ConstantSpawn = data.ConstantSpawn;
-				}
-				Project.AddEntity(entity);
-			}
-			catch (Exception ex)
-			{
-				Log.Error($"未能生成实体 \"{data.TemplateName}\". 原因: {ex.Message}");
-			}
-		}
-		public void LoadSpawnsData(string data, List<SpawnEntityData> creaturesData)
-		{
-			string[] array = data.Split(new char[1]
-			{
-				';'
-			}, StringSplitOptions.RemoveEmptyEntries);
-			int num = 0;
-			while (true)
-			{
-				if (num < array.Length)
-				{
-					string[] array2 = array[num].Split(new char[1]
-					{
-						','
-					}, StringSplitOptions.RemoveEmptyEntries);
-					if (array2.Length < 4)
-					{
-						break;
-					}
-					var spawnEntityData = new SpawnEntityData
-					{
-						TemplateName = array2[0],
-						Position = new Vector3
-						{
-							X = float.Parse(array2[1], CultureInfo.InvariantCulture),
-							Y = float.Parse(array2[2], CultureInfo.InvariantCulture),
-							Z = float.Parse(array2[3], CultureInfo.InvariantCulture)
-						}
-					};
-					if (array2.Length >= 5)
-					{
-						spawnEntityData.ConstantSpawn = bool.Parse(array2[4]);
-					}
-					creaturesData.Add(spawnEntityData);
-					num++;
-					continue;
-				}
-				return;
-			}
-			throw new InvalidOperationException("Invalid spawn data string.");
-		}
-
-		public string SaveSpawnsData(List<SpawnEntityData> spawnsData)
-		{
-			var stringBuilder = new StringBuilder();
-			foreach (SpawnEntityData spawnsDatum in spawnsData)
-			{
-				stringBuilder.Append(spawnsDatum.TemplateName);
-				stringBuilder.Append(',');
-				stringBuilder.Append((MathUtils.Round(spawnsDatum.Position.X * 10f) / 10f).ToString(CultureInfo.InvariantCulture));
-				stringBuilder.Append(',');
-				stringBuilder.Append((MathUtils.Round(spawnsDatum.Position.Y * 10f) / 10f).ToString(CultureInfo.InvariantCulture));
-				stringBuilder.Append(',');
-				stringBuilder.Append((MathUtils.Round(spawnsDatum.Position.Z * 10f) / 10f).ToString(CultureInfo.InvariantCulture));
-				stringBuilder.Append(',');
-				stringBuilder.Append(spawnsDatum.ConstantSpawn.ToString());
-				stringBuilder.Append(';');
-			}
-			return stringBuilder.ToString();
-		}
+        }
 	}
 }

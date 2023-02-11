@@ -1789,11 +1789,9 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentVitalStatPackage.cs">
       <Link>NetWork\ComponentVitalStatPackage.cs</Link>
     </Compile>
-
     <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemPlayersPackage.cs">
       <Link>NetWork\SubsystemPlayersPackage.cs</Link>
     </Compile>
-
     <Compile Include="..\Survivalcraft\NetWork\Package\EntityPackage.cs">
       <Link>NetWork\EntityPackage.cs</Link>
     </Compile>
@@ -2767,7 +2765,6 @@
     <Compile Include="Game\SoundGeneratorElectricElement.cs" />
     <Compile Include="Game\SoundParticleSystem.cs" />
     <Compile Include="Game\SpawnChunk.cs" />
-    <Compile Include="Game\SpawnEntityData.cs" />
     <Compile Include="Game\SpawnLocationType.cs" />
     <Compile Include="Game\SpikedPlankElectricElement.cs" />
     <Compile Include="Game\SRLatchElectricElement.cs" />

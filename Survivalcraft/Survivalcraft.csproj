@@ -999,7 +999,6 @@
     <Compile Include="Game\SoundParticleSystem.cs" />
     <Compile Include="Game\SpawnChunk.cs" />
     <Compile Include="Dialog\SpawnDialog.cs" />
-    <Compile Include="Game\SpawnEntityData.cs" />
     <Compile Include="Game\SpawnLocationType.cs" />
     <Compile Include="Game\SpikedPlankElectricElement.cs" />
     <Compile Include="Game\SRLatchElectricElement.cs" />

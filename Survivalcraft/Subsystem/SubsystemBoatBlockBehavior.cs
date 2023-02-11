@@ -34,9 +34,9 @@ namespace Game
 					m_subsystemBodies.FindBodiesInArea(new Vector2(position.X, position.Z) - new Vector2(8f), new Vector2(position.X, position.Z) + new Vector2(8f), dynamicArray);
 					if (dynamicArray.Count((ComponentBody b) => b.Entity.ValuesDictionary.DatabaseObject.Name == "Boat") < 6)
 					{
-						m_creatureSpawn.CreateEntity(new SpawnEntityData() { TemplateName= "Boat",Position= position,ConstantSpawn=true },componentMiner,m_subsystemAudio);
-					}
-					else
+                        m_creatureSpawn.SpawnCreature("Boat", position, true);
+                    }
+                    else
 					{
 						componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName,1), Color.White, blinking: true, playNotificationSound: false);
 					}

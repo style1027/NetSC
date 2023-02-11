@@ -1,4 +1,5 @@
 using Engine;
+using GameEntitySystem;
 using System.Collections.Generic;
 
 namespace Game
@@ -11,6 +12,6 @@ namespace Game
 
 		public double? LastVisitedTime;
 
-		public List<SpawnEntityData> SpawnsData = new List<SpawnEntityData>();
+		public List<Entity> SpawnsData = new List<Entity>();
 	}
 }

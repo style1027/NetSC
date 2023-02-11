@@ -136,7 +136,20 @@ namespace Game
 			};
 		}
 
-		public override void OnEntityAdded(Entity entity)
+        public void CreateEntity(string TemplateName, Vector3 position, ComponentMiner componentMiner, SubsystemAudio subsystemAudio)
+        {
+			if (CommonLib.WorkType == WorkType.Client) return;
+            Entity entity = DatabaseManager.CreateEntity(Project, TemplateName, throwIfNotFound: true);
+            var componentFrame = entity.FindComponent<ComponentFrame>();
+            componentFrame.Position = position;
+            componentFrame.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
+            entity.FindComponent<ComponentSpawn>(throwOnError: true).SpawnDuration = 0f;
+            Project.AddEntity(entity);
+            if (componentMiner != null) componentMiner.RemoveActiveTool(1);
+            if (subsystemAudio != null) subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, position, 3f, autoDelay: true);
+        }
+
+        public override void OnEntityAdded(Entity entity)
 		{
 			foreach (ComponentCreature item in entity.FindComponents<ComponentCreature>())
 			{
@@ -149,21 +162,6 @@ namespace Game
 			foreach (ComponentCreature item in entity.FindComponents<ComponentCreature>())
 			{
 				m_creatures.Remove(item);
-			}
-		}
-
-		public void CreateEntity(SpawnEntityData spawnEntityData,ComponentMiner componentMiner,SubsystemAudio subsystemAudio)
-		{
-			if (CommonLib.WorkType != WorkType.Client)
-			{
-				Entity entity = DatabaseManager.CreateEntity(Project, spawnEntityData.TemplateName, throwIfNotFound: true);
-				var componentFrame = entity.FindComponent<ComponentFrame>();
-				componentFrame.Position = spawnEntityData.Position;
-				componentFrame.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
-				entity.FindComponent<ComponentSpawn>(throwOnError: true).SpawnDuration = 0f;
-				Project.AddEntity(entity);
-				if (componentMiner != null) componentMiner.RemoveActiveTool(1);
-				if (subsystemAudio != null) subsystemAudio.PlaySound("Audio/BlockPlaced", 1f, 0f, spawnEntityData.Position, 3f, autoDelay: true);
 			}
 		}
 
@@ -1242,11 +1240,13 @@ namespace Game
 					SpawnChunk spawnChunk = m_subsystemSpawn.GetSpawnChunk(new Point2(j, k));
 					if (spawnChunk != null)
 					{
-						foreach (SpawnEntityData spawnsDatum in spawnChunk.SpawnsData)
+						foreach (var entity in spawnChunk.SpawnsData)
 						{
-							if (spawnsDatum.ConstantSpawn == constantSpawn)
+							var componentCreature = entity.FindComponent<ComponentCreature>();
+
+                            if (componentCreature.ConstantSpawn == constantSpawn)
 							{
-								Vector3 position2 = spawnsDatum.Position;
+								Vector3 position2 = componentCreature.ComponentBody.Position;
 								if (position2.X >= c1.X && position2.X <= c2.X && position2.Z >= c1.Y && position2.Z <= c2.Y)
 								{
 									num++;
