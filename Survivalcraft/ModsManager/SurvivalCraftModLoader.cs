@@ -1,6 +1,7 @@
 ﻿using Engine;
 using Engine.Graphics;
 using Engine.Media;
+using Game.NetWork;
 using GameEntitySystem;
 
 namespace Game
@@ -35,7 +36,9 @@ namespace Game
             }
             else
             {
-                if (componentGui.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && gameWidget.ActiveCamera is FixedCamera)
+                bool flag = componentGui.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && gameWidget.ActiveCamera is FixedCamera;
+                flag |= CommonLib.WorkType == WorkType.Server && m_componentPlayer.PlayerData.IsMainPlayer;
+                if (flag)
                 {
                     gameWidget.ActiveCamera = gameWidget.FindCamera<DebugCamera>();
                     componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 19), Color.White, blinking: false, playNotificationSound: false);

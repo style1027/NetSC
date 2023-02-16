@@ -1,74 +1,95 @@
 ﻿using Engine;
-using GameEntitySystem;
 
 namespace Game
 {
-    public class NetPlayerListWidget:CanvasWidget
+    public class NetPlayerListWidget : CanvasWidget
     {
-        
-        public ListPanelWidget players = new ListPanelWidget() { Direction=LayoutDirection.Vertical};
+
+        public ListPanelWidget players = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
         private PlayerData MainPlayer;
-        private Project Project;
-        public SubsystemPlayers SubsystemPlayers;
-        public NetPlayerListWidget(PlayerData Main) {
+        private byte m_showType;
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="Main"></param>
+        /// <param name="showType">0在线玩家列表 1队伍列表 2黑名单列表</param>
+        public NetPlayerListWidget(PlayerData Main, byte showType)
+        {
+            m_showType = showType;
             MainPlayer = Main;
-            Project = Main.Project;
             Size = new Vector2(220, 120);
             Children.Add(players);
             VerticalAlignment = WidgetAlignment.Near;
             HorizontalAlignment = WidgetAlignment.Near;
             players.ItemSize = 30f;
             players.ItemWidgetFactory = (obj) => {
-                return new PlayerItemWidget(obj as PlayerData, MainPlayer,this);
+                return new PlayerItemWidget(obj as PlayerData, MainPlayer, this, showType);
             };
-            SubsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
-            SubsystemPlayers.PlayerAdded += PlayerAdded;
-            SubsystemPlayers.PlayerRemoved += PlayerRemoved;
-            SortPlayerList();
+            Main.SubsystemPlayers.PlayerAdded += PlayerDataChange;
+            Main.SubsystemPlayers.PlayerRemoved += PlayerDataChange;
+            Main.EntityRemoved += () => {
+                Main.SubsystemPlayers.PlayerAdded -= PlayerDataChange;
+                Main.SubsystemPlayers.PlayerRemoved -= PlayerDataChange;
+            };
         }
+
+        public void PlayerDataChange(PlayerData player)
+        {
+            RefreshList();
+        }
+
+        public void RefreshList()
+        {
+            switch (m_showType)
+            {
+                case 0:
+                    SortPlayerList();
+                    break;
+                case 1:
+                    SortGroupPlayerList();
+                    break;
+                case 2:
+                    SortBlackPlayerList();
+                    break;
+            }
+        }
+
+        public void SortGroupPlayerList()
+        {
+            if (MainPlayer.GroupKey == string.Empty) return;
+            MainPlayer.SubsystemPlayers.ServerGroups.TryGetValue(MainPlayer.GroupKey, out var v);
+            players.ClearItems();
+            players.AddItem(MainPlayer);
+            foreach (PlayerData playerData in MainPlayer.SubsystemPlayers.PlayersData)
+            {
+                if (playerData.Client != null && !playerData.IsMainPlayer && v.members.Contains(playerData.PlayerGUID))
+                {
+                    players.AddItem(playerData);
+                }
+            }
+        }
+
+        public void SortBlackPlayerList()
+        {
+            foreach (var xc in MainPlayer.SubsystemPlayers.BlackPlayerGuidList)
+            {
+                var guid = new System.Guid(xc);
+                var playerData = MainPlayer.SubsystemPlayers.PlayersData.Find(x => x.PlayerGUID == guid);
+                if (playerData != null) players.AddItem(playerData);
+            }
+        }
+
         public void SortPlayerList()
         {
             players.ClearItems();
-            System.Collections.Generic.List<PlayerData> Firends = new System.Collections.Generic.List<PlayerData>();
-            System.Collections.Generic.List<PlayerData> NFirends = new System.Collections.Generic.List<PlayerData>();
-            foreach (PlayerData playerData in SubsystemPlayers.PlayersData)
+            foreach (PlayerData playerData in MainPlayer.SubsystemPlayers.PlayersData)
             {
                 if (playerData.Client == null) continue;
                 if (!playerData.IsMainPlayer)
                 {
-                    if (MainPlayer.Friends.Contains(playerData.PlayerGUID)) Firends.Add(playerData);
-                    else NFirends.Add(playerData);
+                    players.AddItem(playerData);
                 }
             }
-            foreach (var item in Firends) players.AddItem(item);
-            foreach (var item in NFirends) players.AddItem(item);
-            Firends.Clear();
-            NFirends.Clear();
-            if (MainPlayer.ServerManager)
-            {
-                foreach (var xc in SubsystemPlayers.BlackPlayerGuidList)
-                {
-                    var guid = new System.Guid(xc);
-                    var playerData = SubsystemPlayers.PlayersData.Find(x => x.PlayerGUID == guid);
-                    if (playerData != null) players.AddItem(playerData);
-                }
-            }
-        }
-        public override void Dispose()
-        {
-            SubsystemPlayers.PlayerAdded -= PlayerAdded;
-            SubsystemPlayers.PlayerRemoved -= PlayerRemoved;
-        }
-        public void PlayerAdded(PlayerData playerData)
-        {
-            SortPlayerList();
-        }
-        public void PlayerRemoved(PlayerData playerData)
-        {
-            SortPlayerList();
-        }
-        public override void Update()
-        {
         }
     }
 }

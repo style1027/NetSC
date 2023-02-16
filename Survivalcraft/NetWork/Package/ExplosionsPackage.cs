@@ -4,8 +4,7 @@ namespace Game.NetWork.Packages
 {
     public class ExplosionsPackage : IPackage
     {
-
-        public byte ID => (byte)PacketType.Explosion;
+        public byte ID { get; set; }
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }

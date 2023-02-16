@@ -8,7 +8,7 @@ namespace Game.NetWork.Packages
 {
     public class SubsystemWeatherPackage : IPackage
     {
-        public byte ID => (byte)PacketType.SubsystemWeather;
+        public byte ID { get; set; }
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }

@@ -34,7 +34,7 @@ namespace Game.NetWork.Packages
 
         }
         public bool NeedHandleMainPlayer = true;
-        public byte ID => (byte)PacketType.ComponentPlayer;
+        public byte ID { get; set; }
         public IClient To { get; set; }
         public IClient Except { get; set; }        
         public IClient From { get; set; }

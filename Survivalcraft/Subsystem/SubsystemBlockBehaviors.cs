@@ -20,7 +20,7 @@ namespace Game
 			{
 				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(point.Value.X, point.Value.Z, out Territoriy territoriy))
 				{
-					bool flagTerritoriy = miner.ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
+					bool flagTerritoriy = miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
 					if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
 					{
 						if (territoriy.OwnerGuid != miner.ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)

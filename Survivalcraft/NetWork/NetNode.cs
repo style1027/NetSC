@@ -8,6 +8,8 @@ using System.Diagnostics;
 using System.Threading;
 using LiteNetLib.Utils;
 using System.Text;
+using GameEntitySystem;
+
 namespace Game.NetWork
 {
     public class NetNode
@@ -86,14 +88,17 @@ namespace Game.NetWork
             broadcastNetManager.UnconnectedMessagesEnabled = true;
             broadcastNetManager.BroadcastReceiveEnabled = true;
         }
+
         //添加到队列
         public void QueuePackage(IPackage package)
         {
+            package.ID = PackageManager.FindPackageId(package);
             lock (PendingPackages)
             {
                 PendingPackages.Add(package);
             }
         }
+
         public Package MakePackage(PackageFlag flag, Action<NetDataWriter> f = null)
         {
             var p = new Package(Self, flag);
@@ -117,7 +122,7 @@ namespace Game.NetWork
 
 
         // 创建客户
-        private Client CreateClient(NetPeer peer, Guid guid)
+        private Client CreateClient(NetPeer peer, Guid guid,string dataId)
         {
             if (!IsServer) throw new InvalidOperationException("creating client as non-server");
             var peers = new List<IClient>(Peers);
@@ -125,7 +130,7 @@ namespace Game.NetWork
             {
                 if (p.GUID == guid) RemoveClient(p);
             }
-            var c = new Client(FindUnusedIndex(), guid, ProjectNet.project);
+            var c = new Client(FindUnusedIndex(), guid, ProjectNet.project,dataId);
             peer.Tag = c;
             c.SetPeer(peer);
             return c;
@@ -240,6 +245,7 @@ namespace Game.NetWork
             foreach (var c in clients.Values)
             {
                 writer.Put(c.ID);
+                writer.Put(c.dataId);
                 writer.PutGuid(c.GUID);
                 writer.Put((byte)c.State);
             }
@@ -257,7 +263,10 @@ namespace Game.NetWork
                     for (int i = 0; i < count; i++)
                     {
                         var id = reader.GetByte();
-                        var client = new Client(id, reader.GetGuid(), ProjectNet.project) { State = (ClientState)reader.GetByte() };
+                        var dataId = reader.GetString();
+                        var guid = reader.GetGuid();
+                        var state = reader.GetByte();
+                        var client = new Client(id, guid, ProjectNet.project, dataId) { State = (ClientState)state };
                         AddClient(client);
                     }
                     Server = clients[0];
@@ -379,8 +388,9 @@ namespace Game.NetWork
                             break;
                         case PackageFlag.AddClient:
                             id = p.Reader.GetByte();
+                            var dataId = reader.GetString();
                             Guid clientGuid = p.Reader.GetGuid();
-                            AddClient(new Client(id, clientGuid, ProjectNet.project));
+                            AddClient(new Client(id, clientGuid, ProjectNet.project, dataId));
                             break;
                         case PackageFlag.RemoveClient:
                             id = p.Reader.GetByte();
@@ -489,7 +499,7 @@ namespace Game.NetWork
                 string token = userId.ToString().Replace("-", "");
                 StringBuilder ConnectionError = new StringBuilder();
                 string nickname = string.Empty;
-
+                string dataId = string.Empty;
                 if (ProjectNet.project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
                 {
                     WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/checkuser?token=" + token, null, null, new CancellableProgress(), data =>
@@ -504,13 +514,12 @@ namespace Game.NetWork
                         {
                             SimpleJson.JsonObject dataInfo = (jsonObj["data"] as SimpleJson.JsonObject);
                             nickname = dataInfo["nickname"].ToString();
-                            string dataId = dataInfo["id"].ToString();
+                            dataId = dataInfo["id"].ToString();
                             if (string.IsNullOrEmpty(nickname))
                             {
                                 nickname = "Anonymous_" + token.Substring(0, 6);
                             }
-                            Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}用户登录名称[{nickname}]，ID[{dataId}]");
-
+                            Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{request.RemoteEndPoint}]用户登录名称[{nickname}]，ID[{dataId}]");
 #if NOGUI
                             if (Game.Server.Plugins.PasswordCore.IsUse && Game.Server.Plugins.PasswordCore.GetPassword(nickname) != pwd)
                             {
@@ -540,16 +549,16 @@ namespace Game.NetWork
 
 
                         }
-                        AcceptClient(magic, userId, version, pwd, modCount, nickname, ConnectionError, request);
+                        AcceptClient(magic, userId, version, pwd, modCount, nickname, ConnectionError, request, dataId);
 
                     }, e =>
                     {
                         DialogsManager.Alert(e.Message);
                     });
                 }
-                else AcceptClient(magic, userId, version, pwd, modCount, nickname, ConnectionError, request);
+                else AcceptClient(magic, userId, version, pwd, modCount, nickname, ConnectionError, request, dataId);
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 request.Reject();
                 var w = new NetDataWriter();
@@ -568,7 +577,7 @@ namespace Game.NetWork
             public string modVer;
         }
 
-        public void AcceptClient(string magic, Guid userId, string version, string pwd, int modCount,string nickname, StringBuilder ConnectionError, ConnectionRequest request)
+        public void AcceptClient(string magic, Guid userId, string version, string pwd, int modCount,string nickname, StringBuilder ConnectionError, ConnectionRequest request,string dataId)
         {
             var pwd2 = ProjectNet.subsystemGameInfo.WorldSettings.Password;
             string token = userId.ToString().Replace("-", "");
@@ -660,11 +669,12 @@ namespace Game.NetWork
                 else
                 {
                     pendingPeer = request.Accept();
-                    Client From = CreateClient(pendingPeer, userId);
+                    Client From = CreateClient(pendingPeer, userId, dataId);
                     From.Nickname = nickname;
                     var w = new NetDataWriter();
                     w.Put((byte)PackageFlag.AddClient);
                     w.Put(pendingClient.ID);
+                    w.Put(dataId);
                     w.PutGuid(pendingClient.GUID);
                     pendingClient.OnGranteStateChange(true);
                     foreach (var c in Peers)
@@ -713,9 +723,9 @@ namespace Game.NetWork
             try
             {
                 isStopping = false;
-                Self = new Client(0, CommonLib.UserId, ProjectNet.project)
+                Self = new Client(0, CommonLib.UserId, ProjectNet.project, string.Empty)
                 {
-					State = ClientState.Connected
+                    State = ClientState.Connected
 				};
 				clients.Clear();
                 clients.Add(0, Self);
@@ -983,9 +993,6 @@ namespace Game.NetWork
                                 if (c.State >= packet.MinNeedState || CommonLib.WorkType == WorkType.Client)
                                 {
                                     writer.Write(packet.ID);
-#if VERIFY
-                                writer.Write((byte)0x15);
-#endif
                                     packet.WriteData(writer);
                                     hasWrite = true;
                                 }

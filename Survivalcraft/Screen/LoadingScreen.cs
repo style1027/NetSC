@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Xml.Linq;
 using Engine.Graphics;
+using Game.NetWork;
+
 namespace Game
 {
     public class LoadingScreen : Screen
@@ -208,6 +210,9 @@ namespace Game
                         }
                     }
                 }
+            });
+            AddLoadAction(delegate {
+                PackageManager.Initialize();
             });
             AddLoadAction(delegate {
                 ModsManager.ModListAllDo((modEntity) => { Info("等待剩下的任务完成:" + modEntity.modInfo?.PackageName); modEntity.Loader?.OnLoadingFinished(ModLoadingActoins); });

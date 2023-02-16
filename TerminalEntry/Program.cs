@@ -259,7 +259,8 @@ namespace TerminalEntry
                         foreach (var pd in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
                         {
                             string gl = pd.ServerManager ? "|管理员" : string.Empty;
-                            Console.WriteLine($"[{i++}]{pd.Name}|{pd.PlayerGUID}{gl}");
+                            string dataId = pd.Client == null ? "获取失败" : pd.Client.dataId;
+                            Console.WriteLine($"[{i++}]{pd.Name}|{pd.PlayerGUID}|社区ID[{pd.Client?.dataId}]{gl}");
                         }
                     }
                     break;

@@ -1,4 +1,5 @@
 using Engine;
+using System;
 using System.Collections.Generic;
 
 namespace Game
@@ -23,7 +24,9 @@ namespace Game
 
 		public static List<Dialog> m_dialogs = new List<Dialog>();
 
-		public static List<Dialog> m_toRemove = new List<Dialog>();
+        private static List<Dialog> m_loadingDialogs = new List<Dialog>();
+
+        public static List<Dialog> m_toRemove = new List<Dialog>();
 
 		public static ReadOnlyList<Dialog> Dialogs => new ReadOnlyList<Dialog>(m_dialogs);
 
@@ -85,8 +88,17 @@ namespace Game
 				}
 			});
 		}
+        public static void HideLoaddingDialogs()
+        {
+            Dialog[] array = m_loadingDialogs.ToArray();
+            for (int i = 0; i < array.Length; i++)
+            {
+                HideDialog(array[i]);
+            }
+			m_loadingDialogs.Clear();
+        }
 
-		public static void HideAllDialogs()
+        public static void HideAllDialogs()
 		{
 			Dialog[] array = m_dialogs.ToArray();
 			for (int i = 0; i < array.Length; i++)
@@ -94,24 +106,42 @@ namespace Game
 				HideDialog(array[i]);
 			}
 		}
-		public static void Alert(string title,string msg)
+        
+		public static void Alert(string title, string msg)
+        {
+            ShowDialog(null, new MessageDialog(title, msg, LanguageControl.Ok, null, null));
+        }
+
+        public static void Alert(string msg)
 		{
-			ShowDialog(null, new MessageDialog(title, msg, LanguageControl.Ok, null, null));
+			Alert("提示",msg);
 		}
 
-		public static void Alert(string msg)
-		{
-			ShowDialog(null, new MessageDialog("提示", msg, LanguageControl.Ok, null, null));
-		}
-
-		public static void Confirm(string msg, System.Action<MessageDialogButton> clickEvent)
+		public static void Confirm(string msg, Action<MessageDialogButton> clickEvent)
 		{
 			MessageDialog dialog = null;
 			dialog = new MessageDialog("提示", msg, LanguageControl.Yes, LanguageControl.No, e => { HideDialog(dialog); clickEvent(e); });
 			ShowDialog(null, dialog);
 		}
 
-		public static void Update()
+        public static void Promit(string title, string defaultValue, Action<string> Ok, int maxTextLength = 64)
+        {
+            ShowDialog(null, new TextBoxDialog(title, defaultValue, maxTextLength, Ok));
+        }
+
+        public static void Loading(string title, string msg)
+        {
+			var dialog = new BusyDialog(title, msg);
+            ShowDialog(null, dialog);
+			m_loadingDialogs.Add(dialog);
+        }
+
+        public static void Loading(string msg)
+        {
+            Loading(string.Empty, msg);
+        }
+
+        public static void Update()
 		{
 			foreach (KeyValuePair<Dialog, AnimationData> animationDatum in m_animationData)
 			{

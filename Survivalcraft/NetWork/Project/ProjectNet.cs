@@ -100,7 +100,6 @@ namespace Game.NetWork
 				subsystemAnimatedTextures = FindSubsystem<SubsystemAnimatedTextures>();
 				subsystemProjectiles = FindSubsystem<SubsystemProjectiles>();
 				inventories = FindSubsystem<SubsystemInventories>();
-				PackageManager.Initialize();
 				if (CommonLib.WorkType == WorkType.Client)
 				{
                     BeforeEntityAdded += (obj, arg) =>
@@ -448,18 +447,36 @@ namespace Game.NetWork
 						byte from = p.Reader.GetByte();
 						byte to = p.Reader.GetByte();
 						bool result = p.Reader.GetBool();
-						bool JoinOrResult = p.Reader.GetBool();
+						bool JoinOrQuit = p.Reader.GetBool();
 						PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
 						PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
 						if (fromp != null && top != null)
 						{
-							if (JoinOrResult == false && result == true)
-							{
-							}
-							else
-							{
-							}
-							CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result);w.Put(JoinOrResult); });
+                            if (JoinOrQuit == false && result == true)
+                            {
+                                //加入队伍
+                                if (subsystemPlayers.ServerGroups.TryGetValue(fromp.GroupKey, out var v))
+                                {
+                                    if (!v.members.Contains(top.PlayerGUID))
+                                    {
+                                        v.members.Add(top.PlayerGUID);
+                                        top.GroupKey = fromp.GroupKey;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                //退出队伍
+                                if (subsystemPlayers.ServerGroups.TryGetValue(fromp.GroupKey, out var v))
+                                {
+                                    if (v.members.Contains(top.PlayerGUID))
+                                    {
+                                        v.members.Remove(top.PlayerGUID);
+                                        top.GroupKey = string.Empty;
+                                    }
+                                }
+                            }
+                            CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result);w.Put(JoinOrQuit); });
 						}
 						break;
 					}
@@ -534,9 +551,9 @@ namespace Game.NetWork
 									}
 									else
 									{
-										fromp.Friends.Remove(top.PlayerGUID);
-										top.Friends.Remove(fromp.PlayerGUID);
-										CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
+										//退出队伍
+                                        fromp.GroupKey = string.Empty;
+                                        CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
 									}
 								}
 							}
@@ -554,14 +571,33 @@ namespace Game.NetWork
 						PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
 						if (fromp != null && top != null)
 						{
-							if (JoinOrQuit == false && result)
-							{
-							}
-							else
-							{
-							}
-						}
-						break;
+                            if (JoinOrQuit == false && result == true)
+                            {
+                                //加入队伍
+                                if (subsystemPlayers.ServerGroups.TryGetValue(fromp.GroupKey, out var v))
+                                {
+                                    if (!v.members.Contains(top.PlayerGUID))
+                                    {
+                                        v.members.Add(top.PlayerGUID);
+                                        top.GroupKey = fromp.GroupKey;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                //退出队伍
+                                if (subsystemPlayers.ServerGroups.TryGetValue(fromp.GroupKey, out var v))
+                                {
+                                    if (v.members.Contains(top.PlayerGUID))
+                                    {
+                                        v.members.Remove(top.PlayerGUID);
+                                        top.GroupKey = string.Empty;
+                                    }
+                                }
+                            }
+
+                        }
+                        break;
 					}
 			}
 			PackageManager.HandlePackages(this, CommonLib.Net, false);

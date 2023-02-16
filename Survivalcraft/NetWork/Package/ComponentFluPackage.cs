@@ -4,7 +4,7 @@ namespace Game.NetWork.Packages
 {
     public class ComponentFluPackage : IPackage
     {
-        public byte ID => (byte)PacketType.ComponentFlu;
+        public byte ID { get; set; }
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }

@@ -60,8 +60,6 @@ namespace Game
 
 		public float m_progress;
 
-		public List<Guid> Friends = new List<Guid>();
-
 		public List<Guid> BlackList = new List<Guid>();
 
 		private bool m_isMainPlayer;
@@ -161,6 +159,8 @@ namespace Game
 				m_playerClass = value;
 			}
 		}
+
+		public string GroupKey = string.Empty;
 
 		public float Level
 		{
@@ -543,13 +543,9 @@ namespace Game
 			Level = valuesDictionary.GetValue("Level", 1f);
 			CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
 			InputDevice = valuesDictionary.GetValue("InputDevice", InputDevice);
+            GroupKey = valuesDictionary.GetValue("GroupKey", GroupKey);
             ServerManager = valuesDictionary.GetValue("ServerManager", ServerManager);
             m_stateMachine.TransitionTo("FirstUpdate");
-			ValuesDictionary pairs = valuesDictionary.GetValue("Friends",new ValuesDictionary());
-			foreach (Guid guid in pairs.Values)
-			{
-				Friends.Add(guid);
-			}
 			m_isMainPlayer = PlayerGUID == CommonLib.UserId;
             if (IsMainPlayer && CommonLib.WorkType == WorkType.Server) ServerManager = true;
 
@@ -572,15 +568,20 @@ namespace Game
 			valuesDictionary.SetValue("CharacterSkinName", CharacterSkinName);
 			valuesDictionary.SetValue("InputDevice", InputDevice);
             valuesDictionary.SetValue("ServerManager", ServerManager);
-            ValuesDictionary friends = new ValuesDictionary();
-			int i = 0;
-			foreach (Guid guid in Friends) {
-				friends.SetValue(i++.ToString(),guid);
-			}
-			valuesDictionary.SetValue("Friends",friends);
+            valuesDictionary.SetValue("GroupKey", GroupKey);
 		}
-
-		public void OnEntityAdded(Entity entity)
+        public bool IsInGroup(Guid playerGuid)
+        {
+			if (GroupKey != string.Empty)
+			{
+                if (Project.FindSubsystem<SubsystemPlayers>().ServerGroups.TryGetValue(GroupKey, out var v))
+                {
+					return v.members.Contains(playerGuid);
+                }
+            }
+            return false;
+        }
+        public void OnEntityAdded(Entity entity)
 		{
 			ComponentPlayer componentPlayer = entity.FindComponent<ComponentPlayer>();
 			if (componentPlayer != null && componentPlayer.PlayerData == this)
@@ -605,12 +606,15 @@ namespace Game
             }
         }
 
+		public event Action EntityRemoved;
+
 		public void OnEntityRemoved(Entity entity)
 		{
 			if (ComponentPlayer != null && entity == ComponentPlayer.Entity)
 			{
 				ComponentPlayer = null;
 				m_playerDeathTime = null;
+				EntityRemoved?.Invoke();
 			}
 		}
 

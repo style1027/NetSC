@@ -154,5 +154,13 @@ namespace Game
 			}
 			ApplyScalingRenderTarget(dc);
 		}
-	}
+
+        public void DragOut(Widget dragWidget, object data)
+        {
+        }
+
+        public void DragIn(Widget dragWidget, object data)
+        {
+        }
+    }
 }

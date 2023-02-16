@@ -1,14 +1,15 @@
-﻿namespace Game.NetWork.Packages
+﻿using System;
+namespace Game.NetWork.Packages
 {
     public class TerritoriyPackage:IPackage
     {
-        public byte ID => (byte)PacketType.Territoriy;
+        public byte ID { get; set; }
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
         public ClientState MinNeedState => ClientState.ProjectLoaded;
 
-        public System.Guid m_guid;
+        public Guid m_guid;
         public bool m_allowPlace;
         public bool m_allowDig;
         public bool m_applyToFirend;

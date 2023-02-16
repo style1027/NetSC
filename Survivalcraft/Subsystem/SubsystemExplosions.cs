@@ -417,7 +417,7 @@ namespace Game
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
             {
 				if (playerData == null) return;
-                bool flagTerritoriy = playerData.Friends.Contains(territoriy.OwnerGuid);
+                bool flagTerritoriy = playerData.IsInGroup(territoriy.OwnerGuid);
                 if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
                 {
                     if (territoriy.OwnerGuid != playerData.PlayerGUID && !territoriy.AllowDig)

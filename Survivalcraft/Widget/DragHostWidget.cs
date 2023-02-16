@@ -46,6 +46,8 @@ namespace Game
 				}
 			}
 		}
+		
+		private IDragTargetWidget LastDragHitWidget;
 
 		public override void Update()
 		{
@@ -53,7 +55,13 @@ namespace Game
 			{
 				UpdateDragPosition();
 				var dragTargetWidget = HitTestGlobal(m_dragPosition, (Widget w) => w is IDragTargetWidget) as IDragTargetWidget;
-				if (Input.Drag.HasValue)
+                if (LastDragHitWidget != dragTargetWidget)
+                {
+                    LastDragHitWidget?.DragOut(m_dragWidget, m_dragData);
+                    LastDragHitWidget = dragTargetWidget;
+                    dragTargetWidget?.DragIn(m_dragWidget, m_dragData);
+                }
+                if (Input.Drag.HasValue)
 				{
 					dragTargetWidget?.DragOver(m_dragWidget, m_dragData);
 				}

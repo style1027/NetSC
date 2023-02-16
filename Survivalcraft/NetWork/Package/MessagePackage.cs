@@ -7,8 +7,7 @@
             BaseMessage,                        // 普通消息
             LargeMessage                        // 大字消息，也就是开局显示的那几条消息
         }
-
-        public byte ID => (byte)PacketType.Message;
+        public byte ID { get; set; }
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }

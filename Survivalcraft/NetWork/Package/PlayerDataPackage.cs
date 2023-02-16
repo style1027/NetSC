@@ -18,7 +18,7 @@ namespace Game.NetWork.Packages
             AddNoMsg,
             RemoveNoMsg
         }
-        public byte ID => (byte)PacketType.PlayerData;
+        public byte ID { get; set; }
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }

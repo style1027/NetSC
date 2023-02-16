@@ -2551,8 +2551,14 @@
     <Compile Include="..\Survivalcraft\Widget\MusketWidget.cs">
       <Link>Widget\MusketWidget.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Widget\NetGroupPanelWidget.cs">
+      <Link>Widget\NetGroupPanelWidget.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Widget\NetMessageWidget.cs">
       <Link>Widget\NetMessageWidget.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Widget\NetPanelWidget.cs">
+      <Link>Widget\NetPanelWidget.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Widget\NetPlayerListWidget.cs">
       <Link>Widget\NetPlayerListWidget.cs</Link>

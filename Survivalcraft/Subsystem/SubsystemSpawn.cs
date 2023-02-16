@@ -54,9 +54,6 @@ namespace Game
 
 		public Dictionary<Point2, List<Entity>> ToSaveList = new Dictionary<Point2, List<Entity>>();
 
-		public string entityFileDir;
-
-
 		public SpawnChunk GetSpawnChunk(Point2 point)
 		{
 			m_chunks.TryGetValue(point, out SpawnChunk value);
@@ -97,8 +94,6 @@ namespace Game
 			m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
 			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			entityFileDir = Storage.CombinePaths(m_subsystemGameInfo.DirectoryName, $"SpawnEntities/");
-			if (!Storage.DirectoryExists(entityFileDir)) Storage.CreateDirectory(entityFileDir);
             foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Chunks"))
 			{
 				var valuesDictionary2 = (ValuesDictionary)item.Value;
@@ -131,7 +126,7 @@ namespace Game
             {
                 foreach (var c in ToSaveList)
                 {
-                    var spawnListFilePath = Storage.CombinePaths(entityFileDir, $"{c.Key}.dat");
+                    var spawnListFilePath = Storage.CombinePaths(GetEntityDataDir(), $"{c.Key}.dat");
                     XElement xElement = new XElement("E");
                     Project.SaveEntities(c.Value).Save(xElement);
                     using (var stream = Storage.OpenFile(spawnListFilePath, OpenFileMode.CreateOrOpen))
@@ -143,8 +138,13 @@ namespace Game
                 ToSaveList.Clear();
             }
         }
-
-		public override void OnEntityAdded(Entity entity)
+        public string GetEntityDataDir()
+        {
+            string entityFileDir = Storage.CombinePaths(m_subsystemGameInfo.DirectoryName, $"SpawnEntities/");
+            if (!Storage.DirectoryExists(entityFileDir)) Storage.CreateDirectory(entityFileDir);
+            return entityFileDir;
+        }
+        public override void OnEntityAdded(Entity entity)
 		{
 			foreach (ComponentSpawn item in entity.FindComponents<ComponentSpawn>())
 			{
@@ -235,7 +235,7 @@ namespace Game
 							{
 								var point3 = new Point2(i, j);
 								SpawnChunk orCreateSpawnChunk = GetOrCreateSpawnChunk(point3);
-                                var spawnListFilePath = Storage.CombinePaths(entityFileDir, $"{point3}.dat");
+                                var spawnListFilePath = Storage.CombinePaths(GetEntityDataDir(), $"{point3}.dat");
                                 //加载缓存的生物数据
                                 if (Storage.FileExists(spawnListFilePath))
                                 {
@@ -243,12 +243,7 @@ namespace Game
                                     {
 
                                         var e = XElement.Load(stream);
-                                        var entityData = new EntityData(Project.GameDatabase, e);
-                                        var enlist = new EntityDataList
-                                        {
-                                            EntitiesData = new List<EntityData>()
-                                        };
-                                        enlist.EntitiesData.Add(entityData);
+                                        var enlist = new EntityDataList(Project.GameDatabase, e, true);
                                         var elist = Project.LoadEntities(enlist);
                                         orCreateSpawnChunk.SpawnsData.AddRange(elist);
                                     }

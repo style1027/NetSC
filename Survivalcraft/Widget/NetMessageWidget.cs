@@ -1,35 +1,33 @@
 ﻿using System.Collections.Generic;
 using Engine;
-using Game.NetWork;
 
 namespace Game
 {
-    public class NetMessageWidget : CanvasWidget,IDragTargetWidget
+    public class NetMessageWidget : CanvasWidget, IDragTargetWidget
     {
-        private BevelledRectangleWidget rectangleWidget = new BevelledRectangleWidget() { CenterColor=new Color(0,0,0,75),BevelColor=Color.White,BevelSize=1f};
+        private BevelledRectangleWidget rectangleWidget = new BevelledRectangleWidget() { CenterColor = new Color(0, 0, 0, 75), BevelColor = Color.White, BevelSize = 1f };
         private ResizableListWidget MessageList = new ResizableListWidget() { Direction = LayoutDirection.Vertical };
         private CanvasWidget canvas_msglist = new CanvasWidget { HorizontalAlignment = WidgetAlignment.Center };
         private PlayerData PlayerData { get; set; }
         private SubsystemGameWidgets m_subsystemGameWidgets;
-
-        private CanvasWidget canvas_inputerea = new CanvasWidget() { VerticalAlignment=WidgetAlignment.Far};
-        private BevelledRectangleWidget Bevelled = new BevelledRectangleWidget() { CenterColor=new Color(0,0,0,124),BevelColor=Color.White,VerticalAlignment=WidgetAlignment.Center,BevelSize=2f};
-        public TextBoxWidget EditText = new TextBoxWidget() { FontScale = 1f ,Margin=new Vector2(5,0)};
+        private CanvasWidget canvas_inputerea = new CanvasWidget() { VerticalAlignment = WidgetAlignment.Far };
+        private BevelledRectangleWidget Bevelled = new BevelledRectangleWidget() { CenterColor = new Color(0, 0, 0, 124), BevelColor = Color.White, VerticalAlignment = WidgetAlignment.Center, BevelSize = 2f };
+        public TextBoxWidget EditText = new TextBoxWidget() { FontScale = 1f, Margin = new Vector2(5, 0) };
         private LabelWidget Hint = new LabelWidget() { FontScale = 1f, VerticalAlignment = WidgetAlignment.Center, Text = "输入...", Color = new Color(125, 125, 125), Margin = new Vector2(5, 0) };
-        private BevelledButtonWidget SendMessageButton = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment=WidgetAlignment.Far, Text = "发送" };
+        private BevelledButtonWidget SendMessageButton = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "发送" };
         private BevelledButtonWidget AddEmojiButton = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "表情" };
         private BevelledButtonWidget MessageTypeButton = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "全服" };
         private ListPanelWidget VLine = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
-        private NetPlayerListWidget m_netPlayerListWidget;
+        private NetPanelWidget m_netPanelWidget;
         //更多内容选项
         public CanvasWidget MoreCanvas = new CanvasWidget() { IsVisible = false };
         private byte MessageType = 0;
-        public NetMessageWidget(PlayerData playerData, NetPlayerListWidget netPlayerListWidget)
+        public NetMessageWidget(PlayerData playerData, NetPanelWidget NetPanelWidget)
         {
             PlayerData = playerData;
-            m_netPlayerListWidget = netPlayerListWidget;
-            Size = new Vector2(660,240);
-            canvas_msglist.Size = new Vector2(Size.X,188);
+            m_netPanelWidget = NetPanelWidget;
+            Size = new Vector2(660, 240);
+            canvas_msglist.Size = new Vector2(Size.X, 188);
             MoreCanvas.Size = canvas_msglist.Size;
             canvas_msglist.Margin = new Vector2(5, 0);
             canvas_inputerea.Size = new Vector2(Size.X - 144, 48);
@@ -41,12 +39,11 @@ namespace Game
             AddEmojiButton.Margin = new Vector2(-6);
             MessageTypeButton.Size = new Vector2(60, 60);
             MessageTypeButton.Margin = new Vector2(-6);
-
             HorizontalAlignment = WidgetAlignment.Center;
             VerticalAlignment = WidgetAlignment.Near;
-            MoreCanvas.Children.Add(VLine);            
-            Children.Add(rectangleWidget);
+            MoreCanvas.Children.Add(VLine);
 
+            Children.Add(rectangleWidget);
             canvas_inputerea.Children.Add(Bevelled);
             canvas_inputerea.Children.Add(EditText);
             canvas_inputerea.Children.Add(Hint);
@@ -62,7 +59,7 @@ namespace Game
             Children.Add(stackP);
             Children.Add(MoreCanvas);
             canvas_msglist.Children.Add(MessageList);
-            MessageList.ItemWidgetFactory = delegate (object obj){
+            MessageList.ItemWidgetFactory = delegate (object obj) {
                 return SimpleTextParse.Parse(obj.ToString());
             };
             VLine.ItemWidgetFactory = (obj) => {
@@ -126,13 +123,13 @@ namespace Game
             }
             if (SendMessageButton.IsClicked)
             {
-                if (MessageType == 2 && m_netPlayerListWidget.players.SelectedIndex == null)
+                if (MessageType == 2 && m_netPanelWidget.PlayerListWidget.players.SelectedIndex == null)
                 {
                     AddNetMsg("<c=red>请先在玩家列表选中要私聊的玩家</c>");
                 }
-                else if (MessageType == 1 && PlayerData.Friends.Count == 0)
+                else if (MessageType == 1 && PlayerData.GroupKey == string.Empty)
                 {
-                    AddNetMsg("<c=red>你还没有队伍</c>");
+                    AddNetMsg("<c=red>你还没有创建或加入队伍</c>");
                 }
                 else
                 {
@@ -141,21 +138,23 @@ namespace Game
                     {
                         case 0: break;
                         case 1:
-                            foreach (var item in PlayerData.Friends)
+                            if (PlayerData.Project.FindSubsystem<SubsystemPlayers>().ServerGroups.TryGetValue(PlayerData.GroupKey, out var v))
                             {
-                                var x = PlayerData.SubsystemPlayers.FindPlayerData(p => p.PlayerGUID == item);
-                                if (x != null && x.ClientId.HasValue)
+                                foreach (var item in v.members)
                                 {
-                                    vs.Add(x.ClientId.Value);
+                                    var x = PlayerData.SubsystemPlayers.FindPlayerData(p => p.PlayerGUID == item);
+                                    if (x != null && x.ClientId.HasValue)
+                                    {
+                                        vs.Add(x.ClientId.Value);
+                                    }
                                 }
                             }
                             break;
                         case 2:
-                            PlayerData data = m_netPlayerListWidget.players.Items[m_netPlayerListWidget.players.SelectedIndex.Value] as PlayerData;
+                            PlayerData data = m_netPanelWidget.PlayerListWidget.players.Items[m_netPanelWidget.PlayerListWidget.players.SelectedIndex.Value] as PlayerData;
                             if (data.ClientId.HasValue)
                             {
-                                if (PlayerData.Friends.Contains(data.PlayerGUID)) vs.Add(data.ClientId.Value);
-                                else AddNetMsg("<c=red>私聊玩家需要先成为好友</c>");
+                                vs.Add(data.ClientId.Value);
                             }
                             break;
                     }
@@ -184,10 +183,28 @@ namespace Game
 
         public void DragDrop(Widget dragWidget, object data)
         {
+
+
+        }
+
+        public void DragOut(Widget dragWidget, object data)
+        {
             var inventoryDragData = data as InventoryDragData;
-            if (inventoryDragData != null) {
+            if (inventoryDragData != null)
+            {
                 int value = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
-                EditText.Text += $"<b>{value}</b>";            
+                string str = $"<b>{value}</b>";
+                if (EditText.Text.EndsWith(str)) EditText.Text = EditText.Text.Substring(0, EditText.Text.Length - str.Length);
+            }
+        }
+
+        public void DragIn(Widget dragWidget, object data)
+        {
+            var inventoryDragData = data as InventoryDragData;
+            if (inventoryDragData != null)
+            {
+                int value = inventoryDragData.Inventory.GetSlotValue(inventoryDragData.SlotIndex);
+                EditText.Text += $"<b>{value}</b>";
             }
         }
     }

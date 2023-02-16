@@ -5,7 +5,7 @@ namespace Game.NetWork.Packages
 {
     public class SubsystemBodyPackage : IPackage
     {
-        public byte ID => (byte)PacketType.SubsystemBody;
+        public byte ID { get; set; }
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }

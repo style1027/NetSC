@@ -80,7 +80,7 @@ namespace Game
 			for (int i = 0; i < m_furnitureInventoryPanel.ComponentFurnitureInventory.SlotsCount; i++)
 			{
 				int slotValue = m_furnitureInventoryPanel.ComponentFurnitureInventory.GetSlotValue(i);
-				if (Terrain.ExtractContents(slotValue) == 227)
+				if (Terrain.ExtractContents(slotValue) == FurnitureBlock.Index)
 				{
 					int designIndex = FurnitureBlock.GetDesignIndex(Terrain.ExtractData(slotValue));
 					FurnitureDesign design = m_furnitureInventoryPanel.SubsystemFurnitureBlockBehavior.GetDesign(designIndex);
@@ -92,5 +92,13 @@ namespace Game
 			}
 			return num;
 		}
-	}
+
+        public void DragOut(Widget dragWidget, object data)
+        {
+        }
+
+        public void DragIn(Widget dragWidget, object data)
+        {
+        }
+    }
 }

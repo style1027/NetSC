@@ -2,17 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static Game.TerrainBrush;
 
 namespace Game.NetWork.Packages
 {
-        public class InventorySlot
-        {
-            public int inventoryId;
-            public int slotIndex;
-            public int value;
-            public int count;
-        }
     public class ComponentInventoryPackage : IPackage
     {
         public enum EventType
@@ -40,7 +32,7 @@ namespace Game.NetWork.Packages
             public List<int> clothingList;
         }
 
-        public byte ID => (byte)PacketType.SubsystemInventory;
+        public byte ID { get; set; }
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
@@ -526,5 +518,13 @@ namespace Game.NetWork.Packages
                     break;
             }
         }
+    }
+
+    public class InventorySlot
+    {
+        public int inventoryId;
+        public int slotIndex;
+        public int value;
+        public int count;
     }
 }

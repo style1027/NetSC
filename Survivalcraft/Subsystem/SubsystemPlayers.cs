@@ -13,6 +13,13 @@ namespace Game
 {
     public class SubsystemPlayers : Subsystem, IUpdateable
     {
+        public class Group
+        {
+            public List<Guid> members = new List<Guid>();//队伍成员
+            public string Name;//队伍名称
+        }
+        public int MaxGroup = 100;//最大队伍数量
+        public Dictionary<string, Group> ServerGroups = new Dictionary<string, Group>();
         public SubsystemTime m_subsystemTime;
         public List<PlayerData> m_playersData = new List<PlayerData>();
         public List<ComponentPlayer> m_componentPlayers = new List<ComponentPlayer>();
@@ -192,6 +199,17 @@ namespace Game
             }
         }
 
+        public void CreateGroup(PlayerData Main, string name)
+        {
+            string key = Main.PlayerGUID.ToString();
+            if (!ServerGroups.TryGetValue(key, out var v))
+            {
+                v = new Group() { Name = name };
+                ServerGroups.Add(key, v);
+                Main.GroupKey = key;
+            }
+        }
+
         public override void Load(ValuesDictionary valuesDictionary)
         {
             m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>();
@@ -209,8 +227,7 @@ namespace Game
             {
                 NoMsgPlayerGuidList.Add(item);
             }
-
-            foreach (ValuesDictionary item in valuesDictionary.GetValue<ValuesDictionary>("Players").Values)
+            foreach (ValuesDictionary item in valuesDictionary.GetValue("Players", new ValuesDictionary()).Values)
             {
                 var playerData = new PlayerData(Project);
                 playerData.Load(item);
@@ -223,6 +240,15 @@ namespace Game
                     FindUnusedIndex(playerData);
                 }
                 m_playersData.Add(playerData);
+            }
+
+            foreach (var item in valuesDictionary.GetValue("ServerGroups", new ValuesDictionary()))
+            {
+                Group group = new Group();
+                ValuesDictionary vd = item.Value as ValuesDictionary;
+                group.Name = vd.GetValue("Name", group.Name);
+                foreach (Guid item2 in vd.GetValue<ValuesDictionary>("Members").Values) { group.members.Add(item2); }
+                ServerGroups.Add(item.Key, group);
             }
         }
 
@@ -252,6 +278,18 @@ namespace Game
             valuesDictionary.SetValue("Players", OnlinePlayersListVD);            
             var offlines = new ValuesDictionary();
             valuesDictionary.SetValue("OfflinePlayerEntities", offlines);
+            ValuesDictionary groupValues = new ValuesDictionary();
+            valuesDictionary.SetValue("ServerGroups", groupValues);
+            foreach (var obj in ServerGroups)
+            {
+                ValuesDictionary vd = new ValuesDictionary();
+                ValuesDictionary ml = new ValuesDictionary();
+                groupValues.SetValue(obj.Key, vd);
+                vd.SetValue("Name", obj.Value.Name);
+                vd.SetValue("Members", ml);
+                int dd = 0;
+                foreach (var obj2 in obj.Value.members) ml.SetValue(dd++.ToString(), obj2);
+            }
             //同步Project情况下不保存m_offlinePlayerEntities数据
             if (Project is ProjectNet net && net.SendToClientMode) return;
         }

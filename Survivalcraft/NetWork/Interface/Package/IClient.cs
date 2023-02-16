@@ -26,6 +26,8 @@ namespace Game.NetWork
 
         ClientState State { get; set; }
 
+        string dataId { get; }
+
         void OnGranteStateChange(bool state);
 
         void SetPeer(NetPeer peer);

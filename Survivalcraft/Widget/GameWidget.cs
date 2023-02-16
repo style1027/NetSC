@@ -77,15 +77,15 @@ namespace Game
 		public SubsystemTime subsystemTime;
 		public NetMessageWidget messageWidget;
 		public BitmapButtonWidget bitmapButtonWidget;
-		public NetPlayerListWidget NetPlayerList;
+		public NetPanelWidget NetPanelWidget;
 		public BitmapButtonWidget NetPlayerlistButton;
 		public CanvasWidget ControlsWidget;
 
         public GameWidget(PlayerData playerData, int gameViewIndex)
 		{
 			PlayerData = playerData;
-			NetPlayerList = new NetPlayerListWidget(playerData);
-			messageWidget = new NetMessageWidget(playerData, NetPlayerList);
+            NetPanelWidget = new NetPanelWidget(this);
+			messageWidget = new NetMessageWidget(playerData, NetPanelWidget);
 			GameWidgetIndex = gameViewIndex;
 			SubsystemGameWidgets = playerData.SubsystemGameWidgets;
 			subsystemTime = SubsystemGameWidgets.Project.FindSubsystem<SubsystemTime>();
@@ -100,8 +100,8 @@ namespace Game
             if (CommonLib.Net.IsConnected && playerData.IsMainPlayer)
             {
                 NetPlayerlistButton.IsChecked = true;
-                NetPlayerList.Margin = new Vector2(68, 5);
-                ControlsWidget.Children.Insert(0, NetPlayerList);
+                NetPanelWidget.Margin = new Vector2(68, 5);
+                ControlsWidget.Children.Insert(0, NetPanelWidget);
                 ControlsWidget.Children.Add(messageWidget);
             }
             m_cameras.Add(new FppCamera(this));
@@ -158,25 +158,25 @@ namespace Game
 			var player = PlayerData.ComponentPlayer;
             if (player != null)
             {
-                if (player.ComponentSleep.IsSleeping && ControlsWidget.Children.Contains(NetPlayerList))
+                if (player.ComponentSleep.IsSleeping && ControlsWidget.Children.Contains(NetPanelWidget))
                 {
-                    ControlsWidget.Children.Remove(NetPlayerList);
+                    ControlsWidget.Children.Remove(NetPanelWidget);
                     ControlsWidget.Children.Remove(messageWidget);
-                    GuiWidget.Children.Add(NetPlayerList);
+                    GuiWidget.Children.Add(NetPanelWidget);
                     GuiWidget.Children.Add(messageWidget);
                 }
-                if (!player.ComponentSleep.IsSleeping && GuiWidget.Children.Contains(NetPlayerList))
+                if (!player.ComponentSleep.IsSleeping && GuiWidget.Children.Contains(NetPanelWidget))
                 {
-                    GuiWidget.Children.Remove(NetPlayerList);
+                    GuiWidget.Children.Remove(NetPanelWidget);
                     GuiWidget.Children.Remove(messageWidget);
-                    ControlsWidget.Children.Insert(0, NetPlayerList);
+                    ControlsWidget.Children.Insert(0, NetPanelWidget);
                     ControlsWidget.Children.Add(messageWidget);
                 }
             }
             if (NetPlayerlistButton.IsClicked)
 			{
-				NetPlayerList.IsVisible = !NetPlayerList.IsVisible;
-				NetPlayerlistButton.IsChecked = NetPlayerList.IsVisible;
+                NetPanelWidget.IsVisible = !NetPanelWidget.IsVisible;
+				NetPlayerlistButton.IsChecked = NetPanelWidget.IsVisible;
 			}
             if (bitmapButtonWidget.IsClicked)
             {

@@ -133,7 +133,7 @@ namespace Game
 		{
 			if (!ComponentPlayer.PlayerData.ServerManager && SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
 			{
-                bool flagTerritoriy = ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
+                bool flagTerritoriy = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
                 if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
 				{
                     if (territoriy.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
@@ -225,7 +225,7 @@ namespace Game
 			SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy);
             if (!ComponentPlayer.PlayerData.ServerManager && territoriy != null)
 			{
-				bool flagTerritoriy = ComponentPlayer.PlayerData.Friends.Contains(territoriy.OwnerGuid);
+				bool flagTerritoriy = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
 				if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
 				{
 					if (territoriy.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID)

@@ -13,7 +13,7 @@ namespace Game.NetWork.Packages
             ChangeCell,
             RequestChangeCell
         }
-        public byte ID => (byte)PacketType.SubsystemTerrain;
+        public byte ID { get; set; }
         public IClient To { get; set; }
         public IClient Except { get; set; }
         public IClient From { get; set; }
