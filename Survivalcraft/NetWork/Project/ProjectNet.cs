@@ -41,7 +41,7 @@ namespace Game.NetWork
 
 		public bool SendToClientMode = false;
 
-		public const string Server_Version = "x23.01.31";
+		public const string Server_Version = "x23.02.17";
 
 		public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 
@@ -391,95 +391,6 @@ namespace Game.NetWork
                         }
 						break;
                     }
-				case PackageFlag.AddFriendReuqest: {
-						bool JoinOrQuit = p.Reader.GetBool();
-						byte from = p.Reader.GetByte();
-						byte to = p.Reader.GetByte();
-						PlayerData main = subsystemPlayers.m_playersData.Find(x => x.IsMainPlayer == true);
-						if (main != null && main.ClientId.HasValue && to == main.ClientId.Value)
-						{
-							PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
-							PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
-							if (fromp != null && top != null&&top.BlackList.Contains(fromp.PlayerGUID)==false)
-							{
-								if (JoinOrQuit == false)
-								{
-									CheckboxWidget checkbox = new CheckboxWidget() { Text = "不再接收此消息" ,HorizontalAlignment=WidgetAlignment.Center,Margin=new Vector2(0f,40f)};
-									AlertDialog alertDialog = new AlertDialog("提示", "<" + fromp.Name + ">想邀请你加入队伍，是否同意?", "是", "否",  () =>
-									 {
-										 DialogsManager.HideAllDialogs();
-										 if (checkbox.IsChecked)
-										 {
-											 top.BlackList.Add(fromp.PlayerGUID);
-										 }
-										 else
-										 {
-											 CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
-										 }
-									 }, () => {
-										 DialogsManager.HideAllDialogs();
-										 if (checkbox.IsChecked)
-										 {
-											 top.BlackList.Add(fromp.PlayerGUID);
-										 }
-										 CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(false); w.Put(JoinOrQuit); });
-									 });
-									alertDialog.SetContent(checkbox);
-									DialogsManager.ShowDialog(null, alertDialog);
-								}
-								else
-								{
-									CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => {  w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
-								}
-							}
-						}
-						else {//等待客户端确认
-							CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => {
-								w.Put(JoinOrQuit);
-								w.Put(from);
-								w.Put(to);
-							});
-						}
-						break;
-					}
-				case PackageFlag.AddFriendReply: {
-						//处理结果
-						byte from = p.Reader.GetByte();
-						byte to = p.Reader.GetByte();
-						bool result = p.Reader.GetBool();
-						bool JoinOrQuit = p.Reader.GetBool();
-						PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
-						PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
-						if (fromp != null && top != null)
-						{
-                            if (JoinOrQuit == false && result == true)
-                            {
-                                //加入队伍
-                                if (subsystemPlayers.ServerGroups.TryGetValue(fromp.GroupKey, out var v))
-                                {
-                                    if (!v.members.Contains(top.PlayerGUID))
-                                    {
-                                        v.members.Add(top.PlayerGUID);
-                                        top.GroupKey = fromp.GroupKey;
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                //退出队伍
-                                if (subsystemPlayers.ServerGroups.TryGetValue(fromp.GroupKey, out var v))
-                                {
-                                    if (v.members.Contains(top.PlayerGUID))
-                                    {
-                                        v.members.Remove(top.PlayerGUID);
-                                        top.GroupKey = string.Empty;
-                                    }
-                                }
-                            }
-                            CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(result);w.Put(JoinOrQuit); });
-						}
-						break;
-					}
 			}
 			PackageManager.HandlePackages(this, CommonLib.Net, true);
 		}
@@ -509,95 +420,6 @@ namespace Game.NetWork
 						EditSignDialog.ReadSignData(p.Reader, out Point3 pos, out SignData data);
 						FindSubsystem<SubsystemSignBlockBehavior>().SetSignData(pos, data.Lines, data.Colors, data.Url);
 						break;
-					}
-				case PackageFlag.AddFriendReuqest:
-					{
-						bool JoinOrQuit = p.Reader.GetBool();
-						byte from = p.Reader.GetByte();
-						byte to = p.Reader.GetByte();
-						PlayerData main = subsystemPlayers.m_playersData.Find(x => x.IsMainPlayer == true);
-						if (main != null && main.ClientId.HasValue)
-						{
-							if (to == main.ClientId.Value)
-							{
-								PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
-								PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
-								if (top != null && fromp != null && top.BlackList.Contains(fromp.PlayerGUID)==false)
-								{
-									if (JoinOrQuit == false)
-									{
-										CheckboxWidget checkbox = new CheckboxWidget() {Size=new Vector2(40f), Text = "屏蔽玩家", HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 40f) };
-										AlertDialog dialog = new AlertDialog("提示", fromp.Name + " 想邀请你加入队伍，是否同意?", "是", "否", () =>
-										{
-											DialogsManager.HideAllDialogs();
-											if (checkbox.IsChecked)
-											{
-												top.BlackList.Add(fromp.PlayerGUID);
-											}
-											else
-											{
-												CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
-											}
-										}, () => {
-											if (checkbox.IsChecked)
-											{
-												top.BlackList.Add(fromp.PlayerGUID);
-											}
-											DialogsManager.HideAllDialogs();
-											CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(false); w.Put(JoinOrQuit); });
-										});
-										dialog.SetContent(checkbox);
-										DialogsManager.ShowDialog(null, dialog);
-									}
-									else
-									{
-										//退出队伍
-                                        fromp.GroupKey = string.Empty;
-                                        CommonLib.Net.SendPackage(PackageFlag.AddFriendReply, w => { w.Put(from); w.Put(to); w.Put(true); w.Put(JoinOrQuit); });
-									}
-								}
-							}
-						}
-						break;
-					}
-				case PackageFlag.AddFriendReply:
-					{
-						//处理结果
-						byte from = p.Reader.GetByte();
-						byte to = p.Reader.GetByte();
-						bool result = p.Reader.GetBool();
-						bool JoinOrQuit = p.Reader.GetBool();
-						PlayerData fromp = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == from);
-						PlayerData top = subsystemPlayers.m_playersData.Find(x => x.ClientId.HasValue && x.ClientId.Value == to);
-						if (fromp != null && top != null)
-						{
-                            if (JoinOrQuit == false && result == true)
-                            {
-                                //加入队伍
-                                if (subsystemPlayers.ServerGroups.TryGetValue(fromp.GroupKey, out var v))
-                                {
-                                    if (!v.members.Contains(top.PlayerGUID))
-                                    {
-                                        v.members.Add(top.PlayerGUID);
-                                        top.GroupKey = fromp.GroupKey;
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                //退出队伍
-                                if (subsystemPlayers.ServerGroups.TryGetValue(fromp.GroupKey, out var v))
-                                {
-                                    if (v.members.Contains(top.PlayerGUID))
-                                    {
-                                        v.members.Remove(top.PlayerGUID);
-                                        top.GroupKey = string.Empty;
-                                    }
-                                }
-                            }
-
-                        }
-                        break;
 					}
 			}
 			PackageManager.HandlePackages(this, CommonLib.Net, false);

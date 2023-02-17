@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Engine;
+using System;
+using System.Collections.Generic;
 
 namespace Game.NetWork.Packages
 {
@@ -7,6 +9,7 @@ namespace Game.NetWork.Packages
         public enum CommandType
         {
             CreateGroup,
+            RequestJoinGroup,
             JoinGroup,
             ExitGroup,
             RenameGroup
@@ -20,6 +23,7 @@ namespace Game.NetWork.Packages
         private CommandType Command;
         private string groupName;
         private Guid fromPlayer;
+        private Guid toPlayer;
         private Guid groupKey;
         private bool result;
         public GroupManagePackage() { }
@@ -44,6 +48,13 @@ namespace Game.NetWork.Packages
             fromPlayer = from;
             this.groupKey = groupKey;
         }
+        public GroupManagePackage(Guid groupKey, Guid from,Guid to)
+        {
+            Command = CommandType.RequestJoinGroup;
+            fromPlayer = from;
+            toPlayer = to;
+            this.groupKey = groupKey;
+        }
 
         public void WriteData(PackageStreamWriter writer)
         {
@@ -54,6 +65,11 @@ namespace Game.NetWork.Packages
                     writer.Write(fromPlayer);
                     writer.Write(result);
                     writer.Write(groupName);
+                    break;
+                case CommandType.RequestJoinGroup:
+                    writer.Write(toPlayer);
+                    writer.Write(fromPlayer);
+                    writer.Write(groupKey);
                     break;
                 case CommandType.JoinGroup:
                 case CommandType.ExitGroup:
@@ -74,6 +90,11 @@ namespace Game.NetWork.Packages
                     result = reader.ReadBoolean();
                     groupName = reader.ReadString();
                     break;
+                case CommandType.RequestJoinGroup:
+                    toPlayer = reader.ReadGuid();
+                    fromPlayer = reader.ReadGuid();
+                    groupKey = reader.ReadGuid();
+                    break;
                 case CommandType.JoinGroup:
                 case CommandType.ExitGroup:
                     fromPlayer = reader.ReadGuid();
@@ -84,110 +105,155 @@ namespace Game.NetWork.Packages
             }
         }
 
-        public static void CreateGroup(bool isServer, bool isRequest, SubsystemPlayers subsystemPlayers, NetNode netNode, Guid fromPlayer, string groupName)
+        public static void CreateGroup(bool isServer, SubsystemPlayers subsystemPlayers, NetNode netNode, Guid fromPlayer, string groupName)
         {
             var pl = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == fromPlayer);
-            if (!isRequest) DialogsManager.HideLoaddingDialogs();
+            bool flag = pl != null && pl.IsMainPlayer;
+            if (flag) DialogsManager.HideLoaddingDialogs();
             if (pl != null)
             {
                 if (pl.GroupKey != string.Empty)
                 {
                     string msg = "你已在队伍中!";
-                    if (isServer && pl.Client != null)
+                    if (isServer && pl != null && pl.Client != null)
                     {
                         netNode.QueuePackage(new GroupManagePackage(fromPlayer, groupName, false) { To = pl.Client });
                     }
-                    if (!isRequest) DialogsManager.Alert(msg);
+                    if (flag) DialogsManager.Alert(msg);
                 }
                 else
                 {
                     string msg = "创建队伍成功";
                     subsystemPlayers.CreateGroup(pl, groupName);
-                    if (isServer && pl.Client != null)
+                    if (isServer)
                     {
-                        netNode.QueuePackage(new GroupManagePackage(fromPlayer, groupName, true) { To = pl.Client });
+                        netNode.QueuePackage(new GroupManagePackage(fromPlayer, groupName, true));
                     }
-                    if (!isRequest) DialogsManager.Alert(msg);
+                    if (flag) DialogsManager.Alert(msg);
                 }
             }
             else
             {
                 string msg = "服务器上不存在玩家" + fromPlayer;
-                if (isServer && pl.Client != null)
+                if (isServer && pl != null && pl.Client != null)
                 {
-                    netNode.QueuePackage(new GroupManagePackage(fromPlayer, groupName, false));
+                    netNode.QueuePackage(new GroupManagePackage(fromPlayer, groupName, false) { To = pl.Client });
                 }
-                if (!isRequest) DialogsManager.Alert(msg);
+                if (flag) DialogsManager.Alert(msg);
             }
-            if (pl != null && !isRequest)
+            if (flag)
             {
                 //刷新列表
-                pl.GameWidget.NetPanelWidget.GroupPlayerListWidget.RefreshList();
+                pl.GameWidget.NetPanelWidget.RefreshView();
             }
         }
 
-        public static void ExitGroup(bool isServer, bool isRequest, SubsystemPlayers subsystemPlayers, NetNode netNode, Guid fromPlayer, Guid groupKey)
+        public static void ExitGroup(bool isServer, SubsystemPlayers subsystemPlayers, NetNode netNode, Guid fromPlayer, Guid groupKey)
         {
             var pl = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == fromPlayer);
-            if (!isRequest) DialogsManager.HideLoaddingDialogs();
+            bool flag = pl != null && pl.IsMainPlayer;
+            if (flag) DialogsManager.HideLoaddingDialogs();
             if (subsystemPlayers.ServerGroups.TryGetValue(groupKey.ToString(), out var group))
             {
-                foreach (var g in group.members)
+                List<Guid> notifyList = new List<Guid>();
+                notifyList.AddRange(group.members);
+                if (fromPlayer == groupKey)
                 {
-                    var pl2 = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == g);
-                    if (pl2 != null) pl2.GroupKey = string.Empty;
+                    foreach (var g in group.members)
+                    {
+                        var pl2 = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == g);
+                        if (pl2 != null)
+                        {
+                            pl2.GroupKey = string.Empty;
+                        }
+                    }
+                    subsystemPlayers.ServerGroups.Remove(groupKey.ToString());
                 }
-                subsystemPlayers.ServerGroups.Remove(groupKey.ToString());
+                else
+                {
+                    if (pl != null)
+                    {
+                        pl.GroupKey = string.Empty;
+                        group.members.Remove(fromPlayer);
+                    }
+                }
                 if (isServer)
                 {
                     netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayer, false));
                 }
-                if (!isRequest) DialogsManager.Alert("退出队伍成功");
+                if (flag)
+                {
+                    DialogsManager.Alert("退出队伍成功");
+                    foreach (var m in notifyList)
+                    {
+                        var pl2 = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == fromPlayer && p.IsMainPlayer);
+                        //刷新列表
+                        if (pl2 != null)
+                        {
+                            pl2.GameWidget.NetPanelWidget.RefreshView();
+                            break;
+                        }
+                    }
+                }
             }
             else
             {
                 string msg = "不存在队伍" + groupKey;
-                if (!isRequest) DialogsManager.Alert(msg);
-            }
-            if (pl != null && !isRequest)
-            {
-                //刷新列表
-                pl.GameWidget.NetPanelWidget.GroupPlayerListWidget.RefreshList();
+                if (flag) DialogsManager.Alert(msg);
+                if (isServer && pl != null && pl.Client != null) netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayer, false) { To = pl.Client });
             }
         }
 
-        public static void JoinGroup(bool isServer, bool isRequest, SubsystemPlayers subsystemPlayers, NetNode netNode, Guid fromPlayer, Guid groupKey)
+        public static void JoinGroup(bool isServer, SubsystemPlayers subsystemPlayers, NetNode netNode, Guid fromPlayer, Guid groupKey)
         {
             var pl = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == fromPlayer);
-            if (!isRequest) DialogsManager.HideLoaddingDialogs();
+            bool flag = pl != null && pl.IsMainPlayer;
+            if (flag) DialogsManager.HideLoaddingDialogs();
             if (subsystemPlayers.ServerGroups.TryGetValue(groupKey.ToString(), out var group))
             {
                 if (group.members.Contains(fromPlayer))
                 {
                     string msg = "你已在队伍[" + group.Name + "]中";
-                    if (isServer)
+                    if (flag) DialogsManager.Alert(msg);
+                    if (isServer && pl != null && pl.Client != null)
                     {
-                        netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayer, true));
+                        netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayer, true) { To = pl.Client });
                     }
-                    if (!isRequest) DialogsManager.Alert(msg);
                 }
                 else
                 {
                     group.members.Add(fromPlayer);
                     pl.GroupKey = groupKey.ToString();
-                    string msg = "你成功加入队伍[" + group.Name + "]中";
-                    if (!isRequest) DialogsManager.Alert(msg);
+                    string msg = "你已成功加入队伍[" + group.Name + "]中";
+                    if ((isServer && pl != null && pl.Client != null))
+                    {
+                        netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayer, true));
+                    }
+                    if (flag)
+                    {
+                        DialogsManager.Alert(msg);
+                        foreach (var m in group.members)
+                        {
+                            var pl2 = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == fromPlayer && p.IsMainPlayer);
+                            //刷新列表
+                            if (pl2 != null)
+                            {
+                                pl2.GameWidget.NetPanelWidget.RefreshView();
+                                break;
+                            }
+                        }
+                    }
+
                 }
             }
             else
             {
                 string msg = "不存在队伍" + groupKey;
-                if (!isRequest) DialogsManager.Alert(msg);
-            }
-            if (pl != null && !isRequest)
-            {
-                //刷新列表
-                pl.GameWidget.NetPanelWidget.GroupPlayerListWidget.RefreshList();
+                if (flag) DialogsManager.Alert(msg);
+                if (isServer && pl != null && pl.Client != null)
+                {
+                    netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayer, true) { To = pl.Client });
+                }
             }
         }
 
@@ -198,13 +264,46 @@ namespace Game.NetWork.Packages
             switch (Command)
             {
                 case CommandType.CreateGroup:
-                    CreateGroup(isServer, isServer, subsystemPlayers, netNode, fromPlayer, groupName);
+                    CreateGroup(isServer, subsystemPlayers, netNode, fromPlayer, groupName);
+                    break;
+                case CommandType.RequestJoinGroup:
+                    if (subsystemPlayers.ServerGroups.TryGetValue(groupKey.ToString(), out var fromGroup))
+                    {
+                        var fromPlayerData = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == fromPlayer);
+                        var toPlayerData = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == toPlayer);
+                        if (fromPlayerData != null && toPlayerData != null)
+                        {
+                            if (toPlayerData.IsMainPlayer)
+                            {
+                                CheckboxWidget checkbox = new CheckboxWidget() { Text = "不再接收此消息", HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 40f) };
+                                DialogsManager.Confirm(string.Format("{0}想邀请你加入队伍{1}，是否同意?", fromPlayerData.Name, fromGroup.Name), btn => {
+                                    if (btn == MessageDialogButton.Button1)
+                                    {
+                                        //同意
+                                        if (isServer)
+                                        {
+                                            JoinGroup(isServer, subsystemPlayers, netNode, toPlayer, groupKey);
+                                        }
+                                        else
+                                        {
+                                            netNode.QueuePackage(new GroupManagePackage(groupKey, toPlayer, true));
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                        if (isServer)
+                        {
+                            Except = From;
+                            netNode.QueuePackage(this);
+                        }
+                    }
                     break;
                 case CommandType.JoinGroup:
-                    JoinGroup(isServer, isServer, subsystemPlayers, netNode, fromPlayer, groupKey);
+                    JoinGroup(isServer, subsystemPlayers, netNode, fromPlayer, groupKey);
                     break;
                 case CommandType.ExitGroup:
-                    ExitGroup(isServer, isServer, subsystemPlayers, netNode, fromPlayer, groupKey);
+                    ExitGroup(isServer, subsystemPlayers, netNode, fromPlayer, groupKey);
                     break;
                 case CommandType.RenameGroup:
                     break;

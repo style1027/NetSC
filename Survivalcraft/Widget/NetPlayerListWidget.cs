@@ -31,6 +31,7 @@ namespace Game
                 Main.SubsystemPlayers.PlayerAdded -= PlayerDataChange;
                 Main.SubsystemPlayers.PlayerRemoved -= PlayerDataChange;
             };
+            RefreshList();
         }
 
         public void PlayerDataChange(PlayerData player)
@@ -43,7 +44,7 @@ namespace Game
             switch (m_showType)
             {
                 case 0:
-                    SortPlayerList();
+                    SortOnlinePlayerList();
                     break;
                 case 1:
                     SortGroupPlayerList();
@@ -71,15 +72,18 @@ namespace Game
 
         public void SortBlackPlayerList()
         {
+            players.ClearItems();
             foreach (var xc in MainPlayer.SubsystemPlayers.BlackPlayerGuidList)
             {
                 var guid = new System.Guid(xc);
-                var playerData = MainPlayer.SubsystemPlayers.PlayersData.Find(x => x.PlayerGUID == guid);
-                if (playerData != null) players.AddItem(playerData);
+                if (MainPlayer.SubsystemPlayers.MakePlayerOnline(guid, out PlayerData data, out var entity))
+                {
+                    players.AddItem(data);
+                }
             }
         }
 
-        public void SortPlayerList()
+        public void SortOnlinePlayerList()
         {
             players.ClearItems();
             foreach (PlayerData playerData in MainPlayer.SubsystemPlayers.PlayersData)

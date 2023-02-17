@@ -67,7 +67,9 @@ namespace Game
         public Subtexture NormalSubtexture { get; set; }
 
         public Subtexture ClickedSubtexture { get; set; }
-
+        /// <summary>
+        /// ÎÄ±¾ÑÕÉ«
+        /// </summary>
         public override Color Color { get; set; }
 
         public BitmapButtonWidget()
@@ -89,6 +91,10 @@ namespace Game
         public void SetFontScale(float scale)
         {
             m_labelWidget.FontScale = scale;
+        }
+        public void SetImageColor(Color color)
+        {
+            m_rectangleWidget.FillColor = color;
         }
 
         public override void MeasureOverride(Vector2 parentAvailableSize)

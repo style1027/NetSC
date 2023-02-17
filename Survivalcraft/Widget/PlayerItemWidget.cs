@@ -1,7 +1,6 @@
 ﻿using Engine;
 using Game.NetWork;
 using Game.NetWork.Packages;
-using System.Linq;
 
 namespace Game
 {
@@ -22,7 +21,7 @@ namespace Game
         ImageWidget SleepImage = new ImageWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Center, Margin = new Vector2(5, 0) };
         RectangleWidget RectangleWhite = new RectangleWidget() { FillColor = Color.White, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
         RectangleWidget RectangleRed = new RectangleWidget() { FillColor = Color.Red, OutlineThickness = 0f, VerticalAlignment = WidgetAlignment.Far };
-        StackPanelWidget Container = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Far};
+        StackPanelWidget Container = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, HorizontalAlignment = WidgetAlignment.Far, VerticalAlignment = WidgetAlignment.Stretch };
         double LastSendTime = 0f;
         int addFirendPeriod = 15;
         NetPlayerListWidget listWidget;
@@ -35,7 +34,7 @@ namespace Game
         /// <param name="main"></param>
         /// <param name="listWidget"></param>
         /// <param name="showType">0在线玩家列表 1队伍列表 2黑名单列表</param>
-        public PlayerItemWidget(PlayerData playerData, PlayerData main, NetPlayerListWidget listWidget,byte showType)
+        public PlayerItemWidget(PlayerData playerData, PlayerData main, NetPlayerListWidget listWidget, byte showType)
         {
             this.listWidget = listWidget;
             Size = new Vector2(220, 30);
@@ -44,7 +43,7 @@ namespace Game
             RectangleWhite.Size = new Vector2(220, 1);
             RectangleRed.Size = new Vector2(220, 1);
             PlayerDirectionImage.SubTexture = Arrow;
-            PlayerDirectionImage.Size = new Vector2(12f,14f);
+            PlayerDirectionImage.Size = new Vector2(12f, 14f);
             PlayerDirectionImage.ColorTransForm = Color.LightGreen;
             SleepImage.Size = new Vector2(14f);
             SleepImage.SubTexture = Sleep;
@@ -55,12 +54,19 @@ namespace Game
             DistanceText.Color = Color.Yellow;
             Children.Add(labelWidget);
             Children.Add(Container);
+            m_showType = showType;
             switch (showType)
             {
                 case 0:
                     Container.Children.Add(SleepImage);
-                    Container.Children.Add(joinGroupBtn);
-                    if (Main.ServerManager) Container.Children.Add(manageUserBtn);
+                    if (Player.GroupKey == string.Empty)
+                    {
+                        Container.Children.Add(joinGroupBtn);
+                    }
+                    if (Main.ServerManager)
+                    {
+                        Container.Children.Add(manageUserBtn);
+                    }
                     RectangleRed.IsVisible = false;
                     joinGroupBtn.NormalSubtexture = Plus;
                     labelWidget.Color = Color.White;
@@ -74,17 +80,13 @@ namespace Game
                     RectangleRed.IsVisible = true;
                     labelWidget.Color = Color.Green;
                     RectangleRed.IsVisible = true;
-                    if (Player == Main || Main.PlayerGUID.ToString() == Player.GroupKey)
+                    if (Player == Main)
                     {
-                        if (Player == Main)
-                        {
-                            labelWidget.Color = Color.Orange;
-                            PlayerDirectionImage.IsVisible = false;
-                        }
                         //退出队伍或解散
                         joinGroupBtn.NormalSubtexture = Reticle;
+                        joinGroupBtn.ClickedSubtexture = Reticle;
+                        Container.Children.Add(joinGroupBtn);
                     }
-                    else joinGroupBtn.IsVisible = false;
                     break;
                 case 2:
                     Container.Children.Add(DistanceText);
@@ -101,7 +103,7 @@ namespace Game
             Vector2 s = new Vector2(start.X, start.Z);
             return (float)Vector2.Angle(new Vector2(direction.X, direction.Z), e - s);
         }
-        
+
         Dialog dialog = null;
 
         public override void Update()
@@ -125,6 +127,25 @@ namespace Game
                         break;
                     case 1:
                         //退出或解散队伍
+                        if (Main.GroupKey == string.Empty)
+                        {
+                            DialogsManager.Alert("你不在队伍中!");
+                        }
+                        else
+                        {
+                            if (subsystemPlayer.ServerGroups.TryGetValue(Main.GroupKey.ToString(), out var g))
+                            {
+                                DialogsManager.Confirm(string.Format("是否退出队伍[{0}]?", g.Name), (btn) =>
+                                {
+                                    DialogsManager.HideDialog(dialog);
+                                    if (btn == MessageDialogButton.Button1)
+                                    {
+                                        subsystemPlayer.AddBlackList(Player);
+                                        Log.Information($"{Main.Name}将{Player.Name}加入黑名单");
+                                    }
+                                });
+                            }
+                        }
                         break;
                     case 2:
                         if (subsystemPlayer.BlackPlayerGuidList.Contains(Player.PlayerGUID.ToString()))
@@ -135,7 +156,7 @@ namespace Game
                                 if (btn == MessageDialogButton.Button1)
                                 {
                                     subsystemPlayer.BlackPlayerGuidList.Remove(Player.PlayerGUID.ToString());
-                                    listWidget.SortPlayerList();
+                                    listWidget.RefreshList();
                                     Log.Information($"{Main.Name}将{Player.Name}移出黑名单");
                                 }
                             });
@@ -157,10 +178,12 @@ namespace Game
                 {
                     DialogsManager.Alert("请先创建队伍后再邀请加入");
                 }
-                else {
+                else
+                {
                     byte type = Player.GroupKey == string.Empty ? (byte)0 : (byte)1;
                     bool IsInGroup = Main.IsInGroup(Player.PlayerGUID);
                     if (IsInGroup) type = 2;
+
                     switch (type)
                     {
                         case 0:
@@ -175,50 +198,75 @@ namespace Game
                                     else
                                     {
                                         LastSendTime = Time.RealTime;
-                                        CommonLib.Net.QueuePackage(new GroupManagePackage());
-                                        CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => { w.Put(IsInGroup); w.Put(Main.ClientId.Value); w.Put(Player.ClientId.Value); LastSendTime = Time.RealTime; });
+                                        CommonLib.Net.QueuePackage(new GroupManagePackage(new System.Guid(Main.GroupKey), Main.PlayerGUID, Player.PlayerGUID));
                                         DialogsManager.Alert($"邀请加入请求已发送");
                                     }
                                 }
                             });
                             break;
                         case 1:
-                            DialogsManager.Confirm(string.Format("请求加入{0}的队伍?", Player.Name), btn => {
-                                if (btn == MessageDialogButton.Button1)
+                            if (Player.GroupKey == string.Empty)
+                            {
+                                DialogsManager.Alert("该玩家不在队伍中，不能申请加入");
+                            }
+                            else
+                            {
+                                if (Main.SubsystemPlayers.ServerGroups.TryGetValue(Player.GroupKey, out var g))
                                 {
-                                    int time = (int)(Time.RealTime - LastSendTime);
-                                    if (Time.RealTime >= addFirendPeriod && time <= addFirendPeriod)
-                                    {
-                                        DialogsManager.Alert(string.Format("你已经发送过请求了，{0}s后可再次发送", (addFirendPeriod - time)));
-                                    }
-                                    else
-                                    {
-                                        LastSendTime = Time.RealTime;
-                                        CommonLib.Net.QueuePackage(new GroupManagePackage());
-                                        CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => { w.Put(IsInGroup); w.Put(Main.ClientId.Value); w.Put(Player.ClientId.Value); LastSendTime = Time.RealTime; });
-                                        DialogsManager.Alert($"加入请求已发送");
-                                    }
+                                    DialogsManager.Confirm(string.Format("请求加入{0}的队伍?", g.Name), btn => {
+                                        if (btn == MessageDialogButton.Button1)
+                                        {
+                                            int time = (int)(Time.RealTime - LastSendTime);
+                                            if (Time.RealTime >= addFirendPeriod && time <= addFirendPeriod)
+                                            {
+                                                DialogsManager.Alert(string.Format("你已经发送过请求了，{0}s后可再次发送", (addFirendPeriod - time)));
+                                            }
+                                            else
+                                            {
+                                                LastSendTime = Time.RealTime;
+                                                CommonLib.Net.QueuePackage(new GroupManagePackage(new System.Guid(Player.GroupKey), Main.PlayerGUID, Player.PlayerGUID));
+                                                DialogsManager.Alert($"加入请求已发送");
+                                            }
+                                        }
+                                    });
+
                                 }
-                            });
+                            }
                             break;
                         case 2:
-                            DialogsManager.Confirm(string.Format("退出{0}的队伍?", Player.Name), btn => {
-                                if (btn == MessageDialogButton.Button1)
+                            if (Main.GroupKey == string.Empty)
+                            {
+                                DialogsManager.Alert("你不在队伍中");
+                            }
+                            else
+                            {
+                                if (Main.SubsystemPlayers.ServerGroups.TryGetValue(Main.GroupKey, out var g))
                                 {
-                                    int time = (int)(Time.RealTime - LastSendTime);
-                                    if (Time.RealTime >= addFirendPeriod && time <= addFirendPeriod)
-                                    {
-                                        DialogsManager.Alert(string.Format("你已经发送过请求了，{0}s后可再次发送", (addFirendPeriod - time)));
-                                    }
-                                    else
-                                    {
-                                        LastSendTime = Time.RealTime;
-                                        CommonLib.Net.QueuePackage(new GroupManagePackage());
-                                        CommonLib.Net.SendPackage(PackageFlag.AddFriendReuqest, w => { w.Put(IsInGroup); w.Put(Main.ClientId.Value); w.Put(Player.ClientId.Value); LastSendTime = Time.RealTime; });
-                                        DialogsManager.Alert($"退出请求已发送");
-                                    }
+                                    DialogsManager.Confirm(string.Format("退出{0}的队伍?", g.Name), btn => {
+                                        if (btn == MessageDialogButton.Button1)
+                                        {
+                                            int time = (int)(Time.RealTime - LastSendTime);
+                                            if (Time.RealTime >= addFirendPeriod && time <= addFirendPeriod)
+                                            {
+                                                DialogsManager.Alert(string.Format("你已经发送过请求了，{0}s后可再次发送", (addFirendPeriod - time)));
+                                            }
+                                            else
+                                            {
+                                                DialogsManager.Loading("退出中...");
+                                                LastSendTime = Time.RealTime;
+                                                if (CommonLib.WorkType == WorkType.Client)
+                                                {
+                                                    CommonLib.Net.QueuePackage(new GroupManagePackage(new System.Guid(Main.GroupKey), Main.PlayerGUID, false));
+                                                }
+                                                else
+                                                {
+                                                    GroupManagePackage.ExitGroup(CommonLib.WorkType != WorkType.Client, Main.SubsystemPlayers, CommonLib.Net, Main.PlayerGUID, new System.Guid(Main.GroupKey));
+                                                }
+                                            }
+                                        }
+                                    });
                                 }
-                            });
+                            }
                             break;
                     }
                 }
@@ -226,7 +274,6 @@ namespace Game
             SleepImage.IsVisible = Player.ComponentPlayer.ComponentSleep.IsSleeping;
             if (SleepImage.IsVisible)
             {
-                joinGroupBtn.IsVisible = false;
                 SleepImage.Padding = new Vector2(2);
                 SleepImage.IsVisible = true;
                 SleepImage.Background = Color.White;
@@ -236,11 +283,25 @@ namespace Game
             {
                 switch (m_showType)
                 {
+                    case 0:
+                        labelWidget.Color = Color.White;
+                        break;
                     case 1:
                         float dis = Vector2.Distance(Main.ComponentPlayer.ComponentBody.Position.XZ, Player.ComponentPlayer.ComponentBody.Position.XZ);
                         float angle = GetAngle(Main.ComponentPlayer.GameWidget.ActiveCamera.ViewDirection, Main.ComponentPlayer.ComponentBody.Position, Player.ComponentPlayer.ComponentBody.Position);
-                        PlayerDirectionImage.RotateAngle = angle;
-                        DistanceText.Text = $"{dis:0.0}m";
+                        if (Player == Main)
+                        {
+                            labelWidget.Color = Color.Orange;
+                            PlayerDirectionImage.IsVisible = false;
+                            DistanceText.IsVisible = false;
+                        }
+                        else
+                        {
+                            labelWidget.Color = Color.Green;
+                            PlayerDirectionImage.IsVisible = true;
+                            PlayerDirectionImage.RotateAngle = angle;
+                            DistanceText.Text = $"{dis:0.0}m";
+                        }
                         RectangleRed.Size = new Vector2(220f * Player.ComponentPlayer.ComponentHealth.Health, 1f);
                         break;
                 }

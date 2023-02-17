@@ -207,6 +207,7 @@ namespace Game
                 v = new Group() { Name = name };
                 ServerGroups.Add(key, v);
                 Main.GroupKey = key;
+                v.members.Add(Main.PlayerGUID);
             }
         }
 

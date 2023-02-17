@@ -13,6 +13,7 @@ namespace Game
         public NetGroupPanelWidget GroupPanelWidget;
         public SubsystemPlayers subsystemPlayers;
         public PlayerData PlayerData;
+        public byte m_switch;
         public NetPanelWidget(GameWidget gameWidget)
         {
             Subtexture st1 = new Subtexture(ContentManager.Get<Texture2D>("Textures/Gui/server_players_btn"), Vector2.Zero, Vector2.One);
@@ -52,8 +53,25 @@ namespace Game
             horizontal_page_panel.AddChildren(PlayerListWidget);
             horizontal_page_panel.AddChildren(GroupPlayerListWidget);
             horizontal_page_panel.AddChildren(BlackPlayerListWidget);
+            m_switch = 0;
+            RefreshView();
+        }
 
-            SetupOnlinePlayerList();
+        public void RefreshView()
+        {
+            switch (m_switch)
+            {
+                case 0:
+                    SetupOnlinePlayerList();
+                    break;
+                case 1:
+                    if (GameWidget.PlayerData.GroupKey != string.Empty) SetupGroupPlayerList();
+                    else SetupGroupPanelList();
+                    break;
+                case 2:
+                    SetupBlackPlayerList();
+                    break;
+            }
         }
 
         public void SetupOnlinePlayerList()
@@ -62,6 +80,10 @@ namespace Game
             PlayerListWidget.IsVisible = true;
             GroupPlayerListWidget.IsVisible = false;
             BlackPlayerListWidget.IsVisible = false;
+            OpenOnlinePlayersPanel.SetImageColor(Color.White);
+            OpenGroupPlayerPanel.SetImageColor(Color.Gray);
+            OpenBlackPlayerPanel.SetImageColor(Color.Gray);
+            PlayerListWidget.RefreshList();
         }
         public void SetupGroupPanelList()
         {
@@ -69,36 +91,53 @@ namespace Game
             PlayerListWidget.IsVisible = false;
             GroupPlayerListWidget.IsVisible = false;
             BlackPlayerListWidget.IsVisible = false;
+            OpenOnlinePlayersPanel.SetImageColor(Color.Gray);
+            OpenGroupPlayerPanel.SetImageColor(Color.White);
+            OpenBlackPlayerPanel.SetImageColor(Color.Gray);
         }
         public void SetupGroupPlayerList()
         {
             GroupPanelWidget.IsVisible = false;
             PlayerListWidget.IsVisible = false;
             GroupPlayerListWidget.IsVisible = true;
-            GroupPlayerListWidget.RefreshList();
             BlackPlayerListWidget.IsVisible = false;
+            OpenOnlinePlayersPanel.SetImageColor(Color.Gray);
+            OpenGroupPlayerPanel.SetImageColor(Color.White);
+            OpenBlackPlayerPanel.SetImageColor(Color.Gray);
+            GroupPlayerListWidget.RefreshList();
         }
         public void SetupBlackPlayerList()
         {
             GroupPanelWidget.IsVisible = false;
             PlayerListWidget.IsVisible = false;
             GroupPlayerListWidget.IsVisible = false;
-            BlackPlayerListWidget.IsVisible = false;
+            BlackPlayerListWidget.IsVisible = true;
+            OpenOnlinePlayersPanel.SetImageColor(Color.Gray);
+            OpenGroupPlayerPanel.SetImageColor(Color.Gray);
+            OpenBlackPlayerPanel.SetImageColor(Color.White);
             BlackPlayerListWidget.RefreshList();
         }
 
         public override void Update()
         {
+            bool r = false;
+            if (OpenOnlinePlayersPanel.IsClicked)
+            {
+                m_switch = 0;
+                r = true;
+
+            }
             if (OpenGroupPlayerPanel.IsClicked)
             {
-                if (GameWidget.PlayerData.GroupKey == string.Empty) SetupGroupPanelList();
-                else SetupGroupPlayerList();
+                m_switch = 1;
+                r = true;
             }
             if (OpenBlackPlayerPanel.IsClicked)
             {
-                SetupBlackPlayerList();
+                m_switch = 2;
+                r = true;
             }
-            if (OpenOnlinePlayersPanel.IsClicked) SetupOnlinePlayerList();
+            if (r) RefreshView();
         }
 
     }
