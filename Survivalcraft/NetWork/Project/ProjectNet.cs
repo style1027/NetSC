@@ -255,7 +255,11 @@ namespace Game.NetWork
 							}
 						}
 						CommonLib.Net.SendPackage(PackageFlag.NetProject, w => {
-							w.PutBytesWithLength(CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this))));
+
+							// Console.WriteLine(CommonLib.GetNowProject(this) + "\n\n\n\n");
+							// w.PutBytesWithLength(CommonLib.Compress(System.Text.Encoding.UTF8.GetBytes(CommonLib.GetNowProject(this))));
+							w.PutBytesWithLength(CommonLib.Compress(Save().ValuesDictionary.ToMessagePack()));
+
 							var pl = subsystemPlayers.m_offlinePlayers.Find(p => p.PlayerGUID == c.GUID);
 							w.Put(data != null);
 							if (data != null)

@@ -14,8 +14,9 @@ namespace Game
 		public static string fName = "GameLoadingScreen";
 		public SpawnDialog spawnDialog = new SpawnDialog();
 		private IPEndPoint m_serverEndPoint;
-		private byte[] m_projectXmlData;
 		private byte[] m_blockTextureData;
+		private byte[] m_messagePackData;
+
 		private bool ServerHasReply;
 		private string m_password;
 		private bool IsAdventureRestart;
@@ -82,9 +83,14 @@ namespace Game
 			{
 				if (CommonLib.Net.CurrentStage == NetNode.Stage.Connected)
 				{
+					/*
 					GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
 					m_projectXmlData = null;
-					m_blockTextureData = null;
+					*/
+
+					GameManager.LoadMsgPackProject(m_messagePackData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+					m_messagePackData = null;
+                    m_blockTextureData = null;
 					GC.Collect();
 
                     ScreensManager.SwitchScreen("Game");
@@ -104,8 +110,9 @@ namespace Game
 			switch (p.Flag)
 			{
 				case PackageFlag.NetProject:
-					string projectXml = System.Text.Encoding.UTF8.GetString(CommonLib.Decompress(p.Reader.GetBytesWithLength()));
-					bool flag = p.Reader.GetBool();
+					m_messagePackData = CommonLib.Decompress(p.Reader.GetBytesWithLength());
+
+                    bool flag = p.Reader.GetBool();
 					if (flag)
 					{
 						m_blockTextureData = CommonLib.Decompress(p.Reader.GetBytesWithLength());
@@ -115,7 +122,6 @@ namespace Game
 						}
 					}
 					else m_blockTextureData = null;
-					m_projectXmlData = System.Text.Encoding.UTF8.GetBytes(projectXml);
 					ServerHasReply = true;
 					break;
 			}

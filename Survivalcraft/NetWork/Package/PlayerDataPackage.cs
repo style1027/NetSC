@@ -111,7 +111,6 @@ namespace Game.NetWork.Packages
                     byte[] messagePack = reader.ReadBuff();
                     m_vd = new TemplatesDatabase.ValuesDictionary();
                     m_vd.ApplyOverridesUseMessagePack(messagePack);
-
                     // m_vd = reader.ReadValuesDictionary();
                     break;
                 case DataType.Modify:

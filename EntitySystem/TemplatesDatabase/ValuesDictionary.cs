@@ -201,8 +201,8 @@ namespace TemplatesDatabase
 
         public void ApplyOverridesUseMessagePack(byte[] messagePackData)
         {
-            var json = MessagePackSerializer.ConvertToJson(messagePackData);
-            Console.WriteLine(json);
+            // var json = MessagePackSerializer.ConvertToJson(messagePackData);
+            // Console.WriteLine(json);
             var dynamicModel = MessagePackSerializer.Deserialize<IDictionary<object, object>>(messagePackData, ContractlessStandardResolver.Options);
             try
             {
@@ -236,17 +236,21 @@ namespace TemplatesDatabase
                     {
                         type = TypeCache.FindType(keyType, skipSystemAssemblies: false, throwIfNotFound: true);
                     }
-                    Console.WriteLine("type: " + type.Name);
                     if (type == typeof(bool) || type.IsPrimitive || type == typeof(string))
                     {
-                        Console.WriteLine(keyName);
-                        SetValue(keyName, objs[1]);
+                        object value = Convert.ChangeType(objs[1], type);
+
+                        // Console.WriteLine($"{keyName}:{objs[1].GetType()}<=>{value.GetType()} : {objs[1]}<=>{value}");
+                        SetValue(keyName, value);
+                        //Console.WriteLine("set value ok");
                         // SetValue(keyName, Convert.ChangeType(objs[1], type));
                     }
                     else
                     {
-                        Console.WriteLine("s => " + keyName);
-                        object theValue = HumanReadableConverter.ConvertFromString(type, objs[1].ToString());
+                        string theData = objs[1].ToString();
+                        // Console.WriteLine("str: "+ theData);
+                        object theValue = HumanReadableConverter.ConvertFromString(type, theData);
+                        // Console.WriteLine($"{theValue.GetType()} => {theValue}");
                         SetValue(keyName, theValue);
                     }
                 }
@@ -268,10 +272,9 @@ namespace TemplatesDatabase
         {
             Dictionary<object, object> dic = new Dictionary<object, object>();
             SaveToDictionary(dic);
-            int count = dic.Keys.Count;
             byte[] bytes = MessagePackSerializer.Serialize(dic);
-            var json = MessagePackSerializer.ConvertToJson(bytes);
-            Console.WriteLine(json);
+            // var json = MessagePackSerializer.ConvertToJson(bytes);
+            // Console.WriteLine(json);
 
             return MessagePackSerializer.Serialize(dic);
         }
