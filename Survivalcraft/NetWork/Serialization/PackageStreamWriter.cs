@@ -75,7 +75,7 @@ namespace Game.NetWork
         public void Write(Vector3? vector)
         {
             Write(vector.HasValue);
-            if(vector.HasValue) Write(vector.Value);
+            if (vector.HasValue) Write(vector.Value);
         }
         public void WriteSmallVector3Nuallable(Vector3? vector)
         {
@@ -165,7 +165,8 @@ namespace Game.NetWork
             Write(raycastResult.Distance);
             Write(raycastResult.CellFace);
         }
-        public void Write(TerrainRaycastResult? raycastResult) {
+        public void Write(TerrainRaycastResult? raycastResult)
+        {
             Write(raycastResult.HasValue);
             if (raycastResult.HasValue)
             {
@@ -179,11 +180,11 @@ namespace Game.NetWork
             string str = XmlUtilities.XmlUtils.SaveXmlToString(elem, true);
             Write(str);
         }
-        public void Write(PlayerData playerData)
+
+        public void WriteBuff(byte[] buff)
         {
-            TemplatesDatabase.ValuesDictionary vd = new TemplatesDatabase.ValuesDictionary();
-            playerData.Save(vd);
-            Write(vd);
+            Write(buff.Length);
+            Write(buff);
         }
 
         public void WriteEnum<T>(T obj) where T : struct

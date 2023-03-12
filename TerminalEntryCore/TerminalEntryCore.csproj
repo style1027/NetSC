@@ -32,16 +32,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\EntitySystem\EntitySystem.csproj" />
+    <ProjectReference Include="..\LinuxEngine\LinuxEngine.csproj" />
     <ProjectReference Include="..\Survivalcraft\Survivalcraft.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="Engine">
-      <HintPath>..\LinuxEngine\bin\NOGUI\Engine.dll</HintPath>
-    </Reference>
-    <Reference Include="EntitySystem">
-      <HintPath>..\EntitySystem\obj\Release\EntitySystem.dll</HintPath>
-    </Reference>
   </ItemGroup>
 
 </Project>
