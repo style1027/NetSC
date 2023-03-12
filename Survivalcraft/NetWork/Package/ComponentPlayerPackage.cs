@@ -277,7 +277,7 @@ namespace Game.NetWork.Packages
                     writer.Write(m_isCreativeFly);
                     break;
                 case PlayerAction.SyncStat:
-                    writer.Write(m_stat);
+                    writer.WriteBuff(m_stat.ToMessagePack());
                     break;
                 case PlayerAction.PositionSet:
                     writer.Write(Position);
@@ -366,7 +366,9 @@ namespace Game.NetWork.Packages
                     m_isCreativeFly = reader.ReadBoolean();
                     break;
                 case PlayerAction.SyncStat:
-                    m_stat = reader.ReadValuesDictionary();
+                    byte[] messagePack = reader.ReadBuff(); 
+                    m_stat = new TemplatesDatabase.ValuesDictionary();
+                    m_stat.ApplyOverridesUseMessagePack(messagePack);
                     break;
                 case PlayerAction.PositionSet:
                     Position = reader.ReadVector3();

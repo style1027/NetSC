@@ -6,6 +6,7 @@ using GameEntitySystem;
 using System.Collections.Generic;
 using Engine.Graphics;
 using Engine.Media;
+using TemplatesDatabase;
 
 namespace Game.NetWork
 {
@@ -169,8 +170,10 @@ namespace Game.NetWork
 
         public List<Entity> ReadEntityLoadList()
         {
-            var elem = ReadXElement();
-            EntityDataList entityDataList = new EntityDataList(GameManager.Project.GameDatabase, elem, false);
+            byte[] messagePack = ReadBuff();
+            ValuesDictionary vd = new ValuesDictionary();
+            vd.ApplyOverridesUseMessagePack(messagePack);
+            EntityDataList entityDataList = new EntityDataList(GameManager.Project.GameDatabase, vd, false);
             return ((ProjectNet)GameManager.Project).LoadEntitiesAll(entityDataList);
         }
 

@@ -6,6 +6,8 @@ using GameEntitySystem;
 using Engine.Graphics;
 using Engine.Media;
 using System.Collections.Generic;
+using TemplatesDatabase;
+
 namespace Game.NetWork
 {
     public class PackageStreamWriter : BinaryWriter
@@ -200,15 +202,10 @@ namespace Game.NetWork
 
         public void WriteEntityLoadList(List<Entity> entities)
         {
-            var elem = new XElement("Root");
-            var data = ((ProjectNet)GameManager.Project).SaveEntitiesAll(entities);
-            foreach (var item in data.EntitiesData)
-            {
-                XElement entity = new XElement("Entity");
-                item.Save(entity);
-                elem.Add(entity);
-            }
-            Write(elem);
+            ValuesDictionary vd = new ValuesDictionary();
+            EntityDataList entityDataList = ((ProjectNet)GameManager.Project).SaveEntitiesAll(entities);
+            entityDataList.Save(vd);
+            WriteBuff(vd.ToMessagePack());
         }
 
         public void Write(Texture2D texture)
