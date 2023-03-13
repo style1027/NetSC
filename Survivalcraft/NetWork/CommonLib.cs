@@ -171,17 +171,16 @@ namespace Game.NetWork
             return false;
         }
 
-        public static void GetNowProject(Project project,Stream stream)
+        public static byte[] GetNowProject(Project project)
         {
             if (project is ProjectNet net)
             {
                 net.SendToClientMode = true;
-                var xElement = new XElement("Project");
-                project.Save().Save(xElement);
-                xElement.Element("Entities").Remove();
-                xElement.Save(stream);
+                byte[] data = project.Save().ValuesDictionary.ToMessagePack();
                 net.SendToClientMode = false;
+                return data;
             }
+            return null;
         }
 
         public static byte[] Compress(Stream stream)

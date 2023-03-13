@@ -254,9 +254,8 @@ namespace Game.NetWork
                                     textureData = ModsManager.StreamToBytes(s);
                                 }
                             }
-                            MemoryStream memoryStream = new MemoryStream();
-                            CommonLib.GetNowProject(this, memoryStream);
-                            CommonLib.Net.QueuePackage(new ProjectPackage(textureData, memoryStream.ToArray()) { To = c });
+                            byte[] data =CommonLib.GetNowProject(this);
+                            CommonLib.Net.QueuePackage(new ProjectPackage(textureData, data) { To = c });
                             break;
                         }
                     case ClientState.NotConnected:
