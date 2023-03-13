@@ -450,6 +450,8 @@
     <Compile Include="NetWork\Package\ClientPackage.cs" />
     <Compile Include="NetWork\Package\ConnectionRejectPackage.cs" />
     <Compile Include="NetWork\Package\ConnectionRequestPackage.cs" />
+    <Compile Include="NetWork\Package\DispenserPackage.cs" />
+    <Compile Include="NetWork\Package\EditableBlockPackage.cs" />
     <Compile Include="NetWork\Package\ExplosionsPackage.cs" />
     <Compile Include="NetWork\Package\FurniturePackage.cs" />
     <Compile Include="NetWork\Package\BlockEditPackage.cs" />
@@ -542,8 +544,6 @@
     <Compile Include="NetWork\Enums\EditableItemType.cs" />
     <Compile Include="NetWork\Enums\InteractType.cs" />
     <Compile Include="NetWork\NetNode.cs" />
-    <Compile Include="NetWork\Package.cs" />
-    <Compile Include="NetWork\Enums\PackageFlag.cs" />
     <Compile Include="NetWork\Project\ProjectNet.cs" />
     <Compile Include="NetWork\Serialization\SerializationManager.cs" />
     <Compile Include="NetWork\Subsystems\SubsystemInventories.cs" />
@@ -1999,6 +1999,7 @@
     <Content Include="Content\Assets\Textures\Experience.png" />
     <Content Include="Content\Assets\Textures\FireParticle.png" />
     <Content Include="Content\Assets\Textures\FireworksParticle.png" />
+    <Content Include="Content\Assets\Textures\Gui\Server_Black_Btn.png" />
     <Content Include="Content\Assets\Textures\Gui\Arrow.png" />
     <Content Include="Content\Assets\Textures\Gui\CandyRufusLogo.png" />
     <Content Include="Content\Assets\Textures\Gui\EngineLogo.png" />
@@ -2015,10 +2016,11 @@
     <Content Include="Content\Assets\Textures\Gui\Playerlist_Pressed.png" />
     <Content Include="Content\Assets\Textures\Gui\RatingStar.png" />
     <Content Include="Content\Assets\Textures\Gui\ScreenCaptureOverlay.png" />
-    <Content Include="Content\Assets\Textures\Gui\server_group_btn.png" />
-    <Content Include="Content\Assets\Textures\Gui\server_players_btn.png" />
+    <Content Include="Content\Assets\Textures\Gui\Server_Group_Btn.png" />
+    <Content Include="Content\Assets\Textures\Gui\Server_Players_Btn.png" />
     <Content Include="Content\Assets\Textures\Gui\Sights.png" />
     <Content Include="Content\Assets\Textures\Gui\SoftwareMouseCursor.png" />
+    <Content Include="Content\Assets\Textures\Gui\Server_Hide_Btn.png" />
     <Content Include="Content\Assets\Textures\GunSmokeParticle.png" />
     <Content Include="Content\Assets\Textures\HorizontalRectGlow.png" />
     <Content Include="Content\Assets\Textures\IceOverlay.png" />

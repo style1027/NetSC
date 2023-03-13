@@ -10,6 +10,7 @@ namespace Game.NetWork.Packages
         {
             CreateGroup,
             RequestJoinGroup,
+            InviteJoinGroup,
             JoinGroup,
             ExitGroup,
             RenameGroup
@@ -37,7 +38,7 @@ namespace Game.NetWork.Packages
         }
 
         /// <summary>
-        /// 
+        /// 申请加入队伍
         /// </summary>
         /// <param name="groupKey"></param>
         /// <param name="from"></param>
@@ -48,9 +49,16 @@ namespace Game.NetWork.Packages
             fromPlayer = from;
             this.groupKey = groupKey;
         }
-        public GroupManagePackage(Guid groupKey, Guid from,Guid to)
+        /// <summary>
+        /// 邀请加入队伍
+        /// </summary>
+        /// <param name="groupKey">队伍ID</param>
+        /// <param name="from">邀请人ID</param>
+        /// <param name="to">被邀请人ID</param>
+        /// <param name="isInvite">true 邀请 false 申请</param>
+        public GroupManagePackage(Guid groupKey, Guid from, Guid to,bool isInvite = true)
         {
-            Command = CommandType.RequestJoinGroup;
+            Command = isInvite ? CommandType.InviteJoinGroup : CommandType.RequestJoinGroup;
             fromPlayer = from;
             toPlayer = to;
             this.groupKey = groupKey;
@@ -67,6 +75,7 @@ namespace Game.NetWork.Packages
                     writer.Write(groupName);
                     break;
                 case CommandType.RequestJoinGroup:
+                case CommandType.InviteJoinGroup:
                     writer.Write(toPlayer);
                     writer.Write(fromPlayer);
                     writer.Write(groupKey);
@@ -91,6 +100,7 @@ namespace Game.NetWork.Packages
                     groupName = reader.ReadString();
                     break;
                 case CommandType.RequestJoinGroup:
+                case CommandType.InviteJoinGroup:
                     toPlayer = reader.ReadGuid();
                     fromPlayer = reader.ReadGuid();
                     groupKey = reader.ReadGuid();
@@ -180,19 +190,19 @@ namespace Game.NetWork.Packages
                 if (isServer)
                 {
                     netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayer, false));
+
                 }
                 if (flag)
                 {
                     DialogsManager.Alert("退出队伍成功");
-                    foreach (var m in notifyList)
+                }
+                foreach (var m in notifyList)
+                {
+                    var pl2 = subsystemPlayers.PlayersData.Find(p => p.IsMainPlayer);
+                    //刷新列表
+                    if (pl2 != null)
                     {
-                        var pl2 = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == fromPlayer && p.IsMainPlayer);
-                        //刷新列表
-                        if (pl2 != null)
-                        {
-                            pl2.GameWidget.NetPanelWidget.RefreshView();
-                            break;
-                        }
+                        pl2.GameWidget.NetPanelWidget.RefreshView();
                     }
                 }
             }
@@ -232,18 +242,16 @@ namespace Game.NetWork.Packages
                     if (flag)
                     {
                         DialogsManager.Alert(msg);
-                        foreach (var m in group.members)
+                    }
+                    foreach (var m in group.members)
+                    {
+                        var pl2 = subsystemPlayers.PlayersData.Find(p => p.IsMainPlayer);
+                        //刷新列表
+                        if (pl2 != null)
                         {
-                            var pl2 = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == fromPlayer && p.IsMainPlayer);
-                            //刷新列表
-                            if (pl2 != null)
-                            {
-                                pl2.GameWidget.NetPanelWidget.RefreshView();
-                                break;
-                            }
+                            pl2.GameWidget.NetPanelWidget.RefreshView();
                         }
                     }
-
                 }
             }
             else
@@ -267,6 +275,40 @@ namespace Game.NetWork.Packages
                     CreateGroup(isServer, subsystemPlayers, netNode, fromPlayer, groupName);
                     break;
                 case CommandType.RequestJoinGroup:
+                    if (subsystemPlayers.ServerGroups.TryGetValue(groupKey.ToString(), out var fromGroup2))
+                    {
+                        var fromPlayerData = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == fromPlayer);
+                        var toPlayerData = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == toPlayer);
+                        if (fromPlayerData != null && toPlayerData != null)
+                        {
+                            if (toPlayerData.IsMainPlayer)
+                            {
+                                CheckboxWidget checkbox = new CheckboxWidget() { Text = "不再接收此消息", HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 40f) };
+                                DialogsManager.Confirm(string.Format("{0}申请加入你的队伍，是否同意?", fromPlayerData.Name), btn => {
+                                    if (btn == MessageDialogButton.Button1)
+                                    {
+                                        //同意
+                                        if (isServer)
+                                        {
+                                            JoinGroup(isServer, subsystemPlayers, netNode, fromPlayerData.PlayerGUID, groupKey);
+                                        }
+                                        else
+                                        {
+                                            toPlayerData.GameWidget.NetPanelWidget.RefreshView();
+                                            netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayerData.PlayerGUID, true));
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                        if (isServer)
+                        {
+                            Except = From;
+                            netNode.QueuePackage(this);
+                        }
+                    }
+                    break;
+                case CommandType.InviteJoinGroup:
                     if (subsystemPlayers.ServerGroups.TryGetValue(groupKey.ToString(), out var fromGroup))
                     {
                         var fromPlayerData = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == fromPlayer);
@@ -286,6 +328,7 @@ namespace Game.NetWork.Packages
                                         }
                                         else
                                         {
+                                            toPlayerData.GameWidget.NetPanelWidget.RefreshView();
                                             netNode.QueuePackage(new GroupManagePackage(groupKey, toPlayer, true));
                                         }
                                     }

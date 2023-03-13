@@ -199,37 +199,6 @@ namespace Game
 
 		private Dictionary<Point2, List<(Point3, float)>> m_explosionCells = new Dictionary<Point2, List<(Point3, float)>>();
 
-		public void SendExplodeCells()
-		{
-			foreach (var pair in m_explosionCells)
-            {
-				var pack = CommonLib.Net.MakePackage(PackageFlag.ExplodeCells);
-				var w = pack.Writer;
-				w.PutPoint2(pair.Key);
-				foreach ((Point3 b, float intensity) in pair.Value)
-                {
-					w.Put((byte)((b.X & 0xF) | ((b.Z & 0xF) << 4)));
-					w.Put((byte)b.Y);
-					w.Put(intensity);
-				}
-				CommonLib.Net.Send(pack);
-			}
-			m_explosionCells.Clear();
-        }
-
-		public void RecieveExplodeCells(Package p)
-		{
-			var r = p.Reader;
-			var chunk = r.GetPoint2();
-			while (!r.EndOfData)
-			{
-				int xz = r.GetByte();
-				int y = r.GetByte();
-				float value = r.GetFloat();
-
-				m_explosionParticleSystem.SetExplosionCell(new Point3((chunk.X << 4) | (xz & 0xF), y, (chunk.Y << 4) | ((xz >> 4) & 0xF)), value);
-			}
-		}
 
 		public bool TryExplodeBlock(int x, int y, int z, int value, PlayerData miner = null)
 		{
@@ -321,11 +290,13 @@ namespace Game
 				m_pressureByPoint = null;
 				m_surroundingPressureByPoint = null;
 			}
+            if (CommonLib.WorkType != WorkType.Client)
+            {
+                CommonLib.Net.QueuePackage(new ExplosionsPackage(m_explosionCells));
+            }
+        }
 
-			SendExplodeCells();
-		}
-
-		public override void Load(ValuesDictionary valuesDictionary)
+        public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
 			m_subsystemParticles = Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
@@ -486,9 +457,8 @@ namespace Game
 										velocity += m_random.Vector3(0.2f * velocity.Length());
 									}
 									float num9 = flag2 ? 0f : MathUtils.Lerp(1f, 0f, m_projectilesCount / 20f);
-									//添加喷射物
+									//添加抛射物
 									Projectile projectile = m_subsystemProjectiles.AddProjectile(item.Value, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), velocity, m_random.Vector3(0f, 20f), null);
-
 									projectile.ProjectileStoppedAction = (!(m_random.Float(0f, 1f) < num9)) ? ProjectileStoppedAction.Disappear : ProjectileStoppedAction.TurnIntoPickable;
 									if (m_random.Float(0f, 1f) < 0.5f && m_projectilesCount < 35)
 									{

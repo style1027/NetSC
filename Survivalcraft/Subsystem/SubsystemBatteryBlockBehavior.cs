@@ -1,4 +1,5 @@
 using Game.NetWork;
+using Game.NetWork.Packages;
 
 namespace Game
 {
@@ -21,15 +22,13 @@ namespace Game
 				int num = Terrain.ReplaceData(value, data2);
 				if (num != value)
 				{
-					if (CommonLib.WorkType == WorkType.Client)
-					{
-						CommonLib.SendEditItemRequest(EditableItemType.Battery, true, slotIndex, default, newVoltageLevel);
-					}
-					else
-					{
-						CommonLib.PerformEditItem(Project, EditableItemType.Battery, (slotIndex, inventory), newVoltageLevel);
-					}
-				}
+                    var p = new EditableBlockPackage(EditableItemType.Battery, default, true, inventory.Id, slotIndex, newVoltageLevel);
+                    CommonLib.Net.QueuePackage(p);
+                    if (CommonLib.WorkType != WorkType.Client)
+                    {
+                        p.Handle(ProjectNet.project, CommonLib.Net, false);
+                    }
+                }
 			}));
 			return true;
 		}
@@ -43,16 +42,17 @@ namespace Game
 				int num = BatteryBlock.SetVoltageLevel(data, newVoltageLevel);
 				if (num != data)
 				{
-					if (CommonLib.WorkType == WorkType.Client)
-					{
-						CommonLib.SendEditItemRequest(EditableItemType.Battery, false, 0, new CellFace(x, y, z, 4), newVoltageLevel);
-					}
-					else
-					{
-						CommonLib.PerformEditItem(Project, EditableItemType.Battery, new CellFace(x, y, z, 4), newVoltageLevel);
-					}
-				}
-			}));
+                    int face = 4;
+                    var cell = new CellFace(x, y, z, face);
+                    var p = new EditableBlockPackage(EditableItemType.Battery, cell, false, default, default, newVoltageLevel);
+                    CommonLib.Net.QueuePackage(p);
+                    if (CommonLib.WorkType != WorkType.Client)
+                    {
+                        p.Handle(ProjectNet.project, CommonLib.Net, false);
+                    }
+
+                }
+            }));
 			return true;
 		}
 	}

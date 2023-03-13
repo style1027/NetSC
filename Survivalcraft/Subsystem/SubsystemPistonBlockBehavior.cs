@@ -1,5 +1,6 @@
 using Engine;
 using Game.NetWork;
+using Game.NetWork.Packages;
 using System.Collections.Generic;
 using TemplatesDatabase;
 
@@ -73,15 +74,13 @@ namespace Game
 				int num = Terrain.ReplaceData(value, newData);
 				if (num != value)
 				{
-					if (CommonLib.WorkType == WorkType.Client)
-					{
-						CommonLib.SendEditItemRequest(EditableItemType.Piston, true, slotIndex, default, newData);
-					}
-					else
-					{
-						CommonLib.PerformEditItem(Project, EditableItemType.Piston, (slotIndex, inventory), newData);
-					}
-				}
+                    var p = new EditableBlockPackage(EditableItemType.Piston, default, true, inventory.Id, slotIndex, newData);
+                    CommonLib.Net.QueuePackage(p);
+                    if (CommonLib.WorkType != WorkType.Client)
+                    {
+                        p.Handle(ProjectNet.project, CommonLib.Net, false);
+                    }
+                }
 			}));
 			return true;
 		}
@@ -94,15 +93,14 @@ namespace Game
 			{
 				if (newData != data && SubsystemTerrain.Terrain.GetCellContents(x, y, z) == contents)
 				{
-					if (CommonLib.WorkType == WorkType.Client)
-					{
-						CommonLib.SendEditItemRequest(EditableItemType.Piston, false, 0, new CellFace(x, y, z, 0), newData);
-					}
-					else
-					{
-						CommonLib.PerformEditItem(Project, EditableItemType.Piston, new CellFace(x, y, z, 0), newData);
-					}
-				}
+                    var cell = new CellFace(x, y, z, 0);
+                    var p = new EditableBlockPackage(EditableItemType.Piston, cell, false, default, default, newData);
+                    CommonLib.Net.QueuePackage(p);
+                    if (CommonLib.WorkType != WorkType.Client)
+                    {
+                        p.Handle(ProjectNet.project, CommonLib.Net, false);
+                    }
+                }
 			}));
 			return true;
 		}

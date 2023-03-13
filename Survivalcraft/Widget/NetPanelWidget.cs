@@ -9,15 +9,20 @@ namespace Game
         //组队面板
         private GameWidget GameWidget;
         public NetPlayerListWidget PlayerListWidget, GroupPlayerListWidget, BlackPlayerListWidget;
-        private BitmapButtonWidget OpenGroupPlayerPanel, OpenOnlinePlayersPanel, OpenBlackPlayerPanel;
+        private BitmapButtonWidget OpenGroupPlayerPanel, OpenOnlinePlayersPanel, OpenBlackPlayerPanel,HideOrOpenPanel;
         public NetGroupPanelWidget GroupPanelWidget;
         public SubsystemPlayers subsystemPlayers;
         public PlayerData PlayerData;
         public byte m_switch;
+        public CanvasWidget RightContoll = new CanvasWidget();
+        public Vector2 MaxSize = new Vector2(240, 120);
+        public Vector2 MinSize = new Vector2(26, 26);
         public NetPanelWidget(GameWidget gameWidget)
         {
-            Subtexture st1 = new Subtexture(ContentManager.Get<Texture2D>("Textures/Gui/server_players_btn"), Vector2.Zero, Vector2.One);
-            Subtexture st2 = new Subtexture(ContentManager.Get<Texture2D>("Textures/Gui/server_group_btn"), Vector2.Zero, Vector2.One);
+            Subtexture st1 = new Subtexture(ContentManager.Get<Texture2D>("Textures/Gui/Server_Players_Btn"), Vector2.Zero, Vector2.One);
+            Subtexture st2 = new Subtexture(ContentManager.Get<Texture2D>("Textures/Gui/Server_Group_Btn"), Vector2.Zero, Vector2.One);
+            Subtexture st3 = new Subtexture(ContentManager.Get<Texture2D>("Textures/Gui/Server_Black_Btn"), Vector2.Zero, Vector2.One);
+            Subtexture st4 = new Subtexture(ContentManager.Get<Texture2D>("Textures/Gui/Server_Hide_Btn"), Vector2.Zero, Vector2.One);
             GameWidget = gameWidget;
             PlayerData = gameWidget.PlayerData;
             PlayerListWidget = new NetPlayerListWidget(PlayerData, 0);
@@ -26,13 +31,14 @@ namespace Game
             GroupPanelWidget = new NetGroupPanelWidget(PlayerData);
             OpenOnlinePlayersPanel = new BitmapButtonWidget() { Size = new Vector2(16), NormalSubtexture = st1, ClickedSubtexture = st1, Margin = new Vector2(2, 4) };
             OpenGroupPlayerPanel = new BitmapButtonWidget() { Size = new Vector2(16), NormalSubtexture = st2, ClickedSubtexture = st2, Margin = new Vector2(2, 4) };
-            OpenBlackPlayerPanel = new BitmapButtonWidget() { Size = new Vector2(16), NormalSubtexture = st2, ClickedSubtexture = st2, Margin = new Vector2(2, 4) };
+            OpenBlackPlayerPanel = new BitmapButtonWidget() { Size = new Vector2(16), NormalSubtexture = st3, ClickedSubtexture = st3, Margin = new Vector2(2, 4) };
+            HideOrOpenPanel = new BitmapButtonWidget() { Size = new Vector2(16), NormalSubtexture = st4, ClickedSubtexture = st4, Margin = new Vector2(2, 4) };
             InitWidgets();
         }
 
         public void InitWidgets()
         {
-            Size = new Vector2(240, 120);
+            Size = MaxSize;
             StackPanelWidget vertical_btn_panel = new StackPanelWidget() { Direction = LayoutDirection.Vertical };
             StackPanelWidget horizontal_page_panel = new StackPanelWidget();
             #region 垂直功能按钮列表
@@ -44,15 +50,18 @@ namespace Game
                 vertical_btn_panel.AddChildren(new RectangleWidget() { FillColor = Color.White, Size = new Vector2(float.PositiveInfinity, 1) });
                 vertical_btn_panel.AddChildren(OpenBlackPlayerPanel);
             }
+            vertical_btn_panel.AddChildren(new RectangleWidget() { FillColor = Color.White, Size = new Vector2(float.PositiveInfinity, 1) });
+            vertical_btn_panel.AddChildren(HideOrOpenPanel);
             #endregion
             AddChildren(new RectangleWidget() { FillColor = new Color(0, 0, 0, 75) });
             AddChildren(horizontal_page_panel);
             horizontal_page_panel.AddChildren(vertical_btn_panel);
             horizontal_page_panel.AddChildren(new RectangleWidget() { FillColor = Color.White, Size = new Vector2(1, float.PositiveInfinity) });
-            horizontal_page_panel.AddChildren(GroupPanelWidget);
-            horizontal_page_panel.AddChildren(PlayerListWidget);
-            horizontal_page_panel.AddChildren(GroupPlayerListWidget);
-            horizontal_page_panel.AddChildren(BlackPlayerListWidget);
+            horizontal_page_panel.AddChildren(RightContoll);
+            RightContoll.AddChildren(GroupPanelWidget);
+            RightContoll.AddChildren(PlayerListWidget);
+            RightContoll.AddChildren(GroupPlayerListWidget);
+            RightContoll.AddChildren(BlackPlayerListWidget);
             m_switch = 0;
             RefreshView();
         }
@@ -83,6 +92,7 @@ namespace Game
             OpenOnlinePlayersPanel.SetImageColor(Color.White);
             OpenGroupPlayerPanel.SetImageColor(Color.Gray);
             OpenBlackPlayerPanel.SetImageColor(Color.Gray);
+            HideOrOpenPanel.SetImageColor(Color.Gray);
             PlayerListWidget.RefreshList();
         }
         public void SetupGroupPanelList()
@@ -94,6 +104,7 @@ namespace Game
             OpenOnlinePlayersPanel.SetImageColor(Color.Gray);
             OpenGroupPlayerPanel.SetImageColor(Color.White);
             OpenBlackPlayerPanel.SetImageColor(Color.Gray);
+            HideOrOpenPanel.SetImageColor(Color.Gray);
         }
         public void SetupGroupPlayerList()
         {
@@ -104,6 +115,7 @@ namespace Game
             OpenOnlinePlayersPanel.SetImageColor(Color.Gray);
             OpenGroupPlayerPanel.SetImageColor(Color.White);
             OpenBlackPlayerPanel.SetImageColor(Color.Gray);
+            HideOrOpenPanel.SetImageColor(Color.Gray);
             GroupPlayerListWidget.RefreshList();
         }
         public void SetupBlackPlayerList()
@@ -115,6 +127,7 @@ namespace Game
             OpenOnlinePlayersPanel.SetImageColor(Color.Gray);
             OpenGroupPlayerPanel.SetImageColor(Color.Gray);
             OpenBlackPlayerPanel.SetImageColor(Color.White);
+            HideOrOpenPanel.SetImageColor(Color.Gray);
             BlackPlayerListWidget.RefreshList();
         }
 
@@ -136,6 +149,27 @@ namespace Game
             {
                 m_switch = 2;
                 r = true;
+            }
+            if (HideOrOpenPanel.IsClicked)
+            {
+                if (RightContoll.IsVisible)
+                {
+                    OpenBlackPlayerPanel.IsVisible = false;
+                    OpenGroupPlayerPanel.IsVisible = false;
+                    OpenOnlinePlayersPanel.IsVisible = false;
+                    RightContoll.IsVisible = false;
+                    HideOrOpenPanel.SetImageColor(Color.White);
+                    Size = MinSize;
+                }
+                else
+                {
+                    OpenBlackPlayerPanel.IsVisible = true;
+                    OpenGroupPlayerPanel.IsVisible = true;
+                    OpenOnlinePlayersPanel.IsVisible = true;
+                    RightContoll.IsVisible = true;
+                    HideOrOpenPanel.SetImageColor(Color.Gray);
+                    Size = MaxSize;
+                }
             }
             if (r) RefreshView();
         }

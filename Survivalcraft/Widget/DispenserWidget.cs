@@ -1,5 +1,6 @@
 using Engine;
 using Game.NetWork;
+using Game.NetWork.Packages;
 using System.Xml.Linq;
 
 namespace Game
@@ -87,12 +88,14 @@ namespace Game
 			DispenserBlock.Mode mode = DispenserBlock.GetMode(data);
             if (flag && CommonLib.WorkType == WorkType.Client)
             {
-				CommonLib.Net.SendPackage(PackageFlag.ChangeDispenserRequest, w =>
-				{
-					w.PutPoint3(m_componentBlockEntity.Coordinates);
-					w.Put((byte)((mode == DispenserBlock.Mode.Shoot ? 1 : 0) | (DispenserBlock.GetAcceptsDrops(data) ? (1 << 1) : 0)));
-				});
-			}
+				byte tmp = (byte)((mode == DispenserBlock.Mode.Shoot ? 1 : 0) | (DispenserBlock.GetAcceptsDrops(data) ? (1 << 1) : 0));
+				var p = new DispenserPackage(m_componentBlockEntity.Coordinates, tmp);
+                CommonLib.Net.QueuePackage(p);
+                if (CommonLib.WorkType != WorkType.Client)
+                {
+                    p.Handle(ProjectNet.project, CommonLib.Net, false);
+                }
+            }
             m_dispenseButton.IsChecked = mode == DispenserBlock.Mode.Dispense;
 			m_shootButton.IsChecked = mode == DispenserBlock.Mode.Shoot;
 			m_acceptsDropsBox.IsChecked = DispenserBlock.GetAcceptsDrops(data);

@@ -1,5 +1,6 @@
 using Engine;
 using Game.NetWork;
+using Game.NetWork.Packages;
 
 namespace Game
 {
@@ -24,15 +25,13 @@ namespace Game
 			memoryBankData = memoryBankData != null ? (MemoryBankData)memoryBankData.Copy() : new MemoryBankData();
             DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditMemoryBankDialogAPI(memoryBankData, delegate ()
 			{
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					CommonLib.SendEditItemRequest(EditableItemType.MemoryBank, true, slotIndex, default, memoryBankData);
-				}
-				else
-				{
-					CommonLib.PerformEditItem(Project, EditableItemType.MemoryBank, (slotIndex, inventory), memoryBankData);
-				}
-			}));
+				var p = new EditableBlockPackage(default, true, inventory.Id, slotIndex, memoryBankData);
+                CommonLib.Net.QueuePackage(p);
+                if (CommonLib.WorkType != WorkType.Client)
+                {
+                    p.Handle(ProjectNet.project, CommonLib.Net, false);
+                }
+            }));
 			return true;
 		}
 
@@ -42,16 +41,14 @@ namespace Game
 			DialogsManager.ShowDialog(componentPlayer.GuiWidget,new EditMemoryBankDialogAPI(memoryBankData, delegate()
 			{
 				int face = ((MemoryBankBlock)BlocksManager.Blocks[186]).GetFace(value);
-				
-				if (CommonLib.WorkType == WorkType.Client)
+				var cell = new CellFace(x, y, z, face);
+                var p = new EditableBlockPackage(cell, false, default, default, memoryBankData);
+                CommonLib.Net.QueuePackage(p);
+                if (CommonLib.WorkType != WorkType.Client)
                 {
-					CommonLib.SendEditItemRequest(EditableItemType.MemoryBank, false, 0, new CellFace(x, y, z, face), memoryBankData);
+                    p.Handle(ProjectNet.project, CommonLib.Net, false);
                 }
-                else
-				{
-					CommonLib.PerformEditItem(Project, EditableItemType.MemoryBank, new CellFace(x, y, z, face), memoryBankData);
-				}
-			}));
+            }));
 			return true;
 		}
 	}

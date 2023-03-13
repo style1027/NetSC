@@ -1,4 +1,5 @@
 using Game.NetWork;
+using Game.NetWork.Packages;
 
 namespace Game
 {
@@ -21,16 +22,14 @@ namespace Game
 				int num = Terrain.ReplaceData(value, data2);
 				if (num != value)
 				{
-					if (CommonLib.WorkType == WorkType.Client)
+                    var p = new EditableBlockPackage(EditableItemType.AdjustableDelayGate, default, true, inventory.Id, slotIndex, newDelay);
+                    CommonLib.Net.QueuePackage(p);
+                    if (CommonLib.WorkType != WorkType.Client)
                     {
-						CommonLib.SendEditItemRequest(EditableItemType.AdjustableDelayGate, true, slotIndex, default, newDelay);
-					}
-					else
-                    {
-						CommonLib.PerformEditItem(Project, EditableItemType.AdjustableDelayGate, (slotIndex, inventory), newDelay);
-					}
-				}
-			}));
+                        p.Handle(ProjectNet.project, CommonLib.Net, false);
+                    }
+                }
+            }));
 			return true;
 		}
 
@@ -43,18 +42,16 @@ namespace Game
 				int num = AdjustableDelayGateBlock.SetDelay(data, newDelay);
 				if (num != data)
 				{
-					int face = ((AdjustableDelayGateBlock)BlocksManager.Blocks[224]).GetFace(value);
-
-					if (CommonLib.WorkType == WorkType.Client)
-					{
-						CommonLib.SendEditItemRequest(EditableItemType.AdjustableDelayGate, false, 0, new CellFace(x, y, z, face), newDelay);
-					}
-					else
-					{
-						CommonLib.PerformEditItem(Project, EditableItemType.AdjustableDelayGate, new CellFace(x, y, z, face), newDelay);
-					}
-				}
-			}));
+                    int face = ((AdjustableDelayGateBlock)BlocksManager.Blocks[AdjustableDelayGateBlock.Index]).GetFace(value);
+                    var cell = new CellFace(x, y, z, face);
+                    var p = new EditableBlockPackage(EditableItemType.AdjustableDelayGate, cell, false, default, default, newDelay);
+                    CommonLib.Net.QueuePackage(p);
+                    if (CommonLib.WorkType != WorkType.Client)
+                    {
+                        p.Handle(ProjectNet.project, CommonLib.Net, false);
+                    }
+                }
+            }));
 			return true;
 		}
 	}

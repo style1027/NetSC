@@ -229,7 +229,6 @@ namespace Game
                                             }
                                         }
                                     });
-
                                 }
                             }
                             break;

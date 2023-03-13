@@ -272,11 +272,11 @@ namespace Game.NetWork
                                 sendList.Add(obj);
                             }
                             //向客户端广播实体列表
-                            CommonLib.Net.QueuePackage(new Packages.EntityPackage(sendList) { To = c });
+                            CommonLib.Net.QueuePackage(new EntityPackage(sendList) { To = c });
                             //如果创建了PlayerData向其它客户端广播创建PlayerData
                             if (c.CachePlayerData != null)
                             {
-                                CommonLib.Net.QueuePackage(new Packages.PlayerDataPackage(c.CachePlayerData, Packages.PlayerDataPackage.DataType.AddPlayer) { Except = c });
+                                CommonLib.Net.QueuePackage(new PlayerDataPackage(c.CachePlayerData, Packages.PlayerDataPackage.DataType.AddPlayer) { Except = c });
                                 c.CachePlayerData = null;
                             }
                             //如果有实体，添加到Project中并广播给其它客户端
@@ -343,51 +343,6 @@ namespace Game.NetWork
             }
             return null;
         }
-
-		private void OnServerRecievePackage(Package p)
-        {
-			switch (p.Flag)
-			{
-				case PackageFlag.ChangeEditableRequest:
-                    {
-						CommonLib.RecieveEditItemRequest(p, p.Guid, this);
-						break;
-                    }
-				case PackageFlag.ChangeDispenserRequest:
-                    {
-						var point = p.Reader.GetPoint3();
-						var flags = p.Reader.GetByte();
-						var value = subsystemTerrain.Terrain.GetCellValue(point.X, point.Y, point.Z);
-						if (Terrain.ExtractContents(value) == DispenserBlock.Index)
-                        {
-							var data = Terrain.ExtractData(value);
-							data = DispenserBlock.SetMode(data, (flags & 1) != 0 ? DispenserBlock.Mode.Shoot : DispenserBlock.Mode.Dispense);
-							data = DispenserBlock.SetAcceptsDrops(data, (flags & (1 << 1)) != 0);
-							subsystemTerrain.ChangeCell(point.X, point.Y, point.Z, Terrain.ReplaceData(value, data));
-                        }
-						break;
-                    }
-			}
-			PackageManager.HandlePackages(this, CommonLib.Net, true);
-		}
-
-		private void OnClientRecievePackage(Package p)
-		{
-			switch (p.Flag)
-			{
-				case PackageFlag.ExplodeCells:
-					{
-						subsystemExplosions.RecieveExplodeCells(p);
-						break;
-					}
-				case PackageFlag.ChangeEditableItemData:
-					{
-						CommonLib.RecieveChangeEditableItemData(p, this);
-						break;
-					}
-			}
-			PackageManager.HandlePackages(this, CommonLib.Net, false);
-		}
 
 		public void PlayerAction(byte cid, Action<ComponentPlayer> action)
         {

@@ -1,5 +1,6 @@
 using Engine;
 using Game.NetWork;
+using Game.NetWork.Packages;
 
 namespace Game
 {
@@ -24,15 +25,13 @@ namespace Game
 			truthTableData = truthTableData != null ? (TruthTableData)truthTableData.Copy() : new TruthTableData();
             DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditTruthTableDialog(truthTableData, delegate
 			{
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					CommonLib.SendEditItemRequest(EditableItemType.TruthTable, true, slotIndex, default, truthTableData);
-				}
-				else
-				{
-					CommonLib.PerformEditItem(Project, EditableItemType.TruthTable, (slotIndex, inventory), truthTableData);
-				}
-			}));
+                var p = new EditableBlockPackage(default, true, inventory.Id, slotIndex, truthTableData);
+                CommonLib.Net.QueuePackage(p);
+                if (CommonLib.WorkType != WorkType.Client)
+                {
+                    p.Handle(ProjectNet.project, CommonLib.Net, false);
+                }
+            }));
 			return true;
 		}
 
@@ -42,16 +41,14 @@ namespace Game
 			DialogsManager.ShowDialog(componentPlayer.GuiWidget, new EditTruthTableDialog(truthTableData, delegate
 			{
 				int face = ((TruthTableCircuitBlock)BlocksManager.Blocks[188]).GetFace(value);
-
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					CommonLib.SendEditItemRequest(EditableItemType.TruthTable, false, 0, new CellFace(x, y, z, face), truthTableData);
-				}
-				else
-				{
-					CommonLib.PerformEditItem(Project, EditableItemType.TruthTable, new CellFace(x, y, z, face), truthTableData);
-				}
-			}));
+                var cell = new CellFace(x, y, z, face);
+                var p = new EditableBlockPackage( cell, false, default, default, truthTableData);
+                CommonLib.Net.QueuePackage(p);
+                if (CommonLib.WorkType != WorkType.Client)
+                {
+                    p.Handle(ProjectNet.project, CommonLib.Net, false);
+                }
+            }));
 			return true;
 		}
 	}

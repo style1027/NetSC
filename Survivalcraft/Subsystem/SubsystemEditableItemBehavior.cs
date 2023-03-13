@@ -3,6 +3,7 @@ using Engine.Serialization;
 using System.Collections.Generic;
 using TemplatesDatabase;
 using Game.NetWork;
+using Game.NetWork.Packages;
 
 namespace Game
 {
@@ -59,9 +60,7 @@ namespace Game
 			if (itemData != null)
 			{
 				m_blocksData[new Point3(x, y, z)] = (T)itemData.Copy();
-				if (CommonLib.WorkType == WorkType.Server)
-					CommonLib.SendChangeEditableItemData(new Point3(x, y, z), itemData);
-			}
+            }
 		}
 		
 		public override void OnItemHarvested(int x, int y, int z, int blockValue, ref BlockDropValue dropValue, ref int newBlockValue)
@@ -72,10 +71,13 @@ namespace Game
 				int num = FindFreeItemId();
 				m_itemsData.Add(num, (T)blockData.Copy());
 				dropValue.Value = Terrain.ReplaceData(dropValue.Value, num);
-				if (CommonLib.WorkType == WorkType.Server)
-					CommonLib.SendChangeEditableItemData(num, blockData);
-			}
-		}
+                if (CommonLib.WorkType != WorkType.Client)
+                {
+                    if (blockData is MemoryBankData memory) CommonLib.Net.QueuePackage(new EditableBlockPackage(num, memory));
+                    if (blockData is TruthTableData truthTableData) CommonLib.Net.QueuePackage(new EditableBlockPackage(num, truthTableData));
+                }
+            }
+        }
 
 		public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
 		{

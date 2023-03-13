@@ -96,18 +96,6 @@ namespace Game.NetWork
             }
         }
 
-        public Package MakePackage(PackageFlag flag, Action<NetDataWriter> f = null)
-        {
-            var p = new Package(Self, flag);
-            f?.Invoke(p.Writer);
-            return p;
-        }
-
-        public void SendPackage(PackageFlag flag, Action<NetDataWriter> f, Client to = null, DeliveryMethod m = DeliveryMethod.ReliableOrdered)
-        {
-            Send(MakePackage(flag, f), to, m);
-        }
-
         private byte FindUnusedIndex()
         {
             for (byte i = 0; i < 255; i++)
@@ -496,60 +484,6 @@ namespace Game.NetWork
             }
         }
 
-        public void Send(Package p, Client to = null, DeliveryMethod method = DeliveryMethod.ReliableOrdered, byte? channel = null)
-        {
-            if (to == null) return;
-            try
-            {
-                if (CurrentStage == Stage.Connected)
-                {
-                    if (to.Peer != null)
-                    {
-
-                        if (channel.HasValue)
-                        {
-                            to.Peer.Send(p.Writer, channel.Value, DeliveryMethod.ReliableOrdered);
-                        }
-                        else
-                        {
-                            to.Peer.Send(p.Writer, method);
-                        }
-#if LOG_MSG
-                        Log.Debug($"sent package to {_server.peer.EndPoint}: {p.Flag}");
-#endif
-                    }
-                    else
-                    {
-                        Log.Error($"not connected to client: {to}");
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Log.Error(e);
-                if (to != null)
-                {
-                    if (p != null)
-                    {
-                        RemoveClient(to, "error on sending " + p.Flag + ":\n" + e.ToString());
-                    }
-                    else
-                    {
-                        RemoveClient(to, e.ToString());
-                    }
-                }
-            }
-        }
-
-        public void SendToAllExcept(Package p, byte? except, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.ReliableOrdered)
-        {
-            foreach (Client c in Peers)
-            {
-                if (c.ID != except && (sendToNotReady || c.State == ClientState.Playing))
-                    Send(p, c, method);
-            }
-        }
-
         public void Stop(string error = null)
         {
             isStopping = true;
@@ -599,7 +533,7 @@ namespace Game.NetWork
             CommonLib.Net.OnRecieve += (node, list) => {
                 foreach (var c in list)
                 {
-                    c.Handle(projectNet, node, false);
+                    c.Handle(projectNet, node, IsServer);
                 }
             };
         }

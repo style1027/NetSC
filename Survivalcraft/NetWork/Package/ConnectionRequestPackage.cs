@@ -175,6 +175,10 @@ namespace Game.NetWork.Packages
                 {
                     ConnectionError.AppendLine("客户端和服务器版本不一致");
                 }
+                else if (ProjectNet.subsystemPlayers.BlackPlayerGuidList.Contains(userId.ToString()))
+                {
+                    ConnectionError.AppendLine("你已被禁止加入服务器");
+                }
                 else if (netNode.ClientCount >= ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount)
                 {
                     ConnectionError.AppendLine("在线人数达到最大，拒绝加入");

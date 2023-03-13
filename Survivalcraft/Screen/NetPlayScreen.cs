@@ -209,7 +209,7 @@ namespace Game
 				{
 					if (ep.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return;
                     ServerInfoPackage serverInfoPackage = PackageManager.DecodePackage<ServerInfoPackage>(null, r, null, null, ep);
-                    serverInfoPackage.Ping = net.PingInterval;
+                    serverInfoPackage.Ping = (int)s.ElapsedMilliseconds;
                     serverInfoPackage.Handle(null, null, false);
 					received = true;
 
@@ -253,7 +253,7 @@ namespace Game
                         if (ep.Address.Equals(cep.Address))
                         {
                             ServerInfoPackage serverInfoPackage = PackageManager.DecodePackage<ServerInfoPackage>(null, r, null, null, ep);
-							serverInfoPackage.Ping = net.PingInterval;
+                            serverInfoPackage.Ping = (int)s.ElapsedMilliseconds;
                             serverInfoPackage.Handle(null, null, false);
 							received = true;
                         }
