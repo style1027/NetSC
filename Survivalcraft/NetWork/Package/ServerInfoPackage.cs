@@ -1,0 +1,116 @@
+﻿using Engine;
+using System;
+using static Game.NetPlayScreen;
+
+namespace Game.NetWork.Packages
+{
+    /// <summary>
+    /// 基础包模板复制
+    /// </summary>
+    public class ServerInfoPackage : IPackage
+    {
+        
+        public Client To { get; set; }
+        public Client Except { get; set; }
+        public Client From { get; set; }
+
+        public ClientState MinNeedState => ClientState.ProjectLoaded;
+
+        public string m_version;
+        ushort m_clientCount;
+        ushort m_maxPlayerCount;
+        GameMode m_gameMode;
+        bool m_needPasswd;
+        bool m_needLogin;
+        float m_timeOfDay;
+        bool m_requestInfo;
+        public int Ping;
+
+        public ServerInfoPackage() { }
+
+
+        public ServerInfoPackage(bool requestInfo)
+        {
+            m_requestInfo = requestInfo;
+            if (!m_requestInfo)
+            {
+                m_version = ProjectNet.Server_Version;
+                m_clientCount = (ushort)CommonLib.Net.ClientCount;
+                m_maxPlayerCount = ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount;
+                m_gameMode = ProjectNet.subsystemGameInfo.WorldSettings.GameMode;
+                m_needLogin = !string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password);
+                m_needPasswd = (string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password) == false);
+                m_timeOfDay = ProjectNet.subsystemTimeOfDay.CalculateTimeOfDay();
+            }
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            if (m_requestInfo)
+            {
+                netNode.SendWriterFromPackage(new ServerInfoPackage(false), From.IPPoint);
+            }
+            else
+            {
+                var p = ScreensManager.FindScreen<NetPlayScreen>("NetPlay");
+                var c = new Connect();
+                c.state = ConnectState.Avaliable;
+                c.ip = From.IPPoint.ToString();
+                c.name = c.ip;
+                c.gameMode = m_gameMode;
+                c.HasPassword = m_needPasswd;
+                c.IsNeedLoginCommunity = m_needLogin;
+                c.maxCount = m_maxPlayerCount;
+                c.playerCount = m_clientCount;
+                c.fromBroadcast = From.IsLocalRemote;
+                c.usedTime = Ping;
+                c.version = m_version;
+                if (p.CheckConnectExists(c, out var found))
+                {
+                    found.state = ConnectState.Avaliable;
+                    found.usedTime = Ping;
+                    found.maxCount = m_maxPlayerCount;
+                    found.HasPassword = m_needPasswd;
+                    found.IsNeedLoginCommunity = m_needLogin;
+                    found.gameMode = m_gameMode;
+                    found.playerCount = m_clientCount;
+                    found.fromBroadcast = From.IsLocalRemote;
+                    found.version = m_version;
+                }
+                else ModsManager.Connects.Add(c);
+                p.UpdateList();
+            }
+        }
+
+        public void ReadData(PackageStreamReader reader)
+        {
+            m_requestInfo = reader.ReadBoolean();
+            if (!m_requestInfo)
+            {
+                m_version = reader.ReadString();
+                m_clientCount = reader.ReadUInt16();
+                m_maxPlayerCount = reader.ReadUInt16();
+                m_gameMode = reader.ReadEnum<GameMode>();
+                m_needLogin = reader.ReadBoolean();
+                m_needPasswd = reader.ReadBoolean();
+                m_timeOfDay = reader.ReadSingle();
+            }
+        }
+
+        public void WriteData(PackageStreamWriter writer)
+        {
+            writer.Write(m_requestInfo);
+            if (!m_requestInfo)
+            {
+                writer.Write(m_version);
+                writer.Write(m_clientCount);
+                writer.Write(m_maxPlayerCount);
+                writer.WriteEnum(m_gameMode);
+                writer.Write(m_needLogin);
+                writer.Write(m_needPasswd);
+                writer.Write(m_timeOfDay);
+            }
+        }
+
+    }
+}

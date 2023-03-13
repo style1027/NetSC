@@ -67,6 +67,15 @@ namespace Game
             return (T)value;
         }
 
+        public static T FindScreen<T>() where T : Screen
+        {
+            foreach (var s in m_screens.Values)
+            {
+                if (s.GetType() == typeof(T)) return (T)s;
+            }
+            return null;
+        }
+
         public static void AddScreen(string name, Screen screen)
         {
             m_screens.Add(name, screen);

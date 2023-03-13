@@ -7,10 +7,10 @@
             BaseMessage,                        // 普通消息
             LargeMessage                        // 大字消息，也就是开局显示的那几条消息
         }
-        public byte ID { get; set; }
-        public IClient To { get; set; }
-        public IClient Except { get; set; }
-        public IClient From { get; set; }
+        
+        public Client To { get; set; }
+        public Client Except { get; set; }
+        public Client From { get; set; }
         public ClientState MinNeedState => ClientState.ProjectLoaded;
         public string m_message;
         public string m_playerName;

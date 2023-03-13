@@ -1,82 +1,105 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Net;
-using System.Threading.Tasks;
+using System.Text;
 using System.Xml.Linq;
 using Engine;
+using Engine.Graphics;
+using Engine.Media;
 using Game.NetWork;
+using Game.NetWork.Packages;
+using static Game.NetWork.NetNode;
+
 namespace Game
 {
-	public class GameLoadingScreen : Screen
-	{
-		public WorldInfo m_worldInfo;
-		public string m_worldSnapshotName;
-		public StateMachine m_stateMachine = new StateMachine();
-		public static string fName = "GameLoadingScreen";
-		public SpawnDialog spawnDialog = new SpawnDialog();
-		private IPEndPoint m_serverEndPoint;
-		private string m_projectXmlData;
-		private byte[] m_blockTextureData;
-		private bool IsServerReply;
-		private bool existBlockTexture;
+    public class GameLoadingScreen : Screen
+    {
+        public WorldInfo m_worldInfo;
+        public string m_worldSnapshotName;
+        public StateMachine m_stateMachine = new StateMachine();
+        public static string fName = "GameLoadingScreen";
+        public SpawnDialog spawnDialog = new SpawnDialog();
+        private IPEndPoint m_serverEndPoint;
+        public byte[] m_projectXmlData;
+        public byte[] m_blockTextureData;
+        public bool IsServerReply;
+        public bool existBlockTexture;
         private string m_password;
-		private bool IsAdventureRestart;
-		public GameLoadingScreen()
-		{
-			XElement node = ContentManager.Get<XElement>("Screens/GameLoadingScreen");
-			LoadContents(this, node);
-			m_stateMachine.AddState("WaitingForFadeIn", null, delegate
-			{
-				if (!ScreensManager.IsAnimating)
-				{
-					if (string.IsNullOrEmpty(m_worldSnapshotName))
-					{
-						if (m_serverEndPoint != null)
-						{
-							SetSpwanDialogMessage("连接服务器...", 0.2f);
-							CommonLib.BlockTexture = null;
-							CommonLib.Net.ConnectServer(m_serverEndPoint, m_password);
-							CommonLib.Net.OnRecieve += OnReceive;
-							DialogsManager.ShowDialog(this, spawnDialog);
-						}
-						m_stateMachine.TransitionTo("Loading");
-					}
-					else
-					{
-						m_stateMachine.TransitionTo("RestoringSnapshot");
-					}
-				}
-			}, null);
-			m_stateMachine.AddState("Loading", null,
+        private bool IsAdventureRestart;
+        private Stopwatch timer;
+
+        public GameLoadingScreen()
+        {
+            XElement node = ContentManager.Get<XElement>("Screens/GameLoadingScreen");
+            LoadContents(this, node);
+            m_stateMachine.AddState("WaitingForFadeIn", null, delegate
+            {
+                if (!ScreensManager.IsAnimating)
+                {
+                    if (string.IsNullOrEmpty(m_worldSnapshotName))
+                    {
+                        SetSpwanDialogMessage("连接服务器", 0.2f);
+                        if (m_serverEndPoint != null)
+                        {
+                            CommonLib.Net.ConnectServer(m_serverEndPoint, m_password);
+                            DialogsManager.ShowDialog(this, spawnDialog);
+                            m_stateMachine.TransitionTo("WaitServerReply");
+                            //客户端开启包处理
+                            CommonLib.Net.OnRecieve += Hanlde;
+                        }
+                        else
+                        {
+                            m_stateMachine.TransitionTo("Loading");
+                        }
+                    }
+                    else
+                    {
+                        m_stateMachine.TransitionTo("RestoringSnapshot");
+                    }
+                }
+            }, null);
+
+            m_stateMachine.AddState("WaitServerReply", delegate {
+                timer = Stopwatch.StartNew();
+            }, delegate {
+                SetSpwanDialogMessage("等待服务器响应", 0.25f);
+                //Fix me::客户端中断连接口再次连接会卡住
+                if (CommonLib.Net.CurrentStage == Stage.WaitForClientList)
+                {
+                    if (timer.ElapsedMilliseconds >= CommonLib.DISCONNECT_TIMEOUT)
+                    {
+                        CommonLib.Net.Stop("连接超时");
+                    }
+                }
+                else if (CommonLib.Net.CurrentStage == Stage.Connected)
+                {
+                    m_stateMachine.TransitionTo("Loading");
+                }
+                else
+                {
+                    CommonLib.Net.Stop("连接断开");
+                }
+            }, delegate {
+                if (CommonLib.Net.CurrentStage == Stage.Connected)
+                {
+                    CommonLib.Net.QueuePackage(new ClientPackage(CommonLib.Net.Self.ID, ClientState.Connected));
+                }
+            });
+            m_stateMachine.AddState("Loading", null,
             delegate
             {
                 if (m_serverEndPoint != null)
                 {
-                    if (Time.PeriodicEvent(1.0, 0.0))
-                    {
-						int d = (int)Time.RealTime;
-						d %= 4;
-						string str = "等待Project和材质";
-                        switch (d)
-                        {
-                            case 1:
-								str += ".";
-                                break;
-                            case 2:
-                                str += "..";
-                                break;
-                            case 3:
-                                str += "...";
-                                break;
-                        }
-                        SetSpwanDialogMessage(str, 0.4f);
-                    }
+                    SetSpwanDialogMessage("等待Project和材质", 0.4f);
                     if (IsServerReply)
                     {
                         m_stateMachine.TransitionTo("LoadServerReply");
                     }
                     if (!CommonLib.Net.IsConnected)
                     {
-                        throw new Exception(CommonLib.Net.Error ?? "与服务器连接断开");
+                        CommonLib.Net.Stop("与服务器连接断开");
                     }
                 }
                 else
@@ -85,101 +108,124 @@ namespace Game
                     GameManager.LoadProject(m_worldInfo, gamesWidget);
                     if (IsAdventureRestart && CommonLib.WorkType == WorkType.Client)
                     {
-                        CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(CommonLib.MainPlayer, NetWork.Packages.ComponentPlayerPackage.PlayerAction.IntoPlaying));
+                        CommonLib.Net.QueuePackage(new ComponentPlayerPackage(CommonLib.MainPlayer, ComponentPlayerPackage.PlayerAction.IntoPlaying));
                     }
                     ScreensManager.SwitchScreen("Game");
                 }
             }, delegate {
                 IsServerReply = false;
             });
-            m_stateMachine.AddState("LoadServerReply", delegate
-			{
-				SetSpwanDialogMessage("加载服务器Project", 0.6f);
-			}, delegate
-			{
-				if (CommonLib.Net.CurrentStage == NetNode.Stage.Connected)
-				{
-					GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+            m_stateMachine.AddState("LoadServerReply", null, delegate
+            {
+                SetSpwanDialogMessage("加载服务器Project", 0.6f);
+                if (CommonLib.Net.CurrentStage == Stage.Connected)
+                {
+                    GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
                     ScreensManager.SwitchScreen("Game");
                     m_projectXmlData = null;
-					m_blockTextureData = null;
-					IsServerReply = false;
-					existBlockTexture = false;
+                    m_blockTextureData = null;
+                    IsServerReply = false;
+                    existBlockTexture = false;
                 }
             }, null);
 
 
-			m_stateMachine.AddState("RestoringSnapshot", null, delegate
-			{
-				GameManager.DisposeProject();
-				WorldsManager.RestoreWorldFromSnapshot(m_worldInfo.DirectoryName, m_worldSnapshotName);
-				m_stateMachine.TransitionTo("Loading");
-			}, null);
-		}
-		public void OnReceive(Package p)
-		{
-			switch (p.Flag)
-			{
-				case PackageFlag.ClientJoin:
-					existBlockTexture = p.Reader.GetBool();
-					if (existBlockTexture)
-					{
-						m_blockTextureData = CommonLib.Decompress(p.Reader.GetBytesWithLength());
-						using (System.IO.MemoryStream stream = new System.IO.MemoryStream(m_blockTextureData))
-						{
-							CommonLib.BlockTexture = Engine.Graphics.Texture2D.Load(stream);
-						}
-					}
-					else m_blockTextureData = null;
-                    m_projectXmlData = p.Reader.GetString();
-					IsServerReply = true;
-					break;
-			}
-		}
-		public void SetSpwanDialogMessage(string msg,float Progress)
-		{
-			spawnDialog.LargeMessage = msg;
-			spawnDialog.Progress = Progress;
-		}
-		public override void Update()
-		{
-			if (Input.Back || Input.Cancel) ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
-			try
-			{
-				GameManager.UpdateProject();
-				m_stateMachine.Update();
-			}
-			catch (Exception e)
-			{
-				Log.Error(e);
-				ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
-				DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 1), ExceptionManager.MakeFullErrorMessage(e), LanguageControl.Get("Usual", "ok"), null, null));
-			}
-		}
+            m_stateMachine.AddState("RestoringSnapshot", null, delegate
+            {
+                GameManager.DisposeProject();
+                WorldsManager.RestoreWorldFromSnapshot(m_worldInfo.DirectoryName, m_worldSnapshotName);
+                m_stateMachine.TransitionTo("Loading");
+            }, null);
+        }
+
+        public void Hanlde(NetNode node, IEnumerable<IPackage> packages)
+        {
+            foreach (var p in packages)
+            {
+                if (p is ClientPackage || p is ProjectPackage)
+                {
+                    p.Handle(null, node, false);
+                }
+            }
+        }
+
+        public void ReplyCall(bool hasTexure, byte[] textureData, byte[] projectData)
+        {
+            CommonLib.Net.OnRecieve -= Hanlde;
+            IsServerReply = true;
+            if (hasTexure)
+            {
+                if (CommonLib.BlockTexture != null) CommonLib.BlockTexture.Dispose();
+                CommonLib.BlockTexture = Texture2D.Load(Image.Load(new MemoryStream(textureData)));
+            }
+            m_projectXmlData = projectData;
+        }
+
+        private StringBuilder builder = new StringBuilder();
+
+        public void SetSpwanDialogMessage(string msg, float Progress)
+        {
+            builder.Clear();
+            builder.Append(msg);
+            if (Time.PeriodicEvent(1.0, 0.0))
+            {
+                int d = (int)Time.RealTime;
+                d %= 4;
+                switch (d)
+                {
+                    case 1:
+                        builder.Append(".");
+                        break;
+                    case 2:
+                        builder.Append("..");
+                        break;
+                    case 3:
+                        builder.Append("...");
+                        break;
+                }
+            }
+            spawnDialog.LargeMessage = builder.ToString();
+            spawnDialog.Progress = Progress;
+        }
+        public override void Update()
+        {
+            if (Input.Back || Input.Cancel) ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
+            try
+            {
+                GameManager.UpdateProject();
+                m_stateMachine.Update();
+            }
+            catch (Exception e)
+            {
+                Log.Error(e);
+                ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
+                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 1), ExceptionManager.MakeFullErrorMessage(e), LanguageControl.Get("Usual", "ok"), null, null));
+            }
+        }
         public override void Leave()
         {
-			DialogsManager.HideDialog(spawnDialog);
-			CommonLib.Net.OnRecieve -= OnReceive;
+            if (m_serverEndPoint != null && CommonLib.GetCurrentWorkType() == WorkType.Local) CommonLib.Net.StopImmediate();
+            DialogsManager.HideDialog(spawnDialog);
         }
 
         public override void Enter(object[] parameters)
-		{
-			if (parameters.Length < 3)
-			{
-				m_worldInfo = (WorldInfo)parameters[0];
-				m_worldSnapshotName = (string)parameters[1];
-				m_serverEndPoint = null;
-				IsAdventureRestart = m_worldSnapshotName == "AdventureRestart";
-			}
-			else
-			{
-				m_worldSnapshotName = null;
-				m_serverEndPoint = (IPEndPoint)parameters[2];
-				if (parameters.Length == 4) m_password = (string)parameters[3];
-			}
-			CommonLib.WorkType = m_serverEndPoint != null ? WorkType.Client : CommonLib.GetCurrentWorkType();
-			m_stateMachine.TransitionTo("WaitingForFadeIn");
-			ProgressManager.UpdateProgress("Loading World", 0f);
-		}
-	}
+        {
+            if (parameters.Length < 3)
+            {
+                m_worldInfo = (WorldInfo)parameters[0];
+                m_worldSnapshotName = (string)parameters[1];
+                m_serverEndPoint = null;
+                IsAdventureRestart = m_worldSnapshotName == "AdventureRestart";
+            }
+            else
+            {
+                m_worldSnapshotName = null;
+                m_serverEndPoint = (IPEndPoint)parameters[2];
+                if (parameters.Length == 4) m_password = (string)parameters[3];
+            }
+            CommonLib.WorkType = m_serverEndPoint != null ? WorkType.Client : CommonLib.GetCurrentWorkType();
+            m_stateMachine.TransitionTo("WaitingForFadeIn");
+            ProgressManager.UpdateProgress("Loading World", 0f);
+        }
+    }
 }

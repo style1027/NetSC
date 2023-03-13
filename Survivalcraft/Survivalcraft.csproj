@@ -409,6 +409,7 @@
     <Compile Include="Dialog\BulletinDialog.cs" />
     <Compile Include="Dialog\EditVoltageLevelDialog.cs" />
     <Compile Include="Game\DrawBlockMode.cs" />
+    <Compile Include="Game\SpawnChunk.cs" />
     <Compile Include="IContentReader\BitmapFontReader.cs" />
     <Compile Include="IContentReader\DaeModelReader.cs" />
     <Compile Include="IContentReader\IContentReader.cs" />
@@ -439,7 +440,6 @@
     <Compile Include="ModsManager\SurvivalCraftModLoader.cs" />
     <Compile Include="NetWork\Enums\ClientState.cs" />
     <Compile Include="NetWork\HalfFloat.cs" />
-    <Compile Include="NetWork\Interface\Package\IClient.cs" />
     <Compile Include="NetWork\Interface\Package\IPackage.cs" />
     <Compile Include="NetWork\NetSimulate\NetPosition.cs" />
     <Compile Include="NetWork\NetSimulate\NetRotaion.cs" />
@@ -447,6 +447,9 @@
     <Compile Include="NetWork\NetSimulate\NetVector2.cs" />
     <Compile Include="NetWork\NetSimulate\NetVelocity.cs" />
     <Compile Include="NetWork\Package\BasePacket.cs" />
+    <Compile Include="NetWork\Package\ClientPackage.cs" />
+    <Compile Include="NetWork\Package\ConnectionRejectPackage.cs" />
+    <Compile Include="NetWork\Package\ConnectionRequestPackage.cs" />
     <Compile Include="NetWork\Package\ExplosionsPackage.cs" />
     <Compile Include="NetWork\Package\FurniturePackage.cs" />
     <Compile Include="NetWork\Package\BlockEditPackage.cs" />
@@ -461,6 +464,9 @@
     <Compile Include="NetWork\Package\ComponentSicknessPackage.cs" />
     <Compile Include="NetWork\Package\ComponentSleepPackage.cs" />
     <Compile Include="NetWork\Package\ProjectilePackage.cs" />
+    <Compile Include="NetWork\Package\ProjectPackage.cs" />
+    <Compile Include="NetWork\Package\ServerInfoPackage.cs" />
+    <Compile Include="NetWork\Package\SignBlockPackage.cs" />
     <Compile Include="NetWork\Package\SubsystemElectricityPackage.cs" />
     <Compile Include="NetWork\Package\SubsystemPlayersPackage.cs" />
     <Compile Include="NetWork\Serialization\PackageManager.cs" />
@@ -999,7 +1005,6 @@
     <Compile Include="Game\SortedMultiCollection.cs" />
     <Compile Include="Game\SoundGeneratorElectricElement.cs" />
     <Compile Include="Game\SoundParticleSystem.cs" />
-    <Compile Include="Game\SpawnChunk.cs" />
     <Compile Include="Dialog\SpawnDialog.cs" />
     <Compile Include="Game\SpawnLocationType.cs" />
     <Compile Include="Game\SpikedPlankElectricElement.cs" />
@@ -1364,12 +1369,9 @@
     <None Include="Content\Assets\Models\WoodenSign.dae" />
     <None Include="Content\Assets\Models\WoodenTrapdoor.dae" />
     <None Include="Content\Assets\Models\Zebra.dae" />
-    <None Include="Content\en-US.json" />
     <None Include="Content\Lang\en-US.json" />
     <None Include="Content\Lang\zh-CN.json" />
     <None Include="Content\modinfo.json" />
-    <None Include="Content\WoodenDoor.dae" />
-    <None Include="Content\zh-CN.json" />
     <None Include="packages.config" />
     <None Include="Properties\app.manifest" />
   </ItemGroup>
@@ -2089,11 +2091,7 @@
     <Content Include="Content\Assets\Widgets\SmeltingRecipe.xml" />
     <Content Include="Content\Assets\Widgets\TopBarContents.xml" />
     <Content Include="Content\Assets\Widgets\VitalStatsWidget.xml" />
-    <Content Include="Content\Blocks.png" />
-    <Content Include="Content\HelpTopicScreen.xml" />
     <Content Include="Content\icon.png" />
-    <Content Include="Content\ModifyWorldScreen.xml" />
-    <Content Include="Content\NewWorldScreen.xml" />
     <Content Include="icon.ico" />
     <Content Include="zip.exe" />
     <None Include="OpenAL\x64\openal32.dll">

@@ -319,6 +319,22 @@ namespace Game {
             try { if (Loader != null) Loader.ModDispose(); } catch { }
             ModArchive?.ZipFileStream.Close();
         }
+
+        public override bool Equals(object obj)
+        {
+            if (obj is ModEntity entity)
+            {
+                if (entity.ResourcesMd5 == ResourcesMd5)
+                {
+                    if (entity.modInfo != null && modInfo != null)
+                    {
+                        return entity.modInfo.Name == modInfo.Name && entity.modInfo.PackageName == modInfo.PackageName && entity.modInfo.Version == modInfo.Version;
+                    }
+                    else return entity.modInfo == modInfo;
+                }
+            }
+            return false;
+        }
     }
 }
 

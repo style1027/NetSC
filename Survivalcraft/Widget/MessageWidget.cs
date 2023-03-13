@@ -17,19 +17,21 @@ namespace Game
 
 		public bool m_blinking;
 
-		public AutoCanvasWidget m_labelWidget;
+		public AutoCanvasWidget m_autoCanvasWidget;
 
 		public MessageWidget()
 		{
-		}
+            m_autoCanvasWidget = new AutoCanvasWidget() { Size = new Vector2(660, 180) };
+        }
 
-		public void DisplayMessage(string text, Color color, bool blinking)
+        public void DisplayMessage(string text, Color color, bool blinking)
 		{
 			m_message = text;
 			Children.Clear();
-			Children.Add(m_labelWidget=SimpleTextParse.Parse(text));
-			m_labelWidget.HorizontalAlignment = WidgetAlignment.Center;
-			m_labelWidget.VerticalAlignment = WidgetAlignment.Far;
+			m_autoCanvasWidget.ContentText = text;
+            Children.Add(m_autoCanvasWidget);
+            m_autoCanvasWidget.HorizontalAlignment = WidgetAlignment.Center;
+            m_autoCanvasWidget.VerticalAlignment = WidgetAlignment.Far;
 			m_messageStartTime = Time.RealTime;
 			m_duration = blinking ? 6f : (4f + MathUtils.Min(1f * m_message.Count((char c) => c == '\n'), 4f));
 			m_color = color;
@@ -38,7 +40,7 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_labelWidget == null) return;
+			if (m_autoCanvasWidget == null) return;
 			double realTime = Time.RealTime;
 			if (!string.IsNullOrEmpty(m_message))
 			{
@@ -55,8 +57,8 @@ namespace Game
 				{
 					num = MathUtils.Saturate(MathUtils.Min(3f * (float)(realTime - m_messageStartTime), 1f * (float)(m_messageStartTime + m_duration - realTime)));
 				}
-				m_labelWidget.ColorTransform = m_color * num;
-				m_labelWidget.IsVisible = true;
+                m_autoCanvasWidget.ColorTransform = m_color * num;
+                m_autoCanvasWidget.IsVisible = true;
 				//m_labelWidget.Text = m_message;
 				if (realTime - m_messageStartTime > m_duration)
 				{
@@ -65,7 +67,7 @@ namespace Game
 			}
 			else
 			{
-				m_labelWidget.IsVisible = false;
+                m_autoCanvasWidget.IsVisible = false;
 			}
 		}
 	}

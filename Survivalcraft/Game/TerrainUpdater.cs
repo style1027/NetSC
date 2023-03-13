@@ -667,8 +667,8 @@ namespace Game
 			return list;
 		}
 		
-		public Dictionary<IClient, List<Point2>> waitChunkList = new Dictionary<IClient, List<Point2>>();
-		public List<IClient> waitChunkList_toRemove = new List<IClient>();
+		public Dictionary<Client, List<Point2>> waitChunkList = new Dictionary<Client, List<Point2>>();
+		public List<Client> waitChunkList_toRemove = new List<Client>();
 
 		public void UpdateChunkSingleStep(TerrainChunk chunk, int skylightValue)
 		{

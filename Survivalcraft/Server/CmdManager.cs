@@ -58,7 +58,7 @@ namespace Game.Server
 
         public static ReadOnlyList<AbstractProcessCmd> GetProcessCmdList() => new ReadOnlyList<AbstractProcessCmd>(ProcessCmdList);
 
-        public static bool HandleMessage(string username, NetNode netNode, IClient client, string message, bool isTerminal = false)
+        public static bool HandleMessage(string username, NetNode netNode, Client client, string message, bool isTerminal = false)
         {
             if (netNode == null) netNode = CommonLib.Net;
             if (message[0] == '/')

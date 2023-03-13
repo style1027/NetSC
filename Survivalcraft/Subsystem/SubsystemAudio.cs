@@ -219,11 +219,11 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+            m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_subsystemViews = base.Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
-		}
+        }
 
-		public override void Dispose()
+        public override void Dispose()
 		{
 			foreach (Sound sound in m_sounds)
 			{

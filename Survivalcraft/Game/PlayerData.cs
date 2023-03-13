@@ -6,6 +6,7 @@ using System.Linq;
 using TemplatesDatabase;
 using Game.NetWork;
 using System.Collections.Generic;
+using Game.NetWork.Packages;
 
 namespace Game
 {
@@ -30,7 +31,7 @@ namespace Game
 
 		public Guid PlayerGUID = CommonLib.UserId;
 
-		public IClient Client => CommonLib.Net.GetClientByGUID(PlayerGUID);
+		public Client Client => CommonLib.Net.GetClientByGUID(PlayerGUID);
 
 		public byte? ClientId => Client?.ID;
 
@@ -356,9 +357,9 @@ namespace Game
 				HideSpawnDialog();
 				if (CommonLib.WorkType == WorkType.Client)
 				{
-					CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)ClientState.Playing)));
-				}
-			}, delegate
+                    CommonLib.Net.QueuePackage(new ClientPackage(CommonLib.Net.Self.ID, ClientState.Playing));
+                }
+            }, delegate
 			{
 				if (ComponentPlayer == null)
 				{

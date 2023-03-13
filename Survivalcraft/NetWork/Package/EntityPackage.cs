@@ -5,10 +5,10 @@ namespace Game.NetWork.Packages
 {
     public class EntityPackage : IPackage
     {
-        public byte ID { get; set; }
-        public IClient To { get; set; }
-        public IClient Except { get; set; }
-        public IClient From { get; set; }
+        
+        public Client To { get; set; }
+        public Client Except { get; set; }
+        public Client From { get; set; }
         public ClientState MinNeedState => ClientState.ProjectLoaded;
         public List<Entity> m_entities;
         public enum EventType

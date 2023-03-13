@@ -1,0 +1,169 @@
+﻿using Engine;
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+
+namespace Game.NetWork.Packages
+{
+    /// <summary>
+    /// 基础包模板复制
+    /// </summary>
+    public class ClientPackage : IPackage
+    {
+        
+        public Client To { get; set; }
+        public Client Except { get; set; }
+        public Client From { get; set; }
+        public ClientState MinNeedState => ClientState.NotConnected;
+        enum EventType
+        {
+            Add,
+            Remove,
+            SyncList,
+            StateChange
+        }
+        EventType eventType;
+        Client m_client;
+        List<Client> m_list;
+
+        public ClientPackage() { }
+
+        public ClientPackage(byte id, Guid guid, string communityId, string nickname)
+        {
+            eventType = EventType.Add;
+            m_client = new Client(null, id, guid, null, communityId, nickname);
+        }
+
+        public ClientPackage(byte id)
+        {
+            eventType = EventType.Remove;
+            m_client = new Client(null, id, Guid.Empty, null, null, null);
+        }
+        public ClientPackage(byte id,ClientState clientState)
+        {
+            eventType = EventType.StateChange;
+            m_client = new Client(null, id, Guid.Empty, null, null, null);
+            m_client.State = clientState;
+        }
+        public ClientPackage(IEnumerable<Client> clients)
+        {
+            m_list = new List<Client>();
+            m_list.AddRange(clients);
+            eventType = EventType.SyncList;
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            switch (eventType)
+            {
+                case EventType.Add:
+                    netNode.AddClient(new Client(From.Peer, m_client.ID, m_client.GUID, projectNet, m_client.CommunityAccountId, m_client.Nickname));
+                    break;
+                case EventType.Remove:
+                    if (netNode.Clients.ContainsKey(m_client.ID))
+                    {
+                        var client = netNode.Clients[m_client.ID];
+                        client.State = ClientState.NotConnected;
+                        netNode.OnClientStateChanged.Invoke(client);
+                        netNode.Clients.Remove(m_client.ID);
+                    }
+                    break;
+                case EventType.SyncList:
+                    netNode.Clients.Clear();
+                    foreach (var c in m_list)
+                    {
+                        if (c.ID == 0)
+                        {
+                            c.Peer = From.Peer;
+                            c.Peer.Tag = c;
+                            netNode.Server = From;
+                        }
+                        else
+                        {
+                            if (c.GUID == CommonLib.UserId) netNode.Self = c;
+                        }
+                        netNode.AddClient(c);
+                    }
+                    if (netNode.Self == null) throw new Exception("Cannot find Self In Client List");
+                    netNode.CurrentStage = NetNode.Stage.Connected;
+                    break;
+                case EventType.StateChange:
+                    if (netNode.Clients.ContainsKey(m_client.ID))
+                    {
+                        From = netNode.Clients[m_client.ID];
+                        if (From.State != m_client.State)
+                        {
+                            From.State = m_client.State;
+                            netNode.OnClientStateChanged?.Invoke(From);
+                        }
+                    }
+                    break;
+            }
+        }
+
+        public void ReadData(PackageStreamReader reader)
+        {
+            eventType = reader.ReadEnum<EventType>();
+            switch (eventType)
+            {
+                case EventType.Add:
+                    m_client = ReadItem(reader);
+                    break;
+                case EventType.Remove:
+                    m_client = new Client(null, reader.ReadByte(), Guid.Empty, null, null, null);
+                    break;
+                case EventType.SyncList:
+                    m_list = new List<Client>();
+                    byte count = reader.ReadByte();
+                    Log.Information("List:" + count);
+                    for (int i = 0; i < count; i++)
+                    {
+                        m_list.Add(ReadItem(reader));
+                    }
+                    break;
+                case EventType.StateChange:
+                    m_client = new Client(null, reader.ReadByte(), Guid.Empty, null, null, null);
+                    m_client.State = reader.ReadEnum<ClientState>();
+                    break;
+            }
+
+        }
+
+        public void WriteData(PackageStreamWriter writer)
+        {
+            writer.WriteEnum(eventType);
+            switch (eventType)
+            {
+                case EventType.Add:
+                    WriteItem(writer, m_client);
+                    break;
+                case EventType.Remove:
+                    writer.Write(m_client.ID);
+                    break;
+                case EventType.SyncList:
+                    writer.Write((byte)m_list.Count);
+                    Log.Information("List:" + m_list.Count);
+                    foreach (var c in m_list) WriteItem(writer, c);
+                    break;
+                case EventType.StateChange:
+                    writer.Write(m_client.ID);
+                    writer.WriteEnum(m_client.State);
+                    break;
+            }
+        }
+
+        private void WriteItem(PackageStreamWriter writer, Client client)
+        {
+            writer.Write(client.ID);
+            writer.Write(client.GUID);
+            writer.Write(client.CommunityAccountId ?? string.Empty);
+            writer.Write(client.Nickname ?? string.Empty);
+        }
+        private Client ReadItem(PackageStreamReader reader)
+        {
+            return new Client(null, reader.ReadByte(), reader.ReadGuid(), null, reader.ReadString(), reader.ReadString());
+
+        }
+
+    }
+}

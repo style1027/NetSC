@@ -25,15 +25,6 @@ namespace Game
             if (GameManager.Project != null)
 			{
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Unmute();
-
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					Window.Frame -= CommonLib.Net.Update;
-				}
-				else if (CommonLib.WorkType == WorkType.Server)
-				{
-					Window.Frame -= CommonLib.Net.Update;
-				}
 			}
 			MusicManager.CurrentMix = MusicManager.Mix.None;
 		}
@@ -45,35 +36,13 @@ namespace Game
 				GameManager.Project.FindSubsystem<SubsystemAudio>(throwOnError: true).Mute();
 				GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
 			}
-			if (CommonLib.WorkType == WorkType.Server)
-			{
-				Window.Frame += CommonLib.Net.Update;
-			}
-			else if (CommonLib.WorkType == WorkType.Client)
-			{
-				Window.Frame += CommonLib.Net.Update;
-			}
 			ShowHideCursors(show: true);
 			MusicManager.CurrentMix = MusicManager.Mix.Menu;
 		}
 
 		public override void Update()
 		{
-			if (!CommonLib.IsWorkTypeValid() && ScreensManager.CurrentScreen == this)
-            {
-				DialogsManager.HideAllDialogs();
-				ScreensManager.SwitchScreen("MainMenu");
-				if (CommonLib.Net.Error != null)
-				{
-					ClipboardManager.ClipboardString = CommonLib.Net.Error;
-					DialogsManager.Alert(CommonLib.Net.Error);
-				}
-				else
-				{
-					DialogsManager.Alert("与服务器的连接中断");
-				}
-			}
-			if (GameManager.Project != null)
+            if (GameManager.Project != null)
 			{
 				double realTime = Time.RealTime;
 				if (realTime - m_lastAutosaveTime > 120.0)
@@ -81,7 +50,6 @@ namespace Game
 					m_lastAutosaveTime = realTime;
 					GameManager.SaveProject(waitForCompletion: false, showErrorDialog: true);
 				}
-				if (CommonLib.WorkType != WorkType.Local) CommonLib.Net.Update();
 				GameManager.UpdateProject();
 			}
 			ShowHideCursors(GameManager.Project == null || DialogsManager.HasDialogs(this) || DialogsManager.HasDialogs(RootWidget) || ScreensManager.CurrentScreen != this);

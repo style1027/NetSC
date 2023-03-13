@@ -23,7 +23,7 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-        private Dictionary<IClient, List<ComponentBody>> ToSendList = new Dictionary<IClient, List<ComponentBody>>();
+        private Dictionary<Client, List<ComponentBody>> ToSendList = new Dictionary<Client, List<ComponentBody>>();
 
 		public SubsystemPlayers m_subsystemPlayers;
 

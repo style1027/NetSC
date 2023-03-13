@@ -10,6 +10,9 @@ using System.Xml.Linq;
 using System.Diagnostics;
 using System.Net;
 using LiteNetLib;
+using Game.NetWork.Packages;
+using System.Runtime.ConstrainedExecution;
+using static Game.NetPlayScreen;
 
 namespace Game
 {
@@ -42,12 +45,13 @@ namespace Game
 			public ushort maxCount;
 			public bool IsNeedLoginCommunity;
 			public string savedPassword = string.Empty;
+			public bool fromBroadcast;
 			public override int GetHashCode() => ip.GetHashCode();
 
 			public override bool Equals(object obj)
 			{
 				var connect = (Connect)obj;
-				return connect != null && connect.ip == ip;
+				return connect != null && connect.ip == ip && connect.gameMode == gameMode;
 			}
 
 			public override string ToString()
@@ -58,8 +62,6 @@ namespace Game
 		List<Thread> runningTasks = new List<Thread>();
 
 		bool lookingForServer;
-
-		List<Connect> localConnects = new List<Connect>();
 
 		public NetPlayScreen()
 		{
@@ -107,11 +109,13 @@ namespace Game
 			m_worldsListWidget.ScrollSpeed = 0f;
 			m_worldsListWidget.ItemClicked += OnItemClick;
 		}
-
-		public bool CheckConnectExists(Connect connect, out Connect found)
+        public void AddConnect(Connect connect)
+        {
+			m_worldsListWidget.AddItem(connect);
+        }
+        public bool CheckConnectExists(Connect connect, out Connect found)
 		{
-			found = ModsManager.Connects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
-			if (found == null) found = localConnects.Find(x => x.ip == connect.ip && x.gameMode == connect.gameMode);
+            found = ModsManager.Connects.Find(x => x.Equals(connect));
 			return found != null;
 		}
 
@@ -175,56 +179,58 @@ namespace Game
 		{
 			var selected = (Connect)m_worldsListWidget.SelectedItem;
 			m_worldsListWidget.ClearItems();
-			var list = new List<Connect>(localConnects);
-			list.AddRange(ModsManager.Connects);
-			list.Sort((c1, c2) =>
+            ModsManager.Connects.Sort((c1, c2) =>
 			{
 				return (int)c2.state - (int)c1.state;
 			});
-			foreach (Connect connect in list)
+			foreach (Connect connect in ModsManager.Connects)
 			{
 				m_worldsListWidget.AddItem(connect);
 			}
 			m_worldsListWidget.SelectedItem = selected;
 		}
 
-		private static void DiscoverLocalServers(Action<Connect> found, Action end)
+		/// <summary>
+		/// 发现局域网服务器
+		/// </summary>
+		/// <param name="end"></param>
+		private static void DiscoverLocalServers(Action end)
 		{
 			var listener = new EventBasedNetListener();
 			var net = new NetManager(listener);
-			Action update = net.PollEvents;
-
+			bool received = false;
 			try
 			{
 				net.UnconnectedMessagesEnabled = true;
 				//net.IPv6Enabled = IPv6Mode.Disabled;
 				net.Start();
-				Window.Frame += update;
-
 				var s = Stopwatch.StartNew();
-				listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
+                listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
 				{
 					if (ep.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return;
-					var c = new Connect();
-					Package p = new Package(null, r);
-					CommonLib.ReadServerInfo(c, p.Reader, s, ep, true);
-					found(c);
-				};
+                    ServerInfoPackage serverInfoPackage = PackageManager.DecodePackage<ServerInfoPackage>(null, r, null, null, ep);
+                    serverInfoPackage.Ping = net.PingInterval;
+                    serverInfoPackage.Handle(null, null, false);
+					received = true;
 
-				while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
-				{
-					net.SendBroadcast(new Package(null, PackageFlag.DiscoveryRequest).Writer, SettingsManager.BroadcastPort);
-					Thread.Sleep(500);
-				}
-			}
-			catch (Exception e)
+                };
+                NetNode.SendWriterFromPackage(net, new IPackage[] { new ServerInfoPackage(true) }, null);
+                while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && !received)
+                {
+                    net.PollEvents();
+                    Thread.Sleep(1);
+                }
+#if DEBUG
+                Log.Information("Exit Discover");
+#endif
+            }
+            catch (Exception e)
 			{
 				Log.Error(e);
 			}
 			finally
 			{
 				net.Stop();
-				Window.Frame -= update;
 				end?.Invoke();
 			}
 		}
@@ -233,29 +239,34 @@ namespace Game
 		{
             var listener = new EventBasedNetListener();
             var net = new NetManager(listener);
-            Action update = net.PollEvents;
             try
             {
                 net.UnconnectedMessagesEnabled = true;
                 net.Start();
-                Window.Frame += update;
+				bool received = false;
                 c.state = ConnectState.Checking;
-                if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
+				if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
                 {
                     var s = Stopwatch.StartNew();
                     listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
                     {
                         if (ep.Address.Equals(cep.Address))
                         {
-                            Package p = new Package(null, r);
-                            CommonLib.ReadServerInfo(c, p.Reader, s, ep);
+                            ServerInfoPackage serverInfoPackage = PackageManager.DecodePackage<ServerInfoPackage>(null, r, null, null, ep);
+							serverInfoPackage.Ping = net.PingInterval;
+                            serverInfoPackage.Handle(null, null, false);
+							received = true;
                         }
                     };
-                    while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && c.state == ConnectState.Checking)
+                    NetNode.SendWriterFromPackage(net, new IPackage[] { new ServerInfoPackage(true) }, cep);
+                    while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && !received)
                     {
-                        net.SendUnconnectedMessage(new Package(null, PackageFlag.ServerInfoRequest).Writer, cep);
-                        Thread.Sleep(500);
+                        net.PollEvents();
+                        Thread.Sleep(1);
                     }
+#if DEBUG
+                    Log.Information("Exit Check Connect");
+#endif
                 }
                 if (c.state == ConnectState.Checking)
                 {
@@ -270,7 +281,6 @@ namespace Game
             finally
             {
                 net.Stop();
-                Window.Frame -= update;
             }
         }
 
@@ -283,12 +293,13 @@ namespace Game
 
         private void RefreshConnects()
 		{
+			foreach (var task in runningTasks) task.Abort();
+			runningTasks.Clear();
 			foreach (Connect c in ModsManager.Connects)
 			{
 				c.state = ConnectState.Checking;
 				AddIntoCheckList(c);
 			}
-			localConnects.Clear();
 			lookingForServer = true;
 			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) => {
 				var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
@@ -298,23 +309,17 @@ namespace Game
                     if (!CheckConnectExists(c, out Connect found))
                     {
                         c.state = ConnectState.Checking;
-                        localConnects.Add(c);
                         AddIntoCheckList(c);
                     }
                 }
                 UpdateList();
 			}, (exp) => { });
-			Task.Run(() => DiscoverLocalServers(c =>
-			{
-				if (!CheckConnectExists(c, out Connect found))
-				{
-					localConnects.Add(c);
-					UpdateList();
-				}
-			}, delegate
-			{
-				lookingForServer = false;
-			}));
+            var thread = new Thread(() => DiscoverLocalServers(delegate
+            {
+                lookingForServer = false;
+            })) { IsBackground = true };
+            thread.Start();
+            runningTasks.Add(thread);
 			UpdateList();
 		}
 		public override void Enter(object[] parameters)

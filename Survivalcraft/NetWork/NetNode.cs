@@ -4,10 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Diagnostics;
-using System.Threading;
 using LiteNetLib.Utils;
-using System.Text;
+using Game.NetWork.Packages;
 using GameEntitySystem;
 
 namespace Game.NetWork
@@ -25,13 +23,13 @@ namespace Game.NetWork
 
         public readonly NetManager netManager;
 
-        public IClient Self { get; private set; }
+        public Client Self { get; set; }
 
-        public IClient Server { get; private set; }
+        public Client Server { get; set; }
 
         public string Error { get; private set; }
 
-        public Stage CurrentStage { get; private set; } = Stage.NotConnected;
+        public Stage CurrentStage { get; set; } = Stage.NotConnected;
 
         public bool IsConnected => CurrentStage == Stage.Connected;
 
@@ -41,35 +39,35 @@ namespace Game.NetWork
         {
             get
             {
-                int count = 0;
-                foreach (var c in clients) { if (c.Value != Self) count++; }
-                return count;
+#if NOGUI
+                return Peers.Count();
+#else
+                return Peers.Count() + 1;
+#endif
             }
         }
 
-        private readonly Dictionary<int, IClient> clients = new Dictionary<int, IClient>();
+        public Dictionary<int, Client> Clients = new Dictionary<int, Client>();
 
-        private NetPeer pendingPeer = null;
+        public NetPeer pendingPeer = null;
         // 只有这些客户端同意以后新客户端才能加入
-        private HashSet<byte> agreeOnPendingPeer = new HashSet<byte>();
+        public HashSet<byte> agreeOnPendingPeer = new HashSet<byte>();
 
-        private IClient pendingClient => (IClient)pendingPeer?.Tag;
+        private Client pendingClient => (Client)pendingPeer?.Tag;
 
-        public IEnumerable<IClient> Peers => clients.Values.Where(c => c != Self);
+        public IEnumerable<Client> Peers => Clients.Values.Where(c => c != Self);
 
         private List<IPackage> PendingPackages = new List<IPackage>();
 
-        public event Action Stopped;
-
         // 当一个客户端收到一个消息
-        public event Action<Package> OnRecieve;
-        public event Action<IClient> OnClientStateChanged;
-        public event Action<IPEndPoint, Package> OnUnconnectedRecieve;
-        public event Action<IPEndPoint, Package> OnBroadcastRecieve;
-        public static string CommunityNickName = "";
+        public event Action<NetNode,IEnumerable<IPackage>> OnRecieve;
+        public Action<Client> OnClientStateChanged;
         private readonly NetManager broadcastNetManager;
-        private Dictionary<IClient, string> clientsToRemove = new Dictionary<IClient, string>();
+        private Dictionary<Client, string> ClientsToRemove = new Dictionary<Client, string>();
         private bool isStopping;
+        public long sec_length;
+        public long sec_length_total;
+        public long sec_total;
 
         public NetNode()
         {
@@ -78,12 +76,12 @@ namespace Game.NetWork
             {
                 MaxConnectAttempts = 6,
                 DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT,
-				UnconnectedMessagesEnabled = true,
+                UnconnectedMessagesEnabled = true,
                 UseSafeMtu = true,
                 UpdateTime = 25
-			};
+            };
             var broadcastListener = new EventBasedNetListener();
-            broadcastListener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
+            broadcastListener.NetworkReceiveUnconnectedEvent += HanldeBroadcastUnconnectedEvent;
             broadcastNetManager = new NetManager(broadcastListener);
             broadcastNetManager.UnconnectedMessagesEnabled = true;
             broadcastNetManager.BroadcastReceiveEnabled = true;
@@ -92,7 +90,6 @@ namespace Game.NetWork
         //添加到队列
         public void QueuePackage(IPackage package)
         {
-            package.ID = PackageManager.FindPackageId(package);
             lock (PendingPackages)
             {
                 PendingPackages.Add(package);
@@ -106,7 +103,7 @@ namespace Game.NetWork
             return p;
         }
 
-        public void SendPackage(PackageFlag flag, Action<NetDataWriter> f, IClient to = null, DeliveryMethod m = DeliveryMethod.ReliableOrdered)
+        public void SendPackage(PackageFlag flag, Action<NetDataWriter> f, Client to = null, DeliveryMethod m = DeliveryMethod.ReliableOrdered)
         {
             Send(MakePackage(flag, f), to, m);
         }
@@ -115,31 +112,29 @@ namespace Game.NetWork
         {
             for (byte i = 0; i < 255; i++)
             {
-                if (!clients.ContainsKey(i)) return i;
+                if (!Clients.ContainsKey(i)) return i;
             }
             throw new Exception("服务器连接人数已满");
         }
 
 
         // 创建客户
-        private Client CreateClient(NetPeer peer, Guid guid,string dataId)
+        public Client CreateClient(NetPeer peer, Guid guid, string dataId, string nickname)
         {
             if (!IsServer) throw new InvalidOperationException("creating client as non-server");
-            var peers = new List<IClient>(Peers);
-            foreach (var p in peers)
+            foreach (var p in Peers)
             {
-                if (p.GUID == guid) RemoveClient(p);
+                if (p.GUID == guid) RemoveClientImmediate(p);
             }
-            var c = new Client(FindUnusedIndex(), guid, ProjectNet.project,dataId);
+            var c = new Client(peer, FindUnusedIndex(), guid, ProjectNet.project, dataId, nickname);
             peer.Tag = c;
-            c.SetPeer(peer);
             return c;
         }
 
-        private void AddClient(IClient c)
+        public void AddClient(Client c)
         {
             var toRemove = new List<int>();
-            foreach (var pair in clients)
+            foreach (var pair in Clients)
             {
                 if (pair.Value.GUID == c.GUID)
                 {
@@ -148,26 +143,25 @@ namespace Game.NetWork
             }
             foreach (int k in toRemove)
             {
-                RemoveClient(clients[k], "玩家从其他地方登录");
+                RemoveClient(Clients[k], "玩家从其他地方登录");
             }
-            clients[c.ID] = c;
+            Clients[c.ID] = c;
         }
-
-        public void RemoveClient(IClient c, string reason = null)
+        public void RemoveClient(Client c, string reason = null)
         {
-            if (clientsToRemove.ContainsKey(c))
+            if (ClientsToRemove.ContainsKey(c))
             {
                 if (string.IsNullOrEmpty(reason))
-                    clientsToRemove[c] += '\n' + reason;
+                    ClientsToRemove[c] += '\n' + reason;
             }
             else
             {
-                clientsToRemove[c] = reason ?? string.Empty;
+                ClientsToRemove[c] = reason ?? string.Empty;
             }
         }
 
         // 删除客户
-        public void RemoveClientImmediate(IClient c, string reason = null)
+        public void RemoveClientImmediate(Client c, string reason = null)
         {
             if (c == Self)
             {
@@ -178,28 +172,28 @@ namespace Game.NetWork
 
             if (c.Peer != null && c.Peer.ConnectionState != ConnectionState.Disconnected)
 
-            if (c.Peer != null && c.Peer.ConnectionState != ConnectionState.Disconnected)
-            {
-                if (string.IsNullOrEmpty(reason))
-                    c.Peer.Disconnect();
-                else
-                    c.Peer.Disconnect(NetDataWriter.FromString(reason));
-            }
+                if (c.Peer != null && c.Peer.ConnectionState != ConnectionState.Disconnected)
+                {
+                    if (string.IsNullOrEmpty(reason))
+                        c.Peer.Disconnect();
+                    else
+                        c.Peer.Disconnect(NetDataWriter.FromString(reason));
+                }
             if (c == Server)
             {
                 Stop();
                 CurrentStage = Stage.NotConnected;
                 return;
             }
-            if (clients.ContainsKey(c.ID))
+            if (Clients.ContainsKey(c.ID))
             {
                 if (IsServer)
                 {
-                    SendToAll(MakePackage(PackageFlag.RemoveClient, f => f.Put(c.ID)), true, DeliveryMethod.ReliableOrdered);
+                    QueuePackage(new ClientPackage(c.ID));
                 }
                 c.State = ClientState.NotConnected;
                 OnClientStateChanged?.Invoke(c);
-                clients.Remove(c.ID);
+                Clients.Remove(c.ID);
             }
         }
         /// <summary>
@@ -208,7 +202,7 @@ namespace Game.NetWork
         /// <param name="reason"></param>
         public void RemoveAllClients(string reason = null)
         {
-            var cs = new List<IClient>(clients.Values);
+            var cs = new List<Client>(Clients.Values);
             foreach (var c in cs)
             {
                 if (c == Self) continue;
@@ -217,226 +211,91 @@ namespace Game.NetWork
                     if (reason != null) c.Peer.Disconnect(NetDataWriter.FromString(reason));
                     else c.Peer.Disconnect();
                 }
-                clients.Remove(c.ID);
-                c.State = ClientState.NotConnected;                
+                Clients.Remove(c.ID);
+                c.State = ClientState.NotConnected;
             }
         }
 
-        public IClient GetClientByID(byte id)
+        public Client GetClientByID(byte id)
         {
-            if (clients.ContainsKey(id))
-                return clients[id];
+            if (Clients.ContainsKey(id))
+                return Clients[id];
             return null;
         }
 
-		public IClient GetClientByGUID(Guid? guid)
+        public Client GetClientByGUID(Guid? guid)
         {
-            return clients.Values.FirstOrDefault(c => c.GUID == guid);
+            return Clients.Values.FirstOrDefault(c => c.GUID == guid);
         }
+
+        public void HanldeUnconnectedEvent(IPEndPoint ip, NetPacketReader reader, UnconnectedMessageType messageType)
+        {
+            UnconnectedReceiveEvent(ip, reader, false);
+        }
+
+        public void HanldeBroadcastUnconnectedEvent(IPEndPoint ip, NetPacketReader reader, UnconnectedMessageType messageType)
+        {
+            UnconnectedReceiveEvent(ip, reader, true);
+        }
+
         /// <summary>
-        /// 发送客户端列表
+        /// 连接断开事件 服务端
         /// </summary>
-        /// <param name="p">发送对象</param>
-        private void SendClientList(NetPeer p)
-        {
-            var writer = new NetDataWriter();
-            writer.Put((byte)PackageFlag.ClientList);
-            writer.Put((byte)clients.Count);
-            foreach (var c in clients.Values)
-            {
-                writer.Put(c.ID);
-                writer.Put(c.dataId);
-                writer.PutGuid(c.GUID);
-                writer.Put((byte)c.State);
-            }
-            p.Send(writer, DeliveryMethod.ReliableOrdered);
-        }
-
-        private void WaitForClientList(NetPeer peer, NetPacketReader reader, DeliveryMethod method)
-        {
-            try
-            {
-                var flag = (PackageFlag)reader.GetByte();
-                if (flag == PackageFlag.ClientList)
-                {
-                    byte count = reader.GetByte();
-                    for (int i = 0; i < count; i++)
-                    {
-                        var id = reader.GetByte();
-                        var dataId = reader.GetString();
-                        var guid = reader.GetGuid();
-                        var state = reader.GetByte();
-                        var client = new Client(id, guid, ProjectNet.project, dataId) { State = (ClientState)state };
-                        AddClient(client);
-                    }
-                    Server = clients[0];
-                    Server.SetPeer(peer);
-                    peer.Tag = Server;
-                    foreach (var c in clients.Values)
-                    {
-                        if (c.GUID == CommonLib.UserId)
-                            Self = c;
-                    }
-                    if (Self == null) throw new Exception("cannot find self in client infos");
-                    CurrentStage = Stage.Connected;
-                }
-                else if (flag == PackageFlag.GetNickName)
-                {
-                    CommunityNickName = reader.GetString();
-                }
-                else
-                {
-                    Log.Information($"未处理的消息类型: {flag}");
-                }
-            }
-            catch (Exception e)
-            {
-                Log.Error(e);
-                Error = e.ToString();
-                Stop();
-            }
-        }
-
-        private void DeliveryEvent(NetPeer peer, object userData)
-        {
-            var c = userData as Client;
-            if (c != null)
-            {
-                agreeOnPendingPeer.Remove(c.ID);                
-            }
-            if (agreeOnPendingPeer.Count == 0 && pendingClient != null)
-            {
-                AddClient(pendingClient);
-                SendClientList(pendingPeer);
-                pendingPeer = null;
-            }
-        }
-
+        /// <param name="peer"></param>
+        /// <param name="disconnectInfo"></param>
         private void PeerDisconnectedEvent(NetPeer peer, DisconnectInfo disconnectInfo)
         {
             Log.Information($"{peer.EndPoint}连接关闭: " + disconnectInfo.Reason);
             if (disconnectInfo.AdditionalData != null && disconnectInfo.AdditionalData.TryGetString(out string str))
             {
                 Log.Information("----Additional message----");
-                Error = str;
-                Log.Information(Error);
+                Log.Information(str);
                 Log.Information("----End of message----");
             }
-            IClient client = peer.Tag as Client;
-            client.State = ClientState.NotConnected;
-            RemoveClient(client);
-            if (peer == pendingPeer)
+            else str = disconnectInfo.Reason.ToString();
+
+            if (CommonLib.WorkType == WorkType.Client)
             {
-                pendingPeer = null;
-                agreeOnPendingPeer.Clear();
+                Stop(str);
             }
             else
             {
-                agreeOnPendingPeer.Remove(client.ID);
-                DeliveryEvent(null, null);
-            }
-        }
-        /// <summary>
-        /// 第一层包处理事件
-        /// </summary>
-        /// <param name="peer"></param>
-        /// <param name="reader"></param>
-        /// <param name="deliveryMethod"></param>
-        private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
-        {
-            if (CurrentStage == Stage.NotConnected) return;
-            var fromClient = peer.Tag as IClient;
-            Package p = null;
-            try
-            {
-                p = new Package(fromClient, reader);
-                if (!IsServer && peer.Id != Server.Peer.Id) return;
-
-#if LOG_MSG
-                Log.Debug($"recived package from {peer.EndPoint}: {p.Flag}");
-#endif
-                if (IsServer)
+                Client client = peer.Tag as Client;
+                if (client != null)
                 {
-                    switch (p.Flag)
+                    client.State = ClientState.NotConnected;
+                    RemoveClientImmediate(client);
+                    OnClientStateChanged?.Invoke(client);
+                    //同步Client列表
+                    if (peer == pendingPeer)
                     {
-                        case PackageFlag.ClientState:
-                            var state = (ClientState)p.Reader.GetByte();
-                            if (fromClient != null && fromClient.State != state)
-                            {
-                                fromClient.State = state;
-                                OnClientStateChanged?.Invoke(fromClient);
-                            }
-                            break;
-                        default:
-                            OnRecieve?.Invoke(p);
-                            break;
-                    }
-                }
-                else
-                {
-                    switch (p.Flag)
-                    {
-                        case PackageFlag.ClientState:
-                            byte id = p.Reader.GetByte();
-                            var state = (ClientState)p.Reader.GetByte();
-                            fromClient = GetClientByID(id);
-                            if (fromClient != null && fromClient.State != state)
-                            {
-                                fromClient.State = state;
-                                OnClientStateChanged?.Invoke(fromClient);
-                            }
-                            break;
-                        case PackageFlag.AddClient:
-                            id = p.Reader.GetByte();
-                            var dataId = reader.GetString();
-                            Guid clientGuid = p.Reader.GetGuid();
-                            AddClient(new Client(id, clientGuid, ProjectNet.project, dataId));
-                            break;
-                        case PackageFlag.RemoveClient:
-                            id = p.Reader.GetByte();
-                            var c = GetClientByID(id);
-                            if (c != null) RemoveClient(c);
-                            break;
-                        default:
-                            OnRecieve?.Invoke(p);
-                            break;
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Log.Error(e);
-                if (fromClient != null)
-                {
-                    if (p != null)
-                    {
-                        RemoveClient(fromClient, "error on recieving " + p.Flag + ":\n" + e.ToString());
+                        pendingPeer = null;
+                        agreeOnPendingPeer.Clear();
                     }
                     else
                     {
-                        RemoveClient(fromClient, e.ToString());
+                        agreeOnPendingPeer.Remove(client.ID);
+                        DeliveryEvent(null, null);
                     }
                 }
             }
-            finally
-            {
-                reader.Recycle();
-            }
         }
-
-        private void UnconnectedReceiveEvent(IPEndPoint remoteEndPoint, NetPacketReader reader, UnconnectedMessageType messageType)
+        /// <summary>
+        /// 连接断开事件 客户端
+        /// </summary>
+        /// <param name="remoteEndPoint"></param>
+        /// <param name="reader"></param>
+        /// <param name="messageType"></param>
+        private void UnconnectedReceiveEvent(IPEndPoint remoteEndPoint, NetPacketReader reader, bool fromBroadcast)
         {
             if (CurrentStage == Stage.NotConnected) return;
+            var list = PackageManager.DecodePackages(this, reader, null, null, remoteEndPoint);
             try
             {
-                var p = new Package(null, reader);
-                if (messageType == UnconnectedMessageType.BasicMessage)
+                foreach (var c in list)
                 {
-                    OnUnconnectedRecieve?.Invoke(remoteEndPoint, p);
-                }
-                else
-                {
-                    OnBroadcastRecieve?.Invoke(remoteEndPoint, p);
+                    c.From.IsLocalRemote = fromBroadcast;
+                    c.Handle(null, this, IsServer);
                 }
             }
             catch
@@ -447,7 +306,52 @@ namespace Game.NetWork
                 reader.Recycle();
             }
         }
-
+        /// <summary>
+        /// 数据接收事件
+        /// </summary>
+        /// <param name="peer"></param>
+        /// <param name="reader"></param>
+        /// <param name="deliveryMethod"></param>
+        private void NetworkReceiveEvent(NetPeer peer, NetPacketReader reader, DeliveryMethod deliveryMethod)
+        {
+            if (CurrentStage == Stage.NotConnected) return;
+            var fromClient = peer.Tag as Client;
+            var list = PackageManager.DecodePackages(this, reader, peer);
+            try
+            {
+                OnRecieve?.Invoke(this, list);
+            }
+            catch (Exception e)
+            {
+                Log.Error(e);
+                RemoveClient(fromClient, "Error On RecieveEvent:\n" + e.ToString());
+            }
+            finally
+            {
+                reader.Recycle();
+            }
+        }
+        /// <summary>
+        /// 连接被拒绝事件
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="reader"></param>
+        /// <param name="type"></param>
+        public void HandleConnectionReject(IPEndPoint sender, NetDataReader reader, UnconnectedMessageType type)
+        {
+            try
+            {
+                ConnectionRejectPackage rejectPackage = PackageManager.DecodePackage<ConnectionRejectPackage>(this, reader, null, null, sender);
+                rejectPackage.Handle(null, this, IsServer);
+            }
+            catch
+            {
+            }
+        }
+        /// <summary>
+        /// 新客户端连接事件
+        /// </summary>
+        /// <param name="request"></param>
         private void ConnectionRequestEvent(ConnectionRequest request)
         {
             Log.Information("接收到连接请求 " + request.RemoteEndPoint);
@@ -456,12 +360,8 @@ namespace Game.NetWork
 
             if(Game.Server.BanManager.IsBanIp(request.RemoteEndPoint.Address.ToString()) == true)
             {
-                request.Reject();
-                var w = new NetDataWriter();
-                w.Put((byte)PackageFlag.ConnectionReject);
-                w.Put($"不好意思，你已经被封号了");
-                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                Log.Information($"ip {request.RemoteEndPoint.Address.ToString()} 在封禁列表里面，拒绝其连接请求");
+                SendWriterFromPackage(new ConnectionRejectPackage($"不好意思，你已经被封号了"), request, true);
+                Log.Information($"ip {request.RemoteEndPoint.Address} 在封禁列表里面，拒绝其连接请求");
                 return;
             }
 
@@ -469,267 +369,50 @@ namespace Game.NetWork
 
             if (ProjectNet.project == null)
             {
-                request.Reject();
-                var w = new NetDataWriter();
-                w.Put((byte)PackageFlag.ConnectionReject);
-                w.Put("请等待服务器启动完成后加入");
-                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                return;
+                SendWriterFromPackage(new ConnectionRejectPackage("请等待服务器启动完成后加入"), request, true);
             }
-            if (pendingClient != null)
+            else if (pendingClient != null)
             {
-                request.Reject();
-                var w = new NetDataWriter();
-                w.Put((byte)PackageFlag.ConnectionReject);
-                w.Put($"当前服务器连接请求太多，请稍候再试，等待客户端回应数{agreeOnPendingPeer.Count}");
-                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                Log.Information("当前服务器连接请求太多，请稍候再试" + request.RemoteEndPoint);
-
-                Log.Information("pendingClient::" + pendingClient.ID);
-                return;
-            }
-
-            try
-            {
-                var magic = request.Data.GetString();
-                var userId = request.Data.GetGuid();
-                var version = request.Data.GetString();
-                var pwd = request.Data.GetString();
-                var modCount = request.Data.GetInt();
-                string token = userId.ToString().Replace("-", "");
-                StringBuilder ConnectionError = new StringBuilder();
-                string nickname = string.Empty;
-                string dataId = string.Empty;
-                if (ProjectNet.project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
-                {
-                    WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/checkuser?token=" + token, null, null, new CancellableProgress(), data =>
-                    {
-                        string ret = System.Text.Encoding.UTF8.GetString(data);
-                        SimpleJson.JsonObject jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(ret);
-                        if (jsonObj["code"].ToString() != "200")
-                        {
-                            ConnectionError.AppendLine("用户校验失败，请重新登录社区");
-                        }
-                        else
-                        {
-                            SimpleJson.JsonObject dataInfo = (jsonObj["data"] as SimpleJson.JsonObject);
-                            nickname = dataInfo["nickname"].ToString();
-                            dataId = dataInfo["id"].ToString();
-                            if (string.IsNullOrEmpty(nickname))
-                            {
-                                nickname = "Anonymous_" + token.Substring(0, 6);
-                            }
-                            Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{request.RemoteEndPoint}]用户登录名称[{nickname}]，ID[{dataId}]");
-#if NOGUI
-                            if (Game.Server.Plugins.PasswordCore.IsUse && Game.Server.Plugins.PasswordCore.GetPassword(nickname) != pwd)
-                            {
-                                request.Reject();
-                                var w = new NetDataWriter();
-                                w.Put((byte)PackageFlag.ConnectionReject);
-                                w.Put($"不好意思，你的密码错误");
-                                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                                Log.Information($"玩家 {nickname} 的密码输入错误: {pwd}");
-                                return;
-                            }
-
-                            if (Game.Server.BanManager.IsBan(nickname, request.RemoteEndPoint.Address.ToString()) == true)
-                            {
-                                request.Reject();
-                                var w = new NetDataWriter();
-                                w.Put((byte)PackageFlag.ConnectionReject);
-                                w.Put($"不好意思，你已经被封号了");
-                                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                                Log.Information($"玩家 {nickname} 在封禁列表里面，拒绝其连接请求");
-                                return;
-                            }
-
-#endif
-
-
-
-
-                        }
-                        AcceptClient(magic, userId, version, pwd, modCount, nickname, ConnectionError, request, dataId);
-
-                    }, e =>
-                    {
-                        DialogsManager.Alert(e.Message);
-                    });
-                }
-                else AcceptClient(magic, userId, version, pwd, modCount, nickname, ConnectionError, request, dataId);
-            }
-            catch (Exception e)
-            {
-                request.Reject();
-                var w = new NetDataWriter();
-                w.Put((byte)PackageFlag.ConnectionReject);
-                w.Put("ConnectionRequestEvent Error:" + e.Message);
-                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                Log.Information("ConnectionRequestEvent Error:" + e.StackTrace);
-            }
-        }
-
-        private struct ResCheck
-        {
-            public bool systemMod;
-            public string resMd5;
-            public string modName;
-            public string modVer;
-        }
-
-        public void AcceptClient(string magic, Guid userId, string version, string pwd, int modCount,string nickname, StringBuilder ConnectionError, ConnectionRequest request,string dataId)
-        {
-            var pwd2 = ProjectNet.subsystemGameInfo.WorldSettings.Password;
-            string token = userId.ToString().Replace("-", "");
-            var reader = request.Data;
-            List<ResCheck> ClientModList = new List<ResCheck>();
-            var mList = ModsManager.ModList;
-            for (int i = 0; i < modCount; i++)
-            {
-                ResCheck check = default;
-                check.systemMod = reader.GetBool();
-                check.resMd5 = reader.GetString();
-                check.modName = reader.GetString();
-                check.modVer = reader.GetString();
-                var find = mList.Find(x => x.modInfo.PackageName == check.modName && x.modInfo.Version == check.modVer);
-                if (find == null)
-                {
-                    ConnectionError.AppendLine($"服务器没有安装客户端Mod[{check.modName}:{check.modVer}]");
-                }
-                else
-                {
-                    if (find.ResourcesMd5 != check.resMd5)
-                    {
-                        ConnectionError.AppendLine($"资源包{check.modName}校验不通过");
-                        ConnectionError.AppendLine($"[服务端]{find.ResourcesMd5}");
-                        ConnectionError.AppendLine($"[客户端]{check.resMd5}");
-                    }
-                }
-                ClientModList.Add(check);
-            }
-            foreach (var item in mList)
-            {
-                ResCheck? find = ClientModList.Find(x => x.modName == item.modInfo.PackageName && x.modVer == item.modInfo.Version);
-                if (!find.HasValue)
-                {
-                    ConnectionError.AppendLine($"客户端没有安装服务器Mod[{item.modInfo.PackageName}:{item.modInfo.Version}]");
-                }
-                else
-                {
-
-                }
-            }
-            if (magic == "Magic")
-            {
-                if (userId == CommonLib.UserId)
-                {
-                    ConnectionError.AppendLine("客户端和服务器token相同");
-                }
-                else if (modCount != mList.Count)
-                {
-                    ConnectionError.AppendLine("客户端Mod数量和服务器Mod数量不一致");
-                    if (mList.Count > 0)
-                    {
-                        int i = 1;
-                        foreach (var m in mList)
-                        {
-                            ConnectionError.AppendLine($"[服务器]{i++}.{m.modInfo.Name}:{m.modInfo.Version}");
-                        }
-                    }
-                    else
-                    {
-                        ConnectionError.Append("[服务器]无");
-                    }
-                    if (ClientModList.Count > 0)
-                    {
-                        int i = 1;
-                        foreach (var m in ClientModList)
-                        {
-                            ConnectionError.Append($"[客户端]{i++}.{m.modName}:{m.modVer}");
-                        }
-                    }
-                    else ConnectionError.AppendLine("[客户端]无");
-                }
-                else if (Peers.Where(c => c != Self && c.GUID == userId).FirstOrDefault() != null)
-                {
-                    ConnectionError.AppendLine("你的ID与服务器中某个在线玩家的ID相同");
-                }
-                else if (version != ProjectNet.Server_Version)
-                {
-                    ConnectionError.AppendLine("客户端和服务器版本不一致");
-                }
-                else if (clients.Count >= ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount)
-                {
-                    ConnectionError.AppendLine("在线人数达到最大，拒绝加入");
-                }
-                else if (!string.IsNullOrEmpty(pwd2) && pwd != pwd2)
-                {
-                    ConnectionError.AppendLine("密码验证错误");
-                }
-                else
-                {
-                    pendingPeer = request.Accept();
-                    Client From = CreateClient(pendingPeer, userId, dataId);
-                    From.Nickname = nickname;
-                    var w = new NetDataWriter();
-                    w.Put((byte)PackageFlag.AddClient);
-                    w.Put(pendingClient.ID);
-                    w.Put(dataId);
-                    w.PutGuid(pendingClient.GUID);
-                    pendingClient.OnGranteStateChange(true);
-                    foreach (var c in Peers)
-                    {
-                        if (c != Self)
-                        {
-                            agreeOnPendingPeer.Add(c.ID);
-                            c.Peer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, c);
-                        }
-                    }
-                    NetDataWriter w2 = new NetDataWriter();
-                    w2.Put((byte)PackageFlag.GetNickName);
-                    w2.Put(nickname);
-                    From.Peer.Send(w2, DeliveryMethod.ReliableOrdered);
-                }
-                if (ConnectionError.Length > 0)
-                {
-                    request.Reject();
-                    var w = new NetDataWriter();
-                    w.Put((byte)PackageFlag.ConnectionReject);
-                    w.Put(ConnectionError.ToString());
-                    netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                }
-                else
-                {
-                    Log.Information("Received connection request from " + request.RemoteEndPoint + ", " + (pendingPeer != null ? "accepted" : "rejected -- " + ConnectionError.ToString()));
-                    DeliveryEvent(null, null);
-                }
+                Log.Information($"Too Many Request And Reject Current Request:{request.RemoteEndPoint}");
+                Log.Information($"Current Pending Client:{pendingClient}");
+                SendWriterFromPackage(new ConnectionRejectPackage($"当前服务器连接请求太多，请稍候再试，等待客户端回应数{agreeOnPendingPeer.Count}"), request, true);
             }
             else
             {
-                request.Reject();
-                var w = new NetDataWriter();
-                w.Put((byte)PackageFlag.ConnectionReject);
-                w.Put("非法请求");
-                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                Log.Information("非Magic连接请求!" + request.RemoteEndPoint.ToString());
+                try
+                {
+                    ConnectionRequestPackage requestPackage = PackageManager.DecodePackage<ConnectionRequestPackage>(this, request.Data, null, request);
+                    requestPackage.Handle(ProjectNet.project, this, true);
+                }
+                catch (Exception e)
+                {
+                    SendWriterFromPackage(new ConnectionRejectPackage($"错误的连接请求数据包:{e.Message}"), request, true);
+                    Log.Information("ConnectionRequestEvent Error:" + e.StackTrace);
+                }
             }
 
         }
 
+        /// <summary>
+        /// 开启服务器
+        /// </summary>
+        /// <param name="port"></param>
+        /// <param name="broadcastPort"></param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
         public bool StartServer(int port, int? broadcastPort)
         {
             if (netManager.IsRunning)
+            {
+                StopImmediate();
                 throw new InvalidOperationException("已经开启服务器");
+            }
             try
             {
                 isStopping = false;
-                Self = new Client(0, CommonLib.UserId, ProjectNet.project, string.Empty)
-                {
-                    State = ClientState.Connected
-				};
-				clients.Clear();
-                clients.Add(0, Self);
-
+                Clients.Clear();
+                Self = new Client(CommonLib.UserId, ProjectNet.project);
+                AddClient(Self);
                 bool flag = netManager.Start(port);
                 if (broadcastPort.HasValue)
                 {
@@ -741,7 +424,7 @@ namespace Game.NetWork
                     Window.Frame += Update;
                     Window.Closed += StopImmediate;
                     listener.ConnectionRequestEvent += ConnectionRequestEvent;
-                    listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
+                    listener.NetworkReceiveUnconnectedEvent += HanldeUnconnectedEvent;
                     listener.NetworkReceiveEvent += NetworkReceiveEvent;
                     listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
                     listener.DeliveryEvent += DeliveryEvent;
@@ -760,25 +443,69 @@ namespace Game.NetWork
             }
             return CurrentStage == Stage.Connected;
         }
-
-        public void Send(Package p, IClient to = null, DeliveryMethod method = DeliveryMethod.ReliableOrdered, byte? channel = null)
+        /// <summary>
+        /// 连接服务器
+        /// </summary>
+        /// <param name="ep"></param>
+        /// <param name="passwd"></param>
+        /// <param name="useFrameUpdate"></param>
+        /// <returns></returns>
+        public void ConnectServer(IPEndPoint ep, string passwd = "", bool useFrameUpdate = true)
         {
+            try
+            {
+                isStopping = false;
+                Log.Information($"connecting to server at {ep.Address}");
+                Clients.Clear();
+                netManager.Start();
+                SendWriterFromPackage(new ConnectionRequestPackage(CommonLib.UserId, ProjectNet.Server_Version, passwd, ModsManager.ModList), ep, false);
+                listener.NetworkReceiveUnconnectedEvent -= HandleConnectionReject;
+                listener.NetworkReceiveEvent += NetworkReceiveEvent;
+                listener.ConnectionRequestEvent += ConnectionRequestEvent;
+                listener.NetworkReceiveUnconnectedEvent += HanldeUnconnectedEvent;
+                listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
+                listener.NetworkErrorEvent += (obj, arg) => {
+                    Log.Information("连接错误" + arg);
+                    Stop(arg.ToString());
+                };
+                CurrentStage = Stage.WaitForClientList;
+                Window.Frame += Update;
+                Window.Closed += StopImmediate;
+            }
+            catch
+            {
+                CurrentStage = Stage.NotConnected;
+            }
+        }
+        /// <summary>
+        /// 发送回调事件
+        /// </summary>
+        /// <param name="peer"></param>
+        /// <param name="userData"></param>
+        public void DeliveryEvent(NetPeer peer, object userData)
+        {
+            if (userData is NetPeer netPeer && netPeer.Tag is Client client)
+            {
+                agreeOnPendingPeer.Remove(client.ID);
+            }
+            if (agreeOnPendingPeer.Count == 0 && pendingClient != null)
+            {
+                AddClient(pendingClient);
+                QueuePackage(new ClientPackage(Clients.Values) { To = pendingClient });
+                pendingPeer = null;
+            }
+        }
+
+        public void Send(Package p, Client to = null, DeliveryMethod method = DeliveryMethod.ReliableOrdered, byte? channel = null)
+        {
+            if (to == null) return;
             try
             {
                 if (CurrentStage == Stage.Connected)
                 {
-                    if (to == null)
-                    {
-                        if (IsServer)
-                        {
-                            SendToAll(p);
-                            return;
-                        }
-                        to = Server;
-                    }
                     if (to.Peer != null)
                     {
-                        
+
                         if (channel.HasValue)
                         {
                             to.Peer.Send(p.Writer, channel.Value, DeliveryMethod.ReliableOrdered);
@@ -814,11 +541,6 @@ namespace Game.NetWork
             }
         }
 
-        public void SendToAllExcept(Package p, IClient except, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.ReliableOrdered)
-        {
-            SendToAllExcept(p, except?.ID, sendToNotReady, method);
-        }
-
         public void SendToAllExcept(Package p, byte? except, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.ReliableOrdered)
         {
             foreach (Client c in Peers)
@@ -828,99 +550,10 @@ namespace Game.NetWork
             }
         }
 
-        public void SendToAll(Package p, bool sendToNotReady = false, DeliveryMethod method = DeliveryMethod.ReliableOrdered)
-        {
-            foreach (Client c in Peers)
-            {
-                if (sendToNotReady || c.State == ClientState.Playing) Send(p, c, method);
-            }
-        }
-
-        private void HandleConnectionReject(IPEndPoint sender, NetDataReader reader, UnconnectedMessageType type)
-        {
-            try
-            {
-                if ((PackageFlag)reader.GetByte() == PackageFlag.ConnectionReject)
-                {
-                    Stop();
-                    Error = "[连接拒绝] " + reader.GetString();
-                }
-            }
-            catch
-            {
-            }
-        }
-
-        public bool ConnectServer(IPEndPoint ep,string passwd="", bool useFrameUpdate = true)
-        {
-            try
-            {
-                isStopping = false;
-                clients.Clear();
-                Log.Information($"connecting to server at {ep.Address}");
-                netManager.Start();
-                var connData = new NetDataWriter();
-                connData.Put("Magic");
-                connData.PutGuid(CommonLib.UserId);
-                connData.Put(ProjectNet.Server_Version);
-                connData.Put(passwd);
-                var mList = ModsManager.ModList;
-                connData.Put(mList.Count);
-                for (int i = 0; i < mList.Count; i++)
-                {
-                    var item = mList[i];
-                    connData.Put(item.IsSystemMod);
-                    connData.Put(item.ResourcesMd5);
-                    connData.Put(item.modInfo.PackageName);
-                    connData.Put(item.modInfo.Version);
-                }
-                netManager.Connect(ep, connData);
-                CurrentStage = Stage.WaitForClientList;
-                listener.NetworkReceiveEvent += WaitForClientList;
-                listener.NetworkReceiveUnconnectedEvent += HandleConnectionReject;
-                listener.NetworkErrorEvent += (obj, arg) => {
-                    Log.Information("连接错误" + arg);
-                };
-                var time = Stopwatch.StartNew();
-                //Fix me::客户端中断连接口再次连接会卡住
-                while (CurrentStage == Stage.WaitForClientList && time.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT)
-                {
-                    if (netManager.IsRunning)
-                    {
-                        Update();
-                        Thread.Sleep(50);
-                    }
-                    else break;
-                }
-                time.Stop();
-                listener.NetworkReceiveEvent -= WaitForClientList;
-                listener.NetworkReceiveUnconnectedEvent -= HandleConnectionReject;
-
-                if (time.ElapsedMilliseconds >= CommonLib.DISCONNECT_TIMEOUT) Error = "连接超时";
-
-                if (CurrentStage != Stage.Connected) CurrentStage = Stage.NotConnected;
-
-                if (CurrentStage == Stage.Connected && useFrameUpdate)
-                {
-                    Window.Closed += StopImmediate;
-                    Window.Frame += Update;
-                    listener.NetworkReceiveEvent += NetworkReceiveEvent;
-                    listener.ConnectionRequestEvent += ConnectionRequestEvent;
-                    listener.NetworkReceiveUnconnectedEvent += UnconnectedReceiveEvent;
-                    listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
-                    SendPackage(PackageFlag.ClientState, w => w.Put((byte) ClientState.Connected), Server);
-                }
-            }
-            catch
-            {
-                CurrentStage = Stage.NotConnected;
-            }
-            return CurrentStage == Stage.Connected;
-        }
-
-        public void Stop()
+        public void Stop(string error = null)
         {
             isStopping = true;
+            Error = error;
         }
 
         public void StopImmediate()
@@ -933,7 +566,6 @@ namespace Game.NetWork
                 }
                 netManager.Stop(true);
                 if (broadcastNetManager.IsRunning) broadcastNetManager.Stop();
-                Stopped?.Invoke();
             }
             catch (Exception e)
             {
@@ -941,7 +573,6 @@ namespace Game.NetWork
             }
             finally
             {
-                Stopped = null;
                 Window.Closed -= StopImmediate;
                 Window.Frame -= Update;
                 listener.ClearConnectionRequestEvent();
@@ -952,15 +583,96 @@ namespace Game.NetWork
                 listener.ClearPeerConnectedEvent();
                 OnRecieve = null;
                 OnClientStateChanged = null;
-                OnUnconnectedRecieve = null;
-                OnBroadcastRecieve = null;
                 CurrentStage = Stage.NotConnected;
+                if (Error != null) DialogsManager.Confirm(Error, btn => {
+                    Error = null;
+                    GameManager.DisposeProject();
+                    ScreensManager.SwitchScreen("MainMenu");
+                });
+            }
+        }
+        /// <summary>
+        /// 开启包处理
+        /// </summary>
+        public void TurnOnPackageHanlde(ProjectNet projectNet)
+        {
+            CommonLib.Net.OnRecieve += (node, list) => {
+                foreach (var c in list)
+                {
+                    c.Handle(projectNet, node, false);
+                }
+            };
+        }
+        public void SendWriterFromPackage(IPackage package, IPEndPoint endPoint, bool isSend = true)
+        {
+            SendWriterFromPackages(new IPackage[] { package }, null, null, endPoint, isSend);
+        }
+
+        public void SendWriterFromPackage(IPackage package, NetPeer netPeer, bool useDeliveryEvent = false)
+        {
+            SendWriterFromPackages(new IPackage[] { package }, netPeer, null, null, useDeliveryEvent);
+        }
+        /// <summary>
+        /// 发送一个数据包到还未连接的远程
+        /// </summary>
+        /// <param name="package">数据包</param>
+        /// <param name="request">远程连接请求</param>
+        /// <param name="reject">发送后是否拒绝连接 true拒绝 false不拒绝</param>
+        public void SendWriterFromPackage(IPackage package, ConnectionRequest request, bool reject)
+        {
+            if (reject) request.Reject();
+            SendWriterFromPackages(new IPackage[] { package }, null, request, null);
+        }
+        /// <summary>
+        /// 发送多个数据包
+        /// </summary>
+        /// <param name="packages"></param>
+        /// <param name="netPeer"></param>
+        /// <param name="request"></param>
+        /// <param name="iPEndPoint"></param>
+        /// <param name="useDeliveryEvent">true 使用delivery事件回调 true 发送消息 false 发送连接消息</param>
+        public void SendWriterFromPackages(IEnumerable<IPackage> packages, NetPeer netPeer = null, ConnectionRequest request = null, IPEndPoint iPEndPoint = null, bool useDeliveryEvent = false)
+        {
+            PackageStreamWriter writer = new PackageStreamWriter();
+            writer.IsServer = IsServer;
+            writer.Project = ProjectNet.project;
+            foreach (var packet in packages)
+            {
+                writer.Write(PackageManager.FindPackageId(packet));
+                packet.WriteData(writer);
+            }
+            var w = CommonLib.GetWriter(writer, out int size);
+            if (netPeer != null)
+            {
+                if (!useDeliveryEvent) netPeer.Send(w, DeliveryMethod.ReliableOrdered);
+                else netPeer.SendWithDeliveryEvent(w, 0, DeliveryMethod.ReliableOrdered, netPeer);
+            }
+            else if (request != null)
+            {
+                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
+            }
+            else if (iPEndPoint != null)
+            {
+                if (!useDeliveryEvent) netManager.Connect(iPEndPoint, w);
+                else netManager.SendUnconnectedMessage(w, iPEndPoint);
             }
         }
 
-        public long sec_length;
-        public long sec_length_total;
-        public long sec_total;
+        public static int SendWriterFromPackage(NetManager netManager, IEnumerable<IPackage> packages, IPEndPoint endPoint)
+        {
+            PackageStreamWriter writer = new PackageStreamWriter();
+            writer.IsServer = false;
+            writer.Project = ProjectNet.project;
+            foreach (var packet in packages)
+            {
+                writer.Write(PackageManager.FindPackageId(packet));
+                packet.WriteData(writer);
+            }
+            var w = CommonLib.GetWriter(writer, out int size);
+            if (endPoint != null) netManager.SendUnconnectedMessage(w, endPoint);
+            else netManager.SendBroadcast(w, SettingsManager.BroadcastPort);
+            return size;
+        }
 
         public void Update()
         {
@@ -968,17 +680,17 @@ namespace Game.NetWork
             //发送物品同步数据
             SubsystemInventories.flushSyncItems();
 
-            foreach (var pair in clientsToRemove)
+            foreach (var pair in ClientsToRemove)
             {
                 RemoveClientImmediate(pair.Key, pair.Value);
             }
-            clientsToRemove.Clear();
+            ClientsToRemove.Clear();
             //批处理发送包队列，0.05s发送一次
             if (PendingPackages.Count > 0 && Time.PeriodicEvent(0.05, 0.0))
             {
                 lock (PendingPackages)
                 {
-                    foreach (var c in clients.Values)
+                    foreach (var c in Clients.Values)
                     {
                         if (c.IsConnected)
                         {
@@ -992,18 +704,15 @@ namespace Game.NetWork
                                 if (packet.Except != null && packet.Except == c) continue;
                                 if (c.State >= packet.MinNeedState || CommonLib.WorkType == WorkType.Client)
                                 {
-                                    writer.Write(packet.ID);
+                                    writer.Write(PackageManager.FindPackageId(packet));
                                     packet.WriteData(writer);
                                     hasWrite = true;
                                 }
                             }
                             if (hasWrite)
                             {
-                                Package package = new Package(c, PackageFlag.Package);
-                                byte[] data = writer.Data();
-                                package.Writer.PutBytesWithLength(data, 0, data.Length);
-                                Send(package, c);
-                                sec_length += data.Length;
+                                c.Peer.Send(CommonLib.GetWriter(writer, out int size), DeliveryMethod.ReliableOrdered);
+                                sec_length += size;
                             }
                         }
                     }

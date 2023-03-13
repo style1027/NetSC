@@ -349,8 +349,7 @@ namespace Game
 			int high = m_itemWidgetSize.Count - 1;
 			int middle = (low + high + 1) / 2;
 			int location = -1;
-
-			if (value < 0) return -1;
+			if (value < 0 || low >= m_itemWidgetSize.Count || high >= m_itemWidgetSize.Count) return -1;
 			if (value < m_itemWidgetSize[low]) return 0;
 			if (value > m_itemWidgetSize[high]) return m_itemWidgetSize.Count;
 

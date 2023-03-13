@@ -18,6 +18,7 @@ namespace Game.NetWork
             BaseStream.Write(data, 0, data.Length);
             BaseStream.Position = 0L;
         }
+        
         public float ReadSmallFloat()
         {
             byte[] d = ReadBytes(2);

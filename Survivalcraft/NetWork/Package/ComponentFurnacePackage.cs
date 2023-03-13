@@ -3,10 +3,10 @@ namespace Game.NetWork.Packages
 {
     public class ComponentFurnacePackage : IPackage
     {
-        public byte ID { get; set; }
-        public IClient To { get; set; }
-        public IClient Except { get; set; }
-        public IClient From { get; set; }
+        
+        public Client To { get; set; }
+        public Client Except { get; set; }
+        public Client From { get; set; }
         public ClientState MinNeedState => ClientState.ProjectLoaded;
         public float m_fireTimeRemaining;
         public float m_smeltingProgress;

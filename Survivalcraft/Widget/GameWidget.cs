@@ -84,8 +84,6 @@ namespace Game
         public GameWidget(PlayerData playerData, int gameViewIndex)
 		{
 			PlayerData = playerData;
-            NetPanelWidget = new NetPanelWidget(this);
-			messageWidget = new NetMessageWidget(playerData, NetPanelWidget);
 			GameWidgetIndex = gameViewIndex;
 			SubsystemGameWidgets = playerData.SubsystemGameWidgets;
 			subsystemTime = SubsystemGameWidgets.Project.FindSubsystem<SubsystemTime>();
@@ -93,14 +91,15 @@ namespace Game
 			bitmapButtonWidget = Children.Find<BitmapButtonWidget>("MsgButton");
 			NetPlayerlistButton = Children.Find<BitmapButtonWidget>("PlayerlistButton");
 			bitmapButtonWidget.Text = "";
-			messageWidget.IsVisible = false;
 			ViewWidget = Children.Find<ViewWidget>("View");
 			GuiWidget = Children.Find<ContainerWidget>("Gui");
             ControlsWidget = GuiWidget.Children.Find<CanvasWidget>("ControlsContainer");
             if (CommonLib.Net.IsConnected && playerData.IsMainPlayer)
             {
+                NetPanelWidget = new NetPanelWidget(this);
                 NetPlayerlistButton.IsChecked = true;
                 NetPanelWidget.Margin = new Vector2(68, 5);
+                messageWidget = new NetMessageWidget(playerData, NetPanelWidget) { IsVisible = false };
                 ControlsWidget.Children.Insert(0, NetPanelWidget);
                 ControlsWidget.Children.Add(messageWidget);
             }
@@ -188,7 +187,7 @@ namespace Game
                 messageWidget.EditText.HasFocus = messageWidget.IsVisible;
                 PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !messageWidget.EditText.HasFocus;
             }
-			if (!messageWidget.IsVisible)
+			if (messageWidget!=null && !messageWidget.IsVisible)
 			{
 				messageWidget.EditText.HasFocus = false;
 			}

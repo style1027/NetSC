@@ -39,6 +39,7 @@ namespace Game
         private Dictionary<int, PlayerData> usedIndies = new Dictionary<int, PlayerData>();
         public List<string> BlackPlayerGuidList = new List<string>();
         public List<string> NoMsgPlayerGuidList = new List<string>();
+        private Dictionary<Guid, EntityData> m_offlinePlayerEntities = new Dictionary<Guid, EntityData>();
         public PlayerData MainPlayerData
         {
             get
@@ -251,6 +252,15 @@ namespace Game
                 foreach (Guid item2 in vd.GetValue<ValuesDictionary>("Members").Values) { group.members.Add(item2); }
                 ServerGroups.Add(item.Key, group);
             }
+
+            foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue("OfflinePlayerEntities", new ValuesDictionary()))
+            {
+                if (Guid.TryParseExact(item.Key, "N", out Guid res))
+                {
+                    var entityData = new EntityData(Project.GameDatabase, (ValuesDictionary)item.Value);
+                    m_offlinePlayerEntities.Add(res, entityData);
+                }
+            }
         }
 
         public override void Save(ValuesDictionary valuesDictionary)
@@ -338,6 +348,17 @@ namespace Game
                 var updater = m_subsystemTerrain.TerrainUpdater;
                 if (pd.Client != null && updater.waitChunkList.ContainsKey(pd.Client)) updater.waitChunkList.Remove(pd.Client);
                 var componentPlayer = pd.ComponentPlayer;
+                if (componentPlayer == null && m_offlinePlayerEntities.TryGetValue(playerGuid, out var entityDataPlayer))
+                {
+                    var list = new EntityDataList
+                    {
+                        EntitiesData = new List<EntityData>(1)
+                    };
+                    list.EntitiesData.Add(entityDataPlayer);
+                    m_offlinePlayerEntities.Remove(playerGuid);
+                    var e = Project.LoadEntities(list)[0];
+                    componentPlayer = e.FindComponent<ComponentPlayer>();
+                }
                 if (componentPlayer != null)
                 {
                     if (showMsg && CommonLib.WorkType == WorkType.Server)

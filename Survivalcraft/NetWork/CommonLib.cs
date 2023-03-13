@@ -9,6 +9,8 @@ using System.Linq;
 using Engine.Graphics;
 using TemplatesDatabase;
 using LiteNetLib.Utils;
+using System.Collections.Generic;
+using Game.NetWork.Packages;
 
 namespace Game.NetWork
 {
@@ -74,33 +76,25 @@ namespace Game.NetWork
         {
             IsOfflineMode = true;
             WorkType = WorkType.Server;
-            Net.OnUnconnectedRecieve += ReplyServerInfo;
-            Net.OnBroadcastRecieve += ReplyDiscoveryRequest;
             bool flag =  Net.StartServer(SettingsManager.ServerPort, SettingsManager.BroadcastPort);
             if (!flag) WorkType = WorkType.Local;
             return flag;
         }
 
-        public static void ReplyServerInfo(IPEndPoint ep, Package p)
+        public static NetDataWriter GetWriter(PackageStreamWriter writer,out int size)
         {
-            if (p.Flag == PackageFlag.ServerInfoRequest && WorkType == WorkType.Server && GameManager.Project != null)
-            {
-                Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlag.ServerInfoReply, w =>
-                {
-                    WriteServerInfo(w);
-                }).Writer, ep);
-            }
+            byte[] data = writer.Data();
+            NetDataWriter tmp = new NetDataWriter();
+            tmp.PutBytesWithLength(data);
+            size = data.Length;
+            return tmp;
         }
-        public static void ReplyDiscoveryRequest(IPEndPoint ep, Package p)
+
+        public static PackageStreamReader GetReader(NetDataReader reader)
         {
-            if (p.Flag == PackageFlag.DiscoveryRequest && WorkType == WorkType.Server && GameManager.Project != null)
-            {
-                Net.netManager.SendUnconnectedMessage(Net.MakePackage(PackageFlag.DiscoveryReply, w =>
-                {
-                    WriteServerInfo(w);
-                }).Writer, ep);
-            }
+            return new PackageStreamReader(reader.GetBytesWithLength());
         }
+
         /// <summary>
         /// 写入服务器信息
         /// </summary>
@@ -177,7 +171,7 @@ namespace Game.NetWork
             return false;
         }
 
-        public static string GetNowProject(Project project)
+        public static void GetNowProject(Project project,Stream stream)
         {
             if (project is ProjectNet net)
             {
@@ -185,11 +179,9 @@ namespace Game.NetWork
                 var xElement = new XElement("Project");
                 project.Save().Save(xElement);
                 xElement.Element("Entities").Remove();
-                string temp = xElement.ToString();
+                xElement.Save(stream);
                 net.SendToClientMode = false;
-                return temp;
             }
-            return string.Empty;
         }
 
         public static byte[] Compress(Stream stream)

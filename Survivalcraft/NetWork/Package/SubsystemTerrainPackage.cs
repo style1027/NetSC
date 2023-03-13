@@ -13,10 +13,10 @@ namespace Game.NetWork.Packages
             ChangeCell,
             RequestChangeCell
         }
-        public byte ID { get; set; }
-        public IClient To { get; set; }
-        public IClient Except { get; set; }
-        public IClient From { get; set; }
+        
+        public Client To { get; set; }
+        public Client Except { get; set; }
+        public Client From { get; set; }
         public ClientState MinNeedState => ClientState.ProjectLoaded;
         public DataType m_type;
         public List<Point2> RelateChunks = new List<Point2>();

@@ -1,19 +1,13 @@
 ﻿using Engine;
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Game.NetWork.Packages
 {
     public class BlockEditPackage : IPackage
     {
-        public byte ID { get; set; }
-        public IClient To { get; set; }
-        public IClient Except { get; set; }
-        public IClient From { get; set; }
+        
+        public Client To { get; set; }
+        public Client Except { get; set; }
+        public Client From { get; set; }
 
         public ClientState MinNeedState => ClientState.ProjectLoaded;
 

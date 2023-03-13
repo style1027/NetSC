@@ -361,8 +361,6 @@ namespace TerminalEntryCore
                         var p = GameManager.Project.FindSubsystem<SubsystemPlayers>();
                         List<PlayerData> playerDatas = new List<PlayerData>();
                         playerDatas.AddRange(p.PlayersData);
-                        p.m_offlinePlayerEntities.Clear();
-                        p.m_offlinePlayers.Clear();
                         foreach (var pla in playerDatas)
                         {
                             p.RemovePlayerData(pla, true);

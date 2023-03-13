@@ -237,11 +237,21 @@ namespace Game
 			}
 			else
 			{
-				m_pantingSound.Stop();
+				DisposeSound();
 			}
 		}
 
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+        public void DisposeSound()
+        {
+            if (m_pantingSound != null)
+            {
+                m_pantingSound.Stop();
+                m_pantingSound.Dispose();
+                m_pantingSound = null;
+            }
+        }
+
+        public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
@@ -249,8 +259,6 @@ namespace Game
 			m_subsystemMetersBlockBehavior = Project.FindSubsystem<SubsystemMetersBlockBehavior>(throwOnError: true);
 			m_subsystemWeather = Project.FindSubsystem<SubsystemWeather>(throwOnError: true);
 			m_componentPlayer = Entity.FindComponent<ComponentPlayer>(throwOnError: true);
-			m_pantingSound = m_subsystemAudio.CreateSound("Audio/HumanPanting");
-			m_pantingSound.IsLooped = true;
 			Food = valuesDictionary.GetValue<float>("Food");
 			Stamina = valuesDictionary.GetValue<float>("Stamina");
 			Sleep = valuesDictionary.GetValue<float>("Sleep");
@@ -292,10 +300,10 @@ namespace Game
 
 		public override void OnEntityRemoved()
 		{
-			m_pantingSound.Stop();
-		}
+			DisposeSound();
+        }
 
-		public void UpdateFood()
+        public void UpdateFood()
 		{
 			float gameTimeDelta = m_subsystemTime.GameTimeDelta;
 			float num = m_componentPlayer.ComponentLocomotion.LastWalkOrder.HasValue ? m_componentPlayer.ComponentLocomotion.LastWalkOrder.Value.Length() : 0f;
@@ -428,13 +436,15 @@ namespace Game
 				if (!flag && num4 > 0f)
 				{
 					float num5 = (m_componentPlayer.PlayerData.PlayerClass == PlayerClass.Female) ? 0.2f : 0f;
-					m_pantingSound.Volume = 1f * SettingsManager.SoundsVolume * MathUtils.Saturate(1f * num4) * MathUtils.Lerp(0.8f, 1f, SimplexNoise.Noise((float)MathUtils.Remainder(3.0 * Time.RealTime + 100.0, 1000.0)));
-					m_pantingSound.Pitch = AudioManager.ToEnginePitch(num5 + MathUtils.Lerp(-0.15f, 0.05f, num4) * MathUtils.Lerp(0.8f, 1.2f, SimplexNoise.Noise((float)MathUtils.Remainder(3.0 * Time.RealTime + 200.0, 1000.0))));
-					m_pantingSound.Play();
-				}
-				else
-				{
-					m_pantingSound.Stop();
+                    m_pantingSound = m_subsystemAudio.CreateSound("Audio/HumanPanting");
+                    m_pantingSound.IsLooped = true;
+                    m_pantingSound.Volume = 1f * SettingsManager.SoundsVolume * MathUtils.Saturate(1f * num4) * MathUtils.Lerp(0.8f, 1f, SimplexNoise.Noise((float)MathUtils.Remainder(3.0 * Time.RealTime + 100.0, 1000.0)));
+                    m_pantingSound.Pitch = AudioManager.ToEnginePitch(num5 + MathUtils.Lerp(-0.15f, 0.05f, num4) * MathUtils.Lerp(0.8f, 1.2f, SimplexNoise.Noise((float)MathUtils.Remainder(3.0 * Time.RealTime + 200.0, 1000.0))));
+                    m_pantingSound.Play();
+                }
+                else
+                {
+					DisposeSound();
 				}
 				float num6 = MathUtils.Saturate(3f * (0.33f - Stamina));
 				if (num6 > 0f && SimplexNoise.Noise((float)MathUtils.Remainder(Time.RealTime, 1000.0)) < num6)

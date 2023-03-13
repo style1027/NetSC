@@ -133,7 +133,12 @@ namespace Engine.Graphics
 		public static event Action DeviceLost;
 
 		public static event Action DeviceReset;
-		public static long GetGpuMemoryUsage()
+
+		public static int DrawCallCount;
+
+        public static int LastDrawCallCount;
+
+        public static long GetGpuMemoryUsage()
 		{
 			long num = 8 * BackbufferSize.X * BackbufferSize.Y;
 			foreach (GraphicsResource resource in GraphicsResource.m_resources)
@@ -255,10 +260,8 @@ namespace Engine.Graphics
 			{
 				resource.HandleDeviceLost();
 			}
-			if (Display.DeviceLost != null)
-			{
-				Display.DeviceLost();
-			}
+
+			DeviceLost?.Invoke();
 		}
 
 		internal static void HandleDeviceReset()
@@ -267,10 +270,7 @@ namespace Engine.Graphics
 			{
 				resource.HandleDeviceReset();
 			}
-			if (Display.DeviceReset != null)
-			{
-				Display.DeviceReset();
-			}
+			DeviceReset?.Invoke();
 		}
 
 		public static void DrawUser<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount) where T : struct
@@ -289,6 +289,7 @@ namespace Engine.Graphics
 			}
 			finally
 			{
+				DrawCallCount++;
 				gCHandle.Free();
 			}
 		}
@@ -310,7 +311,8 @@ namespace Engine.Graphics
 			}
 			finally
 			{
-				gCHandle.Free();
+                DrawCallCount++;
+                gCHandle.Free();
 				gCHandle2.Free();
 			}
 		}
@@ -325,9 +327,10 @@ namespace Engine.Graphics
 			GLWrapper.ApplyDepthStencilState(DepthStencilState);
 			GLWrapper.ApplyBlendState(BlendState);
 			GL.DrawArrays(GLWrapper.TranslatePrimitiveType(primitiveType), startVertex, verticesCount);
-		}
+            DrawCallCount++;
+        }
 
-		public static void DrawIndexed(PrimitiveType primitiveType, Shader shader, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, int startIndex, int indicesCount)
+        public static void DrawIndexed(PrimitiveType primitiveType, Shader shader, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, int startIndex, int indicesCount)
 		{
 			VerifyParametersDrawIndexed(primitiveType, shader, vertexBuffer, indexBuffer, startIndex, indicesCount);
 			GLWrapper.ApplyRenderTarget(RenderTarget);
@@ -337,9 +340,10 @@ namespace Engine.Graphics
 			GLWrapper.ApplyDepthStencilState(DepthStencilState);
 			GLWrapper.ApplyBlendState(BlendState);
 			GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), indicesCount, GLWrapper.TranslateIndexFormat(indexBuffer.IndexFormat), new IntPtr(startIndex * indexBuffer.IndexFormat.GetSize()));
-		}
+            DrawCallCount++;
+        }
 
-		public static void Clear(Vector4? color, float? depth = null, int? stencil = null)
+        public static void Clear(Vector4? color, float? depth = null, int? stencil = null)
 		{
 			GLWrapper.Clear(RenderTarget, color, depth, stencil);
 		}
@@ -362,13 +366,15 @@ namespace Engine.Graphics
 
 		internal static void BeforeFrame()
 		{
-		}
+        }
 
-		internal static void AfterFrame()
+        internal static void AfterFrame()
 		{
-		}
+			LastDrawCallCount = DrawCallCount;
+            DrawCallCount = 0;
+        }
 
-		internal static void Resize()
+        internal static void Resize()
 		{
 			BackbufferSize = new Point2(Window.Size.X, Window.Size.Y);
 			Viewport = new Viewport(0, 0, Window.Size.X, Window.Size.Y);

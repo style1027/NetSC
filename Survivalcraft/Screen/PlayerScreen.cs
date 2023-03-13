@@ -102,10 +102,6 @@ namespace Game
 			EnterTime = Engine.Time.RealTime;
 			m_mode = (Mode)parameters[0];
 			m_playerData = m_mode == Mode.Edit ? (PlayerData)parameters[1] : new PlayerData((Project)parameters[1]);
-			if (CommonLib.WorkType == WorkType.Client && m_playerData.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
-			{
-				m_playerData.Name = NetNode.CommunityNickName;
-			}
 
 			if (m_mode == Mode.Initial)
 			{
@@ -146,11 +142,7 @@ namespace Game
             if (Engine.Time.RealTime - EnterTime > 120 && CommonLib.WorkType==WorkType.Client && CommonLib.Net.netManager.IsRunning)
             {
 				//客户端卡在新增玩家界面两分钟自动中断连接
-				CommonLib.Net.Stop();
-                CommonLib.Net.Stopped += () => {
-                    ScreensManager.SwitchScreen("MainMenu");
-                    DialogsManager.Alert("客户端主动关闭连接");
-                };
+				CommonLib.Net.Stop("客户端主动关闭连接");
             }
 
             if (DialogsManager.Dialogs.Contains(m_fetchingPlayerDialog))

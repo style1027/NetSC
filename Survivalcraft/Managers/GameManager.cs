@@ -48,7 +48,7 @@ namespace Game
             Game.Server.ServerManager.Load();
 #endif
         }
-        public static void LoadNetProject(string xmlData, ContainerWidget gameWidget)
+        public static void LoadNetProject(byte[] xmlData, ContainerWidget gameWidget)
 		{
 			DisposeProject();
 			var valuesDictionary = new ValuesDictionary();
@@ -58,17 +58,10 @@ namespace Game
 			valuesDictionary.SetValue("Views", valuesDictionary3);
 			valuesDictionary2.SetValue("WorldDirectoryName", "");
 			valuesDictionary3.SetValue("GamesWidget", gameWidget);
-			XElement projectNode = XmlUtils.LoadXmlFromString(xmlData, true);
-			var projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
+            XElement projectNode = XmlUtils.LoadXmlFromStream(new MemoryStream(xmlData), System.Text.Encoding.UTF8, true);
+            var projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
 			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
 			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
-			if (CommonLib.WorkType == WorkType.Client)
-			{
-				foreach (var pd in Project.FindSubsystem<SubsystemPlayers>().PlayersData)
-				{
-					CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.PutGuid(pd.PlayerGUID));
-				}
-			}
             Log.Information("Loaded Net World");
             GC.Collect();
         }

@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net;
 using Engine;
+using LiteNetLib;
+using LiteNetLib.Utils;
 
 namespace Game.NetWork
 {
@@ -42,12 +46,12 @@ namespace Game.NetWork
 
         public static void RegisterPackage(IPackage package)
         {
+            byte ID = (byte)DefinedPackages.Count;
 #if DEBUG
-            Log.Information(string.Format("注册Package[{0}]，ID:{1}", package.GetType().Name, DefinedPackages.Count));
+            Log.Information(string.Format("注册Package[{0}]，ID:{1}", package.GetType().Name, ID));
 #endif
-            package.ID = (byte)DefinedPackages.Count;
-            RegPackages.Add(package.GetType(),package.ID);
-            DefinedPackages.Add(package.ID, package);
+            RegPackages.Add(package.GetType(), ID);
+            DefinedPackages.Add(ID, package);
         }
         public static byte FindPackageId(IPackage package)
         {
@@ -56,7 +60,7 @@ namespace Game.NetWork
 
         public static void UnRegisterPackage(IPackage package)
         {
-            if(DefinedPackages.ContainsKey(package.ID)) DefinedPackages.Remove(package.ID);
+            if(DefinedPackages.ContainsKey(FindPackageId(package))) DefinedPackages.Remove(FindPackageId(package));
         }
 
         public static void HandlePackages(ProjectNet projectNet, NetNode netNode, bool isServer)
@@ -76,18 +80,38 @@ namespace Game.NetWork
             ReceivedPackages.Clear();
         }
 
-        public static void DecodePackages(PackageStreamReader reader, IClient from)
+        public static T DecodePackage<T>(NetNode netNode, NetDataReader reader,NetPeer netPeer = null, ConnectionRequest request = null, IPEndPoint iPEndPoint = null) where T : class
         {
-            while (reader.BaseStream.Position < reader.BaseStream.Length)
+            var obj = DecodePackages(netNode, reader,netPeer, request, iPEndPoint)[0];
+            return (T)obj;
+        }
+
+        public static List<IPackage> DecodePackages(NetNode netNode, NetDataReader reader, NetPeer netPeer = null, ConnectionRequest request = null, IPEndPoint iPEndPoint = null)
+        {
+            Client from = null;
+            if (netNode != null)
             {
-                byte type = reader.ReadByte();
+                from = netNode.Clients.Values.Where(client => { return (client.Peer != null && client.Peer == netPeer) || (client.Request != null && client.Request == request) || (client.IPPoint != null && client.IPPoint == iPEndPoint); }).FirstOrDefault();
+            }
+            if (from == null)
+            {
+                if (netPeer != null) from = new Client(netPeer);
+                if (request != null) from = new Client(request);
+                if (iPEndPoint != null) from = new Client(iPEndPoint);
+            }
+            List<IPackage> packages = new List<IPackage>();
+            if (reader.AvailableBytes == 0) return packages;
+            var preader = CommonLib.GetReader(reader);
+            while (preader.BaseStream.Position < preader.BaseStream.Length)
+            {
+                byte type = preader.ReadByte();
                 if (DefinedPackages.TryGetValue(type, out var pp))
                 {
                     object obj = Activator.CreateInstance(pp.GetType());
                     IPackage package = (IPackage)obj;
                     package.From = from;
-                    package.ReadData(reader);
-                    ReceivedPackages.Add(package);
+                    package.ReadData(preader);
+                    packages.Add(package);
                 }
                 else
                 {
@@ -95,6 +119,8 @@ namespace Game.NetWork
                     break;
                 }
             }
+            return packages;
         }
+
     }
 }

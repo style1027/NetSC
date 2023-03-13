@@ -1,41 +1,37 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Net;
 using GameEntitySystem;
 using LiteNetLib;
 
 namespace Game.NetWork
 {
-    public class Client : IClient
+    public class Client
     {
-        private byte m_id;
-
-        private Guid m_guid;
-
-        private bool m_granted = false;
-
-        private string m_dataId;
 
         private ProjectNet m_project;
 
-        private HashSet<Guid> m_recievedPlayers = new HashSet<Guid>();
-
-        private NetPeer m_peer;
+        public bool IsLocalRemote { get; set; }
 
         public string Nickname { get; set; }
 
-        public byte ID => m_id;
+        public byte ID { get; internal set; }
 
-        public Guid GUID => m_guid;
+        public Guid GUID { get; internal set; }
 
-        public bool Granted => m_granted;
+        public bool Granted { get; internal set; }
 
-        public bool IsConnected => m_peer != null && m_peer.ConnectionState != ConnectionState.Disconnected;
+        public NetPeer Peer { get; internal set; }
 
-        public NetPeer Peer => m_peer;
+        public ConnectionRequest Request { get; internal set; }
 
-        public ProjectNet ProjectNet => m_project;
+        public IPEndPoint IPPoint { get; internal set; }
 
-        public string dataId => m_dataId;
+        public ProjectNet ProjectNet { get; set; }
+
+        public bool IsConnected => Peer != null && Peer.ConnectionState != ConnectionState.Disconnected;
+
+        public string CommunityAccountId { get; set; }
 
         public ClientState State { get; set; }
 
@@ -45,24 +41,56 @@ namespace Game.NetWork
 
         public Entity CachePlayerEntity { get; set; }
 
+        /// <summary>
+        /// 是否在连接成功列表
+        /// </summary>
+        public bool IsAddedToNetNode { get; private set; }
 
-        public Client(byte id, Guid guid, ProjectNet projectNet, string dataId)
+        //服务器本身构造
+        public Client(Guid guid, ProjectNet project)
         {
-            m_id = id;
-            m_guid = guid;
-            m_project = projectNet;
-
-        }
-       
-        public void OnGranteStateChange(bool state)
-        {
-            m_granted = state;
+            GUID = guid;
+            ProjectNet = project;
+            State = ClientState.Connected;
         }
 
-        public void SetPeer(NetPeer peer)
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="netPeer">peer</param>
+        /// <param name="id">客户端ID</param>
+        /// <param name="guid">客户端Guid</param>
+        /// <param name="projectNet">Project</param>
+        /// <param name="dataId">社区账号ID</param>
+        /// <param name="nickName">社区昵称</param>
+        public Client(NetPeer netPeer, byte id, Guid guid, ProjectNet projectNet, string dataId, string nickName)
         {
-            m_peer = peer;
+            ID = id;
+            GUID = guid;
+            ProjectNet = projectNet;
+            Nickname = nickName;
+            CommunityAccountId = dataId;
+            Peer = netPeer;
+            IsAddedToNetNode = true;
         }
+
+        public Client(IPEndPoint iPEndPoint)
+        {
+            IPPoint = iPEndPoint;
+            State = ClientState.NotConnected;
+        }
+        public Client(ConnectionRequest request)
+        {
+            Request = request;
+            IPPoint = request.RemoteEndPoint;
+            State = ClientState.NotConnected;
+        }
+        public Client(NetPeer peer)
+        {
+            Peer = peer;
+            State = ClientState.NotConnected;
+        }
+
 
         public override bool Equals(object obj) => obj is Client c && c.ID == ID;
 
@@ -77,14 +105,5 @@ namespace Game.NetWork
 
 		public override string ToString() => $"Client : {{ID : {ID}, GUID : {GUID}}}";
 
-        public void UpdateKnowsPlayer(Guid guid)
-        {
-            m_recievedPlayers.Add(guid);
-        }
-
-        public bool KnowsPlayer(Guid guid)
-        {
-            return m_recievedPlayers.Contains(guid);
-        }
 	}
 }

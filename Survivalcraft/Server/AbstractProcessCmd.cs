@@ -31,7 +31,7 @@ namespace Game.Server
 
         protected string m_username;
         protected NetNode m_netNode;
-        protected IClient m_client;
+        protected Client m_client;
         protected string[] m_messageDatas;
         protected bool m_isTerminal;
 
@@ -43,7 +43,7 @@ namespace Game.Server
         /// <param name="client">客户端连接对象</param>
         /// <param name="messageDatas">消息命令</param>
         /// <param name="isTerminal">是否是服务器发的指令</param>
-        public virtual void Process(string username, NetNode netNode, IClient client, string[] messageDatas, bool isTerminal = false)
+        public virtual void Process(string username, NetNode netNode, Client client, string[] messageDatas, bool isTerminal = false)
         {
             m_username = username;
             m_netNode = netNode;

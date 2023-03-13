@@ -7,6 +7,8 @@ using System.Linq;
 using System.Reflection;
 using TemplatesDatabase;
 using GameEntitySystem;
+using Game.NetWork.Packages;
+using System.IO;
 #if NOGUI
 using Game.Server;
 #endif
@@ -110,7 +112,6 @@ namespace Game.NetWork
                     {
                         EntityMaps.Remove(arg.Entity.EntityId);
                     };
-                    CommonLib.Net.OnRecieve += OnClientRecievePackage;
 					CommonLib.Net.OnClientStateChanged += (c) =>
 					{
 						switch (c.State)
@@ -145,13 +146,12 @@ namespace Game.NetWork
 					{
                         EntityAdded += (obj, arg) =>
 						{
-							CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity));
+							CommonLib.Net.QueuePackage(new EntityPackage(arg.Entity));
 						};
 						EntityRemoved += (obj, arg) =>
 						{
-							CommonLib.Net.QueuePackage(new Packages.EntityPackage(arg.Entity.EntityId));
+							CommonLib.Net.QueuePackage(new EntityPackage(arg.Entity.EntityId));
 						};
-						CommonLib.Net.OnRecieve += OnServerRecievePackage;
 						CommonLib.Net.OnClientStateChanged += GrantClient;
 						CommonLib.Net.OnClientStateChanged += OnClientStateChanged;
 					}
@@ -159,12 +159,14 @@ namespace Game.NetWork
 
 				Load(dictionary, projectData);
 
-				if (CommonLib.WorkType == WorkType.Client)
-				{
-					CommonLib.Net.Send(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => w.Put((byte)ClientState.ProjectLoaded)));
-				}
-			}
-			catch
+                if (CommonLib.WorkType == WorkType.Client)
+                {
+                    CommonLib.Net.QueuePackage(new ClientPackage(CommonLib.Net.Self.ID, ClientState.ProjectLoaded));
+                }
+                //开启包处理
+                CommonLib.Net.TurnOnPackageHanlde(this);
+            }
+            catch
 			{
 
 				try
@@ -229,11 +231,11 @@ namespace Game.NetWork
 		/// 客户端连接状态变更
 		/// </summary>
 		/// <param name="c"></param>
-		public void OnClientStateChanged(IClient c)
+		public void OnClientStateChanged(Client c)
 		{
             if (CommonLib.WorkType == WorkType.Server)
             {
-                CommonLib.Net.SendToAllExcept(CommonLib.Net.MakePackage(PackageFlag.ClientState, w => { w.Put(c.ID); w.Put((byte)c.State); }), c);
+                CommonLib.Net.QueuePackage(new ClientPackage(c.ID, c.State) { Except = c });
                 switch (c.State)
                 {
                     case ClientState.Connected:
@@ -252,8 +254,9 @@ namespace Game.NetWork
                                     textureData = ModsManager.StreamToBytes(s);
                                 }
                             }
-                            string xmlData = CommonLib.GetNowProject(this);
-                            CommonLib.Net.SendPackage(PackageFlag.ClientJoin, w => { w.Put(textureData != null); if (textureData != null) w.PutBytesWithLength(textureData); w.Put(xmlData); }, c);
+                            MemoryStream memoryStream = new MemoryStream();
+                            CommonLib.GetNowProject(this, memoryStream);
+                            CommonLib.Net.QueuePackage(new ProjectPackage(textureData, memoryStream.ToArray()) { To = c });
                             break;
                         }
                     case ClientState.NotConnected:
@@ -301,7 +304,7 @@ namespace Game.NetWork
         /// 验证客户端
         /// </summary>
         /// <param name="client"></param>
-        public void GrantClient(IClient client)
+        public void GrantClient(Client client)
 		{
 			if (client.State == ClientState.Playing)
 			{
@@ -324,12 +327,12 @@ namespace Game.NetWork
 				}
 				else if (string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password))
 				{
-					client.OnGranteStateChange(true);
+					client.Granted = true;
 				}
 			}
 		}
 
-		public FurnitureInventoryPanel FindFurnitureInventorPanel(IClient client)
+		public FurnitureInventoryPanel FindFurnitureInventorPanel(Client client)
         {
 			var player = subsystemPlayers.PlayersData.Find(x => x.Client == client);
             if (player != null && player.ComponentPlayer != null)
@@ -341,42 +344,15 @@ namespace Game.NetWork
             return null;
         }
 
-		private void DecodePackage(Package p)
-		{
-			byte[] Revdata = p.Reader.GetBytesWithLength();
-			var pread = new PackageStreamReader(Revdata);
-			PackageManager.DecodePackages(pread, p.FromClient);
-		}
-
 		private void OnServerRecievePackage(Package p)
         {
 			switch (p.Flag)
 			{
-				case PackageFlag.Package:
-					DecodePackage(p);
-					break;
-				case PackageFlag.ClientKnowPlayer:
-                    {
-						var guid = p.Reader.GetGuid();
-						p.FromClient.UpdateKnowsPlayer(guid);
-						break;
-                    }
 				case PackageFlag.ChangeEditableRequest:
                     {
 						CommonLib.RecieveEditItemRequest(p, p.Guid, this);
 						break;
                     }
-				case PackageFlag.ChangeSignBlockRequest:
-                    {
-						EditSignDialog.ReadSignData(p.Reader, out Point3 pos, out SignData data);
-						FindSubsystem<SubsystemSignBlockBehavior>().SetSignData(pos, data.Lines, data.Colors, data.Url);
-						Package reply = CommonLib.Net.MakePackage(PackageFlag.ChangeSignBlock, w =>
-						{
-							EditSignDialog.WriteSignData(w, pos, data.Lines, data.Colors, data.Url);
-						});
-						CommonLib.Net.SendToAllExcept(reply, p.FromClientID);
-						break;
-					}
 				case PackageFlag.ChangeDispenserRequest:
                     {
 						var point = p.Reader.GetPoint3();
@@ -399,12 +375,6 @@ namespace Game.NetWork
 		{
 			switch (p.Flag)
 			{
-				case PackageFlag.Package:
-					//先处理UI操作，Inventory序号增加后再处理客户端过来的包
-					//发送物品同步数据
-					SubsystemInventories.flushSyncItems();
-					DecodePackage(p);
-					break;
 				case PackageFlag.ExplodeCells:
 					{
 						subsystemExplosions.RecieveExplodeCells(p);
@@ -413,12 +383,6 @@ namespace Game.NetWork
 				case PackageFlag.ChangeEditableItemData:
 					{
 						CommonLib.RecieveChangeEditableItemData(p, this);
-						break;
-					}
-				case PackageFlag.ChangeSignBlock:
-					{
-						EditSignDialog.ReadSignData(p.Reader, out Point3 pos, out SignData data);
-						FindSubsystem<SubsystemSignBlockBehavior>().SetSignData(pos, data.Lines, data.Colors, data.Url);
 						break;
 					}
 			}

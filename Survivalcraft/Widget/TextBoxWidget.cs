@@ -150,6 +150,12 @@ namespace Game
             set;
         }
 
+        public bool HideText
+        {
+            get;
+            set;
+        }
+
         public bool TextureLinearFilter
         {
             get;
@@ -177,6 +183,10 @@ namespace Game
 
         public event Action<TextBoxWidget> FocusLost;
 
+        public Func<string, int, float, Vector2, float> CalculateCharacterPosition;
+
+        public Func<int, string, string> DeleteOneText;
+
         public bool MoveNextFlag;
 
         public TextBoxWidget()
@@ -201,7 +211,14 @@ namespace Game
                     CaretPosition = Math.Max(0, CaretPosition);
                     if (Text.Length > 0)
                     {
-                        Text = Text.Remove(CaretPosition, 1);
+                        if (DeleteOneText != null)
+                        {
+                            Text = DeleteOneText(CaretPosition,Text);
+                        }
+                        else
+                        {
+                            Text = Text.Remove(CaretPosition, 1);
+                        }
                     }
                     float num = Font.CalculateCharacterPosition(Text, 0, new Vector2(FontScale), FontSpacing);
                     m_scroll = num - base.ActualSize.X;
@@ -383,7 +400,7 @@ namespace Game
         public override void Draw(DrawContext dc)
         {
             Color color = Color * base.GlobalColorTransform;
-            if (!string.IsNullOrEmpty(m_text))
+            if (!string.IsNullOrEmpty(m_text) && !HideText)
             {
                 var position = new Vector2(0f - m_scroll, base.ActualSize.Y / 2f);
                 SamplerState samplerState = TextureLinearFilter ? SamplerState.LinearClamp : SamplerState.PointClamp;
@@ -396,8 +413,19 @@ namespace Game
             {
                 return;
             }
-            float num = Font.CalculateCharacterPosition(Text, CaretPosition, new Vector2(FontScale), FontSpacing);
+
+            float num;
+            if (CalculateCharacterPosition != null)
+            {
+                num = CalculateCharacterPosition(Text, CaretPosition, FontScale, FontSpacing);
+            }
+            else
+            {
+                num = Font.CalculateCharacterPosition(Text, CaretPosition, new Vector2(FontScale), FontSpacing);
+            }
+
             Vector2 v = new Vector2(0f, base.ActualSize.Y / 2f) + new Vector2(num - m_scroll, 0f);
+
             if (m_hasFocus)
             {
                 if (v.X < 0f)

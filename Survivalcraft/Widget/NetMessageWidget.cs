@@ -12,7 +12,8 @@ namespace Game
         private SubsystemGameWidgets m_subsystemGameWidgets;
         private CanvasWidget canvas_inputerea = new CanvasWidget() { VerticalAlignment = WidgetAlignment.Far };
         private BevelledRectangleWidget Bevelled = new BevelledRectangleWidget() { CenterColor = new Color(0, 0, 0, 124), BevelColor = Color.White, VerticalAlignment = WidgetAlignment.Center, BevelSize = 2f };
-        public TextBoxWidget EditText = new TextBoxWidget() { FontScale = 1f, Margin = new Vector2(5, 0) };
+        public TextBoxWidget EditText = new TextBoxWidget() { FontScale = 1f, Margin = new Vector2(5, 0), HideText = true };
+        public AutoCanvasWidget autoWidget = new AutoCanvasWidget() { VerticalAlignment = WidgetAlignment.Center, HorizontalAlignment = WidgetAlignment.Near };
         private LabelWidget Hint = new LabelWidget() { FontScale = 1f, VerticalAlignment = WidgetAlignment.Center, Text = "输入...", Color = new Color(125, 125, 125), Margin = new Vector2(5, 0) };
         private BevelledButtonWidget SendMessageButton = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "发送" };
         private BevelledButtonWidget AddEmojiButton = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "表情" };
@@ -44,9 +45,10 @@ namespace Game
             MoreCanvas.Children.Add(VLine);
 
             Children.Add(rectangleWidget);
-            canvas_inputerea.Children.Add(Bevelled);
-            canvas_inputerea.Children.Add(EditText);
-            canvas_inputerea.Children.Add(Hint);
+            canvas_inputerea.AddChildren(Bevelled);
+            canvas_inputerea.AddChildren(autoWidget);
+            canvas_inputerea.AddChildren(EditText);
+            canvas_inputerea.AddChildren(Hint);
             var stackP = new StackPanelWidget();
             stackP.Margin = Vector2.Zero;
             stackP.VerticalAlignment = WidgetAlignment.Far;
@@ -60,10 +62,21 @@ namespace Game
             Children.Add(MoreCanvas);
             canvas_msglist.Children.Add(MessageList);
             MessageList.ItemWidgetFactory = delegate (object obj) {
-                return SimpleTextParse.Parse(obj.ToString());
+                AutoCanvasWidget autoCanvasWidget = new AutoCanvasWidget() { Size = new Vector2(float.PositiveInfinity) };
+                autoCanvasWidget.ContentText = obj.ToString();
+                return autoCanvasWidget;
             };
             VLine.ItemWidgetFactory = (obj) => {
                 return obj as Widget;
+            };
+            EditText.TextChanged += (widget) => {
+                autoWidget.ContentText = widget.Text;
+            };
+            EditText.DeleteOneText = (position, text) => {
+                return autoWidget.RemoveEndChar();
+            };
+            EditText.CalculateCharacterPosition = (text, position, scale, spacing) => {
+                return autoWidget.Size.X + 2;
             };
             for (int i = 1; i < 9; i++)
             {

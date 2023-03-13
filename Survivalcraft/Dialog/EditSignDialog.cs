@@ -1,5 +1,6 @@
 using Engine;
 using Game.NetWork;
+using Game.NetWork.Packages;
 using System.Xml.Linq;
 
 namespace Game
@@ -106,36 +107,6 @@ namespace Game
 			UpdateControls();
 		}
 
-		public static void WriteSignData(LiteNetLib.Utils.NetDataWriter w, Point3 point, string[] lines, Color[] colors, string url)
-        {
-			w.PutPoint3(point);
-			for (int i = 0; i < 4; i++)
-            {
-				w.Put(lines[i]);
-			}
-			for (int i = 0; i < 4; i++)
-			{
-				w.PutColor(colors[i]);
-			}
-			w.Put(url ?? string.Empty);
-		}
-
-		public static void ReadSignData(LiteNetLib.Utils.NetDataReader r, out Point3 point, out SignData data)
-        {
-			point = r.GetPoint3();
-			data = new SignData();
-			for (int i = 0; i < 4; i++)
-            {
-				data.Lines[i] = r.GetString();
-            }
-			for (int i = 0; i < 4; i++)
-			{
-				data.Colors[i] = r.GetColor();
-			}
-			data.Url = r.GetString();
-			if (data.Url == string.Empty) data.Url = null;
-		}
-
 		public override void Update()
 		{
 			UpdateControls();
@@ -156,11 +127,11 @@ namespace Game
 					m_colorButton4.Color
 				};
 				m_subsystemSignBlockBehavior.SetSignData(m_signPoint, lines, colors, m_urlTextBox.Text);
-				if (CommonLib.WorkType == WorkType.Client)
-					CommonLib.Net.SendPackage(PackageFlag.ChangeSignBlockRequest, w => WriteSignData(w, m_signPoint, lines, colors, m_urlTextBox.Text));
-				else if (CommonLib.WorkType == WorkType.Server)
-					CommonLib.Net.SendPackage(PackageFlag.ChangeSignBlock, w => WriteSignData(w, m_signPoint, lines, colors, m_urlTextBox.Text));
-				Dismiss();
+                if (CommonLib.WorkType != WorkType.Local)
+                {
+                    CommonLib.Net.QueuePackage(new SignBlockPackage(m_signPoint, lines, colors, m_urlTextBox.Text));
+                }
+                Dismiss();
 			}
 			if (m_urlButton.IsClicked)
 			{

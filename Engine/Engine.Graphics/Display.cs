@@ -130,7 +130,11 @@ namespace Engine.Graphics
 
 		public static event Action DeviceReset;
 
-		public static void DrawUser<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount) where T : struct
+		public static int DrawCallCount;
+
+        public static int LastDrawCallCount;
+
+        public static void DrawUser<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount) where T : struct
 		{
 			VerifyParametersDrawUser(primitiveType, shader, vertexDeclaration, vertexData, startVertex, verticesCount);
 			GCHandle gCHandle = GCHandle.Alloc(vertexData, GCHandleType.Pinned);
@@ -146,6 +150,7 @@ namespace Engine.Graphics
 			}
 			finally
 			{
+				DrawCallCount++;
 				gCHandle.Free();
 			}
 		}
@@ -167,7 +172,8 @@ namespace Engine.Graphics
 			}
 			finally
 			{
-				gCHandle.Free();
+                DrawCallCount++;
+                gCHandle.Free();
 				gCHandle2.Free();
 			}
 		}
@@ -181,7 +187,8 @@ namespace Engine.Graphics
 			GLWrapper.ApplyRasterizerState(RasterizerState);
 			GLWrapper.ApplyDepthStencilState(DepthStencilState);
 			GLWrapper.ApplyBlendState(BlendState);
-			GL.DrawArrays(GLWrapper.TranslatePrimitiveType(primitiveType), startVertex, verticesCount);
+            DrawCallCount++;
+            GL.DrawArrays(GLWrapper.TranslatePrimitiveType(primitiveType), startVertex, verticesCount);
 		}
 
 		public static void DrawIndexed(PrimitiveType primitiveType, Shader shader, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, int startIndex, int indicesCount)
@@ -193,7 +200,8 @@ namespace Engine.Graphics
 			GLWrapper.ApplyRasterizerState(RasterizerState);
 			GLWrapper.ApplyDepthStencilState(DepthStencilState);
 			GLWrapper.ApplyBlendState(BlendState);
-			GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), indicesCount, GLWrapper.TranslateIndexFormat(indexBuffer.IndexFormat), new IntPtr(startIndex * indexBuffer.IndexFormat.GetSize()));
+            DrawCallCount++;
+            GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), indicesCount, GLWrapper.TranslateIndexFormat(indexBuffer.IndexFormat), new IntPtr(startIndex * indexBuffer.IndexFormat.GetSize()));
 		}
 
 		public static void Clear(Vector4? color, float? depth = null, int? stencil = null)
@@ -223,9 +231,11 @@ namespace Engine.Graphics
 
 		internal static void AfterFrame()
 		{
-		}
+			LastDrawCallCount = DrawCallCount;
+            DrawCallCount = 0;
+        }
 
-		internal static void Resize()
+        internal static void Resize()
 		{
 			BackbufferSize = new Point2(Window.Size.X, Window.Size.Y);
 			Viewport = new Viewport(0, 0, Window.Size.X, Window.Size.Y);
@@ -354,11 +364,9 @@ namespace Engine.Graphics
 			{
 				resource.HandleDeviceLost();
 			}
-			if (Display.DeviceLost != null)
-			{
-				Display.DeviceLost();
-			}
-		}
+			DeviceLost?.Invoke();
+
+        }
 
 		internal static void HandleDeviceReset()
 		{
@@ -366,10 +374,7 @@ namespace Engine.Graphics
 			{
 				resource.HandleDeviceReset();
 			}
-			if (Display.DeviceReset != null)
-			{
-				Display.DeviceReset();
-			}
-		}
+			DeviceReset?.Invoke();
+        }
 	}
 }

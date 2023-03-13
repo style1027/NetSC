@@ -143,7 +143,7 @@ namespace Game
 			{
 				if (Time.PeriodicEvent(1.0, 0.0))
 				{
-					m_statsString = $"CPUMEM {TotalMemoryUsed / 1024f / 1024f:0}MB, GPUMEM {TotalGpuMemoryUsed / 1024f / 1024f:0}MB, CPU {AverageCpuFrameTime / AverageFrameTime * 100f:0}%, FPS {1f / AverageFrameTime:0.0}";
+					m_statsString = $"CPUMEM {TotalMemoryUsed / 1024f / 1024f:0}MB, GPUMEM {TotalGpuMemoryUsed / 1024f / 1024f:0}MB\nCPU {AverageCpuFrameTime / AverageFrameTime * 100f:0}%, FPS {1f / AverageFrameTime:0.0}\nDrawCallCount:{Display.LastDrawCallCount}";
 					if (CommonLib.WorkType == WorkType.Client)
                     {
 						if (CommonLib.Net.Server != null)

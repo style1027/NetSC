@@ -18,10 +18,10 @@ namespace Game.NetWork.Packages
             AddNoMsg,
             RemoveNoMsg
         }
-        public byte ID { get; set; }
-        public IClient To { get; set; }
-        public IClient Except { get; set; }
-        public IClient From { get; set; }
+        
+        public Client To { get; set; }
+        public Client Except { get; set; }
+        public Client From { get; set; }
         public ClientState MinNeedState => ClientState.Joining;
         public int m_visibility;
         public TemplatesDatabase.ValuesDictionary m_vd;
@@ -182,9 +182,6 @@ namespace Game.NetWork.Packages
                     break;
                 case DataType.Delete:
                     netNode.RemoveClient(From);
-                    break;
-                case DataType.ClientKnownPlayer:
-                    From.UpdateKnowsPlayer(m_playerGuid);
                     break;
                 case DataType.AddPlayer:
                     //客户端接收到添加玩家广播
