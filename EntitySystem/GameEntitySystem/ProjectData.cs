@@ -25,7 +25,26 @@ namespace GameEntitySystem
 			}
 		}
 
-		public ProjectData(GameDatabase gameDatabase, XElement projectNode, ValuesDictionary overrides, bool ignoreInvalidEntities)
+        public ProjectData(GameDatabase gameDatabase, byte[] msgPack, ValuesDictionary overrides)
+        {
+            /*            ValuesDictionary = new ValuesDictionary();
+                        ValuesDictionary.ApplyOverridesUseMessagePack(msgPack);
+                        if (overrides != null)
+                        {
+                            ValuesDictionary.ApplyOverrides(overrides);
+                        }*/
+            DatabaseObject databaseObject = gameDatabase.Database.FindDatabaseObject("GameProject", gameDatabase.ProjectTemplateType, throwIfNotFound: true);
+            ValuesDictionary = new ValuesDictionary();
+            ValuesDictionary.PopulateFromDatabaseObject(databaseObject);
+            ValuesDictionary.ApplyOverridesUseMessagePack(msgPack);
+            if (overrides != null)
+            {
+                ValuesDictionary.ApplyOverrides(overrides);
+            }
+
+        }
+
+        public ProjectData(GameDatabase gameDatabase, XElement projectNode, ValuesDictionary overrides, bool ignoreInvalidEntities)
 		{
 			Guid attributeValue = XmlUtils.GetAttributeValue(projectNode, "Guid", Guid.Empty);
 			string attributeValue2 = XmlUtils.GetAttributeValue(projectNode, "Name", string.Empty);

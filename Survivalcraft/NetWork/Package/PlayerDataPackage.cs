@@ -46,13 +46,13 @@ namespace Game.NetWork.Packages
             playerData.Save(m_vd);
 
         }
-        public PlayerDataPackage(Guid guid,bool add)
+        public PlayerDataPackage(Guid guid, bool add)
         {
             m_type = add ? DataType.AddNoMsg : DataType.RemoveNoMsg;
             m_playerGuid = guid;
         }
 
-        public PlayerDataPackage(int time,string msg)
+        public PlayerDataPackage(int time, string msg)
         {
             m_playerName = msg;
             m_type = DataType.CloseTime;
@@ -72,7 +72,9 @@ namespace Game.NetWork.Packages
             {
                 case DataType.AddPlayer:
                 case DataType.Create:
-                    writer.Write(m_vd);
+                    byte[] messagePack = m_vd.ToMessagePack();
+                    writer.WriteBuff(messagePack);
+                    // writer.Write(m_vd);
                     break;
                 case DataType.Modify:
                     writer.Write(m_playerGuid);
@@ -104,8 +106,12 @@ namespace Game.NetWork.Packages
             m_type = reader.ReadEnum<DataType>();
             switch (m_type)
             {
+                case DataType.AddPlayer:
                 case DataType.Create:
-                    m_vd = reader.ReadValuesDictionary();
+                    byte[] messagePack = reader.ReadBuff();
+                    m_vd = new TemplatesDatabase.ValuesDictionary();
+                    m_vd.ApplyOverridesUseMessagePack(messagePack);
+                    // m_vd = reader.ReadValuesDictionary();
                     break;
                 case DataType.Modify:
                     m_playerGuid = reader.ReadGuid();
@@ -115,10 +121,6 @@ namespace Game.NetWork.Packages
                     break;
                 case DataType.ClientKnownPlayer:
                     m_playerGuid = reader.ReadGuid();
-                    break;
-                case DataType.AddPlayer:
-                    //客户端接收到添加玩家广播
-                    m_vd = reader.ReadPlayerData();
                     break;
                 case DataType.SetUpdateLocation:
                     m_updateLocation = new TerrainUpdater.UpdateLocation();

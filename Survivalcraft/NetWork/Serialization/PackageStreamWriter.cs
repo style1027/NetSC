@@ -6,6 +6,8 @@ using GameEntitySystem;
 using Engine.Graphics;
 using Engine.Media;
 using System.Collections.Generic;
+using TemplatesDatabase;
+
 namespace Game.NetWork
 {
     public class PackageStreamWriter : BinaryWriter
@@ -75,7 +77,7 @@ namespace Game.NetWork
         public void Write(Vector3? vector)
         {
             Write(vector.HasValue);
-            if(vector.HasValue) Write(vector.Value);
+            if (vector.HasValue) Write(vector.Value);
         }
         public void WriteSmallVector3Nuallable(Vector3? vector)
         {
@@ -165,7 +167,8 @@ namespace Game.NetWork
             Write(raycastResult.Distance);
             Write(raycastResult.CellFace);
         }
-        public void Write(TerrainRaycastResult? raycastResult) {
+        public void Write(TerrainRaycastResult? raycastResult)
+        {
             Write(raycastResult.HasValue);
             if (raycastResult.HasValue)
             {
@@ -179,11 +182,11 @@ namespace Game.NetWork
             string str = XmlUtilities.XmlUtils.SaveXmlToString(elem, true);
             Write(str);
         }
-        public void Write(PlayerData playerData)
+
+        public void WriteBuff(byte[] buff)
         {
-            TemplatesDatabase.ValuesDictionary vd = new TemplatesDatabase.ValuesDictionary();
-            playerData.Save(vd);
-            Write(vd);
+            Write(buff.Length);
+            Write(buff);
         }
 
         public void WriteEnum<T>(T obj) where T : struct
@@ -199,15 +202,10 @@ namespace Game.NetWork
 
         public void WriteEntityLoadList(List<Entity> entities)
         {
-            var elem = new XElement("Root");
-            var data = ((ProjectNet)GameManager.Project).SaveEntitiesAll(entities);
-            foreach (var item in data.EntitiesData)
-            {
-                XElement entity = new XElement("Entity");
-                item.Save(entity);
-                elem.Add(entity);
-            }
-            Write(elem);
+            ValuesDictionary vd = new ValuesDictionary();
+            EntityDataList entityDataList = ((ProjectNet)GameManager.Project).SaveEntitiesAll(entities);
+            entityDataList.Save(vd);
+            WriteBuff(vd.ToMessagePack());
         }
 
         public void Write(Texture2D texture)

@@ -6,6 +6,7 @@ using GameEntitySystem;
 using System.Collections.Generic;
 using Engine.Graphics;
 using Engine.Media;
+using TemplatesDatabase;
 
 namespace Game.NetWork
 {
@@ -84,7 +85,7 @@ namespace Game.NetWork
             byte len = ReadByte();
             return new Guid(ReadBytes(len));
         }
-        public Point3 ReadPoint3(bool useByteY=false)
+        public Point3 ReadPoint3(bool useByteY = false)
         {
             return new Point3(ReadInt32(), useByteY ? ReadByte() : ReadInt32(), ReadInt32());
         }
@@ -112,7 +113,7 @@ namespace Game.NetWork
         }
         public Point3 ReadBlockPoint()
         {
-            return new Point3(ReadInt32(),ReadByte(),ReadInt32());
+            return new Point3(ReadInt32(), ReadByte(), ReadInt32());
         }
         public CellFace ReadCellFace()
         {
@@ -142,6 +143,14 @@ namespace Game.NetWork
             dict.ApplyOverrides(elem);
             return dict;
         }
+
+        public byte[] ReadBuff()
+        {
+            int buffSize = ReadInt32();
+            var buff = new byte[buffSize];
+            Read(buff, 0, buffSize);
+            return buff;
+        }
         public Color ReadColor()
         {
             return new Color(ReadByte(), ReadByte(), ReadByte(), ReadByte());
@@ -162,8 +171,10 @@ namespace Game.NetWork
 
         public List<Entity> ReadEntityLoadList()
         {
-            var elem = ReadXElement();
-            EntityDataList entityDataList = new EntityDataList(GameManager.Project.GameDatabase, elem, false);
+            byte[] messagePack = ReadBuff();
+            ValuesDictionary vd = new ValuesDictionary();
+            vd.ApplyOverridesUseMessagePack(messagePack);
+            EntityDataList entityDataList = new EntityDataList(GameManager.Project.GameDatabase, vd, false);
             return ((ProjectNet)GameManager.Project).LoadEntitiesAll(entityDataList);
         }
 

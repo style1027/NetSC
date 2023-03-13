@@ -66,6 +66,30 @@ namespace Game
             GC.Collect();
         }
 
+		public static void LoadMsgPackProject(byte[] msgPack, ContainerWidget gameWidget)
+		{
+            DisposeProject();
+            var valuesDictionary = new ValuesDictionary();
+            var valuesDictionary2 = new ValuesDictionary();
+            var valuesDictionary3 = new ValuesDictionary();
+            valuesDictionary.SetValue("GameInfo", valuesDictionary2);
+            valuesDictionary.SetValue("Views", valuesDictionary3);
+            valuesDictionary2.SetValue("WorldDirectoryName", "");
+            valuesDictionary3.SetValue("GamesWidget", gameWidget);
+
+            var projectData = new ProjectData(DatabaseManager.GameDatabase, msgPack, valuesDictionary);
+
+            m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
+            m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                foreach (var pd in Project.FindSubsystem<SubsystemPlayers>().AllPlayersData)
+                {
+                    CommonLib.Net.SendPackage(PackageFlag.ClientKnowPlayer, w => w.PutGuid(pd.PlayerGUID));
+                }
+            }
+        }
+
         public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
 		{
 			if (m_project != null && CommonLib.WorkType != WorkType.Client)
