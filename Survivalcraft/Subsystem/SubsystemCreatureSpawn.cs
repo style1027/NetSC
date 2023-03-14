@@ -1244,7 +1244,7 @@ namespace Game
 						{
 							var componentCreature = entity.FindComponent<ComponentCreature>();
 
-                            if (componentCreature.ConstantSpawn == constantSpawn)
+                            if (componentCreature!=null && componentCreature.ConstantSpawn == constantSpawn)
 							{
 								Vector3 position2 = componentCreature.ComponentBody.Position;
 								if (position2.X >= c1.X && position2.X <= c2.X && position2.Z >= c1.Y && position2.Z <= c2.Y)

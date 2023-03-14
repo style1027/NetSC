@@ -43,7 +43,7 @@ namespace Game.NetWork.Packages
             }
             else
             {
-                Log.Information($"{From.PlayerData.Name} 打算在非创造模式下修改时间");
+                if (From.PlayerData != null) Log.Information($"{From.PlayerData.Name} 打算在非创造模式下修改时间");
             }
         }
     }

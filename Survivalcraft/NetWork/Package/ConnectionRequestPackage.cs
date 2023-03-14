@@ -1,12 +1,7 @@
 ﻿using Engine;
-using LiteNetLib.Utils;
-using LiteNetLib;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Text;
-using Newtonsoft.Json.Linq;
-using static Game.SubsystemPathfinding;
 using System.Linq;
 
 namespace Game.NetWork.Packages
@@ -69,28 +64,19 @@ namespace Game.NetWork.Packages
                         }
                         Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{From.IPPoint}]用户登录名称[{nickname}]，ID[{communityAccountId}]");
 #if NOGUI
-                            if (Game.Server.Plugins.PasswordCore.IsUse && Game.Server.Plugins.PasswordCore.GetPassword(nickname) != pwd)
-                            {
-                                request.Reject();
-                                var w = new NetDataWriter();
-                                w.Put((byte)PackageFlag.ConnectionReject);
-                                w.Put($"不好意思，你的密码错误");
-                                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                                Log.Information($"玩家 {nickname} 的密码输入错误: {pwd}");
-                                return;
-                            }
+                        if (Server.Plugins.PasswordCore.IsUse && Server.Plugins.PasswordCore.GetPassword(nickname) != password)
+                        {
+                            netNode.SendWriterFromPackage(new ConnectionRejectPackage("不好意思，你的密码错误"), From.Request, true);
+                            Log.Information($"玩家 {nickname} 的密码输入错误: {password}");
+                            return;
+                        }
 
-                            if (Game.Server.BanManager.IsBan(nickname, request.RemoteEndPoint.Address.ToString()) == true)
-                            {
-                                request.Reject();
-                                var w = new NetDataWriter();
-                                w.Put((byte)PackageFlag.ConnectionReject);
-                                w.Put($"不好意思，你已经被封号了");
-                                netManager.SendUnconnectedMessage(w, request.RemoteEndPoint);
-                                Log.Information($"玩家 {nickname} 在封禁列表里面，拒绝其连接请求");
-                                return;
-                            }
-
+                        if (Server.BanManager.IsBan(nickname, From.Request.RemoteEndPoint.Address.ToString()) == true)
+                        {
+                            netNode.SendWriterFromPackage(new ConnectionRejectPackage("不好意思，你已经被封号了"), From.Request, true);
+                            Log.Information($"玩家 {nickname} 在封禁列表里面，拒绝其连接请求");
+                            return;
+                        }
 #endif
                     }
 

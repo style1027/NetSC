@@ -70,11 +70,13 @@ namespace Game.NetWork.Packages
             {
                 case EventType.cell:
                     m_cells = new Dictionary<Point2, List<(Point3, float)>>();
-                    for (int i = 0; i < reader.ReadInt32(); i++)
+                    int count = reader.ReadInt32();
+                    for (int i = 0; i < count; i++)
                     {
                         Point2 point = reader.ReadPoint2();
                         List<(Point3, float)> list = new List<(Point3, float)>();
-                        for (int j = 0; j < reader.ReadInt32(); j++)
+                        int cnt = reader.ReadInt32();
+                        for (int j = 0; j < cnt; j++)
                         {
                             Point3 point3 = reader.ReadPoint3();
                             float v = reader.ReadSingle();

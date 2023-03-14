@@ -259,8 +259,8 @@ namespace TerminalEntry
                         foreach (var pd in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
                         {
                             string gl = pd.ServerManager ? "|管理员" : string.Empty;
-                            string dataId = pd.Client == null ? "获取失败" : pd.Client.dataId;
-                            Console.WriteLine($"[{i++}]{pd.Name}|{pd.PlayerGUID}|社区ID[{pd.Client?.dataId}]{gl}");
+                            string dataId = pd.Client == null ? "获取失败" : pd.Client.CommunityAccountId;
+                            Console.WriteLine($"[{i++}]{pd.Name}|{pd.PlayerGUID}|社区ID[{pd.Client?.CommunityAccountId}]{gl}");
                         }
                     }
                     break;
@@ -377,35 +377,11 @@ namespace TerminalEntry
                         var p = GameManager.Project.FindSubsystem<SubsystemPlayers>();
                         if (i < p.PlayersData.Count)
                         {
-                            Game.NetWork.CommonLib.Net.RemoveClient(p.PlayersData[i].Client, "你已被踢出服务器");
+                            CommonLib.Net.RemoveClient(p.PlayersData[i].Client, "你已被踢出服务器");
                             Console.WriteLine($"已成功踢出玩家" + p.PlayersData[i].Name);
                         }
                     }
                     else Console.WriteLine("操作失败，Project未加载");
-                    break;
-#if NETSTAT
-                case "netstat":
-                    {
-                        int cycles;
-                        if (!cmd.ReadArg(out cycles) || cycles < 1)
-                        {
-                            cycles = 1;
-                        }
-                        Game.NetWork.CommonLib.Net.CollectNetStat((uint)cycles);
-                        Log.Information("Collecting net status...");
-                        break;
-                    }
-#endif
-                default:
-
-#if NOGUI
-                    if (Game.Server.CmdManager.HandleMessage("系统", CommonLib.Net, null, line, true) == true)
-                    {
-                        return;
-                    }
-#endif
-
-                    Console.WriteLine($"unknown command: {cmd.Name}");
                     break;
             }
         }

@@ -315,7 +315,8 @@ namespace Game {
             if (Loader != null) Loader.BlocksInitalized();
         }
         //释放资源
-        public virtual void Dispose() {
+        public virtual void Dispose()
+        {
             try { if (Loader != null) Loader.ModDispose(); } catch { }
             ModArchive?.ZipFileStream.Close();
         }

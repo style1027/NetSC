@@ -35,7 +35,7 @@ namespace Game.NetWork
 
         public ClientState State { get; set; }
 
-        public PlayerData PlayerData { get { return m_project.FindSubsystem<SubsystemPlayers>().MainPlayerData; } }
+        public PlayerData PlayerData { get { return m_project.FindSubsystem<SubsystemPlayers>().PlayersData.Find(p => p.ClientId == ID); } }
 
         public PlayerData CachePlayerData { get; set; }
 

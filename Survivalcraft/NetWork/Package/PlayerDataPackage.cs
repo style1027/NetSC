@@ -22,7 +22,7 @@ namespace Game.NetWork.Packages
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }
-        public ClientState MinNeedState => ClientState.Joining;
+        public ClientState MinNeedState => ClientState.Connected;
         public int m_visibility;
         public TemplatesDatabase.ValuesDictionary m_vd;
         public Guid m_playerGuid;
@@ -159,7 +159,7 @@ namespace Game.NetWork.Packages
                         // 有名字了就不能修改了
                         if (playerData2.Name == string.Empty)
                         {
-                            Client client = From as Client;
+                            Client client = From;
                             if (client != null && string.IsNullOrEmpty(client.Nickname) == false)
                             {
                                 playerData2.Name = client.Nickname;

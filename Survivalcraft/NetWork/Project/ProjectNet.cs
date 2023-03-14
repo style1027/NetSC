@@ -146,10 +146,12 @@ namespace Game.NetWork
 					{
                         EntityAdded += (obj, arg) =>
 						{
-							CommonLib.Net.QueuePackage(new EntityPackage(arg.Entity));
+                            Console.WriteLine("服务端添加实体:" + arg.Entity.EntityId);
+                            CommonLib.Net.QueuePackage(new EntityPackage(arg.Entity));
 						};
 						EntityRemoved += (obj, arg) =>
 						{
+							Console.WriteLine("服务端移除实体:"+arg.Entity.EntityId);
 							CommonLib.Net.QueuePackage(new EntityPackage(arg.Entity.EntityId));
 						};
 						CommonLib.Net.OnClientStateChanged += GrantClient;
@@ -275,7 +277,7 @@ namespace Game.NetWork
                             //如果创建了PlayerData向其它客户端广播创建PlayerData
                             if (c.CachePlayerData != null)
                             {
-                                CommonLib.Net.QueuePackage(new PlayerDataPackage(c.CachePlayerData, Packages.PlayerDataPackage.DataType.AddPlayer) { Except = c });
+                                CommonLib.Net.QueuePackage(new PlayerDataPackage(c.CachePlayerData, PlayerDataPackage.DataType.AddPlayer) { Except = c });
                                 c.CachePlayerData = null;
                             }
                             //如果有实体，添加到Project中并广播给其它客户端

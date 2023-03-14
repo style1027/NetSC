@@ -283,7 +283,15 @@ namespace Game.NetWork
                 foreach (var c in list)
                 {
                     c.From.IsLocalRemote = fromBroadcast;
-                    c.Handle(null, this, IsServer);
+                    try
+                    {
+                        c.Handle(null, this, IsServer);
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Error(string.Format("[{0}]{1}", c.GetType().Name, e.Message));
+
+                    }
                 }
             }
             catch
@@ -533,7 +541,14 @@ namespace Game.NetWork
             CommonLib.Net.OnRecieve += (node, list) => {
                 foreach (var c in list)
                 {
-                    c.Handle(projectNet, node, IsServer);
+                    try
+                    {
+                        c.Handle(projectNet, node, IsServer);
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Error(string.Format("[{0}]{1}",c.GetType().Name,e.Message));
+                    }
                 }
             };
         }
@@ -572,6 +587,7 @@ namespace Game.NetWork
             writer.Project = ProjectNet.project;
             foreach (var packet in packages)
             {
+                writer.Write((byte)0x88);
                 writer.Write(PackageManager.FindPackageId(packet));
                 packet.WriteData(writer);
             }
@@ -599,6 +615,7 @@ namespace Game.NetWork
             writer.Project = ProjectNet.project;
             foreach (var packet in packages)
             {
+                writer.Write((byte)0x88);
                 writer.Write(PackageManager.FindPackageId(packet));
                 packet.WriteData(writer);
             }
@@ -638,6 +655,7 @@ namespace Game.NetWork
                                 if (packet.Except != null && packet.Except == c) continue;
                                 if (c.State >= packet.MinNeedState || CommonLib.WorkType == WorkType.Client)
                                 {
+                                    writer.Write((byte)0x88);
                                     writer.Write(PackageManager.FindPackageId(packet));
                                     packet.WriteData(writer);
                                     hasWrite = true;

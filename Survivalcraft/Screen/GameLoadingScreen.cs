@@ -144,7 +144,14 @@ namespace Game
             {
                 if (p is ClientPackage || p is ProjectPackage)
                 {
-                    p.Handle(null, node, false);
+                    try
+                    {
+                        p.Handle(null, node, false);
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Error(string.Format("[{0}]{1}", p.GetType().Name, e.Message));
+                    }
                 }
             }
         }

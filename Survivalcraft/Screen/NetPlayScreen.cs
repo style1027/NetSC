@@ -215,7 +215,7 @@ namespace Game
 
                 };
                 NetNode.SendWriterFromPackage(net, new IPackage[] { new ServerInfoPackage(true) }, null);
-                while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && !received)
+                while (s.ElapsedMilliseconds < 5000 && !received)
                 {
                     net.PollEvents();
                     Thread.Sleep(1);
@@ -259,7 +259,7 @@ namespace Game
                         }
                     };
                     NetNode.SendWriterFromPackage(net, new IPackage[] { new ServerInfoPackage(true) }, cep);
-                    while (s.ElapsedMilliseconds < CommonLib.DISCONNECT_TIMEOUT && !received)
+                    while (s.ElapsedMilliseconds < 5000 && !received)
                     {
                         net.PollEvents();
                         Thread.Sleep(1);
@@ -293,7 +293,6 @@ namespace Game
 
         private void RefreshConnects()
 		{
-			foreach (var task in runningTasks) task.Abort();
 			runningTasks.Clear();
 			foreach (Connect c in ModsManager.Connects)
 			{
@@ -328,17 +327,6 @@ namespace Game
 		}
         public override void Leave()
         {
-            for (int i = 0; i < runningTasks.Count; i++)
-            {
-                try
-                {
-                    runningTasks[i].Abort();
-                }
-                catch
-                {
-
-                }
-            }
             runningTasks.Clear();
         }
         public override void Update()

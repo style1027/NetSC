@@ -74,7 +74,8 @@ namespace Game.NetWork
                 }
                 catch (Exception e)
                 {
-                    Log.Information($"[{p.GetType().Name}]处理出错:{e.Message}");
+                    Log.Error(string.Format("[{0}]{1}", p.GetType().Name, e.Message));
+
                 }
             }
             ReceivedPackages.Clear();
@@ -102,20 +103,28 @@ namespace Game.NetWork
             List<IPackage> packages = new List<IPackage>();
             if (reader.AvailableBytes == 0) return packages;
             var preader = CommonLib.GetReader(reader);
+            IPackage last = null;
             while (preader.BaseStream.Position < preader.BaseStream.Length)
             {
-                byte type = preader.ReadByte();
-                if (DefinedPackages.TryGetValue(type, out var pp))
+                byte check = preader.ReadByte();
+                if (check != 0x88)
+                {
+                    Log.Information("解包验证出错，上个包:" + (last == null ? "无" : last.GetType().Name));
+                    break;
+                }
+                byte ID = preader.ReadByte();
+                if (DefinedPackages.TryGetValue(ID, out var pp))
                 {
                     object obj = Activator.CreateInstance(pp.GetType());
                     IPackage package = (IPackage)obj;
+                    last = package;
                     package.From = from;
                     package.ReadData(preader);
                     packages.Add(package);
                 }
                 else
                 {
-                    Log.Information(string.Format($"不存在的包类型{type}"));
+                    Log.Information(string.Format($"不存在的包ID:{ID}"));
                     break;
                 }
             }

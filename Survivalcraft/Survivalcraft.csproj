@@ -97,7 +97,7 @@
       <HintPath>..\packages\LiteNetLib.0.9.5.2\lib\net35\LiteNetLib.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -440,7 +440,7 @@
     <Compile Include="ModsManager\SurvivalCraftModLoader.cs" />
     <Compile Include="NetWork\Enums\ClientState.cs" />
     <Compile Include="NetWork\HalfFloat.cs" />
-    <Compile Include="NetWork\Interface\Package\IPackage.cs" />
+    <Compile Include="NetWork\Interface\IPackage.cs" />
     <Compile Include="NetWork\NetSimulate\NetPosition.cs" />
     <Compile Include="NetWork\NetSimulate\NetRotaion.cs" />
     <Compile Include="NetWork\NetSimulate\NetSimulate.cs" />
@@ -540,7 +540,6 @@
     <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
-    <Compile Include="NetWork\ComponentNetworkTag.cs" />
     <Compile Include="NetWork\Enums\EditableItemType.cs" />
     <Compile Include="NetWork\Enums\InteractType.cs" />
     <Compile Include="NetWork\NetNode.cs" />
@@ -1215,9 +1214,7 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="NetWork\Handle\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
       <Visible>False</Visible>

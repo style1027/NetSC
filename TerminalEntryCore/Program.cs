@@ -382,19 +382,6 @@ namespace TerminalEntryCore
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;
-#if NETSTAT
-                case "netstat":
-                    {
-                        int cycles;
-                        if (!cmd.ReadArg(out cycles) || cycles < 1)
-                        {
-                            cycles = 1;
-                        }
-                        Game.NetWork.CommonLib.Net.CollectNetStat((uint)cycles);
-                        Log.Information("Collecting net status...");
-                        break;
-                    }
-#endif
                 default:
 
 #if NOGUI

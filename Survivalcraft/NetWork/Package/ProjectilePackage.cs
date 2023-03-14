@@ -92,9 +92,12 @@ namespace Game.NetWork.Packages
         {
             var subsystem = projectNet.FindSubsystem<SubsystemProjectiles>();
             ComponentCreature creature = null;
-            projectNet.FindEntityById(m_ownerId, (entity) => {
-                creature = entity.FindComponent<ComponentCreature>();
-            });
+            if (m_ownerId != 0)
+            {
+                projectNet.FindEntityById(m_ownerId, (entity) => {
+                    creature = entity.FindComponent<ComponentCreature>();
+                });
+            }
             var proj = m_isFireProjectile ? subsystem.FireProjectileNet(m_value, m_position, m_velocity, m_angularVelocity, creature) : subsystem.AddProjectileNet(m_value, m_position, m_velocity, m_angularVelocity, creature);
             if (m_tailInfo == ProjectileTailInfo.Smoke)
             {
