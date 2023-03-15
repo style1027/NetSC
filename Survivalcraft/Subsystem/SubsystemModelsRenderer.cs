@@ -1,5 +1,6 @@
 using Engine;
 using Engine.Graphics;
+using Engine.Media;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -260,6 +261,50 @@ namespace Game
                     return false;
                 });
             }
+            foreach (var obj in signDatas)
+            {
+                if (Vector3.DistanceSquared(obj.Position, camera.ViewPosition) >= 100f) continue;
+                var position = Vector3.Transform(obj.Position + 1.02f * Vector3.UnitY * 1, camera.ViewMatrix);
+                if (position.Z < 0f)
+                {
+                    var color = Color.Lerp(Color.White, Color.Transparent, MathUtils.Saturate((position.Length() - 4f) / 3f));
+                    if (color.A > 8)
+                    {
+                        var right = Vector3.TransformNormal(0.005f * Vector3.Normalize(Vector3.Cross(camera.ViewDirection, Vector3.UnitY)), camera.ViewMatrix);
+                        var down = Vector3.TransformNormal(-0.005f * Vector3.UnitY, camera.ViewMatrix);
+                        BitmapFont font = LabelWidget.BitmapFont;
+                        PrimitivesRenderer.FontBatch(font, 1, DepthStencilState.DepthRead, RasterizerState.CullNoneScissor, BlendState.AlphaBlend, SamplerState.LinearClamp).QueueText(obj.Text, position, right, down, color, TextAnchor.HorizontalCenter | TextAnchor.Bottom);
+                    }
+                }
+            }
+        }
+
+        public class DrawText
+        {
+            public Vector3 Position;
+            public string Text;
+            public Color Color;
+            public int MaxHeight;
+        }
+
+        public List<DrawText> signDatas = new List<DrawText>();
+
+        public DrawText AddDrawText(Vector3 position, string text, Color color,double displaySeconds = 0,int MaxHeight = 24)
+        {
+            var x = new DrawText() { Position = position, Text = text, Color = color, MaxHeight = MaxHeight };
+            signDatas.Add(x);
+            if (displaySeconds > 0)
+            {
+                Time.QueueTimeDelayedExecution(Time.FrameStartTime + displaySeconds, () => {
+                    signDatas.Remove(x);
+                });
+            }
+            return x;
+        }
+
+        public void RemoveDrawText(DrawText drawText)
+        {
+            signDatas.Remove(drawText);
         }
 
         public void DrawModelsExtras(Camera camera, List<ModelData> modelsData)

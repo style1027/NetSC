@@ -59,10 +59,6 @@ namespace Game
             {
                 case 0:
                     Container.Children.Add(SleepImage);
-                    if (Player.GroupKey == string.Empty)
-                    {
-                        Container.Children.Add(joinGroupBtn);
-                    }
                     if (Main.ServerManager)
                     {
                         Container.Children.Add(manageUserBtn);
@@ -72,13 +68,16 @@ namespace Game
                     labelWidget.Color = Color.White;
                     DistanceText.IsVisible = false;
                     PlayerDirectionImage.IsVisible = false;
+                    if (Player.GroupKey == string.Empty)
+                    {
+                        Container.Children.Add(joinGroupBtn);
+                    }
                     break;
                 case 1:
                     Container.Children.Add(DistanceText);
                     Container.Children.Add(PlayerDirectionImage);
                     Container.Children.Add(SleepImage);
                     RectangleRed.IsVisible = true;
-                    labelWidget.Color = Color.Green;
                     RectangleRed.IsVisible = true;
                     if (Player == Main)
                     {
@@ -284,6 +283,10 @@ namespace Game
                 {
                     case 0:
                         labelWidget.Color = Color.White;
+                        if (Player.GroupKey == Main.GroupKey)
+                        {
+                            labelWidget.Color = Color.Green;
+                        }
                         break;
                     case 1:
                         float dis = Vector2.Distance(Main.ComponentPlayer.ComponentBody.Position.XZ, Player.ComponentPlayer.ComponentBody.Position.XZ);

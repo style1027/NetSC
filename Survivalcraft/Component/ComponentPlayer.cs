@@ -241,7 +241,6 @@ namespace Game
 
 		public void Update(float dt)
 		{
-
 			if (PlayerData.IsMainPlayer && LastActiveSlot != ComponentMiner.Inventory.ActiveSlotIndex)
 			{
 				LastActiveSlot = (byte)ComponentMiner.Inventory.ActiveSlotIndex;

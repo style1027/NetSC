@@ -159,7 +159,7 @@ namespace Game
             playerData.Dispose();
             m_subsystemTerrain.TerrainUpdater.SetLastChunksUpdateCenter(-1, null);
         }
-
+        List<PlayerData> toRemove = new List<PlayerData>();
         public void Update(float dt)
         {
 #if !NOGUI
@@ -167,11 +167,24 @@ namespace Game
             {
                 ScreensManager.SwitchScreen("Player", PlayerScreen.Mode.Initial, Project);
             }
-#endif
+#endif            
             foreach (PlayerData playersDatum in m_playersData)
             {
-                playersDatum.Update();
+                //断开连接离线
+                if (CommonLib.WorkType == WorkType.Server && playersDatum.Client == null)
+                {
+                    toRemove.Add(playersDatum);
+                }
+                else
+                {
+                    playersDatum.Update();
+                }
             }
+            foreach (PlayerData playerData in toRemove)
+            {
+                MakePlayerOffline(playerData.PlayerGUID);
+            }
+            toRemove.Clear();
         }
 
         public override void Dispose()
@@ -233,15 +246,7 @@ namespace Game
             {
                 var playerData = new PlayerData(Project);
                 playerData.Load(item);
-                if (usedIndies.ContainsKey(playerData.PlayerIndex) == false)
-                {
-                    usedIndies.Add(playerData.PlayerIndex, playerData);
-                }
-                else
-                {
-                    FindUnusedIndex(playerData);
-                }
-                m_playersData.Add(playerData);
+                AddPlayerData(playerData);
             }
 
             foreach (var item in valuesDictionary.GetValue("ServerGroups", new ValuesDictionary()))
@@ -344,7 +349,6 @@ namespace Game
             var pd = m_playersData.Find(p => p.PlayerGUID == playerGuid);
             if (pd != null)
             {
-                pd.isSetStatus = false;
                 var updater = m_subsystemTerrain.TerrainUpdater;
                 if (pd.Client != null && updater.waitChunkList.ContainsKey(pd.Client)) updater.waitChunkList.Remove(pd.Client);
                 var componentPlayer = pd.ComponentPlayer;
@@ -404,7 +408,7 @@ namespace Game
             return Storage.FileExists(entityFilePath);
         }
         /// <summary>
-        /// 读取离线数据到实例
+        /// 读取离线数据到实例，此步骤会将PlayerData添加到在线列表中，但状态是等待玩家实体
         /// </summary>
         /// <param name="playerGuid">客户端GUID</param>
         /// <param name="playerData">对应的玩家数据</param>
@@ -423,7 +427,8 @@ namespace Game
                 }
                 var entityData = new EntityData(Project.GameDatabase, dict.GetValue<ValuesDictionary>("Entity"));
                 playerData.Load(dict.GetValue<ValuesDictionary>("Data"));
-                playerData.m_stateMachine.TransitionTo("FirstUpdate");
+                AddPlayerData(playerData);
+                playerData.WaitEntity();
                 var list = new EntityDataList
                 {
                     EntitiesData = new List<EntityData>(1)

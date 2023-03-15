@@ -38,20 +38,14 @@ namespace Game
         public int[] DrawOrders => new int[] { 2 };
         public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
         {
+            if (DrawText != null)
+            {
+                Project.FindSubsystem<SubsystemModelsRenderer>().RemoveDrawText(DrawText);
+                DrawText = null;
+            }
+
             if ((Terrain.ExtractData(raycastResult.Value) & 0x1) == 1)
             {
-                if (componentMiner.ComponentPlayer.PlayerData.IsMainPlayer && NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-                {
-                    if (componentMiner.ActiveBlockValue != 0)
-                    {
-                        Block b = BlocksManager.Blocks[Terrain.ExtractContents(componentMiner.ActiveBlockValue)];
-                        int data = Terrain.ExtractData(componentMiner.ActiveBlockValue);
-                        string tmp = $"{b.CraftingId}:{data}";
-                        ClipboardManager.ClipboardString = tmp;
-                        componentMiner.ComponentPlayer.ComponentGui.DisplaySmallMessage($"禁用方块ID:{tmp}", Color.White, false, true);
-                        return true;
-                    }
-                }
                 if (CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
                 {
                     if (territoriy.OwnerGuid == componentMiner.ComponentPlayer.PlayerData.PlayerGUID)
@@ -109,6 +103,40 @@ namespace Game
             }
             return base.OnInteract(raycastResult, componentMiner);
         }
+
+        SubsystemModelsRenderer.DrawText DrawText = null;
+
+        public override void OnHitByProjectile(CellFace cellFace, WorldItem worldItem)
+        {
+            if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+            {
+                int v = worldItem.Value;
+                if (v != 0)
+                {
+                    Block b = BlocksManager.Blocks[Terrain.ExtractContents(v)];
+                    int data = Terrain.ExtractData(v);
+                    string tmp = $"{b.CraftingId}:{data}";
+                    string t = $"禁用方块ID {tmp}";
+                    try
+                    {
+                        ClipboardManager.ClipboardString = tmp;
+                    }
+                    catch
+                    {
+
+                    }
+                    if (DrawText == null)
+                    {
+                        DrawText = Project.FindSubsystem<SubsystemModelsRenderer>().AddDrawText(new Vector3(cellFace.Point) + new Vector3(0.5f), t, Color.White);
+                    }
+                    else
+                    {
+                        DrawText.Text = t;
+                    }
+                }
+            }
+        }
+
         public static bool CheckIsInTerritoriy(int x, int z, out Guid Owner)
         {
             foreach (var item in Territories)
@@ -168,6 +196,11 @@ namespace Game
             if (CheckIsInTerritoriy(x, z, out Territoriy territoriy))
             {
                 Territories.Remove(territoriy.OwnerGuid);
+            }
+            if (DrawText != null)
+            {
+                Project.FindSubsystem<SubsystemModelsRenderer>().RemoveDrawText(DrawText);
+                DrawText = null;
             }
         }
         public override void Dispose()

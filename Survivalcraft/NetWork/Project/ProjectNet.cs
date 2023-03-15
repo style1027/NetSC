@@ -235,6 +235,11 @@ namespace Game.NetWork
 		/// <param name="c"></param>
 		public void OnClientStateChanged(Client c)
 		{
+#if DEBUG
+            Log.Information($"Client {c.ID} State is {c.State}");
+
+#endif
+            c.SetProjet(this);
             if (CommonLib.WorkType == WorkType.Server)
             {
                 CommonLib.Net.QueuePackage(new ClientPackage(c.ID, c.State) { Except = c });
@@ -245,9 +250,8 @@ namespace Game.NetWork
                             byte[] textureData = null;
                             if (subsystemPlayers.MakePlayerOnline(c.GUID, out PlayerData playerData, out Entity entity))
                             {
-                                subsystemPlayers.AddPlayerData(playerData);
-								c.CachePlayerData = playerData;
 								c.CachePlayerEntity = entity;
+                                CommonLib.Net.QueuePackage(new PlayerDataPackage(playerData, PlayerDataPackage.DataType.AddPlayer) { Except = c });
                             }
                             if (!string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.BlocksTextureName))
                             {
@@ -274,12 +278,6 @@ namespace Game.NetWork
                             }
                             //向客户端广播实体列表
                             CommonLib.Net.QueuePackage(new EntityPackage(sendList) { To = c });
-                            //如果创建了PlayerData向其它客户端广播创建PlayerData
-                            if (c.CachePlayerData != null)
-                            {
-                                CommonLib.Net.QueuePackage(new PlayerDataPackage(c.CachePlayerData, PlayerDataPackage.DataType.AddPlayer) { Except = c });
-                                c.CachePlayerData = null;
-                            }
                             //如果有实体，添加到Project中并广播给其它客户端
                             if (c.CachePlayerEntity != null)
                             {
@@ -288,6 +286,40 @@ namespace Game.NetWork
                             }
                             break;
                         }
+					case ClientState.LoadTerrain:
+                        if (c.PlayerData == null)
+                        {
+							CommonLib.Net.RemoveClient(c,"未知错误！该Client没有对应PlayerData");
+                        }
+                        else
+                        {
+                            //进入无敌状态
+                            if (c.PlayerData.ComponentPlayer != null)
+                            {
+                                if (FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode != GameMode.Creative)
+                                {
+                                    c.PlayerData.ComponentPlayer.ComponentHealth.IsInvulnerable = true;
+                                }
+                            }
+                        }
+                        break;
+                    case ClientState.Playing:
+                        if (c.PlayerData == null)
+                        {
+                            CommonLib.Net.RemoveClient(c, "未知错误！该Client没有对应PlayerData");
+                        }
+                        else
+                        {
+                            //解除无敌状态
+                            if (c.PlayerData.ComponentPlayer != null)
+                            {
+                                if (FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode != GameMode.Creative)
+                                {
+                                    c.PlayerData.ComponentPlayer.ComponentHealth.IsInvulnerable = false;
+                                }
+                            }
+                        }
+                        break;
                 }
             }
             else
@@ -368,19 +400,6 @@ namespace Game.NetWork
 				try
 				{
 					Entity entity = new Entity(this, entitiesDatum.ValuesDictionary);
-					if (CommonLib.WorkType != WorkType.Local)
-					{
-						var player = entity.FindComponent<ComponentPlayer>();
-						if (player != null)
-						{
-							//说明：不加载没有对应PlayerData的玩家实体
-							var guid = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player").GetValue<Guid>("PlayerGuid");
-							if (subsystemPlayers.PlayersData.All(pd => pd.PlayerGUID != guid))
-							{
-								continue;
-							}
-						}
-					}
 					list.Add(entity);
 					if (entitiesDatum.Id != 0)
 					{

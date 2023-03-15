@@ -8,9 +8,6 @@ namespace Game.NetWork
 {
     public class Client
     {
-
-        private ProjectNet m_project;
-
         public bool IsLocalRemote { get; set; }
 
         public string Nickname { get; set; }
@@ -27,7 +24,9 @@ namespace Game.NetWork
 
         public IPEndPoint IPPoint { get; internal set; }
 
-        public ProjectNet ProjectNet { get; set; }
+        public ProjectNet ProjectNet { get; private set; }
+
+        public SubsystemPlayers SubsystemPlayers { get; private set; }
 
         public bool IsConnected => Peer != null && Peer.ConnectionState != ConnectionState.Disconnected;
 
@@ -35,9 +34,7 @@ namespace Game.NetWork
 
         public ClientState State { get; set; }
 
-        public PlayerData PlayerData { get { return m_project.FindSubsystem<SubsystemPlayers>().PlayersData.Find(p => p.ClientId == ID); } }
-
-        public PlayerData CachePlayerData { get; set; }
+        public PlayerData PlayerData { get { return SubsystemPlayers.PlayersData.Find(p => p.ClientId == ID); } }
 
         public Entity CachePlayerEntity { get; set; }
 
@@ -91,6 +88,11 @@ namespace Game.NetWork
             State = ClientState.NotConnected;
         }
 
+        public void SetProjet(ProjectNet project)
+        {
+            ProjectNet = project;
+            SubsystemPlayers = ProjectNet.FindSubsystem<SubsystemPlayers>();
+        }
 
         public override bool Equals(object obj) => obj is Client c && c.ID == ID;
 

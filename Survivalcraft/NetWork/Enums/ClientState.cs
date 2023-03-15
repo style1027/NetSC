@@ -5,6 +5,7 @@
         NotConnected,
         Connected,
         ProjectLoaded,
+        LoadTerrain,
         Playing
     }
 }

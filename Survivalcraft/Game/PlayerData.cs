@@ -193,8 +193,6 @@ namespace Game
 			}
 		}
 
-		public bool isSetStatus = false;
-
 		public PlayerData(Project project)
 		{
 			m_project = project;
@@ -213,24 +211,26 @@ namespace Game
 			m_stateMachine.AddState("FirstUpdate", null, delegate
 			{
 				//说明：没有在线的玩家让其离线
-				if ((CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(PlayerGUID) == null) || (CommonLib.WorkType == WorkType.Local && !IsMainPlayer))
-				{
-					m_stateMachine.TransitionTo("MakePlayerOffline");
-				}
-				else if (ComponentPlayer != null)
+				if (ComponentPlayer != null)
 				{
 					UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
 					m_stateMachine.TransitionTo("WaitForTerrain");
 				}
 				else
 				{
+                    if (CommonLib.WorkType == WorkType.Client)
+                    {
+						WaitEntity();
+                    }
+                    else
+                    {
 #if DEBUG
-					Log.Debug($"准备生成玩家 ID: {PlayerGUID}");
+                        Log.Debug($"准备生成玩家 ID: {PlayerGUID}");
 #endif
-					m_stateMachine.TransitionTo("PrepareSpawn");
-				}
-			}, null);
-			m_stateMachine.AddState("MakePlayerOffline", delegate { AsyncDispatcher.Dispatch(() => SubsystemPlayers.MakePlayerOffline(PlayerGUID, false)); }, null, null);
+                        m_stateMachine.TransitionTo("PrepareSpawn");
+                    }
+                }
+            }, null);
 			m_stateMachine.AddState("PrepareSpawn", delegate
 			{
 				if (SpawnPosition == Vector3.Zero)
@@ -307,7 +307,11 @@ namespace Game
 			}, null);
 			m_stateMachine.AddState("WaitForTerrain", delegate
 			{
-				m_terrainWaitStartTime = Time.FrameStartTime;
+                if (CommonLib.WorkType == WorkType.Client)
+                {
+                    CommonLib.Net.QueuePackage(new ClientPackage(CommonLib.Net.Self.ID, ClientState.LoadTerrain));
+                }
+                m_terrainWaitStartTime = Time.FrameStartTime;
 				Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
 				if (ClientCachePosition.HasValue)
 				{
@@ -318,10 +322,10 @@ namespace Game
 				if (!(CommonLib.WorkType == WorkType.Client && !IsMainPlayer)) m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(SettingsManager.VisibilityRange, 32f), 0f);
 			}, delegate
 			{
+                float updateProgress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, MathUtils.Min(SettingsManager.VisibilityRange, 64f), 0f);
+                UpdateSpawnDialog("等待加载地形", null, 0.5f + 0.5f * updateProgress, resetProgress: false);
                 if (Time.PeriodicEvent(0.1, 0.0))
                 {
-					float updateProgress = m_subsystemTerrain.TerrainUpdater.GetUpdateProgress(PlayerIndex, MathUtils.Min(SettingsManager.VisibilityRange, 64f), 0f);
-					UpdateSpawnDialog(null, null, 0.5f + 0.5f * updateProgress, resetProgress: false);
                     if ((updateProgress >= 1f && Time.FrameStartTime - m_terrainWaitStartTime > 2.0) || Time.FrameStartTime - m_terrainWaitStartTime >= 15.0)
                     {
                         if (ComponentPlayer == null || ComponentPlayer.PlayerData.PlayerGUID == Guid.Empty)
@@ -332,7 +336,7 @@ namespace Game
                             }
                             else
 							{
-                                m_stateMachine.TransitionTo("WaitForPlayerEntity");
+								WaitEntity();
                                 return;
                             }
                         }
@@ -373,26 +377,9 @@ namespace Game
 				{
 					m_playerDeathTime = Time.RealTime;
 				}
-				//服务器更新客户端玩家的区域
-				if (!IsMainPlayer && CommonLib.WorkType != WorkType.Client)
-				{
-					if (!isSetStatus)
-					{
-                        if (Client != null && Client.State != ClientState.Playing)
-                        {
-                            ComponentPlayer.ComponentHealth.IsInvulnerable = true;
-						}
-						else
-						{
-							isSetStatus = true;
-							if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative) ComponentPlayer.ComponentHealth.IsInvulnerable = false;
-						}
-					}
-				}
 			}, null);
 			m_stateMachine.AddState("PlayerDead", delegate
 			{
-				isSetStatus = false;
 				GameWidget.ActiveCamera = GameWidget.FindCamera<DeathCamera>();
 				if (ComponentPlayer != null)
 				{
@@ -444,7 +431,7 @@ namespace Game
 				{
 					if (CommonLib.WorkType == WorkType.Client && IsMainPlayer)
 					{
-						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(this, NetWork.Packages.ComponentPlayerPackage.PlayerAction.Restart));
+						CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.Restart));
 					}
 					IsDead = true;
 					readyToRestart = true;
@@ -526,13 +513,16 @@ namespace Game
 
 			return true;
 		}
-
-		public void Update()
+        public void WaitEntity()
+        {
+			m_stateMachine.TransitionTo("WaitForTerrain");
+        }
+        public void Update()
 		{
 			m_stateMachine.Update();
-		}
+        }
 
-		public void Load(ValuesDictionary valuesDictionary)
+        public void Load(ValuesDictionary valuesDictionary)
 		{
 			SpawnPosition = valuesDictionary.GetValue("SpawnPosition", Vector3.Zero);
 			FirstSpawnTime = valuesDictionary.GetValue("FirstSpawnTime", 0.0);
@@ -602,7 +592,7 @@ namespace Game
                 {
                     //如果客户端接收到实体，则立即进入WaitForTerrain，防止卡住
                     ClientCachePosition = ComponentPlayer.ComponentBody.Position;
-                    m_stateMachine.TransitionTo("WaitForTerrain");
+                    WaitEntity();
                 }
             }
         }
