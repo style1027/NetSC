@@ -275,7 +275,7 @@ namespace Game
 				{
 					foreach (KeyValuePair<Point3, int> item2 in valuesDictionary)
 					{
-						SubsystemTerrain.DestroyCell(0, item2.Key.X, item2.Key.Y, item2.Key.Z, 0, noDrop: true, noParticleSystem: true);
+						SubsystemTerrain.DestroyCell(0, item2.Key.X, item2.Key.Y, item2.Key.Z, 0, true, true,componentMiner);
 					}
 				}
 				int num3 = AddPickable(componentMiner.ComponentPlayer, design);

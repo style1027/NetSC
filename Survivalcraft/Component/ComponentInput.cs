@@ -68,7 +68,7 @@ namespace Game
 
         public void Update(float dt)
         {
-            m_playerInput = default(PlayerInput);
+            m_playerInput = default;
             if (NetWork.CommonLib.WorkType != NetWork.WorkType.Local && !m_componentPlayer.PlayerData.IsMainPlayer)
                 return;
             UpdateInputFromMouseAndKeyboard(m_componentPlayer.GameWidget.Input);
@@ -91,7 +91,7 @@ namespace Game
             m_playerInput.CameraLook = m_playerInput.Look;
             if (!Window.IsActive || !m_componentPlayer.PlayerData.IsReadyForPlaying)
             {
-                m_playerInput = default(PlayerInput);
+                m_playerInput = default;
             }
             else if (m_componentPlayer.ComponentHealth.Health <= 0f || m_componentPlayer.ComponentSleep.SleepFactor > 0f || !m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled)
             {
@@ -197,6 +197,7 @@ namespace Game
                 m_playerInput.Drop |= input.IsKeyDownOnce(Key.Q);
                 m_playerInput.EditItem |= input.IsKeyDownOnce(Key.G);
                 m_playerInput.KeyboardHelp |= input.IsKeyDownOnce(Key.H);
+
                 if (input.IsKeyDownOnce(Key.Number1))
                 {
                     m_playerInput.SelectInventorySlot = 0;

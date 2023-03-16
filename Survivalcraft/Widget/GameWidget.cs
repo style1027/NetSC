@@ -110,7 +110,8 @@ namespace Game
 			m_cameras.Add(new OrbitCamera(this));
 			m_cameras.Add(new FixedCamera(this));
 			m_cameras.Add(new LoadingCamera(this));
-			m_activeCamera = FindCamera<LoadingCamera>();
+            m_cameras.Add(new DebugCamera(this));
+            m_activeCamera = FindCamera<LoadingCamera>();
 		}
 
 		public T FindCamera<T>(bool throwOnError = true) where T : Camera

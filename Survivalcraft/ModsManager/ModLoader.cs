@@ -492,8 +492,10 @@ namespace Game
         /// </summary>
         /// <param name="m_componentPlayer"></param>
         /// <param name="componentGui"></param>
-        public virtual void OnCameraChange(ComponentPlayer m_componentPlayer, ComponentGui componentGui)
+        /// <returns>true 移交下一个 false 不移交下一个</returns>
+        public virtual bool OnCameraChange(ComponentPlayer m_componentPlayer, ComponentGui componentGui)
         {
+            return true;
         }
 
         /// <summary>

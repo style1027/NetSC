@@ -49,8 +49,8 @@ namespace Game
 							{
 								inventory.AddNetSlotItems(inventory.ActiveSlotIndex, value, 1);
 							}
-							SubsystemTerrain.DestroyCell(0, cellFace.X, cellFace.Y, cellFace.Z, 0, noDrop: false, noParticleSystem: false);
-							return true;
+                            SubsystemTerrain.DestroyCell(0, cellFace.X, cellFace.Y, cellFace.Z, 0, false, false, componentMiner);
+                            return true;
 						}
 						if (block is MagmaBlock && FluidBlock.GetLevel(data) == 0)
 						{
@@ -60,8 +60,8 @@ namespace Game
 							{
 								inventory.AddNetSlotItems(inventory.ActiveSlotIndex, value2, 1);
 							}
-							SubsystemTerrain.DestroyCell(0, cellFace.X, cellFace.Y, cellFace.Z, 0, noDrop: false, noParticleSystem: false);
-							return true;
+                            SubsystemTerrain.DestroyCell(0, cellFace.X, cellFace.Y, cellFace.Z, 0, false, false, componentMiner);
+                            return true;
 						}
 					}
 					else if (obj is BodyRaycastResult)

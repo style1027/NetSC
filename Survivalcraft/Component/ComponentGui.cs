@@ -682,27 +682,9 @@ namespace Game
 			}
 			if (!m_componentPlayer.ComponentInput.IsControlledByVr && (m_cameraButtonWidget.IsClicked || playerInput.SwitchCameraMode))
 			{
-				GameWidget gameWidget = m_componentPlayer.GameWidget;
-				if (gameWidget.ActiveCamera.GetType() == typeof(FppCamera))
-				{
-					gameWidget.ActiveCamera = gameWidget.FindCamera<TppCamera>();
-					DisplaySmallMessage(LanguageControl.Get(fName, 9), Color.White, blinking: false, playNotificationSound: false);
-				}
-				else if (gameWidget.ActiveCamera.GetType() == typeof(TppCamera))
-				{
-					gameWidget.ActiveCamera = gameWidget.FindCamera<OrbitCamera>();
-					DisplaySmallMessage(LanguageControl.Get(fName, 10), Color.White, blinking: false, playNotificationSound: false);
-				}
-				else if (gameWidget.ActiveCamera.GetType() == typeof(OrbitCamera))
-				{
-					gameWidget.ActiveCamera = gameWidget.FindCamera<FixedCamera>();
-					DisplaySmallMessage(LanguageControl.Get(fName, 11), Color.White, blinking: false, playNotificationSound: false);
-				}
-				else
-				{
-					gameWidget.ActiveCamera = gameWidget.FindCamera<FppCamera>();
-					DisplaySmallMessage(LanguageControl.Get(fName, 12), Color.White, blinking: false, playNotificationSound: false);
-				}
+                ModsManager.HookAction("OnCameraChange", modLoader => {
+                    return modLoader.OnCameraChange(m_componentPlayer, this);
+                });
 			}
 			if (m_photoButtonWidget.IsClicked || playerInput.TakeScreenshot)
 			{

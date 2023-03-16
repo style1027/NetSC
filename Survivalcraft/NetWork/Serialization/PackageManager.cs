@@ -104,29 +104,36 @@ namespace Game.NetWork
             if (reader.AvailableBytes == 0) return packages;
             var preader = CommonLib.GetReader(reader);
             IPackage last = null;
-            while (preader.BaseStream.Position < preader.BaseStream.Length)
+            try
             {
-                byte check = preader.ReadByte();
-                if (check != 0x88)
+                while (preader.BaseStream.Position < preader.BaseStream.Length)
                 {
-                    Log.Information("解包验证出错，上个包:" + (last == null ? "无" : last.GetType().Name));
-                    break;
+                    byte check = preader.ReadByte();
+                    if (check != 0x88)
+                    {
+                        Log.Information("解包验证出错，上个包:" + (last == null ? "无" : last.GetType().Name));
+                        break;
+                    }
+                    byte ID = preader.ReadByte();
+                    if (DefinedPackages.TryGetValue(ID, out var pp))
+                    {
+                        object obj = Activator.CreateInstance(pp.GetType());
+                        IPackage package = (IPackage)obj;
+                        last = package;
+                        package.From = from;
+                        package.ReadData(preader);
+                        packages.Add(package);
+                    }
+                    else
+                    {
+                        Log.Information(string.Format($"不存在的包ID:{ID}"));
+                        break;
+                    }
                 }
-                byte ID = preader.ReadByte();
-                if (DefinedPackages.TryGetValue(ID, out var pp))
-                {
-                    object obj = Activator.CreateInstance(pp.GetType());
-                    IPackage package = (IPackage)obj;
-                    last = package;
-                    package.From = from;
-                    package.ReadData(preader);
-                    packages.Add(package);
-                }
-                else
-                {
-                    Log.Information(string.Format($"不存在的包ID:{ID}"));
-                    break;
-                }
+            }
+            catch (Exception e)
+            {
+                Log.Information("接收到不规范的数据包，本次包读取失败");
             }
             return packages;
         }

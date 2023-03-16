@@ -90,22 +90,24 @@ namespace Game
 
 		public bool SetCellOnFire(int x, int y, int z, float fireExpandability, ComponentMiner miner = null)
 		{
-			if (miner != null)
-			{
-				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
-				{
-					bool flagTerritoriy = miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-					if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
-					{
-						if (territoriy.OwnerGuid != miner.ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
-						{
-							miner.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有使用方块行为权限", Color.Yellow, false, true);
-							return false;
-						}
-					}
-				}
-			}
-			int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+            //在领地范围
+            if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
+            {
+                //在队伍里面
+                bool IsInGroup = miner != null && miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
+                //是所有者
+                bool IsSelf = miner != null && miner.ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
+                if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+                {
+                    //不允许方块行为，则方块燃烧不蔓延
+                    if (!territoriy.AllowBlockBehavior)
+                    {
+                        miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
+                        return false;
+                    }
+                }
+            }
+            int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(x, y, z);
 			int num = Terrain.ExtractContents(cellValue);
 			if (BlocksManager.Blocks[num].FireDuration == 0f)
 			{

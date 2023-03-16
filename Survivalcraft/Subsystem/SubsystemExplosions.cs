@@ -387,13 +387,15 @@ namespace Game
 		{
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
             {
-				if (playerData == null) return;
-                bool flagTerritoriy = playerData.IsInGroup(territoriy.OwnerGuid);
-                if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
+                //在队伍里面
+                bool IsInGroup = playerData != null && playerData.IsInGroup(territoriy.OwnerGuid);
+                //是所有者
+                bool IsSelf = playerData!=null && playerData.PlayerGUID == territoriy.OwnerGuid;
+                if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
                 {
-                    if (territoriy.OwnerGuid != playerData.PlayerGUID && !territoriy.AllowDig)
+                    if (!territoriy.AllowDig)
                     {
-                        playerData.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(GetType().Name, 1), Color.Yellow, false, true);
+                        playerData?.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(GetType().Name, 1), Color.Yellow, false, true);
                         return;
                     }
                 }
@@ -419,8 +421,8 @@ namespace Game
 				if (num6 > 1f)
 				{
 					int newValue = Terrain.MakeBlockValue(0);
-					m_subsystemTerrain.DestroyCell(0, x, y, z, newValue, noDrop: true, noParticleSystem: true);
-					bool flag = false;
+                    m_subsystemTerrain.DestroyCell(0, x, y, z, newValue, true, true, playerData?.ComponentPlayer?.ComponentMiner);
+                    bool flag = false;
 					float probability = (num6 > 5f) ? 0.95f : 0.75f;
 					if (m_random.Bool(probability))
 					{

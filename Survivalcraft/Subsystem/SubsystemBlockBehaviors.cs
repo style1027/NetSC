@@ -20,12 +20,15 @@ namespace Game
 			{
 				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(point.Value.X, point.Value.Z, out Territoriy territoriy))
 				{
-					bool flagTerritoriy = miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-					if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
-					{
-						if (territoriy.OwnerGuid != miner.ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
+					//在队伍里面
+					bool IsInGroup = miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
+                    //是所有者
+                    bool IsSelf = miner != null && miner.ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
+                    if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+                    {
+                        if (!territoriy.AllowBlockBehavior)
 						{
-							miner.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有使用方块行为权限", Color.Yellow, false, true);
+							miner.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
 							return new SubsystemBlockBehavior[0];
 						}
 					}

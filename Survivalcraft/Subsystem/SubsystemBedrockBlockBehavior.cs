@@ -18,11 +18,13 @@ namespace Game
         public bool ApplyToFirend;
         public BoundingBox BoundBox;
         public BoundingBox ViewBoundBox;
+        private const int height = 32;//范围高度
+        private const int rangeFix = 16;//显示范围修正
 
         public void CalculateBox(int TerritoriySize)
         {
-            BoundBox = new BoundingBox(new Vector3(Origin.X - 16 * TerritoriySize, OwnChunkCoord.Y, Origin.Y - 16 * TerritoriySize), new Vector3(Origin.X + 16 * TerritoriySize, 256, Origin.Y + 16 * TerritoriySize));
-            ViewBoundBox = new BoundingBox(new Vector3(Origin.X - 16 * TerritoriySize, OwnChunkCoord.Y, Origin.Y - 16 * (TerritoriySize + 1)), new Vector3(Origin.X + 16 * TerritoriySize, 256, Origin.Y + 16 * (TerritoriySize + 1)));
+            BoundBox = new BoundingBox(new Vector3(Origin.X - 16 * TerritoriySize, OwnChunkCoord.Y, Origin.Y - 16 * TerritoriySize), new Vector3(Origin.X + 16 * TerritoriySize, OwnChunkCoord.Y + height, Origin.Y + 16 * TerritoriySize));
+            ViewBoundBox = new BoundingBox(new Vector3(Origin.X - 16 * TerritoriySize - rangeFix, OwnChunkCoord.Y, Origin.Y - 16 * TerritoriySize - rangeFix), new Vector3(Origin.X + 16 * TerritoriySize + rangeFix, OwnChunkCoord.Y + height, Origin.Y + 16 * TerritoriySize + rangeFix));
         }
     }
 
@@ -151,6 +153,7 @@ namespace Game
             Owner = Guid.Empty;
             return false;
         }
+
         public static bool CheckIsInTerritoriy(int x, int z, out Territoriy territoriy)
         {
             foreach (var item in Territories)

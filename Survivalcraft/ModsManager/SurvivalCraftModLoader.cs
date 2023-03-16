@@ -16,7 +16,7 @@ namespace Game
             ModsManager.RegisterHook("GetMaxInstancesCount", this);
         }
 
-        public override void OnCameraChange(ComponentPlayer m_componentPlayer,ComponentGui componentGui)
+        public override bool OnCameraChange(ComponentPlayer m_componentPlayer, ComponentGui componentGui)
         {
             GameWidget gameWidget = m_componentPlayer.GameWidget;
             if (gameWidget.ActiveCamera is FppCamera)
@@ -36,12 +36,21 @@ namespace Game
             }
             else
             {
-                bool flag = componentGui.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && gameWidget.ActiveCamera is FixedCamera;
+                bool flag = gameWidget.ActiveCamera is FixedCamera;
                 flag |= CommonLib.WorkType == WorkType.Server && m_componentPlayer.PlayerData.IsMainPlayer;
                 if (flag)
                 {
-                    gameWidget.ActiveCamera = gameWidget.FindCamera<DebugCamera>();
-                    componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 19), Color.White, blinking: false, playNotificationSound: false);
+                    if (gameWidget.ActiveCamera is DebugCamera)
+                    {
+                        gameWidget.ActiveCamera = gameWidget.FindCamera<FppCamera>();
+                        componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 12), Color.White, blinking: false, playNotificationSound: false);
+
+                    }
+                    else
+                    {
+                        gameWidget.ActiveCamera = gameWidget.FindCamera<DebugCamera>();
+                        componentGui.DisplaySmallMessage("自由观察模式", Color.White, blinking: false, playNotificationSound: false);
+                    }
                 }
                 else
                 {
@@ -49,6 +58,7 @@ namespace Game
                     componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 12), Color.White, blinking: false, playNotificationSound: false);
                 }
             }
+            return true;
         }
         public override void OnPlayerDead(PlayerData playerData)
         {
@@ -79,7 +89,8 @@ namespace Game
         }
         public override void OnModelRendererDrawExtra(SubsystemModelsRenderer modelsRenderer, ComponentModel componentModel, Camera camera, float? alphaThreshold)
         {
-            if (componentModel is ComponentHumanModel) {
+            if (componentModel is ComponentHumanModel)
+            {
                 ComponentPlayer m_componentPlayer = componentModel.Entity.FindComponent<ComponentPlayer>();
                 if (m_componentPlayer != null && camera.GameWidget.PlayerData != m_componentPlayer.PlayerData)
                 {

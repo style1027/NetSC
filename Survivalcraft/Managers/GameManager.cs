@@ -98,7 +98,7 @@ namespace Game
 
 						if (realTime - m_lastAutoBackupTime > 1200) {
 							m_lastAutoBackupTime = realTime;
-							WorldsManager.MakeQuickWorldBackup(GameManager.m_worldInfo.DirectoryName);
+							WorldsManager.MakeQuickWorldBackup(m_worldInfo.DirectoryName);
 						}
 					}
 					catch (Exception ex)

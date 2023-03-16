@@ -18,7 +18,7 @@ namespace Game
 
 		public override bool UsesMovementControls => true;
 
-		public override bool IsEntityControlEnabled => false;
+		public override bool IsEntityControlEnabled => true;
 
 		public DebugCamera(GameWidget gameWidget)
 			: base(gameWidget)

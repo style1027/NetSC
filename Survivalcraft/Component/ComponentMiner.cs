@@ -131,26 +131,35 @@ namespace Game
 
 		public bool Dig(TerrainRaycastResult raycastResult, bool isEnd = false)
 		{
-			if (!ComponentPlayer.PlayerData.ServerManager && SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
-			{
-                bool flagTerritoriy = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-                if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
-				{
-                    if (territoriy.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID && !territoriy.AllowDig)
+            //在领地范围
+            if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
+            {
+                //在队伍里面
+                bool IsInGroup = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
+                //是所有者
+                bool IsSelf = ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
+                if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+                {
+                    //不允许挖掘
+                    if (!territoriy.AllowDig)
                     {
-                        if(Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有权限挖掘方块", Color.Yellow, false, false);
-						return false;
-					}
-				}
-			}
+                        if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块挖掘权限", Color.Yellow, false, false);
+                        return false;
+                    }
+                }
+
+            }
+
 			bool result = false;
 			m_lastDigFrameIndex = Time.FrameIndex;
 			CellFace cellFace = raycastResult.CellFace;
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
 			if (cellValue == Terrain.MakeBlockValue(BedrockBlock.Index, 0, 1))
 			{
-				if (!ComponentPlayer.PlayerData.ServerManager && SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out territoriy))
+				//不是管理员
+				if (!ComponentPlayer.PlayerData.ServerManager && territoriy != null)
 				{
+					//不是所有者
 					if (ComponentPlayer.PlayerData.PlayerGUID != territoriy.OwnerGuid)
 					{
 						ComponentPlayer.ComponentGui.DisplaySmallMessage("只有领地拥有者才可挖掘", Color.Yellow, false, true);
@@ -201,8 +210,8 @@ namespace Game
                     }
 #endif
 
-                    m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, noDrop: false, noParticleSystem: false);
-					m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
+                    m_subsystemTerrain.DestroyCell(block2.ToolLevel, digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z, digValue.Value, false, false, this);
+                    m_subsystemSoundMaterials.PlayImpactSound(cellValue, new Vector3(cellFace.X, cellFace.Y, cellFace.Z), 2f);
 					DamageActiveTool(1);
 					if (ComponentCreature.PlayerStats != null)
 					{
@@ -222,26 +231,26 @@ namespace Game
 
 		public bool Place(TerrainRaycastResult raycastResult)
 		{
-			SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy);
-            if (!ComponentPlayer.PlayerData.ServerManager && territoriy != null)
+            if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
 			{
-				bool flagTerritoriy = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-				if ((flagTerritoriy && !territoriy.ApplyToFirend) || !flagTerritoriy)
+				//在队伍里面
+				bool IsInGroup = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
+				//是所有者
+				bool IsSelf = ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
+				if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
 				{
-					if (territoriy.OwnerGuid != ComponentPlayer.PlayerData.PlayerGUID)
-					{
-						if (!territoriy.AllowBlockBehavior)
-						{
-							if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有使用方块行为权限", Color.Yellow, false, false);
-						}
-						else if (!territoriy.AllowPlace)
-						{
-                            if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在此处没有权限放置方块", Color.Yellow, false, false);
-						}
-						return false;
-					}
-				}
-			}
+                    if (!territoriy.AllowBlockBehavior)
+                    {
+                        if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, false);
+                        return false;
+                    }
+                    else if (!territoriy.AllowPlace)
+                    {
+                        if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块放置权限", Color.Yellow, false, false);
+                        return false;
+                    }
+                }
+            }
             if (SubsystemBedrockBlockBehavior.Territories.ContainsKey(ComponentPlayer.PlayerGuid) && ActiveBlockValue == Terrain.MakeBlockValue(BedrockBlock.Index, 0, 1))
             {
                 ComponentPlayer.ComponentGui.DisplaySmallMessage("你需要挖掉原来的领地石才能放置新的", Color.Red, false, true);
