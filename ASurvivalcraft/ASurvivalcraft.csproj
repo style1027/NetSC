@@ -1786,6 +1786,18 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentVitalStatPackage.cs">
       <Link>NetWork\ComponentVitalStatPackage.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ConnectionRejectPackage.cs">
+      <Link>NetWork\ConnectionRejectPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ConnectionRequestPackage.cs">
+      <Link>NetWork\ConnectionRequestPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\DispenserPackage.cs">
+      <Link>NetWork\DispenserPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\EditableBlockPackage.cs">
+      <Link>NetWork\EditableBlockPackage.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\GroupManagePackage.cs">
       <Link>NetWork\GroupManagePackage.cs</Link>
     </Compile>
