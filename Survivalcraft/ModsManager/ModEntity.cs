@@ -19,7 +19,7 @@ namespace Game
         public List<Block> Blocks = new List<Block>();
         public string ModFilePath;
         public bool IsDependencyChecked;
-        public string ResourcesMd5;
+        public string ResourcesMd5 = string.Empty;
         public virtual bool IsSystemMod => false;
         public ModLoader Loader { get { return ModLoader_; } set { ModLoader_ = value; } }
         private ModLoader ModLoader_;

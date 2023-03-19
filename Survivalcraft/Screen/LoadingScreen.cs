@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Xml.Linq;
 using Engine.Graphics;
 using System.Security.Principal;
+using Game.NetWork;
 
 namespace Game
 {
@@ -143,12 +144,15 @@ namespace Game
                 else
                 {
                     // 如果不支持系統語言，英語是最佳選擇
-                    LanguageControl.Initialize("en-US");
+                    LanguageControl.Initialize("zh-CN");
                 }
                 ModsManager.ModListAllDo((modEntity) => { modEntity.LoadLauguage(); });
             });
             AddLoadAction(delegate { //读取所有的ModEntity的dll，并分离出ModLoader，保存Blocks
                 ModsManager.ModListAllDo((modEntity) => { modEntity.LoadDll(); });
+            });
+            AddLoadAction(delegate {
+                PackageManager.Initialize();
             });
             AddLoadAction(delegate {
                 Info("执行初始化任务");
@@ -345,6 +349,10 @@ namespace Game
             AddLoadAction(delegate
             {
                 AddScreen("Player", new PlayerScreen());
+            });
+            AddLoadAction(delegate
+            {
+                AddScreen("NetPlay", new NetPlayScreen());
             });
         }
         public void AddScreen(string name, Screen screen)
