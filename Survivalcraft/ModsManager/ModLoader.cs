@@ -24,6 +24,16 @@ namespace Game
         public virtual void ModDispose()
         {
         }
+        /// <summary>
+        /// 视图雾颜色调整
+        /// </summary>
+        /// <param name="ViewUnderWaterDepth">大于0则表示在水下</param>
+        /// <param name="ViewUnderMagmaDepth">大于0则表示在岩浆中</param>
+        /// <param name="viewFogColor">视图雾颜色</param>
+        public virtual void ViewFogColor(float ViewUnderWaterDepth, float ViewUnderMagmaDepth, ref Color viewFogColor)
+        {
+
+        }
 
         /// <param name="attackPower">伤害值</param>
         /// <param name="playerProbability">玩家命中率</param>
@@ -39,11 +49,44 @@ namespace Game
         /// <param name="miner"></param>
         /// <param name="raycastResult"></param>
         /// <returns></returns>
-        public virtual bool OnMinerDig(ComponentMiner miner, TerrainRaycastResult raycastResult, ref float DigProgress, out bool Digged)
+        public virtual void OnMinerDig(ComponentMiner miner, TerrainRaycastResult raycastResult, ref float DigProgress, out bool Digged)
         {
             Digged = false;
-            return false;
-        }     
+        }
+
+        /// <summary>
+        /// 当人物放置时执行，若Placed为true则不执行原放置操作
+        /// </summary>
+        /// <param name="miner"></param>
+        /// <param name="raycastResult"></param>
+        /// <returns></returns>
+        public virtual void OnMinerPlace(ComponentMiner miner, TerrainRaycastResult raycastResult, int x, int y, int z, int value, out bool Placed)
+        {
+            Placed = false;
+        }
+        /// <summary>
+        /// 设置着色器参数
+        /// </summary>
+        /// <param name="shader"></param>
+        /// <param name="camera"></param>
+        public virtual void SetShaderParameter(Shader shader, Camera camera)
+        {
+        }
+        /// <summary>
+        /// 更改模型着色器参数的值
+        /// </summary>
+        public virtual void ModelShaderParameter(Shader shader, Camera camera, List<SubsystemModelsRenderer.ModelData> modelsData, float? alphaThreshold)
+        {
+        }
+
+        /// <summary>
+        /// 自然生成生物列表初始化时执行
+        /// </summary>
+        /// <param name="spawn"></param>
+        /// <param name="creatureTypes"></param>
+        public virtual void InitializeCreatureTypes(SubsystemCreatureSpawn spawn, List<SubsystemCreatureSpawn.CreatureType> creatureTypes)
+        {
+        }
         /// <summary>
         /// 设置雨和雪的颜色
         /// </summary>
@@ -53,14 +96,27 @@ namespace Game
         public virtual bool SetRainAndSnowColor(ref Color rainColor, ref Color snowColor)
         {
             return false;
-        }      
+        }
+
         /// <summary>
-        /// 更改击退和晕眩效果
+        /// 设置家具的颜色
         /// </summary>
-        public virtual void AttackPowerParameter(ref float impulseFactor, ref float stunTimeFactor)
+        public virtual void SetFurnitureDesignColor(FurnitureDesign design, Block block, int value, ref int FaceTextureSlot, ref Color Color)
         {
         }
 
+        /// <summary>
+        /// 更改击退和晕眩效果
+        /// </summary>
+        /// <param name="target">目标</param>
+        /// <param name="attacker">攻击者</param>
+        /// <param name="hitPoint">伤害位置</param>
+        /// <param name="impulseFactor">击退效果</param>
+        /// <param name="stunTimeFactor">眩晕时间</param>
+        /// <param name="recalculate">是否重写眩晕？</param>
+        public virtual void AttackPowerParameter(ComponentBody target, ComponentCreature attacker, Vector3 hitPoint, Vector3 hitDirection, ref float impulseFactor, ref float stunTimeFactor, ref bool recalculate)
+        {
+        }
         /// <summary>
         /// 当人物吃东西时执行
         /// </summary>
@@ -217,43 +273,6 @@ namespace Game
         }
 
         /// <summary>
-        /// 自然生成生物列表初始化时执行
-        /// </summary>
-        /// <param name="spawn"></param>
-        /// <param name="creatureTypes"></param>
-        public virtual void InitializeCreatureTypes(SubsystemCreatureSpawn spawn, List<SubsystemCreatureSpawn.CreatureType> creatureTypes) 
-        {
-        }
-
-        /// <summary>
-        /// 生物出生时执行
-        /// </summary>
-        /// <param name="spawn"></param>
-        /// <param name="entity"></param>
-        /// <param name="spawnEntityData"></param>
-        public virtual void SpawnEntity(SubsystemSpawn spawn, Entity entity, out bool Spawned)
-        {
-            Spawned = false;
-        }
-
-        /// <summary>
-        /// 当生物消失时执行
-        /// </summary>
-        /// <param name="entity"></param>
-        /// <param name="componentSpawn"></param>
-        public virtual void OnDespawned(Entity entity, ComponentSpawn componentSpawn)
-        {
-        }
-
-        /// <summary>
-        /// 设置跳跃是否可放置方块，Pass为true则可放置方块
-        /// </summary>
-        public virtual void JumpToPlace(out bool Pass)
-        {
-            Pass = false;
-        }
-
-        /// <summary>
         /// 死亡前瞬间执行，Skip为true则跳过死亡后执行掉落等的代码
         /// </summary>
         public virtual void DeadBeforeDrops(ComponentHealth componentHealth, out bool Skip)
@@ -261,52 +280,6 @@ namespace Game
             Skip = false;
         }
 
-        /// <summary>
-        /// 重定义方块更改方法，Skip为true则不执行原ChangeCell代码
-        /// </summary>
-        public virtual void TerrainChangeCell(SubsystemTerrain subsystemTerrain, int x, int y, int z, int value, out bool Skip)
-        {
-            Skip = false;
-        }
-
-        /// <summary>
-        /// 重定义生物受伤方法，Skip为true则不执行原Injure代码
-        /// </summary>
-        public virtual void OnCreatureInjure(ComponentHealth componentHealth, float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause, out bool Skip)
-        {
-            Skip = false;
-        }
-
-        /// <summary>
-        /// 更改天空颜色
-        /// </summary>
-        public virtual Color ChangeSkyColor(Color oldColor, Vector3 direction, float timeOfDay, float precipitationIntensity, int temperature)
-        {
-            return oldColor;
-        }
-
-        /// <summary>
-        /// 设置着色器参数
-        /// </summary>
-        /// <param name="shader"></param>
-        /// <param name="camera"></param>
-        public virtual void SetShaderParameter(Shader shader, Camera camera)
-        {
-        }
-
-        /// <summary>
-        /// 更改模型着色器参数的值
-        /// </summary>
-        public virtual void ModelShaderParameter(Shader shader, Camera camera, List<SubsystemModelsRenderer.ModelData> modelsData, float? alphaThreshold)
-        {
-        }
-
-        /// <summary>
-        /// 天空额外绘制
-        /// </summary>
-        public virtual void SkyDrawExtra(SubsystemSky subsystemSky, Camera camera)
-        {
-        }
 
         /// <summary>
         /// 设置生物最大组件数，多个Mod时取最大
@@ -329,21 +302,21 @@ namespace Game
         }
 
         /// <summary>
-        /// 设定伤害粒子参数
-        /// </summary>
-        /// <param name="hitValueParticleSystem">粒子</param>
-        /// <param name="Hit">true 命中 false 未命中</param>
-        public virtual void SetHitValueParticleSystem(HitValueParticleSystem hitValueParticleSystem, bool Hit)
-        {
-        }
-
-        /// <summary>
         /// 区块地形生成时
         /// 注意此方法运行在子线程中
         /// </summary>
         /// <param name="chunk"></param>
         public virtual void OnTerrainContentsGenerated(TerrainChunk chunk)
         {
+        }
+
+        /// <summary>
+        /// 当区块即将被释放时
+        /// KeepWorking为True时该区块会继续保持运作，不被释放
+        /// </summary>
+        public virtual void ToFreeChunks(TerrainUpdater terrainUpdater, TerrainChunk chunk, out bool KeepWorking)
+        {
+            KeepWorking = false;
         }
 
         /// <summary>
@@ -386,8 +359,9 @@ namespace Game
         /// 加载任务开始时执行
         /// 在BlocksManager初始化之前
         /// </summary>
-        public virtual void OnLoadingStart(List<System.Action> actions) { 
-        
+        public virtual void OnLoadingStart(List<System.Action> actions)
+        {
+
         }
 
         /// <summary>
@@ -395,8 +369,8 @@ namespace Game
         /// 在BlocksMAnager初始化之后
         /// </summary>
         /// <param name="loadingActions"></param>
-        public virtual void OnLoadingFinished(List<System.Action> actions) 
-        { 
+        public virtual void OnLoadingFinished(List<System.Action> actions)
+        {
         }
 
         /// <summary>
@@ -427,16 +401,16 @@ namespace Game
         /// Project.xml加载时执行
         /// </summary>
         /// <param name="xElement"></param>
-        public virtual void ProjectXmlLoad(XElement xElement) 
-        { 
+        public virtual void ProjectXmlLoad(XElement xElement)
+        {
         }
 
         /// <summary>
         /// Project.xml保存时执行
         /// </summary>
         /// <param name="xElement"></param>
-        public virtual void ProjectXmlSave(XElement xElement) 
-        { 
+        public virtual void ProjectXmlSave(XElement xElement)
+        {
         }
 
         /// <summary>
@@ -492,10 +466,8 @@ namespace Game
         /// </summary>
         /// <param name="m_componentPlayer"></param>
         /// <param name="componentGui"></param>
-        /// <returns>true 移交下一个 false 不移交下一个</returns>
-        public virtual bool OnCameraChange(ComponentPlayer m_componentPlayer, ComponentGui componentGui)
+        public virtual void OnCameraChange(ComponentPlayer m_componentPlayer, ComponentGui componentGui)
         {
-            return true;
         }
 
         /// <summary>
@@ -506,6 +478,14 @@ namespace Game
         }
 
         /// <summary>
+        /// 更改主页背景音乐
+        /// </summary>
+        public virtual void MenuPlayMusic(out string ContentMusicPath)
+        {
+            ContentMusicPath = string.Empty;
+        }
+
+        /// <summary>
         /// 摇人行为
         /// </summary>
         /// <param name="herdBehavior"></param>
@@ -513,10 +493,10 @@ namespace Game
         /// <param name="maxRange"></param>
         /// <param name="maxChaseTime"></param>
         /// <param name="isPersistent"></param>
-        public virtual void CallNearbyCreaturesHelp(ComponentHerdBehavior herdBehavior, ComponentCreature target, float maxRange, float maxChaseTime, bool isPersistent) 
-        { 
+        public virtual void CallNearbyCreaturesHelp(ComponentHerdBehavior herdBehavior, ComponentCreature target, float maxRange, float maxChaseTime, bool isPersistent)
+        {
         }
-       
+
         /// <summary>
         /// 挖掘触发宝物生成时，注意这里能获取到上个Mod生成宝物的情况
         /// </summary>
@@ -526,6 +506,31 @@ namespace Game
         public virtual void OnTreasureGenerate(SubsystemTerrain subsystemTerrain, int x, int y, int z, int neighborX, int neighborY, int neighborZ, ref int BlockValue, ref int Count, out bool IsGenerate)
         {
             IsGenerate = false;
+        }
+        /// <summary>
+        /// 当界面被创建时
+        /// </summary>
+        /// <param name="widget"></param>
+        public virtual void OnWidgetConstruct(ref Widget widget)
+        {
+
+        }
+        /// <summary>
+        /// 当ModalPanelWidget被设置时执行
+        /// </summary>
+        /// <param name="Old"></param>
+        /// <param name="New"></param>
+        public virtual void OnModalPanelWidgetSet(ComponentGui gui, Widget Old, Widget New)
+        {
+
+        }
+        /// <summary>
+        /// 生成地形顶点时使用
+        /// </summary>
+        /// <param name="chunk"></param>
+        public virtual void GenerateChunkVertices(TerrainChunk chunk, bool even)
+        {
+
         }
     }
 }

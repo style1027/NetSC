@@ -1,8 +1,6 @@
 ﻿using Engine;
 using Engine.Graphics;
 using Engine.Media;
-using Game.NetWork;
-using GameEntitySystem;
 
 namespace Game
 {
@@ -15,8 +13,7 @@ namespace Game
             ModsManager.RegisterHook("OnModelRendererDrawExtra", this);
             ModsManager.RegisterHook("GetMaxInstancesCount", this);
         }
-
-        public override bool OnCameraChange(ComponentPlayer m_componentPlayer, ComponentGui componentGui)
+        public override void OnCameraChange(ComponentPlayer m_componentPlayer, ComponentGui componentGui)
         {
             GameWidget gameWidget = m_componentPlayer.GameWidget;
             if (gameWidget.ActiveCamera is FppCamera)
@@ -36,21 +33,10 @@ namespace Game
             }
             else
             {
-                bool flag = gameWidget.ActiveCamera is FixedCamera;
-                flag |= CommonLib.WorkType == WorkType.Server && m_componentPlayer.PlayerData.IsMainPlayer;
-                if (flag)
+                if (componentGui.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && gameWidget.ActiveCamera is FixedCamera)
                 {
-                    if (gameWidget.ActiveCamera is DebugCamera)
-                    {
-                        gameWidget.ActiveCamera = gameWidget.FindCamera<FppCamera>();
-                        componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 12), Color.White, blinking: false, playNotificationSound: false);
-
-                    }
-                    else
-                    {
-                        gameWidget.ActiveCamera = gameWidget.FindCamera<DebugCamera>();
-                        componentGui.DisplaySmallMessage("自由观察模式", Color.White, blinking: false, playNotificationSound: false);
-                    }
+                    gameWidget.ActiveCamera = gameWidget.FindCamera<DebugCamera>();
+                    componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 19), Color.White, blinking: false, playNotificationSound: false);
                 }
                 else
                 {
@@ -58,7 +44,10 @@ namespace Game
                     componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 12), Color.White, blinking: false, playNotificationSound: false);
                 }
             }
-            return true;
+        }
+        public override bool OnPlayerSpawned(PlayerData.SpawnMode spawnMode, ComponentPlayer componentPlayer, Vector3 position)
+        {
+            return false;
         }
         public override void OnPlayerDead(PlayerData playerData)
         {
@@ -84,7 +73,6 @@ namespace Game
                     playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(LanguageControl.Get(PlayerData.fName, 6), string.Format(LanguageControl.Get(PlayerData.fName, 9), arg), 30f, 1.5f);
                 }
             }
-            //死亡等级减半
             playerData.Level = MathUtils.Max(MathUtils.Floor(playerData.Level / 2f), 1f);
         }
         public override void OnModelRendererDrawExtra(SubsystemModelsRenderer modelsRenderer, ComponentModel componentModel, Camera camera, float? alphaThreshold)
@@ -115,6 +103,5 @@ namespace Game
         {
             return 7;
         }
-
     }
 }

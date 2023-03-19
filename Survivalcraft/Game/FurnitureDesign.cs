@@ -882,7 +882,12 @@ namespace Game
 								{
 									blockMesh3 = blockMesh2;
 								}
-								int num15 = num14 % 16;
+                                ModsManager.HookAction("SetFurnitureDesignColor", (ModLoader loader) =>
+                                {
+                                    loader.SetFurnitureDesignColor(this, block, value2, ref num14, ref color);
+                                    return false;
+                                });
+                                int num15 = num14 % 16;
 								int num16 = num14 / 16;
 								int count = blockMesh3.Vertices.Count;
 								blockMesh3.Vertices.Count += 4;

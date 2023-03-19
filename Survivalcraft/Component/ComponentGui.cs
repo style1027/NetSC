@@ -205,8 +205,9 @@ namespace Game
 					UpdateModalPanelAnimation();
 					m_componentPlayer.GameWidget.Input.Clear();
 					m_componentPlayer.ComponentInput.SetSplitSourceInventoryAndSlot(null, -1);
-				}
-			}
+                    ModsManager.HookAction("OnModalPanelWidgetSet", loader => { loader.OnModalPanelWidgetSet(this, ModalPanelWidget, value); return false; });
+                }
+            }
 		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
@@ -683,7 +684,8 @@ namespace Game
 			if (!m_componentPlayer.ComponentInput.IsControlledByVr && (m_cameraButtonWidget.IsClicked || playerInput.SwitchCameraMode))
 			{
                 ModsManager.HookAction("OnCameraChange", modLoader => {
-                    return modLoader.OnCameraChange(m_componentPlayer, this);
+                    modLoader.OnCameraChange(m_componentPlayer, this);
+					return false;
                 });
 			}
 			if (m_photoButtonWidget.IsClicked || playerInput.TakeScreenshot)

@@ -773,9 +773,10 @@ namespace Game
 						lock (chunk.Geometry)
 						{
 							chunk.NewGeometryData = false;
-							GenerateChunkVertices(chunk, even: true);
-						}
-						chunk.ThreadState = TerrainChunkState.InvalidVertices2;
+                            GenerateChunkVertices(chunk, even: true);
+                            ModsManager.HookAction("GenerateChunkVertices", modLoader => { modLoader.GenerateChunkVertices(chunk, true); return true; });
+                        }
+                        chunk.ThreadState = TerrainChunkState.InvalidVertices2;
 						chunk.WasUpgraded = true;
 						break;
 					}
@@ -783,8 +784,9 @@ namespace Game
 					{
 						lock (chunk.Geometry)
 						{
-							GenerateChunkVertices(chunk, even: false);
-							chunk.NewGeometryData = true;
+                            GenerateChunkVertices(chunk, even: false);
+                            ModsManager.HookAction("GenerateChunkVertices", modLoader => { modLoader.GenerateChunkVertices(chunk, false); return true; });
+                            chunk.NewGeometryData = true;
 						}
 						chunk.ThreadState = TerrainChunkState.Valid;
 						chunk.WasUpgraded = true;

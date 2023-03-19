@@ -1708,9 +1708,6 @@
     <Compile Include="..\Survivalcraft\NetWork\CommonLib.cs">
       <Link>NetWork\CommonLib.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\ComponentNetworkTag.cs">
-      <Link>NetWork\ComponentNetworkTag.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Enums\ClientState.cs">
       <Link>NetWork\ClientState.cs</Link>
     </Compile>
@@ -1720,19 +1717,13 @@
     <Compile Include="..\Survivalcraft\NetWork\Enums\InteractType.cs">
       <Link>NetWork\InteractType.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\Enums\PackageFlag.cs">
-      <Link>NetWork\PackageFlag.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Enums\WorkType.cs">
       <Link>NetWork\WorkType.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\HalfFloat.cs">
       <Link>NetWork\HalfFloat.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\Interface\Package\IClient.cs">
-      <Link>NetWork\Interface\Packages\IClient.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\Interface\Package\IPackage.cs">
+    <Compile Include="..\Survivalcraft\NetWork\Interface\IPackage.cs">
       <Link>NetWork\IPackage.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\NetNode.cs">
@@ -1753,8 +1744,11 @@
     <Compile Include="..\Survivalcraft\NetWork\NetSimulate\NetVelocity.cs">
       <Link>NetWork\NetVelocity.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\Package.cs">
-      <Link>NetWork\Package.cs</Link>
+    <Compile Include="..\Survivalcraft\NetWork\Package\BasePacket.cs">
+      <Link>NetWork\BasePacket.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ClientPackage.cs">
+      <Link>NetWork\ClientPackage.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\ComponentBehaviorPackage.cs">
       <Link>NetWork\ComponentBehaviorPackage.cs</Link>
@@ -1794,6 +1788,15 @@
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\GroupManagePackage.cs">
       <Link>NetWork\GroupManagePackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ProjectPackage.cs">
+      <Link>NetWork\ProjectPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ServerInfoPackage.cs">
+      <Link>NetWork\ServerInfoPackage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\SignBlockPackage.cs">
+      <Link>NetWork\SignBlockPackage.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemPlayersPackage.cs">
       <Link>NetWork\SubsystemPlayersPackage.cs</Link>
@@ -2826,6 +2829,7 @@
     <AndroidResource Include="Resources\values\strings.xml" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="NetWork\Interface\Packages\" />
     <Folder Include="Resources\drawable\" />
   </ItemGroup>
   <ItemGroup>

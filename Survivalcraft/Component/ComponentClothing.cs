@@ -459,7 +459,8 @@ namespace Game
 				return;
 			}
 			Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
-			if (block.GetNutritionalValue(value) > 0f)
+            ModsManager.HookAction("ClothingProcessSlotItems", modLoader => { return modLoader.ClothingProcessSlotItems(m_componentPlayer, block, slotIndex, value, count); });
+            if (block.GetNutritionalValue(value) > 0f)
 			{
 				if (block is BucketBlock)
 				{

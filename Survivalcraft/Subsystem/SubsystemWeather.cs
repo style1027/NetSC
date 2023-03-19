@@ -73,17 +73,10 @@ namespace Game
 			set;
 		}
 
-		public Color RainColor
-		{
-			get;
-			set;
-		}
+		public Color RainColor;
 
-		public Color SnowColor
-		{
-			get;
-			set;
-		}
+
+		public Color SnowColor;
 
 		public float GlobalPrecipitationIntensity
 		{
@@ -175,6 +168,7 @@ namespace Game
 			var vector = new Vector2(camera.ViewPosition.X, camera.ViewPosition.Z);
 			Point2 point = Terrain.ToCell(vector);
             m_lastShaftsUpdatePositions.TryGetValue(camera.GameWidget, out Vector2? value);
+            ModsManager.HookAction("SetRainAndSnowColor", modloader => { return modloader.SetRainAndSnowColor(ref RainColor, ref SnowColor); });
             if (value.HasValue && !(Vector2.DistanceSquared(value.Value, vector) > 1f))
 			{
 				return;

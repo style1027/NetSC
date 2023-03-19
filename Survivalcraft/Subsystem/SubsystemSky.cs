@@ -347,7 +347,12 @@ namespace Game
 				if (!DrawSkyEnabled || !m_viewIsSkyVisible || SettingsManager.SkyRenderingMode == SkyRenderingMode.Disabled)
 				{
 					FlatBatch2D flatBatch2D = m_primitivesRenderer2d.FlatBatch(-1, DepthStencilState.None, RasterizerState.CullNoneScissor, BlendState.Opaque);
-					int count = flatBatch2D.TriangleVertices.Count;
+                    ModsManager.HookAction("ViewFogColor", modLoader =>
+                    {
+                        modLoader.ViewFogColor(ViewUnderWaterDepth, ViewUnderMagmaDepth, ref m_viewFogColor);
+                        return false;
+                    });
+                    int count = flatBatch2D.TriangleVertices.Count;
 					flatBatch2D.QueueQuad(Vector2.Zero, camera.ViewportSize, 0f, m_viewFogColor);
 					flatBatch2D.TransformTriangles(camera.ViewportMatrix, count);
 					m_primitivesRenderer2d.Flush();

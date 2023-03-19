@@ -189,8 +189,14 @@ namespace Game
 				}
 			}
 			bool flag = ComponentPlayer != null && !ComponentPlayer.ComponentInput.IsControlledByTouch && m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative;
-			bool flag2 = flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f);
-			if (!ComponentPlayer.PlayerData.IsMainPlayer) { flag2 = isEnd; m_digProgress += 0.2f; }
+            bool flag2 = flag || (m_lastPokingPhase <= 0.5f && PokingPhase > 0.5f);
+            ModsManager.HookAction("OnMinerDig", modLoader =>
+            {
+                modLoader.OnMinerDig(this, raycastResult, ref m_digProgress, out bool flag3);
+                flag2 |= flag3;
+                return false;
+            });
+            if (!ComponentPlayer.PlayerData.IsMainPlayer) { flag2 = isEnd; m_digProgress += 0.2f; }
 			if (flag2)
 			{
 				if (m_digProgress >= 1f)
@@ -285,7 +291,15 @@ namespace Game
 					int num2 = placementData.CellFace.X + point.X;
 					int num3 = placementData.CellFace.Y + point.Y;
 					int num4 = placementData.CellFace.Z + point.Z;
-					if (num3 > 0 && num3 < 255 && (IsBlockPlacingAllowed(ComponentCreature.ComponentBody) || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Harmless))
+                    bool placed = false;
+                    ModsManager.HookAction("OnMinerPlace", modLoader =>
+                    {
+                        modLoader.OnMinerPlace(this, raycastResult, num2, num3, num4, value, out bool Placed);
+                        placed |= Placed;
+                        return false;
+                    });
+                    if (placed) return true;
+                    if (num3 > 0 && num3 < 255 && (IsBlockPlacingAllowed(ComponentCreature.ComponentBody) || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Harmless))
 					{
 						bool flag = false;
 						if (block.IsCollidable)
@@ -392,9 +406,10 @@ namespace Game
 				Poke(forceRestart: false);
 				return;
 			}
-			float num = 0f;
-			float num2 = 1f;
-			if (ActiveBlockValue != 0)
+            float num = 0f;//伤害
+            float num2 = 1f;//玩家命中率
+            float num3 = 1f;//生物命中率
+            if (ActiveBlockValue != 0)
 			{
 				num = block.GetMeleePower(ActiveBlockValue) * AttackPower * m_random.Float(0.8f, 1.2f);
 				num2 = block.GetMeleeHitProbability(ActiveBlockValue);
@@ -405,7 +420,12 @@ namespace Game
 				num2 = 0.66f;
 			}
 			bool flag;
-			if (ComponentPlayer != null)
+            ModsManager.HookAction("OnMinerHit", modLoader =>
+            {
+                modLoader.OnMinerHit(this, componentBody, hitPoint, hitDirection, ref num, ref num2, ref num3, out bool Hitted);
+                return Hitted;
+            });
+            if (ComponentPlayer != null)
 			{
 				m_subsystemAudio.PlaySound("Audio/Swoosh", 1f, m_random.Float(-0.2f, 0.2f), componentBody.Position, 3f, autoDelay: false);
 				flag = m_random.Bool(num2);
@@ -413,7 +433,7 @@ namespace Game
 			}
 			else
 			{
-				flag = true;
+				flag = m_random.Bool(num3);
 			}
 			if (flag)
 			{
@@ -573,7 +593,8 @@ namespace Game
 					return;
 				}
 			}
-			if (attackPower > 0f)
+            ModsManager.HookAction("AttackBody", modloader => { return modloader.AttackBody(target, attacker, hitPoint, hitDirection, ref attackPower, isMeleeAttack); });
+            if (attackPower > 0f)
 			{
 				ComponentClothing componentClothing = target.Entity.FindComponent<ComponentClothing>();
 				if (componentClothing != null)
@@ -653,7 +674,8 @@ namespace Game
 			}
 			float num4 = 0f;
 			float x = 0f;
-			if (isMeleeAttack && attacker != null)
+            bool recalculate = false;
+            if (isMeleeAttack && attacker != null)
 			{
 				float num5 = (attackPower >= 2f) ? 1.25f : 1f;
 				float num6 = MathUtils.Pow(attacker.ComponentBody.Mass / target.Mass, 0.5f);
@@ -666,15 +688,23 @@ namespace Game
 				num4 = 2f;
 				x = 0.2f;
 			}
-			if (num4 > 0f)
+            ModsManager.HookAction("AttackPowerParameter", modloader =>
+            {
+                modloader.AttackPowerParameter(target, attacker, hitPoint, hitDirection, ref num4, ref x, ref recalculate);
+                return false;
+            });
+            if (num4 > 0f)
 			{
 				Vector3 impulse = num4 * Vector3.Normalize(hitDirection + s_random.Vector3(0.1f) + 0.2f * Vector3.UnitY);
 				target.ApplyImpulse(impulse);
 				ComponentLocomotion componentLocomotion = target.Entity.FindComponent<ComponentLocomotion>();
 				if (componentLocomotion != null)
 				{
-					componentLocomotion.StunTime = MathUtils.Max(componentLocomotion.StunTime, x);
-				}
+                    if (!recalculate)
+                        componentLocomotion.StunTime = MathUtils.Max(componentLocomotion.StunTime, x);
+                    else
+                        componentLocomotion.StunTime += x;
+                }
 			}
 		}
 

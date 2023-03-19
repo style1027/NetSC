@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Xml.Linq;
 using Engine.Graphics;
-using Game.NetWork;
+using System.Security.Principal;
 
 namespace Game
 {
@@ -117,7 +117,14 @@ namespace Game
             AddLoadAction(ContentLoaded);
 
             AddLoadAction(delegate {//检查所有Mod依赖项 
-                ModsManager.ModListAllDo((modEntity) => { modEntity.CheckDependencies(); });
+                //根据加载顺序排序后的结果
+                ModsManager.ModList.Clear();
+                foreach (var item in ModsManager.ModListAll)
+                {
+                    if (item.IsDependencyChecked) continue;
+                    item.CheckDependencies(ModsManager.ModList);
+                }
+                foreach (var item in ModsManager.ModListAll) item.IsDependencyChecked = false;
             });
             AddLoadAction(delegate { //初始化所有ModEntity的语言包
                 //>>>初始化语言列表
@@ -129,8 +136,15 @@ namespace Game
                     if (!LanguageControl.LanguageTypes.Contains(px)) LanguageControl.LanguageTypes.Add(px);
                 }
                 //<<<结束
-                if (ModsManager.Configs.ContainsKey("Language")) LanguageControl.Initialize(ModsManager.Configs["Language"]);
-                else LanguageControl.Initialize("zh-CN");
+                if (ModsManager.Configs.ContainsKey("Language") && LanguageControl.LanguageTypes.Contains(ModsManager.Configs["Language"]))
+                {
+                    LanguageControl.Initialize(ModsManager.Configs["Language"]);
+                }
+                else
+                {
+                    // 如果不支持系統語言，英語是最佳選擇
+                    LanguageControl.Initialize("en-US");
+                }
                 ModsManager.ModListAllDo((modEntity) => { modEntity.LoadLauguage(); });
             });
             AddLoadAction(delegate { //读取所有的ModEntity的dll，并分离出ModLoader，保存Blocks
@@ -212,26 +226,14 @@ namespace Game
                 }
             });
             AddLoadAction(delegate {
-                PackageManager.Initialize();
-            });
-            AddLoadAction(delegate {
                 ModsManager.ModListAllDo((modEntity) => { Info("等待剩下的任务完成:" + modEntity.modInfo?.PackageName); modEntity.Loader?.OnLoadingFinished(ModLoadingActoins); });
             });
             AddLoadAction(delegate {
-
-#if NOGUI
-                ScreensManager.SwitchScreen("Play");
-#else
                 ScreensManager.SwitchScreen("MainMenu");
-#endif
             });
         }
         private void InitScreens()
         {
-
-            AddLoadAction(delegate {
-                AddScreen("NetPlay", new NetPlayScreen());
-            });
             AddLoadAction(delegate
             {
                 AddScreen("MainMenu", new MainMenuScreen());
@@ -349,12 +351,10 @@ namespace Game
         {
             ScreensManager.AddScreen(name, screen);
         }
-
         private void AddLoadAction(Action action)
         {
             LoadingActoins.Add(action);
         }
-
         public override void Leave()
         {
             LogList.ClearItems();
@@ -378,7 +378,6 @@ namespace Game
             InitActions();
             base.Enter(parameters);
         }
-        private bool HasError;
         public override void Update()
         {
             if (Input.Back || Input.Cancel) DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Warning, "Quit?", LanguageControl.Ok, LanguageControl.No, (vt) => {

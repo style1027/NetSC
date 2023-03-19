@@ -49,8 +49,9 @@ namespace Game
 		public bool IsVisibleForCamera { get; set; }
 
 		public Matrix[] AbsoluteBoneTransformsForCamera { get; set; }
+		private bool IsSet;
 
-		public Matrix? GetBoneTransform(int boneIndex)
+        public Matrix? GetBoneTransform(int boneIndex)
 		{
 			return m_boneTransforms[boneIndex];
 		}
@@ -109,7 +110,7 @@ namespace Game
 
 		public virtual void SetModel(Model model)
 		{
-			m_model = model;
+            m_model = model;
 			if (m_model != null)
 			{
 				m_boneTransforms = new Matrix?[m_model.Bones.Count];

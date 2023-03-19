@@ -79,7 +79,7 @@ namespace Game
 		public static void CalculateLightingTables()
 		{
 			float x = MathUtils.Lerp(0f, 0.1f, SettingsManager.Brightness);
-			for (int i = 0; i < 16; i++)
+            for (int i = 0; i < 16; i++)
 			{
 				LightIntensityByLightValue[i] = MathUtils.Saturate(MathUtils.Lerp(x, 1f, MathUtils.Pow(i / 15f, 1.25f)));
 			}

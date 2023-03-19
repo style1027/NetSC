@@ -6,31 +6,41 @@ using System.Reflection;
 using System;
 using System.Xml.Linq;
 using System.Linq;
+using System.Text;
 
-namespace Game {
+namespace Game
+{
     public class ModEntity
     {
-        public virtual bool IsSystemMod => false;
-        public string ResourcesMd5 = string.Empty;
         public ModInfo modInfo;
         public Texture2D Icon;
         public ZipArchive ModArchive;
         public Dictionary<string, ZipArchiveEntry> ModFiles = new Dictionary<string, ZipArchiveEntry>();
         public List<Block> Blocks = new List<Block>();
-        public bool IsChecked;
+        public string ModFilePath;
+        public bool IsDependencyChecked;
+        public string ResourcesMd5;
+        public virtual bool IsSystemMod => false;
         public ModLoader Loader { get { return ModLoader_; } set { ModLoader_ = value; } }
         private ModLoader ModLoader_;
+
         public ModEntity() { }
-        public ModEntity(Stream scmodSteam)
+
+        public ModEntity(ZipArchive zipArchive)
         {
-            byte[] data = new byte[scmodSteam.Length];
-            scmodSteam.Read(data, 0, (int)scmodSteam.Length);
-            scmodSteam.Seek(0, SeekOrigin.Begin);
-            ResourcesMd5 = ModsManager.GetMd5(data);
-            ModArchive = ZipArchive.Open(scmodSteam);
+            ModFilePath = ModsManager.ModsPath;
+            ModArchive = zipArchive;
             InitResources();
         }
-        public virtual void LoadIcon(Stream stream) {
+        public ModEntity(string FileName, ZipArchive zipArchive)
+        {
+            ModFilePath = FileName;
+            ModArchive = zipArchive;
+            InitResources();
+        }
+
+        public virtual void LoadIcon(Stream stream)
+        {
             Icon = Texture2D.Load(stream);
             stream.Close();
         }
@@ -39,9 +49,8 @@ namespace Game {
         /// </summary>
         /// <param name="extension"></param>
         /// <param name="action">参数1文件名参数，2打开的文件流</param>
-        public virtual void GetFiles(string extension,Action<string,Stream> action)
+        public virtual void GetFiles(string extension, Action<string, Stream> action)
         {
-            var files = new List<Stream>();
             //将每个zip里面的文件读进内存中
             foreach (ZipArchiveEntry zipArchiveEntry in ModArchive.ReadCentralDir())
             {
@@ -56,7 +65,7 @@ namespace Game {
                     }
                     catch (Exception e)
                     {
-                        Log.Error(string.Format("GetFile {0} Error:{1}", zipArchiveEntry.FilenameInZip, e.Message));
+                        Log.Error(string.Format("获取文件[{0}]失败：{1}", zipArchiveEntry.FilenameInZip, e.Message));
                     }
                     finally
                     {
@@ -72,7 +81,7 @@ namespace Game {
         /// <param name="stream">参数1打开的文件流</param>
         /// <returns></returns>
         public virtual bool GetFile(string filename, Action<Stream> stream)
-        {            
+        {
             if (ModFiles.TryGetValue(filename, out ZipArchiveEntry entry))
             {
                 using (MemoryStream ms = new MemoryStream())
@@ -85,7 +94,7 @@ namespace Game {
                     }
                     catch (Exception e)
                     {
-                        LoadingScreen.Error("GetFile " + filename + " Error:" + e.Message);
+                        LoadingScreen.Error($"[{modInfo.Name}]获取文件[{filename}]失败：" + e.Message);
                     }
                 }
             }
@@ -100,14 +109,15 @@ namespace Game {
         /// </summary>
         public virtual void LoadLauguage()
         {
-            LoadingScreen.Info("加载语言:" + modInfo?.Name);
+            LoadingScreen.Info($"[{modInfo.Name}]加载Lang语言目录");
             GetAssetsFile($"Lang/{ModsManager.Configs["Language"]}.json", (stream) => { LanguageControl.loadJson(stream); });
         }
         /// <summary>
         /// Mod初始化
         /// </summary>
-        public virtual void ModInitialize() {
-            LoadingScreen.Info("初始化Mod方法:"+modInfo?.Name);
+        public virtual void ModInitialize()
+        {
+            LoadingScreen.Info($"[{modInfo.Name}]初始化Mod方法");
             ModLoader_?.__ModInitialize();
         }
         /// <summary>
@@ -118,7 +128,8 @@ namespace Game {
             ModFiles.Clear();
             if (ModArchive == null) return;
             List<ZipArchiveEntry> entries = ModArchive.ReadCentralDir();
-            foreach (ZipArchiveEntry zipArchiveEntry in entries) {
+            foreach (ZipArchiveEntry zipArchiveEntry in entries)
+            {
                 if (zipArchiveEntry.FileSize > 0)
                 {
                     ModFiles.Add(zipArchiveEntry.FilenameInZip, zipArchiveEntry);
@@ -131,12 +142,16 @@ namespace Game {
             GetFile("icon.png", (stream) => {
                 LoadIcon(stream);
             });
-            foreach (var c in ModFiles) {
+            foreach (var c in ModFiles)
+            {
                 ZipArchiveEntry zipArchiveEntry = c.Value;
                 string filename = zipArchiveEntry.FilenameInZip;
                 if (!zipArchiveEntry.IsFilenameUtf8)
                 {
-                    ModsManager.AddException(new Exception("文件名["+zipArchiveEntry.FilenameInZip+"]编码不是Utf8，请进行修正，相关Mod[" + modInfo.Name + "]"));
+                    var gbk = Encoding.GetEncoding("GBK");
+                    var utf = Encoding.UTF8;
+                    var p = utf.GetString(Encoding.Convert(gbk, utf, gbk.GetBytes(zipArchiveEntry.FilenameInZip)));
+                    ModsManager.AddException(new Exception($"[{modInfo.Name}]文件名[{zipArchiveEntry.FilenameInZip}]编码不是UTF-8，请进行修正，GBK编码为[{p}]"));
                 }
                 if (filename.StartsWith("Assets/"))
                 {
@@ -147,14 +162,14 @@ namespace Game {
                     ContentManager.Add(contentInfo);
                 }
             }
-            LoadingScreen.Info("加载资源:" + modInfo?.Name+" 共"+ModFiles.Count+"文件");
+            LoadingScreen.Info($"[{modInfo.Name}]加载资源文件数:{ModFiles.Count}");
         }
         /// <summary>
         /// 初始化BlocksData资源
         /// </summary>
         public virtual void LoadBlocksData()
         {
-            LoadingScreen.Info("加载方块数据:" + modInfo?.Name);
+            LoadingScreen.Info($"[{modInfo.Name}]加载.csv方块数据文件");
             GetFiles(".csv", (filename, stream) => {
                 BlocksManager.LoadBlocksData(ModsManager.StreamToString(stream));
             });
@@ -166,14 +181,11 @@ namespace Game {
         public virtual void LoadXdb(ref XElement xElement)
         {
             XElement element = xElement;
-            LoadingScreen.Info("加载数据库:" + modInfo?.Name);
+            LoadingScreen.Info($"[{modInfo.Name}]加载.xdb数据库文件");
             GetFiles(".xdb", (filename, stream) => {
                 ModsManager.CombineDataBase(element, stream);
             });
-            if (Loader != null)
-            {
-                Loader.OnXdbLoad(xElement);
-            }
+            Loader?.OnXdbLoad(xElement);
         }
         /// <summary>
         /// 初始化Clothing数据
@@ -183,7 +195,7 @@ namespace Game {
         public virtual void LoadClo(ClothingBlock block, ref XElement xElement)
         {
             XElement element = xElement;
-            LoadingScreen.Info("加载衣物数据:" + modInfo?.Name);
+            LoadingScreen.Info($"[{modInfo.Name}]加载.clo衣物数据文件");
             GetFiles(".clo", (filename, stream) => {
                 ModsManager.CombineClo(element, stream);
             });
@@ -195,7 +207,7 @@ namespace Game {
         public virtual void LoadCr(ref XElement xElement)
         {
             XElement element = xElement;
-            LoadingScreen.Info("加载合成谱:" + modInfo?.Name);
+            LoadingScreen.Info($"[{modInfo.Name}]加载.cr合成谱文件");
             GetFiles(".cr", (filename, stream) => { ModsManager.CombineCr(element, stream); });
         }
         /// <summary>
@@ -203,14 +215,15 @@ namespace Game {
         /// </summary>
         public virtual void LoadDll()
         {
-            LoadingScreen.Info("加载程序集:" + modInfo?.PackageName);
-            GetFiles(".dll",(filename,stream)=> {
+            LoadingScreen.Info($"[{modInfo.Name}]加载.dll程序集文件");
+            GetFiles(".dll", (filename, stream) => {
                 LoadDllLogic(stream);
             });
         }
         public void LoadDllLogic(Stream stream)
         {
             var assembly = Assembly.Load(ModsManager.StreamToBytes(stream));
+            ModsManager.Dlls.Add(assembly.FullName, assembly);
             var BlockTypes = new List<Type>();
             Type[] types = assembly.GetTypes();
             for (int i = 0; i < types.Length; i++)
@@ -227,7 +240,7 @@ namespace Game {
                 if (type.IsSubclassOf(typeof(IContentReader.IContentReader)) && !type.IsAbstract)
                 {
                     IContentReader.IContentReader reader = Activator.CreateInstance(type) as IContentReader.IContentReader;
-                    if(!ContentManager.ReaderList.ContainsKey(reader.Type))ContentManager.ReaderList.Add(reader.Type, reader);
+                    if (!ContentManager.ReaderList.ContainsKey(reader.Type)) ContentManager.ReaderList.Add(reader.Type, reader);
                 }
                 if (type.IsSubclassOf(typeof(Block)) && !type.IsAbstract)
                 {
@@ -249,15 +262,15 @@ namespace Game {
                     block.BlockIndex = staticIndex;
                     Blocks.Add(block);
                 }
-
             }
         }
+
         /// <summary>
         /// 检查依赖项
         /// </summary>
-        public virtual void CheckDependencies()
+        public virtual void CheckDependencies(List<ModEntity> modEntities)
         {
-            LoadingScreen.Info("检查依赖项:" + modInfo?.PackageName);
+            LoadingScreen.Info($"[{modInfo.Name}]检查依赖项");
             for (int j = 0; j < modInfo.Dependencies.Count; j++)
             {
                 int k = j;
@@ -277,11 +290,11 @@ namespace Game {
                 {
                     dn = name;
                 }
-                ModEntity entity = ModsManager.ModList.Find(px => px.modInfo.PackageName == dn && new Version(px.modInfo.Version) == dnversion);
+                ModEntity entity = ModsManager.ModListAll.Find(px => px.modInfo.PackageName == dn && new Version(px.modInfo.Version) == dnversion);
                 if (entity != null)
                 {
-                    entity.CheckDependencies();//依赖项最先被加载
-                    IsChecked = true;
+                    //依赖项最先被加载
+                    if (!entity.IsDependencyChecked) entity.CheckDependencies(modEntities);
                 }
                 else
                 {
@@ -289,6 +302,8 @@ namespace Game {
                     return;
                 }
             }
+            IsDependencyChecked = true;
+            modEntities.Add(this);
         }
         /// <summary>
         /// 保存设置
@@ -296,7 +311,7 @@ namespace Game {
         /// <param name="xElement"></param>
         public virtual void SaveSettings(XElement xElement)
         {
-            if (Loader != null) Loader.SaveSettings(xElement);
+            Loader?.SaveSettings(xElement);
         }
         /// <summary>
         /// 加载设置
@@ -304,7 +319,7 @@ namespace Game {
         /// <param name="xElement"></param>
         public virtual void LoadSettings(XElement xElement)
         {
-            if (Loader != null) Loader.LoadSettings(xElement);
+            Loader?.LoadSettings(xElement);
         }
         /// <summary>
         /// BlocksManager初始化完毕
@@ -312,29 +327,26 @@ namespace Game {
         /// <param name="categories"></param>
         public virtual void OnBlocksInitalized()
         {
-            if (Loader != null) Loader.BlocksInitalized();
+            Loader?.BlocksInitalized();
         }
         //释放资源
         public virtual void Dispose()
         {
-            try { if (Loader != null) Loader.ModDispose(); } catch { }
+            try { Loader?.ModDispose(); } catch { }
             ModArchive?.ZipFileStream.Close();
         }
-
         public override bool Equals(object obj)
         {
-            if (obj is ModEntity entity)
+            if (obj is ModEntity px)
             {
-                if (entity.ResourcesMd5 == ResourcesMd5)
-                {
-                    if (entity.modInfo != null && modInfo != null)
-                    {
-                        return entity.modInfo.Name == modInfo.Name && entity.modInfo.PackageName == modInfo.PackageName && entity.modInfo.Version == modInfo.Version;
-                    }
-                    else return entity.modInfo == modInfo;
-                }
+                return px.modInfo.PackageName == modInfo.PackageName && new Version(px.modInfo.Version) == new Version(modInfo.Version);
             }
             return false;
+        }
+
+        public override int GetHashCode()
+        {
+            return modInfo.GetHashCode();
         }
     }
 }

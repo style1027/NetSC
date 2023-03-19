@@ -529,6 +529,7 @@
     <Compile Include="Server\PlayerEvent\PlayerInventoryOpenEventManager.cs" />
     <Compile Include="Server\Plugins\ServerEssentialPlugin.cs" />
     <Compile Include="Server\ServerManager.cs" />
+    <Compile Include="SpawnEntityData.cs" />
     <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemButtonBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemSwitchBlockBehavior.cs" />
