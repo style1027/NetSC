@@ -336,7 +336,7 @@ namespace Game
                             }
                             else
 							{
-								WaitEntity();
+                                m_stateMachine.TransitionTo("WaitForPlayerEntity");
                                 return;
                             }
                         }

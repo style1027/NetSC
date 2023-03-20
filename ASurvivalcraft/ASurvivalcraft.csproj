@@ -1420,6 +1420,12 @@
     <Compile Include="..\Survivalcraft\Game\CraftingRecipe.cs">
       <Link>Game\CraftingRecipe.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\DeathCamera.cs">
+      <Link>Game\DeathCamera.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DebugCamera.cs">
+      <Link>Game\DebugCamera.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\DetonatorElectricElement.cs">
       <Link>Game\DetonatorElectricElement.cs</Link>
     </Compile>
@@ -1438,6 +1444,15 @@
     <Compile Include="..\Survivalcraft\Game\ExternalContentType.cs">
       <Link>Game\ExternalContentType.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\FixedCamera.cs">
+      <Link>Game\FixedCamera.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FlyCamera.cs">
+      <Link>Game\FlyCamera.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FppCamera.cs">
+      <Link>Game\FppCamera.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\FurnitureInventoryPanel.cs">
       <Link>Game\FurnitureInventoryPanel.cs</Link>
     </Compile>
@@ -1447,8 +1462,17 @@
     <Compile Include="..\Survivalcraft\Game\IInventory.cs">
       <Link>Game\IInventory.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\IntroCamera.cs">
+      <Link>Game\IntroCamera.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\LoadingCamera.cs">
+      <Link>Game\LoadingCamera.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\ModelShader.cs">
       <Link>Game\ModelShader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\OrbitCamera.cs">
+      <Link>Game\OrbitCamera.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\Pickable.cs">
       <Link>Game\Pickable.cs</Link>
@@ -1465,8 +1489,14 @@
     <Compile Include="..\Survivalcraft\Game\Random.cs">
       <Link>Game\Random.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\RandomJumpCamera.cs">
+      <Link>Game\RandomJumpCamera.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\SpawnChunk.cs">
       <Link>Game\SpawnChunk.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\StraightFlightCamera.cs">
+      <Link>Game\StraightFlightCamera.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\Terrain.cs">
       <Link>Game\Terrain.cs</Link>
@@ -1503,6 +1533,9 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Game\TerrainUpdater.cs">
       <Link>Game\TerrainUpdater.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TppCamera.cs">
+      <Link>Game\TppCamera.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\WorldInfo.cs">
       <Link>Game\WorldInfo.cs</Link>
@@ -2664,8 +2697,6 @@
     <Compile Include="Game\CreativeInventoryPanel.cs" />
     <Compile Include="Game\CreatureCategory.cs" />
     <Compile Include="Game\DataSizeFormatter.cs" />
-    <Compile Include="Game\DeathCamera.cs" />
-    <Compile Include="Game\DebugCamera.cs" />
     <Compile Include="Game\DebugItemAttribute.cs" />
     <Compile Include="Game\DebugItemsContainerAttribute.cs" />
     <Compile Include="Game\DebugMenuItemAttribute.cs" />
@@ -2688,13 +2719,10 @@
     <Compile Include="Game\FireParticleSystem.cs" />
     <Compile Include="Game\FireworksParticleSystem.cs" />
     <Compile Include="Game\FireworksTrailParticleSystem.cs" />
-    <Compile Include="Game\FixedCamera.cs" />
     <Compile Include="Game\FloatListDebugMenuItemAttribute.cs" />
     <Compile Include="Game\FluidInfo.cs" />
-    <Compile Include="Game\FlyCamera.cs" />
     <Compile Include="Game\FoodType.cs" />
     <Compile Include="Game\FourLedElectricElement.cs" />
-    <Compile Include="Game\FppCamera.cs" />
     <Compile Include="Game\FurnitureDesign.cs" />
     <Compile Include="Game\FurnitureElectricElement.cs" />
     <Compile Include="Game\FurnitureGeometry.cs" />
@@ -2717,7 +2745,6 @@
     <Compile Include="ContentProvider\IExternalContentProvider.cs" />
     <Compile Include="Game\INoiseListener.cs" />
     <Compile Include="Game\InstancedModelData.cs" />
-    <Compile Include="Game\IntroCamera.cs" />
     <Compile Include="Game\InventoryDragData.cs" />
     <Compile Include="Game\ITrailParticleSystem.cs" />
     <Compile Include="Game\IUpdateable.cs" />
@@ -2725,7 +2752,6 @@
     <Compile Include="Game\LayoutDirection.cs" />
     <Compile Include="Game\LedElectricElement.cs" />
     <Compile Include="Game\LightBulbElectricElement.cs" />
-    <Compile Include="Game\LoadingCamera.cs" />
     <Compile Include="Game\LookControlMode.cs" />
     <Compile Include="Game\MagmaSplashParticleSystem.cs" />
     <Compile Include="Game\MatrixUtils.cs" />
@@ -2742,7 +2768,6 @@
     <Compile Include="Game\NotGateElectricElement.cs" />
     <Compile Include="Game\OneLedElectricElement.cs" />
     <Compile Include="Game\OnFireParticleSystem.cs" />
-    <Compile Include="Game\OrbitCamera.cs" />
     <Compile Include="Game\OrGateElectricElement.cs" />
     <Compile Include="Game\PaintParticleSystem.cs" />
     <Compile Include="Game\Particle.cs" />
@@ -2768,7 +2793,6 @@
     <Compile Include="Game\PukeParticleSystem.cs" />
     <Compile Include="Game\RainSplashParticleSystem.cs" />
     <Compile Include="Game\RandomGeneratorElectricElement.cs" />
-    <Compile Include="Game\RandomJumpCamera.cs" />
     <Compile Include="Game\RaycastMode.cs" />
     <Compile Include="Game\RealTimeClockElectricElement.cs" />
     <Compile Include="Game\ResolutionMode.cs" />
@@ -2793,7 +2817,6 @@
     <Compile Include="Game\SRLatchElectricElement.cs" />
     <Compile Include="Game\StartingPositionMode.cs" />
     <Compile Include="Game\StateMachine.cs" />
-    <Compile Include="Game\StraightFlightCamera.cs" />
     <Compile Include="Game\StringUtils.cs" />
     <Compile Include="Game\Subtexture.cs" />
     <Compile Include="Game\SwitchElectricElement.cs" />
@@ -2806,7 +2829,6 @@
     <Compile Include="Game\TimeOfDayMode.cs" />
     <Compile Include="Game\TouchInput.cs" />
     <Compile Include="Game\TouchInputType.cs" />
-    <Compile Include="Game\TppCamera.cs" />
     <Compile Include="ContentProvider\TransferShExternalContentProvider.cs" />
     <Compile Include="Game\TrapDoorElectricElement.cs" />
     <Compile Include="Game\TreeType.cs" />

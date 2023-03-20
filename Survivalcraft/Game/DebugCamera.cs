@@ -36,25 +36,39 @@ namespace Game
 		{
 			dt = MathUtils.Min(dt, 0.1f);
 			Vector3 zero = Vector3.Zero;
-			if (Keyboard.IsKeyDown(Key.A))
-			{
-				zero.X = -1f;
-			}
-			if (Keyboard.IsKeyDown(Key.D))
-			{
-				zero.X = 1f;
-			}
-			if (Keyboard.IsKeyDown(Key.W))
-			{
-				zero.Z = 1f;
-			}
-			if (Keyboard.IsKeyDown(Key.S))
-			{
-				zero.Z = -1f;
-			}
-			Vector2 vector = 0.03f * new Vector2(Mouse.MouseMovement.X, -Mouse.MouseMovement.Y);
-			bool num = Keyboard.IsKeyDown(Key.Shift);
-			bool flag = Keyboard.IsKeyDown(Key.Control);
+            Vector2 vector;
+            bool num;
+            bool flag;
+            if (GameWidget.PlayerData.ComponentPlayer != null)
+            {
+				var i = GameWidget.PlayerData.ComponentPlayer.ComponentInput.PlayerInput;
+				zero = i.CameraMove;
+                vector = new Vector2(i.CameraLook.X, i.CameraLook.Y);
+                num = i.ToggleSneak;
+				flag = i.Jump;
+            }
+            else
+            {
+                if (Keyboard.IsKeyDown(Key.A))
+                {
+                    zero.X = -1f;
+                }
+                if (Keyboard.IsKeyDown(Key.D))
+                {
+                    zero.X = 1f;
+                }
+                if (Keyboard.IsKeyDown(Key.W))
+                {
+                    zero.Z = 1f;
+                }
+                if (Keyboard.IsKeyDown(Key.S))
+                {
+                    zero.Z = -1f;
+                }
+                vector = 0.03f * new Vector2(Mouse.MouseMovement.X, -Mouse.MouseMovement.Y);
+				num = Keyboard.IsKeyDown(Key.Shift);
+				flag = Keyboard.IsKeyDown(Key.Control);
+            }
 			Vector3 direction = m_direction;
 			Vector3 unitY = Vector3.UnitY;
 			var vector2 = Vector3.Normalize(Vector3.Cross(direction, unitY));
