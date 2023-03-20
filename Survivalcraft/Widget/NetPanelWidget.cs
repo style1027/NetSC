@@ -16,7 +16,8 @@ namespace Game
         public byte m_switch;
         public CanvasWidget RightContoll = new CanvasWidget();
         public Vector2 MaxSize = new Vector2(240, 120);
-        public Vector2 MinSize = new Vector2(26, 26);
+        public Vector2 MinSize = new Vector2(28, 28);
+        public Vector2 IconSize = new Vector2(28, 20);
         public NetPanelWidget(GameWidget gameWidget)
         {
             Subtexture st1 = new Subtexture(ContentManager.Get<Texture2D>("Textures/Gui/Server_Players_Btn"), Vector2.Zero, Vector2.One);
@@ -29,10 +30,10 @@ namespace Game
             GroupPlayerListWidget = new NetPlayerListWidget(PlayerData, 1);
             BlackPlayerListWidget = new NetPlayerListWidget(PlayerData, 2);
             GroupPanelWidget = new NetGroupPanelWidget(PlayerData);
-            OpenOnlinePlayersPanel = new BitmapButtonWidget() { Size = new Vector2(16), NormalSubtexture = st1, ClickedSubtexture = st1, Margin = new Vector2(2, 4) };
-            OpenGroupPlayerPanel = new BitmapButtonWidget() { Size = new Vector2(16), NormalSubtexture = st2, ClickedSubtexture = st2, Margin = new Vector2(2, 4) };
-            OpenBlackPlayerPanel = new BitmapButtonWidget() { Size = new Vector2(16), NormalSubtexture = st3, ClickedSubtexture = st3, Margin = new Vector2(2, 4) };
-            HideOrOpenPanel = new BitmapButtonWidget() { Size = new Vector2(16), NormalSubtexture = st4, ClickedSubtexture = st4, Margin = new Vector2(2, 4) };
+            OpenOnlinePlayersPanel = new BitmapButtonWidget() { Size = IconSize, NormalSubtexture = st1, ClickedSubtexture = st1, Margin = new Vector2(2, 4) };
+            OpenGroupPlayerPanel = new BitmapButtonWidget() { Size = IconSize, NormalSubtexture = st2, ClickedSubtexture = st2, Margin = new Vector2(2, 4) };
+            OpenBlackPlayerPanel = new BitmapButtonWidget() { Size = IconSize, NormalSubtexture = st3, ClickedSubtexture = st3, Margin = new Vector2(2, 4) };
+            HideOrOpenPanel = new BitmapButtonWidget() { Size = IconSize, NormalSubtexture = st4, ClickedSubtexture = st4, Margin = new Vector2(2, 4) };
             InitWidgets();
         }
 

@@ -386,12 +386,11 @@ namespace Game
                         if (!Storage.DirectoryExists(entityFileDir)) Storage.CreateDirectory(entityFileDir);
                         dict.SetValue("Entity", vdict);
                         dict.SetValue("Data", pdict);
-                        XElement xElement = new XElement("E");
-                        dict.Save(xElement);
                         using (Stream s = Storage.OpenFile(entityFilePath, OpenFileMode.CreateOrOpen))
                         {
                             s.SetLength(0);
-                            xElement.Save(s);
+                            var b = dict.ToMessagePack();
+                            s.Write(b, 0, b.Length);
                         }
                     }
                     Project.RemoveEntity(componentPlayer.Entity, true);
@@ -422,8 +421,9 @@ namespace Game
                 ValuesDictionary dict = new ValuesDictionary();
                 using (Stream s = Storage.OpenFile(entityFilePath, OpenFileMode.Read))
                 {
-                    var x = XElement.Load(s);
-                    dict.ApplyOverrides(x);
+                    byte[] d = new byte[s.Length];
+                    s.Read(d, 0, d.Length);
+                    dict.ApplyOverridesUseMessagePack(d);
                 }
                 var entityData = new EntityData(Project.GameDatabase, dict.GetValue<ValuesDictionary>("Entity"));
                 playerData.Load(dict.GetValue<ValuesDictionary>("Data"));

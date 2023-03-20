@@ -445,7 +445,7 @@ namespace Game
 			{
 				m_largeMessageWidget.IsVisible = false;
 			}
-			ControlsContainerWidget.IsVisible = m_componentPlayer.PlayerData.IsReadyForPlaying && m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled && componentSleep.SleepFactor <= 0f;
+			ControlsContainerWidget.IsVisible = m_componentPlayer.PlayerData.IsReadyForPlaying && (m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled) && componentSleep.SleepFactor <= 0f;
 			m_moveRectangleContainerWidget.IsVisible = !SettingsManager.HideMoveLookPads && componentInput.IsControlledByTouch;
 			m_lookRectangleContainerWidget.IsVisible = !SettingsManager.HideMoveLookPads && componentInput.IsControlledByTouch && (SettingsManager.LookControlMode != LookControlMode.EntireScreen || SettingsManager.MoveControlMode != MoveControlMode.Buttons);
 			m_lookPadContainerWidget.IsVisible = SettingsManager.LookControlMode != LookControlMode.SplitTouch;
@@ -530,6 +530,7 @@ namespace Game
 			WidgetInput input = m_componentPlayer.GameWidget.Input;
 			PlayerInput playerInput = m_componentPlayer.ComponentInput.PlayerInput;
 			ComponentRider componentRider = m_componentPlayer.ComponentRider;
+
 			if (m_componentPlayer.GameWidget.ActiveCamera.IsEntityControlEnabled)
 			{
 				if (!m_keyboardHelpMessageShown && (m_componentPlayer.PlayerData.InputDevice & WidgetInputDevice.Keyboard) != 0 && Time.PeriodicEvent(7.0, 0.0))
@@ -543,6 +544,7 @@ namespace Game
 					DisplaySmallMessage(LanguageControl.Get(fName, 2), Color.White, blinking: true, playNotificationSound: true);
 				}
 			}
+
 			if (playerInput.KeyboardHelp)
 			{
 				if (m_keyboardHelpDialog == null)
@@ -592,9 +594,12 @@ namespace Game
             }
 			if (playerInput.ToggleClothing || m_clothingButtonWidget.IsClicked)
 			{
-				ModalPanelWidget = IsClothingVisible() ? null : (Widget)new ClothingWidget(m_componentPlayer);
+				var clothing = new ClothingWidget(m_componentPlayer);
+                ModsManager.HookAction("", l => { l.ClothingWidgetOpen(this, clothing); return false; });
+                ModalPanelWidget = IsClothingVisible() ? null : clothing;
             }
-			if (m_sneakButtonWidget.IsClicked || playerInput.ToggleSneak)
+
+            if (m_sneakButtonWidget.IsClicked || playerInput.ToggleSneak)
 			{
 				bool isSneaking = m_componentPlayer.ComponentBody.IsSneaking;
 				m_componentPlayer.ComponentBody.IsSneaking = !isSneaking;
@@ -610,6 +615,7 @@ namespace Game
 					}
 				}
 			}
+
 			if (componentRider != null && (m_mountButtonWidget.IsClicked || playerInput.ToggleMount))
 			{
 				bool flag = componentRider.Mount != null;
@@ -663,6 +669,7 @@ namespace Game
 					}
 				}
 			}
+
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && (m_creativeFlyButtonWidget.IsClicked || playerInput.ToggleCreativeFly) && componentRider.Mount == null)
 			{
 				bool isCreativeFlyEnabled = m_componentPlayer.ComponentLocomotion.IsCreativeFlyEnabled;
@@ -681,6 +688,7 @@ namespace Game
 				}
 				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(m_componentPlayer, NetWork.Packages.ComponentPlayerPackage.PlayerAction.CreativeFlyChange));
 			}
+
 			if (!m_componentPlayer.ComponentInput.IsControlledByVr && (m_cameraButtonWidget.IsClicked || playerInput.SwitchCameraMode))
 			{
                 ModsManager.HookAction("OnCameraChange", modLoader => {

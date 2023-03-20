@@ -40,6 +40,7 @@ namespace Game
             if (Create.IsClicked)
             {
                 DialogsManager.Promit("输入队伍名称", string.Empty, text => {
+                    if (text == null) return;
                     if (string.IsNullOrEmpty(text))
                     {
                         DialogsManager.Alert("队伍名称不能为空");
