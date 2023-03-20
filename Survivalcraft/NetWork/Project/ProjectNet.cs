@@ -287,19 +287,12 @@ namespace Game.NetWork
                             break;
                         }
 					case ClientState.LoadTerrain:
-                        if (c.PlayerData == null)
+                        //进入无敌状态
+                        if (c.PlayerData!=null && c.PlayerData.ComponentPlayer != null)
                         {
-							CommonLib.Net.RemoveClient(c,"未知错误！该Client没有对应PlayerData");
-                        }
-                        else
-                        {
-                            //进入无敌状态
-                            if (c.PlayerData.ComponentPlayer != null)
+                            if (FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode != GameMode.Creative)
                             {
-                                if (FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode != GameMode.Creative)
-                                {
-                                    c.PlayerData.ComponentPlayer.ComponentHealth.IsInvulnerable = true;
-                                }
+                                c.PlayerData.ComponentPlayer.ComponentHealth.IsInvulnerable = true;
                             }
                         }
                         break;

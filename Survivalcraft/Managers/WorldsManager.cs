@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Windows.Forms;
+using System.Xml;
 using System.Xml.Linq;
 using TemplatesDatabase;
 using XmlUtilities;
@@ -42,10 +44,6 @@ namespace Game
 
         public static string ImportWorld(Stream sourceStream)
         {
-            if (MarketplaceManager.IsTrialMode)
-            {
-                throw new InvalidOperationException("Cannot import worlds in trial mode.");
-            }
             string unusedWorldDirectoryName = GetUnusedWorldDirectoryName();
             Storage.CreateDirectory(unusedWorldDirectoryName);
             UnpackWorld(unusedWorldDirectoryName, sourceStream, importEmbeddedExternalContent: true);
@@ -82,14 +80,14 @@ namespace Game
         {
             try
             {
-                string text = Storage.CombinePaths(directoryName, "Project.xml");
-                if (!TestXmlFile(text, "Project"))
+                string xmlFile = Storage.CombinePaths(directoryName, "Project.xml");
+                if (Storage.FileExists(xmlFile) && !TestXmlFile(xmlFile, "Project"))
                 {
-                    Log.Warning($"Project file at \"{text}\" is corrupt or nonexistent. Will try copying data from the backup file. If that fails, will try making a recovery project file.");
+                    Log.Warning($"Project file at \"{xmlFile}\" is corrupt or nonexistent. Will try copying data from the backup file. If that fails, will try making a recovery project file.");
                     string text2 = Storage.CombinePaths(directoryName, "Project.bak");
                     if (TestXmlFile(text2, "Project"))
                     {
-                        Storage.CopyFile(text2, text);
+                        Storage.CopyFile(text2, xmlFile);
                     }
                     else
                     {
@@ -107,7 +105,7 @@ namespace Game
                                 .Attribute("Value")
                                 .SetValue(HumanReadableConverter.ConvertToString(vector));
                         }
-                        using (Stream stream2 = Storage.OpenFile(text, OpenFileMode.Create))
+                        using (Stream stream2 = Storage.OpenFile(xmlFile, OpenFileMode.Create))
                         {
                             XmlUtils.SaveXmlToStream(xElement, stream2, null, throwOnError: true);
                         }
@@ -122,11 +120,12 @@ namespace Game
 
         public static void MakeQuickWorldBackup(string directoryName)
         {
-            string text = Storage.CombinePaths(directoryName, "Project.xml");
-            if (Storage.FileExists(text))
+            string mpkFile = Storage.CombinePaths(directoryName, "Project.mpk");
+            string backUpDir = Storage.CombinePaths(directoryName, "backup");
+            if (Storage.FileExists(mpkFile))
             {
-                string destinationPath = Storage.CombinePaths(directoryName, "Project.bak");
-                Storage.CopyFile(text, destinationPath);
+                string destinationPath = Storage.CombinePaths(backUpDir, string.Format("[{0}]Project.mpk", DateTime.Now.ToString("yyyyMMdd HH:mm:ss")));
+                Storage.CopyFile(mpkFile, destinationPath);
             }
         }
 
@@ -208,12 +207,13 @@ namespace Game
                         Log.Error(ExceptionManager.MakeFullErrorMessage($"Error getting size of file \"{item}\".", e2));
                     }
                 }
-                string text = Storage.CombinePaths(directoryName, "Project.xml");
+                string xmlFile = Storage.CombinePaths(directoryName, "Project.xml");
+                string mpkFile = Storage.CombinePaths(directoryName, "Project.mpk");
                 try
                 {
-                    if (Storage.FileExists(text))
+                    if (Storage.FileExists(xmlFile))
                     {
-                        using (Stream stream = Storage.OpenFile(text, OpenFileMode.Read))
+                        using (Stream stream = Storage.OpenFile(xmlFile, OpenFileMode.Read))
                         {
                             XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
                             worldInfo.SerializationVersion = XmlUtils.GetAttributeValue(xElement, "Version", "1.0");
@@ -239,11 +239,25 @@ namespace Game
                             return worldInfo;
                         }
                     }
+                    else if (Storage.FileExists(mpkFile))
+                    {
+                        using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
+                        {
+                            var data = new byte[stream.Length];
+                            stream.Read(data, 0, data.Length);
+                            ValuesDictionary rootNode = new ValuesDictionary();
+                            rootNode.ApplyOverridesUseMessagePack(data);
+                            worldInfo.SerializationVersion = rootNode.GetValue("Version", "1.0");
+                            ValuesDictionary gameInfoNode = GetGameInfoNode(rootNode);
+                            worldInfo.WorldSettings.Load(gameInfoNode);
+                            return worldInfo;
+                        }
+                    }
                     return worldInfo;
                 }
                 catch (Exception e3)
                 {
-                    Log.Error(ExceptionManager.MakeFullErrorMessage($"Error getting data from project file \"{text}\".", e3));
+                    Log.Error(ExceptionManager.MakeFullErrorMessage($"Error getting data from project file \"{xmlFile}\" or \"{mpkFile}\".", e3));
                     return worldInfo;
                 }
             }
@@ -278,56 +292,51 @@ namespace Game
                     num2 += 29;
                 }
             }
-            var valuesDictionary = new ValuesDictionary();
-            worldSettings.Save(valuesDictionary, liveModifiableParametersOnly: false);
-            valuesDictionary.SetValue("WorldDirectoryName", unusedWorldDirectoryName);
-            valuesDictionary.SetValue("WorldSeed", num);
             var valuesDictionary2 = new ValuesDictionary();
             valuesDictionary2.SetValue("Players", new ValuesDictionary());
             DatabaseObject databaseObject = DatabaseManager.GameDatabase.Database.FindDatabaseObject("GameProject", DatabaseManager.GameDatabase.ProjectTemplateType, throwIfNotFound: true);
+            ValuesDictionary rootNode = new ValuesDictionary();
+            ValuesDictionary Subsystems = new ValuesDictionary();
+            ValuesDictionary GameInfoValues = new ValuesDictionary();
             var xElement = new XElement("Project");
-            XmlUtils.SetAttributeValue(xElement, "Guid", databaseObject.Guid);
-            XmlUtils.SetAttributeValue(xElement, "Name", "GameProject");
-            XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
-            var xElement2 = new XElement("Subsystems");
-            xElement.Add(xElement2);
-            var xElement3 = new XElement("Values");
-            XmlUtils.SetAttributeValue(xElement3, "Name", "GameInfo");
-            valuesDictionary.Save(xElement3);
-            xElement2.Add(xElement3);
-            var xElement4 = new XElement("Values");
-            XmlUtils.SetAttributeValue(xElement4, "Name", "Players");
-            valuesDictionary2.Save(xElement4);
-            xElement2.Add(xElement4);
-            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.xml"), OpenFileMode.Create))
+            rootNode.SetValue("Guid", databaseObject.Guid);
+            rootNode.SetValue("Name", "GameProject");
+            rootNode.SetValue("Version", VersionsManager.SerializationVersion);
+            rootNode.SetValue("Subsystems", Subsystems);
+            Subsystems.SetValue("GameInfo", GameInfoValues);
+            worldSettings.Save(GameInfoValues, liveModifiableParametersOnly: false);
+            GameInfoValues.SetValue("WorldDirectoryName", unusedWorldDirectoryName);
+            GameInfoValues.SetValue("WorldSeed", num);
+            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.mpk"), OpenFileMode.Create))
             {
-                XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
+                byte[] data = rootNode.ToMessagePack();
+                stream.Write(data, 0, data.Length);
             }
             return GetWorldInfo(unusedWorldDirectoryName);
         }
 
         public static void ChangeWorld(string directoryName, WorldSettings worldSettings)
         {
-            string path = Storage.CombinePaths(directoryName, "Project.xml");
-            if (!Storage.FileExists(path))
+            string mpkFile = Storage.CombinePaths(directoryName, "Project.mpk");
+            if (!Storage.FileExists(mpkFile))
             {
                 return;
             }
-            XElement xElement = null;
-            using (Stream stream = Storage.OpenFile(path, OpenFileMode.Read))
+            ValuesDictionary rootNode = new ValuesDictionary();
+            GameMode value = default;
+            using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
             {
-                xElement = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
+                byte[] data = new byte[stream.Length];
+                stream.Read(data, 0, data.Length);
+                rootNode.ApplyOverridesUseMessagePack(data);
+                ValuesDictionary gameInfoNode = GetGameInfoNode(rootNode);
+                value = gameInfoNode.GetValue<GameMode>("GameMode");
+                worldSettings.Save(gameInfoNode, liveModifiableParametersOnly: true);
             }
-            XElement gameInfoNode = GetGameInfoNode(xElement);
-            var valuesDictionary = new ValuesDictionary();
-            valuesDictionary.ApplyOverrides(gameInfoNode);
-            GameMode value = valuesDictionary.GetValue<GameMode>("GameMode");
-            worldSettings.Save(valuesDictionary, liveModifiableParametersOnly: true);
-            gameInfoNode.RemoveNodes();
-            valuesDictionary.Save(gameInfoNode);
-            using (Stream stream2 = Storage.OpenFile(path, OpenFileMode.Create))
+            using (Stream stream2 = Storage.OpenFile(mpkFile, OpenFileMode.Create))
             {
-                XmlUtils.SaveXmlToStream(xElement, stream2, null, throwOnError: true);
+                byte[] data = rootNode.ToMessagePack();
+                stream2.Write(data, 0, data.Length);
             }
             if (worldSettings.GameMode != value)
             {
@@ -397,7 +406,14 @@ namespace Game
             }
             throw new InvalidOperationException("GameInfo node not found in project.");
         }
-
+        public static ValuesDictionary GetGameInfoNode(ValuesDictionary projectNode)
+        {
+            foreach (var item in projectNode.GetValue<ValuesDictionary>("Subsystems"))
+            {
+                if (item.Key == "GameInfo") return (ValuesDictionary)item.Value;
+            }
+            throw new InvalidOperationException("GameInfo node not found in project.");
+        }
         public static XElement GetPlayersNode(XElement projectNode)
         {
             XElement xElement = (from n in projectNode.Element("Subsystems").Elements("Values")

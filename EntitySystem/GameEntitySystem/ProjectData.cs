@@ -25,23 +25,41 @@ namespace GameEntitySystem
 			}
 		}
 
-        public ProjectData(GameDatabase gameDatabase, byte[] msgPack, ValuesDictionary overrides)
+        public ProjectData(GameDatabase gameDatabase, byte[] msgPack, ValuesDictionary overrides, bool ignoreInvalidEntities)
         {
-            /*            ValuesDictionary = new ValuesDictionary();
-                        ValuesDictionary.ApplyOverridesUseMessagePack(msgPack);
-                        if (overrides != null)
-                        {
-                            ValuesDictionary.ApplyOverrides(overrides);
-                        }*/
-            DatabaseObject databaseObject = gameDatabase.Database.FindDatabaseObject("GameProject", gameDatabase.ProjectTemplateType, throwIfNotFound: true);
+			ValuesDictionary rootNode = new ValuesDictionary();
+			rootNode.ApplyOverridesUseMessagePack(msgPack);
+            Guid attributeValue = rootNode.GetValue( "Guid", Guid.Empty);
+            string attributeValue2 = rootNode.GetValue("Name", string.Empty);
+            DatabaseObject databaseObject;
+            if (attributeValue != Guid.Empty)
+            {
+                databaseObject = gameDatabase.Database.FindDatabaseObject(attributeValue, gameDatabase.ProjectTemplateType, throwIfNotFound: true);
+            }
+            else
+            {
+                if (string.IsNullOrEmpty(attributeValue2))
+                {
+                    throw new InvalidOperationException("Project template guid or name must be specified.");
+                }
+                databaseObject = gameDatabase.Database.FindDatabaseObject(attributeValue2, gameDatabase.ProjectTemplateType, throwIfNotFound: true);
+            }
             ValuesDictionary = new ValuesDictionary();
             ValuesDictionary.PopulateFromDatabaseObject(databaseObject);
-            ValuesDictionary.ApplyOverridesUseMessagePack(msgPack);
+			ValuesDictionary Subsystems = rootNode.GetValue<ValuesDictionary>("Subsystems",new ValuesDictionary());
+            if (Subsystems.Count > 0)
+            {
+                ValuesDictionary.ApplyOverrides(Subsystems);
+            }
             if (overrides != null)
             {
                 ValuesDictionary.ApplyOverrides(overrides);
             }
-
+            ValuesDictionary Entities = rootNode.GetValue<ValuesDictionary>("Entities", new ValuesDictionary());
+            if (Entities.Count > 0)
+            {
+                EntityDataList = new EntityDataList(gameDatabase, Entities, ignoreInvalidEntities);
+            }
         }
 
         public ProjectData(GameDatabase gameDatabase, XElement projectNode, ValuesDictionary overrides, bool ignoreInvalidEntities)
@@ -91,5 +109,18 @@ namespace GameEntitySystem
 				EntityDataList.Save(entitiesNode);
 			}
 		}
-	}
+        public void Save(ValuesDictionary rootNode)
+        {
+			ValuesDictionary EntityList = new ValuesDictionary();
+            rootNode.SetValue("Guid", ValuesDictionary.DatabaseObject.Guid);
+            rootNode.SetValue("Name", ValuesDictionary.DatabaseObject.Name);
+            rootNode.SetValue("Subsystems", ValuesDictionary);
+            rootNode.SetValue("Entities", EntityList);
+            if (EntityDataList != null)
+            {
+                EntityDataList.Save(EntityList);
+            }
+        }
+
+    }
 }

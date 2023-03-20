@@ -21,50 +21,87 @@ namespace Game
 		public static WorldInfo WorldInfo => m_worldInfo;
 		public static event Action<Project> ProjectDisposed;
 
-		public static void LoadProject(WorldInfo worldInfo, ContainerWidget gamesWidget)
-		{
-			DisposeProject();
-			WorldsManager.RepairWorldIfNeeded(worldInfo.DirectoryName);
-			VersionsManager.UpgradeWorld(worldInfo.DirectoryName);
-			using (Stream stream = Storage.OpenFile(Storage.CombinePaths(worldInfo.DirectoryName, "Project.xml"), OpenFileMode.Read))
-			{
-				var valuesDictionary = new ValuesDictionary();
-				var valuesDictionary2 = new ValuesDictionary();
-				valuesDictionary.SetValue("GameInfo", valuesDictionary2);
-				valuesDictionary2.SetValue("WorldDirectoryName", worldInfo.DirectoryName);
-				var valuesDictionary3 = new ValuesDictionary();
-				valuesDictionary.SetValue("Views", valuesDictionary3);
-				valuesDictionary3.SetValue("GamesWidget", gamesWidget);
-				XElement projectNode = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
-				var projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
-				m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
-				m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
-			}
-			m_worldInfo = worldInfo;
-			Log.Information("Loaded world, GameMode={0}, StartingPosition={1}, WorldName={2}, VisibilityRange={3}, Resolution={4}", worldInfo.WorldSettings.GameMode, worldInfo.WorldSettings.StartingPositionMode, worldInfo.WorldSettings.Name, SettingsManager.VisibilityRange.ToString(), SettingsManager.ResolutionMode.ToString());
-			GC.Collect();
+        public static void LoadProject(WorldInfo worldInfo, ContainerWidget gamesWidget, bool useNetProj = true)
+        {
+            DisposeProject();
+            WorldsManager.RepairWorldIfNeeded(worldInfo.DirectoryName);
+            VersionsManager.UpgradeWorld(worldInfo.DirectoryName);
+            string xmlFile = Storage.CombinePaths(worldInfo.DirectoryName, "Project.xml");
+            string mpkFile = Storage.CombinePaths(worldInfo.DirectoryName, "Project.mpk");
 
+            if (Storage.FileExists(xmlFile))
+            {
+                using (Stream stream = Storage.OpenFile(xmlFile, OpenFileMode.Read))
+                {
+                    var valuesDictionary = new ValuesDictionary();
+                    var valuesDictionary2 = new ValuesDictionary();
+                    valuesDictionary.SetValue("GameInfo", valuesDictionary2);
+                    valuesDictionary2.SetValue("WorldDirectoryName", worldInfo.DirectoryName);
+                    var valuesDictionary3 = new ValuesDictionary();
+                    valuesDictionary.SetValue("Views", valuesDictionary3);
+                    valuesDictionary3.SetValue("GamesWidget", gamesWidget);
+                    XElement projectNode = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
+                    var projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
+                    if (useNetProj) m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
+                    else m_project = new Project(DatabaseManager.GameDatabase, projectData);
+                    m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
+                }
+                Storage.DeleteFile(xmlFile);
+            }
+            else if (Storage.FileExists(mpkFile))
+            {
+                using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
+                {
+                    var data = new byte[stream.Length];
+                    stream.Read(data, 0, data.Length);
+                    var rootNode = new ValuesDictionary();
+                    rootNode.ApplyOverridesUseMessagePack(data);
+                    var valuesDictionary = new ValuesDictionary();
+                    var valuesDictionary2 = new ValuesDictionary();
+                    valuesDictionary.SetValue("GameInfo", valuesDictionary2);
+                    valuesDictionary2.SetValue("WorldDirectoryName", worldInfo.DirectoryName);
+                    var valuesDictionary3 = new ValuesDictionary();
+                    valuesDictionary.SetValue("Views", valuesDictionary3);
+                    valuesDictionary3.SetValue("GamesWidget", gamesWidget);
+                    var projectData = new ProjectData(DatabaseManager.GameDatabase, data, valuesDictionary, ignoreInvalidEntities: true);
+                    if (useNetProj) m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
+                    else m_project = new Project(DatabaseManager.GameDatabase, projectData);
+                    m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
+                }
+
+            }
+            if (m_project == null) throw new Exception("未能加载Project");
+            m_worldInfo = worldInfo;
+            Log.Information("Loaded world, GameMode={0}, StartingPosition={1}, WorldName={2}, VisibilityRange={3}, Resolution={4}", worldInfo.WorldSettings.GameMode, worldInfo.WorldSettings.StartingPositionMode, worldInfo.WorldSettings.Name, SettingsManager.VisibilityRange.ToString(), SettingsManager.ResolutionMode.ToString());
+            GC.Collect();
 #if NOGUI
             Game.Server.ServerManager.Load();
 #endif
         }
-        public static void LoadNetProject(byte[] xmlData, ContainerWidget gameWidget)
-		{
-			DisposeProject();
-			var valuesDictionary = new ValuesDictionary();
-			var valuesDictionary2 = new ValuesDictionary();
-			var valuesDictionary3 = new ValuesDictionary();
-			valuesDictionary.SetValue("GameInfo", valuesDictionary2);
-			valuesDictionary.SetValue("Views", valuesDictionary3);
-			valuesDictionary2.SetValue("WorldDirectoryName", "");
-			valuesDictionary3.SetValue("GamesWidget", gameWidget);
-            var projectData = new ProjectData(DatabaseManager.GameDatabase, xmlData, valuesDictionary);
-			m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
-			m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
-            Log.Information("Loaded Net World");
+
+        public static void LoadProject(byte[] messagePackData, ContainerWidget gamesWidget, bool useNetProj = true)
+        {
+            DisposeProject();
+            var valuesDictionary = new ValuesDictionary();
+            var valuesDictionary2 = new ValuesDictionary();
+            valuesDictionary.SetValue("GameInfo", valuesDictionary2);
+            valuesDictionary2.SetValue("WorldDirectoryName", "NetWorld");
+            var valuesDictionary3 = new ValuesDictionary();
+            valuesDictionary.SetValue("Views", valuesDictionary3);
+            valuesDictionary3.SetValue("GamesWidget", gamesWidget);
+            var projectData = new ProjectData(DatabaseManager.GameDatabase, messagePackData, valuesDictionary, ignoreInvalidEntities: true);
+            if (useNetProj) m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
+            else m_project = new Project(DatabaseManager.GameDatabase, projectData);
+            m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
+            m_worldInfo = new WorldInfo();
+            Log.Information("加载NetProject");
             GC.Collect();
         }
-
+        /// <summary>
+        /// 使用MessagePack保存为mpk文件
+        /// </summary>
+        /// <param name="waitForCompletion"></param>
+        /// <param name="showErrorDialog"></param>
         public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
 		{
 			if (m_project != null && CommonLib.WorkType != WorkType.Client)
@@ -74,7 +111,7 @@ namespace Game
 				m_saveCompleted.WaitOne();
 				m_saveCompleted.Reset();
 				SubsystemGameInfo subsystemGameInfo = m_project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-				string projectFileName = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.xml");
+				string projectFileName = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.mpk");
 				Exception e = default;
 				Task.Run(delegate
 				{
@@ -82,26 +119,28 @@ namespace Game
 					{
 						if (!string.IsNullOrEmpty(subsystemGameInfo.DirectoryName))
 						{
-							var xElement = new XElement("Project");
-							projectData.Save(xElement);
-							XmlUtils.SetAttributeValue(xElement, "Version", VersionsManager.SerializationVersion);
+							ValuesDictionary rootNode = new ValuesDictionary();
+							rootNode.SetValue("Version", VersionsManager.SerializationVersion);
+							projectData.Save(rootNode);
 							Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
 							using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
 							{
-								XmlUtils.SaveXmlToStream(xElement, stream, System.Text.Encoding.UTF8, throwOnError: true);
-							}
-						}
+                                var data = rootNode.ToMessagePack();
+                                stream.Write(data, 0, data.Length);
+                            }
+                        }
 
 #if NOGUI
 						Game.Server.ServerManager.Save();
 #endif
 
-						if (realTime - m_lastAutoBackupTime > 1200) {
-							m_lastAutoBackupTime = realTime;
-							WorldsManager.MakeQuickWorldBackup(m_worldInfo.DirectoryName);
-						}
-					}
-					catch (Exception ex)
+                        if (realTime - m_lastAutoBackupTime > 1200)
+                        {
+                            m_lastAutoBackupTime = realTime;
+                            WorldsManager.MakeQuickWorldBackup(m_worldInfo.DirectoryName);
+                        }
+                    }
+                    catch (Exception ex)
 					{
 						e = ex;
 						if (showErrorDialog)

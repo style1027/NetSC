@@ -127,12 +127,13 @@ namespace Game
                 foreach (var c in ToSaveList)
                 {
                     var spawnListFilePath = Storage.CombinePaths(GetEntityDataDir(), $"{c.Key}.dat");
-                    XElement xElement = new XElement("E");
-                    Project.SaveEntities(c.Value).Save(xElement);
+					ValuesDictionary vd = new ValuesDictionary();
+                    Project.SaveEntities(c.Value).Save(vd);
                     using (var stream = Storage.OpenFile(spawnListFilePath, OpenFileMode.CreateOrOpen))
                     {
                         stream.SetLength(0);
-                        xElement.Save(stream);
+						var data = vd.ToMessagePack();
+                        stream.Write(data, 0, data.Length);
                     }
                 }
                 ToSaveList.Clear();
@@ -241,9 +242,11 @@ namespace Game
                                 {
                                     using (var stream = Storage.OpenFile(spawnListFilePath, OpenFileMode.Read))
                                     {
-
-                                        var e = XElement.Load(stream);
-                                        var enlist = new EntityDataList(Project.GameDatabase, e, true);
+                                        ValuesDictionary vd = new ValuesDictionary();
+                                        var data = new byte[stream.Length];
+                                        stream.Read(data, 0, data.Length);
+                                        vd.ApplyOverridesUseMessagePack(data);
+                                        var enlist = new EntityDataList(Project.GameDatabase, vd, true);
                                         var elist = Project.LoadEntities(enlist);
                                         orCreateSpawnChunk.SpawnsData.AddRange(elist);
                                     }

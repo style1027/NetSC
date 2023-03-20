@@ -49,10 +49,6 @@ namespace Game
 
 		public static string ImportFurniturePack(string name, Stream stream)
 		{
-			if (MarketplaceManager.IsTrialMode)
-			{
-				throw new InvalidOperationException("Cannot import furniture packs in trial mode.");
-			}
 			ValidateFurniturePack(stream);
 			stream.Position = 0L;
 			string fileNameWithoutExtension = Storage.GetFileNameWithoutExtension(name);

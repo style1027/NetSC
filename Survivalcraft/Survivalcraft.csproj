@@ -924,7 +924,6 @@
     <Compile Include="Game\LoadingCamera.cs" />
     <Compile Include="Game\LookControlMode.cs" />
     <Compile Include="Game\MagmaSplashParticleSystem.cs" />
-    <Compile Include="Managers\MarketplaceManager.cs" />
     <Compile Include="Game\MatrixUtils.cs" />
     <Compile Include="Game\MemoryBankData.cs" />
     <Compile Include="Game\MemoryBankElectricElement.cs" />

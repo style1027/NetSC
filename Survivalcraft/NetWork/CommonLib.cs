@@ -176,7 +176,11 @@ namespace Game.NetWork
             if (project is ProjectNet net)
             {
                 net.SendToClientMode = true;
-                byte[] data = project.Save().ValuesDictionary.ToMessagePack();
+                ValuesDictionary rootNode = new ValuesDictionary();
+                var projData = project.Save();
+                projData.EntityDataList.EntitiesData.Clear();
+                projData.Save(rootNode);
+                byte[] data = rootNode.ToMessagePack();
                 net.SendToClientMode = false;
                 return data;
             }

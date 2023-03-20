@@ -38,13 +38,6 @@ namespace Game
 
 		public override void Update()
 		{
-			Keyboard.BackButtonQuitsApp = !MarketplaceManager.IsTrialMode;
-			if (string.IsNullOrEmpty(m_versionString) || MarketplaceManager.IsTrialMode != m_versionStringTrial)
-			{
-				m_versionString = string.Format("Version {0}{1} - {2}", VersionsManager.Version, MarketplaceManager.IsTrialMode ? " (Day One)" : string.Empty, ProjectNet.Server_Version);
-				m_versionStringTrial = MarketplaceManager.IsTrialMode;
-			}
-			Children.Find("Buy").IsVisible = MarketplaceManager.IsTrialMode;
 			Children.Find<LabelWidget>("Version").Text = m_versionString;
 			RectangleWidget rectangleWidget = Children.Find<RectangleWidget>("Logo");
 			float num = 1f + 0.02f * MathUtils.Sin(1.5f * (float)MathUtils.Remainder(Time.FrameStartTime, 10000.0));
@@ -68,11 +61,6 @@ namespace Game
 			if (Children.Find<ButtonWidget>("Online").IsClicked)
 			{
 				ScreensManager.SwitchScreen("NetPlay");
-			}
-			if (Children.Find<ButtonWidget>("Buy").IsClicked)
-			{
-				AnalyticsManager.LogEvent("[MainMenuScreen] Clicked buy button");
-				MarketplaceManager.ShowMarketplace();
 			}
 			if ((Input.Back && !Keyboard.BackButtonQuitsApp) || Input.IsKeyDownOnce(Key.Escape))
 			{

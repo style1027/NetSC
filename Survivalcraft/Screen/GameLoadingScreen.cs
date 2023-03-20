@@ -120,7 +120,7 @@ namespace Game
                 SetSpwanDialogMessage("¼ÓÔØ·þÎñÆ÷Project", 0.6f);
                 if (CommonLib.Net.CurrentStage == Stage.Connected)
                 {
-                    GameManager.LoadNetProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
+                    GameManager.LoadProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
                     ScreensManager.SwitchScreen("Game");
                     m_projectXmlData = null;
                     m_blockTextureData = null;
@@ -174,22 +174,19 @@ namespace Game
         {
             builder.Clear();
             builder.Append(msg);
-            if (Time.PeriodicEvent(1.0, 0.0))
+            int d = (int)Time.RealTime;
+            d %= 4;
+            switch (d)
             {
-                int d = (int)Time.RealTime;
-                d %= 4;
-                switch (d)
-                {
-                    case 1:
-                        builder.Append(".");
-                        break;
-                    case 2:
-                        builder.Append("..");
-                        break;
-                    case 3:
-                        builder.Append("...");
-                        break;
-                }
+                case 1:
+                    builder.Append(".");
+                    break;
+                case 2:
+                    builder.Append("..");
+                    break;
+                case 3:
+                    builder.Append("...");
+                    break;
             }
             spawnDialog.LargeMessage = builder.ToString();
             spawnDialog.Progress = Progress;

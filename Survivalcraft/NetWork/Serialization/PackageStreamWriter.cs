@@ -175,12 +175,11 @@ namespace Game.NetWork
                 Write(raycastResult.Value);
             }
         }
-        public void Write(TemplatesDatabase.ValuesDictionary vd)
+        public void Write(ValuesDictionary vd)
         {
-            var elem = new XElement("Values");
-            vd.Save(elem);
-            string str = XmlUtilities.XmlUtils.SaveXmlToString(elem, true);
-            Write(str);
+            byte[] data = vd.ToMessagePack();
+            Write(data.Length);
+            Write(data);
         }
 
         public void WriteBuff(byte[] buff)

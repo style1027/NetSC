@@ -135,12 +135,11 @@ namespace Game.NetWork
             if (ReadBoolean()) return ReadTerrainRaycastResult();
             else return null;
         }
-        public TemplatesDatabase.ValuesDictionary ReadValuesDictionary()
+        public ValuesDictionary ReadValuesDictionary()
         {
-            string str = ReadString();
-            var dict = new TemplatesDatabase.ValuesDictionary();
-            var elem = XmlUtilities.XmlUtils.LoadXmlFromString(str, true);
-            dict.ApplyOverrides(elem);
+            byte[] data = ReadBytes(ReadInt32());
+            var dict = new ValuesDictionary();
+            dict.ApplyOverridesUseMessagePack(data);
             return dict;
         }
 
@@ -155,7 +154,7 @@ namespace Game.NetWork
         {
             return new Color(ReadByte(), ReadByte(), ReadByte(), ReadByte());
         }
-        public TemplatesDatabase.ValuesDictionary ReadPlayerData()
+        public ValuesDictionary ReadPlayerData()
         {
             return ReadValuesDictionary();
         }

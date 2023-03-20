@@ -283,7 +283,7 @@ namespace Game
                 {
                     case 0:
                         labelWidget.Color = Color.White;
-                        if (Player.GroupKey == Main.GroupKey)
+                        if (Player.GroupKey != string.Empty && Player.GroupKey == Main.GroupKey)
                         {
                             labelWidget.Color = Color.Green;
                         }

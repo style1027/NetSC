@@ -161,11 +161,7 @@ namespace Game
         public static void Publish(string address, string name, ExternalContentType type, string userId, CancellableProgress progress, Action success, Action<Exception> failure)
         {
             progress = (progress ?? new CancellableProgress());
-            if (MarketplaceManager.IsTrialMode)
-            {
-                failure(new InvalidOperationException("Cannot publish links in trial mode."));
-            }
-            else if (!WebManager.IsInternetConnectionAvailable())
+            if (!WebManager.IsInternetConnectionAvailable())
             {
                 failure(new InvalidOperationException("Internet connection is unavailable."));
             }
