@@ -6,6 +6,7 @@ namespace Game.NetWork.Packages
 {
     public class GroupManagePackage : IPackage
     {
+        public byte ID => (byte)PackageType.GroupManage;
         public enum CommandType
         {
             CreateGroup,

@@ -7,6 +7,9 @@ namespace Game.NetWork.Packages
 {
     public class ComponentInventoryPackage : IPackage
     {
+
+        public byte ID => (byte)PackageType.ComponentInventory;
+
         public enum EventType
         {
             ActiveSlotChange,                           // 活动插槽更改，拿物品的那几个主界面槽位

@@ -8,7 +8,7 @@ namespace Game.NetWork.Packages
 {
     public class ConnectionRequestPackage : IPackage
     {
-
+        public byte ID => (byte)PackageType.ConnectionRequest;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

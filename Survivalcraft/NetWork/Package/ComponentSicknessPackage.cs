@@ -2,7 +2,7 @@
 {
     public class ComponentSicknessPackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.ComponentSickness;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

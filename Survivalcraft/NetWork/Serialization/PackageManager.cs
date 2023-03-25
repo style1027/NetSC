@@ -8,11 +8,58 @@ using LiteNetLib.Utils;
 
 namespace Game.NetWork
 {
+    public enum PackageType : byte
+    {
+        ServerInfo,
+        ConnectionRequest,
+        ConnectionReject,
+        Project,
+        Client,
+        Pickable,
+        SubsystemBody,
+        SubsystemTerrain,
+        SubsystemTime,
+        SubsystemSky,
+        SubsystemWeather,
+        SubsystemElectricity,
+        SubsystemPlayers,
+        ComponentPlayer,
+        ComponentInventory,
+        ComponentVitalStat,
+        ComponentClothing,
+        ComponentBehavior,
+        ComponentHealth,
+        ComponentMount,
+        ComponentSickness,
+        ComponentFlu,
+        ComponentOnFire,
+        ComponentSleep,
+        ComponentFurnace,
+        PlayerData,
+        Message,
+        Entity,
+        Projectile,
+        Territoriy,
+        Furniture,
+        Explosion,
+        MovingBlockSet,
+        BlockEdit,                          // 打开某些方块或动物实体的背包，比如：箱子，熔炉，发射器
+        SignBlock,
+
+        Dispenser,
+        EditableBlock,
+        GroupManage,
+
+
+
+        ModPackage = 255                   // 为后面的mod数据传输做保留
+
+    }
     public class PackageManager
     {
-        private static Dictionary<byte, IPackage> DefinedPackages = new Dictionary<byte, IPackage>();
-        private static Dictionary<Type, byte> RegPackages = new Dictionary<Type, byte>();
         private static List<IPackage> ReceivedPackages = new List<IPackage>();
+
+        private static IPackage[] basePackages = new IPackage[byte.MaxValue];
 
         public class TypeCompare : IComparer<Type>
         {
@@ -24,7 +71,8 @@ namespace Game.NetWork
 
         public static void Initialize()
         {
-            DefinedPackages.Clear();
+            basePackages = new IPackage[byte.MaxValue];
+
             var list = typeof(PackageManager).Assembly.GetTypes();
             Type type = typeof(IPackage);
             List<Type> RegList = new List<Type>();
@@ -36,7 +84,7 @@ namespace Game.NetWork
                     RegList.Add(item);
                 }
             }
-            RegList.Sort(0,RegList.Count,typeCompare);
+            // RegList.Sort(0,RegList.Count,typeCompare);
             foreach (var item in RegList)
             {
                 var obj = Activator.CreateInstance(item);
@@ -46,21 +94,26 @@ namespace Game.NetWork
 
         public static void RegisterPackage(IPackage package)
         {
-            byte ID = (byte)DefinedPackages.Count;
+            byte theID = package.ID;
+            if (basePackages[theID] == null)
+            {
+                basePackages[theID] = package;
 #if DEBUG
-            Log.Information(string.Format("注册Package[{0}]，ID:{1}", package.GetType().Name, ID));
+                Log.Information(string.Format("注册Package[{0}]，ID:{1}", package.GetType().Name, theID));
 #endif
-            RegPackages.Add(package.GetType(), ID);
-            DefinedPackages.Add(ID, package);
-        }
-        public static byte FindPackageId(IPackage package)
-        {
-            return RegPackages[package.GetType()];
+            }
+            else
+            {
+                throw new Exception("数据包存在冲突");
+            }
         }
 
         public static void UnRegisterPackage(IPackage package)
         {
-            if(DefinedPackages.ContainsKey(FindPackageId(package))) DefinedPackages.Remove(FindPackageId(package));
+            if (basePackages[package.ID] != null)
+            {
+                basePackages[package.ID] = null;
+            }
         }
 
         public static void HandlePackages(ProjectNet projectNet, NetNode netNode, bool isServer)
@@ -115,9 +168,9 @@ namespace Game.NetWork
                         break;
                     }
                     byte ID = preader.ReadByte();
-                    if (DefinedPackages.TryGetValue(ID, out var pp))
+                    if (basePackages[ID] != null)
                     {
-                        object obj = Activator.CreateInstance(pp.GetType());
+                        object obj = Activator.CreateInstance(basePackages[ID].GetType());
                         IPackage package = (IPackage)obj;
                         last = package;
                         package.From = from;
@@ -133,7 +186,7 @@ namespace Game.NetWork
             }
             catch (Exception e)
             {
-                Log.Information("接收到不规范的数据包，本次包读取失败");
+                Log.Information("接收到不规范的数据包，本次包读取失败" + e.Message);
             }
             return packages;
         }

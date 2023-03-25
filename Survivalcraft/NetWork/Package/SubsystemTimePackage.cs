@@ -4,7 +4,7 @@ namespace Game.NetWork.Packages
 {
     public class SubsystemTimePackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.SubsystemTime;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

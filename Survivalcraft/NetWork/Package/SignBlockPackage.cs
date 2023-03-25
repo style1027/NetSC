@@ -7,7 +7,7 @@ namespace Game.NetWork.Packages
     /// </summary>
     public class SignBlockPackage : IPackage
     {
-
+        public byte ID => (byte)PackageType.SignBlock;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

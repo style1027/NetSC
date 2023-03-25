@@ -6,7 +6,7 @@ namespace Game.NetWork.Packages
 {
     public class FurniturePackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.Furniture;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

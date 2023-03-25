@@ -3,7 +3,7 @@ namespace Game.NetWork.Packages
 {
     public class TerritoriyPackage:IPackage
     {
-        
+        public byte ID => (byte)PackageType.Territoriy;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

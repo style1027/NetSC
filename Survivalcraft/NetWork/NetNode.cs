@@ -585,11 +585,11 @@ namespace Game.NetWork
             PackageStreamWriter writer = new PackageStreamWriter();
             writer.IsServer = IsServer;
             writer.Project = ProjectNet.project;
-            foreach (var packet in packages)
+            foreach (var package in packages)
             {
                 writer.Write((byte)0x88);
-                writer.Write(PackageManager.FindPackageId(packet));
-                packet.WriteData(writer);
+                writer.Write(package.ID);
+                package.WriteData(writer);
             }
             var w = CommonLib.GetWriter(writer, out int size);
             if (netPeer != null)
@@ -616,7 +616,7 @@ namespace Game.NetWork
             foreach (var packet in packages)
             {
                 writer.Write((byte)0x88);
-                writer.Write(PackageManager.FindPackageId(packet));
+                writer.Write(packet.ID);
                 packet.WriteData(writer);
             }
             var w = CommonLib.GetWriter(writer, out int size);
@@ -656,7 +656,7 @@ namespace Game.NetWork
                                 if (c.State >= packet.MinNeedState || CommonLib.WorkType == WorkType.Client)
                                 {
                                     writer.Write((byte)0x88);
-                                    writer.Write(PackageManager.FindPackageId(packet));
+                                    writer.Write(packet.ID);
                                     packet.WriteData(writer);
                                     hasWrite = true;
                                 }

@@ -5,7 +5,7 @@ namespace Game.NetWork.Packages
 {
     public class PickablePackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.Pickable;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

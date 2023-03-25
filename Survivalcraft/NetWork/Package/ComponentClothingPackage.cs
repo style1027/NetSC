@@ -9,6 +9,9 @@ namespace Game.NetWork.Packages
 {
     public class ComponentClothingPackage : IPackage
     {
+
+        public byte ID => (byte)PackageType.ComponentClothing;
+
         public enum DataType
         {
             RequestSkin,//请求皮肤

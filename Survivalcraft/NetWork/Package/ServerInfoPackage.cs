@@ -9,7 +9,7 @@ namespace Game.NetWork.Packages
     /// </summary>
     public class ServerInfoPackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.ServerInfo;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

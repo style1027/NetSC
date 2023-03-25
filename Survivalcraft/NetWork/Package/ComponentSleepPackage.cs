@@ -5,7 +5,7 @@ namespace Game.NetWork.Packages
 {
     public class ComponentSleepPackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.ComponentSleep;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

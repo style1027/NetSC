@@ -5,7 +5,7 @@ namespace Game.NetWork.Packages
 {
     public class MovingBlockPackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.MovingBlockSet;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

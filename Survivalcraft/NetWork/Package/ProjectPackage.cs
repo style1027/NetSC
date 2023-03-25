@@ -5,7 +5,7 @@
     /// </summary>
     public class ProjectPackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.Project;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

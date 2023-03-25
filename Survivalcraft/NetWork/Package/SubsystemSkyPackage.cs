@@ -8,7 +8,7 @@ namespace Game.NetWork.Packages
 {
     public class SubsystemSkyPackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.SubsystemSky;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

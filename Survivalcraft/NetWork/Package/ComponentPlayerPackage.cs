@@ -5,6 +5,8 @@ namespace Game.NetWork.Packages
 {
     public class ComponentPlayerPackage : IPackage
     {
+
+        public byte ID => (byte)PackageType.ComponentPlayer;
         public enum PlayerAction
         {
             BodyUpdate,

@@ -6,6 +6,7 @@ namespace Game.NetWork.Packages
 {
     public class PlayerDataPackage : IPackage
     {
+        public byte ID => (byte)PackageType.PlayerData;
         public enum DataType
         {
             Create,

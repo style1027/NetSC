@@ -3,7 +3,7 @@ namespace Game.NetWork.Packages
 {
     public class ProjectilePackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.Projectile;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

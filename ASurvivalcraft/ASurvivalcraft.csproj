@@ -1774,9 +1774,6 @@
     <Compile Include="..\Survivalcraft\NetWork\NetSimulate\NetVelocity.cs">
       <Link>NetWork\NetVelocity.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\Package\BasePacket.cs">
-      <Link>NetWork\BasePacket.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\ClientPackage.cs">
       <Link>NetWork\ClientPackage.cs</Link>
     </Compile>

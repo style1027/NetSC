@@ -446,7 +446,6 @@
     <Compile Include="NetWork\NetSimulate\NetSimulate.cs" />
     <Compile Include="NetWork\NetSimulate\NetVector2.cs" />
     <Compile Include="NetWork\NetSimulate\NetVelocity.cs" />
-    <Compile Include="NetWork\Package\BasePacket.cs" />
     <Compile Include="NetWork\Package\ClientPackage.cs" />
     <Compile Include="NetWork\Package\ConnectionRejectPackage.cs" />
     <Compile Include="NetWork\Package\ConnectionRequestPackage.cs" />

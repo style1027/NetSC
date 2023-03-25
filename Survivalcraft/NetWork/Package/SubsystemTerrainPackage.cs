@@ -6,6 +6,8 @@ namespace Game.NetWork.Packages
 {
     public class SubsystemTerrainPackage:IPackage
     {
+        public byte ID => (byte)PackageType.SubsystemTerrain;
+
         public enum DataType
         {
             RequestSyncChunks,

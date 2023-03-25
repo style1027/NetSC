@@ -5,7 +5,7 @@ namespace Game.NetWork.Packages
 {
     public class EntityPackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.Entity;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

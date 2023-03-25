@@ -8,7 +8,7 @@ namespace Game.NetWork.Packages
     /// </summary>
     public class EditableBlockPackage : IPackage
     {
-
+        public byte ID => (byte)PackageType.EditableBlock;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

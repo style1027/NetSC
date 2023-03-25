@@ -9,7 +9,7 @@ namespace Game.NetWork.Packages
 {
     public class SubsystemPlayersPackage : IPackage
     {
-        
+        public byte ID => (byte)PackageType.SubsystemPlayers;
         public Client To { get; set; }
         public Client Except { get; set; }
         public Client From { get; set; }

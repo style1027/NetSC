@@ -2,6 +2,8 @@
 {
     public class MessagePackage : IPackage
     {
+
+        public byte ID => (byte)PackageType.Message;
         public enum MessageMode : byte
         {
             BaseMessage,                        // 普通消息
