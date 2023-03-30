@@ -120,6 +120,7 @@ namespace Game
         {
             string mpkFile = Storage.CombinePaths(directoryName, "Project.mpk");
             string backUpDir = Storage.CombinePaths(directoryName, "backup");
+            if (!Storage.DirectoryExists(backUpDir)) Storage.CreateDirectory(backUpDir);
             if (Storage.FileExists(mpkFile))
             {
                 string destinationPath = Storage.CombinePaths(backUpDir, string.Format("[{0}]Project.mpk", DateTime.Now.ToString("yyyyMMdd HH:mm:ss")));
