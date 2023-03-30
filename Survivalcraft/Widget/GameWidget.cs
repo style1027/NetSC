@@ -187,8 +187,9 @@ namespace Game
                 messageWidget.IsVisible = !messageWidget.IsVisible;
                 messageWidget.EditText.HasFocus = messageWidget.IsVisible;
                 PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !messageWidget.EditText.HasFocus;
+                Input.IsMouseCursorVisible = messageWidget.IsVisible;
             }
-			if (messageWidget!=null && !messageWidget.IsVisible)
+            if (messageWidget!=null && !messageWidget.IsVisible)
 			{
 				messageWidget.EditText.HasFocus = false;
 			}
