@@ -1477,6 +1477,9 @@
     <Compile Include="..\Survivalcraft\Game\ModelShader.cs">
       <Link>Game\ModelShader.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\MotionDetectorElectricElement.cs">
+      <Link>Game\MotionDetectorElectricElement.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\OrbitCamera.cs">
       <Link>Game\OrbitCamera.cs</Link>
     </Compile>
@@ -2763,7 +2766,6 @@
     <Compile Include="Game\MemoryBankData.cs" />
     <Compile Include="Game\MemoryBankElectricElement.cs" />
     <Compile Include="Game\ModelRenderingMode.cs" />
-    <Compile Include="Game\MotionDetectorElectricElement.cs" />
     <Compile Include="Game\MountedElectricElement.cs" />
     <Compile Include="Game\MoveControlMode.cs" />
     <Compile Include="Game\MulticoloredLedElectricElement.cs" />
