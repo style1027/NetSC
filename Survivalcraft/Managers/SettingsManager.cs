@@ -445,6 +445,12 @@ namespace Game
             set;
         }
 
+        public static string ScpboxUserInfo
+        {
+            get;
+            set;
+        }
+
         public static event Action<string> SettingChanged;
 
         public static void Initialize()

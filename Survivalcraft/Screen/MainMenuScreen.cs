@@ -7,17 +7,29 @@ namespace Game
 {
 	public class MainMenuScreen : Screen
 	{
-		public string m_versionString = string.Empty;
+        public string m_versionString = string.Empty;
 
-		public bool m_versionStringTrial;
+        public bool m_versionStringTrial;
 
-		public MainMenuScreen()
-		{
-			XElement node = ContentManager.Get<XElement>("Screens/MainMenuScreen");
-			LoadContents(this, node);
-		}
+        public ButtonWidget m_showBulletinButton;
 
-		public override void Enter(object[] parameters)
+        public StackPanelWidget m_bulletinStackPanel;
+
+        public LabelWidget m_copyrightLabel;
+
+        public MainMenuScreen()
+        {
+            XElement node = ContentManager.Get<XElement>("Screens/MainMenuScreen");
+            LoadContents(this, node);
+            m_showBulletinButton = Children.Find<ButtonWidget>("BulletinButton");
+            m_bulletinStackPanel = Children.Find<StackPanelWidget>("BulletinStackPanel");
+            m_copyrightLabel = Children.Find<LabelWidget>("CopyrightLabel");
+            string languageType = (!ModsManager.Configs.ContainsKey("Language")) ? "zh-CN" : ModsManager.Configs["Language"];
+            m_bulletinStackPanel.IsVisible = (languageType == "zh-CN");
+            m_copyrightLabel.IsVisible = (languageType != "zh-CN");
+        }
+
+        public override void Enter(object[] parameters)
 		{
 			Children.Find<MotdWidget>().Restart();
 			if (SettingsManager.IsolatedStorageMigrationCounter < 3)
@@ -29,7 +41,8 @@ namespace Game
 			{
 				CommonLib.Net.Stop();
 			}
-		}
+            if (MotdManager.CanShowBulletin) MotdManager.ShowBulletin();
+        }
 
 		public override void Leave()
 		{
@@ -58,7 +71,18 @@ namespace Game
 			{
 				ScreensManager.SwitchScreen("Settings");
 			}
-			if (Children.Find<ButtonWidget>("Online").IsClicked)
+            if (m_showBulletinButton.IsClicked)
+            {
+                if (MotdManager.m_bulletin != null && MotdManager.m_bulletin.Title.ToLower() != "null")
+                {
+                    MotdManager.ShowBulletin();
+                }
+                else
+                {
+                    DialogsManager.ShowDialog(null, new MessageDialog("公告获取失败", "当前暂无发布公告，\n或者没有联网获取公告信息", LanguageControl.Ok, null, null));
+                }
+            }
+            if (Children.Find<ButtonWidget>("Online").IsClicked)
 			{
 				ScreensManager.SwitchScreen("NetPlay");
 			}

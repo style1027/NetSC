@@ -489,6 +489,7 @@
     <Compile Include="NetWork\Package\TerritoriyPackage.cs" />
     <Compile Include="NetWork\TestNumSerial.cs" />
     <Compile Include="NetWork\WebTime.cs" />
+    <Compile Include="Screen\ManageUserScreen.cs" />
     <Compile Include="Screen\ModsManageContentScreen.cs" />
     <Compile Include="Server\AbstractProcessCmd.cs" />
     <Compile Include="Server\AuthLevelManager.cs" />
@@ -1740,6 +1741,7 @@
     <Content Include="Content\Assets\RecoveryProject.xml" />
     <Content Include="Content\Assets\Screens\BestiaryDescriptionScreen.xml" />
     <Content Include="Content\Assets\Screens\BestiaryScreen.xml" />
+    <Content Include="Content\Assets\Screens\ManageUserScreen.xml" />
     <Content Include="Content\Assets\Screens\CommunityContentScreen.xml" />
     <Content Include="Content\Assets\Screens\ContentScreen.xml" />
     <Content Include="Content\Assets\Screens\ExternalContentScreen.xml" />
