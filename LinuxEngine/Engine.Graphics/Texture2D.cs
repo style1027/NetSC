@@ -133,7 +133,8 @@ namespace Engine.Graphics
 			{
 				texture2D.SetData(0, image.Pixels);
 			}
-			return texture2D;
+            texture2D.Tag = image;
+            return texture2D;
 		}
 
 		public static Texture2D Load(Stream stream, bool premultiplyAlpha = false, int mipLevelsCount = 1)

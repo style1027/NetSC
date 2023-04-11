@@ -61,34 +61,43 @@ namespace Game
 			return new DateTime(2000, 1, 1);
 		}
 
-		public static Texture2D LoadTexture(string name)
-		{
-			if (CommonLib.WorkType == WorkType.Client && CommonLib.BlockTexture!=null) { return CommonLib.BlockTexture; }
-			Texture2D texture2D = null;
-			if (!IsBuiltIn(name))
-			{
-				try
-				{
-					using (Stream stream = Storage.OpenFile(GetFileName(name), OpenFileMode.Read))
-					{
-						ValidateBlocksTexture(stream);
-						stream.Position = 0L;
-						texture2D = Texture2D.Load(stream);
-					}
-				}
-				catch (Exception ex)
-				{
-					Log.Warning($"Could not load blocks texture \"{name}\". Reason: {ex.Message}.");
-				}
-			}
-			if (texture2D == null)
-			{
-				texture2D = DefaultBlocksTexture;
-			}
-			return texture2D;
-		}
+        public static Texture2D LoadTexture(string name)
+        {
+            Texture2D texture2D = null;
+            if (!IsBuiltIn(name))
+            {
+                try
+                {
+                    Image image = Image.Load(GetFileName(name));
+                    ValidateBlocksTexture(image);
+                    texture2D = Texture2D.Load(image);
+                    texture2D.Tag = image;
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning(string.Format("Could not load blocks texture \"{0}\". Reason: {1}.", new object[2] { name, ex.Message }));
+                }
+            }
+            if (texture2D == null)
+            {
+                texture2D = DefaultBlocksTexture;
+            }
+            return texture2D;
+        }
 
-		public static string ImportBlocksTexture(string name, Stream stream)
+        public static void ValidateBlocksTexture(Image image)
+        {
+            if (image.Width > 1024 || image.Height > 1024)
+            {
+                throw new InvalidOperationException(string.Format("Blocks texture is larger than 1024x1024 pixels (size={0}x{1})", new object[2] { image.Width, image.Height }));
+            }
+            if (!MathUtils.IsPowerOf2(image.Width) || !MathUtils.IsPowerOf2(image.Height))
+            {
+                throw new InvalidOperationException(string.Format("Blocks texture does not have power-of-two size (size={0}x{1})", new object[2] { image.Width, image.Height }));
+            }
+        }
+
+        public static string ImportBlocksTexture(string name, Stream stream)
 		{
 			Exception ex = ExternalContentManager.VerifyExternalContentName(name);
 			if (ex != null)
