@@ -405,6 +405,7 @@
     <Compile Include="Block\WoodenTrapdoorBlock.cs" />
     <Compile Include="Block\XorGateBlock.cs" />
     <Compile Include="Compare\DoubleCompare.cs" />
+    <Compile Include="Dialog\SelectGameModeDialog.cs" />
     <Compile Include="Dialog\AlertDialog.cs" />
     <Compile Include="Dialog\BulletinDialog.cs" />
     <Compile Include="Dialog\EditVoltageLevelDialog.cs" />

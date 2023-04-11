@@ -757,7 +757,8 @@ namespace Game
 			string value2 = "";
 			string value3 = "";
 			string value4 = "";
-			if (spawnMode != SpawnMode.Respawn)
+            int value5 = 0;
+            if (spawnMode != SpawnMode.Respawn)
 			{
 				if (PlayerClass == PlayerClass.Female)
 				{
@@ -818,8 +819,9 @@ namespace Game
 					value3 = MakeClothingValue(0, 12);
 					value4 = MakeClothingValue(26, 6) + ";" + MakeClothingValue(29, 0);
 				}
-			}
-			var overrides = new ValuesDictionary
+                value5 = ((m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival) ? 1 : 0);
+            }
+            var overrides = new ValuesDictionary
 			{
 				{
 					"Player",
@@ -872,8 +874,24 @@ namespace Game
 							}
 						}
 					}
-				}
-			};
+                },
+				{
+                    "Inventory",
+                    new ValuesDictionary {
+                    {
+                        "Slots",
+                        new ValuesDictionary {
+                        {
+                            "Slot1",
+                            new ValuesDictionary
+                            {
+                                { "Contents", 162 },
+                                { "Count", value5 }
+                            }
+                        } }
+                    } }
+                }
+            };
 			Vector2 v = ComponentIntro.FindOceanDirection(m_subsystemTerrain.TerrainContentsGenerator, position.XZ);
 			string entityTemplateName = (PlayerClass == PlayerClass.Male) ? "MalePlayer" : "FemalePlayer";
 			Entity entity2 = DatabaseManager.CreateEntity(m_project, entityTemplateName, overrides, throwIfNotFound: true);

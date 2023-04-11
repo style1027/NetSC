@@ -4,7 +4,8 @@ namespace Game
 	{
 		Creative,
 		Harmless,
-		Challenging,
+        Survival,
+        Challenging,
 		Cruel,
 		Adventure
 	}

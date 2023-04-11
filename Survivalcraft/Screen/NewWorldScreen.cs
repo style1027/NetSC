@@ -124,15 +124,13 @@ namespace Game
             m_worldSettings.RecoverFator = recoverSpeed;
 			m_worldSettings.RandomSpawnPosition = RandomSpawPostion.IsChecked;
             if (m_gameModeButton.IsClicked)
-			{
-				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
-				m_worldSettings.GameMode = (GameMode)((enumValues.IndexOf((int)m_worldSettings.GameMode) + 1) % enumValues.Count);
-				while (m_worldSettings.GameMode == GameMode.Adventure)
-				{
-					m_worldSettings.GameMode = (GameMode)((enumValues.IndexOf((int)m_worldSettings.GameMode) + 1) % enumValues.Count);
-				}
-			}
-			if (m_startingPositionButton.IsClicked)
+            {
+                DialogsManager.ShowDialog(null, new SelectGameModeDialog(string.Empty, allowAdventure: false, delegate (GameMode gameMode)
+                {
+                    m_worldSettings.GameMode = gameMode;
+                }));
+            }
+            if (m_startingPositionButton.IsClicked)
 			{
 				IList<int> enumValues2 = EnumUtils.GetEnumValues(typeof(StartingPositionMode));
 				m_worldSettings.StartingPositionMode = (StartingPositionMode)((enumValues2.IndexOf((int)m_worldSettings.StartingPositionMode) + 1) % enumValues2.Count);

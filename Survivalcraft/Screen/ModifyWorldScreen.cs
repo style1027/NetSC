@@ -40,6 +40,7 @@ namespace Game
 
         public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox, DisableBlocks, RecoverySpeed;
 
+        public bool m_changingGameModeAllowed;
         public ModifyWorldScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/ModifyWorldScreen");
@@ -94,6 +95,7 @@ namespace Game
 				RecoverySpeed.Text = m_worldSettings.RecoverFator.ToString();
 				DisableBlocks.Text = m_worldSettings.DisableBlocks;
                 m_worldSettings.Save(m_originalWorldSettingsData, true);
+                m_changingGameModeAllowed = m_worldSettings.GameMode != GameMode.Cruel;
             }
         }
 
@@ -111,17 +113,14 @@ namespace Game
             m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
             m_worldSettings.DisableBlocks = DisableBlocks.Text;
 
-            if (m_gameModeButton.IsClicked && m_worldSettings.GameMode != GameMode.Cruel)
-			{
-				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(GameMode));
-				do
-				{
-					m_worldSettings.GameMode = (GameMode)((enumValues.IndexOf((int)m_worldSettings.GameMode) + 1) % enumValues.Count);
-				}
-				while (m_worldSettings.GameMode == GameMode.Cruel);
-				m_descriptionLabel.Text = StringsManager.GetString("GameMode." + m_worldSettings.GameMode.ToString() + ".Description");
-			}
-			m_worldSettings.RunServer = RunServer.IsChecked;
+            if (m_gameModeButton.IsClicked && m_changingGameModeAllowed)
+            {
+                DialogsManager.ShowDialog(null, new SelectGameModeDialog(string.Empty, allowAdventure: true, delegate (GameMode gameMode)
+                {
+                    m_worldSettings.GameMode = gameMode;
+                }));
+            }
+            m_worldSettings.RunServer = RunServer.IsChecked;
 			m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
 			m_worldSettings.Password = Password.Text;
             m_worldSettings.RandomSpawnPosition = RandomSpawPostion.IsChecked;
@@ -136,13 +135,13 @@ namespace Game
 			m_worldSettings.Save(m_currentWorldSettingsData, liveModifiableParametersOnly: true);
 			bool flag  = !CompareValueDictionaries(m_originalWorldSettingsData, m_currentWorldSettingsData);
 			bool flag2 = WorldsManager.ValidateWorldName(m_worldSettings.Name);
-			m_nameTextBox.Text = m_worldSettings.Name;
+            m_nameTextBox.Text = m_worldSettings.Name;
 			m_seedLabel.Text = m_worldSettings.Seed;
-			m_gameModeButton.Text =LanguageControl.Get("GameMode" , m_worldSettings.GameMode.ToString());
-			m_gameModeButton.IsEnabled = m_worldSettings.GameMode != GameMode.Cruel;
-			m_errorLabel.IsVisible = !flag2;
+            m_gameModeButton.Text =LanguageControl.Get("GameMode" , m_worldSettings.GameMode.ToString());
+			m_gameModeButton.IsEnabled = m_changingGameModeAllowed;
+            m_errorLabel.IsVisible = !flag2;
 			m_descriptionLabel.IsVisible = flag2;
-			m_uploadButton.IsEnabled = flag2 && !flag;
+            m_uploadButton.IsEnabled = flag2 && !flag;
 			m_applyButton.IsEnabled = flag2 && flag;
 			m_descriptionLabel.Text = StringsManager.GetString("GameMode." + m_worldSettings.GameMode.ToString() + ".Description");
 			if (m_worldOptionsButton.IsClicked)

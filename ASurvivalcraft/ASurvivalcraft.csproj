@@ -1294,6 +1294,9 @@
     <Compile Include="..\Survivalcraft\Dialog\SelectExternalContentTypeDialog.cs">
       <Link>Dialog\SelectExternalContentTypeDialog.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\SelectGameModeDialog.cs">
+      <Link>Dialog\SelectGameModeDialog.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Dialog\SpawnDialog.cs">
       <Link>Dialog\SpawnDialog.cs</Link>
     </Compile>
@@ -1458,6 +1461,9 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Game\GameLogSink.cs">
       <Link>Game\GameLogSink.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\GameMode.cs">
+      <Link>Game\GameMode.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\IInventory.cs">
       <Link>Game\IInventory.cs</Link>
@@ -2729,7 +2735,6 @@
     <Compile Include="Game\FurnitureInteractionMode.cs" />
     <Compile Include="Game\FurnitureSet.cs" />
     <Compile Include="Game\FuseParticleSystem.cs" />
-    <Compile Include="Game\GameMode.cs" />
     <Compile Include="Game\GlowPoint.cs" />
     <Compile Include="Game\GlowPointType.cs" />
     <Compile Include="Game\GuiSize.cs" />
