@@ -1507,6 +1507,9 @@
     <Compile Include="..\Survivalcraft\Game\StraightFlightCamera.cs">
       <Link>Game\StraightFlightCamera.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\SwitchElectricElement.cs">
+      <Link>Game\SwitchElectricElement.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\Terrain.cs">
       <Link>Game\Terrain.cs</Link>
     </Compile>
@@ -2826,7 +2829,6 @@
     <Compile Include="Game\StateMachine.cs" />
     <Compile Include="Game\StringUtils.cs" />
     <Compile Include="Game\Subtexture.cs" />
-    <Compile Include="Game\SwitchElectricElement.cs" />
     <Compile Include="Game\SwitchFurnitureElectricElement.cs" />
     <Compile Include="Game\TargetElectricElement.cs" />
     <Compile Include="Game\TerrainVertex.cs" />
