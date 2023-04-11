@@ -82,7 +82,10 @@ namespace Game
         {
             if (syncItems.Count > 0)
             {
-                CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
+                if(CommonLib.WorkType == WorkType.Server)
+                {
+                    CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
+                }
                 syncItems.Clear();
             }
         }

@@ -4,6 +4,13 @@ using Engine;
 
 namespace Game.NetWork.Packages
 {
+    public struct CellChange
+    {
+        public int X;
+        public int Y;
+        public int Z;
+        public int Value;
+    }
     public class SubsystemTerrainPackage:IPackage
     {
         public byte ID => (byte)PackageType.SubsystemTerrain;
@@ -14,7 +21,8 @@ namespace Game.NetWork.Packages
             SyncTerrainChunk,
             ReplyResult,
             ChangeCell,
-            RequestChangeCell
+            RequestChangeCell,
+            ChangeCellList          // 有这个的话，后面创世神，命令方块处理方块就不用一个包一个包的发了
         }
         
         public Client To { get; set; }
@@ -37,6 +45,7 @@ namespace Game.NetWork.Packages
         public List<Point3> m_modifyCells = new List<Point3>(0);
 
         public List<int> m_modifyValues = new List<int>(0);
+        public List<CellChange> cellChanges = new List<CellChange>();
 
         public byte m_result;
 
@@ -61,6 +70,12 @@ namespace Game.NetWork.Packages
             Chunk = chunk;
             m_chunkCoords = Chunk.Coords;
             m_useLocal = useLocal;
+        }
+
+        public SubsystemTerrainPackage(List<CellChange> changeList)
+        {
+            cellChanges = changeList;
+            m_type = DataType.ChangeCellList;
         }
 
         public SubsystemTerrainPackage(int x,int y,int z,int v,bool request=false)
@@ -109,6 +124,16 @@ namespace Game.NetWork.Packages
                     writer.Write(m_chunkCoords);
                     writer.Write(m_result);
                     break;
+                case DataType.ChangeCellList:
+                    writer.Write(cellChanges.Count);
+                    foreach(CellChange cellChange in cellChanges)
+                    {
+                        writer.Write(cellChange.X);
+                        writer.Write((byte)cellChange.Y);
+                        writer.Write(cellChange.Z);
+                        writer.Write(cellChange.Value);
+                    }
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -150,6 +175,18 @@ namespace Game.NetWork.Packages
                 case DataType.ReplyResult:
                     m_chunkCoords = reader.ReadPoint2();
                     m_result = reader.ReadByte();
+                    break;
+                case DataType.ChangeCellList:
+                    int cellCount = reader.ReadInt32();
+                    for(int index = 0; index < cellCount; index++)
+                    {
+                        CellChange cellChange = new CellChange();
+                        cellChange.X = reader.ReadInt32();
+                        cellChange.Y = reader.ReadByte();
+                        cellChange.Z = reader.ReadInt32();
+                        cellChange.Value = reader.ReadInt32();
+                        cellChanges.Add(cellChange);
+                    }
                     break;
 
             }
@@ -207,18 +244,20 @@ namespace Game.NetWork.Packages
                     break;
                 case DataType.RequestChangeCell:
                 case DataType.ChangeCell:
-                    int chunkX = m_X >> 4;
-                    int chunkZ = m_Z >> 4;
-                    TerrainChunk chunk = subsystemTerrain.Terrain.GetChunkAtCoords(chunkX, chunkZ);
-                    if (chunk != null)
                     {
-                        if (m_type == DataType.RequestChangeCell)
+                        int chunkX = m_X >> 4;
+                        int chunkZ = m_Z >> 4;
+                        TerrainChunk chunk = subsystemTerrain.Terrain.GetChunkAtCoords(chunkX, chunkZ);
+                        if (chunk != null)
                         {
-                            subsystemTerrain.ChangeCell(m_X, m_Y, m_Z, m_value);
-                        }
-                        else
-                        {
-                            subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
+                            if (m_type == DataType.RequestChangeCell)
+                            {
+                                subsystemTerrain.ChangeCell(m_X, m_Y, m_Z, m_value);
+                            }
+                            else
+                            {
+                                subsystemTerrain.ChangeCellNet(m_X, m_Y, m_Z, m_value);
+                            }
                         }
                     }
                     break;
@@ -229,6 +268,18 @@ namespace Game.NetWork.Packages
                         chunk2.IsRequested = false;
                         chunk2.WasUpgraded = true;
                         chunk2.WasDowngraded = true;
+                    }
+                    break;
+                case DataType.ChangeCellList:
+                    foreach(var cellChange in cellChanges)
+                    {
+                        int chunkX = cellChange.X >> 4;
+                        int chunkZ = cellChange.Y >> 4;
+                        TerrainChunk chunk = subsystemTerrain.Terrain.GetChunkAtCoords(chunkX, chunkZ);
+                        if (chunk != null)
+                        {
+                            subsystemTerrain.ChangeCellNet(cellChange.X, cellChange.Y, cellChange.Z, cellChange.Value);
+                        }
                     }
                     break;
             }
