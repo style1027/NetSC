@@ -16,7 +16,9 @@ namespace Game.NetWork.Packages
             Update,
             Delete,
             RequestSync,
-            SetFlyToPosition
+            SetFlyToPosition,
+            CreateList,
+            DeleteList
         }
 
         public PickType m_type;
@@ -37,9 +39,9 @@ namespace Game.NetWork.Packages
         {
 
         }
-        public PickablePackage(List<Pickable> pickables)
+        public PickablePackage(List<Pickable> pickables, PickType type = PickType.Update)
         {
-            m_type = PickType.Update;
+            m_type = type;
             m_pickables.AddRange(pickables);
         }
         public PickablePackage(Pickable pickable, PickType pickType)
@@ -65,10 +67,10 @@ namespace Game.NetWork.Packages
         public void WriteData(PackageStreamWriter writer)
         {
             writer.WriteEnum(m_type);
-            writer.Write(m_id);
             switch (m_type)
             {
                 case PickType.Create:
+                    writer.Write(m_id);
                     writer.Write(m_count);
                     writer.Write(m_value);
                     writer.Write(m_position);
@@ -85,20 +87,26 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case PickType.SetFlyToPosition:
+                    writer.Write(m_id);
                     writer.Write(m_flyToPosition.Value);
                     break;
                 case PickType.Delete:
+                    writer.Write(m_id);
                     writer.Write(PlaySound);
+                    break;
+                case PickType.CreateList:
+                    break;
+                case PickType.DeleteList:
                     break;
             }
         }
         public void ReadData(PackageStreamReader reader)
         {
             m_type = reader.ReadEnum<PickType>();
-            m_id = reader.ReadUInt16();
             switch (m_type)
             {
                 case PickType.Create:
+                    m_id = reader.ReadUInt16();
                     m_count = reader.ReadByte();
                     m_value = reader.ReadInt32();
                     m_position = reader.ReadVector3();
@@ -116,10 +124,16 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case PickType.SetFlyToPosition:
+                    m_id = reader.ReadUInt16();
                     m_flyToPosition = reader.ReadVector3();
                     break;
                 case PickType.Delete:
+                    m_id = reader.ReadUInt16();
                     PlaySound = reader.ReadBoolean();
+                    break;
+                case PickType.CreateList:
+                    break;
+                case PickType.DeleteList:
                     break;
             }
         }
