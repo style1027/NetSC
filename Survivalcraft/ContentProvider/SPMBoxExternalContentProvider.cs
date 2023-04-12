@@ -261,50 +261,6 @@ namespace Game
             try
             {
                 var login = new LoginDialog();
-                login.succ = delegate (byte[] a)
-                {
-                    var streamReader = new StreamReader(new MemoryStream(a));
-                    var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
-                    int code = int.Parse(json["code"].ToString());
-                    string msg = json["msg"].ToString();
-                    if (code == 200)
-                    {
-                        var data = (JsonObject)json["data"];
-                        SettingsManager.CommunityAccessToken = data["accessToken"].ToString();
-                        SettingsManager.ScpboxUserInfo = string.Empty;
-                        SettingsManager.ScpboxUserInfo += "昵称：" + data["nickName"].ToString();
-                        SettingsManager.ScpboxUserInfo += "\n账号：" + data["user"].ToString();
-                        SettingsManager.ScpboxUserInfo += "\n登录时间：" + data["loginTime"].ToString();
-                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Ok, "登录成功:" + data["nickName"].ToString(), LanguageControl.Ok, null, delegate
-                        {
-                            m_loginProcessData = null;
-                            DialogsManager.HideAllDialogs();
-                        }));
-                    }
-                    else
-                    {
-                        login.tip.Text = msg;
-                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Ok, "登录失败:" + msg, LanguageControl.Ok, null, delegate
-                        {
-                            m_loginProcessData = null;
-                            DialogsManager.HideAllDialogs();
-                        }));
-                    }
-                };
-                login.fail = delegate (Exception e)
-                {
-                    login.tip.Text = e.ToString();
-                    DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, "登录失败:" + e.Message, LanguageControl.Ok, null, delegate
-                    {
-                        m_loginProcessData = null;
-                        DialogsManager.HideAllDialogs();
-                    }));
-                };
-                login.cancel = delegate
-                {
-                    m_loginProcessData = null;
-                    DialogsManager.HideAllDialogs();
-                };
                 DialogsManager.ShowDialog(null, login);
             }
             catch (Exception error)
