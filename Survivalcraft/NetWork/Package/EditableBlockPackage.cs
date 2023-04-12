@@ -168,6 +168,36 @@ namespace Game.NetWork.Packages
                         st.ChangeCell(m_cellFace.X, m_cellFace.Y, m_cellFace.Z, newValue);
                     }
                     break;
+                case EditableItemType.Switch:
+                    if (m_editAsItem)
+                    {
+                        subInventory.FindInventoryById(m_inventoryId, inventory => {
+                            ReplaceDataAtSlot(inventory, m_slotIndex, d => SwitchBlock.SetVoltageLevel(d, m_delay));
+                        });
+                    }
+                    else
+                    {
+                        SubsystemTerrain st = projectNet.FindSubsystem<SubsystemTerrain>();
+                        int value = st.Terrain.GetCellValue(m_cellFace.X, m_cellFace.Y, m_cellFace.Z);
+                        int newValue = Terrain.ReplaceData(value, SwitchBlock.SetVoltageLevel(Terrain.ExtractData(value), m_delay));
+                        st.ChangeCell(m_cellFace.X, m_cellFace.Y, m_cellFace.Z, newValue);
+                    }
+                    break;
+                case EditableItemType.Button:
+                    if (m_editAsItem)
+                    {
+                        subInventory.FindInventoryById(m_inventoryId, inventory => {
+                            ReplaceDataAtSlot(inventory, m_slotIndex, d => ButtonBlock.SetVoltageLevel(d, m_delay));
+                        });
+                    }
+                    else
+                    {
+                        SubsystemTerrain st = projectNet.FindSubsystem<SubsystemTerrain>();
+                        int value = st.Terrain.GetCellValue(m_cellFace.X, m_cellFace.Y, m_cellFace.Z);
+                        int newValue = Terrain.ReplaceData(value, ButtonBlock.SetVoltageLevel(Terrain.ExtractData(value), m_delay));
+                        st.ChangeCell(m_cellFace.X, m_cellFace.Y, m_cellFace.Z, newValue);
+                    }
+                    break;
                 case EditableItemType.Piston:
                     if (m_editAsItem)
                     {

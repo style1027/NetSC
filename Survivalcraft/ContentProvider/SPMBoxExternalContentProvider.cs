@@ -79,32 +79,13 @@ namespace Game
 		{
 			try
 			{
-				if (m_loginProcessData != null)
-				{
-					throw new InvalidOperationException("登陆已经在进程中");
-				}
 				if (!WebManager.IsInternetConnectionAvailable())
 				{
 					throw new InvalidOperationException("网络连接错误");
 				}
 				Logout();
-				progress.Cancelled += delegate
-				{
-					if (m_loginProcessData != null)
-					{
-						LoginProcessData loginProcessData = m_loginProcessData;
-						m_loginProcessData = null;
-						loginProcessData.Fail(this, null);
-					}
-				};
-                m_loginProcessData = new LoginProcessData
-                {
-                    Progress = progress,
-                    Success = success,
-                    Failure = failure
-                };
                 LoginLaunchBrowser();
-			}
+            }
 			catch (Exception obj)
 			{
 				failure(obj);

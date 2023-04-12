@@ -1,4 +1,7 @@
-﻿namespace Game
+﻿using Game.NetWork;
+using Game.NetWork.Packages;
+
+namespace Game
 {
     public class SubsystemSwitchBlockBehavior : SubsystemBlockBehavior
     {
@@ -16,8 +19,12 @@
                 int num = Terrain.ReplaceData(value, data2);
                 if (num != value)
                 {
-                    inventory.RemoveSlotItems(slotIndex, count);
-                    inventory.AddSlotItems(slotIndex, num, 1);
+                    var p = new EditableBlockPackage(EditableItemType.Switch, default, true, inventory.Id, slotIndex, newVoltageLevel);
+                    CommonLib.Net.QueuePackage(p);
+                    if (CommonLib.WorkType != WorkType.Client)
+                    {
+                        p.Handle(ProjectNet.project, CommonLib.Net, false);
+                    }
                 }
             }));
             return true;
@@ -32,8 +39,14 @@
                 int num = SwitchBlock.SetVoltageLevel(data, newVoltageLevel);
                 if (num != data)
                 {
-                    int value2 = Terrain.ReplaceData(value, num);
-                    base.SubsystemTerrain.ChangeCell(x, y, z, value2);
+                    int face = 4;
+                    var cell = new CellFace(x, y, z, face);
+                    var p = new EditableBlockPackage(EditableItemType.Switch, cell, false, default, default, newVoltageLevel);
+                    CommonLib.Net.QueuePackage(p);
+                    if (CommonLib.WorkType != WorkType.Client)
+                    {
+                        p.Handle(ProjectNet.project, CommonLib.Net, false);
+                    }
                 }
             }));
             return true;
