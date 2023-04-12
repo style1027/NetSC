@@ -74,13 +74,68 @@ namespace Game
 
 		public const float MaxSpeed = 25f;
 
-		public Vector3 BoxSize
+        public float m_crouchFactor;
+
+        public float m_targetCrouchFactor;
+
+        public bool CanCrouch = false;
+
+        public float TargetCrouchFactor
+        {
+            get
+            {
+                return m_targetCrouchFactor;
+            }
+            set
+            {
+                if (!StandingOnValue.HasValue || !CanCrouch)
+                {
+                    value = 0f;
+                }
+                m_targetCrouchFactor = value;
+            }
+        }
+
+        public float CrouchFactor
+        {
+            get
+            {
+                return m_crouchFactor;
+            }
+            set
+            {
+                if (!StandingOnValue.HasValue || !CanCrouch)
+                {
+                    value = 0f;
+                }
+                m_crouchFactor = value;
+                m_targetCrouchFactor = value;
+            }
+        }
+
+        public bool IsSneaking
+        {
+            get
+            {
+                return CrouchFactor > 0;
+            }
+            set
+            {
+                TargetCrouchFactor = value ? 1 : 0;
+            }
+        }
+
+        public Vector3 StanceBoxSize => new Vector3(BoxSize.X, ((CrouchFactor >= 1f) ? 0.4f : 1f) * BoxSize.Y, BoxSize.Z);
+
+        public Vector3 BoxSize
 		{
 			get;
 			set;
 		}
 
-		public float Mass
+        public float m_crushInjureTime;
+
+        public float Mass
 		{
 			get;
 			set;
@@ -181,22 +236,6 @@ namespace Game
             }
         }
 
-		public bool IsSneaking
-		{
-			get
-			{
-				return m_isSneaking;
-			}
-			set
-			{
-				if (!StandingOnValue.HasValue)
-				{
-					value = false;
-				}
-				m_isSneaking = value;
-			}
-		}
-
 		public bool IsGravityEnabled
 		{
 			get;
@@ -233,17 +272,17 @@ namespace Game
 			set;
 		}
 
-		public BoundingBox BoundingBox
-		{
-			get
-			{
-				Vector3 boxSize = BoxSize;
-				Vector3 position = base.Position;
-				return new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f), position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f));
-			}
-		}
+        public BoundingBox BoundingBox
+        {
+            get
+            {
+                Vector3 stanceBoxSize = StanceBoxSize;
+                Vector3 position = base.Position;
+                return new BoundingBox(position - new Vector3(stanceBoxSize.X / 2f, 0f, stanceBoxSize.Z / 2f), position + new Vector3(stanceBoxSize.X / 2f, stanceBoxSize.Y, stanceBoxSize.Z / 2f));
+            }
+        }
 
-		public ReadOnlyList<ComponentBody> ChildBodies => new ReadOnlyList<ComponentBody>(m_childBodies);
+        public ReadOnlyList<ComponentBody> ChildBodies => new ReadOnlyList<ComponentBody>(m_childBodies);
 
 		public ComponentBody ParentBody
 		{
@@ -362,7 +401,8 @@ namespace Game
 			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
 			m_subsystemBlockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
 			m_subsystemFluidBlockBehavior = base.Project.FindSubsystem<SubsystemFluidBlockBehavior>(throwOnError: true);
-			BoxSize = valuesDictionary.GetValue<Vector3>("BoxSize");
+            CanCrouch = (Entity.FindComponent<ComponentPlayer>() != null);
+            BoxSize = valuesDictionary.GetValue<Vector3>("BoxSize");
 			Mass = valuesDictionary.GetValue<float>("Mass");
 			Density = valuesDictionary.GetValue<float>("Density");
 			AirDrag = valuesDictionary.GetValue<Vector2>("AirDrag");
@@ -387,7 +427,8 @@ namespace Game
 				var entity = idToEntityMap.FindEntity(parentEntityId);
 				if (entity != null) ParentBody = entity.FindComponent<ComponentBody>();
 			}
-			netPosition = new NetPosition(Position);
+            m_crushInjureTime = 1f;
+            netPosition = new NetPosition(Position);
 			netRotation = new NetRotation(Rotation);
 			netVelocity = new NetVelocity(Velocity);
 		}
@@ -455,7 +496,7 @@ namespace Game
 			}
 			Velocity += m_totalImpulse;
 			m_totalImpulse = Vector3.Zero;
-			if (m_parentBody != null || m_velocity.LengthSquared() > 9.99999944E-11f || m_directMove != Vector3.Zero)
+			if (m_parentBody != null || m_velocity.LengthSquared() > 9.99999944E-11f || m_directMove != Vector3.Zero || m_targetCrouchFactor != m_crouchFactor)
 			{
 				m_stoppedTime = 0f;
 			}
@@ -467,7 +508,22 @@ namespace Game
 					return;
 				}
 			}
-			Vector3 position = base.Position;
+            if (m_targetCrouchFactor > m_crouchFactor)
+            {
+                Velocity += new Vector3(0, 0.000001f, 0);
+                System.Diagnostics.Debug.WriteLine(m_crouchFactor);
+                m_crouchFactor = MathUtils.Min(m_crouchFactor + 2f * dt, m_targetCrouchFactor);
+            }
+            if (m_targetCrouchFactor < m_crouchFactor)
+            {
+                Velocity += new Vector3(0, 0.000001f, 0);
+                System.Diagnostics.Debug.WriteLine(m_crouchFactor);
+                if (Entity.FindComponent<ComponentRider>().Mount == null)
+                {
+                    m_crouchFactor = MathUtils.Max(m_crouchFactor - 2f * dt, m_targetCrouchFactor);
+                }
+            }
+            Vector3 position = base.Position;
 			TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
 			if (chunkAtCell == null || chunkAtCell.State <= TerrainChunkState.InvalidContents4)
 			{
@@ -479,20 +535,34 @@ namespace Game
 			m_movingBlocksCollisionBoxes.Clear();
 			FindMovingBlocksCollisionBoxes(position, m_movingBlocksCollisionBoxes);
 			//卡住地形中受伤
-			if (!MoveToFreeSpace())
+			if (!MoveToFreeSpace(0.6f))
 			{
-				ComponentHealth componentHealth = base.Entity.FindComponent<ComponentHealth>();
-				if (componentHealth != null)
-				{
-					string reason = LanguageControl.Get("ComponentBody", 0);
-					componentHealth.Injure(1f, null, ignoreInvulnerability: true, reason);
-				}
-				else
-				{
-					base.Project.RemoveEntity(base.Entity, disposeEntity: true);
-				}
-				return;
-			}
+                m_crouchFactor = CanCrouch ? 1f : 0f;
+                m_targetCrouchFactor = CanCrouch ? 1f : 0f;
+                if (!MoveToFreeSpace(float.PositiveInfinity))
+                {
+                    ComponentHealth componentHealth = base.Entity.FindComponent<ComponentHealth>();
+                    if (componentHealth != null)
+                    {
+                        if (m_crushInjureTime >= 1f)
+                        {
+                            componentHealth.Injure(0.15f, null, ignoreInvulnerability: true, "Crushed");
+                            m_crushInjureTime = 0f;
+                        }
+                        componentHealth.m_redScreenFactor = 1f;
+                        m_crushInjureTime += dt;
+                    }
+                    else
+                    {
+                        base.Project.RemoveEntity(base.Entity, disposeEntity: true);
+                    }
+                    return;
+                }
+                else
+                {
+                    m_crushInjureTime = 1f;
+                }
+            }
 			if (IsGravityEnabled)
 			{
 				m_velocity.Y -= 10f * dt;
@@ -548,7 +618,7 @@ namespace Game
 			float num5 = m_velocity.Length();
             if (num5 > 0f)
 			{
-				float x = 0.45f * MathUtils.Min(BoxSize.X, BoxSize.Y, BoxSize.Z) / num5;
+				float x = 0.45f * MathUtils.Min(StanceBoxSize.X, StanceBoxSize.Y, StanceBoxSize.Z) / num5;
 				float num6 = dt;
 				while (num6 > 0f)
 				{
@@ -563,11 +633,11 @@ namespace Game
 			{
 				m_velocity = Vector3.Lerp(m_velocity, StandingOnVelocity, 6f * dt);
 			}
-			if (!StandingOnValue.HasValue)
-			{
-				IsSneaking = false;
-			}
-			UpdateImmersionData();
+            if (!StandingOnValue.HasValue && dt != 0)
+            {
+                TargetCrouchFactor = 0f;
+            }
+            UpdateImmersionData();
 			if (ImmersionFluidBlock is WaterBlock && ImmersionDepth > 0.3f && !m_fluidEffectsPlayed)
 			{
 				m_fluidEffectsPlayed = true;
@@ -598,7 +668,7 @@ namespace Game
 			{
 				int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
 				ImmersionDepth = MathUtils.Max(surfaceHeight.Value - position.Y, 0f);
-				ImmersionFactor = MathUtils.Saturate(MathUtils.Pow(ImmersionDepth / BoxSize.Y, 0.7f));
+				ImmersionFactor = MathUtils.Saturate(MathUtils.Pow(ImmersionDepth / StanceBoxSize.Y, 0.7f));
 				ImmersionFluidBlock = BlocksManager.FluidBlocks[Terrain.ExtractContents(cellValue)];
 			}
 			else
@@ -609,7 +679,110 @@ namespace Game
 			}
 		}
 
-		public bool MoveToFreeSpace()
+        public bool MoveToFreeSpace(float maxMoveDistance)
+        {
+            Vector3 stanceBoxSize = StanceBoxSize;
+            Vector3 position = base.Position;
+            for (int i = 0; i < m_freeSpaceOffsets.Length; i++)
+            {
+                Vector3? vector = null;
+                Vector3 vector2 = position + m_freeSpaceOffsets[i];
+                if (Terrain.ToCell(vector2) != Terrain.ToCell(position))
+                {
+                    continue;
+                }
+                BoundingBox box = new BoundingBox(vector2 - new Vector3(stanceBoxSize.X / 2f, 0f, stanceBoxSize.Z / 2f), vector2 + new Vector3(stanceBoxSize.X / 2f, stanceBoxSize.Y, stanceBoxSize.Z / 2f));
+                box.Min += new Vector3(0.01f, MaxSmoothRiseHeight + 0.01f, 0.01f);
+                box.Max -= new Vector3(0.01f);
+                m_collisionBoxes.Clear();
+                FindTerrainCollisionBoxes(box, m_collisionBoxes);
+                m_collisionBoxes.AddRange(m_movingBlocksCollisionBoxes);
+                m_collisionBoxes.AddRange(m_bodiesCollisionBoxes);
+                if (IsColliding(box, m_collisionBoxes))
+                {
+                    m_stoppedTime = 0f;
+                    CollisionBox pushingCollisionBox;
+                    float num = CalculatePushBack(box, 0, m_collisionBoxes, out pushingCollisionBox);
+                    CollisionBox pushingCollisionBox2;
+                    float num2 = CalculatePushBack(box, 1, m_collisionBoxes, out pushingCollisionBox2);
+                    CollisionBox pushingCollisionBox3;
+                    float num3 = CalculatePushBack(box, 2, m_collisionBoxes, out pushingCollisionBox3);
+                    float num4 = num * num;
+                    float num5 = num2 * num2;
+                    float num6 = num3 * num3;
+                    List<Vector3> list = new List<Vector3>();
+                    if (num4 <= num5 && num4 <= num6)
+                    {
+                        list.Add(vector2 + new Vector3(num, 0f, 0f));
+                        if (num5 <= num6)
+                        {
+                            list.Add(vector2 + new Vector3(0f, num2, 0f));
+                            list.Add(vector2 + new Vector3(0f, 0f, num3));
+                        }
+                        else
+                        {
+                            list.Add(vector2 + new Vector3(0f, 0f, num3));
+                            list.Add(vector2 + new Vector3(0f, num2, 0f));
+                        }
+                    }
+                    else if (num5 <= num4 && num5 <= num6)
+                    {
+                        list.Add(vector2 + new Vector3(0f, num2, 0f));
+                        if (num4 <= num6)
+                        {
+                            list.Add(vector2 + new Vector3(num, 0f, 0f));
+                            list.Add(vector2 + new Vector3(0f, 0f, num3));
+                        }
+                        else
+                        {
+                            list.Add(vector2 + new Vector3(0f, 0f, num3));
+                            list.Add(vector2 + new Vector3(num, 0f, 0f));
+                        }
+                    }
+                    else
+                    {
+                        list.Add(vector2 + new Vector3(0f, 0f, num3));
+                        if (num4 <= num5)
+                        {
+                            list.Add(vector2 + new Vector3(num, 0f, 0f));
+                            list.Add(vector2 + new Vector3(0f, num2, 0f));
+                        }
+                        else
+                        {
+                            list.Add(vector2 + new Vector3(0f, num2, 0f));
+                            list.Add(vector2 + new Vector3(num, 0f, 0f));
+                        }
+                    }
+                    foreach (Vector3 item in list)
+                    {
+                        box = new BoundingBox(item - new Vector3(stanceBoxSize.X / 2f, 0f, stanceBoxSize.Z / 2f), item + new Vector3(stanceBoxSize.X / 2f, stanceBoxSize.Y, stanceBoxSize.Z / 2f));
+                        box.Min += new Vector3(0.02f, MaxSmoothRiseHeight + 0.02f, 0.02f);
+                        box.Max -= new Vector3(0.02f);
+                        m_collisionBoxes.Clear();
+                        FindTerrainCollisionBoxes(box, m_collisionBoxes);
+                        m_collisionBoxes.AddRange(m_movingBlocksCollisionBoxes);
+                        m_collisionBoxes.AddRange(m_bodiesCollisionBoxes);
+                        if (!IsColliding(box, m_collisionBoxes))
+                        {
+                            vector = item;
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    vector = vector2;
+                }
+                if (vector.HasValue && Vector3.Distance(vector.Value, base.Position) <= maxMoveDistance)
+                {
+                    base.Position = vector.Value;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public bool MoveToFreeSpace()
 		{
 			Vector3 boxSize = BoxSize;
 			Vector3 position = Position;
@@ -727,7 +900,7 @@ namespace Game
 
 		public bool HandleSmoothRise(ref Vector3 move, Vector3 position, float dt)
 		{
-			Vector3 boxSize = BoxSize;
+			Vector3 boxSize = StanceBoxSize;
 			BoundingBox box = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f), position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f));
 			box.Min += new Vector3(0.04f, 0f, 0.04f);
 			box.Max -= new Vector3(0.04f, 0f, 0.04f);
@@ -751,9 +924,9 @@ namespace Game
 
 		public void HandleAxisCollision(int axis, float move, ref Vector3 position, bool isSmoothRising)
 		{
-			Vector3 boxSize = BoxSize;
+			Vector3 boxSize = StanceBoxSize;
 			m_collisionBoxes.Clear();
-			if (IsSneaking && axis != 1)
+			if (m_crouchFactor >= 1f && axis != 1)
 			{
 				FindSneakCollisionBoxes(position, new Vector2(boxSize.X - 0.08f, boxSize.Z - 0.08f), m_collisionBoxes);
 			}
@@ -889,7 +1062,7 @@ namespace Game
 
 		public void FindMovingBlocksCollisionBoxes(Vector3 position, DynamicArray<CollisionBox> result)
 		{
-			Vector3 boxSize = BoxSize;
+			Vector3 boxSize = StanceBoxSize;
 			BoundingBox boundingBox = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f), position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f));
 			boundingBox.Min -= new Vector3(1f);
 			boundingBox.Max += new Vector3(1f);
