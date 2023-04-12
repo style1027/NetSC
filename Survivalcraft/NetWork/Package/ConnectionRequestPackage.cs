@@ -106,12 +106,13 @@ namespace Game.NetWork.Packages
                 }
                 else
                 {
-                    if (find.ResourcesMd5 != info.ResourcesMd5)
-                    {
-                        ConnectionError.AppendLine($"资源包{info.modInfo.PackageName}校验不通过");
-                        ConnectionError.AppendLine($"[服务端]{find.ResourcesMd5}");
-                        ConnectionError.AppendLine($"[客户端]{info.ResourcesMd5}");
-                    }
+                    //暂时去掉
+                    //if (find.ResourcesMd5 != info.ResourcesMd5)
+                    //{
+                    //    ConnectionError.AppendLine($"资源包{info.modInfo.PackageName}校验不通过");
+                    //    ConnectionError.AppendLine($"[服务端]{find.ResourcesMd5}");
+                    //    ConnectionError.AppendLine($"[客户端]{info.ResourcesMd5}");
+                    //}
                 }
             }
             foreach (var item in mList)

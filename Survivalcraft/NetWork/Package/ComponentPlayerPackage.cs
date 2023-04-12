@@ -33,7 +33,7 @@ namespace Game.NetWork.Packages
             RotationChange = 16,
             VelocityChange = 32,
             ChildLookAnglesChange = 64,
-
+            CrouchFactorChange = 128
         }
         public bool NeedHandleMainPlayer = true;
         
@@ -72,6 +72,7 @@ namespace Game.NetWork.Packages
         public TerrainRaycastResult? m_netDigRaycast;
         public Ray3? m_netDigRay;
         public int m_ladderValue;
+        public float m_crouchFactor;
         public float m_level;
         public bool m_isCreativeFly;
         public bool m_playSound;
@@ -118,6 +119,11 @@ namespace Game.NetWork.Packages
                         {
                             changFlag |= ChangFlag.LadderChange;
                             m_ladderValue = player.ComponentLocomotion.LadderValue.Value;
+                        }
+                        if(body.CrouchFactor != body.TargetCrouchFactor)
+                        {
+                            changFlag |= ChangFlag.CrouchFactorChange;
+                            m_crouchFactor = body.CrouchFactor;
                         }
                     }
                     if (body.SendPosition.HasValue)
@@ -244,6 +250,10 @@ namespace Game.NetWork.Packages
                     {
                         writer.Write(m_ladderValue);
                     }
+                    if (changFlag.HasFlag(ChangFlag.CrouchFactorChange))
+                    {
+                        writer.Write(m_crouchFactor);
+                    }
                     break;
                 case PlayerAction.InteractEvent:
                     writer.WriteEnum(m_interactEvent);
@@ -332,6 +342,11 @@ namespace Game.NetWork.Packages
                     if (changFlag.HasFlag(ChangFlag.LadderChange))
                     {
                         m_ladderValue = reader.ReadInt32();
+                    }
+
+                    if (changFlag.HasFlag(ChangFlag.CrouchFactorChange))
+                    {
+                        m_crouchFactor = reader.ReadSingle();
                     }
                     break;
                 case PlayerAction.InteractEvent:
@@ -455,6 +470,10 @@ namespace Game.NetWork.Packages
                         if (changFlag.HasFlag(ChangFlag.RotationChange))
                         {
                             body.netRotation.SetNext(Rotation);
+                        }
+                        if (changFlag.HasFlag(ChangFlag.CrouchFactorChange))
+                        {
+                            body.CrouchFactor = m_crouchFactor;
                         }
                     });
                     break;
