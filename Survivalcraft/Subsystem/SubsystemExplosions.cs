@@ -447,10 +447,11 @@ namespace Game
 						foreach (BlockDropValue item in list)
 						{
 							int num7 = Terrain.ExtractContents(item.Value);
-							if (!(BlocksManager.Blocks[num7] is FluidBlock))
+                            Block block2 = BlocksManager.Blocks[num7];
+                            if (!(BlocksManager.Blocks[num7] is FluidBlock))
 							{
-								float num8 = (m_projectilesCount < 40) ? 1f : ((m_projectilesCount < 60) ? 0.5f : ((m_projectilesCount >= 80) ? 0.125f : 0.25f));
-								if (m_random.Float(0f, 1f) < num8)
+                                float num8 = (m_projectilesCount < 40 || block2.IsExplosionTransparent) ? 1f : ((m_projectilesCount < 60) ? 0.5f : ((m_projectilesCount >= 80) ? 0.125f : 0.25f));
+                                if (m_random.Float(0f, 1f) < num8)
 								{
 									Vector3 velocity = impulse + m_random.Vector3(0.05f * impulse.Length());
 									if (m_projectilesCount >= 1)
@@ -458,7 +459,7 @@ namespace Game
 										velocity *= m_random.Float(0.5f, 1f);
 										velocity += m_random.Vector3(0.2f * velocity.Length());
 									}
-									float num9 = flag2 ? 0f : MathUtils.Lerp(1f, 0f, m_projectilesCount / 20f);
+                                    float num9 = flag2 ? 0f : (block2.IsExplosionTransparent ? 1f : MathUtils.Lerp(1f, 0f, (float)m_projectilesCount / 25f));
 									//ÃÌº”≈◊…‰ŒÔ
 									Projectile projectile = m_subsystemProjectiles.AddProjectile(item.Value, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), velocity, m_random.Vector3(0f, 20f), null);
 									projectile.ProjectileStoppedAction = (!(m_random.Float(0f, 1f) < num9)) ? ProjectileStoppedAction.Disappear : ProjectileStoppedAction.TurnIntoPickable;
