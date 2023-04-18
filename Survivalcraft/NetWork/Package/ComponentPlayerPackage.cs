@@ -33,7 +33,7 @@ namespace Game.NetWork.Packages
             RotationChange = 16,
             VelocityChange = 32,
             ChildLookAnglesChange = 64,
-            CrouchFactorChange = 128
+            SneakChange = 128
         }
         public bool NeedHandleMainPlayer = true;
         
@@ -72,7 +72,7 @@ namespace Game.NetWork.Packages
         public TerrainRaycastResult? m_netDigRaycast;
         public Ray3? m_netDigRay;
         public int m_ladderValue;
-        public float m_crouchFactor;
+        public bool m_sneaking;
         public float m_level;
         public bool m_isCreativeFly;
         public bool m_playSound;
@@ -120,10 +120,10 @@ namespace Game.NetWork.Packages
                             changFlag |= ChangFlag.LadderChange;
                             m_ladderValue = player.ComponentLocomotion.LadderValue.Value;
                         }
-                        if(body.CrouchFactor != body.TargetCrouchFactor)
+                        if(body.m_crouchFactor != body.m_targetCrouchFactor)
                         {
-                            changFlag |= ChangFlag.CrouchFactorChange;
-                            m_crouchFactor = body.CrouchFactor;
+                            changFlag |= ChangFlag.SneakChange;
+                            m_sneaking = body.TargetCrouchFactor == 1;
                         }
                     }
                     if (body.SendPosition.HasValue)
@@ -250,9 +250,9 @@ namespace Game.NetWork.Packages
                     {
                         writer.Write(m_ladderValue);
                     }
-                    if (changFlag.HasFlag(ChangFlag.CrouchFactorChange))
+                    if (changFlag.HasFlag(ChangFlag.SneakChange))
                     {
-                        writer.Write(m_crouchFactor);
+                        writer.Write(m_sneaking);
                     }
                     break;
                 case PlayerAction.InteractEvent:
@@ -344,9 +344,9 @@ namespace Game.NetWork.Packages
                         m_ladderValue = reader.ReadInt32();
                     }
 
-                    if (changFlag.HasFlag(ChangFlag.CrouchFactorChange))
+                    if (changFlag.HasFlag(ChangFlag.SneakChange))
                     {
-                        m_crouchFactor = reader.ReadSingle();
+                        m_sneaking = reader.ReadBoolean();
                     }
                     break;
                 case PlayerAction.InteractEvent:
@@ -471,9 +471,9 @@ namespace Game.NetWork.Packages
                         {
                             body.netRotation.SetNext(Rotation);
                         }
-                        if (changFlag.HasFlag(ChangFlag.CrouchFactorChange))
+                        if (changFlag.HasFlag(ChangFlag.SneakChange))
                         {
-                            body.CrouchFactor = m_crouchFactor;
+                            body.IsSneaking = m_sneaking;
                         }
                     });
                     break;

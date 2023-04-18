@@ -56,8 +56,6 @@ namespace Game
 
 		public Vector3 m_velocity;
 
-		public bool m_isSneaking;
-
 		public Vector3 m_totalImpulse;
 
 		public Vector3 m_directMove;
@@ -511,13 +509,11 @@ namespace Game
             if (m_targetCrouchFactor > m_crouchFactor)
             {
                 Velocity += new Vector3(0, 0.000001f, 0);
-                System.Diagnostics.Debug.WriteLine(m_crouchFactor);
                 m_crouchFactor = MathUtils.Min(m_crouchFactor + 2f * dt, m_targetCrouchFactor);
             }
             if (m_targetCrouchFactor < m_crouchFactor)
             {
                 Velocity += new Vector3(0, 0.000001f, 0);
-                System.Diagnostics.Debug.WriteLine(m_crouchFactor);
                 if (Entity.FindComponent<ComponentRider>().Mount == null)
                 {
                     m_crouchFactor = MathUtils.Max(m_crouchFactor - 2f * dt, m_targetCrouchFactor);
@@ -635,7 +631,8 @@ namespace Game
 			}
             if (!StandingOnValue.HasValue && dt != 0)
             {
-                TargetCrouchFactor = 0f;
+				//原版从高处掉落会变站立状态，这里改为不会
+                //TargetCrouchFactor = 0f;
             }
             UpdateImmersionData();
 			if (ImmersionFluidBlock is WaterBlock && ImmersionDepth > 0.3f && !m_fluidEffectsPlayed)
