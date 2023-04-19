@@ -16,8 +16,7 @@ namespace Game.NetWork.Packages
         public enum EventType
         {
             SyncStat,
-            RequestEat,
-            Eat
+            RequestEat
         }
         public int m_inventoryId;
         public int m_slotIndex;
@@ -44,14 +43,14 @@ namespace Game.NetWork.Packages
             Temperature = vitalStats.Temperature;
         }
 
-        public ComponentVitalStatPackage(ComponentVitalStats vitalStats,IInventory inventory, int slotIndex, int value)
+/*        public ComponentVitalStatPackage(ComponentVitalStats vitalStats,IInventory inventory, int slotIndex, int value)
         {
             m_eventType = EventType.Eat;
             m_foodValue = value;
             m_inventoryId = inventory.Id;
             m_slotIndex = slotIndex;
             m_entityId = vitalStats.Entity.EntityId;
-        }
+        }*/
 
         public void WriteData(PackageStreamWriter writer)
         {
@@ -66,11 +65,11 @@ namespace Game.NetWork.Packages
                     writer.Write(Temperature);
                     writer.Write(Stamina);
                     break;
-                case EventType.Eat:
+/*                case EventType.Eat:
                     writer.Write(m_inventoryId);
                     writer.Write(m_slotIndex);
                     writer.Write(m_foodValue);
-                    break;
+                    break;*/
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -86,11 +85,11 @@ namespace Game.NetWork.Packages
                     Temperature = reader.ReadSingle();
                     Stamina = reader.ReadSingle();
                     break;
-                case EventType.Eat:
+/*                case EventType.Eat:
                     m_inventoryId = reader.ReadInt32();
                     m_slotIndex = reader.ReadInt32();
                     m_foodValue = reader.ReadInt32();
-                    break;
+                    break;*/
             }
         }
 
@@ -119,7 +118,7 @@ namespace Game.NetWork.Packages
                         }
                     });
                     break;
-                case EventType.Eat:
+/*                case EventType.Eat:
                     projectNet.FindEntityById(m_entityId, (entity) => {
                         var m_vitalStats = entity.FindComponent<ComponentVitalStats>();
                         if (m_vitalStats != null)
@@ -133,7 +132,7 @@ namespace Game.NetWork.Packages
                             });
                         }
                     });
-                    break;
+                    break;*/
             }
         }
     }
