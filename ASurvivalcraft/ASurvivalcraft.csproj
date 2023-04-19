@@ -1456,8 +1456,23 @@
     <Compile Include="..\Survivalcraft\Game\FppCamera.cs">
       <Link>Game\FppCamera.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\FurnitureDesign.cs">
+      <Link>Game\FurnitureDesign.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FurnitureElectricElement.cs">
+      <Link>Game\FurnitureElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FurnitureGeometry.cs">
+      <Link>Game\FurnitureGeometry.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FurnitureInteractionMode.cs">
+      <Link>Game\FurnitureInteractionMode.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\FurnitureInventoryPanel.cs">
       <Link>Game\FurnitureInventoryPanel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FurnitureSet.cs">
+      <Link>Game\FurnitureSet.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\GameLogSink.cs">
       <Link>Game\GameLogSink.cs</Link>
@@ -2735,11 +2750,6 @@
     <Compile Include="Game\FluidInfo.cs" />
     <Compile Include="Game\FoodType.cs" />
     <Compile Include="Game\FourLedElectricElement.cs" />
-    <Compile Include="Game\FurnitureDesign.cs" />
-    <Compile Include="Game\FurnitureElectricElement.cs" />
-    <Compile Include="Game\FurnitureGeometry.cs" />
-    <Compile Include="Game\FurnitureInteractionMode.cs" />
-    <Compile Include="Game\FurnitureSet.cs" />
     <Compile Include="Game\FuseParticleSystem.cs" />
     <Compile Include="Game\GlowPoint.cs" />
     <Compile Include="Game\GlowPointType.cs" />
