@@ -14,9 +14,14 @@ namespace Game
 			}
 			try
 			{
-				System.Diagnostics.Process.Start(url);
-			}
-			catch (Exception ex)
+#if DESKTOP
+                System.Diagnostics.Process.Start(url);
+#endif
+#if ANDROID
+                Engine.Window.Activity.OpenLink(url);
+#endif
+            }
+            catch (Exception ex)
 			{
 				Log.Error(string.Format("Error launching web browser with URL \"{0}\". Reason: {1}", new object[2]
 				{

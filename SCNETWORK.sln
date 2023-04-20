@@ -23,7 +23,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AEngine", "AEngine\AEngine.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ASurvivalcraft", "ASurvivalcraft\ASurvivalcraft.csproj", "{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SC2.2.Android", "SC2.2.Android\SC2.2.Android.csproj", "{16D7BCA8-E82F-40B0-9142-78B16FA597BF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SC.Android", "SC2.2.Android\SC.Android.csproj", "{16D7BCA8-E82F-40B0-9142-78B16FA597BF}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "dll库", "dll库", "{35A26CD3-3BBC-4EE1-9476-9B0DAFBB7DE2}"
 	ProjectSection(SolutionItems) = preProject

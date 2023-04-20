@@ -128,7 +128,24 @@ namespace Engine
 			}
 			throw new Exception("Cannot find static Main method.");
 		}
-		protected override void OnPause()
+
+        public void OpenLink(string link)
+        {
+
+            Intent intent = new Intent();
+
+            intent.SetAction("android.intent.action.VIEW");
+
+            Android.Net.Uri content_url = Android.Net.Uri.Parse(link);
+
+            intent.SetData(content_url);
+
+            intent.SetClassName("com.android.browser", "com.android.browser.BrowserActivity");
+
+            StartActivity(intent);
+        }
+
+        protected override void OnPause()
 		{
 			base.OnPause();
 			Paused?.Invoke();
