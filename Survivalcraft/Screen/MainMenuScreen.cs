@@ -27,7 +27,7 @@ namespace Game
             string languageType = (!ModsManager.Configs.ContainsKey("Language")) ? "zh-CN" : ModsManager.Configs["Language"];
             m_bulletinStackPanel.IsVisible = (languageType == "zh-CN");
             m_copyrightLabel.IsVisible = (languageType != "zh-CN");
-			m_versionString = ProjectNet.Server_Version;
+			m_versionString = "Net Version " + ProjectNet.Server_Version;
         }
 
         public override void Enter(object[] parameters)
