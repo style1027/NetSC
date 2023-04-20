@@ -15,10 +15,9 @@ namespace Game.NetWork.Packages
             ActiveSlotChange,                           // 活动插槽更改，拿物品的那几个主界面槽位
             InventorySync,                                // 同步背包
 
-            // 下面3个可以考虑去掉，但是暂时搁置并保留
+            // 下面2个可以考虑去掉，但是暂时搁置并保留
             QueryErrorInventoryInfo,
             FurnaceSync,
-            SyncGeneration,
             // =============================
 
             SetSlotsItem,                                   // 设置背包内的物品
@@ -29,7 +28,6 @@ namespace Game.NetWork.Packages
         public class Slot
         {
             public int slotIndex;
-            public ushort Generaion;
             public byte type;
             public ComponentInventoryBase.Slot SlotItem;
             public List<int> clothingList;
@@ -42,7 +40,6 @@ namespace Game.NetWork.Packages
         public ClientState MinNeedState => ClientState.ProjectLoaded;
         public EventType m_eventType;
 
-        public ushort m_generation;
         public int m_inventory_id;
         public int m_activeSlot;
 
@@ -65,12 +62,6 @@ namespace Game.NetWork.Packages
             m_inventory_id = inventory.Id;
             m_activeSlot = activeSlot;
             m_eventType = EventType.ActiveSlotChange;
-        }
-        public ComponentInventoryPackage(int inventory_id, ushort generation)
-        {
-            m_inventory_id = inventory_id;
-            m_generation = generation;
-            m_eventType = EventType.SyncGeneration;
         }
 
         public ComponentInventoryPackage(int inventory_id, EventType eventType)
@@ -105,7 +96,6 @@ namespace Game.NetWork.Packages
             {
                 if (!m_slots.TryGetValue(c.Key.Id, out var slots))
                 {
-                    c.Key.Generation++;
                     slots = new List<Slot>();
                     m_slots.Add(c.Key.Id, slots);
                 }
@@ -115,7 +105,6 @@ namespace Game.NetWork.Packages
                     {
                         Slot slot = new Slot();
                         slot.type = 1;
-                        slot.Generaion = c.Key.Generation;
                         slot.slotIndex = index;
                         slot.clothingList = clothing.GetClothes((ClothingSlot)index).ToList();
                         var tmp = slots.Find(x => x.slotIndex == index);
@@ -134,7 +123,6 @@ namespace Game.NetWork.Packages
                         Slot slot = new Slot();
                         slot.type = 0;
                         slot.slotIndex = index;
-                        slot.Generaion = c.Key.Generation;
                         slot.SlotItem = new ComponentInventoryBase.Slot() { Count = c.Key.GetSlotCount(index), Value = c.Key.GetSlotValue(index) };
                         var tmp = slots.Find(x => x.slotIndex == index);
                         if (tmp == null) slots.Add(slot);
@@ -156,9 +144,6 @@ namespace Game.NetWork.Packages
                 case EventType.QueryErrorInventoryInfo:
                     writer.Write(m_inventory_id);
                     break;
-                case EventType.SyncGeneration:
-                    writer.Write(m_generation);
-                    break;
                 case EventType.ActiveSlotChange:
                     writer.Write(m_inventory_id);
                     writer.Write(m_activeSlot);
@@ -171,7 +156,6 @@ namespace Game.NetWork.Packages
                         writer.Write(item.Value.Count);//list count
                         foreach (var item2 in item.Value)
                         {
-                            writer.Write(item2.Generaion);
                             writer.Write(item2.slotIndex);
                             writer.Write(item2.type);
                             if (item2.type == 0)
@@ -222,9 +206,6 @@ namespace Game.NetWork.Packages
                 case EventType.QueryErrorInventoryInfo:
                     m_inventory_id = reader.ReadInt32();
                     break;
-                case EventType.SyncGeneration:
-                    m_generation = reader.ReadUInt16();
-                    break;
                 case EventType.ActiveSlotChange:
                     m_inventory_id = reader.ReadInt32();
                     m_activeSlot = reader.ReadInt32();
@@ -240,7 +221,6 @@ namespace Game.NetWork.Packages
                         for (int k = 0; k < listCount; k++)
                         {
                             Slot slot = new Slot();
-                            slot.Generaion = reader.ReadUInt16();
                             slot.slotIndex = reader.ReadInt32();
                             slot.type = reader.ReadByte();
                             if (slot.type == 0)
@@ -382,7 +362,7 @@ namespace Game.NetWork.Packages
                             subsystemInventories.FindInventoryById(item.Key, (inventory) => {
                                 foreach (var item2 in item.Value)
                                 {
-                                    inventory.Generation = item2.Generaion;
+
                                     if (item2.type == 0)
                                     {
                                         inventory.SetSlotValue(item2.slotIndex, item2.SlotItem);
@@ -396,12 +376,6 @@ namespace Game.NetWork.Packages
 
                         }
                     }
-                    break;
-                case EventType.SyncGeneration:
-                    subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
-                        m_inventory.Generation = m_generation;
-                    });
-
                     break;
                 case EventType.QueryErrorInventoryInfo:
                     if (isServer)

@@ -133,10 +133,10 @@ namespace Game
 
 		public bool Eat(IInventory inventory,int slotIndex, int value)
         {
-			if (CommonLib.WorkType == WorkType.Client)
+/*			if (CommonLib.WorkType == WorkType.Client)
 			{
 				CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this, inventory, slotIndex, value));
-			}
+			}*/
 			return NetEat(inventory, slotIndex, value);
 		}
 

@@ -27,6 +27,7 @@ namespace Game
             string languageType = (!ModsManager.Configs.ContainsKey("Language")) ? "zh-CN" : ModsManager.Configs["Language"];
             m_bulletinStackPanel.IsVisible = (languageType == "zh-CN");
             m_copyrightLabel.IsVisible = (languageType != "zh-CN");
+			m_versionString = ProjectNet.Server_Version;
         }
 
         public override void Enter(object[] parameters)
@@ -41,8 +42,10 @@ namespace Game
 			{
 				CommonLib.Net.Stop();
 			}
-            if (MotdManager.CanShowBulletin) MotdManager.ShowBulletin();
-        }
+#if !NOGUI
+			if (MotdManager.CanShowBulletin) MotdManager.ShowBulletin();
+#endif
+		}
 
 		public override void Leave()
 		{
