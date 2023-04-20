@@ -2016,8 +2016,6 @@
     <Content Include="Content\Assets\Textures\Gui\Playerlist_Pressed.png" />
     <Content Include="Content\Assets\Textures\Gui\RatingStar.png" />
     <Content Include="Content\Assets\Textures\Gui\ScreenCaptureOverlay.png" />
-    <Content Include="Content\Assets\Textures\Gui\Server_Group_Btn.png" />
-    <Content Include="Content\Assets\Textures\Gui\Server_Players_Btn.png" />
     <Content Include="Content\Assets\Textures\Gui\Sights.png" />
     <Content Include="Content\Assets\Textures\Gui\SoftwareMouseCursor.png" />
     <Content Include="Content\Assets\Textures\Gui\Server_Hide_Btn.png" />
