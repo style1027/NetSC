@@ -91,8 +91,6 @@ namespace Game
 			}
 		}
 
-		public ushort Generation { get; set; }
-
 		public static int FindAcquireSlotForItem(IInventory inventory, int value)
 		{
 			for (int i = 0; i < inventory.SlotsCount; i++)
@@ -170,7 +168,6 @@ namespace Game
 					slot.Count = value3.GetValue<int>("Count");
 				}
 			}
-			Generation = valuesDictionary.GetValue("Generation", Generation);
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
@@ -189,7 +186,6 @@ namespace Game
 					valuesDictionary3.SetValue("Count", slot.Count);
 				}
 			}
-			valuesDictionary.SetValue("Generation", Generation);
 		}
 
 		public virtual int GetSlotValue(int slotIndex)

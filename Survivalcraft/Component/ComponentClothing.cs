@@ -132,8 +132,6 @@ namespace Game
 			}
 		}
 
-		public ushort Generation { get; set; }
-
 		public ReadOnlyList<int> GetClothes(ClothingSlot slot)
 		{
 			return new ReadOnlyList<int>(m_clothes[slot]);
@@ -285,7 +283,6 @@ namespace Game
 			var subInventory = Project.FindSubsystem<SubsystemInventories>();
 			if (Id == -1) Id = subInventory.ProduceInventoryId(this);
 			else Id = subInventory.RegisterInventory(this);
-			Generation = valuesDictionary.GetValue("Generation", Generation);
 			Display.DeviceReset += Display_DeviceReset;
 		}
 
@@ -298,7 +295,6 @@ namespace Game
 			valuesDictionary2.SetValue("Legs", HumanReadableConverter.ValuesListToString(';', m_clothes[ClothingSlot.Legs].ToArray()));
 			valuesDictionary2.SetValue("Feet", HumanReadableConverter.ValuesListToString(';', m_clothes[ClothingSlot.Feet].ToArray()));
 			valuesDictionary.SetValue("Id", Id);
-			valuesDictionary.SetValue("Generation", Generation);
 		}
 
 		public override void Dispose()

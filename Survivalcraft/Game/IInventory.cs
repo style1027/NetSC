@@ -24,8 +24,6 @@ namespace Game
 
 		int ActiveSlotIndex { get; set; }
 
-        ushort Generation { get; set; }
-
 		void SetSlotValue(int slotIndex, object obj);
 
 		int GetSlotValue(int slotIndex);

@@ -58,8 +58,6 @@ namespace Game
 			}
 		}
 
-		public ushort Generation { get; set; }
-
 		public void FillSlots()
 		{
 			m_subsystemFurnitureBlockBehavior.GarbageCollectDesigns();
@@ -96,7 +94,6 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			Id = valuesDictionary.GetValue("Id", -1);
-			Generation = valuesDictionary.GetValue("Generation", Generation);
 			var subInventory = Project.FindSubsystem<SubsystemInventories>();
 			if (Id == -1) Id = subInventory.ProduceInventoryId(this);
 			else Id = subInventory.RegisterInventory(this);
@@ -109,7 +106,6 @@ namespace Game
 		{
 			valuesDictionary.SetValue("FurnitureSet", (FurnitureSet != null) ? FurnitureSet.Name : string.Empty);
 			valuesDictionary.SetValue("Id", Id);
-			valuesDictionary.SetValue("Generation", Generation);
 		}
 
 		public int GetSlotValue(int slotIndex)
