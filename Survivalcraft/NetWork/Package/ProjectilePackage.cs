@@ -17,7 +17,6 @@ namespace Game.NetWork.Packages
         }
 
         public int m_value;
-        public ProjectileTailInfo m_tailInfo;
         public Vector3 m_position;
         public Vector3 m_velocity;
         public Vector3 m_angularVelocity;
@@ -52,7 +51,6 @@ namespace Game.NetWork.Packages
         }
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.WriteEnum(m_tailInfo);
             writer.Write(m_value);
             writer.Write(m_position);
             writer.Write(m_velocity);
@@ -60,17 +58,9 @@ namespace Game.NetWork.Packages
             writer.Write(m_angularVelocity);
             writer.Write(m_ownerId);
             writer.Write(m_isFireProjectile);
-            if (m_tailInfo == ProjectileTailInfo.Smoke)
-            {
-                writer.Write(m_particlesCount);
-                writer.Write(m_size);
-                writer.Write(m_duration);
-                writer.Write(m_color);
-            }
         }
         public void ReadData(PackageStreamReader reader)
         {
-            m_tailInfo = reader.ReadEnum<ProjectileTailInfo>();
             m_value = reader.ReadInt32();
             m_position = reader.ReadVector3();
             m_velocity = reader.ReadVector3();
@@ -78,14 +68,6 @@ namespace Game.NetWork.Packages
             m_angularVelocity = reader.ReadVector3();
             m_ownerId = reader.ReadUInt16();
             m_isFireProjectile = reader.ReadBoolean();
-            if (m_tailInfo == ProjectileTailInfo.Smoke)
-            {
-                m_particlesCount = reader.ReadByte();
-                m_size = reader.ReadSingle();
-                m_duration = reader.ReadSingle();
-                m_color = reader.ReadColor();
-            }
-
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
@@ -99,14 +81,6 @@ namespace Game.NetWork.Packages
                 });
             }
             var proj = m_isFireProjectile ? subsystem.FireProjectileNet(m_value, m_position, m_velocity, m_angularVelocity, creature) : subsystem.AddProjectileNet(m_value, m_position, m_velocity, m_angularVelocity, creature);
-            if (m_tailInfo == ProjectileTailInfo.Smoke)
-            {
-                subsystem.AddTrail(proj, m_trailOfffset, new SmokeTrailParticleSystem(m_particlesCount, m_size, m_duration, m_color));
-            }
-            else if (m_tailInfo == ProjectileTailInfo.Fireworks)
-            {
-                subsystem.AddTrail(proj, m_trailOfffset, new FireworksTrailParticleSystem());
-            }
             if (isServer)
             {
                 netNode.QueuePackage(this);
