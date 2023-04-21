@@ -24,11 +24,6 @@ namespace Game.NetWork.Packages
         public ushort m_ownerId;
         public bool m_isFireProjectile;
 
-        public byte m_particlesCount;
-        public float m_size;
-        public float m_duration;
-        public Color m_color;
-
         public ProjectilePackage()
         {
         }
@@ -41,13 +36,6 @@ namespace Game.NetWork.Packages
             m_angularVelocity = projectile.AngularVelocity;
             m_ownerId = projectile.Owner == null ? (ushort)0 : projectile.Owner.Entity.EntityId;
             m_isFireProjectile = projectile.IsFireProjectile;
-            if (projectile.TrailParticleSystem is SmokeTrailParticleSystem smokeTrail)
-            {
-                m_particlesCount = (byte)smokeTrail.Particles.Length;
-                m_size = smokeTrail.m_size;
-                m_duration = smokeTrail.m_duration;
-                m_color = smokeTrail.m_color;
-            }
         }
         public void WriteData(PackageStreamWriter writer)
         {
