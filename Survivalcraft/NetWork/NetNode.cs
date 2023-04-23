@@ -641,33 +641,61 @@ namespace Game.NetWork
             {
                 lock (PendingPackages)
                 {
-                    foreach (var c in Clients.Values)
+                    if(CommonLib.WorkType == WorkType.Client)
                     {
-                        if (c.IsConnected)
+                        var c = Clients[0];
+                        PackageStreamWriter writer = new PackageStreamWriter();
+                        writer.IsServer = IsServer;
+                        writer.Project = ProjectNet.project;
+                        bool hasWrite = false;
+                        foreach (var packet in PendingPackages)
                         {
-                            PackageStreamWriter writer = new PackageStreamWriter();
-                            writer.IsServer = IsServer;
-                            writer.Project = ProjectNet.project;
-                            bool hasWrite = false;
-                            foreach (var packet in PendingPackages)
+                            if (packet.To != null && packet.To != c) continue;
+                            if (packet.Except != null && packet.Except == c) continue;
+                            writer.Write((byte)0x88);
+                            writer.Write(packet.ID);
+                            packet.WriteData(writer);
+                            hasWrite = true;
+                        }
+                        if (hasWrite)
+                        {
+                            c.Peer.Send(CommonLib.GetWriter(writer, out int size), DeliveryMethod.ReliableOrdered);
+                            sec_length += size;
+                        }
+                    }
+                    else
+                    {
+                        foreach (var c in Clients.Values)
+                        {
+                            if (c.IsConnected)
                             {
-                                if (packet.To != null && packet.To != c) continue;
-                                if (packet.Except != null && packet.Except == c) continue;
-                                if (c.State >= packet.MinNeedState || CommonLib.WorkType == WorkType.Client)
+                                PackageStreamWriter writer = new PackageStreamWriter();
+                                writer.IsServer = IsServer;
+                                writer.Project = ProjectNet.project;
+                                bool hasWrite = false;
+                                foreach (var packet in PendingPackages)
                                 {
-                                    writer.Write((byte)0x88);
-                                    writer.Write(packet.ID);
-                                    packet.WriteData(writer);
-                                    hasWrite = true;
+                                    if (packet.To != null && packet.To != c) continue;
+                                    if (packet.Except != null && packet.Except == c) continue;
+                                    if (c.State >= packet.MinNeedState || CommonLib.WorkType == WorkType.Client)
+                                    {
+                                        writer.Write((byte)0x88);
+                                        writer.Write(packet.ID);
+                                        packet.WriteData(writer);
+                                        hasWrite = true;
+                                    }
                                 }
-                            }
-                            if (hasWrite)
-                            {
-                                c.Peer.Send(CommonLib.GetWriter(writer, out int size), DeliveryMethod.ReliableOrdered);
-                                sec_length += size;
+                                if (hasWrite)
+                                {
+                                    c.Peer.Send(CommonLib.GetWriter(writer, out int size), DeliveryMethod.ReliableOrdered);
+                                    sec_length += size;
+                                }
                             }
                         }
                     }
+
+
+
 #if NETSTAT
                     if (Time.PeriodicEvent(1.0, 0.0))
                     {
