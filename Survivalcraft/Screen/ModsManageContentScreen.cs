@@ -92,7 +92,7 @@ public class ModsManageContentScreen : Screen
         "android:/BaiduNetdisk",
         "android:/UCDownloads",
         "android:/baidu/searchbox/downloads",
-        "android:/SurvivalCraft2.3/Mods"
+        "android:/SurvivalCraft2.3_Net/Mods"
     };
 
     public ModsManageContentScreen()
@@ -100,8 +100,8 @@ public class ModsManageContentScreen : Screen
         androidSystem = Environment.CurrentDirectory == "/";
         if (androidSystem)
         {
-            m_uninstallPath = m_uninstallPath.Replace("app:", "android:/SurvivalCraft2.3");
-            m_installPath = m_installPath.Replace("app:", "android:/SurvivalCraft2.3");
+            m_uninstallPath = m_uninstallPath.Replace("app:", "android:/SurvivalCraft2.3_Net");
+            m_installPath = m_installPath.Replace("app:", "android:/SurvivalCraft2.3_Net");
         }
         m_updatable = true;
         XElement node = ContentManager.Get<XElement>("Screens/ModsManageContentScreen");
