@@ -459,7 +459,8 @@ public static class ModsManager
                 {
                     if (ms == ".scmod")
                     {
-                        var modEntity = new ModEntity(ZipArchive.Open(stream));
+                        Stream keepOpenStream = GetDecipherStream(stream);
+                        var modEntity = new ModEntity(ks, ZipArchive.Open(keepOpenStream, true));
                         if (modEntity.modInfo == null) continue;
                         if (string.IsNullOrEmpty(modEntity.modInfo.PackageName)) continue;
                         ModList.Add(modEntity);
@@ -753,6 +754,138 @@ public static class ModsManager
             Modify(DataObjects, element);
         }
     }
+
+    private static Stream GetDecipherStream(Stream stream)
+    {
+        string HeadingCode = "有头有脸天才少年,耍猴表演敢为人先";
+        string HeadingCode2 = "修改他人mod请获得原作者授权，否则小心出名！";
+        MemoryStream keepOpenStream = new MemoryStream();
+        byte[] buff = new byte[stream.Length];
+        stream.Read(buff, 0, buff.Length);
+        byte[] hc = Encoding.UTF8.GetBytes(HeadingCode);
+        bool decipher = true;
+        for (int i = 0; i < hc.Length; i++)
+        {
+            if (hc[i] != buff[i])
+            {
+                decipher = false;
+                break;
+            }
+        }
+        byte[] hc2 = Encoding.UTF8.GetBytes(HeadingCode2);
+        bool decipher2 = true;
+        for (int i = 0; i < hc2.Length; i++)
+        {
+            if (hc2[i] != buff[i])
+            {
+                decipher2 = false;
+                break;
+            }
+        }
+        if (decipher)
+        {
+            byte[] buff2 = new byte[buff.Length - hc.Length];
+            for (int i = 0; i < buff2.Length; i++)
+            {
+                buff2[i] = buff[buff.Length - 1 - i];
+            }
+            keepOpenStream.Write(buff2, 0, buff2.Length);
+            keepOpenStream.Flush();
+        }
+        else if (decipher2)
+        {
+            byte[] buff2 = new byte[buff.Length - hc2.Length];
+            int k = 0;
+            int t = 0;
+            int l = (buff2.Length + 1) / 2;
+            for (int i = 0; i < buff2.Length; i++)
+            {
+                if (i % 2 == 0)
+                {
+                    buff2[i] = buff[hc2.Length + k];
+                    k++;
+                }
+                else
+                {
+                    buff2[i] = buff[hc2.Length + l + t];
+                    t++;
+                }
+            }
+            keepOpenStream.Write(buff2, 0, buff2.Length);
+            keepOpenStream.Flush();
+        }
+        else
+        {
+            stream.Position = 0L;
+            stream.CopyTo(keepOpenStream);
+        }
+        stream.Dispose();
+        keepOpenStream.Position = 0L;
+        return keepOpenStream;
+    }
+
+    private static bool StrengtheningMod(string path)
+    {
+        string HeadingCode = "有头有脸天才少年,耍猴表演敢为人先";
+        string HeadingCode2 = "修改他人mod请获得原作者授权，否则小心出名！";
+        Stream stream = Storage.OpenFile(path, OpenFileMode.Read);
+        byte[] buff = new byte[stream.Length];
+        stream.Read(buff, 0, buff.Length);
+        byte[] hc = Encoding.UTF8.GetBytes(HeadingCode);
+        bool decipher = true;
+        for (int i = 0; i < hc.Length; i++)
+        {
+            if (hc[i] != buff[i])
+            {
+                decipher = false;
+                break;
+            }
+        }
+        byte[] hc2 = Encoding.UTF8.GetBytes(HeadingCode2);
+        bool decipher2 = true;
+        for (int i = 0; i < hc2.Length; i++)
+        {
+            if (hc2[i] != buff[i])
+            {
+                decipher2 = false;
+                break;
+            }
+        }
+        if (decipher || decipher2) return false;
+        byte[] buff2 = new byte[buff.Length + hc2.Length];
+        int k = 0;
+        int l = hc2.Length;
+        for (int i = 0; i < hc2.Length; i++)
+        {
+            buff2[i] = hc2[i];
+        }
+        for (int i = 0; i < buff.Length; i++)
+        {
+            if (i % 2 == 0)
+            {
+                buff2[k + l] = buff[i];
+                k++;
+            }
+        }
+        k = 0;
+        l = hc2.Length + ((buff.Length + 1) / 2);
+        for (int i = 0; i < buff.Length; i++)
+        {
+            if (i % 2 != 0)
+            {
+                buff2[k + l] = buff[i];
+                k++;
+            }
+        }
+        string newPath = string.Format("{0}({1}).scmod", path.Substring(0, path.LastIndexOf('.')), LanguageControl.Get(fName, 63));
+        FileStream fileStream = new FileStream(Storage.GetSystemPath(newPath), FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
+        fileStream.Write(buff2, 0, buff2.Length);
+        fileStream.Flush();
+        stream.Dispose();
+        fileStream.Dispose();
+        return true;
+    }
+
 
 #if DEBUG
     public enum SourceType{
