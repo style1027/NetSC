@@ -50,7 +50,12 @@ namespace Game
 					}
 				}
 			}
-		}
+
+            ModsManager.HookAction("CallNearbyCreaturesHelp", (modLoader) => {
+                modLoader.CallNearbyCreaturesHelp(this, target, maxRange, maxChaseTime, isPersistent);
+                return false;
+            });
+        }
 
 		public Vector3? FindHerdCenter()
 		{

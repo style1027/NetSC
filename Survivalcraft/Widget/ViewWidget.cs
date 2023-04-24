@@ -153,7 +153,8 @@ namespace Game
 				Display.RenderTarget = renderTarget;
 			}
 			ApplyScalingRenderTarget(dc);
-		}
+            ModsManager.HookAction("DrawToScreen", loader => { loader.DrawToScreen(this, dc); return false; });
+        }
 
         public void DragOut(Widget dragWidget, object data)
         {

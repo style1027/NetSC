@@ -131,7 +131,11 @@ namespace Game
 		{
 			DialogsManager.HideAllDialogs();
 			var worldInfo = (WorldInfo)item;
-			var modInfos = new List<ModInfo>();
+            ModsManager.HookAction("BeforeGameLoading", loader => {
+                item = loader.BeforeGameLoading(this, item);
+                return true;
+            });
+            var modInfos = new List<ModInfo>();
 			if (worldInfo.WorldSettings.RunServer)
 			{
                 if (CommonLib.StartServer())

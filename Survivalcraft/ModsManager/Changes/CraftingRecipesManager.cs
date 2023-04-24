@@ -88,7 +88,15 @@ namespace Game
 						}
 					}
 				}
-				m_recipes.Add(craftingRecipe);
+                bool flag = false;
+                ModsManager.HookAction("OnCraftingRecipeDecode", modLoader => {
+                    modLoader.OnCraftingRecipeDecode(m_recipes, item, out flag);
+                    return flag;
+                });
+                if (flag == false)
+                {
+                    m_recipes.Add(craftingRecipe);
+                }
 			}
 			Block[] blocks = BlocksManager.Blocks;
 			foreach (Block block in blocks)
@@ -102,7 +110,7 @@ namespace Game
 				int x = r2.Ingredients.Count((string s) => !string.IsNullOrEmpty(s));
 				return Comparer<int>.Default.Compare(x, y);
 			});
-		}
+        }
 
 		public static CraftingRecipe FindMatchingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, ComponentPlayer componentPlayer)
 		{
@@ -168,7 +176,14 @@ namespace Game
 
 		public static int DecodeResult(string result)
 		{
-			if (!string.IsNullOrEmpty(result))
+            bool flag2 = false;
+            int result2 = 0;
+            ModsManager.HookAction("DecodeResult", modLoader => {
+                result2 = modLoader.DecodeResult(result, out flag2);
+                return flag2;
+            });
+            if (flag2) return result2;
+            if (!string.IsNullOrEmpty(result))
 			{
 				string[] array = result.Split(new char[] { ':' }, StringSplitOptions.None);
 				Block block = BlocksManager.FindBlockByTypeName(array[0], throwIfNotFound: true);
@@ -179,14 +194,30 @@ namespace Game
 
 		public static void DecodeIngredient(string ingredient, out string craftingId, out int? data)
 		{
-			string[] array = ingredient.Split(new char[] { ':' }, StringSplitOptions.None);
+            bool flag2 = false;
+            string craftingId_R = string.Empty;
+            int? data_R = null;
+            ModsManager.HookAction("DecodeIngredient", modLoader => {
+                modLoader.DecodeIngredient(ingredient, out craftingId_R, out data_R, out flag2);
+                return flag2;
+            });
+            if (flag2) { craftingId = craftingId_R; data = data_R; return; }
+            string[] array = ingredient.Split(new char[] { ':' }, StringSplitOptions.None);
 			craftingId = array[0];
 			data = (array.Length >= 2) ? new int?(int.Parse(array[1], CultureInfo.InvariantCulture)) : null;
 		}
 
 		public static bool MatchRecipe(string[] requiredIngredients, string[] actualIngredients)
 		{
-			string[] array = new string[9];
+            bool flag2 = false;
+            bool result = false;
+            ModsManager.HookAction("MatchRecipe", modLoader => {
+                result = modLoader.MatchRecipe(requiredIngredients, actualIngredients, out flag2);
+                return flag2;
+            });
+            if (flag2) return result;
+            if (actualIngredients.Length > 9) return false;
+            string[] array = new string[9];
 			for (int i = 0; i < 2; i++)
 			{
 				for (int j = -3; j <= 3; j++)

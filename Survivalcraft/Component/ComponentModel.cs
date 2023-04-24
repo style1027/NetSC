@@ -110,6 +110,12 @@ namespace Game
 
 		public virtual void SetModel(Model model)
 		{
+            IsSet = false;
+            ModsManager.HookAction("OnSetModel", (modLoader) => {
+                modLoader.OnSetModel(this, model, out IsSet);
+                return IsSet;
+            });
+            if (IsSet) return;
             m_model = model;
 			if (m_model != null)
 			{

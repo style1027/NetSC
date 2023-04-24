@@ -450,7 +450,12 @@ namespace Game
 				{
 					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(position, velocity, Color.White, text));
 					HitValueParticleSystem particleSystem = new HitValueParticleSystem(position, velocity, Color.White, text);
-					base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
+                    ModsManager.HookAction("SetHitValueParticleSystem", modLoader =>
+                    {
+                        modLoader.SetHitValueParticleSystem(particleSystem, false);
+                        return false;
+                    });
+                    base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 				}
 			}
 			if (ComponentCreature.PlayerStats != null)
@@ -657,7 +662,12 @@ namespace Game
 							{
 								CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(position, velocity, Color.White, text2));
 								HitValueParticleSystem particleSystem = new HitValueParticleSystem(position, velocity, Color.White, text2);
-								target.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
+                                ModsManager.HookAction("SetHitValueParticleSystem", modLoader =>
+                                {
+                                    modLoader.SetHitValueParticleSystem(particleSystem, true);
+                                    return false;
+                                });
+                                target.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(particleSystem);
 							}
 						}
 					}

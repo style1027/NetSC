@@ -459,7 +459,11 @@ namespace Game
 				m_lastLevelTextValue = MathUtils.Floor(m_componentPlayer.PlayerData.Level);
 			}
 			m_componentPlayer.PlayerStats.HighestLevel = MathUtils.Max(m_componentPlayer.PlayerStats.HighestLevel, m_componentPlayer.PlayerData.Level);
-		}
+            ModsManager.HookAction("OnLevelUpdate", modLoader => {
+                modLoader.OnLevelUpdate(this);
+                return false;
+            });
+        }
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{

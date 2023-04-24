@@ -1516,8 +1516,20 @@
     <Compile Include="..\Survivalcraft\Game\RandomJumpCamera.cs">
       <Link>Game\RandomJumpCamera.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\SkyPrimitiveRender.cs">
+      <Link>Game\SkyPrimitiveRender.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SkyRenderingMode.cs">
+      <Link>Game\SkyRenderingMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SkyShader.cs">
+      <Link>Game\SkyShader.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\SpawnChunk.cs">
       <Link>Game\SpawnChunk.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SpawnEntityData.cs">
+      <Link>Game\SpawnEntityData.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\StraightFlightCamera.cs">
       <Link>Game\StraightFlightCamera.cs</Link>
@@ -2826,7 +2838,6 @@
     <Compile Include="Game\SignData.cs" />
     <Compile Include="Game\SignElectricElement.cs" />
     <Compile Include="Game\SimplexNoise.cs" />
-    <Compile Include="Game\SkyRenderingMode.cs" />
     <Compile Include="Game\SmokeTrailParticleSystem.cs" />
     <Compile Include="Game\SnowSplashParticleSystem.cs" />
     <Compile Include="Game\SortedMultiCollection.cs" />

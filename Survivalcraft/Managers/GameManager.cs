@@ -41,6 +41,22 @@ namespace Game
                     valuesDictionary.SetValue("Views", valuesDictionary3);
                     valuesDictionary3.SetValue("GamesWidget", gamesWidget);
                     XElement projectNode = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
+                    Project.OnProjectLoad += delegate (Project project)
+                    {
+                        ModsManager.HookAction("OnProjectLoaded", loader => { loader.OnProjectLoaded(project); return false; });
+                    };
+                    Project.EntityAdded += new EventHandler<EntityAddRemoveEventArgs>((s, arg) => {
+                        ModsManager.HookAction("OnEntityAdd", loader => {
+                            loader.OnEntityAdd(arg.Entity);
+                            return false;
+                        });
+                    });
+                    Project.EntityRemoved += new EventHandler<EntityAddRemoveEventArgs>((s, arg) => {
+                        ModsManager.HookAction("OnEntityRemove", loader => {
+                            loader.OnEntityRemove(arg.Entity);
+                            return false;
+                        });
+                    });
                     var projectData = new ProjectData(DatabaseManager.GameDatabase, projectNode, valuesDictionary, ignoreInvalidEntities: true);
                     if (useNetProj) m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
                     else m_project = new Project(DatabaseManager.GameDatabase, projectData);
@@ -183,7 +199,8 @@ namespace Game
 				m_project = null;
 				m_subsystemUpdate = null;
 				m_worldInfo = null;
-				GC.Collect();
+                ModsManager.HookAction("OnProjectDisposed", loader => { loader.OnProjectDisposed(); return false; });
+                GC.Collect();
 			}
 		}
 	}

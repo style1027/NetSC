@@ -410,6 +410,8 @@
     <Compile Include="Dialog\BulletinDialog.cs" />
     <Compile Include="Dialog\EditVoltageLevelDialog.cs" />
     <Compile Include="Game\DrawBlockMode.cs" />
+    <Compile Include="Game\SkyPrimitiveRender.cs" />
+    <Compile Include="Game\SkyShader.cs" />
     <Compile Include="Game\SpawnChunk.cs" />
     <Compile Include="IContentReader\BitmapFontReader.cs" />
     <Compile Include="IContentReader\DaeModelReader.cs" />
@@ -530,7 +532,7 @@
     <Compile Include="Server\PlayerEvent\PlayerInventoryOpenEventManager.cs" />
     <Compile Include="Server\Plugins\ServerEssentialPlugin.cs" />
     <Compile Include="Server\ServerManager.cs" />
-    <Compile Include="SpawnEntityData.cs" />
+    <Compile Include="Game\SpawnEntityData.cs" />
     <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemButtonBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemSwitchBlockBehavior.cs" />
@@ -1368,8 +1370,6 @@
     <None Include="Content\Assets\Models\WoodenSign.dae" />
     <None Include="Content\Assets\Models\WoodenTrapdoor.dae" />
     <None Include="Content\Assets\Models\Zebra.dae" />
-    <None Include="Content\Lang\en-US.json" />
-    <None Include="Content\Lang\zh-CN.json" />
     <None Include="Content\modinfo.json" />
     <None Include="packages.config" />
     <None Include="Properties\app.manifest" />

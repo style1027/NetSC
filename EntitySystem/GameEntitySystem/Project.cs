@@ -32,7 +32,9 @@ namespace GameEntitySystem
 
 		public event EventHandler<EntityAddRemoveEventArgs> EntityRemoved;
 
-		public Project() { }
+        public static event Action<Project> OnProjectLoad;
+
+        public Project() { }
 
 		public Project(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -75,7 +77,11 @@ namespace GameEntitySystem
 				{
 					LoadSubsystem(value3, dictionary, loadedSubsystems, 0);
 				}
-				if (projectData.EntityDataList != null)
+                if (OnProjectLoad != null)
+                {
+                    OnProjectLoad.Invoke(this);
+                }
+                if (projectData.EntityDataList != null)
 				{
 					List<Entity> entities = LoadEntities(projectData.EntityDataList);
 					AddEntities(entities);
@@ -309,7 +315,8 @@ namespace GameEntitySystem
 					subsystem.Dispose();
 				}
 			}
-		}
+            OnProjectLoad = null;
+        }
 
 		public virtual void FireEntityAddedEvents(Entity entity)
 		{
