@@ -99,7 +99,19 @@ namespace Game
 
 		public override void Animate()
 		{
-			float num = 0f;
+            bool flag = false;
+            bool skip = false;
+            ModsManager.HookAction("OnModelAnimate", loader => {
+                loader.OnModelAnimate(this, out skip);
+                flag = (flag | skip);
+                return false;
+            });
+            if (flag)
+            {
+                base.Animate();
+                return;
+            }
+            float num = 0f;
 			if (m_hasWings)
 			{
 				num += 1.2f * MathUtils.Sin((float)Math.PI * 2f * (FlyPhase + 0.75f));

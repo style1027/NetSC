@@ -226,7 +226,19 @@ namespace Game
 
 		public override void Animate()
 		{
-			Vector3 position = m_componentCreature.ComponentBody.Position;
+            bool flag = false;
+            bool skip = false;
+            ModsManager.HookAction("OnModelAnimate", loader => {
+                loader.OnModelAnimate(this, out skip);
+                flag = (flag | skip);
+                return false;
+            });
+            if (flag)
+            {
+                base.Animate();
+                return;
+            }
+            Vector3 position = m_componentCreature.ComponentBody.Position;
 			Vector3 vector = m_componentCreature.ComponentBody.Rotation.ToYawPitchRoll();
 			if (m_lieDownFactorModel == 0f)
 			{

@@ -8,7 +8,7 @@ using Engine.Graphics;
 
 namespace Game.IContentReader
 {
-    public class ShaderReader:IContentReader
+    public class ShaderReader : IContentReader
     {
         public override string Type => "Engine.Graphics.Shader";
         public override string[] DefaultSuffix => new string[] { "vsh", "psh" };

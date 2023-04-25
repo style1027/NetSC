@@ -99,7 +99,8 @@ namespace Game
 					}
 #endif
 				}
-			}
+                ModsManager.HookAction("SubsystemUpdate", loader => { loader.SubsystemUpdate(dt); return false; });
+            }
 		}
 
 		public void AddUpdateable(IUpdateable updateable)

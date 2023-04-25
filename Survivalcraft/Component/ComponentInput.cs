@@ -239,6 +239,7 @@ namespace Game
                     m_playerInput.SelectInventorySlot = 9;
                 }
             }
+            ModsManager.HookAction("UpdateInput", loader => { loader.UpdateInput(this, input); return false; });
         }
 
         public void UpdateInputFromGamepad(WidgetInput input)

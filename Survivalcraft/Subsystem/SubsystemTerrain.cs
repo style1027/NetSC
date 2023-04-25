@@ -381,7 +381,15 @@ namespace Game
 
         public void ChangeCell(int x, int y, int z, int value, bool updateModificationCounter = true, ComponentMiner miner = null)
 		{
-			if (CommonLib.WorkType == WorkType.Client) return;
+            bool pass = false;
+            ModsManager.HookAction("TerrainChangeCell", loader =>
+            {
+                loader.TerrainChangeCell(this, x, y, z, value, out bool Skip);
+                pass |= Skip;
+                return false;
+            });
+            if (pass) return;
+            if (CommonLib.WorkType == WorkType.Client) return;
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
             {
                 //在队伍里面

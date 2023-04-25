@@ -34,7 +34,15 @@ namespace Game
         {
 
         }
+        /// <summary>
+        /// 方块亮度
+        /// （黑暗区域亮度）
+        /// </summary>
+        /// <param name="brightness">亮度值</param>
+        public virtual void CalculateLighting(ref float brightness)
+        {
 
+        }
         /// <param name="attackPower">伤害值</param>
         /// <param name="playerProbability">玩家命中率</param>
         /// <param name="creatureProbability">生物命中率</param>
@@ -64,29 +72,7 @@ namespace Game
         {
             Placed = false;
         }
-        /// <summary>
-        /// 设置着色器参数
-        /// </summary>
-        /// <param name="shader"></param>
-        /// <param name="camera"></param>
-        public virtual void SetShaderParameter(Shader shader, Camera camera)
-        {
-        }
-        /// <summary>
-        /// 更改模型着色器参数的值
-        /// </summary>
-        public virtual void ModelShaderParameter(Shader shader, Camera camera, List<SubsystemModelsRenderer.ModelData> modelsData, float? alphaThreshold)
-        {
-        }
 
-        /// <summary>
-        /// 自然生成生物列表初始化时执行
-        /// </summary>
-        /// <param name="spawn"></param>
-        /// <param name="creatureTypes"></param>
-        public virtual void InitializeCreatureTypes(SubsystemCreatureSpawn spawn, List<SubsystemCreatureSpawn.CreatureType> creatureTypes)
-        {
-        }
         /// <summary>
         /// 设置雨和雪的颜色
         /// </summary>
@@ -97,6 +83,8 @@ namespace Game
         {
             return false;
         }
+
+
 
         /// <summary>
         /// 设置家具的颜色
@@ -273,6 +261,37 @@ namespace Game
         }
 
         /// <summary>
+        /// 自然生成生物列表初始化时执行
+        /// </summary>
+        /// <param name="spawn"></param>
+        /// <param name="creatureTypes"></param>
+        public virtual void InitializeCreatureTypes(SubsystemCreatureSpawn spawn, List<SubsystemCreatureSpawn.CreatureType> creatureTypes)
+        {
+        }
+
+        /* 没用
+        /// <summary>
+        /// 生物出生时执行
+        /// </summary>
+        /// <param name="spawn"></param>
+        /// <param name="entity"></param>
+        /// <param name="spawnEntityData"></param>
+        public virtual void SpawnEntity(SubsystemSpawn spawn, Entity entity, SpawnEntityData spawnEntityData, out bool Spawned)
+        {
+            Spawned = false;
+        }
+
+        /// <summary>
+        /// 当生物消失时执行
+        /// </summary>
+        /// <param name="entity"></param>
+        /// <param name="componentSpawn"></param>
+        public virtual void OnDespawned(Entity entity, ComponentSpawn componentSpawn)
+        {
+        }
+        */
+
+        /// <summary>
         /// 死亡前瞬间执行，Skip为true则跳过死亡后执行掉落等的代码
         /// </summary>
         public virtual void DeadBeforeDrops(ComponentHealth componentHealth, out bool Skip)
@@ -280,6 +299,52 @@ namespace Game
             Skip = false;
         }
 
+        /// <summary>
+        /// 重定义方块更改方法，Skip为true则不执行原ChangeCell代码
+        /// </summary>
+        public virtual void TerrainChangeCell(SubsystemTerrain subsystemTerrain, int x, int y, int z, int value, out bool Skip)
+        {
+            Skip = false;
+        }
+
+        /// <summary>
+        /// 重定义生物受伤方法，Skip为true则不执行原Injure代码
+        /// </summary>
+        public virtual void OnCreatureInjure(ComponentHealth componentHealth, float amount, ComponentCreature attacker, bool ignoreInvulnerability, string cause, out bool Skip)
+        {
+            Skip = false;
+        }
+
+        /// <summary>
+        /// 更改天空颜色
+        /// </summary>
+        public virtual Color ChangeSkyColor(Color oldColor, Vector3 direction, float timeOfDay, float precipitationIntensity, int temperature)
+        {
+            return oldColor;
+        }
+
+        /// <summary>
+        /// 设置着色器参数
+        /// </summary>
+        /// <param name="shader"></param>
+        /// <param name="camera"></param>
+        public virtual void SetShaderParameter(Shader shader, Camera camera)
+        {
+        }
+
+        /// <summary>
+        /// 更改模型着色器参数的值
+        /// </summary>
+        public virtual void ModelShaderParameter(Shader shader, Camera camera, List<SubsystemModelsRenderer.ModelData> modelsData, float? alphaThreshold)
+        {
+        }
+
+        /// <summary>
+        /// 天空额外绘制
+        /// </summary>
+        public virtual void SkyDrawExtra(SubsystemSky subsystemSky, Camera camera)
+        {
+        }
 
         /// <summary>
         /// 设置生物最大组件数，多个Mod时取最大
@@ -302,6 +367,34 @@ namespace Game
         }
 
         /// <summary>
+        /// 设定伤害粒子参数
+        /// </summary>
+        /// <param name="hitValueParticleSystem">粒子</param>
+        /// <param name="Hit">true 命中 false 未命中</param>
+        public virtual void SetHitValueParticleSystem(HitValueParticleSystem hitValueParticleSystem, bool Hit)
+        {
+        }
+
+        /* 没用
+        /// <summary>
+        /// 当储存生物数据时
+        /// </summary>
+        /// <param name="spawn"></param>
+        /// <param name="spawnEntityData"></param>
+        public virtual void OnSaveSpawnData(ComponentSpawn spawn, SpawnEntityData spawnEntityData)
+        {
+
+
+        }
+        /// <summary>
+        /// 当读取生物数据时
+        /// </summary>
+        public virtual void OnReadSpawnData(Entity entity, SpawnEntityData spawnEntityData)
+        {
+        }
+        */
+
+        /// <summary>
         /// 区块地形生成时
         /// 注意此方法运行在子线程中
         /// </summary>
@@ -310,6 +403,7 @@ namespace Game
         {
         }
 
+        /* 没用
         /// <summary>
         /// 当区块即将被释放时
         /// KeepWorking为True时该区块会继续保持运作，不被释放
@@ -318,6 +412,16 @@ namespace Game
         {
             KeepWorking = false;
         }
+
+        /// <summary>
+        /// 加载指定区块,如有区块数变动返回true，否则返回false
+        /// </summary>
+        /// <param name="chunk"></param>
+        public virtual bool ToAllocateChunks(TerrainUpdater terrainUpdater, TerrainUpdater.UpdateLocation[] locations)
+        {
+            return false;
+        }
+        */
 
         /// <summary>
         /// 子系统帧更新时执行
@@ -397,6 +501,7 @@ namespace Game
         {
         }
 
+        /*没用
         /// <summary>
         /// Project.xml加载时执行
         /// </summary>
@@ -412,6 +517,7 @@ namespace Game
         public virtual void ProjectXmlSave(XElement xElement)
         {
         }
+        */
 
         /// <summary>
         /// 配方解码时执行
@@ -477,6 +583,7 @@ namespace Game
         {
         }
 
+        /* 没用
         /// <summary>
         /// 更改主页背景音乐
         /// </summary>
@@ -484,6 +591,7 @@ namespace Game
         {
             ContentMusicPath = string.Empty;
         }
+        */
 
         /// <summary>
         /// 摇人行为
@@ -524,6 +632,7 @@ namespace Game
         {
 
         }
+
         /// <summary>
         /// 生成地形顶点时使用
         /// </summary>
