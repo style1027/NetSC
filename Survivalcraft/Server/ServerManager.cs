@@ -32,7 +32,6 @@ namespace Game.Server
             Game.Plugins.EconomyAPI.EconomyAPI.Initialize();
             */
 
-
             serverPluginList.Add(new ServerEssentialPlugin());
             serverPluginList.Add(new BlockRecordPlugin());
             serverPluginList.Add(new InventoryRecordPlugin());
@@ -49,6 +48,7 @@ namespace Game.Server
 
         public static void LoadPluginsDll()
         {
+            Dlls.Clear();
             if (Storage.DirectoryExists(PluginsPath))
             {
                 foreach (string item in Storage.ListFileNames(PluginsPath))
@@ -61,7 +61,12 @@ namespace Game.Server
                         {
                             if (ms == ".dll")
                             {
-                                var assembly = Assembly.Load(ModsManager.StreamToBytes(stream));
+                                MemoryStream keepOpenStream = new MemoryStream();
+                                byte[] buff = new byte[stream.Length];
+                                stream.Read(buff, 0, buff.Length);
+                                stream.Position = 0L;
+                                stream.CopyTo(keepOpenStream);
+                                var assembly = Assembly.Load(ModsManager.StreamToBytes(keepOpenStream));
                                 Dlls.Add(assembly.FullName, assembly);
                                 Type[] types = assembly.GetTypes();
                                 for (int i = 0; i < types.Length; i++)
