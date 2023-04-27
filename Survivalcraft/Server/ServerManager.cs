@@ -5,7 +5,9 @@ using Game.Server.PlayerEvent;
 using Game.Server.Plugins;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -14,6 +16,11 @@ namespace Game.Server
     public static class ServerManager
     {
         private static List<ServerPlugin> serverPluginList = new List<ServerPlugin>();
+
+        public static Dictionary<string, Assembly> Dlls = new Dictionary<string, Assembly>();
+
+        public const string PluginsPath = ModsManager.ExternelPath + "/Plugins";
+
         public static void Initialize()
         {
             /*
@@ -22,27 +29,80 @@ namespace Game.Server
             BanManager.Initialize();
 
             PlayerBreakAndPlaceBlockEventManager.AddObject(new PlayerBreakPlaceRecord());
-
-
-
-
-
             Game.Plugins.EconomyAPI.EconomyAPI.Initialize();
             */
+
+
             serverPluginList.Add(new ServerEssentialPlugin());
             serverPluginList.Add(new BlockRecordPlugin());
             serverPluginList.Add(new InventoryRecordPlugin());
             serverPluginList.Add(new PasswordPlugin());
             serverPluginList.Add(new LimitPlugin());
-            serverPluginList.Add(new MatchRecordPlugin());
-
-
-
+            //serverPluginList.Add(new MatchRecordPlugin());
+            LoadPluginsDll();
             foreach (var plugin in serverPluginList)
             {
                 InitializePlugin(plugin);
             }
 
+        }
+
+        public static void LoadPluginsDll()
+        {
+            if (Storage.DirectoryExists(PluginsPath))
+            {
+                foreach (string item in Storage.ListFileNames(PluginsPath))
+                {
+                    string ms = Storage.GetExtension(item);
+                    string ks = Storage.CombinePaths(PluginsPath, item);
+                    using (Stream stream = Storage.OpenFile(ks, OpenFileMode.Read))
+                    {
+                        try
+                        {
+                            if (ms == ".dll")
+                            {
+                                var assembly = Assembly.Load(ModsManager.StreamToBytes(stream));
+                                Dlls.Add(assembly.FullName, assembly);
+                                Type[] types = assembly.GetTypes();
+                                for (int i = 0; i < types.Length; i++)
+                                {
+                                    Type type = types[i];
+                                    if (type.IsSubclassOf(typeof(ServerPlugin)) && !type.IsAbstract)
+                                    {
+                                        var plugin = Activator.CreateInstance(types[i]) as ServerPlugin;
+                                        serverPluginList.Add(plugin);
+                                    }
+                                }
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            Log.Error(" LoadPluginsDll:" + e.Message);
+                        }
+                    }
+                }
+            }
+            if (Dlls.Count > 0)
+            {
+                AppDomain.CurrentDomain.AssemblyResolve += new ResolveEventHandler(CurrentDomain_AssemblyResolve);
+            }
+        }
+
+        static Assembly CurrentDomain_AssemblyResolve(object sender, ResolveEventArgs args)
+        {
+            try
+            {
+                if (Dlls.TryGetValue(args.Name, out var dll))
+                {
+                    return dll;
+                }
+                return null;
+            }
+            catch (Exception e)
+            {
+                Log.Information($"加载插件程序集{args.Name}失败:{e.Message}");
+                throw;
+            }
         }
 
         private static void InitializePlugin(ServerPlugin plugin)
