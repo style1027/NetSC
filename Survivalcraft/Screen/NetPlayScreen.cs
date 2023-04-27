@@ -51,7 +51,7 @@ namespace Game
 			public override bool Equals(object obj)
 			{
 				var connect = (Connect)obj;
-				return connect != null && connect.ip == ip && connect.gameMode == gameMode;
+				return connect != null && connect.ip == ip; //为什么还要判断模式 && connect.gameMode == gameMode;
 			}
 
 			public override string ToString()
@@ -109,10 +109,18 @@ namespace Game
 			m_worldsListWidget.ScrollSpeed = 0f;
 			m_worldsListWidget.ItemClicked += OnItemClick;
 		}
-        public void AddConnect(Connect connect)
+        public void AddConnectToListWidget(Connect connect)
         {
-			m_worldsListWidget.AddItem(connect);
+			if(connect != null && !m_worldsListWidget.Items.Contains(connect))
+				m_worldsListWidget.AddItem(connect);
         }
+
+        public void RemoveConnectToListWidget(Connect connect)
+        {
+            if (connect != null && m_worldsListWidget.Items.Contains(connect))
+                m_worldsListWidget.RemoveItem(connect);
+        }
+
         public bool CheckConnectExists(Connect connect, out Connect found)
 		{
             found = ModsManager.Connects.Find(x => x.Equals(connect));
@@ -162,8 +170,8 @@ namespace Game
 			//如果本地没有，则保存到本地
 			if (!CheckConnectExists(connect, out Connect found))
 			{
-				ModsManager.Connects.Add(connect);
-			}
+                ModsManager.AddConnect(connect);
+            }
 			if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
 			{
 				DialogsManager.HideAllDialogs();
@@ -178,15 +186,22 @@ namespace Game
 		public void UpdateList()
 		{
 			var selected = (Connect)m_worldsListWidget.SelectedItem;
-			m_worldsListWidget.ClearItems();
+			if(m_worldsListWidget.Items.Count > 0)
+			{
+                m_worldsListWidget.ClearItems();
+            }
             ModsManager.Connects.Sort((c1, c2) =>
 			{
 				return (int)c2.state - (int)c1.state;
 			});
-			foreach (Connect connect in ModsManager.Connects)
+			int count = ModsManager.Connects.Count;
+            for (int i = 0; i < count; i++)
 			{
-				m_worldsListWidget.AddItem(connect);
-			}
+				if(i < ModsManager.Connects.Count)
+				{
+                    AddConnectToListWidget(ModsManager.Connects[i]);
+                }
+            }
 			m_worldsListWidget.SelectedItem = selected;
 		}
 
@@ -294,11 +309,16 @@ namespace Game
         private void RefreshConnects()
 		{
 			runningTasks.Clear();
-			foreach (Connect c in ModsManager.Connects)
-			{
-				c.state = ConnectState.Checking;
-				AddIntoCheckList(c);
-			}
+            int count = ModsManager.Connects.Count;
+            for (int i = 0; i < count; i++)
+            {
+                if (i < ModsManager.Connects.Count)
+                {
+					Connect c = ModsManager.Connects[i];
+                    c.state = ConnectState.Checking;
+                    AddIntoCheckList(c);
+                }
+            }
 			lookingForServer = true;
 			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) => {
 				var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
@@ -309,6 +329,14 @@ namespace Game
                     {
                         c.state = ConnectState.Checking;
                         AddIntoCheckList(c);
+                    }
+					else
+					{
+                        Connect c2 = ModsManager.Connects.Find(x => x.ip == c.ip && x.version == c.version);
+						if(c2 != null)
+						{
+							c2.name = c.name;
+                        }
                     }
                 }
                 UpdateList();
@@ -328,54 +356,72 @@ namespace Game
         public override void Leave()
         {
             runningTasks.Clear();
+            //ModsManager.Connects与界面列表同步，防止多线程快速刷新导致Connects数量持续增加
+            ModsManager.Connects.Clear();
+			for (int i = 0; i < m_worldsListWidget.Items.Count; i++)
+            {
+                Connect c = (Connect)m_worldsListWidget.Items[i];
+				if(c != null)
+				{
+					ModsManager.AddConnect(c);
+                }
+            }
         }
         public override void Update()
 		{
-			for (int i = runningTasks.Count - 1; i >= 0; i--)
+			try
 			{
-				if (runningTasks[i].ThreadState==System.Threading.ThreadState.Stopped)
-				{
-					runningTasks.RemoveAt(i);
-					UpdateList();
-					break;
-				}
-			}
-			Children.Find<ButtonWidget>("NewWorld").IsEnabled = m_worldsListWidget.SelectedItem != null;
-			if (Children.Find<ButtonWidget>("NewWorld").IsClicked)
+                for (int i = runningTasks.Count - 1; i >= 0; i--)
+                {
+                    if (runningTasks[i].ThreadState == System.Threading.ThreadState.Stopped)
+                    {
+                        runningTasks.RemoveAt(i);
+                        UpdateList();
+                        break;
+                    }
+                }
+                Children.Find<ButtonWidget>("NewWorld").IsEnabled = m_worldsListWidget.SelectedItem != null;
+                if (Children.Find<ButtonWidget>("NewWorld").IsClicked)
+                {
+                    if (m_worldsListWidget.SelectedItem != null)
+                    {
+                        Connect c = (Connect)m_worldsListWidget.SelectedItem;
+                        ModsManager.RemoveConnect(c);
+						RemoveConnectToListWidget(c);
+                    }
+                }
+                if (Children.Find<ButtonWidget>("Properties").IsClicked)
+                {
+                    foreach (Connect c in ModsManager.Connects)
+                    {
+                        c.state = ConnectState.Checking;
+                    }
+                    RefreshConnects();
+                }
+                Children.Find<LabelWidget>("TopBar.Label").Text = "服务器列表(" + ModsManager.Connects.Count + ")" + (lookingForServer ? "[寻找本地游戏中...]" : "");
+                if (Children.Find<ButtonWidget>("Play").IsClicked)
+                {
+                    DialogsManager.ShowDialog(null, new AddServerDialog((name, ip) =>
+                    {
+                        var connect = new Connect
+                        {
+                            name = name,
+                            ip = ip
+                        };
+                        ModsManager.AddConnect(connect);
+                        AddIntoCheckList(connect);
+                        UpdateList();
+                    }));
+                }
+                if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+                {
+                    ScreensManager.SwitchScreen("MainMenu");
+                    m_worldsListWidget.SelectedItem = null;
+                }
+            }
+			catch(Exception e)
 			{
-				if (m_worldsListWidget.SelectedItem != null)
-				{
-					ModsManager.Connects.Remove((Connect)m_worldsListWidget.SelectedItem);
-					m_worldsListWidget.RemoveItem(m_worldsListWidget.SelectedItem);
-				}
-			}
-			if (Children.Find<ButtonWidget>("Properties").IsClicked)
-			{
-				foreach (Connect c in ModsManager.Connects)
-				{
-					c.state = ConnectState.Checking;
-				}
-				RefreshConnects();
-			}
-			Children.Find<LabelWidget>("TopBar.Label").Text = "服务器列表(" + ModsManager.Connects.Count + ")" + (lookingForServer ? "[寻找本地游戏中...]" : "");
-			if (Children.Find<ButtonWidget>("Play").IsClicked)
-			{
-				DialogsManager.ShowDialog(null, new AddServerDialog((name, ip) =>
-				{
-					var connect = new Connect
-					{
-						name = name,
-						ip = ip
-					};
-					ModsManager.Connects.Add(connect);
-					AddIntoCheckList(connect);
-					UpdateList();
-				}));
-			}
-			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
-			{
-				ScreensManager.SwitchScreen("MainMenu");
-				m_worldsListWidget.SelectedItem = null;
+				Log.Warning(e.Message);
 			}
 		}
 	}

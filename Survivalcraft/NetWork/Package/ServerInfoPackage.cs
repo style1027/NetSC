@@ -38,7 +38,7 @@ namespace Game.NetWork.Packages
                 m_clientCount = (ushort)CommonLib.Net.ClientCount;
                 m_maxPlayerCount = ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount;
                 m_gameMode = ProjectNet.subsystemGameInfo.WorldSettings.GameMode;
-                m_needLogin = !string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password);
+                m_needLogin = ProjectNet.subsystemGameInfo.WorldSettings.IsNeedCommunityLogin;
                 m_needPasswd = (string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password) == false);
                 m_timeOfDay = ProjectNet.subsystemTimeOfDay.CalculateTimeOfDay();
             }
@@ -65,6 +65,7 @@ namespace Game.NetWork.Packages
                 c.fromBroadcast = From.IsLocalRemote;
                 c.usedTime = Ping;
                 c.version = m_version;
+                c.TimeOfDay = m_timeOfDay;
                 if (p.CheckConnectExists(c, out var found))
                 {
                     found.state = ConnectState.Avaliable;
@@ -76,6 +77,7 @@ namespace Game.NetWork.Packages
                     found.playerCount = m_clientCount;
                     found.fromBroadcast = From.IsLocalRemote;
                     found.version = m_version;
+                    found.TimeOfDay = m_timeOfDay;
                 }
                 else ModsManager.Connects.Add(c);
                 p.UpdateList();

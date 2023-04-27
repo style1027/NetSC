@@ -886,6 +886,26 @@ public static class ModsManager
         return true;
     }
 
+    public static bool AddConnect(Connect connect)
+    {
+        if(connect != null && !Connects.Contains(connect))
+        {
+            Connects.Add(connect);
+            return true;
+        }
+        return false;
+    }
+
+    public static bool RemoveConnect(Connect connect)
+    {
+        if (connect != null && Connects.Contains(connect))
+        {
+            Connects.Remove(connect);
+            return true;
+        }
+        return false;
+    }
+
 
 #if DEBUG
     public enum SourceType{
