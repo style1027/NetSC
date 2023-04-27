@@ -390,19 +390,19 @@ namespace Game
             });
             if (pass) return;
             if (CommonLib.WorkType == WorkType.Client) return;
-            if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
-            {
-                //在队伍里面
-                bool IsInGroup = miner != null && miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-                //是所有者
-                bool IsSelf = miner != null && miner.ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
-                if (!IsSelf && (!IsInGroup || (IsInGroup && territoriy.AllowBlockBehavior)))
-                {
-                    miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
+			if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyBorder(x, z, out Territoriy territoriy))
+			{
+				//在队伍里面
+				bool IsInGroup = miner != null && miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
+				//是所有者
+				bool IsSelf = miner != null && miner.ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
+				if (!IsSelf && (!IsInGroup || (IsInGroup && !territoriy.AllowBlockBehavior)))
+				{
+					miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
 					return;
-                }
-            }
-            ChangeCellNet(x, y, z, value, updateModificationCounter, miner);
+				}
+			}
+			ChangeCellNet(x, y, z, value, updateModificationCounter, miner);
             CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTerrainPackage(x, y, z, value));
 		}
 
@@ -415,7 +415,7 @@ namespace Game
                 bool IsInGroup = miner != null && miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
                 //是所有者
                 bool IsSelf = miner != null && miner.ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
-                if (!IsSelf && (!IsInGroup || (IsInGroup && territoriy.AllowBlockBehavior)))
+                if (!IsSelf && (!IsInGroup || (IsInGroup && !territoriy.AllowBlockBehavior)))
                 {
                     miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
                     return;

@@ -167,6 +167,24 @@ namespace Game
             territoriy = null;
             return false;
         }
+
+        public static bool CheckIsInTerritoriyBorder(int x, int z, out Territoriy territoriy)
+        {
+            foreach (var item in Territories)
+            {
+                territoriy = item.Value;
+                if ((x >= territoriy.Origin.X - 16 * TerritoriySize && z >= territoriy.Origin.Y - 16 * TerritoriySize) && (x <= territoriy.Origin.X + 16 * TerritoriySize && z <= territoriy.Origin.Y + 16 * TerritoriySize))
+                {
+                    if(!((x >= territoriy.Origin.X - 16 * TerritoriySize + 1 && z >= territoriy.Origin.Y - 16 * TerritoriySize + 1) && (x <= territoriy.Origin.X + 16 * TerritoriySize - 1 && z <= territoriy.Origin.Y + 16 * TerritoriySize - 1)))
+                    {
+                        return true;
+                    }
+                }
+            }
+            territoriy = null;
+            return false;
+        }
+
         public override void OnBlockPlaced(ComponentMiner miner, int x, int y, int z, ref BlockPlacementData placementData, int itemValue)
         {
             int id = Terrain.ExtractData(itemValue);

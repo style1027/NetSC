@@ -354,7 +354,24 @@ namespace Game
 
 		public bool Use(Ray3 ray)
 		{
-			int num = Terrain.ExtractContents(ActiveBlockValue);
+            object obj = Raycast(ray, RaycastMode.Digging);
+			if (obj is TerrainRaycastResult)
+			{
+				CellFace cellFace = ((TerrainRaycastResult)obj).CellFace;
+                if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(cellFace.X, cellFace.Z, out Territoriy territoriy))
+                {
+                    //在队伍里面
+                    bool IsInGroup = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
+                    //是所有者
+                    bool IsSelf = ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
+                    if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+                    {
+                        ComponentPlayer?.ComponentGui.DisplaySmallMessage("你在这里没有方块使用权限", Color.Yellow, false, false);
+                        return false;
+                    }
+                }
+            }
+            int num = Terrain.ExtractContents(ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 			if (!CanUseTool(ActiveBlockValue))
 			{
@@ -376,7 +393,19 @@ namespace Game
 
 		public bool Interact(TerrainRaycastResult raycastResult)
 		{
-			int cellContents = m_subsystemTerrain.Terrain.GetCellContents(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
+            if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
+            {
+                //在队伍里面
+                bool IsInGroup = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
+                //是所有者
+                bool IsSelf = ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
+                if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+                {
+                    ComponentPlayer?.ComponentGui.DisplaySmallMessage("你在这里没有方块交互权限", Color.Yellow, false, false);
+                    return false;
+                }
+            }
+            int cellContents = m_subsystemTerrain.Terrain.GetCellContents(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
 			SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents, this, raycastResult.CellFace.Point);
 			for (int i = 0; i < blockBehaviors.Length; i++)
 			{

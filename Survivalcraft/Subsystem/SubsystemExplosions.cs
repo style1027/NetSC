@@ -398,11 +398,8 @@ namespace Game
                 bool IsSelf = playerData!=null && playerData.PlayerGUID == territoriy.OwnerGuid;
                 if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
                 {
-                    if (!territoriy.AllowDig)
-                    {
-                        playerData?.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(GetType().Name, 1), Color.Yellow, false, true);
-                        return;
-                    }
+                    playerData?.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(GetType().Name, 1), Color.Yellow, false, true);
+                    return;
                 }
             }
 			if (processed.Get(x, y, z))

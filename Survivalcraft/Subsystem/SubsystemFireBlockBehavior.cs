@@ -99,12 +99,8 @@ namespace Game
                 bool IsSelf = miner != null && miner.ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
                 if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
                 {
-                    //不允许方块行为，则方块燃烧不蔓延
-                    if (!territoriy.AllowBlockBehavior)
-                    {
-                        miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
-                        return false;
-                    }
+                    miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("领地范围内不可点火", Color.Yellow, false, true);
+                    return false;
                 }
             }
             int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(x, y, z);

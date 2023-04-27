@@ -609,7 +609,7 @@ namespace Game
 			}
 			StandingOnValue = null;
 			StandingOnBody = null;
-			StandingOnVelocity = Vector3.Zero;
+            StandingOnVelocity = Vector3.Zero;
 			Vector3 velocity = m_velocity;
 			float num5 = m_velocity.Length();
             if (num5 > 0f)
@@ -652,7 +652,6 @@ namespace Game
 				m_fluidEffectsPlayed = false;
 			}
 		}
-
 		public void UpdateImmersionData()
 		{
 			Vector3 position = base.Position;
@@ -1112,35 +1111,85 @@ namespace Game
 					}
 					int num = TerrainChunk.CalculateCellIndex(i & 0xF, point.Y, j & 0xF);
 					int num2 = point.Y;
-					while (num2 <= point2.Y)
+                    int x = chunkAtCell.Coords.X * 16 + (i & 0xF);
+                    int z = chunkAtCell.Coords.Y * 16 + (j & 0xF);
+					bool allowPlayerPass = AllowPlayerPass(x, z);
+					if (!allowPlayerPass)
 					{
-						int cellValueFast = chunkAtCell.GetCellValueFast(num);
-						int num3 = Terrain.ExtractContents(cellValueFast);
-						if (num3 != 0)
-						{
-							Block block = BlocksManager.Blocks[num3];
-							if (block.IsCollidable)
-							{
-								BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, cellValueFast);
-								Vector3 v = new Vector3(i, num2, j);
-								for (int k = 0; k < customCollisionBoxes.Length; k++)
-								{
-									result.Add(new CollisionBox
-									{
-										Box = new BoundingBox(v + customCollisionBoxes[k].Min, v + customCollisionBoxes[k].Max),
-										BlockValue = cellValueFast
-									});
-								}
-							}
-						}
-						num2++;
-						num++;
-					}
+                        Block block = BlocksManager.Blocks[46];
+                        BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, 46);
+                        Vector3 v = new Vector3(i, num2, j);
+                        for (int k = 0; k < customCollisionBoxes.Length; k++)
+                        {
+                            result.Add(new CollisionBox
+                            {
+                                Box = new BoundingBox(v + customCollisionBoxes[k].Min, v + customCollisionBoxes[k].Max),
+                                BlockValue = 46
+                            });
+                        }
+                    }
+					else
+					{
+                        while (num2 <= point2.Y)
+                        {
+                            int cellValueFast = chunkAtCell.GetCellValueFast(num);
+                            int num3 = Terrain.ExtractContents(cellValueFast);
+                            if (num3 != 0)
+                            {
+                                Block block = BlocksManager.Blocks[num3];
+                                if (block.IsCollidable)
+                                {
+                                    BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, cellValueFast);
+                                    Vector3 v = new Vector3(i, num2, j);
+                                    for (int k = 0; k < customCollisionBoxes.Length; k++)
+                                    {
+                                        result.Add(new CollisionBox
+                                        {
+                                            Box = new BoundingBox(v + customCollisionBoxes[k].Min, v + customCollisionBoxes[k].Max),
+                                            BlockValue = cellValueFast
+                                        });
+                                    }
+                                }
+                            }
+                            num2++;
+                            num++;
+                        }
+                    }
 				}
 			}
 		}
 
-		public void FindSneakCollisionBoxes(Vector3 position, Vector2 overhang, DynamicArray<CollisionBox> result)
+        public bool AllowPlayerPass(int x, int z)
+        {
+            if (Player != null)
+            {
+                if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyBorder(x, z, out Territoriy territoriy))
+                {
+                    if (territoriy.IsVisible)
+                    {
+                        //在队伍里面
+                        bool IsInGroup = Player.PlayerData.IsInGroup(territoriy.OwnerGuid);
+                        //是所有者
+                        bool IsSelf = Player.PlayerData.PlayerGUID == territoriy.OwnerGuid;
+                        if (IsSelf || (IsInGroup && territoriy.ApplyToFirend))
+                        {
+                            return true;
+                        }
+                        else
+                        {
+							if(m_subsystemTime.PeriodicGameTimeEvent(1f, 0))
+							{
+                                Player.ComponentGui.DisplaySmallMessage("你没有通过该领地的权限", Color.Yellow, false, true);
+                            };
+                            return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        public void FindSneakCollisionBoxes(Vector3 position, Vector2 overhang, DynamicArray<CollisionBox> result)
 		{
 			int num = Terrain.ToCell(position.X);
 			int num2 = Terrain.ToCell(position.Y);
