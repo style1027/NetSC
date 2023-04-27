@@ -463,7 +463,7 @@ public static class ModsManager
                         var modEntity = new ModEntity(ks, ZipArchive.Open(keepOpenStream, true));
                         if (modEntity.modInfo == null) continue;
                         if (string.IsNullOrEmpty(modEntity.modInfo.PackageName)) continue;
-                        ModList.Add(modEntity);
+                        ModListAll.Add(modEntity);
                     }
                 }
                 catch (Exception e)

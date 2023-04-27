@@ -459,7 +459,7 @@ namespace Game
             ServerPort = 28887;
             BroadcastPort = 28888;
             DisplayLog = false;
-            EnableMod = false;
+            EnableMod = true;
             VisibilityRange = 128;
             m_resolutionMode = ResolutionMode.High;
             ViewAngleMode = ViewAngleMode.Normal;
