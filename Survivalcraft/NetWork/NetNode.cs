@@ -643,24 +643,27 @@ namespace Game.NetWork
                 {
                     if(CommonLib.WorkType == WorkType.Client)
                     {
-                        var c = Clients[0];
-                        PackageStreamWriter writer = new PackageStreamWriter();
-                        writer.IsServer = IsServer;
-                        writer.Project = ProjectNet.project;
-                        bool hasWrite = false;
-                        foreach (var packet in PendingPackages)
+                        if(Clients.Count > 0)
                         {
-                            if (packet.To != null && packet.To != c) continue;
-                            if (packet.Except != null && packet.Except == c) continue;
-                            writer.Write((byte)0x88);
-                            writer.Write(packet.ID);
-                            packet.WriteData(writer);
-                            hasWrite = true;
-                        }
-                        if (hasWrite)
-                        {
-                            c.Peer.Send(CommonLib.GetWriter(writer, out int size), DeliveryMethod.ReliableOrdered);
-                            sec_length += size;
+                            var c = Clients[0];
+                            PackageStreamWriter writer = new PackageStreamWriter();
+                            writer.IsServer = IsServer;
+                            writer.Project = ProjectNet.project;
+                            bool hasWrite = false;
+                            foreach (var packet in PendingPackages)
+                            {
+                                if (packet.To != null && packet.To != c) continue;
+                                if (packet.Except != null && packet.Except == c) continue;
+                                writer.Write((byte)0x88);
+                                writer.Write(packet.ID);
+                                packet.WriteData(writer);
+                                hasWrite = true;
+                            }
+                            if (hasWrite)
+                            {
+                                c.Peer.Send(CommonLib.GetWriter(writer, out int size), DeliveryMethod.ReliableOrdered);
+                                sec_length += size;
+                            }
                         }
                     }
                     else

@@ -98,6 +98,9 @@ namespace Game.NetWork.Packages
                     break;
                 case PickType.DeleteList:
                     break;
+                case PickType.RequestSync:
+                    writer.Write(m_id);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -134,6 +137,9 @@ namespace Game.NetWork.Packages
                 case PickType.CreateList:
                     break;
                 case PickType.DeleteList:
+                    break;
+                case PickType.RequestSync:
+                    m_id = reader.ReadUInt16();
                     break;
             }
         }
