@@ -33,7 +33,12 @@ namespace Game
             }
             else
             {
-                if (componentGui.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && gameWidget.ActiveCamera is FixedCamera)
+                bool isServerManager = false;
+                if (componentGui.m_componentPlayer != null && componentGui.m_componentPlayer.PlayerData != null)
+                {
+                    isServerManager = componentGui.m_componentPlayer.PlayerData.ServerManager;
+                }
+                if ((componentGui.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || isServerManager) && gameWidget.ActiveCamera is FixedCamera)
                 {
                     gameWidget.ActiveCamera = gameWidget.FindCamera<DebugCamera>();
                     componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 19), Color.White, blinking: false, playNotificationSound: false);

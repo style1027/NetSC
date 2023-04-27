@@ -246,6 +246,7 @@ namespace Game
         {
         }
 
+        /* 没用
         /// <summary>
         /// 当实体被添加时执行
         /// </summary>
@@ -259,6 +260,7 @@ namespace Game
         public virtual void OnEntityRemove(Entity entity)
         {
         }
+        */
 
         /// <summary>
         /// 自然生成生物列表初始化时执行
@@ -430,6 +432,7 @@ namespace Game
         {
         }
 
+        /*没用
         /// <summary>
         /// 当Project被加载时执行
         /// </summary>
@@ -444,6 +447,7 @@ namespace Game
         public virtual void OnProjectDisposed()
         {
         }
+        */
 
         /// <summary>
         /// 方块初始化完成时执行
