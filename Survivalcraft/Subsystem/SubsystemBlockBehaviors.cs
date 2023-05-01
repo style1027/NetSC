@@ -16,19 +16,15 @@ namespace Game
 
 		public SubsystemBlockBehavior[] GetBlockBehaviors(int contents, ComponentMiner miner = null, Point3? point = null)
 		{
-			if (point.HasValue && miner != null)
+			if (point.HasValue)
 			{
 				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(point.Value.X, point.Value.Z, out Territoriy territoriy))
 				{
-					//在队伍里面
-					bool IsInGroup = miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-                    //是所有者
-                    bool IsSelf = miner != null && miner.ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
-                    if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+                    if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
                     {
                         if (!territoriy.AllowBlockBehavior)
 						{
-							miner.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
+							miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
 							return new SubsystemBlockBehavior[0];
 						}
 					}

@@ -4,12 +4,17 @@ using Game;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
 public class ModsManageContentScreen : Screen
 {
     public static string fName = "ModsManageContentScreen";
+
+    public static string HeadingCode = "有头有脸天才少年,耍猴表演敢为人先";
+
+    public static string HeadingCode2 = "修改他人mod请获得原作者授权，否则小心出名！";
 
     public enum StateFilter { UninstallState, InstallState };
 
@@ -35,13 +40,15 @@ public class ModsManageContentScreen : Screen
 
     public LabelWidget m_modsContentLabel;
 
-    public LabelWidget m_filterLabel;
-
     public ButtonWidget m_actionButton;
 
     public ButtonWidget m_actionButton2;
 
-    public ButtonWidget m_changeFilterButton;
+    public ButtonWidget m_actionButton3;
+
+    public ButtonWidget m_uninstallFilterButton;
+
+    public ButtonWidget m_installFilterButton;
 
     public ButtonWidget m_upDirectoryButton;
 
@@ -55,9 +62,15 @@ public class ModsManageContentScreen : Screen
 
     public List<ModInfo> m_lastInstallModInfo = new List<ModInfo>();
 
+    public List<string> m_latestScanModList = new List<string>();
+
     public int m_count;
 
-    public bool androidSystem;
+    public bool m_androidSystem;
+
+    public bool m_androidDataPathEnterEnabled;
+
+    public string m_androidDataPath = "android:/Android/data";
 
     public string m_path;
 
@@ -65,7 +78,7 @@ public class ModsManageContentScreen : Screen
 
     public string m_uninstallPath = "app:/ModsCache";
 
-    public string m_installPath = "app:/Mods";
+    public string m_installPath = "app:/NetMods";
 
     public bool m_updatable;
 
@@ -81,6 +94,8 @@ public class ModsManageContentScreen : Screen
 
     public List<string> m_commonPathList = new List<string>();
 
+    public bool m_isAdmin;
+
     public string[] m_commonPaths = new string[10]
     {
         "android:/Download",
@@ -92,16 +107,25 @@ public class ModsManageContentScreen : Screen
         "android:/BaiduNetdisk",
         "android:/UCDownloads",
         "android:/baidu/searchbox/downloads",
-        "android:/SurvivalCraft2.3_Net/Mods"
+        "android:/SurvivalCraft2.3_Net/NetMods"
     };
 
     public ModsManageContentScreen()
     {
-        androidSystem = Environment.CurrentDirectory == "/";
-        if (androidSystem)
+        m_androidSystem = Environment.CurrentDirectory == "/";
+        if (m_androidSystem)
         {
             m_uninstallPath = m_uninstallPath.Replace("app:", "android:/SurvivalCraft2.3_Net");
             m_installPath = m_installPath.Replace("app:", "android:/SurvivalCraft2.3_Net");
+            m_androidDataPathEnterEnabled = true;
+            try
+            {
+                Storage.ListFileNames(m_androidDataPath);
+            }
+            catch
+            {
+                m_androidDataPathEnterEnabled = false;
+            }
         }
         m_updatable = true;
         XElement node = ContentManager.Get<XElement>("Screens/ModsManageContentScreen");
@@ -109,25 +133,42 @@ public class ModsManageContentScreen : Screen
         m_modsContentList = Children.Find<ListPanelWidget>("ModsContentList");
         m_topBarLabel = Children.Find<LabelWidget>("TopBar.Label");
         m_modsContentLabel = Children.Find<LabelWidget>("ModsContentLabel");
-        m_filterLabel = Children.Find<LabelWidget>("Filter");
         m_actionButton = Children.Find<ButtonWidget>("ActionButton");
         m_actionButton2 = Children.Find<ButtonWidget>("ActionButton2");
-        m_changeFilterButton = Children.Find<ButtonWidget>("ChangeFilter");
+        m_actionButton3 = Children.Find<ButtonWidget>("ActionButton3");
+        m_uninstallFilterButton = Children.Find<ButtonWidget>("UninstallFilter");
+        m_installFilterButton = Children.Find<ButtonWidget>("InstallFilter");
         m_upDirectoryButton = Children.Find<ButtonWidget>("UpDirectory");
         m_topBarLabel.Text = LanguageControl.Get(fName, 1);
-        m_filterLabel.Text = LanguageControl.Get(fName, 36);
+        m_uninstallFilterButton.Text = LanguageControl.Get(fName, 44);
+        m_installFilterButton.Text = LanguageControl.Get(fName, 45);
         m_firstEnterScreen = false;
+        m_actionButton3.Text = LanguageControl.Get(fName, 73);
         m_modsContentList.ItemWidgetFactory = delegate (object item)
         {
             ModItem modItem = (ModItem)item;
             XElement node2 = ContentManager.Get<XElement>("Widgets/ExternalContentItem");
             ContainerWidget containerWidget = (ContainerWidget)Widget.LoadWidget(this, node2, null);
             string details = LanguageControl.Get(fName, 2);
+            Color color = Color.White;
+            if (m_latestScanModList.Contains(modItem.Name))
+            {
+                color = Color.Green;
+            }
             if (modItem.ExternalContentEntry.Type == ExternalContentType.Mod)
             {
-                details = string.Format(LanguageControl.Get(fName, 3), modItem.ModInfo.Version, modItem.ModInfo.Author, MathUtils.Round(modItem.ExternalContentEntry.Size / 1000));
+                if (modItem.ModInfo == null)
+                {
+                    details = LanguageControl.Get(fName, 68);
+                    color = Color.Red;
+                }
+                else
+                {
+                    details = string.Format(LanguageControl.Get(fName, 3), modItem.ModInfo.Version, modItem.ModInfo.Author, MathUtils.Round(modItem.ExternalContentEntry.Size / 1000));
+                }
             }
             containerWidget.Children.Find<LabelWidget>("ExternalContentItem.Text").Text = modItem.Name;
+            containerWidget.Children.Find<LabelWidget>("ExternalContentItem.Text").Color = color;
             containerWidget.Children.Find<LabelWidget>("ExternalContentItem.Details").Text = details;
             RectangleWidget iconWidget = containerWidget.Children.Find<RectangleWidget>("ExternalContentItem.Icon");
             iconWidget.Subtexture = modItem.Subtexture;
@@ -144,20 +185,38 @@ public class ModsManageContentScreen : Screen
                 {
                     try
                     {
-                        SetPath(modItem.ExternalContentEntry.Path);
-                        UpdateListWithBusyDialog();
+                        if (modItem.ExternalContentEntry.Path != m_androidDataPath)
+                        {
+                            SetPath(modItem.ExternalContentEntry.Path);
+                            UpdateListWithBusyDialog();
+                        }
+                        else
+                        {
+                            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 71), LanguageControl.Get(fName, 72) + m_androidDataPath, LanguageControl.Ok, null, null));
+                        }
                     }
                     catch
                     {
-                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 4), LanguageControl.Get(fName, 5) + "\n" + modItem.ExternalContentEntry.Path, LanguageControl.Get("Usual", "ok"), null, null));
+                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 4), LanguageControl.Get(fName, 5) + "\n" + modItem.ExternalContentEntry.Path, LanguageControl.Ok, null, null));
                     }
                 }
                 else if (modItem.ExternalContentEntry.Type == ExternalContentType.Mod)
                 {
                     if (m_filter == StateFilter.UninstallState)
                     {
-                        string modDescription = LanguageControl.Get(fName, 6) + modItem.ModInfo.Description + "\n" + LanguageControl.Get(fName, 7) + modItem.ModInfo.PackageName + "，" + LanguageControl.Get(fName, 8);
-                        DialogsManager.ShowDialog(null, new MessageDialog(modItem.ModInfo.Name, modDescription, LanguageControl.Get(fName, 9), LanguageControl.Get(fName, 10), delegate (MessageDialogButton result)
+                        string title;
+                        string modDescription;
+                        if (modItem.ModInfo != null)
+                        {
+                            title = modItem.ModInfo.Name;
+                            modDescription = LanguageControl.Get(fName, 6) + modItem.ModInfo.Description + "\n" + LanguageControl.Get(fName, 7) + modItem.ModInfo.PackageName + "，" + LanguageControl.Get(fName, 8);
+                        }
+                        else
+                        {
+                            title = LanguageControl.Get(fName, 8);
+                            modDescription = LanguageControl.Get(fName, 69);
+                        }
+                        DialogsManager.ShowDialog(null, new MessageDialog(title, modDescription, LanguageControl.Get(fName, 9), LanguageControl.Get(fName, 10), delegate (MessageDialogButton result)
                         {
                             if (result == MessageDialogButton.Button1)
                             {
@@ -168,13 +227,14 @@ public class ModsManageContentScreen : Screen
                     }
                     else
                     {
+                        if (modItem.ModInfo == null) return;
                         string modDescription = LanguageControl.Get(fName, 6) + modItem.ModInfo.Description + "\n" + LanguageControl.Get(fName, 7) + modItem.ModInfo.PackageName;
-                        DialogsManager.ShowDialog(null, new MessageDialog(modItem.ModInfo.Name, modDescription, "更新", "返回", delegate (MessageDialogButton result)
+                        DialogsManager.ShowDialog(null, new MessageDialog(modItem.ModInfo.Name, modDescription, LanguageControl.Get(fName, 60), LanguageControl.Get(fName, 10), delegate (MessageDialogButton result)
                         {
                             if (result == MessageDialogButton.Button1)
                             {
                                 //UpdateModFromCommunity(modItem.ModInfo);
-                                DialogsManager.ShowDialog(null, new MessageDialog("该功能正在开发中", null, LanguageControl.Ok, null, null));
+                                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 61), null, LanguageControl.Ok, null, null));
                             }
                         }));
                     }
@@ -185,12 +245,17 @@ public class ModsManageContentScreen : Screen
 
     public override void Enter(object[] parameters)
     {
+        CommunityContentManager.IsAdmin(new CancellableProgress(), delegate (bool isAdmin)
+        {
+            m_isAdmin = isAdmin;
+        }, delegate (Exception e) {
+        });
         if (!Storage.DirectoryExists(m_uninstallPath)) Storage.CreateDirectory(m_uninstallPath);
         BusyDialog busyDialog = new BusyDialog(LanguageControl.Get(fName, 26), LanguageControl.Get(fName, 32));
         DialogsManager.ShowDialog(null, busyDialog);
         foreach (string commonPath in m_commonPaths)
         {
-            if ((androidSystem && commonPath.StartsWith("android:")) || (!androidSystem && !commonPath.StartsWith("android:")))
+            if ((m_androidSystem && commonPath.StartsWith("android:")) || (!m_androidSystem && !commonPath.StartsWith("android:")))
             {
                 AddCommonPath(commonPath);
             }
@@ -211,27 +276,14 @@ public class ModsManageContentScreen : Screen
         {
             m_firstEnterScreen = true;
             string explanation = "";
-            if (androidSystem)
+            if (m_androidSystem && !m_androidDataPathEnterEnabled)
             {
-                bool androidDataPathEnterEnabled = true;
-                string androidDataPath = "android:/Android/data";
-                try
-                {
-                    Storage.ListFileNames(androidDataPath);
-                }
-                catch
-                {
-                    androidDataPathEnterEnabled = false;
-                }
-                if (!androidDataPathEnterEnabled)
-                {
-                    explanation += "注意：检测到你的设备不能访问/Android/data目录,无法扫描QQ下载的mod文件，建议用自带浏览器到中文社区下载mod。\n\n";
-                }
+                explanation += LanguageControl.Get(fName, 46) + "\n\n";
             }
-            explanation += "下载mod后可以进行一次全盘扫描，扫描到mod的目录会自动列入自动扫描目录。";
+            explanation += LanguageControl.Get(fName, 47);
             if (m_commonPathList.Count > 0)
             {
-                explanation += "\n\n以下为进入管理器时自动扫描的目录:";
+                explanation += "\n\n" + LanguageControl.Get(fName, 48);
                 for (int i = 0; i < m_commonPathList.Count; i++)
                 {
                     explanation += "\n" + (i + 1) + ". " + m_commonPathList[i];
@@ -277,6 +329,7 @@ public class ModsManageContentScreen : Screen
         m_uninstallModList.Clear();
         m_installModList.Clear();
         m_scanFailPaths.Clear();
+        m_latestScanModList.Clear();
         if (!Storage.DirectoryExists(m_uninstallPath)) Storage.CreateDirectory(m_uninstallPath);
         string commonPathsFile = Storage.CombinePaths(m_uninstallPath, "CommonPaths.txt");
         if (m_commonPathList.Count > 0)
@@ -295,18 +348,19 @@ public class ModsManageContentScreen : Screen
 
     public override void Update()
     {
-        if (m_filter == StateFilter.InstallState)
+        m_actionButton3.IsVisible = m_isAdmin;
+        m_uninstallFilterButton.IsChecked = (m_filter != StateFilter.InstallState);
+        m_installFilterButton.IsChecked = (m_filter == StateFilter.InstallState);
+        m_uninstallFilterButton.Color = (m_filter == StateFilter.InstallState) ? Color.White : Color.Green;
+        m_installFilterButton.Color = (m_filter == StateFilter.InstallState) ? Color.Green : Color.White;
+        m_upDirectoryButton.IsVisible = (m_filter != StateFilter.InstallState);
+        if (m_filter != StateFilter.InstallState)
         {
-            m_upDirectoryButton.IsVisible = false;
-            m_actionButton2.IsVisible = false;
+            m_actionButton2.Text = (m_path == m_uninstallPath) ? LanguageControl.Get(fName, 16) : LanguageControl.Get(fName, 17);
         }
         else
         {
-            m_upDirectoryButton.IsVisible = true;
-            m_upDirectoryButton.IsEnabled = true;
-            m_actionButton2.IsVisible = true;
-            m_actionButton2.IsEnabled = true;
-            m_actionButton2.Text = (m_path == m_uninstallPath) ? LanguageControl.Get(fName, 16) : LanguageControl.Get(fName, 17);
+            m_actionButton2.Text = LanguageControl.Get(fName, 63);
         }
         ModItem modItem = null;
         if (m_modsContentList.SelectedIndex.HasValue)
@@ -316,19 +370,21 @@ public class ModsManageContentScreen : Screen
         if (modItem != null && modItem.ExternalContentEntry.Type == ExternalContentType.Mod)
         {
             m_actionButton.Text = (m_filter == StateFilter.InstallState) ? LanguageControl.Get(fName, 18) : LanguageControl.Get(fName, 19);
-            m_actionButton.IsEnabled = true;
+            m_actionButton.IsEnabled = !(modItem.ModInfo == null && m_filter != StateFilter.InstallState);
+            m_actionButton2.IsEnabled = !(modItem.ModInfo == null && m_filter == StateFilter.InstallState);
         }
         else if (modItem != null && modItem.ExternalContentEntry.Type == ExternalContentType.Directory)
         {
+            m_actionButton.IsEnabled = true;
             m_actionButton.Text = LanguageControl.Get(fName, 20);
-            m_actionButton.IsEnabled = (modItem.ExternalContentEntry.Path != "android:/Android");
+            m_actionButton2.IsEnabled = (m_filter != StateFilter.InstallState);
         }
         else
         {
             m_actionButton.Text = LanguageControl.Get(fName, 21);
             m_actionButton.IsEnabled = false;
+            m_actionButton2.IsEnabled = (m_filter != StateFilter.InstallState);
         }
-
         if (m_actionButton.IsClicked)
         {
             if (modItem != null && modItem.ExternalContentEntry.Type == ExternalContentType.Mod)
@@ -338,8 +394,16 @@ public class ModsManageContentScreen : Screen
                 string uninstallPathName = modItem.ExternalContentEntry.Path;
                 if (m_filter == StateFilter.InstallState)
                 {
-                    string modDescription = LanguageControl.Get(fName, 6) + modItem.ModInfo.Description + "\n" + LanguageControl.Get(fName, 7) + modItem.ModInfo.PackageName + "，" + LanguageControl.Get(fName, 8);
-                    DialogsManager.ShowDialog(null, new MessageDialog("确定卸载该Mod?", modDescription, "确定", "取消", delegate (MessageDialogButton result)
+                    string modDescription;
+                    if (modItem.ModInfo != null)
+                    {
+                        modDescription = LanguageControl.Get(fName, 6) + modItem.ModInfo.Description + "\n" + LanguageControl.Get(fName, 7) + modItem.ModInfo.PackageName + "，" + LanguageControl.Get(fName, 8);
+                    }
+                    else
+                    {
+                        modDescription = LanguageControl.Get(fName, 70);
+                    }
+                    DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 49), modDescription, LanguageControl.Ok, LanguageControl.Cancel, delegate (MessageDialogButton result)
                     {
                         if (result == MessageDialogButton.Button1)
                         {
@@ -351,7 +415,7 @@ public class ModsManageContentScreen : Screen
                             }
                             catch (Exception e)
                             {
-                                DialogsManager.ShowDialog(null, new MessageDialog("Mod卸载失败", "发生了异常:" + e.Message, LanguageControl.Get("Usual", "ok"), null, null));
+                                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 50), LanguageControl.Get(fName, 51) + e.Message, LanguageControl.Get("Usual", "ok"), null, null));
                             }
                         }
                     }));
@@ -377,12 +441,12 @@ public class ModsManageContentScreen : Screen
                     {
                         if (samePackmModInfo.Version == modItem.ModInfo.Version)
                         {
-                            DialogsManager.ShowDialog(null, new MessageDialog("已安装相同的Mod", "安装的Mod版本一致，无需重复安装", LanguageControl.Get("Usual", "ok"), null, null));
+                            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 52), LanguageControl.Get(fName, 53), LanguageControl.Get("Usual", "ok"), null, null));
                         }
                         else
                         {
-                            string tips = string.Format("当前Mod版本为{0},已安装Mod版本为{1},是否替换", modItem.ModInfo.Version, samePackmModInfo.Version);
-                            DialogsManager.ShowDialog(null, new MessageDialog("已安装相同的Mod", tips, "替换", "取消", delegate (MessageDialogButton result)
+                            string tips = string.Format(LanguageControl.Get(fName, 54), modItem.ModInfo.Version, samePackmModInfo.Version);
+                            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 55), tips, LanguageControl.Ok, LanguageControl.Cancel, delegate (MessageDialogButton result)
                             {
                                 if (result == MessageDialogButton.Button1)
                                 {
@@ -398,7 +462,7 @@ public class ModsManageContentScreen : Screen
                                             }
                                             catch (Exception e)
                                             {
-                                                DialogsManager.ShowDialog(null, new MessageDialog("Mod替换失败", "发生了异常:" + e.Message, LanguageControl.Get("Usual", "ok"), null, null));
+                                                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 56), LanguageControl.Get(fName, 51) + e.Message, LanguageControl.Get("Usual", "ok"), null, null));
                                             }
                                             break;
                                         }
@@ -409,7 +473,7 @@ public class ModsManageContentScreen : Screen
                     }
                     else if (Storage.FileExists(installPathName))
                     {
-                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 24), fileName + "文件已存在", LanguageControl.Get("Usual", "ok"), null, null));
+                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 24), fileName + LanguageControl.Get(fName, 57), LanguageControl.Get("Usual", "ok"), null, null));
                     }
                 }
             }
@@ -422,107 +486,160 @@ public class ModsManageContentScreen : Screen
                     string scanPath = modItem.ExternalContentEntry.Path;
                     int allCount = ScanModFile(scanPath, busyDialog);
                     DialogsManager.HideDialog(busyDialog);
-                    DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 28), string.Format(LanguageControl.Get(fName, 29), allCount), LanguageControl.Get(fName, 30), LanguageControl.Get(fName, 31), delegate (MessageDialogButton result)
+                    if (allCount == 0)
                     {
-                        if (result == MessageDialogButton.Button1)
+                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 4), LanguageControl.Get(fName, 33), LanguageControl.Get(fName, 10), null, null));
+                    }
+                    else
+                    {
+                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 28), string.Format(LanguageControl.Get(fName, 29), allCount), LanguageControl.Get(fName, 30), LanguageControl.Get(fName, 31), delegate (MessageDialogButton result)
                         {
-                            SetPath(m_uninstallPath);
-                            UpdateListWithBusyDialog();
-                        }
-                    }));
+                            if (result == MessageDialogButton.Button1)
+                            {
+                                SetPath(m_uninstallPath);
+                                UpdateListWithBusyDialog();
+                            }
+                        }));
+                    }
                 });
             }
         }
         if (m_actionButton2.IsClicked)
         {
-            if (m_path == m_uninstallPath)
+            if (m_filter == StateFilter.InstallState)
             {
-                if (m_cancellableBusyDialog != null)
+                if (modItem != null && modItem.ExternalContentEntry.Type == ExternalContentType.Mod)
                 {
-                    DialogsManager.ShowDialog(null, m_cancellableBusyDialog);
-                    return;
-                }
-                m_cancellableBusyDialog = new CancellableBusyDialog(LanguageControl.Get(fName, 26), true, true);
-                ReadyForScan(m_cancellableBusyDialog);
-                Task.Run(delegate
-                {
-                    string scanPath;
-                    if (androidSystem)
+                    DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 64), LanguageControl.Get(fName, 65), LanguageControl.Get(fName, 63), LanguageControl.Cancel, delegate (MessageDialogButton result)
                     {
-                        scanPath = "android:";
-                    }
-                    else
-                    {
-                        string systemPath = Storage.GetSystemPath(m_path);
-                        systemPath = systemPath.Replace("\\", "/");
-                        int index = systemPath.IndexOf('/');
-                        scanPath = "system:" + systemPath.Substring(0, index) + "/";
-                    }
-                    int allCount = ScanModFile(scanPath, m_cancellableBusyDialog);
-                    DialogsManager.HideDialog(m_cancellableBusyDialog);
-                    m_cancellableBusyDialog = null;
-                    if (allCount == 0)
-                    {
-                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 4), LanguageControl.Get(fName, 33), LanguageControl.Get(fName, 34), LanguageControl.Get(fName, 10), delegate (MessageDialogButton result)
+                        if (result == MessageDialogButton.Button1)
                         {
-                            if (result == MessageDialogButton.Button1)
+                            try
                             {
-                                ScreensManager.SwitchScreen("CommunityContent", "Mod");
+                                if (StrengtheningMod(modItem.ExternalContentEntry.Path))
+                                {
+                                    Storage.DeleteFile(modItem.ExternalContentEntry.Path);
+                                    UpdateListWithBusyDialog();
+                                }
+                                else
+                                {
+                                    DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 4), LanguageControl.Get(fName, 66), LanguageControl.Ok, null, null));
+                                }
                             }
-                        }));
-                    }
-                    else
-                    {
-                        string tips = string.Format(LanguageControl.Get(fName, 35), allCount);
-                        if (m_scanFailPaths.Count > 0)
-                        {
-                            tips += "\n\n以下路径无法扫描:\n";
-                            foreach (string p in m_scanFailPaths)
+                            catch (Exception e)
                             {
-                                tips += p + "\n";
+                                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 4), LanguageControl.Get(fName, 67) + e, LanguageControl.Ok, null, null));
                             }
                         }
-                        if (ScreensManager.CurrentScreen == this)
+                    }));
+                }
+            }
+            else
+            {
+                if (m_path == m_uninstallPath)
+                {
+                    if (m_cancellableBusyDialog != null)
+                    {
+                        DialogsManager.ShowDialog(null, m_cancellableBusyDialog);
+                        return;
+                    }
+                    m_cancellableBusyDialog = new CancellableBusyDialog(LanguageControl.Get(fName, 26), LanguageControl.Get(fName, 62), true);
+                    ReadyForScan(m_cancellableBusyDialog);
+                    Task.Run(delegate
+                    {
+                        string scanPath;
+                        if (m_androidSystem)
                         {
-                            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 28), tips, LanguageControl.Get(fName, 30), null, delegate (MessageDialogButton result)
-                            {
-                                SetPath(m_uninstallPath);
-                                UpdateListWithBusyDialog();
-                            }));
+                            scanPath = "android:";
                         }
                         else
                         {
-                            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 28), tips, LanguageControl.Ok, null, null));
+                            string systemPath = Storage.GetSystemPath(m_path);
+                            systemPath = systemPath.Replace("\\", "/");
+                            int index = systemPath.IndexOf('/');
+                            scanPath = "system:" + systemPath.Substring(0, index) + "/";
                         }
-                    }
-                });
-            }
-            else
-            {
-                SetPath(m_uninstallPath);
-                UpdateListWithBusyDialog();
+                        int allCount = ScanModFile(scanPath, m_cancellableBusyDialog);
+                        DialogsManager.HideDialog(m_cancellableBusyDialog);
+                        m_cancellableBusyDialog = null;
+                        if (allCount == 0)
+                        {
+                            string tips = LanguageControl.Get(fName, 33);
+                            if (m_scanFailPaths.Count > 0)
+                            {
+                                tips += "\n\n" + LanguageControl.Get(fName, 58) + "\n";
+                                foreach (string p in m_scanFailPaths)
+                                {
+                                    tips += p + "\n";
+                                }
+                            }
+                            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 4), tips, LanguageControl.Get(fName, 10), null, null));
+                        }
+                        else
+                        {
+                            string tips = string.Format(LanguageControl.Get(fName, 35), allCount);
+                            if (m_scanFailPaths.Count > 0)
+                            {
+                                tips += "\n\n" + LanguageControl.Get(fName, 58) + "\n";
+                                foreach (string p in m_scanFailPaths)
+                                {
+                                    tips += p + "\n";
+                                }
+                            }
+                            if (ScreensManager.CurrentScreen == this)
+                            {
+                                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 28), tips, LanguageControl.Get(fName, 30), null, delegate (MessageDialogButton result)
+                                {
+                                    SetPath(m_uninstallPath);
+                                    UpdateListWithBusyDialog();
+                                }));
+                            }
+                            else
+                            {
+                                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get(fName, 28), tips, LanguageControl.Ok, null, null));
+                            }
+                        }
+                    });
+                }
+                else
+                {
+                    SetPath(m_uninstallPath);
+                    UpdateListWithBusyDialog();
+                }
             }
         }
-        if (m_changeFilterButton.IsClicked)
+        if (m_uninstallFilterButton.IsClicked && m_filter == StateFilter.InstallState)
         {
-            if (m_filter == StateFilter.UninstallState)
+            m_filter = StateFilter.UninstallState;
+            SetPath(m_uninstallPath);
+            UpdateList(true);
+        }
+        if (m_installFilterButton.IsClicked && m_filter != StateFilter.InstallState)
+        {
+            m_latestScanModList.Clear();
+            m_filter = StateFilter.InstallState;
+            SetPath(m_installPath);
+            if (!m_firstEnterInstallScreen)
             {
-                m_filter = StateFilter.InstallState;
-                SetPath(m_installPath);
-                if (!m_firstEnterInstallScreen)
-                {
-                    m_firstEnterInstallScreen = true;
-                    m_updatable = true;
-                }
-                UpdateList(true);
+                m_firstEnterInstallScreen = true;
+                m_updatable = true;
             }
-            else
-            {
-                m_filter = StateFilter.UninstallState;
-                SetPath(m_uninstallPath);
-                UpdateList(true);
-            }
-
+            UpdateList(true);
+        }
+        if (m_actionButton3.IsClicked && modItem != null && modItem.ExternalContentEntry.Type == ExternalContentType.Mod)
+        {
+            Stream stream = Storage.OpenFile(modItem.ExternalContentEntry.Path, OpenFileMode.ReadWrite);
+            if (stream == null) return;
+            Stream stream2 = GetDecipherStream(stream);
+            FileStream fileStream = new FileStream(Storage.GetSystemPath(ModsManager.ModCachePath) + "/Original.netmod", FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
+            byte[] buff = new byte[stream2.Length];
+            stream2.Read(buff, 0, buff.Length);
+            fileStream.Write(buff, 0, buff.Length);
+            fileStream.Flush();
+            fileStream.Dispose();
+            stream.Dispose();
+            stream2.Dispose();
+            DialogsManager.ShowDialog(null, new MessageDialog("操作成功", Storage.GetSystemPath(ModsManager.ModCachePath) + "/Original.netmod", LanguageControl.Ok, null, null));
         }
         if (m_upDirectoryButton.IsClicked)
         {
@@ -584,7 +701,6 @@ public class ModsManageContentScreen : Screen
     public void UpdateList(bool fast = false)
     {
         m_modsContentLabel.Text = LanguageControl.Get(fName, 40) + SetPathText(m_path);
-        m_filterLabel.Text = (m_filter == StateFilter.UninstallState) ? LanguageControl.Get(fName, 36) : LanguageControl.Get(fName, 37);
         if (!fast || m_updatable)
         {
             SetModItemList();
@@ -619,17 +735,36 @@ public class ModsManageContentScreen : Screen
         {
             m_uninstallModList.Clear();
         }
-        IEnumerable<string> fileNameList = Storage.ListFileNames(m_path);
-        foreach (string fileName in fileNameList)
+        try
         {
-            string extension = Storage.GetExtension(fileName);
-            if (!string.IsNullOrEmpty(extension) && extension.ToLower() == ".scmod")
+            IEnumerable<string> fileNameList = Storage.ListFileNames(m_path);
+            foreach (string fileName in fileNameList)
             {
-                ModItem modItem = GetModItem(fileName, false);
-                if (modItem == null || modItem.ModInfo == null || string.IsNullOrEmpty(modItem.ModInfo.PackageName) || !modItem.ModInfo.ApiVersion.Contains("1.4")) continue;
+                string extension = Storage.GetExtension(fileName);
+                if (!string.IsNullOrEmpty(extension) && extension.ToLower() == ".netmod")
+                {
+                    ModItem modItem = GetModItem(fileName, false);
+                    if (modItem == null || (modItem.ModInfo != null && string.IsNullOrEmpty(modItem.ModInfo.PackageName))) continue;
+                    if (m_filter == StateFilter.InstallState)
+                    {
+                        if (modItem.ModInfo != null)
+                        {
+                            m_installModInfo.Add(modItem.ModInfo);
+                        }
+                        m_installModList.Add(modItem);
+                    }
+                    else
+                    {
+                        m_uninstallModList.Add(modItem);
+                    }
+                }
+            }
+            IEnumerable<string> directoryNameList = Storage.ListDirectoryNames(m_path);
+            foreach (string directoryName in directoryNameList)
+            {
+                ModItem modItem = GetModItem(directoryName, true);
                 if (m_filter == StateFilter.InstallState)
                 {
-                    m_installModInfo.Add(modItem.ModInfo);
                     m_installModList.Add(modItem);
                 }
                 else
@@ -638,18 +773,9 @@ public class ModsManageContentScreen : Screen
                 }
             }
         }
-        IEnumerable<string> directoryNameList = Storage.ListDirectoryNames(m_path);
-        foreach (string directoryName in directoryNameList)
+        catch (Exception e)
         {
-            ModItem modItem = GetModItem(directoryName, true);
-            if (m_filter == StateFilter.InstallState)
-            {
-                m_installModList.Add(modItem);
-            }
-            else
-            {
-                m_uninstallModList.Add(modItem);
-            }
+            Log.Warning("SetModItemList:" + e.Message);
         }
     }
 
@@ -672,61 +798,72 @@ public class ModsManageContentScreen : Screen
         if (m_cancelScan) return m_count;
         try
         {
-            foreach (string fileName in Storage.ListFileNames(validPath))
+            string systemPath = Storage.GetSystemPath(path);
+            if (systemPath != Storage.GetSystemPath(m_uninstallPath))
             {
-                if (m_cancelScan) return m_count;
-                if (validPath.EndsWith("/"))
+                foreach (string fileName in Storage.ListFileNames(validPath))
                 {
-                    validPath = path.Substring(0, validPath.Length - 1);
-                }
-                if (busyDialog != null)
-                {
-                    string showName = validPath;
-                    if (validPath.Length > 40)
+                    if (m_cancelScan) return m_count;
+                    if (validPath.EndsWith("/"))
                     {
-                        showName = validPath.Substring(0, 40) + "...";
+                        validPath = path.Substring(0, validPath.Length - 1);
                     }
-                    busyDialog.SmallMessage = string.Format("已扫描到{0}个有效的MOD文件\n" + showName, m_count);
-                }
-                if (validPath == m_uninstallPath) continue;
-                string extension = Storage.GetExtension(fileName);
-                if (!string.IsNullOrEmpty(extension) && extension.ToLower() == ".scmod")
-                {
-                    string pathName = Storage.CombinePaths(validPath, fileName);
-                    Stream stream = null;
-                    ModInfo modInfo = null;
-                    try
+                    if (busyDialog != null)
                     {
-                        stream = Storage.OpenFile(pathName, OpenFileMode.Read);
-                        ZipArchive zipArchive = ZipArchive.Open(stream, true);
-                        foreach (ZipArchiveEntry zipArchiveEntry in zipArchive.ReadCentralDir())
+                        string showName = validPath;
+                        if (validPath.Length > 40)
                         {
-                            if (zipArchiveEntry.FilenameInZip == "modinfo.json")
+                            showName = validPath.Substring(0, 40) + "...";
+                        }
+                        busyDialog.SmallMessage = string.Format(LanguageControl.Get(fName, 59) + showName, m_count);
+                    }
+                    string extension = Storage.GetExtension(fileName);
+                    if (!string.IsNullOrEmpty(extension) && extension.ToLower() == ".netmod")
+                    {
+                        string pathName = Storage.CombinePaths(validPath, fileName);
+                        Stream stream = null;
+                        ModInfo modInfo = null;
+                        try
+                        {
+                            stream = Storage.OpenFile(pathName, OpenFileMode.Read);
+                            stream = GetDecipherStream(stream);
+                            ZipArchive zipArchive = ZipArchive.Open(stream, false);
+                            foreach (ZipArchiveEntry zipArchiveEntry in zipArchive.ReadCentralDir())
                             {
-                                MemoryStream memoryStream = new MemoryStream();
-                                zipArchive.ExtractFile(zipArchiveEntry, memoryStream);
-                                memoryStream.Position = 0L;
-                                modInfo = ModsManager.DeserializeJson<ModInfo>(ModsManager.StreamToString(memoryStream));
-                                memoryStream.Dispose();
-                                break;
+                                if (zipArchiveEntry.FilenameInZip == "modinfo.json")
+                                {
+                                    MemoryStream memoryStream = new MemoryStream();
+                                    zipArchive.ExtractFile(zipArchiveEntry, memoryStream);
+                                    memoryStream.Position = 0L;
+                                    modInfo = ModsManager.DeserializeJson<ModInfo>(ModsManager.StreamToString(memoryStream));
+                                    memoryStream.Dispose();
+                                    break;
+                                }
+                            }
+                            stream.Dispose();
+                        }
+                        catch
+                        {
+                        }
+                        if (stream == null) continue;
+                        if (modInfo != null && string.IsNullOrEmpty(modInfo.PackageName)) continue;
+                        string uninstallPathName = Storage.CombinePaths(m_uninstallPath, fileName);
+                        if (!Storage.FileExists(uninstallPathName))
+                        {
+                            Storage.CopyFile(pathName, uninstallPathName);
+                            if (systemPath != Storage.GetSystemPath(m_installPath))
+                            {
+                                Storage.DeleteFile(pathName);
+                            }
+                            AddCommonPath(validPath);
+                            if (modInfo != null)
+                            {
+                                m_latestScanModList.Add(fileName);
+                                m_count++;
                             }
                         }
-                        stream.Dispose();
+                        if (stream != null) stream.Close();
                     }
-                    catch
-                    {
-                    }
-                    if (stream == null || modInfo == null) continue;
-                    if (string.IsNullOrEmpty(modInfo.PackageName) || !modInfo.ApiVersion.Contains("1.4")) continue;
-                    string uninstallPathName = Storage.CombinePaths(m_uninstallPath, fileName);
-                    if (!Storage.FileExists(uninstallPathName))
-                    {
-                        Storage.CopyFile(pathName, uninstallPathName);
-                        Storage.DeleteFile(pathName);
-                        AddCommonPath(validPath);
-                        m_count++;
-                    }
-                    if (stream != null) stream.Close();
                 }
             }
             foreach (string directory in Storage.ListDirectoryNames(path))
@@ -752,7 +889,7 @@ public class ModsManageContentScreen : Screen
         int allCount = 0;
         foreach (string commonPath in m_commonPathList)
         {
-            if ((androidSystem && commonPath.StartsWith("android:")) || (!androidSystem && !commonPath.StartsWith("android:")))
+            if ((m_androidSystem && commonPath.StartsWith("android:")) || (!m_androidSystem && !commonPath.StartsWith("android:")))
             {
                 try
                 {
@@ -792,7 +929,8 @@ public class ModsManageContentScreen : Screen
         Stream stream = Storage.OpenFile(pathName, OpenFileMode.Read);
         try
         {
-            ZipArchive zipArchive = ZipArchive.Open(stream, true);
+            stream = GetDecipherStream(stream);
+            ZipArchive zipArchive = ZipArchive.Open(stream, false);
             foreach (ZipArchiveEntry zipArchiveEntry in zipArchive.ReadCentralDir())
             {
                 if (zipArchiveEntry.FilenameInZip == "icon.png")
@@ -813,7 +951,7 @@ public class ModsManageContentScreen : Screen
                 }
             }
         }
-        catch
+        catch (Exception)
         {
             modItem = null;
         }
@@ -869,6 +1007,133 @@ public class ModsManageContentScreen : Screen
         {
             m_commonPathList.Add(path);
         }
+    }
+
+    private static Stream GetDecipherStream(Stream stream)
+    {
+        MemoryStream keepOpenStream = new MemoryStream();
+        byte[] buff = new byte[stream.Length];
+        stream.Read(buff, 0, buff.Length);
+        byte[] hc = Encoding.UTF8.GetBytes(HeadingCode);
+        bool decipher = true;
+        for (int i = 0; i < hc.Length; i++)
+        {
+            if (hc[i] != buff[i])
+            {
+                decipher = false;
+                break;
+            }
+        }
+        byte[] hc2 = Encoding.UTF8.GetBytes(HeadingCode2);
+        bool decipher2 = true;
+        for (int i = 0; i < hc2.Length; i++)
+        {
+            if (hc2[i] != buff[i])
+            {
+                decipher2 = false;
+                break;
+            }
+        }
+        if (decipher)
+        {
+            byte[] buff2 = new byte[buff.Length - hc.Length];
+            for (int i = 0; i < buff2.Length; i++)
+            {
+                buff2[i] = buff[buff.Length - 1 - i];
+            }
+            keepOpenStream.Write(buff2, 0, buff2.Length);
+            keepOpenStream.Flush();
+        }
+        else if (decipher2)
+        {
+            byte[] buff2 = new byte[buff.Length - hc2.Length];
+            int k = 0;
+            int t = 0;
+            int l = (buff2.Length + 1) / 2;
+            for (int i = 0; i < buff2.Length; i++)
+            {
+                if (i % 2 == 0)
+                {
+                    buff2[i] = buff[hc2.Length + k];
+                    k++;
+                }
+                else
+                {
+                    buff2[i] = buff[hc2.Length + l + t];
+                    t++;
+                }
+            }
+            keepOpenStream.Write(buff2, 0, buff2.Length);
+            keepOpenStream.Flush();
+        }
+        else
+        {
+            stream.Position = 0L;
+            stream.CopyTo(keepOpenStream);
+        }
+        stream.Dispose();
+        keepOpenStream.Position = 0L;
+        return keepOpenStream;
+    }
+
+    private static bool StrengtheningMod(string path)
+    {
+        Stream stream = Storage.OpenFile(path, OpenFileMode.Read);
+        byte[] buff = new byte[stream.Length];
+        stream.Read(buff, 0, buff.Length);
+        byte[] hc = Encoding.UTF8.GetBytes(HeadingCode);
+        bool decipher = true;
+        for (int i = 0; i < hc.Length; i++)
+        {
+            if (hc[i] != buff[i])
+            {
+                decipher = false;
+                break;
+            }
+        }
+        byte[] hc2 = Encoding.UTF8.GetBytes(HeadingCode2);
+        bool decipher2 = true;
+        for (int i = 0; i < hc2.Length; i++)
+        {
+            if (hc2[i] != buff[i])
+            {
+                decipher2 = false;
+                break;
+            }
+        }
+        if (decipher || decipher2) return false;
+        byte[] buff2 = new byte[buff.Length + hc2.Length];
+        int k = 0;
+        int l = hc2.Length;
+        for (int i = 0; i < hc2.Length; i++)
+        {
+            buff2[i] = hc2[i];
+        }
+        for (int i = 0; i < buff.Length; i++)
+        {
+            if (i % 2 == 0)
+            {
+                buff2[k + l] = buff[i];
+                k++;
+            }
+        }
+        k = 0;
+        l = hc2.Length + ((buff.Length + 1) / 2);
+        for (int i = 0; i < buff.Length; i++)
+        {
+            if (i % 2 != 0)
+            {
+                buff2[k + l] = buff[i];
+                k++;
+            }
+        }
+        string newPath = string.Format("{0}({1}).netmod", path.Substring(0, path.LastIndexOf('.')), LanguageControl.Get(fName, 63));
+        FileStream fileStream = new FileStream(Storage.GetSystemPath(newPath), FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
+        fileStream.Write(buff2, 0, buff2.Length);
+        fileStream.Flush();
+        stream.Dispose();
+        fileStream.Dispose();
+        return true;
     }
 
     public void UpdateModFromCommunity(ModInfo modInfo)

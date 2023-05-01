@@ -52,29 +52,31 @@ namespace Game
                 {
                     if (territoriy.OwnerGuid == componentMiner.ComponentPlayer.PlayerData.PlayerGUID)
                     {
-                        CanvasWidget canvasWidget = new CanvasWidget() { Size = new Vector2(360, 260), HorizontalAlignment = WidgetAlignment.Near };
+                        CanvasWidget canvasWidget = new CanvasWidget() { Size = new Vector2(360, 180), HorizontalAlignment = WidgetAlignment.Near };
                         RectangleWidget rectangle = new RectangleWidget() { FillColor = Color.Black, OutlineColor = Color.White, OutlineThickness = 2f };
                         StackPanelWidget stackPanel = new StackPanelWidget() { Margin = new Vector2(10, 0), HorizontalAlignment = WidgetAlignment.Near, VerticalAlignment = WidgetAlignment.Center, Direction = LayoutDirection.Vertical };
                         CheckboxWidget show = new CheckboxWidget() { Text = "显示范围", Size = new Vector2(36f) };
-                        CheckboxWidget dig = new CheckboxWidget() { Text = "允许挖掘", Size = new Vector2(36f) };
-                        CheckboxWidget place = new CheckboxWidget() { Text = "允许放置", Size = new Vector2(36f) };
+                        //CheckboxWidget dig = new CheckboxWidget() { Text = "允许挖掘", Size = new Vector2(36f) };
+                        //CheckboxWidget place = new CheckboxWidget() { Text = "允许放置", Size = new Vector2(36f) };
                         CheckboxWidget behavior = new CheckboxWidget() { Text = "允许方块行为", Size = new Vector2(36f) };
                         CheckboxWidget applyToFriend = new CheckboxWidget() { Text = "队友开放", Size = new Vector2(36f) };
+                        territoriy.AllowDig = false;
+                        territoriy.AllowPlace = false;
                         show.CheckStatusChanged += (flag) =>
                         {
                             territoriy.IsVisible = flag;
                             NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
                         };
-                        dig.CheckStatusChanged += (flag) =>
-                        {
-                            territoriy.AllowDig = flag;
-                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
-                        };
-                        place.CheckStatusChanged += (flag) =>
-                        {
-                            territoriy.AllowPlace = flag;
-                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
-                        };
+                        //dig.CheckStatusChanged += (flag) =>
+                        //{
+                        //    territoriy.AllowDig = flag;
+                        //    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
+                        //};
+                        //place.CheckStatusChanged += (flag) =>
+                        //{
+                        //    territoriy.AllowPlace = flag;
+                        //    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
+                        //};
                         behavior.CheckStatusChanged += (flag) =>
                         {
                             territoriy.AllowBlockBehavior = flag;
@@ -86,15 +88,15 @@ namespace Game
                             NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
                         };
                         show.IsChecked = territoriy.IsVisible;
-                        dig.IsChecked = territoriy.AllowDig;
-                        place.IsChecked = territoriy.AllowPlace;
+                        //dig.IsChecked = territoriy.AllowDig;
+                        //place.IsChecked = territoriy.AllowPlace;
                         behavior.IsChecked = territoriy.AllowBlockBehavior;
                         applyToFriend.IsChecked = territoriy.ApplyToFirend;
                         canvasWidget.Children.Add(rectangle);
                         canvasWidget.Children.Add(stackPanel);
                         stackPanel.Children.Add(show);
-                        stackPanel.Children.Add(dig);
-                        stackPanel.Children.Add(place);
+                        //stackPanel.Children.Add(dig);
+                        //stackPanel.Children.Add(place);
                         stackPanel.Children.Add(behavior);
                         stackPanel.Children.Add(applyToFriend);
                         componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget == null ? canvasWidget : null;
@@ -183,6 +185,33 @@ namespace Game
             }
             territoriy = null;
             return false;
+        }
+
+        public static bool IsInTerritoriyBorder(Territoriy territoriy, int x, int z)
+        {
+            if ((x >= territoriy.Origin.X - 16 * TerritoriySize && z >= territoriy.Origin.Y - 16 * TerritoriySize) && (x <= territoriy.Origin.X + 16 * TerritoriySize && z <= territoriy.Origin.Y + 16 * TerritoriySize))
+            {
+                if (!((x >= territoriy.Origin.X - 16 * TerritoriySize + 1 && z >= territoriy.Origin.Y - 16 * TerritoriySize + 1) && (x <= territoriy.Origin.X + 16 * TerritoriySize - 1 && z <= territoriy.Origin.Y + 16 * TerritoriySize - 1)))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public static bool AllowPlayerAction(ComponentPlayer componentPlayer, Territoriy territoriy)
+        {
+            if(componentPlayer != null)
+            {
+                //在队伍里面
+                bool IsInGroup = componentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
+                //是所有者
+                bool IsSelf = componentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
+                //是服管理
+                bool IsAmdin = componentPlayer.PlayerData.ServerManager;
+                return (IsSelf || IsAmdin || (IsInGroup && territoriy.ApplyToFirend));
+            }
+            return true;
         }
 
         public override void OnBlockPlaced(ComponentMiner miner, int x, int y, int z, ref BlockPlacementData placementData, int itemValue)

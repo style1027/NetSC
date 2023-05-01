@@ -93,11 +93,7 @@ namespace Game
             //在领地范围
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
             {
-                //在队伍里面
-                bool IsInGroup = miner != null && miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-                //是所有者
-                bool IsSelf = miner != null && miner.ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
-                if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+                if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
                 {
                     miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("领地范围内不可点火", Color.Yellow, false, true);
                     return false;

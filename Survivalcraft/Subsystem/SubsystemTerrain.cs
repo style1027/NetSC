@@ -390,35 +390,61 @@ namespace Game
             });
             if (pass) return;
             if (CommonLib.WorkType == WorkType.Client) return;
-			if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyBorder(x, z, out Territoriy territoriy))
+			if(SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
 			{
-				//在队伍里面
-				bool IsInGroup = miner != null && miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-				//是所有者
-				bool IsSelf = miner != null && miner.ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
-				if (!IsSelf && (!IsInGroup || (IsInGroup && !territoriy.AllowBlockBehavior)))
+                if (!territoriy.AllowBlockBehavior)
 				{
-					miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
-					return;
+                    if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
+                    {
+                        miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
+                        return;
+                    }
 				}
-			}
-			ChangeCellNet(x, y, z, value, updateModificationCounter, miner);
+				else
+				{
+					if (territoriy.IsVisible)
+					{
+                        if(SubsystemBedrockBlockBehavior.IsInTerritoriyBorder(territoriy, x, z))
+						{
+                            if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
+                            {
+                                miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+            ChangeCellNet(x, y, z, value, updateModificationCounter, miner);
             CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTerrainPackage(x, y, z, value));
-		}
+        }
 
         public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem, ComponentMiner miner = null)
         {
             if (CommonLib.WorkType == WorkType.Client) return;
-            if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
-            {
-                //在队伍里面
-                bool IsInGroup = miner != null && miner.ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-                //是所有者
-                bool IsSelf = miner != null && miner.ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
-                if (!IsSelf && (!IsInGroup || (IsInGroup && !territoriy.AllowBlockBehavior)))
-                {
-                    miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
-                    return;
+           if(SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
+			{
+                if (!territoriy.AllowBlockBehavior)
+				{
+                    if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
+                    {
+                        miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
+                        return;
+                    }
+				}
+				else
+				{
+					if (territoriy.IsVisible)
+					{
+                        if(SubsystemBedrockBlockBehavior.IsInTerritoriyBorder(territoriy, x, z))
+						{
+                            if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
+                            {
+                                miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
+                                return;
+                            }
+                        }
+                    }
                 }
             }
             int cellValue = Terrain.GetCellValue(x, y, z);

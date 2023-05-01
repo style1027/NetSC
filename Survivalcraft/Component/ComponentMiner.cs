@@ -134,20 +134,11 @@ namespace Game
             //在领地范围
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
             {
-                //在队伍里面
-                bool IsInGroup = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-                //是所有者
-                bool IsSelf = ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
-                if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+                if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(ComponentPlayer, territoriy))
                 {
-                    //不允许挖掘
-                    if (!territoriy.AllowDig)
-                    {
-                        if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块挖掘权限", Color.Yellow, false, false);
-                        return false;
-                    }
+                    if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块挖掘权限", Color.Yellow, false, false);
+                    return false;
                 }
-
             }
 
 			bool result = false;
@@ -240,22 +231,10 @@ namespace Game
 		{
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
 			{
-				//在队伍里面
-				bool IsInGroup = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-				//是所有者
-				bool IsSelf = ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
-				if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+				if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(ComponentPlayer, territoriy))
 				{
-                    if (!territoriy.AllowBlockBehavior)
-                    {
-                        if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, false);
-                        return false;
-                    }
-                    else if (!territoriy.AllowPlace)
-                    {
-                        if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块放置权限", Color.Yellow, false, false);
-                        return false;
-                    }
+                    if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块放置权限", Color.Yellow, false, false);
+                    return false;
                 }
             }
             if (SubsystemBedrockBlockBehavior.Territories.ContainsKey(ComponentPlayer.PlayerGuid) && ActiveBlockValue == Terrain.MakeBlockValue(BedrockBlock.Index, 0, 1))
@@ -360,11 +339,7 @@ namespace Game
 				CellFace cellFace = ((TerrainRaycastResult)obj).CellFace;
                 if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(cellFace.X, cellFace.Z, out Territoriy territoriy))
                 {
-                    //在队伍里面
-                    bool IsInGroup = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-                    //是所有者
-                    bool IsSelf = ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
-                    if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+                    if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(ComponentPlayer, territoriy))
                     {
                         ComponentPlayer?.ComponentGui.DisplaySmallMessage("你在这里没有方块使用权限", Color.Yellow, false, false);
                         return false;
@@ -395,11 +370,7 @@ namespace Game
 		{
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
             {
-                //在队伍里面
-                bool IsInGroup = ComponentPlayer.PlayerData.IsInGroup(territoriy.OwnerGuid);
-                //是所有者
-                bool IsSelf = ComponentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
-                if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+                if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(ComponentPlayer, territoriy))
                 {
                     ComponentPlayer?.ComponentGui.DisplaySmallMessage("你在这里没有方块交互权限", Color.Yellow, false, false);
                     return false;

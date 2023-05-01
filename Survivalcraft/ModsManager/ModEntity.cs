@@ -339,7 +339,7 @@ namespace Game
         {
             if (obj is ModEntity px)
             {
-                return px.modInfo.PackageName == modInfo.PackageName && new Version(px.modInfo.Version) == new Version(modInfo.Version);
+                return px.modInfo.PackageName == modInfo.PackageName && px.modInfo.Version == modInfo.Version;
             }
             return false;
         }

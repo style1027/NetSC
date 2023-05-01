@@ -192,7 +192,15 @@ namespace Engine
 		static Window()
 		{
 			m_dpiScale = 1f;
-			Toolkit.Init();
+			try
+			{
+                Toolkit.Init();
+            }
+			catch
+			{
+
+			}
+			
 		}
 
 		public static void Run(int width = 0, int height = 0, WindowMode windowMode = WindowMode.Fixed, string title = "")

@@ -341,11 +341,11 @@ public static class ModsManager
     public static string ImportMod(string name, Stream stream)
     {
         if (!Storage.DirectoryExists(ModCachePath)) Storage.CreateDirectory(ModCachePath);
-        string path = Storage.CombinePaths(ModCachePath, name + ".scmod");
+        string path = Storage.CombinePaths(ModCachePath, name + ".netmod");
         int num = 1;
         while (Storage.FileExists(path))
         {
-            path = Storage.CombinePaths(ModCachePath, name + "(" + num + ").scmod");
+            path = Storage.CombinePaths(ModCachePath, name + "(" + num + ").netmod");
             num++;
         }
         using (Stream fileStream = Storage.OpenFile(path, OpenFileMode.CreateOrOpen))
@@ -457,7 +457,7 @@ public static class ModsManager
             {
                 try
                 {
-                    if (ms == ".scmod")
+                    if (ms == ".netmod")
                     {
                         Stream keepOpenStream = GetDecipherStream(stream);
                         var modEntity = new ModEntity(ks, ZipArchive.Open(keepOpenStream, true));
@@ -822,68 +822,6 @@ public static class ModsManager
         stream.Dispose();
         keepOpenStream.Position = 0L;
         return keepOpenStream;
-    }
-
-    private static bool StrengtheningMod(string path)
-    {
-        string HeadingCode = "有头有脸天才少年,耍猴表演敢为人先";
-        string HeadingCode2 = "修改他人mod请获得原作者授权，否则小心出名！";
-        Stream stream = Storage.OpenFile(path, OpenFileMode.Read);
-        byte[] buff = new byte[stream.Length];
-        stream.Read(buff, 0, buff.Length);
-        byte[] hc = Encoding.UTF8.GetBytes(HeadingCode);
-        bool decipher = true;
-        for (int i = 0; i < hc.Length; i++)
-        {
-            if (hc[i] != buff[i])
-            {
-                decipher = false;
-                break;
-            }
-        }
-        byte[] hc2 = Encoding.UTF8.GetBytes(HeadingCode2);
-        bool decipher2 = true;
-        for (int i = 0; i < hc2.Length; i++)
-        {
-            if (hc2[i] != buff[i])
-            {
-                decipher2 = false;
-                break;
-            }
-        }
-        if (decipher || decipher2) return false;
-        byte[] buff2 = new byte[buff.Length + hc2.Length];
-        int k = 0;
-        int l = hc2.Length;
-        for (int i = 0; i < hc2.Length; i++)
-        {
-            buff2[i] = hc2[i];
-        }
-        for (int i = 0; i < buff.Length; i++)
-        {
-            if (i % 2 == 0)
-            {
-                buff2[k + l] = buff[i];
-                k++;
-            }
-        }
-        k = 0;
-        l = hc2.Length + ((buff.Length + 1) / 2);
-        for (int i = 0; i < buff.Length; i++)
-        {
-            if (i % 2 != 0)
-            {
-                buff2[k + l] = buff[i];
-                k++;
-            }
-        }
-        string newPath = string.Format("{0}({1}).scmod", path.Substring(0, path.LastIndexOf('.')), LanguageControl.Get(fName, 63));
-        FileStream fileStream = new FileStream(Storage.GetSystemPath(newPath), FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
-        fileStream.Write(buff2, 0, buff2.Length);
-        fileStream.Flush();
-        stream.Dispose();
-        fileStream.Dispose();
-        return true;
     }
 
     public static bool AddConnect(Connect connect)

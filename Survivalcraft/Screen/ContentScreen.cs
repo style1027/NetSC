@@ -54,26 +54,27 @@ namespace Game
             }
             if (m_manageButton.IsClicked)
             {
+                List<string> list = new List<string> { "Mod管理", "资源管理"};
                 if (m_isAdmin)
                 {
-                    List<string> list = new List<string> { "资源管理", "用户管理" };
-                    DialogsManager.ShowDialog(null, new ListSelectionDialog(null, list, 70f, (object item) => (string)item, delegate (object item)
-                    {
-                        string selectionResult = (string)item;
-                        if (selectionResult == "资源管理")
-                        {
-                            ScreensManager.SwitchScreen("ManageContent");
-                        }
-                        else
-                        {
-                            ScreensManager.SwitchScreen("ManageUser");
-                        }
-                    }));
+                    list = new List<string> { "Mod管理","资源管理", "用户管理" };
                 }
-                else
+                DialogsManager.ShowDialog(null, new ListSelectionDialog(null, list, 70f, (object item) => (string)item, delegate (object item)
                 {
-                    ScreensManager.SwitchScreen("ManageContent");
-                }
+                    string selectionResult = (string)item;
+                    if (selectionResult == "Mod管理")
+                    {
+                        ScreensManager.SwitchScreen("ModsManageContent");
+                    }
+                    else if (selectionResult == "资源管理")
+                    {
+                        ScreensManager.SwitchScreen("ManageContent");
+                    }
+                    else if (selectionResult == "用户管理")
+                    {
+                        ScreensManager.SwitchScreen("ManageUser");
+                    }
+                }));
             }
             if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
             {

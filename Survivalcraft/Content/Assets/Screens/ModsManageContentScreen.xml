@@ -4,8 +4,8 @@
 
 	<StackPanelWidget Direction="Horizontal">
 
-		<CanvasWidget Style="{Widgets/TopBarContents}" >
-			<LabelWidget Name="TopBar.Label" Text="" />
+		<CanvasWidget Style="{Widgets/TopBarContents}">
+			<LabelWidget Name="TopBar.Label" Text=""/>
 		</CanvasWidget>
 
 		<StackPanelWidget Direction="Vertical" HorizontalAlignment="Center">
@@ -22,11 +22,11 @@
 				<CanvasWidget Size="10, 0"/>
 				<BevelledButtonWidget Name="ActionButton" Style="{Styles/ButtonStyle_160x60}" Text="" Margin="10, 0"/>
 				<BevelledButtonWidget Name="ActionButton2" Style="{Styles/ButtonStyle_160x60}" Text="" Margin="10, 0"/>
+        <BevelledButtonWidget Name="ActionButton3" Style="{Styles/ButtonStyle_160x60}" Text="" Margin="10, 0"/>
 				<CanvasWidget Size="Infinity, 0" />
 				<StackPanelWidget Margin="10, 0">
-					<LabelWidget Name="Filter"  VerticalAlignment="Center"/>
-					<CanvasWidget Size="10, 0"/>
-					<BevelledButtonWidget Name="ChangeFilter" Text="U/I" Style="{Styles/ButtonStyle_70x60}" VerticalAlignment="Center"/>
+					<BevelledButtonWidget Name="UninstallFilter" Text="Uninstall" Size="120, 60" VerticalAlignment="Center" Margin="-10, 0"/>
+					<BevelledButtonWidget Name="InstallFilter" Text="Installed" Size="120, 60" VerticalAlignment="Center"/>
 				</StackPanelWidget>
 			</StackPanelWidget>
 

@@ -1167,11 +1167,7 @@ namespace Game
                 {
                     if (territoriy.IsVisible)
                     {
-                        //在队伍里面
-                        bool IsInGroup = Player.PlayerData.IsInGroup(territoriy.OwnerGuid);
-                        //是所有者
-                        bool IsSelf = Player.PlayerData.PlayerGUID == territoriy.OwnerGuid;
-                        if (IsSelf || (IsInGroup && territoriy.ApplyToFirend))
+                        if (SubsystemBedrockBlockBehavior.AllowPlayerAction(Player, territoriy))
                         {
                             return true;
                         }

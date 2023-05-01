@@ -392,11 +392,7 @@ namespace Game
 		{
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
             {
-                //在队伍里面
-                bool IsInGroup = playerData != null && playerData.IsInGroup(territoriy.OwnerGuid);
-                //是所有者
-                bool IsSelf = playerData!=null && playerData.PlayerGUID == territoriy.OwnerGuid;
-                if (!IsSelf && ((IsInGroup && !territoriy.ApplyToFirend) || !IsInGroup))
+                if (playerData == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(playerData.ComponentPlayer, territoriy))
                 {
                     playerData?.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(GetType().Name, 1), Color.Yellow, false, true);
                     return;
