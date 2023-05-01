@@ -1,4 +1,6 @@
 ﻿
+using System.Collections.Generic;
+
 namespace Game.NetWork.Packages
 {
     public class ComponentFurnacePackage : IPackage
@@ -8,42 +10,78 @@ namespace Game.NetWork.Packages
         public Client Except { get; set; }
         public Client From { get; set; }
         public ClientState MinNeedState => ClientState.ProjectLoaded;
-        public float m_fireTimeRemaining;
-        public float m_smeltingProgress;
-        public float m_heatLevel;
-        public ushort m_entityID;
-        public ComponentFurnacePackage() { }
-        public ComponentFurnacePackage(ushort entityId, float fireTimeRemaining, float smeltingProgress,float heatLevel)
+
+        struct FurnacePackageData
         {
-            m_entityID = entityId;
-            m_fireTimeRemaining = fireTimeRemaining;
-            m_smeltingProgress = smeltingProgress;
-            m_heatLevel = heatLevel;
+            public float fireTimeRemaining;
+            public float smeltingProgress;
+            public float heatLevel;
+            public ushort entityID;
+        }
+
+        List<FurnacePackageData> furnaceDataList = new List<FurnacePackageData>();
+
+        public ComponentFurnacePackage() { }
+        public ComponentFurnacePackage(List<ComponentFurnace> componentFurnaces)
+        {
+            foreach (var componentFurnace in componentFurnaces)
+            {
+                FurnacePackageData furnaceData = new FurnacePackageData();
+                furnaceData.entityID = componentFurnace.Entity.EntityId;
+                furnaceData.fireTimeRemaining = componentFurnace.m_fireTimeRemaining;
+                furnaceData.smeltingProgress = componentFurnace.m_smeltingProgress;
+                furnaceData.heatLevel = componentFurnace.m_heatLevel;
+                furnaceDataList.Add(furnaceData);
+            }
+        }
+        public ComponentFurnacePackage(ushort entityId, float fireTimeRemaining, float smeltingProgress, float heatLevel)
+        {
+            FurnacePackageData furnaceData = new FurnacePackageData();
+            furnaceData.entityID = entityId;
+            furnaceData.fireTimeRemaining = fireTimeRemaining;
+            furnaceData.smeltingProgress = smeltingProgress;
+            furnaceData.heatLevel = heatLevel;
+
+            furnaceDataList.Add(furnaceData);
         }
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
-            projectNet.FindEntityById(m_entityID, e => {
-                var furnace = e.FindComponent<ComponentFurnace>();
-                furnace.m_smeltingProgress = m_smeltingProgress;
-                furnace.m_fireTimeRemaining = m_fireTimeRemaining;
-                furnace.m_heatLevel = m_heatLevel;
-            });
+            foreach (var furnaceData in furnaceDataList)
+            {
+                projectNet.FindEntityById(furnaceData.entityID, e => {
+                    var furnace = e.FindComponent<ComponentFurnace>();
+                    furnace.m_smeltingProgress = furnaceData.smeltingProgress;
+                    furnace.m_fireTimeRemaining = furnaceData.fireTimeRemaining;
+                    furnace.m_heatLevel = furnaceData.heatLevel;
+                });
+            }
         }
 
         public void ReadData(PackageStreamReader reader)
         {
-            m_entityID = reader.ReadUInt16();
-            m_fireTimeRemaining = reader.ReadSingle();
-            m_smeltingProgress = reader.ReadSingle();
-            m_heatLevel = reader.ReadSingle();
+            int count = reader.ReadInt32();
+            for (int i = 0; i < count; i++)
+            {
+                FurnacePackageData furnaceData = new FurnacePackageData();
+                furnaceData.entityID = reader.ReadUInt16();
+                furnaceData.fireTimeRemaining = reader.ReadSingle();
+                furnaceData.smeltingProgress = reader.ReadSingle();
+                furnaceData.heatLevel = reader.ReadSingle();
+                furnaceDataList.Add(furnaceData);
+            }
         }
 
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.Write(m_entityID);
-            writer.Write(m_fireTimeRemaining);
-            writer.Write(m_smeltingProgress);
-            writer.Write(m_heatLevel);
+            writer.Write(furnaceDataList.Count);
+            foreach (var furnace in furnaceDataList)
+            {
+                writer.Write(furnace.entityID);
+                writer.Write(furnace.fireTimeRemaining);
+                writer.Write(furnace.smeltingProgress);
+                writer.Write(furnace.heatLevel);
+            }
+
         }
     }
 }
