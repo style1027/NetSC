@@ -45,7 +45,9 @@ namespace Game.NetWork
 
 		public const string Server_Version = "x23.04.28";
 
-		public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
+        public const bool IsReleaseVersion = true;
+
+        public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 
 		public ProjectNet(GameDatabase gameDatabase, ProjectData projectData)
 		{

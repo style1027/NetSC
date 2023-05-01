@@ -97,8 +97,8 @@
     <AndroidNativeLibrary Include="openal\armeabi-v7a\libopenal32.so">
       <Abi>armeabi-v7a</Abi>
     </AndroidNativeLibrary>
-    <AndroidAsset Include="..\Survivalcraft\Content.zip">
-      <Link>Assets\Content.zip</Link>
+    <AndroidAsset Include="..\Survivalcraft\Content.scpak">
+      <Link>Assets\Content.scpak</Link>
     </AndroidAsset>
     <None Include="Properties\AndroidManifest.xml" />
   </ItemGroup>
@@ -151,7 +151,7 @@
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />
   <ProjectExtensions>
     <VisualStudio>
-      <UserProperties TriggeredFromHotReload="False" XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" />
+      <UserProperties XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" TriggeredFromHotReload="False" />
     </VisualStudio>
   </ProjectExtensions>
 </Project>

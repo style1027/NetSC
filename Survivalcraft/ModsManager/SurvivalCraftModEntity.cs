@@ -5,6 +5,9 @@ using System.Linq;
 using System.Xml.Linq;
 using System.IO;
 using System.Reflection;
+using System.Text;
+using Game.NetWork;
+
 namespace Game
 {
     public class SurvivalCraftModEntity : ModEntity
@@ -34,12 +37,9 @@ namespace Game
             {
                 ContentManager.ReaderList.Add(readers[i].Type, readers[i]);
             }
-
-            Stream stream = Storage.OpenFile("app:Content.zip",OpenFileMode.Read);
-            MemoryStream memoryStream = new MemoryStream();
-            stream.CopyTo(memoryStream);
-            stream.Close();
-            memoryStream.Position = 0L;
+            string contentPath = "app:Content.scpak";
+            Stream stream = Storage.OpenFile(contentPath, OpenFileMode.Read);
+            MemoryStream memoryStream = GetDecipherStream(stream);
             ResourcesMd5 = ModsManager.GetMd5(memoryStream.ToArray());
             ModArchive = ZipArchive.Open(memoryStream, true);
             InitResources();
@@ -133,6 +133,54 @@ namespace Game
             BlocksManager.AddCategory("Painted");
             BlocksManager.AddCategory("Dyed");
             BlocksManager.AddCategory("Fireworks");
-        }      
+        }
+
+        private static MemoryStream GetDecipherStream(Stream stream)
+        {
+            string HeadingCode2 = "再乱改就跑路，谁也别想玩！";
+            MemoryStream keepOpenStream = new MemoryStream();
+            byte[] buff = new byte[stream.Length];
+            stream.Read(buff, 0, buff.Length);
+            byte[] hc2 = Encoding.UTF8.GetBytes(HeadingCode2);
+            bool decipher2 = true;
+            for (int i = 0; i < hc2.Length; i++)
+            {
+                if (hc2[i] != buff[i])
+                {
+                    decipher2 = false;
+                    break;
+                }
+            }
+            if (decipher2)
+            {
+                byte[] buff2 = new byte[buff.Length - hc2.Length];
+                int k = 0;
+                int t = 0;
+                int l = (buff2.Length + 1) / 2;
+                for (int i = 0; i < buff2.Length; i++)
+                {
+                    if (i % 2 == 0)
+                    {
+                        buff2[i] = buff[hc2.Length + k];
+                        k++;
+                    }
+                    else
+                    {
+                        buff2[i] = buff[hc2.Length + l + t];
+                        t++;
+                    }
+                }
+                keepOpenStream.Write(buff2, 0, buff2.Length);
+                keepOpenStream.Flush();
+            }
+            else
+            {
+                stream.Position = 0L;
+                stream.CopyTo(keepOpenStream);
+            }
+            stream.Dispose();
+            keepOpenStream.Position = 0L;
+            return keepOpenStream;
+        }
     }
 }

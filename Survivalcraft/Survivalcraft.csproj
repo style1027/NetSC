@@ -1232,7 +1232,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
-    <None Include="Content.zip">
+    <None Include="Content.scpak">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="Content\Assets\Lang\en-US.json" />
@@ -2095,6 +2095,7 @@
     <Content Include="Content\Assets\Widgets\VitalStatsWidget.xml" />
     <Content Include="Content\icon.png" />
     <Content Include="icon.ico" />
+    <Content Include="scpak.exe" />
     <Content Include="zip.exe" />
     <None Include="OpenAL\x64\openal32.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -2107,13 +2108,14 @@
   <PropertyGroup>
     <PreBuildEvent>set p=$(SolutionDir)
 cd "$(SolutionDir)Survivalcraft\Content"
-"$(SolutionDir)Survivalcraft\zip.exe" -qr9 ..\Content.zip *</PreBuildEvent>
+"$(SolutionDir)Survivalcraft\zip.exe" -qr9 ..\Content.zip *
+call $(SolutionDir)Survivalcraft\scpak.exe</PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup>
     <PostBuildEvent>if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Survivalcraft.exe" "$(TargetDir)..\Release\"
-if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Content.zip" "$(TargetDir)..\Release\"
+if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Content.scpak" "$(TargetDir)..\Release\"
 if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Survivalcraft.exe" "$(TargetDir)..\NOGUI\"
-if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Content.zip" "$(TargetDir)..\NOGUI\"
+if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Content.scpak" "$(TargetDir)..\NOGUI\"
 
 </PostBuildEvent>
   </PropertyGroup>
