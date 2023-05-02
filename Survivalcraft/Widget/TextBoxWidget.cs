@@ -40,6 +40,12 @@ namespace Game
             }
         }
 
+        public string Title
+        {
+            get;
+            set;
+        }
+
         public string Description
         {
             get;
@@ -100,7 +106,7 @@ namespace Game
                     if (value)
                     {
 #if DESKTOP
-                        if (Text == string.Empty)
+                        if (m_hasFocus && Text == string.Empty)
                         {
                             //清空之前的输入
                             KeyboardInput.GetInput();
@@ -114,7 +120,7 @@ namespace Game
                     }
                     else
                     {
-                        FocusLost?.Invoke(this);
+                       FocusLost?.Invoke(this);
                     }
                 }
             }
@@ -187,7 +193,11 @@ namespace Game
 
         public Func<int, string, string> DeleteOneText;
 
+        public Action<int, string> MoveCursor;
+
         public bool MoveNextFlag;
+
+        public bool JustOpened;
 
         public TextBoxWidget()
         {
@@ -198,39 +208,12 @@ namespace Game
             FontScale = 1f;
             Title = string.Empty;
             Description = string.Empty;
+            JustOpened = true;
         }
         public override void Update()
         {
             if (HasFocus)
             {
-#if DESKTOP
-                //处理文字删除
-                if (KeyboardInput.DeletePressed)
-                {
-                    CaretPosition--;
-                    CaretPosition = Math.Max(0, CaretPosition);
-                    if (Text.Length > 0)
-                    {
-                        if (DeleteOneText != null)
-                        {
-                            Text = DeleteOneText(CaretPosition,Text);
-                        }
-                        else
-                        {
-                            Text = Text.Remove(CaretPosition, 1);
-                        }
-                    }
-                    float num = Font.CalculateCharacterPosition(Text, 0, new Vector2(FontScale), FontSpacing);
-                    m_scroll = num - base.ActualSize.X;
-                    m_scroll = MathUtils.Max(0, m_scroll);
-                }
-                //处理文字输入
-                string inputString = KeyboardInput.GetInput();
-                if (!string.IsNullOrEmpty(inputString))
-                {
-                    EnterText(inputString);
-                }
-#endif
 #if ANDROID
                 if (base.Input.LastChar.HasValue && !base.Input.IsKeyDown(Key.Control) && !char.IsControl(base.Input.LastChar.Value))
                 {
@@ -296,31 +279,47 @@ namespace Game
                         base.Input.Clear();
                     }
                 }
+#else
+                //处理文字删除
+                if (KeyboardInput.DeletePressed)
+                {
+                    if (CaretPosition != 0)
+                    {
+                        CaretPosition--;
+                        CaretPosition = Math.Max(0, CaretPosition);
+                        if (Text.Length > 0)
+                        {
+                            if (DeleteOneText != null)
+                            {
+                                Text = DeleteOneText(CaretPosition, Text);
+                            }
+                            else
+                            {
+                                Text = Text.Remove(CaretPosition, 1);
+                            }
+                        }
+                        float num = Font.CalculateCharacterPosition(Text, 0, new Vector2(FontScale), FontSpacing);
+                        m_scroll = num - base.ActualSize.X;
+                        m_scroll = MathUtils.Max(0, m_scroll);
+                    }
+                }
+                //处理文字输入
+                string inputString = KeyboardInput.GetInput();
+                if (JustOpened)
+                {
+                    inputString = string.Empty;
+                    JustOpened = false;
+                }
+                if (!string.IsNullOrEmpty(inputString))
+                {
+                    EnterText(inputString);
+                }
 #endif
             }
-
             if (Input.Click.HasValue)
             {
                 //处理电脑键盘输入时会处理成游戏输入
                 HasFocus = HitTestGlobal(Input.Click.Value.Start) == this && HitTestGlobal(Input.Click.Value.End) == this;
-                if (GameManager.Project != null)
-                {
-                    if (NetWork.CommonLib.WorkType == NetWork.WorkType.Local)
-                    {
-                        foreach (ComponentPlayer componentPlayer in GameManager.Project.FindSubsystem<SubsystemPlayers>().ComponentPlayers)
-                        {
-                            componentPlayer.ComponentInput.AllowHandleInput = !HasFocus;
-                        }
-                    }
-                    else
-                    {
-                        var p = GameManager.Project.FindSubsystem<SubsystemPlayers>().MainPlayer;
-                        if (p != null)
-                        {
-                            p.ComponentInput.AllowHandleInput = !HasFocus;
-                        }
-                    }
-                }
             }
             if (HasFocus)
             { //处理复制粘贴事件
@@ -336,17 +335,26 @@ namespace Game
                     }
                     else if (Input.IsKeyDownOnce(Key.X)) { ClipboardManager.ClipboardString = Text; Text = string.Empty; }
                 }
-                if (Input.IsKeyDownOnce(Key.Tab)) {
+                if (Input.IsKeyDownOnce(Key.Tab))
+                {
                     MoveNext(ScreensManager.CurrentScreen.Children);
                 }
 
                 if (Input.IsKeyDownRepeat(Key.LeftArrow))
                 {
                     CaretPosition = MathUtils.Max(0, --CaretPosition);
+                    if(MoveCursor != null)
+                    {
+                        MoveCursor.Invoke(CaretPosition, Text);
+                    }
                 }
                 if (Input.IsKeyDownRepeat(Key.RightArrow))
                 {
-                    CaretPosition = MathUtils.Max(Text.Length, ++CaretPosition);
+                    CaretPosition = MathUtils.Min(Text.Length, ++CaretPosition);
+                    if (MoveCursor != null)
+                    {
+                        MoveCursor.Invoke(CaretPosition, Text);
+                    }
                 }
                 if (Input.IsKeyDownRepeat(Key.UpArrow))
                 {
@@ -356,15 +364,24 @@ namespace Game
                 {
                     CaretPosition = Text.Length;
                 }
+                if (Input.IsKeyDownRepeat(Key.Enter))
+                {
+                    this.Enter?.Invoke(this);
+                }
+                if (Input.IsKeyDownRepeat(Key.Escape))
+                {
+                    this.Escape?.Invoke(this);
+                }
             }
         }
-        public void MoveNext(WidgetsList widgets) {
+        public void MoveNext(WidgetsList widgets)
+        {
             foreach (Widget widget in widgets)
             {
                 if (widget is TextBoxWidget)
                 {
                     if (MoveNextFlag == false && widget == this) MoveNextFlag = true;
-                    else if(MoveNextFlag)
+                    else if (MoveNextFlag)
                     {
                         TextBoxWidget textBox = widget as TextBoxWidget;
                         textBox.HasFocus = true;
@@ -372,7 +389,8 @@ namespace Game
                         MoveNextFlag = false;
                     }
                 }
-                if (widget is ContainerWidget) {
+                if (widget is ContainerWidget)
+                {
                     ContainerWidget container = widget as ContainerWidget;
                     MoveNext(container.Children);
                 }
@@ -425,7 +443,7 @@ namespace Game
             }
 
             Vector2 v = new Vector2(0f, base.ActualSize.Y / 2f) + new Vector2(num - m_scroll, 0f);
-
+            
             if (m_hasFocus)
             {
                 if (v.X < 0f)

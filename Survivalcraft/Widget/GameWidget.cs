@@ -181,6 +181,11 @@ namespace Game
             if (bitmapButtonWidget.IsClicked)
             {
                 messageWidget.IsVisible = !messageWidget.IsVisible;
+				if(PlayerData != null && PlayerData.ComponentPlayer.ComponentGui != null)
+				{
+                    PlayerData.ComponentPlayer.ComponentGui.ModalPanelWidget = messageWidget.IsVisible ? new CanvasWidget() : null;
+                }
+
             }
             if (Input.IsKeyDownOnce(Engine.Input.Key.Tab))
             {
@@ -188,6 +193,10 @@ namespace Game
                 messageWidget.EditText.HasFocus = messageWidget.IsVisible;
                 PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !messageWidget.EditText.HasFocus;
                 Input.IsMouseCursorVisible = messageWidget.IsVisible;
+                if (PlayerData != null && PlayerData.ComponentPlayer.ComponentGui != null)
+                {
+                    PlayerData.ComponentPlayer.ComponentGui.ModalPanelWidget = messageWidget.IsVisible ? new CanvasWidget() : null;
+                }
             }
             if (messageWidget!=null && !messageWidget.IsVisible)
 			{

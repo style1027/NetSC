@@ -72,11 +72,77 @@ namespace Game
             EditText.TextChanged += (widget) => {
                 autoWidget.ContentText = widget.Text;
             };
-            EditText.DeleteOneText = (position, text) => {
-                return autoWidget.RemoveEndChar();
-            };
-            EditText.CalculateCharacterPosition = (text, position, scale, spacing) => {
-                return autoWidget.Size.X + 2;
+            //EditText.DeleteOneText = (position, text) => {
+            //    return autoWidget.RemoveEndChar();
+            //};
+            //EditText.MoveCursor += delegate (int position, string text)
+            //{
+            //    string[][] embs = { new string[]{ "<em>", "</em>" } };
+            //    for(int k = 0; k < embs.Length; k++)
+            //    {
+            //        string[] ems = embs[k];
+            //        try
+            //        {
+            //            if(position - ems[1].Length + 1 >= 0 && position + 1 <= text.Length)
+            //            {
+            //                if (text.Substring(position - ems[1].Length + 1, ems[1].Length) == ems[1])
+            //                {
+            //                    string s = text.Substring(0, position - ems[1].Length + 1);
+            //                    int i = s.LastIndexOf(ems[0]);
+            //                    EditText.CaretPosition = i;
+            //                    break;
+            //                }
+            //            }
+            //        }
+            //        catch
+            //        {
+            //        }
+            //        try
+            //        {
+            //            if(position - 1 >= 0 &&  text.Length >= position - 1 + ems[0].Length)
+            //            {
+            //                if (text.Substring(position - 1, ems[0].Length) == ems[0])
+            //                {
+            //                    string s = text.Substring(position + ems[0].Length - 1);
+            //                    int i = s.IndexOf(ems[1]) + position + ems[0].Length - 1;
+            //                    EditText.CaretPosition = i + ems[1].Length;
+            //                    break;
+            //                }
+            //            }
+            //        }
+            //        catch
+            //        {
+            //        }
+            //    }
+            //};
+            EditText.CalculateCharacterPosition = (text, position, scale, spacing) =>
+            {
+                //float offset = position > 0 ? 5f : 0;
+                //return autoWidget.Size.X - offset;
+                //if(position > 0 && !string.IsNullOrEmpty(text)) 
+                //{
+                //    string em = "<em>";
+                //    string s = text.Substring(0, position);
+                //    int i = s.IndexOf(em);
+                //    int c = 0;
+                //    try
+                //    {
+                //        while (i >= 0 && !string.IsNullOrEmpty(s))
+                //        {
+                //            c++;
+                //            s = s.Substring(i + em.Length);
+                //            i = s.IndexOf(em);
+                //        }
+                //    }
+                //    catch
+                //    {
+                //    }
+                //    offset += 118f * c;
+                //}
+                int characterIndex = MathUtils.Clamp(position, 0, text.Length);
+                float offset = position > 0 ? 5f : 0;
+                float p = EditText.Font.MeasureText(text, 0, characterIndex, new Vector2(scale), spacing).X - offset;
+                return p;
             };
             for (int i = 1; i < 9; i++)
             {
@@ -118,7 +184,7 @@ namespace Game
             if (EditText.HasFocus && Input.IsKeyDownOnce(Engine.Input.Key.Enter))
             {
                 SendMessageButton.m_clickableWidget.IsClicked = true;
-                EditText.HasFocus = false;
+                EditText.HasFocus = true;
             }
             if (PlayerData.ComponentPlayer != null) PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !EditText.HasFocus;
             if (MessageTypeButton.IsClicked)
@@ -136,6 +202,7 @@ namespace Game
             }
             if (SendMessageButton.IsClicked)
             {
+                EditText.Text = EditText.Text.Replace("<c=red>", "");
                 if (MessageType == 2 && m_netPanelWidget.PlayerListWidget.players.SelectedIndex == null)
                 {
                     AddNetMsg("<c=red>请先在玩家列表选中要私聊的玩家</c>");
