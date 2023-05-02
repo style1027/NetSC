@@ -112,7 +112,7 @@ namespace Game
 				m_saveCompleted.Reset();
 				SubsystemGameInfo subsystemGameInfo = m_project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 				string projectFileName = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.mpk");
-				Exception e = default;
+                Exception e = default;
 				Task.Run(delegate
 				{
 					try
@@ -120,10 +120,10 @@ namespace Game
 						if (!string.IsNullOrEmpty(subsystemGameInfo.DirectoryName))
 						{
 							ValuesDictionary rootNode = new ValuesDictionary();
-							rootNode.SetValue("Version", VersionsManager.SerializationVersion);
-							projectData.Save(rootNode);
-							Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
-							using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
+                            rootNode.SetValue("Version", VersionsManager.SerializationVersion);
+                            projectData.Save(rootNode);
+                            Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
+                            using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
 							{
                                 var data = rootNode.ToMessagePack();
                                 stream.Write(data, 0, data.Length);
@@ -137,7 +137,14 @@ namespace Game
                         if (realTime - m_lastAutoBackupTime > 1200)
                         {
                             m_lastAutoBackupTime = realTime;
-                            WorldsManager.MakeQuickWorldBackup(m_worldInfo.DirectoryName);
+                            try
+                            {
+                                WorldsManager.MakeQuickWorldBackup(m_worldInfo.DirectoryName);
+                            }
+                            catch
+                            {
+                                Log.Information("´æµµ±¸·ÝÊ§°Ü£º" + m_worldInfo.DirectoryName);
+                            }
                         }
                     }
                     catch (Exception ex)

@@ -123,7 +123,7 @@ namespace Game
             if (!Storage.DirectoryExists(backUpDir)) Storage.CreateDirectory(backUpDir);
             if (Storage.FileExists(mpkFile))
             {
-                string destinationPath = Storage.CombinePaths(backUpDir, string.Format("[{0}]Project.mpk", DateTime.Now.ToString("yyyyMMdd HH:mm:ss")));
+                string destinationPath = Storage.CombinePaths(backUpDir, string.Format("[{0}]Project.mpk", DateTime.Now.ToString("yyyyMMdd HH:mm:ss").Replace(":","-").Replace(" ", "-")));
                 Storage.CopyFile(mpkFile, destinationPath);
             }
         }
