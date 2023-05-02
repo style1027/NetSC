@@ -44,6 +44,10 @@ namespace Game
 
         public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
         {
+            if (Terrain.ExtractContents(value) == LitFurnaceBlock.Index)
+            {
+                RemoveFire(x, y, z);
+            }
             if (CommonLib.WorkType == WorkType.Client) return;
             if (Terrain.ExtractContents(newValue) != FurnaceBlock.Index && Terrain.ExtractContents(newValue) != LitFurnaceBlock.Index)
             {
@@ -57,10 +61,6 @@ namespace Game
                     }
                     SubsystemTerrain.Project.RemoveEntity(blockEntity.Entity, disposeEntity: true);
                 }
-            }
-            if (Terrain.ExtractContents(value) == LitFurnaceBlock.Index)
-            {
-                RemoveFire(x, y, z);
             }
         }
 
