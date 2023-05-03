@@ -50,11 +50,14 @@ namespace Game
 				{
 					if (item.Value)
 					{
-						m_updateables.Add(item.Key, new UpdateableInfo
+						if (!m_updateables.ContainsKey(item.Key))
 						{
-							UpdateOrder = item.Key.UpdateOrder
-						});
-						flag = true;
+                            m_updateables.Add(item.Key, new UpdateableInfo
+                            {
+                                UpdateOrder = item.Key.UpdateOrder
+                            });
+                            flag = true;
+                        }
 					}
 					else
 					{

@@ -175,11 +175,13 @@ namespace Game
             }
             if (NetPlayerlistButton.IsClicked)
 			{
+				if (NetPanelWidget == null) return;
                 NetPanelWidget.IsVisible = !NetPanelWidget.IsVisible;
 				NetPlayerlistButton.IsChecked = NetPanelWidget.IsVisible;
 			}
             if (bitmapButtonWidget.IsClicked)
             {
+				if (messageWidget == null) return;
                 messageWidget.IsVisible = !messageWidget.IsVisible;
 				if(PlayerData != null && PlayerData.ComponentPlayer.ComponentGui != null)
 				{
@@ -189,6 +191,7 @@ namespace Game
             }
             if (Input.IsKeyDownOnce(Engine.Input.Key.Tab))
             {
+                if (messageWidget == null) return;
                 messageWidget.IsVisible = !messageWidget.IsVisible;
                 messageWidget.EditText.HasFocus = messageWidget.IsVisible;
                 PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !messageWidget.EditText.HasFocus;
