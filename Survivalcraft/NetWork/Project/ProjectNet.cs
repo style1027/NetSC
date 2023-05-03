@@ -43,9 +43,9 @@ namespace Game.NetWork
 
 		public bool SendToClientMode = false;
 
-		public const string Server_Version = "x23.04.28";
+		public const string Server_Version = "x23.05.03";
 
-        public const bool IsReleaseVersion = false;
+        public const bool IsReleaseVersion = true;
 
         public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 
