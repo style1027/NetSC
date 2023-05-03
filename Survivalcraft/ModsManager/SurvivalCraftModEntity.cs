@@ -6,7 +6,7 @@ using System.Xml.Linq;
 using System.IO;
 using System.Reflection;
 using System.Text;
-using Game.NetWork;
+
 
 namespace Game
 {
@@ -37,9 +37,12 @@ namespace Game
             {
                 ContentManager.ReaderList.Add(readers[i].Type, readers[i]);
             }
-            string contentPath = "app:Content.scpak";
-            Stream stream = Storage.OpenFile(contentPath, OpenFileMode.Read);
-            MemoryStream memoryStream = GetDecipherStream(stream);
+            Stream stream = Storage.OpenFile("app:Content.scpak", OpenFileMode.Read);
+            MemoryStream memoryStream = new MemoryStream();
+            stream.CopyTo(memoryStream);
+            stream.Close();
+            memoryStream.Position = 0L;
+            memoryStream = GetDecipherStream(memoryStream);
             ResourcesMd5 = ModsManager.GetMd5(memoryStream.ToArray());
             ModArchive = ZipArchive.Open(memoryStream, true);
             InitResources();
@@ -72,7 +75,8 @@ namespace Game
                     BlockTypes.Add(type);
                 }
             }
-            for (int i=0;i<BlockTypes.Count;i++) {
+            for (int i = 0; i < BlockTypes.Count; i++)
+            {
                 Type type = BlockTypes[i];
                 FieldInfo fieldInfo = type.GetRuntimeFields().FirstOrDefault(p => p.Name == "Index" && p.IsPublic && p.IsStatic);
                 if (fieldInfo == null || fieldInfo.FieldType != typeof(int))
@@ -97,7 +101,7 @@ namespace Game
         }
         public override void LoadCr(ref XElement xElement)
         {
-            LoadingScreen.Info("加载合成谱:" + modInfo?.Name);            
+            LoadingScreen.Info("加载合成谱:" + modInfo?.Name);
             xElement = ContentManager.Get<XElement>("CraftingRecipes");
             ContentManager.Dispose("CraftingRecipes");
         }
@@ -137,23 +141,22 @@ namespace Game
 
         private static MemoryStream GetDecipherStream(Stream stream)
         {
-            string HeadingCode2 = "再乱改就跑路，谁也别想玩！";
             MemoryStream keepOpenStream = new MemoryStream();
             byte[] buff = new byte[stream.Length];
             stream.Read(buff, 0, buff.Length);
-            byte[] hc2 = Encoding.UTF8.GetBytes(HeadingCode2);
-            bool decipher2 = true;
-            for (int i = 0; i < hc2.Length; i++)
+            byte[] hc = Encoding.UTF8.GetBytes("再乱改就跑路，谁也别想玩！");
+            bool decipher = true;
+            for (int i = 0; i < hc.Length; i++)
             {
-                if (hc2[i] != buff[i])
+                if (hc[i] != buff[i])
                 {
-                    decipher2 = false;
+                    decipher = false;
                     break;
                 }
             }
-            if (decipher2)
+            if (decipher)
             {
-                byte[] buff2 = new byte[buff.Length - hc2.Length];
+                byte[] buff2 = new byte[buff.Length - hc.Length];
                 int k = 0;
                 int t = 0;
                 int l = (buff2.Length + 1) / 2;
@@ -161,12 +164,12 @@ namespace Game
                 {
                     if (i % 2 == 0)
                     {
-                        buff2[i] = buff[hc2.Length + k];
+                        buff2[i] = buff[hc.Length + k];
                         k++;
                     }
                     else
                     {
-                        buff2[i] = buff[hc2.Length + l + t];
+                        buff2[i] = buff[hc.Length + l + t];
                         t++;
                     }
                 }

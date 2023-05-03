@@ -757,8 +757,8 @@ public static class ModsManager
 
     private static Stream GetDecipherStream(Stream stream)
     {
-        string HeadingCode = "有头有脸天才少年,耍猴表演敢为人先";
-        string HeadingCode2 = "修改他人mod请获得原作者授权，否则小心出名！";
+        string HeadingCode = ModsManageContentScreen.HeadingCode;
+        string HeadingCode2 = ModsManageContentScreen.HeadingCode2;
         MemoryStream keepOpenStream = new MemoryStream();
         byte[] buff = new byte[stream.Length];
         stream.Read(buff, 0, buff.Length);
