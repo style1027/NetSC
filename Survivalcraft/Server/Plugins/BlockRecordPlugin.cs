@@ -1,4 +1,5 @@
-﻿#if NOGUI
+﻿/* 写成外部插件
+#if NOGUI
 
 using Game.NetWork.Packages;
 using Game.NetWork;
@@ -145,3 +146,4 @@ namespace Game.Server.Plugins
 }
 
 #endif
+*/
