@@ -348,7 +348,19 @@ namespace Game
             }
             int num = Terrain.ExtractContents(ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
-			if (!CanUseTool(ActiveBlockValue))
+
+#if NOGUI
+            // 玩家使用行为捕捉
+			if(this.ComponentPlayer != null)
+			{
+                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.PlayerUseEvent(this.ComponentPlayer, obj, ActiveBlockValue))
+                {
+                    return false;
+                }
+            }
+#endif
+
+            if (!CanUseTool(ActiveBlockValue))
 			{
 				ComponentPlayer?.ComponentGui.DisplaySmallMessage(string.Format(LanguageControl.Get(fName, 1), block.PlayerLevelRequired, block.GetDisplayName(m_subsystemTerrain, ActiveBlockValue)), Color.White, blinking: true, playNotificationSound: true);
 				Poke(forceRestart: false);
@@ -376,6 +388,16 @@ namespace Game
                     return false;
                 }
             }
+#if NOGUI
+            // 玩家交互行为捕捉
+			if(this.ComponentPlayer != null)
+			{
+                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.PlayerInteractEvent(this.ComponentPlayer, raycastResult.CellFace))
+                {
+                    return false;
+                }
+            }
+#endif
             int cellContents = m_subsystemTerrain.Terrain.GetCellContents(raycastResult.CellFace.X, raycastResult.CellFace.Y, raycastResult.CellFace.Z);
 			SubsystemBlockBehavior[] blockBehaviors = m_subsystemBlockBehaviors.GetBlockBehaviors(cellContents, this, raycastResult.CellFace.Point);
 			for (int i = 0; i < blockBehaviors.Length; i++)
@@ -426,6 +448,16 @@ namespace Game
                 modLoader.OnMinerHit(this, componentBody, hitPoint, hitDirection, ref num, ref num2, ref num3, out bool Hitted);
                 return Hitted;
             });
+#if NOGUI
+            // 玩家击打行为捕捉
+            if (this.ComponentPlayer != null)
+            {
+                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.PlayerHitEvent(this.ComponentPlayer, componentBody, hitPoint, hitDirection))
+                {
+                    return;
+                }
+            }
+#endif
             if (ComponentPlayer != null)
 			{
 				m_subsystemAudio.PlaySound("Audio/Swoosh", 1f, m_random.Float(-0.2f, 0.2f), componentBody.Position, 3f, autoDelay: false);
@@ -473,7 +505,17 @@ namespace Game
 		{
 			int num = Terrain.ExtractContents(ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
-			if (block.IsAimable)
+#if NOGUI
+            // 玩家瞄准行为捕捉
+            if (this.ComponentPlayer != null)
+            {
+                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.PlayerAimEvent(this.ComponentPlayer, ActiveBlockValue, aim, state))
+                {
+                    return false;
+                }
+            }
+#endif
+            if (block.IsAimable)
 			{
 				if (!CanUseTool(ActiveBlockValue))
 				{

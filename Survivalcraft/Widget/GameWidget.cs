@@ -187,7 +187,6 @@ namespace Game
 				{
                     PlayerData.ComponentPlayer.ComponentGui.ModalPanelWidget = messageWidget.IsVisible ? new CanvasWidget() : null;
                 }
-
             }
             if (Input.IsKeyDownOnce(Engine.Input.Key.Tab))
             {
