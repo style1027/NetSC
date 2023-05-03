@@ -18,7 +18,8 @@ namespace Game.NetWork.Packages
             RequestSync,
             SetFlyToPosition,
             CreateList,
-            DeleteList
+            DeleteList,
+            SyncList,
         }
 
         public PickType m_type;
@@ -66,6 +67,7 @@ namespace Game.NetWork.Packages
 
         public void WriteData(PackageStreamWriter writer)
         {
+            SubsystemPickables subsystemPickables = GameManager.Project.FindSubsystem<SubsystemPickables>();
             writer.WriteEnum(m_type);
             switch (m_type)
             {
@@ -95,11 +97,41 @@ namespace Game.NetWork.Packages
                     writer.Write(PlaySound);
                     break;
                 case PickType.CreateList:
+                    writer.Write(m_pickables.Count);
+                    foreach(Pickable pickable in m_pickables)
+                    {
+                        writer.Write(pickable.Id);
+                        writer.Write(pickable.Count);
+                        writer.Write(pickable.Value);
+                        writer.Write(pickable.Position);
+                        writer.Write(pickable.Velocity);
+                        writer.Write(pickable.StuckMatrix);
+                    }
                     break;
                 case PickType.DeleteList:
+                    writer.Write(m_pickables.Count);
+                    foreach (Pickable pickable in m_pickables)
+                    {
+                        writer.Write(pickable.Id);
+                    }
                     break;
                 case PickType.RequestSync:
                     writer.Write(m_id);
+                    break;
+                case PickType.SyncList:
+                    {
+                        var pickables = subsystemPickables.Pickables;
+                        writer.Write(pickables.Count);
+                        foreach (Pickable pickable in pickables)
+                        {
+                            writer.Write(pickable.Id);
+                            writer.Write(pickable.Count);
+                            writer.Write(pickable.Value);
+                            writer.Write(pickable.Position);
+                            writer.Write(pickable.Velocity);
+                            writer.Write(pickable.StuckMatrix);
+                        }
+                    }
                     break;
             }
         }
@@ -117,13 +149,15 @@ namespace Game.NetWork.Packages
                     stuckMatrix = reader.ReadMatrixNullable();
                     break;
                 case PickType.Update:
-                    int count = reader.ReadInt32();
-                    for (int i = 0; i < count; i++)
                     {
-                        Pickable pickable = new Pickable();
-                        pickable.Id = reader.ReadUInt16();
-                        pickable.Position = reader.ReadVector3();
-                        m_pickables.Add(pickable);
+                        int count = reader.ReadInt32();
+                        for (int i = 0; i < count; i++)
+                        {
+                            Pickable pickable = new Pickable();
+                            pickable.Id = reader.ReadUInt16();
+                            pickable.Position = reader.ReadVector3();
+                            m_pickables.Add(pickable);
+                        }
                     }
                     break;
                 case PickType.SetFlyToPosition:
@@ -135,11 +169,50 @@ namespace Game.NetWork.Packages
                     PlaySound = reader.ReadBoolean();
                     break;
                 case PickType.CreateList:
+                    {
+                        int count = reader.ReadInt32();
+                        for (int i = 0; i < count; i++)
+                        {
+                            Pickable pickable = new Pickable();
+                            pickable.Id = reader.ReadUInt16();
+                            pickable.Count = reader.ReadInt32();
+                            pickable.Value = reader.ReadInt32();
+                            pickable.Position = reader.ReadVector3();
+                            pickable.Velocity = reader.ReadVector3();
+                            pickable.StuckMatrix = reader.ReadMatrixNullable();
+                            m_pickables.Add(pickable);
+                        }
+                    }
                     break;
                 case PickType.DeleteList:
+                    {
+                        int count = reader.ReadInt32();
+                        for (int i = 0; i < count; i++)
+                        {
+                            Pickable pickable = new Pickable();
+                            pickable.Id = reader.ReadUInt16();
+                            m_pickables.Add(pickable);
+                        }
+                    }
                     break;
                 case PickType.RequestSync:
                     m_id = reader.ReadUInt16();
+                    break;
+                case PickType.SyncList:
+                    {
+                        int count = reader.ReadInt32();
+                        for (int i = 0; i < count; i++)
+                        {
+                            Pickable pickable = new Pickable();
+                            pickable.Id = reader.ReadUInt16();
+                            pickable.Count = reader.ReadInt32();
+                            pickable.Value = reader.ReadInt32();
+                            pickable.Position = reader.ReadVector3();
+                            pickable.Velocity = reader.ReadVector3();
+                            pickable.StuckMatrix = reader.ReadMatrixNullable();
+                            m_pickables.Add(pickable);
+                        }
+                    }
                     break;
             }
         }
@@ -147,46 +220,52 @@ namespace Game.NetWork.Packages
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             var subsystemPickable = projectNet.FindSubsystem<SubsystemPickables>();
+            bool flag = false;
             switch (m_type)
             {
                 case PickType.Create:
-                    bool flag = false;
-                    Pickable tmp = null;
-                    foreach (var pick in subsystemPickable.Pickables)
+                    if(isServer == false)
                     {
-                        if (pick.Id == m_id) { tmp = pick; flag = true; break; }
-                    }
-                    if (flag)
-                    {
-                        tmp.Value = m_value;
-                        tmp.Count = m_count;
-                        tmp.Velocity = m_velocity;
-                        tmp.StuckMatrix = stuckMatrix;
-                    }
-                    else
-                    {
-                        subsystemPickable.CreatePickable(m_id, m_value, m_count, m_position, m_velocity, stuckMatrix);
+                        Pickable tmp = null;
+                        foreach (var pick in subsystemPickable.Pickables)
+                        {
+                            if (pick.Id == m_id) { tmp = pick; flag = true; break; }
+                        }
+                        if (flag)
+                        {
+                            tmp.Value = m_value;
+                            tmp.Count = m_count;
+                            tmp.Velocity = m_velocity;
+                            tmp.StuckMatrix = stuckMatrix;
+                        }
+                        else
+                        {
+                            subsystemPickable.CreatePickable(m_id, m_value, m_count, m_position, m_velocity, stuckMatrix);
+                        }
                     }
                     break;
                 case PickType.Update:
-                    foreach (var c in m_pickables)
+                    if(isServer == false)
                     {
-                        subsystemPickable.PickableAction(c.Id, (pick) => {
-                            pick.Position = c.Position;
-                        });
-                    }
-                    foreach (var c in subsystemPickable.Pickables)
-                    {
-                        if (m_pickables.Find(x => x.Id == c.Id) == null)
+                        foreach (var c in m_pickables)
                         {
-                            subsystemPickable.m_pickablesToRemove.Add(c);
+                            subsystemPickable.PickableAction(c.Id, (pick) => {
+                                pick.Position = c.Position;
+                            });
                         }
+                        foreach (var c in subsystemPickable.Pickables)
+                        {
+                            if (m_pickables.Find(x => x.Id == c.Id) == null)
+                            {
+                                subsystemPickable.m_pickablesToRemove.Add(c);
+                            }
+                        }
+                        foreach (var c in subsystemPickable.m_pickablesToRemove)
+                        {
+                            subsystemPickable.m_pickables.Remove(c);
+                        }
+                        subsystemPickable.m_pickablesToRemove.Clear();
                     }
-                    foreach (var c in subsystemPickable.m_pickablesToRemove)
-                    {
-                        subsystemPickable.m_pickables.Remove(c);
-                    }
-                    subsystemPickable.m_pickablesToRemove.Clear();
                     break;
                 case PickType.Delete:
                     flag = subsystemPickable.PickableAction(m_id, (pick) => {
@@ -207,6 +286,27 @@ namespace Game.NetWork.Packages
                     subsystemPickable.PickableAction(m_id, (pick) => {
                         pick.FlyToPosition = m_flyToPosition;
                     });
+                    break;
+                case PickType.SyncList:
+                case PickType.CreateList:
+                    if(isServer == false)
+                    {
+                        foreach(Pickable pickable in m_pickables)
+                        {
+                            subsystemPickable.CreatePickable(pickable.Id, pickable.Value, pickable.Count, pickable.Position, pickable.Velocity, pickable.StuckMatrix);
+                        }
+                    }
+                    break;
+                case PickType.DeleteList:
+                    if(isServer == false)
+                    {
+                        foreach (Pickable pickable in m_pickables)
+                        {
+                            flag = subsystemPickable.PickableAction(pickable.Id, (pick) => {
+                                subsystemPickable.m_pickables.Remove(pick);
+                            }, false);
+                        }
+                    }
                     break;
             }
         }
