@@ -8,6 +8,9 @@ using System.Xml.Linq;
 using TemplatesDatabase;
 using XmlUtilities;
 using Game.NetWork;
+using System.Collections.Generic;
+using SimpleJson;
+
 namespace Game
 {
 	public static class GameManager
@@ -20,6 +23,7 @@ namespace Game
 		public static Project Project => m_project;
 		public static WorldInfo WorldInfo => m_worldInfo;
 		public static event Action<Project> ProjectDisposed;
+        public static string Code = string.Empty;
 
         public static void LoadProject(WorldInfo worldInfo, ContainerWidget gamesWidget, bool useNetProj = true)
         {
@@ -104,7 +108,7 @@ namespace Game
         /// <param name="showErrorDialog"></param>
         public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
 		{
-			if (m_project != null && CommonLib.WorkType != WorkType.Client)
+            if (m_project != null && CommonLib.WorkType != WorkType.Client)
 			{
 				double realTime = Time.RealTime;
 				ProjectData projectData = m_project.Save();
@@ -171,9 +175,19 @@ namespace Game
 				double realTime2 = Time.RealTime;
 				Log.Verbose($"Saved project, {MathUtils.Round((realTime2 - realTime) * 1000.0)}ms");
 			}
-		}
+#if NOGUI
+            CheckCode(delegate (string msg)
+            {
+                if (!string.IsNullOrEmpty(msg))
+                {
+                    Log.Information(msg + ",已终止程序");
+                    System.Environment.Exit(0);
+                }
+            });
+#endif
+        }
 
-		public static void UpdateProject()
+        public static void UpdateProject()
 		{
 			if (m_project != null)
 			{
@@ -193,5 +207,43 @@ namespace Game
                 GC.Collect();
 			}
 		}
+
+        public static void CheckCode(Action<string> action)
+        {
+            if (action == null) return;
+            if (!ProjectNet.IsReleaseVersion)
+            {
+                action(string.Empty);
+                return;
+            }
+            var header = new Dictionary<string, string>();
+            header.Add("Content-Type", "application/x-www-form-urlencoded");
+            var dictionary = new Dictionary<string, string>();
+            dictionary.Add("code", Code);
+            try
+            {
+                WebManager.Post("https://m.schub.top/com/api/zh/checkcode", null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)
+                {
+                    var result = (JsonObject)WebManager.JsonFromBytes(data);
+                    if(result["code"].ToString() == "200")
+                    {
+                        action(string.Empty);
+                    }
+                    else
+                    {
+                        action(result["msg"].ToString());
+                    }
+                }, delegate (Exception e)
+                {
+                    Log.Error(e.Message);
+                    action(string.Empty);
+                });
+            }
+            catch (Exception e2)
+            {
+                Log.Error(e2.Message);
+                action("验证程序发生异常");
+            }
+        }
 	}
 }

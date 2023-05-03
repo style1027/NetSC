@@ -42,6 +42,7 @@ namespace TerminalEntry
             {
                 Console.CancelKeyPress += new ConsoleCancelEventHandler((a,b)=> { ProcessExit(); });
             }
+            CheckCode();
             ScreensManager.OnEnterScreen += OnEnterScreen;
             Window.Frame += Initialize;
             foreach (var c in args) { param.Add(c); }
@@ -67,6 +68,26 @@ namespace TerminalEntry
                 Log.AddLogSink(term);
                 Window.Frame -= Initialize;
             }
+        }
+
+        private static void CheckCode()
+        {
+            Console.WriteLine("请输入验证码：");
+            GameManager.Code = Console.ReadLine();
+            Console.WriteLine("正在验证中，请稍后...");
+            GameManager.CheckCode(delegate (string msg)
+            {
+                if (string.IsNullOrEmpty(msg))
+                {
+                    Console.WriteLine("验证通过");
+                }
+                else
+                {
+                    Console.WriteLine(msg + "，已终止程序");
+                    Console.ReadKey();
+                    System.Environment.Exit(0);
+                }
+            });
         }
 
         private static void OnEnterScreen()
