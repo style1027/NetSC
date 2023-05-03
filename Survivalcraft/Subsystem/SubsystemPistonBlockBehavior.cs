@@ -347,7 +347,14 @@ namespace Game
 				int num3 = 0;
 				while (num3 < 8)
 				{
-					int cellValue2 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
+                    if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyBorder(position.X, position.Z, out Territoriy territoriy))
+                    {
+                        if (territoriy.IsVisible)
+                        {
+                            StopPiston(position);
+                        }
+                    }
+                    int cellValue2 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
 					if (!IsBlockMovable(cellValue2, face, position.Y + offset.Y, out bool isEnd))
 					{
 						break;
@@ -400,12 +407,19 @@ namespace Game
 					int num4 = 0;
 					for (int i = 0; i < pullCount + 1; i++)
 					{
-						int cellValue3 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
+                        if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyBorder(position.X, position.Z, out Territoriy territoriy))
+                        {
+                            if (territoriy.IsVisible)
+                            {
+                                StopPiston(position);
+                            }
+                        }
+                        int cellValue3 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
 						if (!IsBlockMovable(cellValue3, face, position.Y + offset.Y, out bool isEnd2))
 						{
 							break;
 						}
-						DynamicArray<MovingBlock> movingBlocks4 = m_movingBlocks;
+                        DynamicArray<MovingBlock> movingBlocks4 = m_movingBlocks;
 						item = new MovingBlock
 						{
 							Offset = offset,
