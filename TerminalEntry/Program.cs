@@ -83,6 +83,8 @@ namespace TerminalEntry
                 string userno = Console.ReadLine();
                 Console.WriteLine("请输入你的密码:");
                 string password = Console.ReadLine();
+                Console.WriteLine("请输入验证码：");
+                GameManager.Code = Console.ReadLine();
                 var para = new Dictionary<string, string>
                 {
                     { "user", userno },
@@ -113,8 +115,11 @@ namespace TerminalEntry
             }
             else
             {
-                Console.WriteLine("请输入验证码：");
-                GameManager.Code = Console.ReadLine();
+                if (string.IsNullOrEmpty(GameManager.Code))
+                {
+                    Console.WriteLine("请输入验证码：");
+                    GameManager.Code = Console.ReadLine();
+                }
                 Console.WriteLine("正在验证中，请稍后...");
                 GameManager.CheckCode(delegate (string msg)
                 {
