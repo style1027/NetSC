@@ -108,7 +108,7 @@ namespace Game.NetWork.Packages
                 {
                     if (ProjectNet.IsReleaseVersion)
                     {
-                        if (find.ResourcesMd5 != info.ResourcesMd5)
+                        if (find.ResourcesMd5 != info.ResourcesMd5 && info.modInfo.PackageName != "survivalcraft")
                         {
                             ConnectionError.AppendLine($"资源包{info.modInfo.PackageName}校验不通过");
                             ConnectionError.AppendLine($"[服务端]{find.ResourcesMd5}");
