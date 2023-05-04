@@ -292,7 +292,9 @@ namespace Game
 			}
             if (CommonLib.WorkType != WorkType.Client)
             {
-                CommonLib.Net.QueuePackage(new ExplosionsPackage(m_explosionCells));
+                 CommonLib.Net.QueuePackage(new ExplosionsPackage(m_explosionCells));
+				 //Çå¿Õ±¬Õ¨µã
+				 m_explosionCells.Clear();
             }
         }
 
