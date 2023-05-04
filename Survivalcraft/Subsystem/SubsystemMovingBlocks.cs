@@ -576,6 +576,16 @@ namespace Game
 						{
 							this.CollidedWithTerrain?.Invoke(movingBlockSet, new Point3(i, k, j));
 						}
+						else
+						{
+                            if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyBorder(i, j, out Territoriy territoriy))
+                            {
+                                if (territoriy.IsVisible)
+                                {
+									movingBlockSet.Stop = true;
+                                }
+                            }
+                        }
 					}
 				}
 			}

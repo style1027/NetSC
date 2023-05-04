@@ -312,7 +312,7 @@ namespace Game
 			int speed = PistonBlock.GetSpeed(data);
 			Point3 point = CellFace.FaceToPoint3(face);
 			length = MathUtils.Clamp(length, 0, maxExtension + 1);
-			int num = 0;
+            int num = 0;
 			m_movingBlocks.Clear();
 			Point3 offset = point;
 			MovingBlock item;
@@ -344,14 +344,16 @@ namespace Game
 					Value = Terrain.MakeBlockValue(PistonHeadBlock.Index, 0, PistonHeadBlock.SetFace(PistonHeadBlock.SetMode(PistonHeadBlock.SetIsShaft(0, num > 0), mode), face))
 				};
 				movingBlocks2.Add(item);
-				int num3 = 0;
+                int num3 = 0;
+				bool pass = true;
 				while (num3 < 8)
 				{
-                    if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyBorder(position.X, position.Z, out Territoriy territoriy))
+                    if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyBorder(position.X + offset.X, position.Z + offset.Z, out Territoriy territoriy))
                     {
                         if (territoriy.IsVisible)
                         {
-                            StopPiston(position);
+							pass = false;
+                            break;
                         }
                     }
                     int cellValue2 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
@@ -373,7 +375,7 @@ namespace Game
 						break;
 					}
 				}
-				if (!IsBlockBlocking(terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z)))
+				if (!IsBlockBlocking(terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z)) && pass)
 				{
 					GetSpeedAndSmoothness(speed, out float speed2, out Vector2 smoothness);
 					Point3 p = position + (length - num) * point;
@@ -407,11 +409,11 @@ namespace Game
 					int num4 = 0;
 					for (int i = 0; i < pullCount + 1; i++)
 					{
-                        if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyBorder(position.X, position.Z, out Territoriy territoriy))
+                        if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyBorder(position.X + offset.X, position.Z + offset.Z, out Territoriy territoriy))
                         {
                             if (territoriy.IsVisible)
                             {
-                                StopPiston(position);
+                                break;
                             }
                         }
                         int cellValue3 = terrain.GetCellValue(position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z);
@@ -517,7 +519,7 @@ namespace Game
 			{
 				return;
 			}
-			Point3 point2 = CellFace.FaceToPoint3(PistonBlock.GetFace(Terrain.ExtractData(cellValue)));
+            Point3 point2 = CellFace.FaceToPoint3(PistonBlock.GetFace(Terrain.ExtractData(cellValue)));
 			int num = p.X * point2.X + p.Y * point2.Y + p.Z * point2.Z;
 			int num2 = point.X * point2.X + point.Y * point2.Y + point.Z * point2.Z;
 			if (num > num2)
@@ -531,7 +533,7 @@ namespace Game
 					SubsystemTerrain.DestroyCell(0, p.X, p.Y, p.Z, 0, noDrop: false, false);
 				}
 			}
-		}
+        }
 
 		public void MovingBlocksStopped(IMovingBlockSet movingBlockSet)
 		{
