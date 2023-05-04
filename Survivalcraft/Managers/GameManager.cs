@@ -220,6 +220,7 @@ namespace Game
             header.Add("Content-Type", "application/x-www-form-urlencoded");
             var dictionary = new Dictionary<string, string>();
             dictionary.Add("code", Code);
+            dictionary.Add("token", SettingsManager.CommunityAccessToken);
             try
             {
                 WebManager.Post("https://m.schub.top/com/api/zh/checkcode", null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)

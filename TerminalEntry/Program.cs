@@ -8,6 +8,8 @@ using Engine;
 using Engine.Input;
 using System.Runtime.InteropServices;
 using Game.NetWork;
+using System.IO;
+using SimpleJson;
 
 namespace TerminalEntry
 {
@@ -42,7 +44,10 @@ namespace TerminalEntry
             {
                 Console.CancelKeyPress += new ConsoleCancelEventHandler((a,b)=> { ProcessExit(); });
             }
-            CheckCode();
+            if (ProjectNet.IsReleaseVersion)
+            {
+                CheckCode();
+            }
             ScreensManager.OnEnterScreen += OnEnterScreen;
             Window.Frame += Initialize;
             foreach (var c in args) { param.Add(c); }
@@ -72,22 +77,59 @@ namespace TerminalEntry
 
         private static void CheckCode()
         {
-            Console.WriteLine("请输入验证码：");
-            GameManager.Code = Console.ReadLine();
-            Console.WriteLine("正在验证中，请稍后...");
-            GameManager.CheckCode(delegate (string msg)
+            if (string.IsNullOrEmpty(SettingsManager.CommunityAccessToken))
             {
-                if (string.IsNullOrEmpty(msg))
+                Console.WriteLine("请输入你的社区账号或绑定邮箱:");
+                string userno = Console.ReadLine();
+                Console.WriteLine("请输入你的密码:");
+                string password = Console.ReadLine();
+                var para = new Dictionary<string, string>
                 {
-                    Console.WriteLine("验证通过");
-                }
-                else
+                    { "user", userno },
+                    { "pass", password }
+                };
+                WebManager.Post(SPMBoxExternalContentProvider.m_redirectUri + "/com/api/login", para, null, new MemoryStream(), new CancellableProgress(), delegate (byte[] result) 
                 {
-                    Console.WriteLine(msg + "，已终止程序");
+                    var json = (JsonObject)WebManager.JsonFromBytes(result);
+                    if (json["code"].ToString() == "200")
+                    {
+                        var data = (JsonObject)json["data"];
+                        SettingsManager.CommunityAccessToken = data["accessToken"].ToString();
+                        CheckCode();
+                    }
+                    else
+                    {
+                        string msg = json["msg"].ToString();
+                        Console.WriteLine(msg + "，已终止程序");
+                        Console.ReadKey();
+                        System.Environment.Exit(0);
+                    }
+                }, delegate(Exception e)
+                {
+                    Console.WriteLine("登录验证异常，已终止程序");
                     Console.ReadKey();
                     System.Environment.Exit(0);
-                }
-            });
+                });
+            }
+            else
+            {
+                Console.WriteLine("请输入验证码：");
+                GameManager.Code = Console.ReadLine();
+                Console.WriteLine("正在验证中，请稍后...");
+                GameManager.CheckCode(delegate (string msg)
+                {
+                    if (string.IsNullOrEmpty(msg))
+                    {
+                        Console.WriteLine("验证通过");
+                    }
+                    else
+                    {
+                        Console.WriteLine(msg + "，已终止程序");
+                        Console.ReadKey();
+                        System.Environment.Exit(0);
+                    }
+                });
+            }
         }
 
         private static void OnEnterScreen()
