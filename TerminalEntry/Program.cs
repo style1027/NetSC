@@ -46,7 +46,7 @@ namespace TerminalEntry
             }
             if (ProjectNet.IsReleaseVersion)
             {
-                CheckCode();
+                CheckLogin();
             }
             ScreensManager.OnEnterScreen += OnEnterScreen;
             Window.Frame += Initialize;
@@ -75,9 +75,31 @@ namespace TerminalEntry
             }
         }
 
-        private static void CheckCode()
+        private static void CheckLogin()
         {
-            if (string.IsNullOrEmpty(SettingsManager.CommunityAccessToken))
+            if (File.Exists(GameManager.VerifyPath))
+            {
+                try
+                {
+                    using (FileStream fileStream = File.Open(GameManager.VerifyPath, FileMode.Open))
+                    {
+                        StreamReader streamReader = new StreamReader(fileStream);
+                        string text = streamReader.ReadToEnd();
+                        text = text.Replace("\n", "#").Replace("\r", "");
+                        string[] para = text.Split(new char[] { '#' }, StringSplitOptions.RemoveEmptyEntries);
+                        if (para.Length >= 2)
+                        {
+                            GameManager.Token = para[0];
+                            GameManager.Code = para[1];
+                        }
+                        streamReader.Dispose();
+                    }
+                }
+                catch
+                {
+                }
+            }
+            if (string.IsNullOrEmpty(GameManager.Token))
             {
                 Console.WriteLine("请输入你的社区账号或绑定邮箱:");
                 string userno = Console.ReadLine();
@@ -96,7 +118,7 @@ namespace TerminalEntry
                     if (json["code"].ToString() == "200")
                     {
                         var data = (JsonObject)json["data"];
-                        SettingsManager.CommunityAccessToken = data["accessToken"].ToString();
+                        GameManager.Token = data["accessToken"].ToString();
                         CheckCode();
                     }
                     else
@@ -104,38 +126,59 @@ namespace TerminalEntry
                         string msg = json["msg"].ToString();
                         Console.WriteLine(msg + "，已终止程序");
                         Console.ReadKey();
-                        System.Environment.Exit(0);
+                        GameManager.CheckCodeFail();
                     }
                 }, delegate(Exception e)
                 {
                     Console.WriteLine("登录验证异常，已终止程序");
                     Console.ReadKey();
-                    System.Environment.Exit(0);
+                    GameManager.CheckCodeFail();
                 });
             }
             else
             {
-                if (string.IsNullOrEmpty(GameManager.Code))
-                {
-                    Console.WriteLine("请输入验证码：");
-                    GameManager.Code = Console.ReadLine();
-                }
-                Console.WriteLine("正在验证中，请稍后...");
-                GameManager.CheckCode(delegate (string msg)
-                {
-                    if (string.IsNullOrEmpty(msg))
-                    {
-                        Console.WriteLine("验证通过");
-                    }
-                    else
-                    {
-                        Console.WriteLine(msg + "，已终止程序");
-                        Console.ReadKey();
-                        System.Environment.Exit(0);
-                    }
-                });
+                CheckCode();
             }
         }
+
+        private static void CheckCode()
+        {
+            if (string.IsNullOrEmpty(GameManager.Code))
+            {
+                Console.WriteLine("请输入验证码：");
+                GameManager.Code = Console.ReadLine();
+            }
+            Console.WriteLine("正在验证中，请稍后...");
+            GameManager.CheckCode(delegate (string msg)
+            {
+                if (string.IsNullOrEmpty(msg))
+                {
+                    Console.WriteLine("验证通过");
+                    try
+                    {
+                        using (FileStream fileStream = File.Create(GameManager.VerifyPath))
+                        {
+                            StreamWriter streamWriter = new StreamWriter(fileStream);
+                            streamWriter.WriteLine(GameManager.Token);
+                            streamWriter.WriteLine(GameManager.Code);
+                            streamWriter.Flush();
+                            streamWriter.Dispose();
+                        }
+                    }
+                    catch
+                    {
+                    }
+                }
+                else
+                {
+                    Console.WriteLine(msg + "，已终止程序");
+                    Console.ReadKey();
+                    GameManager.CheckCodeFail();
+                }
+            });
+        }
+
+
 
         private static void OnEnterScreen()
         {
@@ -197,6 +240,7 @@ namespace TerminalEntry
                     Console.WriteLine("[rnmp 0]                            将序号0的玩家解除禁言");
                     Console.WriteLine("[amg 0]                           将序号0的玩家设为管理员");
                     Console.WriteLine("[rmg 0]                           将序号0的玩家取消管理员");
+                    Console.WriteLine("[logout]                                         登出账号");
                     Console.WriteLine("[clr]                                  释放服务器无用内存");
                     Console.WriteLine("[close 9 例行维护]   9s后关闭服务器并全服弹窗通知例行维护");
                     Console.WriteLine("=========================================================");
@@ -450,6 +494,15 @@ namespace TerminalEntry
                         }
                     }
                     else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "logout":
+                    GameManager.Token = string.Empty;
+                    SettingsManager.CommunityAccessToken = string.Empty;
+                    if (File.Exists(GameManager.VerifyPath))
+                    {
+                        File.Delete(GameManager.VerifyPath);
+                    }
+                    Console.WriteLine("账号登出成功");
                     break;
             }
         }

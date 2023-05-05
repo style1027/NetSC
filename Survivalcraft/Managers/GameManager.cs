@@ -24,7 +24,8 @@ namespace Game
 		public static WorldInfo WorldInfo => m_worldInfo;
 		public static event Action<Project> ProjectDisposed;
         public static string Code = string.Empty;
-
+        public static string Token = string.Empty;
+        public static string VerifyPath => Storage.GetSystemPath("app:Verify.txt");
         public static void LoadProject(WorldInfo worldInfo, ContainerWidget gamesWidget, bool useNetProj = true)
         {
             DisposeProject();
@@ -79,6 +80,14 @@ namespace Game
             Log.Information("Loaded world, GameMode={0}, StartingPosition={1}, WorldName={2}, VisibilityRange={3}, Resolution={4}", worldInfo.WorldSettings.GameMode, worldInfo.WorldSettings.StartingPositionMode, worldInfo.WorldSettings.Name, SettingsManager.VisibilityRange.ToString(), SettingsManager.ResolutionMode.ToString());
             GC.Collect();
 #if NOGUI
+            CheckCode(delegate (string msg)
+            {
+                if (!string.IsNullOrEmpty(msg))
+                {
+                    Log.Information(msg + ",已终止程序");
+                    CheckCodeFail();
+                }
+            });
             Game.Server.ServerManager.Load();
 #endif
         }
@@ -181,7 +190,7 @@ namespace Game
                 if (!string.IsNullOrEmpty(msg))
                 {
                     Log.Information(msg + ",已终止程序");
-                    System.Environment.Exit(0);
+                    CheckCodeFail();
                 }
             });
 #endif
@@ -208,6 +217,15 @@ namespace Game
 			}
 		}
 
+        public static void CheckCodeFail()
+        {
+            if (File.Exists(VerifyPath))
+            {
+                File.Delete(VerifyPath);
+            }
+            System.Environment.Exit(0);
+        }
+
         public static void CheckCode(Action<string> action)
         {
             if (action == null) return;
@@ -220,7 +238,7 @@ namespace Game
             header.Add("Content-Type", "application/x-www-form-urlencoded");
             var dictionary = new Dictionary<string, string>();
             dictionary.Add("code", Code);
-            dictionary.Add("token", SettingsManager.CommunityAccessToken);
+            dictionary.Add("token", Token);
             try
             {
                 WebManager.Post("https://m.schub.top/com/api/zh/checkcode", null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)
