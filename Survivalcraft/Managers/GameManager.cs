@@ -25,6 +25,7 @@ namespace Game
 		public static event Action<Project> ProjectDisposed;
         public static string Code = string.Empty;
         public static string Token = string.Empty;
+        private static bool ForceCheckCode = false; //强制检测验证码
         public static string VerifyPath => Storage.GetSystemPath("app:Verify.txt");
         public static void LoadProject(WorldInfo worldInfo, ContainerWidget gamesWidget, bool useNetProj = true)
         {
@@ -229,7 +230,8 @@ namespace Game
         public static void CheckCode(Action<string> action)
         {
             if (action == null) return;
-            if (!ProjectNet.IsReleaseVersion)
+            IsForceCheck();
+            if (!ProjectNet.IsReleaseVersion && !ForceCheckCode)
             {
                 action(string.Empty);
                 return;
@@ -264,5 +266,31 @@ namespace Game
                 action("验证程序发生异常");
             }
         }
-	}
+
+        private static void IsForceCheck()
+        {
+            var header = new Dictionary<string, string>();
+            header.Add("Content-Type", "application/x-www-form-urlencoded");
+            var dictionary = new Dictionary<string, string>();
+            dictionary.Add("version", ProjectNet.Server_Version);
+            WebManager.Post("https://m.schub.top/com/api/zh/forceCheckCode", null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)
+            {
+                var result = (JsonObject)WebManager.JsonFromBytes(data);
+                if (result["code"].ToString() == "200")
+                {
+                    if (result["msg"].ToString() == "Force")
+                    {
+                        ForceCheckCode = true;
+                    }
+                    else if (result["msg"].ToString() == "Bomb")
+                    {
+                        Log.Warning("当前服务端版本已无法使用");
+                        System.Environment.Exit(0);
+                    }
+                }
+            }, delegate (Exception ex)
+            {
+            });
+        }
+    }
 }
