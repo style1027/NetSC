@@ -1,4 +1,5 @@
-﻿#if NOGUI
+﻿/* 改用外部插件实现
+#if NOGUI
 
 using Newtonsoft.Json;
 using System;
@@ -107,3 +108,4 @@ namespace Game.Server.Plugins
 }
 
 #endif
+*/

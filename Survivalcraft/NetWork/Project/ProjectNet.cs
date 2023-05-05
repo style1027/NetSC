@@ -336,9 +336,8 @@ namespace Game.NetWork
 			{
 #if NOGUI
 
-				if(BanManager.IsBan(client.PlayerData.Name, client.Peer.EndPoint.Address.ToString()) == true)
+				if(BanEventManager.IsBan(client.PlayerData.Name, client.CommunityAccountId, client.Peer.EndPoint.Address.ToString(), null, client) == true)
 				{
-                    CommonLib.Net.RemoveClientImmediate(client, "你被禁止加入该服务器");
                     return;
 				}
 #endif

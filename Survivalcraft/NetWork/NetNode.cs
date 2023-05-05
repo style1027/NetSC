@@ -354,10 +354,8 @@ namespace Game.NetWork
 
 #if NOGUI
 
-            if(Game.Server.BanManager.IsBanIp(request.RemoteEndPoint.Address.ToString()) == true)
+            if(Game.Server.BanEventManager.IsBanIp(request.RemoteEndPoint.Address.ToString(), this, request) == true)
             {
-                SendWriterFromPackage(new ConnectionRejectPackage($"不好意思，你已经被封号了"), request, true);
-                Log.Information($"ip {request.RemoteEndPoint.Address} 在封禁列表里面，拒绝其连接请求");
                 return;
             }
 

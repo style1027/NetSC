@@ -107,7 +107,7 @@ namespace Game.NetWork
             w.Put((byte)ProjectNet.subsystemGameInfo.WorldSettings.GameMode);
 
 #if NOGUI
-            bool needPassword = (string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password) == false) || Game.Server.Plugins.PasswordCore.IsUse;
+            bool needPassword = (string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password) == false); //|| Game.Server.Plugins.PasswordCore.IsUse;
             w.Put(needPassword);
 #else
             w.Put(!string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password));

@@ -62,19 +62,18 @@ namespace Game.NetWork.Packages
                         {
                             nickname = "Anonymous_" + (new Engine.Random()).Int(10000, 99999);
                         }
-                        Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{From.IPPoint}]用户登录名称[{nickname}]，ID[{communityAccountId}]");
+                        Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{From.IPPoint}]用户登录名称[{nickname}]，社区ID[{communityAccountId}]");
 #if NOGUI
-                        if (Server.Plugins.PasswordCore.IsUse && Server.Plugins.PasswordCore.GetPassword(nickname) != password)
+                        //if (Server.Plugins.PasswordCore.IsUse && Server.Plugins.PasswordCore.GetPassword(communityAccountId) != password)
+                        //{
+                        //    netNode.SendWriterFromPackage(new ConnectionRejectPackage("不好意思，你的密码错误"), From.Request, true);
+                        //    Log.Information($"玩家 {nickname} 的密码输入错误: {password}");
+                        //    return;
+                        //}
+                        if (Server.BanEventManager.IsBan(nickname, communityAccountId, From.Request.RemoteEndPoint.Address.ToString(), netNode, From) == true)
                         {
-                            netNode.SendWriterFromPackage(new ConnectionRejectPackage("不好意思，你的密码错误"), From.Request, true);
-                            Log.Information($"玩家 {nickname} 的密码输入错误: {password}");
-                            return;
-                        }
-
-                        if (Server.BanManager.IsBan(nickname, From.Request.RemoteEndPoint.Address.ToString()) == true)
-                        {
-                            netNode.SendWriterFromPackage(new ConnectionRejectPackage("不好意思，你已经被封号了"), From.Request, true);
-                            Log.Information($"玩家 {nickname} 在封禁列表里面，拒绝其连接请求");
+                            //netNode.SendWriterFromPackage(new ConnectionRejectPackage("不好意思，你已经被封号了"), From.Request, true);
+                            //Log.Information($"玩家 {nickname} 在封禁列表里面，拒绝其连接请求");
                             return;
                         }
 #endif

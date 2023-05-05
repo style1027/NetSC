@@ -1,4 +1,5 @@
-﻿#if NOGUI
+﻿/* 改用外部插件实现
+#if NOGUI
 
 using System;
 using System.Collections.Generic;
@@ -123,3 +124,4 @@ namespace Game.Server.Plugins
 }
 
 #endif
+*/

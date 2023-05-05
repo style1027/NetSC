@@ -1,5 +1,6 @@
 ﻿#if NOGUI
 
+using Game.Server.Plugins;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,13 +25,13 @@ namespace Game.Server.EssentialCmd
         private void SendHelpMessage()
         {
             string message = "\n" +
-                "/ban add (玩家)    -封禁玩家\n" +
-                "/ban remove (玩家)   -解除玩家封禁\n" +
+                "/ban add (玩家社区id)    -封禁玩家\n" +
+                "/ban remove (玩家社区id)   -解除玩家封禁\n" +
                 "/ban list (数字)    -查看封禁的玩家列表\n" +
                 "/ban ip add (ip地址)    -封禁某个ip，不要带端口号\n" +
                 "/ban ip remove (ip地址)    -解除某个ip的封禁\n" +
-                "/ban ip user (玩家)    -通过名字封禁玩家所有ip\n" +
-                "/ban ip ruser (玩家)    -通过名字解除被封禁所有ip的玩家\n" +
+                "/ban ip user (玩家社区id)    -通过玩家社区id封禁玩家所有ip\n" +
+                "/ban ip ruser (玩家社区id)    -通过玩家社区id解除被封禁所有ip的玩家\n" +
                 "/ban ip list (数字)    -查看封禁的ip列表\n" +
                 "/ban ip user list (数字)    -查看被封禁所有ip玩家列表\n"+
                 "/ban indexi (数字)    -通过索引封禁登录玩家所有ip\n" +
@@ -50,16 +51,16 @@ namespace Game.Server.EssentialCmd
                 {
                     if (m_messageDatas.Length < 3)
                     {
-                        SendMessage("ban","/ban add (玩家)    -封禁玩家");
+                        SendMessage("ban", "/ban add (玩家社区id)    -封禁玩家");
                         return;
                     }
-                    if (BanManager.AddUser(m_messageDatas[2]) == true)
+                    if (BanUserPlugin.AddUser(m_messageDatas[2]) == true)
                     {
-                        SendMessage("ban", "封禁玩家 "+ m_messageDatas[2] +" 成功");
+                        SendMessage("ban", "社区id为" + m_messageDatas[2] + "的玩家封禁成功");
                     }
                     else
                     {
-                        SendMessage("ban", "玩家 " + m_messageDatas[2] + " 已经在封禁列表里面了");
+                        SendMessage("ban", "社区id为" + m_messageDatas[2] + "的玩家已经在封禁列表里面了");
                     }
                 }
                 // ======================================================================================
@@ -67,16 +68,16 @@ namespace Game.Server.EssentialCmd
                 {
                     if (m_messageDatas.Length < 3)
                     {
-                        SendMessage("ban", "/ban remove (玩家)   -解除玩家封禁");
+                        SendMessage("ban", "/ban remove (玩家社区id)   -解除玩家封禁");
                         return;
                     }
-                    if (BanManager.RemoveUser(m_messageDatas[2]) == true)
+                    if (BanUserPlugin.RemoveUser(m_messageDatas[2]) == true)
                     {
-                        SendMessage("ban", "解除玩家 " + m_messageDatas[2] + "的封禁 成功");
+                        SendMessage("ban", "社区id为" + m_messageDatas[2] + "的玩家解除封禁成功");
                     }
                     else
                     {
-                        SendMessage("ban", "玩家 " + m_messageDatas[2] + " 没在封禁列表里面");
+                        SendMessage("ban", "社区id为" + m_messageDatas[2] + "的玩家没在封禁列表里面");
                     }
                 }
                 // ======================================================================================
@@ -90,7 +91,7 @@ namespace Game.Server.EssentialCmd
                             page = 0;
                         }
                     }
-                    int allPage = BanManager.banJsonClass.BanUserList.Count / pageCount;
+                    int allPage = BanUserPlugin.banJsonClass.BanUserList.Count / pageCount;
                     if (allPage < page)
                     {
                         SendMessage("ban", "没有数据了");
@@ -103,11 +104,11 @@ namespace Game.Server.EssentialCmd
                         {
                             int index = page * pageCount + num;
                             // 后面没数据了，那么就应该跳过
-                            if (index >= BanManager.banJsonClass.BanUserList.Count)
+                            if (index >= BanUserPlugin.banJsonClass.BanUserList.Count)
                             {
                                 break;
                             }
-                            message += "\n" + BanManager.banJsonClass.BanUserList[index];
+                            message += "\n" + BanUserPlugin.banJsonClass.BanUserList[index];
                         }
                         SendMessage($"被封禁的玩家 {page} - {allPage}", message);
                     }
@@ -120,15 +121,15 @@ namespace Game.Server.EssentialCmd
                         SendMessage("ban ip", "\n" +
                             "/ban ip add (ip地址)    -封禁某个ip，不要带端口号\n" +
                             "/ban ip remove (ip地址)    -解除某个ip的封禁\n" +
-                            "/ban ip user (玩家)    -通过名字封禁玩家所有ip\n" +
-                            "/ban ip ruser (玩家)    -通过名字解除被封禁所有ip的玩家\n" +
+                            "/ban ip user (玩家社区id)    -通过玩家社区id封禁玩家所有ip\n" +
+                            "/ban ip ruser (玩家社区id)    -通过玩家社区id解除被封禁所有ip的玩家\n" +
                             "/ban ip list (数字)    -查看封禁的ip列表\n" +
                             "/ban ip user list (数字)    -查康被封禁所有ip玩家列表");
                         return;
                     }
                     if (m_messageDatas[2] == "add")
                     {
-                        if (BanManager.AddIP(m_messageDatas[3]) == true)
+                        if (BanUserPlugin.AddIP(m_messageDatas[3]) == true)
                         {
                             SendMessage("ban", "封禁IP " + m_messageDatas[3] + " 成功");
                         }
@@ -139,7 +140,7 @@ namespace Game.Server.EssentialCmd
                     }
                     else if (m_messageDatas[2] == "remove")
                     {
-                        if (BanManager.RemoveIP(m_messageDatas[3]) == true)
+                        if (BanUserPlugin.RemoveIP(m_messageDatas[3]) == true)
                         {
                             SendMessage("ban", "解除封禁IP " + m_messageDatas[3] + " 成功");
                         }
@@ -157,7 +158,7 @@ namespace Game.Server.EssentialCmd
                             {
                                 page = 0;
                             }
-                            int allPage = BanManager.banJsonClass.BanUserIpList.Count / pageCount;
+                            int allPage = BanUserPlugin.banJsonClass.BanUserIpList.Count / pageCount;
                             if (allPage < page)
                             {
                                 SendMessage("ban", "没有数据了");
@@ -170,24 +171,24 @@ namespace Game.Server.EssentialCmd
                                 {
                                     int index = page * pageCount + num;
                                     // 后面没数据了，那么就应该跳过
-                                    if (index >= BanManager.banJsonClass.BanUserIpList.Count)
+                                    if (index >= BanUserPlugin.banJsonClass.BanUserIpList.Count)
                                     {
                                         break;
                                     }
-                                    message += "\n" + BanManager.banJsonClass.BanUserIpList[index];
+                                    message += "\n" + BanUserPlugin.banJsonClass.BanUserIpList[index];
                                 }
                                 SendMessage($"被封禁所有IP的玩家 {page} - {allPage}", message);
                             }
                         }
                         else
                         {
-                            if (BanManager.AddBanIPUser(m_messageDatas[3]) == true)
+                            if (BanUserPlugin.AddBanIPUser(m_messageDatas[3]) == true)
                             {
-                                SendMessage("ban", "封禁 " + m_messageDatas[3] + " 的所有ip 成功");
+                                SendMessage("ban", "社区id为" + m_messageDatas[3] + "的玩家的所有ip封禁成功");
                             }
                             else
                             {
-                                SendMessage("ban", "玩家 " + m_messageDatas[3] + " 已经在封禁所有ip的玩家列表里面");
+                                SendMessage("ban", "社区id为" + m_messageDatas[3] + "的玩家已经在封禁所有ip的玩家列表里面");
                             }
                         }
                     }
@@ -198,7 +199,7 @@ namespace Game.Server.EssentialCmd
                         {
                             page = 0;
                         }
-                        int allPage = BanManager.banJsonClass.BanIpList.Count / pageCount;
+                        int allPage = BanUserPlugin.banJsonClass.BanIpList.Count / pageCount;
                         if (allPage < page)
                         {
                             SendMessage("ban", "没有数据了");
@@ -211,24 +212,24 @@ namespace Game.Server.EssentialCmd
                             {
                                 int index = page * pageCount + num;
                                 // 后面没数据了，那么就应该跳过
-                                if (index >= BanManager.banJsonClass.BanIpList.Count)
+                                if (index >= BanUserPlugin.banJsonClass.BanIpList.Count)
                                 {
                                     break;
                                 }
-                                message += "\n" + BanManager.banJsonClass.BanIpList[index];
+                                message += "\n" + BanUserPlugin.banJsonClass.BanIpList[index];
                             }
                             SendMessage($"被封禁的IP {page} - {allPage}", message);
                         }
                     }
                     else if (m_messageDatas[2] == "ruser")
                     {
-                        if (BanManager.RemoveBanIPUser(m_messageDatas[3]) == true)
+                        if (BanUserPlugin.RemoveBanIPUser(m_messageDatas[3]) == true)
                         {
-                            SendMessage("ban", "解除封禁 " + m_messageDatas[3] + " 的所有ip 成功");
+                            SendMessage("ban", "社区id为" + m_messageDatas[3] + "的玩家的所有ip解除成功");
                         }
                         else
                         {
-                            SendMessage("ban", "玩家 " + m_messageDatas[3] + " 不在封禁所有ip的玩家列表里面");
+                            SendMessage("ban", "社区id为" + m_messageDatas[3] + "的玩家不在封禁所有ip的玩家列表里面");
                         }
                     }
                     else
@@ -236,8 +237,8 @@ namespace Game.Server.EssentialCmd
                         SendMessage("ban ip", "\n" +
                             "/ban ip add (ip地址)    -封禁某个ip，不要带端口号\n" +
                             "/ban ip remove (ip地址)    -解除某个ip的封禁\n" +
-                            "/ban ip user (玩家)    -通过名字封禁玩家所有ip\n" +
-                            "/ban ip ruser (玩家)    -通过名字解除被封禁所有ip的玩家\n" +
+                            "/ban ip user (玩家社区id)    -通过社区id封禁玩家所有ip\n" +
+                            "/ban ip ruser (玩家社区id)    -通过社区id解除被封禁所有ip的玩家\n" +
                             "/ban ip list (数字)    -查看封禁的ip列表\n" +
                             "/ban ip user list (数字)    -查康被封禁所有ip玩家列表");
                     }
@@ -256,7 +257,7 @@ namespace Game.Server.EssentialCmd
                         SendMessage("ban", "/ban indexi (数字)    -通过索引封禁登录玩家所有ip");
                         return;
                     }
-                    if (BanManager.AddBanIPUserIndex(index) == true)
+                    if (BanUserPlugin.AddBanIPUserIndex(index) == true)
                     {
                         SendMessage("ban", "封禁对应的玩家成功");
                     }
@@ -279,7 +280,7 @@ namespace Game.Server.EssentialCmd
                         SendMessage("ban", "/ban indexu (数字)    -通过索引封禁玩家");
                         return;
                     }
-                    if (BanManager.AddUserIndex(index) == true)
+                    if (BanUserPlugin.AddUserIndex(index) == true)
                     {
                         SendMessage("ban", "封禁对应的玩家所有IP成功");
                     }
@@ -292,7 +293,6 @@ namespace Game.Server.EssentialCmd
                 {
                     SendHelpMessage();
                 }
-
 
             }
 

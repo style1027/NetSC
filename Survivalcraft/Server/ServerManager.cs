@@ -33,8 +33,9 @@ namespace Game.Server
             */
 
             serverPluginList.Add(new ServerEssentialPlugin());
-            serverPluginList.Add(new PasswordPlugin());
             serverPluginList.Add(new LimitPlugin());
+            serverPluginList.Add(new BanUserPlugin());
+            //serverPluginList.Add(new PasswordPlugin());
             //serverPluginList.Add(new BlockRecordPlugin());
             //serverPluginList.Add(new InventoryRecordPlugin());
             //serverPluginList.Add(new MatchRecordPlugin());

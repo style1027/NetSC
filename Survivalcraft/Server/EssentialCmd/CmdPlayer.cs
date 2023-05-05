@@ -61,7 +61,7 @@ namespace Game.Server.EssentialCmd
                                 {
                                     break;
                                 }
-                                message += $"\n[{index}] : {players[index].Name}";
+                                message += $"\n索引:{index} 名称:{players[index].Name}" + (string.IsNullOrEmpty(players[index].Client.CommunityAccountId) ? "" : (" 社区id:" + players[index].Client.CommunityAccountId));
                             }
                             SendMessage($"auth {page} - {allPage}", message);
                         }

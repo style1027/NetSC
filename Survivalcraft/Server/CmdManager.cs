@@ -146,7 +146,7 @@ namespace Game.Server
                             {
                                 processCmdObj.Process(username, netNode, client, messageDatas, true);
                             }
-                            else if (AuthLevelManager.GetUserLevel(username) >= processCmdObj.AuthLevel)
+                            else if (AuthLevelManager.GetUserLevel(client.CommunityAccountId) >= processCmdObj.AuthLevel)
                             {
                                 processCmdObj.Process(username, netNode, client, messageDatas, false);
                             }

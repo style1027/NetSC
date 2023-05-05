@@ -47,7 +47,7 @@ namespace Game.Server.Event
                 }
                 catch (Exception e)
                 {
-                    Log.Warning("PlayerInteractEventManager.ChangeCell:" + e.Message);
+                    Log.Warning("BlockChangeEventManager.ChangeCell:" + e.Message);
                 }
             }
             return pass;

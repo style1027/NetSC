@@ -496,7 +496,7 @@
     <Compile Include="Screen\ModsManageContentScreen.cs" />
     <Compile Include="Server\AbstractProcessCmd.cs" />
     <Compile Include="Server\AuthLevelManager.cs" />
-    <Compile Include="Server\BanManager.cs" />
+    <Compile Include="Server\Event\BanEventManager.cs" />
     <Compile Include="Server\CmdManager.cs" />
     <Compile Include="Server\Creator\CreatorGenerationAlgorithm.cs" />
     <Compile Include="Server\EssentialCmd\CmdAuth.cs" />
@@ -511,7 +511,6 @@
     <Compile Include="Server\EssentialCmd\CmdTest.cs" />
     <Compile Include="Server\EssentialCmd\CmdTime.cs" />
     <Compile Include="Server\EssentialCmd\CmdTp.cs" />
-    <Compile Include="Server\EssentialCmd\CmdWhite.cs" />
     <Compile Include="Server\Event\ExplodeEventManager.cs" />
     <Compile Include="Server\Event\BlockChangeEventManager.cs" />
     <Compile Include="Server\Event\FireEventManager.cs" />
@@ -526,6 +525,7 @@
     <Compile Include="Server\Plugins\PasswordPlugin\CmdPassword.cs" />
     <Compile Include="Server\Plugins\PasswordPlugin\PasswordCore.cs" />
     <Compile Include="Server\Plugins\PasswordPlugin\PasswordPlugin.cs" />
+    <Compile Include="Server\Plugins\BanUserPlugin.cs" />
     <Compile Include="Server\ServerPlugin.cs" />
     <Compile Include="Server\PlayerEvent\PlayerBreakAndPlaceBlockEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerIntoPlayingEventManager.cs" />

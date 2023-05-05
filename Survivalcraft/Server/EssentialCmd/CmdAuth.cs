@@ -28,8 +28,8 @@ namespace Game.Server.EssentialCmd
         private void SendHelpMessage()
         {
             string message = "\n" +
-                "/auth set (玩家) (数字)    -设置玩家权限等级\n" +
-                "/auth get (玩家)    -查看玩家权限等级\n" +
+                "/auth set (玩家社区id) (数字)    -设置玩家权限等级\n" +
+                "/auth get (玩家社区id)    -查看玩家权限等级\n" +
                 "/auth iset (数字) (数字)    -设置对应索引玩家权限等级\n" +
                 "/auth iget (数字)    -查看对应索引玩家权限等级";
             SendMessage("auth",message);
@@ -47,22 +47,22 @@ namespace Game.Server.EssentialCmd
                 {
                     if (m_messageDatas.Length < 4)
                     {
-                        SendMessage("auth", "/auth set (玩家) (数字)    -设置玩家权限等级");
+                        SendMessage("auth", "/auth set (玩家社区id) (数字)    -设置玩家权限等级");
                         return;
                     }
                     int level;
                     if (int.TryParse(m_messageDatas[3], out level) == false)
                     {
-                        SendMessage("auth", "/auth set (玩家) (数字)    -设置玩家权限等级");
+                        SendMessage("auth", "/auth set (玩家社区id) (数字)    -设置玩家权限等级");
                         return;
                     }
                     AuthLevelManager.SetUserLevel(m_messageDatas[2], level);
-                    SendMessage("auth", $"成功设置玩家 {m_messageDatas[2]} 的权限等级为 {level}");
+                    SendMessage("auth", $"社区id为{m_messageDatas[2]}的玩家权限等级成功设置为 {level}");
                 }
                 else if (m_messageDatas[1] == "get")
                 {
                     int level = AuthLevelManager.GetUserLevel(m_messageDatas[2]);
-                    SendMessage("auth",$"玩家 {m_messageDatas[2]} 的权限等级为 :{level}");
+                    SendMessage("auth",$"社区id为{m_messageDatas[2]}的玩家的权限等级为 :{level}");
                 }
                 else if (m_messageDatas[1] == "iset")
                 {
@@ -86,7 +86,7 @@ namespace Game.Server.EssentialCmd
                             {
                                 string playerName = subsystemPlayers.PlayersData[index].Name;
                                 AuthLevelManager.SetUserLevel(playerName, level);
-                                SendMessage("auth", $"成功设置玩家 {playerName} 的权限等级为 {level}");
+                                SendMessage("auth", $"社区id为{m_messageDatas[2]}的玩家的权限等级为 {level}");
                                 return;
                             }
                         }
@@ -110,9 +110,9 @@ namespace Game.Server.EssentialCmd
                         {
                             if (subsystemPlayers.PlayersData.Count > index)
                             {
-                                string playerName = subsystemPlayers.PlayersData[index].Name;
-                                int level = AuthLevelManager.GetUserLevel(playerName);
-                                SendMessage("auth", $"玩家 {playerName} 的权限等级为 :{level}");
+                                string id = subsystemPlayers.PlayersData[index].Client.CommunityAccountId;
+                                int level = AuthLevelManager.GetUserLevel(id);
+                                SendMessage("auth", $"社区id为{id}的玩家的权限等级为 :{level}");
                                 return;
                             }
                         }

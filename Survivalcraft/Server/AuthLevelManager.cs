@@ -15,15 +15,16 @@ namespace Game.Server
     // 权限等级管理
     public static class AuthLevelManager
     {
-        private static string LevelConfigFilePath = Directory.GetCurrentDirectory() + "/Configs/LevelConfig.json";
+        private static string ConfigPath => Storage.GetSystemPath("app:/Configs");
 
+        private static string LevelConfigFilePath => ConfigPath + "/LevelConfig.json";
 
-        public static Dictionary<string,int> UserLevelDictionary= new Dictionary<string, int>();
+        public static Dictionary<string,int> UserLevelDictionary = new Dictionary<string, int>();
         public static void Initialize()
         {
-            if(Directory.Exists(Directory.GetCurrentDirectory()+"/Configs") == false)
+            if(Directory.Exists(ConfigPath) == false)
             {
-                Directory.CreateDirectory(Directory.GetCurrentDirectory() + "/Configs");
+                Directory.CreateDirectory(ConfigPath);
             }
             LoadLevelConfig();
         }
@@ -54,19 +55,19 @@ namespace Game.Server
             }
         }
 
-        public static void SetUserLevel(string username, int level)
+        public static void SetUserLevel(string id, int level)
         {
-            UserLevelDictionary[username] = level;
+            UserLevelDictionary[id] = level;
             // SaveLevelConfig();
         }
 
-        public static int GetUserLevel(string username)
+        public static int GetUserLevel(string id)
         {
-            if (UserLevelDictionary.ContainsKey(username) == true)
+            if (UserLevelDictionary.ContainsKey(id) == true)
             {
-                return UserLevelDictionary[username];
+                return UserLevelDictionary[id];
             }
-            UserLevelDictionary[username] = 0;
+            UserLevelDictionary[id] = 0;
             // SaveLevelConfig();
             return 0;
         }

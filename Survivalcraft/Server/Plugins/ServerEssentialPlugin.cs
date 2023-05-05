@@ -18,13 +18,13 @@ namespace Game.Server.Plugins
         {
             AuthLevelManager.Initialize();
             CmdManager.Initialize();
-            BanManager.Initialize();
+            //BanManager.Initialize();
         }
 
         public override void Save()
         {
             AuthLevelManager.SaveLevelConfig();
-            BanManager.SaveBanConfig();
+            //BanManager.SaveBanConfig();
         }
         public override void Load()
         {
