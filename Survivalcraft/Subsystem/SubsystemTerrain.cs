@@ -338,7 +338,10 @@ namespace Game
 			{
 				return;
 			}
-			Terrain.SetCellValueFast(x, y, z, value);
+#if NOGUI
+			Game.Server.Event.BlockChangeEventManager.ChangeCell(x,y,z, cellValueFast, value, miner);
+#endif
+            Terrain.SetCellValueFast(x, y, z, value);
 			TerrainChunk chunkAtCell = Terrain.GetChunkAtCell(x, z);
 			if (chunkAtCell != null)
 			{
