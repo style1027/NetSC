@@ -351,7 +351,8 @@ namespace Game
 		}
 		public override void Enter(object[] parameters)
 		{
-			RefreshConnects();
+            GameManager.ClientCheck();
+            RefreshConnects();
 		}
         public override void Leave()
         {

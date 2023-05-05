@@ -94,7 +94,9 @@ namespace Game
 			ScreensManager.Initialize();
 
 #if NOGUI
-			Game.Server.ServerManager.Initialize();
+            Game.Server.ServerManager.Initialize();
+#else
+            GameManager.ClientCheck();
 #endif
         }
 

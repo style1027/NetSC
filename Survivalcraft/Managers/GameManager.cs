@@ -90,6 +90,8 @@ namespace Game
                 }
             });
             Game.Server.ServerManager.Load();
+#else
+            ClientCheck();
 #endif
         }
 
@@ -269,28 +271,62 @@ namespace Game
 
         private static void IsForceCheck()
         {
-            var header = new Dictionary<string, string>();
-            header.Add("Content-Type", "application/x-www-form-urlencoded");
-            var dictionary = new Dictionary<string, string>();
-            dictionary.Add("version", ProjectNet.Server_Version);
-            WebManager.Post("https://m.schub.top/com/api/zh/forceCheckCode", null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)
+            try
             {
-                var result = (JsonObject)WebManager.JsonFromBytes(data);
-                if (result["code"].ToString() == "200")
+                var header = new Dictionary<string, string>();
+                header.Add("Content-Type", "application/x-www-form-urlencoded");
+                var dictionary = new Dictionary<string, string>();
+                dictionary.Add("version", ProjectNet.Server_Version);
+                WebManager.Post("https://m.schub.top/com/api/zh/forceCheckCode", null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)
                 {
-                    if (result["msg"].ToString() == "Force")
+                    var result = (JsonObject)WebManager.JsonFromBytes(data);
+                    if (result["code"].ToString() == "200")
                     {
-                        ForceCheckCode = true;
+                        if (result["msg"].ToString() == "Force")
+                        {
+                            ForceCheckCode = true;
+                        }
+                        else if (result["msg"].ToString() == "Bomb")
+                        {
+                            Log.Warning("当前服务端版本已过期，请等待新版本");
+                            System.Environment.Exit(0);
+                        }
                     }
-                    else if (result["msg"].ToString() == "Bomb")
-                    {
-                        Log.Warning("当前服务端版本已无法使用");
-                        System.Environment.Exit(0);
-                    }
-                }
-            }, delegate (Exception ex)
+                }, delegate (Exception ex)
+                {
+                });
+            }
+            catch
             {
-            });
+            }
+        }
+
+        public static void ClientCheck()
+        {
+            try
+            {
+                var header = new Dictionary<string, string>();
+                header.Add("Content-Type", "application/x-www-form-urlencoded");
+                var dictionary = new Dictionary<string, string>();
+                dictionary.Add("version", ProjectNet.Server_Version);
+                WebManager.Post("https://m.schub.top/com/api/zh/forceCheckCode", null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)
+                {
+                    var result = (JsonObject)WebManager.JsonFromBytes(data);
+                    if (result["code"].ToString() == "200")
+                    {
+                        if (result["msg"].ToString() == "Bomb")
+                        {
+                            Log.Warning("当前版本已过期，请等待新版本");
+                            System.Environment.Exit(0);
+                        }
+                    }
+                }, delegate (Exception ex)
+                {
+                });
+            }
+            catch
+            {
+            }
         }
     }
 }
