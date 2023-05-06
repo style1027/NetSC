@@ -392,6 +392,18 @@ namespace Game
                             var b = dict.ToMessagePack();
                             s.Write(b, 0, b.Length);
                         }
+
+// ≤‚ ‘”√µƒ
+#if NOGUI
+                            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(entityFileDir, $"{pd.PlayerGUID}.json"), OpenFileMode.Create))
+                            {
+                                StreamWriter streamWriter = new StreamWriter(stream);
+                                streamWriter.Write(dict.ToJsonText());
+                                streamWriter.Dispose();
+                            }
+
+#endif
+
                     }
                     Project.RemoveEntity(componentPlayer.Entity, true);
                 }

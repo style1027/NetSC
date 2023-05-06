@@ -308,9 +308,20 @@ namespace Game
             GameInfoValues.SetValue("WorldSeed", num);
             using (Stream stream = Storage.OpenFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.mpk"), OpenFileMode.Create))
             {
+                
                 byte[] data = rootNode.ToMessagePack();
                 stream.Write(data, 0, data.Length);
             }
+
+#if NOGUI
+            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.json"), OpenFileMode.Create))
+            {
+                StreamWriter streamWriter = new StreamWriter(stream);
+                streamWriter.Write(rootNode.ToJsonText());
+                streamWriter.Dispose();
+            }
+#endif
+
             return GetWorldInfo(unusedWorldDirectoryName);
         }
 

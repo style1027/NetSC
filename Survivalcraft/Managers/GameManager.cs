@@ -144,6 +144,18 @@ namespace Game
                                 var data = rootNode.ToMessagePack();
                                 stream.Write(data, 0, data.Length);
                             }
+
+// ≤‚ ‘”√µƒ
+#if NOGUI
+                            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.json"), OpenFileMode.Create))
+                            {
+                                StreamWriter streamWriter = new StreamWriter(stream);
+                                streamWriter.Write(rootNode.ToJsonText());
+                                streamWriter.Dispose();
+                            }
+
+#endif
+
                         }
 
 #if NOGUI
