@@ -268,11 +268,17 @@ namespace TemplatesDatabase
             }
         }
 
+        public string ToJsonText()
+        {
+            var jsonText = MessagePackSerializer.ConvertToJson(ToMessagePack());
+            return jsonText;
+        }
+
         public byte[] ToMessagePack()
         {
             Dictionary<object, object> dic = new Dictionary<object, object>();
             SaveToDictionary(dic);
-            byte[] bytes = MessagePackSerializer.Serialize(dic);
+            // byte[] bytes = MessagePackSerializer.Serialize(dic);
             // var json = MessagePackSerializer.ConvertToJson(bytes);
             // Console.WriteLine(json);
 

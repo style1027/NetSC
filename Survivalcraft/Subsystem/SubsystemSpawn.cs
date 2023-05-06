@@ -135,6 +135,19 @@ namespace Game
 						var data = vd.ToMessagePack();
                         stream.Write(data, 0, data.Length);
                     }
+
+                    // ≤‚ ‘”√µƒ
+#if NOGUI
+                            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(GetEntityDataDir(), $"{c.Key}.json"), OpenFileMode.Create))
+                            {
+                                StreamWriter streamWriter = new StreamWriter(stream);
+                                streamWriter.Write(vd.ToJsonText());
+                                streamWriter.Dispose();
+                            }
+
+#endif
+
+
                 }
                 ToSaveList.Clear();
             }
