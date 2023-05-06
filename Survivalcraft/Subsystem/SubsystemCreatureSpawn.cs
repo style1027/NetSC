@@ -1093,7 +1093,11 @@ namespace Game
 				ComponentBody componentBody = entity.FindComponent<ComponentBody>();
 				componentBody.Position = position;
 				componentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, m_random.Float(0f, (float)Math.PI * 2f));
-				entity.FindComponent<ComponentCreature>(throwOnError: true).ConstantSpawn = constantSpawn;
+                ComponentCreature componentCreature = entity.FindComponent<ComponentCreature>();
+                if (componentCreature != null)
+				{
+                    componentCreature.ConstantSpawn = constantSpawn;
+                }
 				Project.AddEntity(entity);
 				return entity;
 			}
