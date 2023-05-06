@@ -62,7 +62,7 @@ namespace Game
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			valuesDictionary.SetValue("SpawnTime", SpawnTime);
-			if (DespawnTime.HasValue)
+			if (DespawnTime.HasValue && ComponentCreature.ComponentHealth.Health <= 0.0f)
 			{
 				valuesDictionary.SetValue("DespawnTime", DespawnTime.Value);
 			}
@@ -72,6 +72,7 @@ namespace Game
 		{
 			if (DespawnTime.HasValue && m_subsystemGameInfo.TotalElapsedGameTime >= DespawnTime.Value + DespawnDuration)
 			{
+				Console.WriteLine($"remove entity : {Entity.EntityId}");
                 Project.RemoveEntity(Entity, disposeEntity: true);
 				Despawned?.Invoke(this);
 			}
