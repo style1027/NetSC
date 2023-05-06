@@ -200,6 +200,7 @@ namespace Game
 			}
 			foreach (Point2 item in list)
 			{
+				// Console.WriteLine($"remove chunk {item}");
 				m_chunks.Remove(item);
 			}
 		}
@@ -250,6 +251,13 @@ namespace Game
 								var point3 = new Point2(i, j);
 								SpawnChunk orCreateSpawnChunk = GetOrCreateSpawnChunk(point3);
                                 var spawnListFilePath = Storage.CombinePaths(GetEntityDataDir(), $"{point3}.dat");
+
+								if(orCreateSpawnChunk.IsSpawned == true)
+								{
+									continue;
+								}
+								// Console.WriteLine($"load chunk entity {point3} ");
+
                                 //加载缓存的生物数据
                                 if (Storage.FileExists(spawnListFilePath))
                                 {
@@ -259,11 +267,15 @@ namespace Game
                                         var data = new byte[stream.Length];
                                         stream.Read(data, 0, data.Length);
                                         vd.ApplyOverridesUseMessagePack(data);
-                                        var enlist = new EntityDataList(Project.GameDatabase, vd, true);
-                                        var elist = Project.LoadEntities(enlist);
-                                        orCreateSpawnChunk.SpawnsData.AddRange(elist);
+                                        var enlist = new EntityDataList(GameManager.Project.GameDatabase, vd, true);
+                                        var elist = GameManager.Project.LoadEntities(enlist);
+										foreach(var entity in elist)
+										{
+											// Console.WriteLine($"add entity {entity.EntityId}");
+											GameManager.Project.AddEntity(entity);
+                                        }
                                     }
-                                    Project.AddEntities(orCreateSpawnChunk.SpawnsData);
+                                   // GameManager.Project.AddEntities(orCreateSpawnChunk.SpawnsData);
                                 }
                                 SpawningChunk?.Invoke(orCreateSpawnChunk);
                                 orCreateSpawnChunk.SpawnsData.Clear();
@@ -293,7 +305,7 @@ namespace Game
             }
             catch (Exception ex)
             {
-                Log.Error($"未能生成实体 \"{templateName}\". 原因: {ex.Message}");
+                // Log.Error($"未能生成实体 \"{templateName}\". 原因: {ex.Message}");
             }
         }
 
@@ -327,7 +339,11 @@ namespace Game
             foreach (ComponentSpawn item in list)
             {
                 Point2 point = Terrain.ToChunk(item.ComponentFrame.Position.XZ);
-                GetOrCreateSpawnChunk(point).SpawnsData.Add(item.Entity);
+				var chunkSpawn = GetOrCreateSpawnChunk(point);
+                chunkSpawn.SpawnsData.Add(item.Entity);
+				chunkSpawn.IsSpawned = false;
+
+				// Console.WriteLine($"remove chunk {point}");
                 item.Despawn();
                 item.Despawned += obj => {
                     Vector3 p = obj.ComponentFrame.Position;
