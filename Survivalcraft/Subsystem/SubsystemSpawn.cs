@@ -200,7 +200,7 @@ namespace Game
 			}
 			foreach (Point2 item in list)
 			{
-				Console.WriteLine($"remove chunk {item}");
+				// Console.WriteLine($"remove chunk {item}");
 				m_chunks.Remove(item);
 			}
 		}
@@ -256,7 +256,7 @@ namespace Game
 								{
 									continue;
 								}
-								Console.WriteLine($"load chunk entity {point3} ");
+								// Console.WriteLine($"load chunk entity {point3} ");
 
                                 //加载缓存的生物数据
                                 if (Storage.FileExists(spawnListFilePath))
@@ -271,7 +271,7 @@ namespace Game
                                         var elist = GameManager.Project.LoadEntities(enlist);
 										foreach(var entity in elist)
 										{
-											Console.WriteLine($"add entity {entity.EntityId}");
+											// Console.WriteLine($"add entity {entity.EntityId}");
 											GameManager.Project.AddEntity(entity);
                                         }
                                     }
@@ -305,7 +305,7 @@ namespace Game
             }
             catch (Exception ex)
             {
-                Log.Error($"未能生成实体 \"{templateName}\". 原因: {ex.Message}");
+                // Log.Error($"未能生成实体 \"{templateName}\". 原因: {ex.Message}");
             }
         }
 
@@ -343,7 +343,7 @@ namespace Game
                 chunkSpawn.SpawnsData.Add(item.Entity);
 				chunkSpawn.IsSpawned = false;
 
-				Console.WriteLine($"remove chunk {point}");
+				// Console.WriteLine($"remove chunk {point}");
                 item.Despawn();
                 item.Despawned += obj => {
                     Vector3 p = obj.ComponentFrame.Position;
