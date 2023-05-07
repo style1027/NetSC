@@ -47,7 +47,7 @@ namespace Game
 			Body = Entity.FindComponent<ComponentBody>();
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			ComponentFrame = Entity.FindComponent<ComponentFrame>(throwOnError: true);
-			ComponentCreature = Entity.FindComponent<ComponentCreature>();
+			ComponentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
 			AutoDespawn = valuesDictionary.GetValue<bool>("AutoDespawn");
 			double value = valuesDictionary.GetValue<double>("SpawnTime");
 			double value2 = valuesDictionary.GetValue<double>("DespawnTime");
@@ -62,7 +62,7 @@ namespace Game
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			valuesDictionary.SetValue("SpawnTime", SpawnTime);
-			if (DespawnTime.HasValue && ComponentCreature.ComponentHealth.Health <= 0.0f)
+			if (DespawnTime.HasValue && ComponentCreature != null && ComponentCreature.ComponentHealth.Health <= 0.0f)
 			{
 				valuesDictionary.SetValue("DespawnTime", DespawnTime.Value);
 			}
@@ -72,7 +72,7 @@ namespace Game
 		{
 			if (DespawnTime.HasValue && m_subsystemGameInfo.TotalElapsedGameTime >= DespawnTime.Value + DespawnDuration)
 			{
-				Console.WriteLine($"remove entity : {Entity.EntityId}");
+				//Console.WriteLine($"remove entity : {Entity.EntityId}");
                 Project.RemoveEntity(Entity, disposeEntity: true);
 				Despawned?.Invoke(this);
 			}

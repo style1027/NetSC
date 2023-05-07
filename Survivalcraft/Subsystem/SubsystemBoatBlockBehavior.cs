@@ -35,6 +35,7 @@ namespace Game
 					if (dynamicArray.Count((ComponentBody b) => b.Entity.ValuesDictionary.DatabaseObject.Name == "Boat") < 6)
 					{
                         m_creatureSpawn.SpawnCreature("Boat", position, true);
+						componentMiner.RemoveActiveTool(1);
                     }
                     else
 					{
