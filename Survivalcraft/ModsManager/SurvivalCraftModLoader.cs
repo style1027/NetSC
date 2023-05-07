@@ -1,6 +1,7 @@
 ﻿using Engine;
 using Engine.Graphics;
 using Engine.Media;
+using Game.NetWork;
 
 namespace Game
 {
@@ -77,6 +78,7 @@ namespace Game
                 {
                     playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(LanguageControl.Get(PlayerData.fName, 6), string.Format(LanguageControl.Get(PlayerData.fName, 9), arg), 30f, 1.5f);
                 }
+                if (CommonLib.WorkType == WorkType.Server) playerData.SubsystemGameWidgets.AddMessage($"{playerData.Name} <c=red>{text}</c>");
             }
             playerData.Level = MathUtils.Max(MathUtils.Floor(playerData.Level / 2f), 1f);
         }

@@ -162,7 +162,16 @@ namespace Game
 				if (Health == 0f)
 				{
 					CauseOfDeath = cause;
-					if (m_componentCreature.PlayerStats != null)
+					if(attacker != null)
+					{
+                        ComponentPlayer player = Entity.FindComponent<ComponentPlayer>();
+                        ComponentPlayer player2 = attacker.Entity.FindComponent<ComponentPlayer>();
+						if(player != null && player2 != null)
+						{
+							CauseOfDeath = $"{player.PlayerData.Name} ±ª {player2.PlayerData.Name}({player2.PlayerData.Client.CommunityAccountId}) ∏¡¡À";
+                        }
+                    }
+                    if (m_componentCreature.PlayerStats != null)
 					{
 						m_componentCreature.PlayerStats.AddDeathRecord(new PlayerStats.DeathRecord
 						{
