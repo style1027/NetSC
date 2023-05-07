@@ -45,7 +45,7 @@ namespace Game.NetWork
 
 		public const string Server_Version = "x23.05.06";
 
-        public const bool IsReleaseVersion = true;
+        public const bool IsReleaseVersion = false;
 
         public Dictionary<int, Entity> EntityMaps = new Dictionary<int, Entity>();
 

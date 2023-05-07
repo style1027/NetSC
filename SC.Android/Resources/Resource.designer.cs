@@ -14,7 +14,7 @@ namespace SC2.Droid
 {
 	
 	
-	[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Xamarin.Android.Build.Tasks", "13.1.0.5")]
+	[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Xamarin.Android.Build.Tasks", "13.2.0.93")]
 	public partial class Resource
 	{
 		
@@ -25,8 +25,6 @@ namespace SC2.Droid
 		
 		public static void UpdateIdValues()
 		{
-			global::Survivalcraft.Resource.String.app_name = global::SC2.Droid.Resource.String.app_name;
-			global::Survivalcraft.Resource.String.hello = global::SC2.Droid.Resource.String.hello;
 		}
 		
 		public partial class Attribute
@@ -45,17 +43,17 @@ namespace SC2.Droid
 		public partial class Color
 		{
 			
-			// aapt resource value: 0x7f040003
-			public const int colorAccent = 2130968579;
+			// aapt resource value: 0x7f030003
+			public const int colorAccent = 2130903043;
 			
-			// aapt resource value: 0x7f040001
-			public const int colorPrimary = 2130968577;
+			// aapt resource value: 0x7f030001
+			public const int colorPrimary = 2130903041;
 			
-			// aapt resource value: 0x7f040002
-			public const int colorPrimaryDark = 2130968578;
+			// aapt resource value: 0x7f030002
+			public const int colorPrimaryDark = 2130903042;
 			
-			// aapt resource value: 0x7f040000
-			public const int launcher_background = 2130968576;
+			// aapt resource value: 0x7f030000
+			public const int launcher_background = 2130903040;
 			
 			static Color()
 			{
@@ -83,30 +81,11 @@ namespace SC2.Droid
 			}
 		}
 		
-		public partial class String
-		{
-			
-			// aapt resource value: 0x7f030001
-			public const int app_name = 2130903041;
-			
-			// aapt resource value: 0x7f030000
-			public const int hello = 2130903040;
-			
-			static String()
-			{
-				global::Android.Runtime.ResourceIdManager.UpdateIdValues();
-			}
-			
-			private String()
-			{
-			}
-		}
-		
 		public partial class Style
 		{
 			
-			// aapt resource value: 0x7f050000
-			public const int MainTheme = 2131034112;
+			// aapt resource value: 0x7f040000
+			public const int MainTheme = 2130968576;
 			
 			static Style()
 			{
