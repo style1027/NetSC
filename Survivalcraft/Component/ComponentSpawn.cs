@@ -47,7 +47,7 @@ namespace Game
 			Body = Entity.FindComponent<ComponentBody>();
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			ComponentFrame = Entity.FindComponent<ComponentFrame>(throwOnError: true);
-			ComponentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
+			ComponentCreature = Entity.FindComponent<ComponentCreature>();
 			AutoDespawn = valuesDictionary.GetValue<bool>("AutoDespawn");
 			double value = valuesDictionary.GetValue<double>("SpawnTime");
 			double value2 = valuesDictionary.GetValue<double>("DespawnTime");
