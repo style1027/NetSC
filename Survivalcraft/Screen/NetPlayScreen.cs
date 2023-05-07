@@ -115,7 +115,9 @@ namespace Game
         public void AddConnectToListWidget(Connect connect)
         {
 			if(connect != null && !m_worldsListWidget.Items.Contains(connect))
-				m_worldsListWidget.AddItem(connect);
+			{
+                m_worldsListWidget.AddItem(connect);
+            }
         }
 
         public void RemoveConnectToListWidget(Connect connect)
@@ -265,7 +267,7 @@ namespace Game
                 c.state = ConnectState.Checking;
 				if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
                 {
-					DNSToIp[cep.Address.ToString()] = c.ip;
+					DNSToIp[cep.Address.ToString() + ":" + cep.Port] = c.ip;
                     var s = Stopwatch.StartNew();
                     listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
                     {
@@ -332,6 +334,7 @@ namespace Game
                     if (!CheckConnectExists(c, out Connect found))
                     {
                         c.state = ConnectState.Checking;
+						ModsManager.AddConnect(c);
                         AddIntoCheckList(c);
                     }
 					else

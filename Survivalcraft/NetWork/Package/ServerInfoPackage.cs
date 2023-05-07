@@ -66,10 +66,6 @@ namespace Game.NetWork.Packages
                 c.usedTime = Ping;
                 c.version = m_version;
                 c.TimeOfDay = m_timeOfDay;
-                if(NetPlayScreen.DNSToIp.TryGetValue(c.ip, out string DNSName))
-                {
-                    c.ip = DNSName;
-                }
                 if (p.CheckConnectExists(c, out var found))
                 {
                     found.state = ConnectState.Avaliable;
