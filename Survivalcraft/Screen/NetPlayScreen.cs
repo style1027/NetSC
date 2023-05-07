@@ -115,9 +115,7 @@ namespace Game
         public void AddConnectToListWidget(Connect connect)
         {
 			if(connect != null && !m_worldsListWidget.Items.Contains(connect))
-			{
                 m_worldsListWidget.AddItem(connect);
-            }
         }
 
         public void RemoveConnectToListWidget(Connect connect)
