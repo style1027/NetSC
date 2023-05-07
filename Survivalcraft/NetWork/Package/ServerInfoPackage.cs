@@ -66,6 +66,10 @@ namespace Game.NetWork.Packages
                 c.usedTime = Ping;
                 c.version = m_version;
                 c.TimeOfDay = m_timeOfDay;
+                if(NetPlayScreen.DNSToIp.TryGetValue(c.ip, out string DNSName))
+                {
+                    c.ip = DNSName;
+                }
                 if (p.CheckConnectExists(c, out var found))
                 {
                     found.state = ConnectState.Avaliable;
@@ -79,7 +83,7 @@ namespace Game.NetWork.Packages
                     found.version = m_version;
                     found.TimeOfDay = m_timeOfDay;
                 }
-                else ModsManager.Connects.Add(c);
+                else ModsManager.AddConnect(c);
                 p.UpdateList();
             }
         }

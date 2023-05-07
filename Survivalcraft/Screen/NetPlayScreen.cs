@@ -63,7 +63,10 @@ namespace Game
 
 		bool lookingForServer;
 
-		public NetPlayScreen()
+		public static Dictionary<string, string> DNSToIp = new Dictionary<string, string>(); //记录IP和对应域名
+
+
+        public NetPlayScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
 			LoadContents(this, node);
@@ -262,6 +265,7 @@ namespace Game
                 c.state = ConnectState.Checking;
 				if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
                 {
+					DNSToIp[cep.Address.ToString()] = c.ip;
                     var s = Stopwatch.StartNew();
                     listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
                     {

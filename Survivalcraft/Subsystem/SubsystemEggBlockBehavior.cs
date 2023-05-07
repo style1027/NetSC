@@ -24,9 +24,10 @@ namespace Game
 			bool isLaid = EggBlock.GetIsLaid(data);
 			if (!isCooked && (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || m_random.Float(0f, 1f) <= (isLaid ? 0.15f : 1f)))
 			{
-				if (m_subsystemCreatureSpawn.Creatures.Count < 35)
+				int maxCount = 35 * 1000;
+                if (m_subsystemCreatureSpawn.Creatures.Count < maxCount)
 				{
-					EggBlock.EggType eggType = m_eggBlock.GetEggType(data);
+                    EggBlock.EggType eggType = m_eggBlock.GetEggType(data);
                     m_subsystemCreatureSpawn.CreateEntity(eggType.TemplateName, worldItem.Position, null, null);
                 }
                 else
