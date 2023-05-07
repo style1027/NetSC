@@ -185,8 +185,10 @@ namespace Game
                 messageWidget.IsVisible = !messageWidget.IsVisible;
 				if(PlayerData != null && PlayerData.ComponentPlayer.ComponentGui != null)
 				{
-                    PlayerData.ComponentPlayer.ComponentGui.ModalPanelWidget = messageWidget.IsVisible ? new CanvasWidget() : null;
-                }
+#if DESKTOP
+					PlayerData.ComponentPlayer.ComponentGui.ModalPanelWidget = messageWidget.IsVisible ? new CanvasWidget() : null;
+#endif
+				}
             }
             if (Input.IsKeyDownOnce(Engine.Input.Key.Tab))
             {
@@ -197,7 +199,9 @@ namespace Game
                 Input.IsMouseCursorVisible = messageWidget.IsVisible;
                 if (PlayerData != null && PlayerData.ComponentPlayer.ComponentGui != null)
                 {
+#if DESKTOP
                     PlayerData.ComponentPlayer.ComponentGui.ModalPanelWidget = messageWidget.IsVisible ? new CanvasWidget() : null;
+#endif
                 }
             }
             if (messageWidget!=null && !messageWidget.IsVisible)
