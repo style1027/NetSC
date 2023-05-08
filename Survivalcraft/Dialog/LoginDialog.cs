@@ -44,6 +44,7 @@ namespace Game
             {
                 var data = (JsonObject)json["data"];
                 SettingsManager.CommunityAccessToken = data["accessToken"].ToString();
+                SettingsManager.CommunityNickName = data["nickName"].ToString();
                 SettingsManager.ScpboxUserInfo = string.Empty;
                 SettingsManager.ScpboxUserInfo += "昵称：" + data["nickName"].ToString();
                 SettingsManager.ScpboxUserInfo += "\n账号：" + data["user"].ToString();

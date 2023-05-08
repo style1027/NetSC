@@ -565,10 +565,11 @@ namespace Game
             ComponentPlayer componentPlayer = entity.FindComponent<ComponentPlayer>();
             if (componentPlayer != null && componentPlayer.PlayerData == this)
             {
-                if (ComponentPlayer != null)
-                {
-                    throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerGUID));
-                }
+                //ÔÝÊ±È¥µô
+                //if (ComponentPlayer != null)
+                //{
+                //    throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerGUID));
+                //}
                 ComponentPlayer = componentPlayer;
                 GameWidget.ActiveCamera = GameWidget.FindCamera<FppCamera>();
                 GameWidget.Target = componentPlayer;

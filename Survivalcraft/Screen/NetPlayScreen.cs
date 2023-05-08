@@ -11,8 +11,6 @@ using System.Diagnostics;
 using System.Net;
 using LiteNetLib;
 using Game.NetWork.Packages;
-using System.Runtime.ConstrainedExecution;
-using static Game.NetPlayScreen;
 
 namespace Game
 {

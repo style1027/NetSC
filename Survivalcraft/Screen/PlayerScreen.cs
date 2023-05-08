@@ -162,7 +162,22 @@ namespace Game
 			{
 				m_nameTextBox.Text = m_playerData.Name;
 			}
-			m_characterSkinLabel.Text = CharacterSkinsManager.GetDisplayName(m_playerData.CharacterSkinName);
+			if(GameManager.Project != null)
+			{
+                SubsystemGameInfo gameInfo = GameManager.Project.FindSubsystem<SubsystemGameInfo>();
+				if(gameInfo != null)
+				{
+					if (gameInfo.WorldSettings.IsNeedCommunityLogin)
+					{
+						if (!string.IsNullOrEmpty(SettingsManager.CommunityNickName))
+						{
+							m_nameTextBox.Text = SettingsManager.CommunityNickName;
+							m_nameTextBox.IsEnabled = false;
+                        }
+					}
+                }
+            }
+            m_characterSkinLabel.Text = CharacterSkinsManager.GetDisplayName(m_playerData.CharacterSkinName);
 			m_controlsLabel.Text = GetDeviceDisplayName(m_inputDevices.Where((WidgetInputDevice id) => (id & m_playerData.InputDevice) != 0).FirstOrDefault());
 			ValuesDictionary valuesDictionary = DatabaseManager.FindValuesDictionaryForComponent(DatabaseManager.FindEntityValuesDictionary(m_playerData.GetEntityTemplateName(), throwIfNotFound: true), typeof(ComponentCreature));
 			string dy = valuesDictionary.GetValue<string>("Description");

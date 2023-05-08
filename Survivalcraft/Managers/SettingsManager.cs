@@ -451,6 +451,12 @@ namespace Game
             set;
         }
 
+        public static string CommunityNickName
+        {
+            get;
+            set;
+        }
+
         public static event Action<string> SettingChanged;
 
         public static void Initialize()
@@ -513,6 +519,7 @@ namespace Game
             ScreenLayout4 = ScreenLayout.Quadruple;
             BulletinTime = string.Empty;
             ScpboxUserInfo = string.Empty;
+            CommunityNickName = string.Empty;
             HorizontalCreativeFlight = true;
             LoadSettings();
             VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");

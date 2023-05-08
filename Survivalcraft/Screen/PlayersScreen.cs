@@ -29,8 +29,8 @@ namespace Game
 		public override void Enter(object[] parameters)
 		{
 			m_subsystemPlayers = (SubsystemPlayers)parameters[0];
-			m_subsystemPlayers.PlayerAdded += PlayersChanged;
-			m_subsystemPlayers.PlayerRemoved += PlayersChanged;
+			//m_subsystemPlayers.PlayerAdded += PlayersChanged; //不需要实时显示了
+			//m_subsystemPlayers.PlayerRemoved += PlayersChanged;
 			UpdatePlayersPanel();
 			m_addPlayerButton.IsVisible = CommonLib.WorkType == WorkType.Local;
 			m_screenLayoutButton.IsVisible = CommonLib.WorkType == WorkType.Local;
@@ -38,8 +38,8 @@ namespace Game
 
 		public override void Leave()
 		{
-			m_subsystemPlayers.PlayerAdded -= PlayersChanged;
-			m_subsystemPlayers.PlayerRemoved -= PlayersChanged;
+			//m_subsystemPlayers.PlayerAdded -= PlayersChanged;
+			//m_subsystemPlayers.PlayerRemoved -= PlayersChanged;
 			m_subsystemPlayers = null;
 			m_characterSkinsCache.Clear();
 			m_playersPanel.Children.Clear();
@@ -186,8 +186,11 @@ namespace Game
 			m_playersPanel.Children.Clear();
 			foreach (PlayerData playersDatum in m_subsystemPlayers.PlayersData)
 			{
-				m_playersPanel.Children.Add(new PlayerWidget(playersDatum, m_characterSkinsCache));
-			}
+				if(m_characterSkinsCache != null)
+				{
+                    m_playersPanel.Children.Add(new PlayerWidget(playersDatum, m_characterSkinsCache));
+                }
+            }
 		}
 
 		public void PlayersChanged(PlayerData playerData)
