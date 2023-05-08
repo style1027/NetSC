@@ -121,14 +121,14 @@ namespace Game
                     int data = Terrain.ExtractData(v);
                     string tmp = $"{b.CraftingId}:{data}";
                     string t = $"禁用方块ID {tmp}";
-                    try
+/*                    try
                     {
                         ClipboardManager.ClipboardString = tmp;
                     }
                     catch
                     {
 
-                    }
+                    }*/
                     if (DrawText == null)
                     {
                         DrawText = Project.FindSubsystem<SubsystemModelsRenderer>().AddDrawText(new Vector3(cellFace.Point) + new Vector3(0.5f), t, Color.White);
