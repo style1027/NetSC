@@ -270,7 +270,9 @@ namespace Game
 			m_lastTemperature = Temperature;
 			m_lastWetness = Wetness;
 			m_environmentTemperature = Temperature;
-			foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Satiation"))
+            m_pantingSound = m_subsystemAudio.CreateSound("Audio/HumanPanting");
+            m_pantingSound.IsLooped = true;
+            foreach (KeyValuePair<string, object> item in valuesDictionary.GetValue<ValuesDictionary>("Satiation"))
 			{
 				m_satiation[int.Parse(item.Key, CultureInfo.InvariantCulture)] = (float)item.Value;
 			}
@@ -435,12 +437,15 @@ namespace Game
 				float num4 = MathUtils.Saturate(2f * (0.5f - Stamina));
 				if (!flag && num4 > 0f)
 				{
-					//float num5 = (m_componentPlayer.PlayerData.PlayerClass == PlayerClass.Female) ? 0.2f : 0f;
-					//m_pantingSound = m_subsystemAudio.CreateSound("Audio/HumanPanting");
-					//m_pantingSound.IsLooped = true;
-					//m_pantingSound.Volume = 1f * SettingsManager.SoundsVolume * MathUtils.Saturate(1f * num4) * MathUtils.Lerp(0.8f, 1f, SimplexNoise.Noise((float)MathUtils.Remainder(3.0 * Time.RealTime + 100.0, 1000.0)));
-					//m_pantingSound.Pitch = AudioManager.ToEnginePitch(num5 + MathUtils.Lerp(-0.15f, 0.05f, num4) * MathUtils.Lerp(0.8f, 1.2f, SimplexNoise.Noise((float)MathUtils.Remainder(3.0 * Time.RealTime + 200.0, 1000.0))));
-					//m_pantingSound.Play();
+					if(m_pantingSound == null)
+					{
+                        m_pantingSound = m_subsystemAudio.CreateSound("Audio/HumanPanting");
+                        m_pantingSound.IsLooped = true;
+                    }
+                    float num5 = (m_componentPlayer.PlayerData.PlayerClass == PlayerClass.Female) ? 0.2f : 0f;
+                    m_pantingSound.Volume = 1f * SettingsManager.SoundsVolume * MathUtils.Saturate(1f * num4) * MathUtils.Lerp(0.8f, 1f, SimplexNoise.Noise((float)MathUtils.Remainder(3.0 * Time.RealTime + 100.0, 1000.0)));
+                    m_pantingSound.Pitch = AudioManager.ToEnginePitch(num5 + MathUtils.Lerp(-0.15f, 0.05f, num4) * MathUtils.Lerp(0.8f, 1.2f, SimplexNoise.Noise((float)MathUtils.Remainder(3.0 * Time.RealTime + 200.0, 1000.0))));
+                    m_pantingSound.Play();
                 }
                 else
                 {

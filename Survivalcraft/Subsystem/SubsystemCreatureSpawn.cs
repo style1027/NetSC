@@ -89,7 +89,13 @@ namespace Game
 		public void Update(float dt)
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
-			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
+#if NOGUI
+            if(Game.Server.Event.CreatureSpawnEventManager.Update(this, dt) == false)
+			{
+				return;
+			}
+#endif
+            if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
 			{
 				if (m_newSpawnChunks.Count > 0)
 				{
@@ -114,9 +120,9 @@ namespace Game
 					SpawnRandomCreature();
 				}
 			}
-		}
+        }
 
-		public override void Load(ValuesDictionary valuesDictionary)
+        public override void Load(ValuesDictionary valuesDictionary)
 		{
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_subsystemSpawn = Project.FindSubsystem<SubsystemSpawn>(throwOnError: true);
@@ -981,10 +987,13 @@ namespace Game
                     return SpawnCreatures(creatureType, "Sparrow", point, count3).Count;
                 }
             });
+#if NOGUI
+            Game.Server.Event.CreatureSpawnEventManager.InitCreatureTypes(this, m_creatureTypes);
+#endif
             ModsManager.HookAction("InitializeCreatureTypes", loader => { loader.InitializeCreatureTypes(this, m_creatureTypes); return false; });
-		}
+        }
 
-		public void SpawnRandomCreature()
+        public void SpawnRandomCreature()
 		{
 			if (CountCreatures(constantSpawn: false) < (m_totalLimit * ProjectNet.subsystemPlayers.PlayersData.Count))
 			{
