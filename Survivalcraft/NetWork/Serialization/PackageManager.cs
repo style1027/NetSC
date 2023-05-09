@@ -155,10 +155,10 @@ namespace Game.NetWork
             }
             List<IPackage> packages = new List<IPackage>();
             if (reader.AvailableBytes == 0) return packages;
-            var preader = CommonLib.GetReader(reader);
-            IPackage last = null;
             try
             {
+                var preader = CommonLib.GetReader(reader);
+                IPackage last = null;
                 while (preader.BaseStream.Position < preader.BaseStream.Length)
                 {
                     byte check = preader.ReadByte();

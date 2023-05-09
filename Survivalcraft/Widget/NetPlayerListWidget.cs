@@ -58,12 +58,17 @@ namespace Game
         public void SortGroupPlayerList()
         {
             if (MainPlayer.GroupKey == string.Empty) return;
-            MainPlayer.SubsystemPlayers.ServerGroups.TryGetValue(MainPlayer.GroupKey, out var v);
+            MainPlayer.SubsystemPlayers.ServerGroups.TryGetValue(MainPlayer.GroupKey, out var group);
+            if(group == null)
+            {
+                MainPlayer.GroupKey = string.Empty;
+                return;
+            }
             players.ClearItems();
             players.AddItem(MainPlayer);
             foreach (PlayerData playerData in MainPlayer.SubsystemPlayers.PlayersData)
             {
-                if (playerData.Client != null && !playerData.IsMainPlayer && v.members.Contains(playerData.PlayerGUID))
+                if (playerData.Client != null && !playerData.IsMainPlayer && group.members.Contains(playerData.PlayerGUID))
                 {
                     players.AddItem(playerData);
                 }
