@@ -383,15 +383,32 @@ namespace Game.NetWork
 
 		public override List<Entity> LoadEntities(EntityDataList entityDataList)
 		{
-			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
-			Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
+            //List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
+            List<Entity> list = new List<Entity>();
+            Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
 			IdToEntityMap idToEntityMap = new IdToEntityMap(dictionary);
 			var tmpList = new List<EntityData>();
-			foreach (EntityData entitiesDatum in entityDataList.EntitiesData)
+            var toRemovePlayer = new List<EntityData>();
+            for (int i =0; i < entityDataList.EntitiesData.Count; i++)
 			{
-				try
-				{
-					Entity entity = new Entity(this, entitiesDatum.ValuesDictionary);
+                EntityData entitiesDatum = entityDataList.EntitiesData[i];
+                try
+                {
+                    if (entitiesDatum.ValuesDictionary.ContainsKey("Player"))
+                    {
+                        var palyerValue = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
+                        if (palyerValue.ContainsKey("PlayerGuid"))
+                        {
+                            Guid playerGuid = palyerValue.GetValue<Guid>("PlayerGuid");
+                            PlayerData playerData = subsystemPlayers.PlayersData.Find((PlayerData d) => d.PlayerGUID == playerGuid);
+                            if (playerData == null)
+                            {
+								toRemovePlayer.Add(entitiesDatum);
+                                continue;
+                            }
+                        }
+                    }
+                    Entity entity = new Entity(this, entitiesDatum.ValuesDictionary);
 					list.Add(entity);
 					if (entitiesDatum.Id != 0)
 					{
@@ -405,7 +422,11 @@ namespace Game.NetWork
 					throw new Exception($"Error creating entity from template \"{entitiesDatum.ValuesDictionary.DatabaseObject.Name}\".", innerException);
 				}
 			}
-			int num = 0;
+            foreach (var rp in toRemovePlayer)
+            {
+                entityDataList.EntitiesData.Remove(rp);
+            }
+            int num = 0;
 			foreach (EntityData entitiesDatum2 in tmpList)
 			{
 				list[num].publicLoadEntity(entitiesDatum2.ValuesDictionary, idToEntityMap);
@@ -444,14 +465,31 @@ namespace Game.NetWork
         /// <returns></returns>
         public List<Entity> LoadEntitiesAll(EntityDataList entityDataList)
 		{
-			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
-			Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
+            //List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
+            List<Entity> list = new List<Entity>();
+            Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
 			IdToEntityMap idToEntityMap = new IdToEntityMap(dictionary);
 			var tmpList = new List<EntityData>();
-			foreach (EntityData entitiesDatum in entityDataList.EntitiesData)
+			var toRemovePlayer = new List<EntityData>();
+            for (int i = 0; i < entityDataList.EntitiesData.Count; i++)
 			{
-				try
-				{
+                EntityData entitiesDatum = entityDataList.EntitiesData[i];
+                try
+                {
+                    if (entitiesDatum.ValuesDictionary.ContainsKey("Player"))
+					{
+						var palyerValue = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
+						if (palyerValue.ContainsKey("PlayerGuid"))
+						{
+							Guid playerGuid = palyerValue.GetValue<Guid>("PlayerGuid", CommonLib.UserId);
+                            PlayerData playerData = subsystemPlayers.PlayersData.Find((PlayerData d) => d.PlayerGUID == playerGuid);
+							if(playerData == null)
+							{
+								toRemovePlayer.Add(entitiesDatum);
+                                continue;
+							}
+                        }
+                    }
 					Entity entity = new Entity(this, entitiesDatum.ValuesDictionary);
 					list.Add(entity);
                     entity.EntityId = (ushort)entitiesDatum.Id;
@@ -463,7 +501,11 @@ namespace Game.NetWork
 					throw new Exception($"Error creating entity from template \"{entitiesDatum.ValuesDictionary.DatabaseObject.Name}\".", innerException);
 				}
 			}
-			int num = 0;
+			foreach(var rp in toRemovePlayer)
+			{
+				entityDataList.EntitiesData.Remove(rp);
+            }
+            int num = 0;
 			foreach (EntityData entitiesDatum2 in tmpList)
 			{
 				list[num].publicLoadEntity(entitiesDatum2.ValuesDictionary, idToEntityMap);

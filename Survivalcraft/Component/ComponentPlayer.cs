@@ -695,14 +695,15 @@ namespace Game
             PlayerData = subsystemPlayers.PlayersData.Find((PlayerData d) => d.PlayerGUID == PlayerGuid);
 			if (PlayerData == null)
 			{
-				subsystemPlayers.MakePlayerOnline(PlayerGuid, out Game.PlayerData playerData, out Entity entity);
-				if(playerData == null)
-				{
-                    throw new Exception($"Player data not found for guid {PlayerGuid}");
-                }
-				PlayerData = playerData;
+                throw new Exception($"Player data not found for guid {PlayerGuid}");
+                //subsystemPlayers.MakePlayerOnline(PlayerGuid, out Game.PlayerData playerData, out Entity entity);
+                //if (playerData == null)
+                //{
+                //    throw new Exception($"Player data not found for guid {PlayerGuid}");
+                //}
+                //PlayerData = playerData;
             }
-		}
+        }
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{

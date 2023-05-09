@@ -185,6 +185,33 @@ namespace Game
                 MakePlayerOffline(playerData.PlayerGUID);
             }
             toRemove.Clear();
+            //每10s纠正一次玩家数据
+            if (CommonLib.WorkType == WorkType.Server && m_subsystemTime.PeriodicGameTimeEvent(10f, 0))
+            {
+                CorrectPlayerEntity();
+            }
+        }
+
+        public void CorrectPlayerEntity()
+        {
+            List<Entity> toRemovePlayerData = new List<Entity>();
+            DynamicArray<Entity> dynamicEntitys = Project.Entities.ToDynamicArray();
+            foreach (Entity entity in dynamicEntitys)
+            {
+                ComponentPlayer player = entity.FindComponent<ComponentPlayer>();
+                if (player != null)
+                {
+                    PlayerData pdTemp = m_playersData.Find(pd => pd.PlayerGUID == player.PlayerGuid);
+                    if (pdTemp == null)
+                    {
+                        toRemovePlayerData.Add(entity);
+                    }
+                }
+            }
+            foreach (var removePlayer in toRemovePlayerData)
+            {
+                Project.RemoveEntity(removePlayer, true);
+            }
         }
 
         public override void Dispose()
@@ -339,6 +366,7 @@ namespace Game
                 }
             }
         }
+
         /// <summary>
         /// 将实例保存为离线数据
         /// </summary>
