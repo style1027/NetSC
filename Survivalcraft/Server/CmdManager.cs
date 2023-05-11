@@ -129,6 +129,8 @@ namespace Game.Server
 
         public static bool HandleMessage(string username, NetNode netNode, Client client, string message, bool isTerminal = false)
         {
+            if (GameManager.Project == null) return false;
+            if(!GameManager.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin) return false; //不需要社区登录不能用功能指令
             if (netNode == null) netNode = CommonLib.Net;
             if (message[0] == '/')
             {
@@ -146,7 +148,7 @@ namespace Game.Server
                             {
                                 processCmdObj.Process(username, netNode, client, messageDatas, true);
                             }
-                            else if (AuthLevelManager.GetUserLevel(client.CommunityAccountId) >= processCmdObj.AuthLevel)
+                            else if (AuthLevelManager.GetUserLevel(client) >= processCmdObj.AuthLevel)
                             {
                                 processCmdObj.Process(username, netNode, client, messageDatas, false);
                             }

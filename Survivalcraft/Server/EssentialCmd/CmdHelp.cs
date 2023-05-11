@@ -27,7 +27,7 @@ namespace Game.Server.EssentialCmd
 
         public override void ProcessCmd()
         {
-            int userAuthLevel = AuthLevelManager.GetUserLevel(m_client.CommunityAccountId);
+            int userAuthLevel = AuthLevelManager.GetUserLevel(m_client);
 
             // 只有 /help 没有后面的数字，默认查找第0页指令
             int page = 0;

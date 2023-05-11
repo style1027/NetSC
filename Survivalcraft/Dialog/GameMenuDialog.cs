@@ -297,8 +297,8 @@ namespace Game
 				}
 				else
 				{
-					ScreensManager.SwitchScreen("Play");
-					GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
+                    GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
+                    ScreensManager.SwitchScreen("Play");
 				}
 				GameManager.DisposeProject();
                 CommonLib.Net.Stop();

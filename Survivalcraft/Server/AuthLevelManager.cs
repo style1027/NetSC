@@ -1,6 +1,7 @@
 ﻿#if NOGUI
 
 using Engine;
+using Game.NetWork;
 using Newtonsoft.Json;
 using SimpleJson;
 using System;
@@ -61,17 +62,35 @@ namespace Game.Server
             // SaveLevelConfig();
         }
 
+        public static int GetUserLevel(Client client)
+        {
+            if (client == null) return -1;
+            string id = client.CommunityAccountId;
+            if(string.IsNullOrEmpty(id)) return -1;
+            if (!UserLevelDictionary.TryGetValue(id, out int level))
+            {
+                UserLevelDictionary[id] = 0;
+                level = 0;
+            }
+            if(level == 0 && client.PlayerData.ServerManager)
+            {
+                level = 10000; //如果为服管理，默认10000
+            }
+            // SaveLevelConfig();
+            return level;
+        }
+
         public static int GetUserLevel(string id)
         {
-            if (UserLevelDictionary.ContainsKey(id) == true)
+            if (!UserLevelDictionary.TryGetValue(id, out int level))
             {
-                return UserLevelDictionary[id];
+                UserLevelDictionary[id] = 0;
+                level = 0;
             }
-            UserLevelDictionary[id] = 0;
             // SaveLevelConfig();
-            return 0;
+            return level;
         }
-     }
+    }
 }
 
 #endif

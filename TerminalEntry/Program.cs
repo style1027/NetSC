@@ -495,6 +495,25 @@ namespace TerminalEntry
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;
+                case "save":
+                    if (GameManager.Project != null)
+                    {
+                        GameManager.SaveProject(true, false);
+                        Console.WriteLine("存档保存成功");
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "exit":
+                    if (GameManager.Project != null)
+                    {
+                        GameManager.SaveProject(true, false);
+                        GameManager.DisposeProject();
+                        CommonLib.Net.Stop();
+                        ScreensManager.SwitchScreen("Play");
+                        Console.WriteLine("存档退出成功");
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
                 case "logout":
                     GameManager.Token = string.Empty;
                     SettingsManager.CommunityAccessToken = string.Empty;
@@ -503,6 +522,15 @@ namespace TerminalEntry
                         File.Delete(GameManager.VerifyPath);
                     }
                     Console.WriteLine("账号登出成功");
+                    break;
+                default:
+#if NOGUI
+                    if (Game.Server.CmdManager.HandleMessage("系统", CommonLib.Net, null, line, true) == true)
+                    {
+                        return;
+                    }
+#endif
+                    Console.WriteLine($"unknown command: {cmd.Name}");
                     break;
             }
         }
