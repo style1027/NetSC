@@ -115,10 +115,26 @@ namespace Game
 
             if (m_gameModeButton.IsClicked && m_changingGameModeAllowed)
             {
-                DialogsManager.ShowDialog(null, new SelectGameModeDialog(string.Empty, allowAdventure: true, delegate (GameMode gameMode)
+#if NOGUI
+                List<GameMode> gameModeList = new List<GameMode>
+                {
+                    GameMode.Creative,
+                    GameMode.Survival,
+                    GameMode.Challenging,
+                    GameMode.Harmless,
+                    GameMode.Cruel,
+                    GameMode.Adventure
+                };
+                DialogsManager.ShowDialog(null, new ListSelectionDialog(string.Empty, gameModeList, 60f, (object item) => LanguageControl.Get("GameMode", ((GameMode)item).ToString()), delegate (object item)
+                {
+                    m_worldSettings.GameMode = (GameMode)item;
+                }));
+#else
+				 DialogsManager.ShowDialog(null, new SelectGameModeDialog(string.Empty, allowAdventure: true, delegate (GameMode gameMode)
                 {
                     m_worldSettings.GameMode = gameMode;
                 }));
+#endif
             }
             m_worldSettings.RunServer = RunServer.IsChecked;
 			m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
