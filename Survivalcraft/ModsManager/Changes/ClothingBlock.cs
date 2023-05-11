@@ -12,9 +12,11 @@ namespace Game
     {
         public const int Index = 203;
 
-        public static DynamicArray<ClothingData> m_clothingData = new DynamicArray<ClothingData>();
+        public DynamicArray<ClothingData> m_clothingData = new DynamicArray<ClothingData>();
 
         public BlockMesh m_innerMesh;
+
+        public int num = 0;
 
         public BlockMesh m_outerMesh;
 
@@ -30,22 +32,21 @@ namespace Game
         {
             if (item.Name.LocalName == "ClothingData")
             {
-                int ClothIndex = XmlUtils.GetAttributeValue<int>(item, "Index");
-                string newDescription = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, ClothIndex), "Description");
-                string newDisplayName = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, ClothIndex), "DisplayName");
-                if (string.IsNullOrEmpty(newDescription) && item.Attribute("Description") != null)
+                int.TryParse(item.Attribute("Index").Value, out int ClothIndex);
+                string newDescription = item.Attribute("Description")?.Value;
+                string newDisplayName = item.Attribute("DisplayName")?.Value;
+                if (newDescription != null && newDescription.StartsWith("[") && newDescription.EndsWith("]") && LanguageControl.TryGetBlock(string.Format("{0}:{1}", GetType().Name, ClothIndex), "Description", out var d))
                 {
-                    newDescription = XmlUtils.GetAttributeValue<string>(item, "Description");
+                    newDescription = d;
                 }
-                if (string.IsNullOrEmpty(newDisplayName) && item.Attribute("Description") != null)
+                if (newDisplayName != null && newDisplayName.StartsWith("[") && newDisplayName.EndsWith("]") && LanguageControl.TryGetBlock(string.Format("{0}:{1}", GetType().Name, ClothIndex), "DisplayName", out string n))
                 {
-                    newDisplayName = XmlUtils.GetAttributeValue<string>(item, "DisplayName");
-
+                    newDisplayName = n;
                 }
                 var clothingData = new ClothingData
                 {
                     Index = ClothIndex,
-                    DisplayIndex = DisplayOrder,
+                    DisplayIndex = num,
                     DisplayName = newDisplayName,
                     Slot = XmlUtils.GetAttributeValue<ClothingSlot>(item, "Slot"),
                     ArmorProtection = XmlUtils.GetAttributeValue<float>(item, "ArmorProtection"),
@@ -65,14 +66,18 @@ namespace Game
                 if (ClothIndex >= m_clothingData.Count) m_clothingData.Count = ClothIndex + 1;
                 m_clothingData[ClothIndex] = clothingData;
             }
-            foreach (XElement xElement in item.Elements()) {
-                LoadClothingData(xElement);
+            num++;
+            foreach (XElement xElement1 in item.Elements())
+            {
+                LoadClothingData(xElement1);
             }
         }
 
         public override void Initialize()
         {
-            XElement xElement = ContentManager.Get<XElement>("Clothes");
+            num = 0;
+            XElement xElement = null;
+            ModsManager.ModListAllDo((modEntity) => { modEntity.LoadClo(this, ref xElement); });
             LoadClothingData(xElement);
             Model playerModel = CharacterSkinsManager.GetPlayerModel(PlayerClass.Male);
             var array = new Matrix[playerModel.Bones.Count];
@@ -132,9 +137,7 @@ namespace Game
         {
             int data = Terrain.ExtractData(value);
             ClothingData clothingData = GetClothingData(data);
-            string desc = LanguageControl.GetBlock(string.Format("{0}:{1}", GetType().Name, clothingData.Index), "Description");
-            if (string.IsNullOrEmpty(desc)) desc = clothingData.Description;
-            return desc;
+            return clothingData.Description;
         }
 
         public override string GetCategory(int value)
@@ -150,6 +153,10 @@ namespace Game
         {
             return (Terrain.ExtractData(value) >> 8) & 0xF;
         }
+        public override int GetDisplayOrder(int value)
+        {
+            return GetClothingData(Terrain.ExtractData(value)).DisplayIndex;
+        }
 
         public override int SetDamage(int value, int damage)
         {
@@ -157,7 +164,15 @@ namespace Game
             num = ((num & -3841) | ((damage & 0xF) << 8));
             return Terrain.ReplaceData(value, num);
         }
-
+        public override bool CanWear(int value)
+        {
+            return true;
+        }
+        public override ClothingData GetClothingData(int data)
+        {
+            int num = GetClothingIndex(data);
+            return m_clothingData[num];
+        }
         public override IEnumerable<int> GetCreativeValues()
         {
             IEnumerable<ClothingData> enumerable = m_clothingData.OrderBy((ClothingData cd) => cd.DisplayIndex);
@@ -274,12 +289,6 @@ namespace Game
         public static int SetClothingIndex(int data, int clothingIndex)
         {
             return (data & -256) | (clothingIndex & 0xFF);
-        }
-
-        public override ClothingData GetClothingData(int data)
-        {
-            int num = GetClothingIndex(data);
-            return m_clothingData[num];
         }
 
         public static int GetClothingColor(int data)
