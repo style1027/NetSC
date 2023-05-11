@@ -22,7 +22,13 @@ namespace Game
 			{
 				Initialize1(); return;
 			}
-			XElement source1 = ContentManager.Get<XElement>("CraftingRecipes");
+            m_recipes.Clear();
+            XElement source1 = null;
+            foreach (ModEntity modEntity in ModsManager.ModList)
+            {
+                modEntity.LoadCr(ref source1);
+            }
+            //XElement source1 = ContentManager.Get<XElement>("CraftingRecipes");
 			IEnumerable<XElement> source2 = source1.Descendants("Recipe");
 			foreach (XElement item in source2)
 			{
