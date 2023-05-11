@@ -66,6 +66,14 @@ namespace Game.NetWork.Packages
                 c.usedTime = Ping;
                 c.version = m_version;
                 c.TimeOfDay = m_timeOfDay;
+                if (NetPlayScreen.IpToDNS.TryGetValue(c.ip, out string dns))
+                {
+                    c.ip = dns;
+                }
+                if (NetPlayScreen.DNSToName.TryGetValue(c.ip, out string name))
+                {
+                    c.name = name;
+                }
                 if (p.CheckConnectExists(c, out var found))
                 {
                     found.state = ConnectState.Avaliable;
@@ -79,7 +87,7 @@ namespace Game.NetWork.Packages
                     found.version = m_version;
                     found.TimeOfDay = m_timeOfDay;
                 }
-                else ModsManager.AddConnect(c);
+                //else ModsManager.AddConnect(c); 会导致列表倍增（针对有域名的）
                 p.UpdateList();
             }
         }

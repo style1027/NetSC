@@ -32,7 +32,7 @@ namespace Game
 		{
 			public string name;
 			public string ip;
-			public string version;
+            public string version;
 			public ushort playerCount;
 			public ConnectState state;
 			public float TimeOfDay;
@@ -57,12 +57,15 @@ namespace Game
 				return $"{name} | {ip}";
 			}
 		}
-		List<Thread> runningTasks = new List<Thread>();
+
+		public static Dictionary<string, string> IpToDNS = new Dictionary<string, string>();
+
+        public static Dictionary<string, string> DNSToName = new Dictionary<string, string>();
+
+
+        List<Thread> runningTasks = new List<Thread>();
 
 		bool lookingForServer;
-
-		public static Dictionary<string, string> DNSToIp = new Dictionary<string, string>(); //记录IP和对应域名
-
 
         public NetPlayScreen()
 		{
@@ -191,10 +194,10 @@ namespace Game
 			{
                 m_worldsListWidget.ClearItems();
             }
-            ModsManager.Connects.Sort((c1, c2) =>
-			{
-				return (int)c2.state - (int)c1.state;
-			});
+			//ModsManager.Connects.Sort((c1, c2) =>
+			//{
+			//	return (int)c2.state - (int)c1.state;
+			//}); //不用排序了
 			int count = ModsManager.Connects.Count;
             for (int i = 0; i < count; i++)
 			{
@@ -228,7 +231,6 @@ namespace Game
                     serverInfoPackage.Ping = (int)s.ElapsedMilliseconds;
                     serverInfoPackage.Handle(null, null, false);
 					received = true;
-
                 };
                 NetNode.SendWriterFromPackage(net, new IPackage[] { new ServerInfoPackage(true) }, null);
                 while (s.ElapsedMilliseconds < 5000 && !received)
@@ -263,7 +265,7 @@ namespace Game
                 c.state = ConnectState.Checking;
 				if (CommonLib.Resolve(c.ip, out IPEndPoint cep))
                 {
-					DNSToIp[cep.Address.ToString() + ":" + cep.Port] = c.ip;
+                    IpToDNS[cep.Address.ToString() + ":" + cep.Port] = c.ip;
                     var s = Stopwatch.StartNew();
                     listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
                     {
@@ -322,29 +324,22 @@ namespace Game
                 }
             }
 			lookingForServer = true;
-			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) => {
+			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) =>
+			{
 				var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
 				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
                 foreach (Connect c in connects.list)
                 {
+					DNSToName[c.ip] = c.name;
                     if (!CheckConnectExists(c, out Connect found))
                     {
+                        ModsManager.AddConnect(c);
                         c.state = ConnectState.Checking;
-						ModsManager.AddConnect(c);
                         AddIntoCheckList(c);
                     }
-					else
-					{
-                        Connect c2 = ModsManager.Connects.Find(x => x.ip == c.ip && x.version == c.version);
-						if(c2 != null)
-						{
-							c2.name = c.name;
-                        }
-                    }
                 }
-                UpdateList();
 			}, (exp) => { });
-            var thread = new Thread(() => DiscoverLocalServers(delegate
+			var thread = new Thread(() => DiscoverLocalServers(delegate
             {
                 lookingForServer = false;
             })) { IsBackground = true };
@@ -385,7 +380,7 @@ namespace Game
                     }
                 }
                 Children.Find<ButtonWidget>("NewWorld").IsEnabled = m_worldsListWidget.SelectedItem != null;
-                if (Children.Find<ButtonWidget>("NewWorld").IsClicked)
+                if (Children.Find<ButtonWidget>("NewWorld").IsClicked) //删除服务器
                 {
                     if (m_worldsListWidget.SelectedItem != null)
                     {
@@ -394,16 +389,12 @@ namespace Game
 						RemoveConnectToListWidget(c);
                     }
                 }
-                if (Children.Find<ButtonWidget>("Properties").IsClicked)
+                if (Children.Find<ButtonWidget>("Properties").IsClicked) //刷新
                 {
-                    foreach (Connect c in ModsManager.Connects)
-                    {
-                        c.state = ConnectState.Checking;
-                    }
                     RefreshConnects();
                 }
                 Children.Find<LabelWidget>("TopBar.Label").Text = "服务器列表(" + ModsManager.Connects.Count + ")" + (lookingForServer ? "[寻找本地游戏中...]" : "");
-                if (Children.Find<ButtonWidget>("Play").IsClicked)
+                if (Children.Find<ButtonWidget>("Play").IsClicked) //添加服务器
                 {
                     DialogsManager.ShowDialog(null, new AddServerDialog((name, ip) =>
                     {

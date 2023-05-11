@@ -828,10 +828,6 @@ public static class ModsManager
     {
         if(connect != null && !Connects.Contains(connect))
         {
-            if (NetPlayScreen.DNSToIp.TryGetValue(connect.ip, out string value))
-            {
-                connect.ip = value;
-            }
             Connects.Add(connect);
             return true;
         }
