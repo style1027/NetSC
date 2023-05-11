@@ -168,7 +168,7 @@ namespace Game
                         ComponentPlayer player2 = attacker.Entity.FindComponent<ComponentPlayer>();
 						if(player != null && player2 != null)
 						{
-							CauseOfDeath = $"{player.PlayerData.Name} 被 {player2.PlayerData.Name}({player2.PlayerData.Client.CommunityAccountId}) 噶了";
+							CauseOfDeath = $" 被 {player2.PlayerData.Name}({player2.PlayerData.Client.CommunityAccountId}) 噶了";
                         }
                     }
                     if (m_componentCreature.PlayerStats != null)

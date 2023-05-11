@@ -86,7 +86,20 @@ namespace Game
 		{
 			if (!m_isAnimating && Mount == null)
 			{
-				if (CommonLib.WorkType != WorkType.Client)
+				ComponentPlayer componentPlayer = Entity.FindComponent<ComponentPlayer>();
+                if (componentPlayer != null)
+				{
+                    Vector2 v = componentMount.ComponentBody.Position.XZ;
+                    if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy((int)MathUtils.Floor(v.X), (int)MathUtils.Floor(v.Y), out Territoriy territoriy))
+                    {
+                        if(!SubsystemBedrockBlockBehavior.AllowPlayerAction(componentPlayer, territoriy))
+						{
+							componentPlayer.ComponentGui.DisplaySmallMessage("领地内的载具不可乘骑", Color.Yellow, false, false);
+                            return;
+						}
+                    }
+                }
+                if (CommonLib.WorkType != WorkType.Client)
 				{
 					StartNetMounting(componentMount);
 					CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentMountPackage(this, componentMount));

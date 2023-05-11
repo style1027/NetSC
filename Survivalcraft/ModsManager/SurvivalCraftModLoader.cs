@@ -34,12 +34,12 @@ namespace Game
             }
             else
             {
-                bool isServerManager = false;
+                bool isAdmin = false;
                 if (componentGui.m_componentPlayer != null && componentGui.m_componentPlayer.PlayerData != null)
                 {
-                    isServerManager = componentGui.m_componentPlayer.PlayerData.ServerManager;
+                    isAdmin = componentGui.m_componentPlayer.PlayerData.ServerManager || componentGui.m_componentPlayer.PlayerData.ServerMaster;
                 }
-                if ((componentGui.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || isServerManager) && gameWidget.ActiveCamera is FixedCamera)
+                if ((componentGui.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || isAdmin) && gameWidget.ActiveCamera is FixedCamera)
                 {
                     gameWidget.ActiveCamera = gameWidget.FindCamera<DebugCamera>();
                     componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 19), Color.White, blinking: false, playNotificationSound: false);

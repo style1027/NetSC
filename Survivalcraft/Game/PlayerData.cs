@@ -195,6 +195,21 @@ namespace Game
 
         public bool isSetStatus = false;
 
+        /// <summary>
+        /// 是否为服主
+        /// </summary>
+        public bool ServerMaster
+        {
+            get
+            {
+                if (CommonLib.WorkType == WorkType.Server && CommonLib.Net.Clients.Count > 0)
+                {
+                    return Client == CommonLib.Net.Clients.FirstOrDefault().Value; 
+                }
+                return false;
+            }
+        }
+
         public PlayerData(Project project)
         {
             m_project = project;

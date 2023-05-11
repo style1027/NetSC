@@ -124,11 +124,27 @@ namespace Game
             m_worldSettings.RecoverFator = recoverSpeed;
 			m_worldSettings.RandomSpawnPosition = RandomSpawPostion.IsChecked;
             if (m_gameModeButton.IsClicked)
-            {
-                DialogsManager.ShowDialog(null, new SelectGameModeDialog(string.Empty, allowAdventure: false, delegate (GameMode gameMode)
+			{
+#if NOGUI
+				List<GameMode> gameModeList = new List<GameMode> 
+				{
+                    GameMode.Creative,
+					GameMode.Survival,
+					GameMode.Challenging,
+					GameMode.Harmless,
+					GameMode.Cruel,
+					GameMode.Adventure
+				};
+                DialogsManager.ShowDialog(null, new ListSelectionDialog(string.Empty, gameModeList, 60f, (object item) => LanguageControl.Get("GameMode", ((GameMode)item).ToString()), delegate (object item)
+                {
+					m_worldSettings.GameMode = (GameMode)item;
+                }));
+#else
+				DialogsManager.ShowDialog(null, new SelectGameModeDialog(string.Empty, allowAdventure: false, delegate (GameMode gameMode)
                 {
                     m_worldSettings.GameMode = gameMode;
                 }));
+#endif
             }
             if (m_startingPositionButton.IsClicked)
 			{
@@ -138,7 +154,7 @@ namespace Game
 			bool flag = WorldsManager.ValidateWorldName(m_worldSettings.Name);
 			m_nameTextBox.Text = m_worldSettings.Name;
 			m_seedTextBox.Text = m_worldSettings.Seed;
-			m_gameModeButton.Text =LanguageControl.Get("GameMode", m_worldSettings.GameMode.ToString());
+			m_gameModeButton.Text = LanguageControl.Get("GameMode", m_worldSettings.GameMode.ToString());
 			m_startingPositionButton.Text =LanguageControl.Get("StartingPositionMode", m_worldSettings.StartingPositionMode.ToString());
 			m_playButton.IsVisible = flag;
 			m_errorLabel.IsVisible = !flag;

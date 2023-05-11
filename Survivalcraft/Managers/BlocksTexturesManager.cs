@@ -87,9 +87,9 @@ namespace Game
 
         public static void ValidateBlocksTexture(Image image)
         {
-            if (image.Width > 1024 || image.Height > 1024)
+            if (image.Width > 8192 || image.Height > 8192)
             {
-                throw new InvalidOperationException(string.Format("Blocks texture is larger than 1024x1024 pixels (size={0}x{1})", new object[2] { image.Width, image.Height }));
+                throw new InvalidOperationException(string.Format("Blocks texture is larger than 8192x8192 pixels (size={0}x{1})", new object[2] { image.Width, image.Height }));
             }
             if (!MathUtils.IsPowerOf2(image.Width) || !MathUtils.IsPowerOf2(image.Height))
             {
@@ -147,9 +147,9 @@ namespace Game
 		public static void ValidateBlocksTexture(Stream stream)
 		{
 			var image = Image.Load(stream);
-			if (image.Width > 65535 || image.Height > 65535)
+			if (image.Width > 8192 || image.Height > 8192)
 			{
-				throw new InvalidOperationException($"Blocks texture is larger than 65535x65535 pixels (size={image.Width}x{image.Height})");
+				throw new InvalidOperationException($"Blocks texture is larger than 8192x8192 pixels (size={image.Width}x{image.Height})");
 			}
 			if (!MathUtils.IsPowerOf2(image.Width) || !MathUtils.IsPowerOf2(image.Height))
 			{

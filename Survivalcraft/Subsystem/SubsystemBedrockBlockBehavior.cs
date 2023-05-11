@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using TemplatesDatabase;
 using Engine.Graphics;
 using Engine;
+using Game.NetWork;
+using GameEntitySystem;
+using System.Linq;
 
 namespace Game
 {
@@ -38,14 +41,17 @@ namespace Game
         public override int[] HandledBlocks => new int[] { 1 };
         public PrimitivesRenderer3D primitives = new PrimitivesRenderer3D();
         public int[] DrawOrders => new int[] { 2 };
+
+        public SubsystemTerrain m_subsystemTerrain;
+
         public override bool OnInteract(TerrainRaycastResult raycastResult, ComponentMiner componentMiner)
         {
+            if (Terrain.ExtractData(raycastResult.Value) == 0) return false;
             if (DrawText != null)
             {
                 Project.FindSubsystem<SubsystemModelsRenderer>().RemoveDrawText(DrawText);
                 DrawText = null;
             }
-
             if ((Terrain.ExtractData(raycastResult.Value) & 0x1) == 1)
             {
                 if (CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
@@ -112,6 +118,8 @@ namespace Game
 
         public override void OnHitByProjectile(CellFace cellFace, WorldItem worldItem)
         {
+            int value = m_subsystemTerrain.Terrain.GetCellValue(cellFace.Point.X, cellFace.Point.Y, cellFace.Point.Z);
+            if (Terrain.ExtractData(value) == 0) return;
             if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
             {
                 int v = worldItem.Value;
@@ -121,14 +129,14 @@ namespace Game
                     int data = Terrain.ExtractData(v);
                     string tmp = $"{b.CraftingId}:{data}";
                     string t = $"禁用方块ID {tmp}";
-/*                    try
-                    {
-                        ClipboardManager.ClipboardString = tmp;
-                    }
-                    catch
-                    {
+                    //try
+                    //{
+                    //    ClipboardManager.ClipboardString = tmp;
+                    //}
+                    //catch
+                    //{
 
-                    }*/
+                    //}
                     if (DrawText == null)
                     {
                         DrawText = Project.FindSubsystem<SubsystemModelsRenderer>().AddDrawText(new Vector3(cellFace.Point) + new Vector3(0.5f), t, Color.White);
@@ -208,18 +216,18 @@ namespace Game
                 //是所有者
                 bool IsSelf = componentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
                 //是服管理
-                bool IsAmdin = componentPlayer.PlayerData.ServerManager;
-                return (IsSelf || IsAmdin || (IsInGroup && territoriy.ApplyToFirend));
+                bool IsAdmin = componentPlayer.PlayerData.ServerManager || componentPlayer.PlayerData.ServerMaster;
+                return (IsSelf || IsAdmin || (IsInGroup && territoriy.ApplyToFirend));
             }
             return true;
         }
 
         public override void OnBlockPlaced(ComponentMiner miner, int x, int y, int z, ref BlockPlacementData placementData, int itemValue)
         {
-            int id = Terrain.ExtractData(itemValue);
+            int data = Terrain.ExtractData(itemValue);
             var player = miner.ComponentPlayer;
             var orign = Terrain.ToChunk(x, z) * 16;
-            if (player != null && id == 1)
+            if (player != null && data == 1)
             {
                 if (!Territories.TryGetValue(player.PlayerData.PlayerGUID, out Territoriy territoriy))
                 {
@@ -243,6 +251,7 @@ namespace Game
         }
         public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
         {
+            if (Terrain.ExtractData(value) == 0) return;
             if (CheckIsInTerritoriy(x, z, out Territoriy territoriy))
             {
                 Territories.Remove(territoriy.OwnerGuid);
@@ -260,6 +269,7 @@ namespace Game
         public override void Load(ValuesDictionary valuesDictionary)
         {
             base.Load(valuesDictionary);
+            m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>();
             foreach (ValuesDictionary items in valuesDictionary.GetValue<ValuesDictionary>("Territoriy").Values)
             {
                 Territoriy territoriy = new Territoriy()

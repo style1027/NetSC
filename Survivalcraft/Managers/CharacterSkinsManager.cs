@@ -298,9 +298,9 @@ namespace Game
 		public static void ValidateCharacterSkin(Stream stream)
 		{
 			var image = Image.Load(stream);
-			if (image.Width > 256 || image.Height > 256)
+			if (image.Width > 1024 || image.Height > 1024)
 			{
-				throw new InvalidOperationException($"Character skin is larger than 256x256 pixels (size={image.Width}x{image.Height})");
+				throw new InvalidOperationException($"Character skin is larger than 1024x1024 pixels (size={image.Width}x{image.Height})");
 			}
 			if (!MathUtils.IsPowerOf2(image.Width) || !MathUtils.IsPowerOf2(image.Height))
 			{
