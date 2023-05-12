@@ -216,7 +216,7 @@ namespace Game
                 //是所有者
                 bool IsSelf = componentPlayer.PlayerData.PlayerGUID == territoriy.OwnerGuid;
                 //是服管理
-                bool IsAdmin = componentPlayer.PlayerData.ServerManager || componentPlayer.PlayerData.ServerMaster;
+                bool IsAdmin = componentPlayer.PlayerData.ServerManager;
                 return (IsSelf || IsAdmin || (IsInGroup && territoriy.ApplyToFirend));
             }
             return true;
