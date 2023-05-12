@@ -98,12 +98,23 @@ namespace Game
                     IsSpawned = valuesDictionary2.GetValue<bool>("IsSpawned"),
                     LastVisitedTime = valuesDictionary2.GetValue<double>("LastVisitedTime")
                 };
-                string value = valuesDictionary2.GetValue("SpawnsData", string.Empty);
-                if (!string.IsNullOrEmpty(value))
+                try
                 {
-                    LoadSpawnsData(value, spawnChunk.SpawnsData);
+                    ValuesDictionary valuePairs = valuesDictionary2.GetValue<ValuesDictionary>("SpawnsData", null);
+                    if(valuePairs == null)
+                    {
+                        string value = valuesDictionary2.GetValue("SpawnsData", string.Empty);
+                        if (!string.IsNullOrEmpty(value))
+                        {
+                            LoadSpawnsData(value, spawnChunk.SpawnsData);
+                        }
+                        m_chunks[spawnChunk.Point] = spawnChunk;
+                    }
                 }
-                m_chunks[spawnChunk.Point] = spawnChunk;
+                catch(Exception e)
+                {
+                    Log.Warning("SubsystemSpawn:" + e.Message);
+                }
             }
         }
 

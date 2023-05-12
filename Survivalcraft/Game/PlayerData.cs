@@ -202,7 +202,7 @@ namespace Game
         {
             get
             {
-                if (CommonLib.WorkType == WorkType.Server && CommonLib.Net.Clients.Count > 0)
+                if (CommonLib.WorkType == WorkType.Server && CommonLib.Net.Clients != null && CommonLib.Net.Clients.Count > 0)
                 {
                     return Client == CommonLib.Net.Clients.FirstOrDefault().Value; 
                 }
