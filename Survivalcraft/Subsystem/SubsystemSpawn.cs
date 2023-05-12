@@ -100,16 +100,12 @@ namespace Game
                 };
                 try
                 {
-                    ValuesDictionary valuePairs = valuesDictionary2.GetValue<ValuesDictionary>("SpawnsData", null);
-                    if(valuePairs == null)
+                    string value = valuesDictionary2.GetValue("SpawnsData", string.Empty);
+                    if (!string.IsNullOrEmpty(value))
                     {
-                        string value = valuesDictionary2.GetValue("SpawnsData", string.Empty);
-                        if (!string.IsNullOrEmpty(value))
-                        {
-                            LoadSpawnsData(value, spawnChunk.SpawnsData);
-                        }
-                        m_chunks[spawnChunk.Point] = spawnChunk;
+                        LoadSpawnsData(value, spawnChunk.SpawnsData);
                     }
+                    m_chunks[spawnChunk.Point] = spawnChunk;
                 }
                 catch(Exception e)
                 {
