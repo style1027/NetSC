@@ -229,6 +229,7 @@ namespace Game
 					if (ep.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return;
                     ServerInfoPackage serverInfoPackage = PackageManager.DecodePackage<ServerInfoPackage>(null, r, null, null, ep);
                     serverInfoPackage.Ping = (int)s.ElapsedMilliseconds;
+					serverInfoPackage.IsLocalServer = true;
                     serverInfoPackage.Handle(null, null, false);
 					received = true;
                 };

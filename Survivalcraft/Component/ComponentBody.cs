@@ -1181,6 +1181,25 @@ namespace Game
                         }
                     }
                 }
+				if(m_subsystemTime.PeriodicGameTimeEvent(5f, 0))
+				{
+                    if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy2))
+                    {
+                        if (territoriy2.IsVisible)
+                        {
+                            if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(Player, territoriy2))
+                            {
+                                Player.ComponentGui.DisplaySmallMessage("你进入了别人的领地，即将被随机传送", Color.Yellow, false, true);
+								int xoffset = ((new Random()).Int(0, 1) == 0) ? -32 : 32;
+                                int zoffset = ((new Random()).Int(0, 1) == 0) ? -32 : 32;
+								Point3 point = new Point3((int)Position.X + xoffset, (int)Position.Y, (int)Position.Z + zoffset);
+                                point.Y = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
+								Position = new Vector3(point) + new Vector3(0.5f);
+                                return false;
+                            }
+                        }
+                    }
+                }
             }
             return true;
         }

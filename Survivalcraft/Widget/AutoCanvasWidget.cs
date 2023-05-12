@@ -308,7 +308,7 @@ namespace Game
                         case "b":
                             int.TryParse(item2.Content, out int id2);
                             //修正会被方块遮挡问题
-                            var block = new BlockIconWidget() { VerticalAlignment = WidgetAlignment.Center, Depth = -11 };
+                            var block = new BlockIconWidget() { VerticalAlignment = WidgetAlignment.Center, Depth = 0 };
                             block.Size = new Vector2(24f);
                             block.Value = id2;
                             AddChildren(block);

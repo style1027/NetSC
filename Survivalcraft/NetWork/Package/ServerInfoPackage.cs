@@ -25,6 +25,7 @@ namespace Game.NetWork.Packages
         float m_timeOfDay;
         bool m_requestInfo;
         public int Ping;
+        public bool IsLocalServer = false;
 
         public ServerInfoPackage() { }
 
@@ -86,6 +87,10 @@ namespace Game.NetWork.Packages
                     found.fromBroadcast = From.IsLocalRemote;
                     found.version = m_version;
                     found.TimeOfDay = m_timeOfDay;
+                }
+                else if (IsLocalServer)
+                {
+                    ModsManager.AddConnect(c); 
                 }
                 //else ModsManager.AddConnect(c); 会导致列表倍增（针对有域名的）
                 p.UpdateList();
