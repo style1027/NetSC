@@ -26,6 +26,8 @@ namespace Game
         int addFirendPeriod = 15;
         NetPlayerListWidget listWidget;
         byte m_showType;
+        public SubsystemPlayers subsystemPlayers;
+
 
         /// <summary>
         /// 
@@ -55,6 +57,7 @@ namespace Game
             Children.Add(labelWidget);
             Children.Add(Container);
             m_showType = showType;
+            subsystemPlayers = Main.Project.FindSubsystem<SubsystemPlayers>();
             switch (showType)
             {
                 case 0:
@@ -110,7 +113,6 @@ namespace Game
             labelWidget.Text = Player.Name;
             if (manageUserBtn.IsClicked)
             {
-                var subsystemPlayer = Main.Project.FindSubsystem<SubsystemPlayers>();
                 switch (m_showType)
                 {
                     case 0:
@@ -119,7 +121,7 @@ namespace Game
                             DialogsManager.HideDialog(dialog);
                             if (btn == MessageDialogButton.Button1)
                             {
-                                subsystemPlayer.AddBlackList(Player);
+                                subsystemPlayers.AddBlackList(Player);
                                 Log.Information($"{Main.Name}将{Player.Name}加入黑名单");
                             }
                         });
@@ -132,14 +134,14 @@ namespace Game
                         }
                         else
                         {
-                            if (subsystemPlayer.ServerGroups.TryGetValue(Main.GroupKey.ToString(), out var g))
+                            if (subsystemPlayers.ServerGroups.TryGetValue(Main.GroupKey.ToString(), out var g))
                             {
                                 DialogsManager.Confirm(string.Format("是否退出队伍[{0}]?", g.Name), (btn) =>
                                 {
                                     DialogsManager.HideDialog(dialog);
                                     if (btn == MessageDialogButton.Button1)
                                     {
-                                        subsystemPlayer.AddBlackList(Player);
+                                        subsystemPlayers.AddBlackList(Player);
                                         Log.Information($"{Main.Name}将{Player.Name}加入黑名单");
                                     }
                                 });
@@ -147,14 +149,14 @@ namespace Game
                         }
                         break;
                     case 2:
-                        if (subsystemPlayer.BlackPlayerGuidList.Contains(Player.PlayerGUID.ToString()))
+                        if (subsystemPlayers.BlackPlayerGuidList.ContainsKey(Player.PlayerGUID.ToString()))
                         {
                             DialogsManager.Confirm(string.Format("是否将{0}移出黑名单?", Player.Name), (btn) =>
                             {
                                 DialogsManager.HideDialog(dialog);
                                 if (btn == MessageDialogButton.Button1)
                                 {
-                                    subsystemPlayer.BlackPlayerGuidList.Remove(Player.PlayerGUID.ToString());
+                                    subsystemPlayers.BlackPlayerGuidList.Remove(Player.PlayerGUID.ToString());
                                     listWidget.RefreshList();
                                     Log.Information($"{Main.Name}将{Player.Name}移出黑名单");
                                 }
@@ -167,7 +169,14 @@ namespace Game
 
             if (Player.ComponentPlayer == null || Main.ComponentPlayer == null)
             {
-                labelWidget.Color = Color.DarkGray;
+                if (subsystemPlayers.BlackPlayerGuidList.ContainsKey(Player.PlayerGUID.ToString()))
+                {
+                    labelWidget.Color = Color.Purple;
+                }
+                else
+                {
+                    labelWidget.Color = Color.DarkGray;
+                }
                 return;
             }
 
@@ -305,6 +314,11 @@ namespace Game
                             DistanceText.Text = $"{dis:0.0}m";
                         }
                         RectangleRed.Size = new Vector2(220f * Player.ComponentPlayer.ComponentHealth.Health, 1f);
+                        break;
+                    case 2:
+                        {
+                            labelWidget.Color = Color.Purple;
+                        }
                         break;
                 }
             }

@@ -1,10 +1,11 @@
 ﻿using Engine;
+using GameEntitySystem;
+using System;
 
 namespace Game
 {
     public class NetPlayerListWidget : CanvasWidget
     {
-
         public ListPanelWidget players = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
         private PlayerData MainPlayer;
         private byte m_showType;
@@ -80,11 +81,8 @@ namespace Game
             players.ClearItems();
             foreach (var xc in MainPlayer.SubsystemPlayers.BlackPlayerGuidList)
             {
-                var guid = new System.Guid(xc);
-                if (MainPlayer.SubsystemPlayers.MakePlayerOnline(guid, out PlayerData data, out var entity))
-                {
-                    players.AddItem(data);
-                }
+                PlayerData playerData = new PlayerData(new System.Guid(xc.Key), xc.Value);
+                players.AddItem(playerData);
             }
         }
 

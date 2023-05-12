@@ -330,7 +330,7 @@ namespace TerminalEntryCore
                         int i = 0;
                         foreach (var pd in GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList)
                         {
-                            Console.WriteLine($"[{i++}]{pd}");
+                            Console.WriteLine($"[{i++}]{pd.Key} {pd.Value}");
                         }
                     }
                     else Console.WriteLine("操作失败，Project未加载");
@@ -339,7 +339,7 @@ namespace TerminalEntryCore
                     if (GameManager.Project != null)
                     {
                         int.TryParse(cmd.GetRest(), out int p);
-                        var li = GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList[p];
+                        var li = GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList.ElementAt(p).Key;
                         GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList.Remove(li);
                         Console.WriteLine($"已成功将{li}移出黑名单");
                     }

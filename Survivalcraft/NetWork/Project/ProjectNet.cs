@@ -342,7 +342,7 @@ namespace Game.NetWork
 				}
 #endif
 
-				if (subsystemPlayers.BlackPlayerGuidList.Contains(client.GUID.ToString()))
+				if (subsystemPlayers.BlackPlayerGuidList.ContainsKey(client.GUID.ToString()))
 				{
 					CommonLib.Net.RemoveClientImmediate(client, "你被禁止加入该服务器");
 				}

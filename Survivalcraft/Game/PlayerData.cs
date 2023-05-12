@@ -210,6 +210,12 @@ namespace Game
             }
         }
 
+        public PlayerData(Guid guid, string name)
+        {
+            PlayerGUID = guid;
+            Name = name;
+        }
+
         public PlayerData(Project project)
         {
             m_project = project;

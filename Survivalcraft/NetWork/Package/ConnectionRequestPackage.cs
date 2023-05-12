@@ -45,7 +45,7 @@ namespace Game.NetWork.Packages
             StringBuilder ConnectionError = new StringBuilder();
             if (ProjectNet.project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
             {
-                WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/checkuser?token=" + token, null, null, new CancellableProgress(), data =>
+                WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/checkuser?token=" + token + "&ip=" + From.IPPoint.ToString(), null, null, new CancellableProgress(), data =>
                 {
                     string ret = Encoding.UTF8.GetString(data);
                     SimpleJson.JsonObject jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(ret);
@@ -163,7 +163,7 @@ namespace Game.NetWork.Packages
                 {
                     ConnectionError.AppendLine("客户端和服务器版本不一致");
                 }
-                else if (ProjectNet.subsystemPlayers.BlackPlayerGuidList.Contains(userId.ToString()))
+                else if (ProjectNet.subsystemPlayers.BlackPlayerGuidList.ContainsKey(userId.ToString()))
                 {
                     ConnectionError.AppendLine("你已被禁止加入服务器");
                 }

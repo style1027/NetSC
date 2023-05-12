@@ -37,7 +37,7 @@ namespace Game
         public event Action<PlayerData> PlayerRemoved;
         private PlayerData m_mainPlayer;
         private Dictionary<int, PlayerData> usedIndies = new Dictionary<int, PlayerData>();
-        public List<string> BlackPlayerGuidList = new List<string>();
+        public Dictionary<string,string> BlackPlayerGuidList = new Dictionary<string, string>();
         public List<string> NoMsgPlayerGuidList = new List<string>();
         private Dictionary<Guid, EntityData> m_offlinePlayerEntities = new Dictionary<Guid, EntityData>();
         public PlayerData MainPlayerData
@@ -260,9 +260,9 @@ namespace Game
             m_nextPlayerIndex = valuesDictionary.GetValue<int>("NextPlayerIndex");
             GlobalSpawnPosition = valuesDictionary.GetValue<Vector3>("GlobalSpawnPosition");
             var blackPlayers = valuesDictionary.GetValue("BlackPlayerGuidList", new ValuesDictionary());
-            foreach (string item in blackPlayers.Values)
+            foreach (var item in blackPlayers)
             {
-                BlackPlayerGuidList.Add(item);
+                BlackPlayerGuidList[item.Key] = (string)item.Value;
             }
             var noMsgPlayers = valuesDictionary.GetValue("NoMsgPlayerGuidList", new ValuesDictionary());
             foreach (string item in noMsgPlayers.Values)
@@ -306,9 +306,9 @@ namespace Game
                 OnlinePlayersListVD.SetValue(num++.ToString(), valuesDictionary3);
             }
             var blackPlayers = new ValuesDictionary();
-            for (int i = 0; i < BlackPlayerGuidList.Count; i++)
+            foreach(var bpgl in BlackPlayerGuidList)
             {
-                blackPlayers.SetValue(i.ToString(), BlackPlayerGuidList[i]);
+                blackPlayers.SetValue(bpgl.Key, bpgl.Value);
             }
             valuesDictionary.SetValue("BlackPlayerGuidList", blackPlayers);
             var noMsgPlayers = new ValuesDictionary();
@@ -522,9 +522,9 @@ namespace Game
         public void AddBlackList(PlayerData playerData)
         {
             string guid = playerData.PlayerGUID.ToString();
-            if (!BlackPlayerGuidList.Contains(guid))
+            if (!BlackPlayerGuidList.ContainsKey(guid))
             {
-                BlackPlayerGuidList.Add(guid);
+                BlackPlayerGuidList.Add(guid, playerData.Name);
                 if (playerData.Client != null) CommonLib.Net.RemoveClientImmediate(playerData.Client, "服务器管理已将你拉入黑名单");
                 DialogsManager.Alert($"已成功将{playerData.Name}拉入黑名单");
             }
