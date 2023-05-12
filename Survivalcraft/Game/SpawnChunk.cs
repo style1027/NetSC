@@ -12,6 +12,6 @@ namespace Game
 
 		public double? LastVisitedTime;
 
-		public List<Entity> SpawnsData = new List<Entity>();
+		public List<SpawnEntityData> SpawnsData = new List<SpawnEntityData>();
 	}
 }

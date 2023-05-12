@@ -1276,30 +1276,28 @@ namespace Game
 			}
 			Point2 point = Terrain.ToChunk(c1);
 			Point2 point2 = Terrain.ToChunk(c2);
-			for (int j = point.X; j <= point2.X; j++)
-			{
-				for (int k = point.Y; k <= point2.Y; k++)
-				{
-					SpawnChunk spawnChunk = m_subsystemSpawn.GetSpawnChunk(new Point2(j, k));
-					if (spawnChunk != null)
-					{
-						foreach (var entity in spawnChunk.SpawnsData)
-						{
-							var componentCreature = entity.FindComponent<ComponentCreature>();
-
-                            if (componentCreature!=null && componentCreature.ConstantSpawn == constantSpawn)
-							{
-								Vector3 position2 = componentCreature.ComponentBody.Position;
-								if (position2.X >= c1.X && position2.X <= c2.X && position2.Z >= c1.Y && position2.Z <= c2.Y)
-								{
-									num++;
-								}
-							}
-						}
-					}
-				}
-			}
-			return num;
+            for (int j = point.X; j <= point2.X; j++)
+            {
+                for (int k = point.Y; k <= point2.Y; k++)
+                {
+                    SpawnChunk spawnChunk = m_subsystemSpawn.GetSpawnChunk(new Point2(j, k));
+                    if (spawnChunk != null)
+                    {
+                        foreach (SpawnEntityData spawnsDatum in spawnChunk.SpawnsData)
+                        {
+                            if (spawnsDatum.ConstantSpawn == constantSpawn)
+                            {
+                                Vector3 position2 = spawnsDatum.Position;
+                                if (position2.X >= c1.X && position2.X <= c2.X && position2.Z >= c1.Y && position2.Z <= c2.Y)
+                                {
+                                    num++;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return num;
 		}
 
 		public int GetRandomWeightedItem(IEnumerable<float> items)
