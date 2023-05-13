@@ -8,6 +8,7 @@ using TemplatesDatabase;
 using Game.NetWork;
 using System.Xml.Linq;
 using System.IO;
+using System.Threading.Tasks;
 
 namespace Game
 {
@@ -185,11 +186,11 @@ namespace Game
                 MakePlayerOffline(playerData.PlayerGUID);
             }
             toRemove.Clear();
-            //每10s纠正一次玩家数据
-            if (CommonLib.WorkType == WorkType.Server && m_subsystemTime.PeriodicGameTimeEvent(10f, 0))
-            {
-                CorrectPlayerEntity();
-            }
+            ////每10s纠正一次玩家数据
+            //if (CommonLib.WorkType == WorkType.Server && m_subsystemTime.PeriodicGameTimeEvent(10f, 0))
+            //{
+            //    CorrectPlayerEntity();
+            //}
         }
 
         public void CorrectPlayerEntity()
@@ -210,6 +211,7 @@ namespace Game
             }
             foreach (var removePlayer in toRemovePlayerData)
             {
+                Log.Information("玩家异常实体移除");
                 Project.RemoveEntity(removePlayer, true);
             }
         }
@@ -393,15 +395,17 @@ namespace Game
                 }
                 if (componentPlayer != null)
                 {
+                    Project.RemoveEntity(componentPlayer.Entity, true);
                     if (showMsg && CommonLib.WorkType == WorkType.Server)
                     {
-#if NOGUI
-                        Game.Server.PlayerEvent.PlayerEnterGameEventManager.PlayerEnter(pd);
-#endif
                         Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(pd.Name + " 退出游戏");
                     }
                     if (CommonLib.WorkType == WorkType.Server)
                     {
+#if NOGUI
+                        Game.Server.PlayerEvent.PlayerEnterGameEventManager.PlayerLeave(pd);
+#endif
+
                         var list = Project.SaveEntities(new Entity[] { componentPlayer.Entity });
                         var dict = new ValuesDictionary();
                         var vdict = new ValuesDictionary();
@@ -433,10 +437,13 @@ namespace Game
 #endif
 
                     }
-                    Project.RemoveEntity(componentPlayer.Entity, true);
                 }
                 m_subsystemTerrain.TerrainUpdater.RemoveUpdateLocation(pd.PlayerIndex);
                 RemovePlayerData(pd, true);
+            }
+            if (CommonLib.WorkType == WorkType.Server)
+            {
+                CorrectPlayerEntity();
             }
         }
 
@@ -455,6 +462,10 @@ namespace Game
         /// <returns></returns>
         public bool MakePlayerOnline(Guid playerGuid, out PlayerData playerData, out Entity entity)
         {
+            if(CommonLib.WorkType == WorkType.Server)
+            {
+                CorrectPlayerEntity();
+            }
             if (CheckPlayerDataExists(playerGuid,out string entityFilePath) && CommonLib.WorkType == WorkType.Server)
             {
                 playerData = new PlayerData(Project);
