@@ -353,7 +353,7 @@ namespace Game
             // 玩家使用行为捕捉
 			if(this.ComponentPlayer != null)
 			{
-                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.PlayerUseEvent(this.ComponentPlayer, obj, ActiveBlockValue))
+                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.Use(this.ComponentPlayer, obj, ActiveBlockValue))
                 {
                     return false;
                 }
@@ -392,7 +392,7 @@ namespace Game
             // 玩家交互行为捕捉
 			if(this.ComponentPlayer != null)
 			{
-                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.PlayerInteractEvent(this.ComponentPlayer, raycastResult.CellFace))
+                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.Interact(this.ComponentPlayer, raycastResult.CellFace))
                 {
                     return false;
                 }
@@ -452,7 +452,7 @@ namespace Game
             // 玩家击打行为捕捉
             if (this.ComponentPlayer != null)
             {
-                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.PlayerHitEvent(this.ComponentPlayer, componentBody, hitPoint, hitDirection))
+                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.Hit(this.ComponentPlayer, componentBody, hitPoint, hitDirection))
                 {
                     return;
                 }
@@ -509,7 +509,7 @@ namespace Game
             // 玩家瞄准行为捕捉
             if (this.ComponentPlayer != null)
             {
-                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.PlayerAimEvent(this.ComponentPlayer, ActiveBlockValue, aim, state))
+                if (!Game.Server.PlayerEvent.PlayerInteractEventManager.Aim(this.ComponentPlayer, ActiveBlockValue, aim, state))
                 {
                     return false;
                 }

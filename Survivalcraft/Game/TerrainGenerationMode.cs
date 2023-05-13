@@ -5,6 +5,7 @@ namespace Game
 		Continent,
 		Island,
 		FlatContinent,
-		FlatIsland
-	}
+		FlatIsland,
+        Nihility //Ðé¿Õ
+    }
 }

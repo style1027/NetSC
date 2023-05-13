@@ -514,6 +514,7 @@
     <Compile Include="Server\Event\CreatureSpawnEventManager.cs" />
     <Compile Include="Server\Event\ExplodeEventManager.cs" />
     <Compile Include="Server\Event\BlockChangeEventManager.cs" />
+    <Compile Include="Server\Event\CreatureHealthEventManager.cs" />
     <Compile Include="Server\Event\FireEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerInteractEventManager.cs" />
     <Compile Include="Server\PlayerEvent\PlayerEnterGameEventManager.cs" />

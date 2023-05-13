@@ -338,6 +338,10 @@ namespace Game
                         c.state = ConnectState.Checking;
                         AddIntoCheckList(c);
                     }
+					else
+					{
+						found.name = c.name;
+                    }
                 }
 			}, (exp) => { });
 			var thread = new Thread(() => DiscoverLocalServers(delegate

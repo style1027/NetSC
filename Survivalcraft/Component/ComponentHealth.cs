@@ -122,6 +122,12 @@ namespace Game
 			if (CommonLib.WorkType == WorkType.Client) return;
             //开服后，睡觉恢复速度加快5倍
             if (CommonLib.WorkType == WorkType.Server && m_componentPlayer != null && m_componentPlayer.ComponentSleep.m_subsystemUpdate.UpdatesPerFrame == 1 && m_componentPlayer.ComponentSleep.IsSleeping) amount *= m_subsystemGameInfo.WorldSettings.RecoverFator;
+#if NOGUI
+            if (!Game.Server.Event.CreatureHealthEventManager.Heal(this, amount))
+            {
+                return;
+            }
+#endif
             if (amount > 0f)
             {
                 Health = MathUtils.Min(Health + amount, 1f);
@@ -142,6 +148,12 @@ namespace Game
 			{
 				return;
 			}
+#if NOGUI
+            if (!Game.Server.Event.CreatureHealthEventManager.Injure(this, amount, attacker, cause))
+            {
+                return;
+            }
+#endif
             NetInjure(amount, attacker, cause);
 			CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, attacker, amount, cause, ignoreInvulnerability));
 		}

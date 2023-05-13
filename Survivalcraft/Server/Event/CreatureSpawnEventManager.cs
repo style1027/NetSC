@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Game.Server.Event
 {
-    public interface CreatureSpawnEventHandle
+    public interface ICreatureSpawnEventHandle
     {
         // 优先等级，暂时未实现
         byte FirstLevel { get; }
@@ -20,9 +20,9 @@ namespace Game.Server.Event
     }
     public static class CreatureSpawnEventManager
     {
-        private static List<CreatureSpawnEventHandle> HandleList = new List<CreatureSpawnEventHandle>();
+        private static List<ICreatureSpawnEventHandle> HandleList = new List<ICreatureSpawnEventHandle>();
 
-        public static void AddObject(CreatureSpawnEventHandle handleObject)
+        public static void AddObject(ICreatureSpawnEventHandle handleObject)
         {
             if (HandleList.Contains(handleObject) == false)
             {
@@ -30,7 +30,7 @@ namespace Game.Server.Event
             }
         }
 
-        public static void RemoveObject(CreatureSpawnEventHandle handleObject)
+        public static void RemoveObject(ICreatureSpawnEventHandle handleObject)
         {
             if (HandleList.Contains(handleObject) == true)
             {

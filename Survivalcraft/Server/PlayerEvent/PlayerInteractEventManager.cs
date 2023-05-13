@@ -13,92 +13,92 @@ using System.Threading.Tasks;
 namespace Game.Server.PlayerEvent
 {
 
-    public interface PlayerInteractEventHandle
+    public interface IPlayerInteractEventHandle
     {
         // 优先等级，暂时未实现
         byte FirstLevel { get; }
         // 玩家交互事件
-        bool PlayerInteractEvent(ComponentPlayer componentPlayer, CellFace cellFace);
+        bool Interact(ComponentPlayer componentPlayer, CellFace cellFace);
         // 玩家使用事件
-        bool PlayerUseEvent(ComponentPlayer componentPlayer, object raycast, int activeBlockValue);
+        bool Use(ComponentPlayer componentPlayer, object raycast, int activeBlockValue);
         // 玩家击打事件
-        bool PlayerHitEvent(ComponentPlayer componentPlayer, ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection);
+        bool Hit(ComponentPlayer componentPlayer, ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection);
         // 玩家瞄准事件
-        bool PlayerAimEvent(ComponentPlayer componentPlayer, int activeBlockValue, Ray3 aim, AimState state);
+        bool Aim(ComponentPlayer componentPlayer, int activeBlockValue, Ray3 aim, AimState state);
 
     }
     public static class PlayerInteractEventManager
     {
-        private static List<PlayerInteractEventHandle> m_eventObjectList = new List<PlayerInteractEventHandle>();
-        public static bool PlayerInteractEvent(ComponentPlayer componentPlayer, CellFace cellFace)
+        private static List<IPlayerInteractEventHandle> m_eventObjectList = new List<IPlayerInteractEventHandle>();
+        public static bool Interact(ComponentPlayer componentPlayer, CellFace cellFace)
         {
             bool pass = true;
             foreach(var handler in m_eventObjectList)
             {
                 try
                 {
-                    pass &= handler.PlayerInteractEvent(componentPlayer, cellFace);
+                    pass &= handler.Interact(componentPlayer, cellFace);
                 }
                 catch(Exception e)
                 {
-                    Log.Warning("PlayerInteractEventManager.PlayerInteractEvent:" + e.Message);
+                    Log.Warning("PlayerInteractEventManager.Interact:" + e.Message);
                 }
             }
             return pass;
         }
 
-        public static bool PlayerUseEvent(ComponentPlayer componentPlayer, object raycast, int activeBlockValue)
+        public static bool Use(ComponentPlayer componentPlayer, object raycast, int activeBlockValue)
         {
             bool pass = true;
             foreach (var handler in m_eventObjectList)
             {
                 try
                 {
-                    pass &= handler.PlayerUseEvent(componentPlayer, raycast, activeBlockValue);
+                    pass &= handler.Use(componentPlayer, raycast, activeBlockValue);
                 }
                 catch (Exception e)
                 {
-                    Log.Warning("PlayerInteractEventManager.PlayerUseEvent:" + e.Message);
+                    Log.Warning("PlayerInteractEventManager.Use:" + e.Message);
                 }
             }
             return pass;
         }
 
-        public static bool PlayerHitEvent(ComponentPlayer componentPlayer, ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection)
+        public static bool Hit(ComponentPlayer componentPlayer, ComponentBody componentBody, Vector3 hitPoint, Vector3 hitDirection)
         {
             bool pass = true;
             foreach (var handler in m_eventObjectList)
             {
                 try
                 {
-                    pass &= handler.PlayerHitEvent(componentPlayer, componentBody, hitPoint, hitDirection);
+                    pass &= handler.Hit(componentPlayer, componentBody, hitPoint, hitDirection);
                 }
                 catch (Exception e)
                 {
-                    Log.Warning("PlayerInteractEventManager.PlayerHitEvent:" + e.Message);
+                    Log.Warning("PlayerInteractEventManager.Hit:" + e.Message);
                 }
             }
             return pass;
         }
 
-        public static bool PlayerAimEvent(ComponentPlayer componentPlayer, int activeBlockValue, Ray3 aim, AimState state)
+        public static bool Aim(ComponentPlayer componentPlayer, int activeBlockValue, Ray3 aim, AimState state)
         {
             bool pass = true;
             foreach (var handler in m_eventObjectList)
             {
                 try
                 {
-                    pass &= handler.PlayerAimEvent(componentPlayer, activeBlockValue, aim, state);
+                    pass &= handler.Aim(componentPlayer, activeBlockValue, aim, state);
                 }
                 catch (Exception e)
                 {
-                    Log.Warning("PlayerInteractEventManager.PlayerAimEvent:" + e.Message);
+                    Log.Warning("PlayerInteractEventManager.Aim:" + e.Message);
                 }
             }
             return pass;
         }
 
-        public static void AddObject(PlayerInteractEventHandle handleObject)
+        public static void AddObject(IPlayerInteractEventHandle handleObject)
         {
             if(m_eventObjectList.Contains(handleObject) == false)
             {
@@ -106,7 +106,7 @@ namespace Game.Server.PlayerEvent
             }
         }
 
-        public static void RemoveObject(PlayerInteractEventHandle handleObject)
+        public static void RemoveObject(IPlayerInteractEventHandle handleObject)
         {
             if(m_eventObjectList.Contains(handleObject) == true)
             {

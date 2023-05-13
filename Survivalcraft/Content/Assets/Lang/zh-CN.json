@@ -2611,6 +2611,8 @@
 		"TerrainGenerationMode.FlatContinent.Description": "在平坦模式下，地形是完全平坦的，给你完全的创作自由。您还可以更改地形级别和填充它的方块的类型",
 		"TerrainGenerationMode.FlatIsland.Name": "平坦岛屿",
 		"TerrainGenerationMode.FlatIsland.Description": "在平坦模式下，地形是完全平坦的，给你完全的创作自由。您还可以更改地形级别和填充它的方块的类型",
+		"TerrainGenerationMode.Nihility.Name": "虚空",
+		"TerrainGenerationMode.Nihility.Description": "虚空模式，世界没有一个方块",
 		"IslandSize.Description": "调整岛的大小",
 		"BiomeSize.Description": "调整生物群落的大小。",
 		"FlatTerrainLevel.Description": "调整基岩上方的地形水平高度，仅适用于平坦地形模式。地面水平高度越低，地面上的可用空间就越大。地面水平高度越高，地下可用的空间越多。",
