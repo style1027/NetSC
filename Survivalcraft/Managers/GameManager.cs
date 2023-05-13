@@ -208,6 +208,8 @@ namespace Game
                     CheckCodeFail();
                 }
             });
+#else
+            ClientCheck();
 #endif
         }
 
