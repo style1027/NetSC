@@ -190,9 +190,33 @@ namespace Game.NetWork
         }
         public Matrix ReadMatrix()
         {
-            byte count = ReadByte();
+/*            byte count = ReadByte();
             byte[] data = ReadBytes(count);
-            return Utilities.ArrayToStructure<Matrix>(data);
+            return Utilities.ArrayToStructure<Matrix>(data);*/
+
+
+            Matrix matrix = new Matrix();
+            matrix.M11 = ReadSingle();
+            matrix.M21 = ReadSingle();
+            matrix.M31 = ReadSingle();
+            matrix.M41 = ReadSingle();
+
+            matrix.M12 = ReadSingle();
+            matrix.M22 = ReadSingle();
+            matrix.M32 = ReadSingle();
+            matrix.M42 = ReadSingle();
+
+            matrix.M13 = ReadSingle();
+            matrix.M23 = ReadSingle();
+            matrix.M33 = ReadSingle();
+            matrix.M43 = ReadSingle();
+
+            matrix.M14 = ReadSingle();
+            matrix.M24 = ReadSingle();
+            matrix.M34 = ReadSingle();
+            matrix.M44 = ReadSingle();
+
+            return matrix;
         }
         public Matrix? ReadMatrixNullable()
         {

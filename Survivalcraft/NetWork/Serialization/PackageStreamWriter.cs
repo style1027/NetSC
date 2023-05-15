@@ -226,9 +226,28 @@ namespace Game.NetWork
         }
         public void Write(Matrix matrix)
         {
-            byte[] data = Utilities.StructureToArray(matrix);
-            Write((byte)data.Length);
-            Write(data);
+            /*            byte[] data = Utilities.StructureToArray(matrix);
+                        Write((byte)data.Length);
+                        Write(data);*/
+            Write(matrix.M11);
+            Write(matrix.M21);
+            Write(matrix.M31);
+            Write(matrix.M41);
+
+            Write(matrix.M12);
+            Write(matrix.M22);
+            Write(matrix.M32);
+            Write(matrix.M42);
+
+            Write(matrix.M13);
+            Write(matrix.M23);
+            Write(matrix.M33);
+            Write(matrix.M43);
+
+            Write(matrix.M14);
+            Write(matrix.M24);
+            Write(matrix.M34);
+            Write(matrix.M44);
         }
         public void Write(Matrix? matrix)
         {
