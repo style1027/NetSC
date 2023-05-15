@@ -60,7 +60,20 @@ namespace Game
 
 		public void GenerateChunkContentsPass1(TerrainChunk chunk)
 		{
-			if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
+			if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility)//虚空模式
+			{
+				for (int i = 0; i < 16; i++)
+				{
+					for (int j = 0; j < 16; j++)
+					{
+						int num = i + chunk.Origin.X;
+						int num2 = j + chunk.Origin.Y;
+						chunk.SetTemperatureFast(i, j, CalculateTemperature(num, num2));
+						chunk.SetHumidityFast(i, j, CalculateHumidity(num, num2));
+					}
+				}
+				return;
+			}
 			for (int i = 0; i < 16; i++)
 			{
 				for (int j = 0; j < 16; j++)
