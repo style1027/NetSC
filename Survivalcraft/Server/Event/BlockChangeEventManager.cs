@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms.VisualStyles;
 
 namespace Game.Server.Event
 {
@@ -14,6 +15,8 @@ namespace Game.Server.Event
         // 优先等级，暂时未实现
         byte FirstLevel { get; }
         bool ChangeCell(int x, int y, int z, int oldValue, int newValue, ComponentMiner componentMiner);
+
+        void OnTerrainContentsGenerated(TerrainUpdater terrainUpdater, TerrainChunk chunk);
     }
     public static class BlockChangeEventManager
     {
@@ -51,6 +54,22 @@ namespace Game.Server.Event
             }
             return pass;
         }
+
+        public static void OnTerrainContentsGenerated(TerrainUpdater terrainUpdater, TerrainChunk chunk)
+        {
+            foreach (var handler in HandleList)
+            {
+                try
+                {
+                    handler.OnTerrainContentsGenerated(terrainUpdater, chunk);
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("BlockChangeEventManager.OnTerrainContentsGenerated:" + e.Message);
+                }
+            }
+        }
+
     }
 }
 #endif

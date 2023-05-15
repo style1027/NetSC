@@ -724,6 +724,9 @@ namespace Game
                             modLoader.OnTerrainContentsGenerated(chunk);
                             return false;
                         });
+#if NOGUI
+						Game.Server.Event.BlockChangeEventManager.OnTerrainContentsGenerated(this, chunk);
+#endif
                         chunk.ThreadState = TerrainChunkState.InvalidLight;
 						chunk.WasUpgraded = true;
 						break;

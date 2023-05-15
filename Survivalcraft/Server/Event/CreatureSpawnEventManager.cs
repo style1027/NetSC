@@ -1,6 +1,7 @@
 ﻿#if NOGUI
 
 using Engine;
+using GameEntitySystem;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,12 @@ namespace Game.Server.Event
         byte FirstLevel { get; }
 
         bool Update(SubsystemCreatureSpawn subsystemCreatureSpawn, float dt);
+
+        void OnEntityAdded(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity);
+
+        void OnEntityRemoved(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity);
+
+        void OnPlayerSpawned(PlayerData playerData, Entity playerEntity, Vector3 position);
 
         void InitCreatureTypes(SubsystemCreatureSpawn subsystemCreatureSpawn, List<SubsystemCreatureSpawn.CreatureType> creatureTypes);
     }
@@ -53,6 +60,51 @@ namespace Game.Server.Event
                 }
             }
             return pass;
+        }
+
+        public static void OnEntityAdded(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity)
+        {
+            foreach (var handler in HandleList)
+            {
+                try
+                {
+                    handler.OnEntityAdded(subsystemCreatureSpawn, entity);
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("CreatureSpawnEventManager.OnEntityAdded:" + e.Message);
+                }
+            }
+        }
+
+        public static void OnEntityRemoved(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity)
+        {
+            foreach (var handler in HandleList)
+            {
+                try
+                {
+                    handler.OnEntityRemoved(subsystemCreatureSpawn, entity);
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("CreatureSpawnEventManager.OnEntityRemoved:" + e.Message);
+                }
+            }
+        }
+
+        public static void OnPlayerSpawned(PlayerData playerData, Entity playerEntity, Vector3 position)
+        {
+            foreach (var handler in HandleList)
+            {
+                try
+                {
+                    handler.OnPlayerSpawned(playerData, playerEntity, position);
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("CreatureSpawnEventManager.OnPlayerSpawned:" + e.Message);
+                }
+            }
         }
 
         public static void InitCreatureTypes(SubsystemCreatureSpawn subsystemCreatureSpawn, List<SubsystemCreatureSpawn.CreatureType> creatureTypes)

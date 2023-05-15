@@ -945,6 +945,9 @@ namespace Game
             ModsManager.HookAction("OnPlayerSpawned", modLoader => {
                 return modLoader.OnPlayerSpawned(spawnMode, entity2.FindComponent<ComponentPlayer>(), position);
             });
+#if NOGUI
+            Game.Server.Event.CreatureSpawnEventManager.OnPlayerSpawned(this, entity2, position);
+#endif
         }
 
         public string GetEntityTemplateName()

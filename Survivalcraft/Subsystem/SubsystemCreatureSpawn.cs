@@ -161,17 +161,23 @@ namespace Game
 			{
 				m_creatures.Add(item, value: true);
 			}
-		}
+#if NOGUI
+			Game.Server.Event.CreatureSpawnEventManager.OnEntityAdded(this, entity);
+#endif
+        }
 
-		public override void OnEntityRemoved(Entity entity)
+        public override void OnEntityRemoved(Entity entity)
 		{
 			foreach (ComponentCreature item in entity.FindComponents<ComponentCreature>())
 			{
 				m_creatures.Remove(item);
 			}
-		}
+#if NOGUI
+            Game.Server.Event.CreatureSpawnEventManager.OnEntityRemoved(this, entity);
+#endif
+        }
 
-		public void InitializeCreatureTypes()
+        public void InitializeCreatureTypes()
 		{
 			m_creatureTypes.Add(new CreatureType("Duck", SpawnLocationType.Surface, randomSpawn: true, constantSpawn: false)
 			{
