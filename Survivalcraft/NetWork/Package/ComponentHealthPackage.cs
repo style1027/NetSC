@@ -29,7 +29,18 @@ namespace Game.NetWork.Packages
             RequestInjure,
             SyncHealth
         }
+
+        public enum RequestInjureType
+        {
+            Unkonw,     // 未知
+            Choke,      // 自杀
+            Cactus,     // 仙人掌刺伤
+            Fall,       // 摔伤
+            Fire        // 着火
+        }
+
         public EventType m_type;
+        public RequestInjureType m_requestInjureType;
 
         public ComponentHealthPackage()
         {
@@ -42,7 +53,7 @@ namespace Game.NetWork.Packages
             m_type = EventType.SyncHealth;
         }
 
-        public ComponentHealthPackage(ComponentHealth target, ComponentCreature attacker, float amount, string cuase, bool ignoreInvulnerability = false, bool isRequest = false)
+        public ComponentHealthPackage(ComponentHealth target, ComponentCreature attacker, float amount, string cuase, bool ignoreInvulnerability = false, bool isRequest = false, RequestInjureType requestInjureType = RequestInjureType.Unkonw)
         {
             m_type = isRequest ? EventType.RequestInjure : EventType.Injure;
             m_amount = amount;
@@ -51,6 +62,7 @@ namespace Game.NetWork.Packages
             m_targetId = target.Entity.EntityId;
             m_cuase = cuase;
             m_ignoreInvulnerability = ignoreInvulnerability;
+            this.m_requestInjureType = requestInjureType;
         }
 
         public ComponentHealthPackage(Vector3 position, Vector3 velocity, Color color, string text)
@@ -68,6 +80,14 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case EventType.RequestInjure:
+                    writer.Write(m_targetId);
+                    writer.Write(m_attackerId);
+                    writer.Write(m_health);
+                    writer.Write(m_ignoreInvulnerability);
+                    writer.Write(m_amount);
+                    writer.Write(m_cuase);
+                    writer.WriteEnum(m_requestInjureType);
+                    break;
                 case EventType.Injure:
                     writer.Write(m_targetId);
                     writer.Write(m_attackerId);
@@ -94,6 +114,14 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case EventType.RequestInjure:
+                    m_targetId = reader.ReadUInt16();
+                    m_attackerId = reader.ReadUInt16();
+                    m_health = reader.ReadSingle();
+                    m_ignoreInvulnerability = reader.ReadBoolean();
+                    m_amount = reader.ReadSingle();
+                    m_cuase = reader.ReadString();
+                    m_requestInjureType = reader.ReadEnum<RequestInjureType>();
+                    break;
                 case EventType.Injure:
                     m_targetId = reader.ReadUInt16();
                     m_attackerId = reader.ReadUInt16();

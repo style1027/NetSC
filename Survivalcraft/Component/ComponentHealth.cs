@@ -302,7 +302,7 @@ namespace Game
                 else
                 {
                     //是(主玩家、被主玩家骑乘的生物)计算伤害，请求给服务器
-                    if (flagMainPlayer || flagMainRider) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num4, cuase, false, true));
+                    if (flagMainPlayer || flagMainRider) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num4, cuase, false, true, NetWork.Packages.ComponentHealthPackage.RequestInjureType.Fall));
                 }
 
             }
@@ -337,7 +337,7 @@ namespace Game
 				//玩家 TouchesFire 伤害由客户端计算
 				if (CommonLib.WorkType == WorkType.Client)
 				{
-                    if (flagMainPlayer || flagMainRider) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num7, cuase, false, true));
+                    if (flagMainPlayer || flagMainRider) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num7, cuase, false, true, NetWork.Packages.ComponentHealthPackage.RequestInjureType.Fire));
 				}
                 if (CommonLib.WorkType == WorkType.Server)
                 {
