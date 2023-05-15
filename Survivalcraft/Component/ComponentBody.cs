@@ -1180,7 +1180,7 @@ namespace Game
                                     point.Y = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
 									count++;
                                 }
-                                while (count < 100 && SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(point.X, point.Z, out Guid owner));
+                                while (count < 100 && SubsystemBedrockBlockBehavior.CheckIsInTerritoriyInnerCircle(point.X, point.Z));
                                 Position = new Vector3(point) + new Vector3(0.5f);
                                 return true;
                             }

@@ -178,6 +178,19 @@ namespace Game
             return false;
         }
 
+        public static bool CheckIsInTerritoriyInnerCircle(int x, int z)
+        {
+            foreach (var item in Territories)
+            {
+                var territoriy = item.Value;
+                if ((x >= territoriy.Origin.X - 16 * TerritoriySize + 1 && z >= territoriy.Origin.Y - 16 * TerritoriySize + 1)  && (x <= territoriy.Origin.X + 16 * TerritoriySize - 1 && z <= territoriy.Origin.Y + 16 * TerritoriySize - 1))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public static bool CheckIsInTerritoriyBorder(int x, int z, out Territoriy territoriy)
         {
             foreach (var item in Territories)
