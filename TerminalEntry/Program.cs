@@ -240,6 +240,9 @@ namespace TerminalEntry
                     Console.WriteLine("[rnmp 0]                            将序号0的玩家解除禁言");
                     Console.WriteLine("[amg 0]                           将序号0的玩家设为管理员");
                     Console.WriteLine("[rmg 0]                           将序号0的玩家取消管理员");
+                    Console.WriteLine("[paw 1234]                                   设置进服密码");
+                    Console.WriteLine("[save]                                           保存存档");
+                    Console.WriteLine("[exit]                                           退出存档");
                     Console.WriteLine("[logout]                                         登出账号");
                     Console.WriteLine("[clr]                                  释放服务器无用内存");
                     Console.WriteLine("[close 9 例行维护]   9s后关闭服务器并全服弹窗通知例行维护");
@@ -492,6 +495,15 @@ namespace TerminalEntry
                             CommonLib.Net.RemoveClient(p.PlayersData[i].Client, "你已被踢出服务器");
                             Console.WriteLine($"已成功踢出玩家" + p.PlayersData[i].Name);
                         }
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "paw":
+                    if (GameManager.Project != null)
+                    {
+                        string paw = cmd.GetRest().Trim();
+                        GameManager.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.Password = paw;
+                        Console.WriteLine($"进服密码设置成功:'{paw}'");
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;

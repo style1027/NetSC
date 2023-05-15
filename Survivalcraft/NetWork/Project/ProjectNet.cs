@@ -346,14 +346,15 @@ namespace Game.NetWork
 				{
 					CommonLib.Net.RemoveClientImmediate(client, "你被禁止加入该服务器");
 				}
-				else if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
-				{
-					CommonLib.Net.RemoveClientImmediate(client, "未经验证的客户端");
-				}
-				else if (string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password))
-				{
-					client.Granted = true;
-				}
+				//不需要了
+				//else if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
+				//{
+				//	CommonLib.Net.RemoveClientImmediate(client, "未经验证的客户端");
+				//}
+				//else if (string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password))
+				//{
+				//	client.Granted = true;
+				//}
 			}
 		}
 
