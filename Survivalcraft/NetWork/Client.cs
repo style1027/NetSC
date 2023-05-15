@@ -30,7 +30,7 @@ namespace Game.NetWork
 
         public bool IsConnected => Peer != null && Peer.ConnectionState != ConnectionState.Disconnected;
 
-        public string CommunityAccountId { get; set; }
+        public string CommunityAccountId { get; set; } = "-1";
 
         public ClientState State { get; set; }
 
