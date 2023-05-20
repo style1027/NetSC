@@ -1165,7 +1165,7 @@ namespace Game
             {
                 if (m_subsystemTime.PeriodicGameTimeEvent(1f, 5f))
                 {
-                    if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy((int)Position.X, (int)Position.Z, out Territoriy territoriy2))
+                    if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyInnerCircle((int)Position.X, (int)Position.Z, out Territoriy territoriy2))
                     {
                         if (territoriy2.IsVisible)
                         {
@@ -1180,9 +1180,8 @@ namespace Game
                                     point.Y = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
 									count++;
                                 }
-                                while (count < 100 && SubsystemBedrockBlockBehavior.CheckIsInTerritoriyInnerCircle(point.X, point.Z));
+                                while (count < 100 && SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(point.X, point.Z, out Guid guid));
                                 Position = new Vector3(point) + new Vector3(0.5f);
-                                return true;
                             }
                         }
                     }

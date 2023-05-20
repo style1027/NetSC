@@ -194,10 +194,10 @@ namespace Game
 			{
                 m_worldsListWidget.ClearItems();
             }
-			//ModsManager.Connects.Sort((c1, c2) =>
-			//{
-			//	return (int)c2.state - (int)c1.state;
-			//}); //不用排序了
+			ModsManager.Connects.Sort((c1, c2) =>
+			{
+				return (int)c2.state - (int)c1.state;
+			}); 
 			int count = ModsManager.Connects.Count;
             for (int i = 0; i < count; i++)
 			{
@@ -343,7 +343,8 @@ namespace Game
 						found.name = c.name;
                     }
                 }
-			}, (exp) => { });
+                UpdateList();
+            }, (exp) => { });
 			var thread = new Thread(() => DiscoverLocalServers(delegate
             {
                 lookingForServer = false;
