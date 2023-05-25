@@ -173,7 +173,11 @@ namespace Game
 				Health = MathUtils.Max(Health - amount, 0f);
 				if (Health == 0f)
 				{
-                    CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this));
+					if(CommonLib.WorkType != WorkType.Client)
+					{
+                        CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this));
+                    }
+                    
                     CauseOfDeath = cause;
 					if(attacker != null)
 					{
