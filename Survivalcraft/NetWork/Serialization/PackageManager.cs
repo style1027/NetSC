@@ -154,6 +154,7 @@ namespace Game.NetWork
                 if (iPEndPoint != null) from = new Client(iPEndPoint);
             }
             List<IPackage> packages = new List<IPackage>();
+            byte packageID = 99;
             if (reader.AvailableBytes == 0) return packages;
             try
             {
@@ -168,6 +169,7 @@ namespace Game.NetWork
                         break;
                     }
                     byte ID = preader.ReadByte();
+                    packageID = ID;
                     if (basePackages[ID] != null)
                     {
                         object obj = Activator.CreateInstance(basePackages[ID].GetType());
@@ -186,7 +188,7 @@ namespace Game.NetWork
             }
             catch (Exception e)
             {
-                Log.Information("接收到不规范的数据包，本次包读取失败" + e.Message);
+                Log.Information("接收到不规范的数据包"+ packageID + "，本次包读取失败" + e.Message);
             }
             return packages;
         }
