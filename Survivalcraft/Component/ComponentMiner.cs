@@ -279,6 +279,7 @@ namespace Game
                         return false;
                     });
                     if (placed) return true;
+                    if (m_subsystemTerrain.Terrain.GetCellContents(num2, num3, num4) == 1) return false;
                     if (num3 > 0 && num3 < 255 && (IsBlockPlacingAllowed(ComponentCreature.ComponentBody) || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival))
 					{
 						bool flag = false;
