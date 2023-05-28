@@ -78,6 +78,11 @@ namespace Game.Server
                                         var plugin = Activator.CreateInstance(types[i]) as ServerPlugin;
                                         serverPluginList.Add(plugin);
                                     }
+                                    if (type.IsSubclassOf(typeof(AbstractProcessCmd)) && !type.IsAbstract)
+                                    {
+                                        var cmd = Activator.CreateInstance(types[i]) as AbstractProcessCmd;
+                                        CmdManager.AddProcessCmdObject(cmd);
+                                    }
                                 }
                             }
                         }

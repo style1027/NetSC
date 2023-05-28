@@ -20,9 +20,6 @@ namespace Game.Server
 
         public static Dictionary<string, Assembly> Dlls = new Dictionary<string, Assembly>();
 
-        public const string CmdsPath = ModsManager.ExternelPath + "/Plugins";
-
-
         public static void Initialize()
         {
             ProcessCmdList.Add(new CmdHelp());
@@ -36,73 +33,7 @@ namespace Game.Server
             ProcessCmdList.Add(new CmdTime());
             ProcessCmdList.Add(new CmdItem());
             ProcessCmdList.Add(new CmdTest());
-            LoadCmdsDll();
         }
-
-        public static void LoadCmdsDll()
-        {
-            Dlls.Clear();
-            if (Storage.DirectoryExists(CmdsPath))
-            {
-                foreach (string item in Storage.ListFileNames(CmdsPath))
-                {
-                    string ms = Storage.GetExtension(item);
-                    string ks = Storage.CombinePaths(CmdsPath, item);
-                    using (Stream stream = Storage.OpenFile(ks, OpenFileMode.Read))
-                    {
-                        try
-                        {
-                            if (ms == ".dll")
-                            {
-                                MemoryStream keepOpenStream = new MemoryStream();
-                                byte[] buff = new byte[stream.Length];
-                                stream.Read(buff, 0, buff.Length);
-                                stream.Position = 0L;
-                                stream.CopyTo(keepOpenStream);
-                                var assembly = Assembly.Load(ModsManager.StreamToBytes(keepOpenStream));
-                                Dlls.Add(assembly.FullName, assembly);
-                                Type[] types = assembly.GetTypes();
-                                for (int i = 0; i < types.Length; i++)
-                                {
-                                    Type type = types[i];
-                                    if (type.IsSubclassOf(typeof(AbstractProcessCmd)) && !type.IsAbstract)
-                                    {
-                                        var cmd = Activator.CreateInstance(types[i]) as AbstractProcessCmd;
-                                        ProcessCmdList.Add(cmd);
-                                    }
-                                }
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            Log.Error(" LoadCmdsDll:" + e.Message);
-                        }
-                    }
-                }
-            }
-            if (Dlls.Count > 0)
-            {
-                AppDomain.CurrentDomain.AssemblyResolve += new ResolveEventHandler(CurrentDomain_AssemblyResolve);
-            }
-        }
-
-        static Assembly CurrentDomain_AssemblyResolve(object sender, ResolveEventArgs args)
-        {
-            try
-            {
-                if (Dlls.TryGetValue(args.Name, out var dll))
-                {
-                    return dll;
-                }
-                return null;
-            }
-            catch (Exception e)
-            {
-                Log.Information($"加载指令程序集{args.Name}失败:{e.Message}");
-                throw;
-            }
-        }
-
 
         public static void AddProcessCmdObject(AbstractProcessCmd processCmdObj)
         {
