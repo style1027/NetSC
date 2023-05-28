@@ -518,7 +518,7 @@ namespace Game
 
         public static bool VerifyName(string name)
         {
-            if (name.Length < 2)
+            if (name.Length == 0)
             {
                 return false;
             }
