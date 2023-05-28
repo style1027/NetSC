@@ -1163,33 +1163,34 @@ namespace Game
 		{
 			if (Player != null)
 			{
-				//        if (m_subsystemTime.PeriodicGameTimeEvent(1f, 5f))
-				//        {
-				//            if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyInnerCircle((int)Position.X, (int)Position.Z, out Territoriy territoriy2))
-				//            {
-				//                if (territoriy2.IsVisible)
-				//                {
-				//                    if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(Player, territoriy2))
-				//                    {
-				//                        Player.ComponentGui.DisplaySmallMessage("你进入了别人的领地，已被随机送出", Color.Yellow, false, true);
-				//                        Point3 point = new Point3(Position);
-				//int count = 0;
-				//                        do
-				//                        {
-				//                            point = new Point3(point.X + (new Random()).Int(2, 4), point.Y, point.Z + (new Random()).Int(2, 4));
-				//                            point.Y = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-				//	count++;
-				//                        }
-				//                        while (count < 100 && SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(point.X, point.Z, out Guid guid));
-				//                        Position = new Vector3(point) + new Vector3(0.5f);
-				//                        if (CommonLib.WorkType == WorkType.Client)
+				//去掉传送出领地石
+				//if (m_subsystemTime.PeriodicGameTimeEvent(1f, 5f))
 				//{
-				//                            CommonLib.Net.QueuePackage(new ComponentPlayerPackage(Player, ComponentPlayerPackage.PlayerAction.PositionSet));
-				//                        }
-				//                    }
-				//                }
-				//            }
-				//        }
+				//	if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyInnerCircle((int)Position.X, (int)Position.Z, out Territoriy territoriy2))
+				//	{
+				//		if (territoriy2.IsVisible)
+				//		{
+				//			if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(Player, territoriy2))
+				//			{
+				//				Player.ComponentGui.DisplaySmallMessage("你进入了别人的领地，已被随机送出", Color.Yellow, false, true);
+				//				Point3 point = new Point3(Position);
+				//				int count = 0;
+				//				do
+				//				{
+				//					point = new Point3(point.X + (new Random()).Int(2, 4), point.Y, point.Z + (new Random()).Int(2, 4));
+				//					point.Y = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
+				//					count++;
+				//				}
+				//				while (count < 100 && SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(point.X, point.Z, out Guid guid));
+				//				Position = new Vector3(point) + new Vector3(0.5f);
+				//				if (CommonLib.WorkType == WorkType.Client)
+				//				{
+				//					CommonLib.Net.QueuePackage(new ComponentPlayerPackage(Player, ComponentPlayerPackage.PlayerAction.PositionSet));
+				//				}
+				//			}
+				//		}
+				//	}
+				//}
 				if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyBorder(x, z, out Territoriy territoriy))
 				{
 					if (territoriy.IsVisible)
