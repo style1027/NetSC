@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using TemplatesDatabase;
 
@@ -40,18 +41,24 @@ namespace Game
 
 		public void Damage(float amount)
 		{
+			if (CommonLib.WorkType == WorkType.Client) return;
 			if (amount > 0f && Hitpoints > 0f)
 			{
 				Hitpoints = MathUtils.Max(Hitpoints - amount, 0f);
 			}
-		}
+            CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this));
+        }
 
 		public void Update(float dt)
 		{
 			Vector3 position = m_componentBody.Position;
 			if (Hitpoints <= 0f)
 			{
-				m_subsystemParticles.AddParticleSystem(new BlockDebrisParticleSystem(m_subsystemTerrain, position + m_componentBody.StanceBoxSize.Y / 2f * Vector3.UnitY, m_debrisStrength, m_debrisScale, Color.White, m_debrisTextureSlot));
+                if (CommonLib.WorkType != WorkType.Client)
+				{
+                    CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this));
+                }
+                m_subsystemParticles.AddParticleSystem(new BlockDebrisParticleSystem(m_subsystemTerrain, position + m_componentBody.StanceBoxSize.Y / 2f * Vector3.UnitY, m_debrisStrength, m_debrisScale, Color.White, m_debrisTextureSlot));
 				m_subsystemAudio.PlayRandomSound(DamageSoundName, 1f, 0f, m_componentBody.Position, 4f, autoDelay: true);
                 Project.RemoveEntity(Entity, disposeEntity: true);
 			}

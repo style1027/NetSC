@@ -27,7 +27,8 @@ namespace Game.NetWork.Packages
             HitResult,
             Injure,
             RequestInjure,
-            SyncHealth
+            SyncHealth,
+            Damage //船被破坏
         }
 
         public enum RequestInjureType
@@ -51,6 +52,13 @@ namespace Game.NetWork.Packages
             m_targetId = health.Entity.EntityId;
             m_health = health.Health;
             m_type = EventType.SyncHealth;
+        }
+
+        public ComponentHealthPackage(ComponentDamage health)
+        {
+            m_targetId = health.Entity.EntityId;
+            m_health = health.Hitpoints;
+            m_type = EventType.Damage;
         }
 
         public ComponentHealthPackage(ComponentHealth target, ComponentCreature attacker, float amount, string cuase, bool ignoreInvulnerability = false, bool isRequest = false, RequestInjureType requestInjureType = RequestInjureType.Unkonw)
@@ -106,6 +114,10 @@ namespace Game.NetWork.Packages
                     writer.Write(m_targetId);
                     writer.Write(m_health);
                     break;
+                case EventType.Damage:
+                    writer.Write(m_targetId);
+                    writer.Write(m_health);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -137,6 +149,10 @@ namespace Game.NetWork.Packages
                     m_text = reader.ReadString();
                     break;
                 case EventType.SyncHealth:
+                    m_targetId = reader.ReadUInt16();
+                    m_health = reader.ReadSingle();
+                    break;
+                case EventType.Damage:
                     m_targetId = reader.ReadUInt16();
                     m_health = reader.ReadSingle();
                     break;
@@ -199,6 +215,12 @@ namespace Game.NetWork.Packages
                     projectNet.FindEntityById(m_targetId, (e) => {
                         var h = e.FindComponent<ComponentHealth>();
                         if (h != null) h.Health = m_health;
+                    });
+                    break;
+                case EventType.Damage:
+                    projectNet.FindEntityById(m_targetId, (e) => {
+                        var h = e.FindComponent<ComponentDamage>();
+                        if (h != null) h.Hitpoints = m_health;
                     });
                     break;
             }
