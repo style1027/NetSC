@@ -36,11 +36,12 @@ namespace Game
 			public ushort playerCount;
 			public ConnectState state;
 			public float TimeOfDay;
-			public long ValidTime;
+            public string ValidTime;
 			public long usedTime;
 			public GameMode gameMode;
 			public bool HasPassword;
-			public ushort maxCount;
+            public bool Hide;
+            public ushort maxCount;
 			public bool IsNeedLoginCommunity;
 			public string savedPassword = string.Empty;
 			public bool fromBroadcast;
@@ -89,12 +90,13 @@ namespace Game
 				};
 				string needLogin = connect.IsNeedLoginCommunity ? " | 需要登录社区" : "";
                 string timeOfDay = $" | {SubsystemTimeOfDay.GetTimeOfDayText(connect.TimeOfDay)}";
+				string validTime = $" | 展示到期时间:{connect.ValidTime}";
                 switch (connect.state)
 				{
 					case ConnectState.Avaliable:
 						labelWidget.Text = $"{connect} ({(connect.usedTime / 2):0} ms)";
 						labelWidget.Color = Color.LightGreen;
-						labelWidget2.Text = $"{connect.version} | 玩家{connect.playerCount}/{connect.maxCount} | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}{timeOfDay}{needLogin}";
+						labelWidget2.Text = $"{connect.version} | 玩家{connect.playerCount}/{connect.maxCount} | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}{timeOfDay}{needLogin}{validTime}";
 						break;
 					case ConnectState.Checking:
 						labelWidget.Text = $"{connect} （检查连接中...）";
@@ -115,7 +117,7 @@ namespace Game
 		}
         public void AddConnectToListWidget(Connect connect)
         {
-			if(connect != null && !m_worldsListWidget.Items.Contains(connect))
+			if(connect != null && !m_worldsListWidget.Items.Contains(connect) && connect.version == ProjectNet.Server_Version && !connect.Hide)
                 m_worldsListWidget.AddItem(connect);
         }
 
@@ -340,7 +342,8 @@ namespace Game
                     }
 					else
 					{
-						found.name = c.name;
+                        found.Hide = c.Hide;
+                        found.name = c.name;
                     }
                 }
                 UpdateList();
