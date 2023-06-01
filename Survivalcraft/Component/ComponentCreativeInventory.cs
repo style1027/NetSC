@@ -96,26 +96,32 @@ namespace Game
 			{
 				m_slots.Add(0);
 			}
-			foreach (Block item in BlocksManager.Blocks.OrderBy((Block b) => b.DisplayOrder))
+
+			// 只有创造模式才有创造物品可用，防止开挂的使用创造模式物品
+			if(Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode == GameMode.Creative)
 			{
-				foreach (int creativeValue in item.GetCreativeValues())
-				{
-					m_slots.Add(creativeValue);
-				}
-			}
-			ValuesDictionary value = valuesDictionary.GetValue<ValuesDictionary>("Slots", null);
-			if (value == null)
-			{
-				return;
-			}
-			for (int j = 0; j < OpenSlotsCount; j++)
-			{
-				ValuesDictionary value2 = value.GetValue<ValuesDictionary>("Slot" + j.ToString(CultureInfo.InvariantCulture), null);
-				if (value2 != null)
-				{
-					m_slots[j] = value2.GetValue<int>("Contents");
-				}
-			}
+                foreach (Block item in BlocksManager.Blocks.OrderBy((Block b) => b.DisplayOrder))
+                {
+                    foreach (int creativeValue in item.GetCreativeValues())
+                    {
+                        m_slots.Add(creativeValue);
+                    }
+                }
+
+                ValuesDictionary value = valuesDictionary.GetValue<ValuesDictionary>("Slots", null);
+                if (value == null)
+                {
+                    return;
+                }
+                for (int j = 0; j < OpenSlotsCount; j++)
+                {
+                    ValuesDictionary value2 = value.GetValue<ValuesDictionary>("Slot" + j.ToString(CultureInfo.InvariantCulture), null);
+                    if (value2 != null)
+                    {
+                        m_slots[j] = value2.GetValue<int>("Contents");
+                    }
+                }
+            }
 		}
 
 		public override void Save(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
