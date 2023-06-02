@@ -173,11 +173,6 @@ namespace Game
 				Health = MathUtils.Max(Health - amount, 0f);
 				if (Health == 0f)
 				{
-					if(CommonLib.WorkType != WorkType.Client)
-					{
-                        CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this));
-                    }
-                    
                     CauseOfDeath = cause;
 					if(attacker != null)
 					{
@@ -188,6 +183,12 @@ namespace Game
 							CauseOfDeath = $" ±ª {player2.PlayerData.Name}({player2.PlayerData.Client.CommunityAccountId}) ∏¡¡À";
                         }
                     }
+                    if (CommonLib.WorkType != WorkType.Client)
+                    {
+                        NetWork.Packages.ComponentHealthPackage componentHealthPackage = new NetWork.Packages.ComponentHealthPackage(this);
+						componentHealthPackage.m_cuase = CauseOfDeath;
+                        CommonLib.Net.QueuePackage(componentHealthPackage);
+                    }
                     if (m_componentCreature.PlayerStats != null)
 					{
 						m_componentCreature.PlayerStats.AddDeathRecord(new PlayerStats.DeathRecord
@@ -197,7 +198,7 @@ namespace Game
 							Cause = cause
 						});
 					}
-					if (attacker != null)
+                    if (attacker != null)
 					{
 						ComponentPlayer componentPlayer = attacker.Entity.FindComponent<ComponentPlayer>();
 						if (componentPlayer != null)

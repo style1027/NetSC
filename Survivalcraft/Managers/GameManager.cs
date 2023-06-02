@@ -161,13 +161,12 @@ namespace Game
 #if NOGUI
 						Game.Server.ServerManager.Save();
 #endif
-
                         if (realTime - m_lastAutoBackupTime > 1200)
                         {
                             m_lastAutoBackupTime = realTime;
                             try
                             {
-                                WorldsManager.MakeQuickWorldBackup(m_worldInfo.DirectoryName);
+                               // WorldsManager.MakeQuickWorldBackup();  改为插件实现
                             }
                             catch
                             {

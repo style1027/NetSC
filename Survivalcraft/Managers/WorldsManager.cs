@@ -45,17 +45,17 @@ namespace Game
             string unusedWorldDirectoryName = GetUnusedWorldDirectoryName();
             Storage.CreateDirectory(unusedWorldDirectoryName);
             UnpackWorld(unusedWorldDirectoryName, sourceStream, importEmbeddedExternalContent: true);
-            if (!TestXmlFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.xml"), "Project"))
-            {
-                try
-                {
-                    DeleteWorld(unusedWorldDirectoryName);
-                }
-                catch
-                {
-                }
-                throw new InvalidOperationException("Cannot import world because it does not contain valid world data.");
-            }
+            //if (!TestXmlFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.xml"), "Project"))
+            //{
+            //    try
+            //    {
+            //        DeleteWorld(unusedWorldDirectoryName);
+            //    }
+            //    catch
+            //    {
+            //    }
+            //    throw new InvalidOperationException("Cannot import world because it does not contain valid world data.");
+            //}
             return unusedWorldDirectoryName;
         }
 
@@ -125,6 +125,21 @@ namespace Game
             {
                 string destinationPath = Storage.CombinePaths(backUpDir, string.Format("[{0}]Project.mpk", DateTime.Now.ToString("yyyyMMdd HH:mm:ss").Replace(":","-").Replace(" ", "-")));
                 Storage.CopyFile(mpkFile, destinationPath);
+            }
+        }
+
+        public static void MakeQuickWorldBackup()
+        {
+            if (GameManager.Project == null) return;
+            SubsystemGameInfo subsystemGameInfo = GameManager.Project.FindSubsystem<SubsystemGameInfo>();
+            string path = subsystemGameInfo.DirectoryName;
+            string name = subsystemGameInfo.WorldSettings.Name;
+            string backUpDir = Storage.CombinePaths(ModsManager.ExternelPath, "WorldsBackup", name);
+            if (!Storage.DirectoryExists(backUpDir)) Storage.CreateDirectory(backUpDir);
+            string backupFile = Storage.CombinePaths(backUpDir, DateTime.Now.ToString().Replace("/", "-").Replace(":", "-").Replace(" ", "-") + ".zip");
+            using (Stream targetStream = Storage.OpenFile(backupFile, OpenFileMode.Create))
+            {
+                ExportWorld(path, targetStream);
             }
         }
 
@@ -452,9 +467,18 @@ namespace Game
                     using (Stream source = Storage.OpenFile(item, OpenFileMode.Read))
                     {
                         string fileName = Storage.GetFileName(item);
-                        if (fileName.StartsWith("Region"))
+                        string fileDir = Storage.GetDirectoryName(item);
+                        if (fileDir.EndsWith("backup"))
+                        {
+                            continue;
+                        }
+                        if (fileDir.EndsWith("Regions"))
                         {
                             fileName = Storage.CombinePaths("Regions", fileName);
+                        }
+                        else if (fileDir.EndsWith("PlayerEntities"))
+                        {
+                            fileName = Storage.CombinePaths("PlayerEntities", fileName);
                         }
                         zipArchive.AddStream(fileName, source);
                     }
@@ -532,13 +556,22 @@ namespace Game
                     else
                     {
                         string fileName = Storage.GetFileName(text);
-                        if (fileName.StartsWith("Region"))
+                        string fileDir = Storage.GetDirectoryName(text);
+                        if (fileDir.EndsWith("Regions"))
                         {
                             if (!Storage.DirectoryExists(Storage.CombinePaths(directoryName, "Regions")))
                             {
                                 Storage.CreateDirectory(Storage.CombinePaths(directoryName, "Regions"));
                             }
                             fileName = Storage.CombinePaths("Regions", fileName);
+                        }
+                        if (fileDir.EndsWith("PlayerEntities"))
+                        {
+                            if (!Storage.DirectoryExists(Storage.CombinePaths(directoryName, "PlayerEntities")))
+                            {
+                                Storage.CreateDirectory(Storage.CombinePaths(directoryName, "PlayerEntities"));
+                            }
+                            fileName = Storage.CombinePaths("PlayerEntities", fileName);
                         }
                         using (Stream stream = Storage.OpenFile(Storage.CombinePaths(directoryName, fileName), OpenFileMode.Create))
                         {

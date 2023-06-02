@@ -241,6 +241,7 @@ namespace TerminalEntry
                     Console.WriteLine("[amg 0]                           将序号0的玩家设为管理员");
                     Console.WriteLine("[rmg 0]                           将序号0的玩家取消管理员");
                     Console.WriteLine("[paw 1234]                                   设置进服密码");
+                    Console.WriteLine("[backup]                                         备份存档");
                     Console.WriteLine("[save]                                           保存存档");
                     Console.WriteLine("[exit]                                           退出存档");
                     Console.WriteLine("[logout]                                         登出账号");
@@ -504,6 +505,14 @@ namespace TerminalEntry
                         string paw = cmd.GetRest().Trim();
                         GameManager.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.Password = paw;
                         Console.WriteLine($"进服密码设置成功:'{paw}'");
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "backup":
+                    if (GameManager.Project != null)
+                    {
+                        WorldsManager.MakeQuickWorldBackup();
+                        Console.WriteLine("存档备份成功");
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;
