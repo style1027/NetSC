@@ -719,7 +719,6 @@ namespace Game
 					}
 				case TerrainChunkState.InvalidContents4:
 					{
-						m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass4(chunk);
                         ModsManager.HookAction("OnTerrainContentsGenerated", (modLoader) => {
                             modLoader.OnTerrainContentsGenerated(chunk);
                             return false;
@@ -727,6 +726,8 @@ namespace Game
 #if NOGUI
 						Game.Server.Event.BlockChangeEventManager.OnTerrainContentsGenerated(this, chunk);
 #endif
+
+                        m_subsystemTerrain.TerrainContentsGenerator.GenerateChunkContentsPass4(chunk);
                         chunk.ThreadState = TerrainChunkState.InvalidLight;
 						chunk.WasUpgraded = true;
 						break;
