@@ -90,7 +90,7 @@ namespace Game
 				};
 				string needLogin = connect.IsNeedLoginCommunity ? " | 需要登录社区" : "";
                 string timeOfDay = $" | {SubsystemTimeOfDay.GetTimeOfDayText(connect.TimeOfDay)}";
-				string validTime = $" | 展示到期时间:{connect.ValidTime}";
+				string validTime = !string.IsNullOrEmpty(connect.ValidTime) ? $" | 展示到期时间:{connect.ValidTime}" : "";
                 switch (connect.state)
 				{
 					case ConnectState.Avaliable:
