@@ -343,6 +343,7 @@ namespace Game
 					else
 					{
                         found.Hide = c.Hide;
+                        found.ValidTime = c.ValidTime;
                         found.name = c.name;
                     }
                 }

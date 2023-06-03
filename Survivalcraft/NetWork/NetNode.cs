@@ -354,7 +354,7 @@ namespace Game.NetWork
         {
             Log.Information("接收到连接请求 " + request.RemoteEndPoint);
             long now = CommonLib.GetMicroSeconds();
-            if (now - m_lastConnectTime < 5000)
+            if (now - m_lastConnectTime < 10000)
             {
                 SendWriterFromPackage(new ConnectionRejectPackage("当前连接较多，请等待1秒加入"), request, true);
                 return;

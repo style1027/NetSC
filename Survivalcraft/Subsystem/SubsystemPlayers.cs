@@ -186,11 +186,11 @@ namespace Game
                 MakePlayerOffline(playerData.PlayerGUID);
             }
             toRemove.Clear();
-            //每10s纠正一次玩家数据
-            if (CommonLib.WorkType == WorkType.Server && m_subsystemTime.PeriodicGameTimeEvent(10f, 0))
-            {
-                CorrectPlayerEntity();
-            }
+            ////每10s纠正一次玩家数据
+            //if (CommonLib.WorkType == WorkType.Server && m_subsystemTime.PeriodicGameTimeEvent(10f, 0))
+            //{
+            //    CorrectPlayerEntity();
+            //}
         }
 
         /// <summary>
@@ -200,25 +200,21 @@ namespace Game
         {
             List<Entity> toRemovePlayerData = new List<Entity>();
             DynamicArray<Entity> dynamicEntitys = Project.Entities.ToDynamicArray();
-            List<string> guids = new List<string>();
             foreach (Entity entity in dynamicEntitys)
             {
                 ComponentPlayer player = entity.FindComponent<ComponentPlayer>();
                 if (player != null)
                 {
-                    if (!guids.Contains(player.PlayerData.PlayerGUID.ToString()))
+                    PlayerData pdTemp = m_playersData.Find(pd => pd.PlayerGUID == player.PlayerGuid);
+                    if (pdTemp == null)
                     {
-                        guids.Add(player.PlayerData.PlayerGUID.ToString());
-                    }
-                    else
-                    {
-                        Log.Information(player.PlayerData.Name + " 玩家异常实体移除");
                         toRemovePlayerData.Add(entity);
                     }
                 }
             }
             foreach (var removePlayer in toRemovePlayerData)
             {
+                Log.Information("玩家异常实体移除");
                 Project.RemoveEntity(removePlayer, true);
             }
         }
@@ -465,6 +461,10 @@ namespace Game
         /// <returns></returns>
         public bool MakePlayerOnline(Guid playerGuid, out PlayerData playerData, out Entity entity)
         {
+            if (CommonLib.WorkType == WorkType.Server)
+            {
+                CorrectPlayerEntity();
+            }
             if (CheckPlayerDataExists(playerGuid,out string entityFilePath) && CommonLib.WorkType == WorkType.Server)
             {
                 playerData = new PlayerData(Project);
