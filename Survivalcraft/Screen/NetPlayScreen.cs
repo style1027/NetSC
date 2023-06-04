@@ -117,7 +117,7 @@ namespace Game
 		}
         public void AddConnectToListWidget(Connect connect)
         {
-			if(connect != null && !m_worldsListWidget.Items.Contains(connect) && connect.version == ProjectNet.Server_Version && !connect.Hide)
+			if(connect != null && !m_worldsListWidget.Items.Contains(connect) && !connect.Hide)
                 m_worldsListWidget.AddItem(connect);
         }
 
