@@ -106,7 +106,10 @@
                 case MessageMode.BaseMessage:
                     {
                         var m_gameWidgets = projectNet.FindSubsystem<SubsystemGameWidgets>();
-                        m_gameWidgets.AddNetMessage(m_message, m_playerName, m_messageType, m_toClients);
+#if NOGUI
+                        Game.Server.Event.MessageEventManager.ReceiveMessage(m_playerName, netNode, From, m_message, m_messageType, out bool External);
+#endif
+                        m_gameWidgets.AddNetMessage(m_message, m_playerName, m_messageType, m_toClients, External);
                         if (isServer)
                         {
                             this.m_playerName = From.PlayerData.Name;

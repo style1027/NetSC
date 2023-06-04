@@ -56,7 +56,7 @@ namespace Game
 			AddNetMessage(msg, playerName, type, toClients);
 		}
 
-		public void AddNetMessage(string msg, string playerName = null, byte type = 0, List<byte> toClients = null)
+		public void AddNetMessage(string msg, string playerName = null, byte type = 0, List<byte> toClients = null, bool external = false)
 		{
 			string typeStr = "";
 			switch (type)
@@ -67,12 +67,12 @@ namespace Game
 			string message = string.Format("{0}{1}{2}", typeStr, playerName == null ? "<c=red>[系统]</c>" : ("[" + playerName + "]"), msg);
 			if (toClients != null && toClients.Count > 0 && toClients.Contains(CommonLib.Net.Self.ID))
 			{
-				insert(message, type);
+				insert(message, type, external);
 			}
-			else if (type == 0) insert(message);
+			else if (type == 0) insert(message, 0, external);
 		}
 
-		public void insert(string msg, byte type = 0)
+		public void insert(string msg, byte type = 0, bool external = false)
 		{
 			//只保留全服消息
 			if (type == 0)
@@ -80,7 +80,10 @@ namespace Game
 				while (m_playerMessages.Count >= MaxMassageCount) m_playerMessages.Dequeue();
 				m_playerMessages.Enqueue(msg);
 			}
-			Log.Information(msg);
+			if (!external)
+			{
+                Log.Information(msg);
+            }
 			OnMessageRecieved?.Invoke(msg);
 		}
 
