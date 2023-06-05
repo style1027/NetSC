@@ -174,7 +174,13 @@ namespace Game
 				if (Health == 0f)
 				{
                     CauseOfDeath = cause;
-					if(attacker != null)
+                    if (CommonLib.WorkType != WorkType.Client)
+                    {
+                        NetWork.Packages.ComponentHealthPackage componentHealthPackage = new NetWork.Packages.ComponentHealthPackage(this);
+                        componentHealthPackage.m_cuase = CauseOfDeath;
+                        CommonLib.Net.QueuePackage(componentHealthPackage);
+                    }
+                    if (attacker != null)
 					{
                         ComponentPlayer player = Entity.FindComponent<ComponentPlayer>();
                         ComponentPlayer player2 = attacker.Entity.FindComponent<ComponentPlayer>();
@@ -182,12 +188,6 @@ namespace Game
 						{
 							CauseOfDeath = $" ±ª {player2.PlayerData.Name}({player2.PlayerData.Client.CommunityAccountId}) ∏¡¡À";
                         }
-                    }
-                    if (CommonLib.WorkType != WorkType.Client)
-                    {
-                        NetWork.Packages.ComponentHealthPackage componentHealthPackage = new NetWork.Packages.ComponentHealthPackage(this);
-						componentHealthPackage.m_cuase = CauseOfDeath;
-                        CommonLib.Net.QueuePackage(componentHealthPackage);
                     }
                     if (m_componentCreature.PlayerStats != null)
 					{

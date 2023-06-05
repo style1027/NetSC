@@ -106,8 +106,9 @@
                 case MessageMode.BaseMessage:
                     {
                         var m_gameWidgets = projectNet.FindSubsystem<SubsystemGameWidgets>();
+                        bool External = false;
 #if NOGUI
-                        Game.Server.Event.MessageEventManager.ReceiveMessage(m_playerName, netNode, From, m_message, m_messageType, out bool External);
+                        Game.Server.Event.MessageEventManager.ReceiveMessage(m_playerName, netNode, From, m_message, m_messageType, out External);
 #endif
                         m_gameWidgets.AddNetMessage(m_message, m_playerName, m_messageType, m_toClients, External);
                         if (isServer)
