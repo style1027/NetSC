@@ -17,6 +17,8 @@ namespace Game.Server.Event
         byte FirstLevel { get; }
 
         void ReceiveMessage(string playerName, NetNode netNode, Client From, string message, byte messageType, out bool External);
+
+        bool EditSignMessage(Point3 point, ComponentPlayer componentPlayer);
     }
     public static class MessageEventManager
     {
@@ -44,12 +46,35 @@ namespace Game.Server.Event
             bool flag = false;
             foreach (var handler in HandleList)
             {
-                handler.ReceiveMessage(playerName, netNode, From, message, messageType, out bool External2);
-                flag |= External2;
+                try
+                {
+                    handler.ReceiveMessage(playerName, netNode, From, message, messageType, out bool External2);
+                    flag |= External2;
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("MessageEventManager.ReceiveMessage:" + e.Message);
+                }
             }
             External = flag;
         }
 
+        public static bool EditSignMessage(Point3 point, ComponentPlayer componentPlayer)
+        {
+            bool pass = true;
+            foreach (var handler in HandleList)
+            {
+                try
+                {
+                    pass &= handler.EditSignMessage(point, componentPlayer);
+                }
+                catch (Exception e)
+                {
+                    Log.Warning("MessageEventManager.EditSignMessage:" + e.Message);
+                }
+            }
+            return pass;
+        }
     }
 }
 #endif

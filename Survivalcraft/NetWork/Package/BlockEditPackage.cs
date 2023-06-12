@@ -194,7 +194,10 @@ namespace Game.NetWork.Packages
                     if(isServer == true)
                     {
 #if NOGUI
-
+                        if (Game.Server.Event.MessageEventManager.EditSignMessage(m_point3, From?.PlayerData.ComponentPlayer) == false)
+                        {
+                            return;
+                        }
 #endif
                         To = From;
                         CommonLib.Net.QueuePackage(this);
