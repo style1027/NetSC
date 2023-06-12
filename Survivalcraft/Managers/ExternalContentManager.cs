@@ -328,7 +328,7 @@ namespace Game
 										{
 											Storage.CreateDirectory(ModsManager.ExternelPath + "/files");
 										}
-                                        sourcePath = ModsManager.ExternelPath + "files/WorldUpload.tmp";
+                                        sourcePath = ModsManager.ExternelPath + "/files/WorldUpload.tmp";
                                         needsDelete = true;
 										string name2 = WorldsManager.GetWorldInfo(name).WorldSettings.Name;
 										path = $"{name2}.scworld";
