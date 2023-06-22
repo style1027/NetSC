@@ -74,7 +74,7 @@ namespace Engine
 					break;
 			}
 			FileAccess access = (openFileMode == OpenFileMode.Read) ? FileAccess.Read : FileAccess.ReadWrite;
-			return File.Open(path2, mode, access, FileShare.Read);
+			return File.Open(path2, mode, access, FileShare.ReadWrite);
 		}
 
 		public static void DeleteFile(string path)

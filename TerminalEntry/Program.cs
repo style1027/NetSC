@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 using Game.NetWork;
 using System.IO;
 using SimpleJson;
+using System.Threading.Tasks;
 
 namespace TerminalEntry
 {
@@ -511,8 +512,15 @@ namespace TerminalEntry
                 case "backup":
                     if (GameManager.Project != null)
                     {
-                        WorldsManager.MakeQuickWorldBackup();
-                        Console.WriteLine("存档备份成功");
+                        try
+                        {
+                            WorldsManager.MakeQuickWorldBackup();
+                            Console.WriteLine("存档备份成功");
+                        }
+                        catch (Exception e)
+                        {
+                            Console.WriteLine("存档备份失败" + e.Message);
+                        }
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;

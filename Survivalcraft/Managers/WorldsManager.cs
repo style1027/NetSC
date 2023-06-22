@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Xml.Linq;
 using TemplatesDatabase;
 using XmlUtilities;
@@ -130,17 +131,23 @@ namespace Game
 
         public static void MakeQuickWorldBackup()
         {
-            if (GameManager.Project == null) return;
-            SubsystemGameInfo subsystemGameInfo = GameManager.Project.FindSubsystem<SubsystemGameInfo>();
-            string path = subsystemGameInfo.DirectoryName;
-            string name = subsystemGameInfo.WorldSettings.Name;
-            string backUpDir = Storage.CombinePaths(ModsManager.ExternelPath, "WorldsBackup", name);
-            if (!Storage.DirectoryExists(backUpDir)) Storage.CreateDirectory(backUpDir);
-            string backupFile = Storage.CombinePaths(backUpDir, DateTime.Now.ToString().Replace("/", "-").Replace(":", "-").Replace(" ", "-") + ".zip");
-            using (Stream targetStream = Storage.OpenFile(backupFile, OpenFileMode.Create))
+            if (GameManager.Project == null)
             {
-                ExportWorld(path, targetStream);
+                return;
             }
+            Task.Run(delegate
+            {
+                SubsystemGameInfo subsystemGameInfo = GameManager.Project.FindSubsystem<SubsystemGameInfo>();
+                string path = subsystemGameInfo.DirectoryName;
+                string name = subsystemGameInfo.WorldSettings.Name;
+                string backUpDir = Storage.CombinePaths(ModsManager.ExternelPath, "WorldsBackup", name);
+                if (!Storage.DirectoryExists(backUpDir)) Storage.CreateDirectory(backUpDir);
+                string backupFile = Storage.CombinePaths(backUpDir, DateTime.Now.ToString().Replace("/", "-").Replace(":", "-").Replace(" ", "-") + ".zip");
+                using (Stream targetStream = Storage.OpenFile(backupFile, OpenFileMode.Create))
+                {
+                    ExportWorld(path, targetStream);
+                }
+            });
         }
 
         public static bool SnapshotExists(string directoryName, string snapshotName)
@@ -460,11 +467,11 @@ namespace Game
             }
             var list = new List<string>();
             RecursiveEnumerateDirectory(directoryName, list, null, filter);
-            using (var zipArchive = ZipArchive.Create(targetStream, keepStreamOpen: true))
+            using (var zipArchive = ZipArchive.Create(targetStream, keepStreamOpen: false))
             {
                 foreach (string item in list)
                 {
-                    using (Stream source = Storage.OpenFile(item, OpenFileMode.Read))
+                    using (Stream source = Storage.OpenFile(item, OpenFileMode.ReadWrite))
                     {
                         string fileName = Storage.GetFileName(item);
                         string fileDir = Storage.GetDirectoryName(item);
