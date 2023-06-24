@@ -61,7 +61,8 @@ namespace Game.Server
         public static bool HandleMessage(string username, NetNode netNode, Client client, string message, bool isTerminal = false)
         {
             if (GameManager.Project == null) return false;
-            if(!GameManager.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin) return false; //不需要社区登录不能用功能指令
+            //if(!GameManager.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin) return false; //不需要社区登录不能用功能指令
+            bool isNeedCommunityLogin = GameManager.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin;
             if (netNode == null) netNode = CommonLib.Net;
             if (message[0] == '/')
             {
@@ -91,7 +92,11 @@ namespace Game.Server
                             }
                             // break;
                         }
-
+                        else if(!isNeedCommunityLogin && processCmdObj.Cmd + "@ad" == messageDatas[0])
+                        {
+                            isProcess = true;
+                            processCmdObj.Process(username, netNode, client, messageDatas, false);
+                        }
 
                     }
                 }
