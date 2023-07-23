@@ -15,7 +15,7 @@ namespace Game.Server.EssentialCmd
 
         public override string Introduce => "/clear    -查看清理相关的命令帮助";
 
-        public override int AuthLevel => 100;
+        public override int AuthLevel => 10;
 
         public override DisplayType Display => DisplayType.Authority;
 

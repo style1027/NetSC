@@ -66,6 +66,10 @@ namespace Game.Server
             if (netNode == null) netNode = CommonLib.Net;
             if (message[0] == '/')
             {
+                //var messagePackget2 = new MessagePackage(null, "本服不支持指令", 0, null);
+                //messagePackget2.To = client;
+                //netNode.QueuePackage(messagePackget2);
+                //return true;
                 message = message.Substring(1);
                 string[] messageDatas = message.Split(' ');
                 bool isProcess = false;
@@ -92,12 +96,6 @@ namespace Game.Server
                             }
                             // break;
                         }
-                        else if(!isNeedCommunityLogin && processCmdObj.Cmd + "@ad" == messageDatas[0])
-                        {
-                            isProcess = true;
-                            processCmdObj.Process(username, netNode, client, messageDatas, false);
-                        }
-
                     }
                 }
                 if(isProcess == false && isTerminal == false)

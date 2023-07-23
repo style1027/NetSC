@@ -14,7 +14,7 @@ namespace Game.Server.EssentialCmd
 
         public override string Introduce => "/item (物品id) (数量)    -获取物品";
 
-        public override int AuthLevel => 100;
+        public override int AuthLevel => 30;
 
         public override DisplayType Display => DisplayType.Authority;
 

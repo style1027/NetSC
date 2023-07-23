@@ -66,7 +66,6 @@ namespace Game.Server
         {
             if (client == null) return -1;
             string id = client.CommunityAccountId;
-            if(string.IsNullOrEmpty(id)) return -1;
             if (!UserLevelDictionary.TryGetValue(id, out int level))
             {
                 UserLevelDictionary[id] = 0;

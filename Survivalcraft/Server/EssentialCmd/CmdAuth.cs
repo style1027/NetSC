@@ -18,7 +18,7 @@ namespace Game.Server.EssentialCmd
 
         public override string Introduce => "/auth help    -查看权限相关命令帮助";
 
-        public override int AuthLevel => 100;
+        public override int AuthLevel => 500;
 
         public override DisplayType Display => DisplayType.Authority;       // 权限够了才能查看
 

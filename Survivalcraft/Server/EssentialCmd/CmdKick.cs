@@ -15,7 +15,7 @@ namespace Game.Server.EssentialCmd
 
         public override string Introduce => "/kick    -查看踢出玩家相关的命令";
 
-        public override int AuthLevel => 100;
+        public override int AuthLevel => 20;
 
         public override DisplayType Display => DisplayType.Authority;
 

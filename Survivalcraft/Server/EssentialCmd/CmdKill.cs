@@ -15,7 +15,7 @@ namespace Game.Server.EssentialCmd
 
         public override string Introduce => "/kill    -查看杀死玩家的指令";
 
-        public override int AuthLevel => 100;
+        public override int AuthLevel => 10;
 
         public override DisplayType Display => DisplayType.Authority;
 

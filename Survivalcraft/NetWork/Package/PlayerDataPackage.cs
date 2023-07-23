@@ -158,21 +158,30 @@ namespace Game.NetWork.Packages
                     if (playerData2 != null)
                     {
                         // 有名字了就不能修改了
-                        if (playerData2.Name == string.Empty)
+                        //if (playerData2.Name == string.Empty)
+                        //{
+                        //    Client client = From;
+                        //    if (client != null && string.IsNullOrEmpty(client.Nickname) == false)
+                        //    {
+                        //        playerData2.Name = client.Nickname;
+                        //    }
+                        //    else
+                        //    {
+                        //        playerData2.Name = m_playerName;
+                        //    }
+                        //}
+                        //else
+                        //{
+                        //    Log.Information($"已经拒绝 {playerData2.Name} 改名成 {m_playerName}的请求");
+                        //}
+                        Client client = From;
+                        if (client != null && string.IsNullOrEmpty(client.Nickname) == false)
                         {
-                            Client client = From;
-                            if (client != null && string.IsNullOrEmpty(client.Nickname) == false)
-                            {
-                                playerData2.Name = client.Nickname;
-                            }
-                            else
-                            {
-                                playerData2.Name = m_playerName;
-                            }
+                            playerData2.Name = client.Nickname;
                         }
                         else
                         {
-                            Log.Information($"已经拒绝 {playerData2.Name} 改名成 {m_playerName}的请求");
+                            playerData2.Name = m_playerName;
                         }
 
                         playerData2.CharacterSkinName = m_skinName;

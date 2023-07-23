@@ -16,7 +16,7 @@ namespace Game.Server.EssentialCmd
 
         public override string Introduce => "/time    -查看时间控制";
 
-        public override int AuthLevel => 100;
+        public override int AuthLevel => 10;
 
         public override DisplayType Display => DisplayType.Authority;
 

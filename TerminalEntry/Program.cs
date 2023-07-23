@@ -76,111 +76,6 @@ namespace TerminalEntry
             }
         }
 
-        private static void CheckLogin()
-        {
-            if (File.Exists(GameManager.VerifyPath))
-            {
-                try
-                {
-                    using (FileStream fileStream = File.Open(GameManager.VerifyPath, FileMode.Open))
-                    {
-                        StreamReader streamReader = new StreamReader(fileStream);
-                        string text = streamReader.ReadToEnd();
-                        text = text.Replace("\n", "#").Replace("\r", "");
-                        string[] para = text.Split(new char[] { '#' }, StringSplitOptions.RemoveEmptyEntries);
-                        if (para.Length >= 2)
-                        {
-                            GameManager.Token = para[0];
-                            GameManager.Code = para[1];
-                        }
-                        streamReader.Dispose();
-                    }
-                }
-                catch
-                {
-                }
-            }
-            if (string.IsNullOrEmpty(GameManager.Token))
-            {
-                Console.WriteLine("请输入你的社区账号或绑定邮箱:");
-                string userno = Console.ReadLine();
-                Console.WriteLine("请输入你的密码:");
-                string password = Console.ReadLine();
-                Console.WriteLine("请输入验证码：");
-                GameManager.Code = Console.ReadLine();
-                var para = new Dictionary<string, string>
-                {
-                    { "user", userno },
-                    { "pass", password }
-                };
-                WebManager.Post(SPMBoxExternalContentProvider.m_redirectUri + "/com/api/login", para, null, new MemoryStream(), new CancellableProgress(), delegate (byte[] result) 
-                {
-                    var json = (JsonObject)WebManager.JsonFromBytes(result);
-                    if (json["code"].ToString() == "200")
-                    {
-                        var data = (JsonObject)json["data"];
-                        GameManager.Token = data["accessToken"].ToString();
-                        CheckCode();
-                    }
-                    else
-                    {
-                        string msg = json["msg"].ToString();
-                        Console.WriteLine(msg + "，已终止程序");
-                        Console.ReadKey();
-                        GameManager.CheckCodeFail();
-                    }
-                }, delegate(Exception e)
-                {
-                    Console.WriteLine("登录验证异常，已终止程序");
-                    Console.ReadKey();
-                    GameManager.CheckCodeFail();
-                });
-            }
-            else
-            {
-                CheckCode();
-            }
-        }
-
-        private static void CheckCode()
-        {
-            if (string.IsNullOrEmpty(GameManager.Code))
-            {
-                Console.WriteLine("请输入验证码：");
-                GameManager.Code = Console.ReadLine();
-            }
-            Console.WriteLine("正在验证中，请稍后...");
-            GameManager.CheckCode(delegate (string msg)
-            {
-                if (string.IsNullOrEmpty(msg))
-                {
-                    Console.WriteLine("验证通过");
-                    try
-                    {
-                        using (FileStream fileStream = File.Create(GameManager.VerifyPath))
-                        {
-                            StreamWriter streamWriter = new StreamWriter(fileStream);
-                            streamWriter.WriteLine(GameManager.Token);
-                            streamWriter.WriteLine(GameManager.Code);
-                            streamWriter.Flush();
-                            streamWriter.Dispose();
-                        }
-                    }
-                    catch
-                    {
-                    }
-                }
-                else
-                {
-                    Console.WriteLine(msg + "，已终止程序");
-                    Console.ReadKey();
-                    GameManager.CheckCodeFail();
-                }
-            });
-        }
-
-
-
         private static void OnEnterScreen()
         {
             term.DropTask(last_ls);
@@ -705,6 +600,109 @@ namespace TerminalEntry
             }
         }
 
+        private static void CheckLogin()
+        {
+            if (File.Exists(GameManager.VerifyPath))
+            {
+                try
+                {
+                    using (FileStream fileStream = File.Open(GameManager.VerifyPath, FileMode.Open))
+                    {
+                        StreamReader streamReader = new StreamReader(fileStream);
+                        string text = streamReader.ReadToEnd();
+                        text = text.Replace("\n", "#").Replace("\r", "");
+                        string[] para = text.Split(new char[] { '#' }, StringSplitOptions.RemoveEmptyEntries);
+                        if (para.Length >= 2)
+                        {
+                            GameManager.Token = para[0];
+                            GameManager.Code = para[1];
+                        }
+                        streamReader.Dispose();
+                    }
+                }
+                catch
+                {
+                }
+            }
+            if (string.IsNullOrEmpty(GameManager.Token))
+            {
+                Console.WriteLine("请输入你的社区账号或绑定邮箱:");
+                string userno = Console.ReadLine();
+                Console.WriteLine("请输入你的密码:");
+                string password = Console.ReadLine();
+                Console.WriteLine("请输入验证码：");
+                GameManager.Code = Console.ReadLine();
+                var para = new Dictionary<string, string>
+                {
+                    { "user", userno },
+                    { "pass", password }
+                };
+                WebManager.Post(SPMBoxExternalContentProvider.m_redirectUri + "/com/api/login", para, null, new MemoryStream(), new CancellableProgress(), delegate (byte[] result)
+                {
+                    var json = (JsonObject)WebManager.JsonFromBytes(result);
+                    if (json["code"].ToString() == "200")
+                    {
+                        var data = (JsonObject)json["data"];
+                        GameManager.Token = data["accessToken"].ToString();
+                        CheckCode();
+                    }
+                    else
+                    {
+                        string msg = json["msg"].ToString();
+                        Console.WriteLine(msg + "，已终止程序");
+                        Console.ReadKey();
+                        GameManager.CheckCodeFail();
+                    }
+                }, delegate (Exception e)
+                {
+                    Console.WriteLine("登录验证异常，已终止程序");
+                    Console.ReadKey();
+                    GameManager.CheckCodeFail();
+                });
+            }
+            else
+            {
+                CheckCode();
+            }
+        }
+
+        private static void CheckCode()
+        {
+            if (string.IsNullOrEmpty(GameManager.Code))
+            {
+                Console.WriteLine("请输入验证码：");
+                GameManager.Code = Console.ReadLine();
+            }
+            Console.WriteLine("正在验证中，请稍后...");
+            GameManager.CheckCode(delegate (string msg)
+            {
+                if (string.IsNullOrEmpty(msg))
+                {
+                    Console.WriteLine("验证通过");
+                    try
+                    {
+                        using (FileStream fileStream = File.Create(GameManager.VerifyPath))
+                        {
+                            StreamWriter streamWriter = new StreamWriter(fileStream);
+                            streamWriter.WriteLine(GameManager.Token);
+                            streamWriter.WriteLine(GameManager.Code);
+                            streamWriter.Flush();
+                            streamWriter.Dispose();
+                        }
+                    }
+                    catch
+                    {
+                    }
+                }
+                else
+                {
+                    Console.WriteLine(msg + "，已终止程序");
+                    Console.ReadKey();
+                    GameManager.CheckCodeFail();
+                }
+            });
+        }
+
         private class Command
         {
             int currentIndex = 0;
@@ -772,6 +770,7 @@ namespace TerminalEntry
                 }
                 return res.ToString();
             }
+
         }
     }
 }
