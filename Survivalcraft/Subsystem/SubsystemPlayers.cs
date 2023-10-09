@@ -478,7 +478,7 @@ namespace Game
                 var entityData = new EntityData(Project.GameDatabase, dict.GetValue<ValuesDictionary>("Entity"));
                 playerData.Load(dict.GetValue<ValuesDictionary>("Data"));
                 AddPlayerData(playerData);
-                //playerData.WaitEntity();
+                playerData.WaitEntityAdded();
                 var list = new EntityDataList
                 {
                     EntitiesData = new List<EntityData>(1)

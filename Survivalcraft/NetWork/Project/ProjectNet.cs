@@ -260,7 +260,7 @@ namespace Game.NetWork
                                     textureData = ModsManager.StreamToBytes(s);
                                 }
                             }
-                            byte[] data =CommonLib.GetNowProject(this);
+                            byte[] data = CommonLib.GetNowProject(this);
                             CommonLib.Net.QueuePackage(new ProjectPackage(textureData, data) { To = c });
                             break;
                         }

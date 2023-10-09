@@ -115,6 +115,7 @@ namespace Game
 		{
 			var lo = ComponentCreature.ComponentBody.Entity.FindComponent<ComponentLocomotion>();
 			float x = 0f;
+			if (Mount == null) return;
 			if (Mount.DismountOffset.X > 0f)
 			{
 				float s = Mount.DismountOffset.X + 0.5f;

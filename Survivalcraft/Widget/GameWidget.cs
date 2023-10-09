@@ -195,10 +195,10 @@ namespace Game
                 if (messageWidget == null) return;
                 messageWidget.IsVisible = !messageWidget.IsVisible;
                 messageWidget.EditText.HasFocus = messageWidget.IsVisible;
-                PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !messageWidget.EditText.HasFocus;
                 Input.IsMouseCursorVisible = messageWidget.IsVisible;
                 if (PlayerData != null && PlayerData.ComponentPlayer.ComponentGui != null)
                 {
+                    PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !messageWidget.EditText.HasFocus;
 #if DESKTOP
                     PlayerData.ComponentPlayer.ComponentGui.ModalPanelWidget = messageWidget.IsVisible ? new CanvasWidget() : null;
 #endif

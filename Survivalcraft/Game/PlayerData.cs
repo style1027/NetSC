@@ -570,6 +570,10 @@ namespace Game
             valuesDictionary.SetValue("ServerManager", ServerManager);
             valuesDictionary.SetValue("GroupKey", GroupKey);
         }
+        public void WaitEntityAdded()
+        {
+            m_stateMachine.TransitionTo("WaitForPlayerEntity");
+        }
         public bool IsInGroup(Guid playerGuid)
         {
             if (GroupKey != string.Empty)
