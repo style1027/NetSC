@@ -512,6 +512,11 @@
     <Compile Include="..\Engine\Engine\WindowMode.cs">
       <Link>Engine\WindowMode.cs</Link>
     </Compile>
+    <Compile Include="Engine.Audio.Crack\AudioTrackCache.cs" />
+    <Compile Include="Engine.Audio.Crack\BaseSound.cs" />
+    <Compile Include="Engine.Audio.Crack\Mixer.cs" />
+    <Compile Include="Engine.Audio.Crack\Sound.cs" />
+    <Compile Include="Engine.Audio.Crack\SoundBuffer.cs" />
     <Compile Include="Engine.Graphics\BaseBatch.cs" />
     <Compile Include="Engine.Graphics\BaseFlatBatch.cs" />
     <Compile Include="Engine.Graphics\BaseFontBatch.cs" />

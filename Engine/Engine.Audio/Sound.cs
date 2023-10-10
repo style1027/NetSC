@@ -14,7 +14,6 @@ namespace Engine.Audio
 			base.Dispose();
 			if (m_soundBuffer != null)
 			{
-				int num = --m_soundBuffer.UseCount;
 				m_soundBuffer = null;
 			}
 		}
@@ -26,7 +25,6 @@ namespace Engine.Audio
 				throw new ArgumentNullException("soundBuffer");
 			}
 			m_soundBuffer = soundBuffer;
-			int num = ++m_soundBuffer.UseCount;
 		}
 
 		public Sound(SoundBuffer soundBuffer, float volume = 1f, float pitch = 1f, float pan = 0f, bool isLooped = false, bool disposeOnStop = false)

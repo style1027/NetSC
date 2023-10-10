@@ -2,9 +2,10 @@ using OpenTK.Audio;
 using OpenTK.Audio.OpenAL;
 using System;
 using System.Collections.Generic;
+#if !android
 using System.IO;
 using System.Reflection;
-
+#endif
 namespace Engine.Audio
 {
 	public static class Mixer
@@ -35,7 +36,14 @@ namespace Engine.Audio
 		internal static void Initialize()
 		{
 #if android
-			new AudioContext();
+            try
+            {
+                new AudioContext();
+            }
+            catch
+            {
+                Log.Error("≤ª÷ß≥÷OpenAL“Ù∆µ");
+            }
 #else
 			string environmentVariable = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process);
 			string fullPath = Path.GetFullPath(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
@@ -44,9 +52,9 @@ namespace Engine.Audio
 			Environment.SetEnvironmentVariable("PATH", str + ";" + environmentVariable, EnvironmentVariableTarget.Process);
 			new AudioContext();
 #endif
-		}
+        }
 
-		internal static void Dispose()
+        internal static void Dispose()
 		{
 		}
 
