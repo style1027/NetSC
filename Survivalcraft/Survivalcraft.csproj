@@ -2100,8 +2100,7 @@
     <Content Include="Content\Assets\Widgets\VitalStatsWidget.xml" />
     <Content Include="Content\icon.png" />
     <Content Include="icon.ico" />
-    <Content Include="scpak.exe" />
-    <Content Include="zip.exe" />
+    <Content Include="scpack.exe" />
     <None Include="OpenAL\x64\openal32.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -2115,11 +2114,7 @@
     </PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup>
-    <PostBuildEvent>if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Survivalcraft.exe" "$(TargetDir)..\Release\"
-if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Content.scpak" "$(TargetDir)..\Release\"
-if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Survivalcraft.exe" "$(TargetDir)..\NOGUI\"
-if $(ConfigurationName) == Debug xcopy /Y "$(TargetDir)Content.scpak" "$(TargetDir)..\NOGUI\"
-
-</PostBuildEvent>
+    <PostBuildEvent>
+    </PostBuildEvent>
   </PropertyGroup>
 </Project>

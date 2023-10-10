@@ -21,13 +21,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AEngine", "AEngine\AEngine.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ASurvivalcraft", "ASurvivalcraft\ASurvivalcraft.csproj", "{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "dll库", "dll库", "{35A26CD3-3BBC-4EE1-9476-9B0DAFBB7DE2}"
-	ProjectSection(SolutionItems) = preProject
-		DllLibrary\OpenTK_1_0.dll = DllLibrary\OpenTK_1_0.dll
-		DllLibrary\System_IO_Compression.dll = DllLibrary\System_IO_Compression.dll
-		DllLibrary\System_Net_Http.dll = DllLibrary\System_Net_Http.dll
-	EndProjectSection
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AEntitySystem", "AEntitySystem\AEntitySystem.csproj", "{BB43B0DD-AC35-4F45-803E-BB195371B910}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LinuxEngine", "LinuxEngine\LinuxEngine.csproj", "{DF2F05C8-CA05-4639-B044-780C7897D2D6}"
@@ -41,7 +34,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TerminalEntryCore", "Termin
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SC.Android", "SC.Android\SC.Android.csproj", "{16D7BCA8-E82F-40B0-9142-78B16FA597BF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleTest", "ConsoleTest\ConsoleTest.csproj", "{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "scpack", "ConsoleTest\scpack.csproj", "{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

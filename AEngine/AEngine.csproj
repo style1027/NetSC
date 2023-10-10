@@ -43,19 +43,11 @@
     <Reference Include="Java.Interop" />
     <Reference Include="Mono.Android" />
     <Reference Include="mscorlib" />
-    <Reference Include="OpenTK-1.0.1">
-      <HintPath>..\DllLibrary\OpenTK-1.0.1.dll</HintPath>
-    </Reference>
+    <Reference Include="OpenTK-1.0" />
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Xml" />
-    <Reference Include="System_IO_Compression">
-      <HintPath>..\DllLibrary\System_IO_Compression.dll</HintPath>
-    </Reference>
-    <Reference Include="System_Net_Http">
-      <HintPath>..\DllLibrary\System_Net_Http.dll</HintPath>
-    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Engine\Engine.Audio\BaseSound.cs">

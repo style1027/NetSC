@@ -411,7 +411,7 @@ namespace Game
                 var color2 = new Color((byte)(blockMeshVertex.Color.R * v.X), (byte)(blockMeshVertex.Color.G * v.Y), (byte)(blockMeshVertex.Color.B * v.Z), (byte)(blockMeshVertex.Color.A * v.W));
                 triangleVertices.Array[count4++] = new VertexPositionColorTexture(blockMeshVertex.Position, color2, blockMeshVertex.TextureCoordinates);
             }
-            DynamicArray<ushort> triangleIndices = texturedBatch3D.TriangleIndices;
+            var triangleIndices = texturedBatch3D.TriangleIndices;
             int count5 = triangleIndices.Count;
             triangleIndices.Count += count2;
             for (int j = 0; j < count2; j++)
