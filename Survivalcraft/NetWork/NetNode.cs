@@ -37,6 +37,8 @@ namespace Game.NetWork
 
         private long m_lastConnectTime;
 
+        private const byte verifyByte = 0x88;
+
         public int ClientCount
         {
             get
@@ -597,7 +599,7 @@ namespace Game.NetWork
             writer.Project = ProjectNet.project;
             foreach (var package in packages)
             {
-                writer.Write((byte)0x88);
+                writer.Write(verifyByte);
                 writer.Write(package.ID);
                 package.WriteData(writer);
             }
@@ -625,7 +627,7 @@ namespace Game.NetWork
             writer.Project = ProjectNet.project;
             foreach (var packet in packages)
             {
-                writer.Write((byte)0x88);
+                writer.Write(verifyByte);
                 writer.Write(packet.ID);
                 packet.WriteData(writer);
             }
@@ -664,7 +666,7 @@ namespace Game.NetWork
                             {
                                 if (packet.To != null && packet.To != c) continue;
                                 if (packet.Except != null && packet.Except == c) continue;
-                                writer.Write((byte)0x88);
+                                writer.Write(verifyByte);
                                 writer.Write(packet.ID);
                                 packet.WriteData(writer);
                                 hasWrite = true;
@@ -692,7 +694,7 @@ namespace Game.NetWork
                                     if (packet.Except != null && packet.Except == c) continue;
                                     if (c.State >= packet.MinNeedState || CommonLib.WorkType == WorkType.Client)
                                     {
-                                        writer.Write((byte)0x88);
+                                        writer.Write(verifyByte);
                                         writer.Write(packet.ID);
                                         packet.WriteData(writer);
                                         hasWrite = true;
