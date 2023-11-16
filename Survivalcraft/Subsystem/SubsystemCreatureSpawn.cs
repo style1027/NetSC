@@ -66,21 +66,21 @@ namespace Game
 
 		public static SpawnLocationType[] m_spawnLocations = EnumUtils.GetEnumValues(typeof(SpawnLocationType)).Cast<SpawnLocationType>().ToArray();
 
-		public static int m_totalLimit = 24;
+		public static int m_totalLimit => SettingsManager.Creature_TotalLimit;
 
-		public static int m_areaLimit = 3;//范围内限制
+		public static int m_areaLimit = SettingsManager.Creature_AreaLimit;
 
-        public static int m_maxPlayerAreaLimit = 48;//玩家区域限制
+        public static int m_maxPlayerAreaLimit = SettingsManager.Creature_MaxPlayerAreaLimit;
 
-        public static int m_maxPointLimit = 3;//同一个点最大生成数量
+        public static int m_maxPointLimit = SettingsManager.Creature_MaxPointLimit;
 
-        public static int m_areaRadius = 16;//范围半径
+        public static int m_areaRadius = SettingsManager.Creature_AreaRadius;
 
-        public static int m_totalLimitConstant = 18;
+        public static int m_totalLimitConstant = SettingsManager.Creature_TotalLimitConstant;
 
-        public static int m_areaLimitConstant = 4;
+        public static int m_areaLimitConstant = SettingsManager.Creature_AreaLimitConstant;
 
-        public static int m_areaRadiusConstant = 42;
+        public static int m_areaRadiusConstant = SettingsManager.Creature_AreaRadiusConstant;
 
 		public Dictionary<ComponentCreature, bool>.KeyCollection Creatures => m_creatures.Keys;
 

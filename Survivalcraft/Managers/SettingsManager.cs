@@ -456,11 +456,64 @@ namespace Game
             get;
             set;
         }
+        /** 生物数量配置 **/
+        public static int Creature_TotalLimit
+        {
+            get;
+            set;
+        }
+        public static int Creature_AreaLimit
+        {
+            get;
+            set;
+        }
+        public static int Creature_MaxPlayerAreaLimit
+        {
+            get;
+            set;
+        }
+        public static int Creature_MaxPointLimit
+        {
+            get;
+            set;
+        }
+        public static int Creature_AreaRadius
+        {
+            get;
+            set;
+        }
+        public static int Creature_TotalLimitConstant
+        {
+            get;
+            set;
+        }
+
+        public static int Creature_AreaLimitConstant
+        {
+            get;
+            set;
+        }
+
+        public static int Creature_AreaRadiusConstant
+        {
+            get;
+            set;
+        }
+
+
 
         public static event Action<string> SettingChanged;
 
         public static void Initialize()
         {
+            Creature_TotalLimit = 24;
+            Creature_AreaLimit = 3;
+            Creature_MaxPlayerAreaLimit = 48;
+            Creature_MaxPointLimit = 3;
+            Creature_AreaRadius = 16;
+            Creature_TotalLimitConstant = 18;
+            Creature_AreaLimitConstant = 4;
+            Creature_AreaRadiusConstant = 2;
             OfflineToken = Guid.NewGuid().ToString();
             ServerPort = 28887;
             BroadcastPort = 28888;

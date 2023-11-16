@@ -1,14 +1,12 @@
 using Engine;
 using Engine.Serialization;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using TemplatesDatabase;
 using GameEntitySystem;
 using Game.NetWork.Packages;
-using System.IO;
 #if NOGUI
 using Game.Server;
 #endif
@@ -43,7 +41,7 @@ namespace Game.NetWork
 
 		public bool SendToClientMode = false;
 
-		public const string Server_Version = "x23.06.02";
+		public const string Server_Version = "x23.11.16";
 
         public const bool IsReleaseVersion = true;
 

@@ -26,8 +26,8 @@ namespace Game
 
         public void CalculateBox(int TerritoriySize)
         {
-            BoundBox = new BoundingBox(new Vector3(Origin.X - 16 * TerritoriySize, OwnChunkCoord.Y, Origin.Y - 16 * TerritoriySize), new Vector3(Origin.X + 16 * TerritoriySize, OwnChunkCoord.Y + height, Origin.Y + 16 * TerritoriySize));
-            ViewBoundBox = new BoundingBox(new Vector3(Origin.X - 16 * TerritoriySize - rangeFix, OwnChunkCoord.Y, Origin.Y - 16 * TerritoriySize - rangeFix), new Vector3(Origin.X + 16 * TerritoriySize + rangeFix, OwnChunkCoord.Y + height, Origin.Y + 16 * TerritoriySize + rangeFix));
+            BoundBox = new BoundingBox(new Vector3(Origin.X - 16 * TerritoriySize, OwnChunkCoord.Y, Origin.Y - 16 * TerritoriySize), new Vector3(Origin.X + 16 * TerritoriySize + 1, OwnChunkCoord.Y + height, Origin.Y + 16 * TerritoriySize+1));
+            ViewBoundBox = new BoundingBox(new Vector3(Origin.X - 16 * TerritoriySize - rangeFix, OwnChunkCoord.Y, Origin.Y - 16 * TerritoriySize - rangeFix), new Vector3(Origin.X + 16 * TerritoriySize + rangeFix + 1, OwnChunkCoord.Y + height, Origin.Y + 16 * TerritoriySize + rangeFix+1));
         }
     }
 

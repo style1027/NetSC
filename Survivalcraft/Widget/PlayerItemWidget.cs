@@ -107,7 +107,7 @@ namespace Game
         }
 
         Dialog dialog = null;
-
+        string[] opt_list = new string[] { "移动视角到该玩家(再次点击恢复)", "拉黑" };
         public override void Update()
         {
             labelWidget.Text = Player.Name;
@@ -116,15 +116,36 @@ namespace Game
                 switch (m_showType)
                 {
                     case 0:
-                        DialogsManager.Confirm(string.Format("是否将{0}加入黑名单?", Player.Name), (btn) =>
-                        {
-                            DialogsManager.HideDialog(dialog);
-                            if (btn == MessageDialogButton.Button1)
-                            {
-                                subsystemPlayers.AddBlackList(Player);
-                                Log.Information($"{Main.Name}将{Player.Name}加入黑名单");
+                        ListSelectionDialog listSelection = new ListSelectionDialog("操作",new int[] { 0,1}, 48f, (obj) => { return new LabelWidget() { Text = opt_list[(int)obj] }; }, (obj) => {
+                            int p = (int)obj;
+                            string text = opt_list[p];
+                            switch (p) {
+                                case 0:
+                                    if (Main.GameWidget.ActiveCamera is DebugCamera)
+                                    {
+                                        Main.GameWidget.ActiveCamera = Main.GameWidget.FindCamera<FppCamera>();
+                                    }
+                                    else
+                                    {
+                                        DebugCamera debugCamera = Main.GameWidget.FindCamera<DebugCamera>();
+                                        Main.GameWidget.ActiveCamera = debugCamera;
+                                        debugCamera.m_position = Player.ComponentPlayer.ComponentBody.Position;
+                                    }
+                                    break;
+                                case 1:
+                                    DialogsManager.Confirm(string.Format("是否将{0}加入黑名单?", Player.Name), (btn) =>
+                                    {
+                                        DialogsManager.HideDialog(dialog);
+                                        if (btn == MessageDialogButton.Button1)
+                                        {
+                                            subsystemPlayers.AddBlackList(Player);
+                                            Log.Information($"{Main.Name}将{Player.Name}加入黑名单");
+                                        }
+                                    });
+                                    break;
                             }
                         });
+                        DialogsManager.ShowDialog(null, listSelection);
                         break;
                     case 1:
                         //退出或解散队伍

@@ -521,11 +521,7 @@ namespace Game.NetWork.Packages
                     PlayerEvent((player) => {
                         projectNet.FindEntityById(bodyId, (entity) => {
                             var body = entity.FindComponent<ComponentBody>();
-                            BodyRaycastResult? bodyRaycastResult = player.ComponentMiner.Raycast<BodyRaycastResult>(new Ray3(m_hitPosition, m_hitDirection), RaycastMode.Interaction);
-                            if (bodyRaycastResult.HasValue)
-                            {
-                                player.ComponentMiner.Hit(body, m_hitPosition, m_hitDirection);
-                            }
+                            player.ComponentMiner.Hit(body, m_hitPosition, m_hitDirection);
                             if (isServer)
                             {
                                 Except = From;
