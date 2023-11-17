@@ -318,43 +318,50 @@ namespace Game
 			{
 				List<Point2> toRemove = new List<Point2>();
                 List<Point2> toDeal = new List<Point2>();
-				//每0.5s处理10个chunk
-                if (Time.PeriodicEvent(0.5, 0.4))
+				List<Point2> result = new List<Point2>();
+                if (Time.PeriodicEvent(1, 0.6))
                 {
-                    for (int i = 0; i < 12; i++)
+                    List<TerrainChunk> toSendList = new List<TerrainChunk>();
+					int sc = Math.Min(item.Value.Count, SettingsManager.Server_ChunkCountSendPer);
+                    for (int i = 0; i < sc; i++)
                     {
-						if (i < item.Value.Count)
-						{
-							toDeal.Add(item.Value[i]);
-						}
-						else break;
-                    }
-				}
-                foreach (var coord in toDeal)
-				{
-					TerrainChunk chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(coord.X, coord.Y);
-					if (chunk != null)
-					{
-						if (chunk.ThreadState > TerrainChunkState.InvalidContents4)
-						{
-                            CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk, false) { To = item.Key });
+                        var coord = item.Value[i];
+                        TerrainChunk chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(coord.X, coord.Y);
+                        if (chunk != null)
+                        {
+                            if (chunk.ThreadState > TerrainChunkState.InvalidContents4)
+                            {
+                                toSendList.Add(chunk);
+                                toRemove.Add(coord);
+                            }
+                            else
+                            {
+                                //回复客户端加载失败，让客户端重新请求
+                                result.Add(new Point2(coord.X, coord.Y));
+                                toRemove.Add(coord);
+                            }
+                        }
+                        else
+                        {
+                            //回复客户端加载失败，让客户端重新请求
+                            result.Add(new Point2(coord.X, coord.Y));
                             toRemove.Add(coord);
-						}
-						else
-						{
-							//回复客户端加载失败，让客户端重新请求
-							CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(chunk.Coords, 0) { To = item.Key });
-							toRemove.Add(coord);
-						}
-					}
-					else
-					{
-						//回复客户端加载失败，让客户端重新请求
-						CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(coord, 1) { To = item.Key });
-						toRemove.Add(coord);
-					}
-				}
-				foreach (var item2 in toRemove)
+                        }
+
+                    }
+                    if (toSendList.Count > 0)
+                    {
+#if DEBUG
+						Log.Information($"本次处理{toSendList.Count}个Chunk");
+#endif
+						CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(toSendList) { To = item.Key });
+                    }
+                    if (result.Count > 0)
+                    {
+                        CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(result, 0) { To = item.Key });
+                    }
+                }
+                foreach (var item2 in toRemove)
 				{
 					item.Value.Remove(item2);
 				}

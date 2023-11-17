@@ -41,7 +41,7 @@ namespace Game.NetWork
 
 		public bool SendToClientMode = false;
 
-		public const string Server_Version = "x23.11.16";
+		public const string Server_Version = "x23.11.17";
 
         public const bool IsReleaseVersion = true;
 

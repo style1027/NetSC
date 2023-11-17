@@ -500,12 +500,19 @@ namespace Game
             set;
         }
 
+        public static int Server_ChunkCountSendPer
+        {
+            get;
+            set;
+        }
+
 
 
         public static event Action<string> SettingChanged;
 
         public static void Initialize()
         {
+            Server_ChunkCountSendPer = 100;
             Creature_TotalLimit = 24;
             Creature_AreaLimit = 3;
             Creature_MaxPlayerAreaLimit = 48;

@@ -651,7 +651,7 @@ namespace Game.NetWork
                             PackageStreamWriter writer = new PackageStreamWriter();
                             writer.IsServer = IsServer;
                             writer.Project = ProjectNet.project;
-                            bool hasWrite = false;
+                            bool hasWrite = false;int count = 0;
                             foreach (var packet in PendingPackages)
                             {
                                 if (packet.To != null && packet.To != c) continue;
@@ -660,6 +660,7 @@ namespace Game.NetWork
                                 writer.Write(packet.ID);
                                 packet.WriteData(writer);
                                 hasWrite = true;
+                                count++;
                             }
                             if (hasWrite)
                             {
@@ -677,7 +678,7 @@ namespace Game.NetWork
                                 PackageStreamWriter writer = new PackageStreamWriter();
                                 writer.IsServer = IsServer;
                                 writer.Project = ProjectNet.project;
-                                bool hasWrite = false;
+                                bool hasWrite = false;int count = 0;
                                 foreach (var packet in PendingPackages)
                                 {
                                     if (packet.To != null && packet.To != c) continue;
@@ -688,12 +689,16 @@ namespace Game.NetWork
                                         writer.Write(packet.ID);
                                         packet.WriteData(writer);
                                         hasWrite = true;
+                                        count++;
                                     }
                                 }
                                 if (hasWrite)
                                 {
                                     c.Peer.Send(CommonLib.GetWriter(writer, out int size), DeliveryMethod.ReliableOrdered);
                                     sec_length += size;
+#if DEBUG
+                                    Log.Information($"本次发送包{count}个，{size}字节");
+#endif
                                 }
                             }
                         }
