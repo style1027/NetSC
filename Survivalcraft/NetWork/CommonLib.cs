@@ -45,7 +45,7 @@ namespace Game.NetWork
                     IsOfflineMode = true;
                 }
                 m_workType = value;
-                UserId = new Guid(IsOfflineMode ? SettingsManager.OfflineToken : SettingsManager.CommunityAccessToken);
+                UserId = IsOfflineMode ? new Guid(SettingsManager.OfflineToken) : Net.Self.GUID;
             }
         }
 

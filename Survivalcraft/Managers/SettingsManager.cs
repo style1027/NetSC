@@ -300,7 +300,11 @@ namespace Game
             get;
             set;
         }
-
+        public static string CommunityAccessUser
+        {
+            get;
+            set;
+        }
         public static string CommunityAccessToken
         {
             get;
@@ -562,6 +566,7 @@ namespace Game
             AutoJump = true;
             HorizontalCreativeFlight = false;
             DropboxAccessToken = string.Empty;
+            CommunityAccessUser = string.Empty;
             CommunityAccessToken = string.Empty;
             MotdUpdateUrl = "https://m.schub.top/com/motd?v={0}&l={1}";
             MotdUpdateCheckUrl = "https://m.schub.top/com/motd?v={0}&cmd=version_check&platform={1}&apiv={2}&l={3}";

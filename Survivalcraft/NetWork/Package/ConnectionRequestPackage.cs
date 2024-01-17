@@ -15,24 +15,24 @@ namespace Game.NetWork.Packages
         public ClientState MinNeedState => ClientState.NotConnected;
         const int verrifyMagic = 9421523;//校验码
         int magic;
-        Guid userId;
         string version;
         string password;
         List<ModEntity> modInfos;
 
-        string token = string.Empty;
         string nickname = string.Empty;
         string communityAccountId = string.Empty;
 
-        public ConnectionRequestPackage() { }
+        public const string m_redirectUri = "https://api.schub.top";
+        public ConnectionRequestPackage()
+        {
 
-        public ConnectionRequestPackage(Guid uid, string serverVersion, string passwd, List<ModEntity> modEntities)
+        }
+
+        public ConnectionRequestPackage(string serverVersion, string passwd, List<ModEntity> modEntities)
         {
             if (passwd == null) passwd = string.Empty;
             if (serverVersion == null) serverVersion = string.Empty;
-
             magic = verrifyMagic;
-            userId = uid;
             version = serverVersion;
             password = passwd;
             modInfos = new List<ModEntity>();
@@ -41,12 +41,13 @@ namespace Game.NetWork.Packages
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
-            token = userId.ToString().Replace("-", "");
             StringBuilder ConnectionError = new StringBuilder();
             if (ProjectNet.project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
             {
-                WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/checkuser?token=" + token + "&ip=" + From.IPPoint.ToString(), null, null, new CancellableProgress(), data =>
+                var postData = WebManager.UrlParametersToStream(new Dictionary<string, string>() { { "token", SettingsManager.CommunityAccessToken }, { "client_ip", From.IPPoint.ToString() }, { "server_ip", CommonLib.Net.Self.IPPoint.ToString() } });
+                WebManager.Post(m_redirectUri + "/com/checkUser_t", null, null, postData, new CancellableProgress(), data =>
                 {
+                    string token = string.Empty;
                     string ret = Encoding.UTF8.GetString(data);
                     SimpleJson.JsonObject jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(ret);
                     if (jsonObj["code"].ToString() != "200")
@@ -58,6 +59,7 @@ namespace Game.NetWork.Packages
                         SimpleJson.JsonObject dataInfo = (jsonObj["data"] as SimpleJson.JsonObject);
                         nickname = dataInfo["nickname"].ToString();
                         communityAccountId = dataInfo["id"].ToString();
+                        token = dataInfo["token"].ToString();
                         if (string.IsNullOrEmpty(nickname))
                         {
                             nickname = "Anonymous_" + (new Engine.Random()).Int(10000, 99999);
@@ -79,7 +81,7 @@ namespace Game.NetWork.Packages
 #endif
                     }
 
-                    AcceptAclient(netNode, ConnectionError);
+                    AcceptAclient(new Guid(token), netNode, ConnectionError);
 
                 }, e =>
                 {
@@ -88,13 +90,12 @@ namespace Game.NetWork.Packages
             }
             else
             {
-                AcceptAclient(netNode, ConnectionError);
+                AcceptAclient(new Guid(SettingsManager.OfflineToken), netNode, ConnectionError);
             }
         }
-        public void AcceptAclient(NetNode netNode, StringBuilder ConnectionError)
+        public void AcceptAclient(Guid token, NetNode netNode, StringBuilder ConnectionError)
         {
             var pwd2 = ProjectNet.subsystemGameInfo.WorldSettings.Password;
-            string token = userId.ToString().Replace("-", "");
             var mList = ModsManager.ModList;
             foreach (ModEntity info in modInfos)
             {
@@ -109,7 +110,7 @@ namespace Game.NetWork.Packages
                     {
                         if (find.ResourcesMd5 != info.ResourcesMd5 && info.modInfo.PackageName != "survivalcraft")
                         {
-                            ConnectionError.AppendLine($"资源包{info.modInfo.PackageName}校验不通过");
+                            ConnectionError.AppendLine($"资源包{info.modInfo.Name}校验不通过");
                             ConnectionError.AppendLine($"[服务端]{find.ResourcesMd5}");
                             ConnectionError.AppendLine($"[客户端]{info.ResourcesMd5}");
                         }
@@ -126,7 +127,7 @@ namespace Game.NetWork.Packages
             }
             if (magic == verrifyMagic)
             {
-                if (userId == CommonLib.UserId)
+                if (CommonLib.UserId == token)
                 {
                     ConnectionError.AppendLine("客户端和服务器token相同");
                 }
@@ -155,7 +156,7 @@ namespace Game.NetWork.Packages
                     }
                     else ConnectionError.AppendLine("[客户端]无");
                 }
-                else if (netNode.Peers.Where(c => c != From && c.GUID == userId).FirstOrDefault() != null)
+                else if (netNode.Peers.Where(c => c != From && c.GUID == token).FirstOrDefault() != null)
                 {
                     ConnectionError.AppendLine("你的ID与服务器中某个在线玩家的ID相同");
                 }
@@ -163,7 +164,7 @@ namespace Game.NetWork.Packages
                 {
                     ConnectionError.AppendLine("客户端和服务器版本不一致");
                 }
-                else if (ProjectNet.subsystemPlayers.BlackPlayerGuidList.ContainsKey(userId.ToString()))
+                else if (ProjectNet.subsystemPlayers.BlackPlayerGuidList.ContainsKey(token.ToString()))
                 {
                     ConnectionError.AppendLine("你已被禁止加入服务器");
                 }
@@ -182,7 +183,7 @@ namespace Game.NetWork.Packages
                 else
                 {
                     netNode.pendingPeer = From.Request.Accept();
-                    Client AddClient = netNode.CreateClient(netNode.pendingPeer, userId, communityAccountId, nickname);
+                    Client AddClient = netNode.CreateClient(netNode.pendingPeer, token, communityAccountId, nickname);
                     var clientPackage = new ClientPackage(AddClient.ID, AddClient.GUID, AddClient.CommunityAccountId, AddClient.Nickname);
                     foreach (var c in netNode.Peers)
                     {
@@ -205,7 +206,6 @@ namespace Game.NetWork.Packages
         public void ReadData(PackageStreamReader reader)
         {
             magic = reader.ReadInt32();
-            userId = reader.ReadGuid();
             version = reader.ReadString();
             password = reader.ReadString();
             byte count = reader.ReadByte();
@@ -225,7 +225,6 @@ namespace Game.NetWork.Packages
         public void WriteData(PackageStreamWriter writer)
         {
             writer.Write(magic);
-            writer.Write(userId);
             writer.Write(version);
             writer.Write(password);
             writer.Write((byte)modInfos.Count);

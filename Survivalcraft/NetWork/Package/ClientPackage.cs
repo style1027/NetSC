@@ -141,7 +141,6 @@ namespace Game.NetWork.Packages
                     break;
                 case EventType.SyncList:
                     writer.Write((byte)m_list.Count);
-                    Log.Information("List:" + m_list.Count);
                     foreach (var c in m_list) WriteItem(writer, c);
                     break;
                 case EventType.StateChange:

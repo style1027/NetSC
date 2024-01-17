@@ -43,7 +43,8 @@ namespace Game
             if (code == 200)
             {
                 var data = (JsonObject)json["data"];
-                SettingsManager.CommunityAccessToken = data["accessToken"].ToString();
+                SettingsManager.CommunityAccessUser = AccountInput.Text;
+                SettingsManager.CommunityAccessToken = ModsManager.GetMd5($"{AccountInput.Text}{PasswordInput.Text}");
                 SettingsManager.CommunityNickName = data["nickName"].ToString();
                 SettingsManager.ScpboxUserInfo = string.Empty;
                 SettingsManager.ScpboxUserInfo += "昵称：" + data["nickName"].ToString();

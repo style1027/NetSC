@@ -456,7 +456,7 @@ namespace Game.NetWork
                 Log.Information($"connecting to server at {ep.Address}");
                 Clients.Clear();
                 netManager.Start();
-                SendWriterFromPackage(new ConnectionRequestPackage(CommonLib.UserId, ProjectNet.Server_Version, passwd, ModsManager.ModList), ep, false);
+                SendWriterFromPackage(new ConnectionRequestPackage(ProjectNet.Server_Version, passwd, ModsManager.ModList), ep, false);
                 listener.NetworkReceiveUnconnectedEvent -= HandleConnectionReject;
                 listener.NetworkReceiveEvent += NetworkReceiveEvent;
                 listener.ConnectionRequestEvent += ConnectionRequestEvent;
