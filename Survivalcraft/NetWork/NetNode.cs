@@ -64,10 +64,11 @@ namespace Game.NetWork
         private List<IPackage> PendingPackages = new List<IPackage>();
 
         // 当一个客户端收到一个消息
-        public event Action<NetNode,IEnumerable<IPackage>> OnRecieve;
+        public event Action<NetNode, IEnumerable<IPackage>> OnRecieve;
         public Action<Client> OnClientStateChanged;
         private readonly NetManager broadcastNetManager;
         private Dictionary<Client, string> ClientsToRemove = new Dictionary<Client, string>();
+        public Guid TokenId;
         private bool isStopping;
         public long sec_length;
         public long sec_length_total;
@@ -111,14 +112,14 @@ namespace Game.NetWork
 
 
         // 创建客户
-        public Client CreateClient(NetPeer peer, Guid guid, string dataId, string nickname)
+        public Client CreateClient(NetPeer peer, Guid tokenId, Guid guid, string dataId, string nickname)
         {
             if (!IsServer) throw new InvalidOperationException("creating client as non-server");
             foreach (var p in Peers)
             {
                 if (p.GUID == guid) RemoveClientImmediate(p);
             }
-            var c = new Client(peer, FindUnusedIndex(), guid, ProjectNet.project, dataId, nickname);
+            var c = new Client(peer, FindUnusedIndex(), tokenId, guid, ProjectNet.project, dataId, nickname);
             peer.Tag = c;
             return c;
         }
@@ -409,7 +410,7 @@ namespace Game.NetWork
             {
                 isStopping = false;
                 Clients.Clear();
-                Self = new Client(CommonLib.UserId, ProjectNet.project);
+                Self = new Client(new Guid(SettingsManager.CommunityAccessToken), ProjectNet.project);
                 AddClient(Self);
                 bool flag = netManager.Start(port);
                 if (broadcastPort.HasValue)
@@ -428,6 +429,7 @@ namespace Game.NetWork
                     listener.DeliveryEvent += DeliveryEvent;
                     CurrentStage = Stage.Connected;
                     Server = Self;
+                    CommonLib.WorkType = WorkType.Server;
                 }
                 else
                 {
@@ -448,7 +450,7 @@ namespace Game.NetWork
         /// <param name="passwd"></param>
         /// <param name="useFrameUpdate"></param>
         /// <returns></returns>
-        public void ConnectServer(IPEndPoint ep, string passwd = "", bool useFrameUpdate = true)
+        public void ConnectServer(IPEndPoint ep, string passwd = "")
         {
             try
             {
@@ -456,7 +458,8 @@ namespace Game.NetWork
                 Log.Information($"connecting to server at {ep.Address}");
                 Clients.Clear();
                 netManager.Start();
-                SendWriterFromPackage(new ConnectionRequestPackage(ProjectNet.Server_Version, passwd, ModsManager.ModList), ep, false);
+                TokenId = Guid.NewGuid();
+                SendWriterFromPackage(new ConnectionRequestPackage(TokenId, ProjectNet.Server_Version, SettingsManager.CommunityAccessUser, SettingsManager.CommunityAccessToken, passwd, ModsManager.ModList), ep, false);
                 listener.NetworkReceiveUnconnectedEvent -= HandleConnectionReject;
                 listener.NetworkReceiveEvent += NetworkReceiveEvent;
                 listener.ConnectionRequestEvent += ConnectionRequestEvent;
@@ -467,6 +470,7 @@ namespace Game.NetWork
                     Stop(arg.ToString());
                 };
                 CurrentStage = Stage.WaitForClientList;
+                CommonLib.WorkType = WorkType.Client;
                 Window.Frame += Update;
                 Window.Closed += StopImmediate;
             }
@@ -528,6 +532,7 @@ namespace Game.NetWork
                 OnRecieve = null;
                 OnClientStateChanged = null;
                 CurrentStage = Stage.NotConnected;
+                CommonLib.WorkType = WorkType.Local;
                 if (Error != null) DialogsManager.Confirm(Error, btn => {
                     Error = null;
                     GameManager.DisposeProject();
@@ -549,7 +554,7 @@ namespace Game.NetWork
                     }
                     catch (Exception e)
                     {
-                        Log.Error(string.Format("[{0}]{1}",c.GetType().Name,e.Message));
+                        Log.Error(string.Format("[{0}]{1}", c.GetType().Name, e.Message));
                     }
                 }
             };
@@ -643,15 +648,15 @@ namespace Game.NetWork
             {
                 lock (PendingPackages)
                 {
-                    if(CommonLib.WorkType == WorkType.Client)
+                    if (CommonLib.WorkType == WorkType.Client)
                     {
-                        if(Clients.Count > 0)
+                        if (Clients.Count > 0)
                         {
                             var c = Clients[0];
                             PackageStreamWriter writer = new PackageStreamWriter();
                             writer.IsServer = IsServer;
                             writer.Project = ProjectNet.project;
-                            bool hasWrite = false;int count = 0;
+                            bool hasWrite = false; int count = 0;
                             foreach (var packet in PendingPackages)
                             {
                                 if (packet.To != null && packet.To != c) continue;
@@ -678,7 +683,7 @@ namespace Game.NetWork
                                 PackageStreamWriter writer = new PackageStreamWriter();
                                 writer.IsServer = IsServer;
                                 writer.Project = ProjectNet.project;
-                                bool hasWrite = false;int count = 0;
+                                bool hasWrite = false; int count = 0;
                                 foreach (var packet in PendingPackages)
                                 {
                                     if (packet.To != null && packet.To != c) continue;

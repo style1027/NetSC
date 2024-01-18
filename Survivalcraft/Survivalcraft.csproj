@@ -780,7 +780,7 @@
     <Compile Include="Component\ComponentVitalStats.cs" />
     <Compile Include="Component\ComponentVrHandsModel.cs" />
     <Compile Include="Component\ComponentWalkAroundBehavior.cs" />
-    <Compile Include="ContentProvider\SPMBoxExternalContentProvider.cs" />
+    <Compile Include="ContentProvider\SchubExternalContentProvider.cs" />
     <Compile Include="Game\ActiveExternalContentInfo.cs" />
     <Compile Include="Game\AdjustableDelayGateElectricElement.cs" />
     <Compile Include="Game\AimState.cs" />

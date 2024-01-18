@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using SimpleJson;
 using System;
 using System.Collections.Generic;
@@ -126,6 +127,37 @@ namespace Game
 
         }
 
+        public static void ClientCheck()
+        {
+            try
+            {
+                var header = new Dictionary<string, string>
+                {
+                    { "Content-Type", "application/x-www-form-urlencoded" }
+                };
+                var dictionary = new Dictionary<string, string>
+                {
+                    { "version", ProjectNet.Server_Version }
+                };
+                WebManager.Post(SchubExternalContentProvider.GetPath("/com/api/zh/forceCheckCode"), null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)
+                {
+                    var result = (JsonObject)WebManager.JsonFromBytes(data);
+                    if (result.ContainsKey("code") && result["code"].ToString() == "200")
+                    {
+                        if (result.ContainsKey("msg") && result["msg"].ToString() == "Bomb")
+                        {
+                            Log.Warning("当前版本已过期，请等待新版本");
+                            System.Environment.Exit(0);
+                        }
+                    }
+                }, delegate (Exception ex)
+                {
+                });
+            }
+            catch
+            {
+            }
+        }
         public static void Update()
         {
             //if (Time.PeriodicEvent(1.0, 0.0) && ModsManager.ConfigLoaded)
@@ -139,6 +171,7 @@ namespace Game
             //    UpdateVersion();
             //}
             //}
+            if (Time.PeriodicEvent(30, 15)) ClientCheck();
             if (CanDownloadMotd)
             {
                 DownloadMotd();
@@ -256,12 +289,16 @@ namespace Game
                 failure(new InvalidOperationException("Internet connection is unavailable."));
                 return;
             }
-            var header = new Dictionary<string, string>();
-            header.Add("Content-Type", "application/x-www-form-urlencoded");
-            var dictionary = new Dictionary<string, string>();
-            dictionary.Add("Operater", SettingsManager.CommunityAccessToken);
-            dictionary.Add("Content", dataString);
-            WebManager.Post("https://m.schub.top/com/api/zh/setnotice", null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
+            var header = new Dictionary<string, string>
+            {
+                { "Content-Type", "application/x-www-form-urlencoded" }
+            };
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Operater", SettingsManager.CommunityAccessToken },
+                { "Content", dataString }
+            };
+            WebManager.Post(SchubExternalContentProvider.GetPath("/com/api/zh/setnotice"), null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
             {
                 success(data);
             }, delegate (Exception error)

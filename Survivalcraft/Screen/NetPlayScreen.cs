@@ -137,8 +137,7 @@ namespace Game
 		{
 			if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
 			{
-				CommonLib.IsOfflineMode = string.IsNullOrEmpty(SettingsManager.CommunityAccessToken);
-				if (CommonLib.IsOfflineMode && connect.IsNeedLoginCommunity)
+				if (connect.IsNeedLoginCommunity && string.IsNullOrEmpty(SettingsManager.CommunityAccessUser))
 				{
                     DialogsManager.Confirm("请登录社区后再进行操作", btn => {
                         if (btn == MessageDialogButton.Button1)
@@ -327,7 +326,7 @@ namespace Game
                 }
             }
 			lookingForServer = true;
-			WebManager.Get(SPMBoxExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) =>
+			WebManager.Get(SchubExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) =>
 			{
 				var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
 				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
@@ -359,7 +358,6 @@ namespace Game
 		}
 		public override void Enter(object[] parameters)
 		{
-            GameManager.ClientCheck();
             RefreshConnects();
 		}
         public override void Leave()

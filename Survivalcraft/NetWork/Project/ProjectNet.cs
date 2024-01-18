@@ -41,7 +41,7 @@ namespace Game.NetWork
 
 		public bool SendToClientMode = false;
 
-		public const string Server_Version = "x23.11.17";
+		public const string Server_Version = "x24.01.18";
 
         public const bool IsReleaseVersion = true;
 
@@ -480,7 +480,7 @@ namespace Game.NetWork
 						var palyerValue = entitiesDatum.ValuesDictionary.GetValue<ValuesDictionary>("Player");
 						if (palyerValue.ContainsKey("PlayerGuid"))
 						{
-							Guid playerGuid = palyerValue.GetValue<Guid>("PlayerGuid", CommonLib.UserId);
+							Guid playerGuid = palyerValue.GetValue<Guid>("PlayerGuid", CommonLib.Net.Self.GUID);
                             PlayerData playerData = subsystemPlayers.PlayersData.Find((PlayerData d) => d.PlayerGUID == playerGuid);
 							if(playerData == null)
 							{

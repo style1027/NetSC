@@ -56,7 +56,6 @@ namespace Game
 
 		public override void Enter(object[] parameters)
 		{
-            GameManager.ClientCheck();
             var dialog = new BusyDialog(LanguageControl.GetContentWidgets(fName, 5), null);
 			DialogsManager.ShowDialog(null, dialog);
 			Task.Run(delegate

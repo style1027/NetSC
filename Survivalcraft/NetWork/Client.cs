@@ -16,6 +16,8 @@ namespace Game.NetWork
 
         public Guid GUID { get; internal set; }
 
+        public Guid TokenId { get; internal set; }
+
         public bool Granted { get; internal set; }
 
         public NetPeer Peer { get; internal set; }
@@ -49,21 +51,24 @@ namespace Game.NetWork
             GUID = guid;
             ProjectNet = project;
             State = ClientState.Connected;
+            TokenId = Guid.NewGuid();
         }
 
         /// <summary>
-        /// 
+        /// 服务端创建新的Client
         /// </summary>
         /// <param name="netPeer">peer</param>
         /// <param name="id">客户端ID</param>
+        /// <param name="tokenId">客户端tokenId</param>
         /// <param name="guid">客户端Guid</param>
         /// <param name="projectNet">Project</param>
         /// <param name="dataId">社区账号ID</param>
         /// <param name="nickName">社区昵称</param>
-        public Client(NetPeer netPeer, byte id, Guid guid, ProjectNet projectNet, string dataId, string nickName)
+        public Client(NetPeer netPeer, byte id, Guid tokenId, Guid guid, ProjectNet projectNet, string dataId, string nickName)
         {
             ID = id;
             GUID = guid;
+            TokenId = tokenId;
             ProjectNet = projectNet;
             Nickname = nickName;
             CommunityAccountId = dataId;
@@ -86,6 +91,7 @@ namespace Game.NetWork
         {
             Peer = peer;
             State = ClientState.NotConnected;
+            TokenId = Guid.NewGuid();
         }
 
         public void SetProjet(ProjectNet project)

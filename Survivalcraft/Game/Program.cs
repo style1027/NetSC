@@ -95,8 +95,6 @@ namespace Game
 
 #if NOGUI
             Game.Server.ServerManager.Initialize();
-#else
-            GameManager.ClientCheck();
 #endif
         }
 

@@ -8,8 +8,6 @@ using System.Xml.Linq;
 using TemplatesDatabase;
 using XmlUtilities;
 using Game.NetWork;
-using System.Collections.Generic;
-using SimpleJson;
 
 namespace Game
 {
@@ -25,8 +23,6 @@ namespace Game
 		public static event Action<Project> ProjectDisposed;
         public static string Code = string.Empty;
         public static string Token = string.Empty;
-        private static bool ForceCheckCode = false; //强制检测验证码
-        public static string VerifyPath => Storage.GetSystemPath("app:Verify.txt");
         public static void LoadProject(WorldInfo worldInfo, ContainerWidget gamesWidget, bool useNetProj = true)
         {
             DisposeProject();
@@ -80,19 +76,6 @@ namespace Game
             m_worldInfo = worldInfo;
             Log.Information("Loaded world, GameMode={0}, StartingPosition={1}, WorldName={2}, VisibilityRange={3}, Resolution={4}", worldInfo.WorldSettings.GameMode, worldInfo.WorldSettings.StartingPositionMode, worldInfo.WorldSettings.Name, SettingsManager.VisibilityRange.ToString(), SettingsManager.ResolutionMode.ToString());
             GC.Collect();
-#if NOGUI
-            CheckCode(delegate (string msg)
-            {
-                if (!string.IsNullOrEmpty(msg))
-                {
-                    Log.Information(msg + ",已终止程序");
-                    CheckCodeFail();
-                }
-            });
-            Game.Server.ServerManager.Load();
-#else
-            ClientCheck();
-#endif
         }
 
         public static void LoadProject(byte[] messagePackData, ContainerWidget gamesWidget, bool useNetProj = true)
@@ -198,18 +181,6 @@ namespace Game
 				double realTime2 = Time.RealTime;
 				Log.Verbose($"Saved project, {MathUtils.Round((realTime2 - realTime) * 1000.0)}ms");
 			}
-#if NOGUI
-            CheckCode(delegate (string msg)
-            {
-                if (!string.IsNullOrEmpty(msg))
-                {
-                    Log.Information(msg + ",已终止程序");
-                    CheckCodeFail();
-                }
-            });
-#else
-            ClientCheck();
-#endif
         }
 
         public static void UpdateProject()
@@ -232,114 +203,5 @@ namespace Game
                 GC.Collect();
 			}
 		}
-
-        public static void CheckCodeFail()
-        {
-            if (File.Exists(VerifyPath))
-            {
-                File.Delete(VerifyPath);
-            }
-            System.Environment.Exit(0);
-        }
-
-        public static void CheckCode(Action<string> action)
-        {
-            if (action == null) return;
-            IsForceCheck();
-            if (!ProjectNet.IsReleaseVersion && !ForceCheckCode)
-            {
-                action(string.Empty);
-                return;
-            }
-            var header = new Dictionary<string, string>();
-            header.Add("Content-Type", "application/x-www-form-urlencoded");
-            var dictionary = new Dictionary<string, string>();
-            dictionary.Add("code", Code);
-            dictionary.Add("token", Token);
-            try
-            {
-                WebManager.Post("https://m.schub.top/com/api/zh/checkcode", null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)
-                {
-                    var result = (JsonObject)WebManager.JsonFromBytes(data);
-                    if(result["code"].ToString() == "200")
-                    {
-                        action(string.Empty);
-                    }
-                    else
-                    {
-                        action(result["msg"].ToString());
-                    }
-                }, delegate (Exception e)
-                {
-                    Log.Error(e.Message);
-                    action(string.Empty);
-                });
-            }
-            catch (Exception e2)
-            {
-                Log.Error(e2.Message);
-                action("验证程序发生异常");
-            }
-        }
-
-        private static void IsForceCheck()
-        {
-            try
-            {
-                var header = new Dictionary<string, string>();
-                header.Add("Content-Type", "application/x-www-form-urlencoded");
-                var dictionary = new Dictionary<string, string>();
-                dictionary.Add("version", ProjectNet.Server_Version);
-                WebManager.Post("https://m.schub.top/com/api/zh/forceCheckCode", null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)
-                {
-                    var result = (JsonObject)WebManager.JsonFromBytes(data);
-                    if (result["code"].ToString() == "200")
-                    {
-                        if (result["msg"].ToString() == "Force")
-                        {
-                            ForceCheckCode = true;
-                        }
-                        else if (result["msg"].ToString() == "Bomb")
-                        {
-                            Log.Warning("当前服务端版本已过期，请等待新版本");
-                            System.Environment.Exit(0);
-                        }
-                    }
-                }, delegate (Exception ex)
-                {
-                });
-            }
-            catch
-            {
-            }
-        }
-
-        public static void ClientCheck()
-        {
-            try
-            {
-                var header = new Dictionary<string, string>();
-                header.Add("Content-Type", "application/x-www-form-urlencoded");
-                var dictionary = new Dictionary<string, string>();
-                dictionary.Add("version", ProjectNet.Server_Version);
-                WebManager.Post("https://m.schub.top/com/api/zh/forceCheckCode", null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)
-                {
-                    var result = (JsonObject)WebManager.JsonFromBytes(data);
-                    if (result["code"].ToString() == "200")
-                    {
-                        if (result["msg"].ToString() == "Bomb")
-                        {
-                            Log.Warning("当前版本已过期，请等待新版本");
-                            System.Environment.Exit(0);
-                        }
-                    }
-                }, delegate (Exception ex)
-                {
-                });
-            }
-            catch
-            {
-            }
-        }
     }
 }

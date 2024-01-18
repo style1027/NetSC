@@ -108,11 +108,11 @@ namespace Game
                     { "user", AccountInput.Text },
                     { "pass", PasswordInput.Text }
                 };
-                WebManager.Post(SPMBoxExternalContentProvider.m_redirectUri + "/com/api/login", par, null, new MemoryStream(), new CancellableProgress(), OnSuccess, OnFail);
+                WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/com/api/login", par, null, new MemoryStream(), new CancellableProgress(), OnSuccess, OnFail);
             }
             if (RegBtn.IsClicked)
             {
-                WebBrowserManager.LaunchBrowser(SPMBoxExternalContentProvider.m_redirectUri + "/com/reg");
+                WebBrowserManager.LaunchBrowser(SchubExternalContentProvider.m_redirectUri + "/com/reg");
             }
             if (CancelBtn.IsClicked)
             {

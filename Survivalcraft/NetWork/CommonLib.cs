@@ -28,8 +28,6 @@ namespace Game.NetWork
 
         public static bool IsOfflineMode;
 
-        public static Guid UserId { get; private set; }
-
         private static WorkType m_workType;
 
         public static WorkType WorkType
@@ -40,12 +38,7 @@ namespace Game.NetWork
             }
             set
             {
-                if (value != WorkType.Client)
-                {
-                    IsOfflineMode = true;
-                }
                 m_workType = value;
-                UserId = IsOfflineMode ? new Guid(SettingsManager.OfflineToken) : Net.Self.GUID;
             }
         }
 
@@ -74,11 +67,7 @@ namespace Game.NetWork
         }
         public static bool StartServer()
         {
-            IsOfflineMode = true;
-            WorkType = WorkType.Server;
-            bool flag =  Net.StartServer(SettingsManager.ServerPort, SettingsManager.BroadcastPort);
-            if (!flag) WorkType = WorkType.Local;
-            return flag;
+            return Net.StartServer(SettingsManager.ServerPort, SettingsManager.BroadcastPort);
         }
 
         public static NetDataWriter GetWriter(PackageStreamWriter writer,out int size)

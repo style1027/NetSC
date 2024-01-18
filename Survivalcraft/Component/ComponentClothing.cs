@@ -137,7 +137,7 @@ namespace Game
 			return new ReadOnlyList<int>(m_clothes[slot]);
 		}
 
-		public void SetClothes(ClothingSlot slot, IEnumerable<int> clothes)
+		public virtual void SetClothes(ClothingSlot slot, IEnumerable<int> clothes)
 		{
 			if (!m_clothes[slot].SequenceEqual(clothes))
 			{
@@ -207,7 +207,7 @@ namespace Game
 
 		}
 
-		public float ApplyArmorProtection(float attackPower)
+		public virtual float ApplyArmorProtection(float attackPower)
 		{
             bool Applied = false;
             ModsManager.HookAction("ApplyArmorProtection", modLoader => {
@@ -332,7 +332,7 @@ namespace Game
 			SubsystemInventories.pushSyncItem(this,slotIndex);
 		}
 
-		public void Update(float dt)
+		public virtual void Update(float dt)
 		{
 			//计算等级需求
 			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled && m_subsystemTime.PeriodicGameTimeEvent(0.5, 0.0))
@@ -418,12 +418,12 @@ namespace Game
 			UpdateRenderTargets();
 		}
 
-		public int GetSlotValue(int slotIndex)
+		public virtual int GetSlotValue(int slotIndex)
 		{
 			return GetClothes((ClothingSlot)slotIndex).LastOrDefault();
 		}
 
-		public int GetSlotCount(int slotIndex)
+		public virtual int GetSlotCount(int slotIndex)
 		{
 			if (GetClothes((ClothingSlot)slotIndex).Count <= 0)
 			{
@@ -432,12 +432,12 @@ namespace Game
 			return 1;
 		}
 
-		public int GetSlotCapacity(int slotIndex, int value)
+		public virtual int GetSlotCapacity(int slotIndex, int value)
 		{
 			return 0;
 		}
 
-		public int GetSlotProcessCapacity(int slotIndex, int value)
+		public virtual int GetSlotProcessCapacity(int slotIndex, int value)
 		{
 			Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
 			if (block.GetNutritionalValue(value) > 0f)
@@ -451,11 +451,11 @@ namespace Game
 			return 0;
 		}
 
-		public void AddSlotItems(int slotIndex, int value, int count)
+		public virtual void AddSlotItems(int slotIndex, int value, int count)
 		{
 		}
 
-		public void ProcessSlotItems(IInventory sourceInventory,int sourceSlotIndex, int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
+		public virtual void ProcessSlotItems(IInventory sourceInventory,int sourceSlotIndex, int slotIndex, int value, int count, int processCount, out int processedValue, out int processedCount)
 		{
 			processedCount = 0;
 			processedValue = 0;
@@ -495,7 +495,7 @@ namespace Game
 			}
 		}
 
-		public void DropAllItems(Vector3 position)
+		public virtual void DropAllItems(Vector3 position)
 		{
 			var random = new Random();
 			SubsystemPickables subsystemPickables = Project.FindSubsystem<SubsystemPickables>(throwOnError: true);
@@ -512,12 +512,12 @@ namespace Game
 			}
 		}
 
-		public void Display_DeviceReset()
+		public virtual void Display_DeviceReset()
 		{
 			m_clothedTexturesValid = false;
 		}
 
-		public bool CanWearClothing(int value)
+		public virtual bool CanWearClothing(int value)
 		{
 			ClothingData clothingData = BlocksManager.Blocks[Terrain.ExtractContents(value)].GetClothingData(Terrain.ExtractData(value));
 			IList<int> list = GetClothes(clothingData.Slot);
@@ -530,7 +530,7 @@ namespace Game
 			return clothingData.Layer > clothingData2.Layer;
 		}
 
-		public void UpdateRenderTargets()
+		public virtual void UpdateRenderTargets()
 		{
 			if (m_skinTexture == null|| m_componentPlayer.PlayerData.CharacterSkinName != m_skinTextureName)
 			{
@@ -632,19 +632,19 @@ namespace Game
 			SetClothes(slot, list);
 		}
 
-		public bool AddNetSlotItems(int slotIndex, int value, int count)
+		public virtual bool AddNetSlotItems(int slotIndex, int value, int count)
         {
 			return false;
 		}
 
-		public int RemoveSlotItems(int slotIndex, int count)
+		public virtual int RemoveSlotItems(int slotIndex, int count)
 		{
 			count = RemoveNetSlotItems(slotIndex, count);
 			OnSlotChange(slotIndex);
 			return count;
 		}
 
-		public int RemoveNetSlotItems(int slotIndex, int count)
+		public virtual int RemoveNetSlotItems(int slotIndex, int count)
         {
 			if (count == 1)
 			{
@@ -659,17 +659,9 @@ namespace Game
 			return 0;
         }
 
-        public void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
+        public virtual void DropSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
         {
         }
-
-        public void DropNetSlotItems(int slotIndex, Vector3 position, Vector3 velocity)
-        {
-        }
-
-        public void DropNetAllItems(Vector3 position)
-        {
-		}
 
     }
 }

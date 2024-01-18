@@ -8,7 +8,7 @@ using System.Text;
 
 namespace Game
 {
-	public class SPMBoxExternalContentProvider : IExternalContentProvider, IDisposable
+	public class SchubExternalContentProvider : IExternalContentProvider, IDisposable
 	{
 		public class LoginProcessData
 		{
@@ -20,13 +20,13 @@ namespace Game
 
 			public CancellableProgress Progress;
 
-			public void Succeed(SPMBoxExternalContentProvider provider)
+			public void Succeed(SchubExternalContentProvider provider)
 			{
 				provider.m_loginProcessData = null;
 				Success?.Invoke();
 			}
 
-			public void Fail(SPMBoxExternalContentProvider provider, Exception error)
+			public void Fail(SchubExternalContentProvider provider, Exception error)
 			{
 				provider.m_loginProcessData = null;
 				Failure?.Invoke(error);
@@ -43,7 +43,11 @@ namespace Game
 
 		public string DisplayName => "SC中文社区";
 
-		public string Description
+        public static string GetPath(string path)
+        {
+            return m_redirectUri + path;
+        }
+        public string Description
 		{
 			get
 			{
@@ -63,7 +67,7 @@ namespace Game
 
 		public bool IsLoggedIn => !string.IsNullOrEmpty(SettingsManager.CommunityAccessToken);
 
-		public SPMBoxExternalContentProvider()
+		public SchubExternalContentProvider()
 		{
 			Program.HandleUri += HandleUri;
 			Window.Activated += WindowActivated;

@@ -29,7 +29,7 @@ namespace Game
 
         public bool IsDead;
 
-        public Guid PlayerGUID = CommonLib.UserId;
+        public Guid PlayerGUID = CommonLib.Net.Self.GUID;
 
         public Client Client => CommonLib.Net.GetClientByGUID(PlayerGUID);
 
@@ -538,7 +538,7 @@ namespace Game
             LastSpawnTime = valuesDictionary.GetValue("LastSpawnTime", 0.0);
             SpawnsCount = valuesDictionary.GetValue("SpawnsCount", 0);
             Name = valuesDictionary.GetValue("Name", "Walter");
-            PlayerGUID = valuesDictionary.GetValue("PlayerGUID", CommonLib.UserId);
+            PlayerGUID = valuesDictionary.GetValue("PlayerGUID", CommonLib.Net.Self.GUID);
             PlayerClass = valuesDictionary.GetValue("PlayerClass", PlayerClass.Male);
             Level = valuesDictionary.GetValue("Level", 1f);
             CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
@@ -546,7 +546,7 @@ namespace Game
             GroupKey = valuesDictionary.GetValue("GroupKey", GroupKey);
             ServerManager = valuesDictionary.GetValue("ServerManager", ServerManager);
             m_stateMachine.TransitionTo("FirstUpdate");
-            m_isMainPlayer = PlayerGUID == CommonLib.UserId;
+            m_isMainPlayer = PlayerGUID == CommonLib.Net.Self.GUID;
             if (IsMainPlayer && CommonLib.WorkType == WorkType.Server) ServerManager = true;
 
             Client client = this.Client as Client;

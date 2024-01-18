@@ -14,27 +14,32 @@ namespace Game.NetWork.Packages
         public Client From { get; set; }
         public ClientState MinNeedState => ClientState.NotConnected;
         const int verrifyMagic = 9421523;//校验码
-        int magic;
-        string version;
-        string password;
+        int m_magic;
+        string m_version;
+        string m_password;
+        string m_user;
+        string m_token;
+        Guid m_tmp_token;
         List<ModEntity> modInfos;
 
         string nickname = string.Empty;
         string communityAccountId = string.Empty;
 
-        public const string m_redirectUri = "https://api.schub.top";
         public ConnectionRequestPackage()
         {
 
         }
 
-        public ConnectionRequestPackage(string serverVersion, string passwd, List<ModEntity> modEntities)
+        public ConnectionRequestPackage(Guid tmp_token,string serverVersion,string user, string token, string passwd, List<ModEntity> modEntities)
         {
             if (passwd == null) passwd = string.Empty;
             if (serverVersion == null) serverVersion = string.Empty;
-            magic = verrifyMagic;
-            version = serverVersion;
-            password = passwd;
+            m_magic = verrifyMagic;
+            m_tmp_token = tmp_token;
+            m_user = user;
+            m_token = token;
+            m_version = serverVersion;
+            m_password = passwd;
             modInfos = new List<ModEntity>();
             modInfos.AddRange(modEntities);
         }
@@ -42,10 +47,19 @@ namespace Game.NetWork.Packages
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
             StringBuilder ConnectionError = new StringBuilder();
+            if (string.IsNullOrEmpty(m_token))
+            {
+                netNode.SendWriterFromPackage(new ConnectionRejectPackage("身份信息为空，验证失败"), From.Request, true);
+                return;
+            }
             if (ProjectNet.project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
             {
-                var postData = WebManager.UrlParametersToStream(new Dictionary<string, string>() { { "token", SettingsManager.CommunityAccessToken }, { "client_ip", From.IPPoint.ToString() }, { "server_ip", CommonLib.Net.Self.IPPoint.ToString() } });
-                WebManager.Post(m_redirectUri + "/com/checkUser_t", null, null, postData, new CancellableProgress(), data =>
+                var header = new Dictionary<string, string>
+            {
+                { "Content-Type", "application/x-www-form-urlencoded" }
+            };
+                var postData = WebManager.UrlParametersToStream(new Dictionary<string, string>() { { "user",m_user}, { "token", m_token }, { "client_ip", From.IPPoint.ToString() }, { "server_ip", CommonLib.GetInnerIp() } });
+                WebManager.Post(SchubExternalContentProvider.GetPath("/com/checkUser_t"), null, header, postData, new CancellableProgress(), data =>
                 {
                     string token = string.Empty;
                     string ret = Encoding.UTF8.GetString(data);
@@ -80,9 +94,7 @@ namespace Game.NetWork.Packages
                         }
 #endif
                     }
-
-                    AcceptAclient(new Guid(token), netNode, ConnectionError);
-
+                    AcceptAclient(token, netNode, ConnectionError);
                 }, e =>
                 {
                     DialogsManager.Alert(e.Message);
@@ -90,11 +102,16 @@ namespace Game.NetWork.Packages
             }
             else
             {
-                AcceptAclient(new Guid(SettingsManager.OfflineToken), netNode, ConnectionError);
+                AcceptAclient(m_token, netNode, ConnectionError);
             }
         }
-        public void AcceptAclient(Guid token, NetNode netNode, StringBuilder ConnectionError)
+        public void AcceptAclient(string token, NetNode netNode, StringBuilder ConnectionError)
         {
+            Guid guid = Guid.Empty;
+            if (!string.IsNullOrEmpty(token))
+            {
+                guid = new Guid(token);
+            }
             var pwd2 = ProjectNet.subsystemGameInfo.WorldSettings.Password;
             var mList = ModsManager.ModList;
             foreach (ModEntity info in modInfos)
@@ -125,9 +142,9 @@ namespace Game.NetWork.Packages
                     ConnectionError.AppendLine($"客户端没有安装服务器Mod[{item.modInfo.Name}:{item.modInfo.Version}]");
                 }
             }
-            if (magic == verrifyMagic)
+            if (m_magic == verrifyMagic)
             {
-                if (CommonLib.UserId == token)
+                if (CommonLib.Net.Self.GUID == guid)
                 {
                     ConnectionError.AppendLine("客户端和服务器token相同");
                 }
@@ -156,11 +173,11 @@ namespace Game.NetWork.Packages
                     }
                     else ConnectionError.AppendLine("[客户端]无");
                 }
-                else if (netNode.Peers.Where(c => c != From && c.GUID == token).FirstOrDefault() != null)
+                else if (netNode.Peers.Where(c => c != From && c.GUID == guid).FirstOrDefault() != null)
                 {
                     ConnectionError.AppendLine("你的ID与服务器中某个在线玩家的ID相同");
                 }
-                else if (version != ProjectNet.Server_Version)
+                else if (m_version != ProjectNet.Server_Version)
                 {
                     ConnectionError.AppendLine("客户端和服务器版本不一致");
                 }
@@ -172,9 +189,13 @@ namespace Game.NetWork.Packages
                 {
                     ConnectionError.AppendLine("在线人数达到最大，拒绝加入");
                 }
-                else if (!string.IsNullOrEmpty(pwd2) && password != pwd2)
+                else if (!string.IsNullOrEmpty(pwd2) && m_password != pwd2)
                 {
                     ConnectionError.AppendLine("密码验证错误");
+                }
+                else if (string.IsNullOrEmpty(token))
+                {
+                    ConnectionError.AppendLine("身份信息验证错误");
                 }
                 if (ConnectionError.Length > 0)
                 {
@@ -183,8 +204,8 @@ namespace Game.NetWork.Packages
                 else
                 {
                     netNode.pendingPeer = From.Request.Accept();
-                    Client AddClient = netNode.CreateClient(netNode.pendingPeer, token, communityAccountId, nickname);
-                    var clientPackage = new ClientPackage(AddClient.ID, AddClient.GUID, AddClient.CommunityAccountId, AddClient.Nickname);
+                    Client AddClient = netNode.CreateClient(netNode.pendingPeer, m_tmp_token, guid, communityAccountId, nickname);
+                    var clientPackage = new ClientPackage(AddClient.ID,AddClient.TokenId, AddClient.GUID, AddClient.CommunityAccountId, AddClient.Nickname);
                     foreach (var c in netNode.Peers)
                     {
                         netNode.agreeOnPendingPeer.Add(c.ID);
@@ -205,9 +226,12 @@ namespace Game.NetWork.Packages
 
         public void ReadData(PackageStreamReader reader)
         {
-            magic = reader.ReadInt32();
-            version = reader.ReadString();
-            password = reader.ReadString();
+            m_magic = reader.ReadInt32();
+            m_version = reader.ReadString();
+            m_password = reader.ReadString();
+            m_user = reader.ReadString();
+            m_tmp_token = reader.ReadGuid();
+            m_token = reader.ReadString();
             byte count = reader.ReadByte();
             modInfos = new List<ModEntity>();
             for (int i = 0; i < count; i++)
@@ -224,9 +248,12 @@ namespace Game.NetWork.Packages
 
         public void WriteData(PackageStreamWriter writer)
         {
-            writer.Write(magic);
-            writer.Write(version);
-            writer.Write(password);
+            writer.Write(m_magic);
+            writer.Write(m_version);
+            writer.Write(m_password);
+            writer.Write(m_user);
+            writer.Write(m_tmp_token);
+            writer.Write(m_token);
             writer.Write((byte)modInfos.Count);
             foreach (var m in modInfos)
             {

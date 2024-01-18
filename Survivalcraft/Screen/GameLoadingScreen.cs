@@ -227,7 +227,6 @@ namespace Game
                 m_serverEndPoint = (IPEndPoint)parameters[2];
                 if (parameters.Length == 4) m_password = (string)parameters[3];
             }
-            CommonLib.WorkType = m_serverEndPoint != null ? WorkType.Client : CommonLib.GetCurrentWorkType();
             m_stateMachine.TransitionTo("WaitingForFadeIn");
             ProgressManager.UpdateProgress("Loading World", 0f);
         }

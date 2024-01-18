@@ -29,7 +29,7 @@ namespace Game
 		{
             m_providers = new List<IExternalContentProvider>
             {
-                new SPMBoxExternalContentProvider(),
+                new SchubExternalContentProvider(),
 #if DESKTOP
 				new DiskExternalContentProvider(),
 #endif

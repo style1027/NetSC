@@ -690,7 +690,7 @@ namespace Game
 			ComponentClothing = base.Entity.FindComponent<ComponentClothing>(throwOnError: true);
 			ComponentOuterClothingModel = base.Entity.FindComponent<ComponentOuterClothingModel>(throwOnError: true);			
 			int playerIndex = valuesDictionary.GetValue<int>("PlayerIndex");
-            PlayerGuid = valuesDictionary.GetValue("PlayerGuid", CommonLib.UserId);
+            PlayerGuid = valuesDictionary.GetValue("PlayerGuid", CommonLib.Net.Self.GUID);
 			SubsystemPlayers subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
             PlayerData = subsystemPlayers.PlayersData.Find((PlayerData d) => d.PlayerGUID == PlayerGuid);
 			if (PlayerData == null)

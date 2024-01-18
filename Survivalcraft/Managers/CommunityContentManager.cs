@@ -15,7 +15,7 @@ namespace Game
 {
     public static class CommunityContentManager
     {
-        public const string m_scResDirAddress = "https://m.schub.top/com/list";
+        public static string m_scResDirAddress = SchubExternalContentProvider.GetPath("/com/list");
 
         public static Dictionary<string, string> m_idToAddressMap = new Dictionary<string, string>();
 
@@ -490,7 +490,7 @@ namespace Game
             dictionary.Add("SearchType", searchType);
             dictionary.Add("Filter", filter);
             dictionary.Add("Order", order.ToString());
-            WebManager.Post("https://m.schub.top/com/api/zh/userList", null, Header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] result)
+            WebManager.Post(SchubExternalContentProvider.GetPath("/com/api/zh/userList"), null, Header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] result)
             {
                 try
                 {
@@ -566,14 +566,16 @@ namespace Game
             }
             var header = new Dictionary<string, string>();
             header.Add("Content-Type", "application/x-www-form-urlencoded");
-            var dictionary = new Dictionary<string, string>();
-            dictionary.Add("Action", "UpdateLockState");
-            dictionary.Add("Id", id.ToString());
-            dictionary.Add("Operater", SettingsManager.CommunityAccessToken);
-            dictionary.Add("LockState", lockState.ToString());
-            dictionary.Add("Duration", duration.ToString());
-            dictionary.Add("Reason", reason);
-            WebManager.Post("https://m.schub.top/com/api/zh/userList", null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Action", "UpdateLockState" },
+                { "Id", id.ToString() },
+                { "Operater", SettingsManager.CommunityAccessToken },
+                { "LockState", lockState.ToString() },
+                { "Duration", duration.ToString() },
+                { "Reason", reason }
+            };
+            WebManager.Post(SchubExternalContentProvider.GetPath("/com/api/zh/userList"), null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
             {
                 success(data);
             }, delegate (Exception error)
@@ -590,13 +592,17 @@ namespace Game
                 failure(new InvalidOperationException("Internet connection is unavailable."));
                 return;
             }
-            var header = new Dictionary<string, string>();
-            header.Add("Content-Type", "application/x-www-form-urlencoded");
-            var dictionary = new Dictionary<string, string>();
-            dictionary.Add("Action", "ResetPassword");
-            dictionary.Add("Id", id.ToString());
-            dictionary.Add("Operater", SettingsManager.CommunityAccessToken);
-            WebManager.Post("https://m.schub.top/com/api/zh/userList", null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
+            var header = new Dictionary<string, string>
+            {
+                { "Content-Type", "application/x-www-form-urlencoded" }
+            };
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Action", "ResetPassword" },
+                { "Id", id.ToString() },
+                { "Operater", SettingsManager.CommunityAccessToken }
+            };
+            WebManager.Post(SchubExternalContentProvider.GetPath("/com/api/zh/userList"), null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
             {
                 success(data);
             }, delegate (Exception error)
@@ -620,7 +626,7 @@ namespace Game
             dictionary.Add("Id", id.ToString());
             dictionary.Add("Operater", SettingsManager.CommunityAccessToken);
             dictionary.Add("Boutique", boutique.ToString());
-            WebManager.Post("https://m.schub.top/com/api/zh/boutique", null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
+            WebManager.Post(SchubExternalContentProvider.GetPath("/com/api/zh/boutique"), null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
             {
                 success(data);
             }, delegate (Exception error)
@@ -637,13 +643,17 @@ namespace Game
                 failure(new InvalidOperationException("Internet connection is unavailable."));
                 return;
             }
-            var header = new Dictionary<string, string>();
-            header.Add("Content-Type", "application/x-www-form-urlencoded");
-            var dictionary = new Dictionary<string, string>();
-            dictionary.Add("Id", id.ToString());
-            dictionary.Add("Operater", SettingsManager.CommunityAccessToken);
-            dictionary.Add("IsShow", isShow.ToString());
-            WebManager.Post("https://m.schub.top/com/api/zh/hide", null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
+            var header = new Dictionary<string, string>
+            {
+                { "Content-Type", "application/x-www-form-urlencoded" }
+            };
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Id", id.ToString() },
+                { "Operater", SettingsManager.CommunityAccessToken },
+                { "IsShow", isShow.ToString() }
+            };
+            WebManager.Post(SchubExternalContentProvider.GetPath("/com/api/zh/hide"), null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
             {
                 success(data);
             }, delegate (Exception error)
@@ -662,10 +672,12 @@ namespace Game
             }
             var header = new Dictionary<string, string>();
             header.Add("Content-Type", "application/x-www-form-urlencoded");
-            var dictionary = new Dictionary<string, string>();
-            dictionary.Add("Id", id.ToString());
-            dictionary.Add("Operater", SettingsManager.CommunityAccessToken);
-            WebManager.Post("https://m.schub.top/com/api/zh/deleteFile", null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Id", id.ToString() },
+                { "Operater", SettingsManager.CommunityAccessToken }
+            };
+            WebManager.Post(SchubExternalContentProvider.GetPath("/com/api/zh/deleteFile"), null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
             {
                 success(data);
             }, delegate (Exception error)
@@ -683,14 +695,21 @@ namespace Game
                 failure(new InvalidOperationException("Internet connection is unavailable."));
                 return;
             }
-            var header = new Dictionary<string, string>();
-            header.Add("Content-Type", "application/x-www-form-urlencoded");
-            var dictionary = new Dictionary<string, string>();
-            dictionary.Add("Operater", SettingsManager.CommunityAccessToken);
-            WebManager.Post("https://m.schub.top/com/api/zh/isadmin", null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
+            var header = new Dictionary<string, string>
+            {
+                { "Content-Type", "application/x-www-form-urlencoded" }
+            };
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Operater", SettingsManager.CommunityAccessToken }
+            };
+            WebManager.Post(SchubExternalContentProvider.GetPath("/com/api/zh/userList"), null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
             {
                 var result = (JsonObject)WebManager.JsonFromBytes(data);
-                success(result[2].ToString() == "Y");
+                if (result.ContainsKey("code"))
+                {
+                    success(result["code"].ToString() == "200");
+                }
             }, delegate (Exception error)
             {
                 failure(error);

@@ -27,21 +27,21 @@ namespace Game.NetWork.Packages
 
         public ClientPackage() { }
 
-        public ClientPackage(byte id, Guid guid, string communityId, string nickname)
+        public ClientPackage(byte id, Guid tokenId, Guid guid, string communityId, string nickname)
         {
             eventType = EventType.Add;
-            m_client = new Client(null, id, guid, null, communityId, nickname);
+            m_client = new Client(null, id, tokenId, guid, null, communityId, nickname);
         }
 
         public ClientPackage(byte id)
         {
             eventType = EventType.Remove;
-            m_client = new Client(null, id, Guid.Empty, null, null, null);
+            m_client = new Client(null, id, Guid.Empty, Guid.Empty, null, null, null);
         }
-        public ClientPackage(byte id,ClientState clientState)
+        public ClientPackage(byte id, ClientState clientState)
         {
             eventType = EventType.StateChange;
-            m_client = new Client(null, id, Guid.Empty, null, null, null);
+            m_client = new Client(null, id, Guid.Empty, Guid.Empty, null, null, null);
             m_client.State = clientState;
         }
         public ClientPackage(IEnumerable<Client> clients)
@@ -56,7 +56,7 @@ namespace Game.NetWork.Packages
             switch (eventType)
             {
                 case EventType.Add:
-                    netNode.AddClient(new Client(From.Peer, m_client.ID, m_client.GUID, projectNet, m_client.CommunityAccountId, m_client.Nickname));
+                    netNode.AddClient(new Client(From.Peer, m_client.ID, m_client.TokenId, m_client.GUID, projectNet, m_client.CommunityAccountId, m_client.Nickname));
                     break;
                 case EventType.Remove:
                     if (netNode.Clients.ContainsKey(m_client.ID))
@@ -79,7 +79,7 @@ namespace Game.NetWork.Packages
                         }
                         else
                         {
-                            if (c.GUID == CommonLib.UserId) netNode.Self = c;
+                            if (c.TokenId == CommonLib.Net.TokenId) netNode.Self = c;
                         }
                         netNode.AddClient(c);
                     }
@@ -109,7 +109,7 @@ namespace Game.NetWork.Packages
                     m_client = ReadItem(reader);
                     break;
                 case EventType.Remove:
-                    m_client = new Client(null, reader.ReadByte(), Guid.Empty, null, null, null);
+                    m_client = new Client(null, reader.ReadByte(), Guid.Empty, Guid.Empty, null, null, null);
                     break;
                 case EventType.SyncList:
                     m_list = new List<Client>();
@@ -121,7 +121,7 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case EventType.StateChange:
-                    m_client = new Client(null, reader.ReadByte(), Guid.Empty, null, null, null);
+                    m_client = new Client(null, reader.ReadByte(), Guid.Empty, Guid.Empty, null, null, null);
                     m_client.State = reader.ReadEnum<ClientState>();
                     break;
             }
@@ -153,13 +153,14 @@ namespace Game.NetWork.Packages
         private void WriteItem(PackageStreamWriter writer, Client client)
         {
             writer.Write(client.ID);
+            writer.Write(client.TokenId);
             writer.Write(client.GUID);
             writer.Write(client.CommunityAccountId ?? string.Empty);
             writer.Write(client.Nickname ?? string.Empty);
         }
         private Client ReadItem(PackageStreamReader reader)
         {
-            return new Client(null, reader.ReadByte(), reader.ReadGuid(), null, reader.ReadString(), reader.ReadString());
+            return new Client(null, reader.ReadByte(), reader.ReadGuid(), reader.ReadGuid(), null, reader.ReadString(), reader.ReadString());
 
         }
 

@@ -200,7 +200,7 @@ namespace Game
 		private Dictionary<Point2, List<(Point3, float)>> m_explosionCells = new Dictionary<Point2, List<(Point3, float)>>();
 
 
-		public bool TryExplodeBlock(int x, int y, int z, int value, PlayerData miner = null)
+		public virtual bool TryExplodeBlock(int x, int y, int z, int value, PlayerData miner = null)
 		{
 			if (CommonLib.WorkType != WorkType.Client)
 			{
@@ -211,7 +211,7 @@ namespace Game
 				return false;
 			}
 		}
-		public bool TryNetExplodeBlock(int x, int y, int z, int value,PlayerData miner = null)
+		public virtual bool TryNetExplodeBlock(int x, int y, int z, int value,PlayerData miner = null)
 		{
 			int num = Terrain.ExtractContents(value);
 			Block obj = BlocksManager.Blocks[num];
@@ -225,7 +225,7 @@ namespace Game
 			return false;
 		}
 
-		public void AddExplosion(int x, int y, int z, float pressure, bool isIncendiary, bool noExplosionSound,PlayerData miner = null)
+		public virtual void AddExplosion(int x, int y, int z, float pressure, bool isIncendiary, bool noExplosionSound,PlayerData miner = null)
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
 
@@ -251,7 +251,7 @@ namespace Game
 			}
 		}
 
-		public void Update(float dt)
+		public virtual void Update(float dt)
 		{
 			if (m_queuedExplosions.Count <= 0)
 			{
@@ -313,7 +313,7 @@ namespace Game
 			m_subsystemParticles.AddParticleSystem(m_explosionParticleSystem);
 		}
 
-		public void SimulateExplosion(int x, int y, int z, float pressure, bool isIncendiary,PlayerData miner = null)
+		public virtual void SimulateExplosion(int x, int y, int z, float pressure, bool isIncendiary,PlayerData miner = null)
 		{
             int explosionPointValue = m_subsystemTerrain.Terrain.GetCellValue(x, y, z);
             float num = MathUtils.Max(0.13f * MathUtils.Pow(pressure, 0.5f), 1f);
@@ -390,7 +390,7 @@ namespace Game
 
 		}
 
-		public void TryAddPoint(int x, int y, int z, int axis, float currentPressure, bool isIncendiary, List<ProcessPoint> toProcess, SparseSpatialArray<bool> processed,PlayerData playerData = null)
+		public virtual void TryAddPoint(int x, int y, int z, int axis, float currentPressure, bool isIncendiary, List<ProcessPoint> toProcess, SparseSpatialArray<bool> processed,PlayerData playerData = null)
 		{
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
             {
@@ -504,7 +504,7 @@ namespace Game
 			processed.Set(x, y, z, value: true);
 		}
 
-		public void PostprocessExplosions(bool playExplosionSound)
+		public virtual void PostprocessExplosions(bool playExplosionSound)
 		{
 			Point3 point = Point3.Zero;
 			float num = float.MaxValue;
@@ -618,7 +618,7 @@ namespace Game
             }
         }
 
-        public void PlayExplosionSound(Vector3 position, float level, float delay, bool playExplosionSound)
+        public virtual void PlayExplosionSound(Vector3 position, float level, float delay, bool playExplosionSound)
         {
 
             if (level > 1000000f)
@@ -672,12 +672,12 @@ namespace Game
 
         }
 
-        public void CalculateImpulseAndDamage(ComponentBody componentBody, float? obstaclePressure, out Vector3 impulse, out float damage)
+        public virtual void CalculateImpulseAndDamage(ComponentBody componentBody, float? obstaclePressure, out Vector3 impulse, out float damage)
 		{
 			CalculateImpulseAndDamage(0.5f * (componentBody.BoundingBox.Min + componentBody.BoundingBox.Max), componentBody.Mass, obstaclePressure, out impulse, out damage);
 		}
 
-		public void CalculateImpulseAndDamage(Vector3 position, float mass, float? obstaclePressure, out Vector3 impulse, out float damage)
+		public virtual void CalculateImpulseAndDamage(Vector3 position, float mass, float? obstaclePressure, out Vector3 impulse, out float damage)
 		{
 			Point3 point = Terrain.ToCell(position);
 			if (!obstaclePressure.HasValue)

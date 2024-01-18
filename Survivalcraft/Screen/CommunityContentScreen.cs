@@ -71,7 +71,7 @@ namespace Game
 
         public Dictionary<string, IEnumerable<object>> m_itemsCache = new Dictionary<string, IEnumerable<object>>();
 
-        public SPMBoxExternalContentProvider m_provider;
+        public SchubExternalContentProvider m_provider;
 
         public CommunityContentScreen()
         {
@@ -137,9 +137,9 @@ namespace Game
         {
             foreach (var provider in ExternalContentManager.m_providers)
             {
-                if (provider is SPMBoxExternalContentProvider)
+                if (provider is SchubExternalContentProvider)
                 {
-                    m_provider = (SPMBoxExternalContentProvider)provider;
+                    m_provider = (SchubExternalContentProvider)provider;
                     break;
                 }
             }

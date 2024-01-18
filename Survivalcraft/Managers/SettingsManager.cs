@@ -33,8 +33,6 @@ namespace Game
 
         public static int BroadcastPort { get; set; }
 
-        public static string OfflineToken { get; set; }
-
         public static float SoundsVolume
         {
             get
@@ -525,7 +523,7 @@ namespace Game
             Creature_TotalLimitConstant = 18;
             Creature_AreaLimitConstant = 4;
             Creature_AreaRadiusConstant = 2;
-            OfflineToken = Guid.NewGuid().ToString();
+            CommunityAccessToken = Guid.NewGuid().ToString();
             ServerPort = 28887;
             BroadcastPort = 28888;
             DisplayLog = false;
@@ -567,9 +565,8 @@ namespace Game
             HorizontalCreativeFlight = false;
             DropboxAccessToken = string.Empty;
             CommunityAccessUser = string.Empty;
-            CommunityAccessToken = string.Empty;
-            MotdUpdateUrl = "https://m.schub.top/com/motd?v={0}&l={1}";
-            MotdUpdateCheckUrl = "https://m.schub.top/com/motd?v={0}&cmd=version_check&platform={1}&apiv={2}&l={3}";
+            MotdUpdateUrl = SchubExternalContentProvider.GetPath("/com/motd?v={0}&l={1}");
+            MotdUpdateCheckUrl = SchubExternalContentProvider.GetPath("/com/motd?v={0}&cmd=version_check&platform={1}&apiv={2}&l={3}");
             MotdUpdatePeriodHours = 12.0;
             MotdLastUpdateTime = DateTime.MinValue;
             MotdLastDownloadedData = string.Empty;

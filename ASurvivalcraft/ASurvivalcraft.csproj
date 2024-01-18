@@ -1189,8 +1189,8 @@
     <Compile Include="..\Survivalcraft\Component\ComponentWalkAroundBehavior.cs">
       <Link>Component\ComponentWalkAroundBehavior.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\ContentProvider\SPMBoxExternalContentProvider.cs">
-      <Link>ContentProvider\SPMBoxExternalContentProvider.cs</Link>
+    <Compile Include="..\Survivalcraft\ContentProvider\SchubExternalContentProvider.cs">
+      <Link>ContentProvider\SchubExternalContentProvider.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Dialog\AddServerDialog.cs">
       <Link>Dialog\AddServerDialog.cs</Link>
