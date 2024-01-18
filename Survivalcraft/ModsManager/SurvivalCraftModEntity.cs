@@ -6,7 +6,7 @@ using System.Xml.Linq;
 using System.IO;
 using System.Reflection;
 using System.Text;
-
+using Game.NetWork;
 
 namespace Game
 {
