@@ -60,15 +60,6 @@ namespace Game.NetWork
         private static List<IPackage> ReceivedPackages = new List<IPackage>();
 
         private static IPackage[] basePackages = new IPackage[byte.MaxValue];
-
-        public class TypeCompare : IComparer<Type>
-        {
-            public int Compare(Type x, Type y)
-            {
-                return string.Compare(x.FullName,y.FullName);
-            }
-        }
-
         public static void Initialize()
         {
             basePackages = new IPackage[byte.MaxValue];
@@ -76,7 +67,6 @@ namespace Game.NetWork
             var list = typeof(PackageManager).Assembly.GetTypes();
             Type type = typeof(IPackage);
             List<Type> RegList = new List<Type>();
-            TypeCompare typeCompare = new TypeCompare();
             foreach (var item in list)
             {
                 if (type.IsAssignableFrom(item) && !item.IsInterface && !item.IsAbstract)
@@ -84,7 +74,6 @@ namespace Game.NetWork
                     RegList.Add(item);
                 }
             }
-            // RegList.Sort(0,RegList.Count,typeCompare);
             foreach (var item in RegList)
             {
                 var obj = Activator.CreateInstance(item);

@@ -7,6 +7,7 @@ using System;
 using System.Xml.Linq;
 using System.Linq;
 using System.Text;
+using Game.NetWork;
 
 namespace Game
 {
@@ -241,6 +242,11 @@ namespace Game
                 {
                     IContentReader.IContentReader reader = Activator.CreateInstance(type) as IContentReader.IContentReader;
                     if (!ContentManager.ReaderList.ContainsKey(reader.Type)) ContentManager.ReaderList.Add(reader.Type, reader);
+                }
+                if (type.IsSubclassOf(typeof(IPackage)) && !type.IsAbstract)
+                {
+                    IPackage pack = Activator.CreateInstance(type) as IPackage;
+                    PackageManager.RegisterPackage(pack);
                 }
                 if (type.IsSubclassOf(typeof(Block)) && !type.IsAbstract)
                 {
