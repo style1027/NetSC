@@ -58,6 +58,8 @@ namespace Game
 
         public static bool CanDownloadMotd = true;
 
+        public static bool forceChecked = false;
+
         public static List<FilterMod> FilterModAll = new List<FilterMod>();
 
         public static Message m_message;
@@ -141,6 +143,7 @@ namespace Game
                 };
                 WebManager.Post(SchubExternalContentProvider.GetPath("/com/api/zh/forceCheckCode"), null, header, WebManager.UrlParametersToStream(dictionary), new CancellableProgress(), delegate (byte[] data)
                 {
+                    forceChecked = true;
                     var result = (JsonObject)WebManager.JsonFromBytes(data);
                     if (result.ContainsKey("code") && result["code"].ToString() == "200")
                     {
@@ -171,7 +174,7 @@ namespace Game
             //    UpdateVersion();
             //}
             //}
-            if (Time.PeriodicEvent(30, 15)) ClientCheck();
+            if (!forceChecked && Time.PeriodicEvent(30, 15)) ClientCheck();
             if (CanDownloadMotd)
             {
                 DownloadMotd();
