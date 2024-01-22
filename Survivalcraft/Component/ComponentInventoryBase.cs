@@ -12,50 +12,39 @@ namespace Game
 	{
         public sealed class Slot
         {
-            private int EncodeValue;
-            private int EncodeCount;
-			private int valueKey;
-            private int countKey;
+            //说明 简单防止内存修改作弊
+            private SafeInt EncodeValue;
+            private SafeInt EncodeCount;
 
 
             public Slot()
             {
-                Value = 0;
-                Count = 0;
+				EncodeCount = new SafeInt();
+				EncodeValue = new SafeInt();
             }
 
-            //说明 简单防止内存修改作弊
             public int Value
             {
                 get
                 {
-					return EncodeValue ^ valueKey;
+					return EncodeValue.Get();
                 }
                 set
                 {
-                    valueKey = new Random().Int(1, 0xfffe);
-                    EncodeValue = value ^ valueKey;
+                    EncodeValue.Set(value);
                 }
             }
             public int Count
             {
                 get
                 {
-                    return EncodeCount ^ countKey;
+                    return EncodeCount.Get();
                 }
                 set
                 {
-                    countKey = new Random().Int(1, 0xfffe);
-                    EncodeCount = value ^ countKey;
+                    EncodeCount.Set(value);
                 }
             }
-
-			/*
-			public int Value { get; set; }
-			public int Count { get; set; }
-			*/
-
-
 
         }
 

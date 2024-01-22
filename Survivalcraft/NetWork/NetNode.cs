@@ -117,7 +117,8 @@ namespace Game.NetWork
             if (!IsServer) throw new InvalidOperationException("creating client as non-server");
             foreach (var p in Peers)
             {
-                if (p.GUID == guid) RemoveClientImmediate(p);
+                //下一帧移除，否则会报错集合以更改
+                if (p.GUID == guid) RemoveClient(p,"账号从其它设备登录");
             }
             var c = new Client(peer, FindUnusedIndex(), tokenId, guid, ProjectNet.project, dataId, nickname);
             peer.Tag = c;
@@ -410,7 +411,7 @@ namespace Game.NetWork
             {
                 isStopping = false;
                 Clients.Clear();
-                Self = new Client(new Guid(SettingsManager.CommunityAccessToken), ProjectNet.project);
+                Self = new Client(new Guid(SettingsManager.OnlineAccessToken), ProjectNet.project);
                 AddClient(Self);
                 bool flag = netManager.Start(port);
                 if (broadcastPort.HasValue)
@@ -459,7 +460,7 @@ namespace Game.NetWork
                 Clients.Clear();
                 netManager.Start();
                 TokenId = Guid.NewGuid();
-                SendWriterFromPackage(new ConnectionRequestPackage(TokenId, ProjectNet.Server_Version, SettingsManager.CommunityAccessUser, SettingsManager.CommunityAccessToken, passwd, ModsManager.ModList), ep, false);
+                SendWriterFromPackage(new ConnectionRequestPackage(TokenId, ProjectNet.Server_Version, SettingsManager.CommunityAccessUser, SettingsManager.OnlineAccessToken, passwd, ModsManager.ModList), ep, false);
                 listener.NetworkReceiveUnconnectedEvent -= HandleConnectionReject;
                 listener.NetworkReceiveEvent += NetworkReceiveEvent;
                 listener.ConnectionRequestEvent += ConnectionRequestEvent;

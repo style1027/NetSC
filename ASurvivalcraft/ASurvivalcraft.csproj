@@ -1930,6 +1930,12 @@
     <Compile Include="..\Survivalcraft\NetWork\Project\ProjectNet.cs">
       <Link>NetWork\Project\ProjectNet.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\SafeFloat.cs">
+      <Link>NetWork\SafeFloat.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\SafeInt.cs">
+      <Link>NetWork\SafeInt.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Serialization\PackageManager.cs">
       <Link>NetWork\PackageManager.cs</Link>
     </Compile>

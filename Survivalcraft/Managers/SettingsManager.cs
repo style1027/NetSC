@@ -303,6 +303,12 @@ namespace Game
             get;
             set;
         }
+        public static string OnlineAccessToken
+        {
+            get;
+            set;
+        }
+
         public static string CommunityAccessToken
         {
             get;
@@ -524,6 +530,7 @@ namespace Game
             Creature_AreaLimitConstant = 4;
             Creature_AreaRadiusConstant = 2;
             CommunityAccessToken = Guid.NewGuid().ToString();
+            OnlineAccessToken = Guid.NewGuid().ToString();
             ServerPort = 28887;
             BroadcastPort = 28888;
             DisplayLog = false;

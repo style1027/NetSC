@@ -619,13 +619,17 @@ namespace Game
                 failure(new InvalidOperationException("Internet connection is unavailable."));
                 return;
             }
-            var header = new Dictionary<string, string>();
-            header.Add("Content-Type", "application/x-www-form-urlencoded");
-            var dictionary = new Dictionary<string, string>();
-            dictionary.Add("Type", type);
-            dictionary.Add("Id", id.ToString());
-            dictionary.Add("Operater", SettingsManager.CommunityAccessToken);
-            dictionary.Add("Boutique", boutique.ToString());
+            var header = new Dictionary<string, string>
+            {
+                { "Content-Type", "application/x-www-form-urlencoded" }
+            };
+            var dictionary = new Dictionary<string, string>
+            {
+                { "Type", type },
+                { "Id", id.ToString() },
+                { "Operater", SettingsManager.CommunityAccessToken },
+                { "Boutique", boutique.ToString() }
+            };
             WebManager.Post(SchubExternalContentProvider.GetPath("/com/api/zh/boutique"), null, header, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
             {
                 success(data);

@@ -144,7 +144,7 @@ namespace Game.NetWork.Packages
             }
             if (m_magic == verrifyMagic)
             {
-                if (CommonLib.Net.Self.GUID == guid)
+                if (CommonLib.Net.Self.TokenId == guid)
                 {
                     ConnectionError.AppendLine("客户端和服务器token相同");
                 }
@@ -173,7 +173,7 @@ namespace Game.NetWork.Packages
                     }
                     else ConnectionError.AppendLine("[客户端]无");
                 }
-                else if (netNode.Peers.Where(c => c != From && c.GUID == guid).FirstOrDefault() != null)
+                else if (netNode.Peers.Where(c => c != From && c.TokenId == guid).FirstOrDefault() != null)
                 {
                     ConnectionError.AppendLine("你的ID与服务器中某个在线玩家的ID相同");
                 }
