@@ -2,6 +2,8 @@ using Engine;
 using Engine.Graphics;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
 
 namespace Game
 {
@@ -102,10 +104,25 @@ namespace Game
 
 		public void Dispose()
 		{
-			for (int i = 0; i < Buffers.Count; i++) { Buffers[i].Dispose(); }
-		}
+            for (int i = 0; i < Buffers.Count; i++)
+            {
+                Buffers[i].Dispose();
+            }
+            var l = Draws.ToArray();
+            for (int i = 0; i < l.Length; i++)
+            {
+                var ll = l[i].Value.ToArray();
+                for (int j = 0; j < ll.Length; j++)
+                {
+                    ll[j].Dispose();
+                }
+            }
+            Draws = null;
+            Cells = null;
+            Shafts = null;
+        }
 
-		public void InvalidateSliceContentsHashes()
+        public void InvalidateSliceContentsHashes()
 		{
 			for (int i = 0; i < GeneratedSliceContentsHashes.Length; i++)
 			{

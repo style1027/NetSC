@@ -265,6 +265,7 @@ namespace Game.NetWork
                     case ClientState.NotConnected:
                         {
                             subsystemPlayers.MakePlayerOffline(c.GUID);
+                            GC.Collect();
                             break;
                         }
                     case ClientState.ProjectLoaded:
@@ -285,6 +286,7 @@ namespace Game.NetWork
                             break;
                         }
 					case ClientState.LoadTerrain:
+						GC.Collect();
                         //进入无敌状态
                         if (c.PlayerData!=null && c.PlayerData.ComponentPlayer != null)
                         {
@@ -319,6 +321,7 @@ namespace Game.NetWork
                 {
                     case ClientState.NotConnected:
                         subsystemPlayers.MakePlayerOffline(c.GUID);
+						GC.Collect();
                         break;
                 }
             }

@@ -19,7 +19,7 @@ namespace Game
 
 		public TerrainGeometrySubset[] Subsets;
 
-		public Dictionary<Texture2D, TerrainGeometry[]> Draws = null;
+		public Dictionary<Texture2D, TerrainGeometry[]> Draws;
 
 		public int slice;
 
@@ -68,14 +68,24 @@ namespace Game
 
 		public TerrainGeometry GetGeometry(Texture2D texture)
 		{
-			if (Draws.TryGetValue(texture, out var geometries)) return geometries[slice];
-			else
-			{
-				var list = new TerrainGeometry[16];
-				for (int i = 0; i < 16; i++) { var t = new TerrainGeometry(Draws, i); list[i] = t; }
-				Draws.Add(texture, list);
-				return list[slice];
-			}
-		}
-	}
+            if (!Draws.TryGetValue(texture, out var geometries))
+            {
+                geometries = new TerrainGeometry[16];
+                for (int i = 0; i < 16; i++)
+                {
+                    var t = new TerrainGeometry(Draws, i); geometries[i] = t;
+                }
+                Draws.Add(texture, geometries);
+            }
+            return geometries[slice];
+        }
+        public void Dispose()
+        {
+            for (int i = 0; i < Subsets.Length; i++)
+            {
+                Subsets[i].Dispose();
+            }
+            Draws = null;
+        }
+    }
 }

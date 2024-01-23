@@ -64,7 +64,8 @@ namespace Game
 					}
 					num = (num + 1) & 0xFFFF;
 				}
-				m_array[num] = null;
+				m_array[num].Dispose();
+                m_array[num] = null;
 			}
 		}
 

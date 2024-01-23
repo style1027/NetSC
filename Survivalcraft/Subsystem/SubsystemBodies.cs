@@ -27,7 +27,7 @@ namespace Game
 
 		public SubsystemPlayers m_subsystemPlayers;
 
-        public TerrainUpdater m_terrainUpdater;
+        public SubsystemTerrain m_subsystemTerrain;
 
         public void FindBodiesAroundPoint(Vector2 point, float radius, DynamicArray<ComponentBody> result)
 		{
@@ -165,7 +165,7 @@ namespace Game
                         foreach (var playerData in m_subsystemPlayers.PlayersData)
                         {
                             if (playerData.IsMainPlayer) continue;
-                            if (playerData.Client != null && playerData.ComponentPlayer != null && m_terrainUpdater.UpdateLocations.ContainsKey(playerData.PlayerIndex) && IsBodyInRange(body.Position.XZ, m_terrainUpdater.UpdateLocations[playerData.PlayerIndex]))
+                            if (playerData.Client != null && playerData.ComponentPlayer != null && m_subsystemTerrain.TerrainUpdater.UpdateLocations.ContainsKey(playerData.PlayerIndex) && IsBodyInRange(body.Position.XZ, m_subsystemTerrain.TerrainUpdater.UpdateLocations[playerData.PlayerIndex]))
                             {
                                 if (!ToSendList.TryGetValue(playerData.Client, out var list)) { list = new List<ComponentBody>(); ToSendList.Add(playerData.Client, list); }
                                 if (body.Player == null && body.ChildBodies.Count == 0 && flag)
@@ -213,7 +213,7 @@ namespace Game
         public override void Load(ValuesDictionary valuesDictionary)
         {
             base.Load(valuesDictionary);
-			m_terrainUpdater = Project.FindSubsystem<SubsystemTerrain>().TerrainUpdater;
+            m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>();
 			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>();
         }
 
