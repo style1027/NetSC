@@ -138,6 +138,7 @@ namespace TerminalEntry
                     Console.WriteLine("[exit]                                           退出存档");
                     Console.WriteLine("[logout]                                         登出账号");
                     Console.WriteLine("[clr]                                  释放服务器无用内存");
+                    Console.WriteLine("[clr_login]                        清除本地化账号登录缓存");
                     Console.WriteLine("[close 9 例行维护]   9s后关闭服务器并全服弹窗通知例行维护");
                     Console.WriteLine("=========================================================");
                     Console.WriteLine("=====================启动参数============================");
@@ -433,6 +434,15 @@ namespace TerminalEntry
                         Console.WriteLine("存档退出成功");
                     }
                     else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "clr_login":
+                    List<string> toR = new List<string>();
+                    foreach (var c in ModsManager.Configs)
+                    {
+                        if (c.Key.StartsWith("loginCache")) toR.Add(c.Key);
+                    }
+                    foreach (var c in toR) ModsManager.Configs.Remove(c);
+                    Console.WriteLine("已清除本地化账号登录缓存");
                     break;
                 case "logout":
                     GameManager.Token = string.Empty;

@@ -56,8 +56,9 @@ namespace Game.NetWork.Packages
             if (ProjectNet.project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
             {
                 string token = string.Empty;
-                var key = XmlConvert.EncodeName("LoginCache/" + m_user + "/" + m_token);
-                if (ModsManager.Configs.TryGetValue(key, out var v))
+                var key = ModsManager.GetMd5(m_user + "/" + m_token);
+                var saveKey = "loginCache" + key;
+                if (ModsManager.Configs.TryGetValue(saveKey, out var v))
                 {
                     var jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(v);
                     SimpleJson.JsonObject dataInfo = (jsonObj["data"] as SimpleJson.JsonObject);
@@ -73,7 +74,7 @@ namespace Game.NetWork.Packages
                 }
                 else {
                     var header = new Dictionary<string, string> { { "Content-Type", "application/x-www-form-urlencoded" } };
-                    var postData = WebManager.UrlParametersToStream(new Dictionary<string, string>() { { "user", m_user }, { "token", m_token }, { "client_ip", From.IPPoint.ToString() }, { "server_ip", CommonLib.GetInnerIp() } });
+                    var postData = WebManager.UrlParametersToStream(new Dictionary<string, string>() { { "user", m_user }, { "token", key }, { "client_ip", From.IPPoint.ToString() }, { "server_ip", CommonLib.GetInnerIp() } });
                     WebManager.Post(SchubExternalContentProvider.GetPath("/com/checkUser_t"), null, header, postData, new CancellableProgress(), data =>
                     {
                         string ret = Encoding.UTF8.GetString(data);
@@ -85,7 +86,7 @@ namespace Game.NetWork.Packages
                         else
                         {
                             //缓存信息
-                            ModsManager.Configs[key] = ret;
+                            ModsManager.Configs[saveKey] = ret;
                             SimpleJson.JsonObject dataInfo = (jsonObj["data"] as SimpleJson.JsonObject);
                             nickname = dataInfo["nickname"].ToString();
                             communityAccountId = dataInfo["id"].ToString();
