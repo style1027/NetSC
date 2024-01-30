@@ -393,11 +393,15 @@ namespace Game.NetWork.Packages
                     break;
             }
         }
-        public void PlayerEvent(Action<ComponentPlayer> action)
+        public void PlayerEvent(Action<ComponentPlayer> action,Action fail=null)
         {
             if (m_playerData != null && m_playerData.ComponentPlayer != null)
             {
                 action?.Invoke(m_playerData.ComponentPlayer);
+            }
+            else
+            {
+                fail.Invoke();
             }
         }
 

@@ -165,14 +165,11 @@ namespace Game.NetWork
             }
 
             if (c.Peer != null && c.Peer.ConnectionState != ConnectionState.Disconnected)
+            {
+                if (string.IsNullOrEmpty(reason)) c.Peer.Disconnect();
+                else c.Peer.Disconnect(NetDataWriter.FromString(reason));
+            }
 
-                if (c.Peer != null && c.Peer.ConnectionState != ConnectionState.Disconnected)
-                {
-                    if (string.IsNullOrEmpty(reason))
-                        c.Peer.Disconnect();
-                    else
-                        c.Peer.Disconnect(NetDataWriter.FromString(reason));
-                }
             if (c == Server)
             {
                 Stop();
@@ -509,6 +506,9 @@ namespace Game.NetWork
         {
             try
             {
+                if (pendingPeer != null) pendingPeer = null;
+                agreeOnPendingPeer.Clear();
+                PendingPackages.Clear();
                 if (CommonLib.WorkType == WorkType.Server)
                 {
                     RemoveAllClients("服务器主动关闭");
@@ -703,7 +703,7 @@ namespace Game.NetWork
                                     c.Peer.Send(CommonLib.GetWriter(writer, out int size), DeliveryMethod.ReliableOrdered);
                                     sec_length += size;
 #if DEBUG
-                                    Log.Information($"本次发送包{count}个，{size}字节");
+                                    //Log.Information($"本次发送包{count}个，{size}字节");
 #endif
                                 }
                             }

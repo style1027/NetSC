@@ -211,9 +211,13 @@ namespace Game.NetWork.Packages
             switch (m_eventType)
             {
                 case EventType.BodyUpdate:
+                    var bodies = projectNet.FindSubsystem<SubsystemBodies>();
+                    List<ushort> ml = new List<ushort>();
+                    List<ComponentBody> rl = new List<ComponentBody>();
+                    //服务器的动物列表
                     foreach (var item in m_bodyList)
                     {
-                        projectNet.FindSubsystem<SubsystemBodies>().FindBodyByCreatureID(item.CreatureId, (body) => {
+                        bodies.FindBodyByCreatureID(item.CreatureId, (body) => {
                             if (item.changeFlag.HasFlag(ChangeFlag.PositionChange))
                             {
                                 body.netPosition.SetNext(item.Position);
@@ -237,7 +241,35 @@ namespace Game.NetWork.Packages
                                     body.Locomotion.LastFlyOrder = item.FlyOrder;
                                 }
                             }
+                        }, () => {
+                            //本地没有这个动物，向服务器请求
+                            ml.Add(item.CreatureId);
                         });
+                    }
+                    foreach (var item2 in bodies.Bodies)
+                    {
+                        BodyItem? m = m_bodyList.Find(x => { return x.CreatureId == item2.Entity.EntityId; });
+                        if (!m.HasValue)
+                        {
+                            rl.Add(item2);
+                        }
+                    }
+                    if (ml.Count > 0)
+                    {
+                        netNode.QueuePackage(new EntityPackage(ml));
+#if DEBUG
+                        Log.Information($"客户端向服务器请求同步动物数:{ml.Count}");
+#endif
+                    }
+                    if (rl.Count > 0)
+                    {
+                        foreach (var b in rl)
+                        {
+#if DEBUG
+                            Log.Information($"客户端移除不同步的实体:{b.Entity.EntityId}");
+#endif
+                            projectNet.RemoveEntity(b.Entity, true);
+                        }
                     }
                     break;
                 case EventType.HandleAxisCollision:

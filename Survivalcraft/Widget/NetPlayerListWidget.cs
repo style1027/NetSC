@@ -1,6 +1,7 @@
 ﻿using Engine;
 using GameEntitySystem;
 using System;
+using System.Collections.Generic;
 
 namespace Game
 {
@@ -79,11 +80,20 @@ namespace Game
         public void SortBlackPlayerList()
         {
             players.ClearItems();
+            var l = new List<string>();
             foreach (var xc in MainPlayer.SubsystemPlayers.BlackPlayerGuidList)
             {
-                PlayerData playerData = new PlayerData(new System.Guid(xc.Key), xc.Value);
-                players.AddItem(playerData);
+                try
+                {
+                    PlayerData playerData = new PlayerData(new Guid(xc.Key), xc.Value);
+                    players.AddItem(playerData);
+                }
+                catch
+                {
+                    l.Add(xc.Key);
+                }
             }
+            foreach (var c in l) MainPlayer.SubsystemPlayers.BlackPlayerGuidList.Remove(c);
         }
 
         public void SortOnlinePlayerList()

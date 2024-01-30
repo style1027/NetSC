@@ -280,7 +280,7 @@ public static class ModsManager
         {
             modEntity.SaveSettings(xElement);
         }
-        using (Stream stream = Storage.OpenFile(ModsManager.ModsSetPath, OpenFileMode.Create))
+        using (Stream stream = Storage.OpenFile(ModsSetPath, OpenFileMode.Create))
         {
             XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
         }

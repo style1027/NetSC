@@ -121,14 +121,15 @@ namespace Game
             }
         }
 
-		public void FindBodyByCreatureID(ushort CreatureId, Action<ComponentBody> action = null)
-		{
+        public void FindBodyByCreatureID(ushort CreatureId, Action<ComponentBody> action = null, Action fail = null)
+        {
             Project.FindEntityById(CreatureId, e => {
                 var body = e.FindComponent<ComponentBody>();
-                if (body != null) action?.Invoke(body);
-#if DEBUG
-                else Log.Information($"没有找到ID为{CreatureId}的生物");
-#endif
+                if (body != null) { action?.Invoke(body); }
+                else
+                {
+                    fail?.Invoke();
+                }
             });
         }
 

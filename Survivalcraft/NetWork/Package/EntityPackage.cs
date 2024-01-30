@@ -15,11 +15,13 @@ namespace Game.NetWork.Packages
         {
             Remove,
             LoadList,
-            LoadOne
+            LoadOne,
+            RequestSync
         }
 
         public EventType m_type;
         public ushort m_entityId;
+        public List<ushort> m_entityIdList;
 
         public EntityPackage()
         {
@@ -28,6 +30,12 @@ namespace Game.NetWork.Packages
         {
             m_type = EventType.Remove;
             m_entityId = id;
+        }
+        public EntityPackage(List<ushort> idList)
+        {
+            m_type = EventType.RequestSync;
+            m_entityIdList = new List<ushort>();
+            m_entityIdList.AddRange(idList);
         }
         public EntityPackage(Entity entity)
         {
@@ -57,6 +65,10 @@ namespace Game.NetWork.Packages
                 case EventType.Remove:
                     writer.Write(m_entityId);
                     break;
+                case EventType.RequestSync:
+                    writer.Write((ushort)m_entityIdList.Count);
+                    foreach (var e in m_entityIdList) writer.Write(e);
+                    break;
             }
         }
         public void ReadData(PackageStreamReader reader)
@@ -71,21 +83,41 @@ namespace Game.NetWork.Packages
                 case EventType.Remove:
                     m_entityId = reader.ReadUInt16();
                     break;
+                case EventType.RequestSync:
+                    ushort m = reader.ReadUInt16();
+                    m_entityIdList = new List<ushort>();
+                    for (int i = 0; i < m; i++) m_entityIdList.Add(reader.ReadUInt16());
+                    break;
             }
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
+            List<Entity> el = new List<Entity>();
             switch (m_type)
             {
                 case EventType.LoadOne:
                 case EventType.LoadList:
-                    projectNet.AddEntities(m_entities);
+                    foreach (var e in m_entities)
+                    {
+                        //如果本地ID没有重复的
+                        if (!projectNet.FindEntityById(e.EntityId)) el.Add(e);
+                    }
+                    projectNet.AddEntities(el);
                     break;
                 case EventType.Remove:
                     projectNet.FindEntityById(m_entityId, (entity) => {
                         projectNet.RemoveEntity(entity, true);
                     });
+                    break;
+                case EventType.RequestSync:
+                    foreach (var e in m_entityIdList)
+                    {
+                        projectNet.FindEntityById(e, entity => {
+                            el.Add(entity);
+                        });
+                    }
+                    netNode.QueuePackage(new EntityPackage(el) { To = From });
                     break;
             }
         }

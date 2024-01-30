@@ -19,7 +19,7 @@ namespace Game.NetWork
 #if DEBUG
         public const int DISCONNECT_TIMEOUT = 900000;
 #else
-        public const int DISCONNECT_TIMEOUT = 5000;
+        public const int DISCONNECT_TIMEOUT = 10000;
 #endif
 
         public static NetNode Net = new NetNode();

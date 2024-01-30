@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Linq;
+using System.Xml;
 
 namespace Game.NetWork.Packages
 {
@@ -54,31 +55,46 @@ namespace Game.NetWork.Packages
             }
             if (ProjectNet.project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
             {
-                var header = new Dictionary<string, string>
-            {
-                { "Content-Type", "application/x-www-form-urlencoded" }
-            };
-                var postData = WebManager.UrlParametersToStream(new Dictionary<string, string>() { { "user",m_user}, { "token", m_token }, { "client_ip", From.IPPoint.ToString() }, { "server_ip", CommonLib.GetInnerIp() } });
-                WebManager.Post(SchubExternalContentProvider.GetPath("/com/checkUser_t"), null, header, postData, new CancellableProgress(), data =>
+                string token = string.Empty;
+                var key = XmlConvert.EncodeName("LoginCache/" + m_user + "/" + m_token);
+                if (ModsManager.Configs.TryGetValue(key, out var v))
                 {
-                    string token = string.Empty;
-                    string ret = Encoding.UTF8.GetString(data);
-                    SimpleJson.JsonObject jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(ret);
-                    if (jsonObj["code"].ToString() != "200")
+                    var jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(v);
+                    SimpleJson.JsonObject dataInfo = (jsonObj["data"] as SimpleJson.JsonObject);
+                    nickname = dataInfo["nickname"].ToString();
+                    communityAccountId = dataInfo["id"].ToString();
+                    token = dataInfo["token"].ToString();
+                    if (string.IsNullOrEmpty(nickname))
                     {
-                        ConnectionError.AppendLine("用户校验失败，请重新登录社区");
+                        nickname = "Anonymous_" + (new Engine.Random()).Int(10000, 99999);
                     }
-                    else
+                    Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{From.IPPoint}]用户[缓存]登录名称[{nickname}]，社区ID[{communityAccountId}]");
+                    AcceptAclient(token, netNode, ConnectionError);
+                }
+                else {
+                    var header = new Dictionary<string, string> { { "Content-Type", "application/x-www-form-urlencoded" } };
+                    var postData = WebManager.UrlParametersToStream(new Dictionary<string, string>() { { "user", m_user }, { "token", m_token }, { "client_ip", From.IPPoint.ToString() }, { "server_ip", CommonLib.GetInnerIp() } });
+                    WebManager.Post(SchubExternalContentProvider.GetPath("/com/checkUser_t"), null, header, postData, new CancellableProgress(), data =>
                     {
-                        SimpleJson.JsonObject dataInfo = (jsonObj["data"] as SimpleJson.JsonObject);
-                        nickname = dataInfo["nickname"].ToString();
-                        communityAccountId = dataInfo["id"].ToString();
-                        token = dataInfo["token"].ToString();
-                        if (string.IsNullOrEmpty(nickname))
+                        string ret = Encoding.UTF8.GetString(data);
+                        var jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(ret);
+                        if (jsonObj["code"].ToString() != "200")
                         {
-                            nickname = "Anonymous_" + (new Engine.Random()).Int(10000, 99999);
+                            ConnectionError.AppendLine("用户校验失败，请重新登录社区");
                         }
-                        Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{From.IPPoint}]用户登录名称[{nickname}]，社区ID[{communityAccountId}]");
+                        else
+                        {
+                            //缓存信息
+                            ModsManager.Configs[key] = ret;
+                            SimpleJson.JsonObject dataInfo = (jsonObj["data"] as SimpleJson.JsonObject);
+                            nickname = dataInfo["nickname"].ToString();
+                            communityAccountId = dataInfo["id"].ToString();
+                            token = dataInfo["token"].ToString();
+                            if (string.IsNullOrEmpty(nickname))
+                            {
+                                nickname = "Anonymous_" + (new Engine.Random()).Int(10000, 99999);
+                            }
+                            Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{From.IPPoint}]用户登录名称[{nickname}]，社区ID[{communityAccountId}]");
 #if NOGUI
                         //if (Server.Plugins.PasswordCore.IsUse && Server.Plugins.PasswordCore.GetPassword(communityAccountId) != password)
                         //{
@@ -93,12 +109,13 @@ namespace Game.NetWork.Packages
                             return;
                         }
 #endif
-                    }
-                    AcceptAclient(token, netNode, ConnectionError);
-                }, e =>
-                {
-                    DialogsManager.Alert(e.Message);
-                });
+                        }
+                        AcceptAclient(token, netNode, ConnectionError);
+                    }, e =>
+                    {
+                        Log.Information($"用户[{m_user}]验证失败:{e.Message}");
+                    });
+                }
             }
             else
             {
@@ -173,7 +190,7 @@ namespace Game.NetWork.Packages
                     }
                     else ConnectionError.AppendLine("[客户端]无");
                 }
-                else if (netNode.Peers.Where(c => c != From && (c.GUID == guid || c.TokenId == m_tmp_token)).FirstOrDefault() != null)
+                else if (netNode.Peers.FirstOrDefault(c => c != From && (c.GUID == guid || c.TokenId == m_tmp_token)) != null)
                 {
                     ConnectionError.AppendLine("你的ID与服务器中某个在线玩家的ID相同");
                 }
@@ -200,6 +217,9 @@ namespace Game.NetWork.Packages
                 if (ConnectionError.Length > 0)
                 {
                     netNode.SendWriterFromPackage(new ConnectionRejectPackage(ConnectionError.ToString()), From.Request, true);
+                    //是否能修复同时加入引起的问题??
+                    From.Request.Reject();
+                    Log.Information("Received connection request from " + From.IPPoint + ", rejected -- " + ConnectionError.ToString());
                 }
                 else
                 {
@@ -211,7 +231,7 @@ namespace Game.NetWork.Packages
                         netNode.agreeOnPendingPeer.Add(c.ID);
                         netNode.SendWriterFromPackage(clientPackage, c.Peer, true);
                     }
-                    Log.Information("Received connection request from " + From.IPPoint + ", " + (netNode.pendingPeer != null ? "accepted" : "rejected -- " + ConnectionError.ToString()));
+                    Log.Information("Received connection request from " + From.IPPoint + ", accepted");
                     //同步Client列表
                     netNode.DeliveryEvent(null, null);
                 }
