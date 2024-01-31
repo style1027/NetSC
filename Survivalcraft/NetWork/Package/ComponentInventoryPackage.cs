@@ -473,7 +473,6 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case EventType.SetSlotsItem:
-                    Console.WriteLine("SetSlotsItem");
                     if (isServer == false)
                     {
                         sourceInventoryObject = subsystemInventories.GetInventoryById(m_sourceInventorySlot.inventoryId);

@@ -425,11 +425,7 @@ namespace Game
 
 			if (CommonLib.WorkType != WorkType.Client)
 			{
-				if (Time.PeriodicEvent(5.0, 0.0))
-				{
-					CommonLib.Net.QueuePackage(new PickablePackage(m_pickables));
-				}
-				foreach (Pickable item in m_pickablesToRemove)
+                foreach (Pickable item in m_pickablesToRemove)
 				{
 					m_pickables.Remove(item);
 					PickableRemoved?.Invoke(item);

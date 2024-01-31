@@ -295,7 +295,7 @@ namespace Game
 			}
 		}
 
-		public void HandleUri(Uri uri)
+		public void HandleUri(Program.HandleUriItem uri)
 		{
 			if (m_loginProcessData == null)
 			{
@@ -306,26 +306,27 @@ namespace Game
             }
 			LoginProcessData loginProcessData = m_loginProcessData;
 			m_loginProcessData = null;
-			if (loginProcessData.IsTokenFlow)
+            if (loginProcessData.IsTokenFlow && uri.m_uri.Host == "login")
 			{
-				try
-				{
-					if (!(uri != null) || string.IsNullOrEmpty(uri.Fragment))
+                try
+                {
+					if (!(uri != null) || string.IsNullOrEmpty(uri.m_uri.Fragment))
 					{
-						throw new Exception("不能接收来自SPMBox的身份验证信息");
+						throw new Exception("不能接收来自SC中文社区的身份验证信息");
 					}
-					Dictionary<string, string> dictionary = WebManager.UrlParametersFromString(uri.Fragment.TrimStart('#'));
+					Dictionary<string, string> dictionary = WebManager.UrlParametersFromString(uri.m_uri.Fragment.TrimStart('#'));
 					if (!dictionary.ContainsKey("access_token"))
 					{
 						if (dictionary.ContainsKey("error"))
 						{
 							throw new Exception(dictionary["error"]);
 						}
-						throw new Exception("不能接收来自SPMBox的身份验证信息");
+						throw new Exception("不能接收来自SC中文社区的身份验证信息");
 					}
 					SettingsManager.CommunityAccessToken = dictionary["access_token"];
 					loginProcessData.Succeed(this);
-				}
+                    uri.IsHandle = true;
+                }
 				catch (Exception error)
 				{
 					loginProcessData.Fail(this, error);
@@ -337,7 +338,7 @@ namespace Game
 		{
 			if (!IsLoggedIn)
 			{
-				throw new InvalidOperationException("这个应用未登录到SPMBox中国社区");
+				throw new InvalidOperationException("这个应用未登录到SC中文社区中国社区");
 			}
 		}
 

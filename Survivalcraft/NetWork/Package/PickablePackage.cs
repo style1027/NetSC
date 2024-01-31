@@ -224,47 +224,30 @@ namespace Game.NetWork.Packages
             switch (m_type)
             {
                 case PickType.Create:
-                    if(isServer == false)
+                    Pickable tmp = subsystemPickable.Pickables.Find(p => { return p.Id == m_id; });
+                    if (tmp != null)
                     {
-                        Pickable tmp = null;
-                        foreach (var pick in subsystemPickable.Pickables)
-                        {
-                            if (pick.Id == m_id) { tmp = pick; flag = true; break; }
-                        }
-                        if (flag)
-                        {
-                            tmp.Value = m_value;
-                            tmp.Count = m_count;
-                            tmp.Velocity = m_velocity;
-                            tmp.StuckMatrix = stuckMatrix;
-                        }
-                        else
-                        {
-                            subsystemPickable.CreatePickable(m_id, m_value, m_count, m_position, m_velocity, stuckMatrix);
-                        }
+                        tmp.Value = m_value;
+                        tmp.Count = m_count;
+                        tmp.Velocity = m_velocity;
+                        tmp.StuckMatrix = stuckMatrix;
+                    }
+                    else
+                    {
+                        subsystemPickable.CreatePickable(m_id, m_value, m_count, m_position, m_velocity, stuckMatrix);
                     }
                     break;
                 case PickType.Update:
-                    if(isServer == false)
+                    foreach (var c in m_pickables)
                     {
-                        foreach (var c in m_pickables)
+                        subsystemPickable.PickableAction(c.Id, (pick) => { pick.Position = c.Position; });
+                    }
+                    foreach (var c in subsystemPickable.Pickables)
+                    {
+                        if (m_pickables.Find(x => x.Id == c.Id) == null)
                         {
-                            subsystemPickable.PickableAction(c.Id, (pick) => {
-                                pick.Position = c.Position;
-                            });
+                            subsystemPickable.m_pickablesToRemove.Add(c);
                         }
-                        foreach (var c in subsystemPickable.Pickables)
-                        {
-                            if (m_pickables.Find(x => x.Id == c.Id) == null)
-                            {
-                                subsystemPickable.m_pickablesToRemove.Add(c);
-                            }
-                        }
-                        foreach (var c in subsystemPickable.m_pickablesToRemove)
-                        {
-                            subsystemPickable.m_pickables.Remove(c);
-                        }
-                        subsystemPickable.m_pickablesToRemove.Clear();
                     }
                     break;
                 case PickType.Delete:
@@ -275,11 +258,11 @@ namespace Game.NetWork.Packages
                     break;
                 case PickType.RequestSync:
                     flag = subsystemPickable.PickableAction(m_id, (pick) => {
-                        netNode.QueuePackage(new PickablePackage(pick, PickType.Create));
+                        netNode.QueuePackage(new PickablePackage(pick, PickType.Create) { To = From });
                     });
                     if (!flag)
                     {
-                        netNode.QueuePackage(new PickablePackage(m_id));
+                        netNode.QueuePackage(new PickablePackage(m_id) { To = From });
                     }
                     break;
                 case PickType.SetFlyToPosition:

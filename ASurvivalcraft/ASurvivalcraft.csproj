@@ -1189,6 +1189,9 @@
     <Compile Include="..\Survivalcraft\Component\ComponentWalkAroundBehavior.cs">
       <Link>Component\ComponentWalkAroundBehavior.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\ContentProvider\DropboxExternalContentProvider.cs">
+      <Link>ContentProvider\DropboxExternalContentProvider.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\ContentProvider\SchubExternalContentProvider.cs">
       <Link>ContentProvider\SchubExternalContentProvider.cs</Link>
     </Compile>
@@ -2749,7 +2752,6 @@
     <Compile Include="Game\DigitalToAnalogConverterElectricElement.cs" />
     <Compile Include="Game\DoorElectricElement.cs" />
     <Compile Include="Game\DragMode.cs" />
-    <Compile Include="ContentProvider\DropboxExternalContentProvider.cs" />
     <Compile Include="Game\ElectricConnection.cs" />
     <Compile Include="Game\ElectricConnectionPath.cs" />
     <Compile Include="Game\ElectricConnectorDirection.cs" />

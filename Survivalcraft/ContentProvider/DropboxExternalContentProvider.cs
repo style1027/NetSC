@@ -327,7 +327,7 @@ namespace Game
 			}
 		}
 
-		public void HandleUri(Uri uri)
+		public void HandleUri(Program.HandleUriItem uri)
 		{
 			if (m_loginProcessData == null)
 			{
@@ -338,29 +338,27 @@ namespace Game
             }
 			LoginProcessData loginProcessData = m_loginProcessData;
 			m_loginProcessData = null;
-			if (loginProcessData.IsTokenFlow)
+            if (loginProcessData.IsTokenFlow && uri.m_uri.Host == "login")
 			{
-				try
-				{
-					if (!(uri != null) || string.IsNullOrEmpty(uri.Fragment))
+                Log.Information("[DROPBOX]URI::" + uri.m_uri.Fragment);
+                try
+                {
+					if (!(uri != null) || string.IsNullOrEmpty(uri.m_uri.Fragment))
 					{
-						goto IL_00ae;
-					}
-					Dictionary<string, string> dictionary = WebManager.UrlParametersFromString(uri.Fragment.TrimStart('#'));
+                        throw new Exception("Could not retrieve Dropbox access token.");
+                    }
+                    Dictionary<string, string> dictionary = WebManager.UrlParametersFromString(uri.m_uri.Fragment.TrimStart('#'));
 					if (!dictionary.ContainsKey("access_token"))
 					{
 						if (dictionary.ContainsKey("error"))
 						{
 							throw new Exception(dictionary["error"]);
 						}
-						goto IL_00ae;
-					}
-					SettingsManager.DropboxAccessToken = dictionary["access_token"];
+                        throw new Exception("Could not retrieve Dropbox access token.");
+                    }
+                    SettingsManager.DropboxAccessToken = dictionary["access_token"];
 					loginProcessData.Succeed(this);
-					goto end_IL_0038;
-					IL_00ae:
-					throw new Exception("Could not retrieve Dropbox access token.");
-					end_IL_0038:;
+					uri.IsHandle = true;
 				}
 				catch (Exception error)
 				{

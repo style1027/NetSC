@@ -11,22 +11,43 @@ namespace Game
 {
 	public static class Program
 	{
-		public static double m_frameBeginTime;
+        public class HandleUriItem
+        {
+            public Uri m_uri;
+            public bool IsHandle;
+            public HandleUriItem(Uri uri)
+            {
+                m_uri = uri;
+				IsHandle = false;
+            }
+        }
+
+        public static double m_frameBeginTime;
 
 		public static double m_cpuEndTime;
 
-		public static List<Uri> m_urisToHandle = new List<Uri>();
+		public static List<HandleUriItem> m_urisToHandle = new List<HandleUriItem>();
 
 		public static float LastFrameTime { get; set; }
 
 		public static float LastCpuFrameTime { get; set; }
 
-		public static event Action<Uri> HandleUri;
+		public static event Action<HandleUriItem> HandleUri;
+
+		public const string Scheme = "com.candy.survivalcraft";
 
 		[STAThread]
-		public static void Main()
+		public static void Main(string[] args=null)
 		{
-			CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+            if (args != null)
+            {
+                foreach (var c in args)
+                {
+					if (c.StartsWith(Scheme)) HandleUriHandler(new Uri(c));
+                }
+            }
+
+            CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 #if !DEBUG
@@ -56,10 +77,10 @@ namespace Game
 
         public static void HandleUriHandler(Uri uri)
 		{
-			m_urisToHandle.Add(uri);
-		}
+            m_urisToHandle.Add(new HandleUriItem(uri));
+        }
 
-		public static void DeactivatedHandler()
+        public static void DeactivatedHandler()
 		{
 			GC.Collect();
 		}
@@ -114,13 +135,20 @@ namespace Game
 			{
 				if (ExceptionManager.Error == null)
 				{
-					while (m_urisToHandle.Count > 0)
-					{
-						Uri obj = m_urisToHandle[0];
-						m_urisToHandle.RemoveAt(0);
-                        HandleUri?.Invoke(obj);
-					}
-					PerformanceManager.Update();
+                    if (m_urisToHandle.Count > 0)
+                    {
+                        var list = new List<HandleUriItem>();
+                        foreach (var obj in m_urisToHandle)
+                        {
+                            HandleUri?.Invoke(obj);
+                            if (obj.IsHandle) list.Add(obj);
+                        }
+                        foreach (var obj in list)
+                        {
+                            m_urisToHandle.Remove(obj);
+                        }
+                    }
+                    PerformanceManager.Update();
 					MotdManager.Update();
 					MusicManager.Update();
 					ScreensManager.Update();

@@ -114,7 +114,45 @@ namespace Game
 			m_worldsListWidget.ScrollPosition = 0f;
 			m_worldsListWidget.ScrollSpeed = 0f;
 			m_worldsListWidget.ItemClicked += OnItemClick;
-		}
+            Program.HandleUri += (uri) => {
+                if (uri.m_uri.Host == "online")
+                {
+                    var ip = uri.m_uri.AbsolutePath.Substring(1);
+                    Connect connect = new Connect();
+                    string[] arr = ip.Split(new char[] { '/' }, StringSplitOptions.None);
+                    if (arr.Length > 0)
+                    {
+                        switch (arr.Length)
+                        {
+                            case 1:
+                                connect.ip = arr[0];
+                                connect.savedPassword = string.Empty;
+                                connect.name = "scheme_" + DateTime.Now.Ticks;
+                                break;
+                            case 2:
+                                connect.ip = arr[0];
+                                connect.savedPassword = arr[1];
+                                connect.name = "scheme_" + DateTime.Now.Ticks;
+                                break;
+                            case 3:
+                                connect.ip = arr[0];
+                                connect.savedPassword = arr[1];
+                                connect.name = arr[2];
+                                break;
+                        }
+                        Time.QueueTimeDelayedExecution(Time.RealTime + 1, () => {
+                            Log.Information($"连接到服务器:{connect.ip}/{connect.savedPassword}");
+                            ConnectTo(connect, connect.savedPassword);
+                        });
+                    }
+                    else
+                    {
+                        DialogsManager.Alert("提示", "不能识别的连接");
+                    }
+                    uri.IsHandle = true;
+                }
+            };
+        }
         public void AddConnectToListWidget(Connect connect)
         {
 			if(connect != null && !m_worldsListWidget.Items.Contains(connect) && !connect.Hide)
@@ -172,12 +210,19 @@ namespace Game
 
 		public void ConnectTo(Connect connect, string passwd = null)
 		{
-			//如果本地没有，则保存到本地
-			if (!CheckConnectExists(connect, out Connect found))
-			{
-                ModsManager.AddConnect(connect);
+            //如果本地没有，则保存到本地
+            if (!CheckConnectExists(connect, out Connect found))
+            {
+                found = connect;
+                ModsManager.AddConnect(found);
             }
-			if (CommonLib.Resolve(connect.ip, out IPEndPoint ep))
+            else
+            {
+                found.savedPassword = passwd;
+                found.name = connect.name;
+                found.ip = connect.ip;
+            }
+            if (CommonLib.Resolve(found.ip, out IPEndPoint ep))
 			{
 				DialogsManager.HideAllDialogs();
 				ScreensManager.SwitchScreen("GameLoading", null, null, ep, passwd);

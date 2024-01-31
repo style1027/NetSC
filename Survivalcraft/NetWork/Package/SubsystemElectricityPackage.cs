@@ -29,7 +29,7 @@ namespace Game.NetWork.Packages
                 writer.Write((ushort)NetSimulate.SaveData.Count);
                 foreach (var item in NetSimulate.SaveData)
                 {
-                    writer.Write(item.Key,true);
+                    writer.WriteBlockPoint(item.Key);
                     writer.Write(item.Value);
                 }
             }
@@ -44,7 +44,7 @@ namespace Game.NetWork.Packages
                 ushort m_electricsCount = reader.ReadUInt16();
                 for (int p = 0; p < m_electricsCount; p++)
                 {
-                    netSimulate.SaveData.Add(reader.ReadPoint3(true), reader.ReadSingle());
+                    netSimulate.SaveData.Add(reader.ReadBlockPoint(), reader.ReadSingle());
                 }
                 NetSimulates.Add(netSimulate);
             }

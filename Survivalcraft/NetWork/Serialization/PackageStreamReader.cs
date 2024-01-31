@@ -85,9 +85,9 @@ namespace Game.NetWork
             byte len = ReadByte();
             return new Guid(ReadBytes(len));
         }
-        public Point3 ReadPoint3(bool useByteY = false)
+        public Point3 ReadPoint3()
         {
-            return new Point3(ReadInt32(), useByteY ? ReadByte() : ReadInt32(), ReadInt32());
+            return new Point3(ReadInt32(), ReadInt32(), ReadInt32());
         }
         public Point2 ReadPoint2()
         {

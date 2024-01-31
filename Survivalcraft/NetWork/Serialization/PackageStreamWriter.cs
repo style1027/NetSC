@@ -108,11 +108,10 @@ namespace Game.NetWork
             Write((byte)data.Length);
             Write(data);
         }
-        public void Write(Point3 point, bool useByteY = false)
+        public void Write(Point3 point)
         {
             Write(point.X);
-            if (useByteY) Write((byte)point.Y);
-            else Write(point.Y);
+            Write(point.Y);
             Write(point.Z);
         }
         public void Write(Point2 point)
