@@ -137,6 +137,7 @@ namespace Game
 
                 Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(playerData.Name + " º”»Î”Œœ∑");
             }
+            if (SettingsManager.AutoGarbageCollect) GC.Collect();
             m_subsystemTerrain.TerrainUpdater.SetLastChunksUpdateCenter(-1, null);
         }
 
@@ -158,6 +159,7 @@ namespace Game
             }
             PlayerRemoved?.Invoke(playerData);
             playerData.Dispose();
+            if (SettingsManager.AutoGarbageCollect) GC.Collect();
             m_subsystemTerrain.TerrainUpdater.SetLastChunksUpdateCenter(-1, null);
         }
         List<PlayerData> toRemove = new List<PlayerData>();

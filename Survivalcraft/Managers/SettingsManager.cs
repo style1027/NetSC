@@ -514,7 +514,11 @@ namespace Game
             set;
         }
 
-
+        public static bool AutoGarbageCollect
+        {
+            get;
+            set;
+        }
 
         public static event Action<string> SettingChanged;
 
@@ -535,6 +539,7 @@ namespace Game
             BroadcastPort = 28888;
             DisplayLog = false;
             EnableMod = true;
+            AutoGarbageCollect = true;
             VisibilityRange = 128;
             m_resolutionMode = ResolutionMode.High;
             ViewAngleMode = ViewAngleMode.Normal;
