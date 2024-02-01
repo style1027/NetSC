@@ -47,6 +47,18 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Engine\Engine.Graphics\BaseFlatBatch.cs">
+      <Link>Engine.Graphics\BaseFlatBatch.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\BaseFontBatch.cs">
+      <Link>Engine.Graphics\BaseFontBatch.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\BaseTexturedBatch.cs">
+      <Link>Engine.Graphics\BaseTexturedBatch.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\Display.cs">
+      <Link>Engine.Graphics\Display.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine.Graphics\LitShader.cs">
       <Link>Engine.Graphics\LitShader.cs</Link>
     </Compile>
@@ -516,10 +528,7 @@
     <Compile Include="Engine.Audio\SoundState.cs" />
     <Compile Include="Engine.Audio\StreamingSound.cs" />
     <Compile Include="Engine.Graphics\BaseBatch.cs" />
-    <Compile Include="Engine.Graphics\BaseFlatBatch.cs" />
-    <Compile Include="Engine.Graphics\BaseFontBatch.cs" />
     <Compile Include="Engine.Graphics\BasePrimitivesRenderer.cs" />
-    <Compile Include="Engine.Graphics\BaseTexturedBatch.cs" />
     <Compile Include="Engine.Graphics\Blend.cs" />
     <Compile Include="Engine.Graphics\BlendFunction.cs" />
     <Compile Include="Engine.Graphics\BlendState.cs" />
@@ -528,7 +537,6 @@
     <Compile Include="Engine.Graphics\CullMode.cs" />
     <Compile Include="Engine.Graphics\DepthFormat.cs" />
     <Compile Include="Engine.Graphics\DepthStencilState.cs" />
-    <Compile Include="Engine.Graphics\Display.cs" />
     <Compile Include="Engine.Graphics\ExtensionMethods.cs" />
     <Compile Include="Engine.Graphics\FlatBatch2D.cs" />
     <Compile Include="Engine.Graphics\FlatBatch3D.cs" />

@@ -37,6 +37,7 @@ namespace TerminalEntry
 
         static void Main(string[] args)
         {
+            TestMain();
             if (IsWindows())
             {
                 SetConsoleCtrlHandler(cancelHandler, true);
@@ -49,6 +50,37 @@ namespace TerminalEntry
             Window.Frame += Initialize;
             foreach (var c in args) { param.Add(c); }
             Game.Program.Main();
+        }
+        struct ss
+        {
+            public int[] cells;
+        }
+        private static IntPtr ptr = IntPtr.Zero;
+        private static ss sx;
+        private static  void TestMain()
+        {
+            while (true)
+            {
+                string s = Console.ReadLine();
+                switch (s)
+                {
+                    case "1":
+                        //cells = new int[1024 * 1024 * 100];
+                        ptr = Marshal.AllocHGlobal(1024 * 1024 * 100);
+                        break;
+                    case "2":
+                        if (ptr != IntPtr.Zero)
+                        {
+                            Marshal.FreeHGlobal(ptr);
+                            ptr = IntPtr.Zero;
+                        }
+                        break;
+                    case "3":
+                        int d = Marshal.PtrToStructure<int>(ptr);
+                        Console.WriteLine(d);
+                        break;
+                }
+            }
         }
 
         private static void ProcessExit()

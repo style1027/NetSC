@@ -92,12 +92,9 @@ namespace Game
             }
         };
 
-        public string LangKey;
 
         public override void Initialize()
         {
-            LangKey = GetType().Name;
-
             for (int i = 0; i < 4; i++)
             {
                 m_matrices[i] = Matrix.CreateTranslation(new Vector3(-0.5f, 0f, -0.5f)) * Matrix.CreateRotationY(i * (float)Math.PI / 2f) * Matrix.CreateTranslation(new Vector3(0.5f, 0f, 0.5f));
@@ -460,7 +457,7 @@ namespace Game
                 {
                     ResultValue = Terrain.MakeBlockValue(Index, 0, SetDesignIndex(0, furnitureDesign2.Index, furnitureDesign2.ShadowStrengthFactor, furnitureDesign2.IsLightEmitter)),
                     ResultCount = 1,
-                    Description = LanguageControl.Get(LangKey, 0),
+                    Description = LanguageControl.Get(GetType().Name, 0),
                     Ingredients = (string[])ingredients.Clone()
                 };
             }
@@ -483,7 +480,7 @@ namespace Game
                 {
                     ResultValue = Terrain.MakeBlockValue(Index, 0, SetDesignIndex(0, furnitureDesign3.Index, furnitureDesign3.ShadowStrengthFactor, furnitureDesign3.IsLightEmitter)),
                     ResultCount = 1,
-                    Description = LanguageControl.Get(LangKey, 0),
+                    Description = LanguageControl.Get(GetType().Name, 0),
                     Ingredients = (string[])ingredients.Clone()
                 };
             }
@@ -506,7 +503,7 @@ namespace Game
                 {
                     ResultValue = Terrain.MakeBlockValue(Index, 0, SetDesignIndex(0, furnitureDesign4.Index, furnitureDesign4.ShadowStrengthFactor, furnitureDesign4.IsLightEmitter)),
                     ResultCount = 1,
-                    Description = LanguageControl.Get(LangKey, 0),
+                    Description = LanguageControl.Get(GetType().Name, 0),
                     Ingredients = (string[])ingredients.Clone()
                 };
             }
@@ -571,7 +568,7 @@ namespace Game
 
         public void DisplayError()
         {
-            DialogsManager.Alert(LanguageControl.Get(LangKey, 1));
+            DialogsManager.Alert(LanguageControl.Get(GetType().Name, 1));
         }
 
         public static int GetRotation(int data)
