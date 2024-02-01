@@ -1957,6 +1957,9 @@
     <Compile Include="..\Survivalcraft\NetWork\Subsystems\SubsystemInventories.cs">
       <Link>NetWork\Subsystems\SubsystemInventories.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\UnmanagedArray.cs">
+      <Link>NetWork\UnmanagedArray.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\WebTime.cs">
       <Link>NetWork\WebTime.cs</Link>
     </Compile>

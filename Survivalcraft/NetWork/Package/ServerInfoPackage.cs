@@ -67,11 +67,12 @@ namespace Game.NetWork.Packages
                 c.usedTime = Ping;
                 c.version = m_version;
                 c.TimeOfDay = m_timeOfDay;
-                if (NetPlayScreen.IpToDNS.TryGetValue(c.ip, out string dns))
+                c.fromBroadcast = true;
+                if (IpToDNS.TryGetValue(c.ip, out string dns))
                 {
                     c.ip = dns;
                 }
-                if (NetPlayScreen.DNSToName.TryGetValue(c.ip, out string name))
+                if (DNSToName.TryGetValue(c.ip, out string name))
                 {
                     c.name = name;
                 }

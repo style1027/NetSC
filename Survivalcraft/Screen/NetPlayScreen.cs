@@ -45,7 +45,9 @@ namespace Game
 			public bool IsNeedLoginCommunity;
 			public string savedPassword = string.Empty;
 			public bool fromBroadcast;
-			public override int GetHashCode() => ip.GetHashCode();
+            public bool fromLocal;
+            public bool fromCommunity;
+            public override int GetHashCode() => ip.GetHashCode();
 
 			public override bool Equals(object obj)
 			{
@@ -63,10 +65,13 @@ namespace Game
 
         public static Dictionary<string, string> DNSToName = new Dictionary<string, string>();
 
+        BevelledButtonWidget FilterBtn;
 
         List<Thread> runningTasks = new List<Thread>();
 
 		bool lookingForServer;
+
+        int FilterType;
 
         public NetPlayScreen()
 		{
@@ -74,8 +79,11 @@ namespace Game
 			LoadContents(this, node);
 			m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
 			Children.Find<ButtonWidget>("NewWorld").Text = "删除服务器";
-			Children.Find<ButtonWidget>("Play").Text = "添加服务器";
-			Children.Find<ButtonWidget>("Properties").Text = "刷新列表";
+            var btn = Children.Find<ButtonWidget>("Play");
+            btn.Text = "添加服务器";
+            FilterBtn = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60"), Text = "全部" };
+            btn.ParentWidget.AddChildren(FilterBtn);
+            Children.Find<ButtonWidget>("Properties").Text = "刷新列表";
 			m_worldsListWidget.ItemWidgetFactory += (obj) =>
 			{
 				var connect = (Connect)obj;
@@ -243,16 +251,16 @@ namespace Game
 			ModsManager.Connects.Sort((c1, c2) =>
 			{
 				return (int)c2.state - (int)c1.state;
-			}); 
-			int count = ModsManager.Connects.Count;
-            for (int i = 0; i < count; i++)
-			{
-				if(i < ModsManager.Connects.Count)
-				{
-                    AddConnectToListWidget(ModsManager.Connects[i]);
-                }
+			});
+            for (int i = 0; i < ModsManager.Connects.Count; i++)
+            {
+                var flag = FilterType == 0;
+                flag |= ModsManager.Connects[i].fromCommunity && FilterType == 1;
+                flag |= ModsManager.Connects[i].fromLocal && FilterType == 2;
+                flag |= ModsManager.Connects[i].fromBroadcast && FilterType == 3;
+                if (flag) AddConnectToListWidget(ModsManager.Connects[i]);
             }
-			m_worldsListWidget.SelectedItem = selected;
+            m_worldsListWidget.SelectedItem = selected;
 		}
 
 		/// <summary>
@@ -358,50 +366,63 @@ namespace Game
         }
 
         private void RefreshConnects()
-		{
-			runningTasks.Clear();
-            int count = ModsManager.Connects.Count;
-            for (int i = 0; i < count; i++)
-            {
-                if (i < ModsManager.Connects.Count)
+        {
+            runningTasks.Clear();
+            lookingForServer = true;
+            if (FilterType == 1 || FilterType == 0)
+            {//从服务器
+                WebManager.Get(SchubExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) =>
                 {
-					Connect c = ModsManager.Connects[i];
-                    c.state = ConnectState.Checking;
-                    AddIntoCheckList(c);
-                }
-            }
-			lookingForServer = true;
-			WebManager.Get(SchubExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) =>
-			{
-				var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
-				ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
-                foreach (Connect c in connects.list)
-                {
-					DNSToName[c.ip] = c.name;
-                    if (!CheckConnectExists(c, out Connect found))
+                    var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
+                    ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
+                    foreach (Connect c in connects.list)
                     {
-                        ModsManager.AddConnect(c);
-                        c.state = ConnectState.Checking;
-                        AddIntoCheckList(c);
+                        DNSToName[c.ip] = c.name;
+                        if (!CheckConnectExists(c, out Connect found))
+                        {
+                            found = c;
+                            found.fromCommunity = true;
+                            found.state = ConnectState.Checking;
+                            ModsManager.AddConnect(found);
+                            AddIntoCheckList(found);
+                        }
+                        else
+                        {
+                            found.Hide = c.Hide;
+                            found.ValidTime = c.ValidTime;
+                            found.name = c.name;
+                        }
                     }
-					else
-					{
-                        found.Hide = c.Hide;
-                        found.ValidTime = c.ValidTime;
-                        found.name = c.name;
+                    UpdateList();
+                }, (exp) => { });
+            }
+            if (FilterType == 2 || FilterType == 0)
+            { //从本地
+                int count = ModsManager.Connects.Count;
+                for (int i = 0; i < count; i++)
+                {
+                    if (i < ModsManager.Connects.Count)
+                    {
+                        Connect c = ModsManager.Connects[i];
+                        c.state = ConnectState.Checking;
+                        c.fromLocal = true;
+                        AddIntoCheckList(c);
                     }
                 }
                 UpdateList();
-            }, (exp) => { });
-			var thread = new Thread(() => DiscoverLocalServers(delegate
-            {
-                lookingForServer = false;
-            })) { IsBackground = true };
-            thread.Start();
-            runningTasks.Add(thread);
-			UpdateList();
-		}
-		public override void Enter(object[] parameters)
+            }
+            if (FilterType == 3 || FilterType == 0)
+            {//从局域网
+                var thread = new Thread(() => DiscoverLocalServers(delegate
+                {
+                    lookingForServer = false;
+                }))
+                { IsBackground = true };
+                thread.Start();
+                runningTasks.Add(thread);
+            }
+        }
+        public override void Enter(object[] parameters)
 		{
             RefreshConnects();
 		}
@@ -471,6 +492,29 @@ namespace Game
 			{
 				Log.Warning(e.Message);
 			}
-		}
-	}
+            if (FilterBtn.IsClicked)
+            {
+                switch (FilterType)
+                {
+                    case 0:
+                        FilterType = 1;
+                        FilterBtn.Text = "从服务器";
+                        break;
+                    case 1:
+                        FilterType = 2;
+                        FilterBtn.Text = "从本地";
+                        break;
+                    case 2:
+                        FilterType = 3;
+                        FilterBtn.Text = "从局域网";
+                        break;
+                    case 3:
+                        FilterType = 0;
+                        FilterBtn.Text = "全部";
+                        break;
+                }
+                RefreshConnects();
+            }
+        }
+    }
 }
