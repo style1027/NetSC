@@ -479,6 +479,8 @@ namespace Game
                 playerData.Load(dict.GetValue<ValuesDictionary>("Data"));
                 AddPlayerData(playerData);
                 playerData.WaitEntityAdded();
+                //如果队伍不存在了自动退出组队
+                if (!ServerGroups.ContainsKey(playerData.GroupKey)) playerData.GroupKey = string.Empty;
                 var list = new EntityDataList
                 {
                     EntitiesData = new List<EntityData>(1)

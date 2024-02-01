@@ -9,7 +9,7 @@ namespace Game
         //组队面板
         private GameWidget GameWidget;
         public NetPlayerListWidget PlayerListWidget, GroupPlayerListWidget, BlackPlayerListWidget;
-        private BitmapButtonWidget OpenGroupPlayerPanel, OpenOnlinePlayersPanel, OpenBlackPlayerPanel,HideOrOpenPanel;
+        private BitmapButtonWidget OpenGroupPlayerPanel, OpenOnlinePlayersPanel, OpenBlackPlayerPanel, HideOrOpenPanel;
         public NetGroupPanelWidget GroupPanelWidget;
         public SubsystemPlayers subsystemPlayers;
         public PlayerData PlayerData;

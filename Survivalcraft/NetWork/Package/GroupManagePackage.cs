@@ -169,7 +169,7 @@ namespace Game.NetWork.Packages
                 List<Guid> notifyList = new List<Guid>();
                 notifyList.AddRange(group.members);
                 if (fromPlayer == groupKey)
-                {
+                {//队长退出队伍
                     foreach (var g in group.members)
                     {
                         var pl2 = subsystemPlayers.PlayersData.Find(p => p.PlayerGUID == g);
@@ -181,7 +181,7 @@ namespace Game.NetWork.Packages
                     subsystemPlayers.ServerGroups.Remove(groupKey.ToString());
                 }
                 else
-                {
+                {//队员退出队伍
                     if (pl != null)
                     {
                         pl.GroupKey = string.Empty;
@@ -191,7 +191,6 @@ namespace Game.NetWork.Packages
                 if (isServer)
                 {
                     netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayer, false));
-
                 }
                 if (flag)
                 {
