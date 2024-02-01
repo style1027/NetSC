@@ -137,6 +137,7 @@ namespace Game
 
                 Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(playerData.Name + " 加入游戏");
             }
+            if (SettingsManager.AutoGarbageCollect) GC.Collect();
             m_subsystemTerrain.TerrainUpdater.SetLastChunksUpdateCenter(-1, null);
         }
 
@@ -158,6 +159,7 @@ namespace Game
             }
             PlayerRemoved?.Invoke(playerData);
             playerData.Dispose();
+            if (SettingsManager.AutoGarbageCollect) GC.Collect();
             m_subsystemTerrain.TerrainUpdater.SetLastChunksUpdateCenter(-1, null);
         }
         List<PlayerData> toRemove = new List<PlayerData>();
@@ -479,6 +481,8 @@ namespace Game
                 playerData.Load(dict.GetValue<ValuesDictionary>("Data"));
                 AddPlayerData(playerData);
                 playerData.WaitEntityAdded();
+                //如果队伍不存在了自动退出组队
+                if (!ServerGroups.ContainsKey(playerData.GroupKey)) playerData.GroupKey = string.Empty;
                 var list = new EntityDataList
                 {
                     EntitiesData = new List<EntityData>(1)

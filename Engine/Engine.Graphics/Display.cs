@@ -1,4 +1,6 @@
+#if !NOGUI
 using OpenTK.Graphics.ES20;
+#endif
 using System;
 using System.Runtime.InteropServices;
 
@@ -136,6 +138,7 @@ namespace Engine.Graphics
 
         public static void DrawUser<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount) where T : struct
 		{
+#if !NOGUI
 			VerifyParametersDrawUser(primitiveType, shader, vertexDeclaration, vertexData, startVertex, verticesCount);
 			GCHandle gCHandle = GCHandle.Alloc(vertexData, GCHandleType.Pinned);
 			try
@@ -153,10 +156,12 @@ namespace Engine.Graphics
 				DrawCallCount++;
 				gCHandle.Free();
 			}
+#endif
 		}
 
-		public static void DrawUserIndexed<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount, ushort[] indexData, int startIndex, int indicesCount) where T : struct
+		public static void DrawUserIndexed<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount, int[] indexData, int startIndex, int indicesCount) where T : struct
 		{
+#if !NOGUI
 			VerifyParametersDrawUserIndexed(primitiveType, shader, vertexDeclaration, vertexData, startVertex, verticesCount, indexData, startIndex, indicesCount);
 			GCHandle gCHandle = GCHandle.Alloc(vertexData, GCHandleType.Pinned);
 			GCHandle gCHandle2 = GCHandle.Alloc(indexData, GCHandleType.Pinned);
@@ -168,7 +173,7 @@ namespace Engine.Graphics
 				GLWrapper.ApplyRasterizerState(RasterizerState);
 				GLWrapper.ApplyDepthStencilState(DepthStencilState);
 				GLWrapper.ApplyBlendState(BlendState);
-				GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), indicesCount, All.UnsignedShort, gCHandle2.AddrOfPinnedObject() + 2 * startIndex);
+				GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), indicesCount, All.UnsignedInt, gCHandle2.AddrOfPinnedObject() + 2 * startIndex);
 			}
 			finally
 			{
@@ -176,10 +181,12 @@ namespace Engine.Graphics
                 gCHandle.Free();
 				gCHandle2.Free();
 			}
+#endif
 		}
 
 		public static void Draw(PrimitiveType primitiveType, Shader shader, VertexBuffer vertexBuffer, int startVertex, int verticesCount)
 		{
+#if !NOGUI
 			VerifyParametersDraw(primitiveType, shader, vertexBuffer, startVertex, verticesCount);
 			GLWrapper.ApplyRenderTarget(RenderTarget);
 			GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
@@ -189,10 +196,12 @@ namespace Engine.Graphics
 			GLWrapper.ApplyBlendState(BlendState);
             DrawCallCount++;
             GL.DrawArrays(GLWrapper.TranslatePrimitiveType(primitiveType), startVertex, verticesCount);
+#endif
 		}
 
 		public static void DrawIndexed(PrimitiveType primitiveType, Shader shader, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, int startIndex, int indicesCount)
 		{
+#if !NOGUI
 			VerifyParametersDrawIndexed(primitiveType, shader, vertexBuffer, indexBuffer, startIndex, indicesCount);
 			GLWrapper.ApplyRenderTarget(RenderTarget);
 			GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
@@ -202,26 +211,33 @@ namespace Engine.Graphics
 			GLWrapper.ApplyBlendState(BlendState);
             DrawCallCount++;
             GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), indicesCount, GLWrapper.TranslateIndexFormat(indexBuffer.IndexFormat), new IntPtr(startIndex * indexBuffer.IndexFormat.GetSize()));
+#endif
 		}
 
 		public static void Clear(Vector4? color, float? depth = null, int? stencil = null)
 		{
+#if !NOGUI
 			GLWrapper.Clear(RenderTarget, color, depth, stencil);
+#endif
 		}
 
 		public static void ResetGLStateCache()
 		{
+#if !NOGUI
 			GLWrapper.InitializeCache();
+#endif
 		}
 
 		internal static void Initialize()
 		{
+#if !NOGUI
 			GLWrapper.Initialize();
 			GLWrapper.InitializeCache();
-			Resize();
-		}
+#endif
+            Resize();
+        }
 
-		internal static void Dispose()
+        internal static void Dispose()
 		{
 		}
 
@@ -283,7 +299,7 @@ namespace Engine.Graphics
 			}
 		}
 
-		internal static void VerifyParametersDrawUserIndexed<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount, ushort[] indexData, int startIndex, int indicesCount) where T : struct
+		internal static void VerifyParametersDrawUserIndexed<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount, int[] indexData, int startIndex, int indicesCount) where T : struct
 		{
 			shader.VerifyNotDisposed();
 			int num = Utilities.SizeOf<T>();

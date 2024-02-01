@@ -494,6 +494,7 @@
     <Compile Include="NetWork\Package\SubsystemWeatherPackage.cs" />
     <Compile Include="NetWork\Package\TerritoriyPackage.cs" />
     <Compile Include="NetWork\TestNumSerial.cs" />
+    <Compile Include="NetWork\UnmanagedArray.cs" />
     <Compile Include="NetWork\WebTime.cs" />
     <Compile Include="Screen\ManageUserScreen.cs" />
     <Compile Include="Screen\ModsManageContentScreen.cs" />

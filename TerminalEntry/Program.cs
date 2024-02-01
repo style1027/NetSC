@@ -50,7 +50,6 @@ namespace TerminalEntry
             foreach (var c in args) { param.Add(c); }
             Game.Program.Main();
         }
-
         private static void ProcessExit()
         {
             Console.WriteLine("stopping server...");
