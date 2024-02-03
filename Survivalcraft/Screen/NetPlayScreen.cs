@@ -40,7 +40,6 @@ namespace Game
 			public long usedTime;
 			public GameMode gameMode;
 			public bool HasPassword;
-            public bool Hide;
             public ushort maxCount;
 			public bool IsNeedLoginCommunity;
 			public string savedPassword = string.Empty;
@@ -163,7 +162,7 @@ namespace Game
         }
         public void AddConnectToListWidget(Connect connect)
         {
-			if(connect != null && !m_worldsListWidget.Items.Contains(connect) && !connect.Hide)
+			if(connect != null && !m_worldsListWidget.Items.Contains(connect))
                 m_worldsListWidget.AddItem(connect);
         }
 
@@ -283,8 +282,8 @@ namespace Game
 					if (ep.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return;
                     ServerInfoPackage serverInfoPackage = PackageManager.DecodePackage<ServerInfoPackage>(null, r, null, null, ep);
                     serverInfoPackage.Ping = (int)s.ElapsedMilliseconds;
-					serverInfoPackage.IsLocalServer = true;
-                    serverInfoPackage.Handle(null, null, false);
+                    serverInfoPackage.From.IsLocalRemote = true;
+					serverInfoPackage.Handle(null, null, false);
 					received = true;
                 };
                 NetNode.SendWriterFromPackage(net, new IPackage[] { new ServerInfoPackage(true) }, null);
@@ -368,6 +367,7 @@ namespace Game
         private void RefreshConnects()
         {
             runningTasks.Clear();
+            m_worldsListWidget.ClearItems();
             lookingForServer = true;
             if (FilterType == 1 || FilterType == 0)
             {//从服务器
@@ -388,7 +388,7 @@ namespace Game
                         }
                         else
                         {
-                            found.Hide = c.Hide;
+                            found.fromCommunity = true;
                             found.ValidTime = c.ValidTime;
                             found.name = c.name;
                         }

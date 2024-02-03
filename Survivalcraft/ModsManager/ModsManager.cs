@@ -320,7 +320,10 @@ public static class ModsManager
         {
             foreach (var elem in servers.Elements())
             {
-                Connects.Add(new Connect() { ip = elem.Attribute("IP").Value, name = elem.Attribute("Name").Value, savedPassword = elem.Attribute("Pass").Value });
+                var ip = elem.Attribute("IP")?.Value;
+                var name = elem.Attribute("Name")?.Value;
+                var passWd = elem.Attribute("Pass")?.Value;
+                Connects.Add(new Connect() { ip = ip, name = name, savedPassword = passWd });
             }
         }
     }

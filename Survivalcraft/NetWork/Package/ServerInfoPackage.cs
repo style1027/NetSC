@@ -25,7 +25,6 @@ namespace Game.NetWork.Packages
         float m_timeOfDay;
         bool m_requestInfo;
         public int Ping;
-        public bool IsLocalServer = false;
 
         public ServerInfoPackage() { }
 
@@ -64,10 +63,11 @@ namespace Game.NetWork.Packages
                 c.maxCount = m_maxPlayerCount;
                 c.playerCount = m_clientCount;
                 c.fromBroadcast = From.IsLocalRemote;
+                c.fromLocal = false;
+                c.fromCommunity = false;
                 c.usedTime = Ping;
                 c.version = m_version;
                 c.TimeOfDay = m_timeOfDay;
-                c.fromBroadcast = true;
                 if (IpToDNS.TryGetValue(c.ip, out string dns))
                 {
                     c.ip = dns;
@@ -86,14 +86,15 @@ namespace Game.NetWork.Packages
                     found.gameMode = m_gameMode;
                     found.playerCount = m_clientCount;
                     found.fromBroadcast = From.IsLocalRemote;
+                    found.fromLocal = false;
+                    found.fromCommunity = false;
                     found.version = m_version;
                     found.TimeOfDay = m_timeOfDay;
-                }
-                else if (IsLocalServer)
-                {
+                }                
+                else
+                {                    
                     ModsManager.AddConnect(c); 
                 }
-                //else ModsManager.AddConnect(c); 会导致列表倍增（针对有域名的）
                 p.UpdateList();
             }
         }

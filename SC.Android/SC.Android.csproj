@@ -79,6 +79,23 @@
     </AndroidSupportedAbis>
     <AndroidEnableMultiDex>true</AndroidEnableMultiDex>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'AndroidDebug|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\AndroidDebug\</OutputPath>
+    <DefineConstants>DEBUG</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DebugType>portable</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
+    <LangVersion>8.0</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+    <AotAssemblies>false</AotAssemblies>
+    <EnableLLVM>false</EnableLLVM>
+    <AndroidEnableProfiledAot>true</AndroidEnableProfiledAot>
+    <BundleAssemblies>false</BundleAssemblies>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidLinkMode>None</AndroidLinkMode>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Mono.Android" />
     <Reference Include="System" />
@@ -125,20 +142,6 @@
     <AndroidAsset Include="Assets\apppath.txt" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\AEngine\AEngine.csproj">
-      <Project>{2b5cfe67-d78b-4ccd-a6bb-616bf772c094}</Project>
-      <Name>AEngine</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\ASurvivalcraft\ASurvivalcraft.csproj">
-      <Project>{8f0cb2a0-6f8c-4bb2-bdd2-ebaebbc122b8}</Project>
-      <Name>ASurvivalcraft</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EntitySystem\EntitySystem.csproj">
-      <Project>{4cc1004a-3b04-4129-8ffa-b2fefef6644c}</Project>
-      <Name>EntitySystem</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <AndroidResource Include="Resources\values\styles.xml" />
   </ItemGroup>
   <ItemGroup>
@@ -149,10 +152,20 @@
   <ItemGroup>
     <AndroidResource Include="Resources\mipmap\icon.png" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AEngine\AEngine.csproj">
+      <Project>{2b5cfe67-d78b-4ccd-a6bb-616bf772c094}</Project>
+      <Name>AEngine</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\ASurvivalcraft\ASurvivalcraft.csproj">
+      <Project>{8f0cb2a0-6f8c-4bb2-bdd2-ebaebbc122b8}</Project>
+      <Name>ASurvivalcraft</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />
   <ProjectExtensions>
     <VisualStudio>
-      <UserProperties XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" TriggeredFromHotReload="False" />
+      <UserProperties TriggeredFromHotReload="False" XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" />
     </VisualStudio>
   </ProjectExtensions>
 </Project>
