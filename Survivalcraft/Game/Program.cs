@@ -3,7 +3,9 @@ using Engine.Graphics;
 using Game.NetWork;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Net;
 using System.Runtime.InteropServices;
 
@@ -31,12 +33,10 @@ namespace Game
 		public static float LastFrameTime { get; set; }
 
 		public static float LastCpuFrameTime { get; set; }
-
-		public static event Action<HandleUriItem> HandleUri;
+        public static event Action<HandleUriItem> HandleUri;
 
 		public const string Scheme = "com.candy.survivalcraft";
-
-		[STAThread]
+        [STAThread]
 		public static void Main(string[] args=null)
 		{
             if (args != null)
@@ -50,14 +50,15 @@ namespace Game
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-#if !DEBUG
-			Log.AddLogSink(new GameLogSink());
+#if !DEBUG && !NOGUI
+            Log.AddLogSink(new GameLogSink());
+#else
+            Log.AddLogSink(new ConsoleLogSink());
 #endif
             Window.HandleUri += HandleUriHandler;
 			Window.Deactivated += DeactivatedHandler;
 			Window.Frame += FrameHandler;
 			Window.Closed += Closed;
-
 
 			Display.DeviceReset += ContentManager.Display_DeviceReset;
 			Window.UnhandledException += delegate (UnhandledExceptionInfo e)
@@ -103,8 +104,8 @@ namespace Game
 
 		public static void Closed()
 		{
-		}
-		public static void Initialize()
+        }
+        public static void Initialize()
 		{
 			Log.Information($"Survivalcraft starting up at {DateTime.Now}, Version={VersionsManager.Version}, BuildConfiguration={VersionsManager.BuildConfiguration}, Platform={VersionsManager.Platform}, Storage.AvailableFreeSpace={Storage.FreeSpace / 1024 / 1024}MB, ApproximateScreenDpi={ScreenResolutionManager.ApproximateScreenDpi:0.0}, ApproxScreenInches={ScreenResolutionManager.ApproximateScreenInches:0.0}, ScreenResolution={Window.Size}, ProcessorsCount={Environment.ProcessorCount}, RAM={Utilities.GetTotalAvailableMemory() / 1024 / 1024}MB, 64bit={Marshal.SizeOf<IntPtr>() == 8}");
 			SettingsManager.Initialize();

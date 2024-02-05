@@ -22,7 +22,6 @@ namespace Engine
 		{
 			m_lock = new object();
 			m_logSinks = new List<ILogSink>();
-			AddLogSink(new ConsoleLogSink());
 			MinimumLogType = LogType.Debug;			
 		}
 

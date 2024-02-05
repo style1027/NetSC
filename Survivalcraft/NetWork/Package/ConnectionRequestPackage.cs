@@ -31,7 +31,7 @@ namespace Game.NetWork.Packages
 
         }
 
-        public ConnectionRequestPackage(Guid tmp_token,string serverVersion,string user, string token, string passwd, List<ModEntity> modEntities)
+        public ConnectionRequestPackage(Guid tmp_token, string serverVersion, string user, string token, string passwd, List<ModEntity> modEntities)
         {
             if (passwd == null) passwd = string.Empty;
             if (serverVersion == null) serverVersion = string.Empty;
@@ -53,7 +53,7 @@ namespace Game.NetWork.Packages
                 netNode.SendWriterFromPackage(new ConnectionRejectPackage("身份信息为空，验证失败"), From.Request, true);
                 return;
             }
-            if (ProjectNet.project.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
+            if (projectNet.FindSubsystem<SubsystemGameInfo>().WorldSettings.IsNeedCommunityLogin)
             {
                 string token = string.Empty;
                 var key = ModsManager.GetMd5(m_user + "/" + m_token);
@@ -218,8 +218,6 @@ namespace Game.NetWork.Packages
                 if (ConnectionError.Length > 0)
                 {
                     netNode.SendWriterFromPackage(new ConnectionRejectPackage(ConnectionError.ToString()), From.Request, true);
-                    //是否能修复同时加入引起的问题??
-                    From.Request.Reject();
                     Log.Information("Received connection request from " + From.IPPoint + ", rejected -- " + ConnectionError.ToString());
                 }
                 else

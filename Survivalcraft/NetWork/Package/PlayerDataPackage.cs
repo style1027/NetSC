@@ -1,6 +1,8 @@
 ﻿using Engine;
 using System;
-
+using GameEntitySystem;
+using TemplatesDatabase;
+using System.Collections.Generic;
 
 namespace Game.NetWork.Packages
 {
@@ -31,6 +33,7 @@ namespace Game.NetWork.Packages
         public string m_skinName;
         public PlayerClass m_playerClass;
         public DataType m_type;
+        public EntityDataList m_entity;
         public TerrainUpdater.UpdateLocation m_updateLocation;
         public PlayerDataPackage()
         {
@@ -45,7 +48,6 @@ namespace Game.NetWork.Packages
             m_playerGuid = playerData.PlayerGUID;
             m_playerClass = playerData.m_playerClass;
             playerData.Save(m_vd);
-
         }
         public PlayerDataPackage(Guid guid, bool add)
         {
@@ -68,12 +70,13 @@ namespace Game.NetWork.Packages
 
         public void WriteData(PackageStreamWriter writer)
         {
+            byte[] messagePack = null;
             writer.WriteEnum(m_type);
             switch (m_type)
             {
                 case DataType.AddPlayer:
                 case DataType.Create:
-                    byte[] messagePack = m_vd.ToMessagePack();
+                    messagePack = m_vd.ToMessagePack();
                     writer.WriteBuff(messagePack);
                     // writer.Write(m_vd);
                     break;
@@ -104,12 +107,13 @@ namespace Game.NetWork.Packages
         }
         public void ReadData(PackageStreamReader reader)
         {
+            byte[] messagePack = null;
             m_type = reader.ReadEnum<DataType>();
             switch (m_type)
             {
                 case DataType.AddPlayer:
                 case DataType.Create:
-                    byte[] messagePack = reader.ReadBuff();
+                    messagePack = reader.ReadBuff();
                     m_vd = new TemplatesDatabase.ValuesDictionary();
                     m_vd.ApplyOverridesUseMessagePack(messagePack);
                     // m_vd = reader.ReadValuesDictionary();
@@ -143,11 +147,12 @@ namespace Game.NetWork.Packages
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
+            PlayerData playerData = null;
             var subsystemPlayers = projectNet.FindSubsystem<SubsystemPlayers>();
             switch (m_type)
             {
                 case DataType.Create:
-                    var playerData = new PlayerData(projectNet);
+                    playerData = new PlayerData(projectNet);
                     playerData.Load(m_vd);
                     subsystemPlayers.AddPlayerData(playerData);
                     //服务器广播给所有客户端，添加玩家

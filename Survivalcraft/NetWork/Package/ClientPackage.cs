@@ -57,8 +57,10 @@ namespace Game.NetWork.Packages
             {
                 case EventType.Add:
                     netNode.AddClient(new Client(From.Peer, m_client.ID, m_client.TokenId, m_client.GUID, projectNet, m_client.CommunityAccountId, m_client.Nickname));
+                    Log.Information("AddClient:" + m_client.ID);
                     break;
                 case EventType.Remove:
+                    Log.Information("RemoveClient:" + m_client.ID);
                     if (netNode.Clients.ContainsKey(m_client.ID))
                     {
                         var client = netNode.Clients[m_client.ID];
@@ -68,7 +70,6 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case EventType.SyncList:
-                    netNode.Clients.Clear();
                     foreach (var c in m_list)
                     {
                         if (c.ID == 0)
