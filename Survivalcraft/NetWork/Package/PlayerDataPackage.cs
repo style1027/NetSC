@@ -19,7 +19,8 @@ namespace Game.NetWork.Packages
             SetUpdateLocation,
             CloseTime,
             AddNoMsg,
-            RemoveNoMsg
+            RemoveNoMsg,
+            Bugle
         }
         
         public Client To { get; set; }
@@ -35,6 +36,10 @@ namespace Game.NetWork.Packages
         public DataType m_type;
         public EntityDataList m_entity;
         public TerrainUpdater.UpdateLocation m_updateLocation;
+
+        public string m_bugleTitle; //小喇叭标题
+        public string m_bugleContent; //小喇叭内容
+
         public PlayerDataPackage()
         {
 
@@ -99,6 +104,10 @@ namespace Game.NetWork.Packages
                     writer.Write(m_visibility);
                     writer.Write(m_playerName);
                     break;
+                case DataType.Bugle:
+                    writer.Write(m_bugleTitle);
+                    writer.Write(m_bugleContent);
+                    break;
                 case DataType.AddNoMsg:
                 case DataType.RemoveNoMsg:
                     writer.Write(m_playerGuid);
@@ -137,6 +146,10 @@ namespace Game.NetWork.Packages
                 case DataType.CloseTime:
                     m_visibility = reader.ReadInt32();
                     m_playerName = reader.ReadString();
+                    break;
+                case DataType.Bugle:
+                    m_bugleTitle = reader.ReadString();
+                    m_bugleContent = reader.ReadString();
                     break;
                 case DataType.AddNoMsg:
                 case DataType.RemoveNoMsg:
@@ -223,6 +236,19 @@ namespace Game.NetWork.Packages
                         p3.ComponentGui.CloseTime = m_visibility;
                         DialogsManager.ShowDialog(null, new MessageDialog("服务器关闭提醒", m_playerName, LanguageControl.Yes, LanguageControl.No, btn => {
                             DialogsManager.HideAllDialogs();
+                        }));
+                    }
+                    break;
+                case DataType.Bugle:
+                    DialogsManager.HideAllDialogs();
+                    ComponentPlayer mainPlayer = projectNet.FindSubsystem<SubsystemPlayers>().MainPlayer;
+                    if (mainPlayer != null)
+                    {
+                        mainPlayer.ComponentHealth.IsInvulnerable = true;
+                        m_bugleContent = m_bugleContent.Replace("[n]", "\n").Replace("[e]", " ");
+                        DialogsManager.ShowDialog(null, new MessageDialog(m_bugleTitle, m_bugleContent, LanguageControl.Ok, null, btn => {
+                            DialogsManager.HideAllDialogs();
+                            mainPlayer.ComponentHealth.IsInvulnerable = false;
                         }));
                     }
                     break;

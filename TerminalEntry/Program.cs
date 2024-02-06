@@ -227,6 +227,22 @@ namespace TerminalEntry
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;
+                case "bugle":
+                    if (GameManager.Project != null)
+                    {
+                        args = new string[2];
+                        if (cmd.ReadArgs(args))
+                        {
+                            Game.NetWork.Packages.PlayerDataPackage playerDataPackage = new Game.NetWork.Packages.PlayerDataPackage();
+                            playerDataPackage.m_type = Game.NetWork.Packages.PlayerDataPackage.DataType.Bugle;
+                            playerDataPackage.m_bugleTitle = args[0];
+                            playerDataPackage.m_bugleContent = args[1];
+                            Game.NetWork.CommonLib.Net.QueuePackage(playerDataPackage);
+                            Console.WriteLine($"公告【{args[0]}】已发送");
+                        }
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
                 case "back":
                     FindContainerInFocus().Input.Back = true;
                     FindContainerInFocus().Update();

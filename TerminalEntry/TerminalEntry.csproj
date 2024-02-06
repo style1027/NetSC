@@ -107,6 +107,7 @@
     <ProjectReference Include="..\Survivalcraft\Survivalcraft.csproj">
       <Project>{8df9dbbc-f471-406e-a247-b07935723e07}</Project>
       <Name>Survivalcraft</Name>
+      <Private>True</Private>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
