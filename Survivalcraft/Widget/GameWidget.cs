@@ -193,11 +193,11 @@ namespace Game
             if (Input.IsKeyDownOnce(Engine.Input.Key.Tab))
             {
                 if (messageWidget == null) return;
-                messageWidget.IsVisible = !messageWidget.IsVisible;
-                messageWidget.EditText.HasFocus = messageWidget.IsVisible;
-                Input.IsMouseCursorVisible = messageWidget.IsVisible;
-                if (PlayerData != null && PlayerData.ComponentPlayer.ComponentGui != null)
+                if (PlayerData != null && PlayerData.ComponentPlayer != null && PlayerData.ComponentPlayer.ComponentGui != null)
                 {
+                    messageWidget.IsVisible = !messageWidget.IsVisible;
+                    messageWidget.EditText.HasFocus = messageWidget.IsVisible;
+                    Input.IsMouseCursorVisible = messageWidget.IsVisible;
                     PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !messageWidget.EditText.HasFocus;
 #if DESKTOP
                     PlayerData.ComponentPlayer.ComponentGui.ModalPanelWidget = messageWidget.IsVisible ? new CanvasWidget() : null;

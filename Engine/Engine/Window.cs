@@ -220,8 +220,9 @@ namespace Engine
         public static void Run(int width = 0, int height = 0, WindowMode windowMode = WindowMode.Fixed, string title = "")
 		{
 #if !NOGUI
-			var info = Process.GetCurrentProcess();
-            RegisterUriScheme("com.candy.survivalcraft", info.MainModule.FileName);
+			//ÔÝÊ±×¢ÊÍ
+			//var info = Process.GetCurrentProcess();
+            //RegisterUriScheme("com.candy.survivalcraft", info.MainModule.FileName);
 #endif
             if (m_gameWindow != null)
 			{
