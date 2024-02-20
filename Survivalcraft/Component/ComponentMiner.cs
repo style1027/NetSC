@@ -70,14 +70,15 @@ namespace Game
 				return Inventory.GetSlotValue(Inventory.ActiveSlotIndex);
 			}
 		}
+        //¼òµ¥·ÀÖ¹ÄÚ´æÐÞ¸Ä
+        private SafeFloat m_attackPower = new SafeFloat();
+        public float AttackPower
+        {
+            get { return m_attackPower.Get(); }
+            set { m_attackPower.Set(value); }
+        }
 
-		public float AttackPower
-		{
-			get;
-			set;
-		}
-
-		public float PokingPhase
+        public float PokingPhase
 		{
 			get;
 			set;

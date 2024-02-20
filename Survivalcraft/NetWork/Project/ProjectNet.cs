@@ -223,9 +223,12 @@ namespace Game.NetWork
 				return true;
 			}
 #if DEBUG
-			Log.Information($"没有找到对应实体{Id}");
+            else
+            {
+                Log.Information($"没有找到对应实体{Id}");
+            }
 #endif
-			return false;
+            return false;
 		}
 		/// <summary>
 		/// 客户端连接状态变更

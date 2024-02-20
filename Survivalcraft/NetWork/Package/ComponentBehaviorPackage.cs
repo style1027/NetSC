@@ -1,4 +1,6 @@
-﻿namespace Game.NetWork.Packages
+﻿using Engine;
+
+namespace Game.NetWork.Packages
 {
     public class ComponentBehaviorPackage : IPackage
     {
@@ -143,12 +145,24 @@
                         {
                             chaseBehavior.IsAttack = m_rowLeft;
                         }
+                        else
+                        {
+#if DEBUG
+                            Log.Information($"处理行为ChaseBehavior失败，实体[{m_entityId}]{entity.ValuesDictionary.DatabaseObject.Name}没有对应行为");
+#endif
+                        }
                         break;
                     case EventType.RandomFeed:
                         ComponentRandomFeedBehavior randomFeedBehavior = entity.FindComponent<ComponentRandomFeedBehavior>();
                         if (randomFeedBehavior != null)
                         {
                             randomFeedBehavior.IsFeed = m_rowLeft;
+                        }
+                        else
+                        {
+#if DEBUG
+                            Log.Information($"处理行为RandomFeed失败，实体[{m_entityId}]{entity.ValuesDictionary.DatabaseObject.Name}没有对应行为");
+#endif
                         }
                         break;
 
@@ -158,7 +172,12 @@
                         {
                             peck.IsFeed = m_rowLeft;
                         }
-
+                        else
+                        {
+#if DEBUG
+                            Log.Information($"处理行为RandomPeck失败，实体[{m_entityId}]{entity.ValuesDictionary.DatabaseObject.Name}没有对应行为");
+#endif
+                        }
                         break;
                     case EventType.EatPickable:
                         ComponentEatPickableBehavior eatPickableBehavior = entity.FindComponent<ComponentEatPickableBehavior>();

@@ -175,9 +175,9 @@ namespace Game.NetWork
                     }
                 }
             }
-            catch (Exception e)
+            catch
             {
-                Log.Information("接收到不规范的数据包"+ packageID + "，本次包读取失败" + e.Message);
+                Log.Information("接收到不规范的数据包" + packageID + "，IP:" + from?.IPPoint?.Address);
             }
             return packages;
         }

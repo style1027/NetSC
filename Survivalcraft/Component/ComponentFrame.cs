@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using TemplatesDatabase;
@@ -7,27 +8,38 @@ namespace Game
 {
 	public class ComponentFrame : Component
 	{
-		public Vector3 m_position;
+		private Vector3 m_position;
 
-		public Quaternion m_rotation;
+        private Quaternion m_rotation;
 
-		public bool m_cachedMatrixValid;
+        private bool m_cachedMatrixValid;
 
-		public Matrix m_cachedMatrix;
-
+        private Matrix m_cachedMatrix;
+		//简易内存修改检测
+        private SafeFloat m_px = new SafeFloat();
+        private SafeFloat m_py = new SafeFloat();
+        private SafeFloat m_pz = new SafeFloat();
         public virtual Vector3 Position
 		{
 			get
 			{
-				return m_position;
+                //赋值前进行一遍数值检查，如果不对，就?
+                if (m_position.X != m_px.Get() || m_position.Y != m_py.Get() || m_position.Z != m_pz.Get())
+                {
+                    Program.RamDataChangeException(GetType().FullName, "Position");
+                }
+                return m_position;
 			}
 			set
 			{
 				if (value != m_position)
 				{
-					m_cachedMatrixValid = false;
-					m_position = value;
-					PositionChanged?.Invoke(this);
+                    m_cachedMatrixValid = false;
+                    m_position = value;
+                    m_px.Set(value.X);
+                    m_py.Set(value.Y);
+                    m_pz.Set(value.Z);
+                    PositionChanged?.Invoke(this);
 				}
 			}
 		}

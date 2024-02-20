@@ -86,7 +86,7 @@ namespace Game
                 if (m_isAttack != value)
                 {
                     m_isAttack = value;
-                    if (CommonLib.WorkType == WorkType.Server) CommonLib.Net.QueuePackage(new ComponentBehaviorPackage(this, m_isAttack));
+                    if (CommonLib.WorkType != WorkType.Client) CommonLib.Net.QueuePackage(new ComponentBehaviorPackage(this, value));
                 }
             }
         }
@@ -107,7 +107,6 @@ namespace Game
             if (CommonLib.WorkType == WorkType.Client)
             {
                 m_componentCreatureModel.AttackOrder = IsAttack;
-
             }
             else
             {

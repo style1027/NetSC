@@ -27,15 +27,15 @@ namespace Game
 
 		public Sound m_pantingSound;
 
-		public float m_food;
+		private SafeFloat m_food = new SafeFloat();
 
-		public float m_stamina;
+        private SafeFloat m_stamina=new SafeFloat();
 
-		public float m_sleep;
+        private SafeFloat m_sleep=new SafeFloat();
 
-		public float m_temperature;
+		private SafeFloat m_temperature = new SafeFloat();
 
-		public float m_wetness;
+		private SafeFloat m_wetness = new SafeFloat();
 
 		public float m_lastFood;
 
@@ -73,11 +73,11 @@ namespace Game
 		{
 			get
 			{
-				return m_food;
+				return m_food.Get();
 			}
 			set
 			{
-				m_food = MathUtils.Saturate(value);
+				m_food.Set(MathUtils.Saturate(value));
 			}
 		}
 
@@ -85,11 +85,11 @@ namespace Game
 		{
 			get
 			{
-				return m_stamina;
+				return m_stamina.Get();
 			}
 			set
 			{
-				m_stamina = MathUtils.Saturate(value);
+				m_stamina.Set(MathUtils.Saturate(value));
 			}
 		}
 
@@ -97,11 +97,11 @@ namespace Game
 		{
 			get
 			{
-				return m_sleep;
+				return m_sleep.Get();
 			}
 			set
 			{
-				m_sleep = MathUtils.Saturate(value);
+				m_sleep.Set(MathUtils.Saturate(value));
 			}
 		}
 
@@ -109,24 +109,24 @@ namespace Game
 		{
 			get
 			{
-				return m_temperature;
+				return m_temperature.Get();
 			}
 			set
 			{
-				m_temperature = MathUtils.Clamp(value, 0f, 24f);
-			}
-		}
+                m_temperature.Set(MathUtils.Clamp(value, 0f, 24f));
+            }
+        }
 
 		public float Wetness
 		{
 			get
-			{
-				return m_wetness;
-			}
-			set
-			{
-				m_wetness = MathUtils.Saturate(value);
-			}
+            {
+                return m_wetness.Get();
+            }
+            set
+            {
+                m_wetness.Set(MathUtils.Saturate(value));
+            }
 		}
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;

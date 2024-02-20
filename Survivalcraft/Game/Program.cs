@@ -31,11 +31,13 @@ namespace Game
 		public static List<HandleUriItem> m_urisToHandle = new List<HandleUriItem>();
 
 		public static float LastFrameTime { get; set; }
-
 		public static float LastCpuFrameTime { get; set; }
+
         public static event Action<HandleUriItem> HandleUri;
 
-		public const string Scheme = "com.candy.survivalcraft";
+        public static Action<string, string> RamDataChangeException;//内存数值被修改事件
+
+        public const string Scheme = "com.candy.survivalcraft";
         [STAThread]
 		public static void Main(string[] args=null)
 		{
@@ -50,7 +52,7 @@ namespace Game
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-#if !DEBUG && !NOGUI
+#if (!DEBUG && !NOGUI) || ANDROID
             Log.AddLogSink(new GameLogSink());
 #else
             Log.AddLogSink(new ConsoleLogSink());
@@ -59,8 +61,19 @@ namespace Game
 			Window.Deactivated += DeactivatedHandler;
 			Window.Frame += FrameHandler;
 			Window.Closed += Closed;
-
-			Display.DeviceReset += ContentManager.Display_DeviceReset;
+            RamDataChangeException += (name, prop) => {
+                var Header = new Dictionary<string, string>
+                {
+                    { "Content-Type", "application/x-www-form-urlencoded" }
+                };
+				var param = new Dictionary<string, string>() { { "name", name }, { "prop", prop }, { "user", SettingsManager.CommunityAccessUser } };
+                WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/admin/check_log",null, Header, WebManager.UrlParametersToStream(param), new CancellableProgress(), (data) => {
+                    Environment.Exit(0);
+                }, (e) => {
+                    Environment.Exit(0);
+                });
+            };
+            Display.DeviceReset += ContentManager.Display_DeviceReset;
 			Window.UnhandledException += delegate (UnhandledExceptionInfo e)
 			{
 				DialogsManager.Alert("未处理的异常" + e.Exception.Message, e.Exception.StackTrace);

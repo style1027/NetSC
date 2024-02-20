@@ -19,12 +19,24 @@ namespace SC
         protected override void OnCreate(Bundle savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
+            CheckPermission2();
+
+        }
+        private void CheckPermission2()
+        {
             try
             {
+                var builder = new Android.App.AlertDialog.Builder(this);
+                var t = new TextView(this);
+                builder.SetTitle("权限申请");
+                builder.SetView(t);
                 if (CheckSelfPermission(Manifest.Permission.WriteExternalStorage) != Permission.Granted)
                 {
-                    Toast.MakeText(this, "请授权游戏存储读写权限", ToastLength.Long).Show();
-                    RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 0);
+                    t.Text = "请授权游戏存储读写权限";
+                    builder.SetPositiveButton("确定", (a, b) => {
+                        RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 0);
+                    });
+                    builder.Show();
                 }
                 else
                 {
@@ -52,14 +64,20 @@ namespace SC
             }
             Program.Main();
         }
+
+        public void GetInstalledApkList()
+        {
+            var list = PackageManager.GetInstalledApplications(PackageInfoFlags.Activities);
+            foreach (var app in list)
+            {
+                Log.Information(PackageManager.GetApplicationLabel(app));
+                Log.Information(app.PackageName);
+            }
+        }
+
         public override void OnRequestPermissionsResult(int requestCode, string[] permissions, [GeneratedEnum] Permission[] grantResults)
         {
-            bool flag = true;
-            foreach (var g in grantResults)
-            {
-                if (g != Permission.Granted) { flag = false; break; }
-            }
-            if (flag) Run();
+            CheckPermission2();
         }
     }
 }

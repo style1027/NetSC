@@ -75,14 +75,14 @@ namespace Game
 			get;
 			set;
 		}
+        private SafeFloat m_speed = new SafeFloat();
+        public float WalkSpeed
+        {
+            get { return m_speed.Get(); }
+            set { m_speed.Set(value); }
+        }
 
-		public float WalkSpeed
-		{
-			get;
-			set;
-		}
-
-		public float LadderSpeed
+        public float LadderSpeed
 		{
 			get;
 			set;

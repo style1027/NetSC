@@ -214,9 +214,9 @@ namespace Game
 			m_aimHandAngle = AimHandAngleOrder;
 			m_inHandItemOffset = Vector3.Lerp(m_inHandItemOffset, InHandItemOffsetOrder, 10f * dt);
 			m_inHandItemRotation = Vector3.Lerp(m_inHandItemRotation, InHandItemRotationOrder, 10f * dt);
+            LastAttackOrder = AttackOrder;
             RowLeftOrder = false;
             RowRightOrder = false;
-			LastAttackOrder = AttackOrder;
 			AttackOrder = false;
 			AimHandAngleOrder = 0f;
 			InHandItemOffsetOrder = Vector3.Zero;

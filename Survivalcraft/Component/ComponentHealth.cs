@@ -47,14 +47,21 @@ namespace Game
 			get;
 			set;
 		}
+        //简单防内存修改
+        private SafeFloat m_health = new SafeFloat();
+        public float Health
+        {
+            get
+            {
+                return m_health.Get();
+            }
+            set
+            {
+                m_health.Set(value);
+            }
+        }
 
-		public float Health
-		{
-			get;
-			set;
-		}
-
-		public float HealthChange
+        public float HealthChange
 		{
 			get;
 			set;
@@ -83,26 +90,28 @@ namespace Game
 			get;
 			set;
 		}
-
-		public float AttackResilience
+        //简单防内存修改
+        private SafeFloat m_attackResilice = new SafeFloat();
+        private SafeFloat m_fallResilience = new SafeFloat();
+        private SafeFloat m_fireResilience = new SafeFloat();
+        public float AttackResilience
+        {
+            get { return m_attackResilice.Get(); }
+            set { m_attackResilice.Set(value); }
+        }
+        public float FallResilience
 		{
-			get;
-			set;
-		}
-
-		public float FallResilience
-		{
-			get;
-			set;
+			get { return m_fallResilience.Get(); }
+			set { m_fallResilience.Set(value); }
 		}
 
 		public float FireResilience
 		{
-			get;
-			set;
-		}
+            get { return m_fireResilience.Get(); }
+            set { m_fireResilience.Set(value); }
+        }
 
-		public double? DeathTime
+        public double? DeathTime
 		{
 			get;
 			set;

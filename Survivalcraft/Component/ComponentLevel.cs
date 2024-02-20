@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -16,7 +17,9 @@ namespace Game
 		}
 
 		public Random m_random = new Random();
+
 		public static string fName = "ComponentLevel";
+
 		public List<Factor> m_factors = new List<Factor>();
 
 		public float? m_lastLevelTextValue;
@@ -36,39 +39,43 @@ namespace Game
 		public const float FemaleSpeedFactor = 1.03f;
 
 		public const float FemaleHungerFactor = 0.7f;
+		//¼òµ¥·ÀÄÚ´æÐÞ¸Ä
+		private SafeFloat sx = new SafeFloat();
+        private SafeFloat sy = new SafeFloat();
+        private SafeFloat sz = new SafeFloat();
+		private SafeFloat sw = new SafeFloat();
+        public float StrengthFactor
+        {
+            get { return sx.Get(); }
+            set { sx.Set(value); }
+        }
 
-		public float StrengthFactor
-		{
-			get;
-			set;
-		}
+        public float ResilienceFactor
+        {
+            get { return sy.Get(); }
+            set { sy.Set(value); }
+        }
 
-		public float ResilienceFactor
-		{
-			get;
-			set;
-		}
+        public float SpeedFactor
+        {
+            get { return sz.Get(); }
+            set { sz.Set(value); }
+        }
 
-		public float SpeedFactor
-		{
-			get;
-			set;
-		}
+        public float HungerFactor
+        {
+            get { return sw.Get(); }
+            set { sw.Set(value); }
+        }
 
-		public float HungerFactor
-		{
-			get;
-			set;
-		}
-
-		public UpdateOrder UpdateOrder => UpdateOrder.Default;
+        public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public void AddExperience(int count, bool playSound)
 		{
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+			if (CommonLib.WorkType != WorkType.Client)
 			{
 				NetAddExperience(count, playSound);
-                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(m_componentPlayer.PlayerData, count, playSound, m_componentPlayer.PlayerData.Level));
+                CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentPlayerPackage(m_componentPlayer.PlayerData, count, playSound, m_componentPlayer.PlayerData.Level));
             }
         }
 
