@@ -76,6 +76,9 @@ namespace Game
             m_worldInfo = worldInfo;
             Log.Information("Loaded world, GameMode={0}, StartingPosition={1}, WorldName={2}, VisibilityRange={3}, Resolution={4}", worldInfo.WorldSettings.GameMode, worldInfo.WorldSettings.StartingPositionMode, worldInfo.WorldSettings.Name, SettingsManager.VisibilityRange.ToString(), SettingsManager.ResolutionMode.ToString());
             GC.Collect();
+#if NOGUI
+            Game.Server.ServerManager.Load();
+#endif
         }
 
         public static void LoadProject(byte[] messagePackData, ContainerWidget gamesWidget, bool useNetProj = true)
