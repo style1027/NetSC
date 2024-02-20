@@ -230,16 +230,20 @@ namespace TerminalEntry
                 case "bugle":
                     if (GameManager.Project != null)
                     {
-                        args = new string[2];
-                        if (cmd.ReadArgs(args))
+                        args = cmd.GetRest().Split(' ');
+                        if (args.Length < 2) return;
+                        Game.NetWork.Packages.PlayerDataPackage playerDataPackage = new Game.NetWork.Packages.PlayerDataPackage();
+                        playerDataPackage.m_type = Game.NetWork.Packages.PlayerDataPackage.DataType.Bugle;
+                        playerDataPackage.m_bugleTitle = args[0];
+                        playerDataPackage.m_bugleContent = args[1];
+                        playerDataPackage.m_playerGuid = Guid.Empty;
+                        if(Guid.TryParse(args[2], out Guid value))
                         {
-                            Game.NetWork.Packages.PlayerDataPackage playerDataPackage = new Game.NetWork.Packages.PlayerDataPackage();
-                            playerDataPackage.m_type = Game.NetWork.Packages.PlayerDataPackage.DataType.Bugle;
-                            playerDataPackage.m_bugleTitle = args[0];
-                            playerDataPackage.m_bugleContent = args[1];
-                            Game.NetWork.CommonLib.Net.QueuePackage(playerDataPackage);
-                            Console.WriteLine($"公告【{args[0]}】已发送");
+                            playerDataPackage.m_playerGuid = value;
                         }
+                        CommonLib.Net.QueuePackage(playerDataPackage);
+                        string msg2 = playerDataPackage.m_playerGuid == Guid.Empty ? "全体" : playerDataPackage.m_playerGuid.ToString();
+                        Console.WriteLine($"公告【{args[0]}】已发送，发送对象：{msg2}");
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;

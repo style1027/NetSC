@@ -425,10 +425,12 @@ namespace Game
         public void DestroyCell(int toolLevel, int x, int y, int z, int newValue, bool noDrop, bool noParticleSystem, ComponentMiner miner = null)
         {
             if (CommonLib.WorkType == WorkType.Client) return;
+            bool allowBlockBehavior = true;
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
             {
                 if (!territoriy.AllowBlockBehavior)
                 {
+                    allowBlockBehavior = false;
                     if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
                     {
                         miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
@@ -453,6 +455,11 @@ namespace Game
             int cellValue = Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             Block block = BlocksManager.Blocks[num];
+            if(!allowBlockBehavior && block is DoorBlock) //如果不允许方块行为且为门方块则不掉落物品，因为门为两格高的特殊方块，禁用行为后可以刷
+            {
+                ChangeCell(x, y, z, newValue, true, miner);
+                return;
+            }
             if (num != 0)
             {
                 bool showDebris = true;

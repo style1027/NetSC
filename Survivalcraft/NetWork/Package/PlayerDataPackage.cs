@@ -251,7 +251,7 @@ namespace Game.NetWork.Packages
                     ComponentPlayer mainPlayer = projectNet.FindSubsystem<SubsystemPlayers>().MainPlayer;
                     if (mainPlayer != null)
                     {
-                        if(m_playerGuid == null || (m_playerGuid != null && mainPlayer.PlayerData.PlayerGUID == m_playerGuid))
+                        if(m_playerGuid == Guid.Empty || (m_playerGuid != Guid.Empty && mainPlayer.PlayerData.PlayerGUID == m_playerGuid))
                         {
                             DialogsManager.HideAllDialogs();
                             mainPlayer.ComponentHealth.IsInvulnerable = true;
