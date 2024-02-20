@@ -353,16 +353,16 @@ namespace Game.NetWork
         /// <param name="request"></param>
         private void ConnectionRequestEvent(ConnectionRequest request)
         {
-            long now = CommonLib.GetMicroSeconds();
-            if (now - m_lastConnectTime < 10000)
-            {
-                SendWriterFromPackage(new ConnectionRejectPackage("当前连接较多，请等待1秒加入"), request, true);
-                return;
-            }
-            else
-            {
-                m_lastConnectTime = CommonLib.GetMicroSeconds();
-            }
+            //long now = CommonLib.GetMicroSeconds();
+            //if (now - m_lastConnectTime < 10000)
+            //{
+            //    SendWriterFromPackage(new ConnectionRejectPackage("当前连接较多，请等待1秒加入"), request, true);
+            //    return;
+            //}
+            //else
+            //{
+            //    m_lastConnectTime = CommonLib.GetMicroSeconds();
+            //}
             Log.Information("接收到连接请求 " + request.RemoteEndPoint);
 
 #if NOGUI

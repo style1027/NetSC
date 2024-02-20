@@ -188,37 +188,6 @@ namespace Game
                 MakePlayerOffline(playerData.PlayerGUID);
             }
             toRemove.Clear();
-            ////每10s纠正一次玩家数据
-            //if (CommonLib.WorkType == WorkType.Server && m_subsystemTime.PeriodicGameTimeEvent(10f, 0))
-            //{
-            //    CorrectPlayerEntity();
-            //}
-        }
-
-        /// <summary>
-        /// 移除多的实体
-        /// </summary>
-        public void CorrectPlayerEntity()
-        {
-            List<Entity> toRemovePlayerData = new List<Entity>();
-            DynamicArray<Entity> dynamicEntitys = Project.Entities.ToDynamicArray();
-            foreach (Entity entity in dynamicEntitys)
-            {
-                ComponentPlayer player = entity.FindComponent<ComponentPlayer>();
-                if (player != null)
-                {
-                    PlayerData pdTemp = m_playersData.Find(pd => pd.PlayerGUID == player.PlayerGuid);
-                    if (pdTemp == null)
-                    {
-                        toRemovePlayerData.Add(entity);
-                    }
-                }
-            }
-            foreach (var removePlayer in toRemovePlayerData)
-            {
-                Log.Information("玩家异常实体移除");
-                Project.RemoveEntity(removePlayer, true);
-            }
         }
 
         public override void Dispose()
@@ -463,10 +432,6 @@ namespace Game
         /// <returns></returns>
         public bool MakePlayerOnline(Guid playerGuid, out PlayerData playerData, out Entity entity)
         {
-            if (CommonLib.WorkType == WorkType.Server)
-            {
-                CorrectPlayerEntity();
-            }
             if (CheckPlayerDataExists(playerGuid,out string entityFilePath) && CommonLib.WorkType == WorkType.Server)
             {
                 playerData = new PlayerData(Project);

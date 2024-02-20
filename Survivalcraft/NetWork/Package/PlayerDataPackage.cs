@@ -20,7 +20,8 @@ namespace Game.NetWork.Packages
             CloseTime,
             AddNoMsg,
             RemoveNoMsg,
-            Bugle
+            Bugle,
+            Count
         }
         
         public Client To { get; set; }
@@ -39,6 +40,7 @@ namespace Game.NetWork.Packages
 
         public string m_bugleTitle; //小喇叭标题
         public string m_bugleContent; //小喇叭内容
+        public int m_playerCount; //玩家人数
 
         public PlayerDataPackage()
         {
@@ -108,6 +110,9 @@ namespace Game.NetWork.Packages
                     writer.Write(m_bugleTitle);
                     writer.Write(m_bugleContent);
                     break;
+                case DataType.Count:
+                    writer.Write(m_playerCount);
+                    break;
                 case DataType.AddNoMsg:
                 case DataType.RemoveNoMsg:
                     writer.Write(m_playerGuid);
@@ -150,6 +155,9 @@ namespace Game.NetWork.Packages
                 case DataType.Bugle:
                     m_bugleTitle = reader.ReadString();
                     m_bugleContent = reader.ReadString();
+                    break;
+                case DataType.Count:
+                    m_playerCount = reader.ReadInt32();
                     break;
                 case DataType.AddNoMsg:
                 case DataType.RemoveNoMsg:
@@ -240,16 +248,35 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case DataType.Bugle:
-                    DialogsManager.HideAllDialogs();
                     ComponentPlayer mainPlayer = projectNet.FindSubsystem<SubsystemPlayers>().MainPlayer;
                     if (mainPlayer != null)
                     {
-                        mainPlayer.ComponentHealth.IsInvulnerable = true;
-                        m_bugleContent = m_bugleContent.Replace("[n]", "\n").Replace("[e]", " ");
-                        DialogsManager.ShowDialog(null, new MessageDialog(m_bugleTitle, m_bugleContent, LanguageControl.Ok, null, btn => {
+                        if(m_playerGuid == null || (m_playerGuid != null && mainPlayer.PlayerData.PlayerGUID == m_playerGuid))
+                        {
                             DialogsManager.HideAllDialogs();
-                            mainPlayer.ComponentHealth.IsInvulnerable = false;
-                        }));
+                            mainPlayer.ComponentHealth.IsInvulnerable = true;
+                            m_bugleContent = m_bugleContent.Replace("[n]", "\n").Replace("[e]", " ");
+                            DialogsManager.ShowDialog(null, new MessageDialog(m_bugleTitle, m_bugleContent, LanguageControl.Ok, null, btn => {
+                                DialogsManager.HideAllDialogs();
+                                mainPlayer.ComponentHealth.IsInvulnerable = false;
+                            }));
+                        }
+                    }
+                    break;
+                case DataType.Count:
+                    ComponentPlayer mainPlayer2 = projectNet.FindSubsystem<SubsystemPlayers>().MainPlayer;
+                    if (mainPlayer2 != null)
+                    {
+                        int clientPlayerCount = projectNet.FindSubsystem<SubsystemPlayers>().PlayersData.Count;
+                        Log.Information($"隐身测试，服务端人数：{m_playerCount}; 客户端人数：{clientPlayerCount}");
+                        if (clientPlayerCount != m_playerCount)
+                        {
+                            ScreensManager.SwitchScreen("NetPlay");
+                            GameManager.DisposeProject();
+                            CommonLib.Net.Stop();
+                            DialogsManager.ShowDialog(null, new MessageDialog("连接异常", "检测到玩家人数异常，请重新连接服务器", LanguageControl.Ok, null, btn => {
+                            }));
+                        }
                     }
                     break;
                 case DataType.AddNoMsg:

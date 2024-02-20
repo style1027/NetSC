@@ -311,6 +311,19 @@ namespace Game.NetWork
                                     c.PlayerData.ComponentPlayer.ComponentHealth.IsInvulnerable = false;
                                 }
                             }
+							/* 隐身检测原理：A和B同进服务器，假设有隐身问题,则A客户端无法看到玩家B,但是B可以看到A,服务端A和B都在。
+							 * 通过比较客户端人数和服务端人数，可检测到隐身现象。
+							 * 客户端玩家进入游玩状态并通知服务端，服务端接收到后向客户端发送玩家人数，再由客户端进行比较。
+							Time.QueueTimeDelayedExecution(Time.RealTime + 5f, delegate 
+							{
+                                if (CommonLib.WorkType == WorkType.Server)
+                                {
+                                    PlayerDataPackage package = new PlayerDataPackage();
+                                    package.m_type = PlayerDataPackage.DataType.Count;
+                                    package.m_playerCount = this.FindSubsystem<SubsystemPlayers>().PlayersData.Count;
+                                    CommonLib.Net.QueuePackage(package);
+                                }
+                            });*/
                         }
                         break;
                 }
