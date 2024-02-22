@@ -11,7 +11,7 @@ using System.Text;
 namespace SimpleJson
 {
 	[GeneratedCode("simple-json", "1.0.0")]
-	internal static class SimpleJson
+	public static class SimpleJson
 	{
 		public const int TOKEN_NONE = 0;
 

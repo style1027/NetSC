@@ -8,6 +8,7 @@ using System.Xml.Linq;
 using TemplatesDatabase;
 using XmlUtilities;
 using Game.NetWork;
+using System.Collections.Generic;
 
 namespace Game
 {
@@ -22,7 +23,6 @@ namespace Game
 		public static WorldInfo WorldInfo => m_worldInfo;
 		public static event Action<Project> ProjectDisposed;
         public static string Code = string.Empty;
-        public static string Token = string.Empty;
         public static void LoadProject(WorldInfo worldInfo, ContainerWidget gamesWidget, bool useNetProj = true)
         {
             DisposeProject();
