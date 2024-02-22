@@ -58,7 +58,7 @@ namespace Game
 			int cellValue = SubsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
 			int num = Terrain.ExtractContents(cellValue);
 			int data = Terrain.ExtractData(cellValue);
-			if (num == 56 || !IsDoorElectricallyConnected(cellFace.X, cellFace.Y, cellFace.Z))
+			if (num == WoodenDoorBlock.Index || !IsDoorElectricallyConnected(cellFace.X, cellFace.Y, cellFace.Z))
 			{
 				bool open = DoorBlock.GetOpen(data);
 				return OpenCloseDoor(cellFace.X, cellFace.Y, cellFace.Z, !open);

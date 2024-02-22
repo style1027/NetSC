@@ -57,7 +57,6 @@ namespace Game.NetWork
     }
     public class PackageManager
     {
-        private static List<IPackage> ReceivedPackages = new List<IPackage>();
 
         private static IPackage[] basePackages = new IPackage[byte.MaxValue];
         public static void Initialize()
@@ -104,25 +103,6 @@ namespace Game.NetWork
                 basePackages[package.ID] = null;
             }
         }
-
-        public static void HandlePackages(ProjectNet projectNet, NetNode netNode, bool isServer)
-        {
-            for (int i = 0; i < ReceivedPackages.Count; i++)
-            {
-                var p = ReceivedPackages[i];
-                try
-                {
-                    p.Handle(projectNet, netNode, isServer);
-                }
-                catch (Exception e)
-                {
-                    Log.Error(string.Format("[{0}]{1}", p.GetType().Name, e.Message));
-
-                }
-            }
-            ReceivedPackages.Clear();
-        }
-
         public static T DecodePackage<T>(NetNode netNode, NetDataReader reader,NetPeer netPeer = null, ConnectionRequest request = null, IPEndPoint iPEndPoint = null) where T : class
         {
             var obj = DecodePackages(netNode, reader,netPeer, request, iPEndPoint)[0];

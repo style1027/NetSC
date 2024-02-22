@@ -206,8 +206,8 @@ namespace Game
 		}
 
 		public Vector3? SendVelocity;
-		public Vector3 lastVelocity;
 
+		public Vector3 lastVelocity;
 
         public Vector3 Velocity
 		{

@@ -38,9 +38,9 @@ namespace Game
 
 		private Vector2 m_lookOrder;
 
-		private float m_jumpOrder;
+        private SafeFloat m_jumpOrder = new SafeFloat();
 
-		private bool m_lookAutoLevelX;
+        private bool m_lookAutoLevelX;
 
 		private bool m_lookAutoLevelY;
 
@@ -252,13 +252,13 @@ namespace Game
 		{
 			get
 			{
-				return m_jumpOrder;
+				return m_jumpOrder.Get();
 			}
 			set
 			{
-				m_jumpOrder = MathUtils.Saturate(value);
-			}
-		}
+                m_jumpOrder.Set(MathUtils.Saturate(value));
+            }
+        }
 
 		public float StunTime
 		{

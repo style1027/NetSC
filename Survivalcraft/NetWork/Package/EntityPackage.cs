@@ -100,8 +100,14 @@ namespace Game.NetWork.Packages
                 case EventType.LoadList:
                     foreach (var e in m_entities)
                     {
-                        //如果本地ID没有重复的
-                        if (!projectNet.FindEntityById(e.EntityId)) el.Add(e);
+                        //如果本地ID没有重复的添加，重复了进行替换
+                        if (!projectNet.FindEntityById(e.EntityId, e2 => {
+                            projectNet.RemoveEntity(e2, true);
+                            projectNet.AddEntity(e);
+#if DEBUG
+                            Log.Information($"生物替换[{e.EntityId}]");
+#endif
+                        })) el.Add(e);
                     }
                     projectNet.AddEntities(el);
                     break;

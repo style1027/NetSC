@@ -150,7 +150,7 @@ namespace Game
                         if (result.ContainsKey("msg") && result["msg"].ToString() == "Bomb")
                         {
                             Log.Warning("当前版本已过期，请等待新版本");
-                            System.Environment.Exit(0);
+                            Environment.Exit(0);
                         }
                     }
                 }, delegate (Exception ex)
@@ -174,6 +174,10 @@ namespace Game
             //    UpdateVersion();
             //}
             //}
+
+            //Database防修改检测
+            if (Time.PeriodicEvent(60, 15)) DatabaseManager.CheckDataBaseValid();
+
             if (!forceChecked && Time.PeriodicEvent(30, 15)) ClientCheck();
             if (CanDownloadMotd)
             {
