@@ -647,9 +647,9 @@ namespace TerminalEntry
                     {
                         var data = (JsonObject)json["data"];
                         string[] roleSet = data["role"].ToString().Split(',');
-                        if (roleSet.Contains("1") || roleSet.Contains("9"))
+                        if (roleSet.Contains("1") || roleSet.Contains("12"))
                         {
-                            //通过验证
+                            Console.WriteLine("身份验证通过");
                         }
                         else
                         {
