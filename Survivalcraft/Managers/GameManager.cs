@@ -9,6 +9,7 @@ using TemplatesDatabase;
 using XmlUtilities;
 using Game.NetWork;
 using System.Collections.Generic;
+using System.Runtime.Remoting.Contexts;
 
 namespace Game
 {
@@ -29,7 +30,8 @@ namespace Game
             WorldsManager.RepairWorldIfNeeded(worldInfo.DirectoryName);
             VersionsManager.UpgradeWorld(worldInfo.DirectoryName);
             string xmlFile = Storage.CombinePaths(worldInfo.DirectoryName, "Project.xml");
-            string mpkFile = Storage.CombinePaths(worldInfo.DirectoryName, "Project.mpk");
+            //string mpkFile = Storage.CombinePaths(worldInfo.DirectoryName, "Project.mpk");
+            string jsonFile = Storage.CombinePaths(worldInfo.DirectoryName, "Project.json");
 
             if (Storage.FileExists(xmlFile))
             {
@@ -50,14 +52,36 @@ namespace Game
                 }
                 Storage.DeleteFile(xmlFile);
             }
-            else if (Storage.FileExists(mpkFile))
+            //else if (Storage.FileExists(mpkFile))
+            //{
+            //    using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
+            //    {
+            //        var data = new byte[stream.Length];
+            //        stream.Read(data, 0, data.Length);
+            //        var rootNode = new ValuesDictionary();
+            //        rootNode.ApplyOverridesUseMessagePack(data);
+            //        var valuesDictionary = new ValuesDictionary();
+            //        var valuesDictionary2 = new ValuesDictionary();
+            //        valuesDictionary.SetValue("GameInfo", valuesDictionary2);
+            //        valuesDictionary2.SetValue("WorldDirectoryName", worldInfo.DirectoryName);
+            //        var valuesDictionary3 = new ValuesDictionary();
+            //        valuesDictionary.SetValue("Views", valuesDictionary3);
+            //        valuesDictionary3.SetValue("GamesWidget", gamesWidget);
+            //        var projectData = new ProjectData(DatabaseManager.GameDatabase, data, valuesDictionary, ignoreInvalidEntities: true);
+            //        if (useNetProj) m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
+            //        else m_project = new Project(DatabaseManager.GameDatabase, projectData);
+            //        m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
+            //    }
+            //}
+            else if (Storage.FileExists(jsonFile))
             {
-                using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
+                using (Stream stream = Storage.OpenFile(jsonFile, OpenFileMode.Read))
                 {
-                    var data = new byte[stream.Length];
-                    stream.Read(data, 0, data.Length);
+                    StreamReader reader = new StreamReader(stream);
+                    string jsonText = reader.ReadToEnd();
+                    reader.Dispose();
                     var rootNode = new ValuesDictionary();
-                    rootNode.ApplyOverridesUseMessagePack(data);
+                    rootNode.ApplyOverridesUseJson(jsonText, out byte[] data);
                     var valuesDictionary = new ValuesDictionary();
                     var valuesDictionary2 = new ValuesDictionary();
                     valuesDictionary.SetValue("GameInfo", valuesDictionary2);
@@ -70,7 +94,6 @@ namespace Game
                     else m_project = new Project(DatabaseManager.GameDatabase, projectData);
                     m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
                 }
-
             }
             if (m_project == null) throw new Exception("未能加载Project");
             m_worldInfo = worldInfo;
@@ -99,11 +122,7 @@ namespace Game
             Log.Information("加载NetProject");
             GC.Collect();
         }
-        /// <summary>
-        /// 使用MessagePack保存为mpk文件
-        /// </summary>
-        /// <param name="waitForCompletion"></param>
-        /// <param name="showErrorDialog"></param>
+
         public static void SaveProject(bool waitForCompletion, bool showErrorDialog)
 		{
             if (m_project != null && CommonLib.WorkType != WorkType.Client)
@@ -113,7 +132,6 @@ namespace Game
 				m_saveCompleted.WaitOne();
 				m_saveCompleted.Reset();
 				SubsystemGameInfo subsystemGameInfo = m_project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-				string projectFileName = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.mpk");
                 Exception e = default;
 				Task.Run(delegate
 				{
@@ -125,40 +143,21 @@ namespace Game
                             rootNode.SetValue("Version", VersionsManager.SerializationVersion);
                             projectData.Save(rootNode);
                             Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
-                            using (Stream stream = Storage.OpenFile(projectFileName, OpenFileMode.Create))
-							{
-                                var data = rootNode.ToMessagePack();
-                                stream.Write(data, 0, data.Length);
-                            }
-
-// 测试用的
-#if NOGUI
+                            //using (Stream stream = Storage.OpenFile(Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.mpk"), OpenFileMode.Create))
+                            //{
+                            //   var data = rootNode.ToMessagePack();
+                            //   stream.Write(data, 0, data.Length);
+                            //}
                             using (Stream stream = Storage.OpenFile(Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.json"), OpenFileMode.Create))
                             {
                                 StreamWriter streamWriter = new StreamWriter(stream);
                                 streamWriter.Write(rootNode.ToJsonText());
                                 streamWriter.Dispose();
                             }
-
-#endif
-
                         }
-
 #if NOGUI
 						Game.Server.ServerManager.Save();
 #endif
-                        if (realTime - m_lastAutoBackupTime > 1200)
-                        {
-                            m_lastAutoBackupTime = realTime;
-                            try
-                            {
-                               // WorldsManager.MakeQuickWorldBackup();  改为插件实现
-                            }
-                            catch
-                            {
-                                Log.Information("存档备份失败：" + m_worldInfo.DirectoryName);
-                            }
-                        }
                     }
                     catch (Exception ex)
 					{

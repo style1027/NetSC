@@ -388,28 +388,22 @@ namespace Game
                         pd.Save(pdict);
                         var entityData = new EntityData(Project.GameDatabase, vdict);
                         var entityFileDir = Storage.CombinePaths(m_subsystemGameInfo.DirectoryName, $"PlayerEntities/");
-                        var entityFilePath = Storage.CombinePaths(entityFileDir, $"{pd.PlayerGUID}.dat");
+                        //var entityFilePath = Storage.CombinePaths(entityFileDir, $"{pd.PlayerGUID}.dat");
                         if (!Storage.DirectoryExists(entityFileDir)) Storage.CreateDirectory(entityFileDir);
                         dict.SetValue("Entity", vdict);
                         dict.SetValue("Data", pdict);
-                        using (Stream s = Storage.OpenFile(entityFilePath, OpenFileMode.CreateOrOpen))
+                        //using (Stream s = Storage.OpenFile(entityFilePath, OpenFileMode.CreateOrOpen))
+                        //{
+                        //    s.SetLength(0);
+                        //    var b = dict.ToMessagePack();
+                        //    s.Write(b, 0, b.Length);
+                        //}
+                        using (Stream stream = Storage.OpenFile(Storage.CombinePaths(entityFileDir, $"{pd.PlayerGUID}.json"), OpenFileMode.Create))
                         {
-                            s.SetLength(0);
-                            var b = dict.ToMessagePack();
-                            s.Write(b, 0, b.Length);
+                            StreamWriter streamWriter = new StreamWriter(stream);
+                            streamWriter.Write(dict.ToJsonText());
+                            streamWriter.Dispose();
                         }
-
-// ≤‚ ‘”√µƒ
-#if NOGUI
-                            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(entityFileDir, $"{pd.PlayerGUID}.json"), OpenFileMode.Create))
-                            {
-                                StreamWriter streamWriter = new StreamWriter(stream);
-                                streamWriter.Write(dict.ToJsonText());
-                                streamWriter.Dispose();
-                            }
-
-#endif
-
                     }
                 }
                 m_subsystemTerrain.TerrainUpdater.RemoveUpdateLocation(pd.PlayerIndex);
@@ -420,7 +414,8 @@ namespace Game
         public bool CheckPlayerDataExists(Guid playerGuid, out string entityFilePath)
         {
             var entityFileDir = Storage.CombinePaths(m_subsystemGameInfo.DirectoryName, $"PlayerEntities/");
-            entityFilePath = Storage.CombinePaths(entityFileDir, $"{playerGuid}.dat");
+            //entityFilePath = Storage.CombinePaths(entityFileDir, $"{playerGuid}.dat");
+            entityFilePath = Storage.CombinePaths(entityFileDir, $"{playerGuid}.json");
             return Storage.FileExists(entityFilePath);
         }
         /// <summary>
@@ -438,9 +433,13 @@ namespace Game
                 ValuesDictionary dict = new ValuesDictionary();
                 using (Stream s = Storage.OpenFile(entityFilePath, OpenFileMode.Read))
                 {
-                    byte[] d = new byte[s.Length];
-                    s.Read(d, 0, d.Length);
-                    dict.ApplyOverridesUseMessagePack(d);
+                    StreamReader reader = new StreamReader(s);
+                    string jsonText = reader.ReadToEnd();
+                    reader.Dispose();
+                    dict.ApplyOverridesUseJson(jsonText, out byte[] data);
+                    //byte[] d = new byte[s.Length];
+                    //s.Read(d, 0, d.Length);
+                    //dict.ApplyOverridesUseMessagePack(d);
                 }
                 var entityData = new EntityData(Project.GameDatabase, dict.GetValue<ValuesDictionary>("Entity"));
                 playerData.Load(dict.GetValue<ValuesDictionary>("Data"));
