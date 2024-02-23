@@ -8,9 +8,6 @@ using System.Xml.Linq;
 using TemplatesDatabase;
 using XmlUtilities;
 using Game.NetWork;
-using System.Collections.Generic;
-using System.Runtime.Remoting.Contexts;
-
 namespace Game
 {
 	public static class GameManager
@@ -143,17 +140,22 @@ namespace Game
                             rootNode.SetValue("Version", VersionsManager.SerializationVersion);
                             projectData.Save(rootNode);
                             Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
+                            string path1 = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.json");
+                            string path2 = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.temp"); //上次保存
+                            string path3 = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.bak"); //备份文件
+                            if (Storage.FileExists(path1)) Storage.CopyFile(path1, path2);
                             //using (Stream stream = Storage.OpenFile(Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.mpk"), OpenFileMode.Create))
                             //{
                             //   var data = rootNode.ToMessagePack();
                             //   stream.Write(data, 0, data.Length);
                             //}
-                            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.json"), OpenFileMode.Create))
+                            using (Stream stream = Storage.OpenFile(path1, OpenFileMode.Create))
                             {
                                 StreamWriter streamWriter = new StreamWriter(stream);
                                 streamWriter.Write(rootNode.ToJsonText());
                                 streamWriter.Dispose();
                             }
+                            if (Storage.FileExists(path1)) Storage.CopyFile(path1, path3);
                         }
 #if NOGUI
 						Game.Server.ServerManager.Save();
@@ -167,7 +169,7 @@ namespace Game
 							Dispatcher.Dispatch(delegate
 							{
 								Log.Error(e);
-								DialogsManager.ShowDialog(null, new MessageDialog("Error saving game", e.Message, "OK", null, null));
+								DialogsManager.ShowDialog(null, new MessageDialog("保存存档失败", "请及时做存档还原操作，存档备份文件为\nProject.bak和Project.temp\n" + e.Message, "OK", null, null));
 							});
 						}
 					}
