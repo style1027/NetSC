@@ -57,10 +57,14 @@ namespace Game.NetWork.Packages
             {
                 case EventType.Add:
                     netNode.AddClient(new Client(From.Peer, m_client.ID, m_client.TokenId, m_client.GUID, projectNet, m_client.CommunityAccountId, m_client.Nickname));
+#if DEBUG
                     Log.Information("AddClient:" + m_client.ID);
+#endif
                     break;
                 case EventType.Remove:
+#if DEBUG
                     Log.Information("RemoveClient:" + m_client.ID);
+#endif
                     if (netNode.Clients.ContainsKey(m_client.ID))
                     {
                         var client = netNode.Clients[m_client.ID];

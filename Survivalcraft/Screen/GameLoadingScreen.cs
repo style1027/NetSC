@@ -153,6 +153,11 @@ namespace Game
                         Log.Error(string.Format("[{0}]{1}", p.GetType().Name, e.Message));
                     }
                 }
+                else
+                {
+                    //无法处理的包在Project加载后进行处理
+                    CommonLib.Net.AddPendingHanldePackage(p);
+                }
             }
         }
 
@@ -214,6 +219,10 @@ namespace Game
 
         public override void Enter(object[] parameters)
         {
+            if (CommonLib.WorkType == WorkType.Local)
+            {
+                CommonLib.Net.StartLocal();
+            }
             if (parameters.Length < 3)
             {
                 m_worldInfo = (WorldInfo)parameters[0];

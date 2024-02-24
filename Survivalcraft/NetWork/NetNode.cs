@@ -61,19 +61,26 @@ namespace Game.NetWork
 
         public IEnumerable<Client> Peers => Clients.Values.Where(c => c != Self);
 
+        /// <summary>
+        /// 包发送队列
+        /// </summary>
         private List<IPackage> PendingPackages = new List<IPackage>();
+        /// <summary>
+        /// 包处理队列
+        /// </summary>
+        private List<IPackage> PendingHanldePackages = new List<IPackage>();
 
         // 当一个客户端收到一个消息
         public event Action<NetNode, IEnumerable<IPackage>> OnRecieve;
         public Action<Client> OnClientStateChanged;
+        public Guid TokenId;
         private readonly NetManager broadcastNetManager;
         private Dictionary<Client, string> ClientsToRemove = new Dictionary<Client, string>();
-        public Guid TokenId;
         private bool isStopping;
-        public long sec_length;
-        public long sec_length_total;
-        public long sec_total;
-
+        private long sec_length;
+        private long sec_length_total;
+        private long sec_total;
+        public bool AllowHanlde = true;
         public NetNode()
         {
             listener = new EventBasedNetListener();
@@ -305,6 +312,10 @@ namespace Game.NetWork
                 reader.Recycle();
             }
         }
+        public void AddPendingHanldePackage(IPackage package)
+        {
+            PendingHanldePackages.Add(package);
+        }
         /// <summary>
         /// 数据接收事件
         /// </summary>
@@ -315,6 +326,11 @@ namespace Game.NetWork
         {
             if (CurrentStage == Stage.NotConnected) return;
             var fromClient = peer.Tag as Client;
+            if (PendingHanldePackages.Count > 0)
+            {
+                OnRecieve?.Invoke(this, PendingHanldePackages);
+                PendingHanldePackages.Clear();
+            }
             var list = PackageManager.DecodePackages(this, reader, peer);
             try
             {
@@ -399,7 +415,12 @@ namespace Game.NetWork
             }
 
         }
-
+        public void StartLocal()
+        {
+            Clients.Clear();
+            Self = new Client(new Guid(SettingsManager.OnlineAccessToken), ProjectNet.project);
+            AddClient(Self);
+        }
         /// <summary>
         /// 开启服务器
         /// </summary>
@@ -417,9 +438,7 @@ namespace Game.NetWork
             try
             {
                 isStopping = false;
-                Clients.Clear();
-                Self = new Client(new Guid(SettingsManager.OnlineAccessToken), ProjectNet.project);
-                AddClient(Self);
+                StartLocal();
                 bool flag = netManager.Start(port);
                 if (broadcastPort.HasValue)
                 {
@@ -456,7 +475,6 @@ namespace Game.NetWork
         /// </summary>
         /// <param name="ep"></param>
         /// <param name="passwd"></param>
-        /// <param name="useFrameUpdate"></param>
         /// <returns></returns>
         public void ConnectServer(IPEndPoint ep, string passwd = "")
         {
@@ -511,7 +529,6 @@ namespace Game.NetWork
             isStopping = true;
             Error = error;
         }
-
         public void StopImmediate()
         {
             try
@@ -519,12 +536,12 @@ namespace Game.NetWork
                 if (pendingPeer != null) pendingPeer = null;
                 agreeOnPendingPeer.Clear();
                 PendingPackages.Clear();
+                if (netManager.IsRunning) netManager.Stop(true);
+                if (broadcastNetManager.IsRunning) broadcastNetManager.Stop();
                 if (CommonLib.WorkType == WorkType.Server)
                 {
                     RemoveAllClients("服务器主动关闭");
                 }
-                netManager.Stop(true);
-                if (broadcastNetManager.IsRunning) broadcastNetManager.Stop();
             }
             catch (Exception e)
             {
@@ -570,6 +587,7 @@ namespace Game.NetWork
                 }
             };
         }
+        
         public void SendWriterFromPackage(IPackage package, IPEndPoint endPoint, bool isSend = true)
         {
             SendWriterFromPackages(new IPackage[] { package }, null, null, endPoint, isSend);
