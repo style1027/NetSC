@@ -80,12 +80,12 @@ namespace Game
 		public double DistanceRidden;
 
 		[Stat]
-		public double LowestAltitude = double.PositiveInfinity;
+		public double LowestAltitude = int.MaxValue;
 
 		[Stat]
-		public double HighestAltitude = double.NegativeInfinity;
+		public double HighestAltitude = int.MinValue;
 
-		[Stat]
+        [Stat]
 		public double DeepestDive;
 
 		[Stat]

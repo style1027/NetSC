@@ -29,7 +29,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+            if (GameManager.Project != null)
+            {
+                GameManager.UpdateProject();
+            }
+            if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
 			}

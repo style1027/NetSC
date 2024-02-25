@@ -24,6 +24,7 @@ namespace TerminalEntry
         private static extern bool SetConsoleCtrlHandler(ControlCtrlDelegate HandlerRoutine, bool Add);
         private static ControlCtrlDelegate cancelHandler = new ControlCtrlDelegate(HandlerRoutine);
         private static List<string> param = new List<string>();
+        private static bool IsCheckLogin = false; //是否进行登录验证
         public static bool IsWindows() {
             string os = Environment.OSVersion.Platform.ToString();
             if (os.ToLower().Contains("win")) return true;
@@ -45,6 +46,7 @@ namespace TerminalEntry
             {
                 Console.CancelKeyPress += new ConsoleCancelEventHandler((a,b)=> { ProcessExit(); });
             }
+            CheckLogin(); 
             ScreensManager.OnEnterScreen += OnEnterScreen;
             Window.Frame += Initialize;
             foreach (var c in args) { param.Add(c); }
@@ -463,11 +465,11 @@ namespace TerminalEntry
                     foreach (var c in toR) ModsManager.Configs.Remove(c);
                     Console.WriteLine("已清除本地化账号登录缓存");
                     break;
-                case "logout":
-                    GameManager.Token = string.Empty;
-                    SettingsManager.CommunityAccessToken = string.Empty;
-                    Console.WriteLine("账号登出成功");
-                    break;
+                //case "logout":
+                //    GameManager.Token = string.Empty;
+                //    SettingsManager.CommunityAccessToken = string.Empty;
+                //    Console.WriteLine("账号登出成功");
+                //    break;
                 default:
 #if NOGUI
                     if (Game.Server.CmdManager.HandleMessage("系统", CommonLib.Net, null, line, true) == true)
@@ -619,6 +621,63 @@ namespace TerminalEntry
             {
                 dlg.Method.Invoke(dlg.Target, eventParams);
             }
+        }
+
+        private static void CheckLogin()
+        {
+            if (!IsCheckLogin) return;
+            Console.WriteLine("请输入你的社区账号:");
+            string userno = Console.ReadLine();
+            Console.WriteLine("请输入你的密码:");
+            string password = Console.ReadLine();
+            Console.WriteLine("请输入插件验证码(选填)：");
+            GameManager.Code = Console.ReadLine();
+            var para = new Dictionary<string, string>
+                {
+                    { "user", userno },
+                    { "pass", password }
+                };
+            WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/com/api/login", para, null, new MemoryStream(), new CancellableProgress(), delegate (byte[] result)
+            {
+                try
+                {
+                    var streamReader = new StreamReader(new MemoryStream(result));
+                    var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
+                    if (json["code"].ToString() == "200")
+                    {
+                        var data = (JsonObject)json["data"];
+                        string[] roleSet = data["role"].ToString().Split(',');
+                        if (roleSet.Contains("1") || roleSet.Contains("12"))
+                        {
+                            Console.WriteLine("身份验证通过");
+                        }
+                        else
+                        {
+                            Console.WriteLine("身份验证失败，已终止程序");
+                            Console.ReadKey();
+                            System.Environment.Exit(0);
+                        }
+                    }
+                    else
+                    {
+                        string msg = json["msg"].ToString();
+                        Console.WriteLine(msg + "，已终止程序");
+                        Console.ReadKey();
+                        System.Environment.Exit(0);
+                    }
+                }
+                catch(Exception e)
+                {
+                    Console.WriteLine("接口处理异常，已终止程序：" + e.Message);
+                    Console.ReadKey();
+                    System.Environment.Exit(0);
+                }
+            }, delegate (Exception e)
+            {
+                Console.WriteLine("登录验证异常，已终止程序");
+                Console.ReadKey();
+                System.Environment.Exit(0);
+            });
         }
 
         private class Command

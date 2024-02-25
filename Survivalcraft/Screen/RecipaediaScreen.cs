@@ -77,6 +77,10 @@ namespace Game
 
         public override void Update()
         {
+            if (GameManager.Project != null)
+            {
+                GameManager.UpdateProject();
+            }
             if (m_listCategoryIndex != m_categoryIndex)
             {
                 PopulateBlocksList();

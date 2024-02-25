@@ -119,12 +119,12 @@ namespace Game
 
         public static void MakeQuickWorldBackup(string directoryName)
         {
-            string mpkFile = Storage.CombinePaths(directoryName, "Project.mpk");
+            string mpkFile = Storage.CombinePaths(directoryName, "Project.json");
             string backUpDir = Storage.CombinePaths(directoryName, "backup");
             if (!Storage.DirectoryExists(backUpDir)) Storage.CreateDirectory(backUpDir);
             if (Storage.FileExists(mpkFile))
             {
-                string destinationPath = Storage.CombinePaths(backUpDir, string.Format("[{0}]Project.mpk", DateTime.Now.ToString("yyyyMMdd HH:mm:ss").Replace(":","-").Replace(" ", "-")));
+                string destinationPath = Storage.CombinePaths(backUpDir, string.Format("[{0}]Project.json", DateTime.Now.ToString("yyyyMMdd HH:mm:ss").Replace(":","-").Replace(" ", "-")));
                 Storage.CopyFile(mpkFile, destinationPath);
             }
         }
@@ -229,7 +229,8 @@ namespace Game
                     }
                 }
                 string xmlFile = Storage.CombinePaths(directoryName, "Project.xml");
-                string mpkFile = Storage.CombinePaths(directoryName, "Project.mpk");
+                //string mpkFile = Storage.CombinePaths(directoryName, "Project.mpk");
+                string jsonFile = Storage.CombinePaths(directoryName, "Project.json");
                 try
                 {
                     if (Storage.FileExists(xmlFile))
@@ -260,14 +261,29 @@ namespace Game
                             return worldInfo;
                         }
                     }
-                    else if (Storage.FileExists(mpkFile))
+                    //else if (Storage.FileExists(mpkFile))
+                    //{
+                    //    using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
+                    //    {
+                    //        var data = new byte[stream.Length];
+                    //        stream.Read(data, 0, data.Length);
+                    //        ValuesDictionary rootNode = new ValuesDictionary();
+                    //        rootNode.ApplyOverridesUseMessagePack(data);
+                    //        worldInfo.SerializationVersion = rootNode.GetValue("Version", "1.0");
+                    //        ValuesDictionary gameInfoNode = GetGameInfoNode(rootNode);
+                    //        worldInfo.WorldSettings.Load(gameInfoNode);
+                    //        return worldInfo;
+                    //    }
+                    //}
+                    else if (Storage.FileExists(jsonFile))
                     {
-                        using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
+                        using (Stream stream = Storage.OpenFile(jsonFile, OpenFileMode.Read))
                         {
-                            var data = new byte[stream.Length];
-                            stream.Read(data, 0, data.Length);
-                            ValuesDictionary rootNode = new ValuesDictionary();
-                            rootNode.ApplyOverridesUseMessagePack(data);
+                            StreamReader reader = new StreamReader(stream);
+                            string jsonText = reader.ReadToEnd();
+                            reader.Dispose();
+                            var rootNode = new ValuesDictionary();
+                            rootNode.ApplyOverridesUseJson(jsonText, out byte[] data);
                             worldInfo.SerializationVersion = rootNode.GetValue("Version", "1.0");
                             ValuesDictionary gameInfoNode = GetGameInfoNode(rootNode);
                             worldInfo.WorldSettings.Load(gameInfoNode);
@@ -278,7 +294,7 @@ namespace Game
                 }
                 catch (Exception e3)
                 {
-                    Log.Error(ExceptionManager.MakeFullErrorMessage($"Error getting data from project file \"{xmlFile}\" or \"{mpkFile}\".", e3));
+                    Log.Error(ExceptionManager.MakeFullErrorMessage($"Error getting data from project file \"{xmlFile}\" or \"{jsonFile}\".", e3));
                     return worldInfo;
                 }
             }
@@ -328,48 +344,66 @@ namespace Game
             worldSettings.Save(GameInfoValues, liveModifiableParametersOnly: false);
             GameInfoValues.SetValue("WorldDirectoryName", unusedWorldDirectoryName);
             GameInfoValues.SetValue("WorldSeed", num);
-            using (Stream stream = Storage.OpenFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.mpk"), OpenFileMode.Create))
-            {
-                
-                byte[] data = rootNode.ToMessagePack();
-                stream.Write(data, 0, data.Length);
-            }
-
-#if NOGUI
+            //using (Stream stream = Storage.OpenFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.mpk"), OpenFileMode.Create))
+            //{
+            //    byte[] data = rootNode.ToMessagePack();
+            //    stream.Write(data, 0, data.Length);
+            //}
             using (Stream stream = Storage.OpenFile(Storage.CombinePaths(unusedWorldDirectoryName, "Project.json"), OpenFileMode.Create))
             {
                 StreamWriter streamWriter = new StreamWriter(stream);
                 streamWriter.Write(rootNode.ToJsonText());
                 streamWriter.Dispose();
             }
-#endif
-
             return GetWorldInfo(unusedWorldDirectoryName);
         }
 
         public static void ChangeWorld(string directoryName, WorldSettings worldSettings)
         {
-            string mpkFile = Storage.CombinePaths(directoryName, "Project.mpk");
-            if (!Storage.FileExists(mpkFile))
+            string jsonFile = Storage.CombinePaths(directoryName, "Project.json");
+            if (!Storage.FileExists(jsonFile))
             {
                 return;
             }
             ValuesDictionary rootNode = new ValuesDictionary();
             GameMode value = default;
-            using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
+            using (Stream stream = Storage.OpenFile(jsonFile, OpenFileMode.Read))
             {
-                byte[] data = new byte[stream.Length];
-                stream.Read(data, 0, data.Length);
-                rootNode.ApplyOverridesUseMessagePack(data);
+                StreamReader reader = new StreamReader(stream);
+                string jsonText = reader.ReadToEnd();
+                reader.Dispose();
+                rootNode.ApplyOverridesUseJson(jsonText, out byte[] data);
                 ValuesDictionary gameInfoNode = GetGameInfoNode(rootNode);
                 value = gameInfoNode.GetValue<GameMode>("GameMode");
                 worldSettings.Save(gameInfoNode, liveModifiableParametersOnly: true);
             }
-            using (Stream stream2 = Storage.OpenFile(mpkFile, OpenFileMode.Create))
+            using (Stream stream = Storage.OpenFile(jsonFile, OpenFileMode.Create))
             {
-                byte[] data = rootNode.ToMessagePack();
-                stream2.Write(data, 0, data.Length);
+                StreamWriter streamWriter = new StreamWriter(stream);
+                streamWriter.Write(rootNode.ToJsonText());
+                streamWriter.Dispose();
             }
+            //string mpkFile = Storage.CombinePaths(directoryName, "Project.mpk");
+            //if (!Storage.FileExists(mpkFile))
+            //{
+            //    return;
+            //}
+            //ValuesDictionary rootNode = new ValuesDictionary();
+            //GameMode value = default;
+            //using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
+            //{
+            //    byte[] data = new byte[stream.Length];
+            //    stream.Read(data, 0, data.Length);
+            //    rootNode.ApplyOverridesUseMessagePack(data);
+            //    ValuesDictionary gameInfoNode = GetGameInfoNode(rootNode);
+            //    value = gameInfoNode.GetValue<GameMode>("GameMode");
+            //    worldSettings.Save(gameInfoNode, liveModifiableParametersOnly: true);
+            //}
+            //using (Stream stream2 = Storage.OpenFile(mpkFile, OpenFileMode.Create))
+            //{
+            //    byte[] data = rootNode.ToMessagePack();
+            //    stream2.Write(data, 0, data.Length);
+            //}
             if (worldSettings.GameMode != value)
             {
                 if (worldSettings.GameMode == GameMode.Adventure)

@@ -274,6 +274,12 @@ namespace TemplatesDatabase
             return jsonText;
         }
 
+        public void ApplyOverridesUseJson(string jsonText, out byte[] data)
+        {
+            data = MessagePackSerializer.ConvertFromJson(jsonText);
+            ApplyOverridesUseMessagePack(data);
+        }
+
         public byte[] ToMessagePack()
         {
             Dictionary<object, object> dic = new Dictionary<object, object>();
