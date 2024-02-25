@@ -36,7 +36,7 @@ namespace Game.Server.Plugins
 
         public byte FirstLevel => 0;
 
-        public bool IsBan(string nickname, string id, string ip, NetNode netNode, Client client)
+        public bool IsBan(string nickname, string id, string paw, string ip, NetNode netNode, Client client, out bool UseExPaw)
         {
             bool ban = IsBan(id, ip);
             if (ban)
@@ -52,6 +52,7 @@ namespace Game.Server.Plugins
                     CommonLib.Net.RemoveClientImmediate(client, "你被禁止加入该服务器");
                 }
             }
+            UseExPaw = false;
             return ban;
         }
 

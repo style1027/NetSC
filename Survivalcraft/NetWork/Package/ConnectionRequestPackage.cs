@@ -77,6 +77,7 @@ namespace Game.NetWork.Packages
                     var postData = WebManager.UrlParametersToStream(new Dictionary<string, string>() { { "user", m_user }, { "token", key }, { "client_ip", From.IPPoint.ToString() }, { "server_ip", CommonLib.GetInnerIp() } });
                     WebManager.Post(SchubExternalContentProvider.GetPath("/com/checkUser_t"), null, header, postData, new CancellableProgress(), data =>
                     {
+                        bool useExternalPassword = false;
                         string ret = Encoding.UTF8.GetString(data);
                         var jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(ret);
                         if (jsonObj["code"].ToString() != "200")
@@ -96,22 +97,16 @@ namespace Game.NetWork.Packages
                                 nickname = "Anonymous_" + (new Engine.Random()).Int(10000, 99999);
                             }
                             Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{From.IPPoint}]用户登录名称[{nickname}]，社区ID[{communityAccountId}]");
+                           
 #if NOGUI
-                        //if (Server.Plugins.PasswordCore.IsUse && Server.Plugins.PasswordCore.GetPassword(communityAccountId) != password)
-                        //{
-                        //    netNode.SendWriterFromPackage(new ConnectionRejectPackage("不好意思，你的密码错误"), From.Request, true);
-                        //    Log.Information($"玩家 {nickname} 的密码输入错误: {password}");
-                        //    return;
-                        //}
-                        if (Server.BanEventManager.IsBan(nickname, communityAccountId, From.Request.RemoteEndPoint.Address.ToString(), netNode, From) == true)
-                        {
-                            //netNode.SendWriterFromPackage(new ConnectionRejectPackage("不好意思，你已经被封号了"), From.Request, true);
-                            //Log.Information($"玩家 {nickname} 在封禁列表里面，拒绝其连接请求");
-                            return;
-                        }
+                            if (Server.BanEventManager.IsBan(nickname, communityAccountId, m_password, From.Request.RemoteEndPoint.Address.ToString(), netNode, From, out bool UseExternalPassword) == true)
+                            {
+                                return;
+                            }
+                            useExternalPassword = UseExternalPassword;
 #endif
                         }
-                        AcceptAclient(token, netNode, ConnectionError);
+                        AcceptAclient(token, netNode, ConnectionError, useExternalPassword);
                     }, e =>
                     {
                         Log.Information($"用户[{m_user}]验证失败:{e.Message}");
@@ -123,7 +118,7 @@ namespace Game.NetWork.Packages
                 AcceptAclient(m_token, netNode, ConnectionError);
             }
         }
-        public void AcceptAclient(string token, NetNode netNode, StringBuilder ConnectionError)
+        public void AcceptAclient(string token, NetNode netNode, StringBuilder ConnectionError, bool useExternalPassword = false)
         {
             Guid guid = Guid.Empty;
             if (!string.IsNullOrEmpty(token))
@@ -207,9 +202,12 @@ namespace Game.NetWork.Packages
                 {
                     ConnectionError.AppendLine("在线人数达到最大，拒绝加入");
                 }
-                else if (!string.IsNullOrEmpty(pwd2) && m_password != pwd2)
+                else if (!string.IsNullOrEmpty(pwd2))
                 {
-                    ConnectionError.AppendLine("密码验证错误");
+                    if (!useExternalPassword && m_password != pwd2)
+                    {
+                        ConnectionError.AppendLine("房间密码验证错误");
+                    }
                 }
                 else if (string.IsNullOrEmpty(token))
                 {
