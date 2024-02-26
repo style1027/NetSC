@@ -19,7 +19,7 @@ namespace Game.Server
     public interface IBanEventHandle
     {
         byte FirstLevel { get; }
-        bool IsBan(string nickname, string id, string ip, NetNode netNode, Client client);
+        bool IsBan(string nickname, string id,  string password, string ip, NetNode netNode, Client client, out bool UseExternalPassword);
 
         bool IsBanIp(string ip, NetNode netNode, ConnectionRequest request);
     }
@@ -44,20 +44,23 @@ namespace Game.Server
             }
         }
 
-        public static bool IsBan(string nickname, string id, string ip, NetNode netNode, Client client)
+        public static bool IsBan(string nickname, string id, string password, string ip, NetNode netNode, Client client, out bool UseExternalPassword)
         {
             bool isBan = false;
+            bool useExternalPassword = false;
             foreach (var handler in HandleList)
             {
                 try
                 {
-                    isBan |= handler.IsBan(nickname, id, ip, netNode, client);
+                    isBan |= handler.IsBan(nickname, id, password, ip, netNode, client, out bool useExPaw);
+                    if (useExPaw) useExternalPassword = true;
                 }
                 catch (Exception e)
                 {
                     Log.Warning("BanEventManager.IsBan:" + e.Message);
                 }
             }
+            UseExternalPassword = useExternalPassword;
             return isBan;
         }
 

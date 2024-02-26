@@ -351,27 +351,10 @@ namespace Game.NetWork
 		{
 			if (client.State == ClientState.Playing)
 			{
-#if NOGUI
-
-				if(BanEventManager.IsBan(client.PlayerData.Name, client.CommunityAccountId, client.Peer.EndPoint.Address.ToString(), null, client) == true)
-				{
-                    return;
-				}
-#endif
-
 				if (subsystemPlayers.BlackPlayerGuidList.ContainsKey(client.GUID.ToString()))
 				{
 					CommonLib.Net.RemoveClientImmediate(client, "你被禁止加入该服务器");
 				}
-				//不需要了
-				//else if (client.Granted == false && string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password) == false)
-				//{
-				//	CommonLib.Net.RemoveClientImmediate(client, "未经验证的客户端");
-				//}
-				//else if (string.IsNullOrEmpty(subsystemGameInfo.WorldSettings.Password))
-				//{
-				//	client.Granted = true;
-				//}
 			}
 		}
 

@@ -22,6 +22,7 @@ namespace TerminalEntryCore
         private static extern bool SetConsoleCtrlHandler(ControlCtrlDelegate HandlerRoutine, bool Add);
         private static ControlCtrlDelegate cancelHandler = new ControlCtrlDelegate(HandlerRoutine);
         private static List<string> param = new List<string>();
+        private static bool IsCheckLogin = false; //是否进行登录验证
         public static bool IsWindows() {
             string os = Environment.OSVersion.Platform.ToString();
             if (os.ToLower().Contains("win")) return true;
@@ -43,6 +44,7 @@ namespace TerminalEntryCore
             {
                 Console.CancelKeyPress += new ConsoleCancelEventHandler((a,b)=> { ProcessExit(); });
             }
+            CheckLogin();
             ScreensManager.OnEnterScreen += OnEnterScreen;
             Window.Frame += Initialize;
             foreach (var c in args) { param.Add(c); }
@@ -136,6 +138,7 @@ namespace TerminalEntryCore
                     Console.WriteLine("[exit]                                           退出存档");
                     Console.WriteLine("[logout]                                         登出账号");
                     Console.WriteLine("[clr]                                  释放服务器无用内存");
+                    Console.WriteLine("[bugle title content]                  向全体玩家发送公告");
                     Console.WriteLine("[close 9 例行维护]   9s后关闭服务器并全服弹窗通知例行维护");
                     Console.WriteLine("=========================================================");
                     Console.WriteLine("=====================启动参数============================");
@@ -222,6 +225,26 @@ namespace TerminalEntryCore
                             Console.WriteLine("服务器将于" + time + "秒后关闭");
                             Time.QueueTimeDelayedExecution(Time.FrameStartTime + time, delegate { ProcessExit(); });
                         }
+                    }
+                    else Console.WriteLine("操作失败，Project未加载");
+                    break;
+                case "bugle":
+                    if (GameManager.Project != null)
+                    {
+                        args = cmd.GetRest().Split(' ');
+                        if (args.Length < 2) return;
+                        Game.NetWork.Packages.PlayerDataPackage playerDataPackage = new Game.NetWork.Packages.PlayerDataPackage();
+                        playerDataPackage.m_type = Game.NetWork.Packages.PlayerDataPackage.DataType.Bugle;
+                        playerDataPackage.m_bugleTitle = args[0];
+                        playerDataPackage.m_bugleContent = args[1];
+                        playerDataPackage.m_playerGuid = Guid.Empty;
+                        if (Guid.TryParse(args[2], out Guid value))
+                        {
+                            playerDataPackage.m_playerGuid = value;
+                        }
+                        CommonLib.Net.QueuePackage(playerDataPackage);
+                        string msg2 = playerDataPackage.m_playerGuid == Guid.Empty ? "全体" : playerDataPackage.m_playerGuid.ToString();
+                        Console.WriteLine($"公告【{args[0]}】已发送，发送对象：{msg2}");
                     }
                     else Console.WriteLine("操作失败，Project未加载");
                     break;
@@ -432,9 +455,18 @@ namespace TerminalEntryCore
                     else Console.WriteLine("操作失败，Project未加载");
                     break;
                 case "logout":
-                    GameManager.Token = string.Empty;
+                    //GameManager.Token = string.Empty;
                     SettingsManager.CommunityAccessToken = string.Empty;
                     Console.WriteLine("账号登出成功");
+                    break;
+                case "clrlogin":
+                    List<string> toR = new List<string>();
+                    foreach (var c in ModsManager.Configs)
+                    {
+                        if (c.Key.StartsWith("loginCache")) toR.Add(c.Key);
+                    }
+                    foreach (var c in toR) ModsManager.Configs.Remove(c);
+                    Console.WriteLine("已清除本地化账号登录缓存");
                     break;
                 default:
 
@@ -589,6 +621,63 @@ namespace TerminalEntryCore
             {
                 dlg.Method.Invoke(dlg.Target, eventParams);
             }
+        }
+
+        private static void CheckLogin()
+        {
+            if (!IsCheckLogin) return;
+            Console.WriteLine("请输入你的社区账号:");
+            string userno = Console.ReadLine();
+            Console.WriteLine("请输入你的密码:");
+            string password = Console.ReadLine();
+            Console.WriteLine("请输入插件验证码(选填)：");
+            GameManager.Code = Console.ReadLine();
+            var para = new Dictionary<string, string>
+                {
+                    { "user", userno },
+                    { "pass", password }
+                };
+            WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/com/api/login", para, null, new MemoryStream(), new CancellableProgress(), delegate (byte[] result)
+            {
+                try
+                {
+                    var streamReader = new StreamReader(new MemoryStream(result));
+                    var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
+                    if (json["code"].ToString() == "200")
+                    {
+                        var data = (JsonObject)json["data"];
+                        string[] roleSet = data["role"].ToString().Split(',');
+                        if (roleSet.Contains("1") || roleSet.Contains("12"))
+                        {
+                            Console.WriteLine("身份验证通过");
+                        }
+                        else
+                        {
+                            Console.WriteLine("身份验证失败，已终止程序");
+                            Console.ReadKey();
+                            System.Environment.Exit(0);
+                        }
+                    }
+                    else
+                    {
+                        string msg = json["msg"].ToString();
+                        Console.WriteLine(msg + "，已终止程序");
+                        Console.ReadKey();
+                        System.Environment.Exit(0);
+                    }
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine("接口处理异常，已终止程序：" + e.Message);
+                    Console.ReadKey();
+                    System.Environment.Exit(0);
+                }
+            }, delegate (Exception e)
+            {
+                Console.WriteLine("登录验证异常，已终止程序");
+                Console.ReadKey();
+                System.Environment.Exit(0);
+            });
         }
 
         private class Command

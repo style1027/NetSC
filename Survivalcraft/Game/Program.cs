@@ -61,6 +61,20 @@ namespace Game
 			Window.Frame += FrameHandler;
 			Window.Closed += Closed;
             RamDataChangeException += (name, prop) => {
+				try
+				{
+					if(GameManager.Project != null)
+					{
+						ComponentPlayer player = GameManager.Project.FindSubsystem<SubsystemPlayers>().MainPlayer;
+						if(player != null)
+						{
+                            player.ComponentHealth.Injure(1.0f, null, true, " 尝试作弊被审判死神带走");
+                        }
+                    }
+				}
+				catch
+				{
+				}
                 var Header = new Dictionary<string, string>
                 {
                     { "Content-Type", "application/x-www-form-urlencoded" }
