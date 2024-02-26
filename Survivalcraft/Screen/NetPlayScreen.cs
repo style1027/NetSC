@@ -262,15 +262,15 @@ namespace Game
             m_worldsListWidget.SelectedItem = selected;
 		}
 
-		/// <summary>
-		/// 发现局域网服务器
-		/// </summary>
-		/// <param name="end"></param>
-		private static void DiscoverLocalServers(Action end)
-		{
-			var listener = new EventBasedNetListener();
-			var net = new NetManager(listener);
-			bool received = false;
+        /// <summary>
+        /// 发现局域网服务器
+        /// </summary>
+        /// <param name="end"></param>
+        private static void DiscoverLocalServers(Action end)
+        {
+            var listener = new EventBasedNetListener();
+            var net = new NetManager(listener) { ReuseAddress = true };
+            bool received = false;
 			try
 			{
 				net.UnconnectedMessagesEnabled = true;
@@ -310,7 +310,7 @@ namespace Game
 		private static void CheckConnect(Connect c)
 		{
             var listener = new EventBasedNetListener();
-            var net = new NetManager(listener);
+            var net = new NetManager(listener) { ReuseAddress = true };
             try
             {
                 net.UnconnectedMessagesEnabled = true;

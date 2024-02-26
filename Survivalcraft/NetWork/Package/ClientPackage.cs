@@ -119,7 +119,9 @@ namespace Game.NetWork.Packages
                 case EventType.SyncList:
                     m_list = new List<Client>();
                     byte count = reader.ReadByte();
+#if DEBUG
                     Log.Information("List:" + count);
+#endif
                     for (int i = 0; i < count; i++)
                     {
                         m_list.Add(ReadItem(reader));

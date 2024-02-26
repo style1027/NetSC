@@ -5,6 +5,7 @@ using System.Xml.Linq;
 using Engine.Graphics;
 using System.Security.Principal;
 using Game.NetWork;
+using Engine.Audio;
 
 namespace Game
 {
@@ -111,7 +112,15 @@ namespace Game
         }
         private void InitActions()
         {
-            AddLoadAction(delegate {//将所有的有效的scmod读取为ModEntity，并自动添加SurvivalCraftModEntity
+            AddLoadAction(delegate {
+                //将所有的有效的scmod读取为ModEntity，并自动添加SurvivalCraftModEntity
+                //如果音频库加载失败，则禁止声音播放
+                if (!Mixer.IsAudioInitilized)
+                {
+                    SettingsManager.MusicVolume = 0;
+                    SettingsManager.SoundsVolume = 0;
+                }
+
                 ContentManager.Initialize();
                 ModsManager.Initialize();
             });

@@ -56,6 +56,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Engine\Engine.Audio\Mixer.cs">
+      <Link>Engine.Audio\Mixer.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine.Graphics\BaseFlatBatch.cs">
       <Link>Engine.Graphics\BaseFlatBatch.cs</Link>
     </Compile>
@@ -531,7 +534,6 @@
       <Link>Engine\WindowMode.cs</Link>
     </Compile>
     <Compile Include="Engine.Audio\BaseSound.cs" />
-    <Compile Include="Engine.Audio\Mixer.cs" />
     <Compile Include="Engine.Audio\Sound.cs" />
     <Compile Include="Engine.Audio\SoundBuffer.cs" />
     <Compile Include="Engine.Audio\SoundState.cs" />

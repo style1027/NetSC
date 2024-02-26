@@ -286,7 +286,7 @@ namespace Game.NetWork.Packages
                 case EventType.ActiveSlotChange:
                     subsystemInventories.FindInventoryById(m_inventory_id, (m_inventory) => {
                         m_inventory.ActiveSlotIndex = m_activeSlot;
-                        if (isServer == true)
+                        if (isServer)
                         {
                             Except = From;
                             netNode.QueuePackage(this);
@@ -295,7 +295,7 @@ namespace Game.NetWork.Packages
                     break;
                 case EventType.InventorySync:
                     // bool isLostSync = false;
-                    if (isServer == true)
+                    if (isServer)
                     {
                         // 服务器不接受来自客户端的同步！敢发可以直接踢出服务器
 
@@ -473,23 +473,23 @@ namespace Game.NetWork.Packages
                     }
                     break;
                 case EventType.SetSlotsItem:
-                    if (isServer == false)
+                    if (isServer)
+                    {
+                        // 客户端要求服务器端改背包？？这简直是造反！！！
+#if NOGUI
+                        Log.Information($"{From.PlayerData.Name} 疑似开怪 ：要求服务器修改背包物品");
+#endif
+                    }
+                    else
                     {
                         sourceInventoryObject = subsystemInventories.GetInventoryById(m_sourceInventorySlot.inventoryId);
-                        if(sourceInventoryObject != null && sourceInventoryObject is ComponentInventoryBase componentInventoryBase)
+                        if (sourceInventoryObject != null && sourceInventoryObject is ComponentInventoryBase componentInventoryBase)
                         {
                             ComponentInventoryBase.Slot slot = new ComponentInventoryBase.Slot();
                             slot.Value = m_sourceInventorySlot.value;
                             slot.Count = m_sourceInventorySlot.count;
                             componentInventoryBase.SetSlotValue(m_sourceInventorySlot.slotIndex, slot);
                         }
-                    }
-                    else
-                    {
-                        // 客户端要求服务器端改背包？？这简直是造反！！！
-#if NOGUI
-                        Log.Information($"{From.PlayerData.Name} 疑似开怪 ：要求服务器修改背包物品");
-#endif
                     }
                     break;
             }

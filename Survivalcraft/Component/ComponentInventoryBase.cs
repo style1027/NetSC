@@ -13,15 +13,11 @@ namespace Game
         public sealed class Slot
         {
             //说明 简单防止内存修改作弊
-            private SafeInt EncodeValue;
-            private SafeInt EncodeCount;
+            private SafeInt EncodeValue = new SafeInt();
+            private SafeInt EncodeCount = new SafeInt();
 
 
-            public Slot()
-            {
-				EncodeCount = new SafeInt();
-				EncodeValue = new SafeInt();
-            }
+            public Slot() { }
 
             public int Value
             {

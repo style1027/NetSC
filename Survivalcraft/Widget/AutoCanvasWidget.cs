@@ -288,8 +288,11 @@ namespace Game
                             else
                             {
                                 Engine.Serialization.HumanReadableConverter.TryConvertFromString(typeof(Color), item2.Content, out object result);
-                                Color color1 = (Color)result;
-                                labelWidget2.Color = color1;
+                                if (result != null)
+                                {
+                                    Color color1 = (Color)result;
+                                    labelWidget2.Color = color1;
+                                }
                             }
                             AddChildren(labelWidget2);
                             break;

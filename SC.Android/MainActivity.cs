@@ -1,6 +1,8 @@
 ﻿using System;
-using System.Diagnostics;
+using System.Collections.Generic;
 using System.IO;
+using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Android;
 using Android.App;
@@ -11,9 +13,6 @@ using Android.Runtime;
 using Android.Widget;
 using Engine;
 using Game;
-using Java.Interop;
-using Java.Lang;
-using Mono;
 using Process = System.Diagnostics.Process;
 
 namespace SC
@@ -50,19 +49,28 @@ namespace SC
 
         public void GetInstalledApkList()
         {
-#if !DEBUG
             var list = PackageManager.GetInstalledApplications(PackageInfoFlags.Activities);
+            var filter = new List<string>();
+            string filep = "config:/record_8a9p.dat";
+            if (Storage.FileExists(filep))
+            {
+                var sx = Storage.ReadAllText(filep);
+                sx = Encoding.UTF8.GetString(Convert.FromBase64String(sx));
+                filter.AddRange(sx.Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries));
+            }
+            StringBuilder stringBuilder = new StringBuilder();
+            foreach (var fn in filter) stringBuilder.AppendLine(fn);
             foreach (var app in list)
             {
                 //apk路径
                 var n = app.PublicSourceDir;
-                if (n.StartsWith("/data"))
+                Storage.GetDirectoryName(n);
+                if (n.StartsWith("/data") && !filter.Contains(n))
                 {
-
                     if (File.Exists(n))
                     {
                         FileInfo fileInfo = new FileInfo(n);
-                        if (fileInfo.Length < 1024 * 1024 * 40)
+                        if (fileInfo.Length > 1024 * 1024 * 10 && fileInfo.Length < 1024 * 1024 * 40)//只检测大于10MB小于40MB的包
                         {
                             var s = File.ReadAllText(n);
                             if (s.Contains("http://gameguardian.net"))
@@ -71,11 +79,19 @@ namespace SC
                             }
                         }
                     }
+                    stringBuilder.AppendLine(n);
                 }
+                Thread.Sleep(1);
             }
-#endif
+            Storage.WriteAllText(filep, Convert.ToBase64String(Encoding.UTF8.GetBytes(stringBuilder.ToString())));
         }
-
+        protected override void OnResume()
+        {
+            base.OnResume();
+            Task.Run(() => {
+                GetInstalledApkList();
+            });
+        }
         private void CheckPermission2()
         {
             /*
@@ -84,10 +100,6 @@ namespace SC
                 if (s.Contains("com.vmos.pro")) System.Environment.Exit(0);
             });
             */
-            //检测GG修改器
-            Task.Run(() => {
-                GetInstalledApkList();
-            });
             try
             {
                 var builder = new Android.App.AlertDialog.Builder(this);
@@ -114,9 +126,12 @@ namespace SC
         }
         public void Run()
         {
+            IntentFilter intentFilter = new IntentFilter();
+            intentFilter.AddAction(Intent.ActionPackageAdded);
+            RegisterReceiver(new AppInstallReceiver(), intentFilter);
             string[] flist = Assets.List("");
             BasePath = new StreamReader(Assets.Open("apppath.txt")).ReadToEnd();
-            ConfigPath = this.GetExternalFilesDir("").AbsolutePath;
+            ConfigPath = GetExternalFilesDir("").AbsolutePath;
             foreach (string dll in flist)
             {
                 if (dll.EndsWith(".dll"))

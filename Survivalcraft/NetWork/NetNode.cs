@@ -90,7 +90,8 @@ namespace Game.NetWork
                 DisconnectTimeout = CommonLib.DISCONNECT_TIMEOUT,
                 UnconnectedMessagesEnabled = true,
                 UseSafeMtu = true,
-                UpdateTime = 25
+                UpdateTime = 25,
+                ReuseAddress = true
             };
             var broadcastListener = new EventBasedNetListener();
             broadcastListener.NetworkReceiveUnconnectedEvent += HanldeBroadcastUnconnectedEvent;
@@ -314,6 +315,9 @@ namespace Game.NetWork
         }
         public void AddPendingHanldePackage(IPackage package)
         {
+#if DEBUG
+            Log.Information("[排队]添加到处理队列：" + package.ID);
+#endif
             PendingHanldePackages.Add(package);
         }
         /// <summary>

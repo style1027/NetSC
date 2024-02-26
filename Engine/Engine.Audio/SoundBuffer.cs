@@ -64,22 +64,25 @@ namespace Engine.Audio
 
 		private void CreateBuffer<T>(T[] data, int startIndex, int itemsCount, int channelsCount, int samplingFrequency)
 		{
-			m_buffer = AL.GenBuffer();
-			Mixer.CheckALError();
-			GCHandle gCHandle = GCHandle.Alloc(data, GCHandleType.Pinned);
-			try
-			{
-				int num = Utilities.SizeOf<T>();
-				AL.BufferData(m_buffer, (channelsCount == 1) ? ALFormat.Mono16 : ALFormat.Stereo16, gCHandle.AddrOfPinnedObject() + startIndex * num, itemsCount * num, samplingFrequency);
-				Mixer.CheckALError();
-			}
-			finally
-			{
-				gCHandle.Free();
-			}
-		}
+            if (Mixer.IsAudioInitilized)
+            {
+                m_buffer = AL.GenBuffer();
+                Mixer.CheckALError();
+                GCHandle gCHandle = GCHandle.Alloc(data, GCHandleType.Pinned);
+                try
+                {
+                    int num = Utilities.SizeOf<T>();
+                    AL.BufferData(m_buffer, (channelsCount == 1) ? ALFormat.Mono16 : ALFormat.Stereo16, gCHandle.AddrOfPinnedObject() + startIndex * num, itemsCount * num, samplingFrequency);
+                    Mixer.CheckALError();
+                }
+                finally
+                {
+                    gCHandle.Free();
+                }
+            }
+        }
 
-		public void Dispose()
+        public void Dispose()
 		{
 			if (UseCount != 0)
 			{
