@@ -93,7 +93,7 @@
     <EnableLLVM>false</EnableLLVM>
     <AndroidEnableProfiledAot>true</AndroidEnableProfiledAot>
     <BundleAssemblies>false</BundleAssemblies>
-    <EmbedAssembliesIntoApk>false</EmbedAssembliesIntoApk>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <AndroidLinkMode>None</AndroidLinkMode>
     <AndroidCreatePackagePerAbi>true</AndroidCreatePackagePerAbi>
   </PropertyGroup>
@@ -114,8 +114,8 @@
     <AndroidAsset Include="..\Survivalcraft\Content.scpak">
       <Link>Assets\Content.scpak</Link>
     </AndroidAsset>
-    <AndroidNativeLibrary Include="openal\arm64-v8a\libopenal32.so" />
-    <None Include="openal\armeabi-v7a\libopenal32.so" />
+    <AndroidNativeLibrary Include="libs\arm64-v8a\libcheck.so" />
+    <AndroidNativeLibrary Include="libs\arm64-v8a\libopenal32.so" />
     <None Include="Properties\AndroidManifest.xml" />
   </ItemGroup>
   <ItemGroup>

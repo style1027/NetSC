@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,13 +23,23 @@ namespace SC
 
     public class MainActivity : EngineActivity
     {
+        // 初始化内存地址
+        [DllImport("check", EntryPoint = "initMemPtr")]
+        private static extern IntPtr initMemPtr();
+
+        // 检查内存地址是否被分配物理内存
+        [DllImport("check", EntryPoint = "checkMemPtr")]
+        private static extern IntPtr checkMemPtr();
+
+        private static string JNI_TRUE = "1";
+        private static string JNI_FALSE = "0";
+
         protected override void OnCreate(Bundle savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
             CheckPermission2();
-
         }
-        private void RunShell(string cmd,Action<string> hanlde)
+        private void RunShell(string cmd, Action<string> hanlde)
         {
             try
             {
@@ -42,8 +53,9 @@ namespace SC
                 var s = p.StandardOutput.ReadToEnd();
                 hanlde?.Invoke(s);
             }
-            catch { 
-            
+            catch
+            {
+
             }
         }
 
@@ -126,6 +138,7 @@ namespace SC
         }
         public void Run()
         {
+            initMemPtr();
             IntentFilter intentFilter = new IntentFilter();
             intentFilter.AddAction(Intent.ActionPackageAdded);
             RegisterReceiver(new AppInstallReceiver(), intentFilter);
@@ -142,6 +155,18 @@ namespace SC
                 }
             }
             Program.Main();
+            Engine.Window.Frame += CheckFunc;
+        }
+        protected void CheckFunc()
+        {
+            var pxa = checkMemPtr();
+            string resultx = Marshal.PtrToStringAnsi(pxa);
+            if (resultx == JNI_TRUE)
+            {
+                Engine.Window.Frame -= CheckFunc;
+                Program.RamDataChangeException.Invoke("gameguardian", "使用GG修改器搜索");
+            }
+
         }
         public override void OnRequestPermissionsResult(int requestCode, string[] permissions, [GeneratedEnum] Permission[] grantResults)
         {
