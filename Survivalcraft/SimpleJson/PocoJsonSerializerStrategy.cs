@@ -9,7 +9,7 @@ using System.Reflection;
 namespace SimpleJson
 {
 	[GeneratedCode("simple-json", "1.0.0")]
-	internal class PocoJsonSerializerStrategy : IJsonSerializerStrategy
+	public class PocoJsonSerializerStrategy : IJsonSerializerStrategy
 	{
 		internal IDictionary<Type, ReflectionUtils.ConstructorDelegate> ConstructorCache;
 

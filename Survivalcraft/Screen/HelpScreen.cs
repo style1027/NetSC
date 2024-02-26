@@ -92,6 +92,10 @@ namespace Game
 
         public override void Update()
         {
+            if (GameManager.Project != null)
+            {
+                GameManager.UpdateProject();
+            }
             if (m_recipaediaButton.IsClicked)
             {
                 ScreensManager.SwitchScreen("Recipaedia");
