@@ -139,6 +139,10 @@ namespace Game
 
 		public override void Update()
 		{
+            if (m_mode == Mode.Edit && GameManager.Project != null)
+            {
+                GameManager.UpdateProject();
+            }
             if (Engine.Time.RealTime - EnterTime > 120 && CommonLib.WorkType==WorkType.Client && CommonLib.Net.netManager.IsRunning)
             {
 				//客户端卡在新增玩家界面两分钟自动中断连接
