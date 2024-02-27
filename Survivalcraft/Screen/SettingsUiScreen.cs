@@ -53,6 +53,10 @@ namespace Game
 
         public override void Update()
         {
+            if (GameManager.Project != null)
+            {
+                GameManager.UpdateProject();
+            }
             if (m_windowModeButton.IsClicked)
             {
                 SettingsManager.WindowMode = (Engine.WindowMode)((int)(SettingsManager.WindowMode + 1) % EnumUtils.GetEnumValues(typeof(Engine.WindowMode)).Count);

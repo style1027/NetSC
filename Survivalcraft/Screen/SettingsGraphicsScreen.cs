@@ -23,7 +23,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_virtualRealityButton.IsClicked)
+            if (GameManager.Project != null)
+            {
+                GameManager.UpdateProject();
+            }
+            if (m_virtualRealityButton.IsClicked)
 			{
 				if (SettingsManager.UseVr)
 				{

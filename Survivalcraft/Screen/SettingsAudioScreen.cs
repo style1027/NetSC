@@ -19,7 +19,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_soundsVolumeSlider.IsSliding)
+            if (GameManager.Project != null)
+            {
+                GameManager.UpdateProject();
+            }
+            if (m_soundsVolumeSlider.IsSliding)
 			{
 				SettingsManager.SoundsVolume = m_soundsVolumeSlider.Value;
 			}

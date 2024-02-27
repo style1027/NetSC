@@ -41,7 +41,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_performanceButton.IsClicked)
+            if (GameManager.Project != null)
+            {
+                GameManager.UpdateProject();
+            }
+            if (m_performanceButton.IsClicked)
 			{
 				ScreensManager.SwitchScreen("SettingsPerformance");
 			}
