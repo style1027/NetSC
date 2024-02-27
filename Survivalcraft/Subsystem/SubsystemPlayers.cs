@@ -402,6 +402,7 @@ namespace Game
                         {
                             StreamWriter streamWriter = new StreamWriter(stream);
                             streamWriter.Write(dict.ToJsonText());
+                            streamWriter.Flush();
                             streamWriter.Dispose();
                         }
                     }
@@ -414,8 +415,11 @@ namespace Game
         public bool CheckPlayerDataExists(Guid playerGuid, out string entityFilePath)
         {
             var entityFileDir = Storage.CombinePaths(m_subsystemGameInfo.DirectoryName, $"PlayerEntities/");
-            //entityFilePath = Storage.CombinePaths(entityFileDir, $"{playerGuid}.dat");
             entityFilePath = Storage.CombinePaths(entityFileDir, $"{playerGuid}.json");
+            if (!Storage.FileExists(entityFilePath))
+            {
+                entityFilePath = Storage.CombinePaths(entityFileDir, $"{playerGuid}.dat");
+            }
             return Storage.FileExists(entityFilePath);
         }
         /// <summary>
@@ -433,13 +437,20 @@ namespace Game
                 ValuesDictionary dict = new ValuesDictionary();
                 using (Stream s = Storage.OpenFile(entityFilePath, OpenFileMode.Read))
                 {
-                    StreamReader reader = new StreamReader(s);
-                    string jsonText = reader.ReadToEnd();
-                    reader.Dispose();
-                    dict.ApplyOverridesUseJson(jsonText, out byte[] data);
-                    //byte[] d = new byte[s.Length];
-                    //s.Read(d, 0, d.Length);
-                    //dict.ApplyOverridesUseMessagePack(d);
+                    if (entityFilePath.EndsWith(".json"))
+                    {
+                        StreamReader reader = new StreamReader(s);
+                        string jsonText = reader.ReadToEnd();
+                        reader.Dispose();
+                        dict.ApplyOverridesUseJson(jsonText, out byte[] data);
+                    } 
+                    else if (entityFilePath.EndsWith(".dat"))
+                    {
+                        byte[] d = new byte[s.Length];
+                        s.Read(d, 0, d.Length);
+                        dict.ApplyOverridesUseMessagePack(d);
+                        Storage.DeleteFile(entityFilePath);
+                    }
                 }
                 var entityData = new EntityData(Project.GameDatabase, dict.GetValue<ValuesDictionary>("Entity"));
                 playerData.Load(dict.GetValue<ValuesDictionary>("Data"));

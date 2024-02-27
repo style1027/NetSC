@@ -276,6 +276,7 @@ namespace TemplatesDatabase
 
         public void ApplyOverridesUseJson(string jsonText, out byte[] data)
         {
+            jsonText = jsonText.Replace("Infinity", "999999999");
             data = MessagePackSerializer.ConvertFromJson(jsonText);
             ApplyOverridesUseMessagePack(data);
         }

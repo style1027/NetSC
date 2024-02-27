@@ -229,7 +229,7 @@ namespace Game
                     }
                 }
                 string xmlFile = Storage.CombinePaths(directoryName, "Project.xml");
-                //string mpkFile = Storage.CombinePaths(directoryName, "Project.mpk");
+                string mpkFile = Storage.CombinePaths(directoryName, "Project.mpk");
                 string jsonFile = Storage.CombinePaths(directoryName, "Project.json");
                 try
                 {
@@ -261,20 +261,20 @@ namespace Game
                             return worldInfo;
                         }
                     }
-                    //else if (Storage.FileExists(mpkFile))
-                    //{
-                    //    using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
-                    //    {
-                    //        var data = new byte[stream.Length];
-                    //        stream.Read(data, 0, data.Length);
-                    //        ValuesDictionary rootNode = new ValuesDictionary();
-                    //        rootNode.ApplyOverridesUseMessagePack(data);
-                    //        worldInfo.SerializationVersion = rootNode.GetValue("Version", "1.0");
-                    //        ValuesDictionary gameInfoNode = GetGameInfoNode(rootNode);
-                    //        worldInfo.WorldSettings.Load(gameInfoNode);
-                    //        return worldInfo;
-                    //    }
-                    //}
+                    else if (Storage.FileExists(mpkFile))
+                    {
+                        using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
+                        {
+                            var data = new byte[stream.Length];
+                            stream.Read(data, 0, data.Length);
+                            ValuesDictionary rootNode = new ValuesDictionary();
+                            rootNode.ApplyOverridesUseMessagePack(data);
+                            worldInfo.SerializationVersion = rootNode.GetValue("Version", "1.0");
+                            ValuesDictionary gameInfoNode = GetGameInfoNode(rootNode);
+                            worldInfo.WorldSettings.Load(gameInfoNode);
+                            return worldInfo;
+                        }
+                    }
                     else if (Storage.FileExists(jsonFile))
                     {
                         using (Stream stream = Storage.OpenFile(jsonFile, OpenFileMode.Read))
