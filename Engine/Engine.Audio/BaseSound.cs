@@ -180,13 +180,16 @@ namespace Engine.Audio
 
 		internal BaseSound()
 		{
-			m_source = AL.GenSource();
-			Mixer.CheckALError();
-			AL.DistanceModel(ALDistanceModel.None);
-			Mixer.CheckALError();
-		}
+            if (Mixer.IsAudioInitilized)
+            {
+                m_source = AL.GenSource();
+                Mixer.CheckALError();
+                AL.DistanceModel(ALDistanceModel.None);
+                Mixer.CheckALError();
+            }
+        }
 
-		private void InternalSetVolume(float volume)
+        private void InternalSetVolume(float volume)
 		{
 			if (m_source != 0)
 			{

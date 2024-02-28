@@ -106,8 +106,17 @@ namespace Game
         public int[] DrawOrders => m_drawOrders;
         public SignData GetSignData(Point3 point)
         {
+            //¹Ø¼ü´ÊÆÁ±Î
+            var arr = Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.KeywordBlocking.Split(new char[] { ';' }, System.StringSplitOptions.None);
             if (m_textsByPoint.TryGetValue(point, out TextData value))
             {
+                for (int i = 0; i < value.Lines.Length; i++)
+                {
+                    foreach (var k in arr)
+                    {
+                        value.Lines[i] = value.Lines[i].Replace(k, "*");
+                    }
+                }
                 return new SignData
                 {
                     Lines = value.Lines.ToArray(),

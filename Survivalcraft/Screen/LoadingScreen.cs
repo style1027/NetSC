@@ -114,12 +114,6 @@ namespace Game
         {
             AddLoadAction(delegate {
                 //将所有的有效的scmod读取为ModEntity，并自动添加SurvivalCraftModEntity
-                //如果音频库加载失败，则禁止声音播放
-                if (!Mixer.IsAudioInitilized)
-                {
-                    DialogsManager.Alert("音频系统加载失败，设备播放声音可能出现问题");
-                }
-
                 ContentManager.Initialize();
                 ModsManager.Initialize();
             });
@@ -244,7 +238,12 @@ namespace Game
 #if NOGUI
             ScreensManager.SwitchScreen("Play");
 #else
-            ScreensManager.SwitchScreen("MainMenu");
+                ScreensManager.SwitchScreen("MainMenu");
+                //如果音频库加载失败，则禁止声音播放
+                if (!Mixer.IsAudioInitilized)
+                {
+                    DialogsManager.Alert("音频系统加载失败，设备播放声音可能出现问题");
+                }
 #endif
             });
         }

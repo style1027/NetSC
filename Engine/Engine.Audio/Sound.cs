@@ -33,42 +33,57 @@ namespace Engine.Audio
 			{
 				throw new ArgumentNullException("soundBuffer");
 			}
-			AL.Source(m_source, ALSourcei.Buffer, soundBuffer.m_buffer);
-			Mixer.CheckALError();
-			Initialize(soundBuffer);
-			base.ChannelsCount = soundBuffer.ChannelsCount;
-			base.SamplingFrequency = soundBuffer.SamplingFrequency;
-			base.Volume = volume;
-			base.Pitch = pitch;
-			base.Pan = pan;
-			base.IsLooped = isLooped;
-			base.DisposeOnStop = disposeOnStop;
-			Mixer.m_soundsToStopPoll.Add(this);
-		}
+            if (Mixer.IsAudioInitilized)
+            {
+                AL.Source(m_source, ALSourcei.Buffer, soundBuffer.m_buffer);
+                Mixer.CheckALError();
+                Initialize(soundBuffer);
+                base.ChannelsCount = soundBuffer.ChannelsCount;
+                base.SamplingFrequency = soundBuffer.SamplingFrequency;
+                base.Volume = volume;
+                base.Pitch = pitch;
+                base.Pan = pan;
+                base.IsLooped = isLooped;
+                base.DisposeOnStop = disposeOnStop;
+                Mixer.m_soundsToStopPoll.Add(this);
+            }
+        }
 
-		internal override void InternalPlay()
+        internal override void InternalPlay()
 		{
-			AL.Source(m_source, ALSourceb.Looping, m_isLooped);
-			AL.SourcePlay(m_source);
-			Mixer.CheckALError();
-		}
+            if (Mixer.IsAudioInitilized)
+            {
+                AL.Source(m_source, ALSourceb.Looping, m_isLooped);
+                AL.SourcePlay(m_source);
+                Mixer.CheckALError();
+            }
+        }
 
-		internal override void InternalPause()
+        internal override void InternalPause()
 		{
-			AL.SourcePause(m_source);
-			Mixer.CheckALError();
-		}
+            if (Mixer.IsAudioInitilized)
+            {
+                AL.SourcePause(m_source);
+                Mixer.CheckALError();
+            }
+        }
 
-		internal override void InternalStop()
+        internal override void InternalStop()
 		{
-			AL.SourceRewind(m_source);
-			Mixer.CheckALError();
-		}
+            if (Mixer.IsAudioInitilized)
+            {
+                AL.SourceRewind(m_source);
+                Mixer.CheckALError();
+            }
+        }
 
-		internal override void InternalDispose()
+        internal override void InternalDispose()
 		{
-			base.InternalDispose();
-			Mixer.m_soundsToStopPoll.Remove(this);
-		}
-	}
+            if (Mixer.IsAudioInitilized)
+            {
+                base.InternalDispose();
+                Mixer.m_soundsToStopPoll.Remove(this);
+            }
+        }
+    }
 }

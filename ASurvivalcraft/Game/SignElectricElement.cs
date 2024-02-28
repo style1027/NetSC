@@ -36,7 +36,7 @@ namespace Game
                         {
                             Vector3 p = new Vector3(CellFaces[0].Point);
                             float d = Vector3.DistanceSquared(componentPlayer.ComponentBody.Position, p);
-                            if (d > MathUtils.Sqr(SettingsManager.VisibilityRange)) flagx = false;
+                            if (d > MathUtils.Sqr(16)) flagx = false;
                         }
                         if (flagx) componentPlayer.ComponentGui.DisplaySmallMessage(text, color, blinking: true, playNotificationSound: true);
 					}
