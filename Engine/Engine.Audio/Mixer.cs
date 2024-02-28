@@ -56,8 +56,8 @@ namespace Engine.Audio
                 Environment.SetEnvironmentVariable("PATH", str + ";" + environmentVariable, EnvironmentVariableTarget.Process);
                 new AudioContext();
 #endif
-                IsAudioInitilized = true;
 #endif
+                IsAudioInitilized = true;
             }
             catch
             {

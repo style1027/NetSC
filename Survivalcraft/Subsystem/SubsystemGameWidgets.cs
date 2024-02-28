@@ -50,7 +50,15 @@ namespace Game
 
 		public void AddMessage(string msg, string playerName = null, byte type = 0, List<byte> toClients = null)
 		{
-			CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(playerName, msg, type, toClients));
+            var arr = Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.KeywordBlocking.Split(new char[] { ';' }, StringSplitOptions.None);
+            foreach (var block in arr)
+            {
+                if (!string.IsNullOrEmpty(block))
+                {
+                    msg = msg.Replace(block, "*");
+                }
+            }
+            CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(playerName, msg, type, toClients));
 			//本地加入自己的
 			if (toClients != null && CommonLib.MainPlayer != null && CommonLib.MainPlayer.PlayerData.ClientId.HasValue) toClients.Add(CommonLib.MainPlayer.PlayerData.ClientId.Value);
 			AddNetMessage(msg, playerName, type, toClients);
@@ -136,7 +144,9 @@ namespace Game
 			GamesWidget = valuesDictionary.GetValue<GamesWidget>("GamesWidget");
 			foreach (PlayerData playersDatum in m_subsystemPlayers.PlayersData)
 			{
+#if DEBUG
 				Console.WriteLine("Widget load : "+ playersDatum.Name);
+#endif
 				AddGameWidgetForPlayer(playersDatum);
 			}
 			/*

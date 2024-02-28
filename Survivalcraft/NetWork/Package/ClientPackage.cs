@@ -88,6 +88,9 @@ namespace Game.NetWork.Packages
                         }
                         netNode.AddClient(c);
                     }
+#if DEBUG
+                    Log.Information("SyncList End:" + m_list.Count);
+#endif
                     if (netNode.Self == null) throw new Exception("Cannot find Self In Client List");
                     netNode.CurrentStage = NetNode.Stage.Connected;
                     break;
@@ -119,9 +122,6 @@ namespace Game.NetWork.Packages
                 case EventType.SyncList:
                     m_list = new List<Client>();
                     byte count = reader.ReadByte();
-#if DEBUG
-                    Log.Information("List:" + count);
-#endif
                     for (int i = 0; i < count; i++)
                     {
                         m_list.Add(ReadItem(reader));

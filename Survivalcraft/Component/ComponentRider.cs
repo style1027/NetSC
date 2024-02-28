@@ -181,8 +181,6 @@ namespace Game
 				ComponentBody componentBody2 = ComponentCreature.ComponentBody;
 				ComponentBody parentBody = ComponentCreature.ComponentBody.ParentBody;
 				float distance = Vector3.DistanceSquared(parentBody.Position + Vector3.Transform(componentBody2.ParentBodyPositionOffset, parentBody.Rotation), componentBody2.Position);
-				//服务器和客户端都由自己控制下马
-				if (CommonLib.WorkType != WorkType.Local && ComponentCreature.ComponentBody.Player != null && !ComponentCreature.ComponentBody.Player.PlayerData.IsMainPlayer) return;
 				if (distance > 0.160000011f)
 				{
 					m_outOfMountTime += dt;
@@ -194,8 +192,16 @@ namespace Game
 				ComponentHealth componentHealth = mount.Entity.FindComponent<ComponentHealth>();
 				if (m_outOfMountTime > 0.1f || (componentHealth != null && componentHealth.Health <= 0f) || ComponentCreature.ComponentHealth.Health <= 0f)
 				{
-					StartDismounting();
-				}
+                    //服务器和客户端都由自己控制下马
+                    if (CommonLib.WorkType != WorkType.Local && ComponentCreature.ComponentBody.Player != null && !ComponentCreature.ComponentBody.Player.PlayerData.IsMainPlayer)
+                    {
+
+                    }
+                    else
+                    {
+                        StartDismounting();
+                    }
+                }
                 Vector3 positionOffset = mount.MountOffset + m_riderOffset;
                 if (ComponentCreature.ComponentBody.IsSneaking)
                 {

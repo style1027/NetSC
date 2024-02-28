@@ -225,6 +225,9 @@ namespace Game.NetWork.Packages
                     var clientPackage = new ClientPackage(AddClient.ID,AddClient.TokenId, AddClient.GUID, AddClient.CommunityAccountId, AddClient.Nickname);
                     foreach (var c in netNode.Peers)
                     {
+#if DEBUG
+                        Log.Information($"通知Client[{c.ID}]新加入客户端{AddClient.ID}");
+#endif
                         netNode.agreeOnPendingPeer.Add(c.ID);
                         netNode.SendWriterFromPackage(clientPackage, c.Peer, true);
                     }

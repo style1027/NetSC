@@ -2651,7 +2651,12 @@
 			"Room Password",
 			"Max Online Players",
 			"Need Login Community",
-			"TimeOfDaySpeed"
+			"TimeOfDaySpeed",
+			"KeywordBlocking",
+			"KeywordBlocking(split by ;)",
+			"Room Password",
+			"Max Online Player Count",
+			"KeywordBlocking(split by ;)"
 		],
 		"NewWorldScreen": [
 			"Start A New World",
@@ -2670,7 +2675,12 @@
 			"Need Login Community",
 			"RecoveryFactor On Sleeping",
 			"Disabled Blocks",
-			"Random Spawn Position"
+			"Random Spawn Position",
+			"KeywordBlocking",
+			"KeywordBlocking(split by ;)",
+			"Room Password",
+			"Max Online Player Count",
+			"KeywordBlocking(split by ;)"
 		],
 		"PlayScreen": {
 			"1": "Existing Worlds",

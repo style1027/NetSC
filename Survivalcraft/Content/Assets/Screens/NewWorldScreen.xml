@@ -41,14 +41,21 @@
 						<LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center"  Text="[NewWorldScreen:11]" Margin="10, 0" />
 						<CanvasWidget VerticalAlignment="Center" Size="Infinity, 50" Margin="9, 5">
 							<RectangleWidget FillColor="0, 0, 0, 192" OutlineColor="128, 128, 128, 128" />
-							<TextBoxWidget Name="Password" Title="输入房间密码" Size="380, 50" VerticalAlignment="Center" MaximumLength="16" Margin="10, 0" />
+							<TextBoxWidget Name="Password" Title="[NewWorldScreen:19]" Size="380, 50" VerticalAlignment="Center" MaximumLength="16" Margin="10, 0" />
+						</CanvasWidget>
+					</UniformSpacingPanelWidget>
+					<UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center" Name="KeywordBlockingConfig" IsVisible="False">
+						<LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center"  Text="[NewWorldScreen:17]" Margin="10, 0" />
+						<CanvasWidget VerticalAlignment="Center" Size="Infinity, 50" Margin="9, 5">
+							<RectangleWidget FillColor="0, 0, 0, 192" OutlineColor="128, 128, 128, 128" />
+							<TextBoxWidget Name="KeywordBlocking" Title="[NewWorldScreen:18]" Size="380, 50" VerticalAlignment="Center" MaximumLength="16" Margin="10, 0" />
 						</CanvasWidget>
 					</UniformSpacingPanelWidget>
 					<UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center" Name="MaxPlayerConfig" IsVisible="False">
 						<LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center"  Text="[NewWorldScreen:12]" Margin="10, 0" />
 						<CanvasWidget VerticalAlignment="Center" Size="Infinity, 50" Margin="9, 5">
 							<RectangleWidget FillColor="0, 0, 0, 192" OutlineColor="128, 128, 128, 128" />
-							<TextBoxWidget Name="MaxPlayers" Title="最大在线人数" Size="380, 50" Text="20" VerticalAlignment="Center" MaximumLength="16" Margin="10, 0" />
+							<TextBoxWidget Name="MaxPlayers" Title="[NewWorldScreen:20]" Size="380, 50" Text="20" VerticalAlignment="Center" MaximumLength="16" Margin="10, 0" />
 						</CanvasWidget>
 					</UniformSpacingPanelWidget>
 					<UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center" Name="DaySpeedConfig" IsVisible="False">
@@ -69,7 +76,7 @@
 						<LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center"  Text="[NewWorldScreen:15]" Margin="10, 0" />
 						<CanvasWidget VerticalAlignment="Center" Size="Infinity, 50" Margin="9, 5">
 							<RectangleWidget FillColor="0, 0, 0, 192" OutlineColor="128, 128, 128, 128" />
-							<TextBoxWidget Name="DisableBlocks" Title="禁用方块集" Size="380, 50" VerticalAlignment="Center" MaximumLength="16" Margin="10, 0" />
+							<TextBoxWidget Name="DisableBlocks" Title="[NewWorldScreen:21]" Size="380, 50" VerticalAlignment="Center" MaximumLength="16" Margin="10, 0" />
 						</CanvasWidget>
 					</UniformSpacingPanelWidget>
 					<UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center" Name="RandomSpawnPositionPanel">

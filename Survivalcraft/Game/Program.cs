@@ -53,7 +53,7 @@ namespace Game
 			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 #if (!DEBUG && !NOGUI) || ANDROID
             Log.AddLogSink(new GameLogSink());
-#else
+#elif !NOGUI
             Log.AddLogSink(new ConsoleLogSink());
 #endif
             Window.HandleUri += HandleUriHandler;

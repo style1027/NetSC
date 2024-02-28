@@ -519,8 +519,17 @@ namespace Game
             get;
             set;
         }
+        /// <summary>
+        /// 告示牌通电是否广播所有玩家
+        /// </summary>
+        public static bool GlobalSignBlockAlert
+        {
+            get;
+            set;
+        }
 
         public static event Action<string> SettingChanged;
+
 
         public static void Initialize()
         {
@@ -540,6 +549,7 @@ namespace Game
             DisplayLog = false;
             EnableMod = true;
             AutoGarbageCollect = true;
+            GlobalSignBlockAlert = true;
             VisibilityRange = 128;
             m_resolutionMode = ResolutionMode.High;
             ViewAngleMode = ViewAngleMode.Normal;

@@ -147,7 +147,14 @@ namespace Game.NetWork
             {
                 RemoveClient(Clients[k], "玩家从其他地方登录");
             }
-            Clients[c.ID] = c;
+            if (Clients.ContainsKey(c.ID))
+            {
+                RemoveClient(Clients[c.ID], "检测到重复的ClientID，请重新连接");
+            }
+            else
+            {
+                Clients[c.ID] = c;
+            }
         }
         public void RemoveClient(Client c, string reason = null)
         {
@@ -330,15 +337,22 @@ namespace Game.NetWork
         {
             if (CurrentStage == Stage.NotConnected) return;
             var fromClient = peer.Tag as Client;
-            if (PendingHanldePackages.Count > 0)
-            {
-                OnRecieve?.Invoke(this, PendingHanldePackages);
-                PendingHanldePackages.Clear();
-            }
             var list = PackageManager.DecodePackages(this, reader, peer);
+            list.InsertRange(0, PendingHanldePackages);
+            PendingHanldePackages.Clear();
             try
             {
-                OnRecieve?.Invoke(this, list);
+                if (OnRecieve == null)
+                {
+#if DEBUG
+                    Log.Information("检测到有未处理的包:" + list.Count);
+#endif
+                    PendingHanldePackages.AddRange(list);
+                }
+                else
+                {
+                    OnRecieve?.Invoke(this, list);
+                }
             }
             catch (Exception e)
             {
@@ -519,11 +533,17 @@ namespace Game.NetWork
             if (userData is NetPeer netPeer && netPeer.Tag is Client client)
             {
                 agreeOnPendingPeer.Remove(client.ID);
+#if DEBUG
+                Log.Information($"Client[{client.ID}]已收到Client[{pendingClient.ID}]加入通知");
+#endif
             }
             if (agreeOnPendingPeer.Count == 0 && pendingClient != null)
             {
                 AddClient(pendingClient);
                 QueuePackage(new ClientPackage(Clients.Values) { To = pendingClient });
+#if DEBUG
+                Log.Information($"Client[{pendingClient.ID}]已完成加入过程");
+#endif
                 pendingPeer = null;
             }
         }
@@ -591,7 +611,7 @@ namespace Game.NetWork
                 }
             };
         }
-        
+
         public void SendWriterFromPackage(IPackage package, IPEndPoint endPoint, bool isSend = true)
         {
             SendWriterFromPackages(new IPackage[] { package }, null, null, endPoint, isSend);

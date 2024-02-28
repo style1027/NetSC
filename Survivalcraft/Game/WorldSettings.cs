@@ -1,4 +1,5 @@
 using Engine;
+using System.Xml;
 using TemplatesDatabase;
 
 namespace Game
@@ -67,6 +68,8 @@ namespace Game
 
 		public string DisableBlocks = string.Empty;
 
+		public string KeywordBlocking = string.Empty;
+
 		public bool RandomSpawnPosition;
 
 		public void ResetOptionsForNonCreativeMode()
@@ -108,7 +111,9 @@ namespace Game
 			TerrainLevel = valuesDictionary.GetValue("TerrainLevel", 64);
 			Password = valuesDictionary.GetValue("Password", string.Empty);
 			ShoreRoughness = valuesDictionary.GetValue("ShoreRoughness", 0f);
-			DaySpeed = valuesDictionary.GetValue("DaySpeed", 1f);
+			KeywordBlocking = valuesDictionary.GetValue("KeywordBlocking",string.Empty);
+			KeywordBlocking = XmlConvert.DecodeName(KeywordBlocking);
+            DaySpeed = valuesDictionary.GetValue("DaySpeed", 1f);
             RecoverFator = valuesDictionary.GetValue("RecoverFator", 1f);
             TerrainBlockIndex = valuesDictionary.GetValue("TerrainBlockIndex", 8);
 			TerrainOceanBlockIndex = valuesDictionary.GetValue("TerrainOceanBlockIndex", 18);
@@ -159,6 +164,7 @@ namespace Game
 			valuesDictionary.SetValue("IsFriendlyFireEnabled", IsFriendlyFireEnabled);
 			valuesDictionary.SetValue("Password",Password);
 			valuesDictionary.SetValue("RunServer",RunServer);
+			valuesDictionary.SetValue("KeywordBlocking",XmlConvert.EncodeName(KeywordBlocking));
 			valuesDictionary.SetValue("IsNeedCommunityLogin", IsNeedCommunityLogin);
 			if (!liveModifiableParametersOnly)
 			{

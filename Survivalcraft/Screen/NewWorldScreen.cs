@@ -33,9 +33,9 @@ namespace Game
 
 		public CheckboxWidget RunServer, NeedLogin,RandomSpawPostion;
 
-        public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, DaySpeedConfig, DisableBlocksPanel, RecoverySpeedConfig, RandomSpawnPostionPanel;
+        public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, DaySpeedConfig, DisableBlocksPanel, RecoverySpeedConfig, RandomSpawnPostionPanel, KeywordBlockingConfigPanel;
 
-        public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox ,DisableBlocks, RecoverySpeed;
+        public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox ,DisableBlocks, RecoverySpeed,KeywordBlocking;
 
         public NewWorldScreen()
 		{
@@ -57,6 +57,7 @@ namespace Game
             RecoverySpeedConfig = Children.Find<UniformSpacingPanelWidget>("RecoverySpeedConfig");
             DisableBlocksPanel = Children.Find<UniformSpacingPanelWidget>("DisableBlocksPanel");
 			RandomSpawnPostionPanel = Children.Find<UniformSpacingPanelWidget>("RandomSpawnPositionPanel");
+			KeywordBlockingConfigPanel = Children.Find<UniformSpacingPanelWidget>("KeywordBlockingConfig");
             RunServer = Children.Find<CheckboxWidget>("RunServer");
 			NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
             RandomSpawPostion = Children.Find<CheckboxWidget>("RandomSpawnPosition");
@@ -65,6 +66,7 @@ namespace Game
 			DisableBlocks = Children.Find<TextBoxWidget>("DisableBlocks");
             DaySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
             RecoverySpeed = Children.Find<TextBoxWidget>("RecoverySpeed");
+			KeywordBlocking = Children.Find<TextBoxWidget>("KeywordBlocking");
 
             DaySpeedTextBox.Text = "1.0";
 
@@ -111,11 +113,15 @@ namespace Game
             RecoverySpeedConfig.IsVisible = m_worldSettings.RunServer;
             DisableBlocksPanel.IsVisible = m_worldSettings.RunServer;
 			RandomSpawnPostionPanel.IsVisible = m_worldSettings.RunServer;
+			KeywordBlockingConfigPanel.IsVisible = m_worldSettings.RunServer;
+            KeywordBlocking.IsVisible = m_worldSettings.RunServer;
+
             int.TryParse(MaxPlayer.Text, out int reslut);
             m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
 			m_worldSettings.DisableBlocks = DisableBlocks.Text;
             m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
             m_worldSettings.Password = Password.Text;
+			m_worldSettings.KeywordBlocking = KeywordBlocking.Text;
             float.TryParse(DaySpeedTextBox.Text, out float daySpeed);
             float.TryParse(RecoverySpeed.Text, out float recoverSpeed);
             if (daySpeed <= 0f || daySpeed > 1f) daySpeed = 1f;

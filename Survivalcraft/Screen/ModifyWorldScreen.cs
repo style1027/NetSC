@@ -36,9 +36,9 @@ namespace Game
 
         public CheckboxWidget RunServer, NeedLogin, RandomSpawPostion;
 
-        public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, DaySpeedConfig, DisableBlocksPanel, RecoverySpeedConfig, RandomSpawnPostionPanel;
+        public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, DaySpeedConfig, DisableBlocksPanel, RecoverySpeedConfig, RandomSpawnPostionPanel, KeywordBlockingConfigPanel;
 
-        public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox, DisableBlocks, RecoverySpeed;
+        public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox, DisableBlocks, RecoverySpeed, KeywordBlocking;
 
         public bool m_changingGameModeAllowed;
         public ModifyWorldScreen()
@@ -63,6 +63,7 @@ namespace Game
             RecoverySpeedConfig = Children.Find<UniformSpacingPanelWidget>("RecoverySpeedConfig");
             DisableBlocksPanel = Children.Find<UniformSpacingPanelWidget>("DisableBlocksPanel");
             RandomSpawnPostionPanel = Children.Find<UniformSpacingPanelWidget>("RandomSpawnPositionPanel");
+			KeywordBlockingConfigPanel = Children.Find<UniformSpacingPanelWidget>("KeywordBlockingConfig");
             RunServer = Children.Find<CheckboxWidget>("RunServer");
             NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
             RandomSpawPostion = Children.Find<CheckboxWidget>("RandomSpawnPosition");
@@ -71,6 +72,7 @@ namespace Game
             DisableBlocks = Children.Find<TextBoxWidget>("DisableBlocks");
             DaySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
             RecoverySpeed = Children.Find<TextBoxWidget>("RecoverySpeed");
+			KeywordBlocking = Children.Find<TextBoxWidget>("KeywordBlocking");
 
             DisableBlocks.MaximumLength = int.MaxValue;
             m_nameTextBox.TextChanged += delegate
@@ -96,6 +98,7 @@ namespace Game
 				DisableBlocks.Text = m_worldSettings.DisableBlocks;
                 m_worldSettings.Save(m_originalWorldSettingsData, true);
                 m_changingGameModeAllowed = m_worldSettings.GameMode != GameMode.Cruel;
+				KeywordBlocking.Text = m_worldSettings.KeywordBlocking;
             }
         }
 
@@ -108,7 +111,10 @@ namespace Game
             RecoverySpeedConfig.IsVisible = RunServer.IsChecked;
             DisableBlocksPanel.IsVisible = RunServer.IsChecked;
 			RandomSpawnPostionPanel.IsVisible = RunServer.IsChecked;
-			
+			KeywordBlockingConfigPanel.IsVisible = RunServer.IsChecked;
+            KeywordBlocking.IsVisible = RunServer.IsChecked;
+            m_worldSettings.KeywordBlocking = KeywordBlocking.Text;
+
             int.TryParse(MaxPlayer.Text, out int reslut);
             m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
             m_worldSettings.DisableBlocks = DisableBlocks.Text;

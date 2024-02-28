@@ -30,7 +30,15 @@ namespace Game
 					color *= 255f / (float)MathUtils.Max(color.R, color.G, color.B);
 					foreach (ComponentPlayer componentPlayer in base.SubsystemElectricity.Project.FindSubsystem<SubsystemPlayers>(throwOnError: true).ComponentPlayers)
 					{
-						componentPlayer.ComponentGui.DisplaySmallMessage(text, color, blinking: true, playNotificationSound: true);
+                        bool flagx = true;
+                        //如果不是提示所有玩家，则只有在玩家视距内的告示牌才提示
+                        if (!SettingsManager.GlobalSignBlockAlert)
+                        {
+                            Vector3 p = new Vector3(CellFaces[0].Point);
+                            float d = Vector3.DistanceSquared(componentPlayer.ComponentBody.Position, p);
+                            if (d > MathUtils.Sqr(SettingsManager.VisibilityRange)) flagx = false;
+                        }
+                        if (flagx) componentPlayer.ComponentGui.DisplaySmallMessage(text, color, blinking: true, playNotificationSound: true);
 					}
 				}
 			}
