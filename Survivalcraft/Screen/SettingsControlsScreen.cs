@@ -60,7 +60,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_moveControlModeButton.IsClicked)
+            if (GameManager.Project != null)
+            {
+                GameManager.UpdateProject();
+            }
+            if (m_moveControlModeButton.IsClicked)
 			{
 				SettingsManager.MoveControlMode = (MoveControlMode)((int)(SettingsManager.MoveControlMode + 1) % EnumUtils.GetEnumValues(typeof(MoveControlMode)).Count);
 			}

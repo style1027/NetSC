@@ -27,7 +27,7 @@ namespace Game
             WorldsManager.RepairWorldIfNeeded(worldInfo.DirectoryName);
             VersionsManager.UpgradeWorld(worldInfo.DirectoryName);
             string xmlFile = Storage.CombinePaths(worldInfo.DirectoryName, "Project.xml");
-            //string mpkFile = Storage.CombinePaths(worldInfo.DirectoryName, "Project.mpk");
+            string mpkFile = Storage.CombinePaths(worldInfo.DirectoryName, "Project.mpk");
             string jsonFile = Storage.CombinePaths(worldInfo.DirectoryName, "Project.json");
 
             if (Storage.FileExists(xmlFile))
@@ -49,27 +49,28 @@ namespace Game
                 }
                 Storage.DeleteFile(xmlFile);
             }
-            //else if (Storage.FileExists(mpkFile))
-            //{
-            //    using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
-            //    {
-            //        var data = new byte[stream.Length];
-            //        stream.Read(data, 0, data.Length);
-            //        var rootNode = new ValuesDictionary();
-            //        rootNode.ApplyOverridesUseMessagePack(data);
-            //        var valuesDictionary = new ValuesDictionary();
-            //        var valuesDictionary2 = new ValuesDictionary();
-            //        valuesDictionary.SetValue("GameInfo", valuesDictionary2);
-            //        valuesDictionary2.SetValue("WorldDirectoryName", worldInfo.DirectoryName);
-            //        var valuesDictionary3 = new ValuesDictionary();
-            //        valuesDictionary.SetValue("Views", valuesDictionary3);
-            //        valuesDictionary3.SetValue("GamesWidget", gamesWidget);
-            //        var projectData = new ProjectData(DatabaseManager.GameDatabase, data, valuesDictionary, ignoreInvalidEntities: true);
-            //        if (useNetProj) m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
-            //        else m_project = new Project(DatabaseManager.GameDatabase, projectData);
-            //        m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
-            //    }
-            //}
+            else if (Storage.FileExists(mpkFile))
+            {
+                using (Stream stream = Storage.OpenFile(mpkFile, OpenFileMode.Read))
+                {
+                    var data = new byte[stream.Length];
+                    stream.Read(data, 0, data.Length);
+                    var rootNode = new ValuesDictionary();
+                    rootNode.ApplyOverridesUseMessagePack(data);
+                    var valuesDictionary = new ValuesDictionary();
+                    var valuesDictionary2 = new ValuesDictionary();
+                    valuesDictionary.SetValue("GameInfo", valuesDictionary2);
+                    valuesDictionary2.SetValue("WorldDirectoryName", worldInfo.DirectoryName);
+                    var valuesDictionary3 = new ValuesDictionary();
+                    valuesDictionary.SetValue("Views", valuesDictionary3);
+                    valuesDictionary3.SetValue("GamesWidget", gamesWidget);
+                    var projectData = new ProjectData(DatabaseManager.GameDatabase, data, valuesDictionary, ignoreInvalidEntities: true);
+                    if (useNetProj) m_project = new ProjectNet(DatabaseManager.GameDatabase, projectData);
+                    else m_project = new Project(DatabaseManager.GameDatabase, projectData);
+                    m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
+                }
+                Storage.DeleteFile(mpkFile);
+            }
             else if (Storage.FileExists(jsonFile))
             {
                 using (Stream stream = Storage.OpenFile(jsonFile, OpenFileMode.Read))

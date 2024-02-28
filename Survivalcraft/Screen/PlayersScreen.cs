@@ -47,7 +47,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_addPlayerButton.IsClicked)
+            if (GameManager.Project != null)
+            {
+                GameManager.UpdateProject();
+            }
+            if (m_addPlayerButton.IsClicked)
 			{
 				if (CommonLib.WorkType != WorkType.Local)
 				{

@@ -91,7 +91,11 @@ namespace Game
 
 		public override void Update()
 		{
-			if (m_resolutionButton.IsClicked)
+            if (GameManager.Project != null)
+            {
+                GameManager.UpdateProject();
+            }
+            if (m_resolutionButton.IsClicked)
 			{
 				IList<int> enumValues = EnumUtils.GetEnumValues(typeof(ResolutionMode));
 				SettingsManager.ResolutionMode = (ResolutionMode)((enumValues.IndexOf((int)SettingsManager.ResolutionMode) + 1) % enumValues.Count);

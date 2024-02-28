@@ -240,13 +240,14 @@ namespace Game
 
 		public bool IsGameMenuDialogVisible()
 		{
-			foreach (Dialog dialog in DialogsManager.Dialogs)
-			{
-				if (dialog.ParentWidget == m_componentPlayer.GuiWidget && dialog is GameMenuDialog)
-				{
-					return true;
-				}
-			}
+			//进入菜单不暂停游戏
+			//foreach (Dialog dialog in DialogsManager.Dialogs)
+			//{
+			//	if (dialog.ParentWidget == m_componentPlayer.GuiWidget && dialog is GameMenuDialog)
+			//	{
+			//		return true;
+			//	}
+			//}
 			return false;
 		}
 
