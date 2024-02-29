@@ -170,8 +170,11 @@ namespace Game
 							Dispatcher.Dispatch(delegate
 							{
 								Log.Error(e);
-								DialogsManager.ShowDialog(null, new MessageDialog("保存存档失败", "请及时做存档还原操作，存档备份文件为\nProject.bak和Project.temp\n" + e.Message, "OK", null, null));
-							});
+                                if(m_project != null && CommonLib.WorkType != WorkType.Client)
+                                {
+                                    DialogsManager.ShowDialog(null, new MessageDialog("保存存档失败", "请及时做存档还原操作，存档备份文件为\nProject.bak和Project.temp\n" + e.Message, "OK", null, null));
+                                }
+                            });
 						}
 					}
 					finally
