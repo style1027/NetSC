@@ -280,7 +280,9 @@ namespace Game
                         return false;
                     });
                     if (placed) return true;
-                    if (m_subsystemTerrain.Terrain.GetCellContents(num2, num3, num4) == 1) return false;
+					int oldBlockId = m_subsystemTerrain.Terrain.GetCellContents(num2, num3, num4);
+                    if (oldBlockId == 1) return false;
+					if((oldBlockId == 233 || oldBlockId == 232 || oldBlockId == 229 || oldBlockId == 226) && num == 1) return false; //海底方块吞领地石
                     if (num3 > 0 && num3 < 255 && (IsBlockPlacingAllowed(ComponentCreature.ComponentBody) || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival))
 					{
 						bool flag = false;
