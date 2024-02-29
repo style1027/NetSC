@@ -1,3 +1,6 @@
+#if android
+using Android.Media;
+#endif
 using OpenTK.Audio.OpenAL;
 using System;
 
@@ -18,8 +21,12 @@ namespace Engine.Audio
 		internal bool m_disposeOnStop;
 
 		internal int m_source;
+#if android
+        internal AudioTrack m_audioTrack;
+#endif
+		internal int m_stopPosition = -1;
 
-		public SoundState State
+        public SoundState State
 		{
 			get;
 			internal set;
@@ -180,36 +187,72 @@ namespace Engine.Audio
 
 		internal BaseSound()
 		{
-            if (Mixer.IsAudioInitilized)
+#if android
+            if (Mixer.UseAudioCrack)
             {
-                m_source = AL.GenSource();
-                Mixer.CheckALError();
-                AL.DistanceModel(ALDistanceModel.None);
-                Mixer.CheckALError();
+                Mixer.m_soundsToStopPoll.Add(this);
+            }
+#endif
+            if (!Mixer.UseAudioCrack)
+            {
+                if (Mixer.IsAudioInitilized)
+                {
+                    m_source = AL.GenSource();
+                    Mixer.CheckALError();
+                    AL.DistanceModel(ALDistanceModel.None);
+                    Mixer.CheckALError();
+                }
             }
         }
+        public static void CalculateStereoVolumes(float volume, float pan, out float left, out float right)
+        {
+            left = volume * MathUtils.Saturate(0f - pan + 1f);
+            right = volume * MathUtils.Saturate(pan + 1f);
+        }
 
-        private void InternalSetVolume(float volume)
+        public void InternalSetVolume(float volume)
 		{
-			if (m_source != 0)
+#if android
+            if (m_audioTrack != null)
+            {
+                CalculateStereoVolumes(volume * Mixer.MasterVolume, Pan, out float left, out float right);//
+				Mixer.CheckTrackStatus(m_audioTrack.SetStereoVolume(left, right));
+			}
+#endif
+            if (m_source != 0)
 			{
 				AL.Source(m_source, ALSourcef.Gain, volume);
 				Mixer.CheckALError();
 			}
 		}
 
-		private void InternalSetPitch(float pitch)
+        protected void InternalSetPitch(float pitch)
 		{
-			if (m_source != 0)
+#if android
+            if (m_audioTrack != null)
+            {
+                int x = (int)((float)SamplingFrequency * pitch);
+                x = MathUtils.Min(x, 2 * AudioTrack.GetNativeOutputSampleRate(Stream.Music));
+                Mixer.CheckTrackStatus((TrackStatus)m_audioTrack.SetPlaybackRate(x));
+			}
+#endif
+            if (m_source != 0)
 			{
 				AL.Source(m_source, ALSourcef.Pitch, pitch);
 				Mixer.CheckALError();
 			}
 		}
 
-		private void InternalSetPan(float pan)
+        protected void InternalSetPan(float pan)
 		{
-			if (m_source != 0)
+#if android
+            if (m_audioTrack != null)
+            {
+                CalculateStereoVolumes(Volume, pan, out float left, out float right);
+                Mixer.CheckTrackStatus(m_audioTrack.SetStereoVolume(left, right));
+			}
+#endif
+            if (m_source != 0)
 			{
 				float value = 0f;
 				float value2 = -0.1f;
@@ -226,6 +269,16 @@ namespace Engine.Audio
 
 		internal virtual void InternalDispose()
 		{
+#if android
+			if (m_audioTrack != null)
+            {
+                m_audioTrack.Pause();
+                m_audioTrack.Release();
+                m_audioTrack.Dispose();
+                m_audioTrack = null;
+                Mixer.m_soundsToStopPoll.Remove(this);
+            }
+#endif
 			if (m_source != 0)
 			{
 				AL.SourceStop(m_source);

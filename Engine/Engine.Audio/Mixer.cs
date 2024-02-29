@@ -2,6 +2,11 @@
 using OpenTK.Audio;
 using OpenTK.Audio.OpenAL;
 #endif
+
+#if android
+using Android.Media;
+using Android.OS;
+#endif
 using System;
 using System.Collections.Generic;
 #if !android
@@ -14,15 +19,31 @@ namespace Engine.Audio
     {
         private static float m_masterVolume = 1f;
 
-        private static List<Sound> m_soundsToStop = new List<Sound>();
+        private static List<BaseSound> m_soundsToStop = new List<BaseSound>();
 
-        internal static HashSet<Sound> m_soundsToStopPoll = new HashSet<Sound>();
+        internal static HashSet<BaseSound> m_soundsToStopPoll = new HashSet<BaseSound>();
 
+#if !NOGUI
+        internal static AudioContext m_audioContext;
+#endif
         public static bool IsAudioInitilized
         {
             get;
             private set;
         }
+
+        private static bool m_useAudioCrack;
+        public static bool UseAudioCrack
+        {
+            get { return m_useAudioCrack; }
+            set { bool tmp = m_useAudioCrack; m_useAudioCrack = value; if (tmp != value) Initialize(); }
+        }
+        public static bool EnableAudioTrackCaching
+        {
+            get;
+            set;
+        } = true;
+        
 
         public static float MasterVolume
         {
@@ -40,24 +61,55 @@ namespace Engine.Audio
                 }
             }
         }
-
+#if android
+        internal static void CheckTrackStatus(TrackStatus status)
+        {
+            if (status != 0)
+            {
+                throw new InvalidOperationException("AudioTrack error " + status.ToString() + ".");
+            }
+        }
+#endif
         internal static void Initialize()
         {
+            IsAudioInitilized = false;
             try
             {
 #if android
-                new AudioContext();
+                if (UseAudioCrack)
+                {
+                    Window.Activity.VolumeControlStream = Stream.Music;
+                    IsAudioInitilized = true;
+                }
+                else
+                {
+                    try
+                    {
+                        if (m_audioContext == null)
+                        {
+                            m_audioContext = new AudioContext();
+                        }
+                        IsAudioInitilized = true;
+                    }
+                    catch
+                    {
+                        IsAudioInitilized = false;
+                    }
+                }
 #else
 #if !NOGUI
-                string environmentVariable = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process);
-                string fullPath = Path.GetFullPath(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
-                string path = Environment.Is64BitProcess ? "x64" : "x86";
-                string str = Path.Combine(fullPath, "OpenAL", path);
-                Environment.SetEnvironmentVariable("PATH", str + ";" + environmentVariable, EnvironmentVariableTarget.Process);
-                new AudioContext();
+                if (m_audioContext == null)
+                {
+                    string environmentVariable = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process);
+                    string fullPath = Path.GetFullPath(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
+                    string path = Environment.Is64BitProcess ? "x64" : "x86";
+                    string str = Path.Combine(fullPath, "OpenAL", path);
+                    Environment.SetEnvironmentVariable("PATH", str + ";" + environmentVariable, EnvironmentVariableTarget.Process);
+                    new AudioContext();
+                    IsAudioInitilized = true;
+                }
 #endif
 #endif
-                IsAudioInitilized = true;
             }
             catch
             {
@@ -69,43 +121,85 @@ namespace Engine.Audio
         internal static void Dispose()
         {
         }
+#if android
+        internal static void Activate()
+        {
+            foreach (BaseSound pausedSound in m_soundsToStopPoll)
+            {
+                pausedSound.Play();
+            }
+        }
 
+        internal static void Deactivate()
+        {
+            foreach (BaseSound sound in m_soundsToStopPoll)
+            {
+                if (sound.State == SoundState.Playing)
+                {
+                    sound.Pause();
+                    m_soundsToStop.Add(sound);
+                }
+            }
+        }
+#endif
         internal static void BeforeFrame()
         {
 #if !NOGUI
-            foreach (Sound item in m_soundsToStopPoll)
+            foreach (BaseSound item in m_soundsToStopPoll)
             {
-                if (item.m_source != 0 && item.State == SoundState.Playing && AL.GetSourceState(item.m_source) == ALSourceState.Stopped)
+#if android
+                bool flag = UseAudioCrack ? (item.m_audioTrack != null && item.m_stopPosition >= 0 && item.m_audioTrack.PlaybackHeadPosition >= item.m_stopPosition) : (item.m_source != 0 && AL.GetSourceState(item.m_source) == ALSourceState.Stopped);
+#else
+                bool flag = AL.GetSourceState(item.m_source) == ALSourceState.Stopped;
+#endif
+
+                if (item.State == SoundState.Playing && flag)
                 {
                     m_soundsToStop.Add(item);
                 }
             }
-            foreach (Sound item2 in m_soundsToStop)
+            foreach (BaseSound item2 in m_soundsToStop)
             {
                 item2.Stop();
             }
             m_soundsToStop.Clear();
 #endif
-        }
-
+            }
         internal static void AfterFrame()
         {
         }
-
         internal static void InternalSetMasterVolume(float volume)
         {
 #if !NOGUI
-            AL.Listener(ALListenerf.Gain, volume);
+#if android
+            if (Mixer.UseAudioCrack)
+            {
+                foreach (BaseSound sound in m_soundsToStopPoll)
+                {
+                    sound.InternalSetVolume(sound.Volume);
+                }
+            }
+#endif
+            if (!Mixer.UseAudioCrack)
+            {
+                if (Mixer.IsAudioInitilized)
+                {
+                    AL.Listener(ALListenerf.Gain, volume);
+                }
+            }
 #endif
         }
 
         internal static void CheckALError()
         {
 #if !NOGUI
-            ALError error = AL.GetError();
-            if (error != 0)
+            if (Mixer.IsAudioInitilized)
             {
-                throw new InvalidOperationException(AL.GetErrorString(error));
+                ALError error = AL.GetError();
+                if (error != 0)
+                {
+                    throw new InvalidOperationException(AL.GetErrorString(error));
+                }
             }
 #endif
         }

@@ -22,7 +22,7 @@ namespace Game
 
         public LabelWidget m_descriptionLabel;
 
-        public UniformSpacingPanelWidget AudioCrack;
+        public UniformSpacingPanelWidget AudioCrackPanel;
 
         public SettingsCompatibilityScreen()
         {
@@ -37,14 +37,17 @@ namespace Game
             m_viewGameLogButton = Children.Find<ButtonWidget>("ViewGameLogButton");
             m_resetDefaultsButton = Children.Find<ButtonWidget>("ResetDefaultsButton");
             m_descriptionLabel = Children.Find<LabelWidget>("Description");
-            AudioCrack = Children.Find<UniformSpacingPanelWidget>("DisableAudioTrackCachingContainer");
+            AudioCrackPanel = Children.Find<UniformSpacingPanelWidget>("DisableAudioTrackCachingContainer");
         }
 
         public override void Enter(object[] parameters)
         {
             m_descriptionLabel.Text = string.Empty;
-            AudioCrack.IsVisible = false;
-            m_useAudioTrackCachingButton.IsVisible = false;
+#if ANDROID
+            AudioCrackPanel.IsVisible = true;
+            m_useAudioTrackCachingButton.IsVisible = true;
+#endif
+
 #if DESKTOP
             m_useReducedZRangeContainer.IsVisible = false;
 #else
@@ -81,6 +84,19 @@ namespace Game
                 SettingsManager.MultithreadedTerrainUpdate = true;
                 SettingsManager.UseReducedZRange = false;
             }
+
+            if (m_useAudioTrackCachingButton.IsClicked)
+            {
+                m_descriptionLabel.Text = "更换音频引擎需要重启游戏生效";
+                DialogsManager.Confirm(m_descriptionLabel.Text, (r) => {
+                    SettingsManager.UseAudioCrack = !SettingsManager.UseAudioCrack;
+                    SettingsManager.SaveSettings();
+                    System.Environment.Exit(0);
+                });
+            }
+
+            m_useAudioTrackCachingButton.Text = SettingsManager.UseAudioCrack ? LanguageControl.On : LanguageControl.Off;
+
             m_singlethreadedTerrainUpdateButton.Text = (SettingsManager.MultithreadedTerrainUpdate ? LanguageControl.Off : LanguageControl.On);
 
             m_useReducedZRangeButton.Text = (SettingsManager.UseReducedZRange ? LanguageControl.On : LanguageControl.Off);

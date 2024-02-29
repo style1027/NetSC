@@ -229,6 +229,7 @@ namespace Engine
 			{
 				m_state = State.Inactive;
 				Keyboard.Clear();
+				Mixer.Deactivate();
 				Deactivated?.Invoke();
 			}
 		}
@@ -239,6 +240,7 @@ namespace Engine
 			{
 				m_state = State.Active;
 				View.EnableImmersiveMode();
+				Mixer.Activate();
 				Activated?.Invoke();
 			}
 		}

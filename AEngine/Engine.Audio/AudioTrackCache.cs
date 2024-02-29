@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Engine.Audio.Crack
+namespace Engine.Audio
 {
     internal static class AudioTrackCache
     {
@@ -54,7 +54,7 @@ namespace Engine.Audio.Crack
 
         public static AudioTrack GetAudioTrack(SoundBuffer soundBuffer, bool isLooped)
         {
-            if (!isLooped && Mixer.EnableAudioTrackCaching && m_audioTracks.Count >= 16)
+            if (!isLooped && Mixer.EnableAudioTrackCaching && m_audioTracks.Count >= MaxCacheSize)
             {
                 foreach (AudioTrackData audioTrack2 in m_audioTracks)
                 {
@@ -107,7 +107,6 @@ namespace Engine.Audio.Crack
                 }
             }
             AudioTrack audioTrack = new AudioTrack(Stream.Music, soundBuffer.SamplingFrequency, (soundBuffer.ChannelsCount == 1) ? ChannelOut.FrontLeft : ChannelOut.Stereo, Encoding.Pcm16bit, soundBuffer.m_data.Length, AudioTrackMode.Static);
-            //			AudioTrack audioTrack = new AudioTrack(new AudioAttributes.Builder().SetUsage(AudioUsageKind.Media).SetContentType(AudioContentType.Music).Build(),new AudioFormat(), soundBuffer.m_data.Length, AudioTrackMode.Static,0);
 
             if (audioTrack.State != 0)
             {
@@ -170,7 +169,7 @@ namespace Engine.Audio.Crack
                 return;
             }
             bool flag = false;
-            if (m_audioTracks.Count > 16)
+            if (m_audioTracks.Count > MaxCacheSize)
             {
                 flag = true;
                 for (int j = 0; j < m_audioTracks.Count; j++)

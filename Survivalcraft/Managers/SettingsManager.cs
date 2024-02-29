@@ -7,6 +7,8 @@ using System.Reflection;
 using System.Xml.Linq;
 using XmlUtilities;
 using System.Collections.Generic;
+using Engine.Audio;
+
 namespace Game
 {
     public static class SettingsManager
@@ -526,6 +528,15 @@ namespace Game
         {
             get;
             set;
+        }
+
+        public static bool UseAudioCrack
+        {
+            get => Mixer.UseAudioCrack;
+            set
+            {
+                Mixer.UseAudioCrack = value;
+            }
         }
 
         public static event Action<string> SettingChanged;
