@@ -2124,11 +2124,8 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PreBuildEvent>set p=$(SolutionDir)
-cd "$(SolutionDir)Survivalcraft\Content"
-"$(SolutionDir)Survivalcraft\zip.exe" -qr9 ..\Content.zip *
-cd "$(SolutionDir)Survivalcraft"
-call $(SolutionDir)Survivalcraft\scpack.exe</PreBuildEvent>
+    <PreBuildEvent>
+    </PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup>
     <PostBuildEvent>
