@@ -135,6 +135,11 @@ namespace Game
 				{
 					try
 					{
+                        if(subsystemGameInfo.DirectoryName == "NetWorld")
+                        {
+                            Log.Error("±£´æÊ§°Ü£¬´æµµÂ·¾¶ÓÐÎó£¬Path£º" + subsystemGameInfo.DirectoryName);
+                            return;
+                        }
 						if (!string.IsNullOrEmpty(subsystemGameInfo.DirectoryName))
 						{
 							ValuesDictionary rootNode = new ValuesDictionary();
