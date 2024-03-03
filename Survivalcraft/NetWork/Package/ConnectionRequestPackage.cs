@@ -60,13 +60,13 @@ namespace Game.NetWork.Packages
                 var saveKey = "loginCache" + key;
                 if (ModsManager.Configs.TryGetValue(saveKey, out var v))
                 {
+                    bool useExternalPassword = false;
                     var jsonObj = (SimpleJson.JsonObject)SimpleJson.SimpleJson.DeserializeObject(v);
                     SimpleJson.JsonObject dataInfo = (jsonObj["data"] as SimpleJson.JsonObject);
                     nickname = dataInfo["nickname"].ToString();
                     communityAccountId = dataInfo["id"].ToString();
                     token = dataInfo["token"].ToString();
 #if NOGUI
-                    bool useExternalPassword = false;
                     if (Server.BanEventManager.IsBan(nickname, communityAccountId, m_password, From.Request.RemoteEndPoint.Address.ToString(), netNode, From, out bool UseExternalPassword) == true)
                     {
                         return;
