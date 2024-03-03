@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -428,15 +429,10 @@ namespace Game
 
 		public void WritePersistentVoltage(Point3 point, float voltage)
 		{
-			m_persistentElementsVoltages[point] = voltage;
-		}
-        public void RemovePersistentVoltage(Point3 point)
-        {
-            if (m_persistentElementsVoltages.ContainsKey(point))
-            {
-				m_persistentElementsVoltages.Remove(point);
-            }
+            if (CommonLib.WorkType != WorkType.Client)
+                m_persistentElementsVoltages[point] = voltage;
         }
+
         public void Update(float dt)
 		{
 			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
