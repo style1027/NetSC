@@ -65,12 +65,20 @@ namespace Game.NetWork.Packages
                     nickname = dataInfo["nickname"].ToString();
                     communityAccountId = dataInfo["id"].ToString();
                     token = dataInfo["token"].ToString();
+#if NOGUI
+                    bool useExternalPassword = false;
+                    if (Server.BanEventManager.IsBan(nickname, communityAccountId, m_password, From.Request.RemoteEndPoint.Address.ToString(), netNode, From, out bool UseExternalPassword) == true)
+                    {
+                        return;
+                    }
+                    useExternalPassword = UseExternalPassword;
+#endif
                     if (string.IsNullOrEmpty(nickname))
                     {
                         nickname = "Anonymous_" + (new Engine.Random()).Int(10000, 99999);
                     }
                     Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{From.IPPoint}]用户[缓存]登录名称[{nickname}]，社区ID[{communityAccountId}]");
-                    AcceptAclient(token, netNode, ConnectionError);
+                    AcceptAclient(token, netNode, ConnectionError, useExternalPassword, saveKey);
                 }
                 else {
                     var header = new Dictionary<string, string> { { "Content-Type", "application/x-www-form-urlencoded" } };
@@ -106,7 +114,7 @@ namespace Game.NetWork.Packages
                             useExternalPassword = UseExternalPassword;
 #endif
                         }
-                        AcceptAclient(token, netNode, ConnectionError, useExternalPassword);
+                        AcceptAclient(token, netNode, ConnectionError, useExternalPassword, saveKey);
                     }, e =>
                     {
                         Log.Information($"用户[{m_user}]验证失败:{e.Message}");
@@ -118,7 +126,7 @@ namespace Game.NetWork.Packages
                 AcceptAclient(m_token, netNode, ConnectionError);
             }
         }
-        public void AcceptAclient(string token, NetNode netNode, StringBuilder ConnectionError, bool useExternalPassword = false)
+        public void AcceptAclient(string token, NetNode netNode, StringBuilder ConnectionError, bool useExternalPassword = false, string saveKey = "")
         {
             Guid guid = Guid.Empty;
             if (!string.IsNullOrEmpty(token))
@@ -215,6 +223,10 @@ namespace Game.NetWork.Packages
                 }
                 if (ConnectionError.Length > 0)
                 {
+                    if (ModsManager.Configs.ContainsKey(saveKey)) //如果验证失败应该清理登录信息
+                    {
+                        ModsManager.Configs.Remove(saveKey);
+                    }
                     netNode.SendWriterFromPackage(new ConnectionRejectPackage(ConnectionError.ToString()), From.Request, true);
                     Log.Information("Received connection request from " + From.IPPoint + ", rejected -- " + ConnectionError.ToString());
                 }
