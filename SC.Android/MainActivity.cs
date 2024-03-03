@@ -14,6 +14,7 @@ using Android.Runtime;
 using Android.Widget;
 using Engine;
 using Game;
+using Game.NetWork;
 using Process = System.Diagnostics.Process;
 
 namespace SC
@@ -97,9 +98,19 @@ namespace SC
             }
             Storage.WriteAllText(filep, Convert.ToBase64String(Encoding.UTF8.GetBytes(stringBuilder.ToString())));
         }
+        protected override void OnPause()
+        {
+            base.OnPause();
+        }
+
         protected override void OnResume()
         {
             base.OnResume();
+            if (CommonLib.WorkType == WorkType.Client)
+            {
+                CommonLib.Net.StopImmediate();
+                ScreensManager.SwitchScreen("MainMenu");
+            }
             Task.Run(() => {
                 GetInstalledApkList();
             });
