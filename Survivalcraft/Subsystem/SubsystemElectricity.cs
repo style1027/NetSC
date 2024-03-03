@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -410,7 +411,7 @@ namespace Game
 		{
 			foreach (ElectricConnection connection in electricElement.Connections)
 			{
-				if (connection.ConnectorType != 0 && connection.NeighborConnectorType != ElectricConnectorType.Output)
+				if (connection.ConnectorType != ElectricConnectorType.Input && connection.NeighborConnectorType != ElectricConnectorType.Output)
 				{
 					QueueElectricElementForSimulation(connection.NeighborElectricElement, circuitStep);
 				}
@@ -428,22 +429,31 @@ namespace Game
 
 		public void WritePersistentVoltage(Point3 point, float voltage)
 		{
-			m_persistentElementsVoltages[point] = voltage;
-		}
-		public void Update(float dt)
+            if (CommonLib.WorkType != WorkType.Client)
+                m_persistentElementsVoltages[point] = voltage;
+        }
+
+        public void Update(float dt)
 		{
 			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 			{
-				NetSimulate netSimulate = new NetSimulate();
-				netSimulate.StartStep = CircuitStep;
-				foreach (var c in m_persistentElementsVoltages)
-				{
-					netSimulate.SaveData.Add(c.Key, c.Value);
-				}
 				FrameStartCircuitStep = CircuitStep;
 				SimulatedElectricElements = 0;
 				m_remainingSimulationTime = MathUtils.Min(m_remainingSimulationTime + dt, 0.1f);
-				while (m_remainingSimulationTime >= 0.01f)
+				bool sendFlag = Time.PeriodicEvent(0.05, 0.0);
+                if (sendFlag)
+                {
+                    NetSimulate netSimulate = new NetSimulate();
+                    netSimulate.StartStep = CircuitStep;
+                    foreach (var c in m_persistentElementsVoltages)
+                    {
+                        netSimulate.SaveData.Add(c.Key, c.Value);
+                    }
+                    list.Add(netSimulate);
+                    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemElectricityPackage(list));
+                    list.Clear();
+                }
+                while (m_remainingSimulationTime >= 0.01f)
 				{
 					UpdateElectricElements();
 					++CircuitStep;
@@ -451,67 +461,60 @@ namespace Game
 					m_nextStepSimulateList = null;
 					if (m_futureSimulateLists.TryGetValue(CircuitStep, out Dictionary<ElectricElement, bool> value))
 					{
-						m_futureSimulateLists.Remove(CircuitStep);
+                        m_futureSimulateLists.Remove(CircuitStep);
 						SimulatedElectricElements += value.Count;
 						foreach (ElectricElement key in value.Keys)
 						{
 							if (m_electricElements.ContainsKey(key))
 							{
-								SimulateElectricElement(key);
+                                SimulateElectricElement(key);
 							}
 						}
 						ReturnListToCache(value);
 					}
 				}
-				if (SubsystemTime.PeriodicGameTimeEvent(0.04, 0.0))
-				{
-					list.Add(netSimulate);
-					NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemElectricityPackage(list));
-					list.Clear();
-				}
-			}
+            }
 			else
 			{
-				//更新元件信息
-				UpdateElectricElements();
 				m_remainingSimulationTime = MathUtils.Min(m_remainingSimulationTime + dt, 0.1f);
 				FrameStartCircuitStep = CircuitStep;
 				while (m_remainingSimulationTime >= 0.01f)
 				{
-					UpdateElectricElements();
+                    //更新元件信息
+                    UpdateElectricElements();
+                    m_nextStepSimulateList = null;
 					if (list.Count > 0 && CircuitStep <= list[0].StartStep)
 					{
-						if (list[0].StartStep == CircuitStep)
+
+                        if (list[0].StartStep == CircuitStep)
 						{
-							foreach (var iu in list[0].SaveData)
-							{
-								if (m_persistentElementsVoltages.TryGetValue(iu.Key, out float v)) m_persistentElementsVoltages[iu.Key] = iu.Value;
-							}
-						}
-						m_nextStepSimulateList = null;
-						if (m_futureSimulateLists.TryGetValue(CircuitStep, out Dictionary<ElectricElement, bool> value))
-						{
-							m_futureSimulateLists.Remove(CircuitStep);
-							SimulatedElectricElements += value.Count;
-							foreach (ElectricElement key in value.Keys)
-							{
-								if (m_electricElements.ContainsKey(key))
-								{
-									SimulateElectricElement(key);
-								}
-							}
-							ReturnListToCache(value);
-						}
-						if (list[0].StartStep == CircuitStep)
-						{
-							list.RemoveAt(0);
-							m_remainingSimulationTime -= 0.01f;
-						}
+                            foreach (var iu in list[0].SaveData)
+                            {
+                                var point = iu.Key;
+                                m_persistentElementsVoltages[point] = iu.Value;
+                            }
+                            list.RemoveAt(0);
+                            m_remainingSimulationTime -= 0.01f;
+                        }
+
+                        if (m_futureSimulateLists.TryGetValue(CircuitStep, out Dictionary<ElectricElement, bool> value))
+                        {
+                            m_futureSimulateLists.Remove(CircuitStep);
+                            SimulatedElectricElements += value.Count;
+                            foreach (ElectricElement key in value.Keys)
+                            {
+                                if (m_electricElements.ContainsKey(key))
+                                {
+                                    SimulateElectricElement(key);
+                                }
+                            }
+                            ReturnListToCache(value);
+                        }
 						++CircuitStep;
 					}
-					else m_remainingSimulationTime -= 0.01f;
-				}
-				list.Clear();
+                    else m_remainingSimulationTime -= 0.01f;
+                }
+                list.Clear();
 			}
 		}
 

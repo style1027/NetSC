@@ -114,7 +114,7 @@ namespace Game
                 {
                     foreach (var k in arr)
                     {
-                        value.Lines[i] = value.Lines[i].Replace(k, "*");
+                        if (!string.IsNullOrEmpty(k)) value.Lines[i] = value.Lines[i].Replace(k, "*");
                     }
                 }
                 return new SignData

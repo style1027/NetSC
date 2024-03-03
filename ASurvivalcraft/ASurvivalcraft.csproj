@@ -51,6 +51,18 @@
     <LangVersion>8.0</LangVersion>
     <ErrorReport>prompt</ErrorReport>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'HotContentDebug|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\HotContentDebug\</OutputPath>
+    <DefineConstants>DEBUG;ANDROID</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Optimize>true</Optimize>
+    <DebugType>portable</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
+    <LangVersion>8.0</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Mono.Android" />
     <Reference Include="mscorlib" />
@@ -1435,8 +1447,23 @@
     <Compile Include="..\Survivalcraft\Game\CommunityContentEntry.cs">
       <Link>Game\CommunityContentEntry.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\CommunityContentMode.cs">
+      <Link>Game\CommunityContentMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\CounterElectricElement.cs">
+      <Link>Game\CounterElectricElement.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\CraftingRecipe.cs">
       <Link>Game\CraftingRecipe.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\CreativeInventoryPanel.cs">
+      <Link>Game\CreativeInventoryPanel.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\CreatureCategory.cs">
+      <Link>Game\CreatureCategory.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DataSizeFormatter.cs">
+      <Link>Game\DataSizeFormatter.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\DeathCamera.cs">
       <Link>Game\DeathCamera.cs</Link>
@@ -1444,11 +1471,35 @@
     <Compile Include="..\Survivalcraft\Game\DebugCamera.cs">
       <Link>Game\DebugCamera.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\DebugItemAttribute.cs">
+      <Link>Game\DebugItemAttribute.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DebugItemsContainerAttribute.cs">
+      <Link>Game\DebugItemsContainerAttribute.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DebugMenuItemAttribute.cs">
+      <Link>Game\DebugMenuItemAttribute.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DelayGateElectricElement.cs">
+      <Link>Game\DelayGateElectricElement.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\DetonatorElectricElement.cs">
       <Link>Game\DetonatorElectricElement.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\DeviceManager.cs">
+      <Link>Game\DeviceManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DigitalToAnalogConverterElectricElement.cs">
+      <Link>Game\DigitalToAnalogConverterElectricElement.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\DispenserElectricElement.cs">
       <Link>Game\DispenserElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DoorElectricElement.cs">
+      <Link>Game\DoorElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\DragMode.cs">
+      <Link>Game\DragMode.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\DrawBlockEnvironmentData.cs">
       <Link>Game\DrawBlockEnvironmentData.cs</Link>
@@ -1456,17 +1507,71 @@
     <Compile Include="..\Survivalcraft\Game\DrawBlockMode.cs">
       <Link>Game\DrawBlockMode.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\ElectricConnection.cs">
+      <Link>Game\ElectricConnection.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ElectricConnectionPath.cs">
+      <Link>Game\ElectricConnectionPath.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ElectricConnectorDirection.cs">
+      <Link>Game\ElectricConnectorDirection.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ElectricConnectorType.cs">
+      <Link>Game\ElectricConnectorType.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ElectricElement.cs">
+      <Link>Game\ElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\EntityReference.cs">
+      <Link>Game\EntityReference.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\EntityReferenceHumanReadableConverter.cs">
+      <Link>Game\EntityReferenceHumanReadableConverter.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\EnumUtils.cs">
+      <Link>Game\EnumUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\EnvironmentBehaviorMode.cs">
+      <Link>Game\EnvironmentBehaviorMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ExplosionParticleSystem.cs">
+      <Link>Game\ExplosionParticleSystem.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\ExternalContentEntry.cs">
       <Link>Game\ExternalContentEntry.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\ExternalContentType.cs">
       <Link>Game\ExternalContentType.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\FenceGateElectricElement.cs">
+      <Link>Game\FenceGateElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FireParticleSystem.cs">
+      <Link>Game\FireParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FireworksParticleSystem.cs">
+      <Link>Game\FireworksParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FireworksTrailParticleSystem.cs">
+      <Link>Game\FireworksTrailParticleSystem.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\FixedCamera.cs">
       <Link>Game\FixedCamera.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\FloatListDebugMenuItemAttribute.cs">
+      <Link>Game\FloatListDebugMenuItemAttribute.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FluidInfo.cs">
+      <Link>Game\FluidInfo.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\FlyCamera.cs">
       <Link>Game\FlyCamera.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FoodType.cs">
+      <Link>Game\FoodType.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FourLedElectricElement.cs">
+      <Link>Game\FourLedElectricElement.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\FppCamera.cs">
       <Link>Game\FppCamera.cs</Link>
@@ -1489,20 +1594,104 @@
     <Compile Include="..\Survivalcraft\Game\FurnitureSet.cs">
       <Link>Game\FurnitureSet.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\FuseParticleSystem.cs">
+      <Link>Game\FuseParticleSystem.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\GameLogSink.cs">
       <Link>Game\GameLogSink.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\GameMode.cs">
       <Link>Game\GameMode.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\GlowPoint.cs">
+      <Link>Game\GlowPoint.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\GlowPointType.cs">
+      <Link>Game\GlowPointType.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\GuiSize.cs">
+      <Link>Game\GuiSize.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\GunpowderKegElectricElement.cs">
+      <Link>Game\GunpowderKegElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\GunSmokeParticleSystem.cs">
+      <Link>Game\GunSmokeParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\HelpTopic.cs">
+      <Link>Game\HelpTopic.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\HitValueParticleSystem.cs">
+      <Link>Game\HitValueParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\HygrometerElectricElement.cs">
+      <Link>Game\HygrometerElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\IAStarStorage.cs">
+      <Link>Game\IAStarStorage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\IAStarWorld.cs">
+      <Link>Game\IAStarWorld.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\IDrawable.cs">
+      <Link>Game\IDrawable.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\IEditableItemData.cs">
+      <Link>Game\IEditableItemData.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\IInventory.cs">
       <Link>Game\IInventory.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\INoiseListener.cs">
+      <Link>Game\INoiseListener.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\InstancedModelData.cs">
+      <Link>Game\InstancedModelData.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\IntroCamera.cs">
       <Link>Game\IntroCamera.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\InventoryDragData.cs">
+      <Link>Game\InventoryDragData.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ITrailParticleSystem.cs">
+      <Link>Game\ITrailParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\IUpdateable.cs">
+      <Link>Game\IUpdateable.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\KillParticleSystem.cs">
+      <Link>Game\KillParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\LayoutDirection.cs">
+      <Link>Game\LayoutDirection.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\LedElectricElement.cs">
+      <Link>Game\LedElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\LightBulbElectricElement.cs">
+      <Link>Game\LightBulbElectricElement.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\LoadingCamera.cs">
       <Link>Game\LoadingCamera.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\LookControlMode.cs">
+      <Link>Game\LookControlMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\MagmaSplashParticleSystem.cs">
+      <Link>Game\MagmaSplashParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\MatrixUtils.cs">
+      <Link>Game\MatrixUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\MemoryBankData.cs">
+      <Link>Game\MemoryBankData.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\MemoryBankElectricElement.cs">
+      <Link>Game\MemoryBankElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ModelRenderingMode.cs">
+      <Link>Game\ModelRenderingMode.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\ModelShader.cs">
       <Link>Game\ModelShader.cs</Link>
@@ -1510,26 +1699,167 @@
     <Compile Include="..\Survivalcraft\Game\MotionDetectorElectricElement.cs">
       <Link>Game\MotionDetectorElectricElement.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\MountedElectricElement.cs">
+      <Link>Game\MountedElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\MoveControlMode.cs">
+      <Link>Game\MoveControlMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\MulticoloredLedElectricElement.cs">
+      <Link>Game\MulticoloredLedElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\MultistateFurnitureElectricElement.cs">
+      <Link>Game\MultistateFurnitureElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\NandGateElectricElement.cs">
+      <Link>Game\NandGateElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\NorGateElectricElement.cs">
+      <Link>Game\NorGateElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\NotGateElectricElement.cs">
+      <Link>Game\NotGateElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\OneLedElectricElement.cs">
+      <Link>Game\OneLedElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\OnFireParticleSystem.cs">
+      <Link>Game\OnFireParticleSystem.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\OrbitCamera.cs">
       <Link>Game\OrbitCamera.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\OrGateElectricElement.cs">
+      <Link>Game\OrGateElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PaintParticleSystem.cs">
+      <Link>Game\PaintParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Particle.cs">
+      <Link>Game\Particle.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ParticleBillboardingMode.cs">
+      <Link>Game\ParticleBillboardingMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ParticleSystem.cs">
+      <Link>Game\ParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ParticleSystemBase.cs">
+      <Link>Game\ParticleSystemBase.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PathfindingResult.cs">
+      <Link>Game\PathfindingResult.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PhotodiodeElectricElement.cs">
+      <Link>Game\PhotodiodeElectricElement.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\Pickable.cs">
       <Link>Game\Pickable.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\PistonElectricElement.cs">
+      <Link>Game\PistonElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PistonMode.cs">
+      <Link>Game\PistonMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Platform.cs">
+      <Link>Game\Platform.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PlayerClass.cs">
+      <Link>Game\PlayerClass.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\PlayerData.cs">
       <Link>Game\PlayerData.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PlayerInfo.cs">
+      <Link>Game\PlayerInfo.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PlayerInput.cs">
+      <Link>Game\PlayerInput.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PlayerStats.cs">
+      <Link>Game\PlayerStats.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PrecipitationShaftInfo.cs">
+      <Link>Game\PrecipitationShaftInfo.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PrecipitationShaftParticleSystem.cs">
+      <Link>Game\PrecipitationShaftParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PrecipitationType.cs">
+      <Link>Game\PrecipitationType.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PressurePlateElectricElement.cs">
+      <Link>Game\PressurePlateElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Profiler.cs">
+      <Link>Game\Profiler.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\Program.cs">
       <Link>Game\Program.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\Progress.cs">
+      <Link>Game\Progress.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\Projectile.cs">
       <Link>Game\Projectile.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ProjectileStoppedAction.cs">
+      <Link>Game\ProjectileStoppedAction.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PukeParticleSystem.cs">
+      <Link>Game\PukeParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\RainSplashParticleSystem.cs">
+      <Link>Game\RainSplashParticleSystem.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\Random.cs">
       <Link>Game\Random.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\RandomGeneratorElectricElement.cs">
+      <Link>Game\RandomGeneratorElectricElement.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\RandomJumpCamera.cs">
       <Link>Game\RandomJumpCamera.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\RaycastMode.cs">
+      <Link>Game\RaycastMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\RealTimeClockElectricElement.cs">
+      <Link>Game\RealTimeClockElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ResolutionMode.cs">
+      <Link>Game\ResolutionMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\RotateableElectricElement.cs">
+      <Link>Game\RotateableElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\RunningAverage.cs">
+      <Link>Game\RunningAverage.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ScannedItemData.cs">
+      <Link>Game\ScannedItemData.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Segment2.cs">
+      <Link>Game\Segment2.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Segment3.cs">
+      <Link>Game\Segment3.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SevenSegmentDisplayElectricElement.cs">
+      <Link>Game\SevenSegmentDisplayElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ShapeshiftParticleSystem.cs">
+      <Link>Game\ShapeshiftParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SignData.cs">
+      <Link>Game\SignData.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SignElectricElement.cs">
+      <Link>Game\SignElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SimplexNoise.cs">
+      <Link>Game\SimplexNoise.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\SkyPrimitiveRender.cs">
       <Link>Game\SkyPrimitiveRender.cs</Link>
@@ -1540,17 +1870,59 @@
     <Compile Include="..\Survivalcraft\Game\SkyShader.cs">
       <Link>Game\SkyShader.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\SmokeTrailParticleSystem.cs">
+      <Link>Game\SmokeTrailParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SnowSplashParticleSystem.cs">
+      <Link>Game\SnowSplashParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SortedMultiCollection.cs">
+      <Link>Game\SortedMultiCollection.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SoundGeneratorElectricElement.cs">
+      <Link>Game\SoundGeneratorElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SoundParticleSystem.cs">
+      <Link>Game\SoundParticleSystem.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\SpawnChunk.cs">
       <Link>Game\SpawnChunk.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\SpawnEntityData.cs">
       <Link>Game\SpawnEntityData.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\SpawnLocationType.cs">
+      <Link>Game\SpawnLocationType.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SpikedPlankElectricElement.cs">
+      <Link>Game\SpikedPlankElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SRLatchElectricElement.cs">
+      <Link>Game\SRLatchElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\StartingPositionMode.cs">
+      <Link>Game\StartingPositionMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\StateMachine.cs">
+      <Link>Game\StateMachine.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\StraightFlightCamera.cs">
       <Link>Game\StraightFlightCamera.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\StringUtils.cs">
+      <Link>Game\StringUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Subtexture.cs">
+      <Link>Game\Subtexture.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\SwitchElectricElement.cs">
       <Link>Game\SwitchElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\SwitchFurnitureElectricElement.cs">
+      <Link>Game\SwitchFurnitureElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TargetElectricElement.cs">
+      <Link>Game\TargetElectricElement.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\Terrain.cs">
       <Link>Game\Terrain.cs</Link>
@@ -1588,8 +1960,68 @@
     <Compile Include="..\Survivalcraft\Game\TerrainUpdater.cs">
       <Link>Game\TerrainUpdater.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainVertex.cs">
+      <Link>Game\TerrainVertex.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TextOrientation.cs">
+      <Link>Game\TextOrientation.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TextureAtlas.cs">
+      <Link>Game\TextureAtlas.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ThermometerElectricElement.cs">
+      <Link>Game\ThermometerElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TimeOfDayMode.cs">
+      <Link>Game\TimeOfDayMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TouchInput.cs">
+      <Link>Game\TouchInput.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TouchInputType.cs">
+      <Link>Game\TouchInputType.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\TppCamera.cs">
       <Link>Game\TppCamera.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TrapDoorElectricElement.cs">
+      <Link>Game\TrapDoorElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TreeType.cs">
+      <Link>Game\TreeType.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TruthTableCircuitElectricElement.cs">
+      <Link>Game\TruthTableCircuitElectricElement.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TruthTableData.cs">
+      <Link>Game\TruthTableData.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\UpdateOrder.cs">
+      <Link>Game\UpdateOrder.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\UserInfo.cs">
+      <Link>Game\UserInfo.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\ViewAngleMode.cs">
+      <Link>Game\ViewAngleMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VrController.cs">
+      <Link>Game\VrController.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VrControllerButton.cs">
+      <Link>Game\VrControllerButton.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\VrEye.cs">
+      <Link>Game\VrEye.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\WaterSplashParticleSystem.cs">
+      <Link>Game\WaterSplashParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\WhalePlumeParticleSystem.cs">
+      <Link>Game\WhalePlumeParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\WireDomainElectricElement.cs">
+      <Link>Game\WireDomainElectricElement.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Game\WorldInfo.cs">
       <Link>Game\WorldInfo.cs</Link>
@@ -1602,6 +2034,9 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Game\WorldSettings.cs">
       <Link>Game\WorldSettings.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\XorGateElectricElement.cs">
+      <Link>Game\XorGateElectricElement.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\IContentReader\BitmapFontReader.cs">
       <Link>IContentReader\BitmapFontReader.cs</Link>
@@ -2046,6 +2481,9 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\Screen.cs">
       <Link>Screen\Screen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ScreenCaptureManager.cs">
+      <Link>Managers\ScreenCaptureManager.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\ScreenLayout.cs">
       <Link>Screen\ScreenLayout.cs</Link>
@@ -2753,150 +3191,9 @@
       <Link>ZipArchive\ZipArchiveEntry.cs</Link>
     </Compile>
     <Compile Include="ContentProvider\AndroidSdCardExternalContentProvider.cs" />
-    <Compile Include="Game\ScreenCaptureManager.cs" />
     <Compile Include="Managers\ClipboardManager.cs" />
-    <Compile Include="Game\CommunityContentMode.cs" />
-    <Compile Include="Game\CounterElectricElement.cs" />
-    <Compile Include="Game\CreativeInventoryPanel.cs" />
-    <Compile Include="Game\CreatureCategory.cs" />
-    <Compile Include="Game\DataSizeFormatter.cs" />
-    <Compile Include="Game\DebugItemAttribute.cs" />
-    <Compile Include="Game\DebugItemsContainerAttribute.cs" />
-    <Compile Include="Game\DebugMenuItemAttribute.cs" />
-    <Compile Include="Game\DelayGateElectricElement.cs" />
-    <Compile Include="Game\DigitalToAnalogConverterElectricElement.cs" />
-    <Compile Include="Game\DoorElectricElement.cs" />
-    <Compile Include="Game\DragMode.cs" />
-    <Compile Include="Game\ElectricConnection.cs" />
-    <Compile Include="Game\ElectricConnectionPath.cs" />
-    <Compile Include="Game\ElectricConnectorDirection.cs" />
-    <Compile Include="Game\ElectricConnectorType.cs" />
-    <Compile Include="Game\ElectricElement.cs" />
-    <Compile Include="Game\EntityReference.cs" />
-    <Compile Include="Game\EntityReferenceHumanReadableConverter.cs" />
-    <Compile Include="Game\EnumUtils.cs" />
-    <Compile Include="Game\EnvironmentBehaviorMode.cs" />
-    <Compile Include="Game\ExplosionParticleSystem.cs" />
-    <Compile Include="Game\FenceGateElectricElement.cs" />
-    <Compile Include="Game\FireParticleSystem.cs" />
-    <Compile Include="Game\FireworksParticleSystem.cs" />
-    <Compile Include="Game\FireworksTrailParticleSystem.cs" />
-    <Compile Include="Game\FloatListDebugMenuItemAttribute.cs" />
-    <Compile Include="Game\FluidInfo.cs" />
-    <Compile Include="Game\FoodType.cs" />
-    <Compile Include="Game\FourLedElectricElement.cs" />
-    <Compile Include="Game\FuseParticleSystem.cs" />
-    <Compile Include="Game\GlowPoint.cs" />
-    <Compile Include="Game\GlowPointType.cs" />
-    <Compile Include="Game\GuiSize.cs" />
-    <Compile Include="Game\GunpowderKegElectricElement.cs" />
-    <Compile Include="Game\GunSmokeParticleSystem.cs" />
-    <Compile Include="Game\HelpTopic.cs" />
-    <Compile Include="Game\HitValueParticleSystem.cs" />
-    <Compile Include="Game\HygrometerElectricElement.cs" />
-    <Compile Include="Game\IAStarStorage.cs" />
-    <Compile Include="Game\IAStarWorld.cs" />
-    <Compile Include="Game\IDrawable.cs" />
-    <Compile Include="Game\IEditableItemData.cs" />
     <Compile Include="ContentProvider\IExternalContentProvider.cs" />
-    <Compile Include="Game\INoiseListener.cs" />
-    <Compile Include="Game\InstancedModelData.cs" />
-    <Compile Include="Game\InventoryDragData.cs" />
-    <Compile Include="Game\ITrailParticleSystem.cs" />
-    <Compile Include="Game\IUpdateable.cs" />
-    <Compile Include="Game\KillParticleSystem.cs" />
-    <Compile Include="Game\LayoutDirection.cs" />
-    <Compile Include="Game\LedElectricElement.cs" />
-    <Compile Include="Game\LightBulbElectricElement.cs" />
-    <Compile Include="Game\LookControlMode.cs" />
-    <Compile Include="Game\MagmaSplashParticleSystem.cs" />
-    <Compile Include="Game\MatrixUtils.cs" />
-    <Compile Include="Game\MemoryBankData.cs" />
-    <Compile Include="Game\MemoryBankElectricElement.cs" />
-    <Compile Include="Game\ModelRenderingMode.cs" />
-    <Compile Include="Game\MountedElectricElement.cs" />
-    <Compile Include="Game\MoveControlMode.cs" />
-    <Compile Include="Game\MulticoloredLedElectricElement.cs" />
-    <Compile Include="Game\MultistateFurnitureElectricElement.cs" />
-    <Compile Include="Game\NandGateElectricElement.cs" />
-    <Compile Include="Game\NorGateElectricElement.cs" />
-    <Compile Include="Game\NotGateElectricElement.cs" />
-    <Compile Include="Game\OneLedElectricElement.cs" />
-    <Compile Include="Game\OnFireParticleSystem.cs" />
-    <Compile Include="Game\OrGateElectricElement.cs" />
-    <Compile Include="Game\PaintParticleSystem.cs" />
-    <Compile Include="Game\Particle.cs" />
-    <Compile Include="Game\ParticleBillboardingMode.cs" />
-    <Compile Include="Game\ParticleSystem.cs" />
-    <Compile Include="Game\ParticleSystemBase.cs" />
-    <Compile Include="Game\PathfindingResult.cs" />
-    <Compile Include="Game\PhotodiodeElectricElement.cs" />
-    <Compile Include="Game\PistonElectricElement.cs" />
-    <Compile Include="Game\PistonMode.cs" />
-    <Compile Include="Game\Platform.cs" />
-    <Compile Include="Game\PlayerClass.cs" />
-    <Compile Include="Game\PlayerInfo.cs" />
-    <Compile Include="Game\PlayerInput.cs" />
-    <Compile Include="Game\PlayerStats.cs" />
-    <Compile Include="Game\PrecipitationShaftInfo.cs" />
-    <Compile Include="Game\PrecipitationShaftParticleSystem.cs" />
-    <Compile Include="Game\PrecipitationType.cs" />
-    <Compile Include="Game\PressurePlateElectricElement.cs" />
-    <Compile Include="Game\Profiler.cs" />
-    <Compile Include="Game\Progress.cs" />
-    <Compile Include="Game\ProjectileStoppedAction.cs" />
-    <Compile Include="Game\PukeParticleSystem.cs" />
-    <Compile Include="Game\RainSplashParticleSystem.cs" />
-    <Compile Include="Game\RandomGeneratorElectricElement.cs" />
-    <Compile Include="Game\RaycastMode.cs" />
-    <Compile Include="Game\RealTimeClockElectricElement.cs" />
-    <Compile Include="Game\ResolutionMode.cs" />
-    <Compile Include="Game\RotateableElectricElement.cs" />
-    <Compile Include="Game\RunningAverage.cs" />
-    <Compile Include="Game\ScannedItemData.cs" />
-    <Compile Include="Game\Segment2.cs" />
-    <Compile Include="Game\Segment3.cs" />
-    <Compile Include="Game\SevenSegmentDisplayElectricElement.cs" />
-    <Compile Include="Game\ShapeshiftParticleSystem.cs" />
-    <Compile Include="Game\SignData.cs" />
-    <Compile Include="Game\SignElectricElement.cs" />
-    <Compile Include="Game\SimplexNoise.cs" />
-    <Compile Include="Game\SmokeTrailParticleSystem.cs" />
-    <Compile Include="Game\SnowSplashParticleSystem.cs" />
-    <Compile Include="Game\SortedMultiCollection.cs" />
-    <Compile Include="Game\SoundGeneratorElectricElement.cs" />
-    <Compile Include="Game\SoundParticleSystem.cs" />
-    <Compile Include="Game\SpawnLocationType.cs" />
-    <Compile Include="Game\SpikedPlankElectricElement.cs" />
-    <Compile Include="Game\SRLatchElectricElement.cs" />
-    <Compile Include="Game\StartingPositionMode.cs" />
-    <Compile Include="Game\StateMachine.cs" />
-    <Compile Include="Game\StringUtils.cs" />
-    <Compile Include="Game\Subtexture.cs" />
-    <Compile Include="Game\SwitchFurnitureElectricElement.cs" />
-    <Compile Include="Game\TargetElectricElement.cs" />
-    <Compile Include="Game\TerrainVertex.cs" />
-    <Compile Include="Game\TextOrientation.cs" />
-    <Compile Include="Game\TextureAtlas.cs" />
-    <Compile Include="Game\ThermometerElectricElement.cs" />
-    <Compile Include="Game\TimeOfDayMode.cs" />
-    <Compile Include="Game\TouchInput.cs" />
-    <Compile Include="Game\TouchInputType.cs" />
     <Compile Include="ContentProvider\TransferShExternalContentProvider.cs" />
-    <Compile Include="Game\TrapDoorElectricElement.cs" />
-    <Compile Include="Game\TreeType.cs" />
-    <Compile Include="Game\TruthTableCircuitElectricElement.cs" />
-    <Compile Include="Game\TruthTableData.cs" />
-    <Compile Include="Game\UpdateOrder.cs" />
-    <Compile Include="Game\UserInfo.cs" />
-    <Compile Include="Game\ViewAngleMode.cs" />
-    <Compile Include="Game\VrController.cs" />
-    <Compile Include="Game\VrControllerButton.cs" />
-    <Compile Include="Game\VrEye.cs" />
-    <Compile Include="Game\WaterSplashParticleSystem.cs" />
-    <Compile Include="Game\WhalePlumeParticleSystem.cs" />
-    <Compile Include="Game\WireDomainElectricElement.cs" />
-    <Compile Include="Game\XorGateElectricElement.cs" />
     <Compile Include="Resources\Resource.designer.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SimpleJson.Reflection\ReflectionUtils.cs" />

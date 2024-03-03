@@ -585,11 +585,12 @@ namespace Game.NetWork
                 OnClientStateChanged = null;
                 CurrentStage = Stage.NotConnected;
                 CommonLib.WorkType = WorkType.Local;
-                if (Error != null) DialogsManager.Confirm(Error, btn => {
-                    Error = null;
+                if (Error != null)
+                {
                     GameManager.DisposeProject();
                     ScreensManager.SwitchScreen("MainMenu");
-                });
+                    DialogsManager.Alert(Error);
+                }
             }
         }
         /// <summary>

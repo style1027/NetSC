@@ -442,17 +442,17 @@ namespace Game
                             list.Add(new CommunityContentEntry
                             {
                                 Type = XmlUtils.GetAttributeValue(item, "Type", ExternalContentType.Unknown),
-                                Name = XmlUtils.GetAttributeValue<string>(item, "Name"),
-                                Address = XmlUtils.GetAttributeValue<string>(item, "Url"),
-                                UserId = XmlUtils.GetAttributeValue<string>(item, "UserId"),
-                                UserName = XmlUtils.GetAttributeValue<string>(item, "UName"),
-                                Boutique = XmlUtils.GetAttributeValue<int>(item, "Boutique"),
-                                IsShow = XmlUtils.GetAttributeValue<int>(item, "IsShow"),
-                                Size = XmlUtils.GetAttributeValue<long>(item, "Size"),
+                                Name = XmlUtils.GetAttributeValue<string>(item, "Name", string.Empty),
+                                Address = XmlUtils.GetAttributeValue<string>(item, "Url", string.Empty),
+                                UserId = XmlUtils.GetAttributeValue<string>(item, "UserId", string.Empty),
+                                UserName = XmlUtils.GetAttributeValue<string>(item, "UName", string.Empty),
+                                Boutique = XmlUtils.GetAttributeValue<int>(item, "Boutique", 0),
+                                IsShow = XmlUtils.GetAttributeValue<int>(item, "IsShow", 0),
+                                Size = XmlUtils.GetAttributeValue<long>(item, "Size", 0),
                                 ExtraText = XmlUtils.GetAttributeValue(item, "ExtraText", string.Empty),
                                 RatingsAverage = XmlUtils.GetAttributeValue(item, "RatingsAverage", 0f),
-                                IconSrc = XmlUtils.GetAttributeValue(item, "Icon", ""),
-                                Index = XmlUtils.GetAttributeValue<int>(item, "Id")
+                                IconSrc = XmlUtils.GetAttributeValue(item, "Icon", string.Empty),
+                                Index = XmlUtils.GetAttributeValue<int>(item, "Id", 0)
                             });
                         }
                         catch (Exception)

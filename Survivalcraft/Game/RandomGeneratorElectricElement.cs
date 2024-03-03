@@ -1,4 +1,5 @@
 using Engine;
+using Game.NetWork;
 
 namespace Game
 {
@@ -24,14 +25,13 @@ namespace Game
 
 		public override bool Simulate()
 		{
-			s_random.Seed(SubsystemElectricity.CircuitStep);
 			float voltage = m_voltage;
 			bool flag = false;
 			bool flag2 = false;
 			_ = Rotation;
 			foreach (ElectricConnection connection in Connections)
 			{
-				if (connection.ConnectorType != ElectricConnectorType.Output && connection.NeighborConnectorType != 0)
+				if (connection.ConnectorType != ElectricConnectorType.Output && connection.NeighborConnectorType != ElectricConnectorType.Input)
 				{
 					if (IsSignalHigh(connection.NeighborElectricElement.GetOutputVoltage(connection.NeighborConnectorFace)))
 					{
@@ -70,8 +70,17 @@ namespace Game
 
 		public float GetRandomVoltage()
 		{
-			int tmp = s_random.Int(0, 15);
-			return tmp / 15f;
-		}
-	}
+			float v = 0;
+			if (CommonLib.WorkType != WorkType.Client)
+			{
+                return s_random.Int(0, 15) / 15f;
+			}
+			else
+			{
+				var vv = SubsystemElectricity.ReadPersistentVoltage(CellFaces[0].Point);
+				if (vv.HasValue) v = vv.Value;
+				return v;
+            }
+        }
+    }
 }

@@ -1,5 +1,6 @@
 using Engine;
 using System.Collections.Generic;
+using System.Text;
 
 namespace Game
 {
@@ -17,8 +18,17 @@ namespace Game
 			CellFaces = new ReadOnlyList<CellFace>(new List<CellFace>(cellFaces));
 			Connections = new List<ElectricConnection>();
 		}
+        public override int GetHashCode()
+        {
+            StringBuilder s = new StringBuilder();
+            foreach (var cell in CellFaces)
+            {
+                s.Append(cell.ToString());
+            }
+            return s.ToString().GetHashCode();
+        }
 
-		public ElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
+        public ElectricElement(SubsystemElectricity subsystemElectricity, CellFace cellFace)
 			: this(subsystemElectricity, new List<CellFace>
 			{
 				cellFace
