@@ -65,8 +65,8 @@ namespace Game.NetWork.Packages
                     nickname = dataInfo["nickname"].ToString();
                     communityAccountId = dataInfo["id"].ToString();
                     token = dataInfo["token"].ToString();
-#if NOGUI
                     bool useExternalPassword = false;
+#if NOGUI
                     if (Server.BanEventManager.IsBan(nickname, communityAccountId, m_password, From.Request.RemoteEndPoint.Address.ToString(), netNode, From, out bool UseExternalPassword) == true)
                     {
                         return;
