@@ -51,7 +51,7 @@ namespace Game
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-#if (!DEBUG && !NOGUI) || ANDROID
+#if !DEBUG || ANDROID
             Log.AddLogSink(new GameLogSink());
 #elif !NOGUI
             Log.AddLogSink(new ConsoleLogSink());
