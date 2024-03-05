@@ -1,5 +1,6 @@
 ﻿using Engine;
 using System;
+using System.Net;
 using static Game.NetPlayScreen;
 
 namespace Game.NetWork.Packages
@@ -78,22 +79,29 @@ namespace Game.NetWork.Packages
                 }
                 if (p.CheckConnectExists(c, out var found))
                 {
-                    found.state = ConnectState.Avaliable;
-                    found.usedTime = Ping;
-                    found.maxCount = m_maxPlayerCount;
-                    found.HasPassword = m_needPasswd;
-                    found.IsNeedLoginCommunity = m_needLogin;
-                    found.gameMode = m_gameMode;
-                    found.playerCount = m_clientCount;
-                    found.fromBroadcast = From.IsLocalRemote;
-                    found.fromLocal = false;
-                    found.fromCommunity = false;
-                    found.version = m_version;
-                    found.TimeOfDay = m_timeOfDay;
+                    found.state = c.state;
+                    found.ip = string.IsNullOrEmpty(dns) ? found.ip : c.ip;
+                    found.name = string.IsNullOrEmpty(name) ? found.name : c.name;
+                    found.gameMode = c.gameMode;
+                    found.HasPassword = c.HasPassword;
+                    found.IsNeedLoginCommunity = c.IsNeedLoginCommunity;
+                    found.maxCount = c.maxCount;
+                    found.playerCount = c.playerCount;
+                    found.fromBroadcast = c.fromBroadcast;
+                    found.usedTime = c.usedTime;
+                    found.version = c.version;
+                    found.TimeOfDay = c.TimeOfDay;
                 }                
                 else
-                {                    
-                    ModsManager.AddConnect(c); 
+                {
+                    if (From.IsLocalRemote) //局域网
+                    {
+                        if(p.CheckSaveConnectExists(c, out Connect f))
+                        {
+                            ModsManager.SaveConnects.Remove(f);
+                        }
+                        ModsManager.SaveConnects.Add(c);
+                    }
                 }
                 p.UpdateList();
             }

@@ -57,7 +57,9 @@ public static class ModsManager
                          path;//移动端mods数据文件夹
     internal static ModEntity SurvivalCraftModEntity;
     internal static bool ConfigLoaded = false;
-    internal static List<Connect> Connects = new List<Connect>();
+    public static List<Connect> SaveConnects = new List<Connect>();
+    public static List<Connect> CollectConnects = new List<Connect>();
+    public static List<Connect> OnlineConnects = new List<Connect>();
     public class ModSettings
     {
         public string languageType;
@@ -288,26 +290,37 @@ public static class ModsManager
     public static void SaveSettings(XElement xElement)
     {
         XElement element = new XElement("Configs");
-        XElement servers = new XElement("Servers");
         foreach (var c in Configs)
         {
             element.SetAttributeValue(c.Key, c.Value);
         }
-        foreach (Connect connect in Connects)
+        xElement.Add(element);
+
+        XElement saveConnects = new XElement("SaveConnects");
+        foreach (Connect connect in SaveConnects)
         {
-            XElement lc = XmlUtils.AddElement(servers, "Server");
+            XElement lc = XmlUtils.AddElement(saveConnects, "SaveConnects");
             lc.SetAttributeValue("IP", connect.ip);
             lc.SetAttributeValue("Name", connect.name);
             lc.SetAttributeValue("Pass", connect.savedPassword);
         }
-        xElement.Add(element);
-        xElement.Add(servers);
+        xElement.Add(saveConnects);
+
+        XElement collectConnects = new XElement("CollectConnects");
+        foreach (Connect connect in CollectConnects)
+        {
+            XElement lc = XmlUtils.AddElement(collectConnects, "CollectConnects");
+            lc.SetAttributeValue("IP", connect.ip);
+            lc.SetAttributeValue("Name", connect.name);
+            lc.SetAttributeValue("Pass", connect.savedPassword);
+        }
+        xElement.Add(collectConnects);
     }
     public static void LoadSettings(XElement xElement)
     {
-        Connects.Clear();
+        SaveConnects.Clear();
+        CollectConnects.Clear();
         var config = xElement.Element("Configs");
-        var servers = xElement.Element("Servers");
         if (config != null)
         {
             foreach (var c in config.Attributes())
@@ -316,14 +329,28 @@ public static class ModsManager
             }
             ConfigLoaded = true;
         }
-        if (servers != null)
+
+        var saveConnects = xElement.Element("SaveConnects");
+        if (saveConnects != null)
         {
-            foreach (var elem in servers.Elements())
+            foreach (var elem in saveConnects.Elements())
             {
                 var ip = elem.Attribute("IP")?.Value;
                 var name = elem.Attribute("Name")?.Value;
                 var passWd = elem.Attribute("Pass")?.Value;
-                Connects.Add(new Connect() { ip = ip, name = name, savedPassword = passWd });
+                SaveConnects.Add(new Connect() { ip = ip, name = name, savedPassword = passWd });
+            }
+        }
+
+        var collectConnects = xElement.Element("CollectConnects");
+        if (collectConnects != null)
+        {
+            foreach (var elem in collectConnects.Elements())
+            {
+                var ip = elem.Attribute("IP")?.Value;
+                var name = elem.Attribute("Name")?.Value;
+                var passWd = elem.Attribute("Pass")?.Value;
+                CollectConnects.Add(new Connect() { ip = ip, name = name, savedPassword = passWd });
             }
         }
     }
@@ -826,27 +853,6 @@ public static class ModsManager
         keepOpenStream.Position = 0L;
         return keepOpenStream;
     }
-
-    public static bool AddConnect(Connect connect)
-    {
-        if(connect != null && !Connects.Contains(connect))
-        {
-            Connects.Add(connect);
-            return true;
-        }
-        return false;
-    }
-
-    public static bool RemoveConnect(Connect connect)
-    {
-        if (connect != null && Connects.Contains(connect))
-        {
-            Connects.Remove(connect);
-            return true;
-        }
-        return false;
-    }
-
 
 #if DEBUG
     public enum SourceType{

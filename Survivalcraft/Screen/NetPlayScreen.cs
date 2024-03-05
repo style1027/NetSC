@@ -16,103 +16,144 @@ namespace Game
 {
 	public class NetPlayScreen : Screen
 	{
-		public ListPanelWidget m_worldsListWidget;
-		public static string fName = "NetPlayScreen";
-		public enum ConnectState
-		{
-			Unavaliable,
-			Checking,
-			Avaliable
-		}
-		public class ServerList
-		{
-			public List<Connect> list;
-		}
-		public class Connect
-		{
-			public string name;
-			public string ip;
+        public enum ConnectState
+        {
+            Unavaliable,
+            Checking,
+            Avaliable
+        }
+
+        public enum FilterType
+        {
+            Collect,
+            Local,
+            Community,
+            CommunityOther
+        }
+
+        public class ServerList
+        {
+            public List<Connect> list;
+        }
+
+        public class Connect
+        {
+            public string name;
+            public string ip;
             public string version;
-			public ushort playerCount;
-			public ConnectState state;
-			public float TimeOfDay;
+            public ushort playerCount;
+            public ConnectState state;
+            public float TimeOfDay;
             public string ValidTime;
-			public long usedTime;
-			public GameMode gameMode;
-			public bool HasPassword;
+            public long usedTime;
+            public GameMode gameMode;
+            public bool HasPassword;
             public ushort maxCount;
-			public bool IsNeedLoginCommunity;
-			public string savedPassword = string.Empty;
-			public bool fromBroadcast;
+            public bool IsNeedLoginCommunity;
+            public string savedPassword = string.Empty;
+            public bool fromBroadcast;
+            public bool fromCollect;
             public bool fromLocal;
             public bool fromCommunity;
+            public bool fromCommunityOther;
+            public Int64 level;
             public override int GetHashCode() => ip.GetHashCode();
+            public override bool Equals(object obj)
+            {
+                var connect = (Connect)obj;
+                return connect != null && connect.ip == ip; //为什么还要判断模式 && connect.gameMode == gameMode;
+            }
+            public override string ToString()
+            {
+                return $"{name} | {ip}";
+            }
+        }
 
-			public override bool Equals(object obj)
-			{
-				var connect = (Connect)obj;
-				return connect != null && connect.ip == ip; //为什么还要判断模式 && connect.gameMode == gameMode;
-			}
+        public static string fName = "NetPlayScreen";
 
-			public override string ToString()
-			{
-				return $"{name} | {ip}";
-			}
-		}
+        public ListPanelWidget m_worldsListWidget;
 
 		public static Dictionary<string, string> IpToDNS = new Dictionary<string, string>();
 
         public static Dictionary<string, string> DNSToName = new Dictionary<string, string>();
 
-        BevelledButtonWidget FilterBtn;
+        public List<Thread> runningTasks = new List<Thread>();
 
-        List<Thread> runningTasks = new List<Thread>();
+		public bool lookingForServer;
 
-		bool lookingForServer;
+        public FilterType m_filterType; //0收藏，1本地，2社区服，3其他服
 
-        int FilterType;
+        public ButtonWidget m_filterButton;
+
+        public ButtonWidget m_collectButton;
+
+        public ButtonWidget m_addButton;
+
+        public ButtonWidget m_removeButton;
+
+        public ButtonWidget m_refreshButton;
+
+        public LabelWidget m_topBarLabel;
+
+        public float m_refreshTime = 0;
+
+        public float m_filterTime = 0;
 
         public NetPlayScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
 			LoadContents(this, node);
 			m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
-			Children.Find<ButtonWidget>("NewWorld").Text = "删除服务器";
-            var btn = Children.Find<ButtonWidget>("Play");
-            btn.Text = "添加服务器";
-            FilterBtn = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60"), Text = "全部" };
-            btn.ParentWidget.AddChildren(FilterBtn);
-            Children.Find<ButtonWidget>("Properties").Text = "刷新列表";
-			m_worldsListWidget.ItemWidgetFactory += (obj) =>
+            m_addButton = Children.Find<ButtonWidget>("Play");
+            m_addButton.Text = "添加服务器";
+            m_addButton.Size = new Vector2(180, 60);
+            m_removeButton = Children.Find<ButtonWidget>("NewWorld");
+            m_removeButton.Text = "删除服务器";
+            m_removeButton.Size = new Vector2(180, 60);
+            m_collectButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
+            m_collectButton.Text = "收藏";
+            m_collectButton.Size = new Vector2(120, 60);
+            m_addButton.ParentWidget.AddChildren(m_collectButton);
+            m_filterButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
+            m_filterButton.Text = "更多";
+            m_filterButton.Size = new Vector2(160, 60);
+            m_addButton.ParentWidget.AddChildren(m_filterButton);
+            m_refreshButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") }; ;
+            m_refreshButton.Text = "刷新";
+            m_refreshButton.Size = new Vector2(120, 60);
+            m_addButton.ParentWidget.RemoveChildren(Children.Find<ButtonWidget>("Properties"));
+            m_addButton.ParentWidget.AddChildren(m_refreshButton);
+            m_topBarLabel = Children.Find<LabelWidget>("TopBar.Label");
+            m_worldsListWidget.ItemWidgetFactory += (obj) =>
 			{
 				var connect = (Connect)obj;
 				var stackPanelWidget = new StackPanelWidget() { Direction = LayoutDirection.Vertical };
-				var labelWidget = new LabelWidget
-				{
-					Name = "line1"
-				};
-				var labelWidget2 = new LabelWidget
-				{
-					Name = "line2"
-				};
-				string needLogin = connect.IsNeedLoginCommunity ? " | 需要登录社区" : "";
+				var labelWidget = new LabelWidget{ Name = "line1" };
+				var labelWidget2 = new LabelWidget { Name = "line2" };
+                string needLogin = connect.IsNeedLoginCommunity ? " | 需要登录社区" : "";
                 string timeOfDay = $" | {SubsystemTimeOfDay.GetTimeOfDayText(connect.TimeOfDay)}";
 				string validTime = !string.IsNullOrEmpty(connect.ValidTime) ? $" | 展示到期时间:{connect.ValidTime}" : "";
                 switch (connect.state)
 				{
 					case ConnectState.Avaliable:
-						labelWidget.Text = $"{connect} ({(connect.usedTime / 2):0} ms)";
-						labelWidget.Color = Color.LightGreen;
-						labelWidget2.Text = $"{connect.version} | 玩家{connect.playerCount}/{connect.maxCount} | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}{timeOfDay}{needLogin}{validTime}";
-						break;
+                        {
+                            labelWidget.Text = $"{connect} ({(connect.usedTime / 2):0} ms)";
+                            labelWidget.Color = Color.LightGreen;
+                            labelWidget2.Text = $"{connect.version} | 玩家{connect.playerCount}/{connect.maxCount} | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}{timeOfDay}{needLogin}{validTime}";
+                            break;
+                        }
 					case ConnectState.Checking:
-						labelWidget.Text = $"{connect} （检查连接中...）";
-						labelWidget.Color = Color.White;
-						break;
+                        {
+                            labelWidget.Text = $"{connect} （检查连接中...）";
+                            labelWidget.Color = Color.White;
+                            break;
+                        }
 					case ConnectState.Unavaliable:
-						labelWidget.Text = $"{connect} （失败）";
-						labelWidget.Color = Color.LightRed;
-						break;
+                        {
+                            labelWidget.Text = $"{connect} （失败）";
+                            labelWidget.Color = Color.LightRed;
+                            break;
+                        }
 				}
 				stackPanelWidget.Children.Add(labelWidget);
 				stackPanelWidget.Children.Add(labelWidget2);
@@ -160,6 +201,7 @@ namespace Game
                 }
             };
         }
+
         public void AddConnectToListWidget(Connect connect)
         {
 			if(connect != null && !m_worldsListWidget.Items.Contains(connect))
@@ -172,17 +214,52 @@ namespace Game
                 m_worldsListWidget.RemoveItem(connect);
         }
 
+        //连接是否存在
         public bool CheckConnectExists(Connect connect, out Connect found)
 		{
-            found = ModsManager.Connects.Find(x => x.Equals(connect));
+            found = null;
+            if (m_filterType == FilterType.Collect)
+            {
+                found = ModsManager.CollectConnects.Find(x => x.Equals(connect));
+            }
+            if(m_filterType == FilterType.Local)
+            {
+                found = ModsManager.SaveConnects.Find(x => x.Equals(connect));
+            }
+            if(m_filterType == FilterType.Community || m_filterType == FilterType.CommunityOther)
+            {
+                found = ModsManager.OnlineConnects.Find(x => x.Equals(connect));
+            }
 			return found != null;
 		}
 
-		public void OnItemClick(object item)
+        //本地连接是否存在
+        public bool CheckSaveConnectExists(Connect connect, out Connect found)
+        {
+            found = ModsManager.SaveConnects.Find(x => x.Equals(connect));
+            return found != null;
+        }
+
+        //收藏连接是否存在
+        public bool CheckCollectConnectExists(Connect connect, out Connect found)
+        {
+            found = ModsManager.CollectConnects.Find(x => x.Equals(connect));
+            return found != null;
+        }
+
+        //更多服连接是否存在
+        public bool CheckOnlineConnectExists(Connect connect, out Connect found)
+        {
+            found = ModsManager.OnlineConnects.Find(x => x.Equals(connect));
+            return found != null;
+        }
+
+        public void OnItemClick(object item)
 		{
-			if (item is Connect connect && m_worldsListWidget.SelectedItem != null)
+			if (item != null && m_worldsListWidget.SelectedItem == item)
 			{
-				if (connect.IsNeedLoginCommunity && string.IsNullOrEmpty(SettingsManager.CommunityAccessUser))
+                Connect connect = (Connect)item;
+                if (connect.IsNeedLoginCommunity && string.IsNullOrEmpty(SettingsManager.CommunityAccessUser))
 				{
                     DialogsManager.Confirm("请登录社区后再进行操作", btn => {
                         if (btn == MessageDialogButton.Button1)
@@ -203,8 +280,14 @@ namespace Game
 						}
 						DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", pwdx, 16, (pwd) =>
 						{
-							if (string.IsNullOrEmpty(pwd) == false) ConnectTo(connect, pwd);
-							else DialogsManager.HideAllDialogs();
+                            if (!string.IsNullOrEmpty(pwd))
+                            {
+                                ConnectTo(connect, pwd);
+                            }
+                            else
+                            {
+                                DialogsManager.HideAllDialogs();
+                            }
 						}));
 					}
 					else
@@ -218,10 +301,13 @@ namespace Game
 		public void ConnectTo(Connect connect, string passwd = null)
 		{
             //如果本地没有，则保存到本地
+            if (!CheckSaveConnectExists(connect, out Connect temp))
+            {
+                ModsManager.SaveConnects.Add(connect);
+            }
             if (!CheckConnectExists(connect, out Connect found))
             {
                 found = connect;
-                ModsManager.AddConnect(found);
             }
             else
             {
@@ -242,24 +328,58 @@ namespace Game
 
 		public void UpdateList()
 		{
-			var selected = (Connect)m_worldsListWidget.SelectedItem;
-			if(m_worldsListWidget.Items.Count > 0)
-			{
-                m_worldsListWidget.ClearItems();
-            }
-			ModsManager.Connects.Sort((c1, c2) =>
-			{
-				return (int)c2.state - (int)c1.state;
-			});
-            for (int i = 0; i < ModsManager.Connects.Count; i++)
+            try
             {
-                var flag = FilterType == 0;
-                flag |= ModsManager.Connects[i].fromCommunity && FilterType == 1;
-                flag |= ModsManager.Connects[i].fromLocal && FilterType == 2;
-                flag |= ModsManager.Connects[i].fromBroadcast && FilterType == 3;
-                if (flag) AddConnectToListWidget(ModsManager.Connects[i]);
+                m_worldsListWidget.ClearItems();
+                if (m_worldsListWidget.Items.Count > 0)
+                {
+                    m_worldsListWidget.ClearItems();
+                }
+                if (m_filterType == FilterType.Collect)
+                {
+                    ModsManager.CollectConnects.Sort((c1, c2) =>
+                    {
+                        return (int)c2.state - (int)c1.state;
+                    });
+                    for (int i = 0; i < ModsManager.CollectConnects.Count; i++)
+                    {
+                        AddConnectToListWidget(ModsManager.CollectConnects[i]);
+                    }
+                }
+                else if (m_filterType == FilterType.Local)
+                {
+                    ModsManager.SaveConnects.Sort((c1, c2) =>
+                    {
+                        return (int)c2.state - (int)c1.state;
+                    });
+                    for (int i = 0; i < ModsManager.SaveConnects.Count; i++)
+                    {
+                        AddConnectToListWidget(ModsManager.SaveConnects[i]);
+                    }
+                }
+                else if (m_filterType == FilterType.Community || m_filterType == FilterType.CommunityOther)
+                {
+                    ModsManager.OnlineConnects.Sort((c1, c2) =>
+                    {
+                        return (int)c2.state - (int)c1.state;
+                    });
+                    for (int i = 0; i < ModsManager.OnlineConnects.Count; i++)
+                    {
+                        if (m_filterType == FilterType.Community && ModsManager.OnlineConnects[i].fromCommunity)
+                        {
+                            AddConnectToListWidget(ModsManager.OnlineConnects[i]);
+                        }
+                        if (m_filterType == FilterType.CommunityOther && ModsManager.OnlineConnects[i].fromCommunityOther)
+                        {
+                            AddConnectToListWidget(ModsManager.OnlineConnects[i]);
+                        }
+                    }
+                }
             }
-            m_worldsListWidget.SelectedItem = selected;
+			catch(Exception e)
+            {
+                Log.Error("UpdateNetList:" + e.Message);
+            }
 		}
 
         /// <summary>
@@ -368,51 +488,24 @@ namespace Game
         {
             runningTasks.Clear();
             m_worldsListWidget.ClearItems();
-            lookingForServer = true;
-            if (FilterType == 1 || FilterType == 0)
-            {//从服务器
-                WebManager.Get(SchubExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) =>
-                {
-                    var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
-                    ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
-                    foreach (Connect c in connects.list)
-                    {
-                        DNSToName[c.ip] = c.name;
-                        if (!CheckConnectExists(c, out Connect found))
-                        {
-                            found = c;
-                            found.fromCommunity = true;
-                            found.state = ConnectState.Checking;
-                            ModsManager.AddConnect(found);
-                            AddIntoCheckList(found);
-                        }
-                        else
-                        {
-                            found.fromCommunity = true;
-                            found.ValidTime = c.ValidTime;
-                            found.name = c.name;
-                        }
-                    }
-                    UpdateList();
-                }, (exp) => { });
-            }
-            if (FilterType == 2 || FilterType == 0)
-            { //从本地
-                int count = ModsManager.Connects.Count;
+            if (m_filterType == FilterType.Collect) //收藏
+            { 
+                int count = ModsManager.CollectConnects.Count;
                 for (int i = 0; i < count; i++)
                 {
-                    if (i < ModsManager.Connects.Count)
+                    if (i < ModsManager.CollectConnects.Count)
                     {
-                        Connect c = ModsManager.Connects[i];
+                        Connect c = ModsManager.CollectConnects[i];
                         c.state = ConnectState.Checking;
-                        c.fromLocal = true;
+                        c.fromCollect = true;
                         AddIntoCheckList(c);
                     }
                 }
                 UpdateList();
             }
-            if (FilterType == 3 || FilterType == 0)
-            {//从局域网
+            if (m_filterType == FilterType.Local) //本地
+            {
+                lookingForServer = true;
                 var thread = new Thread(() => DiscoverLocalServers(delegate
                 {
                     lookingForServer = false;
@@ -420,26 +513,66 @@ namespace Game
                 { IsBackground = true };
                 thread.Start();
                 runningTasks.Add(thread);
+
+                int count = ModsManager.SaveConnects.Count;
+                for (int i = 0; i < count; i++)
+                {
+                    if (i < ModsManager.SaveConnects.Count)
+                    {
+                        Connect c = ModsManager.SaveConnects[i];
+                        c.state = ConnectState.Checking;
+                        c.fromLocal = true;
+                        AddIntoCheckList(c);
+                    }
+                }
+                UpdateList();
+            }
+            if (m_filterType == FilterType.Community || m_filterType == FilterType.CommunityOther) //社区服&其他服
+            {
+                WebManager.Get(SchubExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) =>
+                {
+                    ModsManager.OnlineConnects.Clear();
+                    var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
+                    ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
+                    foreach (Connect c in connects.list)
+                    {
+                        DNSToName[c.ip] = c.name;
+                        if (!CheckOnlineConnectExists(c, out Connect found))
+                        {
+                            found = c;
+                            found.fromCommunity = (c.level == 1);
+                            found.fromCommunityOther = (c.level == 0);
+                            found.state = ConnectState.Checking;
+                            ModsManager.OnlineConnects.Add(found);
+                            AddIntoCheckList(found);
+                        }
+                        else
+                        {
+                            found.name = c.name;
+                            found.fromCommunity = (c.level == 1);
+                            found.fromCommunityOther = (c.level == 0);
+                            found.state = ConnectState.Checking;
+                            found.ValidTime = c.ValidTime;
+                            AddIntoCheckList(found);
+                        }
+                    }
+                    UpdateList();
+                }, (exp) => { });
             }
         }
+
         public override void Enter(object[] parameters)
 		{
+            m_filterType = FilterType.Collect;
+            m_filterButton.Text = "自定义";
             RefreshConnects();
 		}
+
         public override void Leave()
         {
             runningTasks.Clear();
-            //ModsManager.Connects与界面列表同步，防止多线程快速刷新导致Connects数量持续增加
-            ModsManager.Connects.Clear();
-			for (int i = 0; i < m_worldsListWidget.Items.Count; i++)
-            {
-                Connect c = (Connect)m_worldsListWidget.Items[i];
-				if(c != null)
-				{
-					ModsManager.AddConnect(c);
-                }
-            }
         }
+
         public override void Update()
 		{
 			try
@@ -453,22 +586,20 @@ namespace Game
                         break;
                     }
                 }
-                Children.Find<ButtonWidget>("NewWorld").IsEnabled = m_worldsListWidget.SelectedItem != null;
-                if (Children.Find<ButtonWidget>("NewWorld").IsClicked) //删除服务器
+                m_addButton.IsEnabled = (m_filterType == FilterType.Collect || m_filterType == FilterType.Local);
+                m_removeButton.IsEnabled = (m_worldsListWidget.SelectedItem != null && (m_filterType == FilterType.Collect || m_filterType == FilterType.Local));
+                //int connectCount = m_filterType == FilterType.Collect ? ModsManager.CollectConnects.Count : (m_filterType == FilterType.Local ? ModsManager.SaveConnects.Count : ModsManager.OnlineConnects.Count);
+                m_topBarLabel.Text = "服务器列表(" + m_worldsListWidget.Items.Count + ")" + (lookingForServer ? "[寻找本地游戏中...]" : "");
+                if(Time.PeriodicEvent(0.1f, 0))
                 {
-                    if (m_worldsListWidget.SelectedItem != null)
-                    {
-                        Connect c = (Connect)m_worldsListWidget.SelectedItem;
-                        ModsManager.RemoveConnect(c);
-						RemoveConnectToListWidget(c);
-                    }
+                    m_refreshTime += 0.1f;
+                    m_filterTime += 0.1f;
                 }
-                if (Children.Find<ButtonWidget>("Properties").IsClicked) //刷新
-                {
-                    RefreshConnects();
-                }
-                Children.Find<LabelWidget>("TopBar.Label").Text = "服务器列表(" + ModsManager.Connects.Count + ")" + (lookingForServer ? "[寻找本地游戏中...]" : "");
-                if (Children.Find<ButtonWidget>("Play").IsClicked) //添加服务器
+                m_refreshButton.IsEnabled = m_refreshTime > 1f;
+                m_filterButton.IsEnabled = m_filterTime > 1f;
+                m_refreshButton.Color = m_refreshButton.IsEnabled ? Color.Green : Color.LightGray;
+                m_filterButton.Color = m_filterButton.IsEnabled ? Color.Green : Color.LightGray;
+                if (m_addButton.IsClicked) //添加服务器
                 {
                     DialogsManager.ShowDialog(null, new AddServerDialog((name, ip) =>
                     {
@@ -477,10 +608,83 @@ namespace Game
                             name = name,
                             ip = ip
                         };
-                        ModsManager.AddConnect(connect);
+                        if(m_filterType == FilterType.Collect)
+                        {
+                            if (CheckCollectConnectExists(connect, out Connect found))
+                            {
+                                ModsManager.CollectConnects.Remove(found);
+                            }
+                            ModsManager.CollectConnects.Add(connect);
+                        }
+                        else
+                        {
+                            if (CheckSaveConnectExists(connect, out Connect found))
+                            {
+                                ModsManager.SaveConnects.Remove(found);
+                            }
+                            ModsManager.SaveConnects.Add(connect);
+                        }
                         AddIntoCheckList(connect);
                         UpdateList();
                     }));
+                }
+                if (m_removeButton.IsClicked) //删除服务器
+                {
+                    if (m_worldsListWidget.SelectedItem != null)
+                    {
+                        Connect c = (Connect)m_worldsListWidget.SelectedItem;
+                        if(m_filterType == FilterType.Collect && CheckCollectConnectExists(c, out Connect found))
+                        {
+                            ModsManager.CollectConnects.Remove(found);
+                        }
+                        if(m_filterType == FilterType.Local && CheckSaveConnectExists(c, out Connect found2))
+                        {
+                            ModsManager.SaveConnects.Remove(found2);
+                        }
+                        UpdateList();
+                    }
+                }
+                if (m_collectButton.IsClicked)
+                {
+                    if (m_worldsListWidget.SelectedItem != null && m_filterType != FilterType.Collect)
+                    {
+                        Connect c = (Connect)m_worldsListWidget.SelectedItem;
+                        if (CheckCollectConnectExists(c, out Connect found))
+                        {
+                            ModsManager.CollectConnects.Remove(found);
+                        }
+                        ModsManager.CollectConnects.Add(c);
+                        DialogsManager.ShowDialog(this, new MessageDialog("收藏成功", $"服[{c.name}]已添加到自定义列表", "确定", null, null));
+                    }
+                }
+                if (m_refreshButton.IsClicked && m_refreshTime > 1f) //刷新
+                {
+                    m_refreshTime = 0;
+                    RefreshConnects();
+                }
+                if (m_filterButton.IsClicked && m_filterTime > 1f) //切换
+                {
+                    m_filterTime = 0;
+                    switch (m_filterType)
+                    {
+                        case FilterType.Collect:
+                            m_filterType = FilterType.Local;
+                            m_filterButton.Text = "从本地";
+                            break;
+                        case FilterType.Local:
+                            m_filterType = FilterType.Community;
+                            m_filterButton.Text = "社区服";
+                            break;
+                        case FilterType.Community:
+                            m_filterType = FilterType.CommunityOther;
+                            m_filterButton.Text = "个人服";
+                            break;
+                        case FilterType.CommunityOther:
+                            m_filterType = FilterType.Collect;
+                            m_filterButton.Text = "自定义";
+                            break;
+                    }
+                    RefreshConnects();
                 }
                 if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
                 {
@@ -492,29 +696,6 @@ namespace Game
 			{
 				Log.Warning(e.Message);
 			}
-            if (FilterBtn.IsClicked)
-            {
-                switch (FilterType)
-                {
-                    case 0:
-                        FilterType = 1;
-                        FilterBtn.Text = "从服务器";
-                        break;
-                    case 1:
-                        FilterType = 2;
-                        FilterBtn.Text = "从本地";
-                        break;
-                    case 2:
-                        FilterType = 3;
-                        FilterBtn.Text = "从局域网";
-                        break;
-                    case 3:
-                        FilterType = 0;
-                        FilterBtn.Text = "全部";
-                        break;
-                }
-                RefreshConnects();
-            }
         }
     }
 }
