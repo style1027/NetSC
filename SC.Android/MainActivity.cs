@@ -106,16 +106,6 @@ namespace SC
         protected override void OnResume()
         {
             base.OnResume();
-            if (CommonLib.WorkType == WorkType.Client)
-            {
-                CommonLib.Net.StopImmediate();
-                ScreensManager.SwitchScreen("NetPlay");
-                Time.QueueTimeDelayedExecution(Time.RealTime + 0.5f, delegate {
-                    DialogsManager.ShowDialog(null, new MessageDialog("已退出游戏", $"检测到游戏进入后台，请重新进入服务器", "确定", null, delegate {
-                        DialogsManager.HideAllDialogs();
-                    }));
-                });
-            }
             Task.Run(() => {
                 GetInstalledApkList();
             });
