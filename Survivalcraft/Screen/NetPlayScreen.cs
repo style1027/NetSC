@@ -65,7 +65,7 @@ namespace Game
             }
             public override string ToString()
             {
-                return $"{name} | {ip}";
+                return $"{name}"; //不显示ip了
             }
         }
 
@@ -83,7 +83,15 @@ namespace Game
 
         public FilterType m_filterType; //0收藏，1本地，2社区服，3其他服
 
-        public ButtonWidget m_filterButton;
+        //public ButtonWidget m_filterButton;
+
+        public ButtonWidget m_filter0Button;
+
+        public ButtonWidget m_filter1Button;
+
+        public ButtonWidget m_filter2Button;
+
+        public ButtonWidget m_filter3Button;
 
         public ButtonWidget m_collectButton;
 
@@ -97,30 +105,43 @@ namespace Game
 
         public float m_refreshTime = 0;
 
-        public float m_filterTime = 0;
-
         public NetPlayScreen()
 		{
-			XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
+			XElement node = ContentManager.Get<XElement>("Screens/NetPlayScreen");
 			LoadContents(this, node);
 			m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
+            m_filter0Button = Children.Find<ButtonWidget>("TabPage");
+            m_filter0Button.Text = "收藏服列表";
+            m_filter0Button.Size = new Vector2(200, 60);
+            m_filter1Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
+            m_filter1Button.Text = "本地服列表";
+            m_filter1Button.Size = new Vector2(200, 60);
+            m_filter0Button.ParentWidget.AddChildren(m_filter1Button);
+            m_filter2Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
+            m_filter2Button.Text = "社区服列表";
+            m_filter2Button.Size = new Vector2(200, 60);
+            m_filter0Button.ParentWidget.AddChildren(m_filter2Button);
+            m_filter3Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
+            m_filter3Button.Text = "个人服列表";
+            m_filter3Button.Size = new Vector2(200, 60);
+            m_filter0Button.ParentWidget.AddChildren(m_filter3Button);
             m_addButton = Children.Find<ButtonWidget>("Play");
             m_addButton.Text = "添加服务器";
-            m_addButton.Size = new Vector2(180, 60);
+            m_addButton.Size = new Vector2(220, 60);
             m_removeButton = Children.Find<ButtonWidget>("NewWorld");
             m_removeButton.Text = "删除服务器";
-            m_removeButton.Size = new Vector2(180, 60);
+            m_removeButton.Size = new Vector2(220, 60);
             m_collectButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
             m_collectButton.Text = "收藏";
-            m_collectButton.Size = new Vector2(120, 60);
+            m_collectButton.Size = new Vector2(160, 60);
             m_addButton.ParentWidget.AddChildren(m_collectButton);
-            m_filterButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
-            m_filterButton.Text = "更多";
-            m_filterButton.Size = new Vector2(160, 60);
-            m_addButton.ParentWidget.AddChildren(m_filterButton);
+            //m_filterButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
+            //m_filterButton.Text = "更多";
+            //m_filterButton.Size = new Vector2(160, 60);
+            //m_addButton.ParentWidget.AddChildren(m_filterButton);
             m_refreshButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") }; ;
             m_refreshButton.Text = "刷新";
-            m_refreshButton.Size = new Vector2(120, 60);
+            m_refreshButton.Size = new Vector2(160, 60);
             m_addButton.ParentWidget.RemoveChildren(Children.Find<ButtonWidget>("Properties"));
             m_addButton.ParentWidget.AddChildren(m_refreshButton);
             m_topBarLabel = Children.Find<LabelWidget>("TopBar.Label");
@@ -564,7 +585,7 @@ namespace Game
         public override void Enter(object[] parameters)
 		{
             m_filterType = FilterType.Collect;
-            m_filterButton.Text = "自定义";
+            //m_filterButton.Text = "自定义";
             RefreshConnects();
 		}
 
@@ -593,12 +614,36 @@ namespace Game
                 if(Time.PeriodicEvent(0.1f, 0))
                 {
                     m_refreshTime += 0.1f;
-                    m_filterTime += 0.1f;
                 }
                 m_refreshButton.IsEnabled = m_refreshTime > 1f;
-                m_filterButton.IsEnabled = m_filterTime > 1f;
                 m_refreshButton.Color = m_refreshButton.IsEnabled ? Color.Green : Color.LightGray;
-                m_filterButton.Color = m_filterButton.IsEnabled ? Color.Green : Color.LightGray;
+                switch (m_filterType)
+                {
+                    case FilterType.Collect:
+                        m_filter0Button.Color = Color.Green;
+                        m_filter1Button.Color = Color.Gray;
+                        m_filter2Button.Color = Color.Gray;
+                        m_filter3Button.Color = Color.Gray;
+                        break;
+                    case FilterType.Local:
+                        m_filter0Button.Color = Color.Gray;
+                        m_filter1Button.Color = Color.Green;
+                        m_filter2Button.Color = Color.Gray;
+                        m_filter3Button.Color = Color.Gray;
+                        break;
+                    case FilterType.Community:
+                        m_filter0Button.Color = Color.Gray;
+                        m_filter1Button.Color = Color.Gray;
+                        m_filter2Button.Color = Color.Green;
+                        m_filter3Button.Color = Color.Gray;
+                        break;
+                    case FilterType.CommunityOther:
+                        m_filter0Button.Color = Color.Gray;
+                        m_filter1Button.Color = Color.Gray;
+                        m_filter2Button.Color = Color.Gray;
+                        m_filter3Button.Color = Color.Green;
+                        break;
+                }
                 if (m_addButton.IsClicked) //添加服务器
                 {
                     DialogsManager.ShowDialog(null, new AddServerDialog((name, ip) =>
@@ -662,28 +707,24 @@ namespace Game
                     m_refreshTime = 0;
                     RefreshConnects();
                 }
-                if (m_filterButton.IsClicked && m_filterTime > 1f) //切换
+                if (m_filter0Button.IsClicked) //收藏
                 {
-                    m_filterTime = 0;
-                    switch (m_filterType)
-                    {
-                        case FilterType.Collect:
-                            m_filterType = FilterType.Local;
-                            m_filterButton.Text = "从本地";
-                            break;
-                        case FilterType.Local:
-                            m_filterType = FilterType.Community;
-                            m_filterButton.Text = "社区服";
-                            break;
-                        case FilterType.Community:
-                            m_filterType = FilterType.CommunityOther;
-                            m_filterButton.Text = "个人服";
-                            break;
-                        case FilterType.CommunityOther:
-                            m_filterType = FilterType.Collect;
-                            m_filterButton.Text = "自定义";
-                            break;
-                    }
+                    m_filterType = FilterType.Collect;
+                    RefreshConnects();
+                }
+                if (m_filter1Button.IsClicked) //本地
+                {
+                    m_filterType = FilterType.Local;
+                    RefreshConnects();
+                }
+                if (m_filter2Button.IsClicked) //社区服
+                {
+                    m_filterType = FilterType.Community;
+                    RefreshConnects();
+                }
+                if (m_filter3Button.IsClicked) //个人服
+                {
+                    m_filterType = FilterType.CommunityOther;
                     RefreshConnects();
                 }
                 if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)

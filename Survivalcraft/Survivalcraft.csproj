@@ -1789,6 +1789,7 @@
     <Content Include="Content\Assets\Screens\NewWorldScreen.xml" />
     <Content Include="Content\Assets\Screens\PlayerScreen.xml" />
     <Content Include="Content\Assets\Screens\PlayersScreen.xml" />
+    <Content Include="Content\Assets\Screens\NetPlayScreen.xml" />
     <Content Include="Content\Assets\Screens\PlayScreen.xml" />
     <Content Include="Content\Assets\Screens\RecipaediaDescriptionScreen.xml" />
     <Content Include="Content\Assets\Screens\RecipaediaRecipesScreen.xml" />
