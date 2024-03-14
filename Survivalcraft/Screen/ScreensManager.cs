@@ -88,6 +88,7 @@ namespace Game
 
         public static void SwitchScreen(Screen screen, params object[] parameters)
         {
+            if (screen == CurrentScreen) return;
             if (m_animationData != null)
             {
                 EndAnimation();

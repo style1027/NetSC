@@ -588,7 +588,7 @@ namespace Game.NetWork
                 if (Error != null)
                 {
                     GameManager.DisposeProject();
-                    ScreensManager.SwitchScreen("MainMenu");
+                    ScreensManager.SwitchScreen("NetPlay");
                     DialogsManager.Alert(Error);
                 }
             }
