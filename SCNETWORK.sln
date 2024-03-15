@@ -38,9 +38,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "scpack", "ConsoleTest\scpac
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "IOS端", "IOS端", "{C2B74288-E1F9-4E10-A73C-25023C9B01F3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetModDebug", "NetModDebug\NetModDebug.csproj", "{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		AndroidDebug|Any CPU = AndroidDebug|Any CPU
+		Debug|Any CPU = Debug|Any CPU
 		DesktopDebug|Any CPU = DesktopDebug|Any CPU
 		HotContentDebug|Any CPU = HotContentDebug|Any CPU
 		NOGUI|Any CPU = NOGUI|Any CPU
@@ -48,6 +51,8 @@ Global
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.AndroidDebug|Any CPU.ActiveCfg = AndroidDebug|Any CPU
+		{8DF9DBBC-F471-406E-A247-B07935723E07}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8DF9DBBC-F471-406E-A247-B07935723E07}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.DesktopDebug|Any CPU.Build.0 = Debug|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.HotContentDebug|Any CPU.ActiveCfg = HotContentDebug|Any CPU
@@ -57,6 +62,8 @@ Global
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8DF9DBBC-F471-406E-A247-B07935723E07}.Release|Any CPU.Build.0 = Release|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.AndroidDebug|Any CPU.ActiveCfg = AndroidDebug|Any CPU
+		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.DesktopDebug|Any CPU.Build.0 = Debug|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.HotContentDebug|Any CPU.ActiveCfg = HotContentDebug|Any CPU
@@ -66,6 +73,8 @@ Global
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}.Release|Any CPU.Build.0 = Release|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.AndroidDebug|Any CPU.ActiveCfg = AndroidDebug|Any CPU
+		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.DesktopDebug|Any CPU.Build.0 = Debug|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.HotContentDebug|Any CPU.ActiveCfg = HotContentDebug|Any CPU
@@ -75,6 +84,8 @@ Global
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}.Release|Any CPU.Build.0 = Release|Any CPU
 		{F6C14852-4277-4547-A46A-54661957B803}.AndroidDebug|Any CPU.ActiveCfg = AndroidDebug|Any CPU
+		{F6C14852-4277-4547-A46A-54661957B803}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F6C14852-4277-4547-A46A-54661957B803}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F6C14852-4277-4547-A46A-54661957B803}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{F6C14852-4277-4547-A46A-54661957B803}.HotContentDebug|Any CPU.ActiveCfg = HotContentDebug|Any CPU
 		{F6C14852-4277-4547-A46A-54661957B803}.NOGUI|Any CPU.ActiveCfg = NOGUI|Any CPU
@@ -82,6 +93,8 @@ Global
 		{F6C14852-4277-4547-A46A-54661957B803}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2B5CFE67-D78B-4CCD-A6BB-616BF772C094}.AndroidDebug|Any CPU.ActiveCfg = AndroidDebug|Any CPU
 		{2B5CFE67-D78B-4CCD-A6BB-616BF772C094}.AndroidDebug|Any CPU.Build.0 = AndroidDebug|Any CPU
+		{2B5CFE67-D78B-4CCD-A6BB-616BF772C094}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2B5CFE67-D78B-4CCD-A6BB-616BF772C094}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2B5CFE67-D78B-4CCD-A6BB-616BF772C094}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2B5CFE67-D78B-4CCD-A6BB-616BF772C094}.HotContentDebug|Any CPU.ActiveCfg = HotContentDebug|Any CPU
 		{2B5CFE67-D78B-4CCD-A6BB-616BF772C094}.NOGUI|Any CPU.ActiveCfg = Debug|Any CPU
@@ -89,6 +102,8 @@ Global
 		{2B5CFE67-D78B-4CCD-A6BB-616BF772C094}.Release|Any CPU.Build.0 = Release|Any CPU
 		{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}.AndroidDebug|Any CPU.ActiveCfg = AndroidDebug|Any CPU
 		{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}.AndroidDebug|Any CPU.Build.0 = AndroidDebug|Any CPU
+		{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}.HotContentDebug|Any CPU.ActiveCfg = HotContentDebug|Any CPU
 		{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}.NOGUI|Any CPU.ActiveCfg = Debug|Any CPU
@@ -96,18 +111,23 @@ Global
 		{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}.Release|Any CPU.Build.0 = Release|Any CPU
 		{BB43B0DD-AC35-4F45-803E-BB195371B910}.AndroidDebug|Any CPU.ActiveCfg = AndroidDebug|Any CPU
 		{BB43B0DD-AC35-4F45-803E-BB195371B910}.AndroidDebug|Any CPU.Build.0 = AndroidDebug|Any CPU
+		{BB43B0DD-AC35-4F45-803E-BB195371B910}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BB43B0DD-AC35-4F45-803E-BB195371B910}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BB43B0DD-AC35-4F45-803E-BB195371B910}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{BB43B0DD-AC35-4F45-803E-BB195371B910}.HotContentDebug|Any CPU.ActiveCfg = HotContentDebug|Any CPU
 		{BB43B0DD-AC35-4F45-803E-BB195371B910}.NOGUI|Any CPU.ActiveCfg = Debug|Any CPU
 		{BB43B0DD-AC35-4F45-803E-BB195371B910}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BB43B0DD-AC35-4F45-803E-BB195371B910}.Release|Any CPU.Build.0 = Release|Any CPU
 		{DF2F05C8-CA05-4639-B044-780C7897D2D6}.AndroidDebug|Any CPU.ActiveCfg = AndroidDebug|Any CPU
+		{DF2F05C8-CA05-4639-B044-780C7897D2D6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DF2F05C8-CA05-4639-B044-780C7897D2D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DF2F05C8-CA05-4639-B044-780C7897D2D6}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{DF2F05C8-CA05-4639-B044-780C7897D2D6}.HotContentDebug|Any CPU.ActiveCfg = HotContentDebug|Any CPU
 		{DF2F05C8-CA05-4639-B044-780C7897D2D6}.NOGUI|Any CPU.ActiveCfg = NOGUI|Any CPU
 		{DF2F05C8-CA05-4639-B044-780C7897D2D6}.NOGUI|Any CPU.Build.0 = NOGUI|Any CPU
 		{DF2F05C8-CA05-4639-B044-780C7897D2D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{88CDE8C7-BED6-4BD7-B731-5F5F377C9F90}.AndroidDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{88CDE8C7-BED6-4BD7-B731-5F5F377C9F90}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{88CDE8C7-BED6-4BD7-B731-5F5F377C9F90}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{88CDE8C7-BED6-4BD7-B731-5F5F377C9F90}.DesktopDebug|Any CPU.Build.0 = Debug|Any CPU
 		{88CDE8C7-BED6-4BD7-B731-5F5F377C9F90}.HotContentDebug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -117,6 +137,9 @@ Global
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.AndroidDebug|Any CPU.ActiveCfg = AndroidDebug|Any CPU
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.AndroidDebug|Any CPU.Build.0 = AndroidDebug|Any CPU
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.AndroidDebug|Any CPU.Deploy.0 = AndroidDebug|Any CPU
+		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.HotContentDebug|Any CPU.ActiveCfg = HotContentDebug|Any CPU
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.HotContentDebug|Any CPU.Deploy.0 = HotContentDebug|Any CPU
@@ -125,11 +148,24 @@ Global
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.Release|Any CPU.Build.0 = Release|Any CPU
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.Release|Any CPU.Deploy.0 = Release|Any CPU
 		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.AndroidDebug|Any CPU.ActiveCfg = AndroidDebug|Any CPU
+		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.HotContentDebug|Any CPU.ActiveCfg = HotContentDebug|Any CPU
 		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.NOGUI|Any CPU.ActiveCfg = Debug|Any CPU
 		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.NOGUI|Any CPU.Build.0 = Debug|Any CPU
 		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}.AndroidDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}.AndroidDebug|Any CPU.Build.0 = Debug|Any CPU
+		{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}.HotContentDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}.HotContentDebug|Any CPU.Build.0 = Debug|Any CPU
+		{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}.NOGUI|Any CPU.ActiveCfg = Debug|Any CPU
+		{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}.NOGUI|Any CPU.Build.0 = Debug|Any CPU
+		{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{147DE0E0-C4F5-4AD6-BC55-D6366205AD99}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

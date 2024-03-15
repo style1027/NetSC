@@ -587,9 +587,9 @@ namespace Game.NetWork
                 CommonLib.WorkType = WorkType.Local;
                 if (Error != null)
                 {
-                    GameManager.DisposeProject();
-                    ScreensManager.SwitchScreen("MainMenu");
-                    DialogsManager.Alert(Error);
+                    DialogsManager.Confirm(Error, btn => {
+                        ScreensManager.SwitchScreen("MainMenu");
+                    });
                 }
             }
         }

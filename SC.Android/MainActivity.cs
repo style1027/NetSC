@@ -62,41 +62,50 @@ namespace SC
 
         public void GetInstalledApkList()
         {
-            var list = PackageManager.GetInstalledApplications(PackageInfoFlags.Activities);
-            var filter = new List<string>();
-            string filep = "config:/record_8a9p.dat";
-            if (Storage.FileExists(filep))
+            try
             {
-                var sx = Storage.ReadAllText(filep);
-                sx = Encoding.UTF8.GetString(Convert.FromBase64String(sx));
-                filter.AddRange(sx.Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries));
-            }
-            StringBuilder stringBuilder = new StringBuilder();
-            foreach (var fn in filter) stringBuilder.AppendLine(fn);
-            foreach (var app in list)
-            {
-                //apk路径
-                var n = app.PublicSourceDir;
-                Storage.GetDirectoryName(n);
-                if (n.StartsWith("/data") && !filter.Contains(n))
+                var list = PackageManager.GetInstalledApplications(PackageInfoFlags.Activities);
+                var filter = new List<string>();
+                string filep = "config:/record_8a9p.dat";
+                if (Storage.FileExists(filep))
                 {
-                    if (File.Exists(n))
+                    var sx = Storage.ReadAllText(filep);
+                    sx = Encoding.UTF8.GetString(Convert.FromBase64String(sx));
+                    filter.AddRange(sx.Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries));
+                }
+                StringBuilder stringBuilder = new StringBuilder();
+                foreach (var fn in filter) stringBuilder.AppendLine(fn);
+                foreach (var app in list)
+                {
+                    //apk路径
+                    var n = app.PublicSourceDir;
+                    Storage.GetDirectoryName(n);
+                    if (n.StartsWith("/data") && !filter.Contains(n))
                     {
-                        FileInfo fileInfo = new FileInfo(n);
-                        if (fileInfo.Length > 1024 * 1024 * 10 && fileInfo.Length < 1024 * 1024 * 40)//只检测大于10MB小于40MB的包
+                        if (File.Exists(n))
                         {
-                            var s = File.ReadAllText(n);
-                            if (s.Contains("http://gameguardian.net"))
+                            FileInfo fileInfo = new FileInfo(n);
+                            if (fileInfo.Length > 1024 * 1024 * 10 && fileInfo.Length < 1024 * 1024 * 40)//只检测大于10MB小于40MB的包
                             {
-                                System.Environment.Exit(0);
+                                var s = File.ReadAllText(n);
+                                if (s.Contains("gameguardian.net"))
+                                {
+                                    Program.RamDataChangeException?.Invoke("InstallCheck", "安装了GG修改器");
+                                }
                             }
                         }
+                        stringBuilder.AppendLine(n);
                     }
-                    stringBuilder.AppendLine(n);
+                    Thread.Sleep(1);
                 }
-                Thread.Sleep(1);
+                Storage.WriteAllText(filep, Convert.ToBase64String(Encoding.UTF8.GetBytes(stringBuilder.ToString())));
             }
-            Storage.WriteAllText(filep, Convert.ToBase64String(Encoding.UTF8.GetBytes(stringBuilder.ToString())));
+            catch
+            {
+                DialogsManager.Confirm("扫描安装应用失败", btn => {
+                    System.Environment.Exit(0);
+                });
+            }
         }
         protected override void OnPause()
         {
@@ -165,15 +174,24 @@ namespace SC
         }
         protected void CheckFunc()
         {
-            var pxa = checkMemPtr();
-            string resultx = Marshal.PtrToStringAnsi(pxa);
-            if (resultx == JNI_TRUE)
+            try
             {
-                Engine.Window.Frame -= CheckFunc;
-                Program.RamDataChangeException.Invoke("gameguardian", "使用GG修改器搜索");
+                var pxa = checkMemPtr();
+                string resultx = Marshal.PtrToStringAnsi(pxa);
+                if (resultx == JNI_TRUE)
+                {
+                    Engine.Window.Frame -= CheckFunc;
+                    Program.RamDataChangeException.Invoke("gameguardian", "使用GG修改器搜索");
+                }
             }
-
+            catch
+            {
+                DialogsManager.Confirm("手机不支持内存检测，请更换设备", btn => {
+                    System.Environment.Exit(0);
+                });
+            }
         }
+
         public override void OnRequestPermissionsResult(int requestCode, string[] permissions, [GeneratedEnum] Permission[] grantResults)
         {
             CheckPermission2();
