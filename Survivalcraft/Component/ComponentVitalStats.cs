@@ -465,7 +465,8 @@ namespace Game
 			{
 				Stamina = 1f;
 				ApplyDensityModifier(0f);
-			}
+                DisposeSound();
+            }
 		}
 
 		public void UpdateSleep()

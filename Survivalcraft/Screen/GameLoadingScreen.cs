@@ -213,7 +213,7 @@ namespace Game
         }
         public override void Leave()
         {
-            if (m_serverEndPoint != null && CommonLib.GetCurrentWorkType() == WorkType.Local) CommonLib.Net.StopImmediate();
+            //if (m_serverEndPoint != null && CommonLib.GetCurrentWorkType() == WorkType.Local) CommonLib.Net.StopImmediate();
             DialogsManager.HideDialog(spawnDialog);
         }
 
