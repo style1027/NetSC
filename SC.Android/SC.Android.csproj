@@ -161,11 +161,6 @@
     <AndroidResource Include="Resources\values\styles.xml" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="LiteNetLib">
-      <Version>0.9.5.2</Version>
-    </PackageReference>
-  </ItemGroup>
-  <ItemGroup>
     <AndroidResource Include="Resources\mipmap\icon.png" />
   </ItemGroup>
   <ItemGroup>
@@ -177,11 +172,15 @@
       <Project>{8f0cb2a0-6f8c-4bb2-bdd2-ebaebbc122b8}</Project>
       <Name>ASurvivalcraft</Name>
     </ProjectReference>
+    <ProjectReference Include="..\LiteNetLib\LiteNetLib.csproj">
+      <Project>{84a5886c-e5fe-4aba-8bc8-8ac661778dec}</Project>
+      <Name>LiteNetLib</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />
   <ProjectExtensions>
     <VisualStudio>
-      <UserProperties XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" TriggeredFromHotReload="False" />
+      <UserProperties TriggeredFromHotReload="False" XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" />
     </VisualStudio>
   </ProjectExtensions>
 </Project>

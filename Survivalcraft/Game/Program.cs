@@ -2,11 +2,14 @@ using Engine;
 using Engine.Audio;
 using Engine.Graphics;
 using Game.NetWork;
+using LiteNetLib;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Net;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace Game
 {
@@ -37,6 +40,29 @@ namespace Game
         public static Action<string, string> RamDataChangeException;//内存数值被修改事件
 
         public const string Scheme = "com.candy.survivalcraft";
+        private class LiteNetLog : INetLogger
+        {
+            public void WriteNet(NetLogLevel level, string str, params object[] args)
+            {
+				string s = level.ToString();
+                if (SettingsManager.LiteNetLibLogLevel.Split(new char[] { ',' }, StringSplitOptions.None).Contains(s))
+                {
+                    StringBuilder builder = new StringBuilder();
+                    builder.Append("[LiteNetLib]");
+                    builder.Append(s);
+                    builder.Append(str);
+                    foreach (var obj in args)
+                    {
+                        if (obj != null)
+                        {
+                            builder.Append(obj.ToString());
+                            builder.Append(' ');
+                        }
+                    }
+                    Log.Information(builder.ToString());
+                }
+            }
+        }
         [STAThread]
 		public static void Main(string[] args=null)
 		{
@@ -47,7 +73,7 @@ namespace Game
 					if (c.StartsWith(Scheme)) HandleUriHandler(new Uri(c));
                 }
             }
-
+			NetDebug.Logger = new LiteNetLog();
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 			ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;

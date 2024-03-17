@@ -10,22 +10,26 @@ namespace Game
         private CanvasWidget canvas_msglist = new CanvasWidget { HorizontalAlignment = WidgetAlignment.Center };
         private PlayerData PlayerData { get; set; }
         private SubsystemGameWidgets m_subsystemGameWidgets;
+        private SubsystemGameInfo m_gameInfo;
         private CanvasWidget canvas_inputerea = new CanvasWidget() { VerticalAlignment = WidgetAlignment.Far };
         private BevelledRectangleWidget Bevelled = new BevelledRectangleWidget() { CenterColor = new Color(0, 0, 0, 124), BevelColor = Color.White, VerticalAlignment = WidgetAlignment.Center, BevelSize = 2f };
         public TextBoxWidget EditText = new TextBoxWidget() { FontScale = 1f, Margin = new Vector2(5, 0), HideText = true };
         public AutoCanvasWidget autoWidget = new AutoCanvasWidget() { VerticalAlignment = WidgetAlignment.Center, HorizontalAlignment = WidgetAlignment.Near };
         private LabelWidget Hint = new LabelWidget() { FontScale = 1f, VerticalAlignment = WidgetAlignment.Center, Text = "输入...", Color = new Color(125, 125, 125), Margin = new Vector2(5, 0) };
         private BevelledButtonWidget SendMessageButton = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "发送" };
-        private BevelledButtonWidget AddEmojiButton = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "表情" };
+        private BevelledButtonWidget AddEmojiButton = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "更多" };
         private BevelledButtonWidget MessageTypeButton = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "全服" };
         private ListPanelWidget VLine = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
         private NetPanelWidget m_netPanelWidget;
+        private BevelledButtonWidget positionBtn = new BevelledButtonWidget() { Text = "位置", Size = new Vector2(64, 48), FontScale = 0.8f };
+
         //更多内容选项
         public CanvasWidget MoreCanvas = new CanvasWidget() { IsVisible = false };
         private byte MessageType = 0;
         public NetMessageWidget(PlayerData playerData, NetPanelWidget NetPanelWidget)
         {
             PlayerData = playerData;
+            m_gameInfo = PlayerData.Project.FindSubsystem<SubsystemGameInfo>();
             m_netPanelWidget = NetPanelWidget;
             Size = new Vector2(660, 240);
             canvas_msglist.Size = new Vector2(Size.X, 188);
@@ -144,6 +148,10 @@ namespace Game
                 float p = EditText.Font.MeasureText(text, 0, characterIndex, new Vector2(scale), spacing).X - offset;
                 return p;
             };
+            var funcLine = new StackPanelWidget();
+            positionBtn.IsVisible = m_gameInfo.WorldSettings.GameMode == GameMode.Creative;
+            funcLine.AddChildren(positionBtn);
+            VLine.AddItem(funcLine);
             for (int i = 1; i < 9; i++)
             {
                 var HLine = new StackPanelWidget() { Direction = LayoutDirection.Horizontal };
@@ -185,6 +193,22 @@ namespace Game
             {
                 SendMessageButton.m_clickableWidget.IsClicked = true;
                 EditText.HasFocus = true;
+            }
+            if (positionBtn.IsClicked)
+            {
+                if (PlayerData.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode == GameMode.Creative)
+                {
+                    MoreCanvas.IsVisible = false;
+                    if (PlayerData.ComponentPlayer != null)
+                    {
+                        var p = PlayerData.ComponentPlayer.ComponentBody.Position;
+                        EditText.Text += $"<p>{p.X:0},{p.Y:0},{p.Z:0}</p>";
+                    }
+                    else
+                    {
+                        AddNetMsg("<c=red>当前状态不可发送位置</c>");
+                    }
+                }
             }
             if (PlayerData.ComponentPlayer != null) PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !EditText.HasFocus;
             if (MessageTypeButton.IsClicked)

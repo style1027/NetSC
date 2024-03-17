@@ -1,5 +1,7 @@
 ﻿using Engine;
 using Engine.Graphics;
+using Engine.Serialization;
+using Game.NetWork;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -316,8 +318,17 @@ namespace Game
                             block.Value = id2;
                             AddChildren(block);
                             break;
-                        case "position":
-
+                        case "p":
+                            labelWidget2 = new LabelWidget() { Text = $"*位置*", Margin = new Vector2(0, -5), Color = Color.SkyBlue, FontScale = 1f, WordWrap = true };
+                            var clickWidget = new ClickableWidget();
+                            var c = new CanvasWidget() { Size = new Vector2(82                     , 32) };
+                            c.AddChildren(clickWidget);
+                            c.AddChildren(labelWidget2);
+                            events.Add(clickWidget, () => {
+                                var pp = HumanReadableConverter.ConvertFromString<Vector3>(item2.Content);
+                                if (CommonLib.MainPlayer != null) CommonLib.MainPlayer.ComponentBody.Position = pp;
+                            });
+                            AddChildren(c);
                             break;
                         default:
                             labelWidget2 = new LabelWidget() { Text = item2.Content, Margin = new Vector2(0, -5), Color = Color.White, FontScale = 1f, WordWrap = true };
@@ -328,6 +339,17 @@ namespace Game
 
             }
 
+        }
+        public Dictionary<ClickableWidget, Action> events = new Dictionary<ClickableWidget, Action>();
+        public override void Update()
+        {
+            foreach (var item in events)
+            {
+                if (item.Key.IsClicked)
+                {
+                    item.Value?.Invoke();
+                }
+            }
         }
 
         public override void MeasureOverride(Vector2 parentAvailableSize)
