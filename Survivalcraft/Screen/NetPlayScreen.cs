@@ -621,26 +621,26 @@ namespace Game
                 {
                     case FilterType.Collect:
                         m_filter0Button.Color = Color.Green;
-                        m_filter1Button.Color = Color.Gray;
-                        m_filter2Button.Color = Color.Gray;
-                        m_filter3Button.Color = Color.Gray;
+                        m_filter1Button.Color = Color.White;
+                        m_filter2Button.Color = Color.White;
+                        m_filter3Button.Color = Color.White;
                         break;
                     case FilterType.Local:
-                        m_filter0Button.Color = Color.Gray;
+                        m_filter0Button.Color = Color.White;
                         m_filter1Button.Color = Color.Green;
-                        m_filter2Button.Color = Color.Gray;
-                        m_filter3Button.Color = Color.Gray;
+                        m_filter2Button.Color = Color.White;
+                        m_filter3Button.Color = Color.White;
                         break;
                     case FilterType.Community:
-                        m_filter0Button.Color = Color.Gray;
-                        m_filter1Button.Color = Color.Gray;
+                        m_filter0Button.Color = Color.White;
+                        m_filter1Button.Color = Color.White;
                         m_filter2Button.Color = Color.Green;
-                        m_filter3Button.Color = Color.Gray;
+                        m_filter3Button.Color = Color.White;
                         break;
                     case FilterType.CommunityOther:
-                        m_filter0Button.Color = Color.Gray;
-                        m_filter1Button.Color = Color.Gray;
-                        m_filter2Button.Color = Color.Gray;
+                        m_filter0Button.Color = Color.White;
+                        m_filter1Button.Color = Color.White;
+                        m_filter2Button.Color = Color.White;
                         m_filter3Button.Color = Color.Green;
                         break;
                 }
@@ -707,22 +707,22 @@ namespace Game
                     m_refreshTime = 0;
                     RefreshConnects();
                 }
-                if (m_filter0Button.IsClicked) //收藏
+                if (m_filter0Button.IsClicked && m_filterType != FilterType.Collect) //收藏
                 {
                     m_filterType = FilterType.Collect;
                     RefreshConnects();
                 }
-                if (m_filter1Button.IsClicked) //本地
+                if (m_filter1Button.IsClicked && m_filterType != FilterType.Local) //本地
                 {
                     m_filterType = FilterType.Local;
                     RefreshConnects();
                 }
-                if (m_filter2Button.IsClicked) //社区服
+                if (m_filter2Button.IsClicked && m_filterType != FilterType.Community) //社区服
                 {
                     m_filterType = FilterType.Community;
                     RefreshConnects();
                 }
-                if (m_filter3Button.IsClicked) //个人服
+                if (m_filter3Button.IsClicked && m_filterType != FilterType.CommunityOther) //个人服
                 {
                     m_filterType = FilterType.CommunityOther;
                     RefreshConnects();
