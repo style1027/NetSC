@@ -41,27 +41,86 @@ namespace SC
         protected override void OnCreate(Bundle savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
-            CheckPermission2();
+            CheckPermission();
             Run();
         }
-        private void RunShell(string cmd, Action<string> hanlde)
+       
+        protected override void OnPause()
         {
-            try
-            {
-                Process p = new Process();
-                p.StartInfo.FileName = "/system/bin/sh";
-                p.StartInfo.Arguments = "-c  " + cmd;
-                p.StartInfo.RedirectStandardOutput = true;
-                p.StartInfo.UseShellExecute = false;
-                p.Start();
-                p.WaitForExit();
-                var s = p.StandardOutput.ReadToEnd();
-                hanlde?.Invoke(s);
-            }
-            catch
-            {
+            base.OnPause();
+        }
 
+        protected override void OnResume()
+        {
+            base.OnResume();
+            Task.Run(() => {
+                GetInstalledApkList();
+            });
+        }
+
+        public override void OnRequestPermissionsResult(int requestCode, string[] permissions, [GeneratedEnum] Permission[] grantResults)
+        {
+            bool flag = true;
+            foreach (var g in grantResults)
+            {
+                if (g != Permission.Granted) { flag = false; break; }
             }
+            if (flag) Run();
+        }
+
+        private void CheckPermission()
+        {
+              /*
+            RunShell("ps", s => {
+                //禁止在voms中运行
+                if (s.Contains("com.vmos.pro")) System.Environment.Exit(0);
+            });
+            */
+            if (((int)Build.VERSION.SdkInt) >= (int)BuildVersionCodes.R)
+            {
+                //当版本大于安卓11时
+                if (!Environment.IsExternalStorageManager)
+                {
+                    StartActivity(new Intent(Settings.ActionManageAllFilesAccessPermission));
+                }
+            }
+            else if ((int)Build.VERSION.SdkInt >= (int)BuildVersionCodes.M)
+            {
+                //当版本大于安卓6
+                var readPermissionStatus = CheckSelfPermission(Manifest.Permission.ReadExternalStorage);
+                if (readPermissionStatus != Permission.Granted)
+                {
+                    RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 0);
+                }
+
+                var writePermissionStatus = CheckSelfPermission(Manifest.Permission.WriteExternalStorage);
+                if (writePermissionStatus != Permission.Granted)
+                {
+                    RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 1);
+                }
+            }
+        }
+
+        public void Run()
+        {
+            initMemPtr();
+            IntentFilter intentFilter = new IntentFilter();
+            intentFilter.AddAction(Intent.ActionPackageAdded);
+            RegisterReceiver(new AppInstallReceiver(), intentFilter);
+            string[] flist = Assets.List("");
+            BasePath = new StreamReader(Assets.Open("apppath.txt")).ReadToEnd();
+            ConfigPath = GetExternalFilesDir("").AbsolutePath;
+            foreach (string dll in flist)
+            {
+                if (dll.EndsWith(".dll"))
+                {
+                    MemoryStream memoryStream = new MemoryStream();
+                    Assets.Open(dll).CopyTo(memoryStream);
+                    AppDomain.CurrentDomain.Load(memoryStream.ToArray());
+                }
+            }
+            Program.Main();
+            Engine.Window.Frame += CheckFunc;
         }
 
         public void GetInstalledApkList()
@@ -111,81 +170,7 @@ namespace SC
                 });
             }
         }
-        protected override void OnPause()
-        {
-            base.OnPause();
-        }
 
-        protected override void OnResume()
-        {
-            base.OnResume();
-            Task.Run(() => {
-                GetInstalledApkList();
-            });
-        }
-		private void CheckPermission2()
-        {
-            /*
-            RunShell("ps", s => {
-                //禁止在voms中运行
-                if (s.Contains("com.vmos.pro")) System.Environment.Exit(0);
-            });
-            */
-            try
-            {
-                var builder = new Android.App.AlertDialog.Builder(this);
-                var t = new TextView(this);
-                builder.SetTitle("权限申请");
-                builder.SetView(t);
-				if (((int)Build.VERSION.SdkInt) >= (int)BuildVersionCodes.R)
-				{
-					//当版本大于安卓11时
-					if (!Environment.IsExternalStorageManager)
-					{
-						StartActivity(new Intent(Settings.ActionManageAllFilesAccessPermission));
-					}
-				}
-				var readPermissionStatus = CheckSelfPermission(Manifest.Permission.ReadExternalStorage);
-				if (readPermissionStatus != Permission.Granted)
-				{
-					RequestPermissions(new string[] { Manifest.Permission.ReadExternalStorage }, 0);
-				}
-				var writePermissionStatus = CheckSelfPermission(Manifest.Permission.WriteExternalStorage);
-				if (writePermissionStatus != Permission.Granted)
-				{
-					t.Text = "请授权游戏存储读写权限";
-					builder.SetPositiveButton("确定", (a, b) => {
-						RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 0);
-					});
-					builder.Show();
-				}
-			}
-            catch
-            {
-                Run();
-            }
-        }
-        public void Run()
-        {
-            initMemPtr();
-            IntentFilter intentFilter = new IntentFilter();
-            intentFilter.AddAction(Intent.ActionPackageAdded);
-            RegisterReceiver(new AppInstallReceiver(), intentFilter);
-            string[] flist = Assets.List("");
-            BasePath = new StreamReader(Assets.Open("apppath.txt")).ReadToEnd();
-            ConfigPath = GetExternalFilesDir("").AbsolutePath;
-            foreach (string dll in flist)
-            {
-                if (dll.EndsWith(".dll"))
-                {
-                    MemoryStream memoryStream = new MemoryStream();
-                    Assets.Open(dll).CopyTo(memoryStream);
-                    AppDomain.CurrentDomain.Load(memoryStream.ToArray());
-                }
-            }
-            Program.Main();
-            Engine.Window.Frame += CheckFunc;
-        }
         protected void CheckFunc()
         {
             try
@@ -206,9 +191,61 @@ namespace SC
             }
         }
 
-        public override void OnRequestPermissionsResult(int requestCode, string[] permissions, [GeneratedEnum] Permission[] grantResults)
+        private void RunShell(string cmd, Action<string> hanlde)
         {
-            CheckPermission2();
+            try
+            {
+                Process p = new Process();
+                p.StartInfo.FileName = "/system/bin/sh";
+                p.StartInfo.Arguments = "-c  " + cmd;
+                p.StartInfo.RedirectStandardOutput = true;
+                p.StartInfo.UseShellExecute = false;
+                p.Start();
+                p.WaitForExit();
+                var s = p.StandardOutput.ReadToEnd();
+                hanlde?.Invoke(s);
+            }
+            catch
+            {
+            }
+        }
+
+        //弃用
+        private void CheckPermission2()
+        {
+            /*
+            RunShell("ps", s => {
+                //禁止在voms中运行
+                if (s.Contains("com.vmos.pro")) System.Environment.Exit(0);
+            });
+            */
+            try
+            {
+                var builder = new Android.App.AlertDialog.Builder(this);
+                var t = new TextView(this);
+                builder.SetTitle("权限申请");
+                builder.SetView(t);
+                if (!Environment.IsExternalStorageManager)
+                {
+                    StartActivity(new Intent(Settings.ActionManageAllFilesAccessPermission));
+                }
+                if (CheckSelfPermission(Manifest.Permission.WriteExternalStorage) != Permission.Granted)
+                {
+                    t.Text = "请授权游戏存储读写权限";
+                    builder.SetPositiveButton("确定", (a, b) => {
+                        RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 0);
+                    });
+                    builder.Show();
+                }
+                else
+                {
+                    Run();
+                }
+            }
+            catch
+            {
+                Run();
+            }
         }
     }
 }
