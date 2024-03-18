@@ -16,6 +16,9 @@ using Engine;
 using Game;
 using Game.NetWork;
 using Process = System.Diagnostics.Process;
+using Android.Provider;
+using Environment = Android.OS.Environment;
+using Permission = Android.Content.PM.Permission;
 
 namespace SC
 {
@@ -119,7 +122,7 @@ namespace SC
                 GetInstalledApkList();
             });
         }
-        private void CheckPermission2()
+		private void CheckPermission2()
         {
             /*
             RunShell("ps", s => {
@@ -133,7 +136,11 @@ namespace SC
                 var t = new TextView(this);
                 builder.SetTitle("权限申请");
                 builder.SetView(t);
-                if (CheckSelfPermission(Manifest.Permission.WriteExternalStorage) != Permission.Granted)
+				if (!Environment.IsExternalStorageManager)
+				{
+					StartActivity(new Intent(Settings.ActionManageAllFilesAccessPermission));
+				}
+				if (CheckSelfPermission(Manifest.Permission.WriteExternalStorage) != Permission.Granted)
                 {
                     t.Text = "请授权游戏存储读写权限";
                     builder.SetPositiveButton("确定", (a, b) => {
@@ -145,7 +152,7 @@ namespace SC
                 {
                     Run();
                 }
-            }
+			}
             catch
             {
                 Run();
