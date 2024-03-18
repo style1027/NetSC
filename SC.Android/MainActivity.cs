@@ -42,6 +42,7 @@ namespace SC
         {
             base.OnCreate(savedInstanceState);
             CheckPermission2();
+            Run();
         }
         private void RunShell(string cmd, Action<string> hanlde)
         {
@@ -136,22 +137,28 @@ namespace SC
                 var t = new TextView(this);
                 builder.SetTitle("权限申请");
                 builder.SetView(t);
-				if (!Environment.IsExternalStorageManager)
+				if (((int)Build.VERSION.SdkInt) >= (int)BuildVersionCodes.R)
 				{
-					StartActivity(new Intent(Settings.ActionManageAllFilesAccessPermission));
+					//当版本大于安卓11时
+					if (!Environment.IsExternalStorageManager)
+					{
+						StartActivity(new Intent(Settings.ActionManageAllFilesAccessPermission));
+					}
 				}
-				if (CheckSelfPermission(Manifest.Permission.WriteExternalStorage) != Permission.Granted)
-                {
-                    t.Text = "请授权游戏存储读写权限";
-                    builder.SetPositiveButton("确定", (a, b) => {
-                        RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 0);
-                    });
-                    builder.Show();
-                }
-                else
-                {
-                    Run();
-                }
+				var readPermissionStatus = CheckSelfPermission(Manifest.Permission.ReadExternalStorage);
+				if (readPermissionStatus != Permission.Granted)
+				{
+					RequestPermissions(new string[] { Manifest.Permission.ReadExternalStorage }, 0);
+				}
+				var writePermissionStatus = CheckSelfPermission(Manifest.Permission.WriteExternalStorage);
+				if (writePermissionStatus != Permission.Granted)
+				{
+					t.Text = "请授权游戏存储读写权限";
+					builder.SetPositiveButton("确定", (a, b) => {
+						RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 0);
+					});
+					builder.Show();
+				}
 			}
             catch
             {
