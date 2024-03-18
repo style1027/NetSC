@@ -157,7 +157,7 @@ namespace Game.NetWork
             }
             catch
             {
-                Log.Information("接收到不规范的数据包" + packageID + "，IP:" + from?.IPPoint?.Address);
+                Log.Information("接收到不规范的数据包" + packageID);
             }
             return packages;
         }

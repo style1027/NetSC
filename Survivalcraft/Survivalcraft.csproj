@@ -115,9 +115,6 @@
     <ErrorReport>prompt</ErrorReport>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="LiteNetLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\LiteNetLib.0.9.5.2\lib\net35\LiteNetLib.dll</HintPath>
-    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -570,7 +567,6 @@
     <Compile Include="TerrainSerializer\TerrainSerializer23.cs" />
     <Compile Include="VersionConvert\VersionConverter22To23.cs" />
     <Compile Include="Widget\AutoCanvasWidget.cs" />
-    <Compile Include="NetWork\SimpleTextParse.cs" />
     <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
     <Compile Include="NetWork\CommonLib.cs" />
@@ -1239,6 +1235,10 @@
     <ProjectReference Include="..\EntitySystem\EntitySystem.csproj">
       <Project>{4cc1004a-3b04-4129-8ffa-b2fefef6644c}</Project>
       <Name>EntitySystem</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LiteNetLib\LiteNetLib.csproj">
+      <Project>{84a5886c-e5fe-4aba-8bc8-8ac661778dec}</Project>
+      <Name>LiteNetLib</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

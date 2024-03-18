@@ -17,7 +17,7 @@
     <AndroidResgenFile>Resources\Resource.designer.cs</AndroidResgenFile>
     <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <AndroidUseLatestPlatformSdk>false</AndroidUseLatestPlatformSdk>
-    <TargetFrameworkVersion>v9.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v13.0</TargetFrameworkVersion>
     <AndroidUseAapt2>true</AndroidUseAapt2>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -2398,9 +2398,6 @@
     <Compile Include="..\Survivalcraft\NetWork\Serialization\SerializationManager.cs">
       <Link>NetWork\SerializationManager.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\SimpleTextParse.cs">
-      <Link>NetWork\SimpleTextParse.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Subsystems\SubsystemInventories.cs">
       <Link>NetWork\Subsystems\SubsystemInventories.cs</Link>
     </Compile>
@@ -3222,11 +3219,10 @@
       <Project>{bb43b0dd-ac35-4f45-803e-bb195371b910}</Project>
       <Name>AEntitySystem</Name>
     </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="LiteNetLib">
-      <Version>0.9.5.2</Version>
-    </PackageReference>
+    <ProjectReference Include="..\LiteNetLib\LiteNetLib.csproj">
+      <Project>{84a5886c-e5fe-4aba-8bc8-8ac661778dec}</Project>
+      <Name>LiteNetLib</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

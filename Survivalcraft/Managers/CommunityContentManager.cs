@@ -306,8 +306,9 @@ namespace Game
             }
             dictionary.Add("Platform", VersionsManager.Platform.ToString());
             dictionary.Add("Version", VersionsManager.Version);
-            WebManager.Post(m_scResDirAddress, null, null, WebManager.UrlParametersToStream(dictionary), progress, delegate
+            WebManager.Post(m_scResDirAddress, null, null, WebManager.UrlParametersToStream(dictionary), progress, delegate (byte[] data)
             {
+                string r = System.Text.Encoding.UTF8.GetString(data);
                 string key = MakeFeedbackCacheKey(address, feedback, userId);
                 if (m_feedbackCache.ContainsKey(key))
                 {

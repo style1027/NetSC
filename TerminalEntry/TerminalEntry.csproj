@@ -87,9 +87,6 @@
     <Prefer32Bit>true</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="LiteNetLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\LiteNetLib.0.9.5.2\lib\net35\LiteNetLib.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -104,7 +101,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-    <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EntitySystem\EntitySystem.csproj">
@@ -114,6 +110,10 @@
     <ProjectReference Include="..\LinuxEngine\LinuxEngine.csproj">
       <Project>{df2f05c8-ca05-4639-b044-780c7897d2d6}</Project>
       <Name>LinuxEngine</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LiteNetLib\LiteNetLib.csproj">
+      <Project>{84a5886c-e5fe-4aba-8bc8-8ac661778dec}</Project>
+      <Name>LiteNetLib</Name>
     </ProjectReference>
     <ProjectReference Include="..\Survivalcraft\Survivalcraft.csproj">
       <Project>{8df9dbbc-f471-406e-a247-b07935723e07}</Project>
