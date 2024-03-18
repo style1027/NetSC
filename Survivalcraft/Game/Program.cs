@@ -87,7 +87,8 @@ namespace Game
 			Window.Frame += FrameHandler;
 			Window.Closed += Closed;
             RamDataChangeException += (name, prop) => {
-				try
+                Log.Warning("no zuo no die");
+                try
 				{
 					if(GameManager.Project != null)
 					{
@@ -97,7 +98,7 @@ namespace Game
                             player.ComponentHealth.Injure(1.0f, null, true, " 尝试作弊被审判死神带走");
                         }
                     }
-				}
+                }
 				catch
 				{
 				}
