@@ -510,6 +510,18 @@ namespace Game
             set;
         }
 
+        public static float Creature_SpawnIntervalTime
+        {
+            get;
+            set;
+        }
+
+        public static float Creature_ConstantSpawnIntervalTime
+        {
+            get;
+            set;
+        }
+
         public static int Server_ChunkCountSendPer
         {
             get;
@@ -556,6 +568,8 @@ namespace Game
             Creature_TotalLimitConstant = 18;
             Creature_AreaLimitConstant = 4;
             Creature_AreaRadiusConstant = 2;
+            Creature_SpawnIntervalTime = 60f;
+            Creature_ConstantSpawnIntervalTime = 1f;
             CommunityAccessToken = Guid.NewGuid().ToString();
             OnlineAccessToken = Guid.NewGuid().ToString();
             ServerPort = 28887;

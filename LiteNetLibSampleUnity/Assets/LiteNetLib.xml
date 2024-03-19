@@ -1287,4 +1287,90 @@
             Time the request spent traveling to the server plus the time the reply spent traveling back.
             This is calculated from timestamps in the packet as <c>(t1 - t0) + (t3 - t2)</c>
             where t0 is <see cref="P:LiteNetLib.Utils.NtpPacket.OriginTimestamp" />,
-          
+            t1 is <see cref="P:LiteNetLib.Utils.NtpPacket.ReceiveTimestamp" />,
+            t2 is <see cref="P:LiteNetLib.Utils.NtpPacket.TransmitTimestamp" />,
+            and t3 is <see cref="P:LiteNetLib.Utils.NtpPacket.DestinationTimestamp" />.
+            This property throws an exception in request packets.
+            </value>
+        </member>
+        <member name="P:LiteNetLib.Utils.NtpPacket.CorrectionOffset">
+            <summary>
+            Gets the offset that should be added to local time to synchronize it with server time.
+            </summary>
+            <value>
+            Time difference between server and client. It should be added to local time to get server time.
+            It is calculated from timestamps in the packet as <c>0.5 * ((t1 - t0) - (t3 - t2))</c>
+            where t0 is <see cref="P:LiteNetLib.Utils.NtpPacket.OriginTimestamp" />,
+            t1 is <see cref="P:LiteNetLib.Utils.NtpPacket.ReceiveTimestamp" />,
+            t2 is <see cref="P:LiteNetLib.Utils.NtpPacket.TransmitTimestamp" />,
+            and t3 is <see cref="P:LiteNetLib.Utils.NtpPacket.DestinationTimestamp" />.
+            This property throws an exception in request packets.
+            </value>
+        </member>
+        <member name="M:LiteNetLib.Utils.NtpPacket.#ctor">
+            <summary>
+            Initializes default request packet.
+            </summary>
+            <remarks>
+            Properties <see cref="P:LiteNetLib.Utils.NtpPacket.Mode" /> and <see cref="P:LiteNetLib.Utils.NtpPacket.VersionNumber" />
+            are set appropriately for request packet. Property <see cref="P:LiteNetLib.Utils.NtpPacket.TransmitTimestamp" />
+            is set to <see cref="P:System.DateTime.UtcNow" />.
+            </remarks>
+        </member>
+        <member name="M:LiteNetLib.Utils.NtpPacket.#ctor(System.Byte[])">
+            <summary>
+            Initializes packet from received data.
+            </summary>
+        </member>
+        <member name="M:LiteNetLib.Utils.NtpPacket.FromServerResponse(System.Byte[],System.DateTime)">
+            <summary>
+            Initializes packet from data received from a server.
+            </summary>
+            <param name="bytes">Data received from the server.</param>
+            <param name="destinationTimestamp">Utc time of reception of response SNTP packet on the client.</param>
+            <returns></returns>
+        </member>
+        <member name="T:LiteNetLib.Utils.NtpLeapIndicator">
+            <summary>
+            Represents leap second warning from the server that instructs the client to add or remove leap second.
+            </summary>
+            <seealso cref="P:LiteNetLib.Utils.NtpPacket.LeapIndicator" />
+        </member>
+        <member name="F:LiteNetLib.Utils.NtpLeapIndicator.NoWarning">
+            <summary>
+            No leap second warning. No action required.
+            </summary>
+        </member>
+        <member name="F:LiteNetLib.Utils.NtpLeapIndicator.LastMinuteHas61Seconds">
+            <summary>
+            Warns the client that the last minute of the current day has 61 seconds.
+            </summary>
+        </member>
+        <member name="F:LiteNetLib.Utils.NtpLeapIndicator.LastMinuteHas59Seconds">
+            <summary>
+            Warns the client that the last minute of the current day has 59 seconds.
+            </summary>
+        </member>
+        <member name="F:LiteNetLib.Utils.NtpLeapIndicator.AlarmCondition">
+            <summary>
+            Special value indicating that the server clock is unsynchronized and the returned time is unreliable.
+            </summary>
+        </member>
+        <member name="T:LiteNetLib.Utils.NtpMode">
+            <summary>
+            Describes SNTP packet mode, i.e. client or server.
+            </summary>
+            <seealso cref="P:LiteNetLib.Utils.NtpPacket.Mode" />
+        </member>
+        <member name="F:LiteNetLib.Utils.NtpMode.Client">
+            <summary>
+            Identifies client-to-server SNTP packet.
+            </summary>
+        </member>
+        <member name="F:LiteNetLib.Utils.NtpMode.Server">
+            <summary>
+            Identifies server-to-client SNTP packet.
+            </summary>
+        </member>
+    </members>
+</doc>

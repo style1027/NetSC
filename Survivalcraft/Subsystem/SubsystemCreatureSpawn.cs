@@ -52,7 +52,9 @@ namespace Game
 
 		public SubsystemGameWidgets m_subsystemViews;
 
-		public Random m_random = new Random();
+        public SubsystemPlayers m_subsystemPlayers;
+
+        public Random m_random = new Random();
 
 		public List<CreatureType> m_creatureTypes = new List<CreatureType>();
 
@@ -82,7 +84,11 @@ namespace Game
 
         public static int m_areaRadiusConstant = SettingsManager.Creature_AreaRadiusConstant;
 
-		public Dictionary<ComponentCreature, bool>.KeyCollection Creatures => m_creatures.Keys;
+        public static float m_spawnIntervalTime = SettingsManager.Creature_SpawnIntervalTime;
+
+        public static float m_constantSpawnIntervalTime = SettingsManager.Creature_ConstantSpawnIntervalTime;
+
+        public Dictionary<ComponentCreature, bool>.KeyCollection Creatures => m_creatures.Keys;
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -97,25 +103,28 @@ namespace Game
 #endif
             if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
 			{
-				if (m_newSpawnChunks.Count > 0)
+				if (m_subsystemTime.PeriodicGameTimeEvent(m_constantSpawnIntervalTime, 0))
 				{
-					m_newSpawnChunks.RandomShuffle((int max) => m_random.Int(0, max - 1));
-					foreach (SpawnChunk newSpawnChunk in m_newSpawnChunks)
-					{
-						SpawnChunkCreatures(newSpawnChunk, 10, constantSpawn: false);
-					}
-					m_newSpawnChunks.Clear();
-				}
-				if (m_spawnChunks.Count > 0)
-				{
-					m_spawnChunks.RandomShuffle((int max) => m_random.Int(0, max - 1));
-					foreach (SpawnChunk spawnChunk in m_spawnChunks)
-					{
-						SpawnChunkCreatures(spawnChunk, 2, constantSpawn: true);
-					}
-					m_spawnChunks.Clear();
-				}
-				if (m_subsystemTime.PeriodicGameTimeEvent(60.0, 2.0))
+                    if (m_newSpawnChunks.Count > 0)
+                    {
+                        m_newSpawnChunks.RandomShuffle((int max) => m_random.Int(0, max - 1));
+                        foreach (SpawnChunk newSpawnChunk in m_newSpawnChunks)
+                        {
+                            SpawnChunkCreatures(newSpawnChunk, GetSpawnFactorByPlayerCount(), constantSpawn: false);
+                        }
+                        m_newSpawnChunks.Clear();
+                    }
+                    if (m_spawnChunks.Count > 0)
+                    {
+                        m_spawnChunks.RandomShuffle((int max) => m_random.Int(0, max - 1));
+                        foreach (SpawnChunk spawnChunk in m_spawnChunks)
+                        {
+                            SpawnChunkCreatures(spawnChunk, 2, constantSpawn: true);
+                        }
+                        m_spawnChunks.Clear();
+                    }
+                }
+				if (m_subsystemTime.PeriodicGameTimeEvent(m_spawnIntervalTime, 2.0))
 				{
 					SpawnRandomCreature();
 				}
@@ -131,7 +140,8 @@ namespace Game
 			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
 			m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
 			m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
-			InitializeCreatureTypes();
+            m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
+            InitializeCreatureTypes();
 			m_subsystemSpawn.SpawningChunk += delegate(SpawnChunk chunk)
 			{
 				m_spawnChunks.Add(chunk);
@@ -1001,6 +1011,7 @@ namespace Game
 
         public void SpawnRandomCreature()
 		{
+			if (GetSpawnFactorByPlayerCount() == 0) return;
 			//判断全区块生物总数限制
 			if (CountCreatures(constantSpawn: false) < m_totalLimit)
 			{
@@ -1041,8 +1052,9 @@ namespace Game
         /// <param name="constantSpawn">true 是新生成 false 是旧生成(上次生成由于数量限制等原因导致没有生成)</param>
         public void SpawnChunkCreatures(SpawnChunk chunk, int maxAttempts, bool constantSpawn)
 		{
-			//判断这个区块的生物数量限制
-			int num = constantSpawn ? m_totalLimitConstant : m_totalLimit;
+            if (GetSpawnFactorByPlayerCount() == 0) return;
+            //判断这个区块的生物数量限制
+            int num = constantSpawn ? m_totalLimitConstant : m_totalLimit;
 			int num2 = constantSpawn ? m_areaLimitConstant : m_areaLimit;
 			float v = constantSpawn ? m_areaRadiusConstant : m_areaRadius;
 			int num3 = CountCreatures(constantSpawn);
@@ -1333,5 +1345,14 @@ namespace Game
 		{
 			return m_spawnLocations[m_random.Int(0, m_spawnLocations.Length - 1)];
 		}
-	}
+
+		public int GetSpawnFactorByPlayerCount()
+		{
+			int count = m_subsystemPlayers.ComponentPlayers.Count;
+			if (count > 10) count = 10;
+            return count;
+
+        }
+
+    }
 }
