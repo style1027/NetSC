@@ -305,6 +305,12 @@ namespace Game
 			DisposeSound();
         }
 
+        public override void Dispose()
+        {
+            base.Dispose();
+			DisposeSound();
+        }
+
         public void UpdateFood()
 		{
 			float gameTimeDelta = m_subsystemTime.GameTimeDelta;
