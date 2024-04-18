@@ -4,15 +4,11 @@
     <AndroidResgenFile>Resources\Resource.designer.cs</AndroidResgenFile>
     <AndroidUseLatestPlatformSdk>false</AndroidUseLatestPlatformSdk>
     <AndroidUseAapt2>true</AndroidUseAapt2>
-  </PropertyGroup>
-  <PropertyGroup>
+	<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <TargetFramework>net8-android</TargetFramework>
     <AssemblyName>EntitySystem</AssemblyName>
     <RootNamespace>EntitySystem</RootNamespace>
   </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="Java.Interop" />
-  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AEngine\AEngine.csproj" />
 	  <Compile Include="..\EntitySystem\GameEntitySystem\Component.cs">
@@ -73,12 +69,12 @@
 	  <Compile Include="XmlUtilities\XmlUtils.cs" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MessagePack" Version="2.4.59" />
-    <PackageReference Include="MessagePack.Annotations" Version="2.4.59" />
-    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="6.0.0" />
-    <PackageReference Include="Microsoft.NET.StringTools" Version="17.4.0" />
+    <PackageReference Include="MessagePack" Version="2.6.100-alpha" />
+    <PackageReference Include="MessagePack.Annotations" Version="2.6.100-alpha" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="9.0.0-preview.3.24172.9" />
+    <PackageReference Include="Microsoft.NET.StringTools" Version="17.9.5" />
     <PackageReference Include="System.Buffers" Version="4.5.1" />
-    <PackageReference Include="System.Collections.Immutable" Version="1.7.1" />
+    <PackageReference Include="System.Collections.Immutable" Version="9.0.0-preview.3.24172.9" />
     <PackageReference Include="System.Memory" Version="4.5.5" />
     <PackageReference Include="System.Reflection.Emit" Version="4.7.0" />
     <PackageReference Include="System.Reflection.Emit.Lightweight" Version="4.7.0" />

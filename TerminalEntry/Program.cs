@@ -1,18 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Reflection;
-using Game;
-using Engine;
-using Engine.Input;
-using System.Runtime.InteropServices;
-using Game.NetWork;
-using System.IO;
-using SimpleJson;
-using System.Threading.Tasks;
-
-namespace TerminalEntry
+﻿namespace TerminalEntry
 {
     class Program
     {

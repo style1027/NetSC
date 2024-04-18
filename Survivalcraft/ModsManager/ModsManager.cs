@@ -490,7 +490,7 @@ public static class ModsManager
                     if (ms == ".netmod")
                     {
                         Stream keepOpenStream = GetDecipherStream(stream);
-                        var modEntity = new ModEntity(ks, ZipArchive.Open(keepOpenStream, true));
+                        var modEntity = new ModEntity(ks, Game.ZipArchive.Open(keepOpenStream, true));
                         if (modEntity.modInfo == null) continue;
                         if (string.IsNullOrEmpty(modEntity.modInfo.PackageName)) continue;
                         ModListAll.Add(modEntity);

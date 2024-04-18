@@ -1,11 +1,4 @@
-﻿using System;
-using System.IO;
-using System.Text;
-using System.Collections.Generic;
-
-using Engine;
-
-namespace TerminalEntry
+﻿namespace TerminalEntry
 {
 	public class TerminalLogSink : ILogSink
 	{
