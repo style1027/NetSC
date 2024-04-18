@@ -37,10 +37,17 @@ namespace Game
             {
                 ContentManager.ReaderList.Add(readers[i].Type, readers[i]);
             }
-            Stream stream = Storage.OpenFile("app:Content.scpak", OpenFileMode.Read);
-            MemoryStream memoryStream = new MemoryStream();
-            stream.CopyTo(memoryStream);
-            stream.Close();
+			MemoryStream memoryStream = new MemoryStream();
+			string ContentPath = @"app:/Content.scpak";
+			try//检测外置资源是否存在，如果不存在就使用内置资源
+			{
+				Storage.OpenFile(ContentPath, OpenFileMode.Read).CopyTo(memoryStream);
+			}
+			catch (Exception)
+			{
+				Assembly assembly = Assembly.GetExecutingAssembly();
+				assembly.GetManifestResourceStream("Game.Content.scpak").CopyTo(memoryStream);
+			}
             memoryStream.Position = 0L;
             memoryStream = GetDecipherStream(memoryStream);
             ResourcesMd5 = ModsManager.GetMd5(memoryStream.ToArray());

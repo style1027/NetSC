@@ -72,11 +72,6 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
-    <None Update="Content.scpak">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-  <ItemGroup>
     <Content Include="Content\Assets\Atlases\Atlas.txt" />
     <Content Include="Content\Assets\Atlases\AtlasTexture.png" />
     <Content Include="Content\Assets\Audio\BlockPlaced.wav" />
@@ -799,11 +794,8 @@
     <Content Include="Content\icon.png" />
     <Content Include="icon.ico" />
     <Content Include="scpack.exe" />
-    <None Update="OpenAL\x64\openal32.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
     <None Update="OpenAL\x86\openal32.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -815,6 +807,18 @@
     <Compile Remove="NetWork\NetWorkClient.cs" />
     <Compile Remove="NetWork\NetWorkServer.cs" />
     <Compile Remove="NetWork\PackageSerializeManager.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="Content.scpak" />
+    <None Remove="OpenAL\x64\openal32.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Content.scpak">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="OpenAL\x64\openal32.dll">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <PropertyGroup>
     <PreBuildEvent>set p=$(SolutionDir)
