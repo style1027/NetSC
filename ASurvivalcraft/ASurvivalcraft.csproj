@@ -15,7 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\AEngine\AEngine.csproj" />
-    <ProjectReference Include="..\AEntitySystem\AEntitySystem.csproj" />
+    <ProjectReference Include="..\EntitySystem\EntitySystem.csproj" />
     <ProjectReference Include="..\LiteNetLib\LiteNetLib.csproj" />
 	  
 
