@@ -17,7 +17,7 @@ using static Game.NetPlayScreen;
 
 public static class ModsManager
 {
-    public const string APIVersion = "1.42";
+    public const string APIVersion = "1.62";
     public const string SCVersion = "2.3.0.0";
     //1为api1.33 2为api1.4
     public const int Apiv = 3;

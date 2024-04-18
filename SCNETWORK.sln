@@ -3,11 +3,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.4.33122.133
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft", "Survivalcraft\Survivalcraft.csproj", "{8DF9DBBC-F471-406E-A247-B07935723E07}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Survivalcraft", "Survivalcraft\Survivalcraft.csproj", "{8DF9DBBC-F471-406E-A247-B07935723E07}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EntitySystem", "EntitySystem\EntitySystem.csproj", "{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EntitySystem", "EntitySystem\EntitySystem.csproj", "{4CC1004A-3B04-4129-8FFA-B2FEFEF6644C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine", "Engine\Engine.csproj", "{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Engine", "Engine\Engine.csproj", "{1BD2F152-AB0E-4351-BCF7-9ACC22D66032}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "电脑端", "电脑端", "{54BD9C3E-7584-43D1-92EF-F8923C407992}"
 EndProject
@@ -15,28 +15,28 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "安卓端", "安卓端", "{
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Linux端", "Linux端", "{077278F4-9AE0-46EC-B670-3B623EE24343}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TerminalEntry", "TerminalEntry\TerminalEntry.csproj", "{F6C14852-4277-4547-A46A-54661957B803}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TerminalEntry", "TerminalEntry\TerminalEntry.csproj", "{F6C14852-4277-4547-A46A-54661957B803}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AEngine", "AEngine\AEngine.csproj", "{2B5CFE67-D78B-4CCD-A6BB-616BF772C094}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AEngine", "AEngine\AEngine.csproj", "{2B5CFE67-D78B-4CCD-A6BB-616BF772C094}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ASurvivalcraft", "ASurvivalcraft\ASurvivalcraft.csproj", "{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ASurvivalcraft", "ASurvivalcraft\ASurvivalcraft.csproj", "{8F0CB2A0-6F8C-4BB2-BDD2-EBAEBBC122B8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AEntitySystem", "AEntitySystem\AEntitySystem.csproj", "{BB43B0DD-AC35-4F45-803E-BB195371B910}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AEntitySystem", "AEntitySystem\AEntitySystem.csproj", "{BB43B0DD-AC35-4F45-803E-BB195371B910}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LinuxEngine", "LinuxEngine\LinuxEngine.csproj", "{DF2F05C8-CA05-4639-B044-780C7897D2D6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LinuxEngine", "LinuxEngine\LinuxEngine.csproj", "{DF2F05C8-CA05-4639-B044-780C7897D2D6}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "开发文档", "开发文档", "{9B037786-5713-4AFB-A87D-D4881CDEE01A}"
 	ProjectSection(SolutionItems) = preProject
 		玩家加载流程.txt = 玩家加载流程.txt
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SC.Android", "SC.Android\SC.Android.csproj", "{16D7BCA8-E82F-40B0-9142-78B16FA597BF}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "scpack", "ConsoleTest\scpack.csproj", "{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SC.Android", "SC.Android\SC.Android.csproj", "{16D7BCA8-E82F-40B0-9142-78B16FA597BF}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "IOS端", "IOS端", "{C2B74288-E1F9-4E10-A73C-25023C9B01F3}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LiteNetLib", "LiteNetLib\LiteNetLib.csproj", "{84A5886C-E5FE-4ABA-8BC8-8AC661778DEC}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "scpack", "SCpack\scpack.csproj", "{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -137,14 +137,6 @@ Global
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.Release|Any CPU.Build.0 = Release|Any CPU
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF}.Release|Any CPU.Deploy.0 = Release|Any CPU
-		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.AndroidDebug|Any CPU.ActiveCfg = AndroidDebug|Any CPU
-		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
-		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.HotContentDebug|Any CPU.ActiveCfg = HotContentDebug|Any CPU
-		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.NOGUI|Any CPU.ActiveCfg = Debug|Any CPU
-		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.NOGUI|Any CPU.Build.0 = Debug|Any CPU
-		{BD74188C-54D3-48C6-A4DB-B7E4B30FB120}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{84A5886C-E5FE-4ABA-8BC8-8AC661778DEC}.AndroidDebug|Any CPU.ActiveCfg = Debug|Any CPU
 		{84A5886C-E5FE-4ABA-8BC8-8AC661778DEC}.AndroidDebug|Any CPU.Build.0 = Debug|Any CPU
 		{84A5886C-E5FE-4ABA-8BC8-8AC661778DEC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -157,6 +149,18 @@ Global
 		{84A5886C-E5FE-4ABA-8BC8-8AC661778DEC}.NOGUI|Any CPU.Build.0 = Debug|Any CPU
 		{84A5886C-E5FE-4ABA-8BC8-8AC661778DEC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{84A5886C-E5FE-4ABA-8BC8-8AC661778DEC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.AndroidDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.AndroidDebug|Any CPU.Build.0 = Debug|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.DesktopDebug|Any CPU.Build.0 = Debug|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.HotContentDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.HotContentDebug|Any CPU.Build.0 = Debug|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.NOGUI|Any CPU.ActiveCfg = Debug|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.NOGUI|Any CPU.Build.0 = Debug|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9643C9BD-C004-4FED-B9F6-2CACEC3D4D5A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
