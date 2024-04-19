@@ -1,4 +1,4 @@
-#if android
+#if ANDROID
 using Android.Media;
 #endif
 using OpenTK.Audio.OpenAL;
@@ -21,7 +21,7 @@ namespace Engine.Audio
 		internal bool m_disposeOnStop;
 
 		internal int m_source;
-#if android
+#if ANDROID
         internal AudioTrack m_audioTrack;
 #endif
 		internal int m_stopPosition = -1;
@@ -187,7 +187,7 @@ namespace Engine.Audio
 
 		internal BaseSound()
 		{
-#if android
+#if ANDROID
             if (Mixer.UseAudioCrack)
             {
                 Mixer.m_soundsToStopPoll.Add(this);
@@ -212,7 +212,7 @@ namespace Engine.Audio
 
         public void InternalSetVolume(float volume)
 		{
-#if android
+#if ANDROID
             if (m_audioTrack != null)
             {
                 CalculateStereoVolumes(volume * Mixer.MasterVolume, Pan, out float left, out float right);//
@@ -228,7 +228,7 @@ namespace Engine.Audio
 
         protected void InternalSetPitch(float pitch)
 		{
-#if android
+#if ANDROID
             if (m_audioTrack != null)
             {
                 int x = (int)((float)SamplingFrequency * pitch);
@@ -245,7 +245,7 @@ namespace Engine.Audio
 
         protected void InternalSetPan(float pan)
 		{
-#if android
+#if ANDROID
             if (m_audioTrack != null)
             {
                 CalculateStereoVolumes(Volume, pan, out float left, out float right);
@@ -269,7 +269,7 @@ namespace Engine.Audio
 
 		internal virtual void InternalDispose()
 		{
-#if android
+#if ANDROID
 			if (m_audioTrack != null)
             {
                 m_audioTrack.Pause();

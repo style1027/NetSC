@@ -1,4 +1,4 @@
-#if android
+#if ANDROID
 using Android.Media;
 #endif
 using Engine.Media;
@@ -92,7 +92,7 @@ namespace Engine.Audio
 			base.IsLooped = isLooped;
 			base.DisposeOnStop = disposeOnStop;
 			m_bufferDuration = MathUtils.Clamp(bufferDuration, 0.01f, 10f);
-#if android
+#if ANDROID
             if (Mixer.UseAudioCrack)
             {
                 ChannelOut channelConfig = (streamingSource.ChannelsCount == 1) ? ChannelOut.FrontLeft : ChannelOut.Stereo;
@@ -111,7 +111,7 @@ namespace Engine.Audio
 			{
 				try
 				{
-#if android
+#if ANDROID
 					if (Mixer.UseAudioCrack) AudioCrackStreamingThreadFunction();
 #endif
                     if (!Mixer.UseAudioCrack) if (Mixer.IsAudioInitilized) StreamingThreadFunction();
@@ -125,7 +125,7 @@ namespace Engine.Audio
 
 		internal override void InternalPlay()
 		{
-#if android
+#if ANDROID
             if (Mixer.UseAudioCrack)
             {
                 if (m_audioTrack == null)
@@ -150,7 +150,7 @@ namespace Engine.Audio
 
         internal override void InternalPause()
 		{
-#if android
+#if ANDROID
             if (Mixer.UseAudioCrack) m_queue.Add(Command.Pause);
 #endif
             if (!Mixer.UseAudioCrack)
@@ -165,7 +165,7 @@ namespace Engine.Audio
 
 		internal override void InternalStop()
 		{
-#if android
+#if ANDROID
             if (Mixer.UseAudioCrack) m_queue.Add(Command.Stop);
 #endif
             if (!Mixer.UseAudioCrack)
@@ -184,7 +184,7 @@ namespace Engine.Audio
 		{
 			if (m_stopTaskEvent != null && m_task != null)
 			{
-#if android
+#if ANDROID
                 if (Mixer.UseAudioCrack)
                 {
                     m_queue.Add(Command.Exit);
@@ -201,7 +201,7 @@ namespace Engine.Audio
 				StreamingSource.Dispose();
 				StreamingSource = null;
 			}
-#if android
+#if ANDROID
 			if (Mixer.UseAudioCrack) m_queue.Dispose();
 #endif
 			base.InternalDispose();
@@ -209,7 +209,7 @@ namespace Engine.Audio
 
         private void AudioCrackStreamingThreadFunction()
         {
-#if android
+#if ANDROID
 			long num = 0L;
             int num2 = 0;
             byte[] array = new byte[256];

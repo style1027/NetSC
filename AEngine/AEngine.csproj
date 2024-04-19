@@ -5,14 +5,13 @@
 	  <AssemblyName>Engine</AssemblyName>
     <AndroidResgenFile>Resources\Resource.designer.cs</AndroidResgenFile>
     <AndroidUseLatestPlatformSdk>false</AndroidUseLatestPlatformSdk>
+	<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AndroidUseAapt2>true</AndroidUseAapt2>
   </PropertyGroup>
   <PropertyGroup>
     <TargetFramework>net8-android</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Java.Interop" />
-    <Reference Include="OpenTK-1.0" />
 	  <Compile Include="..\Engine\Engine.Audio\BaseSound.cs">
 		  <Link>Engine.Audio\BaseSound.cs</Link>
 	  </Compile>
@@ -500,5 +499,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Resources\Resource.designer.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Xamarin.Legacy.OpenTK" Version="1.0.2" />
   </ItemGroup>
 </Project>

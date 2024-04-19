@@ -3,13 +3,14 @@ using OpenTK.Audio;
 using OpenTK.Audio.OpenAL;
 #endif
 
-#if android
-using Android.Media;
+#if ANDROID
 using Android.OS;
+using Android.Media;
 #endif
 using System;
 using System.Collections.Generic;
-#if !android
+
+#if !ANDROID
 using System.IO;
 using System.Reflection;
 #endif
@@ -61,7 +62,7 @@ namespace Engine.Audio
                 }
             }
         }
-#if android
+#if ANDROID
         internal static void CheckTrackStatus(TrackStatus status)
         {
             if (status != 0)
@@ -75,7 +76,7 @@ namespace Engine.Audio
             IsAudioInitilized = false;
             try
             {
-#if android
+#if ANDROID
                 if (UseAudioCrack)
                 {
                     Window.Activity.VolumeControlStream = Stream.Music;
@@ -121,7 +122,7 @@ namespace Engine.Audio
         internal static void Dispose()
         {
         }
-#if android
+#if ANDROID
         internal static void Activate()
         {
             foreach (BaseSound pausedSound in m_soundsToStopPoll)
@@ -147,7 +148,7 @@ namespace Engine.Audio
 #if !NOGUI
             foreach (BaseSound item in m_soundsToStopPoll)
             {
-#if android
+#if ANDROID
                 bool flag = UseAudioCrack ? (item.m_audioTrack != null && item.m_stopPosition >= 0 && item.m_audioTrack.PlaybackHeadPosition >= item.m_stopPosition) : (item.m_source != 0 && AL.GetSourceState(item.m_source) == ALSourceState.Stopped);
 #else
                 bool flag = AL.GetSourceState(item.m_source) == ALSourceState.Stopped;
@@ -171,7 +172,7 @@ namespace Engine.Audio
         internal static void InternalSetMasterVolume(float volume)
         {
 #if !NOGUI
-#if android
+#if ANDROID
             if (Mixer.UseAudioCrack)
             {
                 foreach (BaseSound sound in m_soundsToStopPoll)

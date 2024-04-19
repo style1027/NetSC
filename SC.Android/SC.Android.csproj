@@ -4,6 +4,7 @@
 	  <RootNamespace>SC2.Droid</RootNamespace>
 	  <AssemblyName>SC.Android</AssemblyName>
     <AndroidApplication>True</AndroidApplication>
+	  <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AndroidResgenFile>Resources\Resource.designer.cs</AndroidResgenFile>
     <AndroidResgenClass>Resource</AndroidResgenClass>
     <AndroidManifest>Properties\AndroidManifest.xml</AndroidManifest>

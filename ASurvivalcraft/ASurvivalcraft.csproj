@@ -5,6 +5,7 @@
 	  <AssemblyName>Survivalcraft</AssemblyName>
     <AndroidResgenFile>Resources\Resource.designer.cs</AndroidResgenFile>
     <AndroidUseLatestPlatformSdk>false</AndroidUseLatestPlatformSdk>
+	  <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AndroidUseAapt2>true</AndroidUseAapt2>
   </PropertyGroup>
   <PropertyGroup>

@@ -9,7 +9,7 @@ namespace Engine.Audio
 	public sealed class SoundBuffer : IDisposable
 	{
         internal int m_buffer;
-#if android
+#if ANDROID
 		public byte[] m_data;
 #endif
 		public int ChannelsCount
@@ -66,7 +66,7 @@ namespace Engine.Audio
 
 		private void CreateBuffer<T>(T[] data, int startIndex, int itemsCount, int channelsCount, int samplingFrequency)
 		{
-#if android
+#if ANDROID
             if (Mixer.UseAudioCrack)
             {
                     int num = Utilities.SizeOf<T>();
