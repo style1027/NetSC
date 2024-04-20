@@ -13,6 +13,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	  <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
 	  <DefineConstants>ANDROID</DefineConstants>
+	  <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\AEngine\AEngine.csproj" />
