@@ -820,6 +820,9 @@
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="Engine" />
+  </ItemGroup>
   <PropertyGroup>
     <PreBuildEvent>set p=$(SolutionDir)
 cd "$(SolutionDir)Survivalcraft\Content"
@@ -828,5 +831,7 @@ if "$(ConfigurationName)" == "HotContentDebug" (cd "$(SolutionDir)Survivalcraft"
 if "$(ConfigurationName)" == "HotContentDebug" (call "$(SolutionDir)Survivalcraft\scpack.exe")
 </PreBuildEvent>
   </PropertyGroup>
-  <PropertyGroup />
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
 </Project>

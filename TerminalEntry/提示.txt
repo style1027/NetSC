@@ -1,0 +1,1 @@
+windows端可以由linux运行，建议使用发布功能，选择linux发布
