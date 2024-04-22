@@ -10,7 +10,7 @@ namespace Engine.Graphics
 		{
 			if (IsLocked)
 			{
-				throw new InvalidOperationException("Object was attached to a device and can no longer be modified.");
+				throw new InvalidOperationException("对象被附加到设备上，不能再修改。.");
 			}
 		}
 	}

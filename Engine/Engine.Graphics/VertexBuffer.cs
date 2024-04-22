@@ -1,5 +1,4 @@
 using OpenTK.Graphics.ES30;
-using System;
 using System.Runtime.InteropServices;
 
 namespace Engine.Graphics

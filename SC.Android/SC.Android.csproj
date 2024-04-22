@@ -89,7 +89,6 @@
 	  <AndroidAsset Include="..\Survivalcraft\Content.scpak">
 		  <Link>Assets\Content.scpak</Link>
 	  </AndroidAsset>
-    <ProjectReference Include="..\AEngine\AEngine.csproj" />
     <ProjectReference Include="..\ASurvivalcraft\ASurvivalcraft.csproj" />
     <ProjectReference Include="..\LiteNetLib\LiteNetLib.csproj" />
   </ItemGroup>

@@ -268,6 +268,7 @@ namespace Engine.Input
         }
 
 #endif
+#if !ANDROID
         private static Key TranslateKey(OpenTK.Input.Key key)
         {
             switch (key)
@@ -434,6 +435,7 @@ namespace Engine.Input
                     return (Key)(-1);
             }
         }
+#endif
 #if ANDROID
         public static Key TranslateKey(Keycode keyCode)
         {

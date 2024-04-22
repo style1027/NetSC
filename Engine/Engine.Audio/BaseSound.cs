@@ -1,9 +1,8 @@
 #if ANDROID
 using Android.Media;
+using Stream = Android.Media.Stream;
 #endif
 using OpenTK.Audio.OpenAL;
-using System;
-
 namespace Engine.Audio
 {
 	public abstract class BaseSound : IDisposable

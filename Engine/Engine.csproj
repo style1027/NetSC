@@ -1,9 +1,18 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8</TargetFramework>
+  <TargetFrameworks>net8.0-windows;net8.0-android</TargetFrameworks>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <RootNamespace>Engine</RootNamespace>
+	<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  <IsTrimmable>True</IsTrimmable>
+	<GenerateDocumentationFile>False</GenerateDocumentationFile>
+	<ProduceReferenceAssembly>True</ProduceReferenceAssembly>
+	<RootNamespace>Engine</RootNamespace>
+	<Version>2.3.10.4</Version>
+	<WarningLevel>2</WarningLevel>
+	<AssemblyName>Engine</AssemblyName>
+  <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <OutputType>Library</OutputType>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'AndroidDebug|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
@@ -28,13 +37,13 @@
     <Content Include="Engine\Resources.Embedded.Lit.vsh" />
     <Content Include="Engine\Resources.Embedded.Unlit.psh" />
     <Content Include="Engine\Resources.Embedded.Unlit.vsh" />
-    <EmbeddedResource Include="Resources\Debugfont.lst" />
-    <EmbeddedResource Include="Resources\Debugfont.png" />
-    <EmbeddedResource Include="Resources\Unlit.vsh" />
-    <EmbeddedResource Include="Resources\Unlit.psh" />
-    <EmbeddedResource Include="Resources\Lit.vsh" />
-    <EmbeddedResource Include="Resources\Lit.psh" />
-  </ItemGroup>
+    <EmbeddedResource Include="Resources\Lit.psh" Condition="'$(TargetFramework)' == 'net8.0-windows'" />
+    <EmbeddedResource Include="Resources\Lit.vsh" Condition="'$(TargetFramework)' == 'net8.0-windows'" />
+    <EmbeddedResource Include="Resources\Unlit.psh" Condition="'$(TargetFramework)' == 'net8.0-windows'" />
+    <EmbeddedResource Include="Resources\Unlit.vsh" Condition="'$(TargetFramework)' == 'net8.0-windows'" />
+    <EmbeddedResource Include="Resources\Debugfont.lst" Condition="'$(TargetFramework)' == 'net8.0-windows'" />
+    <EmbeddedResource Include="Resources\Debugfont.png" Condition="'$(TargetFramework)' == 'net8.0-windows'" />
+</ItemGroup>
   <ItemGroup>
     <EmbeddedResource Update="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

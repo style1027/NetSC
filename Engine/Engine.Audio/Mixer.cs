@@ -79,7 +79,7 @@ namespace Engine.Audio
 #if ANDROID
                 if (UseAudioCrack)
                 {
-                    Window.Activity.VolumeControlStream = Stream.Music;
+                    Window.Activity.VolumeControlStream = Android.Media.Stream.Music;
                     IsAudioInitilized = true;
                 }
                 else
