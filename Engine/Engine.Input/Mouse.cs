@@ -47,7 +47,7 @@ namespace Engine.Input
 
 		public static void SetMousePosition(int x, int y)
 		{
-#if !ADNROID
+#if !ANDROID
 			Point point = Window.m_gameWindow.PointToScreen(new Point(x, y));
 			OpenTK.Input.Mouse.SetPosition(point.X, point.Y);
 #endif
@@ -55,7 +55,7 @@ namespace Engine.Input
 
 		internal static void Initialize()
 		{
-#if !ADNROID
+#if !ANDROID
 			Window.m_gameWindow.MouseDown += MouseDownHandler;
 			Window.m_gameWindow.MouseUp += MouseUpHandler;
 			Window.m_gameWindow.MouseMove += MouseMoveHandler;
@@ -68,7 +68,7 @@ namespace Engine.Input
 
 		internal static void BeforeFrame()
 		{
-#if !ADNROID
+#if!ANDROID
 			if (Window.IsActive)
 			{
 				Window.m_gameWindow.CursorVisible = IsMouseVisible;
@@ -92,7 +92,7 @@ namespace Engine.Input
 #endif
 		}
 
-#if !ADNROID
+#if!ANDROID
 		private static void MouseDownHandler(object sender, MouseButtonEventArgs e)
 		{
 			MouseButton mouseButton = TranslateMouseButton(e.Button);

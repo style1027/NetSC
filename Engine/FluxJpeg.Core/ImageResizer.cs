@@ -1,5 +1,6 @@
 using FluxJpeg.Core.Filtering;
 using System;
+using Filter = FluxJpeg.Core.Filtering.Filter;
 
 namespace FluxJpeg.Core
 {
