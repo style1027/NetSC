@@ -10,8 +10,10 @@
   </PropertyGroup>
   <PropertyGroup>
     <TargetFramework>net8-android</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+	  <Compile Include="..\Engine\Engine.Audio\AudioTrackCache.cs" Link="Engine.Audio\AudioTrackCache.cs" />
 	  <Compile Include="..\Engine\Engine.Audio\BaseSound.cs">
 		  <Link>Engine.Audio\BaseSound.cs</Link>
 	  </Compile>
@@ -30,18 +32,36 @@
 	  <Compile Include="..\Engine\Engine.Audio\StreamingSound.cs">
 		  <Link>Engine.Audio\StreamingSound.cs</Link>
 	  </Compile>
+	  <Compile Include="..\Engine\Engine.Graphics\BaseBatch.cs" Link="Engine.Graphics\BaseBatch.cs" />
 	  <Compile Include="..\Engine\Engine.Graphics\BaseFlatBatch.cs">
 		  <Link>Engine.Graphics\BaseFlatBatch.cs</Link>
 	  </Compile>
 	  <Compile Include="..\Engine\Engine.Graphics\BaseFontBatch.cs">
 		  <Link>Engine.Graphics\BaseFontBatch.cs</Link>
 	  </Compile>
+	  <Compile Include="..\Engine\Engine.Graphics\BasePrimitivesRenderer.cs" Link="Engine.Graphics\BasePrimitivesRenderer.cs" />
 	  <Compile Include="..\Engine\Engine.Graphics\BaseTexturedBatch.cs">
 		  <Link>Engine.Graphics\BaseTexturedBatch.cs</Link>
 	  </Compile>
+	  <Compile Include="..\Engine\Engine.Graphics\Blend.cs" Link="Engine.Graphics\Blend.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\BlendFunction.cs" Link="Engine.Graphics\BlendFunction.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\BlendState.cs" Link="Engine.Graphics\BlendState.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\ColorFormat.cs" Link="Engine.Graphics\ColorFormat.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\CompareFunction.cs" Link="Engine.Graphics\CompareFunction.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\CullMode.cs" Link="Engine.Graphics\CullMode.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\DepthFormat.cs" Link="Engine.Graphics\DepthFormat.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\DepthStencilState.cs" Link="Engine.Graphics\DepthStencilState.cs" />
 	  <Compile Include="..\Engine\Engine.Graphics\Display.cs">
 		  <Link>Engine.Graphics\Display.cs</Link>
 	  </Compile>
+	  <Compile Include="..\Engine\Engine.Graphics\FlatBatch2D.cs" Link="Engine.Graphics\FlatBatch2D.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\FlatBatch3D.cs" Link="Engine.Graphics\FlatBatch3D.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\FontBatch2D.cs" Link="Engine.Graphics\FontBatch2D.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\FontBatch3D.cs" Link="Engine.Graphics\FontBatch3D.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\GLWrapper.cs" Link="Engine.Graphics\GLWrapper.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\GraphicsResource.cs" Link="Engine.Graphics\GraphicsResource.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\IndexBuffer.cs" Link="Engine.Graphics\IndexBuffer.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\IndexFormat.cs" Link="Engine.Graphics\IndexFormat.cs" />
 	  <Compile Include="..\Engine\Engine.Graphics\LitShader.cs">
 		  <Link>Engine.Graphics\LitShader.cs</Link>
 	  </Compile>
@@ -57,6 +77,11 @@
 	  <Compile Include="..\Engine\Engine.Graphics\ModelMeshPart.cs">
 		  <Link>Engine.Graphics\ModelMeshPart.cs</Link>
 	  </Compile>
+	  <Compile Include="..\Engine\Engine.Graphics\PrimitivesRenderer2D.cs" Link="Engine.Graphics\PrimitivesRenderer2D.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\PrimitivesRenderer3D.cs" Link="Engine.Graphics\PrimitivesRenderer3D.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\PrimitiveType.cs" Link="Engine.Graphics\PrimitiveType.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\RasterizerState.cs" Link="Engine.Graphics\RasterizerState.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\SamplerState.cs" Link="Engine.Graphics\SamplerState.cs" />
 	  <Compile Include="..\Engine\Engine.Graphics\ShaderMacro.cs">
 		  <Link>Engine.Graphics\ShaderMacro.cs</Link>
 	  </Compile>
@@ -69,9 +94,30 @@
 	  <Compile Include="..\Engine\Engine.Graphics\ShaderTransforms.cs">
 		  <Link>Engine.Graphics\ShaderTransforms.cs</Link>
 	  </Compile>
+	  <Compile Include="..\Engine\Engine.Graphics\TextAnchor.cs" Link="Engine.Graphics\TextAnchor.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\TextureAddressMode.cs" Link="Engine.Graphics\TextureAddressMode.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\TexturedBatch2D.cs" Link="Engine.Graphics\TexturedBatch2D.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\TexturedBatch3D.cs" Link="Engine.Graphics\TexturedBatch3D.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\TextureFilterMode.cs" Link="Engine.Graphics\TextureFilterMode.cs" />
 	  <Compile Include="..\Engine\Engine.Graphics\UnlitShader.cs">
 		  <Link>Engine.Graphics\UnlitShader.cs</Link>
 	  </Compile>
+	  <Compile Include="..\Engine\Engine.Graphics\VertexDeclaration.cs" Link="Engine.Graphics\VertexDeclaration.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\VertexElement.cs" Link="Engine.Graphics\VertexElement.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\VertexElementFormat.cs" Link="Engine.Graphics\VertexElementFormat.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\VertexElementSemantic.cs" Link="Engine.Graphics\VertexElementSemantic.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\VertexPositionColor.cs" Link="Engine.Graphics\VertexPositionColor.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\VertexPositionColorTexture.cs" Link="Engine.Graphics\VertexPositionColorTexture.cs" />
+	  <Compile Include="..\Engine\Engine.Graphics\Viewport.cs" Link="Engine.Graphics\Viewport.cs" />
+	  <Compile Include="..\Engine\Engine.Input\GamePadButton.cs" Link="Engine.Input\GamePadButton.cs" />
+	  <Compile Include="..\Engine\Engine.Input\GamePadStick.cs" Link="Engine.Input\GamePadStick.cs" />
+	  <Compile Include="..\Engine\Engine.Input\GamePadTrigger.cs" Link="Engine.Input\GamePadTrigger.cs" />
+	  <Compile Include="..\Engine\Engine.Input\Key.cs" Link="Engine.Input\Key.cs" />
+	  <Compile Include="..\Engine\Engine.Input\MouseButton.cs" Link="Engine.Input\MouseButton.cs" />
+	  <Compile Include="..\Engine\Engine.Input\MouseButtonEvent.cs" Link="Engine.Input\MouseButtonEvent.cs" />
+	  <Compile Include="..\Engine\Engine.Input\MouseEvent.cs" Link="Engine.Input\MouseEvent.cs" />
+	  <Compile Include="..\Engine\Engine.Input\TouchLocation.cs" Link="Engine.Input\TouchLocation.cs" />
+	  <Compile Include="..\Engine\Engine.Input\TouchLocationState.cs" Link="Engine.Input\TouchLocationState.cs" />
 	  <Compile Include="..\Engine\Engine.Media\BitmapFont.cs">
 		  <Link>Engine.Media\BitmapFont.cs</Link>
 	  </Compile>
@@ -414,6 +460,8 @@
 	  <Compile Include="..\Engine\Engine\DynamicArrayExtensions.cs">
 		  <Link>Engine\DynamicArrayExtensions.cs</Link>
 	  </Compile>
+	  <Compile Include="..\Engine\Engine\EngineActivity.cs" Link="Engine\EngineActivity.cs" />
+	  <Compile Include="..\Engine\Engine\EngineView.cs" Link="Engine\EngineView.cs" />
 	  <Compile Include="..\Engine\Engine\ILogSink.cs">
 		  <Link>Engine\ILogSink.cs</Link>
 	  </Compile>
@@ -483,9 +531,44 @@
 	  <Compile Include="..\Engine\Engine\Vector4.cs">
 		  <Link>Engine\Vector4.cs</Link>
 	  </Compile>
+	  <Compile Include="..\Engine\Engine\Window.cs" Link="Engine\Window.cs" />
 	  <Compile Include="..\Engine\Engine\WindowMode.cs">
 		  <Link>Engine\WindowMode.cs</Link>
 	  </Compile>
+	  <Compile Include="..\Engine\FluxJpeg.Core.Decoder\BlockUpsamplingMode.cs" Link="FluxJpeg.Core.Decoder\BlockUpsamplingMode.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Decoder\JpegComponent.cs" Link="FluxJpeg.Core.Decoder\JpegComponent.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Decoder\JpegDecodeProgressChangedArgs.cs" Link="FluxJpeg.Core.Decoder\JpegDecodeProgressChangedArgs.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Decoder\JpegDecoder.cs" Link="FluxJpeg.Core.Decoder\JpegDecoder.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Decoder\JPEGFrame.cs" Link="FluxJpeg.Core.Decoder\JPEGFrame.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Decoder\JpegScan.cs" Link="FluxJpeg.Core.Decoder\JpegScan.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Encoder\JpegEncodeProgressChangedArgs.cs" Link="FluxJpeg.Core.Encoder\JpegEncodeProgressChangedArgs.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Encoder\JpegEncoder.cs" Link="FluxJpeg.Core.Encoder\JpegEncoder.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Filtering\Convolution.cs" Link="FluxJpeg.Core.Filtering\Convolution.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Filtering\Filter.cs" Link="FluxJpeg.Core.Filtering\Filter.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Filtering\FilterProgressEventArgs.cs" Link="FluxJpeg.Core.Filtering\FilterProgressEventArgs.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Filtering\GrayImage.cs" Link="FluxJpeg.Core.Filtering\GrayImage.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Filtering\LowpassResize.cs" Link="FluxJpeg.Core.Filtering\LowpassResize.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Filtering\NNResize.cs" Link="FluxJpeg.Core.Filtering\NNResize.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.Filtering\ResamplingFilters.cs" Link="FluxJpeg.Core.Filtering\ResamplingFilters.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.IO\BinaryReader.cs" Link="FluxJpeg.Core.IO\BinaryReader.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.IO\BinaryWriter.cs" Link="FluxJpeg.Core.IO\BinaryWriter.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.IO\JPEGBinaryReader.cs" Link="FluxJpeg.Core.IO\JPEGBinaryReader.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core.IO\JPEGMarkerFoundException.cs" Link="FluxJpeg.Core.IO\JPEGMarkerFoundException.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\ColorModel.cs" Link="FluxJpeg.Core\ColorModel.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\ColorSpace.cs" Link="FluxJpeg.Core\ColorSpace.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\DCT.cs" Link="FluxJpeg.Core\DCT.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\DecodedJpeg.cs" Link="FluxJpeg.Core\DecodedJpeg.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\HuffmanTable.cs" Link="FluxJpeg.Core\HuffmanTable.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\Image.cs" Link="FluxJpeg.Core\Image.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\ImageResizer.cs" Link="FluxJpeg.Core\ImageResizer.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\JpegHeader.cs" Link="FluxJpeg.Core\JpegHeader.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\JpegHuffmanTable.cs" Link="FluxJpeg.Core\JpegHuffmanTable.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\JPEGMarker.cs" Link="FluxJpeg.Core\JPEGMarker.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\JpegQuantizationTable.cs" Link="FluxJpeg.Core\JpegQuantizationTable.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\ResizeNotNeededException.cs" Link="FluxJpeg.Core\ResizeNotNeededException.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\ResizeProgressChangedEventArgs.cs" Link="FluxJpeg.Core\ResizeProgressChangedEventArgs.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\YCbCr.cs" Link="FluxJpeg.Core\YCbCr.cs" />
+	  <Compile Include="..\Engine\FluxJpeg.Core\ZigZag.cs" Link="FluxJpeg.Core\ZigZag.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\Engine\Resources\Debugfont.lst">
@@ -501,6 +584,8 @@
     <Compile Remove="Resources\Resource.designer.cs" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Hjg.Pngcs" Version="1.1.4" />
+    <PackageReference Include="NVorbis" Version="0.10.5" />
     <PackageReference Include="Xamarin.Legacy.OpenTK" Version="1.0.2" />
   </ItemGroup>
 </Project>

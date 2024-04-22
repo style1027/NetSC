@@ -1,10 +1,8 @@
-using Android.App;
+#if ANDROID
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Android.Views;
-using System;
-using System.Threading;
 
 namespace Engine
 {
@@ -43,11 +41,10 @@ namespace Engine
             Vibrator vibrator = (Vibrator)GetSystemService("vibrator");
             vibrator.Vibrate(VibrationEffect.CreateOneShot(1000, VibrationEffect.DefaultAmplitude));
         }
-
         public void OpenLink(string link)
         {
 
-            Intent intent = new Intent();
+            Intent intent = new();
 
             intent.SetAction("android.intent.action.VIEW");
 
@@ -94,3 +91,4 @@ namespace Engine
         }
     }
 }
+#endif

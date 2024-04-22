@@ -1,4 +1,5 @@
-﻿using Android.Media;
+﻿#if ANDROID
+using Android.Media;
 using System;
 using System.Collections.Generic;
 
@@ -106,7 +107,7 @@ namespace Engine.Audio
                     return null;
                 }
             }
-            AudioTrack audioTrack = new AudioTrack(Stream.Music, soundBuffer.SamplingFrequency, (soundBuffer.ChannelsCount == 1) ? ChannelOut.FrontLeft : ChannelOut.Stereo, Encoding.Pcm16bit, soundBuffer.m_data.Length, AudioTrackMode.Static);
+            AudioTrack audioTrack = new AudioTrack(Android.Media.Stream.Music, soundBuffer.SamplingFrequency, (soundBuffer.ChannelsCount == 1) ? ChannelOut.FrontLeft : ChannelOut.Stereo, Encoding.Pcm16bit, soundBuffer.m_data.Length, AudioTrackMode.Static);
 
             if (audioTrack.State != 0)
             {
@@ -240,3 +241,4 @@ namespace Engine.Audio
         }
     }
 }
+#endif

@@ -1,4 +1,4 @@
-using System;
+#if ANDROID
 using Android.Content;
 using Android.Media;
 using Android.OS;
@@ -6,7 +6,7 @@ using Android.Runtime;
 using Android.Views;
 using Engine.Input;
 using OpenTK.Graphics;
-using OpenTK.Graphics.ES20;
+using OpenTK.Graphics.ES30;
 using OpenTK.Platform.Android;
 
 namespace Engine
@@ -20,15 +20,16 @@ namespace Engine
             base.FocusableInTouchMode = true;
             EnableImmersiveMode();
         }
+
         protected override void CreateFrameBuffer()
         {
-            base.ContextRenderingApi = GLVersion.ES2;
-            GraphicsMode[] obj = new GraphicsMode[3]
-            {
+            base.ContextRenderingApi = GLVersion.ES3;
+            GraphicsMode[] obj =
+            [
                 new GraphicsMode(16, 16, 0, 0, ColorFormat.Empty, 2),
                 new AndroidGraphicsMode(16, 0, 0, 0, 0, stereo: false),
                 new AndroidGraphicsMode(0, 4, 0, 0, 0, stereo: false)
-            };
+            ];
             Exception ex = null;
             GraphicsMode[] array = obj;
             foreach (GraphicsMode graphicsMode in array)
@@ -75,6 +76,7 @@ namespace Engine
                 }
             }
         }
+
         public override void MakeCurrent()
         {
             try
@@ -94,16 +96,17 @@ namespace Engine
                 Window.m_focusRegained = true;
             }
         }
+
         public override bool OnKeyDown(Keycode keyCode, KeyEvent e)
         {
             switch (keyCode)
             {
                 case Keycode.VolumeUp:
-                    ((AudioManager)base.Context.GetSystemService("audio")).AdjustStreamVolume(Stream.Music, Adjust.Raise, VolumeNotificationFlags.ShowUi);
+                    ((AudioManager)base.Context.GetSystemService("audio")).AdjustStreamVolume(Android.Media.Stream.Music, Adjust.Raise, VolumeNotificationFlags.ShowUi);
                     EnableImmersiveMode();
                     break;
                 case Keycode.VolumeDown:
-                    ((AudioManager)base.Context.GetSystemService("audio")).AdjustStreamVolume(Stream.Music, Adjust.Lower, VolumeNotificationFlags.ShowUi);
+                    ((AudioManager)base.Context.GetSystemService("audio")).AdjustStreamVolume(Android.Media.Stream.Music, Adjust.Lower, VolumeNotificationFlags.ShowUi);
                     EnableImmersiveMode();
                     break;
             }
@@ -144,6 +147,7 @@ namespace Engine
             }
             return base.OnGenericMotionEvent(e);
         }
+
         public override bool OnTouchEvent(MotionEvent e)
         {
             Input.Touch.HandleTouchEvent(e);
@@ -151,3 +155,4 @@ namespace Engine
         }
     }
 }
+#endif
