@@ -1,20 +1,18 @@
-using System;
-
 namespace Engine.Graphics
 {
 	public class ShaderTransforms
 	{
-        private Matrix[] m_world;
+		private Matrix[] m_world;
 
-        private Matrix m_view = Matrix.Identity;
+		private Matrix m_view = Matrix.Identity;
 
-        private Matrix m_projection = Matrix.Identity;
+		private Matrix m_projection = Matrix.Identity;
 
-        private Matrix[] m_worldView;
+		private Matrix[] m_worldView;
 
-        private Matrix m_viewProjection = Matrix.Identity;
+		private Matrix m_viewProjection = Matrix.Identity;
 
-        private Matrix[] m_worldViewProjection;
+		private Matrix[] m_worldViewProjection;
 
 		public int MaxWorldMatrices => m_world.Length;
 
