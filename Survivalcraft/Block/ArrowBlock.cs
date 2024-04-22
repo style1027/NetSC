@@ -22,7 +22,7 @@ namespace Game
 
 		public const int Index = 192;
 
-		public List<BlockMesh> m_standaloneBlockMeshes = new List<BlockMesh>();
+		public List<BlockMesh> m_standaloneBlockMeshes = [];
 
 		public static int[] m_order = new int[9]
 		{
@@ -117,15 +117,15 @@ namespace Game
 
 		public static string[] m_displayNames = new string[9]
 		{
-			"Ä¾¼â¼ıÍ·",
-			"Ê¯¼â¼ıÍ·",
-			"Ìú¼â¼ıÍ·",
-			"×êÊ¯¼â¼ıÍ·",
-			"»ğ¼â¼ıÍ·",
-			"ÌúÂİË¨",
-			"×êÊ¯¼âÂİË¨",
-			"±¬Õ¨ÂİË¨",
-			"Í­¼â¼ıÍ·"
+			"Ä¾¼ı",
+			"Ê¯¼ı",
+			"Ìú¼ı",
+			"×êÊ¯¼ı",
+			"»ğ¼ı",
+			"Ìúåó¼ı",
+			"×êÊ¯åó¼ı",
+			"±¬Õ¨åó¼ı",
+			"Í­åó¼ı"
 		};
 
 		public static float[] m_offsets = new float[9]

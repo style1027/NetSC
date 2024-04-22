@@ -55,7 +55,7 @@ namespace Game
 				{
 					return "未登录";
 				}
-				return "登陆";
+				return "登录";
 			}
 		}
 
