@@ -16,11 +16,11 @@ namespace Engine.Graphics
 			Vector2 vector3;
 			if (angle != 0f)
 			{
-				Vector2 vector = new Vector2(MathUtils.Cos(angle), MathUtils.Sin(angle));
+				var vector = new Vector2(MathUtils.Cos(angle), MathUtils.Sin(angle));
 				v = vector;
 				v2 = new Vector2(0f - vector.Y, vector.X);
 				Vector2 vector2 = CalculateTextOffset(text, anchor, scale, spacing);
-				Vector2 v3 = v * vector2.X + v2 * vector2.Y;
+				Vector2 v3 = (v * vector2.X) + (v2 * vector2.Y);
 				v *= scale.X * base.Font.Scale;
 				v2 *= scale.Y * base.Font.Scale;
 				vector3 = position + v3;
@@ -32,7 +32,7 @@ namespace Engine.Graphics
 				vector3 = position + CalculateTextOffset(text, anchor, scale, spacing);
 			}
 			spacing += base.Font.Spacing;
-			vector3 += 0.5f * (v * spacing.X + v2 * spacing.Y);
+			vector3 += 0.5f * ((v * spacing.X) + (v2 * spacing.Y));
 			if ((anchor & TextAnchor.DisableSnapToPixels) == 0)
 			{
 				vector3 = Vector2.Round(vector3);
@@ -43,19 +43,19 @@ namespace Engine.Graphics
 			{
 				switch (c)
 				{
-				case '\n':
-					num++;
-					v4 = vector3 + (float)num * (base.Font.GlyphHeight + spacing.Y) * v2;
-					continue;
-				case '\r':
-					continue;
+					case '\n':
+						num++;
+						v4 = vector3 + ((float)num * (base.Font.GlyphHeight + spacing.Y) * v2);
+						continue;
+					case '\r':
+						continue;
 				}
 				BitmapFont.Glyph glyph = base.Font.GetGlyph(c);
 				if (!glyph.IsBlank)
 				{
 					Vector2 v5 = v * (glyph.TexCoord2.X - glyph.TexCoord1.X) * base.Font.Texture.Width;
 					Vector2 v6 = v2 * (glyph.TexCoord2.Y - glyph.TexCoord1.Y) * base.Font.Texture.Height;
-					Vector2 v7 = v * glyph.Offset.X + v2 * glyph.Offset.Y;
+					Vector2 v7 = (v * glyph.Offset.X) + (v2 * glyph.Offset.Y);
 					Vector2 v8 = v4 + v7;
 					Vector2 vector4 = v8 + v5;
 					Vector2 vector5 = v8 + v6;
@@ -68,12 +68,12 @@ namespace Engine.Graphics
 					TriangleVertices.Array[count + 3] = new VertexPositionColorTexture(new Vector3(vector5.X, vector5.Y, depth), color, new Vector2(glyph.TexCoord1.X, glyph.TexCoord2.Y));
 					int count2 = TriangleIndices.Count;
 					TriangleIndices.Count += 6;
-					TriangleIndices.Array[count2] = (ushort)count;
-					TriangleIndices.Array[count2 + 1] = (ushort)(count + 1);
-					TriangleIndices.Array[count2 + 2] = (ushort)(count + 2);
-					TriangleIndices.Array[count2 + 3] = (ushort)(count + 2);
-					TriangleIndices.Array[count2 + 4] = (ushort)(count + 3);
-					TriangleIndices.Array[count2 + 5] = (ushort)count;
+					TriangleIndices.Array[count2] = count;
+					TriangleIndices.Array[count2 + 1] = count + 1;
+					TriangleIndices.Array[count2 + 2] = count + 2;
+					TriangleIndices.Array[count2 + 3] = count + 2;
+					TriangleIndices.Array[count2 + 4] = count + 3;
+					TriangleIndices.Array[count2 + 5] = count;
 				}
 				v4 += v * (glyph.Width + spacing.X);
 			}

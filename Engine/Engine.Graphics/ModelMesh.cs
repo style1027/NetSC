@@ -5,9 +5,9 @@ namespace Engine.Graphics
 {
 	public class ModelMesh : IDisposable
 	{
-		internal List<ModelMeshPart> m_meshParts = new List<ModelMeshPart>();
+        internal List<ModelMeshPart> m_meshParts = [];
 
-		internal BoundingBox m_boundingBox;
+        internal BoundingBox m_boundingBox;
 
 		public string Name
 		{
@@ -33,7 +33,7 @@ namespace Engine.Graphics
 			}
 		}
 
-		public ReadOnlyList<ModelMeshPart> MeshParts => new ReadOnlyList<ModelMeshPart>(m_meshParts);
+		public ReadOnlyList<ModelMeshPart> MeshParts => new(m_meshParts);
 
 		internal ModelMesh()
 		{
@@ -46,19 +46,13 @@ namespace Engine.Graphics
 
 		public ModelMeshPart NewMeshPart(VertexBuffer vertexBuffer, IndexBuffer indexBuffer, int startIndex, int indicesCount, BoundingBox boundingBox)
 		{
-			if (vertexBuffer == null)
-			{
-				throw new ArgumentNullException("vertexBuffer");
-			}
-			if (indexBuffer == null)
-			{
-				throw new ArgumentNullException("indexBuffer");
-			}
+			ArgumentNullException.ThrowIfNull(vertexBuffer);
+			ArgumentNullException.ThrowIfNull(indexBuffer);
 			if (startIndex < 0 || indicesCount < 0 || startIndex + indicesCount > indexBuffer.IndicesCount)
 			{
 				throw new InvalidOperationException("Specified range is outside of index buffer.");
 			}
-			ModelMeshPart modelMeshPart = new ModelMeshPart();
+			var modelMeshPart = new ModelMeshPart();
 			m_meshParts.Add(modelMeshPart);
 			modelMeshPart.VertexBuffer = vertexBuffer;
 			modelMeshPart.IndexBuffer = indexBuffer;

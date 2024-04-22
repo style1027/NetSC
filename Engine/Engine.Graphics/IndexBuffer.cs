@@ -1,4 +1,4 @@
-using OpenTK.Graphics.ES20;
+using OpenTK.Graphics.ES30;
 using System;
 using System.Runtime.InteropServices;
 
@@ -52,13 +52,13 @@ namespace Engine.Graphics
 		public void SetData<T>(T[] source, int sourceStartIndex, int sourceCount, int targetStartIndex = 0) where T : struct
 		{
 			VerifyParametersSetData(source, sourceStartIndex, sourceCount, targetStartIndex);
-			GCHandle gCHandle = GCHandle.Alloc(source, GCHandleType.Pinned);
+			var gCHandle = GCHandle.Alloc(source, GCHandleType.Pinned);
 			try
 			{
 				int num = Utilities.SizeOf<T>();
 				int size = IndexFormat.GetSize();
-				GLWrapper.BindBuffer(All.ElementArrayBuffer, m_buffer);
-				GL.BufferSubData(All.ElementArrayBuffer, new IntPtr(targetStartIndex * size), new IntPtr(num * sourceCount), gCHandle.AddrOfPinnedObject() + sourceStartIndex * num);
+				GLWrapper.BindBuffer(BufferTarget.ElementArrayBuffer, m_buffer);
+				GL.BufferSubData(BufferTarget.ElementArrayBuffer, new IntPtr(targetStartIndex * size), new IntPtr(num * sourceCount), gCHandle.AddrOfPinnedObject() + (sourceStartIndex * num));
 			}
 			finally
 			{
@@ -79,7 +79,7 @@ namespace Engine.Graphics
 		private void AllocateBuffer()
 		{
 			GL.GenBuffers(1, out m_buffer);
-			GLWrapper.BindBuffer(All.ElementArrayBuffer, m_buffer);
+			GLWrapper.BindBuffer(BufferTarget.ElementArrayBuffer, m_buffer);
 			GL.BufferData(All.ElementArrayBuffer, new IntPtr(IndexFormat.GetSize() * IndicesCount), IntPtr.Zero, All.StaticDraw);
 		}
 
@@ -112,15 +112,12 @@ namespace Engine.Graphics
 			VerifyNotDisposed();
 			int num = Utilities.SizeOf<T>();
 			int size = IndexFormat.GetSize();
-			if (source == null)
-			{
-				throw new ArgumentNullException("source");
-			}
+			ArgumentNullException.ThrowIfNull(source);
 			if (sourceStartIndex < 0 || sourceCount < 0 || sourceStartIndex + sourceCount > source.Length)
 			{
 				throw new ArgumentException("Range is out of source bounds.");
 			}
-			if (targetStartIndex < 0 || targetStartIndex * size + sourceCount * num > IndicesCount * size)
+			if (targetStartIndex < 0 || (targetStartIndex * size) + (sourceCount * num) > IndicesCount * size)
 			{
 				throw new ArgumentException("Range is out of target bounds.");
 			}

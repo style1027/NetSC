@@ -1,6 +1,4 @@
-using OpenTK.Graphics.ES20;
-using System;
-using System.Collections.Generic;
+using OpenTK.Graphics.ES30;
 using System.Diagnostics;
 
 namespace Engine.Graphics
@@ -19,7 +17,7 @@ namespace Engine.Graphics
 
 		private static int[] m_activeTexturesByUnit;
 
-		private static All m_activeTextureUnit;
+		private static TextureUnit m_activeTextureUnit;
 
 		private static int m_program;
 
@@ -31,11 +29,11 @@ namespace Engine.Graphics
 
 		private static int? m_clearStencil;
 
-		private static All m_cullFace;
+		private static CullFaceMode m_cullFace;
 
-		private static All m_frontFace;
+		private static FrontFaceDirection m_frontFace;
 
-		private static All m_depthFunction;
+		private static DepthFunction m_depthFunction;
 
 		private static int? m_colorMask;
 
@@ -47,25 +45,25 @@ namespace Engine.Graphics
 
 		private static Vector4 m_blendColor;
 
-		private static All m_blendEquation;
+		private static BlendEquationMode m_blendEquation;
 
-		private static All m_blendEquationColor;
+		private static BlendEquationMode m_blendEquationColor;
 
-		private static All m_blendEquationAlpha;
+		private static BlendEquationMode m_blendEquationAlpha;
 
-		private static All m_blendFuncSource;
+		private static BlendingFactorSrc m_blendFuncSource;
 
-		private static All m_blendFuncSourceColor;
+		private static BlendingFactorSrc m_blendFuncSourceColor;
 
-		private static All m_blendFuncSourceAlpha;
+		private static BlendingFactorSrc m_blendFuncSourceAlpha;
 
-		private static All m_blendFuncDestination;
+		private static BlendingFactorDest m_blendFuncDestination;
 
-		private static All m_blendFuncDestinationColor;
+		private static BlendingFactorDest m_blendFuncDestinationColor;
 
-		private static All m_blendFuncDestinationAlpha;
+		private static BlendingFactorDest m_blendFuncDestinationAlpha;
 
-		private static Dictionary<All, bool> m_enableDisableStates;
+		private static Dictionary<EnableCap, bool> m_enableDisableStates;
 
 		private static bool?[] m_vertexAttribArray;
 
@@ -95,10 +93,10 @@ namespace Engine.Graphics
 
 		public static void Initialize()
 		{
-			Log.Information("GLES Vendor: " + GL.GetString(All.Vendor));
-			Log.Information("GLES Renderer: " + GL.GetString(All.Renderer));
-			Log.Information("GLES Version: " + GL.GetString(All.Version));
-			string @string = GL.GetString(All.Extensions);
+			Log.Information("GLES Vendor: " + GL.GetString(StringName.Vendor));
+			Log.Information("GLES Renderer: " + GL.GetString(StringName.Renderer));
+			Log.Information("GLES Version: " + GL.GetString(StringName.Version));
+			string @string = GL.GetString(StringName.Extensions);
 			GL_EXT_texture_filter_anisotropic = @string.Contains("GL_EXT_texture_filter_anisotropic");
 			GL_OES_packed_depth_stencil = @string.Contains("GL_OES_packed_depth_stencil");
 		}
@@ -119,35 +117,35 @@ namespace Engine.Graphics
 				-1,
 				-1
 			};
-			m_activeTextureUnit = All.AllAttribBits;
+			m_activeTextureUnit = (TextureUnit)(-1);
 			m_program = -1;
 			m_framebuffer = -1;
 			m_clearColor = null;
 			m_clearDepth = null;
 			m_clearStencil = null;
-			m_cullFace = All.False;
-			m_frontFace = All.False;
-			m_depthFunction = All.AllAttribBits;
+			m_cullFace = (CullFaceMode)(0);
+			m_frontFace = (FrontFaceDirection)(0);
+			m_depthFunction = (DepthFunction)(-1);
 			m_colorMask = null;
 			m_depthMask = null;
 			m_polygonOffsetFactor = 0f;
 			m_polygonOffsetUnits = 0f;
 			m_blendColor = new Vector4(float.MinValue);
-			m_blendEquation = All.AllAttribBits;
-			m_blendEquationColor = All.AllAttribBits;
-			m_blendEquationAlpha = All.AllAttribBits;
-			m_blendFuncSource = All.AllAttribBits;
-			m_blendFuncSourceColor = All.AllAttribBits;
-			m_blendFuncSourceAlpha = All.AllAttribBits;
-			m_blendFuncDestination = All.AllAttribBits;
-			m_blendFuncDestinationColor = All.AllAttribBits;
-			m_blendFuncDestinationAlpha = All.AllAttribBits;
-			m_enableDisableStates = new Dictionary<All, bool>();
+			m_blendEquation = (BlendEquationMode)(-1);
+			m_blendEquationColor = (BlendEquationMode)(-1);
+			m_blendEquationAlpha = (BlendEquationMode)(-1);
+			m_blendFuncSource = (BlendingFactorSrc)(-1);
+			m_blendFuncSourceColor = (BlendingFactorSrc)(-1);
+			m_blendFuncSourceAlpha = (BlendingFactorSrc)(-1);
+			m_blendFuncDestination = (BlendingFactorDest)(-1);
+			m_blendFuncDestinationColor = (BlendingFactorDest)(-1);
+			m_blendFuncDestinationAlpha = (BlendingFactorDest)(-1);
+			m_enableDisableStates = [];
 			m_vertexAttribArray = new bool?[16];
 			m_rasterizerState = null;
 			m_depthStencilState = null;
 			m_blendState = null;
-			m_textureSamplerStates = new Dictionary<int, SamplerState>();
+			m_textureSamplerStates = [];
 			m_lastShader = null;
 			m_lastVertexDeclaration = null;
 			m_lastVertexOffset = IntPtr.Zero;
@@ -156,7 +154,7 @@ namespace Engine.Graphics
 			m_scissorRectangle = null;
 		}
 
-		public static bool Enable(All state)
+		public static bool Enable(EnableCap state)
 		{
 			if (!m_enableDisableStates.TryGetValue(state, out bool value) || !value)
 			{
@@ -167,7 +165,7 @@ namespace Engine.Graphics
 			return false;
 		}
 
-		public static bool Disable(All state)
+		public static bool Disable(EnableCap state)
 		{
 			if (!m_enableDisableStates.TryGetValue(state, out bool value) | value)
 			{
@@ -178,7 +176,7 @@ namespace Engine.Graphics
 			return false;
 		}
 
-		public static bool IsEnabled(All state)
+		public static bool IsEnabled(EnableCap state)
 		{
 			if (!m_enableDisableStates.TryGetValue(state, out bool value))
 			{
@@ -217,7 +215,7 @@ namespace Engine.Graphics
 			}
 		}
 
-		public static void CullFace(All cullFace)
+		public static void CullFace(CullFaceMode cullFace)
 		{
 			if (cullFace != m_cullFace)
 			{
@@ -226,7 +224,7 @@ namespace Engine.Graphics
 			}
 		}
 
-		public static void FrontFace(All frontFace)
+		public static void FrontFace(FrontFaceDirection frontFace)
 		{
 			if (frontFace != m_frontFace)
 			{
@@ -235,7 +233,7 @@ namespace Engine.Graphics
 			}
 		}
 
-		public static void DepthFunc(All depthFunction)
+		public static void DepthFunc(DepthFunction depthFunction)
 		{
 			if (depthFunction != m_depthFunction)
 			{
@@ -284,43 +282,43 @@ namespace Engine.Graphics
 			}
 		}
 
-		public static void BlendEquation(All blendEquation)
+		public static void BlendEquation(BlendEquationMode blendEquation)
 		{
 			if (blendEquation != m_blendEquation)
 			{
 				GL.BlendEquation(blendEquation);
 				m_blendEquation = blendEquation;
-				m_blendEquationColor = All.AllAttribBits;
-				m_blendEquationAlpha = All.AllAttribBits;
+				m_blendEquationColor = (BlendEquationMode)(-1);
+				m_blendEquationAlpha = (BlendEquationMode)(-1);
 			}
 		}
 
-		public static void BlendEquationSeparate(All blendEquationColor, All blendEquationAlpha)
+		public static void BlendEquationSeparate(BlendEquationMode blendEquationColor, BlendEquationMode blendEquationAlpha)
 		{
 			if (blendEquationColor != m_blendEquationColor || blendEquationAlpha != m_blendEquationAlpha)
 			{
 				GL.BlendEquationSeparate(blendEquationColor, blendEquationAlpha);
 				m_blendEquationColor = blendEquationColor;
 				m_blendEquationAlpha = blendEquationAlpha;
-				m_blendEquation = All.AllAttribBits;
+				m_blendEquation = (BlendEquationMode)(-1);
 			}
 		}
 
-		public static void BlendFunc(All blendFuncSource, All blendFuncDestination)
+		public static void BlendFunc(BlendingFactorSrc blendFuncSource, BlendingFactorDest blendFuncDestination)
 		{
 			if (blendFuncSource != m_blendFuncSource || blendFuncDestination != m_blendFuncDestination)
 			{
 				GL.BlendFunc(blendFuncSource, blendFuncDestination);
 				m_blendFuncSource = blendFuncSource;
 				m_blendFuncDestination = blendFuncDestination;
-				m_blendFuncSourceColor = All.AllAttribBits;
-				m_blendFuncSourceAlpha = All.AllAttribBits;
-				m_blendFuncDestinationColor = All.AllAttribBits;
-				m_blendFuncDestinationAlpha = All.AllAttribBits;
+				m_blendFuncSourceColor = (BlendingFactorSrc)(-1);
+				m_blendFuncSourceAlpha = (BlendingFactorSrc)(-1);
+				m_blendFuncDestinationColor = (BlendingFactorDest)(-1);
+				m_blendFuncDestinationAlpha = (BlendingFactorDest)(-1);
 			}
 		}
 
-		public static void BlendFuncSeparate(All blendFuncSourceColor, All blendFuncDestinationColor, All blendFuncSourceAlpha, All blendFuncDestinationAlpha)
+		public static void BlendFuncSeparate(BlendingFactorSrc blendFuncSourceColor, BlendingFactorDest blendFuncDestinationColor, BlendingFactorSrc blendFuncSourceAlpha, BlendingFactorDest blendFuncDestinationAlpha)
 		{
 			if (blendFuncSourceColor != m_blendFuncSourceColor || blendFuncDestinationColor != m_blendFuncDestinationColor || blendFuncSourceAlpha != m_blendFuncSourceAlpha || blendFuncDestinationAlpha != m_blendFuncDestinationAlpha)
 			{
@@ -329,8 +327,8 @@ namespace Engine.Graphics
 				m_blendFuncSourceAlpha = blendFuncSourceAlpha;
 				m_blendFuncDestinationColor = blendFuncDestinationColor;
 				m_blendFuncDestinationAlpha = blendFuncDestinationAlpha;
-				m_blendFuncSource = All.AllAttribBits;
-				m_blendFuncDestination = All.AllAttribBits;
+				m_blendFuncSource = (BlendingFactorSrc)(-1);
+                m_blendFuncDestination = (BlendingFactorDest)(-1);
 			}
 		}
 
@@ -348,15 +346,15 @@ namespace Engine.Graphics
 			}
 		}
 
-		public static void BindTexture(All target, int texture, bool forceBind)
+		public static void BindTexture(TextureTarget target, int texture, bool forceBind)
 		{
-			if (target == All.Texture2D)
+			if (target == TextureTarget.Texture2D)
 			{
 				if (forceBind || texture != m_texture2D)
 				{
 					GL.BindTexture(target, texture);
 					m_texture2D = texture;
-					if (m_activeTextureUnit >= All.False)
+					if (m_activeTextureUnit >= 0)
 					{
 						m_activeTexturesByUnit[(int)(m_activeTextureUnit - 33984)] = texture;
 					}
@@ -368,7 +366,7 @@ namespace Engine.Graphics
 			}
 		}
 
-		public static void ActiveTexture(All textureUnit)
+		public static void ActiveTexture(TextureUnit textureUnit)
 		{
 			if (textureUnit != m_activeTextureUnit)
 			{
@@ -377,27 +375,27 @@ namespace Engine.Graphics
 			}
 		}
 
-		public static void BindBuffer(All target, int buffer)
+		public static void BindBuffer(BufferTarget target, int buffer)
 		{
 			switch (target)
 			{
-			case All.ArrayBuffer:
-				if (buffer != m_arrayBuffer)
-				{
+				case BufferTarget.ArrayBuffer:
+					if (buffer != m_arrayBuffer)
+					{
+						GL.BindBuffer(target, buffer);
+						m_arrayBuffer = buffer;
+					}
+					break;
+				case BufferTarget.ElementArrayBuffer:
+					if (buffer != m_elementArrayBuffer)
+					{
+						GL.BindBuffer(target, buffer);
+						m_elementArrayBuffer = buffer;
+					}
+					break;
+				default:
 					GL.BindBuffer(target, buffer);
-					m_arrayBuffer = buffer;
-				}
-				break;
-			case All.ElementArrayBuffer:
-				if (buffer != m_elementArrayBuffer)
-				{
-					GL.BindBuffer(target, buffer);
-					m_elementArrayBuffer = buffer;
-				}
-				break;
-			default:
-				GL.BindBuffer(target, buffer);
-				break;
+					break;
 			}
 		}
 
@@ -405,7 +403,7 @@ namespace Engine.Graphics
 		{
 			if (framebuffer != m_framebuffer)
 			{
-				GL.BindFramebuffer(All.Framebuffer, framebuffer);
+				GL.BindFramebuffer(FramebufferTarget.Framebuffer, framebuffer);
 				m_framebuffer = framebuffer;
 			}
 		}
@@ -514,36 +512,36 @@ namespace Engine.Graphics
 				m_rasterizerState = state;
 				switch (state.CullMode)
 				{
-				case CullMode.None:
-					Disable(All.CullFace);
-					break;
-				case CullMode.CullClockwise:
-					Enable(All.CullFace);
-					CullFace(All.Back);
-					FrontFace((Display.RenderTarget != null) ? All.Cw : All.Ccw);
-					break;
-				case CullMode.CullCounterClockwise:
-					Enable(All.CullFace);
-					CullFace(All.Back);
-					FrontFace((Display.RenderTarget != null) ? All.Ccw : All.Cw);
-					break;
+					case CullMode.None:
+						Disable(EnableCap.CullFace);
+						break;
+					case CullMode.CullClockwise:
+						Enable(EnableCap.CullFace);
+						CullFace(CullFaceMode.Back);
+						FrontFace((Display.RenderTarget != null) ? FrontFaceDirection.Cw : FrontFaceDirection.Ccw);
+						break;
+					case CullMode.CullCounterClockwise:
+						Enable(EnableCap.CullFace);
+						CullFace(CullFaceMode.Back);
+						FrontFace((Display.RenderTarget != null) ? FrontFaceDirection.Ccw : FrontFaceDirection.Cw);
+						break;
 				}
 				if (state.ScissorTestEnable)
 				{
-					Enable(All.ScissorTest);
+					Enable(EnableCap.ScissorTest);
 				}
 				else
 				{
-					Disable(All.ScissorTest);
+					Disable(EnableCap.ScissorTest);
 				}
 				if (state.DepthBias != 0f || state.SlopeScaleDepthBias != 0f)
 				{
-					Enable(All.PolygonOffsetFill);
+					Enable(EnableCap.PolygonOffsetFill);
 					PolygonOffset(state.SlopeScaleDepthBias, state.DepthBias);
 				}
 				else
 				{
-					Disable(All.PolygonOffsetFill);
+					Disable(EnableCap.PolygonOffsetFill);
 				}
 			}
 		}
@@ -557,20 +555,20 @@ namespace Engine.Graphics
 			m_depthStencilState = state;
 			if (state.DepthBufferTestEnable || state.DepthBufferWriteEnable)
 			{
-				Enable(All.DepthTest);
+				Enable(EnableCap.DepthTest);
 				if (state.DepthBufferTestEnable)
 				{
-					DepthFunc(TranslateCompareFunction(state.DepthBufferFunction));
+					DepthFunc((DepthFunction)TranslateCompareFunction(state.DepthBufferFunction));
 				}
 				else
 				{
-					DepthFunc(All.Always);
+					DepthFunc(DepthFunction.Always);
 				}
 				DepthMask(state.DepthBufferWriteEnable);
 			}
 			else
 			{
-				Disable(All.DepthTest);
+				Disable(EnableCap.DepthTest);
 			}
 		}
 
@@ -583,15 +581,15 @@ namespace Engine.Graphics
 			m_blendState = state;
 			if (state.ColorBlendFunction == BlendFunction.Add && state.ColorSourceBlend == Blend.One && state.ColorDestinationBlend == Blend.Zero && state.AlphaBlendFunction == BlendFunction.Add && state.AlphaSourceBlend == Blend.One && state.AlphaDestinationBlend == Blend.Zero)
 			{
-				Disable(All.Blend);
+				Disable(EnableCap.Blend);
 				return;
 			}
-			All all = TranslateBlendFunction(state.ColorBlendFunction);
-			All all2 = TranslateBlendFunction(state.AlphaBlendFunction);
-			All all3 = TranslateBlend(state.ColorSourceBlend);
-			All all4 = TranslateBlend(state.ColorDestinationBlend);
-			All all5 = TranslateBlend(state.AlphaSourceBlend);
-			All all6 = TranslateBlend(state.AlphaDestinationBlend);
+            BlendEquationMode all = TranslateBlendFunction(state.ColorBlendFunction);
+            BlendEquationMode all2 = TranslateBlendFunction(state.AlphaBlendFunction);
+            BlendingFactorSrc all3 = TranslateBlendSrc(state.ColorSourceBlend);
+            BlendingFactorDest all4 = TranslateBlendDest(state.ColorDestinationBlend);
+            BlendingFactorSrc all5 = TranslateBlendSrc(state.AlphaSourceBlend);
+            BlendingFactorDest all6 = TranslateBlendDest(state.AlphaDestinationBlend);
 			if (all == all2 && all3 == all5 && all4 == all6)
 			{
 				BlendEquation(all);
@@ -603,7 +601,7 @@ namespace Engine.Graphics
 				BlendFuncSeparate(all3, all4, all5, all6);
 			}
 			BlendColor(state.BlendFactor);
-			Enable(All.Blend);
+			Enable(EnableCap.Blend);
 		}
 
 		public static void ApplyRenderTarget(RenderTarget2D renderTarget)
@@ -621,10 +619,10 @@ namespace Engine.Graphics
 		public static void ApplyShaderAndBuffers(Shader shader, VertexDeclaration vertexDeclaration, IntPtr vertexOffset, int arrayBuffer, int? elementArrayBuffer)
 		{
 			shader.PrepareForDrawing();
-			BindBuffer(All.ArrayBuffer, arrayBuffer);
+			BindBuffer(BufferTarget.ArrayBuffer, arrayBuffer);
 			if (elementArrayBuffer.HasValue)
 			{
-				BindBuffer(All.ElementArrayBuffer, elementArrayBuffer.Value);
+				BindBuffer(BufferTarget.ElementArrayBuffer, elementArrayBuffer.Value);
 			}
 			UseProgram(shader.m_program);
 			if (shader != m_lastShader || vertexOffset != m_lastVertexOffset || arrayBuffer != m_lastArrayBuffer || vertexDeclaration.m_elements != m_lastVertexDeclaration.m_elements)
@@ -661,31 +659,31 @@ namespace Engine.Graphics
 				{
 					switch (shaderParameter.Type)
 					{
-					case ShaderParameterType.Float:
-						GL.Uniform1(shaderParameter.Location, shaderParameter.Count, shaderParameter.Value);
-						shaderParameter.IsChanged = false;
-						break;
-					case ShaderParameterType.Vector2:
-						GL.Uniform2(shaderParameter.Location, shaderParameter.Count, shaderParameter.Value);
-						shaderParameter.IsChanged = false;
-						break;
-					case ShaderParameterType.Vector3:
-						GL.Uniform3(shaderParameter.Location, shaderParameter.Count, shaderParameter.Value);
-						shaderParameter.IsChanged = false;
-						break;
-					case ShaderParameterType.Vector4:
-						GL.Uniform4(shaderParameter.Location, shaderParameter.Count, shaderParameter.Value);
-						shaderParameter.IsChanged = false;
-						break;
-					case ShaderParameterType.Matrix:
-						GL.UniformMatrix4(shaderParameter.Location, shaderParameter.Count, transpose: false, shaderParameter.Value);
-						shaderParameter.IsChanged = false;
-						break;
-					default:
-						throw new InvalidOperationException("Unsupported shader parameter type.");
-					case ShaderParameterType.Texture2D:
-					case ShaderParameterType.Sampler2D:
-						break;
+						case ShaderParameterType.Float:
+							GL.Uniform1(shaderParameter.Location, shaderParameter.Count, shaderParameter.Value);
+							shaderParameter.IsChanged = false;
+							break;
+						case ShaderParameterType.Vector2:
+							GL.Uniform2(shaderParameter.Location, shaderParameter.Count, shaderParameter.Value);
+							shaderParameter.IsChanged = false;
+							break;
+						case ShaderParameterType.Vector3:
+							GL.Uniform3(shaderParameter.Location, shaderParameter.Count, shaderParameter.Value);
+							shaderParameter.IsChanged = false;
+							break;
+						case ShaderParameterType.Vector4:
+							GL.Uniform4(shaderParameter.Location, shaderParameter.Count, shaderParameter.Value);
+							shaderParameter.IsChanged = false;
+							break;
+						case ShaderParameterType.Matrix:
+							GL.UniformMatrix4(shaderParameter.Location, shaderParameter.Count, transpose: false, shaderParameter.Value);
+							shaderParameter.IsChanged = false;
+							break;
+						default:
+							throw new InvalidOperationException("Unsupported shader parameter type.");
+						case ShaderParameterType.Texture2D:
+						case ShaderParameterType.Sampler2D:
+							break;
 					}
 				}
 				if (shaderParameter.Type == ShaderParameterType.Texture2D)
@@ -694,14 +692,14 @@ namespace Engine.Graphics
 					{
 						throw new InvalidOperationException("Too many simultaneous textures.");
 					}
-					ActiveTexture((All)(33984 + num));
+					ActiveTexture((TextureUnit)(33984 + num));
 					if (shaderParameter.IsChanged)
 					{
 						GL.Uniform1(shaderParameter.Location, num);
 					}
 					ShaderParameter obj = shader.m_parameters[num2 + 1];
-					Texture2D texture2D = (Texture2D)shaderParameter.Resource;
-					SamplerState samplerState = (SamplerState)obj.Resource;
+					var texture2D = (Texture2D)shaderParameter.Resource;
+					var samplerState = (SamplerState)obj.Resource;
 					if (texture2D != null)
 					{
 						if (samplerState == null)
@@ -710,27 +708,29 @@ namespace Engine.Graphics
 						}
 						if (m_activeTexturesByUnit[num] != texture2D.m_texture)
 						{
-							BindTexture(All.Texture2D, texture2D.m_texture, forceBind: true);
+							BindTexture(TextureTarget.Texture2D, texture2D.m_texture, forceBind: true);
 						}
 						if (!m_textureSamplerStates.TryGetValue(texture2D.m_texture, out SamplerState value) || value != samplerState)
 						{
-							BindTexture(All.Texture2D, texture2D.m_texture, forceBind: false);
+							BindTexture(TextureTarget.Texture2D, texture2D.m_texture, forceBind: false);
 							if (GL_EXT_texture_filter_anisotropic)
 							{
-								GL.TexParameter(All.Texture2D, All.TextureMaxAnisotropyExt, (samplerState.FilterMode == TextureFilterMode.Anisotropic) ? ((float)samplerState.MaxAnisotropy) : 1f);
-							}
-							GL.TexParameter(All.Texture2D, All.TextureMinFilter, (int)TranslateTextureFilterModeMin(samplerState.FilterMode, texture2D.MipLevelsCount > 1));
-							GL.TexParameter(All.Texture2D, All.TextureMagFilter, (int)TranslateTextureFilterModeMag(samplerState.FilterMode));
-							GL.TexParameter(All.Texture2D, All.TextureWrapS, (int)TranslateTextureAddressMode(samplerState.AddressModeU));
-							GL.TexParameter(All.Texture2D, All.TextureWrapT, (int)TranslateTextureAddressMode(samplerState.AddressModeV));
-							GL.TexParameter(All.Texture2D, All.TextureMinLod, samplerState.MinLod);
-							GL.TexParameter(All.Texture2D, All.TextureMaxLod, samplerState.MaxLod);
+                                GL.TexParameter(TextureTarget.Texture2D, (TextureParameterName)34046, (samplerState.FilterMode == TextureFilterMode.Anisotropic) ? samplerState.MaxAnisotropy : 1f);
+                            }
+							GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TranslateTextureFilterModeMin(samplerState.FilterMode, texture2D.MipLevelsCount > 1));
+							GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TranslateTextureFilterModeMag(samplerState.FilterMode));
+							GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)TranslateTextureAddressMode(samplerState.AddressModeU));
+							GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TranslateTextureAddressMode(samplerState.AddressModeV));
+#if !ANDROID
+							GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinLod, samplerState.MinLod);
+							GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMaxLod, samplerState.MaxLod);
+#endif
 							m_textureSamplerStates[texture2D.m_texture] = samplerState;
 						}
 					}
 					else if (m_activeTexturesByUnit[num] != 0)
 					{
-						BindTexture(All.Texture2D, 0, forceBind: true);
+						BindTexture(TextureTarget.Texture2D, 0, forceBind: true);
 					}
 					num++;
 					shaderParameter.IsChanged = false;
@@ -745,7 +745,7 @@ namespace Engine.Graphics
 			All all = All.False;
 			if (color.HasValue)
 			{
-				all |= All.ClientMappedBufferBarrierBit;
+				all |= (All)16384;
 				ClearColor(color.Value);
 				ColorMask(15);
 			}
@@ -760,13 +760,13 @@ namespace Engine.Graphics
 			}
 			if (stencil.HasValue)
 			{
-				all |= All.DepthBufferBit2Qcom;
+				all |= (All)0x0400;
 				ClearStencil(stencil.Value);
 			}
 			if (all != 0)
 			{
 				ApplyRenderTarget(renderTarget);
-				if (Disable(All.ScissorTest))
+				if (Disable(EnableCap.ScissorTest))
 				{
 					m_rasterizerState = null;
 				}
@@ -792,298 +792,276 @@ namespace Engine.Graphics
 			}
 		}
 
-		public static void TranslateVertexElementFormat(VertexElementFormat vertexElementFormat, out All type, out bool normalize)
+		public static void TranslateVertexElementFormat(VertexElementFormat vertexElementFormat, out VertexAttribPointerType type, out bool normalize)
 		{
 			switch (vertexElementFormat)
 			{
-			case VertexElementFormat.Single:
-				type = All.Float;
-				normalize = false;
-				break;
-			case VertexElementFormat.Vector2:
-				type = All.Float;
-				normalize = false;
-				break;
-			case VertexElementFormat.Vector3:
-				type = All.Float;
-				normalize = false;
-				break;
-			case VertexElementFormat.Vector4:
-				type = All.Float;
-				normalize = false;
-				break;
-			case VertexElementFormat.Byte4:
-				type = All.UnsignedByte;
-				normalize = false;
-				break;
-			case VertexElementFormat.NormalizedByte4:
-				type = All.UnsignedByte;
-				normalize = true;
-				break;
-			case VertexElementFormat.Short2:
-				type = All.Short;
-				normalize = false;
-				break;
-			case VertexElementFormat.NormalizedShort2:
-				type = All.Short;
-				normalize = true;
-				break;
-			case VertexElementFormat.Short4:
-				type = All.Short;
-				normalize = false;
-				break;
-			case VertexElementFormat.NormalizedShort4:
-				type = All.Short;
-				normalize = true;
-				break;
-			default:
-				throw new InvalidOperationException("Unsupported vertex element format.");
+				case VertexElementFormat.Single:
+					type = VertexAttribPointerType.Float;
+					normalize = false;
+					break;
+				case VertexElementFormat.Vector2:
+					type = VertexAttribPointerType.Float;
+					normalize = false;
+					break;
+				case VertexElementFormat.Vector3:
+					type = VertexAttribPointerType.Float;
+					normalize = false;
+					break;
+				case VertexElementFormat.Vector4:
+					type = VertexAttribPointerType.Float;
+					normalize = false;
+					break;
+				case VertexElementFormat.Byte4:
+					type = VertexAttribPointerType.UnsignedByte;
+					normalize = false;
+					break;
+				case VertexElementFormat.NormalizedByte4:
+					type = VertexAttribPointerType.UnsignedByte;
+					normalize = true;
+					break;
+				case VertexElementFormat.Short2:
+					type = VertexAttribPointerType.Short;
+					normalize = false;
+					break;
+				case VertexElementFormat.NormalizedShort2:
+					type = VertexAttribPointerType.Short;
+					normalize = true;
+					break;
+				case VertexElementFormat.Short4:
+					type = VertexAttribPointerType.Short;
+					normalize = false;
+					break;
+				case VertexElementFormat.NormalizedShort4:
+					type = VertexAttribPointerType.Short;
+					normalize = true;
+					break;
+				default:
+					throw new InvalidOperationException("Unsupported vertex element format.");
 			}
 		}
 
 		public static All TranslateIndexFormat(IndexFormat indexFormat)
 		{
-			switch (indexFormat)
+			return indexFormat switch
 			{
-			case IndexFormat.SixteenBits:
-				return All.UnsignedShort;
-			case IndexFormat.ThirtyTwoBits:
-				return All.UnsignedInt;
-			default:
-				throw new InvalidOperationException("Unsupported index format.");
-			}
+				IndexFormat.SixteenBits => All.UnsignedShort,
+				IndexFormat.ThirtyTwoBits => All.UnsignedInt,
+				_ => throw new InvalidOperationException("Unsupported index format."),
+			};
 		}
 
 		public static ShaderParameterType TranslateActiveUniformType(ActiveUniformType type)
 		{
-			switch (type)
+			return type switch
 			{
-			case ActiveUniformType.Float:
-				return ShaderParameterType.Float;
-			case ActiveUniformType.FloatVec2:
-				return ShaderParameterType.Vector2;
-			case ActiveUniformType.FloatVec3:
-				return ShaderParameterType.Vector3;
-			case ActiveUniformType.FloatVec4:
-				return ShaderParameterType.Vector4;
-			case ActiveUniformType.FloatMat4:
-				return ShaderParameterType.Matrix;
-			case ActiveUniformType.Sampler2D:
-				return ShaderParameterType.Texture2D;
-			default:
-				throw new InvalidOperationException("Unsupported shader parameter type.");
-			}
+				ActiveUniformType.Float => ShaderParameterType.Float,
+				ActiveUniformType.FloatVec2 => ShaderParameterType.Vector2,
+				ActiveUniformType.FloatVec3 => ShaderParameterType.Vector3,
+				ActiveUniformType.FloatVec4 => ShaderParameterType.Vector4,
+				ActiveUniformType.FloatMat4 => ShaderParameterType.Matrix,
+				ActiveUniformType.Sampler2D => ShaderParameterType.Texture2D,
+				_ => throw new InvalidOperationException("Unsupported shader parameter type."),
+			};
 		}
 
 		public static All TranslatePrimitiveType(PrimitiveType primitiveType)
 		{
-			switch (primitiveType)
+			return primitiveType switch
 			{
-			case PrimitiveType.LineList:
-				return All.ClientPixelStoreBit;
-			case PrimitiveType.LineStrip:
-				return All.LineStrip;
-			case PrimitiveType.TriangleList:
-				return All.ColorBufferBit2Qcom;
-			case PrimitiveType.TriangleStrip:
-				return All.TriangleStrip;
-			default:
-				throw new InvalidOperationException("Unsupported primitive type.");
-			}
+				PrimitiveType.LineList => (All)1,
+				PrimitiveType.LineStrip => All.LineStrip,
+				PrimitiveType.TriangleList => (All)0x0004,
+				PrimitiveType.TriangleStrip => All.TriangleStrip,
+				_ => throw new InvalidOperationException("Unsupported primitive type."),
+			};
 		}
 
 		public static All TranslateTextureFilterModeMin(TextureFilterMode filterMode, bool isMipmapped)
 		{
 			switch (filterMode)
 			{
-			case TextureFilterMode.Point:
-				if (!isMipmapped)
-				{
-					return All.Nearest;
-				}
-				return All.NearestMipmapNearest;
-			case TextureFilterMode.Linear:
-				if (!isMipmapped)
-				{
-					return All.Linear;
-				}
-				return All.LinearMipmapLinear;
-			case TextureFilterMode.Anisotropic:
-				if (!isMipmapped)
-				{
-					return All.Linear;
-				}
-				return All.LinearMipmapLinear;
-			case TextureFilterMode.PointMipLinear:
-				if (!isMipmapped)
-				{
-					return All.Nearest;
-				}
-				return All.NearestMipmapLinear;
-			case TextureFilterMode.LinearMipPoint:
-				if (!isMipmapped)
-				{
-					return All.Linear;
-				}
-				return All.LinearMipmapNearest;
-			case TextureFilterMode.MinPointMagLinearMipPoint:
-				if (!isMipmapped)
-				{
-					return All.Nearest;
-				}
-				return All.NearestMipmapNearest;
-			case TextureFilterMode.MinPointMagLinearMipLinear:
-				if (!isMipmapped)
-				{
-					return All.Nearest;
-				}
-				return All.NearestMipmapLinear;
-			case TextureFilterMode.MinLinearMagPointMipPoint:
-				if (!isMipmapped)
-				{
-					return All.Linear;
-				}
-				return All.LinearMipmapNearest;
-			case TextureFilterMode.MinLinearMagPointMipLinear:
-				if (!isMipmapped)
-				{
-					return All.Linear;
-				}
-				return All.LinearMipmapLinear;
-			default:
-				throw new InvalidOperationException("Unsupported texture filter mode.");
+				case TextureFilterMode.Point:
+					if (!isMipmapped)
+					{
+						return All.Nearest;
+					}
+					return All.NearestMipmapNearest;
+				case TextureFilterMode.Linear:
+					if (!isMipmapped)
+					{
+						return All.Linear;
+					}
+					return All.LinearMipmapLinear;
+				case TextureFilterMode.Anisotropic:
+					if (!isMipmapped)
+					{
+						return All.Linear;
+					}
+					return All.LinearMipmapLinear;
+				case TextureFilterMode.PointMipLinear:
+					if (!isMipmapped)
+					{
+						return All.Nearest;
+					}
+					return All.NearestMipmapLinear;
+				case TextureFilterMode.LinearMipPoint:
+					if (!isMipmapped)
+					{
+						return All.Linear;
+					}
+					return All.LinearMipmapNearest;
+				case TextureFilterMode.MinPointMagLinearMipPoint:
+					if (!isMipmapped)
+					{
+						return All.Nearest;
+					}
+					return All.NearestMipmapNearest;
+				case TextureFilterMode.MinPointMagLinearMipLinear:
+					if (!isMipmapped)
+					{
+						return All.Nearest;
+					}
+					return All.NearestMipmapLinear;
+				case TextureFilterMode.MinLinearMagPointMipPoint:
+					if (!isMipmapped)
+					{
+						return All.Linear;
+					}
+					return All.LinearMipmapNearest;
+				case TextureFilterMode.MinLinearMagPointMipLinear:
+					if (!isMipmapped)
+					{
+						return All.Linear;
+					}
+					return All.LinearMipmapLinear;
+				default:
+					throw new InvalidOperationException("Unsupported texture filter mode.");
 			}
 		}
 
 		public static All TranslateTextureFilterModeMag(TextureFilterMode filterMode)
 		{
-			switch (filterMode)
+			return filterMode switch
 			{
-			case TextureFilterMode.Point:
-				return All.Nearest;
-			case TextureFilterMode.Linear:
-				return All.Linear;
-			case TextureFilterMode.Anisotropic:
-				return All.Linear;
-			case TextureFilterMode.PointMipLinear:
-				return All.Nearest;
-			case TextureFilterMode.LinearMipPoint:
-				return All.Nearest;
-			case TextureFilterMode.MinPointMagLinearMipPoint:
-				return All.Linear;
-			case TextureFilterMode.MinPointMagLinearMipLinear:
-				return All.Linear;
-			case TextureFilterMode.MinLinearMagPointMipPoint:
-				return All.Nearest;
-			case TextureFilterMode.MinLinearMagPointMipLinear:
-				return All.Nearest;
-			default:
-				throw new InvalidOperationException("Unsupported texture filter mode.");
-			}
+				TextureFilterMode.Point => All.Nearest,
+				TextureFilterMode.Linear => All.Linear,
+				TextureFilterMode.Anisotropic => All.Linear,
+				TextureFilterMode.PointMipLinear => All.Nearest,
+				TextureFilterMode.LinearMipPoint => All.Nearest,
+				TextureFilterMode.MinPointMagLinearMipPoint => All.Linear,
+				TextureFilterMode.MinPointMagLinearMipLinear => All.Linear,
+				TextureFilterMode.MinLinearMagPointMipPoint => All.Nearest,
+				TextureFilterMode.MinLinearMagPointMipLinear => All.Nearest,
+				_ => throw new InvalidOperationException("Unsupported texture filter mode."),
+			};
 		}
 
 		public static All TranslateTextureAddressMode(TextureAddressMode addressMode)
 		{
-			switch (addressMode)
+			return addressMode switch
 			{
-			case TextureAddressMode.Clamp:
-				return All.ClampToEdge;
-			case TextureAddressMode.Wrap:
-				return All.Repeat;
-			default:
-				throw new InvalidOperationException("Unsupported texture address mode.");
-			}
+				TextureAddressMode.Clamp => All.ClampToEdge,
+				TextureAddressMode.Wrap => All.Repeat,
+				_ => throw new InvalidOperationException("Unsupported texture address mode."),
+			};
 		}
 
 		public static All TranslateCompareFunction(CompareFunction compareFunction)
 		{
-			switch (compareFunction)
+			return compareFunction switch
 			{
-			case CompareFunction.Always:
-				return All.Always;
-			case CompareFunction.Equal:
-				return All.Equal;
-			case CompareFunction.Greater:
-				return All.Greater;
-			case CompareFunction.GreaterEqual:
-				return All.Gequal;
-			case CompareFunction.Less:
-				return All.Less;
-			case CompareFunction.LessEqual:
-				return All.Lequal;
-			case CompareFunction.Never:
-				return All.AccumBufferBit;
-			case CompareFunction.NotEqual:
-				return All.Notequal;
-			default:
-				throw new InvalidOperationException("Unsupported texture address mode.");
-			}
+				CompareFunction.Always => All.Always,
+				CompareFunction.Equal => All.Equal,
+				CompareFunction.Greater => All.Greater,
+				CompareFunction.GreaterEqual => All.Gequal,
+				CompareFunction.Less => All.Less,
+				CompareFunction.LessEqual => All.Lequal,
+				CompareFunction.Never => (All)0x0200,
+				CompareFunction.NotEqual => All.Notequal,
+				_ => throw new InvalidOperationException("Unsupported texture address mode."),
+			};
 		}
 
-		public static All TranslateBlendFunction(BlendFunction blendFunction)
+		public static BlendEquationMode TranslateBlendFunction(BlendFunction blendFunction)
 		{
-			switch (blendFunction)
+			return blendFunction switch
 			{
-			case BlendFunction.Add:
-				return All.FuncAdd;
-			case BlendFunction.Subtract:
-				return All.FuncSubtract;
-			case BlendFunction.ReverseSubtract:
-				return All.FuncReverseSubtract;
-			default:
-				throw new InvalidOperationException("Unsupported blend function.");
-			}
+				BlendFunction.Add => BlendEquationMode.FuncAdd,
+				BlendFunction.Subtract => BlendEquationMode.FuncSubtract,
+				BlendFunction.ReverseSubtract => BlendEquationMode.FuncReverseSubtract,
+				_ => throw new InvalidOperationException("Unsupported blend function."),
+			};
 		}
 
-		public static All TranslateBlend(Blend blend)
+		public static BlendingFactorSrc TranslateBlendSrc(Blend blend)
 		{
-			switch (blend)
+			return blend switch
 			{
-			case Blend.Zero:
-				return All.False;
-			case Blend.One:
-				return All.ClientPixelStoreBit;
-			case Blend.SourceColor:
-				return All.SrcColor;
-			case Blend.InverseSourceColor:
-				return All.OneMinusSrcColor;
-			case Blend.DestinationColor:
-				return All.DstColor;
-			case Blend.InverseDestinationColor:
-				return All.OneMinusDstColor;
-			case Blend.SourceAlpha:
-				return All.SrcAlpha;
-			case Blend.InverseSourceAlpha:
-				return All.OneMinusSrcAlpha;
-			case Blend.DestinationAlpha:
-				return All.DstAlpha;
-			case Blend.InverseDestinationAlpha:
-				return All.OneMinusDstAlpha;
-			case Blend.BlendFactor:
-				return All.ConstantColor;
-			case Blend.InverseBlendFactor:
-				return All.OneMinusConstantColor;
-			case Blend.SourceAlphaSaturation:
-				return All.SrcAlphaSaturate;
-			default:
-				throw new InvalidOperationException("Unsupported blend.");
-			}
-		}
+				Blend.Zero => (BlendingFactorSrc)0,
+				Blend.One => (BlendingFactorSrc)1,
+				Blend.SourceColor => BlendingFactorSrc.SrcColor,
+				Blend.InverseSourceColor => BlendingFactorSrc.OneMinusSrcColor,
+				Blend.DestinationColor => BlendingFactorSrc.DstColor,
+				Blend.InverseDestinationColor => BlendingFactorSrc.OneMinusDstColor,
+				Blend.SourceAlpha => BlendingFactorSrc.SrcAlpha,
+				Blend.InverseSourceAlpha => BlendingFactorSrc.OneMinusSrcAlpha,
+				Blend.DestinationAlpha => BlendingFactorSrc.DstAlpha,
+				Blend.InverseDestinationAlpha => BlendingFactorSrc.OneMinusDstAlpha,
+				Blend.BlendFactor => BlendingFactorSrc.ConstantColor,
+				Blend.InverseBlendFactor => BlendingFactorSrc.OneMinusConstantColor,
+				Blend.SourceAlphaSaturation => BlendingFactorSrc.SrcAlphaSaturate,
+				_ => throw new InvalidOperationException("Unsupported blend."),
+			};
+        }
+        public static BlendingFactorDest TranslateBlendDest(Blend blend)
+        {
+            return blend switch
+            {
+                Blend.Zero => (BlendingFactorDest)0,
+                Blend.One => (BlendingFactorDest)1,
+                Blend.SourceColor => BlendingFactorDest.SrcColor,
+                Blend.InverseSourceColor => BlendingFactorDest.OneMinusSrcColor,
+                Blend.DestinationColor => BlendingFactorDest.DstColor,
+                Blend.InverseDestinationColor => BlendingFactorDest.OneMinusDstColor,
+                Blend.SourceAlpha => BlendingFactorDest.SrcAlpha,
+                Blend.InverseSourceAlpha => BlendingFactorDest.OneMinusSrcAlpha,
+                Blend.DestinationAlpha => BlendingFactorDest.DstAlpha,
+                Blend.InverseDestinationAlpha => BlendingFactorDest.OneMinusDstAlpha,
+                Blend.BlendFactor => BlendingFactorDest.ConstantColor,
+                Blend.InverseBlendFactor => BlendingFactorDest.OneMinusConstantColor,
+                Blend.SourceAlphaSaturation => BlendingFactorDest.SrcAlphaSaturate,
+                _ => throw new InvalidOperationException("Unsupported blend."),
+            };
+        }
 
-		public static All TranslateDepthFormat(DepthFormat depthFormat)
+        public static RenderbufferInternalFormat TranslateDepthFormat(DepthFormat depthFormat)
 		{
+#if !ANDROID
+			return depthFormat switch
+			{
+				DepthFormat.Depth16 => RenderbufferInternalFormat.DepthComponent16,
+				DepthFormat.Depth24Stencil8 => RenderbufferInternalFormat.Depth24Stencil8,
+                _ => throw new InvalidOperationException("Unsupported DepthFormat."),
+			};
+#else
 			switch (depthFormat)
 			{
-			case DepthFormat.Depth16:
-				return All.DepthComponent16;
-			case DepthFormat.Depth24Stencil8:
-				return All.Depth24Stencil8Oes;
-			default:
-				throw new InvalidOperationException("Unsupported DepthFormat.");
+				case DepthFormat.Depth16:
+					return RenderbufferInternalFormat.DepthComponent16;
+				case DepthFormat.Depth24Stencil8:
+					if (GL_OES_packed_depth_stencil)
+					{
+						return RenderbufferInternalFormat.Depth24Stencil8;
+					}
+					return RenderbufferInternalFormat.DepthComponent16;
+				default:
+					throw new InvalidOperationException("Unsupported DepthFormat.");
 			}
-		}
+#endif
+        }
 
-		[Conditional("DEBUG")]
+        [Conditional("DEBUG")]
 		public static void CheckGLError()
 		{
 		}

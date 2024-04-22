@@ -1,4 +1,4 @@
-using OpenTK.Graphics.ES20;
+using OpenTK.Graphics.ES30;
 using System;
 using System.Runtime.InteropServices;
 
@@ -52,13 +52,13 @@ namespace Engine.Graphics
 		public void SetData<T>(T[] source, int sourceStartIndex, int sourceCount, int targetStartIndex = 0) where T : struct
 		{
 			VerifyParametersSetData(source, sourceStartIndex, sourceCount, targetStartIndex);
-			GCHandle gCHandle = GCHandle.Alloc(source, GCHandleType.Pinned);
+			var gCHandle = GCHandle.Alloc(source, GCHandleType.Pinned);
 			try
 			{
 				int num = Utilities.SizeOf<T>();
 				int vertexStride = VertexDeclaration.VertexStride;
-				GLWrapper.BindBuffer(All.ArrayBuffer, m_buffer);
-				GL.BufferSubData(All.ArrayBuffer, new IntPtr(targetStartIndex * vertexStride), new IntPtr(num * sourceCount), gCHandle.AddrOfPinnedObject() + sourceStartIndex * num);
+				GLWrapper.BindBuffer(BufferTarget.ArrayBuffer, m_buffer);
+				GL.BufferSubData(BufferTarget.ArrayBuffer, new IntPtr(targetStartIndex * vertexStride), new IntPtr(num * sourceCount), gCHandle.AddrOfPinnedObject() + (sourceStartIndex * num));
 			}
 			finally
 			{
@@ -79,7 +79,7 @@ namespace Engine.Graphics
 		private void AllocateBuffer()
 		{
 			GL.GenBuffers(1, out m_buffer);
-			GLWrapper.BindBuffer(All.ArrayBuffer, m_buffer);
+			GLWrapper.BindBuffer(BufferTarget.ArrayBuffer, m_buffer);
 			GL.BufferData(All.ArrayBuffer, new IntPtr(VertexDeclaration.VertexStride * VerticesCount), IntPtr.Zero, All.StaticDraw);
 		}
 
@@ -99,10 +99,7 @@ namespace Engine.Graphics
 
 		private void InitializeVertexBuffer(VertexDeclaration vertexDeclaration, int verticesCount)
 		{
-			if (vertexDeclaration == null)
-			{
-				throw new ArgumentNullException("vertexDeclaration");
-			}
+			ArgumentNullException.ThrowIfNull(vertexDeclaration);
 			if (verticesCount <= 0)
 			{
 				throw new ArgumentException("verticesCount must be greater than 0.");
@@ -116,15 +113,12 @@ namespace Engine.Graphics
 			VerifyNotDisposed();
 			int num = Utilities.SizeOf<T>();
 			int vertexStride = VertexDeclaration.VertexStride;
-			if (source == null)
-			{
-				throw new ArgumentNullException("source");
-			}
+			ArgumentNullException.ThrowIfNull(source);
 			if (sourceStartIndex < 0 || sourceCount < 0 || sourceStartIndex + sourceCount > source.Length)
 			{
 				throw new ArgumentException("Range is out of source bounds.");
 			}
-			if (targetStartIndex < 0 || targetStartIndex * vertexStride + sourceCount * num > VerticesCount * vertexStride)
+			if (targetStartIndex < 0 || (targetStartIndex * vertexStride) + (sourceCount * num) > VerticesCount * vertexStride)
 			{
 				throw new ArgumentException("Range is out of target bounds.");
 			}

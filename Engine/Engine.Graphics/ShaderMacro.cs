@@ -23,10 +23,7 @@ namespace Engine.Graphics
 			{
 				throw new ArgumentNullException(nameof(name));
 			}
-			if (value == null)
-			{
-				throw new ArgumentNullException(nameof(value));
-			}
+			ArgumentNullException.ThrowIfNull(value);
 			for (int i = 0; i < name.Length; i++)
 			{
 				if ((i == 0 && m_nameChars1.IndexOf(name[i]) == -1) || (i > 0 && m_nameChars2.IndexOf(name[i]) == -1))
@@ -34,7 +31,7 @@ namespace Engine.Graphics
 					throw new ArgumentException("Invalid shader macro name.");
 				}
 			}
-			if (value.IndexOf('\n') != -1 || (value.Length > 0 && (char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[value.Length - 1]))))
+			if (value.IndexOf('\n') != -1 || (value.Length > 0 && (char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[^1]))))
 			{
 				throw new ArgumentException("Invalid shader macro value.");
 			}

@@ -2,6 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
+#if ANDROID
+
+using Android.App;
+using static Android.App.ActivityManager;
+#endif
+
 namespace Engine
 {
 	public static class Utilities

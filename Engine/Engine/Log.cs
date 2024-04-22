@@ -21,8 +21,8 @@ namespace Engine
 		static Log()
 		{
 			m_lock = new object();
-			m_logSinks = new List<ILogSink>();
-			MinimumLogType = LogType.Debug;			
+			m_logSinks = [];
+			MinimumLogType = LogType.Debug;
 		}
 
 		public static void Write(LogType type, string message)
@@ -116,6 +116,7 @@ namespace Engine
 		public static void Error(string message)
 		{
 			Write(LogType.Error, message);
+			Window.Title = Window.Title + "¡ù" + message;
 		}
 
 		public static void Error(string format, params object[] parameters)

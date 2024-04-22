@@ -1,5 +1,5 @@
-using Engine.Media;
-using OpenTK.Graphics.ES20;
+﻿using Engine.Media;
+using OpenTK.Graphics.ES30;
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -7,111 +7,111 @@ using System.Runtime.InteropServices;
 namespace Engine.Graphics
 {
 	public sealed class RenderTarget2D : Texture2D
-	{
+    {
 		internal int m_frameBuffer;
 
 		internal int m_depthBuffer;
 
-		public DepthFormat DepthFormat
-		{
-			get;
+        public DepthFormat DepthFormat
+        {
+            get;
 			private set;
-		}
+        }
 
-		public RenderTarget2D(int width, int height, int mipLevelsCount, ColorFormat colorFormat, DepthFormat depthFormat)
-			: base(width, height, mipLevelsCount, colorFormat)
-		{
-			try
-			{
-				InitializeRenderTarget2D(width, height, mipLevelsCount, colorFormat, depthFormat);
-				AllocateRenderTarget();
-			}
-			catch
-			{
-				Dispose();
-				throw;
-			}
-		}
+        public RenderTarget2D(int width, int height, int mipLevelsCount, ColorFormat colorFormat, DepthFormat depthFormat)
+            : base(width, height, mipLevelsCount, colorFormat)
+        {
+            try
+            {
+                InitializeRenderTarget2D(width, height, mipLevelsCount, colorFormat, depthFormat);
+                AllocateRenderTarget();
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
 
-		public override void Dispose()
-		{
-			base.Dispose();
-			DeleteRenderTarget();
-		}
+        public override void Dispose()
+        {
+            base.Dispose();
+            DeleteRenderTarget();
+        }
 
-		public void GetData<T>(T[] target, int targetStartIndex, Rectangle sourceRectangle) where T : struct
-		{
-			VerifyParametersGetData(target, targetStartIndex, sourceRectangle);
-			GCHandle gCHandle = GCHandle.Alloc(target, GCHandleType.Pinned);
-			try
-			{
-				GLWrapper.BindFramebuffer(m_frameBuffer);
-				GL.ReadPixels(sourceRectangle.Left, sourceRectangle.Top, sourceRectangle.Width, sourceRectangle.Height, All.Rgba, All.UnsignedByte, gCHandle.AddrOfPinnedObject());
-			}
-			finally
-			{
-				gCHandle.Free();
-			}
-		}
+        public void GetData<T>(T[] target, int targetStartIndex, Rectangle sourceRectangle) where T : struct
+        {
+            VerifyParametersGetData(target, targetStartIndex, sourceRectangle);
+            var gCHandle = GCHandle.Alloc(target, GCHandleType.Pinned);
+            try
+            {
+                GLWrapper.BindFramebuffer(m_frameBuffer);
+                GL.ReadPixels(sourceRectangle.Left, sourceRectangle.Top, sourceRectangle.Width, sourceRectangle.Height, PixelFormat.Rgba, PixelType.UnsignedByte, gCHandle.AddrOfPinnedObject());
+            }
+            finally
+            {
+                gCHandle.Free();
+            }
+        }
 
-		public void GenerateMipMaps()
-		{
-			GLWrapper.BindTexture(All.Texture2D, m_texture, forceBind: false);
-			GL.GenerateMipmap(All.Texture2D);
-		}
+        public void GenerateMipMaps()
+        {
+            GLWrapper.BindTexture(TextureTarget.Texture2D, m_texture, forceBind: false);
+            GL.GenerateMipmap(TextureTarget.Texture2D);
+        }
 
-		internal override void HandleDeviceLost()
-		{
-			DeleteRenderTarget();
-		}
+        internal override void HandleDeviceLost()
+        {
+            DeleteRenderTarget();
+        }
 
-		internal override void HandleDeviceReset()
-		{
-			AllocateRenderTarget();
-		}
+        internal override void HandleDeviceReset()
+        {
+            AllocateRenderTarget();
+        }
 
 		private void AllocateRenderTarget()
-		{
-			GL.GenFramebuffers(1, out m_frameBuffer);
-			GLWrapper.BindFramebuffer(m_frameBuffer);
-			GL.FramebufferTexture2D(All.Framebuffer, All.ColorAttachment0, All.Texture2D, m_texture, 0);
-			if (DepthFormat != 0)
-			{
-				GL.GenRenderbuffers(1, out m_depthBuffer);
-				GL.BindRenderbuffer(All.Renderbuffer, m_depthBuffer);
-				GL.RenderbufferStorage(All.Renderbuffer, GLWrapper.TranslateDepthFormat(DepthFormat), base.Width, base.Height);
-				GL.FramebufferRenderbuffer(All.Framebuffer, All.DepthAttachment, All.Renderbuffer, m_depthBuffer);
-				GL.FramebufferRenderbuffer(All.Framebuffer, All.StencilAttachment, All.Renderbuffer, 0);
-			}
-			else
-			{
-				GL.FramebufferRenderbuffer(All.Framebuffer, All.DepthAttachment, All.Renderbuffer, 0);
-				GL.FramebufferRenderbuffer(All.Framebuffer, All.StencilAttachment, All.Renderbuffer, 0);
-			}
-			FramebufferErrorCode framebufferErrorCode = GL.CheckFramebufferStatus(All.Framebuffer);
-			if (framebufferErrorCode != FramebufferErrorCode.FramebufferComplete)
-			{
-				throw new InvalidOperationException($"Error creating framebuffer ({framebufferErrorCode.ToString()}).");
-			}
-		}
+        {
+            GL.GenFramebuffers(1, out m_frameBuffer);
+            GLWrapper.BindFramebuffer(m_frameBuffer);
+            GL.FramebufferTexture2D(All.Framebuffer, All.ColorAttachment0, All.Texture2D, m_texture, 0);
+            if (DepthFormat != 0)
+            {
+                GL.GenRenderbuffers(1, out m_depthBuffer);
+                GL.BindRenderbuffer(RenderbufferTarget.Renderbuffer, m_depthBuffer);
+                GL.RenderbufferStorage(RenderbufferTarget.Renderbuffer, GLWrapper.TranslateDepthFormat(DepthFormat), base.Width, base.Height);
+                GL.FramebufferRenderbuffer(All.Framebuffer, All.DepthAttachment, All.Renderbuffer, m_depthBuffer);
+                GL.FramebufferRenderbuffer(All.Framebuffer, All.StencilAttachment, All.Renderbuffer, 0);
+            }
+            else
+            {
+                GL.FramebufferRenderbuffer(All.Framebuffer, All.DepthAttachment, All.Renderbuffer, 0);
+                GL.FramebufferRenderbuffer(All.Framebuffer, All.StencilAttachment, All.Renderbuffer, 0);
+            }
+            FramebufferErrorCode framebufferErrorCode = GL.CheckFramebufferStatus(FramebufferTarget.Framebuffer);
+            if (framebufferErrorCode != FramebufferErrorCode.FramebufferComplete)
+            {
+                throw new InvalidOperationException($"Error creating framebuffer ({framebufferErrorCode.ToString()}).");
+            }
+        }
 
 		private void DeleteRenderTarget()
-		{
-			if (m_depthBuffer != 0)
-			{
-				GL.DeleteRenderbuffers(1, ref m_depthBuffer);
-				m_depthBuffer = 0;
-			}
-			if (m_frameBuffer != 0)
-			{
-				GLWrapper.DeleteFramebuffer(m_frameBuffer);
-				m_frameBuffer = 0;
-			}
-		}
+        {
+            if (m_depthBuffer != 0)
+            {
+                GL.DeleteRenderbuffers(1, ref m_depthBuffer);
+                m_depthBuffer = 0;
+            }
+            if (m_frameBuffer != 0)
+            {
+                GLWrapper.DeleteFramebuffer(m_frameBuffer);
+                m_frameBuffer = 0;
+            }
+        }
 
 		public static void Save(RenderTarget2D renderTarget, Stream stream, ImageFileFormat format, bool saveAlpha)
 		{
-			if (renderTarget.ColorFormat != 0)
+			if (renderTarget.ColorFormat != ColorFormat.Rgba8888)
 			{
 				throw new InvalidOperationException("Unsupported color format.");
 			}
@@ -122,7 +122,7 @@ namespace Engine.Graphics
 
 		public override int GetGpuMemoryUsage()
 		{
-			return base.GetGpuMemoryUsage() + DepthFormat.GetSize() * base.Width * base.Height;
+			return base.GetGpuMemoryUsage() + (DepthFormat.GetSize() * base.Width * base.Height);
 		}
 
 		private void InitializeRenderTarget2D(int width, int height, int mipLevelsCount, ColorFormat colorFormat, DepthFormat depthFormat)
@@ -135,10 +135,7 @@ namespace Engine.Graphics
 			VerifyNotDisposed();
 			int size = base.ColorFormat.GetSize();
 			int num = Utilities.SizeOf<T>();
-			if (target == null)
-			{
-				throw new ArgumentNullException("target");
-			}
+			ArgumentNullException.ThrowIfNull(target);
 			if (num > size)
 			{
 				throw new ArgumentNullException("Target array element size is larger than pixel size.");
@@ -160,5 +157,5 @@ namespace Engine.Graphics
 				throw new InvalidOperationException("Not enough space in target array.");
 			}
 		}
-	}
+    }
 }

@@ -1,3 +1,6 @@
+#if ANDROID
+using Android.Views;
+#endif
 using System;
 using System.Collections.Generic;
 
@@ -5,9 +8,9 @@ namespace Engine.Input
 {
 	public static class Touch
 	{
-		public static List<TouchLocation> m_touchLocations = new List<TouchLocation>();
+		private static List<TouchLocation> m_touchLocations = [];
 
-		public static ReadOnlyList<TouchLocation> TouchLocations => new ReadOnlyList<TouchLocation>(m_touchLocations);
+		public static ReadOnlyList<TouchLocation> TouchLocations => new(m_touchLocations);
 
 		public static event Action<TouchLocation> TouchPressed;
 
@@ -22,6 +25,38 @@ namespace Engine.Input
 		internal static void Dispose()
 		{
 		}
+
+#if ANDROID
+
+		internal static void HandleTouchEvent(MotionEvent e)
+		{
+			if (e.ActionMasked == MotionEventActions.Down || e.ActionMasked == MotionEventActions.Pointer1Down)
+			{
+				int pointerId = e.GetPointerId(e.ActionIndex);
+				float x = e.GetX(e.ActionIndex);
+				float y = e.GetY(e.ActionIndex);
+				ProcessTouchPressed(pointerId, new Vector2(x, y));
+			}
+			else if (e.ActionMasked == MotionEventActions.Move)
+			{
+				for (int i = 0; i < e.PointerCount; i++)
+				{
+					int pointerId2 = e.GetPointerId(i);
+					float x2 = e.GetX(i);
+					float y2 = e.GetY(i);
+					ProcessTouchMoved(pointerId2, new Vector2(x2, y2));
+				}
+			}
+			else if (e.ActionMasked == MotionEventActions.Up || e.ActionMasked == MotionEventActions.Pointer1Up || e.ActionMasked == MotionEventActions.Cancel || e.ActionMasked == MotionEventActions.Outside)
+			{
+				int pointerId3 = e.GetPointerId(e.ActionIndex);
+				float x3 = e.GetX(e.ActionIndex);
+				float y3 = e.GetY(e.ActionIndex);
+				ProcessTouchReleased(pointerId3, new Vector2(x3, y3));
+			}
+		}
+
+#endif
 
 		public static void Clear()
 		{
@@ -109,10 +144,7 @@ namespace Engine.Input
 					};
 					touchLocations[num] = touchLocation;
 				}
-				if (Touch.TouchMoved != null)
-				{
-					Touch.TouchMoved(m_touchLocations[num]);
-				}
+				Touch.TouchMoved?.Invoke(m_touchLocations[num]);
 			}
 			else
 			{
@@ -124,10 +156,7 @@ namespace Engine.Input
 					State = TouchLocationState.Pressed
 				};
 				touchLocations2.Add(touchLocation);
-				if (Touch.TouchPressed != null)
-				{
-					Touch.TouchPressed(m_touchLocations[m_touchLocations.Count - 1]);
-				}
+				Touch.TouchPressed?.Invoke(m_touchLocations[^1]);
 			}
 		}
 
@@ -164,10 +193,7 @@ namespace Engine.Input
 					};
 					touchLocations2[num] = value;
 				}
-				if (Touch.TouchReleased != null)
-				{
-					Touch.TouchReleased(m_touchLocations[num]);
-				}
+				Touch.TouchReleased?.Invoke(m_touchLocations[num]);
 			}
 		}
 	}

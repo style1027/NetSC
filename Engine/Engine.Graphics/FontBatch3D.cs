@@ -11,9 +11,9 @@ namespace Engine.Graphics
 
 		public void QueueText(string text, Vector3 position, Vector3 right, Vector3 down, Color color, TextAnchor anchor, Vector2 spacing)
 		{
-			Vector2 scale = new Vector2(right.Length(), down.Length());
+			var scale = new Vector2(right.Length(), down.Length());
 			Vector2 vector = CalculateTextOffset(text, anchor, scale, spacing);
-			Vector3 vector2 = position + vector.X * Vector3.Normalize(right) + vector.Y * Vector3.Normalize(down);
+			Vector3 vector2 = position + (vector.X * Vector3.Normalize(right)) + (vector.Y * Vector3.Normalize(down));
 			Vector3 v = vector2;
 			right *= base.Font.Scale;
 			down *= base.Font.Scale;
@@ -22,19 +22,19 @@ namespace Engine.Graphics
 			{
 				switch (c)
 				{
-				case '\n':
-					num++;
-					v = vector2 + (float)num * (base.Font.GlyphHeight + base.Font.Spacing.Y + spacing.Y) * down;
-					continue;
-				case '\r':
-					continue;
+					case '\n':
+						num++;
+						v = vector2 + ((float)num * (base.Font.GlyphHeight + base.Font.Spacing.Y + spacing.Y) * down);
+						continue;
+					case '\r':
+						continue;
 				}
 				BitmapFont.Glyph glyph = base.Font.GetGlyph(c);
 				if (!glyph.IsBlank)
 				{
 					Vector3 v2 = right * (glyph.TexCoord2.X - glyph.TexCoord1.X) * base.Font.Texture.Width;
 					Vector3 v3 = down * (glyph.TexCoord2.Y - glyph.TexCoord1.Y) * base.Font.Texture.Height;
-					Vector3 v4 = right * glyph.Offset.X + down * glyph.Offset.Y;
+					Vector3 v4 = (right * glyph.Offset.X) + (down * glyph.Offset.Y);
 					Vector3 v5 = v + v4;
 					Vector3 vector3 = v5 + v2;
 					Vector3 vector4 = v5 + v3;
@@ -47,12 +47,12 @@ namespace Engine.Graphics
 					TriangleVertices.Array[count + 3] = new VertexPositionColorTexture(new Vector3(vector4.X, vector4.Y, vector4.Z), color, new Vector2(glyph.TexCoord1.X, glyph.TexCoord2.Y));
 					int count2 = TriangleIndices.Count;
 					TriangleIndices.Count += 6;
-					TriangleIndices.Array[count2] = (ushort)count;
-					TriangleIndices.Array[count2 + 1] = (ushort)(count + 1);
-					TriangleIndices.Array[count2 + 2] = (ushort)(count + 2);
-					TriangleIndices.Array[count2 + 3] = (ushort)(count + 2);
-					TriangleIndices.Array[count2 + 4] = (ushort)(count + 3);
-					TriangleIndices.Array[count2 + 5] = (ushort)count;
+					TriangleIndices.Array[count2] = count;
+					TriangleIndices.Array[count2 + 1] = count + 1;
+					TriangleIndices.Array[count2 + 2] = count + 2;
+					TriangleIndices.Array[count2 + 3] = count + 2;
+					TriangleIndices.Array[count2 + 4] = count + 3;
+					TriangleIndices.Array[count2 + 5] = count;
 				}
 				v += right * (glyph.Width + base.Font.Spacing.X + spacing.X);
 			}

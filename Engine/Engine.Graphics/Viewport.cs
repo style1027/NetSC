@@ -16,7 +16,7 @@ namespace Engine.Graphics
 
 		public float MaxDepth;
 
-		public Rectangle Rectangle => new Rectangle(X, Y, Width, Height);
+		public Rectangle Rectangle => new(X, Y, Width, Height);
 
 		public float AspectRatio => (float)Width / (float)Height;
 
@@ -60,11 +60,11 @@ namespace Engine.Graphics
 
 		public Vector3 Project(Vector3 source, Matrix worldViewProjection)
 		{
-			Vector3 result = Vector3.Transform(source, worldViewProjection);
-			result /= source.X * worldViewProjection.M14 + source.Y * worldViewProjection.M24 + source.Z * worldViewProjection.M34 + worldViewProjection.M44;
-			result.X = (result.X + 1f) * 0.5f * (float)Width + (float)X;
-			result.Y = (0f - result.Y + 1f) * 0.5f * (float)Height + (float)Y;
-			result.Z = result.Z * (MaxDepth - MinDepth) + MinDepth;
+			var result = Vector3.Transform(source, worldViewProjection);
+			result /= (source.X * worldViewProjection.M14) + (source.Y * worldViewProjection.M24) + (source.Z * worldViewProjection.M34) + worldViewProjection.M44;
+			result.X = ((result.X + 1f) * 0.5f * (float)Width) + (float)X;
+			result.Y = ((0f - result.Y + 1f) * 0.5f * (float)Height) + (float)Y;
+			result.Z = (result.Z * (MaxDepth - MinDepth)) + MinDepth;
 			return result;
 		}
 
@@ -75,11 +75,11 @@ namespace Engine.Graphics
 
 		public Vector3 Unproject(Vector3 source, Matrix worldViewProjection)
 		{
-			Matrix m = Matrix.Invert(worldViewProjection);
-			source.X = (source.X - (float)X) / (float)Width * 2f - 1f;
-			source.Y = 0f - ((source.Y - (float)Y) / (float)Height * 2f - 1f);
+			var m = Matrix.Invert(worldViewProjection);
+			source.X = ((source.X - (float)X) / (float)Width * 2f) - 1f;
+			source.Y = 0f - (((source.Y - (float)Y) / (float)Height * 2f) - 1f);
 			source.Z = (source.Z - MinDepth) / (MaxDepth - MinDepth);
-			return Vector3.Transform(source, m) / (source.X * m.M14 + source.Y * m.M24 + source.Z * m.M34 + m.M44);
+			return Vector3.Transform(source, m) / ((source.X * m.M14) + (source.Y * m.M24) + (source.Z * m.M34) + m.M44);
 		}
 
 		public Vector3 Unproject(Vector3 source, Matrix projection, Matrix view, Matrix world)

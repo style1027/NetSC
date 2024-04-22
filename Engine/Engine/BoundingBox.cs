@@ -23,10 +23,7 @@ namespace Engine
 
 		public BoundingBox(IEnumerable<Vector3> points)
 		{
-			if (points == null)
-			{
-				throw new ArgumentNullException("points");
-			}
+			ArgumentNullException.ThrowIfNull(points);
 			Min = new Vector3(float.MaxValue);
 			Max = new Vector3(float.MinValue);
 			foreach (Vector3 point in points)
@@ -174,15 +171,15 @@ namespace Engine
 			return new BoundingBox(min, max);
 		}
 
-        public static float Distance(BoundingBox b, Vector3 p)
-        {
-            float num = MathUtils.Max(b.Min.X - p.X, 0f, p.X - b.Max.X);
-            float num2 = MathUtils.Max(b.Min.Y - p.Y, 0f, p.Y - b.Max.Y);
-            float num3 = MathUtils.Max(b.Min.Z - p.Z, 0f, p.Z - b.Max.Z);
-            return MathUtils.Sqrt(num * num + num2 * num2 + num3 * num3);
-        }
+		public static float Distance(BoundingBox b, Vector3 p)
+		{
+			float num = MathUtils.Max(b.Min.X - p.X, 0f, p.X - b.Max.X);
+			float num2 = MathUtils.Max(b.Min.Y - p.Y, 0f, p.Y - b.Max.Y);
+			float num3 = MathUtils.Max(b.Min.Z - p.Z, 0f, p.Z - b.Max.Z);
+			return MathUtils.Sqrt((num * num) + (num2 * num2) + (num3 * num3));
+		}
 
-        public static BoundingBox Transform(BoundingBox b, Matrix m)
+		public static BoundingBox Transform(BoundingBox b, Matrix m)
 		{
 			Transform(ref b, ref m, out BoundingBox result);
 			return result;
@@ -192,14 +189,14 @@ namespace Engine
 		{
 			Vector3[] sourceArray = new Vector3[8]
 			{
-				new Vector3(b.Min.X, b.Min.Y, b.Min.Z),
-				new Vector3(b.Max.X, b.Min.Y, b.Min.Z),
-				new Vector3(b.Min.X, b.Max.Y, b.Min.Z),
-				new Vector3(b.Max.X, b.Max.Y, b.Min.Z),
-				new Vector3(b.Min.X, b.Min.Y, b.Max.Z),
-				new Vector3(b.Max.X, b.Min.Y, b.Max.Z),
-				new Vector3(b.Min.X, b.Max.Y, b.Max.Z),
-				new Vector3(b.Max.X, b.Max.Y, b.Max.Z)
+				new(b.Min.X, b.Min.Y, b.Min.Z),
+				new(b.Max.X, b.Min.Y, b.Min.Z),
+				new(b.Min.X, b.Max.Y, b.Min.Z),
+				new(b.Max.X, b.Max.Y, b.Min.Z),
+				new(b.Min.X, b.Min.Y, b.Max.Z),
+				new(b.Max.X, b.Min.Y, b.Max.Z),
+				new(b.Min.X, b.Max.Y, b.Max.Z),
+				new(b.Max.X, b.Max.Y, b.Max.Z)
 			};
 			Vector3[] array = new Vector3[8];
 			Vector3.Transform(sourceArray, 0, ref m, array, 0, 8);

@@ -23,10 +23,7 @@ namespace Engine
 
 		public BoundingRectangle(IEnumerable<Vector2> points)
 		{
-			if (points == null)
-			{
-				throw new ArgumentNullException("points");
-			}
+			ArgumentNullException.ThrowIfNull(points);
 			Min = new Vector2(float.MaxValue);
 			Max = new Vector2(float.MinValue);
 			foreach (Vector2 point in points)
@@ -113,7 +110,7 @@ namespace Engine
 		{
 			float num = circle.Center.X - MathUtils.Clamp(circle.Center.X, Min.X, Max.X);
 			float num2 = circle.Center.Y - MathUtils.Clamp(circle.Center.Y, Min.Y, Max.Y);
-			return num * num + num2 * num2 <= circle.Radius * circle.Radius;
+			return (num * num) + (num2 * num2) <= circle.Radius * circle.Radius;
 		}
 
 		public static BoundingRectangle Intersection(BoundingRectangle r1, BoundingRectangle r2)
@@ -145,7 +142,7 @@ namespace Engine
 		{
 			float num = MathUtils.Max(r.Min.X - p.X, 0f, p.X - r.Max.X);
 			float num2 = MathUtils.Max(r.Min.Y - p.Y, 0f, p.Y - r.Max.Y);
-			return MathUtils.Sqrt(num * num + num2 * num2);
+			return MathUtils.Sqrt((num * num) + (num2 * num2));
 		}
 
 		public static bool operator ==(BoundingRectangle a, BoundingRectangle b)

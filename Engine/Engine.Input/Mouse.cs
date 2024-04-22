@@ -6,10 +6,11 @@ namespace Engine.Input
 {
 	public static class Mouse
 	{
+#if !ANDROID
 		private static Point2? m_lastMousePosition;
 
 		private static int? m_lastMouseWheelValue;
-
+#endif
 		private static bool[] m_mouseButtonsDownArray;
 
 		private static bool[] m_mouseButtonsDownOnceArray;
@@ -46,15 +47,19 @@ namespace Engine.Input
 
 		public static void SetMousePosition(int x, int y)
 		{
+#if !ADNROID
 			Point point = Window.m_gameWindow.PointToScreen(new Point(x, y));
 			OpenTK.Input.Mouse.SetPosition(point.X, point.Y);
+#endif
 		}
 
 		internal static void Initialize()
 		{
+#if !ADNROID
 			Window.m_gameWindow.MouseDown += MouseDownHandler;
 			Window.m_gameWindow.MouseUp += MouseUpHandler;
 			Window.m_gameWindow.MouseMove += MouseMoveHandler;
+#endif
 		}
 
 		internal static void Dispose()
@@ -63,6 +68,7 @@ namespace Engine.Input
 
 		internal static void BeforeFrame()
 		{
+#if !ADNROID
 			if (Window.IsActive)
 			{
 				Window.m_gameWindow.CursorVisible = IsMouseVisible;
@@ -83,8 +89,10 @@ namespace Engine.Input
 				m_lastMousePosition = null;
 				m_lastMouseWheelValue = null;
 			}
+#endif
 		}
 
+#if !ADNROID
 		private static void MouseDownHandler(object sender, MouseButtonEventArgs e)
 		{
 			MouseButton mouseButton = TranslateMouseButton(e.Button);
@@ -112,16 +120,17 @@ namespace Engine.Input
 		{
 			switch (mouseButton)
 			{
-			case OpenTK.Input.MouseButton.Left:
-				return MouseButton.Left;
-			case OpenTK.Input.MouseButton.Right:
-				return MouseButton.Right;
-			case OpenTK.Input.MouseButton.Middle:
-				return MouseButton.Middle;
-			default:
-				return (MouseButton)(-1);
+				case OpenTK.Input.MouseButton.Left:
+					return MouseButton.Left;
+				case OpenTK.Input.MouseButton.Right:
+					return MouseButton.Right;
+				case OpenTK.Input.MouseButton.Middle:
+					return MouseButton.Middle;
+				default:
+					return (MouseButton)(-1);
 			}
 		}
+#endif
 
 		static Mouse()
 		{
@@ -155,9 +164,11 @@ namespace Engine.Input
 			{
 				m_mouseButtonsDownOnceArray[i] = false;
 			}
-			if (!IsMouseVisible)
+			if (!IsMouseVisible)//处于三维模式
 			{
 				MousePosition = null;
+				if (Engine.Window.IsActive)//by把红色赋予黑海
+					Mouse.SetMousePosition(Window.Size.X / 2, Window.Size.Y / 2);//鼠标自动归位
 			}
 		}
 
@@ -199,13 +210,10 @@ namespace Engine.Input
 			if (Window.IsActive && !Keyboard.IsKeyboardVisible && IsMouseVisible)
 			{
 				MousePosition = position;
-				if (Mouse.MouseMove != null)
+				Mouse.MouseMove?.Invoke(new MouseEvent
 				{
-					Mouse.MouseMove(new MouseEvent
-					{
-						Position = position
-					});
-				}
+					Position = position
+				});
 			}
 		}
 	}
