@@ -285,8 +285,12 @@ namespace Engine.Graphics
 			GL.GetProgram(m_program, All.ActiveAttributes, out int params4);
 			for (int i = 0; i < params4; i++)
 			{
+#if ANDROID
 				StringBuilder stringBuilder = new(256);
 				GL.GetActiveAttrib(m_program, i, stringBuilder.Capacity, out int _, out int _, out ActiveAttribType _, stringBuilder);
+#else
+				GL.GetActiveAttrib(m_program, i, 256, out int _, out int _, out ActiveAttribType _, out string stringBuilder);
+#endif
 				int attribLocation = GL.GetAttribLocation(m_program, stringBuilder.ToString());
 				if (!dictionary.TryGetValue(stringBuilder.ToString(), out string value))
 				{
@@ -303,15 +307,27 @@ namespace Engine.Graphics
 			Dictionary<string, ShaderParameter> dictionary3 = [];
 			for (int j = 0; j < params5; j++)
 			{
+
+#if ANDROID
 				StringBuilder stringBuilder2 = new(256);
 				GL.GetActiveUniform(m_program, j, stringBuilder2.Capacity, out int _, out int size2, out ActiveUniformType type2, stringBuilder2);
-				int uniformLocation = GL.GetUniformLocation(m_program, stringBuilder2.ToString());
+								int uniformLocation = GL.GetUniformLocation(m_program, stringBuilder2.ToString());
 				ShaderParameterType shaderParameterType = GLWrapper.TranslateActiveUniformType(type2);
 				int num = stringBuilder2.ToString().IndexOf('[');
 				if (num >= 0)
 				{
 					stringBuilder2.Remove(num, stringBuilder2.Length - num);
 				}
+#else
+				GL.GetActiveUniform(m_program, j, 256, out int _, out int size2, out ActiveUniformType type2, out string stringBuilder2);
+				int uniformLocation = GL.GetUniformLocation(m_program, stringBuilder2.ToString());
+				ShaderParameterType shaderParameterType = GLWrapper.TranslateActiveUniformType(type2);
+				int num = stringBuilder2.ToString().IndexOf('[');
+				if (num >= 0)
+				{
+					stringBuilder2 = stringBuilder2.Remove(num, stringBuilder2.Length - num);
+				}
+#endif
 				ShaderParameter shaderParameter = new(this, stringBuilder2.ToString(), shaderParameterType, size2);
 				shaderParameter.Location = uniformLocation;
 				dictionary3.Add(shaderParameter.Name, shaderParameter);
