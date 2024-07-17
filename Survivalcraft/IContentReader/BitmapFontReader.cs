@@ -10,7 +10,7 @@ namespace Game.IContentReader
         public override object Get(ContentInfo[] contents)
         {
             if (contents.Length != 2) throw new System.Exception("not matches content count");
-            return BitmapFont.Initialize(contents[1].Duplicate(), contents[0].Duplicate());
+            return BitmapFont.Initialize(contents[1].Duplicate(), contents[0].Duplicate(), new Engine.Vector2(0.0f, -3.0f));
         }
     }
 }
