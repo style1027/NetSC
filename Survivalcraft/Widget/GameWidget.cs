@@ -204,6 +204,22 @@ namespace Game
 #endif
                 }
             }
+			if (Input.IsKeyDownOnce(Engine.Input.Key.Enter))
+			{
+                if (messageWidget == null) return;
+				if (messageWidget.EditText.Text.Length == 0)
+				{
+					messageWidget.IsVisible = !messageWidget.IsVisible;
+                    messageWidget.EditText.HasFocus = messageWidget.IsVisible;
+                    Input.IsMouseCursorVisible = messageWidget.IsVisible;
+                    PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !messageWidget.EditText.HasFocus;
+#if DESKTOP
+                    PlayerData.ComponentPlayer.ComponentGui.ModalPanelWidget = messageWidget.IsVisible ? new CanvasWidget() : null;
+#endif
+                }
+            }
+
+
             if (messageWidget!=null && !messageWidget.IsVisible)
 			{
 				messageWidget.EditText.HasFocus = false;
