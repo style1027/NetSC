@@ -1,101 +1,84 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-	  <OutputType>Library</OutputType>
-	  <RootNamespace>SC2.Droid</RootNamespace>
-	  <AssemblyName>SC.Android</AssemblyName>
-    <AndroidApplication>True</AndroidApplication>
-	  <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <AndroidResgenFile>Resources\Resource.designer.cs</AndroidResgenFile>
-    <AndroidResgenClass>Resource</AndroidResgenClass>
-    <AndroidManifest>Properties\AndroidManifest.xml</AndroidManifest>
-    <MonoAndroidResourcePrefix>Resources</MonoAndroidResourcePrefix>
-    <MonoAndroidAssetsPrefix>Assets</MonoAndroidAssetsPrefix>
-    <AndroidUseLatestPlatformSdk>false</AndroidUseLatestPlatformSdk>
-    <AndroidEnableSGenConcurrent>true</AndroidEnableSGenConcurrent>
-    <AndroidUseAapt2>true</AndroidUseAapt2>
-    <AndroidHttpClientHandlerType>Xamarin.Android.Net.AndroidClientHandler</AndroidHttpClientHandlerType>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <AndroidLinkMode>None</AndroidLinkMode>
-    <AotAssemblies>false</AotAssemblies>
-    <EnableLLVM>false</EnableLLVM>
-    <AndroidEnableProfiledAot>true</AndroidEnableProfiledAot>
-    <BundleAssemblies>false</BundleAssemblies>
-    <AndroidUseSharedRuntime>true</AndroidUseSharedRuntime>
-    <EmbedAssembliesIntoApk>false</EmbedAssembliesIntoApk>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <AndroidUseAapt2>True</AndroidUseAapt2>
-    <AndroidKeyStore>true</AndroidKeyStore>
-    <AndroidSigningKeyStore>..\debug.keystore</AndroidSigningKeyStore>
-    <AndroidSigningStorePass>android</AndroidSigningStorePass>
-    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
-    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
-    <AndroidStoreUncompressedFileExtensions>.dll</AndroidStoreUncompressedFileExtensions>
-    <MandroidI18n />
-    <AndroidSupportedAbis />
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <AndroidManagedSymbols>true</AndroidManagedSymbols>
-    <AndroidUseSharedRuntime>false</AndroidUseSharedRuntime>
-    <AotAssemblies>false</AotAssemblies>
-    <EnableLLVM>false</EnableLLVM>
-    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
-    <BundleAssemblies>false</BundleAssemblies>
-    <AndroidKeyStore>true</AndroidKeyStore>
-    <AndroidSigningKeyStore>.\debug.keystore</AndroidSigningKeyStore>
-    <AndroidSigningStorePass>android</AndroidSigningStorePass>
-    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
-    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
-    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
-    <AndroidStoreUncompressedFileExtensions>.dll</AndroidStoreUncompressedFileExtensions>
-    <AndroidCreatePackagePerAbi>false</AndroidCreatePackagePerAbi>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <AndroidUseAapt2>True</AndroidUseAapt2>
-    <MandroidI18n />
-    <AndroidSupportedAbis></AndroidSupportedAbis>
-    <AndroidEnableMultiDex>true</AndroidEnableMultiDex>
-    <AndroidLinkTool>r8</AndroidLinkTool>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'AndroidDebug|AnyCPU'">
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <LangVersion>12.0</LangVersion>
-    <AotAssemblies>false</AotAssemblies>
-    <EnableLLVM>false</EnableLLVM>
-    <AndroidEnableProfiledAot>true</AndroidEnableProfiledAot>
-    <BundleAssemblies>false</BundleAssemblies>
-    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
-    <AndroidLinkMode>None</AndroidLinkMode>
-    <AndroidCreatePackagePerAbi>false</AndroidCreatePackagePerAbi>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'HotContentDebug|AnyCPU'">
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <LangVersion>12.0</LangVersion>
-    <AotAssemblies>false</AotAssemblies>
-    <EnableLLVM>false</EnableLLVM>
-    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
-    <BundleAssemblies>false</BundleAssemblies>
-  </PropertyGroup>
-  <PropertyGroup>
-    <TargetFramework>net8-android</TargetFramework>
-    <SupportedOSPlatformVersion>21.0</SupportedOSPlatformVersion>
-  </PropertyGroup>
-  <ItemGroup>
-    <AndroidNativeLibrary Include="libs\arm64-v8a\libcheck.so" />
-    <AndroidNativeLibrary Include="libs\arm64-v8a\libopenal32.so" />
-    <AndroidNativeLibrary Include="libs\armeabi-v7a\libcheck.so" />
-    <AndroidNativeLibrary Include="libs\x86\libcheck.so" />
-    <AndroidNativeLibrary Include="libs\x86_64\libcheck.so" />
-  </ItemGroup>
-  <ItemGroup>
-	  <AndroidAsset Include="..\Survivalcraft\Content.scpak">
-		  <Link>Assets\Content.scpak</Link>
-	  </AndroidAsset>
-    <ProjectReference Include="..\ASurvivalcraft\ASurvivalcraft.csproj" />
-    <ProjectReference Include="..\LiteNetLib\LiteNetLib.csproj" />
-  </ItemGroup>
-  <ProjectExtensions>
-    <VisualStudio>
-      <UserProperties TriggeredFromHotReload="False" XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" />
-    </VisualStudio>
-  </ProjectExtensions>
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net8.0-android</TargetFramework>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <AndroidUseAapt2>true</AndroidUseAapt2>
+        <RunAOTCompilation>false</RunAOTCompilation>
+        <EnableLLVM>false</EnableLLVM>
+        <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+        <AndroidSigningStorePass>android</AndroidSigningStorePass>
+        <AndroidHttpClientHandlerType>Xamarin.Android.Net.AndroidClientHandler</AndroidHttpClientHandlerType>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+        <AndroidLinkMode>None</AndroidLinkMode>
+        <AndroidUseSharedRuntime>false</AndroidUseSharedRuntime>
+        <EmbedAssembliesIntoApk>True</EmbedAssembliesIntoApk>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <AndroidUseAapt2>True</AndroidUseAapt2>
+        <AndroidKeyStore>true</AndroidKeyStore>
+        <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+        <AndroidSupportedAbis>armeabi-v7a</AndroidSupportedAbis>
+        <DebugType>full</DebugType>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+        <AndroidManagedSymbols>true</AndroidManagedSymbols>
+        <AndroidUseSharedRuntime>false</AndroidUseSharedRuntime>
+        <EnableLLVM>false</EnableLLVM>
+        <BundleAssemblies>false</BundleAssemblies>
+        <AndroidKeyStore>true</AndroidKeyStore>
+        <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+        <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+        <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+        <AndroidStoreUncompressedFileExtensions>.dll</AndroidStoreUncompressedFileExtensions>
+        <AndroidCreatePackagePerAbi>false</AndroidCreatePackagePerAbi>
+        <AndroidPackageFormat>apk</AndroidPackageFormat>
+        <AndroidUseAapt2>True</AndroidUseAapt2>
+        <MandroidI18n/>
+        <AndroidEnableMultiDex>true</AndroidEnableMultiDex>
+        <AndroidLinkTool>r8</AndroidLinkTool>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'AndroidDebug|AnyCPU'">
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <EnableLLVM>false</EnableLLVM>
+        <BundleAssemblies>false</BundleAssemblies>
+        <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+        <AndroidLinkMode>None</AndroidLinkMode>
+        <AndroidCreatePackagePerAbi>false</AndroidCreatePackagePerAbi>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'HotContentDebug|AnyCPU'">
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <EnableLLVM>false</EnableLLVM>
+        <BundleAssemblies>false</BundleAssemblies>
+    </PropertyGroup>
+    <ItemGroup>
+        <AndroidAsset Include="..\Survivalcraft\Content.scpak">
+            <Link>Assets\Content.scpak</Link>
+        </AndroidAsset>
+        <AndroidAsset Include="..\Engine\Resources\Lit.psh" Link="Assets\Lit.psh">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </AndroidAsset>
+        <AndroidAsset Include="..\Engine\Resources\Lit.vsh" Link="Assets\Lit.vsh">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </AndroidAsset>
+        <AndroidAsset Include="..\Engine\Resources\UnLit.psh" Link="Assets\Unlit.psh">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </AndroidAsset>
+        <AndroidAsset Include="..\Engine\Resources\UnLit.vsh" Link="Assets\Unlit.vsh">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </AndroidAsset>
+        <AndroidAsset Include="..\Engine\Resources\Debugfont.png" Link="Assets\Debugfont.png">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </AndroidAsset>
+        <AndroidAsset Include="..\Engine\Resources\Debugfont.lst" Link="Assets\Debugfont.lst">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </AndroidAsset>
+        <ProjectReference Include="..\ASurvivalcraft\ASurvivalcraft.csproj"/>
+        <ProjectReference Include="..\LiteNetLib\LiteNetLib.csproj"/>
+    </ItemGroup>
+    <ProjectExtensions>
+        <VisualStudio>
+            <UserProperties TriggeredFromHotReload="False" XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True"/>
+        </VisualStudio>
+    </ProjectExtensions>
 </Project>

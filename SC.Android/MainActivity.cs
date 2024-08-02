@@ -18,8 +18,11 @@ using Game.NetWork;
 using Process = System.Diagnostics.Process;
 using Android.Provider;
 using Environment = Android.OS.Environment;
+using Log = Android.Util.Log;
 using Permission = Android.Content.PM.Permission;
 
+using AppNameSpace = global::Android.App;
+#pragma warning disable CA1416
 namespace SC
 {
     [Activity(Label = "生存战争2.3联机版", LaunchMode = LaunchMode.SingleTask, Icon = "@mipmap/icon", Theme = "@style/MainTheme", MainLauncher = true, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize)]
@@ -60,14 +63,21 @@ namespace SC
 
         public override void OnRequestPermissionsResult(int requestCode, string[] permissions, [GeneratedEnum] Permission[] grantResults)
         {
-            bool flag = true;
+            // 此方法仅在安卓 11 以下会被调用，所以不检测 11 以上的权限
+            bool permissionGranted = true;
             foreach (var g in grantResults)
             {
-                if (g != Permission.Granted) { flag = false; break; }
+                if (g != Permission.Granted)
+                {
+                    permissionGranted = false;
+                    break;
+                }
             }
-            if (flag) Run();
+
+            m_isPermissionGranted = permissionGranted;
         }
 
+        private bool m_isPermissionGranted;
         private void CheckPermission()
         {
               /*
@@ -101,7 +111,9 @@ namespace SC
             }
         }
 
-        public void Run()
+
+        private Thread m_thread;
+          public void Run()
         {
             initMemPtr();
             IntentFilter intentFilter = new IntentFilter();
@@ -119,8 +131,69 @@ namespace SC
                     AppDomain.CurrentDomain.Load(memoryStream.ToArray());
                 }
             }
-            Program.Main();
+
+            Func<bool> getIsPermissionGranted;
+
+            if ((int)Build.VERSION.SdkInt >= (int)BuildVersionCodes.R)
+            {
+                getIsPermissionGranted = () => Environment.IsExternalStorageManager;
+            }
+            else if ((int)Build.VERSION.SdkInt >= (int)BuildVersionCodes.M)
+            {
+                getIsPermissionGranted = () => m_isPermissionGranted;
+            }
+            else
+            {
+                getIsPermissionGranted = () => true;
+            }
+
             Engine.Window.Frame += CheckFunc;
+            m_thread = new Thread(() =>
+            {
+                try
+                {
+                    for (var time = 0; time <= 15; time++)
+                    {
+                        if (getIsPermissionGranted())
+                        {
+                            break;
+                        }
+
+                        Thread.Sleep(1000);
+                    }
+
+                    if (!getIsPermissionGranted())
+                    {
+                        RunOnUiThread(() =>
+                        {
+                            var toast = Toast.MakeText(this, "游戏所需权限未授予，将无法运行", ToastLength.Long)!;
+                            toast.Show();
+                        });
+
+                        System.Environment.Exit(1);
+                        return;
+                    }
+
+                    RunOnUiThread(() =>
+                    {
+                        try
+                        {
+                            Program.Main();
+                        }
+                        catch (Exception e)
+                        {
+                            RunOnUiThread(() => Log.Error("scnet", e.ToString()));
+                        }
+                    });
+                }
+                catch (Exception e)
+                {
+                    RunOnUiThread(() => Log.Error("scnet", e.ToString()));
+                }
+            });
+            
+            GC.KeepAlive(m_thread);
+            m_thread.Start();
         }
 
         public void GetInstalledApkList()
@@ -210,9 +283,10 @@ namespace SC
             }
         }
 
-        //弃用
+        [Obsolete("已弃用", true)]
         private void CheckPermission2()
         {
+            throw new NotSupportedException();
             /*
             RunShell("ps", s => {
                 //禁止在voms中运行
@@ -221,7 +295,7 @@ namespace SC
             */
             try
             {
-                var builder = new Android.App.AlertDialog.Builder(this);
+                var builder = new AppNameSpace.AlertDialog.Builder(this);
                 var t = new TextView(this);
                 builder.SetTitle("权限申请");
                 builder.SetView(t);

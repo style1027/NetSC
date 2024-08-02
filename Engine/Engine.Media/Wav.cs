@@ -1,7 +1,7 @@
-using Engine.Serialization;
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using Engine.Serialization;
 
 namespace Engine.Media
 {
@@ -91,7 +91,7 @@ namespace Engine.Media
 				{
 					throw new InvalidOperationException("Cannot read partial samples.");
 				}
-				count = (int)MathUtils.Min(count, m_bytesCount - m_position * 2 * ChannelsCount);
+				count = (int)Math.Min(count, m_bytesCount - (m_position * 2 * ChannelsCount));
 				int num = m_stream.Read(buffer, offset, count);
 				m_position += num / 2 / ChannelsCount;
 				return num;
@@ -99,7 +99,7 @@ namespace Engine.Media
 #if ANDROID
 			public override StreamingSource Duplicate()
 			{
-				MemoryStream memoryStream = new MemoryStream();
+				MemoryStream memoryStream = new();
 				m_stream.Position = 0L;
 				m_stream.CopyTo(memoryStream);
 				memoryStream.Position = 0L;
@@ -108,7 +108,7 @@ namespace Engine.Media
 #else
 			public override StreamingSource Duplicate()
 			{
-				MemoryStream memoryStream = new MemoryStream();
+				MemoryStream memoryStream = new();
 				m_stream.Position = 0L;
 				m_stream.CopyTo(memoryStream);
 				return new WavStreamingSource(memoryStream);

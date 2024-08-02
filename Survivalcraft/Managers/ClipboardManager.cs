@@ -1,3 +1,4 @@
+#if !ANDROID
 using System;
 using System.Windows.Forms;
 
@@ -19,9 +20,10 @@ namespace Game
                 }
                 catch (Exception e)
                 {
-                    DialogsManager.Alert("∏¥÷∆Œƒ±æ ß∞‹£∫" + e.Message);
+                    DialogsManager.Alert("Â§çÂà∂ÊñáÊú¨Â§±Ë¥•" + e);
                 }
             }
         }
     }
 }
+#endif

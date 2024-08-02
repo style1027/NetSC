@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System;
+using System.Runtime.CompilerServices;
+using System.Text;
+
 namespace Engine
 {
 	public static class Log
@@ -25,8 +28,18 @@ namespace Engine
 			MinimumLogType = LogType.Debug;
 		}
 
-		public static void Write(LogType type, string message)
+		public static void Write(LogType type, string message, StackTrace stackTrace = null)
 		{
+#if DEBUG
+			if (type > LogType.Information)
+			{
+				var builder = new StringBuilder(message);
+				builder.AppendLine();
+				stackTrace ??= new StackTrace();
+				builder.AppendLine(stackTrace.ToString());
+				message = builder.ToString();
+			}
+#endif
 			if (m_logSinks.Count > 0 && type >= MinimumLogType)
 			{
 				lock (m_lock)
@@ -116,7 +129,7 @@ namespace Engine
 		public static void Error(string message)
 		{
 			Write(LogType.Error, message);
-			Window.Title = Window.Title + "¡ù" + message;
+			Window.Title = Window.Title + "â€»" + message;
 		}
 
 		public static void Error(string format, params object[] parameters)

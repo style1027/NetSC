@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if DESKTOP
+using System;
 using System.IO;
 using System.Windows.Forms;
 
@@ -70,3 +71,4 @@ namespace Game
         }
     }
 }
+#endif

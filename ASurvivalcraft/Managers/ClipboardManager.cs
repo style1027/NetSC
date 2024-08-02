@@ -1,3 +1,4 @@
+#if ANDROID
 using Android.Text;
 using Engine;
 
@@ -18,3 +19,4 @@ namespace Game
 		}
 	}
 }
+#endif

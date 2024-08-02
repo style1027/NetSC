@@ -1,291 +1,329 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
+using System.Runtime.InteropServices;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Bmp;
+using SixLabors.ImageSharp.Formats.Gif;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Pbm;
+using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Formats.Qoi;
+using SixLabors.ImageSharp.Formats.Tga;
+using SixLabors.ImageSharp.Formats.Tiff;
+using SixLabors.ImageSharp.Formats.Webp;
+using SixLabors.ImageSharp.PixelFormats;
 
 namespace Engine.Media
 {
-	public class Image
-	{
-		public readonly int Width;
+    public class Image
+    {
+        public static IImageFormatConfigurationModule[] ImageSharpModules = [
+            new BmpConfigurationModule(),
+            new GifConfigurationModule(),
+            new JpegConfigurationModule(),
+            new PbmConfigurationModule(),
+            new PngConfigurationModule(),
+            new QoiConfigurationModule(),
+            new TgaConfigurationModule(),
+            new TiffConfigurationModule(),
+            new WebpConfigurationModule()
+            ];
+        public static Configuration DefaultImageSharpConfiguration = new Configuration(ImageSharpModules) { PreferContiguousImageBuffers = true };
+        public static DecoderOptions DefaultImageSharpDecoderOptions = new DecoderOptions() { Configuration = DefaultImageSharpConfiguration};
+        public static readonly JpegEncoder DefaultJpegEncoder = new JpegEncoder() { Quality = 95, ColorType = JpegEncodingColor.YCbCrRatio420 };
+        public static readonly GifEncoder DefaultGifEncoder = new() { ColorTableMode = GifColorTableMode.Local };
 
-		public readonly int Height;
+        public int Width => m_trueImage.Width;
 
-		public readonly Color[] Pixels;
+        public int Height => m_trueImage.Height;
 
-		public Image(Image image)
-		{
-			if (image == null)
-			{
-				throw new ArgumentNullException("image");
-			}
-			Width = image.Width;
-			Height = image.Height;
-			Pixels = (Color[])image.Pixels.Clone();
-		}
+        public Color[] m_pixels = null;
+        public bool m_shouldUpdatePixelsCache = true;
 
-		public Image(int width, int height)
-		{
-			if (width < 0)
-			{
-				throw new ArgumentOutOfRangeException("width");
-			}
-			if (height < 0)
-			{
-				throw new ArgumentOutOfRangeException("height");
-			}
-			Width = width;
-			Height = height;
-			Pixels = new Color[width * height];
-		}
+        public Color[] Pixels
+        {
+            get
+            {
+                if(m_pixels == null || m_shouldUpdatePixelsCache)
+                {
+                    m_pixels = new Color[Width * Height];
+                    ProcessPixelRows(
+                        accessor => {
+                            Span<Color> pixelsSpan = m_pixels.AsSpan();
+                            for (int y = 0; y < accessor.Height; y++)
+                            {
+                                MemoryMarshal.Cast<Rgba32, Color>(accessor.GetRowSpan(y)).CopyTo(pixelsSpan.Slice(y * Width, Width));
+                            }
+                        }, false
+                    );
+                }
+                m_shouldUpdatePixelsCache = false;
+                return m_pixels;
+            }
+        }
 
-		public Color GetPixel(int x, int y)
-		{
-			if (x < 0 || x >= Width)
-			{
-				throw new ArgumentOutOfRangeException("x");
-			}
-			if (y < 0 || y >= Height)
-			{
-				throw new ArgumentOutOfRangeException("y");
-			}
-			return Pixels[x + y * Width];
-		}
+        public readonly Image<Rgba32> m_trueImage;
 
-		public void SetPixel(int x, int y, Color color)
-		{
-			if (x < 0 || x >= Width)
-			{
-				throw new ArgumentOutOfRangeException("x");
-			}
-			if (y < 0 || y >= Height)
-			{
-				throw new ArgumentOutOfRangeException("y");
-			}
-			Pixels[x + y * Width] = color;
-		}
+        public Image(Image image)
+        {
+            ArgumentNullException.ThrowIfNull(image);
+            m_trueImage = image.m_trueImage.Clone();
+        }
 
-		public static void PremultiplyAlpha(Image image)
-		{
-			for (int i = 0; i < image.Pixels.Length; i++)
-			{
-				image.Pixels[i] = Color.PremultiplyAlpha(image.Pixels[i]);
-			}
-		}
+        public Image(Image<Rgba32> image)
+        {
+            ArgumentNullException.ThrowIfNull(image);
+            m_trueImage = image;
+        }
+        public Image(LegacyImage image)
+        {
+            ArgumentNullException.ThrowIfNull(image);
+            m_trueImage = new Image<Rgba32>(DefaultImageSharpConfiguration, image.Width, image.Height);
+            ProcessPixelRows(
+                accessor => {
+                    Span<Color> pixels = image.Pixels.AsSpan();
+                    for (int y = 0; y < accessor.Height; y++)
+                    {
+                        MemoryMarshal.Cast<Color, Rgba32>(pixels.Slice(y * image.Width, image.Height)).CopyTo(accessor.GetRowSpan(y));
+                    }
+                }
+            );
+        }
 
-		public static IEnumerable<Image> GenerateMipmaps(Image image, int maxLevelsCount = int.MaxValue)
-		{
-			if (image == null)
-			{
-				throw new ArgumentNullException("image");
-			}
-			if (maxLevelsCount < 0)
-			{
-				throw new ArgumentOutOfRangeException("maxLevelsCount");
-			}
-			if (maxLevelsCount == 0)
-			{
-				yield break;
-			}
-			int mipWidth = image.Width;
-			int mipHeight = image.Height;
-			yield return image;
-			int level = 1;
-			while (true)
-			{
-				if (level >= maxLevelsCount)
-				{
-					yield break;
-				}
-				if ((mipWidth > 1 && mipWidth % 2 != 0) || (mipHeight > 1 && mipHeight % 2 != 0))
-				{
-					break;
-				}
-				int num = mipWidth;
-				int num2 = mipHeight;
-				mipWidth = MathUtils.Max(num / 2, 1);
-				mipHeight = MathUtils.Max(num2 / 2, 1);
-				Image mipImage = new Image(mipWidth, mipHeight);
-				int num3 = num / mipWidth;
-				int num4 = num2 / mipHeight;
-				if (num3 == 2 && num4 == 2)
-				{
-					int i = 0;
-					int num5 = 0;
-					for (; i < mipHeight; i++)
-					{
-						int num6 = i * 2 * num;
-						int num7 = 0;
-						while (num7 < mipWidth)
-						{
-							Color color = image.Pixels[num6];
-							Color color2 = image.Pixels[num6 + 1];
-							Color color3 = image.Pixels[num6 + num];
-							Color color4 = image.Pixels[num6 + num + 1];
-							byte r = (byte)((color.R + color2.R + color3.R + color4.R + 2) / 4);
-							byte g = (byte)((color.G + color2.G + color3.G + color4.G + 2) / 4);
-							byte b = (byte)((color.B + color2.B + color3.B + color4.B + 2) / 4);
-							byte a = (byte)((color.A + color2.A + color3.A + color4.A + 2) / 4);
-							mipImage.Pixels[num5] = new Color(r, g, b, a);
-							num7++;
-							num6 += 2;
-							num5++;
-						}
-					}
-				}
-				else if (num3 == 2 && num4 == 1)
-				{
-					int j = 0;
-					int num8 = 0;
-					for (; j < mipHeight; j++)
-					{
-						int num9 = j * num;
-						int num10 = 0;
-						while (num10 < mipWidth)
-						{
-							Color color5 = image.Pixels[num9];
-							Color color6 = image.Pixels[num9 + 1];
-							byte r2 = (byte)((color5.R + color6.R + 1) / 2);
-							byte g2 = (byte)((color5.G + color6.G + 1) / 2);
-							byte b2 = (byte)((color5.B + color6.B + 1) / 2);
-							byte a2 = (byte)((color5.A + color6.A + 1) / 2);
-							mipImage.Pixels[num8] = new Color(r2, g2, b2, a2);
-							num10++;
-							num9 += 2;
-							num8++;
-						}
-					}
-				}
-				else
-				{
-					if (num3 != 1 || num4 != 2)
-					{
-						yield break;
-					}
-					int k = 0;
-					int num11 = 0;
-					for (; k < mipHeight; k++)
-					{
-						int num12 = k * 2 * num;
-						int num13 = 0;
-						while (num13 < mipWidth)
-						{
-							Color color7 = image.Pixels[num12];
-							Color color8 = image.Pixels[num12 + num];
-							byte r3 = (byte)((color7.R + color8.R + 1) / 2);
-							byte g3 = (byte)((color7.G + color8.G + 1) / 2);
-							byte b3 = (byte)((color7.B + color8.B + 1) / 2);
-							byte a3 = (byte)((color7.A + color8.A + 1) / 2);
-							mipImage.Pixels[num11] = new Color(r3, g3, b3, a3);
-							num13++;
-							num12++;
-							num11++;
-						}
-					}
-				}
-				yield return mipImage;
-				image = mipImage;
-				int num14 = level + 1;
-				level = num14;
-			}
-			throw new InvalidOperationException("Generating mipmaps with not 2:1 scaling is not supported. Limit mipmap levels count using maxLevelsCount parameter.");
-		}
+        public Image(int width, int height)
+        {
+            if (width < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(width));
+            }
+            if (height < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(height));
+            }
+            m_trueImage = new Image<Rgba32>(DefaultImageSharpConfiguration, width, height);
+        }
 
-		public static ImageFileFormat DetermineFileFormat(string extension)
-		{
-			if (extension.Equals(".bmp", StringComparison.OrdinalIgnoreCase))
-			{
-				return ImageFileFormat.Bmp;
-			}
-			if (extension.Equals(".png", StringComparison.OrdinalIgnoreCase))
-			{
-				return ImageFileFormat.Png;
-			}
-			if (extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase))
-			{
-				return ImageFileFormat.Jpg;
-			}
-			throw new InvalidOperationException("Unsupported image file format.");
-		}
+        public Rgba32 GetPixelFast(int x, int y) => m_trueImage[x, y];
 
-		public static ImageFileFormat DetermineFileFormat(Stream stream)
-		{
-			if (Bmp.IsBmpStream(stream))
-			{
-				return ImageFileFormat.Bmp;
-			}
-			if (Png.IsPngStream(stream))
-			{
-				return ImageFileFormat.Png;
-			}
-			if (Jpg.IsJpgStream(stream))
-			{
-				return ImageFileFormat.Jpg;
-			}
-			throw new InvalidOperationException("Unsupported image file format.");
-		}
+        public Color GetPixel(int x, int y)
+        {
+            return x < 0 || x >= Width
+                ? throw new ArgumentOutOfRangeException(nameof(x))
+                : y < 0 || y >= Height ? throw new ArgumentOutOfRangeException(nameof(y)) : new Color(m_trueImage[x,y].PackedValue);
+        }
 
-		public static Image Load(Stream stream, ImageFileFormat format)
-		{
-			switch (format)
-			{
-			case ImageFileFormat.Bmp:
-				return Bmp.Load(stream);
-			case ImageFileFormat.Png:
-				return Png.Load(stream);
-			case ImageFileFormat.Jpg:
-				return Jpg.Load(stream);
-			default:
-				throw new InvalidOperationException("Unsupported image file format.");
-			}
-		}
+        public Rgba32 SetPixelFast(int x, int y, Rgba32 color) => m_trueImage[x, y] = color;
 
-		public static Image Load(string fileName, ImageFileFormat format)
-		{
-			using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read))
-			{
-				return Load(stream, format);
-			}
-		}
+        public void SetPixel(int x, int y, Color color)
+        {
+            if (x < 0 || x >= Width)
+            {
+                throw new ArgumentOutOfRangeException(nameof(x));
+            }
+            if (y < 0 || y >= Height)
+            {
+                throw new ArgumentOutOfRangeException(nameof(y));
+            }
+            m_trueImage[x, y] = new Rgba32(color.PackedValue);
+            m_shouldUpdatePixelsCache = true;
+        }
 
-		public static Image Load(Stream stream)
-		{
-			PeekStream peekStream = new PeekStream(stream, 64);
-			ImageFileFormat format = DetermineFileFormat(peekStream.GetInitialBytesStream());
-			return Load(peekStream, format);
-		}
+        public static void PremultiplyAlpha(Image image) => image.ProcessPixels(pixel => pixel.PremultiplyAlpha(), true);
 
-		public static Image Load(string fileName)
-		{
-			using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read))
-			{
-				return Load(stream);
-			}
-		}
+        public static ImageFileFormat DetermineFileFormat(string extension) => Name2EngineImageFormat.TryGetValue(extension.Substring(1).ToLower(), out ImageFileFormat format)
+                ? format
+                : throw new InvalidOperationException("Unsupported image file format.");
 
-		public static void Save(Image image, Stream stream, ImageFileFormat format, bool saveAlpha)
-		{
-			switch (format)
-			{
-			case ImageFileFormat.Bmp:
-				Bmp.Save(image, stream, (!saveAlpha) ? Bmp.Format.RGB8 : Bmp.Format.RGBA8);
-				break;
-			case ImageFileFormat.Png:
-				Png.Save(image, stream, (!saveAlpha) ? Png.Format.RGB8 : Png.Format.RGBA8);
-				break;
-			case ImageFileFormat.Jpg:
-				Jpg.Save(image, stream, 95);
-				break;
-			default:
-				throw new InvalidOperationException("Unsupported image file format.");
-			}
-		}
+        public static ImageFileFormat DetermineFileFormat(Stream stream) => Name2EngineImageFormat.TryGetValue(SixLabors.ImageSharp.Image.DetectFormat(stream).Name.ToLower(), out ImageFileFormat format)
+                ? format
+                : throw new InvalidOperationException("Unsupported image file format.");
 
-		public static void Save(Image image, string fileName, ImageFileFormat format, bool saveAlpha)
-		{
-			using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Create))
-			{
-				Save(image, stream, format, saveAlpha);
-			}
-		}
-	}
+        public static Image Load(Stream stream, ImageFileFormat format) => Name2EngineImageFormat.TryGetValue(SixLabors.ImageSharp.Image.DetectFormat(stream).Name.ToLower(), out ImageFileFormat IdentifiedFormat) && IdentifiedFormat == format
+                ? Load(stream)
+                : throw new FormatException($"Image format({IdentifiedFormat}) is not ${format}");
+
+        public static Image Load(string fileName, ImageFileFormat format)
+        {
+            using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read))
+            {
+                return Load(stream, format);
+            }
+        }
+
+        public static Image Load(Stream stream)
+        {
+            return new Image(SixLabors.ImageSharp.Image.Load<Rgba32>(DefaultImageSharpDecoderOptions, stream));
+        }
+
+        public static Image Load(string fileName)
+        {
+            using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read))
+            {
+                return Load(stream);
+            }
+        }
+
+        public static void Save(Image image, Stream stream, ImageFileFormat format, bool saveAlpha, bool sync = false)
+        {
+            switch (format)
+            {
+                case ImageFileFormat.Bmp:
+                    {
+                        BmpEncoder encoder = new BmpEncoder() { BitsPerPixel = saveAlpha ? BmpBitsPerPixel.Pixel32 : BmpBitsPerPixel.Pixel24};
+                        if (sync)
+                        {
+                            image.m_trueImage.SaveAsBmp(stream, encoder);
+                        }
+                        else
+                        {
+                            image.m_trueImage.SaveAsBmpAsync(stream, encoder);
+                        }
+                        break;
+                    }
+                case ImageFileFormat.Png:
+                    {
+                        PngEncoder encoder = new PngEncoder() { ColorType = saveAlpha ? PngColorType.RgbWithAlpha : PngColorType.Rgb, TransparentColorMode = PngTransparentColorMode.Clear };
+                        if (sync)
+                        {
+                            image.m_trueImage.SaveAsPng(stream, encoder);
+                        }
+                        else
+                        {
+                            image.m_trueImage.SaveAsPngAsync(stream, encoder);
+                        }
+                        break;
+                    }
+                case ImageFileFormat.Jpg:
+                    {
+                        if (sync)
+                        {
+                            image.m_trueImage.SaveAsJpeg(stream, DefaultJpegEncoder);
+                        }
+                        else
+                        {
+                            image.m_trueImage.SaveAsJpegAsync(stream, DefaultJpegEncoder);
+                        }
+                        break;
+                    }
+                case ImageFileFormat.Gif:
+                    if (sync)
+                    {
+                        image.m_trueImage.SaveAsGif(stream, DefaultGifEncoder);
+                    }
+                    else
+                    {
+                        image.m_trueImage.SaveAsGifAsync(stream, DefaultGifEncoder);
+                    }
+                    break;
+                case ImageFileFormat.Pbm:
+                    if (sync)
+                    {
+                        image.m_trueImage.SaveAsPbm(stream);
+                    }
+                    else
+                    {
+                        image.m_trueImage.SaveAsPbmAsync(stream);
+                    }
+                    break;
+                case ImageFileFormat.Qoi:
+                    {
+                        QoiEncoder encoder = new() { ColorSpace = QoiColorSpace.SrgbWithLinearAlpha, Channels = saveAlpha ? QoiChannels.Rgba : QoiChannels.Rgb };
+                        if (sync)
+                        {
+                            image.m_trueImage.SaveAsQoi(stream, encoder);
+                        }
+                        else
+                        {
+                            image.m_trueImage.SaveAsQoiAsync(stream, encoder);
+                        }
+                        break;
+                    }
+                case ImageFileFormat.Tiff:
+                    {
+                        TiffEncoder encoder = new() { BitsPerPixel = saveAlpha ? TiffBitsPerPixel.Bit32 : TiffBitsPerPixel.Bit24 };
+                        if (sync)
+                        {
+                            image.m_trueImage.SaveAsTiff(stream, encoder);
+                        }
+                        else
+                        {
+                            image.m_trueImage.SaveAsTiffAsync(stream, encoder);
+                        }
+                        break;
+                    }
+                case ImageFileFormat.Tga:
+                    {
+                        TgaEncoder encoder = new() { BitsPerPixel = saveAlpha ? TgaBitsPerPixel.Pixel32 : TgaBitsPerPixel.Pixel24, Compression = TgaCompression.RunLength };
+                        if (sync)
+                        {
+                            image.m_trueImage.SaveAsTga(stream, encoder);
+                        }
+                        else
+                        {
+                            image.m_trueImage.SaveAsTgaAsync(stream, encoder);
+                        }
+                        break;
+                    }
+                case ImageFileFormat.WebP:
+                    {
+                        WebpEncoder encoder = new() { TransparentColorMode = saveAlpha ? WebpTransparentColorMode.Preserve : WebpTransparentColorMode.Clear, FileFormat = WebpFileFormatType.Lossless };
+                        if (sync)
+                        {
+                            image.m_trueImage.SaveAsWebp(stream, encoder);
+                        }
+                        else
+                        {
+                            image.m_trueImage.SaveAsWebpAsync(stream, encoder);
+                        }
+                        break;
+                    }
+                default:
+                    throw new InvalidOperationException("Unsupported image file format.");
+            }
+        }
+
+        public static void Save(Image image, string fileName, ImageFileFormat format, bool saveAlpha)
+        {
+            using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Create))
+            {
+                Save(image, stream, format, saveAlpha);
+            }
+        }
+
+        public void ProcessPixelRows(PixelAccessorAction<Rgba32> accessorAction, bool shouldUpdatePixelsCache = true)
+        {
+            m_trueImage.ProcessPixelRows(accessorAction);
+            if (shouldUpdatePixelsCache)
+            {
+                m_shouldUpdatePixelsCache = true;
+            }
+        }
+
+        public void ProcessPixels(Func<Rgba32, Rgba32> pixelFunc, bool shouldUpdatePixelsCache = true)
+        {
+            ProcessPixelRows(accessor =>
+            {
+                for (int y = 0; y < accessor.Height; y++)
+                {
+                    foreach (ref Rgba32 pixel in accessor.GetRowSpan(y))
+                    {
+                        pixel = pixelFunc(pixel);
+                    }
+                }
+            }, shouldUpdatePixelsCache);
+        }
+
+        public readonly static Dictionary<string, ImageFileFormat> Name2EngineImageFormat = new()
+        {
+            {"bmp", ImageFileFormat.Bmp },
+            {"png", ImageFileFormat.Png },
+            {"jpg", ImageFileFormat.Jpg },
+            {"jpeg", ImageFileFormat.Jpg },
+            {"gif", ImageFileFormat.Gif },
+            {"pbm", ImageFileFormat.Pbm },
+            {"qoi", ImageFileFormat.Qoi },
+            {"tiff", ImageFileFormat.Tiff },
+            {"tga", ImageFileFormat.Tga },
+            {"webp", ImageFileFormat.WebP }
+        };
+    }
 }

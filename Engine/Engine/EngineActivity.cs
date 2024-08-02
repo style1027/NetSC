@@ -23,10 +23,13 @@ namespace Engine
 
         public static string ConfigPath = "";
 
+        public event Func<KeyEvent, bool> OnDispatchKeyEvent;
+
         public EngineActivity()
         {
             m_activity = this;
         }
+
         protected override void OnCreate(Bundle savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
@@ -88,6 +91,22 @@ namespace Engine
                 Thread.Sleep(250);
                 System.Environment.Exit(0);
             }
+        }
+        public override bool DispatchKeyEvent(KeyEvent e)
+        {
+            bool handled = false;
+            var invocationList = OnDispatchKeyEvent?.GetInvocationList();
+            if (invocationList == null)
+            {
+                return base.DispatchKeyEvent(e);
+            }
+
+            foreach (var invocation in invocationList)
+            {
+                handled |= (bool)invocation.DynamicInvoke([e])!;
+            }
+
+            return handled || base.DispatchKeyEvent(e);
         }
     }
 }

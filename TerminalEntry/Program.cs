@@ -1,4 +1,17 @@
-﻿namespace TerminalEntry
+﻿global using Game;
+global using System.Collections.Generic;
+global using System;
+global using System.IO;
+global using System.Linq;
+global using System.Reflection;
+global using System.Runtime.InteropServices;
+global using System.Text;
+global using Engine;
+global using Engine.Input;
+global using Game.NetWork;
+global using SimpleJson;
+
+namespace TerminalEntry
 {
     class Program
     {

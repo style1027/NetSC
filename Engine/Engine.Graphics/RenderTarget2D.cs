@@ -1,8 +1,9 @@
-﻿using Engine.Media;
-using OpenTK.Graphics.ES30;
-using System;
+﻿using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using Engine.Media;
+using OpenTK.Graphics.ES30;
+using SixLabors.ImageSharp.PixelFormats;
 
 namespace Engine.Graphics
 {
@@ -53,6 +54,15 @@ namespace Engine.Graphics
                 gCHandle.Free();
             }
         }
+        public unsafe Image GetData(Rectangle sourceRectangle)
+        {
+            VerifyNotDisposed();
+            SixLabors.ImageSharp.Image<Rgba32> image = new(Image.DefaultImageSharpConfiguration, sourceRectangle.Width, sourceRectangle.Height);
+            image.DangerousTryGetSinglePixelMemory(out Memory<Rgba32> memory);
+            GLWrapper.BindFramebuffer(m_frameBuffer);
+            GL.ReadPixels(sourceRectangle.Left, sourceRectangle.Top, sourceRectangle.Width, sourceRectangle.Height, PixelFormat.Rgba, PixelType.UnsignedByte, (IntPtr)memory.Pin().Pointer);
+            return new Image(image);
+        }
 
         public void GenerateMipMaps()
         {
@@ -95,7 +105,7 @@ namespace Engine.Graphics
             }
         }
 
-		private void DeleteRenderTarget()
+        public void DeleteRenderTarget()
         {
             if (m_depthBuffer != 0)
             {
@@ -115,9 +125,7 @@ namespace Engine.Graphics
 			{
 				throw new InvalidOperationException("Unsupported color format.");
 			}
-			Image image = new Image(renderTarget.Width, renderTarget.Height);
-			renderTarget.GetData(image.Pixels, 0, new Rectangle(0, 0, renderTarget.Width, renderTarget.Height));
-			Image.Save(image, stream, format, saveAlpha);
+			Image.Save(renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height)), stream, format, saveAlpha);
 		}
 
 		public override int GetGpuMemoryUsage()

@@ -7,6 +7,7 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using Game.NetWork;
+using GameEntitySystem;
 
 namespace Game
 {
@@ -64,6 +65,9 @@ namespace Game
         }
         public override void LoadDll()
         {
+            ModsManager.Dlls.Add(typeof(Program).Assembly.FullName!, typeof(Program).Assembly);
+            ModsManager.Dlls.Add(typeof(Project).Assembly.FullName!, typeof(Program).Assembly);
+            ModsManager.Dlls.Add(typeof(Matrix).Assembly.FullName!, typeof(Program).Assembly);
             List<Type> BlockTypes = new List<Type>();
             Type[] types = typeof(BlocksManager).Assembly.GetTypes();
             for (int i = 0; i < types.Length; i++)

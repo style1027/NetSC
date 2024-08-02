@@ -1,6 +1,7 @@
 using Engine;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Xml.Linq;
 using Engine.Graphics;
 using System.Security.Principal;
@@ -96,15 +97,20 @@ namespace Game
         }
         public static void Add(LogType type, string mesg)
         {
+#if DEBUG
+            StackTrace trace = new();
+#else
+            StackTrace trace = null;
+#endif
             Dispatcher.Dispatch(delegate {
                 LogItem item = new LogItem(type, mesg);
                 LogList.AddItem(item);
                 switch (type)
                 {
                     case LogType.Info:
-                    case LogType.Advice: Log.Information(mesg); break;
-                    case LogType.Error: Log.Error(mesg); break;
-                    case LogType.Warning: Log.Warning(mesg); break;
+                    case LogType.Advice: Log.Write(Engine.LogType.Information, mesg); break;
+                    case LogType.Error: Log.Write(Engine.LogType.Error, mesg, trace); break;
+                    case LogType.Warning: Log.Write(Engine.LogType.Warning, mesg, trace); break;
                     default: break;
                 }
                 LogList.ScrollToItem(item);
@@ -190,7 +196,6 @@ namespace Game
                 }
                 catch (Exception e)
                 {
-
                     Warning(e.Message);
                 }
             });
@@ -417,7 +422,7 @@ namespace Game
                 }
                 catch (Exception e)
                 {
-                    Error(e.Message);
+                    Error(e.ToString());
                 }
                 finally
                 {
@@ -435,7 +440,7 @@ namespace Game
                     }
                     catch (Exception e)
                     {
-                        Error(e.Message);
+                        Error(e.ToString());
                     }
                     finally
                     {

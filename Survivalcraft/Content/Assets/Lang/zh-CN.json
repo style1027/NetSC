@@ -6,11 +6,9 @@
 		"将不同家具组合为可交互家具",
 		"太多的不同家具了"
 	],
-	"FurnitureSetItemWidget": [ "未分类", "{0}个家具" ],
 	"DiskExternalContentProvider": {
 		"DisplayName": "本地储存",
 		"Description": "不需要登陆，直接储存"
-
 	},
 	"MemoryBankBlockBehavior": {
 		"1": "选择编辑器",

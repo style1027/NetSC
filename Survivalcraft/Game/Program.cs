@@ -5,11 +5,17 @@ using Game.NetWork;
 using LiteNetLib;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Net;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+
+#if DESKTOP
+// using ImeSharp;
+#endif
 
 namespace Game
 {
@@ -66,6 +72,26 @@ namespace Game
         [STAThread]
 		public static void Main(string[] args=null)
 		{
+#if DESKTOP && !NOGUI
+			AppDomain.CurrentDomain.AssemblyResolve += (sender, _) =>
+			{
+				// 部分设备可能会无法定位到 Microsoft.Win32.SystemEvents.dll，所以需要定义此方法
+				var name = sender?.ToString();
+				if (name is null)
+				{
+					return null;
+				}
+
+				var location = new FileInfo(typeof(Program).Assembly.Location).Directory!.FullName;
+				var asm = Assembly.LoadFrom(Path.Combine(location, name));
+				return asm;
+			};
+			Window.Created += () =>
+			{
+				// InputMethod.Initialize(Process.GetCurrentProcess().MainWindowHandle, true);
+				// InputMethod.Enabled = false;
+			};	
+#endif
             if (args != null)
             {
                 foreach (var c in args)

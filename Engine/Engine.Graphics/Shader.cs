@@ -1,8 +1,8 @@
-﻿using OpenTK.Graphics.ES30;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Xml.Linq;
+using OpenTK.Graphics.ES30;
 
 namespace Engine.Graphics
 {
@@ -212,12 +212,11 @@ namespace Engine.Graphics
 			{
 				string versioncode = shaderCode.Split(new char[] { '\n' })[0];
 				string versionnum = versioncode.Split(new char[] { ' ' })[1];
-#if ANDROID
+
                 if (int.Parse(versionnum) >= 300 || versioncode.EndsWith("es"))
                     str += $"#version {versionnum} es" + Environment.NewLine;
                 else
-#endif
-				str += $"#version {versionnum}" + Environment.NewLine;
+	                str += $"#version {versionnum}" + Environment.NewLine;
 				shaderCode = "//" + shaderCode;
 			}
 
@@ -289,7 +288,7 @@ namespace Engine.Graphics
 				StringBuilder stringBuilder = new(256);
 				GL.GetActiveAttrib(m_program, i, stringBuilder.Capacity, out int _, out int _, out ActiveAttribType _, stringBuilder);
 #else
-				GL.GetActiveAttrib(m_program, i, 256, out int _, out int _, out ActiveAttribType _, out string stringBuilder);
+				GL.GetActiveAttrib(m_program, i, 256, out int _, out int _, out ActiveAttribType _,out string stringBuilder);
 #endif
 				int attribLocation = GL.GetAttribLocation(m_program, stringBuilder.ToString());
 				if (!dictionary.TryGetValue(stringBuilder.ToString(), out string value))
@@ -302,7 +301,7 @@ namespace Engine.Graphics
 					Semantic = value
 				});
 			}
-			GL.GetProgram(m_program, All.ActiveUniforms, out int params5);
+			GL.GetProgram(m_program,All.ActiveUniforms, out int params5);
 			List<ShaderParameter> list = [];
 			Dictionary<string, ShaderParameter> dictionary3 = [];
 			for (int j = 0; j < params5; j++)

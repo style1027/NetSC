@@ -29,7 +29,7 @@ namespace Engine.Media
 			{
 				throw new ArgumentOutOfRangeException("channelsCount");
 			}
-			if (samplingFrequency < 8000 || samplingFrequency > 48000)
+			if (samplingFrequency < 8000 || samplingFrequency > 192000)
 			{
 				throw new ArgumentOutOfRangeException("samplingFrequency");
 			}
@@ -72,12 +72,12 @@ namespace Engine.Media
 		{
 			switch (format)
 			{
-			case SoundFileFormat.Wav:
-				return Wav.Stream(stream);
-			case SoundFileFormat.Ogg:
-				return Ogg.Stream(stream);
-			default:
-				throw new InvalidOperationException("Unsupported sound file format.");
+				case SoundFileFormat.Wav:
+					return Wav.Stream(stream);
+				case SoundFileFormat.Ogg:
+					return Ogg.Stream(stream);
+				default:
+					throw new InvalidOperationException("Unsupported sound file format.");
 			}
 		}
 
@@ -88,14 +88,21 @@ namespace Engine.Media
 				return Stream(stream, format);
 			}
 		}
-
+#if ANDROID
 		public static StreamingSource Stream(Stream stream)
 		{
-			PeekStream peekStream = new PeekStream(stream, 64);
+			SoundFileFormat format = DetermineFileFormat(stream);
+			stream.Position = 0L;
+			return Stream(stream, format);
+		}
+#else
+		public static StreamingSource Stream(Stream stream)
+		{
+			var peekStream = new PeekStream(stream, 64);
 			SoundFileFormat format = DetermineFileFormat(peekStream.GetInitialBytesStream());
 			return Stream(peekStream, format);
 		}
-
+#endif
 		public static StreamingSource Stream(string fileName)
 		{
 			using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read))
@@ -108,12 +115,12 @@ namespace Engine.Media
 		{
 			switch (format)
 			{
-			case SoundFileFormat.Wav:
-				return Wav.Load(stream);
-			case SoundFileFormat.Ogg:
-				return Ogg.Load(stream);
-			default:
-				throw new InvalidOperationException("Unsupported sound file format.");
+				case SoundFileFormat.Wav:
+					return Wav.Load(stream);
+				case SoundFileFormat.Ogg:
+					return Ogg.Load(stream);
+				default:
+					throw new InvalidOperationException("Unsupported sound file format.");
 			}
 		}
 

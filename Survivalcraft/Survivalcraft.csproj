@@ -57,6 +57,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Engine\Engine.csproj" />
     <ProjectReference Include="..\EntitySystem\EntitySystem.csproj" />
+    <ProjectReference Include="..\external\ImeSharp\ImeSharp\ImeSharp.csproj" />
     <ProjectReference Include="..\LiteNetLib\LiteNetLib.csproj" />
   </ItemGroup>
   <ItemGroup>
@@ -803,12 +804,6 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Remove="Game\DeviceManager.cs" />
-    <Compile Remove="NetWork\NetWorkClient.cs" />
-    <Compile Remove="NetWork\NetWorkServer.cs" />
-    <Compile Remove="NetWork\PackageSerializeManager.cs" />
-  </ItemGroup>
-  <ItemGroup>
     <None Remove="Content.scpak" />
     <None Remove="OpenAL\x64\openal32.dll" />
   </ItemGroup>
@@ -826,10 +821,11 @@
   <PropertyGroup>
     <PreBuildEvent>set p=$(SolutionDir)
 cd "$(SolutionDir)Survivalcraft\Content"
-if "$(ConfigurationName)" == "HotContentDebug" ("$(SolutionDir)Survivalcraft\zip.exe" -qr9 ..\Content.zip *)
-if "$(ConfigurationName)" == "HotContentDebug" (cd "$(SolutionDir)Survivalcraft")
-if "$(ConfigurationName)" == "HotContentDebug" (call "$(SolutionDir)Survivalcraft\scpack.exe")
-</PreBuildEvent>
+if "$(Configuration)" == "HotContentDebug" "..\zip" -qr9 ..\Content.zip *
+@rem 压缩 zip
+
+if "$(Configuration)" == "HotContentDebug" (cd .. &amp; scpack)
+@rem 打包 scpak</PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -452,19 +452,8 @@ public static class ModsManager
     }
     static Assembly CurrentDomain_AssemblyResolve(object sender, ResolveEventArgs args)
     {
-        try
-        {
-            if (Dlls.TryGetValue(args.Name, out var dll))
-            {
-                return dll;
-            }
-            return null;
-        }
-        catch (Exception e)
-        {
-            Log.Information($"加载程序集{args.Name}失败:{e.Message}");
-            throw;
-        }
+        return Dlls.FirstOrDefault(x => x.Key == args.Name || x.Key.StartsWith(args.Name + " ") 
+                                                           || args.Name.StartsWith(x.Key + " ")).Value;
     }
 
     public static void AddException(Exception e, bool AllowContinue_ = false)
