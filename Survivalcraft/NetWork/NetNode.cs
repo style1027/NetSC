@@ -126,7 +126,7 @@ namespace Game.NetWork
             foreach (var p in Peers)
             {
                 //下一帧移除，否则会报错集合以更改
-                if (p.GUID == guid) RemoveClient(p,"账号从其它设备登录");
+                if (p.GUID == guid) RemoveClient(p, "账号从其它设备登录");
             }
             var c = new Client(peer, FindUnusedIndex(), tokenId, guid, ProjectNet.project, dataId, nickname);
             peer.Tag = c;
@@ -135,25 +135,34 @@ namespace Game.NetWork
 
         public void AddClient(Client c)
         {
-            var toRemove = new List<int>();
-            foreach (var pair in Clients)
+            // 伪崩服的触发原因是客户端发现Clients字典中有和自己相同的Guid和ClientID
+            // 但是客户端并不需要负责玩家的异常退出部分
+            if (CommonLib.WorkType != WorkType.Server)
             {
-                if (pair.Value.GUID == c.GUID)
-                {
-                    toRemove.Add(pair.Key);
-                }
-            }
-            foreach (int k in toRemove)
-            {
-                RemoveClient(Clients[k], "玩家从其他地方登录");
-            }
-            if (Clients.ContainsKey(c.ID))
-            {
-                RemoveClient(Clients[c.ID], "检测到重复的ClientID，请重新连接");
+                Clients[c.ID] = c;
             }
             else
             {
-                Clients[c.ID] = c;
+                var toRemove = new List<int>();
+                foreach (var pair in Clients)
+                {
+                    if (pair.Value.GUID == c.GUID)
+                    {
+                        toRemove.Add(pair.Key);
+                    }
+                }
+                foreach (int k in toRemove)
+                {
+                    RemoveClient(Clients[k], "玩家从其他地方登录");
+                }
+                if (Clients.ContainsKey(c.ID))
+                {
+                    RemoveClient(Clients[c.ID], "检测到重复的ClientID，请重新连接");
+                }
+                else
+                {
+                    Clients[c.ID] = c;
+                }
             }
         }
         public void RemoveClient(Client c, string reason = null)
@@ -509,7 +518,8 @@ namespace Game.NetWork
                 listener.ConnectionRequestEvent += ConnectionRequestEvent;
                 listener.NetworkReceiveUnconnectedEvent += HanldeUnconnectedEvent;
                 listener.PeerDisconnectedEvent += PeerDisconnectedEvent;
-                listener.NetworkErrorEvent += (obj, arg) => {
+                listener.NetworkErrorEvent += (obj, arg) =>
+                {
                     Log.Information("连接错误" + arg);
                     Stop(arg.ToString());
                 };
@@ -587,7 +597,8 @@ namespace Game.NetWork
                 CommonLib.WorkType = WorkType.Local;
                 if (Error != null)
                 {
-                    DialogsManager.Confirm(Error, btn => {
+                    DialogsManager.Confirm(Error, btn =>
+                    {
                         ScreensManager.SwitchScreen("MainMenu");
                     });
                 }
@@ -598,7 +609,8 @@ namespace Game.NetWork
         /// </summary>
         public void TurnOnPackageHanlde(ProjectNet projectNet)
         {
-            CommonLib.Net.OnRecieve += (node, list) => {
+            CommonLib.Net.OnRecieve += (node, list) =>
+            {
                 foreach (var c in list)
                 {
                     try
