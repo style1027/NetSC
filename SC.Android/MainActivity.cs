@@ -19,6 +19,7 @@ using Process = System.Diagnostics.Process;
 using Android.Provider;
 using Environment = Android.OS.Environment;
 using Permission = Android.Content.PM.Permission;
+using Android.Support.V4.App;
 
 namespace SC
 {
@@ -42,9 +43,8 @@ namespace SC
         {
             base.OnCreate(savedInstanceState);
             CheckPermission();
-            Run();
         }
-       
+
         protected override void OnPause()
         {
             base.OnPause();
@@ -53,7 +53,8 @@ namespace SC
         protected override void OnResume()
         {
             base.OnResume();
-            Task.Run(() => {
+            Task.Run(() =>
+            {
                 GetInstalledApkList();
             });
         }
@@ -70,33 +71,28 @@ namespace SC
 
         private void CheckPermission()
         {
-              /*
-            RunShell("ps", s => {
-                //禁止在voms中运行
-                if (s.Contains("com.vmos.pro")) System.Environment.Exit(0);
-            });
-            */
             if (((int)Build.VERSION.SdkInt) >= (int)BuildVersionCodes.R)
             {
-                //当版本大于安卓11时
                 if (!Environment.IsExternalStorageManager)
                 {
                     StartActivity(new Intent(Settings.ActionManageAllFilesAccessPermission));
                 }
+                else
+                {
+                    Run();
+                }
             }
             else if ((int)Build.VERSION.SdkInt >= (int)BuildVersionCodes.M)
             {
-                //当版本大于安卓6
                 var readPermissionStatus = CheckSelfPermission(Manifest.Permission.ReadExternalStorage);
-                if (readPermissionStatus != Permission.Granted)
-                {
-                    RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 0);
-                }
-
                 var writePermissionStatus = CheckSelfPermission(Manifest.Permission.WriteExternalStorage);
-                if (writePermissionStatus != Permission.Granted)
+                if (readPermissionStatus == Permission.Granted && writePermissionStatus == Permission.Granted)
                 {
-                    RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 1);
+                    Run();
+                }
+                else
+                {
+                    RequestPermissions(new string[] { Manifest.Permission.ReadExternalStorage, Manifest.Permission.WriteExternalStorage }, 1);
                 }
             }
         }
@@ -165,7 +161,8 @@ namespace SC
             }
             catch
             {
-                DialogsManager.Confirm("扫描安装应用失败", btn => {
+                DialogsManager.Confirm("扫描安装应用失败", btn =>
+                {
                     System.Environment.Exit(0);
                 });
             }
@@ -185,7 +182,8 @@ namespace SC
             }
             catch
             {
-                DialogsManager.Confirm("手机不支持内存检测，请更换设备", btn => {
+                DialogsManager.Confirm("手机不支持内存检测，请更换设备", btn =>
+                {
                     System.Environment.Exit(0);
                 });
             }
@@ -232,7 +230,8 @@ namespace SC
                 if (CheckSelfPermission(Manifest.Permission.WriteExternalStorage) != Permission.Granted)
                 {
                     t.Text = "请授权游戏存储读写权限";
-                    builder.SetPositiveButton("确定", (a, b) => {
+                    builder.SetPositiveButton("确定", (a, b) =>
+                    {
                         RequestPermissions(new string[] { Manifest.Permission.WriteExternalStorage }, 0);
                     });
                     builder.Show();
