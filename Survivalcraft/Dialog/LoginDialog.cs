@@ -113,7 +113,7 @@ namespace Game
             }
             if (RegBtn.IsClicked)
             {
-                WebBrowserManager.LaunchBrowser(SchubExternalContentProvider.m_redirectUri + "/com/reg");
+                WebBrowserManager.LaunchBrowser("www.schub.top" + "/reg");
             }
             if (CancelBtn.IsClicked)
             {
