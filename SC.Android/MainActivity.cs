@@ -23,7 +23,7 @@ using Android.Support.V4.App;
 
 namespace SC
 {
-    [Activity(Label = "生存战争2.3联机版", LaunchMode = LaunchMode.SingleTask, Icon = "@mipmap/icon", Theme = "@style/MainTheme", MainLauncher = true, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize)]
+    [Activity(Label = "生存战争2.3联机版", MainLauncher = true, Exported = true, Icon = "@mipmap/icon", Theme = "@style/MainTheme", ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize)]
     [IntentFilter(new string[] { "android.intent.action.VIEW" }, DataScheme = "com.candy.survivalcraft", Categories = new string[] { "android.intent.category.DEFAULT", "android.intent.category.BROWSABLE" })]
 
     public class MainActivity : EngineActivity
@@ -42,6 +42,8 @@ namespace SC
         protected override void OnCreate(Bundle savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
+            // 注册重启App事件
+            GameRestarter.OnRestartAppRequested += RestartApp;
             CheckPermission();
         }
 
@@ -57,6 +59,13 @@ namespace SC
             {
                 GetInstalledApkList();
             });
+        }
+
+        public void RestartApp()
+        {
+            var intent = new Intent(this, typeof(RestartActivity));
+            StartActivity(intent);
+            System.Environment.Exit(0);
         }
 
         public override void OnRequestPermissionsResult(int requestCode, string[] permissions, [GeneratedEnum] Permission[] grantResults)
@@ -76,6 +85,7 @@ namespace SC
                 if (!Environment.IsExternalStorageManager)
                 {
                     StartActivity(new Intent(Settings.ActionManageAllFilesAccessPermission));
+                    while (!Environment.IsExternalStorageManager){ } Run();
                 }
                 else
                 {

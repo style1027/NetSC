@@ -1603,6 +1603,9 @@
     <Compile Include="..\Survivalcraft\Game\GameMode.cs">
       <Link>Game\GameMode.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\GameRestarter.cs">
+      <Link>Game\GameRestarter.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\GlowPoint.cs">
       <Link>Game\GlowPoint.cs</Link>
     </Compile>
