@@ -8,6 +8,8 @@ using System.Xml.Linq;
 using XmlUtilities;
 using System.Collections.Generic;
 using Engine.Audio;
+using Utils;
+using Microsoft.Win32;
 
 namespace Game
 {
@@ -571,7 +573,6 @@ namespace Game
             Creature_SpawnIntervalTime = 60f;
             Creature_ConstantSpawnIntervalTime = 1f;
             CommunityAccessToken = Guid.NewGuid().ToString();
-            OnlineAccessToken = Guid.NewGuid().ToString();
             ServerPort = 28887;
             BroadcastPort = 28888;
             DisplayLog = false;
@@ -602,6 +603,27 @@ namespace Game
 #endif
 #if DESKTOP
             UIScale = 0.8f;
+#endif
+#if ANDROID
+            if (GetMachineID.GetAndroidID() != null)
+            {
+                OnlineAccessToken = ModsManager.GetMd5(GetMachineID.GetAndroidID());
+            }
+            else
+            {
+                OnlineAccessToken = Guid.NewGuid().ToString();
+            }
+#elif DESKTOP
+            if (GetMachineID.GetMachineGuid() != null)
+            {
+                OnlineAccessToken = ModsManager.GetMd5(GetMachineID.GetMachineGuid());
+            }
+            else
+            {
+                OnlineAccessToken = Guid.NewGuid().ToString();
+            }
+#else
+                OnlineAccessToken = Guid.NewGuid().ToString();
 #endif
             MoveSensitivity = 0.5f;
             LookSensitivity = 0.5f;

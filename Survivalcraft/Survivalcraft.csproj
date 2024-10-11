@@ -566,6 +566,7 @@
     <Compile Include="Subsystem\SubsystemSwitchBlockBehavior.cs" />
     <Compile Include="TerrainSerializer\TerrainContentsGenerator23.cs" />
     <Compile Include="TerrainSerializer\TerrainSerializer23.cs" />
+    <Compile Include="Utils\GetMachineID.cs" />
     <Compile Include="VersionConvert\VersionConverter22To23.cs" />
     <Compile Include="Widget\AutoCanvasWidget.cs" />
     <Compile Include="NetWork\AsyncDispatcher.cs" />

@@ -3190,6 +3190,9 @@
     <Compile Include="..\Survivalcraft\ZipArchive\ZipArchiveEntry.cs">
       <Link>ZipArchive\ZipArchiveEntry.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Utils\GetMachineID.cs">
+      <Link>Utils\GetMachineID.cs</Link>
+    </Compile>
     <Compile Include="ContentProvider\AndroidSdCardExternalContentProvider.cs" />
     <Compile Include="Managers\ClipboardManager.cs" />
     <Compile Include="ContentProvider\IExternalContentProvider.cs" />
