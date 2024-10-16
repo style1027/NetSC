@@ -427,8 +427,9 @@ namespace Engine
 
 		public static IEnumerable<string> ListFileNames(string path)
 		{
-			return from s in Directory.EnumerateFiles(ProcessPath(path, writeAccess: false, failIfApp: true))
-				   select Path.GetFileName(s);
+            // 统一使用升序排序
+            return from s in Directory.EnumerateFiles(ProcessPath(path, writeAccess: false, failIfApp: true)).OrderBy(file => file)
+                                           select Path.GetFileName(s);
 		}
 
 		public static IEnumerable<string> ListDirectoryNames(string path)
