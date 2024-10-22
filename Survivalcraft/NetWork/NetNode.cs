@@ -570,11 +570,15 @@ namespace Game.NetWork
                 if (pendingPeer != null) pendingPeer = null;
                 agreeOnPendingPeer.Clear();
                 PendingPackages.Clear();
-                if (netManager.IsRunning) netManager.Stop(true);
                 if (broadcastNetManager.IsRunning) broadcastNetManager.Stop();
+                // 先发送提示，然后再关闭服务器
                 if (CommonLib.WorkType == WorkType.Server)
                 {
                     RemoveAllClients("服务器主动关闭");
+                }
+                if (netManager.IsRunning)
+                {
+                    netManager.Stop(true);
                 }
             }
             catch (Exception e)
