@@ -148,7 +148,7 @@ namespace Game
 				}
 				catch (Exception ex)
 				{
-					Log.Error(ex.Message);
+					// Log.Error(ex.Message);
 				}
 			});
 		}
@@ -276,7 +276,7 @@ namespace Game
 				catch (Exception ex)
 				{
 					e = ex;
-					Log.Error(ExceptionManager.MakeFullErrorMessage(e));
+					// Log.Error(ExceptionManager.MakeFullErrorMessage(e));
 					Dispatcher.Dispatch(delegate
 					{
 						failure(e);
