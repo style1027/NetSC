@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Engine;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -18,7 +20,8 @@ namespace Game.NetWork.ModFileService
     {
         ServerModInfoPackage,
         RequestModInfoPackage,
-        ModFilePackage
+        ApplyDownloadPackage,
+        ModFilePackage,
     }
 
     public class ModServicePackage
@@ -41,10 +44,10 @@ namespace Game.NetWork.ModFileService
         {
             PackageType = ModServicePackageType.RequestModInfoPackage;
         }
-        public string RequestModName { get; set; }
+        public ModInfoData ModInfoData { get; set; }
     }
 
-    public class ModFilePackage : ModServicePackage 
+    public class ModFilePackage : ModServicePackage
     {
         public ModFilePackage()
         {
@@ -55,19 +58,17 @@ namespace Game.NetWork.ModFileService
 
     public static class Utils
     {
+        public static string ModFilepath = Engine.Storage.GetSystemPath(ModsManager.ModsPath);
+        public const Int16 ModServicePackageCheckCode = 0x3432;
+
         public static bool ModInfoListsHaveSameMd5s(List<ModInfoData> list1, List<ModInfoData> list2)
         {
-            // 如果列表长度不同，直接返回false
             if (list1.Count != list2.Count)
             {
                 return false;
             }
-
-            // 对两个列表按照modMd5排序
             var sortedList1 = list1.OrderBy(mod => mod.modMd5).ToList();
             var sortedList2 = list2.OrderBy(mod => mod.modMd5).ToList();
-
-            // 比较排序后列表中每个元素的modMd5
             for (int i = 0; i < sortedList1.Count; i++)
             {
                 if (sortedList1[i].modMd5 != sortedList2[i].modMd5)
@@ -75,24 +76,66 @@ namespace Game.NetWork.ModFileService
                     return false;
                 }
             }
-
-            // 所有MD5值都相同
             return true;
         }
-        public static long GetFileSizeInBytes(string filePath)
+
+        public static string GetModMd5(FileInfo fileInfo)
         {
-            // 检查文件是否存在
-            if (File.Exists(filePath))
+            FileStream fileStream = fileInfo.Open(FileMode.Open);
+            byte[] data = new byte[fileStream.Length];
+            fileStream.Read(data, 0, data.Length);
+            return ModsManager.GetMd5(data);
+        }
+
+        public static void RemoveAllModFile()
+        {
+            if (Directory.Exists(ModFilepath))
             {
-                // 使用 FileInfo 获取文件大小
-                FileInfo fileInfo = new FileInfo(filePath);
-                return fileInfo.Length;
+                Directory.Delete(ModFilepath, true);
             }
-            else
+            Directory.CreateDirectory(ModFilepath);
+        }
+
+        public static byte[] CodePackage(ModServicePackage package)
+        {
+            string packageJson = JsonConvert.SerializeObject(package);
+            byte[] packageBytes = Encoding.UTF8.GetBytes(packageJson);
+            byte[] packagedData = AddPackageHeader(packageBytes, package.PackageType);
+            return packagedData;
+        }
+
+        public static byte[] CodePackage(ModServicePackageType packageType)
+        {
+            byte[] header = BitConverter.GetBytes(ModServicePackageCheckCode);
+            byte[] dataLength = BitConverter.GetBytes((UInt16)0);
+            byte[] result = CombineByteArrays(header, dataLength, packageType.GetBytes());
+            return result;
+        }
+
+        public static byte[] AddPackageHeader(byte[] data, ModServicePackageType packageType)
+        {
+            byte[] header = BitConverter.GetBytes(ModServicePackageCheckCode);
+            byte[] dataLength = BitConverter.GetBytes((UInt16)data.Length);
+            byte[] packageHeader = CombineByteArrays(header, dataLength, packageType.GetBytes());
+            byte[] result = CombineByteArrays(packageHeader, data);
+            return result;
+        }
+
+        public static byte[] CombineByteArrays(params byte[][] arrays)
+        {
+            byte[] result = new byte[arrays.Sum(a => a.Length)];
+            int offset = 0;
+            foreach (var array in arrays)
             {
-                // 文件不存在时返回 -1 或抛出异常
-                return -1;
+                Buffer.BlockCopy(array, 0, result, offset, array.Length);
+                offset += array.Length;
             }
+            return result;
+        }
+
+        private static byte[] GetBytes(this ModServicePackageType packageType)
+        {
+            return BitConverter.GetBytes((Int16)packageType);
         }
     }
 }

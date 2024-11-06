@@ -12,12 +12,11 @@ namespace Game.NetWork.ModFileService
 {
     public static class ModFileClient
     {
-        // 服务器上的Mod信息数据列表
-        public static List<ModInfoData> NeedModInfoDatas = new List<ModInfoData>();
 
         public static bool IsDownloadingModFile = false;
-        public static string DownloadingModFileName = "";
-        public static float DownloadingModFileProcess = 0;
+        public static ModInfoData DownloadingModFileData;
+        public static float DownloadingModFileProgress = 0;
+        public static Byte[] DownloadingModFileBytes;
         // 启动客户端
         public static void StartClient()
         {
@@ -27,7 +26,31 @@ namespace Game.NetWork.ModFileService
             // 注册数据接收事件
             client.Events.DataReceived += (sender, msg) =>
             {
-                var serializeModServiceData = Encoding.UTF8.GetString(msg.Data.Array, msg.Data.Offset, msg.Data.Count);
+                if (IsDownloadingModFile)
+                {
+                    ProcessDownloadingModFile(msg.Data);
+                    return;
+                }
+                if (BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset) != Utils.ModServicePackageCheckCode)
+                {
+                    Log.Error("不规范的数据包");
+                    return;
+                }
+                switch (BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset + 4))
+                {
+                    case (Int16)ModServicePackageType.ServerModInfoPackage:
+                        var serverModInfoPackage = JsonConvert.DeserializeObject<ServerModInfoPackage>(Encoding.UTF8.GetString(msg.Data.Array, msg.Data.Offset + 6, msg.Data.Count - 6));
+                        RequestModFromServer(client, serverModInfoPackage.ModInfoDatas);
+                        break;
+                    case (Int16)ModServicePackageType.ApplyDownloadPackage:
+                        StartDownloadModFile(msg.Data);
+                        break;
+                    default:
+                        Log.Error("未知的数据包类型" + BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset + 4));
+                        break;
+                }
+                /*
+                string serializeModServiceData = Encoding.UTF8.GetString(msg.Data.Array, msg.Data.Offset, msg.Data.Count);
                 var modServicePackage = JsonConvert.DeserializeObject<ModServicePackage>(serializeModServiceData);
                 switch (modServicePackage.PackageType)
                 {
@@ -40,6 +63,7 @@ namespace Game.NetWork.ModFileService
                         ProcessModFilePackage(modFilePackage);
                         break;
                 }
+                */
             };
 
             // 连接到服务器
@@ -52,42 +76,62 @@ namespace Game.NetWork.ModFileService
         {
             var modList = ModsManager.ModList;
             var modInfoData = new List<ModInfoData>();
-            foreach (var mod in modList)
+            FastDebugModEntity fastDebugModEntity = (FastDebugModEntity)modList.Find(px => px.modInfo.PackageName == "com.fastdebug");
+            foreach (var modFlieInfo in fastDebugModEntity.FModFiles)
             {
-                if (mod.IsSystemMod == false)
+                modInfoData.Add(new ModInfoData
                 {
-                    modInfoData.Add(new ModInfoData
-                    {
-                        modName = mod.modInfo.Name,
-                        modMd5 = mod.ResourcesMd5,
-                        modSize = Utils.GetFileSizeInBytes(mod.ModFilePath)
-                    });
-                }
+                    modName = modFlieInfo.Value.Name,
+                    modMd5 = Utils.GetModMd5(modFlieInfo.Value),
+                    modSize = modFlieInfo.Value.Length
+                });
             }
-            if (Utils.ModInfoListsHaveSameMd5s(modInfoData, serverModInfo))
+            if (!Utils.ModInfoListsHaveSameMd5s(modInfoData, serverModInfo))
             {
-                foreach (var mod in modInfoData)
+                // Utils.RemoveAllModFile();
+                RequestModInfoPackage requestModInfoPackage = new RequestModInfoPackage()
                 {
-                    RequestModInfoPackage requestModInfoPackage = new RequestModInfoPackage()
-                    {
-                        RequestModName = mod.modName
-                    };
-                    var requestModInfoPackageByte = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(requestModInfoPackage));
-                    client.Send(requestModInfoPackageByte);
-                    IsDownloadingModFile = true;
-                    DownloadingModFileName = mod.modName;
-                    while (IsDownloadingModFile)
-                    {
-                        // 在这里让线程休眠一段时间，避免CPU空转
-                        Thread.Sleep(100);
-                    }
+                    ModInfoData = serverModInfo[0]
+                };
+                var requestModInfoPackageByte = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(requestModInfoPackage));
+                client.Send(requestModInfoPackageByte);
+                DownloadingModFileData = serverModInfo[0];
+            }
+        }
+
+        public static void StartDownloadModFile(ArraySegment<byte> data)
+        {
+            IsDownloadingModFile = true;
+            Log.Information("开始下载文件");
+            // 包头为6个字节，如果超过6则说明粘包了
+            if (data.Count > 6)
+            {
+                Log.Error("粘包了");
+                var ModFileData = new ArraySegment<byte>(data.Array, data.Offset + 6, data.Count - 6);
+                ProcessDownloadingModFile(ModFileData);
+            }
+        }
+
+        public static void ProcessDownloadingModFile(ArraySegment<byte> data)
+        {
+            if (IsDownloadingModFile)
+            {
+                DownloadingModFileBytes = Utils.CombineByteArrays(DownloadingModFileBytes, data.Array);
+                DownloadingModFileProgress = (DownloadingModFileBytes.Length * 1.0f / DownloadingModFileData.modSize) * 100;
+                Log.Information(DownloadingModFileBytes.Length);
+                if (DownloadingModFileData.modSize <= DownloadingModFileBytes.Length)
+                {
+                    IsDownloadingModFile = false;
+                    Log.Information("文件下载完成");
+                    SaveModFile();
+                    DownloadingModFileProgress = 0;
+                    DownloadingModFileData = null;
                 }
             }
         }
 
-        public static void ProcessModFilePackage(ModFilePackage modFilePackage) 
+        public static void SaveModFile()
         {
-            
         }
     }
 }
