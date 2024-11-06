@@ -21,7 +21,7 @@ namespace Game
         private BevelledButtonWidget MessageTypeButton = new BevelledButtonWidget() { CenterColor = Color.SkyBlue, BevelColor = Color.White, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Far, Text = "全服" };
         private ListPanelWidget VLine = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
         private NetPanelWidget m_netPanelWidget;
-        private BevelledButtonWidget positionBtn = new BevelledButtonWidget() { Text = "位置", Size = new Vector2(64, 48), FontScale = 0.8f };
+        // private BevelledButtonWidget positionBtn = new BevelledButtonWidget() { Text = "位置", Size = new Vector2(64, 48), FontScale = 0.8f };
 
         //更多内容选项
         public CanvasWidget MoreCanvas = new CanvasWidget() { IsVisible = false };
@@ -148,10 +148,12 @@ namespace Game
                 float p = EditText.Font.MeasureText(text, 0, characterIndex, new Vector2(scale), spacing).X - offset;
                 return p;
             };
+            /*
             var funcLine = new StackPanelWidget();
             positionBtn.IsVisible = m_gameInfo.WorldSettings.GameMode == GameMode.Creative;
             funcLine.AddChildren(positionBtn);
             VLine.AddItem(funcLine);
+            */
             for (int i = 1; i < 9; i++)
             {
                 var HLine = new StackPanelWidget() { Direction = LayoutDirection.Horizontal };
@@ -194,6 +196,7 @@ namespace Game
                 SendMessageButton.m_clickableWidget.IsClicked = true;
                 EditText.HasFocus = true;
             }
+            /*
             if (positionBtn.IsClicked)
             {
                 if (PlayerData.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode == GameMode.Creative)
@@ -210,6 +213,7 @@ namespace Game
                     }
                 }
             }
+            */
             if (PlayerData.ComponentPlayer != null) PlayerData.ComponentPlayer.ComponentInput.AllowHandleInput = !EditText.HasFocus;
             if (MessageTypeButton.IsClicked)
             {
