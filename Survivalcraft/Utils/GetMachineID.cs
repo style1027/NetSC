@@ -1,4 +1,5 @@
 ﻿using Microsoft.Win32;
+using System;
 
 namespace Utils
 {
@@ -13,16 +14,23 @@ namespace Utils
 
         public static string GetMachineGuid()
         {
-            string location = @"SOFTWARE\Microsoft\Cryptography";
-            string name = "MachineGuid";
-
-            using (RegistryKey localMachineX64View = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+            try
             {
-                using (RegistryKey rk = localMachineX64View.OpenSubKey(location))
+                string location = @"SOFTWARE\Microsoft\Cryptography";
+                string name = "MachineGuid";
+
+                using (RegistryKey localMachineX64View = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
                 {
-                    object machineGuid = rk.GetValue(name);
-                    return machineGuid.ToString();
+                    using (RegistryKey rk = localMachineX64View.OpenSubKey(location))
+                    {
+                        object machineGuid = rk.GetValue(name);
+                        return machineGuid.ToString();
+                    }
                 }
+            }
+            catch 
+            {
+                return Guid.NewGuid().ToString();
             }
         }
     }
