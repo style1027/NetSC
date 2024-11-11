@@ -1,10 +1,15 @@
 ﻿using Microsoft.Win32;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
-namespace Utils
+namespace Game
 {
     public static class GetMachineID
     {
+
         public static string AndroidID;
 
         public static string GetAndroidID()
@@ -28,7 +33,7 @@ namespace Utils
                     }
                 }
             }
-            catch 
+            catch
             {
                 return Guid.NewGuid().ToString();
             }

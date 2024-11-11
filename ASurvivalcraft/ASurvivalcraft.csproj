@@ -1606,6 +1606,9 @@
     <Compile Include="..\Survivalcraft\Game\GameRestarter.cs">
       <Link>Game\GameRestarter.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\GetMachineID.cs">
+      <Link>Game\GetMachineID.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\GlowPoint.cs">
       <Link>Game\GlowPoint.cs</Link>
     </Compile>
@@ -3189,9 +3192,6 @@
     </Compile>
     <Compile Include="..\Survivalcraft\ZipArchive\ZipArchiveEntry.cs">
       <Link>ZipArchive\ZipArchiveEntry.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Utils\GetMachineID.cs">
-      <Link>Utils\GetMachineID.cs</Link>
     </Compile>
     <Compile Include="ContentProvider\AndroidSdCardExternalContentProvider.cs" />
     <Compile Include="Managers\ClipboardManager.cs" />

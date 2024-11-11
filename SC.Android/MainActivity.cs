@@ -125,7 +125,7 @@ namespace SC
                     AppDomain.CurrentDomain.Load(memoryStream.ToArray());
                 }
             }
-            Utils.GetMachineID.AndroidID = Android.Provider.Settings.Secure.GetString(
+            GetMachineID.AndroidID = Android.Provider.Settings.Secure.GetString(
                 ContentResolver,
                 Android.Provider.Settings.Secure.AndroidId
             );

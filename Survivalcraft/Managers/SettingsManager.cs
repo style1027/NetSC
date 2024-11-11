@@ -8,7 +8,6 @@ using System.Xml.Linq;
 using XmlUtilities;
 using System.Collections.Generic;
 using Engine.Audio;
-using Utils;
 using Microsoft.Win32;
 
 namespace Game

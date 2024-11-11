@@ -433,6 +433,7 @@
     <Compile Include="Dialog\EditVoltageLevelDialog.cs" />
     <Compile Include="Game\DrawBlockMode.cs" />
     <Compile Include="Game\GameRestarter.cs" />
+    <Compile Include="Game\GetMachineID.cs" />
     <Compile Include="Game\SkyPrimitiveRender.cs" />
     <Compile Include="Game\SkyShader.cs" />
     <Compile Include="Game\SpawnChunk.cs" />
@@ -572,7 +573,6 @@
     <Compile Include="Subsystem\SubsystemSwitchBlockBehavior.cs" />
     <Compile Include="TerrainSerializer\TerrainContentsGenerator23.cs" />
     <Compile Include="TerrainSerializer\TerrainSerializer23.cs" />
-    <Compile Include="Utils\GetMachineID.cs" />
     <Compile Include="VersionConvert\VersionConverter22To23.cs" />
     <Compile Include="Widget\AutoCanvasWidget.cs" />
     <Compile Include="NetWork\AsyncDispatcher.cs" />
