@@ -25,7 +25,7 @@ namespace Game.NetWork.ModFileService
             {
                 if (BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset) != Utils.ModServicePackageCheckCode)
                 {
-                    Log.Error("不规范的数据包" + BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset).ToString());
+                    Log.Error("不规范的模组包" + BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset).ToString());
                     return;
                 }
                 switch (BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset + 4))
@@ -35,7 +35,7 @@ namespace Game.NetWork.ModFileService
                         SendModFile(server, msg.IpPort, requestModInfoPackage.ModInfoData);
                         break;
                     default:
-                        Log.Error("未知的数据包类型" + BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset + 4));
+                        Log.Error("未知的模组包类型" + BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset + 4));
                         break;
                 }
             };
@@ -53,7 +53,10 @@ namespace Game.NetWork.ModFileService
             };
 
             // 开始监听
-            server.Start();
+            Task.Run(() =>
+                 server.Start()
+            );
+
         }
 
         public static void SendServerModInfo(SimpleTcpServer server, string ipPort)
@@ -74,41 +77,51 @@ namespace Game.NetWork.ModFileService
             {
                 ModInfoDatas = modInfoData
             };
+            var a = Utils.CodePackage(serverModInfoPackage);
             server.Send(ipPort, Utils.CodePackage(serverModInfoPackage));
         }
 
         public static void SendModFile(SimpleTcpServer server, string ipPort, ModInfoData modInfoData)
         {
-            //分块传输mod文件
             try
             {
-                int blockSize = 1024; // 每个块的大小，可以根据需要调整
+                int blockSize = 1024;
                 byte[] buffer = new byte[blockSize];
                 int bytesRead;
-
-                using (var modFileStream = new FileStream(Path.Combine(Utils.ModFilepath, modInfoData.modName), FileMode.OpenOrCreate))
+                /*
+                using (var modFileStream = new FileStream(Path.Combine(Utils.ModFilepath, modInfoData.modName), FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) { }
+                */
+                byte[] modFileBytes = Utils.GetFile(modInfoData.modName);
+                if (modFileBytes == null)
                 {
-                    server.Send(ipPort, Utils.CodePackage(ModServicePackageType.ApplyDownloadPackage));
-                    Log.Information("ApplyDownloadPackage已发送");
-                    while ((bytesRead = modFileStream.Read(buffer, 0, blockSize)) > 0)
-                    {
-                        byte[] block = new byte[bytesRead];
-                        Array.Copy(buffer, block, bytesRead);
-
-                        /*
-                        ModFilePackage modFilePackage = new ModFilePackage()
-                        {
-                            ModFileBytes = block
-                        };
-                        var modFilePackageByte = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(modFilePackage));
-                        */
-                        server.Send(ipPort, block);
-                    }
+                    Log.Information("没有找到模组" + modInfoData.modName);
+                    return;
                 }
+                server.Send(ipPort, Utils.CodePackage(ModServicePackageType.ApplyDownloadPackage));
+                Log.Information("ApplyDownloadPackage已发送");
+
+                /*
+                while ((bytesRead = modFileStream.Read(buffer, 0, blockSize)) > 0)
+                {
+                    byte[] block = new byte[bytesRead];
+                    Array.Copy(buffer, block, bytesRead);
+
+                    // ModFilePackage modFilePackage = new ModFilePackage()
+                    // {
+                    //     ModFileBytes = block
+                    // };
+                    // var modFilePackageByte = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(modFilePackage));
+                    
+                    server.Send(ipPort, block);
+                }
+                */
+
+                server.Send(ipPort, modFileBytes);
+                
             }
             catch (Exception e)
             {
-                return;
+                Log.Error(e);
             }
         }
     }

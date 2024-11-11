@@ -17,6 +17,7 @@ namespace Game.NetWork.ModFileService
         public static ModInfoData DownloadingModFileData;
         public static float DownloadingModFileProgress = 0;
         public static Byte[] DownloadingModFileBytes;
+
         // 启动客户端
         public static void StartClient()
         {
@@ -33,7 +34,7 @@ namespace Game.NetWork.ModFileService
                 }
                 if (BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset) != Utils.ModServicePackageCheckCode)
                 {
-                    Log.Error("不规范的数据包");
+                    Log.Error("不规范的模组包");
                     return;
                 }
                 switch (BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset + 4))
@@ -46,7 +47,7 @@ namespace Game.NetWork.ModFileService
                         StartDownloadModFile(msg.Data);
                         break;
                     default:
-                        Log.Error("未知的数据包类型" + BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset + 4));
+                        Log.Error("未知的模组包类型" + BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset + 4));
                         break;
                 }
                 /*
@@ -67,8 +68,9 @@ namespace Game.NetWork.ModFileService
             };
 
             // 连接到服务器
-            client.Connect();
-            Log.Information("Connected to server.");
+            Task.Run(() =>
+                client.Connect()
+            );
         }
 
         // 从服务器请求Mod
@@ -93,8 +95,8 @@ namespace Game.NetWork.ModFileService
                 {
                     ModInfoData = serverModInfo[0]
                 };
-                var requestModInfoPackageByte = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(requestModInfoPackage));
-                client.Send(requestModInfoPackageByte);
+                Log.Information("发送请求下载包");
+                client.Send(Utils.CodePackage(requestModInfoPackage));
                 DownloadingModFileData = serverModInfo[0];
             }
         }
@@ -116,9 +118,13 @@ namespace Game.NetWork.ModFileService
         {
             if (IsDownloadingModFile)
             {
+                if (DownloadingModFileBytes == null)
+                {
+                    DownloadingModFileBytes = new byte[0];
+                }
+                Log.Information(DownloadingModFileProgress);
                 DownloadingModFileBytes = Utils.CombineByteArrays(DownloadingModFileBytes, data.Array);
                 DownloadingModFileProgress = (DownloadingModFileBytes.Length * 1.0f / DownloadingModFileData.modSize) * 100;
-                Log.Information(DownloadingModFileBytes.Length);
                 if (DownloadingModFileData.modSize <= DownloadingModFileBytes.Length)
                 {
                     IsDownloadingModFile = false;

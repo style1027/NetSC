@@ -81,10 +81,12 @@ namespace Game.NetWork.ModFileService
 
         public static string GetModMd5(FileInfo fileInfo)
         {
-            FileStream fileStream = fileInfo.Open(FileMode.Open);
-            byte[] data = new byte[fileStream.Length];
-            fileStream.Read(data, 0, data.Length);
-            return ModsManager.GetMd5(data);
+            using (FileStream fileStream = fileInfo.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            {
+                byte[] data = new byte[fileStream.Length];
+                fileStream.Read(data, 0, data.Length);
+                return ModsManager.GetMd5(data);
+            } 
         }
 
         public static void RemoveAllModFile()
@@ -112,6 +114,29 @@ namespace Game.NetWork.ModFileService
             return result;
         }
 
+        public static byte[] GetFile(string fileName)
+        {
+            /*
+            foreach (ModEntity modEntity in ModsManager.ModListAll)
+            {
+                if (modEntity.ModFilePath != null)
+                {
+                    if (Engine.Storage.GetFileName(modEntity.ModFilePath) == fileName)
+                    {
+                        return modEntity.ModArchive.ZipFileStream;
+                    }
+                }
+            }
+            */
+            FileInfo fileInfo = new FileInfo(Path.Combine(ModFilepath, fileName));
+            using (FileStream fileStream = fileInfo.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            {
+                byte[] data = new byte[fileStream.Length];
+                fileStream.Read(data, 0, data.Length);
+                return data;
+            }
+        }
+
         public static byte[] AddPackageHeader(byte[] data, ModServicePackageType packageType)
         {
             byte[] header = BitConverter.GetBytes(ModServicePackageCheckCode);
@@ -136,6 +161,15 @@ namespace Game.NetWork.ModFileService
         private static byte[] GetBytes(this ModServicePackageType packageType)
         {
             return BitConverter.GetBytes((Int16)packageType);
+        }
+
+        public static byte[] StreamToBytes(Stream stream)
+        {
+            using (MemoryStream memoryStream = new MemoryStream())
+            {
+                stream.CopyTo(memoryStream);
+                return memoryStream.ToArray();
+            }
         }
     }
 }
