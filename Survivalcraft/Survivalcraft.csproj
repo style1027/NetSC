@@ -470,6 +470,7 @@
     <Compile Include="NetWork\Interface\IPackage.cs" />
     <Compile Include="NetWork\ModFileService\ModFileClient.cs" />
     <Compile Include="NetWork\ModFileService\ModFileServer.cs" />
+    <Compile Include="NetWork\ModFileService\RepeatedTask.cs" />
     <Compile Include="NetWork\ModFileService\Utils.cs" />
     <Compile Include="NetWork\NetSimulate\NetPosition.cs" />
     <Compile Include="NetWork\NetSimulate\NetRotaion.cs" />

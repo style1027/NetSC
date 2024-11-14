@@ -7,6 +7,7 @@ using System.Net.Sockets;
 using System.Reflection;
 using System.Security.Principal;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Engine;
 using Newtonsoft.Json;
@@ -85,9 +86,6 @@ namespace Game.NetWork.ModFileService
         {
             try
             {
-                int blockSize = 1024;
-                byte[] buffer = new byte[blockSize];
-                int bytesRead;
                 /*
                 using (var modFileStream = new FileStream(Path.Combine(Utils.ModFilepath, modInfoData.modName), FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) { }
                 */
@@ -100,24 +98,18 @@ namespace Game.NetWork.ModFileService
                 server.Send(ipPort, Utils.CodePackage(ModServicePackageType.ApplyDownloadPackage));
                 Log.Information("ApplyDownloadPackage已发送");
 
-                /*
-                while ((bytesRead = modFileStream.Read(buffer, 0, blockSize)) > 0)
+                // 你猜猜为什么要Thread.Sleep(1);
+                Thread.Sleep(1);
+                UInt16 packetNumber = 0;
+                for (int i = 0; i < modFileBytes.Length; i += 8192 - 8)
                 {
-                    byte[] block = new byte[bytesRead];
-                    Array.Copy(buffer, block, bytesRead);
-
-                    // ModFilePackage modFilePackage = new ModFilePackage()
-                    // {
-                    //     ModFileBytes = block
-                    // };
-                    // var modFilePackageByte = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(modFilePackage));
-                    
-                    server.Send(ipPort, block);
+                    int count = Math.Min(8192 - 8, modFileBytes.Length - i);
+                    byte[] buffer = new byte[count];
+                    Buffer.BlockCopy(modFileBytes, i, buffer, 0, count);
+                    byte[] package = Utils.CodePackage(ModServicePackageType.ModFilePackage, packetNumber, buffer);
+                    server.Send(ipPort, package);
+                    packetNumber++;
                 }
-                */
-
-                server.Send(ipPort, modFileBytes);
-                
             }
             catch (Exception e)
             {

@@ -58,7 +58,7 @@ namespace Game.NetWork.ModFileService
 
     public static class Utils
     {
-        public static string ModFilepath = Engine.Storage.GetSystemPath(ModsManager.ModsPath);
+        public static string ModFileDirectory = Engine.Storage.GetSystemPath(ModsManager.ModsPath);
         public const Int16 ModServicePackageCheckCode = 0x3432;
 
         public static bool ModInfoListsHaveSameMd5s(List<ModInfoData> list1, List<ModInfoData> list2)
@@ -91,11 +91,11 @@ namespace Game.NetWork.ModFileService
 
         public static void RemoveAllModFile()
         {
-            if (Directory.Exists(ModFilepath))
+            if (Directory.Exists(ModFileDirectory))
             {
-                Directory.Delete(ModFilepath, true);
+                Directory.Delete(ModFileDirectory, true);
             }
-            Directory.CreateDirectory(ModFilepath);
+            Directory.CreateDirectory(ModFileDirectory);
         }
 
         public static byte[] CodePackage(ModServicePackage package)
@@ -113,6 +113,13 @@ namespace Game.NetWork.ModFileService
             byte[] result = CombineByteArrays(header, dataLength, packageType.GetBytes());
             return result;
         }
+        public static byte[] CodePackage(ModServicePackageType packageType, UInt16 number, byte[] data)
+        {
+            byte[] header = BitConverter.GetBytes(ModServicePackageCheckCode);
+            byte[] dataLength = BitConverter.GetBytes((UInt16)data.Length);
+            byte[] result = CombineByteArrays(header, dataLength, packageType.GetBytes(), BitConverter.GetBytes(number), data);
+            return result;
+        }
 
         public static byte[] GetFile(string fileName)
         {
@@ -128,7 +135,7 @@ namespace Game.NetWork.ModFileService
                 }
             }
             */
-            FileInfo fileInfo = new FileInfo(Path.Combine(ModFilepath, fileName));
+            FileInfo fileInfo = new FileInfo(Path.Combine(ModFileDirectory, fileName));
             using (FileStream fileStream = fileInfo.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             {
                 byte[] data = new byte[fileStream.Length];
