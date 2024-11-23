@@ -66,6 +66,12 @@
   <ItemGroup>
     <Reference Include="Mono.Android" />
     <Reference Include="mscorlib" />
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\netstandard2.0\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="SuperSimpleTcp, Version=3.0.14.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\SuperSimpleTcp.3.0.14\lib\netstandard2.1\SuperSimpleTcp.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Net.Http" />
@@ -2254,6 +2260,18 @@
     <Compile Include="..\Survivalcraft\NetWork\NetNode.cs">
       <Link>NetWork\NetNode.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\ModFileService\ModFileClient.cs">
+      <Link>NetWork\ModFileService\ModFileClient.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\ModFileService\ModFileServer.cs">
+      <Link>NetWork\ModFileService\ModFileServer.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\ModFileService\RepeatedTask.cs">
+      <Link>NetWork\ModFileService\RepeatedTask.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\ModFileService\Utils.cs">
+      <Link>NetWork\ModFileService\Utils.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\NetSimulate\NetPosition.cs">
       <Link>NetWork\NetPosition.cs</Link>
     </Compile>
@@ -3207,6 +3225,8 @@
     <Compile Include="SimpleJson\SimpleJson.cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="app.config" />
+    <None Include="packages.config" />
     <None Include="Resources\AboutResources.txt" />
   </ItemGroup>
   <ItemGroup>
