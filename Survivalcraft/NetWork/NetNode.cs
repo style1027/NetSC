@@ -135,6 +135,7 @@ namespace Game.NetWork
 
         public void AddClient(Client c)
         {
+#if NOGUI
             // 伪崩服的触发原因是客户端发现Clients字典中有和自己相同的Guid和ClientID
             // 但是客户端并不需要负责玩家的异常退出部分
             if (CommonLib.WorkType != WorkType.Server)
@@ -164,6 +165,9 @@ namespace Game.NetWork
                     Clients[c.ID] = c;
                 }
             }
+#else
+            Clients[c.ID] = c;
+#endif
         }
         public void RemoveClient(Client c, string reason = null)
         {
