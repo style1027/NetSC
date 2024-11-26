@@ -55,7 +55,7 @@ namespace Game.NetWork.Packages
         {
             if (SubsystemBedrockBlockBehavior.Territories.TryGetValue(m_guid, out Territoriy territoriy))
             {
-                territoriy.AllowBlockBehavior = m_allowBehavior;
+                //territoriy.AllowBlockBehavior = m_allowBehavior;
                 territoriy.AllowDig = m_allowDig;
                 territoriy.AllowPlace = m_allowPlace;
                 territoriy.ApplyToFirend = m_applyToFirend;

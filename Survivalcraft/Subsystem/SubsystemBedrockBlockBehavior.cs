@@ -16,7 +16,7 @@ namespace Game
         public Guid OwnerGuid;
         public bool AllowPlace;
         public bool AllowDig;
-        public bool AllowBlockBehavior;
+        public readonly bool AllowBlockBehavior = true;
         public bool IsVisible;
         public bool ApplyToFirend;
         public BoundingBox BoundBox;
@@ -64,7 +64,7 @@ namespace Game
                         CheckboxWidget show = new CheckboxWidget() { Text = "显示范围", Size = new Vector2(36f) };
                         //CheckboxWidget dig = new CheckboxWidget() { Text = "允许挖掘", Size = new Vector2(36f) };
                         //CheckboxWidget place = new CheckboxWidget() { Text = "允许放置", Size = new Vector2(36f) };
-                        CheckboxWidget behavior = new CheckboxWidget() { Text = "允许方块行为", Size = new Vector2(36f) };
+                        //CheckboxWidget behavior = new CheckboxWidget() { Text = "允许方块行为", Size = new Vector2(36f) };
                         CheckboxWidget applyToFriend = new CheckboxWidget() { Text = "队友开放", Size = new Vector2(36f) };
                         territoriy.AllowDig = false;
                         territoriy.AllowPlace = false;
@@ -83,11 +83,11 @@ namespace Game
                         //    territoriy.AllowPlace = flag;
                         //    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
                         //};
-                        behavior.CheckStatusChanged += (flag) =>
-                        {
-                            territoriy.AllowBlockBehavior = flag;
-                            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
-                        };
+                        //behavior.CheckStatusChanged += (flag) =>
+                        //{
+                        //  territoriy.AllowBlockBehavior = flag;
+                        //  NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.TerritoriyPackage(territoriy));
+                        //};
                         applyToFriend.CheckStatusChanged += (flag) =>
                         {
                             territoriy.ApplyToFirend = flag;
@@ -96,14 +96,14 @@ namespace Game
                         show.IsChecked = territoriy.IsVisible;
                         //dig.IsChecked = territoriy.AllowDig;
                         //place.IsChecked = territoriy.AllowPlace;
-                        behavior.IsChecked = territoriy.AllowBlockBehavior;
+                        //behavior.IsChecked = territoriy.AllowBlockBehavior;
                         applyToFriend.IsChecked = territoriy.ApplyToFirend;
                         canvasWidget.Children.Add(rectangle);
                         canvasWidget.Children.Add(stackPanel);
                         stackPanel.Children.Add(show);
                         //stackPanel.Children.Add(dig);
                         //stackPanel.Children.Add(place);
-                        stackPanel.Children.Add(behavior);
+                        //stackPanel.Children.Add(behavior);
                         stackPanel.Children.Add(applyToFriend);
                         componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget = componentMiner.ComponentPlayer.ComponentGui.ModalPanelWidget == null ? canvasWidget : null;
                     }
@@ -245,7 +245,7 @@ namespace Game
             {
                 if (!Territories.TryGetValue(player.PlayerData.PlayerGUID, out Territoriy territoriy))
                 {
-                    territoriy = new Territoriy() { IsVisible = true, AllowBlockBehavior = true, AllowDig = true, AllowPlace = true };
+                    territoriy = new Territoriy() { IsVisible = true, /*AllowBlockBehavior = true,*/ AllowDig = true, AllowPlace = true };
                     territoriy.OwnerGuid = player.PlayerData.PlayerGUID;
                     territoriy.OwnChunkCoord = new Point3(x, y, z);
                     territoriy.Origin = orign;
@@ -288,7 +288,7 @@ namespace Game
             {
                 Territoriy territoriy = new Territoriy()
                 {
-                    AllowBlockBehavior = items.GetValue<bool>("AllowBlockBehavior"),
+                    //AllowBlockBehavior = items.GetValue<bool>("AllowBlockBehavior"),
                     AllowDig = items.GetValue<bool>("AllowDig"),
                     AllowPlace = items.GetValue<bool>("AllowPlace"),
                     OwnChunkCoord = items.GetValue<Point3>("OwnChunkCoord"),
