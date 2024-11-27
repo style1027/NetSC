@@ -732,6 +732,10 @@ namespace Game
                     }
                     Log.Information("Loaded settings.");
                 }
+                else 
+                {
+                    SaveSettings();
+                }
             }
             catch (Exception e)
             {
