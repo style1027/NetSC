@@ -118,9 +118,6 @@
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
-    <Reference Include="SuperSimpleTcp, Version=3.0.14.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\SuperSimpleTcp.3.0.14\lib\net462\SuperSimpleTcp.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
@@ -431,6 +428,7 @@
     <Compile Include="Dialog\AlertDialog.cs" />
     <Compile Include="Dialog\BulletinDialog.cs" />
     <Compile Include="Dialog\EditVoltageLevelDialog.cs" />
+    <Compile Include="Game\AutoEnterServer.cs" />
     <Compile Include="Game\DrawBlockMode.cs" />
     <Compile Include="Game\GameRestarter.cs" />
     <Compile Include="Game\GetMachineID.cs" />
@@ -470,7 +468,6 @@
     <Compile Include="NetWork\Interface\IPackage.cs" />
     <Compile Include="NetWork\ModFileService\ModFileClient.cs" />
     <Compile Include="NetWork\ModFileService\ModFileServer.cs" />
-    <Compile Include="NetWork\ModFileService\RepeatedTask.cs" />
     <Compile Include="NetWork\ModFileService\Utils.cs" />
     <Compile Include="NetWork\NetSimulate\NetPosition.cs" />
     <Compile Include="NetWork\NetSimulate\NetRotaion.cs" />

@@ -14,52 +14,30 @@ namespace Game.NetWork.ModFileService
         public string modName = string.Empty;
         public string modMd5 = string.Empty;
         public long modSize = 0;
-    }
-
-    public enum ModServicePackageType
-    {
-        ServerModInfoPackage,
-        RequestModInfoPackage,
-        ApplyDownloadPackage,
-        ModFilePackage,
-    }
-
-    public class ModServicePackage
-    {
-        public ModServicePackageType PackageType { get; set; }
-    }
-
-    public class ServerModInfoPackage : ModServicePackage
-    {
-        public ServerModInfoPackage()
-        {
-            PackageType = ModServicePackageType.ServerModInfoPackage;
-        }
-        public List<ModInfoData> ModInfoDatas { get; set; }
-    }
-
-    public class RequestModInfoPackage : ModServicePackage
-    {
-        public RequestModInfoPackage()
-        {
-            PackageType = ModServicePackageType.RequestModInfoPackage;
-        }
-        public ModInfoData ModInfoData { get; set; }
-    }
-
-    public class ModFilePackage : ModServicePackage
-    {
-        public ModFilePackage()
-        {
-            PackageType = ModServicePackageType.ModFilePackage;
-        }
-        public Byte[] ModFileBytes { get; set; }
+        public string modUrl = string.Empty;
     }
 
     public static class Utils
     {
         public static string ModFileDirectory = Engine.Storage.GetSystemPath(ModsManager.ModsPath);
-        public const Int16 ModServicePackageCheckCode = 0x3432;
+        public static string CacheModDirectory = Engine.Storage.GetSystemPath(ModsManager.ModCachePath);
+
+        public static List<ModInfoData> GetModInfoDatas()
+        {
+            var modList = ModsManager.ModList;
+            var modInfoData = new List<ModInfoData>();
+            FastDebugModEntity fastDebugModEntity = (FastDebugModEntity)modList.Find(px => px.modInfo.PackageName == "com.fastdebug");
+            foreach (var modFlieInfo in fastDebugModEntity.FModFiles)
+            {
+                modInfoData.Add(new ModInfoData
+                {
+                    modName = modFlieInfo.Value.Name,
+                    modMd5 = Utils.GetModMd5(modFlieInfo.Value),
+                    modSize = modFlieInfo.Value.Length
+                });
+            }
+            return modInfoData;
+        }
 
         public static bool ModInfoListsHaveSameMd5s(List<ModInfoData> list1, List<ModInfoData> list2)
         {
@@ -86,7 +64,7 @@ namespace Game.NetWork.ModFileService
                 byte[] data = new byte[fileStream.Length];
                 fileStream.Read(data, 0, data.Length);
                 return ModsManager.GetMd5(data);
-            } 
+            }
         }
 
         public static void RemoveAllModFile()
@@ -98,85 +76,42 @@ namespace Game.NetWork.ModFileService
             Directory.CreateDirectory(ModFileDirectory);
         }
 
-        public static byte[] CodePackage(ModServicePackage package)
+        public static void CacheAllModFile()
         {
-            string packageJson = JsonConvert.SerializeObject(package);
-            byte[] packageBytes = Encoding.UTF8.GetBytes(packageJson);
-            byte[] packagedData = AddPackageHeader(packageBytes, package.PackageType);
-            return packagedData;
-        }
-
-        public static byte[] CodePackage(ModServicePackageType packageType)
-        {
-            byte[] header = BitConverter.GetBytes(ModServicePackageCheckCode);
-            byte[] dataLength = BitConverter.GetBytes((UInt16)0);
-            byte[] result = CombineByteArrays(header, dataLength, packageType.GetBytes());
-            return result;
-        }
-        public static byte[] CodePackage(ModServicePackageType packageType, UInt16 number, byte[] data)
-        {
-            byte[] header = BitConverter.GetBytes(ModServicePackageCheckCode);
-            byte[] dataLength = BitConverter.GetBytes((UInt16)data.Length);
-            byte[] result = CombineByteArrays(header, dataLength, packageType.GetBytes(), BitConverter.GetBytes(number), data);
-            return result;
-        }
-
-        public static byte[] GetFile(string fileName)
-        {
-            /*
-            foreach (ModEntity modEntity in ModsManager.ModListAll)
+            if (!Directory.Exists(CacheModDirectory))
             {
-                if (modEntity.ModFilePath != null)
+                Directory.CreateDirectory(CacheModDirectory);
+            }
+            if (!Directory.Exists(ModFileDirectory))
+            {
+                Directory.CreateDirectory(ModFileDirectory);
+            }
+            string[] files = Directory.GetFiles(ModFileDirectory);
+            foreach (string file in files)
+            {
+                string fileName = Path.GetFileName(file);
+                string destinationPath = Path.Combine(CacheModDirectory, fileName);
+                File.Copy(file, destinationPath, true);
+            }
+            RemoveAllModFile();
+        }
+
+        public static bool CopyCachedMod(ModInfoData modInfoData)
+        {
+            foreach (string file in Directory.GetFiles(CacheModDirectory, "*.*", SearchOption.AllDirectories))
+            {
+                if (Path.GetFileName(file) == modInfoData.modName)
                 {
-                    if (Engine.Storage.GetFileName(modEntity.ModFilePath) == fileName)
+                    if (Utils.GetModMd5(new FileInfo(file)) == modInfoData.modMd5)
                     {
-                        return modEntity.ModArchive.ZipFileStream;
+                        string fileName = Path.GetFileName(file);
+                        string destinationPath = Path.Combine(ModFileDirectory, fileName);
+                        File.Copy(file, destinationPath, true);
+                        return true;
                     }
                 }
             }
-            */
-            FileInfo fileInfo = new FileInfo(Path.Combine(ModFileDirectory, fileName));
-            using (FileStream fileStream = fileInfo.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-            {
-                byte[] data = new byte[fileStream.Length];
-                fileStream.Read(data, 0, data.Length);
-                return data;
-            }
-        }
-
-        public static byte[] AddPackageHeader(byte[] data, ModServicePackageType packageType)
-        {
-            byte[] header = BitConverter.GetBytes(ModServicePackageCheckCode);
-            byte[] dataLength = BitConverter.GetBytes((UInt16)data.Length);
-            byte[] packageHeader = CombineByteArrays(header, dataLength, packageType.GetBytes());
-            byte[] result = CombineByteArrays(packageHeader, data);
-            return result;
-        }
-
-        public static byte[] CombineByteArrays(params byte[][] arrays)
-        {
-            byte[] result = new byte[arrays.Sum(a => a.Length)];
-            int offset = 0;
-            foreach (var array in arrays)
-            {
-                Buffer.BlockCopy(array, 0, result, offset, array.Length);
-                offset += array.Length;
-            }
-            return result;
-        }
-
-        private static byte[] GetBytes(this ModServicePackageType packageType)
-        {
-            return BitConverter.GetBytes((Int16)packageType);
-        }
-
-        public static byte[] StreamToBytes(Stream stream)
-        {
-            using (MemoryStream memoryStream = new MemoryStream())
-            {
-                stream.CopyTo(memoryStream);
-                return memoryStream.ToArray();
-            }
+            return false;
         }
     }
 }

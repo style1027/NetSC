@@ -69,9 +69,6 @@
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\netstandard2.0\Newtonsoft.Json.dll</HintPath>
     </Reference>
-    <Reference Include="SuperSimpleTcp, Version=3.0.14.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\SuperSimpleTcp.3.0.14\lib\netstandard2.1\SuperSimpleTcp.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Net.Http" />
@@ -1360,6 +1357,9 @@
     <Compile Include="..\Survivalcraft\Game\AStar.cs">
       <Link>Game\AStar.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\AutoEnterServer.cs">
+      <Link>Game\AutoEnterServer.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\AverageCountDebugItemAttribute.cs">
       <Link>Game\AverageCountDebugItemAttribute.cs</Link>
     </Compile>
@@ -2265,9 +2265,6 @@
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\ModFileService\ModFileServer.cs">
       <Link>NetWork\ModFileService\ModFileServer.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\NetWork\ModFileService\RepeatedTask.cs">
-      <Link>NetWork\ModFileService\RepeatedTask.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\NetWork\ModFileService\Utils.cs">
       <Link>NetWork\ModFileService\Utils.cs</Link>

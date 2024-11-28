@@ -11,6 +11,7 @@ using System.Diagnostics;
 using System.Net;
 using LiteNetLib;
 using Game.NetWork.Packages;
+using Game.NetWork.ModFileService;
 
 namespace Game
 {
@@ -57,6 +58,8 @@ namespace Game
             public bool fromCommunity;
             public bool fromCommunityOther;
             public Int64 level;
+            public string modServerAddress;
+
             public override int GetHashCode() => ip.GetHashCode();
             public override bool Equals(object obj)
             {
@@ -343,8 +346,15 @@ namespace Game
             }
             if (CommonLib.Resolve(found.ip, out IPEndPoint ep))
             {
-                DialogsManager.HideAllDialogs();
-                ScreensManager.SwitchScreen("GameLoading", null, null, ep, passwd);
+                if (!String.IsNullOrEmpty(connect.modServerAddress))
+                {
+                    ModFileClient.DownloadModAndJoinServer(connect.modServerAddress, ep, passwd);
+                }
+                else
+                {
+                    DialogsManager.HideAllDialogs();
+                    ScreensManager.SwitchScreen("GameLoading", null, null, ep, passwd);
+                }
             }
             else
             {

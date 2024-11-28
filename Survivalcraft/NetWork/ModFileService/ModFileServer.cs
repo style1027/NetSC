@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
+using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Security.Principal;
@@ -11,109 +12,98 @@ using System.Threading;
 using System.Threading.Tasks;
 using Engine;
 using Newtonsoft.Json;
-using SuperSimpleTcp;
 
 namespace Game.NetWork.ModFileService
 {
     public static class ModFileServer
     {
-        public static void StartServer()
+        public static HttpListener listener = new HttpListener();
+        public static List<ModInfoData> ServerModInfoList = Utils.GetModInfoDatas();
+        public static string ServerModInfoData = JsonConvert.SerializeObject(ServerModInfoList);
+
+        public static void StartServer(string address)
         {
-            SimpleTcpServer server = new SimpleTcpServer("127.0.0.1:28889");
-
-            // 注册数据接收事件
-            server.Events.DataReceived += (sender, msg) =>
+            listener.Start();
+            listener.Prefixes.Add(address);
+            foreach (var modInfo in ServerModInfoList)
             {
-                if (BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset) != Utils.ModServicePackageCheckCode)
-                {
-                    Log.Error("不规范的模组包" + BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset).ToString());
-                    return;
-                }
-                switch (BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset + 4))
-                {
-                    case (Int16)ModServicePackageType.RequestModInfoPackage:
-                        var requestModInfoPackage = JsonConvert.DeserializeObject<RequestModInfoPackage>(Encoding.UTF8.GetString(msg.Data.Array, msg.Data.Offset + 6, msg.Data.Count - 6));
-                        SendModFile(server, msg.IpPort, requestModInfoPackage.ModInfoData);
-                        break;
-                    default:
-                        Log.Error("未知的模组包类型" + BitConverter.ToInt16(msg.Data.Array, msg.Data.Offset + 4));
-                        break;
-                }
-            };
-
-            // 注册客户端连接事件
-            server.Events.ClientConnected += (sender, ipPort) =>
+                listener.Prefixes.Add(address + modInfo.modMd5 + "/");
+            }
+            ThreadPool.QueueUserWorkItem((o) =>
             {
-                SendServerModInfo(server, ipPort.IpPort);
-            };
-
-
-            // 注册客户端断开连接事件
-            server.Events.ClientDisconnected += (sender, ipPort) =>
-            {
-            };
-
-            // 开始监听
-            Task.Run(() =>
-                 server.Start()
-            );
-
+                Listen(address);
+            });
         }
 
-        public static void SendServerModInfo(SimpleTcpServer server, string ipPort)
+        private static void Listen(string address)
         {
-            var modList = ModsManager.ModList;
-            var modInfoData = new List<ModInfoData>();
-            FastDebugModEntity fastDebugModEntity = (FastDebugModEntity)modList.Find(px => px.modInfo.PackageName == "com.fastdebug");
-            foreach (var modFlieInfo in fastDebugModEntity.FModFiles)
+            while (listener.IsListening)
             {
-                modInfoData.Add(new ModInfoData
+                ThreadPool.QueueUserWorkItem((c) =>
                 {
-                    modName = modFlieInfo.Value.Name,
-                    modMd5 = Utils.GetModMd5(modFlieInfo.Value),
-                    modSize = modFlieInfo.Value.Length
-                });
-            }
-            ServerModInfoPackage serverModInfoPackage = new ServerModInfoPackage
-            {
-                ModInfoDatas = modInfoData
-            };
-            var a = Utils.CodePackage(serverModInfoPackage);
-            server.Send(ipPort, Utils.CodePackage(serverModInfoPackage));
-        }
-
-        public static void SendModFile(SimpleTcpServer server, string ipPort, ModInfoData modInfoData)
-        {
-            try
-            {
-                /*
-                using (var modFileStream = new FileStream(Path.Combine(Utils.ModFilepath, modInfoData.modName), FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) { }
-                */
-                byte[] modFileBytes = Utils.GetFile(modInfoData.modName);
-                if (modFileBytes == null)
-                {
-                    Log.Information("没有找到模组" + modInfoData.modName);
-                    return;
-                }
-                server.Send(ipPort, Utils.CodePackage(ModServicePackageType.ApplyDownloadPackage));
-                Log.Information("ApplyDownloadPackage已发送");
-
-                // 你猜猜为什么要Thread.Sleep(1);
-                Thread.Sleep(1);
-                UInt16 packetNumber = 0;
-                for (int i = 0; i < modFileBytes.Length; i += 8192 - 8)
-                {
-                    int count = Math.Min(8192 - 8, modFileBytes.Length - i);
-                    byte[] buffer = new byte[count];
-                    Buffer.BlockCopy(modFileBytes, i, buffer, 0, count);
-                    byte[] package = Utils.CodePackage(ModServicePackageType.ModFilePackage, packetNumber, buffer);
-                    server.Send(ipPort, package);
-                    packetNumber++;
-                }
-            }
-            catch (Exception e)
-            {
-                Log.Error(e);
+                    var context = c as HttpListenerContext;
+                    try
+                    {
+                        string requestUrl = context.Request.Url.AbsolutePath;
+                        if (requestUrl == string.Empty || requestUrl == "/")
+                        {
+                            byte[] buffer = Encoding.UTF8.GetBytes(ServerModInfoData);
+                            context.Response.ContentLength64 = buffer.Length;
+                            context.Response.OutputStream.Write(buffer, 0, buffer.Length);
+                        }
+                        else
+                        {
+                            string modMd5 = requestUrl.Split('/')[1];
+                            var modInfo = ServerModInfoList.FirstOrDefault(m => m.modMd5 == modMd5);
+                            if (modInfo != null)
+                            {
+                                string filePath = Path.Combine(Utils.ModFileDirectory, modInfo.modName);
+                                if (File.Exists(filePath))
+                                {
+                                    try
+                                    {
+                                        context.Response.ContentType = "application/zip";
+                                        string encodedFileName = Uri.EscapeDataString(modInfo.modName);
+                                        context.Response.AddHeader("Content-Disposition", $"attachment; filename=\"{encodedFileName}\"; filename*=UTF-8''{encodedFileName}");
+                                        using (FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                        {
+                                            byte[] buffer = new byte[1024 * 16];
+                                            int read;
+                                            while ((read = fs.Read(buffer, 0, buffer.Length)) > 0)
+                                            {
+                                                context.Response.OutputStream.Write(buffer, 0, read);
+                                            }
+                                        }
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        Log.Error($"发送文件时发生异常: {ex.Message}");
+                                        context.Response.StatusCode = 500;
+                                    }
+                                }
+                                else
+                                {
+                                    context.Response.StatusCode = 404;
+                                    Log.Error("未找到文件");
+                                }
+                            }
+                            else
+                            {
+                                context.Response.StatusCode = 404;
+                                Log.Error("未找到文件");
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error(ex.Message);
+                    }
+                    finally
+                    {
+                        context.Response.OutputStream.Close();
+                        context.Response.Close();
+                    }
+                }, listener.GetContext());
             }
         }
     }

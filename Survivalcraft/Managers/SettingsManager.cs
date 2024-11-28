@@ -556,6 +556,29 @@ namespace Game
 
         public static event Action<string> SettingChanged;
 
+        public static string WillEnterServer 
+        {
+            get;
+            set;
+        }
+
+        public static string WillEnterServerPwd
+        {
+            get;
+            set;
+        }
+
+        public static bool StartModServer
+        {
+            get;
+            set;
+        }
+
+        public static string ModServerAddress 
+        {
+            get;
+            set;
+        }
 
         public static void Initialize()
         {
@@ -654,6 +677,11 @@ namespace Game
             ScpboxUserInfo = string.Empty;
             CommunityNickName = string.Empty;
             HorizontalCreativeFlight = true;
+            WillEnterServer = string.Empty;
+            WillEnterServerPwd = string.Empty;
+            StartModServer = true;
+            ModServerAddress = "";
+
             LoadSettings();
             VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");
             _ = 0;

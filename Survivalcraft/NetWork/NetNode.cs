@@ -477,6 +477,15 @@ namespace Game.NetWork
                 }
                 if (flag)
                 {
+                    if (SettingsManager.StartModServer && !String.IsNullOrEmpty(SettingsManager.ModServerAddress))
+                    {
+                        ModFileService.ModFileServer.StartServer(SettingsManager.ModServerAddress);
+                        Log.Information("模组服务器已开启");
+                    }
+                    if (!String.IsNullOrEmpty(SettingsManager.ModServerAddress))
+                    {
+                        Log.Information($"模组服务器已被指定为: {SettingsManager.ModServerAddress}");
+                    }
                     Log.Information($"开启服务器成功，端口 {netManager.LocalPort}");
                     Window.Frame += Update;
                     Window.Closed += StopImmediate;

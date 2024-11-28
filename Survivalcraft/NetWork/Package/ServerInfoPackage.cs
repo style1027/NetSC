@@ -26,6 +26,7 @@ namespace Game.NetWork.Packages
         float m_timeOfDay;
         bool m_requestInfo;
         public int Ping;
+        public string m_modServerAddress;
 
         public ServerInfoPackage() { }
 
@@ -42,6 +43,7 @@ namespace Game.NetWork.Packages
                 m_needLogin = ProjectNet.subsystemGameInfo.WorldSettings.IsNeedCommunityLogin;
                 m_needPasswd = (string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password) == false);
                 m_timeOfDay = ProjectNet.subsystemTimeOfDay.CalculateTimeOfDay();
+                m_modServerAddress = SettingsManager.ModServerAddress;
             }
         }
 
@@ -69,6 +71,7 @@ namespace Game.NetWork.Packages
                 c.usedTime = Ping;
                 c.version = m_version;
                 c.TimeOfDay = m_timeOfDay;
+                c.modServerAddress = m_modServerAddress;
                 if (IpToDNS.TryGetValue(c.ip, out string dns))
                 {
                     c.ip = dns;
@@ -91,12 +94,13 @@ namespace Game.NetWork.Packages
                     found.usedTime = c.usedTime;
                     found.version = c.version;
                     found.TimeOfDay = c.TimeOfDay;
-                }                
+                    found.modServerAddress = m_modServerAddress;
+                }
                 else
                 {
                     if (From.IsLocalRemote) //局域网
                     {
-                        if(p.CheckSaveConnectExists(c, out Connect f))
+                        if (p.CheckSaveConnectExists(c, out Connect f))
                         {
                             ModsManager.SaveConnects.Remove(f);
                         }
@@ -119,6 +123,15 @@ namespace Game.NetWork.Packages
                 m_needLogin = reader.ReadBoolean();
                 m_needPasswd = reader.ReadBoolean();
                 m_timeOfDay = reader.ReadSingle();
+                // 如果不考虑兼容03.04版本可以删掉try-catch语句
+                try
+                {
+                    m_modServerAddress = reader.ReadString();
+                }
+                catch
+                {
+                    m_modServerAddress = string.Empty;
+                }
             }
         }
 
@@ -134,6 +147,7 @@ namespace Game.NetWork.Packages
                 writer.Write(m_needLogin);
                 writer.Write(m_needPasswd);
                 writer.Write(m_timeOfDay);
+                writer.Write(m_modServerAddress);
             }
         }
 
