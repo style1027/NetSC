@@ -15,6 +15,7 @@ namespace Game.NetWork.ModFileService
         public string modMd5 = string.Empty;
         public long modSize = 0;
         public string modUrl = string.Empty;
+        public int downloadThread = 0;
     }
 
     public static class Utils

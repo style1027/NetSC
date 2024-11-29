@@ -56,6 +56,11 @@ namespace Game.NetWork.ModFileService
                                 {
                                     continue;
                                 }
+                                if (modInfoDatas[i].downloadThread != 0)
+                                {
+                                    await MultithreadDownloadMod(client, modInfoDatas, i, address, modInfoDatas[i].downloadThread);
+                                    continue;
+                                }
                                 await DownloadMod(client, modInfoDatas, i, address);
                             }
                         }
@@ -91,6 +96,66 @@ namespace Game.NetWork.ModFileService
                     await fileStream.WriteAsync(buffer, 0, read);
                     totalRead += read;
                     UpdateDownloadProcess(modInfoDatas, index, totalRead);
+                }
+            }
+        }
+
+
+        public static async Task MultithreadDownloadMod(HttpClient client, List<ModInfoData> modInfoDatas, int index, string serverAddress, int maxThread)
+        {
+            var modInfoData = modInfoDatas[index];
+            string address = !string.IsNullOrEmpty(modInfoDatas[index].modUrl)
+                            ? modInfoDatas[index].modUrl
+                            : serverAddress + modInfoData.modMd5 + "/";
+
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(address);
+            request.Method = "GET";
+
+            var response = request.GetResponse();
+            int fileSize = (int)response.ContentLength;
+            response.Close();
+
+            long partSize = fileSize / maxThread;
+
+            var downloadTasks = new Task[maxThread];
+            var downloadByte = new ConcurrentDictionary<int, byte[]>();
+            long totalRead = 0;
+
+            for (int i = 0; i < maxThread; i++)
+            {
+                int partNumber = i;
+                downloadTasks[i] = Task.Run(async () =>
+                {
+                    long startByte = partNumber * partSize;
+                    long endByte = (partNumber == maxThread - 1) ? fileSize - 1 : startByte + partSize - 1;
+                    var request1 = new HttpRequestMessage(HttpMethod.Get, address);
+                    request1.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(startByte, endByte);
+                    var partResponse = await client.SendAsync(request1, HttpCompletionOption.ResponseHeadersRead);
+                    using (var partStream = await partResponse.Content.ReadAsStreamAsync())
+                    {
+                        using (var memoryStream = new MemoryStream())
+                        {
+                            var buffer = new byte[8192];
+                            int read;
+                            while ((read = await partStream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                            {
+                                await memoryStream.WriteAsync(buffer, 0, read);
+                                Interlocked.Add(ref totalRead, read);
+                                UpdateDownloadProcess(modInfoDatas, index, totalRead);
+                            }
+                            downloadByte[partNumber] = memoryStream.ToArray();
+                        }
+                    }
+
+                });
+            }
+
+            await Task.WhenAll(downloadTasks);
+            using (var fileStream = new FileStream(Path.Combine(Utils.ModFileDirectory, modInfoData.modName), FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                for (int i = 0; i < downloadByte.Count; i++)
+                {
+                    fileStream.Write(downloadByte[i], 0, downloadByte[i].Length);
                 }
             }
 
