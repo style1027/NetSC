@@ -612,36 +612,47 @@ namespace Game
             }
             if (m_filterType == FilterType.Community || m_filterType == FilterType.CommunityOther) //社区服&其他服
             {
-                WebManager.Get(SchubExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version, null, null, new CancellableProgress(), (data) =>
-                {
-                    ModsManager.OnlineConnects.Clear();
-                    var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
-                    ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
-                    foreach (Connect c in connects.list)
-                    {
-                        DNSToName[c.ip] = c.name;
-                        if (!CheckOnlineConnectExists(c, out Connect found))
-                        {
-                            found = c;
-                            found.fromCommunity = (c.level == 1);
-                            found.fromCommunityOther = (c.level == 0);
-                            found.state = ConnectState.Checking;
-                            ModsManager.OnlineConnects.Add(found);
-                            AddIntoCheckList(found);
-                        }
-                        else
-                        {
-                            found.name = c.name;
-                            found.fromCommunity = (c.level == 1);
-                            found.fromCommunityOther = (c.level == 0);
-                            found.state = ConnectState.Checking;
-                            found.ValidTime = c.ValidTime;
-                            AddIntoCheckList(found);
-                        }
-                    }
-                    UpdateList();
-                }, (exp) => { });
+                ModsManager.OnlineConnects.Clear();
+                LoadExternalServerList(SchubExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version);
+                LoadExternalServerList("http://serverlist.trk34.top:34340" + "/com/serverlist?version=" + ProjectNet.Server_Version);
             }
+        }
+
+        public void LoadExternalServerList(string url)
+        {
+            WebManager.Get(url, null, null, new CancellableProgress(), (data) =>
+            {
+                var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
+                ServerList connects = ModsManager.DeserializeJson<ServerList>(streamReader.ReadToEnd());
+                ProcessConnectList(connects);
+            }, (exp) => { });
+        }
+
+        public void ProcessConnectList(ServerList connects)
+        {
+            foreach (Connect c in connects.list)
+            {
+                DNSToName[c.ip] = c.name;
+                if (!CheckOnlineConnectExists(c, out Connect found))
+                {
+                    found = c;
+                    found.fromCommunity = (c.level == 1);
+                    found.fromCommunityOther = (c.level == 0);
+                    found.state = ConnectState.Checking;
+                    ModsManager.OnlineConnects.Add(found);
+                    AddIntoCheckList(found);
+                }
+                else
+                {
+                    found.name = c.name;
+                    found.fromCommunity = (c.level == 1);
+                    found.fromCommunityOther = (c.level == 0);
+                    found.state = ConnectState.Checking;
+                    found.ValidTime = c.ValidTime;
+                    AddIntoCheckList(found);
+                }
+            }
+            UpdateList();
         }
 
         public override void Enter(object[] parameters)
