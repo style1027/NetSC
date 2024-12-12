@@ -4,7 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
+using System.Net;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace Game.NetWork.ModFileService
@@ -113,6 +114,64 @@ namespace Game.NetWork.ModFileService
                 }
             }
             return false;
+        }
+
+        public static void HandleModDataValidationMessage(string message)
+        {
+            if (message.Contains("资源包") && message.Contains("校验不通过"))
+            {
+                int serverStartIndex = message.IndexOf("[服务端]") + "[服务端]".Length;
+                int serverEndIndex = message.IndexOf("[客户端]");
+                if (string.IsNullOrWhiteSpace(message.Substring(serverStartIndex, serverEndIndex - serverStartIndex)))
+                {
+                    int clientStartIndex = message.IndexOf("[客户端]") + "[客户端]".Length;
+                    int clientEndIndex = message.Length;
+                    if (!string.IsNullOrWhiteSpace(message.Substring(clientStartIndex, clientEndIndex - clientStartIndex)))
+                    {
+                        RestartGameDueToInvalidModData();
+                    }
+                }
+            }
+            if (message.Contains("The resource package") && message.Contains("verification failed"))
+            {
+                int serverStartIndex = message.IndexOf("[Server]") + "[Server]".Length;
+                int serverEndIndex = message.IndexOf("[Client]");
+                if (string.IsNullOrWhiteSpace(message.Substring(serverStartIndex, serverEndIndex - serverStartIndex)))
+                {
+                    int clientStartIndex = message.IndexOf("[Client]") + "[Client]".Length;
+                    int clientEndIndex = message.Length;
+                    if (!string.IsNullOrWhiteSpace(message.Substring(clientStartIndex, clientEndIndex - clientStartIndex)))
+                    {
+                        RestartGameDueToInvalidModData();
+                    }
+                }
+            }
+            else if (message.Contains("Mod验证不通过。请去掉多余的mod或添加服务器所需要的mod"))
+            {
+                RestartGameDueToInvalidModData();
+            }
+        }
+
+        public static void RestartGameDueToInvalidModData()
+        {
+            CacheAllModFile();
+            var m_gameLoadingScreen = ScreensManager.m_screens["GameLoading"];
+            if (m_gameLoadingScreen != null)
+            {
+                Type type = typeof(GameLoadingScreen);
+                BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+
+                FieldInfo proEpInfo = type.GetField("m_serverEndPoint", flags);
+                FieldInfo proPwdInfo = type.GetField("m_password", flags);
+
+                IPEndPoint serverEp = (IPEndPoint)proEpInfo.GetValue(m_gameLoadingScreen);
+                string serverPwd = (string)proPwdInfo.GetValue(m_gameLoadingScreen);
+
+                SettingsManager.WillEnterServer = serverEp.ToString();
+                SettingsManager.WillEnterServerPwd = serverPwd ?? string.Empty;
+                SettingsManager.SaveSettings();
+                GameRestarter.RestartGame();
+            }
         }
     }
 }

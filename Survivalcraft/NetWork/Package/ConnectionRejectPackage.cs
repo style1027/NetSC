@@ -14,7 +14,9 @@
 
         public ConnectionRejectPackage(string r) { reason = r; }
 
-        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer) {
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer) 
+        {
+            ModFileService.Utils.HandleModDataValidationMessage(reason);
             netNode.Stop($"[连接拒绝]{reason}");
         }
 
