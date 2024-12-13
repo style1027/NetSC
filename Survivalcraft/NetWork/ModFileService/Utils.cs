@@ -148,7 +148,10 @@ namespace Game.NetWork.ModFileService
             }
             else if (message.Contains("Mod验证不通过。请去掉多余的mod或添加服务器所需要的mod"))
             {
-                RestartGameDueToInvalidModData();
+                if (Directory.GetFiles(ModFileDirectory).Length > 0)
+                {
+                    RestartGameDueToInvalidModData();
+                }
             }
         }
 
