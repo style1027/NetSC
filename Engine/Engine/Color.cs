@@ -425,7 +425,7 @@ namespace Engine
             return new Color((byte)MathUtils.Clamp((float)(int)c.R * vector.X, 0f, 255f), (byte)MathUtils.Clamp((float)(int)c.G * vector.Y, 0f, 255f), (byte)MathUtils.Clamp((float)(int)c.B * vector.Z, 0f, 255f), (byte)MathUtils.Clamp((float)(int)c.A * vector.W, 0f, 255f));
         }
 
-        public static Color operator +(Color c1, Color c2)
+		public static Color operator +(Color c1, Color c2)
 		{
 			return new Color((byte)MathUtils.Min(c1.R + c2.R, 255), (byte)MathUtils.Min(c1.G + c2.G, 255), (byte)MathUtils.Min(c1.B + c2.B, 255), (byte)MathUtils.Min(c1.A + c2.A, 255));
 		}

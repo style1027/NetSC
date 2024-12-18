@@ -21,7 +21,7 @@ namespace Engine
         }
 
         public Line2(float x, float y, float d)
-            : this(new Vector2(x, y), d)
+        : this(new Vector2(x, y), d)
         {
         }
 
