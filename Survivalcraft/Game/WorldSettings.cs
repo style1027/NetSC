@@ -72,7 +72,9 @@ namespace Game
 
 		public bool RandomSpawnPosition;
 
-		public void ResetOptionsForNonCreativeMode()
+        public float TimeOfYear { get; internal set; }
+
+        public void ResetOptionsForNonCreativeMode()
 		{
 			if (TerrainGenerationMode == TerrainGenerationMode.FlatContinent)
 			{

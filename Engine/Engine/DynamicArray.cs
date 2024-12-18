@@ -268,7 +268,24 @@ namespace Engine
 			return result;
 		}
 
-		public void Insert(int index, T item)
+        public void RemoveRange(int index, int count)
+        {
+            if (index < 0 || count < 0 || m_count - index < count)
+            {
+                throw new IndexOutOfRangeException();
+            }
+            if (count > 0)
+            {
+                m_count -= count;
+                if (index < m_count)
+                {
+                    System.Array.Copy(m_array, index + count, m_array, index, m_count - index);
+                }
+                System.Array.Clear(m_array, m_count, count);
+            }
+        }
+
+        public void Insert(int index, T item)
 		{
 			if (index <= m_count)
 			{

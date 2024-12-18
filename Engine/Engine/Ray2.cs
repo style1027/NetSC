@@ -23,7 +23,83 @@ namespace Engine
 			return Equals((Ray2)obj);
 		}
 
-		public override int GetHashCode()
+        public float? Intersection(BoundingRectangle rectangle)
+        {
+            float num = 0f;
+            if (Direction.X == 0f)
+            {
+                if (Position.X < rectangle.Min.X || Position.X > rectangle.Max.X)
+                {
+                    return null;
+                }
+            }
+            else
+            {
+                float num2 = 1f / Direction.X;
+                float num3 = (rectangle.Min.X - Position.X) * num2;
+                float num4 = (rectangle.Max.X - Position.X) * num2;
+                if (num3 > num4)
+                {
+                    float num5 = num3;
+                    num3 = num4;
+                    num4 = num5;
+                }
+                num = MathUtils.Max(num3, num);
+                if (num > num4)
+                {
+                    return null;
+                }
+            }
+            if (Direction.Y == 0f)
+            {
+                if (Position.Y < rectangle.Min.Y || Position.Y > rectangle.Max.Y)
+                {
+                    return null;
+                }
+            }
+            else
+            {
+                float num6 = 1f / Direction.Y;
+                float num7 = (rectangle.Min.Y - Position.Y) * num6;
+                float num8 = (rectangle.Max.Y - Position.Y) * num6;
+                if (num7 > num8)
+                {
+                    float num9 = num7;
+                    num7 = num8;
+                    num8 = num9;
+                }
+                num = MathUtils.Max(num7, num);
+                if (num > num8)
+                {
+                    return null;
+                }
+            }
+            return num;
+        }
+
+        public float? Intersection(BoundingCircle circle)
+        {
+            Vector2 v = circle.Center - Position;
+            float num = v.LengthSquared();
+            float num2 = circle.Radius * circle.Radius;
+            if (num < num2)
+            {
+                return 0f;
+            }
+            float num3 = Vector2.Dot(Direction, v);
+            if (num3 < 0f)
+            {
+                return null;
+            }
+            float num4 = num2 + num3 * num3 - num;
+            if (!(num4 < 0f))
+            {
+                return num3 - MathUtils.Sqrt(num4);
+            }
+            return null;
+        }
+
+        public override int GetHashCode()
 		{
 			return Position.GetHashCode() + Direction.GetHashCode();
 		}

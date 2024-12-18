@@ -163,6 +163,58 @@ namespace Game
             DrawCubeBlock(primitivesRenderer, value, size, ref matrix, color, topColor, environmentData, (environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture);
         }
 
+        public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer, int value, Vector3 size, float height, ref Matrix matrix, Color color, Color topColor, DrawBlockEnvironmentData environmentData)
+        {
+            environmentData = environmentData ?? m_defaultEnvironmentData;
+            Texture2D texture = ((environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture);
+            TexturedBatch3D texturedBatch3D = primitivesRenderer.TexturedBatch(texture, useAlphaTest: true, 0, null, RasterizerState.CullCounterClockwiseScissor, BlendState.AlphaBlend, SamplerState.PointClamp);
+            float s = LightingManager.LightIntensityByLightValue[environmentData.Light];
+            color = Color.MultiplyColorOnlyNotSaturated(color, s);
+            topColor = Color.MultiplyColorOnlyNotSaturated(topColor, s);
+            Vector3 translation = matrix.Translation;
+            Vector3 vector = matrix.Right * size.X;
+            Vector3 vector2 = matrix.Up * size.Y * height;
+            Vector3 vector3 = matrix.Forward * size.Z;
+            Vector3 v = translation + 0.5f * (-vector - vector2 - vector3);
+            Vector3 v2 = translation + 0.5f * (vector - vector2 - vector3);
+            Vector3 v3 = translation + 0.5f * (-vector + vector2 - vector3);
+            Vector3 v4 = translation + 0.5f * (vector + vector2 - vector3);
+            Vector3 v5 = translation + 0.5f * (-vector - vector2 + vector3);
+            Vector3 v6 = translation + 0.5f * (vector - vector2 + vector3);
+            Vector3 v7 = translation + 0.5f * (-vector + vector2 + vector3);
+            Vector3 v8 = translation + 0.5f * (vector + vector2 + vector3);
+            if (environmentData.ViewProjectionMatrix.HasValue)
+            {
+                Matrix m = environmentData.ViewProjectionMatrix.Value;
+                Vector3.Transform(ref v, ref m, out v);
+                Vector3.Transform(ref v2, ref m, out v2);
+                Vector3.Transform(ref v3, ref m, out v3);
+                Vector3.Transform(ref v4, ref m, out v4);
+                Vector3.Transform(ref v5, ref m, out v5);
+                Vector3.Transform(ref v6, ref m, out v6);
+                Vector3.Transform(ref v7, ref m, out v7);
+                Vector3.Transform(ref v8, ref m, out v8);
+            }
+            int num = Terrain.ExtractContents(value);
+            Block block = Blocks[num];
+            Vector4 vector4 = m_slotTexCoords[block.GetFaceTextureSlot(0, value)];
+            vector4.W = MathUtils.Lerp(vector4.Y, vector4.W, height);
+            texturedBatch3D.QueueQuad(color: Color.MultiplyColorOnlyNotSaturated(color, LightingManager.CalculateLighting(-matrix.Forward)), p1: v, p2: v3, p3: v4, p4: v2, texCoord1: new Vector2(vector4.X, vector4.W), texCoord2: new Vector2(vector4.X, vector4.Y), texCoord3: new Vector2(vector4.Z, vector4.Y), texCoord4: new Vector2(vector4.Z, vector4.W));
+            vector4 = m_slotTexCoords[block.GetFaceTextureSlot(2, value)];
+            vector4.W = MathUtils.Lerp(vector4.Y, vector4.W, height);
+            texturedBatch3D.QueueQuad(color: Color.MultiplyColorOnlyNotSaturated(color, LightingManager.CalculateLighting(matrix.Forward)), p1: v5, p2: v6, p3: v8, p4: v7, texCoord1: new Vector2(vector4.Z, vector4.W), texCoord2: new Vector2(vector4.X, vector4.W), texCoord3: new Vector2(vector4.X, vector4.Y), texCoord4: new Vector2(vector4.Z, vector4.Y));
+            vector4 = m_slotTexCoords[block.GetFaceTextureSlot(5, value)];
+            texturedBatch3D.QueueQuad(color: Color.MultiplyColorOnlyNotSaturated(color, LightingManager.CalculateLighting(-matrix.Up)), p1: v, p2: v2, p3: v6, p4: v5, texCoord1: new Vector2(vector4.X, vector4.Y), texCoord2: new Vector2(vector4.Z, vector4.Y), texCoord3: new Vector2(vector4.Z, vector4.W), texCoord4: new Vector2(vector4.X, vector4.W));
+            vector4 = m_slotTexCoords[block.GetFaceTextureSlot(4, value)];
+            texturedBatch3D.QueueQuad(color: Color.MultiplyColorOnlyNotSaturated(topColor, LightingManager.CalculateLighting(matrix.Up)), p1: v3, p2: v7, p3: v8, p4: v4, texCoord1: new Vector2(vector4.X, vector4.W), texCoord2: new Vector2(vector4.X, vector4.Y), texCoord3: new Vector2(vector4.Z, vector4.Y), texCoord4: new Vector2(vector4.Z, vector4.W));
+            vector4 = m_slotTexCoords[block.GetFaceTextureSlot(1, value)];
+            vector4.W = MathUtils.Lerp(vector4.Y, vector4.W, height);
+            texturedBatch3D.QueueQuad(color: Color.MultiplyColorOnlyNotSaturated(color, LightingManager.CalculateLighting(-matrix.Right)), p1: v, p2: v5, p3: v7, p4: v3, texCoord1: new Vector2(vector4.Z, vector4.W), texCoord2: new Vector2(vector4.X, vector4.W), texCoord3: new Vector2(vector4.X, vector4.Y), texCoord4: new Vector2(vector4.Z, vector4.Y));
+            vector4 = m_slotTexCoords[block.GetFaceTextureSlot(3, value)];
+            vector4.W = MathUtils.Lerp(vector4.Y, vector4.W, height);
+            texturedBatch3D.QueueQuad(color: Color.MultiplyColorOnlyNotSaturated(color, LightingManager.CalculateLighting(matrix.Right)), p1: v2, p2: v4, p3: v8, p4: v6, texCoord1: new Vector2(vector4.X, vector4.W), texCoord2: new Vector2(vector4.X, vector4.Y), texCoord3: new Vector2(vector4.Z, vector4.Y), texCoord4: new Vector2(vector4.Z, vector4.W));
+        }
+
         public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer, int value, Vector3 size, ref Matrix matrix, Color color, Color topColor, DrawBlockEnvironmentData environmentData, Texture2D texture)
         {
             environmentData = (environmentData ?? m_defaultEnvironmentData);

@@ -418,6 +418,12 @@ namespace Game
             return BlocksManager.Blocks[num].IsFaceTransparent(subsystemTerrain, CellFace.OppositeFace(face), neighborValue);
         }
 
+        public virtual bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain, int face, int value, int neighborValue, int x, int y, int z)
+        {
+            int num = Terrain.ExtractContents(neighborValue);
+            return BlocksManager.Blocks[num].IsFaceTransparent(subsystemTerrain, CellFace.OppositeFace(face), neighborValue);
+        }
+
         public virtual int GetShadowStrength(int value)
         {
             return DefaultShadowStrength;
