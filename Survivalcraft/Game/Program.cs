@@ -6,6 +6,7 @@ using LiteNetLib;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Runtime.InteropServices;
@@ -86,32 +87,29 @@ namespace Game
 			Window.Deactivated += DeactivatedHandler;
 			Window.Frame += FrameHandler;
 			Window.Closed += Closed;
-            RamDataChangeException += (name, prop) => {
+            RamDataChangeException += (name, prop) =>
+            {
+                string modPath = Storage.GetSystemPath(ModsManager.ModsPath);
+                if (Directory.Exists(modPath) && Directory.GetFiles(modPath).Length > 0)
+                {
+                    return;
+                }
                 Log.Warning("no zuo no die");
                 try
-				{
-					if(GameManager.Project != null)
-					{
-						ComponentPlayer player = GameManager.Project.FindSubsystem<SubsystemPlayers>().MainPlayer;
-						if(player != null)
-						{
-                            player.ComponentHealth.Injure(1.0f, null, true, " 尝试作弊被审判死神带走");
+                {
+                    if (GameManager.Project != null)
+                    {
+                        ComponentPlayer player = GameManager.Project.FindSubsystem<SubsystemPlayers>().MainPlayer;
+                        if (player != null)
+                        {
+                            player.ComponentHealth.Injure(1.0f, null, true, "尝试作弊被审判死神带走");
                         }
                     }
                 }
-				catch
-				{
-				}
-                var Header = new Dictionary<string, string>
+                catch
                 {
-                    { "Content-Type", "application/x-www-form-urlencoded" }
-                };
-				var param = new Dictionary<string, string>() { { "name", name }, { "prop", prop }, { "user", SettingsManager.CommunityAccessUser } };
-                WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/admin/check_log",null, Header, WebManager.UrlParametersToStream(param), new CancellableProgress(), (data) => {
-                    Environment.Exit(0);
-                }, (e) => {
-                    Environment.Exit(0);
-                });
+                }
+                Environment.Exit(0);
             };
             Display.DeviceReset += ContentManager.Display_DeviceReset;
 			Window.UnhandledException += delegate (UnhandledExceptionInfo e)
