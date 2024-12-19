@@ -99,6 +99,23 @@ namespace Engine
             return null;
         }
 
+        public Vector2 Sample(float distance)
+        {
+            return Position + Direction * distance;
+        }
+
+        public static Ray2 Transform(Ray2 r, Matrix m)
+        {
+            Transform(ref r, ref m, out var result);
+            return result;
+        }
+
+        public static void Transform(ref Ray2 r, ref Matrix m, out Ray2 result)
+        {
+            Vector2.Transform(ref r.Position, ref m, out result.Position);
+            Vector2.TransformNormal(ref r.Direction, ref m, out result.Direction);
+        }
+
         public override int GetHashCode()
 		{
 			return Position.GetHashCode() + Direction.GetHashCode();

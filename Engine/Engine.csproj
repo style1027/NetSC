@@ -266,6 +266,7 @@
     <Compile Include="Engine\Ray2.cs" />
     <Compile Include="Engine\Ray3.cs" />
     <Compile Include="Engine\ReadOnlyList.cs" />
+    <Compile Include="Engine\ReadOnlyListExtensions.cs" />
     <Compile Include="Engine\Rectangle.cs" />
     <Compile Include="Engine\Storage.cs" />
     <Compile Include="Engine\StreamLogSink.cs" />

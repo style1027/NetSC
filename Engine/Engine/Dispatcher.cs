@@ -31,7 +31,35 @@ namespace Engine
 			}
 		}
 
-		public static bool IsMainThread => Thread.CurrentThread.ManagedThreadId == MainThreadId;
+        public static void ExecuteActionsOnCurrentThread()
+        {
+            m_currentActionInfos.Clear();
+            lock (m_actionInfos)
+            {
+                m_currentActionInfos.AddRange(m_actionInfos);
+                m_actionInfos.Clear();
+            }
+            foreach (ActionInfo currentActionInfo in m_currentActionInfos)
+            {
+                try
+                {
+                    currentActionInfo.Action();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Dispatched action failed. Reason: {0}", ex);
+                }
+                finally
+                {
+                    if (currentActionInfo.Event != null)
+                    {
+                        currentActionInfo.Event.Set();
+                    }
+                }
+            }
+        }
+
+        public static bool IsMainThread => Thread.CurrentThread.ManagedThreadId == MainThreadId;
 
 		public static void Dispatch(Action action, bool waitUntilCompleted = false)
 		{
@@ -82,31 +110,8 @@ namespace Engine
 
 		internal static void BeforeFrame()
 		{
-			m_currentActionInfos.Clear();
-			lock (m_actionInfos)
-			{
-				m_currentActionInfos.AddRange(m_actionInfos);
-				m_actionInfos.Clear();
-			}
-			foreach (ActionInfo currentActionInfo in m_currentActionInfos)
-			{
-				try
-				{
-					currentActionInfo.Action();
-				}
-				catch (Exception ex)
-				{
-					Log.Error("Dispatched action failed. Reason: {0}", ex);
-				}
-				finally
-				{
-					if (currentActionInfo.Event != null)
-					{
-						currentActionInfo.Event.Set();
-					}
-				}
-			}
-		}
+            ExecuteActionsOnCurrentThread();
+        }
 
 		internal static void AfterFrame()
 		{

@@ -45,7 +45,7 @@ namespace Engine
 					str = string.Empty;
 					break;
 				}
-				m_writer.WriteLine(DateTime.Now.ToString("HH:mm:ss.fff") + " " + str + message);
+				m_writer.WriteLine(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + str + message);
 				m_writer.Flush();
 			}
 		}
