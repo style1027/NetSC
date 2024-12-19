@@ -113,6 +113,11 @@ namespace Engine.Graphics
 
         public void Flush(Matrix matrix, bool clearAfterFlush = true, int maxLayer = int.MaxValue)
         {
+            Flush(matrix, Vector4.One, clearAfterFlush, maxLayer);
+        }
+
+        public void Flush(Matrix matrix, Vector4 color, bool clearAfterFlush = true, int maxLayer = int.MaxValue)
+        {
             if (m_sortNeeded)
             {
                 m_sortNeeded = false;
@@ -133,7 +138,7 @@ namespace Engine.Graphics
                 }
                 if (!allBatch.IsEmpty())
                 {
-                    allBatch.Flush(matrix, clearAfterFlush);
+                    allBatch.Flush(matrix, color, clearAfterFlush);
                 }
             }
         }
