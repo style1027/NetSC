@@ -1080,30 +1080,27 @@ namespace Engine.Media
             return array2;
         }
 
-        public static void IndexVertices(int vertexStride, byte[] vertices, out byte[] resultVertices, out byte[] resultIndices)
+        private static void IndexVertices(int vertexStride, byte[] vertices, out byte[] resultVertices, out byte[] resultIndices)
         {
             int num = vertices.Length / vertexStride;
-            var dictionary = new Dictionary<Vertex, int>();
-            resultIndices = new byte[4 * num];
+            Dictionary<Vertex, ushort> dictionary = new Dictionary<Vertex, ushort>();
+            resultIndices = new byte[2 * num];
             for (int i = 0; i < num; i++)
             {
-                var key = new Vertex(vertices, i * vertexStride, vertexStride);
-                if (!dictionary.TryGetValue(key, out int value))
+                Vertex key = new Vertex(vertices, i * vertexStride, vertexStride);
+                if (!dictionary.TryGetValue(key, out ushort value))
                 {
-                    value = dictionary.Count;
+                    value = (ushort)dictionary.Count;
                     dictionary.Add(key, value);
                 }
-                int index = i * 4;
-                resultIndices[index++] = (byte)value;
-                resultIndices[index++] = (byte)(value >> 8);
-                resultIndices[index++] = (byte)(value >> 16);
-                resultIndices[index] = (byte)(value >> 24);
+                resultIndices[i * 2] = (byte)value;
+                resultIndices[i * 2 + 1] = (byte)(value >> 8);
             }
             resultVertices = new byte[dictionary.Count * vertexStride];
-            foreach (KeyValuePair<Vertex, int> item in dictionary)
+            foreach (KeyValuePair<Vertex, ushort> item in dictionary)
             {
                 Vertex key2 = item.Key;
-                int value2 = item.Value;
+                ushort value2 = item.Value;
                 Array.Copy(key2.Data, key2.Start, resultVertices, value2 * vertexStride, key2.Count);
             }
         }
