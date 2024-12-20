@@ -1,208 +1,279 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace Engine.Serialization
 {
-	public class XmlOutputArchive : OutputArchive
-	{
-		public XElement Node
-		{
-			get;
-			private set;
-		}
+    public class XmlOutputArchive : OutputArchive
+    {
+        public XElement Node
+        {
+            get;
+            private set;
+        }
 
-		public XmlOutputArchive(string rootNodeName, int version = 0)
-			: this(new XElement(rootNodeName), version)
-		{
-		}
+        public XmlOutputArchive(string rootNodeName, int version = 0, object context = null)
+            : this(new XElement(rootNodeName), version, context)
+        {
+        }
 
-		public XmlOutputArchive(XElement node, int version = 0)
-			: base(version)
-		{
-			if (node == null)
-			{
-				throw new ArgumentNullException("node");
-			}
-			Node = node;
-		}
+        public XmlOutputArchive(XElement node, int version = 0, object context = null)
+            : base(version, context)
+        {
+            if (node == null)
+            {
+                throw new ArgumentNullException(nameof(node));
+            }
+            Node = node;
+        }
 
-		public override void Serialize(string name, sbyte value)
-		{
-			Serialize(name, value.ToString(CultureInfo.InvariantCulture));
-		}
+        public void Reset(XElement node, int version = 0, object context = null)
+        {
+            if (node == null)
+            {
+                throw new ArgumentNullException("node");
+            }
+            Node = node;
+            Reset(version, context);
+        }
 
-		public override void Serialize(string name, byte value)
-		{
-			Serialize(name, value.ToString(CultureInfo.InvariantCulture));
-		}
+        public override void Serialize(string name, sbyte value)
+        {
+            Serialize(name, value.ToString(CultureInfo.InvariantCulture));
+        }
 
-		public override void Serialize(string name, short value)
-		{
-			Serialize(name, value.ToString(CultureInfo.InvariantCulture));
-		}
+        public override void Serialize(string name, byte value)
+        {
+            Serialize(name, value.ToString(CultureInfo.InvariantCulture));
+        }
 
-		public override void Serialize(string name, ushort value)
-		{
-			Serialize(name, value.ToString(CultureInfo.InvariantCulture));
-		}
+        public override void Serialize(string name, short value)
+        {
+            Serialize(name, value.ToString(CultureInfo.InvariantCulture));
+        }
 
-		public override void Serialize(string name, int value)
-		{
-			Serialize(name, value.ToString(CultureInfo.InvariantCulture));
-		}
+        public override void Serialize(string name, ushort value)
+        {
+            Serialize(name, value.ToString(CultureInfo.InvariantCulture));
+        }
 
-		public override void Serialize(string name, uint value)
-		{
-			Serialize(name, value.ToString(CultureInfo.InvariantCulture));
-		}
+        public override void Serialize(string name, int value)
+        {
+            Serialize(name, value.ToString(CultureInfo.InvariantCulture));
+        }
 
-		public override void Serialize(string name, long value)
-		{
-			Serialize(name, value.ToString(CultureInfo.InvariantCulture));
-		}
+        public override void Serialize(string name, uint value)
+        {
+            Serialize(name, value.ToString(CultureInfo.InvariantCulture));
+        }
 
-		public override void Serialize(string name, ulong value)
-		{
-			Serialize(name, value.ToString(CultureInfo.InvariantCulture));
-		}
+        public override void Serialize(string name, long value)
+        {
+            Serialize(name, value.ToString(CultureInfo.InvariantCulture));
+        }
 
-		public override void Serialize(string name, float value)
-		{
-			Serialize(name, value.ToString("R", CultureInfo.InvariantCulture));
-		}
+        public override void Serialize(string name, ulong value)
+        {
+            Serialize(name, value.ToString(CultureInfo.InvariantCulture));
+        }
 
-		public override void Serialize(string name, double value)
-		{
-			Serialize(name, value.ToString("R", CultureInfo.InvariantCulture));
-		}
+        public override void Serialize(string name, float value)
+        {
+            Serialize(name, value.ToString("R", CultureInfo.InvariantCulture));
+        }
 
-		public override void Serialize(string name, bool value)
-		{
-			Serialize(name, value ? "True" : "False");
-		}
+        public override void Serialize(string name, double value)
+        {
+            Serialize(name, value.ToString("R", CultureInfo.InvariantCulture));
+        }
 
-		public override void Serialize(string name, char value)
-		{
-			Serialize(name, value.ToString());
-		}
+        public override void Serialize(string name, bool value)
+        {
+            Serialize(name, value ? "True" : "False");
+        }
 
-		public override void Serialize(string name, string value)
-		{
-			if (name == null)
-			{
-				Node.SetValue(value ?? string.Empty);
-			}
-			else
-			{
-				Node.SetAttributeValue(name, value ?? string.Empty);
-			}
-		}
+        public override void Serialize(string name, char value)
+        {
+            Serialize(name, value.ToString());
+        }
 
-		public override void Serialize(string name, byte[] value)
-		{
-			Serialize(name, Convert.ToBase64String(value));
-		}
+        public override void Serialize(string name, string value)
+        {
+            if (name == null)
+            {
+                Node.SetValue(value ?? string.Empty);
+            }
+            else
+            {
+                Node.SetAttributeValue(name, value ?? string.Empty);
+            }
+        }
 
-		public override void Serialize(string name, int length, byte[] value)
-		{
-			if (value.Length != length)
-			{
-				throw new InvalidOperationException("Invalid fixed array length.");
-			}
-			Serialize(name, Convert.ToBase64String(value));
-		}
+        public override void Serialize(string name, byte[] value)
+        {
+            Serialize(name, Convert.ToBase64String(value));
+        }
 
-		public override void Serialize(string name, Type type, object value)
-		{
-			WriteObject(name, Archive.GetSerializeData(type, allowEmptySerializer: true), value);
-		}
+        public override void Serialize(string name, int length, byte[] value)
+        {
+            if (value.Length != length)
+            {
+                throw new InvalidOperationException("Invalid fixed array length.");
+            }
+            Serialize(name, Convert.ToBase64String(value));
+        }
 
-		public override void SerializeCollection<T>(string name, string itemName, IEnumerable<T> collection)
-		{
-			EnterNode(name);
-			SerializeData serializeData = Archive.GetSerializeData(typeof(T), allowEmptySerializer: true);
-			foreach (T item in collection)
-			{
-				EnterNode(itemName);
-				WriteObject(null, serializeData, item);
-				LeaveNode(itemName);
-			}
-			LeaveNode(name);
-		}
+        public override void SerializeCollection<T>(string name, Func<T, string> itemNameFunc, IEnumerable<T> collection)
+        {
+            EnterNode(name, false);
+            SerializeData serializeData = Archive.GetSerializeData(typeof(T), allowEmptySerializer: true);
+            IEnumerator<XElement> enumerator = Node.Elements().GetEnumerator();
+            foreach (T item in collection)
+            {
+                string name2 = ((itemNameFunc != null) ? itemNameFunc(item) : "Item");
+                if (enumerator != null && enumerator.MoveNext())
+                {
+                    EnterNode(enumerator.Current);
+                    WriteObject(null, serializeData, item);
+                    LeaveNode();
+                }
+                else
+                {
+                    EnterNode(name2, true);
+                    WriteObject(null, serializeData, item);
+                    LeaveNode(name2);
+                    enumerator = null;
+                }
+            }
+            LeaveNode(name);
+        }
 
-		public override void SerializeDictionary<K, V>(string name, IDictionary<K, V> dictionary)
-		{
-			EnterNode(name);
-			if (typeof(K) == typeof(string))
-			{
-				SerializeData serializeData = Archive.GetSerializeData(typeof(V), allowEmptySerializer: true);
-				foreach (KeyValuePair<K, V> item in dictionary)
-				{
-					string name2 = item.Key as string;
-					EnterNode(name2);
-					WriteObject(null, serializeData, item.Value);
-					LeaveNode(name2);
-				}
-			}
-			else
-			{
-				SerializeData serializeData2 = Archive.GetSerializeData(typeof(K), allowEmptySerializer: true);
-				SerializeData serializeData3 = Archive.GetSerializeData(typeof(V), allowEmptySerializer: true);
-				foreach (KeyValuePair<K, V> item2 in dictionary)
-				{
-					EnterNode("e");
-					WriteObject("k", serializeData2, item2.Key);
-					WriteObject("v", serializeData3, item2.Value);
-					LeaveNode("e");
-				}
-			}
-			LeaveNode(name);
-		}
+        public override void SerializeDictionary<K, V>(string name, IDictionary<K, V> dictionary)
+        {
+            EnterNode(name, false);
+            SerializeData serializeData = Archive.GetSerializeData(typeof(K), true);
+            SerializeData serializeData2 = Archive.GetSerializeData(typeof(V), true);
+            if (serializeData.IsHumanReadableSupported)
+            {
+                foreach (KeyValuePair<K, V> item in dictionary)
+                {
+                    string name2 = XmlConvert.EncodeLocalName(HumanReadableConverter.ConvertToString(item.Key));
+                    EnterNode(name2, true);
+                    WriteObject(null, serializeData2, item.Value);
+                    LeaveNode(name2);
+                }
+            }
+            else
+            {
+                foreach (KeyValuePair<K, V> item2 in dictionary)
+                {
+                    EnterNode("e", true);
+                    WriteObject("k", serializeData, item2.Key);
+                    WriteObject("v", serializeData2, item2.Value);
+                    LeaveNode("e");
+                }
+            }
+            LeaveNode(name);
+        }
 
-		protected override void WriteObjectInfo(int objectId, bool isReference, Type runtimeType)
-		{
-			if (isReference)
-			{
-				Node.SetAttributeValue("_ref", objectId.ToString(CultureInfo.InvariantCulture));
-				return;
-			}
-			Node.SetAttributeValue("_def", objectId.ToString(CultureInfo.InvariantCulture));
-			if (runtimeType != null)
-			{
-				Node.SetAttributeValue("_type", runtimeType.FullName);
-			}
-		}
+        public override void WriteObjectInfo(int? objectId, bool isReference, Type runtimeType)
+        {
+            if (isReference)
+            {
+                Node.SetAttributeValue("_ref", objectId.Value.ToString(CultureInfo.InvariantCulture));
+                return;
+            }
+            Node.SetAttributeValue("_def", objectId.Value.ToString(CultureInfo.InvariantCulture));
+            if (runtimeType != null)
+            {
+                Node.SetAttributeValue("_type", TypeCache.GetShortTypeName(runtimeType.FullName));
+            }
+        }
 
-		private void WriteObject(string name, SerializeData staticSerializeData, object value)
-		{
-			if (staticSerializeData.IsHumanReadableSupported)
-			{
-				Serialize(name, (value != null) ? HumanReadableConverter.ConvertToString(value) : string.Empty);
-				return;
-			}
-			EnterNode(name);
-			base.WriteObject(staticSerializeData, value);
-			LeaveNode(name);
-		}
+        private void WriteObject(string name, SerializeData staticSerializeData, object value)
+        {
+            if (staticSerializeData.IsHumanReadableSupported)
+            {
+                Serialize(name, (value != null) ? HumanReadableConverter.ConvertToString(value) : string.Empty);
+                return;
+            }
+            EnterNode(name, false);
+            base.WriteObject(name, staticSerializeData, value);
+            LeaveNode(name);
+        }
 
-		private void EnterNode(string name)
-		{
-			if (name != null)
-			{
-				XElement xElement = new XElement(name);
-				Node.Add(xElement);
-				Node = xElement;
-			}
-		}
+        private void EnterNode(XElement node)
+        {
+            Node = node;
+        }
 
-		private void LeaveNode(string name)
-		{
-			if (name != null)
-			{
-				Node = Node.Parent;
-			}
-		}
-	}
+        private void EnterNode(string name, bool createNewNode)
+        {
+            if (name != null)
+            {
+                if (createNewNode)
+                {
+                    var xElement = new XElement(name);
+                    Node.Add(xElement);
+                    Node = xElement;
+                    return;
+                }
+                XElement xElement2 = Node.Element(name);
+                if (xElement2 == null)
+                {
+                    xElement2 = new XElement(name);
+                    Node.Add(xElement2);
+                }
+                Node = xElement2;
+            }
+        }
+
+        private void LeaveNode()
+        {
+            Node = Node.Parent;
+        }
+
+        private void LeaveNode(string name)
+        {
+            if (name != null)
+            {
+                Node = Node.Parent;
+            }
+        }
+
+        public static void RemoveUnusedDefs(XElement node)
+        {
+            HashSet<int> set = new HashSet<int>();
+            FindUsedDefs(node, set);
+            RemoveUnusedDefs(node, set);
+        }
+
+        private static void RemoveUnusedDefs(XElement node, HashSet<int> set)
+        {
+            foreach (XElement item in node.Elements())
+            {
+                RemoveUnusedDefs(item, set);
+            }
+            XAttribute xAttribute = node.Attribute("_def");
+            if (xAttribute != null && !set.Contains(int.Parse(xAttribute.Value)))
+            {
+                xAttribute.Remove();
+            }
+        }
+
+        private static void FindUsedDefs(XElement node, HashSet<int> set)
+        {
+            foreach (XElement item in node.Elements())
+            {
+                FindUsedDefs(item, set);
+            }
+            XAttribute xAttribute = node.Attribute("_ref");
+            if (xAttribute != null)
+            {
+                set.Add(int.Parse(xAttribute.Value));
+            }
+        }
+    }
 }

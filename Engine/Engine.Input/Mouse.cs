@@ -14,7 +14,14 @@ namespace Engine.Input
 
 		private static bool[] m_mouseButtonsDownOnceArray;
 
-		public static Point2 MouseMovement
+        private static bool[] m_mouseButtonsUpOnceArray;
+
+        private static int[] m_mouseButtonsDownFrameArray;
+
+        private static bool[] m_mouseButtonsDelayedUpArray;
+
+
+        public static Point2 MouseMovement
 		{
 			get;
 			private set;
@@ -126,8 +133,11 @@ namespace Engine.Input
 		static Mouse()
 		{
 			m_mouseButtonsDownArray = new bool[Enum.GetValues(typeof(MouseButton)).Length];
-			m_mouseButtonsDownOnceArray = new bool[Enum.GetValues(typeof(MouseButton)).Length];
-			IsMouseVisible = true;
+            m_mouseButtonsDownFrameArray = new int[Enum.GetValues(typeof(MouseButton)).Length];
+            m_mouseButtonsDelayedUpArray = new bool[Enum.GetValues(typeof(MouseButton)).Length];
+            m_mouseButtonsDownOnceArray = new bool[Enum.GetValues(typeof(MouseButton)).Length];
+            m_mouseButtonsUpOnceArray = new bool[Enum.GetValues(typeof(MouseButton)).Length];
+            IsMouseVisible = true;
 		}
 
 		public static bool IsMouseButtonDown(MouseButton mouseButton)
@@ -144,17 +154,35 @@ namespace Engine.Input
 		{
 			for (int i = 0; i < m_mouseButtonsDownArray.Length; i++)
 			{
-				m_mouseButtonsDownArray[i] = false;
+                m_mouseButtonsDownFrameArray[i] = 0;
+                m_mouseButtonsDelayedUpArray[i] = false;
+                m_mouseButtonsDownArray[i] = false;
 				m_mouseButtonsDownOnceArray[i] = false;
-			}
+                m_mouseButtonsUpOnceArray[i] = false;
+            }
 		}
 
-		internal static void AfterFrame()
+        public static bool IsMouseButtonUpOnce(MouseButton mouseButton)
+        {
+            return m_mouseButtonsUpOnceArray[(int)mouseButton];
+        }
+
+        internal static void AfterFrame()
 		{
-			for (int i = 0; i < m_mouseButtonsDownOnceArray.Length; i++)
-			{
-				m_mouseButtonsDownOnceArray[i] = false;
-			}
+            for (int i = 0; i < m_mouseButtonsDownArray.Length; i++)
+            {
+                m_mouseButtonsDownOnceArray[i] = false;
+                if (m_mouseButtonsDelayedUpArray[i])
+                {
+                    m_mouseButtonsDelayedUpArray[i] = false;
+                    m_mouseButtonsDownArray[i] = false;
+                    m_mouseButtonsUpOnceArray[i] = true;
+                }
+                else
+                {
+                    m_mouseButtonsUpOnceArray[i] = false;
+                }
+            }
 			if (!IsMouseVisible)
 			{
 				MousePosition = null;
@@ -165,8 +193,13 @@ namespace Engine.Input
 		{
 			if (Window.IsActive && !Keyboard.IsKeyboardVisible)
 			{
-				m_mouseButtonsDownArray[(int)mouseButton] = true;
-				m_mouseButtonsDownOnceArray[(int)mouseButton] = true;
+                if (!MousePosition.HasValue)
+                {
+                    ProcessMouseMove(position);
+                }
+                m_mouseButtonsDownArray[(int)mouseButton] = true;
+                m_mouseButtonsDownFrameArray[(int)mouseButton] = Time.FrameIndex;
+                m_mouseButtonsDownOnceArray[(int)mouseButton] = true;
 				if (IsMouseVisible && Mouse.MouseDown != null)
 				{
 					Mouse.MouseDown(new MouseButtonEvent
@@ -182,7 +215,20 @@ namespace Engine.Input
 		{
 			if (Window.IsActive && !Keyboard.IsKeyboardVisible)
 			{
-				m_mouseButtonsDownArray[(int)mouseButton] = false;
+                if (!MousePosition.HasValue)
+                {
+                    ProcessMouseMove(position);
+                }
+                if (m_mouseButtonsDownArray[(int)mouseButton] && Time.FrameIndex == m_mouseButtonsDownFrameArray[(int)mouseButton])
+                {
+                    m_mouseButtonsDelayedUpArray[(int)mouseButton] = true;
+                }
+                else
+                {
+                    m_mouseButtonsDownArray[(int)mouseButton] = false;
+                    m_mouseButtonsUpOnceArray[(int)mouseButton] = true;
+                }
+                m_mouseButtonsDownArray[(int)mouseButton] = false;
 				if (IsMouseVisible && Mouse.MouseUp != null)
 				{
 					Mouse.MouseUp(new MouseButtonEvent
