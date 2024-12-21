@@ -4,8 +4,8 @@ using System.Collections.Generic;
 
 namespace Game
 {
-	public abstract class LeavesBlock : AlphaTestCubeBlock
-	{
+    public abstract class LeavesBlock : AlphaTestCubeBlock
+    {
         public Random m_random = new Random();
 
         public abstract Color GetLeavesBlockColor(int value, Terrain terrain, int x, int y, int z);
@@ -30,20 +30,20 @@ namespace Game
         }
 
         public override void GetDropValues(SubsystemTerrain subsystemTerrain, int oldValue, int newValue, int toolLevel, List<BlockDropValue> dropValues, out bool showDebris)
-		{
-			if (m_random.Bool(0.15f))
-			{
-				dropValues.Add(new BlockDropValue
-				{
-					Value = 23,
-					Count = 1
-				});
-				showDebris = true;
-			}
-			else
-			{
-				base.GetDropValues(subsystemTerrain, oldValue, newValue, toolLevel, dropValues, out showDebris);
-			}
-		}
-	}
+        {
+            if (m_random.Bool(0.15f))
+            {
+                dropValues.Add(new BlockDropValue
+                {
+                    Value = 23,
+                    Count = 1
+                });
+                showDebris = true;
+            }
+            else
+            {
+                base.GetDropValues(subsystemTerrain, oldValue, newValue, toolLevel, dropValues, out showDebris);
+            }
+        }
+    }
 }

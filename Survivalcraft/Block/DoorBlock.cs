@@ -148,6 +148,7 @@ namespace Game
 			return null;
 		}
 
+		// 应该删掉这个函数？
 		public override bool ShouldAvoid(int value)
 		{
 			return !GetOpen(Terrain.ExtractData(value));

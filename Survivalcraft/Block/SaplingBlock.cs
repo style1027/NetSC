@@ -39,6 +39,8 @@ namespace Game
 				return 73;
 			case 4:
 				return 72;
+			case 5:
+				return 110;
 			default:
 				return 56;
 			}
@@ -51,6 +53,7 @@ namespace Game
 			yield return Terrain.MakeBlockValue(119, 0, 2);
 			yield return Terrain.MakeBlockValue(119, 0, 3);
 			yield return Terrain.MakeBlockValue(119, 0, 4);
-		}
+            yield return Terrain.MakeBlockValue(119, 0, 5);
+        }
 	}
 }
