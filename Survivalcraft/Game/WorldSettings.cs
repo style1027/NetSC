@@ -18,7 +18,13 @@ namespace Game
 
 		public TimeOfDayMode TimeOfDayMode;
 
-		public ushort MaxOnlinePlayerCount = 20;
+        public bool AreSeasonsChanging = true;
+
+        public float YearDays = 24f;
+
+        public float TimeOfYear = SubsystemSeasons.MidSummer;
+
+        public ushort MaxOnlinePlayerCount = 20;
 
 		public StartingPositionMode StartingPositionMode;
 
@@ -72,8 +78,6 @@ namespace Game
 
 		public bool RandomSpawnPosition;
 
-        public float TimeOfYear { get; internal set; }
-
         public void ResetOptionsForNonCreativeMode()
 		{
 			if (TerrainGenerationMode == TerrainGenerationMode.FlatContinent)
@@ -94,7 +98,33 @@ namespace Game
 			TerrainBlockIndex = 8;
 		}
 
-		public void Load(ValuesDictionary valuesDictionary)
+        public void ResetOptionsForNonCreativeMode(WorldSettings originalWorldSettings)
+        {
+            if (TerrainGenerationMode == TerrainGenerationMode.FlatContinent)
+            {
+                TerrainGenerationMode = TerrainGenerationMode.Continent;
+            }
+            if (TerrainGenerationMode == TerrainGenerationMode.FlatIsland)
+            {
+                TerrainGenerationMode = TerrainGenerationMode.Island;
+            }
+            EnvironmentBehaviorMode = EnvironmentBehaviorMode.Living;
+            TimeOfDayMode = TimeOfDayMode.Changing;
+            AreWeatherEffectsEnabled = true;
+            IsAdventureRespawnAllowed = true;
+            AreAdventureSurvivalMechanicsEnabled = true;
+            TerrainLevel = 64;
+            ShoreRoughness = 0.5f;
+            TerrainBlockIndex = 8;
+            if (originalWorldSettings != null)
+            {
+                AreSeasonsChanging = originalWorldSettings.AreSeasonsChanging;
+                YearDays = originalWorldSettings.YearDays;
+                TimeOfYear = originalWorldSettings.TimeOfYear;
+            }
+        }
+
+        public void Load(ValuesDictionary valuesDictionary)
 		{
 			Name = valuesDictionary.GetValue<string>("WorldName");
 			OriginalSerializationVersion = valuesDictionary.GetValue("OriginalSerializationVersion", string.Empty);
@@ -102,7 +132,10 @@ namespace Game
 			GameMode = valuesDictionary.GetValue("GameMode", GameMode.Challenging);
 			EnvironmentBehaviorMode = valuesDictionary.GetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode.Living);
 			TimeOfDayMode = valuesDictionary.GetValue("TimeOfDayMode", TimeOfDayMode.Changing);
-			StartingPositionMode = valuesDictionary.GetValue("StartingPositionMode", StartingPositionMode.Easy);
+            AreSeasonsChanging = valuesDictionary.GetValue("AreSeasonsChanging", defaultValue: true);
+            YearDays = valuesDictionary.GetValue("YearDays", 24f);
+            TimeOfYear = valuesDictionary.GetValue("TimeOfYear", SubsystemSeasons.MidSummer);
+            StartingPositionMode = valuesDictionary.GetValue("StartingPositionMode", StartingPositionMode.Easy);
 			AreWeatherEffectsEnabled = valuesDictionary.GetValue("AreWeatherEffectsEnabled", defaultValue: true);
 			IsAdventureRespawnAllowed = valuesDictionary.GetValue("IsAdventureRespawnAllowed", defaultValue: true);
 			AreAdventureSurvivalMechanicsEnabled = valuesDictionary.GetValue("AreAdventureSurvivalMechanicsEnabled", defaultValue: true);
@@ -157,6 +190,9 @@ namespace Game
 			valuesDictionary.SetValue("GameMode", GameMode);
 			valuesDictionary.SetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode);
 			valuesDictionary.SetValue("TimeOfDayMode", TimeOfDayMode);
+            valuesDictionary.SetValue("AreSeasonsChanging", AreSeasonsChanging);
+            valuesDictionary.SetValue("YearDays", YearDays);
+            valuesDictionary.SetValue("TimeOfYear", TimeOfYear);
             valuesDictionary.SetValue("RecoverFator", RecoverFator);
             valuesDictionary.SetValue("DaySpeed", DaySpeed);
             valuesDictionary.SetValue("AreWeatherEffectsEnabled", AreWeatherEffectsEnabled);

@@ -177,8 +177,8 @@ namespace Game
                 WorldInfo worldInfo = WorldsManager.CreateWorld(m_worldSettings);
 				if (m_worldSettings.GameMode != GameMode.Creative)
 				{
-					m_worldSettings.ResetOptionsForNonCreativeMode();
-				}
+                    m_worldSettings.ResetOptionsForNonCreativeMode(null);
+                }
 
                 if (RunServer.IsChecked)
 				{

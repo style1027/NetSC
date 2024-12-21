@@ -28,9 +28,11 @@ namespace Game
 
 		public WorldSettings m_worldSettings;
 
-		public ValuesDictionary m_currentWorldSettingsData = new ValuesDictionary();
+        private WorldSettings m_originalWorldSettings;
 
-		public ValuesDictionary m_originalWorldSettingsData = new ValuesDictionary();
+        public ValuesDictionary m_worldSettingsData = new ValuesDictionary();
+
+        public ValuesDictionary m_originalWorldSettingsData = new ValuesDictionary();
 
 		public static string fName = "ModifyWorldScreen";
 
@@ -97,6 +99,8 @@ namespace Game
 				RecoverySpeed.Text = m_worldSettings.RecoverFator.ToString();
 				DisableBlocks.Text = m_worldSettings.DisableBlocks;
                 m_worldSettings.Save(m_originalWorldSettingsData, true);
+                m_originalWorldSettings = new WorldSettings();
+                m_originalWorldSettings.Load(m_originalWorldSettingsData);
                 m_changingGameModeAllowed = m_worldSettings.GameMode != GameMode.Cruel;
 				KeywordBlocking.Text = m_worldSettings.KeywordBlocking;
             }
@@ -153,10 +157,10 @@ namespace Game
             if (recoverSpeed <= 0f) recoverSpeed = 1f;
             m_worldSettings.DaySpeed = daySpeed;
             m_worldSettings.RecoverFator = recoverSpeed;
-            m_currentWorldSettingsData.Clear();
-			m_worldSettings.Save(m_currentWorldSettingsData, liveModifiableParametersOnly: true);
-			bool flag  = !CompareValueDictionaries(m_originalWorldSettingsData, m_currentWorldSettingsData);
-			bool flag2 = WorldsManager.ValidateWorldName(m_worldSettings.Name);
+            m_worldSettingsData.Clear();
+            m_worldSettings.Save(m_worldSettingsData, liveModifiableParametersOnly: true);
+            bool flag = !CompareValueDictionaries(m_originalWorldSettingsData, m_worldSettingsData);
+            bool flag2 = WorldsManager.ValidateWorldName(m_worldSettings.Name);
             m_nameTextBox.Text = m_worldSettings.Name;
 			m_seedLabel.Text = m_worldSettings.Seed;
             m_gameModeButton.Text =LanguageControl.Get("GameMode" , m_worldSettings.GameMode.ToString());
@@ -199,8 +203,8 @@ namespace Game
 			{
 				if (m_worldSettings.GameMode != 0 && m_worldSettings.GameMode != GameMode.Adventure)
 				{
-					m_worldSettings.ResetOptionsForNonCreativeMode();
-				}
+                    m_worldSettings.ResetOptionsForNonCreativeMode(null);
+                }
 				WorldsManager.ChangeWorld(m_directoryName, m_worldSettings);
 				ScreensManager.SwitchScreen("Play");
 			}

@@ -75,7 +75,14 @@ namespace Game
 			AddStat(stackPanelWidget, LanguageControl.Get(fName, 11), WorldOptionsScreen.FormatOffset(subsystemGameInfo.WorldSettings.TemperatureOffset));
 			AddStat(stackPanelWidget, LanguageControl.Get(fName, 12), WorldOptionsScreen.FormatOffset(subsystemGameInfo.WorldSettings.HumidityOffset));
 			AddStat(stackPanelWidget, LanguageControl.Get(fName, 13), subsystemGameInfo.WorldSettings.BiomeSize.ToString() + "x");
-			int num = 0;
+            if (subsystemGameInfo.WorldSettings.AreSeasonsChanging)
+            {
+                AddStat(stackPanelWidget, LanguageControl.Get(fName, 96), subsystemGameInfo.WorldSettings.YearDays + " days");
+            }
+            string value0 = (subsystemGameInfo.WorldSettings.AreSeasonsChanging ? "" : "(fixed season)");
+            AddStat(stackPanelWidget, LanguageControl.Get(fName, 97), SubsystemSeasons.GetTimeOfYearName(subsystemGameInfo.WorldSettings.TimeOfYear), value0, SubsystemSeasons.GetTimeOfYearColor(subsystemGameInfo.WorldSettings.TimeOfYear));
+
+            int num = 0;
 			for (int i = 0; i < FurnitureDesign.maxDesign; i++)
 			{
 				if (subsystemFurnitureBlockBehavior.GetDesign(i) != null)
@@ -202,10 +209,8 @@ namespace Game
 					});
 					foreach (PlayerStats.DeathRecord deathRecord in playerStats.DeathRecords)
 					{
-						float num2 = (float)MathUtils.Remainder(deathRecord.Day, 1.0);
-						string arg = (!(num2 < 0.2f) && !(num2 >= 0.8f)) ? ((!(num2 >= 0.7f)) ? ((!(num2 >= 0.5f)) ? LanguageControl.Get(fName, 76) : LanguageControl.Get(fName, 77)) : LanguageControl.Get(fName, 78)) : LanguageControl.Get(fName, 79);
-						AddStat(stackPanelWidget, string.Format(LanguageControl.Get(fName, 80), MathUtils.Floor(deathRecord.Day) + 1.0, arg), "", deathRecord.Cause);
-					}
+                        AddStat(stackPanelWidget, $"Day {Math.Floor(deathRecord.Day) + 1.0:0}", "", deathRecord.Cause);
+                    }
 				}
 			}
 			else
@@ -329,49 +334,53 @@ namespace Game
 			return $"{value / 1000.0:N2}km";
 		}
 
-		public void AddStat(ContainerWidget containerWidget, string title, string value1, string value2 = "")
-		{
-			BitmapFont font = ContentManager.Get<BitmapFont>("Fonts/Pericles");
-			Color white = Color.White;
-			Color gray = Color.Gray;
-			containerWidget.Children.Add(new UniformSpacingPanelWidget
-			{
-				Direction = LayoutDirection.Horizontal,
-				HorizontalAlignment = WidgetAlignment.Center,
-				Children =
-				{
-                    new LabelWidget
+        public void AddStat(ContainerWidget containerWidget, string title, string value1, string value2 = "")
+        {
+            AddStat(containerWidget, title, value1, value2, Color.White);
+        }
+
+        private void AddStat(ContainerWidget containerWidget, string title, string value1, string value2, Color color)
+        {
+            BitmapFont font = ContentManager.Get<BitmapFont>("Fonts/Pericles18");
+            Color gray = Color.Gray;
+            containerWidget.Children.Add(new UniformSpacingPanelWidget
+            {
+                Direction = LayoutDirection.Horizontal,
+                HorizontalAlignment = WidgetAlignment.Center,
+                Children =
+            {
+                (Widget)new LabelWidget
+                {
+                    Text = title + ":",
+                    HorizontalAlignment = WidgetAlignment.Far,
+                    Font = font,
+                    Color = gray,
+                    Margin = new Vector2(5f, 1f)
+                },
+                (Widget)new StackPanelWidget
+                {
+                    Direction = LayoutDirection.Horizontal,
+                    HorizontalAlignment = WidgetAlignment.Near,
+                    Children =
                     {
-                        Text = title + ":",
-                        HorizontalAlignment = WidgetAlignment.Far,
-                        Font = font,
-                        Color = gray,
-                        Margin = new Vector2(5f, 1f)
-                    },
-                    new StackPanelWidget
-                    {
-                        Direction = LayoutDirection.Horizontal,
-                        HorizontalAlignment = WidgetAlignment.Near,
-                        Children =
+                        (Widget)new LabelWidget
                         {
-                            new LabelWidget
-                            {
-                                Text = value1,
-                                Font = font,
-                                Color = white,
-                                Margin = new Vector2(5f, 1f)
-                            },
-                            new LabelWidget
-                            {
-                                Text = value2,
-                                Font = font,
-                                Color = gray,
-                                Margin = new Vector2(5f, 1f)
-                            }
+                            Text = value1,
+                            Font = font,
+                            Color = color,
+                            Margin = new Vector2(5f, 1f)
+                        },
+                        (Widget)new LabelWidget
+                        {
+                            Text = value2,
+                            Font = font,
+                            Color = gray,
+                            Margin = new Vector2(5f, 1f)
                         }
                     }
                 }
-			});
-		}
-	}
+            }
+            });
+        }
+    }
 }
