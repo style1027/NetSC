@@ -1,15 +1,16 @@
 using System;
+using System.Linq;
 
 namespace Engine.Serialization
 {
-	[AttributeUsage(AttributeTargets.Class)]
-	public class HumanReadableConverterAttribute : Attribute
-	{
-		public Type Type;
+    [AttributeUsage(AttributeTargets.Class)]
+    public class HumanReadableConverterAttribute : Attribute
+    {
+        public Type[] Types;
 
-		public HumanReadableConverterAttribute(Type type)
-		{
-			Type = type;
-		}
-	}
+        public HumanReadableConverterAttribute(params Type[] types)
+        {
+            Types = types.ToArray();
+        }
+    }
 }
