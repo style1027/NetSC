@@ -4,7 +4,9 @@ namespace Game
 {
 	public class SpawnDialog : Dialog
 	{
-		public LabelWidget m_largeLabelWidget;
+        public LabelWidget m_seasonLabelWidget;
+
+        public LabelWidget m_largeLabelWidget;
 
 		public LabelWidget m_smallLabelWidget;
 
@@ -22,7 +24,17 @@ namespace Game
 			}
 		}
 
-		public string SmallMessage
+        public float TimeOfYear
+        {
+            set
+            {
+                m_seasonLabelWidget.Text = SubsystemSeasons.GetTimeOfYearName(value);
+                m_seasonLabelWidget.Color = SubsystemSeasons.GetTimeOfYearColor(value);
+                m_progressWidget.LitBarColor = SubsystemSeasons.GetTimeOfYearColor(value);
+            }
+        }
+
+        public string SmallMessage
 		{
 			get
 			{
@@ -50,7 +62,8 @@ namespace Game
 		{
 			XElement node = ContentManager.Get<XElement>("Dialogs/SpawnDialog");
 			LoadContents(this, node);
-			m_largeLabelWidget = Children.Find<LabelWidget>("SpawnDialog.LargeLabel");
+            // m_seasonLabelWidget = Children.Find<LabelWidget>("SpawnDialog.SeasonLabel");
+            m_largeLabelWidget = Children.Find<LabelWidget>("SpawnDialog.LargeLabel");
 			m_smallLabelWidget = Children.Find<LabelWidget>("SpawnDialog.SmallLabel");
 			m_progressWidget = Children.Find<ValueBarWidget>("SpawnDialog.Progress");
 		}

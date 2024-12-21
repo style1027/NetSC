@@ -13,7 +13,7 @@ namespace Engine.Graphics
 		public Texture2D Texture
 		{
 			get;
-			internal set;
+		    set;
 		}
 
 		public bool UseAlphaTest

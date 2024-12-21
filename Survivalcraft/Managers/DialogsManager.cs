@@ -6,14 +6,18 @@ namespace Game
 {
 	public static class DialogsManager
 	{
-		public class AnimationData
+        public class CoverWidget : RectangleWidget
+        {
+        }
+
+        public class AnimationData
 		{
 			public float Factor;
 
 			public int Direction;
 
-			public RectangleWidget CoverRectangle = new RectangleWidget
-			{
+            public CoverWidget CoverWidget = new CoverWidget()
+            {
 				OutlineColor = Color.Transparent,
 				FillColor = new Color(0, 0, 0, 192),
 				IsHitTestVisible = true
@@ -63,8 +67,8 @@ namespace Game
 						Direction = 1
 					};
 					m_animationData[dialog] = animationData;
-					parentWidget.Children.Add(animationData.CoverRectangle);
-					if (dialog.ParentWidget != null)
+                    parentWidget.Children.Add(animationData.CoverWidget);
+                    if (dialog.ParentWidget != null)
 					{
 						dialog.ParentWidget.Children.Remove(dialog);
 					}
@@ -166,8 +170,8 @@ namespace Game
 				AnimationData animationData = m_animationData[item];
 				m_animationData.Remove(item);
 				item.ParentWidget.Children.Remove(item);
-				animationData.CoverRectangle.ParentWidget.Children.Remove(animationData.CoverRectangle);
-			}
+                animationData.CoverWidget.ParentWidget.Children.Remove(animationData.CoverWidget);
+            }
 			m_toRemove.Clear();
 		}
 
@@ -179,14 +183,14 @@ namespace Game
 				float num = 0.75f + 0.25f * MathUtils.Pow(animationData.Factor, 0.25f);
 				dialog.RenderTransform = Matrix.CreateTranslation((0f - dialog.ActualSize.X) / 2f, (0f - dialog.ActualSize.Y) / 2f, 0f) * Matrix.CreateScale(num, num, 1f) * Matrix.CreateTranslation(dialog.ActualSize.X / 2f, dialog.ActualSize.Y / 2f, 0f);
 				dialog.ColorTransform = Color.White * factor;
-				animationData.CoverRectangle.ColorTransform = Color.White * factor;
-			}
+                animationData.CoverWidget.ColorTransform = Color.White * factor;
+            }
 			else
 			{
 				dialog.RenderTransform = Matrix.Identity;
 				dialog.ColorTransform = Color.White;
-				animationData.CoverRectangle.ColorTransform = Color.White;
-			}
+                animationData.CoverWidget.ColorTransform = Color.White;
+            }
 		}
 	}
 }

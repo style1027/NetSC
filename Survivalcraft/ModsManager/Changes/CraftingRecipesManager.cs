@@ -120,6 +120,10 @@ namespace Game
 
 		public static CraftingRecipe FindMatchingRecipe(SubsystemTerrain terrain, string[] ingredients, float heatLevel, ComponentPlayer componentPlayer)
 		{
+            if (ingredients.All((string s) => string.IsNullOrEmpty(s)))
+            {
+                return null;
+            }
             float playerLevel = componentPlayer?.PlayerData.Level ?? 1f;
             CraftingRecipe craftingRecipe = null;
 			Block[] blocks = BlocksManager.Blocks;
@@ -226,11 +230,11 @@ namespace Game
             string[] array = new string[9];
 			for (int i = 0; i < 2; i++)
 			{
-				for (int j = -3; j <= 3; j++)
-				{
-					for (int k = -3; k <= 3; k++)
-					{
-						bool flip = i != 0;
+                bool flip = ((i != 0) ? true : false);
+                for (int j = -4; j <= 2; j++)
+                {
+                    for (int k = -4; k <= 2; k++)
+                    {
 						if (!TransformRecipe(array, requiredIngredients, k, j, flip))
 						{
 							continue;

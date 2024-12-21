@@ -65,6 +65,7 @@ namespace Game
             }
             m_categories.Clear();
             m_categories.Add("Terrain");
+            m_categories.Add("Minerals");
             m_categories.Add("Plants");
             m_categories.Add("Construction");
             m_categories.Add("Items");
@@ -124,7 +125,8 @@ namespace Game
             {
                 m_imageExtrusionsCache.Clear();
             };
-            ModsManager.HookAction("BlocksInitalized", modLoader => {
+            ModsManager.HookAction("BlocksInitalized", modLoader =>
+            {
                 modLoader.BlocksInitalized();
                 return false;
             });
@@ -160,13 +162,17 @@ namespace Game
 
         public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer, int value, Vector3 size, ref Matrix matrix, Color color, Color topColor, DrawBlockEnvironmentData environmentData)
         {
-            DrawCubeBlock(primitivesRenderer, value, size, ref matrix, color, topColor, environmentData, (environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture);
+            DrawCubeBlock(primitivesRenderer, value, size, 1f, ref matrix, color, topColor, environmentData, (environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture);
         }
 
         public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer, int value, Vector3 size, float height, ref Matrix matrix, Color color, Color topColor, DrawBlockEnvironmentData environmentData)
         {
+            DrawCubeBlock(primitivesRenderer, value, size, height, ref matrix, color, topColor, environmentData, (environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture);
+        }
+
+        public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer, int value, Vector3 size, float height, ref Matrix matrix, Color color, Color topColor, DrawBlockEnvironmentData environmentData, Texture2D texture)
+        {
             environmentData = environmentData ?? m_defaultEnvironmentData;
-            Texture2D texture = ((environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture);
             TexturedBatch3D texturedBatch3D = primitivesRenderer.TexturedBatch(texture, useAlphaTest: true, 0, null, RasterizerState.CullCounterClockwiseScissor, BlendState.AlphaBlend, SamplerState.PointClamp);
             float s = LightingManager.LightIntensityByLightValue[environmentData.Light];
             color = Color.MultiplyColorOnlyNotSaturated(color, s);
@@ -417,13 +423,10 @@ namespace Game
         {
             environmentData = (environmentData ?? m_defaultEnvironmentData);
             float num = LightingManager.LightIntensityByLightValue[environmentData.Light];
-            var v = new Vector4(color);
-            v.X *= num;
-            v.Y *= num;
-            v.Z *= num;
-            bool flag = v == Vector4.One;
+            var vector = new Vector4(color);
+            Vector4 vector2 = new Vector4(new Vector3(vector.X, vector.Y, vector.Z) * num, vector.W);
             TexturedBatch3D texturedBatch3D = primitivesRenderer.TexturedBatch(texture, useAlphaTest: true, 0, null, RasterizerState.CullCounterClockwiseScissor, null, SamplerState.PointClamp);
-            bool flag2 = false;
+            bool flag = false;
             Matrix m = (!environmentData.ViewProjectionMatrix.HasValue) ? matrix : (matrix * environmentData.ViewProjectionMatrix.Value);
             if (size != 1f)
             {
@@ -431,7 +434,7 @@ namespace Game
             }
             if (m.M14 != 0f || m.M24 != 0f || m.M34 != 0f || m.M44 != 1f)
             {
-                flag2 = true;
+                flag = true;
             }
             int count = blockMesh.Vertices.Count;
             BlockMeshVertex[] array = blockMesh.Vertices.Array;
@@ -444,7 +447,7 @@ namespace Game
             for (int i = 0; i < count; i++)
             {
                 BlockMeshVertex blockMeshVertex = array[i];
-                if (flag2)
+                if (flag)
                 {
                     var v2 = new Vector4(blockMeshVertex.Position, 1f);
                     Vector4.Transform(ref v2, ref m, out v2);
@@ -455,12 +458,7 @@ namespace Game
                 {
                     Vector3.Transform(ref blockMeshVertex.Position, ref m, out blockMeshVertex.Position);
                 }
-                if (flag || blockMeshVertex.IsEmissive)
-                {
-                    triangleVertices.Array[count4++] = new VertexPositionColorTexture(blockMeshVertex.Position, blockMeshVertex.Color, blockMeshVertex.TextureCoordinates);
-                    continue;
-                }
-                var color2 = new Color((byte)(blockMeshVertex.Color.R * v.X), (byte)(blockMeshVertex.Color.G * v.Y), (byte)(blockMeshVertex.Color.B * v.Z), (byte)(blockMeshVertex.Color.A * v.W));
+                Color color2 = ((!blockMeshVertex.IsEmissive) ? new Color((byte)((float)(int)blockMeshVertex.Color.R * vector2.X), (byte)((float)(int)blockMeshVertex.Color.G * vector2.Y), (byte)((float)(int)blockMeshVertex.Color.B * vector2.Z), (byte)((float)(int)blockMeshVertex.Color.A * vector2.W)) : new Color((byte)((float)(int)blockMeshVertex.Color.R * vector.X), (byte)((float)(int)blockMeshVertex.Color.G * vector.Y), (byte)((float)(int)blockMeshVertex.Color.B * vector.Z), (byte)((float)(int)blockMeshVertex.Color.A * vector.W)));
                 triangleVertices.Array[count4++] = new VertexPositionColorTexture(blockMeshVertex.Position, color2, blockMeshVertex.TextureCoordinates);
             }
             var triangleIndices = texturedBatch3D.TriangleIndices;

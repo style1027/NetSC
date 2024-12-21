@@ -20,6 +20,8 @@ namespace Game
 
         public int Light;
 
+        public float? EnvironmentTemperature;
+
         public DrawBlockEnvironmentData()
         {
             InWorldMatrix = Matrix.Identity;

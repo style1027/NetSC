@@ -190,9 +190,9 @@ namespace Game
 			valuesDictionary.SetValue("GameMode", GameMode);
 			valuesDictionary.SetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode);
 			valuesDictionary.SetValue("TimeOfDayMode", TimeOfDayMode);
-            valuesDictionary.SetValue("AreSeasonsChanging", AreSeasonsChanging);
-            valuesDictionary.SetValue("YearDays", YearDays);
-            valuesDictionary.SetValue("TimeOfYear", TimeOfYear);
+						valuesDictionary.SetValue("AreSeasonsChanging", AreSeasonsChanging);
+			valuesDictionary.SetValue("YearDays", YearDays);
+			valuesDictionary.SetValue("TimeOfYear", TimeOfYear);
             valuesDictionary.SetValue("RecoverFator", RecoverFator);
             valuesDictionary.SetValue("DaySpeed", DaySpeed);
             valuesDictionary.SetValue("AreWeatherEffectsEnabled", AreWeatherEffectsEnabled);

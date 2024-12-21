@@ -90,7 +90,7 @@ namespace Game
             }
         }
 
-        public static ViewAngleMode ViewAngleMode
+        public static float ViewAngle
         {
             get;
             set;
@@ -603,9 +603,9 @@ namespace Game
             GlobalSignBlockAlert = true;
             VisibilityRange = 128;
             m_resolutionMode = ResolutionMode.High;
-            ViewAngleMode = ViewAngleMode.Normal;
+            ViewAngle = 1f;
+            TerrainMipmapsEnabled = true;
             SkyRenderingMode = SkyRenderingMode.Full;
-            TerrainMipmapsEnabled = false;
             ObjectsShadowsEnabled = true;
             m_soundsVolume = 0.5f;
             m_musicVolume = 0.5f;
@@ -699,6 +699,10 @@ namespace Game
                 {
                     VisibilityRange = MathUtils.Min(112, VisibilityRange);
                 }
+            }
+            if (VersionsManager.CompareVersions(LastLaunchedVersion, "2.4") < 0)
+            {
+                TerrainMipmapsEnabled = true;
             }
             Window.Deactivated += delegate
             {

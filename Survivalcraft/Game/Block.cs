@@ -83,6 +83,8 @@ namespace Game
 
         public bool IsTransparent;
 
+        public bool GenerateFacesForSameNeighbors;
+
         public int DefaultShadowStrength;
 
         public int LightAttenuation;
@@ -316,6 +318,11 @@ namespace Game
         {
             return IsTransparent;
         }
+        public virtual bool GenerateFacesForSameNeighbors_(int value)
+        {
+            return GenerateFacesForSameNeighbors;
+        }
+
         public virtual bool IsFluidBlocker_(int value)
         {
             return IsFluidBlocker;
