@@ -169,7 +169,7 @@ namespace Game
 
 		public float CalculateDelay(float distance)
 		{
-			return MathUtils.Min(distance / 100f, 5f);
+			return MathUtils.Min(distance / 120f, 5f);
 		}
 
 		public void Update(float dt)

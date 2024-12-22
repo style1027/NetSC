@@ -68,12 +68,16 @@ namespace Game
 				if (furnitureSet.ImportedFrom != null)
 				{
 					downloadedContentAddress = CommunityContentManager.GetDownloadedContentAddress(ExternalContentType.FurniturePack, furnitureSet.ImportedFrom);
-					yield return new ActiveExternalContentInfo
-					{
-						Address = downloadedContentAddress,
-						DisplayName = FurniturePacksManager.GetDisplayName(furnitureSet.ImportedFrom),
-						Type = ExternalContentType.FurniturePack
-					};
+					if (!string.IsNullOrEmpty(downloadedContentAddress)) {
+						{
+                            yield return new ActiveExternalContentInfo
+                            {
+                                Address = downloadedContentAddress,
+                                DisplayName = FurniturePacksManager.GetDisplayName(furnitureSet.ImportedFrom),
+                                Type = ExternalContentType.FurniturePack
+                            };
+                        };
+					} 
 				}
 			}
 		}
@@ -102,7 +106,12 @@ namespace Game
 			TotalElapsedGameTime += dt;
 			TotalElapsedGameTimeDelta = m_lastTotalElapsedGameTime.HasValue ? ((float)(TotalElapsedGameTime - m_lastTotalElapsedGameTime.Value)) : 0f;
 			m_lastTotalElapsedGameTime = TotalElapsedGameTime;
-			if (m_subsystemTime.GameTime >= 600.0 && m_subsystemTime.GameTime - m_subsystemTime.GameTimeDelta < 600.0 && UserManager.ActiveUser != null)
+            if (WorldSettings.AreSeasonsChanging && m_subsystemTime.PeriodicGameTimeEvent(10.0, 5.0))
+            {
+                float num = WorldSettings.YearDays * 1200f;
+                WorldSettings.TimeOfYear = IntervalUtils.Normalize(WorldSettings.TimeOfYear + 10f / num);
+            }
+            if (m_subsystemTime.GameTime >= 600.0 && m_subsystemTime.GameTime - m_subsystemTime.GameTimeDelta < 600.0 && UserManager.ActiveUser != null)
 			{
 				foreach (ActiveExternalContentInfo item in GetActiveExternalContent())
 				{

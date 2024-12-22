@@ -31,7 +31,7 @@ namespace Game
 		{
 			if (IsDisableBehavior) return;
 			ComponentBehavior componentBehavior = null;
-			if (m_componentCreature.ComponentHealth.Health > 0f)
+			if (m_componentCreature.ComponentHealth.Health > 0f && !m_componentCreature.ComponentBody.IsEmbeddedInIce)
 			{
 				float num = 0f;
 				foreach (ComponentBehavior behavior in m_behaviors)

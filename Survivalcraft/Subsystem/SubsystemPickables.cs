@@ -114,51 +114,51 @@ namespace Game
 
 		public void Draw(Camera camera, int drawOrder)
 		{
-			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
-			m_drawBlockEnvironmentData.SubsystemTerrain = m_subsystemTerrain;
-			Matrix matrix = Matrix.CreateRotationY((float)MathUtils.Remainder(totalElapsedGameTime, 6.2831854820251465));
-			float num = MathUtils.Min(m_subsystemSky.VisibilityRange, 30f);
-			foreach (Pickable pickable in m_pickables)
-			{
-				Vector3 position = pickable.Position;
-				float num2 = Vector3.Dot(camera.ViewDirection, position - camera.ViewPosition);
-				if (num2 > -0.5f && num2 < num)
-				{
-					int num3 = Terrain.ExtractContents(pickable.Value);
-					Block block = BlocksManager.Blocks[num3];
-					float num4 = (float)(totalElapsedGameTime - pickable.CreationTime);
-					if (!pickable.StuckMatrix.HasValue)
-					{
-						position.Y += 0.25f * MathUtils.Saturate(3f * num4);
-					}
-					int x = Terrain.ToCell(position.X);
-					int num5 = Terrain.ToCell(position.Y);
-					int z = Terrain.ToCell(position.Z);
-					TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(x, z);
-					if (chunkAtCell != null && chunkAtCell.State >= TerrainChunkState.InvalidVertices1 && num5 >= 0 && num5 < 255)
-					{
-						m_drawBlockEnvironmentData.Humidity = m_subsystemTerrain.Terrain.GetSeasonalHumidity(x, z);
-						m_drawBlockEnvironmentData.Temperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z) + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num5);
-						float f = MathUtils.Max(position.Y - (float)num5 - 0.75f, 0f) / 0.25f;
-						int num6 = pickable.Light = (int)MathUtils.Lerp(m_subsystemTerrain.Terrain.GetCellLightFast(x, num5, z), m_subsystemTerrain.Terrain.GetCellLightFast(x, num5 + 1, z), f);
-					}
-					m_drawBlockEnvironmentData.Light = pickable.Light;
-					m_drawBlockEnvironmentData.BillboardDirection = pickable.Position - camera.ViewPosition;
-					m_drawBlockEnvironmentData.InWorldMatrix.Translation = position;
-					if (pickable.StuckMatrix.HasValue)
-					{
-						Matrix matrix2 = pickable.StuckMatrix.Value;
-						block.DrawBlock(m_primitivesRenderer, pickable.Value, Color.White, 0.3f, ref matrix2, m_drawBlockEnvironmentData);
-					}
-					else
-					{
-						matrix.Translation = position + new Vector3(0f, 0.04f * MathUtils.Sin(3f * num4), 0f);
-						block.DrawBlock(m_primitivesRenderer, pickable.Value, Color.White, 0.3f, ref matrix, m_drawBlockEnvironmentData);
-					}
-				}
-			}
-			m_primitivesRenderer.Flush(camera.ViewProjectionMatrix);
-		}
+            double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
+            m_drawBlockEnvironmentData.SubsystemTerrain = m_subsystemTerrain;
+            Matrix matrix = Matrix.CreateRotationY((float)MathUtils.Remainder(totalElapsedGameTime, 6.2831854820251465));
+            float num = MathUtils.Min(m_subsystemSky.VisibilityRange, 30f);
+            foreach (Pickable pickable in m_pickables)
+            {
+                Vector3 position = pickable.Position;
+                float num2 = Vector3.Dot(camera.ViewDirection, position - camera.ViewPosition);
+                if (num2 > -0.5f && num2 < num)
+                {
+                    int num3 = Terrain.ExtractContents(pickable.Value);
+                    Block block = BlocksManager.Blocks[num3];
+                    float num4 = (float)(totalElapsedGameTime - pickable.CreationTime);
+                    if (!pickable.StuckMatrix.HasValue)
+                    {
+                        position.Y += 0.25f * MathUtils.Saturate(3f * num4);
+                    }
+                    int x = Terrain.ToCell(position.X);
+                    int num5 = Terrain.ToCell(position.Y);
+                    int z = Terrain.ToCell(position.Z);
+                    TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(x, z);
+                    if (chunkAtCell != null && chunkAtCell.State >= TerrainChunkState.InvalidVertices1 && num5 >= 0 && num5 < 255)
+                    {
+                        m_drawBlockEnvironmentData.Humidity = m_subsystemTerrain.Terrain.GetSeasonalHumidity(x, z);
+                        m_drawBlockEnvironmentData.Temperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z) + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num5);
+                        float f = MathUtils.Max(position.Y - (float)num5 - 0.75f, 0f) / 0.25f;
+                        pickable.Light = (int)MathUtils.Lerp(m_subsystemTerrain.Terrain.GetCellLightFast(x, num5, z), m_subsystemTerrain.Terrain.GetCellLightFast(x, num5 + 1, z), f);
+                    }
+                    m_drawBlockEnvironmentData.Light = pickable.Light;
+                    m_drawBlockEnvironmentData.BillboardDirection = pickable.Position - camera.ViewPosition;
+                    m_drawBlockEnvironmentData.InWorldMatrix.Translation = position;
+                    if (pickable.StuckMatrix.HasValue)
+                    {
+                        Matrix matrix2 = pickable.StuckMatrix.Value;
+                        block.DrawBlock(m_primitivesRenderer, pickable.Value, Color.White, 0.3f, ref matrix2, m_drawBlockEnvironmentData);
+                    }
+                    else
+                    {
+                        matrix.Translation = position + new Vector3(0f, 0.04f * MathUtils.Sin(3f * num4), 0f);
+                        block.DrawBlock(m_primitivesRenderer, pickable.Value, Color.White, 0.3f, ref matrix, m_drawBlockEnvironmentData);
+                    }
+                }
+            }
+            m_primitivesRenderer.Flush(camera.ViewProjectionMatrix);
+        }
 
 		public void OnPlayerGetPickable(Pickable pickable, ComponentPlayer tmpPlayer, Vector3 PositionFix, float distance)
 		{

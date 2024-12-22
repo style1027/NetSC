@@ -92,7 +92,9 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-		public void Update(float dt)
+        public SubsystemSeasons m_subsystemSeasons;
+
+        public void Update(float dt)
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
 #if NOGUI
@@ -103,7 +105,7 @@ namespace Game
 #endif
             if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
 			{
-				if (m_subsystemTime.PeriodicGameTimeEvent(m_constantSpawnIntervalTime, 0))
+                if (m_subsystemTime.PeriodicGameTimeEvent(m_constantSpawnIntervalTime, 0))
 				{
                     if (m_newSpawnChunks.Count > 0)
                     {
@@ -138,7 +140,8 @@ namespace Game
 			m_subsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_subsystemSky = Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-			m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
+            m_subsystemSeasons = Project.FindSubsystem<SubsystemSeasons>(throwOnError: true);
+            m_subsystemBodies = Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
 			m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
             m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
             InitializeCreatureTypes();
@@ -198,7 +201,7 @@ namespace Game
 					int temperature38 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
 					int num98 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					int topHeight3 = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-					return (humidity26 > 8 && temperature38 > 4 && num97 > 30f && point.Y >= topHeight3 && (BlocksManager.Blocks[num98] is LeavesBlock || num98 == 18 || num98 == 8 || num98 == 2)) ? 2.5f : 0f;
+					return (humidity26 > 8 && temperature38 > 4 && num97 > 40f && point.Y >= topHeight3 && (BlocksManager.Blocks[num98] is LeavesBlock || num98 == 18 || num98 == 8 || num98 == 2)) ? 2.5f : 0f;
 				},
 				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Duck", point, 1).Count
 			});
@@ -211,7 +214,7 @@ namespace Game
 					int humidity25 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
 					int num96 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					int topHeight2 = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-					return ((humidity25 <= 8 || temperature37 <= 4) && num95 > 30f && point.Y >= topHeight2 && (BlocksManager.Blocks[num96] is LeavesBlock || num96 == 62 || num96 == 8 || num96 == 2 || num96 == 7)) ? 2.5f : 0f;
+					return ((humidity25 <= 8 || temperature37 <= 4) && num95 > 40f && point.Y >= topHeight2 && (BlocksManager.Blocks[num96] is LeavesBlock || num96 == 62 || num96 == 8 || num96 == 2 || num96 == 7)) ? 2.5f : 0f;
 				},
 				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Raven", point, 1).Count
 			});
@@ -995,7 +998,7 @@ namespace Game
                     m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num94 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
                     int topHeight = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-                    return (temperature37 > 3 && num93 > 20f && point.Y >= topHeight && (BlocksManager.Blocks[num94] is LeavesBlock || num94 == 8 || num94 == 2 || num94 == 7)) ? 2f : 0f;
+                    return (temperature37 > 3 && num93 > 20f && point.Y >= topHeight && (BlocksManager.Blocks[num94] is LeavesBlock || num94 == 8 || num94 == 2 || num94 == 7)) ? 1.5f : 0f;
                 },
                 SpawnFunction = delegate (CreatureType creatureType, Point3 point)
                 {
@@ -1033,7 +1036,7 @@ namespace Game
 							break;
 						}
 						IEnumerable<CreatureType> source = m_creatureTypes.Where((CreatureType c) => c.SpawnLocationType == spawnLocationType && c.RandomSpawn);
-						IEnumerable<float> items = source.Select((CreatureType c) => c.SpawnSuitabilityFunction(c, spawnPoint.Value));
+						IEnumerable<float> items = source.Select((CreatureType c) => CalculateSpawnSuitability(c, spawnPoint.Value));
 						int randomWeightedItem = GetRandomWeightedItem(items);
 						if (randomWeightedItem >= 0)
 						{
@@ -1076,7 +1079,7 @@ namespace Game
 				if (spawnPoint.HasValue)
 				{
 					IEnumerable<CreatureType> source = m_creatureTypes.Where((CreatureType c) => c.SpawnLocationType == spawnLocationType && c.ConstantSpawn == constantSpawn);
-					IEnumerable<float> items = source.Select((CreatureType c) => c.SpawnSuitabilityFunction(c, spawnPoint.Value));
+					IEnumerable<float> items = source.Select((CreatureType c) => CalculateSpawnSuitability(c, spawnPoint.Value));
 					int randomWeightedItem = GetRandomWeightedItem(items);
 					if (randomWeightedItem >= 0)
 					{
@@ -1103,7 +1106,7 @@ namespace Game
 					spawnPoint.Z += m_random.Int(-8, 8);
 				}
 				Point3? point2 = ProcessSpawnPoint(spawnPoint, creatureType.SpawnLocationType);
-				if (point2.HasValue && creatureType.SpawnSuitabilityFunction(creatureType, point2.Value) > 0f)
+				if (point2.HasValue && CalculateSpawnSuitability(creatureType, point2.Value) > 0f)
 				{
 					var position = new Vector3(point2.Value.X + m_random.Float(0.4f, 0.6f), point2.Value.Y + 1.1f, point2.Value.Z + m_random.Float(0.4f, 0.6f));
 					Entity entity = SpawnCreature(templateName, position, creatureType.ConstantSpawn);
@@ -1161,9 +1164,9 @@ namespace Game
 		{
 			for (int i = 0; i < 10; i++)
 			{
-				int x = Terrain.ToCell(camera.ViewPosition.X) + m_random.Sign() * m_random.Int(20, 40);
+				int x = Terrain.ToCell(camera.ViewPosition.X) + m_random.Sign() * m_random.Int(24, 48);
 				int y = MathUtils.Clamp(Terrain.ToCell(camera.ViewPosition.Y) + m_random.Int(-30, 30), 2, 254);
-				int z = Terrain.ToCell(camera.ViewPosition.Z) + m_random.Sign() * m_random.Int(20, 40);
+				int z = Terrain.ToCell(camera.ViewPosition.Z) + m_random.Sign() * m_random.Int(24, 48);
 				Point3? result = ProcessSpawnPoint(new Point3(x, y, z), spawnLocationType);
 				if (result.HasValue)
 				{
@@ -1173,7 +1176,30 @@ namespace Game
 			return null;
 		}
 
-		public Point3? ProcessSpawnPoint(Point3 spawnPoint, SpawnLocationType spawnLocationType)
+        public virtual float CalculateSpawnSuitability(CreatureType creatureType, Point3 spawnPoint)
+        {
+            float num = creatureType.SpawnSuitabilityFunction(creatureType, spawnPoint);
+            if (CountCreatures(creatureType) > 10)
+            {
+                num *= 0.25f;
+            }
+            return num;
+        }
+
+        public virtual int CountCreatures(CreatureType creatureType)
+        {
+            int num = 0;
+            foreach (ComponentBody body in m_subsystemBodies.Bodies)
+            {
+                if (body.Entity.ValuesDictionary.DatabaseObject.Name == creatureType.Name)
+                {
+                    num++;
+                }
+            }
+            return num;
+        }
+
+        public Point3? ProcessSpawnPoint(Point3 spawnPoint, SpawnLocationType spawnLocationType)
 		{
 			int x = spawnPoint.X;
 			int num = MathUtils.Clamp(spawnPoint.Y, 1, 254);
@@ -1343,8 +1369,17 @@ namespace Game
 
 		public SpawnLocationType GetRandomSpawnLocationType()
 		{
-			return m_spawnLocations[m_random.Int(0, m_spawnLocations.Length - 1)];
-		}
+            float num = m_random.Float();
+            if (num <= 0.3f)
+            {
+                return SpawnLocationType.Surface;
+            }
+            if (num <= 0.6f)
+            {
+                return SpawnLocationType.Cave;
+            }
+            return SpawnLocationType.Water;
+        }
 
 		public int GetSpawnFactorByPlayerCount()
 		{

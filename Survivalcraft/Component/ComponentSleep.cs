@@ -21,9 +21,11 @@ namespace Game
 
 		public SubsystemTerrain m_subsystemTerrain;
 
-		public ComponentPlayer m_componentPlayer;
+        public SubsystemSky m_subsystemSky;
 
-		public double? m_sleepStartTime;
+        public ComponentPlayer m_componentPlayer;
+
+        public double? m_sleepStartTime;
 
 		public float m_sleepFactor;
 
@@ -142,8 +144,8 @@ namespace Game
                 m_sleepFactor = MathUtils.Min(m_sleepFactor + amount, 1f);
 				m_minWetness = MathUtils.Min(m_minWetness, m_componentPlayer.ComponentVitalStats.Wetness);
 				m_componentPlayer.PlayerStats.TimeSlept += m_subsystemGameInfo.TotalElapsedGameTimeDelta;
-				if ((m_componentPlayer.ComponentVitalStats.Sleep >= 1f || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) && m_subsystemTimeOfDay.TimeOfDay > 0.3f && m_subsystemTimeOfDay.TimeOfDay < 0.599999964f && m_sleepStartTime.HasValue && m_subsystemGameInfo.TotalElapsedGameTime > m_sleepStartTime + 180.0)
-				{
+                if ((m_componentPlayer.ComponentVitalStats.Sleep >= 1f || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative) && IntervalUtils.IsBetween(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.DayStart, IntervalUtils.Add(m_subsystemTimeOfDay.DuskStart, -0.1f)) && m_sleepStartTime.HasValue && m_subsystemGameInfo.TotalElapsedGameTime > m_sleepStartTime + 180.0)
+                {
 					WakeUp();
 				}
 				if (m_componentPlayer.ComponentHealth.HealthChange < 0f && (m_componentPlayer.ComponentHealth.Health < 0.5f || m_componentPlayer.ComponentVitalStats.Sleep > 0.5f))
@@ -199,7 +201,8 @@ namespace Game
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
-			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+            m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+            m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_subsystemUpdate = Project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			m_subsystemTimeOfDay = Project.FindSubsystem<SubsystemTimeOfDay>(throwOnError: true);

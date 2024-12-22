@@ -11,13 +11,16 @@ namespace Game
 
 		public ContainerWidget m_vrPanel;
 
-		public SettingsGraphicsScreen()
+        private SliderWidget m_viewAngleSlider;
+
+        public SettingsGraphicsScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/SettingsGraphicsScreen");
 			LoadContents(this, node);
 			m_virtualRealityButton = Children.Find<BevelledButtonWidget>("VirtualRealityButton");
 			m_brightnessSlider = Children.Find<SliderWidget>("BrightnessSlider");
-			m_vrPanel = Children.Find<ContainerWidget>("VrPanel");
+            m_viewAngleSlider = Children.Find<SliderWidget>("ViewAngleSlider");
+            m_vrPanel = Children.Find<ContainerWidget>("VrPanel");
 			m_vrPanel.IsVisible = false;
 		}
 
@@ -26,6 +29,10 @@ namespace Game
             if (GameManager.Project != null)
             {
                 GameManager.UpdateProject();
+            }
+            if (m_viewAngleSlider.IsSliding)
+            {
+                SettingsManager.ViewAngle = m_viewAngleSlider.Value;
             }
             if (m_virtualRealityButton.IsClicked)
 			{
@@ -48,7 +55,9 @@ namespace Game
 			m_virtualRealityButton.Text = SettingsManager.UseVr ? "Enabled" : "Disabled";
 			m_brightnessSlider.Value = SettingsManager.Brightness;
 			m_brightnessSlider.Text = MathUtils.Round(SettingsManager.Brightness * 10f).ToString();
-			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
+            m_viewAngleSlider.Value = SettingsManager.ViewAngle;
+            m_viewAngleSlider.Text = $"{MathUtils.Round(SettingsManager.ViewAngle * 100f)}%";
+            if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{
 				ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
 			}

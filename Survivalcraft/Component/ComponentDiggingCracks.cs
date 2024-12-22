@@ -86,8 +86,6 @@ namespace Game
 			Vector3 viewPosition = camera.ViewPosition;
 			Vector3 v = new Vector3(MathUtils.Floor(viewPosition.X), 0f, MathUtils.Floor(viewPosition.Z));
 			Matrix value = Matrix.CreateTranslation(v - viewPosition) * camera.ViewMatrix.OrientationMatrix * camera.ProjectionMatrix;
-			float x = m_subsystemSky.ViewFogRange.X;
-			float y = m_subsystemSky.ViewFogRange.Y;
 			//根据外置材质生成破坏纹理
 			try
 			{
@@ -99,8 +97,10 @@ namespace Game
 				m_shader.GetParameter("u_viewPosition").SetValue(camera.ViewPosition);
 				m_shader.GetParameter("u_samplerState").SetValue(SamplerState.PointWrap);
 				m_shader.GetParameter("u_fogColor").SetValue(new Vector3(m_subsystemSky.ViewFogColor));
-				m_shader.GetParameter("u_fogStartInvLength").SetValue(new Vector2(x, 1f / (y - x)));
-				for (int i = 0; i < Buffers.Count; i++)
+                m_shader.GetParameter("u_fogBottomTopDensity").SetValue(new Vector3(m_subsystemSky.ViewFogBottom, m_subsystemSky.ViewFogTop, m_subsystemSky.ViewFogDensity));
+                m_shader.GetParameter("u_hazeStartDensity").SetValue(new Vector2(m_subsystemSky.ViewHazeStart, m_subsystemSky.ViewHazeDensity));
+                m_shader.GetParameter("u_alphaThreshold").SetValue(0.5f);
+                for (int i = 0; i < Buffers.Count; i++)
 				{
 					m_shader.GetParameter("u_texture").SetValue(block.GetDiggingCrackingTexture(m_componentMiner, m_componentMiner.m_digProgress, cellValue, m_textures));
 					Display.DrawIndexed(PrimitiveType.TriangleList, m_shader, Buffers[i].VertexBuffer, Buffers[i].IndexBuffer, 0, Buffers[i].IndexBuffer.IndicesCount);

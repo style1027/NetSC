@@ -15,7 +15,13 @@ namespace Game
 			}
 		}
 
-		public static bool CanSupportSnow(int value)
+        public static bool CanBeReplacedBySnow(int value)
+        {
+            int num = Terrain.ExtractContents(value);
+            return BlocksManager.Blocks[num] is FallenLeavesBlock;
+        }
+
+        public static bool CanSupportSnow(int value)
 		{
 			int num = Terrain.ExtractContents(value);
 			Block block = BlocksManager.Blocks[num];

@@ -38,7 +38,6 @@ namespace Game
 #endif
 
 				new DropboxExternalContentProvider(),
-                new TransferShExternalContentProvider()
             };
         }
 

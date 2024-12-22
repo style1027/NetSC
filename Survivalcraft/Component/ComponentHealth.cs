@@ -139,7 +139,7 @@ namespace Game
 #endif
             if (amount > 0f)
             {
-                Health = MathUtils.Min(Health + amount, 1f);
+				Health = MathUtils.Saturate(Health + amount);
             }
         }
 
@@ -284,7 +284,7 @@ namespace Game
             }
 			else if (BreathingMode == BreathingMode.Water)
 			{
-				Air = m_componentCreature.ComponentBody.ImmersionFactor > 0.25f ? 1f : MathUtils.Saturate(Air - dt / AirCapacity);
+                Air = (m_componentCreature.ComponentBody.ImmersionFactor > 0.25f || m_componentCreature.ComponentBody.IsEmbeddedInIce) ? 1f : MathUtils.Saturate(Air - (dt / AirCapacity));
             }
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
 			{//—“Ω¨…À∫¶

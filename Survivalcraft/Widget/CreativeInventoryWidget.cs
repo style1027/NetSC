@@ -89,21 +89,26 @@ namespace Game
                 Name = LanguageControl.Get(fName, 2),
                 Panel = creativeInventoryPanel
             });
-            for (int i = 0; i < m_categories.Count; i++)
+            foreach (Category category in m_categories)
             {
-                if (m_categories[i].Name == "Electrics")
+                if (category.Name == "Minerals")
                 {
-                    m_categories[i].Color = new Color(128, 140, 255);
+                    category.Color = new Color(128, 128, 128);
                 }
-                if (m_categories[i].Name == "Plants")
+                else if (category.Name == "Electrics")
                 {
-                    m_categories[i].Color = new Color(64, 160, 64);
+                    category.Color = new Color(128, 140, 255);
                 }
-                if (m_categories[i].Name == "Weapons")
+                else if (category.Name == "Plants")
                 {
-                    m_categories[i].Color = new Color(255, 128, 112);
+                    category.Color = new Color(64, 160, 64);
+                }
+                else if (category.Name == "Weapons")
+                {
+                    category.Color = new Color(255, 128, 112);
                 }
             }
+
         }
 
         public string GetCategoryName(int index)

@@ -5,13 +5,13 @@ using TemplatesDatabase;
 
 namespace Game
 {
-	public class SubsystemCactusBlockBehavior : SubsystemPollableBlockBehavior, IUpdateable
+	public class SubsystemCactusBlockBehavior : SubsystemPollableBlockBehavior
 	{
 		public SubsystemTime m_subsystemTime;
 
 		public SubsystemGameInfo m_subsystemGameInfo;
 
-		public Dictionary<Point3, int> m_toUpdate = new Dictionary<Point3, int>();
+        public SubsystemCellChangeQueue m_subsystemCellChangeQueue;
 
 		public Random m_random = new Random();
 
@@ -19,8 +19,6 @@ namespace Game
 		{
 			127
 		};
-
-		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
 		public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
 		{
@@ -44,8 +42,8 @@ namespace Game
 				int cellContents2 = SubsystemTerrain.Terrain.GetCellContents(x, y - 2, z);
 				if ((cellContents != 127 || cellContents2 != 127) && m_random.Float(0f, 1f) < 0.25f)
 				{
-					m_toUpdate[new Point3(x, y + 1, z)] = Terrain.MakeBlockValue(127, 0, 0);
-				}
+                    m_subsystemCellChangeQueue.QueueCellChange(x, y + 1, z, Terrain.MakeBlockValue(127, 0, 0));
+                }
 			}
 		}
 
@@ -66,24 +64,10 @@ namespace Game
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
-			m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+            m_subsystemCellChangeQueue = base.Project.FindSubsystem<SubsystemCellChangeQueue>(throwOnError: true);
+            m_subsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 			base.Load(valuesDictionary);
-		}
-
-		public void Update(float dt)
-		{
-			if (m_subsystemTime.PeriodicGameTimeEvent(60.0, 0.0))
-			{
-				foreach (KeyValuePair<Point3, int> item in m_toUpdate)
-				{
-					if (SubsystemTerrain.Terrain.GetCellContents(item.Key.X, item.Key.Y, item.Key.Z) == 0)
-					{
-                        SubsystemTerrain.ChangeCell(item.Key.X, item.Key.Y, item.Key.Z, item.Value);
-					}
-				}
-				m_toUpdate.Clear();
-			}
 		}
 	}
 }

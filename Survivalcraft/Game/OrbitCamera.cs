@@ -38,8 +38,8 @@ namespace Game
 			m_angles.Y = MathUtils.Clamp(MathUtils.NormalizeAngle(m_angles.Y + 4f * cameraLook.Y * dt), MathUtils.DegToRad(-20f), MathUtils.DegToRad(70f));
 			m_distance = MathUtils.Clamp(m_distance - 10f * cameraSneakMove.Z * dt, 2f, 16f);
 			var v = Vector3.Transform(new Vector3(m_distance, 0f, 0f), Matrix.CreateFromYawPitchRoll(m_angles.X, 0f, m_angles.Y));
-			Vector3 vector = GameWidget.Target.ComponentBody.BoundingBox.Center();
-			Vector3 vector2 = vector + v;
+            Vector3 vector = GameWidget.Target.ComponentBody.Position + 0.9f * base.GameWidget.Target.ComponentBody.BoxSize.Y * Vector3.UnitY;
+            Vector3 vector2 = vector + v;
 			if (Vector3.Distance(vector2, m_position) < 10f)
 			{
 				Vector3 v2 = vector2 - m_position;
@@ -54,15 +54,27 @@ namespace Game
 			float? num = null;
 			var vector4 = Vector3.Normalize(Vector3.Cross(vector3, Vector3.UnitY));
 			var v3 = Vector3.Normalize(Vector3.Cross(vector3, vector4));
-			for (int i = 0; i <= 0; i++)
+            SubsystemTerrain subsystemTerrain = base.GameWidget.SubsystemGameWidgets.SubsystemTerrain;
+            for (int i = 0; i <= 0; i++)
 			{
 				for (int j = 0; j <= 0; j++)
 				{
-					Vector3 v4 = 0.5f * (vector4 * i + v3 * j);
+					Vector3 v4 = 0.6f * (vector4 * i + v3 * j);
 					Vector3 vector5 = vector + v4;
-					Vector3 end = vector5 + vector3 + Vector3.Normalize(vector3) * 0.5f;
-					TerrainRaycastResult? terrainRaycastResult = GameWidget.SubsystemGameWidgets.SubsystemTerrain.Raycast(vector5, end, useInteractionBoxes: false, skipAirBlocks: true, (int value, float distance) => !BlocksManager.Blocks[Terrain.ExtractContents(value)].IsTransparent);
-					if (terrainRaycastResult.HasValue)
+                    Vector3 end = vector5 + vector3 + (Vector3.Normalize(vector3) * 0.6f);
+                    TerrainRaycastResult? terrainRaycastResult = subsystemTerrain.Raycast(vector5, end, useInteractionBoxes: false, skipAirBlocks: true, delegate (int value, float distance)
+                    {
+                        Block block = BlocksManager.Blocks[Terrain.ExtractContents(value)];
+                        for (int k = 0; k < 6; k++)
+                        {
+                            if (!block.IsFaceTransparent(subsystemTerrain, k, value))
+                            {
+                                return true;
+                            }
+                        }
+                        return false;
+                    });
+                    if (terrainRaycastResult.HasValue)
 					{
 						num = num.HasValue ? MathUtils.Min(num.Value, terrainRaycastResult.Value.Distance) : terrainRaycastResult.Value.Distance;
 					}

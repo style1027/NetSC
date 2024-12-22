@@ -103,7 +103,7 @@ namespace Game
 
             m_enableModButton.Text = (SettingsManager.EnableMod ? LanguageControl.On : LanguageControl.Off);
 
-            m_resetDefaultsButton.IsEnabled = (!SettingsManager.MultithreadedTerrainUpdate || SettingsManager.UseReducedZRange);
+            m_resetDefaultsButton.IsEnabled = !SettingsManager.MultithreadedTerrainUpdate;
 
             if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
             {

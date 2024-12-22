@@ -5,7 +5,7 @@ using TemplatesDatabase;
 
 namespace Game
 {
-	public class ComponentCreatureModel : ComponentModel, IUpdateable
+	public abstract class ComponentCreatureModel : ComponentModel, IUpdateable
 	{
 		public SubsystemTime m_subsystemTime;
 
@@ -119,6 +119,7 @@ namespace Game
 
 		public override void Animate()
 		{
+            AnimateCreature();
             Opacity = (m_componentCreature.ComponentSpawn.SpawnDuration > 0f) ? ((float)MathUtils.Saturate((m_subsystemGameInfo.TotalElapsedGameTime - m_componentCreature.ComponentSpawn.SpawnTime) / m_componentCreature.ComponentSpawn.SpawnDuration)) : 1f;
 			if (m_componentCreature.ComponentSpawn.DespawnTime.HasValue)
 			{
@@ -165,7 +166,9 @@ namespace Game
 			};
 		}
 
-		public virtual void Update(float dt)
+        public abstract void AnimateCreature();
+
+        public virtual void Update(float dt)
 		{
             if (LookRandomOrder)
 			{

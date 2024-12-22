@@ -38,6 +38,10 @@ namespace Game
 
 		private Vector2 m_lookOrder;
 
+        public Vector3? VrMoveOrder { get; set; }
+
+        public Vector2? VrLookOrder { get; set; }
+
         private SafeFloat m_jumpOrder = new SafeFloat();
 
         private bool m_lookAutoLevelX;
@@ -418,28 +422,43 @@ namespace Game
 				int cellValue = m_subsystemTerrain.Terrain.GetCellValue(x2, y, z);
 				int num = Terrain.ExtractContents(cellValue);
 				Block block = BlocksManager.Blocks[num];
-				if (LadderSpeed > 0f && !LadderValue.HasValue && block is LadderBlock && m_subsystemTime.GameTime >= m_ladderActivationTime && !IsCreativeFlyEnabled && m_componentCreature.ComponentBody.ParentBody == null)
-				{
-					int face = LadderBlock.GetFace(Terrain.ExtractData(cellValue));
-					if ((face == 0 && m_componentCreature.ComponentBody.CollisionVelocityChange.Z > 0f) || (face == 1 && m_componentCreature.ComponentBody.CollisionVelocityChange.X > 0f) || (face == 2 && m_componentCreature.ComponentBody.CollisionVelocityChange.Z < 0f) || (face == 3 && m_componentCreature.ComponentBody.CollisionVelocityChange.X < 0f) || !m_componentCreature.ComponentBody.StandingOnValue.HasValue)
-					{
-						LadderValue = cellValue;
-						m_ladderActivationTime = m_subsystemTime.GameTime + 0.20000000298023224;
-						m_componentCreature.ComponentCreatureSounds.PlayFootstepSound(1f);
-					}
-				}
-				Quaternion rotation = m_componentCreature.ComponentBody.Rotation;
-				float num2 = MathUtils.Atan2(2f * rotation.Y * rotation.W - 2f * rotation.X * rotation.Z, 1f - 2f * rotation.Y * rotation.Y - 2f * rotation.Z * rotation.Z);
-				num2 += (0f - TurnSpeed) * TurnOrder.X * dt;
-				m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
 				LookAngles += LookSpeed * LookOrder * dt;
-				if (LadderValue.HasValue)
+				if (VrLookOrder.HasValue)
 				{
-					LadderMovement(dt, cellValue);
+					LookAngles = new Vector2(LookAngles.X, VrLookOrder.Value.Y);
 				}
-				else
+				if (!m_componentCreature.ComponentBody.IsEmbeddedInIce)
 				{
-					NormalMovement(dt);
+					Quaternion rotation = m_componentCreature.ComponentBody.Rotation;
+					float num2 = MathUtils.Atan2(2f * rotation.Y * rotation.W - 2f * rotation.X * rotation.Z, 1f - 2f * rotation.Y * rotation.Y - 2f * rotation.Z * rotation.Z);
+					num2 += (0f - TurnSpeed) * TurnOrder.X * dt;
+					if (VrLookOrder.HasValue)
+					{
+						num2 += VrLookOrder.Value.X;
+					}
+					m_componentCreature.ComponentBody.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, num2);
+					if (LadderSpeed > 0f && !LadderValue.HasValue && block is LadderBlock && m_subsystemTime.GameTime >= m_ladderActivationTime && !IsCreativeFlyEnabled && m_componentCreature.ComponentBody.ParentBody == null)
+					{
+						int face = LadderBlock.GetFace(Terrain.ExtractData(cellValue));
+						if ((face == 0 && m_componentCreature.ComponentBody.CollisionVelocityChange.Z > 0f) || (face == 1 && m_componentCreature.ComponentBody.CollisionVelocityChange.X > 0f) || (face == 2 && m_componentCreature.ComponentBody.CollisionVelocityChange.Z < 0f) || (face == 3 && m_componentCreature.ComponentBody.CollisionVelocityChange.X < 0f) || !m_componentCreature.ComponentBody.StandingOnValue.HasValue)
+						{
+							LadderValue = cellValue;
+							m_ladderActivationTime = m_subsystemTime.GameTime + 0.20000000298023224;
+							m_componentCreature.ComponentCreatureSounds.PlayFootstepSound(1f);
+						}
+					}
+					if (VrMoveOrder.HasValue)
+					{
+						m_componentCreature.ComponentBody.ApplyDirectMove(VrMoveOrder.Value);
+					}
+					if (LadderValue.HasValue)
+					{
+						LadderMovement(dt, cellValue);
+					}
+					else
+					{
+						NormalMovement(dt);
+					}
 				}
 			}
 			else
@@ -448,7 +467,7 @@ namespace Game
 				m_componentCreature.ComponentBody.IsGroundDragEnabled = true;
 				m_componentCreature.ComponentBody.IsWaterDragEnabled = true;
 			}
-			LastWalkOrder = WalkOrder;
+            LastWalkOrder = WalkOrder;
 			LastFlyOrder = FlyOrder;
 			LastSwimOrder = SwimOrder;
 			LastTurnOrder = TurnOrder;

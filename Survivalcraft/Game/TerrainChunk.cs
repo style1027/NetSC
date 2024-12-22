@@ -82,7 +82,7 @@ namespace Game
 
 		public int[] GeneratedSliceContentsHashes = new int[16];
 
-		public Dictionary<int,float> FogEnds = new Dictionary<int, float>();
+		public Dictionary<int,float> HazeEnds = new Dictionary<int, float>();
 
 		public TerrainChunkGeometry Geometry = new TerrainChunkGeometry();
 

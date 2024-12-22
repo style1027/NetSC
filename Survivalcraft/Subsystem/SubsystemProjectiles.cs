@@ -204,8 +204,8 @@ namespace Game
 					{
 						matrix = Matrix.CreateTranslation(projectile.Position);
 					}
-					block.DrawBlock(m_primitivesRenderer, projectile.Value, Color.White, 0.3f, ref matrix, m_drawBlockEnvironmentData);
-				}
+                    Color drawBlockColor = Color.MultiplyNotSaturated(Color.White, 1f - m_subsystemSky.CalculateFog(camera.ViewPosition, projectile.Position));
+                }
 			}
 			m_primitivesRenderer.Flush(camera.ViewProjectionMatrix);
 		}

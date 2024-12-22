@@ -224,8 +224,8 @@ namespace Game
 			base.Update(dt);
 		}
 
-		public override void Animate()
-		{
+		public override void AnimateCreature()
+        {
             bool flag = false;
             bool skip = false;
             ModsManager.HookAction("OnModelAnimate", loader => {
@@ -235,7 +235,6 @@ namespace Game
             });
             if (flag)
             {
-                base.Animate();
                 return;
             }
             Vector3 position = m_componentCreature.ComponentBody.Position;
@@ -376,7 +375,6 @@ namespace Game
 				SetBoneTransform(m_leg1Bone.Index, Matrix.CreateRotationY(m_legAngles1.Y * num26) * Matrix.CreateRotationX(m_legAngles1.X * num26));
 				SetBoneTransform(m_leg2Bone.Index, Matrix.CreateRotationY(m_legAngles2.Y * num26) * Matrix.CreateRotationX(m_legAngles2.X * num26));
 			}
-			base.Animate();
 		}
 
 		public override void DrawExtras(Camera camera)

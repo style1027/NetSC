@@ -249,9 +249,22 @@ namespace Game
 					Miner = miner
 				});
 			}
-		}
+            ApplyBodiesShaking(new Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f), pressure);
+        }
 
-		public virtual void Update(float dt)
+        public virtual void ApplyBodiesShaking(Vector3 center, float pressure)
+        {
+            foreach (ComponentBody body in m_subsystemBodies.Bodies)
+            {
+                float num = Vector3.Distance(body.Position, center);
+                float num2 = 5f * MathUtils.Sqrt(pressure);
+                float num3 = 1f * MathUtils.Sqrt(pressure);
+                float strength = num2 / (num / num3 + 1f);
+                body.ApplyShaking(strength);
+            }
+        }
+
+        public virtual void Update(float dt)
 		{
 			if (m_queuedExplosions.Count <= 0)
 			{
@@ -620,7 +633,6 @@ namespace Game
 
         public virtual void PlayExplosionSound(Vector3 position, float level, float delay, bool playExplosionSound)
         {
-
             if (level > 1000000f)
             {
                 if (playExplosionSound)
@@ -669,7 +681,6 @@ namespace Game
                 }
                 m_subsystemNoise.MakeNoise(position, 1f, 30f);
             }
-
         }
 
         public virtual void CalculateImpulseAndDamage(ComponentBody componentBody, float? obstaclePressure, out Vector3 impulse, out float damage)
@@ -705,8 +716,8 @@ namespace Game
 				}
 			}
 			float num6 = MathUtils.Max(MathUtils.Pow(mass, 0.5f), 1f);
-			impulse = 9.259259f * Vector3.Normalize(zero) * MathUtils.Pow(zero.Length(), 0.5f) / num6;
-			damage = 2.59259248f * MathUtils.Pow(num, 0.5f) / num6;
-		}
+            impulse = 5.5555553f * Vector3.Normalize(zero) * MathUtils.Sqrt(zero.Length()) / num6;
+            damage = 2.59259248f * MathUtils.Sqrt(num) / num6;
+        }
 	}
 }
