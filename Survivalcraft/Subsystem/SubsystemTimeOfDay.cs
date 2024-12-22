@@ -107,7 +107,7 @@ namespace Game
         public float CalculateTimeOfDay(double totalElapsedGameTime)
         {
             double num = CalculateDay(totalElapsedGameTime);
-            return (float)(num - Math.Floor(num));
+            return (float)(num - MathUtils.Floor(num));
         }
 
         public float CalculateTimeOfDay()
@@ -133,7 +133,7 @@ namespace Game
         {
             float num = IntervalUtils.Midpoint(SubsystemSeasons.SummerStart, SubsystemSeasons.AutumnStart);
             float num2 = MathUtils.Remainder(m_subsystemGameInfo.WorldSettings.TimeOfYear - num, 1f);
-            float num3 = MathUtils.Lerp(0.2f, 0.4f, 0.5f + 0.5f * MathF.Cos((float)Math.PI * 2f * num2));
+            float num3 = MathUtils.Lerp(0.2f, 0.4f, 0.5f + 0.5f * MathUtils.Cos((float)MathUtils.PI * 2f * num2));
             float num4 = 0.4f;
             float num5 = (1f - (num3 + num4)) / 2f;
             DayStart = 0.3f;

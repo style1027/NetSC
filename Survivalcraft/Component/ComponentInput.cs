@@ -106,7 +106,7 @@ namespace Game
                     CameraMove = m_playerInput.CameraMove,
                     CameraSneakMove = m_playerInput.CameraSneakMove,
                     CameraLook = m_playerInput.CameraLook,
-                    TimeOfDay = m_playerInput.TimeOfDay
+                    TimeOfDay = m_playerInput.TimeOfDay,
                     Precipitation = m_playerInput.Precipitation,
                     Fog = m_playerInput.Fog,
                     TakeScreenshot = m_playerInput.TakeScreenshot,

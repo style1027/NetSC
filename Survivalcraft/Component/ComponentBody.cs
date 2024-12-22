@@ -570,9 +570,9 @@ namespace Game
                 }
             }
             m_bodiesCollisionBoxes.Clear();
-            if (BodyCollidable) FindBodiesCollisionBoxes(position, m_bodiesCollisionBoxes);
+            FindBodiesCollisionBoxes(position, m_bodiesCollisionBoxes);
             m_movingBlocksCollisionBoxes.Clear();
-            if (TerrainCollidable) FindMovingBlocksCollisionBoxes(position, m_movingBlocksCollisionBoxes);
+            FindMovingBlocksCollisionBoxes(position, m_movingBlocksCollisionBoxes);
             MoveToFreeSpace(dt);
             if (IsGravityEnabled)
             {

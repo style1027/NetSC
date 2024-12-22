@@ -25,7 +25,7 @@ namespace Game.NetWork.Packages
         {
             LightningStrikePosition = position;
         }
-        public SubsystemSkyPackage(Vector3 position,Vector3 direction)
+        public SubsystemSkyPackage(Vector3 position, Vector3 direction)
         {
             LightningStrikePosition = position;
             m_direction = direction;
@@ -47,13 +47,13 @@ namespace Game.NetWork.Packages
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
-            if(projectNet.FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode == GameMode.Creative || isServer == false)
+            if (projectNet.FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode == GameMode.Creative || isServer == false)
             {
                 SubsystemSky sky = projectNet.FindSubsystem<SubsystemSky>();
                 if (isRequest)
                 {
                     projectNet.FindSubsystem<SubsystemWeather>().ManualLightingStrike(LightningStrikePosition, m_direction);
-                    sky.MakeLightningStrike(LightningStrikePosition);
+                    sky.MakeLightningStrike(LightningStrikePosition, true);
                 }
                 else sky.NetMakeLightingStrike(LightningStrikePosition);
             }
