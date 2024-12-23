@@ -341,7 +341,7 @@ namespace Game
 
         private void AddStat(ContainerWidget containerWidget, string title, string value1, string value2, Color color)
         {
-            BitmapFont font = ContentManager.Get<BitmapFont>("Fonts/Pericles18");
+            BitmapFont font = ContentManager.Get<BitmapFont>("Fonts/Pericles");
             Color gray = Color.Gray;
             containerWidget.Children.Add(new UniformSpacingPanelWidget
             {
