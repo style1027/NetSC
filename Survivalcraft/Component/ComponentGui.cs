@@ -312,7 +312,7 @@ namespace Game
             m_timeOfDayButtonWidget = guiWidget.Children.Find<ButtonWidget>("TimeOfDayButton");
             m_cameraButtonWidget = guiWidget.Children.Find<ButtonWidget>("CameraButton");
             m_creativeFlyButtonWidget = guiWidget.Children.Find<ButtonWidget>("CreativeFlyButton");
-            // m_crouchButtonWidget = guiWidget.Children.Find<ButtonWidget>("SneakButton");
+            m_crouchButtonWidget = guiWidget.Children.Find<ButtonWidget>("CrouchButton");
             m_mountButtonWidget = guiWidget.Children.Find<ButtonWidget>("MountButton");
             m_editItemButton = guiWidget.Children.Find<ButtonWidget>("EditItemButton");
             MoveWidget = guiWidget.Children.Find<TouchInputWidget>("Move");
@@ -502,7 +502,7 @@ namespace Game
             }
             m_precipitationButtonWidget.IsChecked = m_subsystemWeather.IsPrecipitationStarted;
             m_fogButtonWidget.IsChecked = m_subsystemWeather.IsFogStarted;
-            //m_crouchButtonWidget.IsChecked = m_componentPlayer.ComponentBody.TargetCrouchFactor > 0f;
+            m_crouchButtonWidget.IsChecked = m_componentPlayer.ComponentBody.TargetCrouchFactor > 0f;
             m_creativeFlyButtonWidget.IsChecked = m_componentPlayer.ComponentLocomotion.IsCreativeFlyEnabled;
             m_inventoryButtonWidget.IsChecked = IsInventoryVisible();
             m_clothingButtonWidget.IsChecked = IsClothingVisible();
@@ -533,7 +533,7 @@ namespace Game
                     }
                     else
                     {
-                        //m_crouchButtonWidget.IsVisible = true;
+                        m_crouchButtonWidget.IsVisible = true;
                         m_mountButtonWidget.IsVisible = false;
                         m_editItemButton.IsVisible = false;
                     }
