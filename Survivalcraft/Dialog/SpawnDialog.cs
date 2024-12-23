@@ -62,7 +62,7 @@ namespace Game
 		{
 			XElement node = ContentManager.Get<XElement>("Dialogs/SpawnDialog");
 			LoadContents(this, node);
-            // m_seasonLabelWidget = Children.Find<LabelWidget>("SpawnDialog.SeasonLabel");
+			m_seasonLabelWidget = Children.Find<LabelWidget>("SpawnDialog.SeasonLabel");
             m_largeLabelWidget = Children.Find<LabelWidget>("SpawnDialog.LargeLabel");
 			m_smallLabelWidget = Children.Find<LabelWidget>("SpawnDialog.SmallLabel");
 			m_progressWidget = Children.Find<ValueBarWidget>("SpawnDialog.Progress");

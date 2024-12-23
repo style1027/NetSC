@@ -1764,7 +1764,6 @@
     <Content Include="Content\Assets\Dialogs\CancellableBusyDialog.xml" />
     <Content Include="Content\Assets\Dialogs\DownloadContentFromLinkDialog.xml" />
     <Content Include="Content\Assets\Dialogs\EditAdjustableDelayGateDialog.xml" />
-    <Content Include="Content\Assets\Dialogs\EditBatteryDialog.xml" />
     <Content Include="Content\Assets\Dialogs\EditMemoryBankDialog.xml" />
     <Content Include="Content\Assets\Dialogs\EditPaletteDialog.xml" />
     <Content Include="Content\Assets\Dialogs\EditPistonDialog.xml" />
