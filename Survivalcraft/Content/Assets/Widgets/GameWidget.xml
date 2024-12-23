@@ -68,6 +68,8 @@
             <BitmapButtonWidget Name="HelpButton" Text="[GameWidget:6]" Size="68, 64" NormalSubtexture="{Textures/Atlas/HelpButton}" ClickedSubtexture="{Textures/Atlas/HelpButton_Pressed}" Margin="4, 0" />
             <BitmapButtonWidget Name="PhotoButton" Text="[GameWidget:7]" Size="68, 64" NormalSubtexture="{Textures/Atlas/PhotoButton}" ClickedSubtexture="{Textures/Atlas/PhotoButton_Pressed}" Margin="4, 0" />
             <BitmapButtonWidget Name="CameraButton" Text="[GameWidget:8]" Size="68, 64" NormalSubtexture="{Textures/Atlas/CameraButton}" ClickedSubtexture="{Textures/Atlas/CameraButton_Pressed}" Margin="4, 0" />
+            <BitmapButtonWidget Name="PrecipitationButton" Text="" Size="68, 64" NormalSubtexture="{Textures/Atlas/PrecipitationButton}" ClickedSubtexture="{Textures/Atlas/PrecipitationButton_Pressed}" Margin="4, 0" />
+            <BitmapButtonWidget Name="FogButton" Text="" Size="68, 64" NormalSubtexture="{Textures/Atlas/FogButton}" ClickedSubtexture="{Textures/Atlas/FogButton_Pressed}" Margin="4, 0" />
             <BitmapButtonWidget Name="LightningButton" Text="[GameWidget:9]" Size="68, 64" NormalSubtexture="{Textures/Atlas/LightningButton}" ClickedSubtexture="{Textures/Atlas/LightningButton_Pressed}" Margin="4, 0" />
             <BitmapButtonWidget Name="TimeOfDayButton" Text="[GameWidget:10]" Size="68, 64" NormalSubtexture="{Textures/Atlas/TimeOfDayButton}" ClickedSubtexture="{Textures/Atlas/TimeOfDayButton_Pressed}" Margin="4, 0" />
         		<BitmapButtonWidget Name="PlayerlistButton" Text="[GameWidget:5]" Size="64, 64" NormalSubtexture="{Textures/Gui/Playerlist}" ClickedSubtexture="{Textures/Gui/Playerlist_Pressed}" Margin="0, 3" IsAutoCheckingEnabled="true"/>
@@ -75,7 +77,7 @@
           <BitmapButtonWidget Name="MoreButton" HorizontalAlignment="Far" Text="[GameWidget:11]" Size="64, 64" NormalSubtexture="{Textures/Atlas/MoreButton}" ClickedSubtexture="{Textures/Atlas/MoreButton_Pressed}" Margin="0, 3" IsAutoCheckingEnabled="true" />
         </StackPanelWidget>
         <BitmapButtonWidget Name="CreativeFlyButton" HorizontalAlignment="Far" Text="[GameWidget:12]" Size="64, 64" NormalSubtexture="{Textures/Atlas/CreativeFlyButton}" ClickedSubtexture="{Textures/Atlas/CreativeFlyButton_Pressed}" Margin="0, 3" IsAutoCheckingEnabled="true"/>
-        <BitmapButtonWidget Name="SneakButton" HorizontalAlignment="Far" Text="[GameWidget:13]" Size="64, 64" NormalSubtexture="{Textures/Atlas/SneakButton}" ClickedSubtexture="{Textures/Atlas/SneakButton_Pressed}" Margin="0, 3" IsAutoCheckingEnabled="true"/>
+        <BitmapButtonWidget Name="CrouchButton" HorizontalAlignment="Far" Text="" Size="64, 64" NormalSubtexture="{Textures/Atlas/SneakButton}" ClickedSubtexture="{Textures/Atlas/SneakButton_Pressed}" Margin="0, 3" IsAutoCheckingEnabled="true"/>
         <BitmapButtonWidget Name="MountButton" HorizontalAlignment="Far" Text="[GameWidget:14]" Size="64, 64" NormalSubtexture="{Textures/Atlas/MountButton}" ClickedSubtexture="{Textures/Atlas/MountButton_Pressed}" Margin="0, 3" IsAutoCheckingEnabled="true"/>
         <BitmapButtonWidget Name="EditItemButton" HorizontalAlignment="Far" Text="[GameWidget:15]" Size="64, 64" NormalSubtexture="{Textures/Atlas/EditItemButton}" ClickedSubtexture="{Textures/Atlas/EditItemButton_Pressed}" Margin="0, 3" />
         <BitmapButtonWidget Name="MsgButton" HorizontalAlignment="Far" Text="[GameWidget:16]" Size="64, 64" NormalSubtexture="{Textures/Gui/Msg}" ClickedSubtexture="{Textures/Gui/Msg_Pressed}" Margin="0, 3" />

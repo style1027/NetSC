@@ -7,11 +7,11 @@ using System.Xml.Linq;
 
 namespace Game
 {
-    public class MessageWidget : CanvasWidget
-    {
-        public class Message
-        {
-            public LabelWidget LabelWidget;
+	public class MessageWidget : StackPanelWidget
+	{
+		public class Message
+		{
+			public LabelWidget LabelWidget;
 
             public double StartTime;
 
