@@ -1,0 +1,5 @@
+只需要修改Content文件夹，然后右键打包zip
+然后使用用hotcontentdebug模式选择解决方案重新打包
+会自动生成混淆Content.scpak
+然后在选择Release生成安卓端和电脑端
+使用NOGUI生成服务端
