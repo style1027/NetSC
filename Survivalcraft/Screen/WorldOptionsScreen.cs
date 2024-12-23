@@ -75,19 +75,19 @@ namespace Game
 
         public bool m_isExistingWorld;
 
-        //private Widget m_yearDaysPanel;
+        private Widget m_yearDaysPanel;
 
-        //private Widget m_seasonsPanel;
+        private Widget m_seasonsPanel;
 
-        //private CheckboxWidget m_areSeasonsChangingCheckBox;
+        private CheckboxWidget m_areSeasonsChangingCheckBox;
 
-        //private SliderWidget m_yearDaysSlider;
+        private SliderWidget m_yearDaysSlider;
 
-        //private SliderWidget m_timeOfYearSlider;
+        private SliderWidget m_timeOfYearSlider;
 
         public BlocksTexturesCache m_blockTexturesCache = new BlocksTexturesCache();
 
-        //private static float[] m_yearDays = new float[9] { 8f, 12f, 16f, 20f, 24f, 32f, 48f, 64f, 96f };
+        private static float[] m_yearDays = new float[9] { 8f, 12f, 16f, 20f, 24f, 32f, 48f, 64f, 96f };
 
         public static float[] m_islandSizes = new float[20]
         {
@@ -131,8 +131,8 @@ namespace Game
             XElement node = ContentManager.Get<XElement>("Screens/WorldOptionsScreen");
             LoadContents(this, node);
             m_creativeModePanel = Children.Find<Widget>("CreativeModePanel");
-            //m_seasonsPanel = Children.Find<Widget>("SeasonsPanel");
-            //m_yearDaysPanel = Children.Find<Widget>("YearDaysPanel");
+            m_seasonsPanel = Children.Find<Widget>("SeasonsPanel");
+            m_yearDaysPanel = Children.Find<Widget>("YearDaysPanel");
             m_newWorldOnlyPanel = Children.Find<Widget>("NewWorldOnlyPanel");
             m_continentTerrainPanel = Children.Find<Widget>("ContinentTerrainPanel");
             m_islandTerrainPanel = Children.Find<Widget>("IslandTerrainPanel");
@@ -152,9 +152,9 @@ namespace Game
             m_friendlyFireButton = Children.Find<ButtonWidget>("FriendlyFire");
             m_environmentBehaviorButton = Children.Find<ButtonWidget>("EnvironmentBehavior");
             m_timeOfDayButton = Children.Find<ButtonWidget>("TimeOfDay");
-            //m_areSeasonsChangingCheckBox = Children.Find<CheckboxWidget>("AreSeasonsChanging");
-            //m_yearDaysSlider = Children.Find<SliderWidget>("YearDays");
-            //m_timeOfYearSlider = Children.Find<SliderWidget>("TimeOfYear");
+            m_areSeasonsChangingCheckBox = Children.Find<CheckboxWidget>("AreSeasonsChanging");
+            m_yearDaysSlider = Children.Find<SliderWidget>("YearDays");
+            m_timeOfYearSlider = Children.Find<SliderWidget>("TimeOfYear");
             m_weatherEffectsButton = Children.Find<ButtonWidget>("WeatherEffects");
             m_adventureRespawnButton = Children.Find<ButtonWidget>("AdventureRespawn");
             m_adventureSurvivalMechanicsButton = Children.Find<ButtonWidget>("AdventureSurvivalMechanics");
@@ -175,9 +175,9 @@ namespace Game
             m_biomeSizeSlider.MinValue = 0f;
             m_biomeSizeSlider.MaxValue = m_biomeSizes.Length - 1;
             m_biomeSizeSlider.Granularity = 1f;
-            //m_yearDaysSlider.MinValue = 0f;
-            //m_yearDaysSlider.MaxValue = m_yearDays.Length - 1;
-            //m_yearDaysSlider.Granularity = 1f;
+            m_yearDaysSlider.MinValue = 0f;
+            m_yearDaysSlider.MaxValue = m_yearDays.Length - 1;
+            m_yearDaysSlider.Granularity = 1f;
         }
 
         public static string FormatOffset(float value)
@@ -344,22 +344,21 @@ namespace Game
                     m_worldSettings.TimeOfDayMode = (TimeOfDayMode)e;
                     m_descriptionLabel.Text = StringsManager.GetString(string.Concat("TimeOfDayMode.", (TimeOfDayMode)e, ".Description"));
                 }));
-
-                //if (m_areSeasonsChangingCheckBox.IsClicked)
-                {
-                    //m_worldSettings.AreSeasonsChanging = !m_worldSettings.AreSeasonsChanging;
-                    //m_descriptionLabel.Text = StringsManager.GetString($"AreSeasonsChanging.{m_worldSettings.AreSeasonsChanging}");
-                }
-                //if (m_yearDaysSlider.IsSliding)
-                {
-                    //m_worldSettings.YearDays = m_yearDays[MathUtils.Clamp((int)m_yearDaysSlider.Value, 0, m_yearDays.Length - 1)];
-                    //m_descriptionLabel.Text = StringsManager.GetString("YearDays.Description");
-                }
-                //if (m_timeOfYearSlider.IsSliding)
-                {
-                    //m_worldSettings.TimeOfYear = MathUtils.Clamp(m_timeOfYearSlider.Value, 0f, 0.999f);
-                    //m_descriptionLabel.Text = StringsManager.GetString("TimeOfYear.Description");
-                }
+            }
+            if (m_areSeasonsChangingCheckBox.IsClicked)
+            {
+                m_worldSettings.AreSeasonsChanging = !m_worldSettings.AreSeasonsChanging;
+                m_descriptionLabel.Text = StringsManager.GetString($"AreSeasonsChanging.{m_worldSettings.AreSeasonsChanging}");
+            }
+            if (m_yearDaysSlider.IsSliding)
+            {
+                m_worldSettings.YearDays = m_yearDays[MathUtils.Clamp((int)m_yearDaysSlider.Value, 0, m_yearDays.Length - 1)];
+                m_descriptionLabel.Text = StringsManager.GetString("YearDays.Description");
+            }
+            if (m_timeOfYearSlider.IsSliding)
+            {
+                m_worldSettings.TimeOfYear = MathUtils.Clamp(m_timeOfYearSlider.Value, 0f, 0.999f);
+                m_descriptionLabel.Text = StringsManager.GetString("TimeOfYear.Description");
             }
             if (m_weatherEffectsButton.IsClicked)
             {
@@ -378,11 +377,11 @@ namespace Game
             }
             m_creativeModePanel.IsVisible = m_worldSettings.GameMode == GameMode.Creative;
             m_newWorldOnlyPanel.IsVisible = !m_isExistingWorld;
-            //m_seasonsPanel.IsVisible = m_worldSettings.GameMode == GameMode.Creative || !m_isExistingWorld;
+            m_seasonsPanel.IsVisible = m_worldSettings.GameMode == GameMode.Creative || !m_isExistingWorld;
             m_continentTerrainPanel.IsVisible = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Continent || m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatContinent;
             m_islandTerrainPanel.IsVisible = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island || m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatIsland;
             m_flatTerrainPanel.IsVisible = m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatContinent || m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.FlatIsland;
-            //m_yearDaysPanel.IsVisible = m_worldSettings.AreSeasonsChanging;
+            m_yearDaysPanel.IsVisible = m_worldSettings.AreSeasonsChanging;
             m_terrainGenerationButton.Text = StringsManager.GetString("TerrainGenerationMode." + m_worldSettings.TerrainGenerationMode.ToString() + ".Name");
             m_islandSizeEW.Value = FindNearestIndex(m_islandSizes, m_worldSettings.IslandSize.X);
             m_islandSizeEW.Text = m_worldSettings.IslandSize.X.ToString();
@@ -410,12 +409,12 @@ namespace Game
             m_biomeSizeSlider.Text = m_worldSettings.BiomeSize.ToString() + "x";
             m_environmentBehaviorButton.Text = LanguageControl.Get("EnvironmentBehaviorMode", m_worldSettings.EnvironmentBehaviorMode.ToString());
             m_timeOfDayButton.Text = LanguageControl.Get("TimeOfDayMode", m_worldSettings.TimeOfDayMode.ToString());
-            //m_areSeasonsChangingCheckBox.IsChecked = m_worldSettings.AreSeasonsChanging;
-            //m_yearDaysSlider.Value = FindNearestIndex(m_yearDays, m_worldSettings.YearDays);
-            //m_yearDaysSlider.Text = $"{m_worldSettings.YearDays} days";
-            //m_timeOfYearSlider.Value = m_worldSettings.TimeOfYear;
-            //m_timeOfYearSlider.Text = $"{SubsystemSeasons.GetTimeOfYearName(m_worldSettings.TimeOfYear)}";
-            //m_timeOfYearSlider.TextColor = SubsystemSeasons.GetTimeOfYearColor(m_worldSettings.TimeOfYear);
+            m_areSeasonsChangingCheckBox.IsChecked = m_worldSettings.AreSeasonsChanging;
+            m_yearDaysSlider.Value = FindNearestIndex(m_yearDays, m_worldSettings.YearDays);
+            m_yearDaysSlider.Text = $"{m_worldSettings.YearDays} days";
+            m_timeOfYearSlider.Value = m_worldSettings.TimeOfYear;
+            m_timeOfYearSlider.Text = $"{SubsystemSeasons.GetTimeOfYearName(m_worldSettings.TimeOfYear)}";
+            m_timeOfYearSlider.TextColor = SubsystemSeasons.GetTimeOfYearColor(m_worldSettings.TimeOfYear);
             m_weatherEffectsButton.Text = m_worldSettings.AreWeatherEffectsEnabled ? LanguageControl.Get("Usual", "enable") : LanguageControl.Get("Usual", "disable");
             m_adventureRespawnButton.Text = m_worldSettings.IsAdventureRespawnAllowed ? LanguageControl.Get("Usual", "allowed") : LanguageControl.Get("Usual", "not allowed");
             m_adventureSurvivalMechanicsButton.Text = m_worldSettings.AreAdventureSurvivalMechanicsEnabled ? LanguageControl.Get("Usual", "enable") : LanguageControl.Get("Usual", "disable");
