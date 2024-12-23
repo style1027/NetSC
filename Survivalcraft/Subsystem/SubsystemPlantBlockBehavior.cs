@@ -272,7 +272,7 @@ namespace Game
                 int data3 = Terrain.ExtractData(cellValueFast);
                 bool hydration = SoilBlock.GetHydration(data3);
                 int nitrogen = SoilBlock.GetNitrogen(data3);
-                int num = 6;
+                int num = 8;
                 float num2 = 0.8f;
                 if (nitrogen > 0)
                 {
