@@ -111,17 +111,20 @@ namespace Engine
 		public static void Error(object message)
 		{
 			Write(LogType.Error, (message != null) ? message.ToString() : "null");
-		}
+			PrintStackTrace();
+        }
 
 		public static void Error(string message)
 		{
 			Write(LogType.Error, message);
-		}
+			PrintStackTrace();
+        }
 
 		public static void Error(string format, params object[] parameters)
 		{
 			Write(LogType.Error, string.Format(format, parameters));
-		}
+			PrintStackTrace();
+        }
 
 		public static void AddLogSink(ILogSink logSink)
 		{
@@ -149,5 +152,17 @@ namespace Engine
 				m_logSinks.Clear();
 			}
 		}
-	}
+
+        public static void PrintStackTrace()
+        {
+            var stackTrace = new StackTrace(1, true);
+            var frames = stackTrace.GetFrames();
+
+            Console.WriteLine("调用堆栈信息：");
+            foreach (var frame in frames)
+            {
+                Console.WriteLine($"方法：{frame.GetMethod()}, 文件：{frame.GetFileName()}, 行：{frame.GetFileLineNumber()}");
+            }
+        }
+    }
 }
