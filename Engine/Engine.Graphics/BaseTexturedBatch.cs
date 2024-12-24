@@ -4,7 +4,7 @@ namespace Engine.Graphics
 	{
         internal static UnlitShader m_shader = new UnlitShader(useVertexColor: true, useTexture: true, useAdditiveColor: false, useAlphaThreshold: false);
 
-        internal static UnlitShader m_shaderAlphaTest = new UnlitShader(useVertexColor: true, useTexture: true, useAdditiveColor: false, useAlphaThreshold: false);
+        internal static UnlitShader m_shaderAlphaTest = new UnlitShader(useVertexColor: true, useTexture: true, useAdditiveColor: false, useAlphaThreshold: true);
 
 		public readonly DynamicArray<VertexPositionColorTexture> TriangleVertices = new DynamicArray<VertexPositionColorTexture>();
 
