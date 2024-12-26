@@ -1,4 +1,3 @@
-
 <Recipes>
   <Smelting>
     <Recipe Result="CoalChunkBlock" ResultCount="1" RequiredHeatLevel="1" a="wood" Description="[0]">
@@ -614,6 +613,9 @@
     <Recipe Result="BasaltStairsBlock" ResultCount="6" RequiredHeatLevel="0" a="basalt" Description="[0]">
       "a"
       "aa"
+      "aaa"
+    </Recipe>
+    <Recipe Result="DirtSlabBlock" ResultCount="6" RequiredHeatLevel="0" a="dirt" Description="Make slabs for decoration purposes">
       "aaa"
     </Recipe>
     <Recipe Result="StoneSlabBlock" ResultCount="6" RequiredHeatLevel="0" a="granite" Description="[0]">

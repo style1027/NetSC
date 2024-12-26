@@ -439,21 +439,21 @@ namespace Game
 			return false;
 		}
 
-		public bool IsPadButtonDownRepeat(GamePadButton button)
+	public bool IsPadButtonDownRepeat(GamePadButton button)
+	{
+		if (m_isCleared)
 		{
-			if (m_isCleared)
-			{
-				return false;
-			}
-			for (int i = 0; i < 4; i++)
-			{
-				if (((int)Devices & (8 << i)) != 0 && GamePad.IsButtonDownRepeat(i, button))
-				{
-					return true;
-				}
-			}
 			return false;
 		}
+		for (int i = 0; i < 4; i++)
+		{
+			if (((uint)Devices & (uint)(2048 << i)) != 0 && GamePad.IsButtonDownRepeat(i, button))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
 
 		public Vector2 GetVrStickPosition(VrController controller, float deadZone = 0f)
 		{
