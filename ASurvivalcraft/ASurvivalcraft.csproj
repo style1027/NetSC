@@ -3220,6 +3220,66 @@
     <Compile Include="SimpleJson\JsonObject.cs" />
     <Compile Include="SimpleJson\PocoJsonSerializerStrategy.cs" />
     <Compile Include="SimpleJson\SimpleJson.cs" />
+    <!--
+    2.4新增文件
+      -->
+    <Compile Include="..\Survivalcraft\Block\DeciduousLeavesBlock.cs">
+      <Link>Block\DeciduousLeavesBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DirtSlabBlock.cs">
+      <Link>Block\DirtSlabBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\DirtStairsBlock.cs">
+      <Link>Block\DirtStairsBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\EvergreenLeavesBlock.cs">
+      <Link>Block\EvergreenLeavesBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\FallenLeavesBlock.cs">
+      <Link>Block\FallenLeavesBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PoplarLeavesBlock.cs">
+      <Link>Block\PoplarLeavesBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Block\PoplarWoodBlock.cs">
+      <Link>Block\PoplarWoodBlock.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\BevelledShapeRenderer.cs">
+      <Link>Game\BevelledShapeRenderer.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\FloatCurve.cs">
+      <Link>Game\FloatCurve.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\IntervalUtils.cs">
+      <Link>Game\IntervalUtils.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\LeavesParticleSystem.cs">
+      <Link>Game\LeavesParticleSystem.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\PathRenderer.cs">
+      <Link>Game\PathRenderer.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\Season.cs">
+      <Link>Game\Season.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Game\TerrainContentsGenerator24.cs">
+      <Link>Game\TerrainContentsGenerator24.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemCellChangeQueue.cs">
+      <Link>Subsystem\SubsystemCellChangeQueue.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemDeciduousLeavesBlockBehavior.cs">
+      <Link>Subsystem\SubsystemDeciduousLeavesBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemFallenLeavesBlockBehavior.cs">
+      <Link>Subsystem\SubsystemFallenLeavesBlockBehavior.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Subsystem\SubsystemSeasons.cs">
+      <Link>Subsystem\SubsystemSeasons.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\VersionConvert\VersionConverter23To24.cs">
+      <Link>VersionConvert\VersionConverter23To24.cs</Link>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
