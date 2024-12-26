@@ -12,7 +12,6 @@
 		"Description": "No login required; Save to disk"
 
   },
-  "FurnitureBlock": [ "Combine furniture into interactive design", "Too many different furniture designs" ],
   "MemoryBankBlockBehavior": {
     "1": "Select Editor Type",
     "2": "original",
