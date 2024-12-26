@@ -745,18 +745,19 @@ namespace Game
                 }
                 else CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemSkyPackage(m_componentPlayer.ComponentCreatureModel.EyePosition, matrix.Forward));
             }
-            // 以下代码需要发包同步
             if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && (m_precipitationButtonWidget.IsClicked || playerInput.Precipitation))
             {
                 if (m_subsystemWeather.IsPrecipitationStarted)
                 {
                     m_subsystemWeather.ManualPrecipitationEnd();
                     DisplaySmallMessage(LanguageControl.Get(fName, 20), Color.White, blinking: false, playNotificationSound: false);
+                    CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(1));
                 }
                 else
                 {
                     m_subsystemWeather.ManualPrecipitationStart();
                     DisplaySmallMessage(LanguageControl.Get(fName, 21), Color.White, blinking: false, playNotificationSound: false);
+                    CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(2));
                 }
             }
             if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && (m_fogButtonWidget.IsClicked || playerInput.Fog))
@@ -765,80 +766,50 @@ namespace Game
                 {
                     m_subsystemWeather.ManualFogEnd();
                     DisplaySmallMessage(LanguageControl.Get(fName, 22), Color.White, blinking: false, playNotificationSound: false);
+                    CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(3));
                 }
                 else
                 {
                     m_subsystemWeather.ManualFogStart();
                     DisplaySmallMessage(LanguageControl.Get(fName, 23), Color.White, blinking: false, playNotificationSound: false);
+                    CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(4));
                 }
             }
             if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && (m_timeOfDayButtonWidget.IsClicked || playerInput.TimeOfDay))
             {
-                /*
-                float num2 = m_subsystemTimeOfDay.SunriseOffset;
-                float num3 = m_subsystemTimeOfDay.DayOffset;
-                float num4 = m_subsystemTimeOfDay.SunsetOffset;
-                float num5 = m_subsystemTimeOfDay.NightOffset;
-                float num6 = MathUtils.Remainder(num2 - m_subsystemTimeOfDay.TimeOfDay, 1f);
-                float num7 = MathUtils.Remainder(num3 - m_subsystemTimeOfDay.TimeOfDay, 1f);
-                float num8 = MathUtils.Remainder(num4 - m_subsystemTimeOfDay.TimeOfDay, 1f);
-                float num9 = MathUtils.Remainder(num5 - m_subsystemTimeOfDay.TimeOfDay, 1f);
-                float num10 = MathUtils.Min(num6, num7, num8, num9);
+                float num2 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Middawn);
+                float num3 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Midday);
+                float num4 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Middusk);
+                float num5 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Midnight);
+                float num6 = MathUtils.Min(num2, num3, num4, num5);
                 byte? type = null;
-                if (num6 == num10)
+                if (num2 == num6)
                 {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num6;
+                    m_subsystemTimeOfDay.TimeOfDayOffset += num2;
                     DisplaySmallMessage(LanguageControl.Get(fName, 15), Color.White, blinking: false, playNotificationSound: false);
                     type = 0;
                 }
-                else if (num7 == num10)
+                else if (num3 == num6)
                 {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num7;
+                    m_subsystemTimeOfDay.TimeOfDayOffset += num3;
                     DisplaySmallMessage(LanguageControl.Get(fName, 16), Color.White, blinking: false, playNotificationSound: false);
                     type = 1;
                 }
-                else if (num8 == num10)
+                else if (num4 == num6)
                 {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num8;
+                    m_subsystemTimeOfDay.TimeOfDayOffset += num4;
                     DisplaySmallMessage(LanguageControl.Get(fName, 17), Color.White, blinking: false, playNotificationSound: false);
                     type = 2;
                 }
-                else if (num9 == num10)
+                else if (num5 == num6)
                 {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num9;
+                    m_subsystemTimeOfDay.TimeOfDayOffset += num5;
                     DisplaySmallMessage(LanguageControl.Get(fName, 18), Color.White, blinking: false, playNotificationSound: false);
                     type = 3;
                 }
                 if (type.HasValue)
                 {
                     CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemTimePackage(m_subsystemTimeOfDay.m_subsystemGameInfo.TotalElapsedGameTime, m_subsystemTimeOfDay.TimeOfDayOffset));
-                }
-                */
-                // 需要做发包同步，参考上面注释
-                float num2 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Middawn);
-                float num3 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Midday);
-                float num4 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Middusk);
-                float num5 = IntervalUtils.Interval(m_subsystemTimeOfDay.TimeOfDay, m_subsystemTimeOfDay.Midnight);
-                float num6 = MathUtils.Min(num2, num3, num4, num5);
-                if (num2 == num6)
-                {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num2;
-                    DisplaySmallMessage(LanguageControl.Get(fName, 15), Color.White, blinking: false, playNotificationSound: false);
-                }
-                else if (num3 == num6)
-                {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num3;
-                    DisplaySmallMessage(LanguageControl.Get(fName, 16), Color.White, blinking: false, playNotificationSound: false);
-                }
-                else if (num4 == num6)
-                {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num4;
-                    DisplaySmallMessage(LanguageControl.Get(fName, 17), Color.White, blinking: false, playNotificationSound: false);
-                }
-                else if (num5 == num6)
-                {
-                    m_subsystemTimeOfDay.TimeOfDayOffset += num5;
-                    DisplaySmallMessage(LanguageControl.Get(fName, 18), Color.White, blinking: false, playNotificationSound: false);
                 }
             }
             if (ModalPanelWidget != null)
