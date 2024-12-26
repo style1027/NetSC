@@ -119,175 +119,174 @@ namespace Game
             return value;
         }
 
-        public void CalculateTemperature(int x, int y, int z, float meterTemperature, float meterInsulation, out float targetTemperature, out float targetTemperatureFlux, out float environmentTemperature)
-        {
-            m_toVisit.Count = 0;
+		public void CalculateTemperature(int x, int y, int z, float meterTemperature, float meterInsulation, out float targetTemperature, out float targetTemperatureFlux, out float environmentTemperature)
+		{
+			m_toVisit.Count = 0;
             Array.Clear(m_visited, 0, m_visited.Length);
-            Terrain terrain = base.SubsystemTerrain.Terrain;
-            float num = 0f;
-            float num2 = 0f;
-            float num3 = 0f;
-            float num4 = 0f;
-            float num5 = 0f;
-            float num6 = 0f;
-            m_toVisit.Add(133152);
-            for (int i = 0; i < m_toVisit.Count; i++)
-            {
-                int num7 = m_toVisit.Array[i];
-                if ((m_visited[num7 / 32] & (1 << num7)) != 0)
-                {
-                    continue;
-                }
-                m_visited[num7 / 32] |= 1 << num7;
-                int num8 = (num7 & 0x3F) - 32;
-                int num9 = ((num7 >> 6) & 0x3F) - 32;
-                int num10 = ((num7 >> 12) & 0x3F) - 32;
-                int num11 = num8 + x;
-                int num12 = num9 + y;
-                int num13 = num10 + z;
-                TerrainChunk chunkAtCell = terrain.GetChunkAtCell(num11, num13);
-                if (chunkAtCell == null || num12 < 0 || num12 >= 256)
-                {
-                    continue;
-                }
-                int x2 = num11 & 0xF;
-                int y2 = num12;
-                int z2 = num13 & 0xF;
-                int cellValueFast = chunkAtCell.GetCellValueFast(x2, y2, z2);
-                int num14 = Terrain.ExtractContents(cellValueFast);
-                Block block = BlocksManager.Blocks[num14];
-                float heat = GetHeat(cellValueFast);
-                if (heat > 0f)
-                {
-                    int num15 = MathUtils.Abs(num8) + MathUtils.Abs(num9) + MathUtils.Abs(num10);
-                    int num16 = ((num15 <= 0) ? 1 : (4 * num15 * num15 + 2));
-                    float num17 = 1f / (float)num16;
-                    num5 += num17 * 36f * heat;
-                    num6 += num17;
-                }
-                else if (block.IsHeatBlocker(cellValueFast))
-                {
-                    int num18 = MathUtils.Abs(num8) + MathUtils.Abs(num9) + MathUtils.Abs(num10);
-                    int num19 = ((num18 <= 0) ? 1 : (4 * num18 * num18 + 2));
-                    float num20 = 1f / (float)num19;
-                    float num21 = terrain.SeasonTemperature;
-                    float num22 = SubsystemWeather.GetTemperatureAdjustmentAtHeight(y2);
-                    float num23 = ((block is WaterBlock) ? (MathUtils.Max((float)chunkAtCell.GetTemperatureFast(x2, z2) + num21 - 7f, 0f) + num22) : ((!(block is IceBlock)) ? (MathUtils.Max((float)chunkAtCell.GetTemperatureFast(x2, z2) + num21, 0f) + num22) : MathUtils.Max(0f + num21 + num22, 0f)));
-                    num += num20 * num23;
-                    num2 += num20;
-                }
-                else if (y >= chunkAtCell.GetTopHeightFast(x2, z2))
-                {
-                    int num24 = MathUtils.Abs(num8) + MathUtils.Abs(num9) + MathUtils.Abs(num10);
-                    int num25 = ((num24 <= 0) ? 1 : (4 * num24 * num24 + 2));
-                    float num26 = 1f / (float)num25;
-                    PrecipitationShaftInfo precipitationShaftInfo = m_subsystemWeather.GetPrecipitationShaftInfo(x, z);
-                    float num27 = terrain.SeasonTemperature;
-                    float num28 = ((y >= precipitationShaftInfo.YLimit) ? MathUtils.Lerp(0f, -2f, precipitationShaftInfo.Intensity) : 0f);
-                    float num29 = MathUtils.Lerp(-6f, 0f, m_subsystemSky.SkyLightIntensity);
-                    float num30 = SubsystemWeather.GetTemperatureAdjustmentAtHeight(y2);
-                    float num31 = MathUtils.Max((float)chunkAtCell.GetTemperatureFast(x2, z2) + num27, 0f) + num28 + num29 + num30;
-                    num3 += num26 * num31;
-                    num4 += num26;
-                }
-                else if (m_toVisit.Count < 4090)
-                {
-                    if (num8 > -30)
-                    {
-                        m_toVisit.Add(num7 - 1);
-                    }
-                    if (num8 < 30)
-                    {
-                        m_toVisit.Add(num7 + 1);
-                    }
-                    if (num9 > -30)
-                    {
-                        m_toVisit.Add(num7 - 64);
-                    }
-                    if (num9 < 30)
-                    {
-                        m_toVisit.Add(num7 + 64);
-                    }
-                    if (num10 > -30)
-                    {
-                        m_toVisit.Add(num7 - 4096);
-                    }
-                    if (num10 < 30)
-                    {
-                        m_toVisit.Add(num7 + 4096);
-                    }
-                }
-            }
-            float num32 = 0f;
-            for (int j = -7; j <= 7; j++)
-            {
-                for (int k = -7; k <= 7; k++)
-                {
-                    TerrainChunk chunkAtCell2 = base.SubsystemTerrain.Terrain.GetChunkAtCell(x + j, z + k);
-                    if (chunkAtCell2 == null || chunkAtCell2.State < TerrainChunkState.InvalidLight)
-                    {
-                        continue;
-                    }
-                    for (int l = -7; l <= 7; l++)
-                    {
-                        int num33 = j * j + l * l + k * k;
-                        if (num33 > 49 || num33 <= 0)
-                        {
-                            continue;
-                        }
-                        int x3 = (x + j) & 0xF;
-                        int num34 = y + l;
-                        int z3 = (z + k) & 0xF;
-                        if (num34 >= 0 && num34 < 256)
-                        {
-                            float heat2 = GetHeat(chunkAtCell2.GetCellValueFast(x3, num34, z3));
-                            if (heat2 > 0f && !base.SubsystemTerrain.Raycast(new Vector3(x, y, z) + new Vector3(0.5f, 0.75f, 0.5f), new Vector3(x + j, y + l, z + k) + new Vector3(0.5f, 0.75f, 0.5f), useInteractionBoxes: false, skipAirBlocks: true, delegate (int raycastValue, float d)
-                            {
-                                Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(raycastValue)];
-                                return block2.IsCollidable && !block2.IsTransparent;
-                            }).HasValue)
-                            {
-                                num32 += heat2 * 3f / (float)(num33 + 2);
-                            }
-                        }
-                    }
-                }
-            }
-            float num35 = 0f;
-            float num36 = 0f;
-            if (num32 > 0f)
-            {
-                float num37 = 3f * num32;
-                num35 += 35f * num37;
-                num36 += num37;
-            }
-            if (num2 > 0f)
-            {
-                float num38 = 1f;
-                num35 += num / num2 * num38;
-                num36 += num38;
-            }
-            if (num4 > 0f)
-            {
-                float num39 = 4f * MathUtils.Pow(num4, 0.25f);
-                num35 += num3 / num4 * num39;
-                num36 += num39;
-            }
-            if (num6 > 0f)
-            {
-                float num40 = 1.5f * MathUtils.Pow(num6, 0.25f);
-                num35 += num5 / num6 * num40;
-                num36 += num40;
-            }
-            environmentTemperature = ((num36 > 0f) ? (num35 / num36) : meterTemperature);
-            if (meterInsulation > 0f)
-            {
-                num35 += meterTemperature * meterInsulation;
-                num36 += meterInsulation;
-            }
-            targetTemperature = ((num36 > 0f) ? (num35 / num36) : meterTemperature);
-            targetTemperatureFlux = 0.01f + 0.004f * MathUtils.Max(num36 - meterInsulation, 0f);
-        }
+			Terrain terrain = base.SubsystemTerrain.Terrain;
+			float num = 0f;
+			float num2 = 0f;
+			float num3 = 0f;
+			float num4 = 0f;
+			float num5 = 0f;
+			float num6 = 0f;
+			m_toVisit.Add(133152);
+			for (int i = 0; i < m_toVisit.Count; i++)
+			{
+				int num7 = m_toVisit.Array[i];
+				if ((m_visited[num7 / 32] & (1 << num7)) != 0)
+				{
+					continue;
+				}
+				m_visited[num7 / 32] |= 1 << num7;
+				int num8 = (num7 & 0x3F) - 32;
+				int num9 = ((num7 >> 6) & 0x3F) - 32;
+				int num10 = ((num7 >> 12) & 0x3F) - 32;
+				int num11 = num8 + x;
+				int num12 = num9 + y;
+				int num13 = num10 + z;
+				TerrainChunk chunkAtCell = terrain.GetChunkAtCell(num11, num13);
+				if (chunkAtCell == null || num12 < 0 || num12 >= 256)
+				{
+					continue;
+				}
+				int x2 = num11 & 0xF;
+				int y2 = num12;
+				int z2 = num13 & 0xF;
+				int cellValueFast = chunkAtCell.GetCellValueFast(x2, y2, z2);
+				int num14 = Terrain.ExtractContents(cellValueFast);
+				Block block = BlocksManager.Blocks[num14];
+				float heat = GetHeat(cellValueFast);
+				if (heat > 0f)
+				{
+					int num15 = Math.Abs(num8) + Math.Abs(num9) + Math.Abs(num10);
+					int num16 = (num15 <= 0) ? 1 : ((4 * num15 * num15) + 2);
+					float num17 = 1f / num16;
+					num5 += num17 * 36f * heat;
+					num6 += num17;
+				}
+				else if (block.IsHeatBlocker(cellValueFast))
+				{
+					int num18 = Math.Abs(num8) + Math.Abs(num9) + Math.Abs(num10);
+					int num19 = (num18 <= 0) ? 1 : ((4 * num18 * num18) + 2);
+					float num20 = 1f / num19;
+					float num21 = terrain.SeasonTemperature;
+					float num22 = SubsystemWeather.GetTemperatureAdjustmentAtHeight(y2);
+					float num23 = ((block is WaterBlock) ? (MathUtils.Max((float)chunkAtCell.GetTemperatureFast(x2, z2) + num21 - 7f, 0f) + num22) : ((!(block is IceBlock)) ? (MathUtils.Max((float)chunkAtCell.GetTemperatureFast(x2, z2) + num21, 0f) + num22) : MathUtils.Max(0f + num21 + num22, 0f)));
+					num += num20 * num23;
+					num2 += num20;
+				}
+				else if (y >= chunkAtCell.GetTopHeightFast(x2, z2))
+				{
+					int num24 = Math.Abs(num8) + Math.Abs(num9) + Math.Abs(num10);
+					int num25 = (num24 <= 0) ? 1 : ((4 * num24 * num24) + 2);
+					float num26 = 1f / num25;
+					PrecipitationShaftInfo precipitationShaftInfo = m_subsystemWeather.GetPrecipitationShaftInfo(x, z);
+					float num27 = terrain.SeasonTemperature;
+					float num28 = (y >= precipitationShaftInfo.YLimit) ? MathUtils.Lerp(0f, -2f, precipitationShaftInfo.Intensity) : 0f;
+					float num29 = MathUtils.Lerp(-6f, 0f, m_subsystemSky.SkyLightIntensity);
+					float num30 = SubsystemWeather.GetTemperatureAdjustmentAtHeight(y2);
+					num3 += num26 * MathUtils.Max((float)chunkAtCell.GetTemperatureFast(x2, z2) + num27, 0f) + num28 + num29 + num30;
+					num4 += num26;
+				}
+				else if (m_toVisit.Count < 4090)
+				{
+					if (num8 > -30)
+					{
+						m_toVisit.Add(num7 - 1);
+					}
+					if (num8 < 30)
+					{
+						m_toVisit.Add(num7 + 1);
+					}
+					if (num9 > -30)
+					{
+						m_toVisit.Add(num7 - 64);
+					}
+					if (num9 < 30)
+					{
+						m_toVisit.Add(num7 + 64);
+					}
+					if (num10 > -30)
+					{
+						m_toVisit.Add(num7 - 4096);
+					}
+					if (num10 < 30)
+					{
+						m_toVisit.Add(num7 + 4096);
+					}
+				}
+			}
+			float num31 = 0f;
+			for (int j = -7; j <= 7; j++)
+			{
+				for (int k = -7; k <= 7; k++)
+				{
+					TerrainChunk chunkAtCell2 = SubsystemTerrain.Terrain.GetChunkAtCell(x + j, z + k);
+					if (chunkAtCell2 == null || chunkAtCell2.State < TerrainChunkState.InvalidLight)
+					{
+						continue;
+					}
+					for (int l = -7; l <= 7; l++)
+					{
+						int num32 = (j * j) + (l * l) + (k * k);
+						if (num32 > 49 || num32 <= 0)
+						{
+							continue;
+						}
+						int x3 = (x + j) & 0xF;
+						int num33 = y + l;
+						int z3 = (z + k) & 0xF;
+						if (num33 >= 0 && num33 < 256)
+						{
+							float heat2 = GetHeat(chunkAtCell2.GetCellValueFast(x3, num33, z3));
+							if (heat2 > 0f && !SubsystemTerrain.Raycast(new Vector3(x, y, z) + new Vector3(0.5f, 0.75f, 0.5f), new Vector3(x + j, y + l, z + k) + new Vector3(0.5f, 0.75f, 0.5f), useInteractionBoxes: false, skipAirBlocks: true, delegate (int raycastValue, float d)
+							{
+								Block block2 = BlocksManager.Blocks[Terrain.ExtractContents(raycastValue)];
+								return block2.IsCollidable_(raycastValue) && !block2.IsTransparent_(raycastValue);
+							}).HasValue)
+							{
+								num31 += heat2 * 3f / (num32 + 2);
+							}
+						}
+					}
+				}
+			}
+			float num34 = 0f;
+			float num35 = 0f;
+			if (num31 > 0f)
+			{
+				float num36 = 3f * num31;
+				num34 += 35f * num36;
+				num35 += num36;
+			}
+			if (num2 > 0f)
+			{
+				float num37 = 1f;
+				num34 += num / num2 * num37;
+				num35 += num37;
+			}
+			if (num4 > 0f)
+			{
+				float num38 = 4f * MathUtils.Pow(num4, 0.25f);
+				num34 += num3 / num4 * num38;
+				num35 += num38;
+			}
+			if (num6 > 0f)
+			{
+				float num39 = 1.5f * MathUtils.Pow(num6, 0.25f);
+				num34 += num5 / num6 * num39;
+				num35 += num39;
+			}
+			environmentTemperature = ((num35 > 0f) ? (num34 / num35) : meterTemperature);
+			if (meterInsulation > 0f)
+			{
+				num34 += meterTemperature * meterInsulation;
+				num35 += meterInsulation;
+			}
+			targetTemperature = (num35 > 0f) ? (num34 / num35) : meterTemperature;
+			targetTemperatureFlux = 0.01f + 0.004f * MathUtils.Max(num35 - meterInsulation, 0f);
+		}
 
         public static float GetHeat(int value)
         {
@@ -295,42 +294,42 @@ namespace Game
             return BlocksManager.Blocks[num].GetHeat(value);
         }
 
-        public void SimulateThermometer(int x, int y, int z, bool invalidateTerrainOnChange)
-        {
-            var key = new Point3(x, y, z);
-            if (!m_thermometersByPoint.ContainsKey(key))
-            {
-                return;
-            }
-            int num = m_thermometersByPoint[key];
-            CalculateTemperature(x, y, z, 0f, 0f, out var _, out var _, out var environmentTemperature);
-            int num2 = MathUtils.Clamp((int)MathUtils.Round(environmentTemperature), 0, 15);
-            if (num2 == num)
-            {
-                return;
-            }
-            m_thermometersByPoint[new Point3(x, y, z)] = num2;
-            if (invalidateTerrainOnChange)
-            {
-                TerrainChunk chunkAtCell = SubsystemTerrain.Terrain.GetChunkAtCell(x, z);
-                if (chunkAtCell != null)
-                {
-                    SubsystemTerrain.TerrainUpdater.DowngradeChunkNeighborhoodState(chunkAtCell.Coords, 0, TerrainChunkState.InvalidVertices1, forceGeometryRegeneration: true);
-                }
-            }
-        }
+		public void SimulateThermometer(int x, int y, int z, bool invalidateTerrainOnChange)
+		{
+			var key = new Point3(x, y, z);
+			if (!m_thermometersByPoint.ContainsKey(key))
+			{
+				return;
+			}
+			int num = m_thermometersByPoint[key];
+			CalculateTemperature(x, y, z, 0f, 0f, out var _, out var _, out var environmentTemperature);
+			int num2 = (int)MathUtils.Round(environmentTemperature);
+			if (num2 == num)
+			{
+				return;
+			}
+			m_thermometersByPoint[new Point3(x, y, z)] = num2;
+			if (invalidateTerrainOnChange)
+			{
+				TerrainChunk chunkAtCell = SubsystemTerrain.Terrain.GetChunkAtCell(x, z);
+				if (chunkAtCell != null)
+				{
+					SubsystemTerrain.TerrainUpdater.DowngradeChunkNeighborhoodState(chunkAtCell.Coords, 0, TerrainChunkState.InvalidVertices1, forceGeometryRegeneration: true);
+				}
+			}
+		}
 
-        private void AddRemoveMeter(int value, int x, int y, int z)
-        {
-            if (Terrain.ExtractContents(value) == 120)
-            {
-                m_thermometersByPoint[new Point3(x, y, z)] = 0;
-                SimulateThermometer(x, y, z, invalidateTerrainOnChange: true);
-            }
-            else
-            {
-                m_thermometersByPoint.Remove(new Point3(x, y, z));
-            }
-        }
-    }
+		public void AddRemoveMeter(int value, int x, int y, int z)
+		{
+			if (Terrain.ExtractContents(value) == 120)
+			{
+				m_thermometersByPoint[new Point3(x, y, z)] = 0;
+				SimulateThermometer(x, y, z, invalidateTerrainOnChange: false);
+			}
+			else
+			{
+				m_thermometersByPoint.Remove(new Point3(x, y, z));
+			}
+		}
+	}
 }

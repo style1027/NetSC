@@ -34,23 +34,29 @@ namespace Game
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-		public static string GetTimeOfYearName(float timeOfYear)
-		{
-			TimeOfYearToSeason(timeOfYear, out var season, out var timeOfSeason);
-			string text = season.ToString();
-			string text2 = "";
-			if (timeOfSeason < 0.25f)
-			{
-				text2 = "Early ";
-			}
-			if (timeOfSeason >= 0.75f)
-			{
-				text2 = "Late ";
-			}
-			return text2 + text;
-		}
+	public const string fName = "SubsystemSeasons";
 
-		public static Color GetTimeOfYearColor(float timeOfYear)
+        public static string GetTimeOfYearName(float timeOfYear)
+        {
+            TimeOfYearToSeason(timeOfYear, out var season, out var timeOfSeason);
+            int num;
+            if (timeOfSeason < 0.25f)
+            {
+                num = 0;
+            }
+            else if (timeOfSeason >= 0.75f)
+            {
+                num = 2;
+            }
+            else
+            {
+                num = 1;
+            }
+            return LanguageControl.Get(fName, (int)season * 3 + num);
+        }
+
+
+        public static Color GetTimeOfYearColor(float timeOfYear)
 		{
 			if (m_seasonsGradient == null)
 			{

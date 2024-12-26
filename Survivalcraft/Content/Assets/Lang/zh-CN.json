@@ -883,6 +883,20 @@
 		"0": "请制作石斧来代替",
 		"1": "请制作木耙来代替"
 	},
+	"BasePumpkinBlock": {
+		"1": "南瓜",
+		"2": "{0}的南瓜",
+		"3": "{0}{1}的南瓜",
+		"4": "腐烂",
+		"5": "未成熟"
+	},
+	"CottonBlock": [ "棉花", "野生棉花" ],
+	"ArrowBlock": [ "木箭", "石箭", "铁箭", "钻石箭", "火箭", "铁弩箭", "钻石弩箭", "爆炸弩箭", "铜头箭" ],
+	"BulletBlock": [ "子弹", "铅弹", "铅弹丸" ],
+	"PressurePlateBlock": [ "木质压力板", "石质压力板" ],
+	"PistonBlock": [ "活塞", "粘性活塞", "严格粘性活塞" ],
+	"DeciduousLeavesBlock": [ "夏季", "秋季", "冬季", "春季"],
+	"SubsystemSeasons": ["立夏", "盛夏", "末夏", "初秋", "桂秋", "深秋", "开冬", "仲冬", "腊冬", "新春", "春半", "暮春"],
 	"Blocks": {
 		"AirBlock:0": {
 			"DisplayName": "空气",
@@ -1044,8 +1058,8 @@
 			"Description": "合金欢树木材生长在合金欢树的树干中，而合金欢树则生长在荒凉的地区。它可以被加工成木板，这是一种多功能的建筑和手工材料。它也可以在炉子中用作燃料。要重新种植树木，您需要从叶子上获得树苗。"
 		},
 		"OakLeavesBlock:0": {
-			"DisplayName": "橡叶",
-			"Description": "橡树叶生长在橡树上，可用于获取橡树苗。它们会燃烧，可以用作廉价燃料。当脱离树干放置时，它们会腐烂消失。可以用这些叶子制作出既可以欺骗人也可以欺骗野兽的草皮陷阱。"
+			"DisplayName": "橡树叶",
+			"Description": "橡树叶生长在橡树上，可用于获取橡树树苗。它们会燃烧，可以用作廉价燃料。当脱离树干放置时，它们会腐烂消失。可以用这些叶子制作出既可以欺骗人也可以欺骗野兽的草皮陷阱。"
 		},
 		"BirchLeavesBlock:0": {
 			"DisplayName": "白桦叶",
@@ -2405,6 +2419,18 @@
 			"DisplayName": "泥土板",
 			"Description": "板是半方块高的块，可以用各种不同的材料制成。它们可用于覆盖地板，且制作成本比一整个方块要低。它们也可以用来制作长楼梯，其中每长度单位向上移动一半高度。平板也可以固定在天花板上。可以染色。",
 			"CRDescription:0": "泥土板可做装饰材料"
+		},
+		"PoplarWoodBlock:0": {
+			"DisplayName": "杨树木",
+			"Description": "杨树木材生长在杨树的树干中，而杨树则生长在温和的地区。它可以被加工成木板，这是一种多功能的建筑和手工材料。它也可以在炉子中用作燃料。要重新种植树木，您需要从叶子上获得树苗。"
+		},
+		"PoplarLeavesBlock:0": {
+			"DisplayName": "杨树叶",
+			"Description": "杨树叶生长在杨树上，可用于获取杨树树苗。它们会燃烧，可以用作廉价燃料。当脱离树干放置时，它们会腐烂消失。"
+		},
+		"FallenLeavesBlock:0": {
+			"DisplayName": "落叶",
+			"Description": "秋天从树上落下的树叶"
 		}
 	},
 	"Help": {
@@ -2601,22 +2627,26 @@
 		"LookControlMode.Pad": "仅触摸板",
 		"LookControlMode.EntireScreen": "全屏",
 		"LookControlMode.SplitTouch": "分离控制",
-		"GameMode.Creative.Description": "在创造模式中，你有无限的物品可以使用，所有的方块都可以快速地挖掘掉。你不会受伤（自杀和被填埋除外），人物可以飞翔。",
-		"GameMode.Harmless.Description": "在无害模式下，游戏中遇到的危险将会减少。动物不会主动攻击，在水中不会溺水，健康恢复速度加快，挖掘速度提高了25%，跳起时可以在脚底放置方块。",
+		"GameMode.Creative.Description": "在创造模式中，你有无限的物品可以使用，所有的方块都可以快速地挖掘掉。你不会受伤（自杀和被填埋除外），人物可以飞翔。这个模式非常适合纯建筑。",
+		"GameMode.Harmless.Description": "无害模式是简单化的生存模式。动物不会主动攻击，在水中不会溺水，健康恢复速度加快，挖掘速度提高了25%。",
 		"GameMode.Survival.Description": "生存模式是默认模式。开局会赠送食物，动物会主动攻击，跳起时可以在脚底放置方块。",
-		"GameMode.Challenging.Description": "挑战模式会遭遇到一定的危险，你可能会因此受到伤害。如果你死了，你的东西会掉落在死亡的地方，而你会重生在你最后睡觉的地方。",
+		"GameMode.Challenging.Description": "挑战模式是更难的生存模式。危险生物将更频繁生成。温度、饥饿，以及健康挑战接踵而来。跳起时不能在脚底放置方块。",
 		"GameMode.Cruel.Description": "残酷模式和挑战模式类似，但你死亡后无法重生。要谨慎地玩，因为一旦你死了，你的世界就不能重新进入！残酷模式下的地图无法再更改其他模式。",
 		"GameMode.Adventure.Description": "冒险模式适用于想要创建任务地图并与他人共享的玩家。在这种模式下，没有工具就无法进行挖掘，并且不会恢复健康。上传前，请提前在创造或生存模式下创建地图，并将其更改为冒险模式。",
 		"SeaLevelOffset.Description": "调整世界海平面",
 		"TemperatureOffset.Description": "调整世界气温",
 		"HumidityOffset.Description": "调整世界湿度",
-		"EnvironmentBehaviorMode.Living.Description": "在动态模式下，世界充满生机，动物会生成植物会生长，松散方块会坍塌，脱离木头的的树叶会腐烂。",
-		"EnvironmentBehaviorMode.Static.Description": "在静态模式下，世界上没有动物生成和植物生长，松散方块不会坍塌且植物不会腐烂。如果你想以你想要的方式塑造你的世界，这很有用。",
+		"EnvironmentBehaviorMode.Living.Description": "在动态模式下，世界充满生机，动物会生成植物会生长，松散方块会坍塌，脱离木头的的树叶会腐烂，雪会在地面堆积，水面会结冰。",
+		"EnvironmentBehaviorMode.Static.Description": "在静态模式下，世界上没有动物生成和植物生长，松散方块不会坍塌且植物不会腐烂，雪不会在地面堆积，水面不会结冰。如果你想以你想要的方式塑造你的世界，这很有用。",
 		"TimeOfDayMode.Changing.Description": "一天的时间会定期改变。太阳、月亮和星星将在天空中移动。",
 		"TimeOfDayMode.Day.Description": "一天的时间总是停留在中午。太阳、月亮和星星将在天空中静止不动。",
 		"TimeOfDayMode.Night.Description": "一天的时间永远是午夜。太阳、月亮和星星将在天空中静止不动。",
 		"TimeOfDayMode.Sunrise.Description": "一天的时间永远是早晨。太阳、月亮和星星将在天空中静止不动。",
 		"TimeOfDayMode.Sunset.Description": "一天的时间永远是黄昏。太阳、月亮和星星将在天空中静止不动。",
+		"AreSeasonsChanging.False": "世界的季节将被锁定在所选季节。天气情况也不会改变。",
+		"AreSeasonsChanging.True": "四季将轮回，天气情况会随着季节缓慢变化。",
+		"YearDays.Description": "调整一年的天数。每个季节将持续此值的四分之一。",
+		"TimeOfYear.Description": "调整世界的当前季节。",
 		"TerrainGenerationMode.Continent.Name": "大陆",
 		"TerrainGenerationMode.Continent.Description": "在大陆模式中，环境看起来更像真实的世界，有森林、平原、沙漠、冰川、湖泊、山脉、丘陵、洞穴等各种地形。",
 		"TerrainGenerationMode.Island.Name": "岛屿",
@@ -2632,8 +2662,8 @@
 		"FlatTerrainLevel.Description": "调整基岩上方的地形水平高度，仅适用于平坦地形模式。地面水平高度越低，地面上的可用空间就越大。地面水平高度越高，地下可用的空间越多。",
 		"FlatTerrainShoreRoughness.Description": "调整平坦地形海岸线的粗糙度，仅适用于平坦地形模式。粗糙值为零时是完全笔直的海岸。这个值越高，海岸线就越粗糙。",
 		"FlatTerrainMagmaOcean.Description": "把海洋中的水全部替换成岩浆。",
-		"WeatherMode.True": "世界将经历周期性的雨和雪的发生，它们将在地面上积聚。闪电会击中高大的物体并使它们着火。",
-		"WeatherMode.False": "世界上不会有降水和闪电。",
+		"WeatherMode.True": "世界将经历周期性的雨和雪的发生，它们将在地面上积聚。闪电会击中高大的物体并使它们着火。雾有时会阻碍视野。",
+		"WeatherMode.False": "世界上不会有雾、降水和闪电。",
 		"AdventureRespawnMode.True": "当玩家死亡时，他将能够在他最后的生成或睡觉的地方重生（适合长时间的关卡冒险）。",
 		"AdventureRespawnMode.False": "玩家将不能重生，但必须重新开始冒险，并在他死后从头开始（适合没有关卡的小型冒险）。",
 		"AdventureSurvivalMechanics.True": "冒险模式中饥饿，耐力，体温，睡眠不足将会被模拟。",

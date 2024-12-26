@@ -187,23 +187,21 @@ namespace Game
             string displayName = base.GetDisplayName(subsystemTerrain, value);
             Season season = GetSeason(Terrain.ExtractData(value));
             string seasonPrefix;
-
             switch (season)
             {
                 case Season.Summer:
-                    seasonPrefix = "Summer ";
+                    seasonPrefix = LanguageControl.Get("DeciduousLeavesBlock",0);
                     break;
                 case Season.Autumn:
-                    seasonPrefix = "Autumn ";
+                    seasonPrefix = LanguageControl.Get("DeciduousLeavesBlock", 1);
                     break;
                 case Season.Winter:
-                    seasonPrefix = "Winter ";
+                    seasonPrefix = LanguageControl.Get("DeciduousLeavesBlock", 2);
                     break;
                 default:
-                    seasonPrefix = "Spring ";
+                    seasonPrefix = LanguageControl.Get("DeciduousLeavesBlock", 3);
                     break;
             }
-
             return seasonPrefix + displayName;
         }
 
