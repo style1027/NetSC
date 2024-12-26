@@ -1,4 +1,5 @@
 using Engine.Media;
+using OpenTK.Graphics.ES20;
 using System;
 using System.IO;
 using System.Linq;
@@ -8,7 +9,18 @@ namespace Engine.Graphics
 {
 	public class Texture2D : GraphicsResource
 	{
-		internal int m_texture;
+        private int m_width;
+        private int m_height;
+        private ColorFormat m_colorFormat;
+        private int m_mipLevelsCount;
+        private object m_tag;
+        private string m_debugName;
+
+        internal int m_texture;
+
+		private All m_pixelFormat;
+
+		private All m_pixelType;
 
 		public IntPtr NativeHandle => (IntPtr)m_texture;
 
@@ -16,46 +28,97 @@ namespace Engine.Graphics
 		{
 			get
 			{
-				return string.Empty;
-			}
+                return m_debugName;
+            }
 			set
 			{
-			}
+                m_debugName = value;
+            }
 		}
 
-		public int Width
-		{
-			get;
-			private set;
-		}
+        public int Width
+        {
+            get
+            {
+                return m_width;
+            }
+            private set
+            {
+                m_width = value;
+            }
+        }
 
-		public int Height
-		{
-			get;
-			private set;
-		}
+        public int Height
+        {
+            get
+            {
+                return m_height;
+            }
+            private set
+            {
+                m_height = value;
+            }
+        }
 
-		public ColorFormat ColorFormat
-		{
-			get;
-			private set;
-		}
+        public ColorFormat ColorFormat
+        {
+            get
+            {
+                return m_colorFormat;
+            }
+            private set
+            {
+                m_colorFormat = value;
+            }
+        }
 
-		public int MipLevelsCount
-		{
-			get;
-			private set;
-		}
+        public int MipLevelsCount
+        {
+            get
+            {
+                return m_mipLevelsCount;
+            }
+            private set
+            {
+                m_mipLevelsCount = value;
+            }
+        }
+        public object Tag
+        {
+            get
+            {
+                return m_tag;
+            }
+            set
+            {
+                m_tag = value;
+            }
+        }
 
-		public object Tag
-		{
-			get;
-			set;
-		}
-
-		public Texture2D(int width, int height, int mipLevelsCount, ColorFormat colorFormat)
+        public Texture2D(int width, int height, int mipLevelsCount, ColorFormat colorFormat)
 		{
 			InitializeTexture2D(width, height, mipLevelsCount, colorFormat);
+			switch (ColorFormat)
+			{
+			case ColorFormat.Rgba8888:
+				m_pixelFormat = All.Rgba;
+				m_pixelType = All.UnsignedByte;
+				break;
+			case ColorFormat.Rgb565:
+				m_pixelFormat = All.Rgb;
+				m_pixelType = All.UnsignedShort565;
+				break;
+			case ColorFormat.Rgba5551:
+				m_pixelFormat = All.Rgba;
+				m_pixelType = All.UnsignedShort5551;
+				break;
+			case ColorFormat.R8:
+				m_pixelFormat = All.Luminance;
+				m_pixelType = All.UnsignedByte;
+				break;
+			default:
+				throw new InvalidOperationException("Unsupported surface format.");
+			}
 			AllocateTexture();
 		}
 
@@ -67,6 +130,7 @@ namespace Engine.Graphics
 
 		public void SetData<T>(int mipLevel, T[] source, int sourceStartIndex = 0) where T : struct
 		{
+			/*
 			VerifyParametersSetData(mipLevel, source, sourceStartIndex);
 			GCHandle gCHandle = GCHandle.Alloc(source, GCHandleType.Pinned);
 			try
@@ -74,13 +138,14 @@ namespace Engine.Graphics
 				int width = MathUtils.Max(Width >> mipLevel, 1);
 				int height = MathUtils.Max(Height >> mipLevel, 1);
 				IntPtr pixels = gCHandle.AddrOfPinnedObject() + sourceStartIndex * Utilities.SizeOf<T>();
-				//GLWrapper.BindTexture(All.Texture2D, m_texture, forceBind: false);
-				//GL.TexImage2D(All.Texture2D, mipLevel, m_pixelFormat, width, height, 0, m_pixelFormat, m_pixelType, pixels);
+				GLWrapper.BindTexture(All.Texture2D, m_texture, forceBind: false);
+				GL.TexImage2D(All.Texture2D, mipLevel, m_pixelFormat, width, height, 0, m_pixelFormat, m_pixelType, pixels);
 			}
 			finally
 			{
 				gCHandle.Free();
 			}
+			*/
 		}
 
 		internal override void HandleDeviceLost()
@@ -95,6 +160,16 @@ namespace Engine.Graphics
 
 		private void AllocateTexture()
 		{
+			/*
+			GL.GenTextures(1, out m_texture);
+			GLWrapper.BindTexture(All.Texture2D, m_texture, forceBind: false);
+			for (int i = 0; i < MipLevelsCount; i++)
+			{
+				int width = MathUtils.Max(Width >> i, 1);
+				int height = MathUtils.Max(Height >> i, 1);
+				GL.TexImage2D(All.Texture2D, i, m_pixelFormat, width, height, 0, m_pixelFormat, m_pixelType, IntPtr.Zero);
+			}
+			*/
 		}
 
 		private void DeleteTexture()
@@ -155,7 +230,26 @@ namespace Engine.Graphics
 			}
 		}
 
-		internal void InitializeTexture2D(int width, int height, int mipLevelsCount, ColorFormat colorFormat)
+        public static void Swap(Texture2D texture1, Texture2D texture2)
+        {
+            VerifyParametersSwap(texture1, texture2);
+            SwapTexture2D(texture1, texture2);
+            Utilities.Swap(ref texture1.m_texture, ref texture2.m_texture);
+            Utilities.Swap(ref texture1.m_pixelFormat, ref texture2.m_pixelFormat);
+            Utilities.Swap(ref texture1.m_pixelType, ref texture2.m_pixelType);
+            Utilities.Swap(ref texture1.m_debugName, ref texture2.m_debugName);
+        }
+
+        public static void SwapTexture2D(Texture2D texture1, Texture2D texture2)
+        {
+            Utilities.Swap(ref texture1.m_width, ref texture2.m_width);
+            Utilities.Swap(ref texture1.m_height, ref texture2.m_height);
+            Utilities.Swap(ref texture1.m_colorFormat, ref texture2.m_colorFormat);
+            Utilities.Swap(ref texture1.m_mipLevelsCount, ref texture2.m_mipLevelsCount);
+            Utilities.Swap(ref texture1.m_tag, ref texture2.m_tag);
+        }
+
+        internal void InitializeTexture2D(int width, int height, int mipLevelsCount, ColorFormat colorFormat)
 		{
 			if (width < 1)
 			{
@@ -216,5 +310,42 @@ namespace Engine.Graphics
 				throw new InvalidOperationException("Not enough data in source array.");
 			}
 		}
-	}
+
+        /*
+        public void VerifyParametersSetData(int mipLevel, nint source)
+        {
+            VerifyNotDisposed();
+            if (source == IntPtr.Zero)
+            {
+                throw new ArgumentNullException("source");
+            }
+            if (mipLevel < 0 || mipLevel >= MipLevelsCount)
+            {
+                throw new ArgumentOutOfRangeException("mipLevel");
+            }
+        }
+		*/
+
+        private static void VerifyParametersSwap(Texture2D texture1, Texture2D texture2)
+        {
+            if (texture1 == null)
+            {
+                throw new ArgumentNullException("texture1");
+            }
+            if (texture2 == null)
+            {
+                throw new ArgumentNullException("texture2");
+            }
+            if (texture1.GetType() != typeof(Texture2D))
+            {
+                throw new ArgumentException("texture1");
+            }
+            if (texture2.GetType() != typeof(Texture2D))
+            {
+                throw new ArgumentException("texture2");
+            }
+            texture1.VerifyNotDisposed();
+            texture2.VerifyNotDisposed();
+        }
+    }
 }

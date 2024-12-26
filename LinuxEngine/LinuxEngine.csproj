@@ -22,6 +22,7 @@
     <DefineConstants>DEBUG;NOGUI</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>none</DebugType>
@@ -30,12 +31,14 @@
     <DefineConstants>TRACE;NOGUI</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'NOGUI|AnyCPU'">
     <OutputPath>bin\NOGUI\</OutputPath>
     <DefineConstants>NOGUI</DefineConstants>
     <DebugType>full</DebugType>
     <DebugSymbols>true</DebugSymbols>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'AndroidDebug|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
@@ -45,6 +48,7 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <LangVersion>7.3</LangVersion>
     <ErrorReport>prompt</ErrorReport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'HotContentDebug|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
@@ -54,9 +58,13 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <LangVersion>7.3</LangVersion>
     <ErrorReport>prompt</ErrorReport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />
+    <Reference Include="OpenTK-1.0">
+      <HintPath>..\..\..\..\..\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\ReferenceAssemblies\Microsoft\Framework\MonoAndroid\v4.4\OpenTK-1.0.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
@@ -547,8 +555,6 @@
     <Compile Include="Engine.Audio\SoundBuffer.cs" />
     <Compile Include="Engine.Audio\SoundState.cs" />
     <Compile Include="Engine.Audio\StreamingSound.cs" />
-    <Compile Include="Engine.Graphics\BaseBatch.cs" />
-    <Compile Include="Engine.Graphics\BasePrimitivesRenderer.cs" />
     <Compile Include="Engine.Graphics\Blend.cs" />
     <Compile Include="Engine.Graphics\BlendFunction.cs" />
     <Compile Include="Engine.Graphics\BlendState.cs" />
@@ -558,7 +564,6 @@
     <Compile Include="Engine.Graphics\DepthFormat.cs" />
     <Compile Include="Engine.Graphics\DepthStencilState.cs" />
     <Compile Include="Engine.Graphics\ExtensionMethods.cs" />
-    <Compile Include="Engine.Graphics\FlatBatch2D.cs" />
     <Compile Include="Engine.Graphics\FlatBatch3D.cs" />
     <Compile Include="Engine.Graphics\FontBatch2D.cs" />
     <Compile Include="Engine.Graphics\FontBatch3D.cs" />
@@ -578,10 +583,8 @@
     <Compile Include="Engine.Graphics\ShaderParameter.cs" />
     <Compile Include="Engine.Graphics\ShaderParameterType.cs" />
     <Compile Include="Engine.Graphics\ShaderTransforms.cs" />
-    <Compile Include="Engine.Graphics\TextAnchor.cs" />
     <Compile Include="Engine.Graphics\Texture2D.cs" />
     <Compile Include="Engine.Graphics\TextureAddressMode.cs" />
-    <Compile Include="Engine.Graphics\TexturedBatch2D.cs" />
     <Compile Include="Engine.Graphics\TexturedBatch3D.cs" />
     <Compile Include="Engine.Graphics\TextureFilterMode.cs" />
     <Compile Include="Engine.Graphics\VertexBuffer.cs" />
@@ -725,6 +728,45 @@
     <Compile Include="NVorbis\VorbisStreamDecoder.cs" />
     <Compile Include="NVorbis\VorbisTime.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <!--
+    2.4新增文件
+      -->
+    <Compile Include="..\Engine\Engine.Serialization\AutoConstructMode.cs">
+      <Link>Engine.Serialization\AutoConstructMode.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Enum32Serializer.cs">
+      <Link>Engine.Serialization\Enum32Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\Enum64Serializer.cs">
+      <Link>Engine.Serialization\Enum64Serializer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Serialization\SerializationOptionsAttribute.cs">
+      <Link>Engine.Serialization\SerializationOptionsAttribute.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\Line2.cs">
+      <Link>Engine\Line2.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine\ReadOnlyListExtensions.cs">
+      <Link>Engine\ReadOnlyListExtensions.cs</Link>
+    </Compile>
+    <!--
+    2.3Engine未同步文件
+      -->
+    <Compile Include="..\Engine\Engine.Graphics\BaseBatch.cs">
+      <Link>Engine\Engine.Graphics\BaseBatch.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\BasePrimitivesRenderer.cs">
+      <Link>Engine.Graphics\BasePrimitivesRenderer.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\TexturedBatch2D.cs">
+      <Link>Engine.Graphics\TexturedBatch2D.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\FlatBatch2D.cs">
+      <Link>Engine.Graphics\FlatBatch2D.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\TextAnchor.cs">
+      <Link>Engine.Graphics\TextAnchor.cs</Link>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\Engine\Resources\Debugfont.lst">
