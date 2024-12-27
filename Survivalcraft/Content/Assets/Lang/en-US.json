@@ -2810,6 +2810,7 @@
       "3": "Music Volume:"
     },
     "SettingsCompatibilityScreen": {
+      "0": "Load mod (Debug)",
       "1": "Adjust Device Compatibility",
       "2": "Use these settings only if you experience issues with the game.",
       "3": "Singlethreaded Terrain Update:",
