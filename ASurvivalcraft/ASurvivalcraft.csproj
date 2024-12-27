@@ -2872,6 +2872,9 @@
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGenerator23.cs">
       <Link>TerrainSerializer\TerrainContentsGenerator23.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGenerator24.cs">
+      <Link>TerrainSerializer\TerrainContentsGenerator24.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorFlat.cs">
       <Link>TerrainSerializer\TerrainContentsGeneratorFlat.cs</Link>
     </Compile>
@@ -3261,9 +3264,6 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Game\Season.cs">
       <Link>Game\Season.cs</Link>
-    </Compile>
-    <Compile Include="..\Survivalcraft\Game\TerrainContentsGenerator24.cs">
-      <Link>Game\TerrainContentsGenerator24.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Subsystem\SubsystemCellChangeQueue.cs">
       <Link>Subsystem\SubsystemCellChangeQueue.cs</Link>
