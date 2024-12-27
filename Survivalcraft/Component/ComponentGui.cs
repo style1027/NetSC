@@ -626,14 +626,13 @@ namespace Game
                 ModsManager.HookAction("", l => { l.ClothingWidgetOpen(this, clothing); return false; });
                 ModalPanelWidget = IsClothingVisible() ? null : clothing;
             }
-
-            /*
             if (m_crouchButtonWidget.IsClicked || playerInput.ToggleSneak)
             {
                 if (m_componentPlayer.ComponentBody.TargetCrouchFactor == 0f)
                 {
                     if (m_componentPlayer.ComponentBody.StandingOnValue.HasValue)
                     {
+                        m_componentPlayer.ComponentBody.TargetCrouchFactor = 1f;
                         DisplaySmallMessage(LanguageControl.Get(fName, 4), Color.White, blinking: false, playNotificationSound: false);
                     }
                 }
@@ -643,7 +642,6 @@ namespace Game
                     DisplaySmallMessage(LanguageControl.Get(fName, 3), Color.White, blinking: false, playNotificationSound: false);
                 }
             }
-            */
             if (componentRider != null && (m_mountButtonWidget.IsClicked || playerInput.ToggleMount))
             {
                 bool flag = componentRider.Mount != null;
