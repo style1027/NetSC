@@ -59,14 +59,14 @@
 						</CanvasWidget>
 					</UniformSpacingPanelWidget>
 					<UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center" Name="DaySpeedConfig" IsVisible="False">
-						<LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center"  Text="一天时间长度系数" Margin="10, 0" />
+						<LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center"  Text="[NewWorldScreen:22]" Margin="10, 0" />
 						<CanvasWidget VerticalAlignment="Center" Size="Infinity, 50" Margin="9, 5">
 							<RectangleWidget FillColor="0, 0, 0, 192" OutlineColor="128, 128, 128, 128" />
 							<TextBoxWidget Name="DaySpeed" Title="一天时间长度系数" Size="380, 50" VerticalAlignment="Center" MaximumLength="16" Margin="10, 0" />
 						</CanvasWidget>
 					</UniformSpacingPanelWidget>
 					<UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center" Name="RecoverySpeedConfig" IsVisible="False">
-						<LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center"  Text="睡觉属性恢复系数" Margin="10, 0" />
+						<LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center"  Text="[NewWorldScreen:23]" Margin="10, 0" />
 						<CanvasWidget VerticalAlignment="Center" Size="Infinity, 50" Margin="9, 5">
 							<RectangleWidget FillColor="0, 0, 0, 192" OutlineColor="128, 128, 128, 128" />
 							<TextBoxWidget Name="RecoverySpeed" Title="睡觉属性恢复系数" Size="380, 50" VerticalAlignment="Center" MaximumLength="16" Margin="10, 0" />
