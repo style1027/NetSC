@@ -366,19 +366,35 @@ namespace Game
 
 		public void GenerateChunkContentsPass1(TerrainChunk chunk)
 		{
-			GenerateSurfaceParameters(chunk, 0, 0, 16, 8);
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility)//虚空模式
+            {
+                for (int i = 0; i < 16; i++)
+                {
+                    for (int j = 0; j < 16; j++)
+                    {
+                        int num = i + chunk.Origin.X;
+                        int num2 = j + chunk.Origin.Y;
+                        chunk.SetTemperatureFast(i, j, CalculateTemperature(num, num2));
+                        chunk.SetHumidityFast(i, j, CalculateHumidity(num, num2));
+                    }
+                }
+                return;
+            }
+            GenerateSurfaceParameters(chunk, 0, 0, 16, 8);
 			GenerateTerrain(chunk, 0, 0, 16, 8);
 		}
 
 		public void GenerateChunkContentsPass2(TerrainChunk chunk)
 		{
-			GenerateSurfaceParameters(chunk, 0, 8, 16, 16);
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
+            GenerateSurfaceParameters(chunk, 0, 8, 16, 16);
 			GenerateTerrain(chunk, 0, 8, 16, 16);
 		}
 
 		public void GenerateChunkContentsPass3(TerrainChunk chunk)
 		{
-			GenerateCaves(chunk);
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
+            GenerateCaves(chunk);
 			GeneratePockets(chunk);
 			GenerateMinerals(chunk);
 			GenerateSurface(chunk);
@@ -387,7 +403,8 @@ namespace Game
 
 		public void GenerateChunkContentsPass4(TerrainChunk chunk)
 		{
-			GenerateGrassAndPlants(chunk);
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
+            GenerateGrassAndPlants(chunk);
 			GenerateLogs(chunk);
 			GenerateTrees(chunk);
 			GenerateCacti(chunk);
