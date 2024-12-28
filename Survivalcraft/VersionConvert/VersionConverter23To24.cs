@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Xml.Linq;
 using Engine;
+using Newtonsoft.Json.Linq;
 using XmlUtilities;
 
 namespace Game
@@ -30,17 +31,34 @@ namespace Game
             }
         }
 
+        public static string ConvertProjectJson(string json)
+        {
+            // 将字符串解析为 JObject
+            JObject jsonObject = JObject.Parse(json);
+
+            // 修改 Version 到 "2.4"
+            JArray versionArray = (JArray)jsonObject["Version"];
+            versionArray[1] = "2.4";
+
+            // 获取 GameInfo JObject
+            JObject gameInfo = (JObject)jsonObject["Subsystems"]["GameInfo"];
+
+            // 在 GameInfo 中加入 TimeOfYear
+            gameInfo["TimeOfYear"] = new JArray { "float", IntervalUtils.Midpoint(SubsystemSeasons.SummerStart, SubsystemSeasons.AutumnStart) };
+
+            // 在 GameInfo 中加入 AreSeasonsChanging
+            gameInfo["AreSeasonsChanging"] = new JArray { "bool", true };
+
+            // 将修改后的 JObject 转换回字符串
+            return jsonObject.ToString();
+        }
+
         public override void ConvertWorld(string directoryName)
         {
-            string path = Storage.CombinePaths(directoryName, "Project.xml");
-            XElement xElement;
-            using (Stream stream = Storage.OpenFile(path, OpenFileMode.Read))
-            {
-                xElement = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
-            }
-            ConvertProjectXml(xElement);
-            Stream stream2 = Storage.OpenFile(path, OpenFileMode.Create);
-            XmlUtils.SaveXmlToStream(xElement, stream2, null, throwOnError: true);
+            string path = Storage.GetSystemPath(Storage.CombinePaths(directoryName, "Project.json"));
+            string json = File.ReadAllText(path);
+            string convertedJson = ConvertProjectJson(json);
+            File.WriteAllText(path, convertedJson);
         }
     }
 }
