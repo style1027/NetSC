@@ -1073,9 +1073,10 @@ namespace Game
             return false;
         }
         /**
-		 * 楠戜箻浣嶇疆鎺у埗
-		 * 涓嬭惤浣嶇疆鎺у埗
-		 * */
+     * 骑乘位置控制
+     * 下落位置控制
+     * */
+
         public void MoveWithCollision(float dt, Vector3 move)
         {
             Vector3 position = base.Position;
@@ -1151,7 +1152,7 @@ namespace Game
             }
             BoundingBox box = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f) + v, position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f) - v);
             CollisionBox pushingCollisionBox2;
-            //瀹㈡埛绔痭um2涓?
+            //客户端num2为0
             float num2 = CalculatePushBack(box, axis, m_bodiesCollisionBoxes, out pushingCollisionBox2);
             if (MathUtils.Abs(num) > MathUtils.Abs(num2))
             {
@@ -1198,7 +1199,7 @@ namespace Game
                 {
                     return;
                 }
-                //纰版挒瀵规柟锛屼娇瀵规柟鍙戠敓绉诲姩
+                //碰撞对方，使对方发生移动
                 ComponentBody componentBody = pushingCollisionBox2.ComponentBody;
                 switch (axis)
                 {
@@ -1355,7 +1356,7 @@ namespace Game
         {
             if (Player != null)
             {
-                //鍘绘帀浼犻�佸嚭棰嗗湴鐭?
+                //去掉传送出领地石
                 //if (m_subsystemTime.PeriodicGameTimeEvent(1f, 5f))
                 //{
                 //	if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyInnerCircle((int)Position.X, (int)Position.Z, out Territoriy territoriy2))
@@ -1364,7 +1365,7 @@ namespace Game
                 //		{
                 //			if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(Player, territoriy2))
                 //			{
-                //				Player.ComponentGui.DisplaySmallMessage("浣犺繘鍏ヤ簡鍒汉鐨勯鍦帮紝宸茶闅忔満閫佸嚭", Color.Yellow, false, true);
+                //				Player.ComponentGui.DisplaySmallMessage("你进入了别人的领地，已被随机送出", Color.Yellow, false, true);
                 //				Point3 point = new Point3(Position);
                 //				int count = 0;
                 //				do
@@ -1395,7 +1396,7 @@ namespace Game
                         {
                             if (m_subsystemTime.PeriodicGameTimeEvent(1f, 0))
                             {
-                                Player.ComponentGui.DisplaySmallMessage("浣犳病鏈夐�氳繃璇ラ鍦扮殑鏉冮檺", Color.Yellow, false, true);
+                                Player.ComponentGui.DisplaySmallMessage("你没有通过该领地的权限", Color.Yellow, false, true);
                             };
                             return false;
                         }
