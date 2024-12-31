@@ -734,7 +734,7 @@ namespace Game
                 {
                     if (Wetness <= 0f)
                     {
-                        m_componentPlayer.ComponentGui.DisplaySmallMessage("You are no longer wet", Color.White, blinking: true, playNotificationSound: true);
+                        m_componentPlayer.ComponentGui.DisplaySmallMessage("Äã²»ÔÙÊªÁË", Color.White, blinking: true, playNotificationSound: true);
                     }
                 });
             }
