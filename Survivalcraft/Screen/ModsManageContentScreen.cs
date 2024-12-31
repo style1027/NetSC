@@ -107,7 +107,7 @@ public class ModsManageContentScreen : Screen
         "android:/BaiduNetdisk",
         "android:/UCDownloads",
         "android:/baidu/searchbox/downloads",
-        "android:/SurvivalCraft2.3_Net/NetMods"
+        "android:/SurvivalCraft2.4_Net/NetMods"
     };
 
     public ModsManageContentScreen()
@@ -115,8 +115,8 @@ public class ModsManageContentScreen : Screen
         m_androidSystem = Environment.CurrentDirectory == "/";
         if (m_androidSystem)
         {
-            m_uninstallPath = m_uninstallPath.Replace("app:", "android:/SurvivalCraft2.3_Net");
-            m_installPath = m_installPath.Replace("app:", "android:/SurvivalCraft2.3_Net");
+            m_uninstallPath = m_uninstallPath.Replace("app:", "android:/SurvivalCraft2.4_Net");
+            m_installPath = m_installPath.Replace("app:", "android:/SurvivalCraft2.4_Net");
             m_androidDataPathEnterEnabled = true;
             try
             {
