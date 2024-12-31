@@ -158,10 +158,10 @@ namespace Engine
             var stackTrace = new StackTrace(1, true);
             var frames = stackTrace.GetFrames();
 
-            Console.WriteLine("调用堆栈信息：");
+            Log.Information("调用堆栈信息：");
             foreach (var frame in frames)
             {
-                Console.WriteLine($"方法：{frame.GetMethod()}, 文件：{frame.GetFileName()}, 行：{frame.GetFileLineNumber()}");
+                Log.Information($"方法：{frame.GetMethod()}, 文件：{frame.GetFileName()}, 行：{frame.GetFileLineNumber()}");
             }
         }
     }
