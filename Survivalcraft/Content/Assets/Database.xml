@@ -1646,7 +1646,60 @@
 						</MemberComponentTemplate>
 						<ParameterSet Name="CreatureEggData" Guid="fda00c63-3dd2-4b84-a023-0c41c124cb2d">
 							<Parameter Name="ShowEgg" Guid="181b3b17-d552-4aee-b89e-880554f2b13e" Value="False" Type="bool" />
-							<Parameter Name="EggTypeIndex" Guid="d59d6e1b-c3aa-4090-9ce9-3f538f32b04d" Value="24" Type="int" />
+							<Parameter Name="EggTypeIndex" Guid="d59d6e1b-c3aa-4090-9ce9-3f538f32b04d" Value="25" Type="int" />
+						</ParameterSet>
+					</EntityTemplate>
+					<EntityTemplate Name="Sparrow" Guid="724fa0ab-366d-4917-9202-251f914ebc32" InheritanceParent="0cb14482-b936-410e-9317-66d385d7d2fd">
+						<MemberComponentTemplate Name="Loot" Guid="1b309975-b9b7-4715-ac51-ba14941e2bab">
+							<ParameterSet Name="LootOnFire" Guid="a61cdff7-3bb9-4700-a179-0997e1d5197e">
+								<Parameter Name="1" Guid="8421ef2b-89fa-41d8-b0f6-5f5c30eacff7" Value="RottenBirdBlock;0;1" Type="string" />
+							</ParameterSet>
+							<ParameterSet Name="Loot" Guid="e8b154f9-4831-45e4-8ea5-921d1cfb9cb4">
+								<Parameter Name="2" Guid="55fed4d2-f19f-4e1d-9035-a6fce145e1d2" Value="FeatherBlock;1;1" Type="string" />
+								<Parameter Name="1" Guid="609343ef-9d96-4ae6-aa1f-7066d0446fc8" Value="RottenBirdBlock;0;1" Type="string" />
+							</ParameterSet>
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="Health" Guid="49c79f0f-ff48-4320-a624-cb833ab38383">
+							<Parameter Name="AttackResilience" Guid="4a0cdca0-ee59-4cbb-a372-4eaf071d5150" Value="1.5" Type="float" />
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="CreatureSounds" Guid="5205686a-48de-4ef0-9f28-6451f1b6a654">
+							<Parameter Name="PainSound" Guid="325c434e-5bc6-4ed2-a098-f6e2a708b182" Value="Audio/Creatures/Sparrow" Type="string" />
+							<Parameter Name="IdleSoundMinDistance" Guid="6896b8cc-937a-432b-939d-12dc89a5ecb5" Value="3.5" Type="float" />
+							<Parameter Name="IdleSound" Guid="98b35b45-d9f2-4d7c-9d5f-0292e6a4763b" Value="Audio/Creatures/Sparrow" Type="string" />
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="OnFire" Guid="696d5314-9668-4aa5-b297-c66cfe690296" />
+						<MemberComponentTemplate Name="Locomotion" Guid="6b5b82f7-f548-4c56-b6ca-8a3f7d3bde2d">
+							<Parameter Name="TurnSpeed" Guid="abe0357b-3a6f-47e0-a046-4a2a2865e09f" Value="12" Type="float" />
+							<Parameter Name="WalkSpeed" Guid="ad508769-57b2-4807-9174-b488a8ce06fa" Value="2" Type="float" />
+							<Parameter Name="FlySpeed" Guid="c051b716-213c-4cb9-b959-37a34f235aa3" Value="4" Type="float" />
+							<Parameter Name="AccelerationFactor" Guid="c66772d8-7556-47a9-bfdb-41c6e3ded936" Value="1.2" Type="float" />
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="BirdModel" Guid="6f6e3ed5-72fa-4e43-bcc4-36b4b8e53c47">
+							<Parameter Name="WalkAnimationSpeed" Guid="3d85cbe8-6dd6-460f-9439-ed998e9120d8" Value="2.5" Type="float" />
+							<Parameter Name="FlyAnimationSpeed" Guid="5ab98af3-0d40-4847-afdf-81ddc9ce58d2" Value="5" Type="float" />
+							<Parameter Name="PeckAnimationSpeed" Guid="5f2f009f-b116-4ca1-a94f-cd68f3f5f024" Value="4" Type="float" />
+							<Parameter Name="TextureOverride" Guid="93ccd3b2-1227-47a7-a738-668b8e58d82f" Value="Textures/Creatures/Sparrow" Type="string" />
+							<Parameter Name="ModelName" Guid="d06c32ec-ab90-4142-9742-f9198b85d97d" Value="Models/Sparrow" Type="string" />
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="Creature" Guid="85df988b-62cf-46ef-b989-156432ccca59">
+							<Parameter Name="Description" Guid="254c67a2-c2fe-4cfd-b9c1-1363bdbcc13a" Value="[Description:47]" Type="string" />
+							<Parameter Name="DisplayName" Guid="afceaf21-885f-4be9-8965-ec294eed3fa6" Value="[DisplayName:102]" Type="string" />
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="HerdBehavior" Guid="a92160c2-0254-43b3-a54a-e918a2e99b3c" InheritanceParent="dfe7218e-ce14-4bde-8dac-f919c38e9efe">
+							<Parameter Name="HerdName" Guid="75cb63d8-ae92-42ed-aced-b0a2282eafa5" Value="Sparrow" Type="string" />
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="Body" Guid="e18025b3-40cb-4f25-9918-5ecd42893e08">
+							<Parameter Name="Mass" Guid="9f766c54-ee2a-4aea-bfdf-e4fedcf59d91" Value="0.7" Type="float" />
+							<Parameter Name="MaxSmoothRiseHeight" Guid="b02c95d5-4324-401a-8afa-95ecb12598c0" Value="0" Type="float" />
+							<Parameter Name="Density" Guid="bb8b3c97-c07c-4fd5-aabd-3ddc7812614b" Value="0.6" Type="float" />
+							<Parameter Name="BoxSize" Guid="d391f8a8-f2af-417a-b0ab-19639e0a6ac1" Value="0.3,0.3,0.3" Type="Vector3" />
+						</MemberComponentTemplate>
+						<ParameterSet Name="CreatureEggData" Guid="127564ab-336e-42d6-b16b-db5e6129221f">
+							<Parameter Name="EggTypeIndex" Guid="06b4ea91-a153-49ed-a7d4-6bfdb9ac16a6" Value="4" Type="int" />
+							<Parameter Name="Scale" Guid="1eaada81-0253-49c2-a035-590967c76acb" Value="0.9" Type="float" />
+							<Parameter Name="NutritionalValue" Guid="7380fb4d-7203-463c-9e2d-bdfbc1f7bc36" Value="0.05" Type="float" />
+							<Parameter Name="DisplayName" Guid="7fbb4825-c0aa-491c-9f49-a72b15f0dbab" Value="[DisplayName:103]" Type="string" />
+							<Parameter Name="Color" Guid="c3a04f35-0048-4497-980e-181d84ad72d2" Value="200,190,170" Type="Color" />
 						</ParameterSet>
 					</EntityTemplate>
 					<EntityTemplate Name="Alpaca_Shorn" Guid="7312aae3-382e-48a0-9cc2-a2bba6cec846" InheritanceParent="8e62c6e4-a544-4c09-a3fb-59fd37d5b998">
@@ -2675,6 +2728,58 @@
 							<Parameter Name="DisplayName" Guid="e47c43e7-e6e3-43c6-a72d-e16bbcc18d25" Value="[DisplayName:80]" Type="string" />
 						</ParameterSet>
 					</EntityTemplate>
+					<EntityTemplate Name="Pigeon" Guid="d36b94f4-8549-4d74-8471-9f1fcc2e55aa" InheritanceParent="0cb14482-b936-410e-9317-66d385d7d2fd">
+						<MemberComponentTemplate Name="CreatureSounds" Guid="0331fa8a-8207-414b-b066-de74ee38f6da">
+							<Parameter Name="IdleSound" Guid="07415c9f-59f2-4ea1-a6c8-a07a81512323" Value="Audio/Creatures/Pigeon" Type="string" />
+							<Parameter Name="IdleSoundMinDistance" Guid="66077d12-7d17-45b5-8042-290918868e92" Value="3.5" Type="float" />
+							<Parameter Name="RareIdleSound" Guid="89d5f812-afb8-4431-a49c-e3a5db2b35cf" Value="Audio/Creatures/PigeonRare" Type="string" />
+							<Parameter Name="RareIdleSoundMinDistance" Guid="ee7949ff-8328-4686-862b-ed22c9c8a744" Value="10" Type="float" />
+							<Parameter Name="PainSound" Guid="ef1830a9-9ab4-4a7e-82cd-ef9d55823f2a" Value="Audio/Creatures/PigeonPain" Type="string" />
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="Creature" Guid="13cc626b-306d-4dbb-9c0b-b7f542418277">
+							<Parameter Name="DisplayName" Guid="7d2e12bc-b7e3-4d5c-b35a-983a8893df27" Value="[DisplayName:100]" Type="string" />
+							<Parameter Name="Description" Guid="dad637dc-38cf-4fd5-8ac7-238c6b6cb92a" Value="[Description:46]" Type="string" />
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="Loot" Guid="13f3f266-1803-458f-baec-92d1859c5f1d">
+							<ParameterSet Name="Loot" Guid="2b1f9494-7465-48cc-994c-26da3e9d74eb">
+								<Parameter Name="1" Guid="1a40bbc2-57dd-40ce-a073-a3245df408dc" Value="RottenBirdBlock;0;1" Type="string" />
+								<Parameter Name="2" Guid="84b4bee5-4b98-4732-9689-b5b3fdc99303" Value="FeatherBlock;1;1" Type="string" />
+							</ParameterSet>
+							<ParameterSet Name="LootOnFire" Guid="c8a41fa7-50d9-4148-b784-3fa6c4204455">
+								<Parameter Name="1" Guid="301716df-918e-4cb5-8eb7-83df52120655" Value="RottenBirdBlock;0;1" Type="string" />
+							</ParameterSet>
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="BirdModel" Guid="7002803b-28c5-4f62-bed5-e8d2e3d7e7bd">
+							<Parameter Name="TextureOverride" Guid="04b5fca6-8ea3-42c0-884f-90d01c1c3562" Value="Textures/Creatures/Pigeon" Type="string" />
+							<Parameter Name="ModelName" Guid="2e202f49-f26b-4fa0-9a48-81016e8e3c0f" Value="Models/Pigeon" Type="string" />
+							<Parameter Name="WalkAnimationSpeed" Guid="6bc5bf6f-c4fb-4aa2-835e-8295678c8748" Value="2" Type="float" />
+							<Parameter Name="PeckAnimationSpeed" Guid="791e2835-2425-40ad-b98e-63969d3de5f8" Value="3" Type="float" />
+							<Parameter Name="FlyAnimationSpeed" Guid="aed7c6c7-c66e-4a30-987c-1f5822cb7743" Value="4" Type="float" />
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="OnFire" Guid="87c2378b-48aa-4f68-83de-c6af7b01e0d9" />
+						<MemberComponentTemplate Name="Locomotion" Guid="a35905ac-45f1-4c6a-8182-99603e6cf959">
+							<Parameter Name="WalkSpeed" Guid="1852efd7-c1e2-4358-ba48-001ee8154b1b" Value="2" Type="float" />
+							<Parameter Name="FlySpeed" Guid="2ffba13c-5230-495b-b21a-0370c29d1637" Value="5" Type="float" />
+							<Parameter Name="TurnSpeed" Guid="af5b0e59-6b1a-499a-9134-a31755d5ace0" Value="10" Type="float" />
+							<Parameter Name="AccelerationFactor" Guid="cd7ce79e-8787-4764-a980-9a5d7e0f6244" Value="1.1" Type="float" />
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="Health" Guid="cc54f085-2be7-40b8-8464-2bfd62ef1b63">
+							<Parameter Name="AttackResilience" Guid="ddfc36b0-f625-4ef3-b071-e394aa6225c6" Value="2" Type="float" />
+						</MemberComponentTemplate>
+						<MemberComponentTemplate Name="Body" Guid="f726bff3-8cd9-4148-9d1f-fd2d33b8e739">
+							<Parameter Name="Density" Guid="333dcac7-68d0-43a8-9304-d053c921e171" Value="0.6" Type="float" />
+							<Parameter Name="MaxSmoothRiseHeight" Guid="aecee046-7774-4496-8cf8-01653cb8681b" Value="0" Type="float" />
+							<Parameter Name="Mass" Guid="f061b507-def7-4ba3-8593-e0ed3d664c18" Value="1" Type="float" />
+							<Parameter Name="BoxSize" Guid="f90a7b2f-b1e7-4258-b772-293a213933d1" Value="0.4,0.4,0.4" Type="Vector3" />
+						</MemberComponentTemplate>
+						<ParameterSet Name="CreatureEggData" Guid="d60f31bf-1731-429b-84f6-87969f268b2f">
+							<Parameter Name="Scale" Guid="2b622964-84bd-42a8-af1d-61715eb40317" Value="1.2" Type="float" />
+							<Parameter Name="EggTypeIndex" Guid="4ccf2516-d49d-45e9-b45f-522d1ac2f8e6" Value="3" Type="int" />
+							<Parameter Name="DisplayName" Guid="b757f944-cfb9-403a-8eb5-400024564201" Value="[DisplayName:101]" Type="string" />
+							<Parameter Name="Color" Guid="c34f5b10-6983-4495-af6c-696852d3dda5" Value="220,220,220" Type="Color" />
+							<Parameter Name="NutritionalValue" Guid="f54919f3-e166-4373-94b4-2438a4d2e709" Value="0.1" Type="float" />
+						</ParameterSet>
+					</EntityTemplate>
 					<EntityTemplate Name="Hyena" Guid="da9a1c74-142c-4b2c-b61f-5c86def9f658" InheritanceParent="e4275171-a39f-413f-8888-4c472868364d">
 						<MemberComponentTemplate Name="AvoidPlayerBehavior" Guid="0e16f131-badf-4572-8ff2-ed1cb3e5e42b" InheritanceParent="3942e891-6b50-467c-8da5-a15bc63e59e0">
               <Parameter Name="DayRange" Guid="0fb1841e-006d-4c8c-b7d2-06dbffdfa35d" Value="20" Type="float" />
@@ -3180,111 +3285,8 @@
 							<Parameter Name="Color" Guid="e5e48263-c051-4ba8-997e-6dd51a95f964" Value="190,160,190" Type="Color" />
 						</ParameterSet>
 					</EntityTemplate>
-					<EntityTemplate Name="Pigeon" Guid="d36b94f4-8549-4d74-8471-9f1fcc2e55aa" InheritanceParent="0cb14482-b936-410e-9317-66d385d7d2fd">
-						<MemberComponentTemplate Name="CreatureSounds" Guid="0331fa8a-8207-414b-b066-de74ee38f6da">
-							<Parameter Name="IdleSound" Guid="07415c9f-59f2-4ea1-a6c8-a07a81512323" Value="Audio/Creatures/Pigeon" Type="string" />
-							<Parameter Name="IdleSoundMinDistance" Guid="66077d12-7d17-45b5-8042-290918868e92" Value="3.5" Type="float" />
-							<Parameter Name="RareIdleSound" Guid="89d5f812-afb8-4431-a49c-e3a5db2b35cf" Value="Audio/Creatures/PigeonRare" Type="string" />
-							<Parameter Name="RareIdleSoundMinDistance" Guid="ee7949ff-8328-4686-862b-ed22c9c8a744" Value="10" Type="float" />
-							<Parameter Name="PainSound" Guid="ef1830a9-9ab4-4a7e-82cd-ef9d55823f2a" Value="Audio/Creatures/PigeonPain" Type="string" />
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="Creature" Guid="13cc626b-306d-4dbb-9c0b-b7f542418277">
-							<Parameter Name="DisplayName" Guid="7d2e12bc-b7e3-4d5c-b35a-983a8893df27" Value="[DisplayName:100]" Type="string" />
-							<Parameter Name="Description" Guid="dad637dc-38cf-4fd5-8ac7-238c6b6cb92a" Value="[Description:46]" Type="string" />
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="Loot" Guid="13f3f266-1803-458f-baec-92d1859c5f1d">
-							<ParameterSet Name="Loot" Guid="2b1f9494-7465-48cc-994c-26da3e9d74eb">
-								<Parameter Name="1" Guid="1a40bbc2-57dd-40ce-a073-a3245df408dc" Value="RottenBirdBlock;0;1" Type="string" />
-								<Parameter Name="2" Guid="84b4bee5-4b98-4732-9689-b5b3fdc99303" Value="FeatherBlock;1;1" Type="string" />
-							</ParameterSet>
-							<ParameterSet Name="LootOnFire" Guid="c8a41fa7-50d9-4148-b784-3fa6c4204455">
-								<Parameter Name="1" Guid="301716df-918e-4cb5-8eb7-83df52120655" Value="RottenBirdBlock;0;1" Type="string" />
-							</ParameterSet>
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="BirdModel" Guid="7002803b-28c5-4f62-bed5-e8d2e3d7e7bd">
-							<Parameter Name="TextureOverride" Guid="04b5fca6-8ea3-42c0-884f-90d01c1c3562" Value="Textures/Creatures/Pigeon" Type="string" />
-							<Parameter Name="ModelName" Guid="2e202f49-f26b-4fa0-9a48-81016e8e3c0f" Value="Models/Pigeon" Type="string" />
-							<Parameter Name="WalkAnimationSpeed" Guid="6bc5bf6f-c4fb-4aa2-835e-8295678c8748" Value="2" Type="float" />
-							<Parameter Name="PeckAnimationSpeed" Guid="791e2835-2425-40ad-b98e-63969d3de5f8" Value="3" Type="float" />
-							<Parameter Name="FlyAnimationSpeed" Guid="aed7c6c7-c66e-4a30-987c-1f5822cb7743" Value="4" Type="float" />
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="OnFire" Guid="87c2378b-48aa-4f68-83de-c6af7b01e0d9" />
-						<MemberComponentTemplate Name="Locomotion" Guid="a35905ac-45f1-4c6a-8182-99603e6cf959">
-							<Parameter Name="WalkSpeed" Guid="1852efd7-c1e2-4358-ba48-001ee8154b1b" Value="2" Type="float" />
-							<Parameter Name="FlySpeed" Guid="2ffba13c-5230-495b-b21a-0370c29d1637" Value="5" Type="float" />
-							<Parameter Name="TurnSpeed" Guid="af5b0e59-6b1a-499a-9134-a31755d5ace0" Value="10" Type="float" />
-							<Parameter Name="AccelerationFactor" Guid="cd7ce79e-8787-4764-a980-9a5d7e0f6244" Value="1.1" Type="float" />
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="Health" Guid="cc54f085-2be7-40b8-8464-2bfd62ef1b63">
-							<Parameter Name="AttackResilience" Guid="ddfc36b0-f625-4ef3-b071-e394aa6225c6" Value="2" Type="float" />
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="Body" Guid="f726bff3-8cd9-4148-9d1f-fd2d33b8e739">
-							<Parameter Name="Density" Guid="333dcac7-68d0-43a8-9304-d053c921e171" Value="0.6" Type="float" />
-							<Parameter Name="MaxSmoothRiseHeight" Guid="aecee046-7774-4496-8cf8-01653cb8681b" Value="0" Type="float" />
-							<Parameter Name="Mass" Guid="f061b507-def7-4ba3-8593-e0ed3d664c18" Value="1" Type="float" />
-							<Parameter Name="BoxSize" Guid="f90a7b2f-b1e7-4258-b772-293a213933d1" Value="0.4,0.4,0.4" Type="Vector3" />
-						</MemberComponentTemplate>
-						<ParameterSet Name="CreatureEggData" Guid="d60f31bf-1731-429b-84f6-87969f268b2f">
-							<Parameter Name="Scale" Guid="2b622964-84bd-42a8-af1d-61715eb40317" Value="1.2" Type="float" />
-							<Parameter Name="EggTypeIndex" Guid="4ccf2516-d49d-45e9-b45f-522d1ac2f8e6" Value="3" Type="int" />
-							<Parameter Name="DisplayName" Guid="b757f944-cfb9-403a-8eb5-400024564201" Value="[DisplayName:101]" Type="string" />
-							<Parameter Name="Color" Guid="c34f5b10-6983-4495-af6c-696852d3dda5" Value="220,220,220" Type="Color" />
-							<Parameter Name="NutritionalValue" Guid="f54919f3-e166-4373-94b4-2438a4d2e709" Value="0.1" Type="float" />
-						</ParameterSet>
-					</EntityTemplate>
-					<EntityTemplate Name="Sparrow" Guid="724fa0ab-366d-4917-9202-251f914ebc32" InheritanceParent="0cb14482-b936-410e-9317-66d385d7d2fd">
-						<MemberComponentTemplate Name="Loot" Guid="1b309975-b9b7-4715-ac51-ba14941e2bab">
-							<ParameterSet Name="LootOnFire" Guid="a61cdff7-3bb9-4700-a179-0997e1d5197e">
-								<Parameter Name="1" Guid="8421ef2b-89fa-41d8-b0f6-5f5c30eacff7" Value="RottenBirdBlock;0;1" Type="string" />
-							</ParameterSet>
-							<ParameterSet Name="Loot" Guid="e8b154f9-4831-45e4-8ea5-921d1cfb9cb4">
-								<Parameter Name="2" Guid="55fed4d2-f19f-4e1d-9035-a6fce145e1d2" Value="FeatherBlock;1;1" Type="string" />
-								<Parameter Name="1" Guid="609343ef-9d96-4ae6-aa1f-7066d0446fc8" Value="RottenBirdBlock;0;1" Type="string" />
-							</ParameterSet>
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="Health" Guid="49c79f0f-ff48-4320-a624-cb833ab38383">
-							<Parameter Name="AttackResilience" Guid="4a0cdca0-ee59-4cbb-a372-4eaf071d5150" Value="1.5" Type="float" />
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="CreatureSounds" Guid="5205686a-48de-4ef0-9f28-6451f1b6a654">
-							<Parameter Name="PainSound" Guid="325c434e-5bc6-4ed2-a098-f6e2a708b182" Value="Audio/Creatures/Sparrow" Type="string" />
-							<Parameter Name="IdleSoundMinDistance" Guid="6896b8cc-937a-432b-939d-12dc89a5ecb5" Value="3.5" Type="float" />
-							<Parameter Name="IdleSound" Guid="98b35b45-d9f2-4d7c-9d5f-0292e6a4763b" Value="Audio/Creatures/Sparrow" Type="string" />
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="OnFire" Guid="696d5314-9668-4aa5-b297-c66cfe690296" />
-						<MemberComponentTemplate Name="Locomotion" Guid="6b5b82f7-f548-4c56-b6ca-8a3f7d3bde2d">
-							<Parameter Name="TurnSpeed" Guid="abe0357b-3a6f-47e0-a046-4a2a2865e09f" Value="12" Type="float" />
-							<Parameter Name="WalkSpeed" Guid="ad508769-57b2-4807-9174-b488a8ce06fa" Value="2" Type="float" />
-							<Parameter Name="FlySpeed" Guid="c051b716-213c-4cb9-b959-37a34f235aa3" Value="4" Type="float" />
-							<Parameter Name="AccelerationFactor" Guid="c66772d8-7556-47a9-bfdb-41c6e3ded936" Value="1.2" Type="float" />
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="BirdModel" Guid="6f6e3ed5-72fa-4e43-bcc4-36b4b8e53c47">
-							<Parameter Name="WalkAnimationSpeed" Guid="3d85cbe8-6dd6-460f-9439-ed998e9120d8" Value="2.5" Type="float" />
-							<Parameter Name="FlyAnimationSpeed" Guid="5ab98af3-0d40-4847-afdf-81ddc9ce58d2" Value="5" Type="float" />
-							<Parameter Name="PeckAnimationSpeed" Guid="5f2f009f-b116-4ca1-a94f-cd68f3f5f024" Value="4" Type="float" />
-							<Parameter Name="TextureOverride" Guid="93ccd3b2-1227-47a7-a738-668b8e58d82f" Value="Textures/Creatures/Sparrow" Type="string" />
-							<Parameter Name="ModelName" Guid="d06c32ec-ab90-4142-9742-f9198b85d97d" Value="Models/Sparrow" Type="string" />
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="Creature" Guid="85df988b-62cf-46ef-b989-156432ccca59">
-							<Parameter Name="Description" Guid="254c67a2-c2fe-4cfd-b9c1-1363bdbcc13a" Value="[Description:47]" Type="string" />
-							<Parameter Name="DisplayName" Guid="afceaf21-885f-4be9-8965-ec294eed3fa6" Value="[DisplayName:102]" Type="string" />
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="HerdBehavior" Guid="a92160c2-0254-43b3-a54a-e918a2e99b3c" InheritanceParent="dfe7218e-ce14-4bde-8dac-f919c38e9efe">
-							<Parameter Name="HerdName" Guid="75cb63d8-ae92-42ed-aced-b0a2282eafa5" Value="Sparrow" Type="string" />
-						</MemberComponentTemplate>
-						<MemberComponentTemplate Name="Body" Guid="e18025b3-40cb-4f25-9918-5ecd42893e08">
-							<Parameter Name="Mass" Guid="9f766c54-ee2a-4aea-bfdf-e4fedcf59d91" Value="0.7" Type="float" />
-							<Parameter Name="MaxSmoothRiseHeight" Guid="b02c95d5-4324-401a-8afa-95ecb12598c0" Value="0" Type="float" />
-							<Parameter Name="Density" Guid="bb8b3c97-c07c-4fd5-aabd-3ddc7812614b" Value="0.6" Type="float" />
-							<Parameter Name="BoxSize" Guid="d391f8a8-f2af-417a-b0ab-19639e0a6ac1" Value="0.3,0.3,0.3" Type="Vector3" />
-						</MemberComponentTemplate>
-						<ParameterSet Name="CreatureEggData" Guid="127564ab-336e-42d6-b16b-db5e6129221f">
-							<Parameter Name="EggTypeIndex" Guid="06b4ea91-a153-49ed-a7d4-6bfdb9ac16a6" Value="4" Type="int" />
-							<Parameter Name="Scale" Guid="1eaada81-0253-49c2-a035-590967c76acb" Value="0.9" Type="float" />
-							<Parameter Name="NutritionalValue" Guid="7380fb4d-7203-463c-9e2d-bdfbc1f7bc36" Value="0.05" Type="float" />
-							<Parameter Name="DisplayName" Guid="7fbb4825-c0aa-491c-9f49-a72b15f0dbab" Value="[DisplayName:103]" Type="string" />
-							<Parameter Name="Color" Guid="c3a04f35-0048-4497-980e-181d84ad72d2" Value="200,190,170" Type="Color" />
-						</ParameterSet>
-					</EntityTemplate>
+				
+				
 				</Folder>
 				<Folder Name="Players" Guid="73d6038f-40fe-4347-b85f-85d96311f6d2">
 					<EntityTemplate Name="FemalePlayer" Guid="7b37876b-5f60-46fc-9e95-f78c7aea02a3" InheritanceParent="4be6c1c5-d65d-4537-8a8b-a391969e6dc2">
@@ -4308,8 +4310,7 @@
 		<Folder Name="Abstract" Guid="c6ba6a30-5042-4d3d-9bea-199cd4acc3fa">
 			<ProjectTemplate Name="Project" Guid="85023bf8-1c90-4dd1-9442-e6c13691d078">
 				<MemberSubsystemTemplate Name="BedrockBlockBehavior" Guid="91abc056-6d0d-b84d-d7fb-b0c9ac8a102d" InheritanceParent="4f59fa00-af76-34b6-2bde-8c4dc80b1eb3" />
-				<MemberSubsystemTemplate Name="ButtonBlockBehavior" Guid="206c4ebd-d7f4-4da1-8d03-a8c8b9302a29" InheritanceParent="0302cf98-4263-466a-8d01-985fa3d9b002" />
-				
+				<MemberSubsystemTemplate Name="ButtonBlockBehavior" Guid="206c4ebd-d7f4-4da1-8d03-a8c8b9302a29" InheritanceParent="0302cf98-4263-466a-8d01-985fa3d9b002" />	
 				<MemberSubsystemTemplate Name="FenceBlockBehavior" Guid="00f400d3-adc4-41e1-b3ff-ee46631571b5" InheritanceParent="b9a7f98e-b2fd-4902-9e37-d2c0a73909c4" />
 				<MemberSubsystemTemplate Name="PlayerStats" Guid="0d9c91b0-9f70-4754-b2dd-2667600eee95" InheritanceParent="c829cb1d-879e-47c4-8597-1507cdac7629" />
 				<MemberSubsystemTemplate Name="BombBlockBehavior" Guid="11630912-4eed-4b8f-931c-683a6d03855f" InheritanceParent="e8d530fa-cb89-46e8-8722-43c539dde579" />
