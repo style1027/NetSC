@@ -2448,8 +2448,8 @@
 	},
 	"Help": {
 		"1": {
-			"value": "\\n API1.4发布的mod格式为scmod，只有在mod管理器中有显示的mod才是有效的。\\n \\nmod安装路径为\/sdcard\/SurvivalCraft2.4\/Mods \\n\\n(同理，电脑版在游戏目录的Mods文件夹) \\n\\n\\n\\n 具体操作：\\n\\n用手机自带的文件管理器或MT管理器等等，找到下载的2.4插件版可用的mod文件(文件格式为scmod)，移动或复制粘贴到手机根目录中的Survivalcraft2.4里的Mods文件夹中，移动完文件后重启游戏即可。\\n\\n如果要卸载mod，将Mods文件夹中的指定mod删除或移出Mods文件夹，最后重启游戏。\\n\\nMods文件夹每次更新后都需要重启一下游戏。\\n\\n\\n\\n如果觉得麻烦，可以试试在内置社区下载mod，然后用自带mod管理器安装。",
-			"Title": "安装mod教程"
+			"value": "\\n API1.4发布的mod格式为scmod，只有在mod管理器中有显示的mod才是有效的。注意！联机版本为了区分改为netmod\\n \\n联机netmod安装路径为\/sdcard\/SurvivalCraft2.4_Net\/netMods \\n\\n(同理，联机电脑版在游戏目录的netMods文件夹) \\n\\n\\n\\n 具体操作：\\n\\n用手机自带的文件管理器或MT管理器等等，找到下载的2.4联机版可用的netmod文件(文件格式为netmod)，移动或复制粘贴到手机根目录中的Survivalcraft2.4_Net里的NetMods文件夹中，移动完文件后重启游戏即可。\\n\\n如果要卸载mod，将NetMods文件夹中的指定mod删除或移出NetMods文件夹，最后重启游戏。\\n\\nNetMods文件夹每次更新后都需要重启一下游戏。\\n\\n\\n\\n如果觉得麻烦，可以试试在内置社区下载mod，然后用自带mod管理器安装。",
+			"Title": "安装联机netmod教程"
 		},
 		"2": {
 			"value": "\\n API也称插件版，是可加载mod的版本。不加mod可以当成汉化的原版游玩。\\n\\n开发团队：大大怪、开心果果、再回首zh、被遗忘的青色剑士。\\n\\n 转载请注明出处。\\n\\n原游戏版权归Kaalus(老k)所有。",
