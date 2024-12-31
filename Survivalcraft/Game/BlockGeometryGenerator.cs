@@ -435,7 +435,7 @@ namespace Game
             }
             cellValueFast = chunkAtCell.GetCellValueFast(x & 0xF, y - 1, z & 0xF);
             if (((block.GenerateFacesForSameNeighbors || Terrain.ExtractContents(cellValueFast) != blockIndex) && 
-                block.ShouldGenerateFace(SubsystemTerrain, 4, value, cellValueFast, x, y, z)) || height11 < 1f || height12 < 1f || height21 < 1f || height22 < 1f)
+                block.ShouldGenerateFace(SubsystemTerrain, 4, value, cellValueFast, x, y, z)))
             {
                 DynamicArray<TerrainVertex> vertices6 = subsetsByFace[5].Vertices;
                 var indices6 = subsetsByFace[5].Indices;
