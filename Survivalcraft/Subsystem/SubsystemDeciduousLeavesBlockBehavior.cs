@@ -6,7 +6,7 @@ namespace Game
 
 	public class SubsystemDeciduousLeavesBlockBehavior : SubsystemPollableBlockBehavior, IUpdateable
 	{
-		private struct LeafParticles
+		public struct LeafParticles
 		{
 			public double Time;
 
@@ -27,11 +27,11 @@ namespace Game
 
 		public SubsystemCellChangeQueue m_subsystemCellChangeQueue;
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
-		private DynamicArray<LeafParticles> m_leafParticles = new DynamicArray<LeafParticles>();
+		public DynamicArray<LeafParticles> m_leafParticles = new DynamicArray<LeafParticles>();
 
-		private DynamicArray<LeafParticles> m_tmpLeafParticles = new DynamicArray<LeafParticles>();
+		public DynamicArray<LeafParticles> m_tmpLeafParticles = new DynamicArray<LeafParticles>();
 
 		public override int[] HandledBlocks => new int[0];
 
@@ -113,7 +113,7 @@ namespace Game
 			m_tmpLeafParticles.Clear();
 		}
 
-		private void UpdateTimeOfYear(int value, int x, int y, int z, bool applyImmediately)
+		public void UpdateTimeOfYear(int value, int x, int y, int z, bool applyImmediately)
 		{
 			float num = 0.03f * (float)MathUtils.Hash((uint)(x + y * 59 + z * 3319)) / 4.2949673E+09f;
 			float timeOfYear = IntervalUtils.Normalize(m_subsystemGameInfo.WorldSettings.TimeOfYear + num);
@@ -132,7 +132,7 @@ namespace Game
 			}
 		}
 
-		private void QueueLeafParticles(int value, int x, int y, int z)
+		public void QueueLeafParticles(int value, int x, int y, int z)
 		{
 			DeciduousLeavesBlock deciduousLeavesBlock = (DeciduousLeavesBlock)BlocksManager.Blocks[Terrain.ExtractContents(value)];
 			if (m_leafParticles.Count < 30000 && m_random.Bool(deciduousLeavesBlock.GetLeafDropProbability(value) / 60f * 60f) && m_subsystemGameWidgets.CalculateDistanceFromNearestView(new Vector3(x, y, z)) < 128f)

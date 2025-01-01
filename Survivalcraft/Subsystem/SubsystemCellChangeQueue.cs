@@ -8,7 +8,7 @@ namespace Game
 
 	public class SubsystemCellChangeQueue : Subsystem, IUpdateable
 	{
-		private struct CellChange
+		public struct CellChange
 		{
 			public int RequiredValue;
 
@@ -19,7 +19,7 @@ namespace Game
 
 		public SubsystemTerrain m_subsystemTerrain;
 
-		private Dictionary<Point3, CellChange> m_toChange = new Dictionary<Point3, CellChange>();
+		public Dictionary<Point3, CellChange> m_toChange = new Dictionary<Point3, CellChange>();
 
 		UpdateOrder IUpdateable.UpdateOrder => UpdateOrder.Default;
 
@@ -57,7 +57,7 @@ namespace Game
 			}
 		}
 
-		private void ApplyCellChanges()
+		public void ApplyCellChanges()
 		{
 			foreach (KeyValuePair<Point3, CellChange> item in m_toChange)
 			{

@@ -9,7 +9,7 @@ namespace Game
 
 		public SubsystemSeasons m_subsystemSeasons;
 
-		private Random m_random = new Random();
+		public Random m_random = new Random();
 
 		public override int[] HandledBlocks => new int[0];
 
@@ -63,7 +63,7 @@ namespace Game
 			return Terrain.ExtractContents(value) == 0;
 		}
 
-		private void UpdateFallenLeaves(int x, int y, int z)
+		public void UpdateFallenLeaves(int x, int y, int z)
 		{
 			if (m_subsystemSeasons.Season == Season.Spring || m_subsystemSeasons.Season == Season.Summer)
 			{

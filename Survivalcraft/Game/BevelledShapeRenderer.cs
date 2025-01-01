@@ -26,21 +26,21 @@ namespace Game
             }
         }
 
-        private static FlatBatch2D TmpBatch = new FlatBatch2D();
+        public static FlatBatch2D TmpBatch = new FlatBatch2D();
 
-        private static DynamicArray<Point> TmpQuadPoints = new DynamicArray<Point>();
+        public static DynamicArray<Point> TmpQuadPoints = new DynamicArray<Point>();
 
-        private static DynamicArray<Point> TmpPoints = new DynamicArray<Point>();
+        public static DynamicArray<Point> TmpPoints = new DynamicArray<Point>();
 
-        private static DynamicArray<Vector2> TmpPositions = new DynamicArray<Vector2>();
+        public static DynamicArray<Vector2> TmpPositions = new DynamicArray<Vector2>();
 
-        private static DynamicArray<Vector2> TmpPositions2 = new DynamicArray<Vector2>();
+        public static DynamicArray<Vector2> TmpPositions2 = new DynamicArray<Vector2>();
 
-        private static DynamicArray<Vector2> TmpNormals = new DynamicArray<Vector2>();
+        public static DynamicArray<Vector2> TmpNormals = new DynamicArray<Vector2>();
 
-        private static DynamicArray<ushort> TmpIndices = new DynamicArray<ushort>();
+        public static DynamicArray<ushort> TmpIndices = new DynamicArray<ushort>();
 
-        private static DynamicArray<ushort> TmpIndicesTriangulation = new DynamicArray<ushort>();
+        public static DynamicArray<ushort> TmpIndicesTriangulation = new DynamicArray<ushort>();
 
         private static DynamicArray<PathRenderer.Point> TmpPathPoints = new DynamicArray<PathRenderer.Point>();
 
@@ -225,7 +225,7 @@ namespace Game
             QueueShape(batch, TmpQuadPoints, textureScale, textureOffset, pixelsPerUnit, antialiasSize, bevelSize, flatShading, centerColor, bevelColor, directional, ambient);
         }
 
-        private static void RemoveDuplicates(DynamicArray<Vector2> positions)
+        public static void RemoveDuplicates(DynamicArray<Vector2> positions)
         {
             int count = 0;
             Vector2? vector = null;
@@ -241,7 +241,7 @@ namespace Game
             positions.Count = count;
         }
 
-        private static void Triangulate(DynamicArray<Vector2> source, DynamicArray<ushort> destination)
+        public static void Triangulate(DynamicArray<Vector2> source, DynamicArray<ushort> destination)
         {
             TmpIndicesTriangulation.Count = source.Count;
             for (int i = 0; i < source.Count; i++)
@@ -345,7 +345,7 @@ namespace Game
             }
         }
 
-        private static void RoundCorners(DynamicArray<Point> points, bool loop, float pixelsPerUnit, float bevelSize, DynamicArray<Vector2> result)
+        public static void RoundCorners(DynamicArray<Point> points, bool loop, float pixelsPerUnit, float bevelSize, DynamicArray<Vector2> result)
         {
             int num = (loop ? points.Count : (points.Count - 2));
             for (int i = 0; i < num; i++)
@@ -357,7 +357,7 @@ namespace Game
             }
         }
 
-        private static void RoundCorner(Vector2 p0, Vector2 p1, Vector2 p2, float radius, int count, float pixelsPerUnit, float bevelSize, DynamicArray<Vector2> result)
+        public static void RoundCorner(Vector2 p0, Vector2 p1, Vector2 p2, float radius, int count, float pixelsPerUnit, float bevelSize, DynamicArray<Vector2> result)
         {
             Vector2 vector = p0 - p1;
             Vector2 vector2 = p2 - p1;

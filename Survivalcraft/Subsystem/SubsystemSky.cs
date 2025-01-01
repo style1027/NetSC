@@ -13,14 +13,14 @@ namespace Game
 {
 	public class SubsystemSky : Subsystem, IDrawable, IUpdateable
 	{
-		private struct SkyVertex
+		public struct SkyVertex
 		{
 			public Vector3 Position;
 
 			public Color Color;
 		}
 
-		private class SkyDome : IDisposable
+		public class SkyDome : IDisposable
 		{
 			public const int VerticesCountX = 16;
 
@@ -51,7 +51,7 @@ namespace Game
 			}
 		}
 
-		private struct StarVertex
+		public struct StarVertex
 		{
 			public Vector3 Position;
 
@@ -60,77 +60,77 @@ namespace Game
 			public Color Color;
 		}
 
-		private SubsystemTimeOfDay m_subsystemTimeOfDay;
+		public SubsystemTimeOfDay m_subsystemTimeOfDay;
 
-		private SubsystemSeasons m_subsystemSeasons;
+		public SubsystemSeasons m_subsystemSeasons;
 
-		private SubsystemTime m_subsystemTime;
+		public SubsystemTime m_subsystemTime;
 
-		private SubsystemGameInfo m_subsystemGameInfo;
+		public SubsystemGameInfo m_subsystemGameInfo;
 
-		private SubsystemTerrain m_subsystemTerrain;
+		public SubsystemTerrain m_subsystemTerrain;
 
-		private SubsystemWeather m_subsystemWeather;
+		public SubsystemWeather m_subsystemWeather;
 
-		private SubsystemAudio m_subsystemAudio;
+		public SubsystemAudio m_subsystemAudio;
 
-		private SubsystemBodies m_subsystemBodies;
+		public SubsystemBodies m_subsystemBodies;
 
-		private SubsystemParticles m_subsystemParticles;
+		public SubsystemParticles m_subsystemParticles;
 
-		private SubsystemFluidBlockBehavior m_subsystemFluidBlockBehavior;
+		public SubsystemFluidBlockBehavior m_subsystemFluidBlockBehavior;
 
-		private PrimitivesRenderer2D m_primitivesRenderer2d = new PrimitivesRenderer2D();
+		public PrimitivesRenderer2D m_primitivesRenderer2d = new PrimitivesRenderer2D();
 
-		private PrimitivesRenderer3D m_primitivesRenderer3d = new PrimitivesRenderer3D();
+		public PrimitivesRenderer3D m_primitivesRenderer3d = new PrimitivesRenderer3D();
 
-		private Game.Random m_random = new Game.Random();
+		public Game.Random m_random = new Game.Random();
 
-		private Game.Random m_fogSeedRandom = new Game.Random();
+		public Game.Random m_fogSeedRandom = new Game.Random();
 
-		private Color m_viewFogColor;
+		public Color m_viewFogColor;
 
-		private float m_viewFogBottom;
+		public float m_viewFogBottom;
 
-		private float m_viewFogTop;
+		public float m_viewFogTop;
 
-		private float m_viewHazeStart;
+		public float m_viewHazeStart;
 
-		private float m_viewHazeDensity;
+		public float m_viewHazeDensity;
 
-		private float m_viewFogDensity;
+		public float m_viewFogDensity;
 
-		private bool m_viewIsSkyVisible;
+		public bool m_viewIsSkyVisible;
 
-		private Texture2D m_sunTexture;
+		public Texture2D m_sunTexture;
 
-		private Texture2D m_glowTexture;
+		public Texture2D m_glowTexture;
 
-		private Texture2D m_cloudsTexture;
+		public Texture2D m_cloudsTexture;
 
-		private Texture2D[] m_moonTextures = new Texture2D[8];
+		public Texture2D[] m_moonTextures = new Texture2D[8];
 
-		private static UnlitShader m_shaderFlat = new UnlitShader(useVertexColor: true, useTexture: false, useAdditiveColor: true, useAlphaThreshold: false);
+		public static UnlitShader m_shaderFlat = new UnlitShader(useVertexColor: true, useTexture: false, useAdditiveColor: true, useAlphaThreshold: false);
 
-		private static UnlitShader m_shaderTextured = new UnlitShader(useVertexColor: true, useTexture: true, useAdditiveColor: false, useAlphaThreshold: false);
+		public static UnlitShader m_shaderTextured = new UnlitShader(useVertexColor: true, useTexture: true, useAdditiveColor: false, useAlphaThreshold: false);
 
-		private VertexDeclaration m_skyVertexDeclaration = new VertexDeclaration(new VertexElement(0, VertexElementFormat.Vector3, VertexElementSemantic.Position), new VertexElement(12, VertexElementFormat.NormalizedByte4, VertexElementSemantic.Color));
+		public VertexDeclaration m_skyVertexDeclaration = new VertexDeclaration(new VertexElement(0, VertexElementFormat.Vector3, VertexElementSemantic.Position), new VertexElement(12, VertexElementFormat.NormalizedByte4, VertexElementSemantic.Color));
 
-		private Dictionary<GameWidget, SkyDome> m_skyDomes = new Dictionary<GameWidget, SkyDome>();
+		public Dictionary<GameWidget, SkyDome> m_skyDomes = new Dictionary<GameWidget, SkyDome>();
 
-		private VertexBuffer m_starsVertexBuffer;
+		public VertexBuffer m_starsVertexBuffer;
 
-		private IndexBuffer m_starsIndexBuffer;
+		public IndexBuffer m_starsIndexBuffer;
 
-		private VertexDeclaration m_starsVertexDeclaration = new VertexDeclaration(new VertexElement(0, VertexElementFormat.Vector3, VertexElementSemantic.Position), new VertexElement(12, VertexElementFormat.Vector2, VertexElementSemantic.TextureCoordinate), new VertexElement(20, VertexElementFormat.NormalizedByte4, VertexElementSemantic.Color));
+		public VertexDeclaration m_starsVertexDeclaration = new VertexDeclaration(new VertexElement(0, VertexElementFormat.Vector3, VertexElementSemantic.Position), new VertexElement(12, VertexElementFormat.Vector2, VertexElementSemantic.TextureCoordinate), new VertexElement(20, VertexElementFormat.NormalizedByte4, VertexElementSemantic.Color));
 
-		private const int m_starsCount = 250;
+		public const int m_starsCount = 250;
 
-		private Vector3? m_lightningStrikePosition;
+		public Vector3? m_lightningStrikePosition;
 
-		private float m_lightningStrikeBrightness;
+		public float m_lightningStrikeBrightness;
 
-		private double m_lastLightningStrikeTime;
+		public double m_lastLightningStrikeTime;
 
 		public bool DrawSkyEnabled = true;
 
@@ -138,29 +138,29 @@ namespace Game
 
 		public bool FogEnabled = true;
 
-		private int[] m_drawOrders = new int[3] { -100, 5, 105 };
+		public int[] m_drawOrders = new int[3] { -100, 5, 105 };
 
-		private float[] m_cloudsLayerRadii = new float[4] { 0f, 0.8f, 0.95f, 1f };
+		public float[] m_cloudsLayerRadii = new float[4] { 0f, 0.8f, 0.95f, 1f };
 
-		private Color[] m_cloudsLayerColors = new Color[5];
+		public Color[] m_cloudsLayerColors = new Color[5];
 
-		private static int[] m_lightValuesMoonless = new int[6] { 0, 3, 6, 9, 12, 15 };
+		public static int[] m_lightValuesMoonless = new int[6] { 0, 3, 6, 9, 12, 15 };
 
-		private static int[] m_lightValuesNormal = new int[6] { 3, 5, 8, 10, 13, 15 };
+		public static int[] m_lightValuesNormal = new int[6] { 3, 5, 8, 10, 13, 15 };
 
-		public float SkyLightIntensity { get; private set; }
+		public float SkyLightIntensity { get; set; }
 
-		public int MoonPhase { get; private set; }
+		public int MoonPhase { get; set; }
 
-		public int SkyLightValue { get; private set; }
+		public int SkyLightValue { get; set; }
 
-		public float VisibilityRange { get; private set; }
+		public float VisibilityRange { get; set; }
 
-		public float VisibilityRangeYMultiplier { get; private set; }
+		public float VisibilityRangeYMultiplier { get; set; }
 
-		public float ViewUnderWaterDepth { get; private set; }
+		public float ViewUnderWaterDepth { get; set; }
 
-		public float ViewUnderMagmaDepth { get; private set; }
+		public float ViewUnderMagmaDepth { get; set; }
 
 		public Color ViewFogColor => m_viewFogColor;
 
@@ -483,7 +483,7 @@ namespace Game
 			m_skyDomes.Clear();
 		}
 
-		private void Display_DeviceReset()
+		public void Display_DeviceReset()
 		{
 			Utilities.Dispose(ref m_starsVertexBuffer);
 			Utilities.Dispose(ref m_starsIndexBuffer);
@@ -494,7 +494,7 @@ namespace Game
 			m_skyDomes.Clear();
 		}
 
-		private void DrawSkydome(Camera camera)
+		public void DrawSkydome(Camera camera)
 		{
 			if (!m_skyDomes.TryGetValue(camera.GameWidget, out var value))
 			{
@@ -534,7 +534,7 @@ namespace Game
 			Display.DrawIndexed(PrimitiveType.TriangleList, m_shaderFlat, value.VertexBuffer, value.IndexBuffer, 0, value.IndexBuffer.IndicesCount);
 		}
 
-		private void DrawStars(Camera camera)
+		public void DrawStars(Camera camera)
 		{
 			float precipitationIntensity = m_subsystemWeather.PrecipitationIntensity;
 			float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
@@ -561,7 +561,7 @@ namespace Game
 			}
 		}
 
-		private void DrawSunAndMoon(Camera camera)
+		public void DrawSunAndMoon(Camera camera)
 		{
 			float precipitationIntensity = m_subsystemWeather.PrecipitationIntensity;
 			float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
@@ -586,7 +586,7 @@ namespace Game
 			QueueCelestialBody(batch3, camera.ViewPosition, white, 900f, num3, angle);
 		}
 
-		private void DrawLightning(Camera camera)
+		public void DrawLightning(Camera camera)
 		{
 			if (!m_lightningStrikePosition.HasValue)
 			{
@@ -638,7 +638,7 @@ namespace Game
 			}
 		}
 
-		private void DrawClouds(Camera camera)
+		public void DrawClouds(Camera camera)
 		{
 			if (SettingsManager.SkyRenderingMode == SkyRenderingMode.NoClouds)
 			{
@@ -708,7 +708,7 @@ namespace Game
 			_ = DrawCloudsWireframe;
 		}
 
-		private void QueueCelestialBody(TexturedBatch3D batch, Vector3 viewPosition, Color color, float distance, float radius, float angle)
+		public void QueueCelestialBody(TexturedBatch3D batch, Vector3 viewPosition, Color color, float distance, float radius, float angle)
 		{
 			color *= 1f - CalculateSkyFog(viewPosition);
 			if (color.A > 0)
@@ -730,7 +730,7 @@ namespace Game
 			}
 		}
 
-		private void UpdateLightAndViewParameters()
+		public void UpdateLightAndViewParameters()
 		{
 			VisibilityRange = SettingsManager.VisibilityRange;
 			SkyLightIntensity = CalculateLightIntensity(m_subsystemTimeOfDay.TimeOfDay);
@@ -744,12 +744,12 @@ namespace Game
 			}
 		}
 
-		private void UpdateMoonPhase()
+		public void UpdateMoonPhase()
 		{
 			MoonPhase = ((int)MathUtils.Floor(m_subsystemTimeOfDay.Day - 0.5 + 5.0) % 8 + 8) % 8;
 		}
 
-		private float CalculateLightIntensity(float timeOfDay)
+		public float CalculateLightIntensity(float timeOfDay)
 		{
 			if (IntervalUtils.IsBetween(timeOfDay, m_subsystemTimeOfDay.NightStart, m_subsystemTimeOfDay.DawnStart))
 			{
@@ -766,17 +766,17 @@ namespace Game
 			return 1f - IntervalUtils.Interval(m_subsystemTimeOfDay.DuskStart, timeOfDay) / m_subsystemTimeOfDay.DuskInterval;
 		}
 
-		private float CalculateSeasonAngle()
+		public float CalculateSeasonAngle()
 		{
 			return -0.4f - 0.7f * (0.5f - 0.5f * MathUtils.Cos((m_subsystemGameInfo.WorldSettings.TimeOfYear - SubsystemSeasons.MidSummer) * 2f * (float)Math.PI));
 		}
 
-		private float CalculateHazeFactor()
+		public float CalculateHazeFactor()
 		{
 			return MathUtils.Saturate(m_subsystemWeather.PrecipitationIntensity + 30f * m_viewFogDensity);
 		}
 
-		private Color CalculateSkyColor(Vector3 direction, int temperature)
+		public Color CalculateSkyColor(Vector3 direction, int temperature)
 		{
 			float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
 			float f = CalculateHazeFactor();
@@ -803,17 +803,17 @@ namespace Game
 			return new Color(Vector3.Lerp(vector2 + vector3 * num4 + vector4 * num5, v4, f3));
 		}
 
-		private float CalculateSkyFog(Vector3 viewPosition)
+		public float CalculateSkyFog(Vector3 viewPosition)
 		{
 			return CalculateFogNoHaze(viewPosition, viewPosition + new Vector3(1000f, 150f, 0f));
 		}
 
-		private float FogIntegral(float y)
+		public float FogIntegral(float y)
 		{
 			return MathUtils.SmoothStep(ViewFogBottom, ViewFogTop, y) * (ViewFogTop - ViewFogBottom) + ViewFogBottom;
 		}
 
-		private void FillSkyVertexBuffer(SkyDome skyDome, float timeOfDay, float precipitationIntensity, int temperature)
+		public void FillSkyVertexBuffer(SkyDome skyDome, float timeOfDay, float precipitationIntensity, int temperature)
 		{
 			for (int i = 0; i < 8; i++)
 			{
@@ -832,7 +832,7 @@ namespace Game
 			skyDome.VertexBuffer.SetData(skyDome.Vertices, 0, skyDome.Vertices.Length);
 		}
 
-		private void FillSkyIndexBuffer(SkyDome skyDome)
+		public void FillSkyIndexBuffer(SkyDome skyDome)
 		{
 			int num = 0;
 			for (int i = 0; i < 7; i++)
@@ -860,7 +860,7 @@ namespace Game
 			skyDome.IndexBuffer.SetData(skyDome.Indices, 0, skyDome.Indices.Length);
 		}
 
-		private void FillStarsBuffers()
+		public void FillStarsBuffers()
 		{
 			Game.Random random = new Game.Random(10);
 			StarVertex[] array = new StarVertex[1000];
@@ -946,7 +946,7 @@ namespace Game
 			m_starsIndexBuffer.SetData(array2, 0, array2.Length);
 		}
 
-		private float CalculateDawnGlowIntensity(float timeOfDay)
+		public float CalculateDawnGlowIntensity(float timeOfDay)
 		{
 			float num = MathUtils.Lerp(0.1f, 0.75f, MathUtils.LinearStep(-0.05f, 0.15f, CalculateWinterDistance()));
 			float middawn = m_subsystemTimeOfDay.Middawn;
@@ -954,7 +954,7 @@ namespace Game
 			return num * MathUtils.Max(1f - IntervalUtils.Distance(timeOfDay, middawn) / num2 * 2f, 0f);
 		}
 
-		private float CalculateDuskGlowIntensity(float timeOfDay)
+		public float CalculateDuskGlowIntensity(float timeOfDay)
 		{
 			float num = MathUtils.Lerp(0.2f, 1f, MathUtils.LinearStep(-0.05f, 0.15f, CalculateWinterDistance()));
 			float middusk = m_subsystemTimeOfDay.Middusk;
@@ -962,7 +962,7 @@ namespace Game
 			return num * MathUtils.Max(1f - IntervalUtils.Distance(timeOfDay, middusk) / num2 * 2f, 0f);
 		}
 
-		private float CalculateWinterDistance()
+		public float CalculateWinterDistance()
 		{
 			float t = IntervalUtils.Midpoint(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);
 			float num = IntervalUtils.Interval(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);

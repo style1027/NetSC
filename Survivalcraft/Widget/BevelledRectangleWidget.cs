@@ -10,41 +10,41 @@ namespace Game
 
         public bool m_textureLinearFilter;
 
-        private float m_roundingRadius;
+        public float m_roundingRadius;
 
-        private int m_roundingCount;
+        public int m_roundingCount;
 
-        private float m_bevelSize;
+        public float m_bevelSize;
 
-        private float m_ambientLight;
+        public float m_ambientLight;
 
-        private float m_directionalLight;
+        public float m_directionalLight;
 
-        private Color m_centerColor;
+        public Color m_centerColor;
 
-        private Color m_bevelColor;
+        public Color m_bevelColor;
 
-        private Color m_shadowColor;
+        public Color m_shadowColor;
 
-        private float m_shadowSize;
+        public float m_shadowSize;
 
-        private FlatBatch2D m_flatBatch;
+        public FlatBatch2D m_flatBatch;
 
-        private TexturedBatch2D m_texturedBatch;
+        public TexturedBatch2D m_texturedBatch;
 
-        private BevelledShapeRenderer.Point[] m_points = new BevelledShapeRenderer.Point[4];
+        public BevelledShapeRenderer.Point[] m_points = new BevelledShapeRenderer.Point[4];
 
-        private FlatBatch2D m_cachedShadowBatch = new FlatBatch2D();
+        public FlatBatch2D m_cachedShadowBatch = new FlatBatch2D();
 
-        private FlatBatch2D m_cachedFlatBatch = new FlatBatch2D();
+        public FlatBatch2D m_cachedFlatBatch = new FlatBatch2D();
 
-        private TexturedBatch2D m_cachedTexturedBatch = new TexturedBatch2D();
+        public TexturedBatch2D m_cachedTexturedBatch = new TexturedBatch2D();
 
-        private bool m_cachedBatchesValid;
+        public bool m_cachedBatchesValid;
 
-        private float m_cachedPixelsPerUnit;
+        public float m_cachedPixelsPerUnit;
 
-        private Vector2 m_cachedTextureScale;
+        public Vector2 m_cachedTextureScale;
 
         public Vector2 Size { get; set; }
 

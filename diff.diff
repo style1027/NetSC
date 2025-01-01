@@ -1,0 +1,2762 @@
+diff --git a/Engine/Engine.Graphics/BasePrimitivesRenderer.cs b/Engine/Engine.Graphics/BasePrimitivesRenderer.cs
+index e7ccd023..9db39d98 100644
+--- a/Engine/Engine.Graphics/BasePrimitivesRenderer.cs
++++ b/Engine/Engine.Graphics/BasePrimitivesRenderer.cs
+@@ -16,6 +16,8 @@ namespace Engine.Graphics
+ 
+         public LinkedList<T3> m_fontBatches = new LinkedList<T3>();
+ 
++        public IEnumerable<T2> TexturedBatches => m_texturedBatches;
++
+         internal BasePrimitivesRenderer()
+         {
+         }
+diff --git a/Survivalcraft/Component/ComponentBody.cs b/Survivalcraft/Component/ComponentBody.cs
+index fe98f49e..9f65b122 100644
+--- a/Survivalcraft/Component/ComponentBody.cs
++++ b/Survivalcraft/Component/ComponentBody.cs
+@@ -570,9 +570,9 @@ namespace Game
+                 }
+             }
+             m_bodiesCollisionBoxes.Clear();
+-            if (BodyCollidable) FindBodiesCollisionBoxes(position, m_bodiesCollisionBoxes);
++            FindBodiesCollisionBoxes(position, m_bodiesCollisionBoxes);
+             m_movingBlocksCollisionBoxes.Clear();
+-            if (TerrainCollidable) FindMovingBlocksCollisionBoxes(position, m_movingBlocksCollisionBoxes);
++            FindMovingBlocksCollisionBoxes(position, m_movingBlocksCollisionBoxes);
+             MoveToFreeSpace(dt);
+             if (IsGravityEnabled)
+             {
+diff --git a/Survivalcraft/Component/ComponentInput.cs b/Survivalcraft/Component/ComponentInput.cs
+index f9fa77ab..b763e0bf 100644
+--- a/Survivalcraft/Component/ComponentInput.cs
++++ b/Survivalcraft/Component/ComponentInput.cs
+@@ -106,7 +106,7 @@ namespace Game
+                     CameraMove = m_playerInput.CameraMove,
+                     CameraSneakMove = m_playerInput.CameraSneakMove,
+                     CameraLook = m_playerInput.CameraLook,
+-                    TimeOfDay = m_playerInput.TimeOfDay
++                    TimeOfDay = m_playerInput.TimeOfDay,
+                     Precipitation = m_playerInput.Precipitation,
+                     Fog = m_playerInput.Fog,
+                     TakeScreenshot = m_playerInput.TakeScreenshot,
+diff --git a/Survivalcraft/NetWork/Package/SubsystemSkyPackage.cs b/Survivalcraft/NetWork/Package/SubsystemSkyPackage.cs
+index 8d4e0f10..5cf04850 100644
+--- a/Survivalcraft/NetWork/Package/SubsystemSkyPackage.cs
++++ b/Survivalcraft/NetWork/Package/SubsystemSkyPackage.cs
+@@ -25,7 +25,7 @@ namespace Game.NetWork.Packages
+         {
+             LightningStrikePosition = position;
+         }
+-        public SubsystemSkyPackage(Vector3 position,Vector3 direction)
++        public SubsystemSkyPackage(Vector3 position, Vector3 direction)
+         {
+             LightningStrikePosition = position;
+             m_direction = direction;
+@@ -47,13 +47,13 @@ namespace Game.NetWork.Packages
+ 
+         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+         {
+-            if(projectNet.FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode == GameMode.Creative || isServer == false)
++            if (projectNet.FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode == GameMode.Creative || isServer == false)
+             {
+                 SubsystemSky sky = projectNet.FindSubsystem<SubsystemSky>();
+                 if (isRequest)
+                 {
+                     projectNet.FindSubsystem<SubsystemWeather>().ManualLightingStrike(LightningStrikePosition, m_direction);
+-                    sky.MakeLightningStrike(LightningStrikePosition);
++                    sky.MakeLightningStrike(LightningStrikePosition, true);
+                 }
+                 else sky.NetMakeLightingStrike(LightningStrikePosition);
+             }
+diff --git a/Survivalcraft/Subsystem/SubsystemSky.cs b/Survivalcraft/Subsystem/SubsystemSky.cs
+index af0b384a..83c547de 100644
+--- a/Survivalcraft/Subsystem/SubsystemSky.cs
++++ b/Survivalcraft/Subsystem/SubsystemSky.cs
+@@ -1,808 +1,969 @@
+-using Engine;
+-using Engine.Graphics;
+-using Game.NetWork;
+-using Game.NetWork.Packages;
+-using GameEntitySystem;
++// Survivalcraft, Version=2.4.10.4, Culture=neutral, PublicKeyToken=null
++// Game.SubsystemSky
+ using System;
+ using System.Collections.Generic;
+ using System.Globalization;
++using Engine;
++using Engine.Graphics;
++using Game;
++using GameEntitySystem;
+ using TemplatesDatabase;
+-namespace Game
+-{
+-    public class SubsystemSky : Subsystem, IDrawable, IUpdateable
+-    {
+-        public struct SkyVertex
+-        {
+-            public Vector3 Position;
+-
+-            public Color Color;
+-        }
+-
+-        public class SkyDome : IDisposable
+-        {
+-            public const int VerticesCountX = 10;
+-
+-            public const int VerticesCountY = 8;
+-
+-            public float? LastUpdateTimeOfDay;
+-
+-            public float? LastUpdatePrecipitationIntensity;
+ 
+-            public int? LastUpdateTemperature;
+-
+-            public float LastUpdateLightningStrikeBrightness;
+-
+-            public SkyVertex[] Vertices = new SkyVertex[80];
+-
+-            public ushort[] Indices = new ushort[444];
++public class SubsystemSky : Subsystem, IDrawable, IUpdateable
++{
++	private struct SkyVertex
++	{
++		public Vector3 Position;
+ 
+-            public VertexBuffer VertexBuffer;
++		public Color Color;
++	}
+ 
+-            public IndexBuffer IndexBuffer;
++	private class SkyDome : IDisposable
++	{
++		public const int VerticesCountX = 16;
+ 
+-            public void Dispose()
+-            {
+-                Utilities.Dispose(ref VertexBuffer);
+-                Utilities.Dispose(ref IndexBuffer);
+-            }
+-        }
++		public const int VerticesCountY = 8;
+ 
+-        public struct StarVertex
+-        {
+-            public Vector3 Position;
++		public float? LastUpdateTimeOfDay;
+ 
+-            public Vector2 TextureCoordinate;
++		public float? LastUpdatePrecipitationIntensity;
+ 
+-            public Color Color;
+-        }
++		public int? LastUpdateTemperature;
+ 
+-        public SubsystemTimeOfDay m_subsystemTimeOfDay;
++		public float? LastUpdateFogDensity;
+ 
+-        public SubsystemTime m_subsystemTime;
++		public float LastUpdateLightningStrikeBrightness;
+ 
+-        public SubsystemGameInfo m_subsystemGameInfo;
++		public SkyVertex[] Vertices = new SkyVertex[128];
+ 
+-        public SubsystemTerrain m_subsystemTerrain;
++		public ushort[] Indices = new ushort[714];
+ 
+-        public SubsystemWeather m_subsystemWeather;
++		public VertexBuffer VertexBuffer;
+ 
+-        public SubsystemAudio m_subsystemAudio;
++		public IndexBuffer IndexBuffer;
+ 
+-        public SubsystemBodies m_subsystemBodies;
++		public void Dispose()
++		{
++			Utilities.Dispose(ref VertexBuffer);
++			Utilities.Dispose(ref IndexBuffer);
++		}
++	}
+ 
+-        public SubsystemFluidBlockBehavior m_subsystemFluidBlockBehavior;
++	private struct StarVertex
++	{
++		public Vector3 Position;
+ 
+-        public PrimitivesRenderer2D m_primitivesRenderer2d = new PrimitivesRenderer2D();
++		public Vector2 TextureCoordinate;
+ 
+-        public PrimitivesRenderer3D m_primitivesRenderer3d = new PrimitivesRenderer3D();
++		public Color Color;
++	}
+ 
+-        public Game.Random m_random = new Game.Random();
++	private SubsystemTimeOfDay m_subsystemTimeOfDay;
+ 
+-        public Color m_viewFogColor;
++	private SubsystemSeasons m_subsystemSeasons;
+ 
+-        public Vector2 m_viewFogRange;
++	private SubsystemTime m_subsystemTime;
+ 
+-        public bool m_viewIsSkyVisible;
++	private SubsystemGameInfo m_subsystemGameInfo;
+ 
+-        public Texture2D m_sunTexture;
++	private SubsystemTerrain m_subsystemTerrain;
+ 
+-        public Texture2D m_glowTexture;
++	private SubsystemWeather m_subsystemWeather;
+ 
+-        public Texture2D m_cloudsTexture;
++	private SubsystemAudio m_subsystemAudio;
+ 
+-        public Texture2D[] m_moonTextures = new Texture2D[8];
++	private SubsystemBodies m_subsystemBodies;
+ 
+-        public static UnlitShader m_shaderFlat = new UnlitShader(true, false, false);
++	private SubsystemParticles m_subsystemParticles;
+ 
+-        public static UnlitShader m_shaderTextured = new UnlitShader(true, true, false);
++	private SubsystemFluidBlockBehavior m_subsystemFluidBlockBehavior;
+ 
+-        public VertexDeclaration m_skyVertexDeclaration = new VertexDeclaration(new VertexElement(0, VertexElementFormat.Vector3, VertexElementSemantic.Position), new VertexElement(12, VertexElementFormat.NormalizedByte4, VertexElementSemantic.Color));
++	private PrimitivesRenderer2D m_primitivesRenderer2d = new PrimitivesRenderer2D();
+ 
+-        public Dictionary<GameWidget, SkyDome> m_skyDomes = new Dictionary<GameWidget, SkyDome>();
++	private PrimitivesRenderer3D m_primitivesRenderer3d = new PrimitivesRenderer3D();
+ 
+-        public VertexBuffer m_starsVertexBuffer;
++	private Game.Random m_random = new Game.Random();
+ 
+-        public IndexBuffer m_starsIndexBuffer;
++	private Game.Random m_fogSeedRandom = new Game.Random();
+ 
+-        public VertexDeclaration m_starsVertexDeclaration = new VertexDeclaration(new VertexElement(0, VertexElementFormat.Vector3, VertexElementSemantic.Position), new VertexElement(12, VertexElementFormat.Vector2, VertexElementSemantic.TextureCoordinate), new VertexElement(20, VertexElementFormat.NormalizedByte4, VertexElementSemantic.Color));
++	private Color m_viewFogColor;
+ 
+-        public const int m_starsCount = 150;
++	private float m_viewFogBottom;
+ 
+-        public Vector3? m_lightningStrikePosition;
++	private float m_viewFogTop;
+ 
+-        public float m_lightningStrikeBrightness;
++	private float m_viewHazeStart;
+ 
+-        public double m_lastLightningStrikeTime;
++	private float m_viewHazeDensity;
+ 
+-        public const float DawnStart = 0.2f;
++	private float m_viewFogDensity;
+ 
+-        public const float DayStart = 0.3f;
++	private bool m_viewIsSkyVisible;
+ 
+-        public const float DuskStart = 0.7f;
++	private Texture2D m_sunTexture;
+ 
+-        public const float NightStart = 0.8f;
++	private Texture2D m_glowTexture;
+ 
+-        public bool DrawSkyEnabled = true;
++	private Texture2D m_cloudsTexture;
+ 
+-        public bool DrawCloudsWireframe;
++	private Texture2D[] m_moonTextures = new Texture2D[8];
+ 
+-        public bool FogEnabled = true;
++	private static UnlitShader m_shaderFlat = new UnlitShader(useVertexColor: true, useTexture: false, useAdditiveColor: true, useAlphaThreshold: false);
+ 
+-        public int[] m_drawOrders = new int[3] { -100, 5, 105 };
++	private static UnlitShader m_shaderTextured = new UnlitShader(useVertexColor: true, useTexture: true, useAdditiveColor: false, useAlphaThreshold: false);
+ 
+-        public float[] m_cloudsLayerRadii = new float[4] { 0f, 0.8f, 0.95f, 1f };
++	private VertexDeclaration m_skyVertexDeclaration = new VertexDeclaration(new VertexElement(0, VertexElementFormat.Vector3, VertexElementSemantic.Position), new VertexElement(12, VertexElementFormat.NormalizedByte4, VertexElementSemantic.Color));
+ 
+-        public Color[] m_cloudsLayerColors = new Color[5];
++	private Dictionary<GameWidget, SkyDome> m_skyDomes = new Dictionary<GameWidget, SkyDome>();
+ 
+-        public static int[] m_lightValuesMoonless = new int[6] { 0, 3, 6, 9, 12, 15 };
++	private VertexBuffer m_starsVertexBuffer;
+ 
+-        public static int[] m_lightValuesNormal = new int[6] { 3, 5, 8, 10, 13, 15 };
++	private IndexBuffer m_starsIndexBuffer;
+ 
+-        public SkyPrimitiveRender m_primitiveRender;
++	private VertexDeclaration m_starsVertexDeclaration = new VertexDeclaration(new VertexElement(0, VertexElementFormat.Vector3, VertexElementSemantic.Position), new VertexElement(12, VertexElementFormat.Vector2, VertexElementSemantic.TextureCoordinate), new VertexElement(20, VertexElementFormat.NormalizedByte4, VertexElementSemantic.Color));
+ 
+-        public static SkyShader Shader;
++	private const int m_starsCount = 250;
+ 
+-        public static SkyShader ShaderAlphaTest;
++	private Vector3? m_lightningStrikePosition;
+ 
+-        public static bool DrawGalaxyEnabled = true;
++	private float m_lightningStrikeBrightness;
+ 
+-        public float SkyLightIntensity { get; set; }
++	private double m_lastLightningStrikeTime;
+ 
+-        public int MoonPhase { get; set; }
++	public bool DrawSkyEnabled = true;
+ 
+-        public int SkyLightValue { get; set; }
++	public bool DrawCloudsWireframe;
+ 
+-        public float VisibilityRange { get; set; }
++	public bool FogEnabled = true;
+ 
+-        public float VisibilityRangeYMultiplier { get; set; }
++	private int[] m_drawOrders = new int[3] { -100, 5, 105 };
+ 
+-        public float ViewUnderWaterDepth { get; set; }
++	private float[] m_cloudsLayerRadii = new float[4] { 0f, 0.8f, 0.95f, 1f };
+ 
+-        public float ViewUnderMagmaDepth { get; set; }
++	private Color[] m_cloudsLayerColors = new Color[5];
+ 
+-        public Color ViewFogColor => m_viewFogColor;
++	private static int[] m_lightValuesMoonless = new int[6] { 0, 3, 6, 9, 12, 15 };
+ 
+-        public Vector2 ViewFogRange => m_viewFogRange;
++	private static int[] m_lightValuesNormal = new int[6] { 3, 5, 8, 10, 13, 15 };
+ 
+-        public UpdateOrder UpdateOrder => UpdateOrder.Default;
++	public float SkyLightIntensity { get; private set; }
+ 
+-        public int[] DrawOrders => m_drawOrders;
++	public int MoonPhase { get; private set; }
+ 
+-        public void MakeLightningStrike(Vector3 targetPosition)
+-        {
+-            if (CommonLib.WorkType != WorkType.Client)
+-            {
+-                NetMakeLightingStrike(targetPosition);
+-                CommonLib.Net.QueuePackage(new SubsystemSkyPackage(targetPosition));
+-            }
+-        }
++	public int SkyLightValue { get; private set; }
+ 
+-        public void NetMakeLightingStrike(Vector3 targetPosition)
+-        {
+-            if (m_lightningStrikePosition.HasValue || !(m_subsystemTime.GameTime - m_lastLightningStrikeTime > 1.0))
+-            {
+-                return;
+-            }
+-            m_lastLightningStrikeTime = m_subsystemTime.GameTime;
+-            m_lightningStrikePosition = targetPosition;
+-            m_lightningStrikeBrightness = 1f;
+-            float num = float.MaxValue;
+-            foreach (Vector3 listenerPosition in m_subsystemAudio.ListenerPositions)
+-            {
+-                float num2 = Vector2.Distance(new Vector2(listenerPosition.X, listenerPosition.Z), new Vector2(targetPosition.X, targetPosition.Z));
+-                if (num2 < num)
+-                {
+-                    num = num2;
+-                }
+-            }
+-            float delay = m_subsystemAudio.CalculateDelay(num);
+-            if (num < 40f)
+-            {
+-                m_subsystemAudio.PlayRandomSound("Audio/ThunderNear", 1f, m_random.Float(-0.2f, 0.2f), 0f, delay);
+-            }
+-            else if (num < 200f)
+-            {
+-                m_subsystemAudio.PlayRandomSound("Audio/ThunderFar", 0.8f, m_random.Float(-0.2f, 0.2f), 0f, delay);
+-            }
+-            if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0)
+-            {
+-                return;
+-            }
+-            DynamicArray<ComponentBody> dynamicArray = new DynamicArray<ComponentBody>();
+-            m_subsystemBodies.FindBodiesAroundPoint(new Vector2(targetPosition.X, targetPosition.Z), 4f, dynamicArray);
+-            for (int i = 0; i < dynamicArray.Count; i++)
+-            {
+-                ComponentBody componentBody = dynamicArray.Array[i];
+-                if (componentBody.Position.Y > targetPosition.Y - 1.5f && Vector2.Distance(new Vector2(componentBody.Position.X, componentBody.Position.Z), new Vector2(targetPosition.X, targetPosition.Z)) < 4f)
+-                {
+-                    ((Component)componentBody).Entity.FindComponent<ComponentOnFire>()?.SetOnFire(null, m_random.Float(12f, 15f));
+-                }
+-                ComponentCreature componentCreature = ((Component)componentBody).Entity.FindComponent<ComponentCreature>();
+-                if (componentCreature != null && componentCreature.PlayerStats != null)
+-                {
+-                    componentCreature.PlayerStats.StruckByLightning++;
+-                }
+-            }
+-            int x = Terrain.ToCell(targetPosition.X);
+-            int num3 = Terrain.ToCell(targetPosition.Y);
+-            int z = Terrain.ToCell(targetPosition.Z);
+-            float pressure = ((m_random.Float(0f, 1f) < 0.2f) ? 39 : 19);
+-            ((Subsystem)this).Project.FindSubsystem<SubsystemExplosions>(true).AddExplosion(x, num3 + 1, z, pressure, isIncendiary: false, noExplosionSound: true);
+-        }
++	public float VisibilityRange { get; private set; }
+ 
+-        public void Update(float dt)
+-        {
+-            MoonPhase = ((int)MathUtils.Floor(m_subsystemTimeOfDay.Day - 0.5 + 5.0) % 8 + 8) % 8;
+-            UpdateLightAndViewParameters();
+-        }
++	public float VisibilityRangeYMultiplier { get; private set; }
+ 
+-        public void Draw(Camera camera, int drawOrder)
+-        {
+-            if (drawOrder == m_drawOrders[0])
+-            {
+-                ViewUnderWaterDepth = 0f;
+-                ViewUnderMagmaDepth = 0f;
+-                Vector3 viewPosition = camera.ViewPosition;
+-                int x = Terrain.ToCell(viewPosition.X);
+-                int y = Terrain.ToCell(viewPosition.Y);
+-                int z = Terrain.ToCell(viewPosition.Z);
+-                FluidBlock surfaceFluidBlock;
+-                float? surfaceHeight = m_subsystemFluidBlockBehavior.GetSurfaceHeight(x, y, z, out surfaceFluidBlock);
+-                if (surfaceHeight.HasValue)
+-                {
+-                    if (surfaceFluidBlock is WaterBlock)
+-                    {
+-                        ViewUnderWaterDepth = surfaceHeight.Value + 0.1f - viewPosition.Y;
+-                    }
+-                    else if (surfaceFluidBlock is MagmaBlock)
+-                    {
+-                        ViewUnderMagmaDepth = surfaceHeight.Value + 1f - viewPosition.Y;
+-                    }
+-                }
+-                if (ViewUnderWaterDepth > 0f)
+-                {
+-                    int seasonalHumidity = m_subsystemTerrain.Terrain.GetSeasonalHumidity(x, z);
+-                    int temperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z) + SubsystemWeather.GetTemperatureAdjustmentAtHeight(y);
+-                    Color c = BlockColorsMap.WaterColorsMap.Lookup(temperature, seasonalHumidity);
+-                    float num = MathUtils.Lerp(1f, 0.5f, (float)seasonalHumidity / 15f);
+-                    float num2 = MathUtils.Lerp(1f, 0.2f, MathUtils.Saturate(0.075f * (ViewUnderWaterDepth - 2f)));
+-                    float num3 = MathUtils.Lerp(0.33f, 1f, SkyLightIntensity);
+-                    m_viewFogRange.X = 0f;
+-                    m_viewFogRange.Y = MathUtils.Lerp(4f, 10f, num * num2 * num3);
+-                    m_viewFogColor = Color.MultiplyColorOnly(c, 0.66f * num2 * num3);
+-                    VisibilityRangeYMultiplier = 1f;
+-                    m_viewIsSkyVisible = false;
+-                }
+-                else if (ViewUnderMagmaDepth > 0f)
+-                {
+-                    m_viewFogRange.X = 0f;
+-                    m_viewFogRange.Y = 0.1f;
+-                    m_viewFogColor = new Color(255, 80, 0);
+-                    VisibilityRangeYMultiplier = 1f;
+-                    m_viewIsSkyVisible = false;
+-                }
+-                else
+-                {
+-                    float num4 = 1024f;
+-                    float num5 = 128f;
+-                    int seasonalTemperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(Terrain.ToCell(viewPosition.X), Terrain.ToCell(viewPosition.Z));
+-                    float num6 = MathUtils.Lerp(0.5f, 0f, m_subsystemWeather.GlobalPrecipitationIntensity);
+-                    float num7 = MathUtils.Lerp(1f, 0.8f, m_subsystemWeather.GlobalPrecipitationIntensity);
+-                    m_viewFogRange.X = VisibilityRange * num6;
+-                    m_viewFogRange.Y = VisibilityRange * num7;
+-                    m_viewFogColor = CalculateSkyColor(new Vector3(camera.ViewDirection.X, 0f, camera.ViewDirection.Z), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.GlobalPrecipitationIntensity, seasonalTemperature);
+-                    VisibilityRangeYMultiplier = MathUtils.Lerp(VisibilityRange / num4, VisibilityRange / num5, MathUtils.Pow(m_subsystemWeather.GlobalPrecipitationIntensity, 4f));
+-                    m_viewIsSkyVisible = true;
+-                }
+-                if (!FogEnabled)
+-                {
+-                    m_viewFogRange = new Vector2(100000f, 100000f);
+-                }
+-                if (!DrawSkyEnabled || !m_viewIsSkyVisible || SettingsManager.SkyRenderingMode == SkyRenderingMode.Disabled)
+-                {
+-                    FlatBatch2D flatBatch2D = m_primitivesRenderer2d.FlatBatch(-1, DepthStencilState.None, RasterizerState.CullNoneScissor, BlendState.Opaque);
+-                    int count = flatBatch2D.TriangleVertices.Count;
+-                    ModsManager.HookAction("ViewFogColor", delegate (ModLoader modLoader)
+-                    {
+-                        modLoader.ViewFogColor(ViewUnderWaterDepth, ViewUnderMagmaDepth, ref m_viewFogColor);
+-                        return false;
+-                    });
+-                    flatBatch2D.QueueQuad(Vector2.Zero, camera.ViewportSize, 0f, m_viewFogColor);
+-                    flatBatch2D.TransformTriangles(camera.ViewportMatrix, count, -1);
+-                    m_primitivesRenderer2d.Flush();
+-                }
+-            }
+-            else if (drawOrder == m_drawOrders[1])
+-            {
+-                if (!DrawSkyEnabled || !m_viewIsSkyVisible || SettingsManager.SkyRenderingMode == SkyRenderingMode.Disabled)
+-                {
+-                    return;
+-                }
+-                DrawSkydome(camera);
+-                if (DrawGalaxyEnabled)
+-                {
+-                    DrawStars(camera);
+-                    DrawSunAndMoon(camera);
+-                }
+-                DrawClouds(camera);
+-                ModsManager.HookAction("SkyDrawExtra", delegate (ModLoader loader)
+-                {
+-                    loader.SkyDrawExtra(this, camera);
+-                    return false;
+-                });
+-                if (Shader != null && ShaderAlphaTest != null)
+-                {
+-                    if (m_primitiveRender.Shader == null && m_primitiveRender.ShaderAlphaTest == null)
+-                    {
+-                        m_primitiveRender.Shader = Shader;
+-                        m_primitiveRender.ShaderAlphaTest = ShaderAlphaTest;
+-                        m_primitiveRender.Camera = camera;
+-                    }
+-                    m_primitiveRender.Flush(m_primitivesRenderer3d, camera.ViewProjectionMatrix);
+-                }
+-                else
+-                {
+-                    m_primitivesRenderer3d.Flush(camera.ViewProjectionMatrix);
+-                }
+-            }
+-            else
+-            {
+-                DrawLightning(camera);
+-                m_primitivesRenderer3d.Flush(camera.ViewProjectionMatrix);
+-            }
+-        }
++	public float ViewUnderWaterDepth { get; private set; }
+ 
+-        public override void Load(ValuesDictionary valuesDictionary)
+-        {
+-            m_subsystemTimeOfDay = ((Subsystem)this).Project.FindSubsystem<SubsystemTimeOfDay>(true);
+-            m_subsystemTime = ((Subsystem)this).Project.FindSubsystem<SubsystemTime>(true);
+-            m_subsystemGameInfo = ((Subsystem)this).Project.FindSubsystem<SubsystemGameInfo>(true);
+-            m_subsystemTerrain = ((Subsystem)this).Project.FindSubsystem<SubsystemTerrain>(true);
+-            m_subsystemWeather = ((Subsystem)this).Project.FindSubsystem<SubsystemWeather>(true);
+-            m_subsystemAudio = ((Subsystem)this).Project.FindSubsystem<SubsystemAudio>(true);
+-            m_subsystemBodies = ((Subsystem)this).Project.FindSubsystem<SubsystemBodies>(true);
+-            m_subsystemFluidBlockBehavior = ((Subsystem)this).Project.FindSubsystem<SubsystemFluidBlockBehavior>(true);
+-            m_sunTexture = ContentManager.Get<Texture2D>("Textures/Sun");
+-            m_glowTexture = ContentManager.Get<Texture2D>("Textures/SkyGlow");
+-            m_cloudsTexture = ContentManager.Get<Texture2D>("Textures/Clouds");
+-            m_primitiveRender = new SkyPrimitiveRender();
+-            for (int i = 0; i < 8; i++)
+-            {
+-                m_moonTextures[i] = ContentManager.Get<Texture2D>("Textures/Moon" + (i + 1).ToString(CultureInfo.InvariantCulture));
+-            }
+-            UpdateLightAndViewParameters();
+-            Display.DeviceReset += Display_DeviceReset;
+-        }
++	public float ViewUnderMagmaDepth { get; private set; }
+ 
+-        public override void Dispose()
+-        {
+-            Display.DeviceReset -= Display_DeviceReset;
+-            Utilities.Dispose(ref m_starsVertexBuffer);
+-            Utilities.Dispose(ref m_starsIndexBuffer);
+-            foreach (SkyDome value in m_skyDomes.Values)
+-            {
+-                value.Dispose();
+-            }
+-            m_skyDomes.Clear();
+-        }
++	public Color ViewFogColor => m_viewFogColor;
+ 
+-        public void Display_DeviceReset()
+-        {
+-            Utilities.Dispose(ref m_starsVertexBuffer);
+-            Utilities.Dispose(ref m_starsIndexBuffer);
+-            foreach (SkyDome value in m_skyDomes.Values)
+-            {
+-                value.Dispose();
+-            }
+-            m_skyDomes.Clear();
+-        }
++	public float ViewFogBottom => m_viewFogBottom;
+ 
+-        public void DrawSkydome(Camera camera)
+-        {
+-            if (!m_skyDomes.TryGetValue(camera.GameWidget, out var value))
+-            {
+-                value = new SkyDome();
+-                m_skyDomes.Add(camera.GameWidget, value);
+-            }
+-            if (value.VertexBuffer == null || value.IndexBuffer == null)
+-            {
+-                Utilities.Dispose(ref value.VertexBuffer);
+-                Utilities.Dispose(ref value.IndexBuffer);
+-                value.VertexBuffer = new VertexBuffer(m_skyVertexDeclaration, value.Vertices.Length);
+-                value.IndexBuffer = new IndexBuffer(IndexFormat.SixteenBits, value.Indices.Length);
+-                FillSkyIndexBuffer(value);
+-                value.LastUpdateTimeOfDay = null;
+-            }
+-            int x = Terrain.ToCell(camera.ViewPosition.X);
+-            int z = Terrain.ToCell(camera.ViewPosition.Z);
+-            float globalPrecipitationIntensity = m_subsystemWeather.GlobalPrecipitationIntensity;
+-            float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
+-            int seasonalTemperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z);
+-            if (!value.LastUpdateTimeOfDay.HasValue || MathUtils.Abs(timeOfDay - value.LastUpdateTimeOfDay.Value) > 0.001f || !value.LastUpdatePrecipitationIntensity.HasValue || MathUtils.Abs(globalPrecipitationIntensity - value.LastUpdatePrecipitationIntensity.Value) > 0.02f || ((globalPrecipitationIntensity == 0f || globalPrecipitationIntensity == 1f) && value.LastUpdatePrecipitationIntensity.Value != globalPrecipitationIntensity) || m_lightningStrikeBrightness != value.LastUpdateLightningStrikeBrightness || !value.LastUpdateTemperature.HasValue || seasonalTemperature != value.LastUpdateTemperature)
+-            {
+-                value.LastUpdateTimeOfDay = timeOfDay;
+-                value.LastUpdatePrecipitationIntensity = globalPrecipitationIntensity;
+-                value.LastUpdateLightningStrikeBrightness = m_lightningStrikeBrightness;
+-                value.LastUpdateTemperature = seasonalTemperature;
+-                FillSkyVertexBuffer(value, timeOfDay, globalPrecipitationIntensity, seasonalTemperature);
+-            }
+-            Display.DepthStencilState = DepthStencilState.DepthRead;
+-            Display.RasterizerState = RasterizerState.CullNoneScissor;
+-            Display.BlendState = BlendState.Opaque;
+-            m_shaderFlat.Transforms.World[0] = Matrix.CreateTranslation(camera.ViewPosition) * camera.ViewProjectionMatrix;
+-            m_shaderFlat.Color = Vector4.One;
+-            Display.DrawIndexed(PrimitiveType.TriangleList, m_shaderFlat, value.VertexBuffer, value.IndexBuffer, 0, value.IndexBuffer.IndicesCount);
+-        }
++	public float ViewFogTop => m_viewFogTop;
+ 
+-        public void DrawStars(Camera camera)
+-        {
+-            float globalPrecipitationIntensity = m_subsystemWeather.GlobalPrecipitationIntensity;
+-            float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
+-            if (m_starsVertexBuffer == null || m_starsIndexBuffer == null)
+-            {
+-                Utilities.Dispose(ref m_starsVertexBuffer);
+-                Utilities.Dispose(ref m_starsIndexBuffer);
+-                m_starsVertexBuffer = new VertexBuffer(m_starsVertexDeclaration, 600);
+-                m_starsIndexBuffer = new IndexBuffer(IndexFormat.SixteenBits, 900);
+-                FillStarsBuffers();
+-            }
+-            Display.DepthStencilState = DepthStencilState.DepthRead;
+-            Display.RasterizerState = RasterizerState.CullNoneScissor;
+-            float num = MathUtils.Sqr((1f - CalculateLightIntensity(timeOfDay)) * (1f - globalPrecipitationIntensity));
+-            if (num > 0.01f)
+-            {
+-                Display.BlendState = BlendState.Additive;
+-                m_shaderTextured.Transforms.World[0] = Matrix.CreateRotationZ(-2f * timeOfDay * (float)Math.PI) * Matrix.CreateTranslation(camera.ViewPosition) * camera.ViewProjectionMatrix;
+-                m_shaderTextured.Color = new Vector4(1f, 1f, 1f, num);
+-                m_shaderTextured.Texture = ContentManager.Get<Texture2D>("Textures/Star");
+-                m_shaderTextured.SamplerState = SamplerState.LinearClamp;
+-                Display.DrawIndexed(PrimitiveType.TriangleList, m_shaderTextured, m_starsVertexBuffer, m_starsIndexBuffer, 0, m_starsIndexBuffer.IndicesCount);
+-            }
+-        }
++	public float ViewHazeStart => m_viewHazeStart;
+ 
+-        public void DrawSunAndMoon(Camera camera)
+-        {
+-            float globalPrecipitationIntensity = m_subsystemWeather.GlobalPrecipitationIntensity;
+-            float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
+-            float f = MathUtils.Max(CalculateDawnGlowIntensity(timeOfDay), CalculateDuskGlowIntensity(timeOfDay));
+-            float num = 2f * timeOfDay * (float)Math.PI;
+-            float angle = num + (float)Math.PI;
+-            float num2 = MathUtils.Lerp(90f, 160f, f);
+-            float num3 = MathUtils.Lerp(60f, 80f, f);
+-            Color color = Color.Lerp(new Color(255, 255, 255), new Color(255, 255, 160), f);
+-            Color white = Color.White;
+-            white *= 1f - SkyLightIntensity;
+-            color *= MathUtils.Lerp(1f, 0f, globalPrecipitationIntensity);
+-            white *= MathUtils.Lerp(1f, 0f, globalPrecipitationIntensity);
+-            Color color2 = color * 0.6f * MathUtils.Lerp(1f, 0f, globalPrecipitationIntensity);
+-            Color color3 = color * 0.2f * MathUtils.Lerp(1f, 0f, globalPrecipitationIntensity);
+-            TexturedBatch3D batch = m_primitivesRenderer3d.TexturedBatch(m_glowTexture, useAlphaTest: false, 0, DepthStencilState.DepthRead, null, BlendState.Additive);
+-            TexturedBatch3D batch2 = m_primitivesRenderer3d.TexturedBatch(m_sunTexture, useAlphaTest: false, 1, DepthStencilState.DepthRead, null, BlendState.AlphaBlend);
+-            TexturedBatch3D batch3 = m_primitivesRenderer3d.TexturedBatch(m_moonTextures[MoonPhase], useAlphaTest: false, 1, DepthStencilState.DepthRead, null, BlendState.AlphaBlend);
+-            QueueCelestialBody(batch, camera.ViewPosition, color2, 900f, 3.5f * num2, num);
+-            QueueCelestialBody(batch, camera.ViewPosition, color3, 900f, 3.5f * num3, angle);
+-            QueueCelestialBody(batch2, camera.ViewPosition, color, 900f, num2, num);
+-            QueueCelestialBody(batch3, camera.ViewPosition, white, 900f, num3, angle);
+-        }
++	public float ViewHazeDensity => m_viewHazeDensity;
+ 
+-        public void DrawLightning(Camera camera)
+-        {
+-            if (!m_lightningStrikePosition.HasValue)
+-            {
+-                return;
+-            }
+-            FlatBatch3D flatBatch3D = m_primitivesRenderer3d.FlatBatch(0, DepthStencilState.DepthRead, null, BlendState.Additive);
+-            Vector3 value = m_lightningStrikePosition.Value;
+-            Vector3 unitY = Vector3.UnitY;
+-            Vector3 vector = Vector3.Normalize(Vector3.Cross(camera.ViewDirection, unitY));
+-            Viewport viewport = Display.Viewport;
+-            float num = Vector4.Transform(new Vector4(value, 1f), camera.ViewProjectionMatrix).W * 2f / ((float)viewport.Width * camera.ProjectionMatrix.M11);
+-            for (int i = 0; i < (int)(m_lightningStrikeBrightness * 30f); i++)
+-            {
+-                float num2 = m_random.NormalFloat(0f, 1f * num);
+-                float num3 = m_random.NormalFloat(0f, 1f * num);
+-                Vector3 vector2 = num2 * vector + num3 * unitY;
+-                float num4 = 260f;
+-                while (num4 > value.Y)
+-                {
+-                    uint num5 = MathUtils.Hash((uint)(m_lightningStrikePosition.Value.X + 100f * m_lightningStrikePosition.Value.Z + 200f * num4));
+-                    float num6 = MathUtils.Lerp(4f, 10f, (float)(double)(num5 & 0xFF) / 255f);
+-                    float num7 = (((num5 & 1) == 0) ? 1 : (-1));
+-                    float num8 = MathUtils.Lerp(0.05f, 0.2f, (float)(double)((num5 >> 8) & 0xFF) / 255f);
+-                    float num9 = num4;
+-                    float num10 = num9 - num6 * MathUtils.Lerp(0.45f, 0.55f, (float)(double)((num5 >> 16) & 0xFF) / 255f);
+-                    float num11 = num9 - num6 * MathUtils.Lerp(0.45f, 0.55f, (float)(double)((num5 >> 24) & 0xFF) / 255f);
+-                    float num12 = num9 - num6;
+-                    Vector3 p = new Vector3(value.X, num9, value.Z) + vector2;
+-                    Vector3 vector3 = new Vector3(value.X, num10, value.Z) + vector2 - num6 * vector * num7 * num8;
+-                    Vector3 vector4 = new Vector3(value.X, num11, value.Z) + vector2 + num6 * vector * num7 * num8;
+-                    Vector3 p2 = new Vector3(value.X, num12, value.Z) + vector2;
+-                    Color color = Color.White * 0.2f * MathUtils.Saturate((260f - num9) * 0.2f);
+-                    Color color2 = Color.White * 0.2f * MathUtils.Saturate((260f - num10) * 0.2f);
+-                    Color color3 = Color.White * 0.2f * MathUtils.Saturate((260f - num11) * 0.2f);
+-                    Color color4 = Color.White * 0.2f * MathUtils.Saturate((260f - num12) * 0.2f);
+-                    flatBatch3D.QueueLine(p, vector3, color, color2);
+-                    flatBatch3D.QueueLine(vector3, vector4, color2, color3);
+-                    flatBatch3D.QueueLine(vector4, p2, color3, color4);
+-                    num4 -= num6;
+-                }
+-            }
+-            float num13 = MathUtils.Lerp(0.3f, 0.75f, 0.5f * (float)MathUtils.Sin(MathUtils.Remainder(1.0 * m_subsystemTime.GameTime, 6.2831854820251465)) + 0.5f);
+-            m_lightningStrikeBrightness -= m_subsystemTime.GameTimeDelta / num13;
+-            if (m_lightningStrikeBrightness <= 0f)
+-            {
+-                m_lightningStrikePosition = null;
+-                m_lightningStrikeBrightness = 0f;
+-            }
+-        }
++	public float ViewFogDensity => m_viewFogDensity;
+ 
+-        public void DrawClouds(Camera camera)
+-        {
+-            if (SettingsManager.SkyRenderingMode == SkyRenderingMode.NoClouds)
+-            {
+-                return;
+-            }
+-            float globalPrecipitationIntensity = m_subsystemWeather.GlobalPrecipitationIntensity;
+-            float num = MathUtils.Lerp(0.03f, 1f, MathUtils.Sqr(SkyLightIntensity)) * MathUtils.Lerp(1f, 0.2f, globalPrecipitationIntensity);
+-            m_cloudsLayerColors[0] = Color.White * (num * 0.75f);
+-            m_cloudsLayerColors[1] = Color.White * (num * 0.66f);
+-            m_cloudsLayerColors[2] = ViewFogColor;
+-            m_cloudsLayerColors[3] = Color.Transparent;
+-            double gameTime = m_subsystemTime.GameTime;
+-            Vector3 viewPosition = camera.ViewPosition;
+-            Vector2 vector = new Vector2((float)MathUtils.Remainder(0.0020000000949949026 * gameTime - (double)(viewPosition.X / 1900f * 1.75f), 1.0) + viewPosition.X / 1900f * 1.75f, (float)MathUtils.Remainder(0.0020000000949949026 * gameTime - (double)(viewPosition.Z / 1900f * 1.75f), 1.0) + viewPosition.Z / 1900f * 1.75f);
+-            TexturedBatch3D texturedBatch3D = m_primitivesRenderer3d.TexturedBatch(m_cloudsTexture, useAlphaTest: false, 2, DepthStencilState.DepthRead, null, BlendState.AlphaBlend, SamplerState.LinearWrap);
+-            DynamicArray<VertexPositionColorTexture> triangleVertices = texturedBatch3D.TriangleVertices;
+-            DynamicArray<int> triangleIndices = ((BaseTexturedBatch)texturedBatch3D).TriangleIndices;
+-            int count = triangleVertices.Count;
+-            int count2 = triangleVertices.Count;
+-            int count3 = triangleIndices.Count;
+-            triangleVertices.Count += 49;
+-            triangleIndices.Count += 216;
+-            for (int i = 0; i < 7; i++)
+-            {
+-                for (int j = 0; j < 7; j++)
+-                {
+-                    int num2 = j - 3;
+-                    int num3 = i - 3;
+-                    int num4 = MathUtils.Max(MathUtils.Abs(num2), MathUtils.Abs(num3));
+-                    float num5 = m_cloudsLayerRadii[num4];
+-                    float num6 = ((num4 > 0) ? (num5 / MathUtils.Sqrt(num2 * num2 + num3 * num3)) : 0f);
+-                    float num7 = (float)num2 * num6;
+-                    float num8 = (float)num3 * num6;
+-                    float y = MathUtils.Lerp(600f, 60f, num5 * num5);
+-                    Vector3 position = new Vector3(viewPosition.X + num7 * 1900f, y, viewPosition.Z + num8 * 1900f);
+-                    Vector2 texCoord = new Vector2(position.X, position.Z) / 1900f * 1.75f - vector;
+-                    Color color = m_cloudsLayerColors[num4];
+-                    texturedBatch3D.TriangleVertices.Array[count2++] = new VertexPositionColorTexture(position, color, texCoord);
+-                    if (j > 0 && i > 0)
+-                    {
+-                        ushort num9 = (ushort)(count + j + i * 7);
+-                        ushort num10 = (ushort)(count + (j - 1) + i * 7);
+-                        ushort num11 = (ushort)(count + (j - 1) + (i - 1) * 7);
+-                        ushort num12 = (ushort)(count + j + (i - 1) * 7);
+-                        if ((num2 <= 0 && num3 <= 0) || (num2 > 0 && num3 > 0))
+-                        {
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num9;
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num10;
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num11;
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num11;
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num12;
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num9;
+-                        }
+-                        else
+-                        {
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num9;
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num10;
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num12;
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num10;
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num11;
+-                            ((BaseTexturedBatch)texturedBatch3D).TriangleIndices.Array[count3++] = num12;
+-                        }
+-                    }
+-                }
+-            }
+-            _ = DrawCloudsWireframe;
+-        }
++	public UpdateOrder UpdateOrder => UpdateOrder.Default;
+ 
+-        public void QueueCelestialBody(TexturedBatch3D batch, Vector3 viewPosition, Color color, float distance, float radius, float angle)
+-        {
+-            if (color.A > 0)
+-            {
+-                Vector3 vector = default(Vector3);
+-                vector.X = 0f - MathUtils.Sin(angle);
+-                vector.Y = 0f - MathUtils.Cos(angle);
+-                vector.Z = 0f;
+-                Vector3 vector2 = vector;
+-                Vector3 unitZ = Vector3.UnitZ;
+-                Vector3 vector3 = Vector3.Cross(unitZ, vector2);
+-                Vector3 p = viewPosition + vector2 * distance - radius * unitZ - radius * vector3;
+-                Vector3 p2 = viewPosition + vector2 * distance + radius * unitZ - radius * vector3;
+-                Vector3 p3 = viewPosition + vector2 * distance + radius * unitZ + radius * vector3;
+-                Vector3 p4 = viewPosition + vector2 * distance - radius * unitZ + radius * vector3;
+-                batch.QueueQuad(p, p2, p3, p4, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f), color);
+-            }
+-        }
++	public int[] DrawOrders => m_drawOrders;
+ 
+-        public void UpdateLightAndViewParameters()
++	public void MakeLightningStrike(Vector3 targetPosition, bool manual)
++	{
++		if (m_lightningStrikePosition.HasValue || !(m_subsystemTime.GameTime - m_lastLightningStrikeTime > 1.0))
++		{
++			return;
++		}
++		m_lastLightningStrikeTime = m_subsystemTime.GameTime;
++		m_lightningStrikePosition = targetPosition;
++		m_lightningStrikeBrightness = 1f;
++		float num = float.MaxValue;
++		foreach (Vector3 listenerPosition in m_subsystemAudio.ListenerPositions)
++		{
++			float num2 = Vector2.Distance(new Vector2(listenerPosition.X, listenerPosition.Z), new Vector2(targetPosition.X, targetPosition.Z));
++			if (num2 < num)
++			{
++				num = num2;
++			}
++		}
++		float delay = m_subsystemAudio.CalculateDelay(num);
++		if (num < 40f)
++		{
++			m_subsystemAudio.PlayRandomSound("Audio/ThunderNear", 1f, m_random.Float(-0.2f, 0.2f), 0f, delay);
++		}
++		else if (num < 200f)
++		{
++			m_subsystemAudio.PlayRandomSound("Audio/ThunderFar", 0.8f, m_random.Float(-0.2f, 0.2f), 0f, delay);
++		}
++		if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0)
++		{
++			return;
++		}
++		DynamicArray<ComponentBody> dynamicArray = new DynamicArray<ComponentBody>();
++		m_subsystemBodies.FindBodiesAroundPoint(new Vector2(targetPosition.X, targetPosition.Z), 4f, dynamicArray);
++		for (int i = 0; i < dynamicArray.Count; i++)
++		{
++			ComponentBody componentBody = dynamicArray.Array[i];
++			if (componentBody.Position.Y > targetPosition.Y - 1.5f && Vector2.Distance(new Vector2(componentBody.Position.X, componentBody.Position.Z), new Vector2(targetPosition.X, targetPosition.Z)) < 4f)
++			{
++				componentBody.Entity.FindComponent<ComponentOnFire>()?.SetOnFire(null, m_random.Float(12f, 15f));
++			}
++			ComponentCreature componentCreature = componentBody.Entity.FindComponent<ComponentCreature>();
++			if (componentCreature != null && componentCreature.PlayerStats != null)
++			{
++				componentCreature.PlayerStats.StruckByLightning++;
++			}
++		}
++		bool flag = true;
++		int num3 = Terrain.ToCell(targetPosition.X);
++		int num4 = Terrain.ToCell(targetPosition.Y);
++		int num5 = Terrain.ToCell(targetPosition.Z);
++		if (!manual)
++		{
++			for (int j = -1; j <= 1; j++)
++			{
++				for (int k = -1; k <= 1; k++)
++				{
++					for (int l = -1; l <= 1; l++)
++					{
++						if (BlocksManager.Blocks[m_subsystemTerrain.Terrain.GetCellContents(num3 + j, num4 + k, num5 + l)] is LeavesBlock)
++						{
++							flag = false;
++						}
++					}
++				}
++			}
++		}
++		if (flag)
++		{
++			float pressure = (m_random.Bool(0.2f) ? 39 : 19);
++			base.Project.FindSubsystem<SubsystemExplosions>(throwOnError: true).AddExplosion(num3, num4 + 1, num5, pressure, isIncendiary: false, noExplosionSound: true);
++		}
++		int cellValue = m_subsystemTerrain.Terrain.GetCellValue(num3, num4, num5);
++		int num6 = Terrain.ExtractContents(cellValue);
++		if (num6 != 0)
++		{
++			Block block = BlocksManager.Blocks[num6];
++			m_subsystemParticles.AddParticleSystem(block.CreateDebrisParticleSystem(m_subsystemTerrain, new Vector3((float)num3 + 0.5f, (float)num4 + 1.5f, (float)num5 + 0.5f), cellValue, 2.5f));
++		}
++	}
++
++    public void NetMakeLightingStrike(Vector3 targetPosition)
++    {
++        if (m_lightningStrikePosition.HasValue || !(m_subsystemTime.GameTime - m_lastLightningStrikeTime > 1.0))
+         {
+-            VisibilityRange = SettingsManager.VisibilityRange;
+-            SkyLightIntensity = CalculateLightIntensity(m_subsystemTimeOfDay.TimeOfDay);
+-            if (MoonPhase == 4)
+-            {
+-                SkyLightValue = m_lightValuesMoonless[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))];
+-            }
+-            else
+-            {
+-                SkyLightValue = m_lightValuesNormal[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))];
+-            }
++            return;
+         }
+-
+-        public float CalculateLightIntensity(float timeOfDay)
++        m_lastLightningStrikeTime = m_subsystemTime.GameTime;
++        m_lightningStrikePosition = targetPosition;
++        m_lightningStrikeBrightness = 1f;
++        float num = float.MaxValue;
++        foreach (Vector3 listenerPosition in m_subsystemAudio.ListenerPositions)
+         {
+-            if (timeOfDay <= 0.2f || timeOfDay > 0.8f)
+-            {
+-                return 0f;
+-            }
+-            if (timeOfDay > 0.2f && timeOfDay <= 0.3f)
+-            {
+-                return (timeOfDay - 0.2f) / (71f / (226f * (float)Math.PI));
+-            }
+-            if (timeOfDay > 0.3f && timeOfDay <= 0.7f)
++            float num2 = Vector2.Distance(new Vector2(listenerPosition.X, listenerPosition.Z), new Vector2(targetPosition.X, targetPosition.Z));
++            if (num2 < num)
+             {
+-                return 1f;
++                num = num2;
+             }
+-            return 1f - (timeOfDay - 0.7f) / 0.100000024f;
+         }
+-
+-        public Color CalculateSkyColor(Vector3 direction, float timeOfDay, float precipitationIntensity, int temperature)
++        float delay = m_subsystemAudio.CalculateDelay(num);
++        if (num < 40f)
+         {
+-            direction = Vector3.Normalize(direction);
+-            Vector2 vector = Vector2.Normalize(new Vector2(direction.X, direction.Z));
+-            float num = CalculateLightIntensity(timeOfDay);
+-            float f = (float)temperature / 15f;
+-            Vector3 v = new Vector3(0.65f, 0.68f, 0.7f) * num;
+-            Vector3 v2 = Vector3.Lerp(new Vector3(0.28f, 0.38f, 0.52f), new Vector3(0.15f, 0.3f, 0.56f), f);
+-            Vector3 v3 = Vector3.Lerp(new Vector3(0.7f, 0.79f, 0.88f), new Vector3(0.64f, 0.77f, 0.91f), f);
+-            Vector3 v4 = Vector3.Lerp(v2, v, precipitationIntensity) * num;
+-            Vector3 vector2 = Vector3.Lerp(v3, v, precipitationIntensity) * num;
+-            Vector3 vector3 = new Vector3(1f, 0.3f, -0.2f);
+-            Vector3 vector4 = new Vector3(1f, 0.3f, -0.2f);
+-            if (m_lightningStrikePosition.HasValue)
+-            {
+-                v4 = Vector3.Max(new Vector3(m_lightningStrikeBrightness), v4);
+-            }
+-            float num2 = MathUtils.Lerp(CalculateDawnGlowIntensity(timeOfDay), 0f, precipitationIntensity);
+-            float num3 = MathUtils.Lerp(CalculateDuskGlowIntensity(timeOfDay), 0f, precipitationIntensity);
+-            float f2 = MathUtils.Saturate((direction.Y - 0.1f) / 0.4f);
+-            float num4 = num2 * MathUtils.Sqr(MathUtils.Saturate(0f - vector.X));
+-            float num5 = num3 * MathUtils.Sqr(MathUtils.Saturate(vector.X));
+-            Color color = new Color(Vector3.Lerp(vector2 + vector3 * num4 + vector4 * num5, v4, f2));
+-            ModsManager.HookAction("ChangeSkyColor", delegate (ModLoader loader)
+-            {
+-                color = loader.ChangeSkyColor(color, direction, timeOfDay, precipitationIntensity, temperature);
+-                return true;
+-            });
+-            return color;
++            m_subsystemAudio.PlayRandomSound("Audio/ThunderNear", 1f, m_random.Float(-0.2f, 0.2f), 0f, delay);
+         }
+-
+-        public void FillSkyVertexBuffer(SkyDome skyDome, float timeOfDay, float precipitationIntensity, int temperature)
++        else if (num < 200f)
+         {
+-            for (int i = 0; i < 8; i++)
+-            {
+-                float x = (float)Math.PI / 2f * MathUtils.Sqr((float)i / 7f);
+-                for (int j = 0; j < 10; j++)
+-                {
+-                    int num = j + i * 10;
+-                    float x2 = (float)Math.PI * 2f * (float)j / 10f;
+-                    float num2 = 1800f * MathUtils.Cos(x);
+-                    skyDome.Vertices[num].Position.X = num2 * MathUtils.Sin(x2);
+-                    skyDome.Vertices[num].Position.Z = num2 * MathUtils.Cos(x2);
+-                    skyDome.Vertices[num].Position.Y = 1800f * MathUtils.Sin(x) - ((i == 0) ? 450f : 0f);
+-                    skyDome.Vertices[num].Color = CalculateSkyColor(skyDome.Vertices[num].Position, timeOfDay, precipitationIntensity, temperature);
+-                }
+-            }
+-            skyDome.VertexBuffer.SetData(skyDome.Vertices, 0, skyDome.Vertices.Length);
++            m_subsystemAudio.PlayRandomSound("Audio/ThunderFar", 0.8f, m_random.Float(-0.2f, 0.2f), 0f, delay);
+         }
+-
+-        public void FillSkyIndexBuffer(SkyDome skyDome)
++        if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode != 0)
+         {
+-            int num = 0;
+-            for (int i = 0; i < 7; i++)
+-            {
+-                for (int j = 0; j < 10; j++)
+-                {
+-                    int num2 = j;
+-                    int num3 = (j + 1) % 10;
+-                    int num4 = i;
+-                    int num5 = i + 1;
+-                    skyDome.Indices[num++] = (ushort)(num2 + num4 * 10);
+-                    skyDome.Indices[num++] = (ushort)(num3 + num4 * 10);
+-                    skyDome.Indices[num++] = (ushort)(num3 + num5 * 10);
+-                    skyDome.Indices[num++] = (ushort)(num3 + num5 * 10);
+-                    skyDome.Indices[num++] = (ushort)(num2 + num5 * 10);
+-                    skyDome.Indices[num++] = (ushort)(num2 + num4 * 10);
+-                }
+-            }
+-            for (int k = 2; k < 10; k++)
+-            {
+-                skyDome.Indices[num++] = 0;
+-                skyDome.Indices[num++] = (ushort)(k - 1);
+-                skyDome.Indices[num++] = (ushort)k;
+-            }
+-            skyDome.IndexBuffer.SetData(skyDome.Indices, 0, skyDome.Indices.Length);
++            return;
+         }
+-
+-        public void FillStarsBuffers()
++        var dynamicArray = new DynamicArray<ComponentBody>();
++        m_subsystemBodies.FindBodiesAroundPoint(new Vector2(targetPosition.X, targetPosition.Z), 4f, dynamicArray);
++        for (int i = 0; i < dynamicArray.Count; i++)
+         {
+-            Game.Random random = new Game.Random(7);
+-            StarVertex[] array = new StarVertex[600];
+-            for (int i = 0; i < 150; i++)
++            ComponentBody componentBody = dynamicArray.Array[i];
++            if (componentBody.Position.Y > targetPosition.Y - 1.5f && Vector2.Distance(new Vector2(componentBody.Position.X, componentBody.Position.Z), new Vector2(targetPosition.X, targetPosition.Z)) < 4f)
+             {
+-                Vector3 v;
+-                do
+-                {
+-                    v = new Vector3(random.Float(-1f, 1f), random.Float(-1f, 1f), random.Float(-1f, 1f));
+-                }
+-                while (v.LengthSquared() > 1f);
+-                v = Vector3.Normalize(v);
+-                float num = 9f * random.NormalFloat(1f, 0.1f);
+-                float w = MathUtils.Saturate(random.NormalFloat(0.6f, 0.4f));
+-                Color color = new Color(new Vector4(random.Float(0.6f, 1f), 0.7f, random.Float(0.8f, 1f), w));
+-                Vector3 vector = 900f * v;
+-                Vector3 vector2 = Vector3.Normalize(Vector3.Cross((v.X > v.Y) ? Vector3.UnitY : Vector3.UnitX, v));
+-                Vector3 vector3 = Vector3.Normalize(Vector3.Cross(vector2, v));
+-                Vector3 position = vector + num * (-vector2 - vector3);
+-                Vector3 position2 = vector + num * (vector2 - vector3);
+-                Vector3 position3 = vector + num * (vector2 + vector3);
+-                Vector3 position4 = vector + num * (-vector2 + vector3);
+-                array[i * 4] = new StarVertex
+-                {
+-                    Position = position,
+-                    TextureCoordinate = new Vector2(0f, 0f),
+-                    Color = color
+-                };
+-                array[i * 4 + 1] = new StarVertex
+-                {
+-                    Position = position2,
+-                    TextureCoordinate = new Vector2(1f, 0f),
+-                    Color = color
+-                };
+-                array[i * 4 + 2] = new StarVertex
+-                {
+-                    Position = position3,
+-                    TextureCoordinate = new Vector2(1f, 1f),
+-                    Color = color
+-                };
+-                array[i * 4 + 3] = new StarVertex
+-                {
+-                    Position = position4,
+-                    TextureCoordinate = new Vector2(0f, 1f),
+-                    Color = color
+-                };
++                componentBody.Entity.FindComponent<ComponentOnFire>()?.SetOnFire(null, m_random.Float(12f, 15f));
+             }
+-            m_starsVertexBuffer.SetData(array, 0, array.Length);
+-            ushort[] array2 = new ushort[900];
+-            for (int j = 0; j < 150; j++)
++            ComponentCreature componentCreature = componentBody.Entity.FindComponent<ComponentCreature>();
++            if (componentCreature != null && componentCreature.PlayerStats != null)
+             {
+-                array2[j * 6] = (ushort)(j * 4);
+-                array2[j * 6 + 1] = (ushort)(j * 4 + 1);
+-                array2[j * 6 + 2] = (ushort)(j * 4 + 2);
+-                array2[j * 6 + 3] = (ushort)(j * 4 + 2);
+-                array2[j * 6 + 4] = (ushort)(j * 4 + 3);
+-                array2[j * 6 + 5] = (ushort)(j * 4);
++                componentCreature.PlayerStats.StruckByLightning++;
+             }
+-            m_starsIndexBuffer.SetData(array2, 0, array2.Length);
+-        }
+-
+-        public static float CalculateDawnGlowIntensity(float timeOfDay)
+-        {
+-            return MathUtils.Max(1f - MathUtils.Abs(timeOfDay - 0.25f) / (71f / (226f * (float)Math.PI)) * 2f, 0f);
+         }
++        int x = Terrain.ToCell(targetPosition.X);
++        int num3 = Terrain.ToCell(targetPosition.Y);
++        int z = Terrain.ToCell(targetPosition.Z);
++        float pressure = (m_random.Float(0f, 1f) < 0.2f) ? 39 : 19;
++        Project.FindSubsystem<SubsystemExplosions>(throwOnError: true).AddExplosion(x, num3 + 1, z, pressure, isIncendiary: false, noExplosionSound: true);
+ 
+-        public static float CalculateDuskGlowIntensity(float timeOfDay)
+-        {
+-            return MathUtils.Max(1f - MathUtils.Abs(timeOfDay - 0.75f) / 0.100000024f * 2f, 0f);
+-        }
+     }
++
++    public float CalculateFog(Vector3 viewPosition, Vector3 position)
++	{
++		Vector3 vector = viewPosition - position;
++		vector.Y *= VisibilityRangeYMultiplier;
++		float num = vector.Length();
++		float num2 = (FogIntegral(viewPosition.Y) - FogIntegral(position.Y)) / (viewPosition.Y - position.Y);
++		float num3 = MathUtils.Saturate(ViewHazeDensity * (num - ViewHazeStart));
++		float num4 = num2 * ViewFogDensity * num;
++		return MathUtils.Saturate(num3 + num4);
++	}
++
++	public float CalculateFogNoHaze(Vector3 viewPosition, Vector3 position)
++	{
++		Vector3 vector = viewPosition - position;
++		vector.Y *= VisibilityRangeYMultiplier;
++		float num = vector.Length();
++		return MathUtils.Saturate((FogIntegral(viewPosition.Y) - FogIntegral(position.Y)) / (viewPosition.Y - position.Y) * ViewFogDensity * num);
++	}
++
++	public void Update(float dt)
++	{
++		UpdateMoonPhase();
++		UpdateLightAndViewParameters();
++	}
++
++	public void Draw(Camera camera, int drawOrder)
++	{
++		if (drawOrder == m_drawOrders[0])
++		{
++			ViewUnderWaterDepth = 0f;
++			ViewUnderMagmaDepth = 0f;
++			Vector3 viewPosition = camera.ViewPosition;
++			int x = Terrain.ToCell(viewPosition.X);
++			int y = Terrain.ToCell(viewPosition.Y);
++			int z = Terrain.ToCell(viewPosition.Z);
++			FluidBlock surfaceFluidBlock;
++			float? surfaceHeight = m_subsystemFluidBlockBehavior.GetSurfaceHeight(x, y, z, out surfaceFluidBlock);
++			if (surfaceHeight.HasValue)
++			{
++				if (surfaceFluidBlock is WaterBlock)
++				{
++					ViewUnderWaterDepth = surfaceHeight.Value + 0.1f - viewPosition.Y;
++				}
++				else if (surfaceFluidBlock is MagmaBlock)
++				{
++					ViewUnderMagmaDepth = surfaceHeight.Value + 1f - viewPosition.Y;
++				}
++			}
++			if (ViewUnderWaterDepth > 0f)
++			{
++				int seasonalHumidity = m_subsystemTerrain.Terrain.GetSeasonalHumidity(x, z);
++				int temperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z) + SubsystemWeather.GetTemperatureAdjustmentAtHeight(y);
++				Color c = BlockColorsMap.WaterColorsMap.Lookup(temperature, seasonalHumidity);
++				float num = MathUtils.Lerp(1f, 0.5f, (float)seasonalHumidity / 15f);
++				float num2 = MathUtils.Lerp(1f, 0.2f, MathUtils.Saturate(0.075f * (ViewUnderWaterDepth - 2f)));
++				float num3 = MathUtils.Lerp(0.33f, 1f, SkyLightIntensity);
++				m_viewHazeStart = 0f;
++				m_viewHazeDensity = MathUtils.Lerp(0.25f, 0.1f, num * num2 * num3);
++				m_viewFogDensity = 0f;
++				m_viewFogBottom = 0f;
++				m_viewFogTop = 1f;
++				m_viewFogColor = Color.MultiplyColorOnly(c, 0.66f * num2 * num3);
++				VisibilityRangeYMultiplier = 1f;
++				m_viewIsSkyVisible = false;
++			}
++			else if (ViewUnderMagmaDepth > 0f)
++			{
++				m_viewHazeStart = 0f;
++				m_viewHazeDensity = 10f;
++				m_viewFogDensity = 0f;
++				m_viewFogBottom = 0f;
++				m_viewFogTop = 1f;
++				m_viewFogColor = new Color(255, 80, 0);
++				VisibilityRangeYMultiplier = 1f;
++				m_viewIsSkyVisible = false;
++			}
++			else
++			{
++				m_fogSeedRandom.Seed(m_subsystemWeather.FogSeed);
++				float num4 = (m_fogSeedRandom.Bool(0.66f) ? m_fogSeedRandom.Float(62f, 82f) : m_fogSeedRandom.Float(62f, 180f));
++				float x2 = MathUtils.Clamp(num4 + m_fogSeedRandom.Float(-20f, 20f), 62f, 180f);
++				float num5 = (m_fogSeedRandom.Bool(0.66f) ? m_fogSeedRandom.Float(12f, 22f) : m_fogSeedRandom.Float(12f, 80f));
++				m_viewFogBottom = MathUtils.Lerp(num4, x2, m_subsystemWeather.FogProgress);
++				m_viewFogTop = m_viewFogBottom + num5;
++				m_viewFogDensity = MathUtils.Pow(m_subsystemWeather.FogIntensity, 2f) * m_fogSeedRandom.Float(0.04f, 0.1f);
++				float num6 = 256f;
++				float num7 = 128f;
++				int seasonalTemperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(Terrain.ToCell(viewPosition.X), Terrain.ToCell(viewPosition.Z));
++				float f = CalculateHazeFactor();
++				float num8 = MathUtils.Lerp(0.5f, 0f, f);
++				float num9 = MathUtils.Lerp(1f, 0.8f, f);
++				m_viewHazeStart = VisibilityRange * num8;
++				m_viewHazeDensity = 1f / ((num9 - num8) * VisibilityRange);
++				Color color = CalculateSkyColor(new Vector3(1f, 0f, 0f), seasonalTemperature);
++				Color color2 = CalculateSkyColor(new Vector3(0f, 0f, 1f), seasonalTemperature);
++				Color color3 = CalculateSkyColor(new Vector3(-1f, 0f, 0f), seasonalTemperature);
++				Color color4 = CalculateSkyColor(new Vector3(0f, 0f, -1f), seasonalTemperature);
++				Color c2 = 0.25f * color + 0.25f * color2 + 0.25f * color3 + 0.25f * color4;
++				Color c3 = CalculateSkyColor(new Vector3(camera.ViewDirection.X, 0f, camera.ViewDirection.Z), seasonalTemperature);
++				m_viewFogColor = Color.Lerp(c3, c2, CalculateSkyFog(camera.ViewPosition));
++				VisibilityRangeYMultiplier = MathUtils.Lerp(VisibilityRange / num6, VisibilityRange / num7, MathUtils.Pow(m_subsystemWeather.PrecipitationIntensity, 4f));
++				m_viewIsSkyVisible = true;
++			}
++			if (!FogEnabled)
++			{
++				m_viewHazeDensity = 0f;
++				m_viewFogDensity = 0f;
++			}
++			if (!DrawSkyEnabled || !m_viewIsSkyVisible || SettingsManager.SkyRenderingMode == SkyRenderingMode.Disabled)
++			{
++				FlatBatch2D flatBatch2D = m_primitivesRenderer2d.FlatBatch(-1, DepthStencilState.None, RasterizerState.CullNoneScissor, BlendState.Opaque);
++				int count = flatBatch2D.TriangleVertices.Count;
++				flatBatch2D.QueueQuad(Vector2.Zero, camera.ViewportSize, 0f, m_viewFogColor);
++				flatBatch2D.TransformTriangles(camera.ViewportMatrix, count);
++				m_primitivesRenderer2d.Flush();
++			}
++		}
++		else if (drawOrder == m_drawOrders[1])
++		{
++			if (DrawSkyEnabled && m_viewIsSkyVisible && SettingsManager.SkyRenderingMode != SkyRenderingMode.Disabled)
++			{
++				DrawSkydome(camera);
++				DrawStars(camera);
++				DrawSunAndMoon(camera);
++				DrawClouds(camera);
++				m_primitivesRenderer3d.Flush(camera.ViewProjectionMatrix);
++			}
++		}
++		else
++		{
++			DrawLightning(camera);
++			m_primitivesRenderer3d.Flush(camera.ViewProjectionMatrix);
++		}
++	}
++
++	public override void Load(ValuesDictionary valuesDictionary)
++	{
++		m_subsystemTimeOfDay = base.Project.FindSubsystem<SubsystemTimeOfDay>(throwOnError: true);
++		m_subsystemSeasons = base.Project.FindSubsystem<SubsystemSeasons>(throwOnError: true);
++		m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
++		m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
++		m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
++		m_subsystemWeather = base.Project.FindSubsystem<SubsystemWeather>(throwOnError: true);
++		m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
++		m_subsystemBodies = base.Project.FindSubsystem<SubsystemBodies>(throwOnError: true);
++		m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
++		m_subsystemFluidBlockBehavior = base.Project.FindSubsystem<SubsystemFluidBlockBehavior>(throwOnError: true);
++		m_sunTexture = ContentManager.Get<Texture2D>("Textures/Sun");
++		m_glowTexture = ContentManager.Get<Texture2D>("Textures/SkyGlow");
++		m_cloudsTexture = ContentManager.Get<Texture2D>("Textures/Clouds");
++		for (int i = 0; i < 8; i++)
++		{
++			m_moonTextures[i] = ContentManager.Get<Texture2D>("Textures/Moon" + (i + 1).ToString(CultureInfo.InvariantCulture));
++		}
++		UpdateMoonPhase();
++		UpdateLightAndViewParameters();
++		Display.DeviceReset += Display_DeviceReset;
++	}
++
++	public override void Dispose()
++	{
++		Display.DeviceReset -= Display_DeviceReset;
++		Utilities.Dispose(ref m_starsVertexBuffer);
++		Utilities.Dispose(ref m_starsIndexBuffer);
++		foreach (SkyDome value in m_skyDomes.Values)
++		{
++			value.Dispose();
++		}
++		m_skyDomes.Clear();
++	}
++
++	private void Display_DeviceReset()
++	{
++		Utilities.Dispose(ref m_starsVertexBuffer);
++		Utilities.Dispose(ref m_starsIndexBuffer);
++		foreach (SkyDome value in m_skyDomes.Values)
++		{
++			value.Dispose();
++		}
++		m_skyDomes.Clear();
++	}
++
++	private void DrawSkydome(Camera camera)
++	{
++		if (!m_skyDomes.TryGetValue(camera.GameWidget, out var value))
++		{
++			value = new SkyDome();
++			m_skyDomes.Add(camera.GameWidget, value);
++		}
++		if (value.VertexBuffer == null || value.IndexBuffer == null)
++		{
++			Utilities.Dispose(ref value.VertexBuffer);
++			Utilities.Dispose(ref value.IndexBuffer);
++			value.VertexBuffer = new VertexBuffer(m_skyVertexDeclaration, value.Vertices.Length);
++			value.IndexBuffer = new IndexBuffer(IndexFormat.SixteenBits, value.Indices.Length);
++			FillSkyIndexBuffer(value);
++			value.LastUpdateTimeOfDay = null;
++		}
++		int x = Terrain.ToCell(camera.ViewPosition.X);
++		int z = Terrain.ToCell(camera.ViewPosition.Z);
++		float precipitationIntensity = m_subsystemWeather.PrecipitationIntensity;
++		float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
++		int seasonalTemperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z);
++		if (!value.LastUpdateTimeOfDay.HasValue || MathUtils.Abs(timeOfDay - value.LastUpdateTimeOfDay.Value) > 0.0005f || !value.LastUpdatePrecipitationIntensity.HasValue || MathUtils.Abs(precipitationIntensity - value.LastUpdatePrecipitationIntensity.Value) > 0.02f || ((precipitationIntensity == 0f || precipitationIntensity == 1f) && value.LastUpdatePrecipitationIntensity.Value != precipitationIntensity) || m_lightningStrikeBrightness != value.LastUpdateLightningStrikeBrightness || !value.LastUpdateTemperature.HasValue || seasonalTemperature != value.LastUpdateTemperature || !value.LastUpdateTemperature.HasValue || MathUtils.Abs(m_viewFogDensity - value.LastUpdateFogDensity.Value) > 0.002f)
++		{
++			value.LastUpdateTimeOfDay = timeOfDay;
++			value.LastUpdatePrecipitationIntensity = precipitationIntensity;
++			value.LastUpdateLightningStrikeBrightness = m_lightningStrikeBrightness;
++			value.LastUpdateTemperature = seasonalTemperature;
++			value.LastUpdateFogDensity = m_viewFogDensity;
++			FillSkyVertexBuffer(value, timeOfDay, precipitationIntensity, seasonalTemperature);
++		}
++		Display.DepthStencilState = DepthStencilState.DepthRead;
++		Display.RasterizerState = RasterizerState.CullNoneScissor;
++		float num = CalculateSkyFog(camera.ViewPosition);
++		Display.BlendState = BlendState.Opaque;
++		m_shaderFlat.Transforms.World[0] = Matrix.CreateTranslation(camera.ViewPosition) * camera.ViewProjectionMatrix;
++		m_shaderFlat.Color = new Vector4(1f - num);
++		m_shaderFlat.AdditiveColor = num * new Vector4(ViewFogColor);
++		Display.DrawIndexed(PrimitiveType.TriangleList, m_shaderFlat, value.VertexBuffer, value.IndexBuffer, 0, value.IndexBuffer.IndicesCount);
++	}
++
++	private void DrawStars(Camera camera)
++	{
++		float precipitationIntensity = m_subsystemWeather.PrecipitationIntensity;
++		float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
++		if (m_starsVertexBuffer == null || m_starsIndexBuffer == null)
++		{
++			Utilities.Dispose(ref m_starsVertexBuffer);
++			Utilities.Dispose(ref m_starsIndexBuffer);
++			m_starsVertexBuffer = new VertexBuffer(m_starsVertexDeclaration, 1000);
++			m_starsIndexBuffer = new IndexBuffer(IndexFormat.SixteenBits, 1500);
++			FillStarsBuffers();
++		}
++		Display.DepthStencilState = DepthStencilState.DepthRead;
++		Display.RasterizerState = RasterizerState.CullNoneScissor;
++		float num = MathUtils.Sqr((1f - CalculateLightIntensity(timeOfDay)) * (1f - precipitationIntensity));
++		num *= 1f - CalculateSkyFog(camera.ViewPosition);
++		if (num > 0.01f)
++		{
++			Display.BlendState = BlendState.Additive;
++			m_shaderTextured.Transforms.World[0] = Matrix.CreateRotationZ(-2f * timeOfDay * (float)Math.PI) * Matrix.CreateRotationX(CalculateSeasonAngle()) * Matrix.CreateTranslation(camera.ViewPosition) * camera.ViewProjectionMatrix;
++			m_shaderTextured.Color = new Vector4(1f, 1f, 1f, num);
++			m_shaderTextured.Texture = ContentManager.Get<Texture2D>("Textures/Star");
++			m_shaderTextured.SamplerState = SamplerState.LinearClamp;
++			Display.DrawIndexed(PrimitiveType.TriangleList, m_shaderTextured, m_starsVertexBuffer, m_starsIndexBuffer, 0, m_starsIndexBuffer.IndicesCount);
++		}
++	}
++
++	private void DrawSunAndMoon(Camera camera)
++	{
++		float precipitationIntensity = m_subsystemWeather.PrecipitationIntensity;
++		float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
++		float f = MathUtils.Max(CalculateDawnGlowIntensity(timeOfDay), CalculateDuskGlowIntensity(timeOfDay));
++		float num = (float)Math.PI * 2f * (timeOfDay - m_subsystemTimeOfDay.Midday);
++		float angle = num + (float)Math.PI;
++		float num2 = MathUtils.Lerp(90f, 160f, f);
++		float num3 = MathUtils.Lerp(60f, 80f, f);
++		Color color = Color.Lerp(new Color(255, 255, 255), new Color(255, 255, 160), f);
++		Color white = Color.White;
++		white *= 1f - SkyLightIntensity;
++		color *= MathUtils.Lerp(1f, 0f, precipitationIntensity);
++		white *= MathUtils.Lerp(1f, 0f, precipitationIntensity);
++		Color color2 = color * 0.6f * MathUtils.Lerp(1f, 0f, precipitationIntensity);
++		Color color3 = color * 0.2f * MathUtils.Lerp(1f, 0f, precipitationIntensity);
++		TexturedBatch3D batch = m_primitivesRenderer3d.TexturedBatch(m_glowTexture, useAlphaTest: false, 0, DepthStencilState.DepthRead, null, BlendState.Additive);
++		TexturedBatch3D batch2 = m_primitivesRenderer3d.TexturedBatch(m_sunTexture, useAlphaTest: false, 1, DepthStencilState.DepthRead, null, BlendState.AlphaBlend);
++		TexturedBatch3D batch3 = m_primitivesRenderer3d.TexturedBatch(m_moonTextures[MoonPhase], useAlphaTest: false, 1, DepthStencilState.DepthRead, null, BlendState.AlphaBlend);
++		QueueCelestialBody(batch, camera.ViewPosition, color2, 900f, 3.5f * num2, num);
++		QueueCelestialBody(batch, camera.ViewPosition, color3, 900f, 3.5f * num3, angle);
++		QueueCelestialBody(batch2, camera.ViewPosition, color, 900f, num2, num);
++		QueueCelestialBody(batch3, camera.ViewPosition, white, 900f, num3, angle);
++	}
++
++	private void DrawLightning(Camera camera)
++	{
++		if (!m_lightningStrikePosition.HasValue)
++		{
++			return;
++		}
++		FlatBatch3D flatBatch3D = m_primitivesRenderer3d.FlatBatch(0, DepthStencilState.DepthRead, null, BlendState.Additive);
++		Color color = (1f - CalculateSkyFog(camera.ViewPosition)) * Color.White;
++		Vector3 value = m_lightningStrikePosition.Value;
++		Vector3 unitY = Vector3.UnitY;
++		Vector3 vector = Vector3.Normalize(Vector3.Cross(camera.ViewDirection, unitY));
++		Viewport viewport = Display.Viewport;
++		float num = Vector4.Transform(new Vector4(value, 1f), camera.ViewProjectionMatrix).W * 2f / ((float)viewport.Width * camera.ProjectionMatrix.M11);
++		for (int i = 0; i < (int)(m_lightningStrikeBrightness * 30f); i++)
++		{
++			float num2 = m_random.NormalFloat(0f, 1f * num);
++			float num3 = m_random.NormalFloat(0f, 1f * num);
++			Vector3 vector2 = num2 * vector + num3 * unitY;
++			float num4 = 260f;
++			while (num4 > value.Y)
++			{
++				uint num5 = MathUtils.Hash((uint)(m_lightningStrikePosition.Value.X + 100f * m_lightningStrikePosition.Value.Z + 200f * num4));
++				float num6 = MathUtils.Lerp(4f, 10f, (float)(num5 & 0xFF) / 255f);
++				float num7 = (((num5 & 1) == 0) ? 1 : (-1));
++				float num8 = MathUtils.Lerp(0.05f, 0.2f, (float)((num5 >> 8) & 0xFF) / 255f);
++				float num9 = num4;
++				float num10 = num9 - num6 * MathUtils.Lerp(0.45f, 0.55f, (float)((num5 >> 16) & 0xFF) / 255f);
++				float num11 = num9 - num6 * MathUtils.Lerp(0.45f, 0.55f, (float)((num5 >> 24) & 0xFF) / 255f);
++				float num12 = num9 - num6;
++				Vector3 p = new Vector3(value.X, num9, value.Z) + vector2;
++				Vector3 vector3 = new Vector3(value.X, num10, value.Z) + vector2 - num6 * vector * num7 * num8;
++				Vector3 vector4 = new Vector3(value.X, num11, value.Z) + vector2 + num6 * vector * num7 * num8;
++				Vector3 p2 = new Vector3(value.X, num12, value.Z) + vector2;
++				Color color2 = color * 0.2f * MathUtils.Saturate((260f - num9) * 0.2f);
++				Color color3 = color * 0.2f * MathUtils.Saturate((260f - num10) * 0.2f);
++				Color color4 = color * 0.2f * MathUtils.Saturate((260f - num11) * 0.2f);
++				Color color5 = color * 0.2f * MathUtils.Saturate((260f - num12) * 0.2f);
++				flatBatch3D.QueueLine(p, vector3, color2, color3);
++				flatBatch3D.QueueLine(vector3, vector4, color3, color4);
++				flatBatch3D.QueueLine(vector4, p2, color4, color5);
++				num4 -= num6;
++			}
++		}
++		float num13 = MathUtils.Lerp(0.3f, 0.75f, 0.5f * (float)MathUtils.Sin(MathUtils.Remainder(1.0 * m_subsystemTime.GameTime, 6.2831854820251465)) + 0.5f);
++		m_lightningStrikeBrightness -= m_subsystemTime.GameTimeDelta / num13;
++		if (m_lightningStrikeBrightness <= 0f)
++		{
++			m_lightningStrikePosition = null;
++			m_lightningStrikeBrightness = 0f;
++		}
++	}
++
++	private void DrawClouds(Camera camera)
++	{
++		if (SettingsManager.SkyRenderingMode == SkyRenderingMode.NoClouds)
++		{
++			return;
++		}
++		float f = CalculateHazeFactor();
++		float num = MathUtils.Lerp(0.03f, 1f, MathUtils.Sqr(SkyLightIntensity)) * MathUtils.Lerp(1f, 0.2f, f);
++		float f2 = CalculateSkyFog(camera.ViewPosition);
++		m_cloudsLayerColors[0] = Color.Lerp(Color.White * (num * 0.75f), ViewFogColor, f2);
++		m_cloudsLayerColors[1] = Color.Lerp(Color.White * (num * 0.66f), ViewFogColor, f2);
++		m_cloudsLayerColors[2] = ViewFogColor;
++		m_cloudsLayerColors[3] = Color.Transparent;
++		double gameTime = m_subsystemTime.GameTime;
++		Vector3 viewPosition = camera.ViewPosition;
++		Vector2 vector = new Vector2((float)MathUtils.Remainder(0.0020000000949949026 * gameTime - (double)(viewPosition.X / 1900f * 1.75f), 1.0) + viewPosition.X / 1900f * 1.75f, (float)MathUtils.Remainder(0.0020000000949949026 * gameTime - (double)(viewPosition.Z / 1900f * 1.75f), 1.0) + viewPosition.Z / 1900f * 1.75f);
++		TexturedBatch3D texturedBatch3D = m_primitivesRenderer3d.TexturedBatch(m_cloudsTexture, useAlphaTest: false, 2, DepthStencilState.DepthRead, null, BlendState.AlphaBlend, SamplerState.LinearWrap);
++		DynamicArray<VertexPositionColorTexture> triangleVertices = texturedBatch3D.TriangleVertices;
++		DynamicArray<int> triangleIndices = texturedBatch3D.TriangleIndices;
++		int count = triangleVertices.Count;
++		int count2 = triangleVertices.Count;
++		int count3 = triangleIndices.Count;
++		triangleVertices.Count += 49;
++		triangleIndices.Count += 216;
++		for (int i = 0; i < 7; i++)
++		{
++			for (int j = 0; j < 7; j++)
++			{
++				int num2 = j - 3;
++				int num3 = i - 3;
++				int num4 = MathUtils.Max(MathUtils.Abs(num2), MathUtils.Abs(num3));
++				float num5 = m_cloudsLayerRadii[num4];
++				float num6 = ((num4 > 0) ? (num5 / MathUtils.Sqrt(num2 * num2 + num3 * num3)) : 0f);
++				float num7 = (float)num2 * num6;
++				float num8 = (float)num3 * num6;
++				float y = MathUtils.Lerp(600f, 60f, num5 * num5);
++				Vector3 position = new Vector3(viewPosition.X + num7 * 1900f, y, viewPosition.Z + num8 * 1900f);
++				Vector2 texCoord = new Vector2(position.X, position.Z) / 1900f * 1.75f - vector;
++				Color color = m_cloudsLayerColors[num4];
++				texturedBatch3D.TriangleVertices.Array[count2++] = new VertexPositionColorTexture(position, color, texCoord);
++				if (j > 0 && i > 0)
++				{
++					ushort num9 = (ushort)(count + j + i * 7);
++					ushort num10 = (ushort)(count + (j - 1) + i * 7);
++					ushort num11 = (ushort)(count + (j - 1) + (i - 1) * 7);
++					ushort num12 = (ushort)(count + j + (i - 1) * 7);
++					if ((num2 <= 0 && num3 <= 0) || (num2 > 0 && num3 > 0))
++					{
++						texturedBatch3D.TriangleIndices.Array[count3++] = num9;
++						texturedBatch3D.TriangleIndices.Array[count3++] = num10;
++						texturedBatch3D.TriangleIndices.Array[count3++] = num11;
++						texturedBatch3D.TriangleIndices.Array[count3++] = num11;
++						texturedBatch3D.TriangleIndices.Array[count3++] = num12;
++						texturedBatch3D.TriangleIndices.Array[count3++] = num9;
++					}
++					else
++					{
++						texturedBatch3D.TriangleIndices.Array[count3++] = num9;
++						texturedBatch3D.TriangleIndices.Array[count3++] = num10;
++						texturedBatch3D.TriangleIndices.Array[count3++] = num12;
++						texturedBatch3D.TriangleIndices.Array[count3++] = num10;
++						texturedBatch3D.TriangleIndices.Array[count3++] = num11;
++						texturedBatch3D.TriangleIndices.Array[count3++] = num12;
++					}
++				}
++			}
++		}
++		_ = DrawCloudsWireframe;
++	}
++
++	private void QueueCelestialBody(TexturedBatch3D batch, Vector3 viewPosition, Color color, float distance, float radius, float angle)
++	{
++		color *= 1f - CalculateSkyFog(viewPosition);
++		if (color.A > 0)
++		{
++			Matrix m = Matrix.Identity;
++			m *= Matrix.CreateTranslation(0f, distance, 0f);
++			m *= Matrix.CreateRotationZ(0f - angle);
++			m *= Matrix.CreateRotationX(CalculateSeasonAngle());
++			m *= Matrix.CreateTranslation(viewPosition);
++			Vector3 v = new Vector3(0f - radius, 0f, 0f - radius);
++			Vector3 v2 = new Vector3(radius, 0f, 0f - radius);
++			Vector3 v3 = new Vector3(radius, 0f, radius);
++			Vector3 v4 = new Vector3(0f - radius, 0f, radius);
++			Vector3.Transform(ref v, ref m, out v);
++			Vector3.Transform(ref v2, ref m, out v2);
++			Vector3.Transform(ref v3, ref m, out v3);
++			Vector3.Transform(ref v4, ref m, out v4);
++			batch.QueueQuad(v, v2, v3, v4, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f), color);
++		}
++	}
++
++	private void UpdateLightAndViewParameters()
++	{
++		VisibilityRange = SettingsManager.VisibilityRange;
++		SkyLightIntensity = CalculateLightIntensity(m_subsystemTimeOfDay.TimeOfDay);
++		if (MoonPhase == 4)
++		{
++			SkyLightValue = m_lightValuesMoonless[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))];
++		}
++		else
++		{
++			SkyLightValue = m_lightValuesNormal[(int)MathUtils.Round(MathUtils.Lerp(0f, 5f, SkyLightIntensity))];
++		}
++	}
++
++	private void UpdateMoonPhase()
++	{
++		MoonPhase = ((int)MathUtils.Floor(m_subsystemTimeOfDay.Day - 0.5 + 5.0) % 8 + 8) % 8;
++	}
++
++	private float CalculateLightIntensity(float timeOfDay)
++	{
++		if (IntervalUtils.IsBetween(timeOfDay, m_subsystemTimeOfDay.NightStart, m_subsystemTimeOfDay.DawnStart))
++		{
++			return 0f;
++		}
++		if (IntervalUtils.IsBetween(timeOfDay, m_subsystemTimeOfDay.DawnStart, m_subsystemTimeOfDay.DayStart))
++		{
++			return IntervalUtils.Interval(m_subsystemTimeOfDay.DawnStart, timeOfDay) / m_subsystemTimeOfDay.DawnInterval;
++		}
++		if (IntervalUtils.IsBetween(timeOfDay, m_subsystemTimeOfDay.DayStart, m_subsystemTimeOfDay.DuskStart))
++		{
++			return 1f;
++		}
++		return 1f - IntervalUtils.Interval(m_subsystemTimeOfDay.DuskStart, timeOfDay) / m_subsystemTimeOfDay.DuskInterval;
++	}
++
++	private float CalculateSeasonAngle()
++	{
++		return -0.4f - 0.7f * (0.5f - 0.5f * MathUtils.Cos((m_subsystemGameInfo.WorldSettings.TimeOfYear - SubsystemSeasons.MidSummer) * 2f * (float)Math.PI));
++	}
++
++	private float CalculateHazeFactor()
++	{
++		return MathUtils.Saturate(m_subsystemWeather.PrecipitationIntensity + 30f * m_viewFogDensity);
++	}
++
++	private Color CalculateSkyColor(Vector3 direction, int temperature)
++	{
++		float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
++		float f = CalculateHazeFactor();
++		direction = Vector3.Normalize(direction);
++		Vector2 vector = Vector2.Normalize(new Vector2(direction.X, direction.Z));
++		float num = CalculateLightIntensity(timeOfDay);
++		float f2 = MathUtils.Saturate((float)temperature / 15f);
++		Vector3 v = new Vector3(0.65f, 0.68f, 0.7f);
++		Vector3 v2 = Vector3.Lerp(new Vector3(0.33f, 0.39f, 0.46f), new Vector3(0.15f, 0.3f, 0.56f), f2);
++		Vector3 v3 = Vector3.Lerp(new Vector3(0.79f, 0.83f, 0.88f), new Vector3(0.64f, 0.77f, 0.91f), f2);
++		Vector3 v4 = Vector3.Lerp(v2, v, f) * num;
++		Vector3 vector2 = Vector3.Lerp(v3, v, f) * num;
++		Vector3 vector3 = new Vector3(1f, 0.3f, -0.2f);
++		Vector3 vector4 = new Vector3(1f, 0.3f, -0.2f);
++		if (m_lightningStrikePosition.HasValue)
++		{
++			v4 = Vector3.Max(new Vector3(m_lightningStrikeBrightness), v4);
++		}
++		float num2 = MathUtils.Lerp(CalculateDawnGlowIntensity(timeOfDay), 0f, f);
++		float num3 = MathUtils.Lerp(CalculateDuskGlowIntensity(timeOfDay), 0f, f);
++		float f3 = MathUtils.Saturate((direction.Y - 0.1f) / 0.4f);
++		float num4 = num2 * MathUtils.Sqr(MathUtils.Saturate(0f - vector.X));
++		float num5 = num3 * MathUtils.Sqr(MathUtils.Saturate(vector.X));
++		return new Color(Vector3.Lerp(vector2 + vector3 * num4 + vector4 * num5, v4, f3));
++	}
++
++	private float CalculateSkyFog(Vector3 viewPosition)
++	{
++		return CalculateFogNoHaze(viewPosition, viewPosition + new Vector3(1000f, 150f, 0f));
++	}
++
++	private float FogIntegral(float y)
++	{
++		return MathUtils.SmoothStep(ViewFogBottom, ViewFogTop, y) * (ViewFogTop - ViewFogBottom) + ViewFogBottom;
++	}
++
++	private void FillSkyVertexBuffer(SkyDome skyDome, float timeOfDay, float precipitationIntensity, int temperature)
++	{
++		for (int i = 0; i < 8; i++)
++		{
++			float x = (float)Math.PI / 2f * MathUtils.Sqr((float)i / 7f);
++			for (int j = 0; j < 16; j++)
++			{
++				int num = j + i * 16;
++				float x2 = (float)Math.PI * 2f * (float)j / 16f;
++				float num2 = 1800f * MathUtils.Cos(x);
++				skyDome.Vertices[num].Position.X = num2 * MathUtils.Sin(x2);
++				skyDome.Vertices[num].Position.Z = num2 * MathUtils.Cos(x2);
++				skyDome.Vertices[num].Position.Y = 1800f * MathUtils.Sin(x) - ((i == 0) ? 450f : 0f);
++				skyDome.Vertices[num].Color = CalculateSkyColor(skyDome.Vertices[num].Position, temperature);
++			}
++		}
++		skyDome.VertexBuffer.SetData(skyDome.Vertices, 0, skyDome.Vertices.Length);
++	}
++
++	private void FillSkyIndexBuffer(SkyDome skyDome)
++	{
++		int num = 0;
++		for (int i = 0; i < 7; i++)
++		{
++			for (int j = 0; j < 16; j++)
++			{
++				int num2 = j;
++				int num3 = (j + 1) % 16;
++				int num4 = i;
++				int num5 = i + 1;
++				skyDome.Indices[num++] = (ushort)(num2 + num4 * 16);
++				skyDome.Indices[num++] = (ushort)(num3 + num4 * 16);
++				skyDome.Indices[num++] = (ushort)(num3 + num5 * 16);
++				skyDome.Indices[num++] = (ushort)(num3 + num5 * 16);
++				skyDome.Indices[num++] = (ushort)(num2 + num5 * 16);
++				skyDome.Indices[num++] = (ushort)(num2 + num4 * 16);
++			}
++		}
++		for (int k = 2; k < 16; k++)
++		{
++			skyDome.Indices[num++] = 0;
++			skyDome.Indices[num++] = (ushort)(k - 1);
++			skyDome.Indices[num++] = (ushort)k;
++		}
++		skyDome.IndexBuffer.SetData(skyDome.Indices, 0, skyDome.Indices.Length);
++	}
++
++	private void FillStarsBuffers()
++	{
++		Game.Random random = new Game.Random(10);
++		StarVertex[] array = new StarVertex[1000];
++		for (int i = 0; i < 250; i++)
++		{
++			float x;
++			Color c;
++			Vector3 v;
++			switch (i)
++			{
++			case 0:
++				x = 1.05f;
++				c = new Color(1f, 1f, 1f);
++				v = new Vector3(0f, 0f, 1f);
++				break;
++			case 1:
++				x = 0.91f;
++				c = new Color(1f, 0.8f, 0.6f);
++				v = new Vector3(-0.007f, -0.05f, 1f);
++				break;
++			case 2:
++				x = 0.94f;
++				c = new Color(1f, 0.8f, 0.7f);
++				v = new Vector3(0f, -0.11f, 1f);
++				break;
++			default:
++				x = random.Float(0.7f, 1f);
++				c = new Color(random.Float(0.8f, 1f), 0.8f, random.Float(0.8f, 1f));
++				do
++				{
++					v = new Vector3(random.Float(-1f, 1f), random.Float(-1f, 1f), random.Float(-1f, 1f));
++				}
++				while (v.LengthSquared() > 1f);
++				break;
++			}
++			float num = 7.6500006f * MathUtils.Pow(x, 3f);
++			float s = MathUtils.Pow(x, 4f);
++			c = Color.MultiplyAlphaOnly(c, s);
++			v = Vector3.Normalize(v);
++			Vector3 vector = 900f * v;
++			Vector3 vector2 = Vector3.Normalize(Vector3.Cross((v.X > v.Y) ? Vector3.UnitY : Vector3.UnitX, v));
++			Vector3 vector3 = Vector3.Normalize(Vector3.Cross(vector2, v));
++			Vector3 position = vector + num * (-vector2 - vector3);
++			Vector3 position2 = vector + num * (vector2 - vector3);
++			Vector3 position3 = vector + num * (vector2 + vector3);
++			Vector3 position4 = vector + num * (-vector2 + vector3);
++			array[i * 4] = new StarVertex
++			{
++				Position = position,
++				TextureCoordinate = new Vector2(0f, 0f),
++				Color = c
++			};
++			array[i * 4 + 1] = new StarVertex
++			{
++				Position = position2,
++				TextureCoordinate = new Vector2(1f, 0f),
++				Color = c
++			};
++			array[i * 4 + 2] = new StarVertex
++			{
++				Position = position3,
++				TextureCoordinate = new Vector2(1f, 1f),
++				Color = c
++			};
++			array[i * 4 + 3] = new StarVertex
++			{
++				Position = position4,
++				TextureCoordinate = new Vector2(0f, 1f),
++				Color = c
++			};
++		}
++		m_starsVertexBuffer.SetData(array, 0, array.Length);
++		ushort[] array2 = new ushort[1500];
++		for (int j = 0; j < 250; j++)
++		{
++			array2[j * 6] = (ushort)(j * 4);
++			array2[j * 6 + 1] = (ushort)(j * 4 + 1);
++			array2[j * 6 + 2] = (ushort)(j * 4 + 2);
++			array2[j * 6 + 3] = (ushort)(j * 4 + 2);
++			array2[j * 6 + 4] = (ushort)(j * 4 + 3);
++			array2[j * 6 + 5] = (ushort)(j * 4);
++		}
++		m_starsIndexBuffer.SetData(array2, 0, array2.Length);
++	}
++
++	private float CalculateDawnGlowIntensity(float timeOfDay)
++	{
++		float num = MathUtils.Lerp(0.1f, 0.75f, MathUtils.LinearStep(-0.05f, 0.15f, CalculateWinterDistance()));
++		float middawn = m_subsystemTimeOfDay.Middawn;
++		float num2 = 1f * m_subsystemTimeOfDay.DawnInterval;
++		return num * MathUtils.Max(1f - IntervalUtils.Distance(timeOfDay, middawn) / num2 * 2f, 0f);
++	}
++
++	private float CalculateDuskGlowIntensity(float timeOfDay)
++	{
++		float num = MathUtils.Lerp(0.2f, 1f, MathUtils.LinearStep(-0.05f, 0.15f, CalculateWinterDistance()));
++		float middusk = m_subsystemTimeOfDay.Middusk;
++		float num2 = 1f * m_subsystemTimeOfDay.DuskInterval;
++		return num * MathUtils.Max(1f - IntervalUtils.Distance(timeOfDay, middusk) / num2 * 2f, 0f);
++	}
++
++	private float CalculateWinterDistance()
++	{
++		float t = IntervalUtils.Midpoint(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);
++		float num = IntervalUtils.Interval(SubsystemSeasons.WinterStart, SubsystemSeasons.SpringStart);
++		return IntervalUtils.Distance(m_subsystemGameInfo.WorldSettings.TimeOfYear, t) - 0.5f * num;
++	}
+ }
+diff --git a/Survivalcraft/Subsystem/SubsystemTimeOfDay.cs b/Survivalcraft/Subsystem/SubsystemTimeOfDay.cs
+index 836fd5b5..7c96d1a5 100644
+--- a/Survivalcraft/Subsystem/SubsystemTimeOfDay.cs
++++ b/Survivalcraft/Subsystem/SubsystemTimeOfDay.cs
+@@ -107,7 +107,7 @@ namespace Game
+         public float CalculateTimeOfDay(double totalElapsedGameTime)
+         {
+             double num = CalculateDay(totalElapsedGameTime);
+-            return (float)(num - Math.Floor(num));
++            return (float)(num - MathUtils.Floor(num));
+         }
+ 
+         public float CalculateTimeOfDay()
+@@ -133,7 +133,7 @@ namespace Game
+         {
+             float num = IntervalUtils.Midpoint(SubsystemSeasons.SummerStart, SubsystemSeasons.AutumnStart);
+             float num2 = MathUtils.Remainder(m_subsystemGameInfo.WorldSettings.TimeOfYear - num, 1f);
+-            float num3 = MathUtils.Lerp(0.2f, 0.4f, 0.5f + 0.5f * MathF.Cos((float)Math.PI * 2f * num2));
++            float num3 = MathUtils.Lerp(0.2f, 0.4f, 0.5f + 0.5f * MathUtils.Cos((float)MathUtils.PI * 2f * num2));
+             float num4 = 0.4f;
+             float num5 = (1f - (num3 + num4)) / 2f;
+             DayStart = 0.3f;
+diff --git a/Survivalcraft/Subsystem/SubsystemWeather.cs b/Survivalcraft/Subsystem/SubsystemWeather.cs
+index 2b20ebe7..00342f06 100644
+--- a/Survivalcraft/Subsystem/SubsystemWeather.cs
++++ b/Survivalcraft/Subsystem/SubsystemWeather.cs
+@@ -1,400 +1,603 @@
++// Survivalcraft, Version=2.4.10.4, Culture=neutral, PublicKeyToken=null
++// Game.SubsystemWeather
++using System.Collections.Generic;
++using System.Linq;
+ using Engine;
+ using Engine.Audio;
+-using Game.NetWork;
+-using Game.NetWork.Packages;
++using Game;
+ using GameEntitySystem;
+-using System.Collections.Generic;
+ using TemplatesDatabase;
+ 
+-namespace Game
++public class SubsystemWeather : Subsystem, IDrawable, IUpdateable
+ {
+-    public class SubsystemWeather : Subsystem, IDrawable, IUpdateable
+-    {
+-        public SubsystemGameInfo m_subsystemGameInfo;
++	private SubsystemGameInfo m_subsystemGameInfo;
++
++	private SubsystemBlocksScanner m_subsystemBlocksScanner;
++
++	private SubsystemParticles m_subsystemParticles;
++
++	private SubsystemAudio m_subsystemAudio;
++
++	private SubsystemSeasons m_subsystemSeasons;
++
++	private Game.Random m_random = new Game.Random();
++
++	private Dictionary<GameWidget, Dictionary<Point2, PrecipitationShaftParticleSystem>> m_activeShafts = new Dictionary<GameWidget, Dictionary<Point2, PrecipitationShaftParticleSystem>>();
++
++	private List<PrecipitationShaftParticleSystem> m_toRemove = new List<PrecipitationShaftParticleSystem>();
++
++	private Dictionary<GameWidget, Vector2?> m_lastShaftsUpdatePositions = new Dictionary<GameWidget, Vector2?>();
++
++	private float m_targetRainSoundVolume;
++
++	public double m_precipitationStartTime;
++
++	public double m_precipitationEndTime;
++
++	private float m_precipitationRampTime;
++
++	public float m_lightningIntensity;
++
++	private double m_fogStartTime;
++
++	private double m_fogEndTime;
++
++	private float m_fogRampTime;
++
++	private const int m_rainSoundRadius = 7;
++
++	private float m_rainVolumeFactor;
++
++	private Sound m_rainSound;
++
++	private int[] m_shuffledOrder;
++
++	private static int[] m_drawOrders = new int[1] { 50 };
++
++	public SubsystemTerrain SubsystemTerrain { get; private set; }
+ 
+-        public SubsystemBlocksScanner m_subsystemBlocksScanner;
++	public SubsystemSky SubsystemSky { get; private set; }
+ 
+-        public SubsystemParticles m_subsystemParticles;
++	public SubsystemTime SubsystemTime { get; private set; }
+ 
+-        public SubsystemAudio m_subsystemAudio;
++	public RainSplashParticleSystem RainSplashParticleSystem { get; private set; }
+ 
+-        public Game.Random m_random = new Game.Random();
++	public SnowSplashParticleSystem SnowSplashParticleSystem { get; private set; }
+ 
+-        public Dictionary<GameWidget, Dictionary<Point2, PrecipitationShaftParticleSystem>> m_activeShafts = new Dictionary<GameWidget, Dictionary<Point2, PrecipitationShaftParticleSystem>>();
++	public Color RainColor { get; private set; }
+ 
+-        public List<PrecipitationShaftParticleSystem> m_toRemove = new List<PrecipitationShaftParticleSystem>();
++	public Color SnowColor { get; private set; }
+ 
+-        public Dictionary<GameWidget, Vector2?> m_lastShaftsUpdatePositions = new Dictionary<GameWidget, Vector2?>();
++	public float PrecipitationIntensity { get; private set; }
+ 
+-        public float m_targetRainSoundVolume;
++	public int FogSeed { get; private set; }
+ 
+-        public double m_precipitationStartTime;
++	public float FogProgress { get; private set; }
+ 
+-        public double m_precipitationEndTime;
++	public float FogIntensity { get; private set; }
+ 
+-        public float m_lightningIntensity;
++	public bool IsPrecipitationStarted
++	{
++		get
++		{
++			if (m_subsystemGameInfo.TotalElapsedGameTime >= m_precipitationStartTime)
++			{
++				return m_subsystemGameInfo.TotalElapsedGameTime < m_precipitationEndTime - (double)m_precipitationRampTime;
++			}
++			return false;
++		}
++	}
+ 
+-        public const int m_rainSoundRadius = 5;
+-
+-        public float m_rainVolumeFactor;
+-
+-        public Sound m_rainSound;
+-
+-        public static int[] m_drawOrders = new int[1] { 50 };
+-
+-        public Color RainColor;
+-
+-        public Color SnowColor;
+-
+-        public SubsystemTerrain SubsystemTerrain { get; set; }
+-
+-        public SubsystemSky SubsystemSky { get; set; }
+-
+-        public SubsystemTime SubsystemTime { get; set; }
+-
+-        public RainSplashParticleSystem RainSplashParticleSystem { get; set; }
+-
+-        public SnowSplashParticleSystem SnowSplashParticleSystem { get; set; }
+-
+-        public float GlobalPrecipitationIntensity { get; set; }
+-
+-        public int[] DrawOrders => m_drawOrders;
+-
+-        public UpdateOrder UpdateOrder => UpdateOrder.Default;
+-
+-        public PrecipitationShaftInfo GetPrecipitationShaftInfo(int x, int z)
+-        {
+-            int shaftValue = SubsystemTerrain.Terrain.GetShaftValue(x, z);
+-            int seasonalTemperature = SubsystemTerrain.Terrain.GetSeasonalTemperature(shaftValue);
+-            int num = Terrain.ExtractTopHeight(shaftValue);
+-            PrecipitationShaftInfo result;
+-            if (IsPlaceFrozen(seasonalTemperature, num))
+-            {
+-                result = default(PrecipitationShaftInfo);
+-                result.Intensity = GlobalPrecipitationIntensity;
+-                result.Type = PrecipitationType.Snow;
+-                result.YLimit = num + 1;
+-                return result;
+-            }
+-            int seasonalHumidity = SubsystemTerrain.Terrain.GetSeasonalHumidity(shaftValue);
+-            if (seasonalTemperature <= 8 || seasonalHumidity >= 8)
+-            {
+-                result = default(PrecipitationShaftInfo);
+-                result.Intensity = GlobalPrecipitationIntensity;
+-                result.Type = PrecipitationType.Rain;
+-                result.YLimit = num + 1;
+-                return result;
+-            }
+-            result = default(PrecipitationShaftInfo);
+-            result.Intensity = 0f;
+-            result.Type = PrecipitationType.Rain;
+-            result.YLimit = num + 1;
+-            return result;
+-        }
+-
+-        public void ManualLightingStrike(Vector3 position, Vector3 direction)
+-        {
+-            int num = Terrain.ToCell(position.X + direction.X * 32f);
+-            int num2 = Terrain.ToCell(position.Z + direction.Z * 32f);
+-            Vector3? vector = null;
+-            for (int i = 0; i < 300; i++)
+-            {
+-                int num3 = m_random.Int(-8, 8);
+-                int num4 = m_random.Int(-8, 8);
+-                int num5 = num + num3;
+-                int num6 = num2 + num4;
+-                int num7 = SubsystemTerrain.Terrain.CalculateTopmostCellHeight(num5, num6);
+-                if (!vector.HasValue || (float)num7 > vector.Value.Y)
+-                {
+-                    vector = new Vector3(num5, num7, num6);
+-                }
+-            }
+-            if (vector.HasValue)
+-            {
+-                SubsystemSky.MakeLightningStrike(vector.Value);
+-            }
+-        }
+-
+-        public static int GetTemperatureAdjustmentAtHeight(int y)
+-        {
+-            return (int)MathUtils.Round((y > 64) ? (-0.0008f * (float)MathUtils.Sqr(y - 64)) : (0.1f * (float)(64 - y)));
+-        }
+-
+-        public static bool IsPlaceFrozen(int temperature, int y)
+-        {
+-            return temperature + GetTemperatureAdjustmentAtHeight(y) <= 0;
+-        }
+-
+-        public static bool ShaftHasSnowOnIce(int x, int z)
+-        {
+-            return MathUtils.Hash((uint)((x & 0xFFFF) | (z << 16))) > 429496729;
+-        }
+-
+-        public void Draw(Camera camera, int drawOrder)
+-        {
+-            int num = ((SettingsManager.VisibilityRange > 128) ? 9 : ((SettingsManager.VisibilityRange <= 64) ? 7 : 8));
+-            int num2 = num * num;
+-            Dictionary<Point2, PrecipitationShaftParticleSystem> activeShafts = GetActiveShafts(camera.GameWidget);
+-            byte b = (byte)(255f * MathUtils.Lerp(0.15f, 1f, SubsystemSky.SkyLightIntensity));
+-            RainColor = new Color(b, b, b);
+-            byte b2 = (byte)(255f * MathUtils.Lerp(0.15f, 1f, SubsystemSky.SkyLightIntensity));
+-            SnowColor = new Color(b2, b2, b2);
+-            Vector2 vector = new Vector2(camera.ViewPosition.X, camera.ViewPosition.Z);
+-            Point2 point = Terrain.ToCell(vector);
+-            m_lastShaftsUpdatePositions.TryGetValue(camera.GameWidget, out var value);
+-            ModsManager.HookAction("SetRainAndSnowColor", (ModLoader modloader) => modloader.SetRainAndSnowColor(ref RainColor, ref SnowColor));
+-            if (value.HasValue && !(Vector2.DistanceSquared(value.Value, vector) > 1f))
+-            {
+-                return;
+-            }
+-            m_lastShaftsUpdatePositions[camera.GameWidget] = vector;
+-            m_toRemove.Clear();
+-            foreach (PrecipitationShaftParticleSystem value2 in activeShafts.Values)
+-            {
+-                if (MathUtils.Sqr((float)value2.Point.X + 0.5f - vector.X) + MathUtils.Sqr((float)value2.Point.Y + 0.5f - vector.Y) > (float)num2 + 1f)
+-                {
+-                    m_toRemove.Add(value2);
+-                }
+-            }
+-            foreach (PrecipitationShaftParticleSystem item in m_toRemove)
+-            {
+-                if (m_subsystemParticles.ContainsParticleSystem(item))
+-                {
+-                    m_subsystemParticles.RemoveParticleSystem(item);
+-                }
+-                activeShafts.Remove(item.Point);
+-            }
+-            for (int i = point.X - num; i <= point.X + num; i++)
+-            {
+-                for (int j = point.Y - num; j <= point.Y + num; j++)
+-                {
+-                    if (MathUtils.Sqr((float)i + 0.5f - vector.X) + MathUtils.Sqr((float)j + 0.5f - vector.Y) <= (float)num2)
+-                    {
+-                        Point2 point2 = new Point2(i, j);
+-                        if (!activeShafts.ContainsKey(point2))
+-                        {
+-                            PrecipitationShaftParticleSystem precipitationShaftParticleSystem = new PrecipitationShaftParticleSystem(camera.GameWidget, this, m_random, point2, GetPrecipitationShaftInfo(point2.X, point2.Y).Type);
+-                            m_subsystemParticles.AddParticleSystem(precipitationShaftParticleSystem);
+-                            activeShafts.Add(point2, precipitationShaftParticleSystem);
+-                        }
+-                    }
+-                }
+-            }
+-        }
+-
+-        public void Update(float dt)
+-        {
+-            if (m_subsystemGameInfo.TotalElapsedGameTime > m_precipitationEndTime && CommonLib.WorkType != WorkType.Client)
+-            {
+-                if (m_precipitationEndTime == 0.0)
+-                {
+-                    if (m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
+-                    {
+-                        m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(2f, 3f));
+-                        m_lightningIntensity = m_random.Float(0.5f, 1f);
+-                    }
+-                    else
+-                    {
+-                        m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(3f, 6f));
+-                        m_lightningIntensity = m_random.Float(0.33f, 0.66f);
+-                    }
+-                }
+-                else
+-                {
+-                    m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(5f, 45f));
+-                    m_lightningIntensity = ((m_random.Float(0f, 1f) < 0.5f) ? m_random.Float(0.33f, 1f) : 0f);
+-                }
+-                m_precipitationEndTime = m_precipitationStartTime + (double)(60f * m_random.Float(3f, 6f));
+-                CommonLib.Net.QueuePackage(new SubsystemWeatherPackage(m_precipitationStartTime, m_precipitationEndTime, m_lightningIntensity));
+-            }
+-            float num = (float)MathUtils.Max(0.0, MathUtils.Min(m_subsystemGameInfo.TotalElapsedGameTime - m_precipitationStartTime, m_precipitationEndTime - m_subsystemGameInfo.TotalElapsedGameTime));
+-            GlobalPrecipitationIntensity = (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled ? MathUtils.Saturate(num * 0.04f) : 0f);
+-            if (GlobalPrecipitationIntensity == 1f && SubsystemTime.PeriodicGameTimeEvent(1.0, 0.0))
+-            {
+-                TerrainChunk[] allocatedChunks = SubsystemTerrain.Terrain.AllocatedChunks;
+-                for (int i = 0; i < allocatedChunks.Length; i++)
+-                {
+-                    TerrainChunk terrainChunk = allocatedChunks[m_random.Int(0, allocatedChunks.Length - 1)];
+-                    if (terrainChunk.State < TerrainChunkState.InvalidVertices1 || !m_random.Bool(m_lightningIntensity * 0.0002f))
+-                    {
+-                        continue;
+-                    }
+-                    int num2 = terrainChunk.Origin.X + m_random.Int(0, 15);
+-                    int num3 = terrainChunk.Origin.Y + m_random.Int(0, 15);
+-                    Vector3? vector = null;
+-                    for (int j = num2 - 8; j < num2 + 8; j++)
+-                    {
+-                        for (int k = num3 - 8; k < num3 + 8; k++)
+-                        {
+-                            int topHeight = SubsystemTerrain.Terrain.GetTopHeight(j, k);
+-                            if (!vector.HasValue || (float)topHeight > vector.Value.Y)
+-                            {
+-                                vector = new Vector3(j, topHeight, k);
+-                            }
+-                        }
+-                    }
+-                    if (vector.HasValue)
+-                    {
+-                        SubsystemSky.MakeLightningStrike(vector.Value);
+-                        return;
+-                    }
+-                }
+-            }
+-            if (Time.PeriodicEvent(0.5, 0.0))
+-            {
+-                float num4 = 0f;
+-                if (GlobalPrecipitationIntensity > 0f)
+-                {
+-                    float num5 = 0f;
+-                    foreach (Vector3 listenerPosition in m_subsystemAudio.ListenerPositions)
+-                    {
+-                        int num6 = Terrain.ToCell(listenerPosition.X) - 5;
+-                        int num7 = Terrain.ToCell(listenerPosition.Z) - 5;
+-                        int num8 = Terrain.ToCell(listenerPosition.X) + 5;
+-                        int num9 = Terrain.ToCell(listenerPosition.Z) + 5;
+-                        Vector3 vector2 = default(Vector3);
+-                        for (int l = num6; l <= num8; l++)
+-                        {
+-                            for (int m = num7; m <= num9; m++)
+-                            {
+-                                PrecipitationShaftInfo precipitationShaftInfo = GetPrecipitationShaftInfo(l, m);
+-                                if (precipitationShaftInfo.Type == PrecipitationType.Rain && precipitationShaftInfo.Intensity > 0f)
+-                                {
+-                                    vector2.X = (float)l + 0.5f;
+-                                    vector2.Y = MathUtils.Max(precipitationShaftInfo.YLimit, listenerPosition.Y);
+-                                    vector2.Z = (float)m + 0.5f;
+-                                    float num10 = vector2.X - listenerPosition.X;
+-                                    float num11 = 8f * (vector2.Y - listenerPosition.Y);
+-                                    float num12 = vector2.Z - listenerPosition.Z;
+-                                    float distance = MathUtils.Sqrt(num10 * num10 + num11 * num11 + num12 * num12);
+-                                    num5 += m_subsystemAudio.CalculateVolume(distance, 1.5f) * precipitationShaftInfo.Intensity;
+-                                }
+-                            }
+-                        }
+-                    }
+-                    num4 = MathUtils.Max(num4, num5);
+-                }
+-                m_targetRainSoundVolume = MathUtils.Saturate(1.5f * num4 / m_rainVolumeFactor);
+-            }
+-            m_rainSound.Volume = MathUtils.Saturate(MathUtils.Lerp(m_rainSound.Volume, SettingsManager.SoundsVolume * m_targetRainSoundVolume, 5f * dt));
+-            if (m_rainSound.Volume > AudioManager.MinAudibleVolume)
+-            {
+-                m_rainSound.Play();
+-            }
+-            else
+-            {
+-                m_rainSound.Pause();
+-            }
+-        }
+-
+-        public override void Load(ValuesDictionary valuesDictionary)
+-        {
+-            m_subsystemGameInfo = ((Subsystem)this).Project.FindSubsystem<SubsystemGameInfo>(true);
+-            SubsystemTerrain = ((Subsystem)this).Project.FindSubsystem<SubsystemTerrain>(true);
+-            m_subsystemBlocksScanner = ((Subsystem)this).Project.FindSubsystem<SubsystemBlocksScanner>(true);
+-            SubsystemSky = ((Subsystem)this).Project.FindSubsystem<SubsystemSky>(true);
+-            m_subsystemParticles = ((Subsystem)this).Project.FindSubsystem<SubsystemParticles>(true);
+-            SubsystemTime = ((Subsystem)this).Project.FindSubsystem<SubsystemTime>(true);
+-            m_subsystemAudio = ((Subsystem)this).Project.FindSubsystem<SubsystemAudio>(true);
+-            m_precipitationStartTime = valuesDictionary.GetValue<double>("WeatherStartTime");
+-            m_precipitationEndTime = valuesDictionary.GetValue<double>("WeatherEndTime");
+-            m_lightningIntensity = valuesDictionary.GetValue<float>("LightningIntensity");
+-            m_rainSound = m_subsystemAudio.CreateSound("Audio/Rain");
+-            m_rainSound.IsLooped = true;
+-            m_rainSound.Volume = 0f;
+-            RainSplashParticleSystem = new RainSplashParticleSystem();
+-            m_subsystemParticles.AddParticleSystem(RainSplashParticleSystem);
+-            SnowSplashParticleSystem = new SnowSplashParticleSystem();
+-            m_subsystemParticles.AddParticleSystem(SnowSplashParticleSystem);
+-            m_rainVolumeFactor = 0f;
+-            for (int i = -5; i <= 5; i++)
+-            {
+-                for (int j = -5; j <= 5; j++)
+-                {
+-                    float distance = MathUtils.Sqrt(i * i + j * j);
+-                    m_rainVolumeFactor += m_subsystemAudio.CalculateVolume(distance, 1.5f);
+-                }
+-            }
+-            m_subsystemBlocksScanner.ScanningChunkCompleted += delegate (TerrainChunk chunk)
+-            {
+-                if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
+-                {
+-                    FreezeThawAndDepositSnow(chunk);
+-                }
+-            };
+-        }
+-
+-        public override void Save(ValuesDictionary valuesDictionary)
+-        {
+-            valuesDictionary.SetValue<double>("WeatherStartTime", m_precipitationStartTime);
+-            valuesDictionary.SetValue<double>("WeatherEndTime", m_precipitationEndTime);
+-            valuesDictionary.SetValue<float>("LightningIntensity", m_lightningIntensity);
+-        }
+-
+-        public Dictionary<Point2, PrecipitationShaftParticleSystem> GetActiveShafts(GameWidget gameWidget)
+-        {
+-            if (!m_activeShafts.TryGetValue(gameWidget, out var value))
+-            {
+-                value = new Dictionary<Point2, PrecipitationShaftParticleSystem>();
+-                m_activeShafts.Add(gameWidget, value);
+-            }
+-            return value;
+-        }
+-
+-        public void FreezeThawAndDepositSnow(TerrainChunk chunk)
+-        {
+-            Terrain terrain = SubsystemTerrain.Terrain;
+-            for (int i = 0; i < 16; i++)
+-            {
+-                for (int j = 0; j < 16; j++)
+-                {
+-                    if (m_random.Int() % 2 == 0)
+-                    {
+-                        continue;
+-                    }
+-                    int topHeightFast = chunk.GetTopHeightFast(i, j);
+-                    int cellValueFast = chunk.GetCellValueFast(i, topHeightFast, j);
+-                    int num = Terrain.ExtractContents(cellValueFast);
+-                    int num2 = chunk.Origin.X + i;
+-                    int num3 = topHeightFast;
+-                    int num4 = chunk.Origin.Y + j;
+-                    PrecipitationShaftInfo precipitationShaftInfo = GetPrecipitationShaftInfo(num2, num4);
+-                    if (precipitationShaftInfo.Type == PrecipitationType.Snow)
+-                    {
+-                        if (num == 18)
+-                        {
+-                            int cellContents = terrain.GetCellContents(num2 + 1, num3, num4);
+-                            int cellContents2 = terrain.GetCellContents(num2 - 1, num3, num4);
+-                            int cellContents3 = terrain.GetCellContents(num2, num3, num4 - 1);
+-                            int cellContents4 = terrain.GetCellContents(num2, num3, num4 + 1);
+-                            bool num5 = cellContents != 18 && cellContents != 0;
+-                            bool flag = cellContents2 != 18 && cellContents2 != 0;
+-                            bool flag2 = cellContents3 != 18 && cellContents3 != 0;
+-                            bool flag3 = cellContents4 != 18 && cellContents4 != 0;
+-                            if (num5 || flag || flag2 || flag3)
+-                            {
+-                                SubsystemTerrain.ChangeCell(num2, num3, num4, Terrain.MakeBlockValue(62));
+-                            }
+-                        }
+-                        else if (precipitationShaftInfo.Intensity > 0.5f && SubsystemSnowBlockBehavior.CanSupportSnow(cellValueFast) && (num != 62 || ShaftHasSnowOnIce(num2, num4)) && num3 + 1 < 255)
+-                        {
+-                            SubsystemTerrain.ChangeCell(num2, num3 + 1, num4, Terrain.MakeBlockValue(61));
+-                        }
+-                    }
+-                    else
+-                    {
+-                        switch (num)
+-                        {
+-                            case 61:
+-                                SubsystemTerrain.DestroyCell(0, num2, num3, num4, 0, noDrop: true, noParticleSystem: true);
+-                                break;
+-                            case 62:
+-                                SubsystemTerrain.DestroyCell(0, num2, num3, num4, 0, noDrop: false, noParticleSystem: true);
+-                                break;
+-                        }
+-                    }
+-                }
+-            }
+-        }
+-    }
++	public bool IsFogStarted
++	{
++		get
++		{
++			if (m_subsystemGameInfo.TotalElapsedGameTime >= m_fogStartTime)
++			{
++				return m_subsystemGameInfo.TotalElapsedGameTime < m_fogEndTime - (double)m_fogRampTime;
++			}
++			return false;
++		}
++	}
++
++	public int[] DrawOrders => m_drawOrders;
++
++	public UpdateOrder UpdateOrder => UpdateOrder.Default;
++
++	public PrecipitationShaftInfo GetPrecipitationShaftInfo(int x, int z)
++	{
++		int shaftValue = SubsystemTerrain.Terrain.GetShaftValue(x, z);
++		int seasonalTemperature = SubsystemTerrain.Terrain.GetSeasonalTemperature(shaftValue);
++		int num = Terrain.ExtractTopHeight(shaftValue);
++		PrecipitationShaftInfo result;
++		if (IsPlaceFrozen(seasonalTemperature, num))
++		{
++			result = default(PrecipitationShaftInfo);
++			result.Intensity = PrecipitationIntensity;
++			result.Type = PrecipitationType.Snow;
++			result.YLimit = num + 1;
++			return result;
++		}
++		int seasonalHumidity = SubsystemTerrain.Terrain.GetSeasonalHumidity(shaftValue);
++		if (seasonalTemperature <= 8 || seasonalHumidity >= 8)
++		{
++			result = default(PrecipitationShaftInfo);
++			result.Intensity = PrecipitationIntensity;
++			result.Type = PrecipitationType.Rain;
++			result.YLimit = num + 1;
++			return result;
++		}
++		result = default(PrecipitationShaftInfo);
++		result.Intensity = 0f;
++		result.Type = PrecipitationType.Rain;
++		result.YLimit = num + 1;
++		return result;
++	}
++
++	public void ManualLightingStrike(Vector3 position, Vector3 direction)
++	{
++		int num = Terrain.ToCell(position.X + direction.X * 32f);
++		int num2 = Terrain.ToCell(position.Z + direction.Z * 32f);
++		Vector3? vector = null;
++		for (int i = 0; i < 300; i++)
++		{
++			int num3 = m_random.Int(-8, 8);
++			int num4 = m_random.Int(-8, 8);
++			int num5 = num + num3;
++			int num6 = num2 + num4;
++			int num7 = SubsystemTerrain.Terrain.CalculateTopmostCellHeight(num5, num6);
++			if (!vector.HasValue || (float)num7 > vector.Value.Y)
++			{
++				vector = new Vector3(num5, num7, num6);
++			}
++		}
++		if (vector.HasValue)
++		{
++			SubsystemSky.MakeLightningStrike(vector.Value, manual: true);
++		}
++	}
++
++	public void ManualPrecipitationStart()
++	{
++		m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime;
++		m_precipitationEndTime = double.PositiveInfinity;
++		m_precipitationRampTime = 1f;
++	}
++
++	public void ManualPrecipitationEnd()
++	{
++		m_precipitationRampTime = 1f;
++		m_precipitationEndTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)m_precipitationRampTime;
++	}
++
++	public void ManualFogStart()
++	{
++		m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime;
++		m_fogEndTime = double.PositiveInfinity;
++		m_fogRampTime = 3f;
++	}
++
++	public void ManualFogEnd()
++	{
++		m_fogRampTime = 3f;
++		m_fogEndTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)m_fogRampTime;
++	}
++
++	public static int GetTemperatureAdjustmentAtHeight(int y)
++	{
++		return (int)MathUtils.Round((y > 64) ? (-0.0008f * (float)MathUtils.Sqr(y - 64)) : (0.1f * (float)(64 - y)));
++	}
++
++	public static bool IsPlaceFrozen(int temperature, int y)
++	{
++		return temperature + GetTemperatureAdjustmentAtHeight(y) <= 0;
++	}
++
++	public static bool ShaftHasSnowOnIce(int x, int z)
++	{
++		return MathUtils.Hash((uint)((x & 0xFFFF) | (z << 16))) > 429496729;
++	}
++
++	public void Draw(Camera camera, int drawOrder)
++	{
++		int num = ((SettingsManager.VisibilityRange > 128) ? 9 : ((SettingsManager.VisibilityRange <= 64) ? 7 : 8));
++		int num2 = num * num;
++		Dictionary<Point2, PrecipitationShaftParticleSystem> activeShafts = GetActiveShafts(camera.GameWidget);
++		byte b = (byte)(255f * MathUtils.Lerp(0.15f, 1f, SubsystemSky.SkyLightIntensity));
++		RainColor = new Color(b, b, b);
++		byte b2 = (byte)(255f * MathUtils.Lerp(0.15f, 1f, SubsystemSky.SkyLightIntensity));
++		SnowColor = new Color(b2, b2, b2);
++		Vector2 vector = new Vector2(camera.ViewPosition.X, camera.ViewPosition.Z);
++		Point2 point = Terrain.ToCell(vector);
++		Vector2? value = null;
++		m_lastShaftsUpdatePositions.TryGetValue(camera.GameWidget, out value);
++		if (value.HasValue && !(Vector2.DistanceSquared(value.Value, vector) > 1f))
++		{
++			return;
++		}
++		m_lastShaftsUpdatePositions[camera.GameWidget] = vector;
++		m_toRemove.Clear();
++		foreach (PrecipitationShaftParticleSystem value2 in activeShafts.Values)
++		{
++			if (MathUtils.Sqr((float)value2.Point.X + 0.5f - vector.X) + MathUtils.Sqr((float)value2.Point.Y + 0.5f - vector.Y) > (float)num2 + 1f)
++			{
++				m_toRemove.Add(value2);
++			}
++		}
++		foreach (PrecipitationShaftParticleSystem item in m_toRemove)
++		{
++			if (m_subsystemParticles.ContainsParticleSystem(item))
++			{
++				m_subsystemParticles.RemoveParticleSystem(item);
++			}
++			activeShafts.Remove(item.Point);
++		}
++		for (int i = point.X - num; i <= point.X + num; i++)
++		{
++			for (int j = point.Y - num; j <= point.Y + num; j++)
++			{
++				if (MathUtils.Sqr((float)i + 0.5f - vector.X) + MathUtils.Sqr((float)j + 0.5f - vector.Y) <= (float)num2)
++				{
++					Point2 point2 = new Point2(i, j);
++					if (!activeShafts.ContainsKey(point2))
++					{
++						PrecipitationShaftParticleSystem precipitationShaftParticleSystem = new PrecipitationShaftParticleSystem(camera.GameWidget, this, m_random, point2);
++						m_subsystemParticles.AddParticleSystem(precipitationShaftParticleSystem);
++						activeShafts.Add(point2, precipitationShaftParticleSystem);
++					}
++				}
++			}
++		}
++	}
++
++	public void Update(float dt)
++	{
++		UpdatePrecipitation(dt);
++		UpdateLightning(dt);
++		UpdateFog(dt);
++	}
++
++	public override void Load(ValuesDictionary valuesDictionary)
++	{
++		m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
++		SubsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
++		m_subsystemBlocksScanner = base.Project.FindSubsystem<SubsystemBlocksScanner>(throwOnError: true);
++		SubsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
++		m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
++		SubsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
++		m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
++		m_subsystemSeasons = base.Project.FindSubsystem<SubsystemSeasons>(throwOnError: true);
++		m_precipitationStartTime = valuesDictionary.GetValue<double>("WeatherStartTime");
++		m_precipitationEndTime = valuesDictionary.GetValue<double>("WeatherEndTime");
++		m_precipitationRampTime = valuesDictionary.GetValue("WeatherRampTime", 25f);
++		PrecipitationIntensity = valuesDictionary.GetValue("PrecipitationIntensity", 0f);
++		m_lightningIntensity = valuesDictionary.GetValue<float>("LightningIntensity");
++		m_fogStartTime = valuesDictionary.GetValue<double>("FogStartTime");
++		m_fogEndTime = valuesDictionary.GetValue<double>("FogEndTime");
++		m_fogRampTime = valuesDictionary.GetValue("FogRampTime", 25f);
++		FogIntensity = valuesDictionary.GetValue("FogIntensity", 0f);
++		FogProgress = valuesDictionary.GetValue("FogProgress", 0f);
++		m_rainSound = m_subsystemAudio.CreateSound("Audio/Rain");
++		m_rainSound.IsLooped = true;
++		m_rainSound.Volume = 0f;
++		RainSplashParticleSystem = new RainSplashParticleSystem();
++		m_subsystemParticles.AddParticleSystem(RainSplashParticleSystem);
++		SnowSplashParticleSystem = new SnowSplashParticleSystem();
++		m_subsystemParticles.AddParticleSystem(SnowSplashParticleSystem);
++		m_rainVolumeFactor = 0f;
++		for (int i = -7; i <= 7; i++)
++		{
++			for (int j = -7; j <= 7; j++)
++			{
++				float distance = MathUtils.Sqrt(i * i + j * j);
++				m_rainVolumeFactor += m_subsystemAudio.CalculateVolume(distance, 1f);
++			}
++		}
++		m_subsystemBlocksScanner.ScanningChunkCompleted += delegate(TerrainChunk chunk)
++		{
++			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
++			{
++				FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, forceDepositSnow: false);
++			}
++		};
++		SubsystemTerrain.TerrainUpdater.ChunkInitialized += delegate(TerrainChunk chunk)
++		{
++			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
++			{
++				FreezeThawAndDepositSnow(chunk, 1f, 1f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
++				FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
++			}
++		};
++	}
++
++	public override void Save(ValuesDictionary valuesDictionary)
++	{
++		valuesDictionary.SetValue("WeatherStartTime", m_precipitationStartTime);
++		valuesDictionary.SetValue("WeatherEndTime", m_precipitationEndTime);
++		valuesDictionary.SetValue("WeatherRampTime", m_precipitationRampTime);
++		valuesDictionary.SetValue("WeatherIntensity", PrecipitationIntensity);
++		valuesDictionary.SetValue("LightningIntensity", m_lightningIntensity);
++		valuesDictionary.SetValue("FogStartTime", m_fogStartTime);
++		valuesDictionary.SetValue("FogEndTime", m_fogEndTime);
++		valuesDictionary.SetValue("FogRampTime", m_fogRampTime);
++		valuesDictionary.SetValue("FogIntensity", FogIntensity);
++		valuesDictionary.SetValue("FogProgress", FogProgress);
++	}
++
++	private void UpdatePrecipitation(float dt)
++	{
++		if (m_subsystemGameInfo.TotalElapsedGameTime > m_precipitationEndTime)
++		{
++			float num = 0f;
++			float num2 = 0f;
++			float probability = 0f;
++			switch (m_subsystemSeasons.Season)
++			{
++			case Season.Summer:
++				num = 1f;
++				num2 = 1f;
++				probability = 0.5f;
++				break;
++			case Season.Autumn:
++				num = 1.5f;
++				num2 = 1f;
++				probability = 0.5f;
++				break;
++			case Season.Winter:
++				num = 1f;
++				num2 = 0f;
++				probability = 0f;
++				break;
++			case Season.Spring:
++				num = 1.5f;
++				num2 = 2f;
++				probability = 1f;
++				break;
++			}
++			if (m_precipitationEndTime == 0.0)
++			{
++				if (m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
++				{
++					m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(0f, 2f));
++					m_lightningIntensity = m_random.Float(0.66f, 1f) * num2;
++				}
++				else
++				{
++					m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(3f, 6f));
++					m_lightningIntensity = m_random.Float(0.33f, 0.66f) * num2;
++				}
++			}
++			else
++			{
++				m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(5f, 45f) / num);
++				m_lightningIntensity = (m_random.Bool(probability) ? MathUtils.Saturate(m_random.Float(0.33f, 1f) * num2) : 0f);
++			}
++			m_precipitationEndTime = m_precipitationStartTime + (double)(60f * m_random.Float(3f, 6f));
++			m_precipitationRampTime = m_random.Float(10f, 30f);
++		}
++		if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
++		{
++			if (IsPrecipitationStarted)
++			{
++				PrecipitationIntensity = MathUtils.Saturate(PrecipitationIntensity + dt / m_precipitationRampTime);
++			}
++			else
++			{
++				PrecipitationIntensity = MathUtils.Saturate(PrecipitationIntensity - dt / m_precipitationRampTime);
++			}
++		}
++		else
++		{
++			PrecipitationIntensity = 0f;
++		}
++		if (Time.PeriodicEvent(0.33000001311302185, 0.0))
++		{
++			float num3 = 0f;
++			if (PrecipitationIntensity > 0f)
++			{
++				float num4 = 0f;
++				Vector3 vector = default(Vector3);
++				foreach (Vector3 listenerPosition in m_subsystemAudio.ListenerPositions)
++				{
++					int num5 = Terrain.ToCell(listenerPosition.X) - 7;
++					int num6 = Terrain.ToCell(listenerPosition.Z) - 7;
++					int num7 = Terrain.ToCell(listenerPosition.X) + 7;
++					int num8 = Terrain.ToCell(listenerPosition.Z) + 7;
++					for (int i = num5; i <= num7; i++)
++					{
++						for (int j = num6; j <= num8; j++)
++						{
++							PrecipitationShaftInfo precipitationShaftInfo = GetPrecipitationShaftInfo(i, j);
++							if (precipitationShaftInfo.Type == PrecipitationType.Rain && precipitationShaftInfo.Intensity > 0f)
++							{
++								vector.X = (float)i + 0.5f;
++								vector.Y = MathUtils.Max(precipitationShaftInfo.YLimit, listenerPosition.Y);
++								vector.Z = (float)j + 0.5f;
++								float num9 = vector.X - listenerPosition.X;
++								float num10 = 8f * (vector.Y - listenerPosition.Y);
++								float num11 = vector.Z - listenerPosition.Z;
++								float distance = MathUtils.Sqrt(num9 * num9 + num10 * num10 + num11 * num11);
++								num4 += m_subsystemAudio.CalculateVolume(distance, 1f) * precipitationShaftInfo.Intensity;
++							}
++						}
++					}
++				}
++				num3 = MathUtils.Max(num3, num4);
++			}
++			m_targetRainSoundVolume = MathUtils.Saturate(2f * num3 / m_rainVolumeFactor);
++		}
++		m_rainSound.Volume = MathUtils.Saturate(MathUtils.Lerp(m_rainSound.Volume, SettingsManager.SoundsVolume * m_targetRainSoundVolume, 5f * dt));
++		if (m_rainSound.Volume > AudioManager.MinAudibleVolume)
++		{
++			m_rainSound.Play();
++		}
++		else
++		{
++			m_rainSound.Pause();
++		}
++	}
++
++	private void UpdateLightning(float dt)
++	{
++		if (PrecipitationIntensity != 1f || !SubsystemTime.PeriodicGameTimeEvent(1.0, 0.0))
++		{
++			return;
++		}
++		TerrainChunk[] allocatedChunks = SubsystemTerrain.Terrain.AllocatedChunks;
++		for (int i = 0; i < allocatedChunks.Length; i++)
++		{
++			TerrainChunk terrainChunk = allocatedChunks[m_random.Int(0, allocatedChunks.Length - 1)];
++			if (terrainChunk.State < TerrainChunkState.InvalidVertices1 || !m_random.Bool(m_lightningIntensity * 0.0002f))
++			{
++				continue;
++			}
++			int num = terrainChunk.Origin.X + m_random.Int(0, 15);
++			int num2 = terrainChunk.Origin.Y + m_random.Int(0, 15);
++			Vector3? vector = null;
++			for (int j = num - 8; j < num + 8; j++)
++			{
++				for (int k = num2 - 8; k < num2 + 8; k++)
++				{
++					int topHeight = SubsystemTerrain.Terrain.GetTopHeight(j, k);
++					if (!vector.HasValue || (float)topHeight > vector.Value.Y)
++					{
++						vector = new Vector3(j, topHeight, k);
++					}
++				}
++			}
++			if (vector.HasValue)
++			{
++				SubsystemSky.MakeLightningStrike(vector.Value, manual: false);
++				break;
++			}
++		}
++	}
++
++	private void UpdateFog(float dt)
++	{
++		if (m_subsystemGameInfo.TotalElapsedGameTime > m_fogEndTime)
++		{
++			float num = ((m_subsystemSeasons.Season == Season.Autumn || m_subsystemSeasons.Season == Season.Winter) ? 2f : 1f);
++			if (m_fogEndTime == 0.0 && m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
++			{
++				m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(1f, 10f) / num);
++			}
++			else
++			{
++				m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(10f, 40f) / num);
++			}
++			m_fogEndTime = m_fogStartTime + (double)(60f * m_random.Float(4f, 7f) * num);
++			m_fogRampTime = m_random.Float(20f, 40f);
++			FogProgress = 0f;
++		}
++		FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
++		if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
++		{
++			if (IsFogStarted)
++			{
++				FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
++				FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
++			}
++			else
++			{
++				FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
++			}
++		}
++		else
++		{
++			FogIntensity = 0f;
++		}
++	}
++
++	private Dictionary<Point2, PrecipitationShaftParticleSystem> GetActiveShafts(GameWidget gameWidget)
++	{
++		if (!m_activeShafts.TryGetValue(gameWidget, out var value))
++		{
++			value = new Dictionary<Point2, PrecipitationShaftParticleSystem>();
++			m_activeShafts.Add(gameWidget, value);
++		}
++		return value;
++	}
++
++	private void FreezeThawAndDepositSnow(TerrainChunk chunk, float freezeProbability, float thawProbability, bool forceDepositSnow)
++	{
++		if (m_shuffledOrder == null)
++		{
++			m_shuffledOrder = Enumerable.Range(0, 256).ToArray();
++		}
++		m_shuffledOrder.RandomShuffle((int i) => m_random.Int(i));
++		Terrain terrain = SubsystemTerrain.Terrain;
++		for (int j = 0; j < m_shuffledOrder.Length; j++)
++		{
++			int num = m_shuffledOrder[j] & 0xF;
++			int num2 = m_shuffledOrder[j] >> 4;
++			int num3 = chunk.GetTopHeightFast(num, num2);
++			int cellValueFast = chunk.GetCellValueFast(num, num3, num2);
++			int num4 = Terrain.ExtractContents(cellValueFast);
++			int num5 = chunk.Origin.X + num;
++			int num6 = num3;
++			int num7 = chunk.Origin.Y + num2;
++			PrecipitationShaftInfo precipitationShaftInfo = GetPrecipitationShaftInfo(num5, num7);
++			if (precipitationShaftInfo.Type == PrecipitationType.Snow)
++			{
++				if (!m_random.Bool(freezeProbability))
++				{
++					continue;
++				}
++				if (num4 == 18 && SubsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(num5, num7) > -35f)
++				{
++					int cellContents = terrain.GetCellContents(num5 + 1, num6, num7);
++					int cellContents2 = terrain.GetCellContents(num5 - 1, num6, num7);
++					int cellContents3 = terrain.GetCellContents(num5, num6, num7 - 1);
++					int cellContents4 = terrain.GetCellContents(num5, num6, num7 + 1);
++					bool num8 = BlocksManager.FluidBlocks[cellContents] == null && cellContents != 0;
++					bool flag = BlocksManager.FluidBlocks[cellContents2] == null && cellContents2 != 0;
++					bool flag2 = BlocksManager.FluidBlocks[cellContents3] == null && cellContents3 != 0;
++					bool flag3 = BlocksManager.FluidBlocks[cellContents4] == null && cellContents4 != 0;
++					if (num8 || flag || flag2 || flag3)
++					{
++						SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(62));
++					}
++				}
++				else
++				{
++					if ((!forceDepositSnow && !(precipitationShaftInfo.Intensity > 0.5f)) || num6 + 1 >= 255)
++					{
++						continue;
++					}
++					if (SubsystemSnowBlockBehavior.CanSupportSnow(cellValueFast))
++					{
++						if (num4 != 62 || ShaftHasSnowOnIce(num5, num7))
++						{
++							SubsystemTerrain.ChangeCell(num5, num6 + 1, num7, Terrain.MakeBlockValue(61));
++						}
++					}
++					else if (SubsystemSnowBlockBehavior.CanBeReplacedBySnow(cellValueFast))
++					{
++						SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(61));
++					}
++				}
++			}
++			else
++			{
++				if (!m_random.Bool(thawProbability))
++				{
++					continue;
++				}
++				for (; num6 > 0; num3--, num6--, cellValueFast = chunk.GetCellValueFast(num, num3, num2), num4 = Terrain.ExtractContents(cellValueFast))
++				{
++					switch (num4)
++					{
++					case 61:
++						SubsystemTerrain.DestroyCell(0, num5, num6, num7, 0, noDrop: true, noParticleSystem: true);
++						continue;
++					case 62:
++						SubsystemTerrain.DestroyCell(0, num5, num6, num7, 0, noDrop: false, noParticleSystem: true);
++						continue;
++					}
++					break;
++				}
++			}
++		}
++	}
+ }
