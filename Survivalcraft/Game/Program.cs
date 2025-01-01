@@ -121,11 +121,11 @@ namespace Game
             ScreensManager.OnEnterScreen += AutoEnterServer.EnterServer;
             
 #if DEBUG
-            Window.Run(480, 320, WindowMode.Resizable, "[Debug]生存战争2.3API联机 Beta" + ProjectNet.Server_Version);
+            Window.Run(480, 320, WindowMode.Resizable, "[Debug]生存战争2.4联机" + ProjectNet.Server_Version);
 #elif NOGUI
-            Window.Run(600, 1400, WindowMode.Resizable, "[NOGUI]生存战争2.3API联机 Beta" + ProjectNet.Server_Version);
+            Window.Run(600, 1400, WindowMode.Resizable, "[NOGUI]生存战争2.4联机" + ProjectNet.Server_Version);
 #else
-			Window.Run(1440, 960, WindowMode.Resizable, "生存战争2.3API联机 Beta" + ProjectNet.Server_Version);
+			Window.Run(1440, 960, WindowMode.Resizable, "生存战争2.4联机" + ProjectNet.Server_Version);
 #endif
         }
 
