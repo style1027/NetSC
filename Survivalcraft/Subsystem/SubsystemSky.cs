@@ -341,13 +341,13 @@ namespace Game
                     float num4 = 1024f;
                     float num5 = 128f;
                     int seasonalTemperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(Terrain.ToCell(viewPosition.X), Terrain.ToCell(viewPosition.Z));
-                    float num6 = MathUtils.Lerp(0.5f, 0f, m_subsystemWeather.GlobalPrecipitationIntensity);
-                    float num7 = MathUtils.Lerp(1f, 0.8f, m_subsystemWeather.GlobalPrecipitationIntensity);
+                    float num6 = MathUtils.Lerp(0.5f, 0f, m_subsystemWeather.PrecipitationIntensity);
+                    float num7 = MathUtils.Lerp(1f, 0.8f, m_subsystemWeather.PrecipitationIntensity);
                     m_viewFogRange.X = VisibilityRange * num6;
                     m_viewFogRange.Y = VisibilityRange * num7;
                     //在正常情况下（空气中）视图雾
-                    m_viewFogColor = CalculateSkyColor(new Vector3(camera.ViewDirection.X, 0f, camera.ViewDirection.Z), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.GlobalPrecipitationIntensity, seasonalTemperature);
-                    VisibilityRangeYMultiplier = MathUtils.Lerp(VisibilityRange / num4, VisibilityRange / num5, MathUtils.Pow(m_subsystemWeather.GlobalPrecipitationIntensity, 4f));
+                    m_viewFogColor = CalculateSkyColor(new Vector3(camera.ViewDirection.X, 0f, camera.ViewDirection.Z), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);
+                    VisibilityRangeYMultiplier = MathUtils.Lerp(VisibilityRange / num4, VisibilityRange / num5, MathUtils.Pow(m_subsystemWeather.PrecipitationIntensity, 4f));
                     m_viewIsSkyVisible = true;
                 }
                 if (!FogEnabled)
@@ -467,16 +467,16 @@ namespace Game
             }
             int x = Terrain.ToCell(camera.ViewPosition.X);
             int z = Terrain.ToCell(camera.ViewPosition.Z);
-            float globalPrecipitationIntensity = m_subsystemWeather.GlobalPrecipitationIntensity;
+            float PrecipitationIntensity = m_subsystemWeather.PrecipitationIntensity;
             float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
             int seasonalTemperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z);
-            if (!value.LastUpdateTimeOfDay.HasValue || MathUtils.Abs(timeOfDay - value.LastUpdateTimeOfDay.Value) > 0.001f || !value.LastUpdatePrecipitationIntensity.HasValue || MathUtils.Abs(globalPrecipitationIntensity - value.LastUpdatePrecipitationIntensity.Value) > 0.02f || ((globalPrecipitationIntensity == 0f || globalPrecipitationIntensity == 1f) && value.LastUpdatePrecipitationIntensity.Value != globalPrecipitationIntensity) || m_lightningStrikeBrightness != value.LastUpdateLightningStrikeBrightness || !value.LastUpdateTemperature.HasValue || seasonalTemperature != value.LastUpdateTemperature)
+            if (!value.LastUpdateTimeOfDay.HasValue || MathUtils.Abs(timeOfDay - value.LastUpdateTimeOfDay.Value) > 0.001f || !value.LastUpdatePrecipitationIntensity.HasValue || MathUtils.Abs(PrecipitationIntensity - value.LastUpdatePrecipitationIntensity.Value) > 0.02f || ((PrecipitationIntensity == 0f || PrecipitationIntensity == 1f) && value.LastUpdatePrecipitationIntensity.Value != PrecipitationIntensity) || m_lightningStrikeBrightness != value.LastUpdateLightningStrikeBrightness || !value.LastUpdateTemperature.HasValue || seasonalTemperature != value.LastUpdateTemperature)
             {
                 value.LastUpdateTimeOfDay = timeOfDay;
-                value.LastUpdatePrecipitationIntensity = globalPrecipitationIntensity;
+                value.LastUpdatePrecipitationIntensity = PrecipitationIntensity;
                 value.LastUpdateLightningStrikeBrightness = m_lightningStrikeBrightness;
                 value.LastUpdateTemperature = seasonalTemperature;
-                FillSkyVertexBuffer(value, timeOfDay, globalPrecipitationIntensity, seasonalTemperature);
+                FillSkyVertexBuffer(value, timeOfDay, PrecipitationIntensity, seasonalTemperature);
             }
             Display.DepthStencilState = DepthStencilState.DepthRead;
             Display.RasterizerState = RasterizerState.CullNoneScissor;
@@ -488,7 +488,7 @@ namespace Game
 
         public void DrawStars(Camera camera)
         {
-            float globalPrecipitationIntensity = m_subsystemWeather.GlobalPrecipitationIntensity;
+            float PrecipitationIntensity = m_subsystemWeather.PrecipitationIntensity;
             float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
             if (m_starsVertexBuffer == null || m_starsIndexBuffer == null)
             {
@@ -500,7 +500,7 @@ namespace Game
             }
             Display.DepthStencilState = DepthStencilState.DepthRead;
             Display.RasterizerState = RasterizerState.CullNoneScissor;
-            float num = MathUtils.Sqr((1f - CalculateLightIntensity(timeOfDay)) * (1f - globalPrecipitationIntensity));
+            float num = MathUtils.Sqr((1f - CalculateLightIntensity(timeOfDay)) * (1f - PrecipitationIntensity));
             if (num > 0.01f)
             {
                 Display.BlendState = BlendState.Additive;
@@ -514,7 +514,7 @@ namespace Game
 
         public void DrawSunAndMoon(Camera camera)
         {
-            float globalPrecipitationIntensity = m_subsystemWeather.GlobalPrecipitationIntensity;
+            float PrecipitationIntensity = m_subsystemWeather.PrecipitationIntensity;
             float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
             float f = MathUtils.Max(CalculateDawnGlowIntensity(timeOfDay), CalculateDuskGlowIntensity(timeOfDay));
             float num = 2f * timeOfDay * (float)Math.PI;
@@ -524,10 +524,10 @@ namespace Game
             Color color = Color.Lerp(new Color(255, 255, 255), new Color(255, 255, 160), f);
             Color white = Color.White;
             white *= 1f - SkyLightIntensity;
-            color *= MathUtils.Lerp(1f, 0f, globalPrecipitationIntensity);
-            white *= MathUtils.Lerp(1f, 0f, globalPrecipitationIntensity);
-            Color color2 = color * 0.6f * MathUtils.Lerp(1f, 0f, globalPrecipitationIntensity);
-            Color color3 = color * 0.2f * MathUtils.Lerp(1f, 0f, globalPrecipitationIntensity);
+            color *= MathUtils.Lerp(1f, 0f, PrecipitationIntensity);
+            white *= MathUtils.Lerp(1f, 0f, PrecipitationIntensity);
+            Color color2 = color * 0.6f * MathUtils.Lerp(1f, 0f, PrecipitationIntensity);
+            Color color3 = color * 0.2f * MathUtils.Lerp(1f, 0f, PrecipitationIntensity);
             TexturedBatch3D batch = m_primitivesRenderer3d.TexturedBatch(m_glowTexture, useAlphaTest: false, 0, DepthStencilState.DepthRead, null, BlendState.Additive);
             TexturedBatch3D batch2 = m_primitivesRenderer3d.TexturedBatch(m_sunTexture, useAlphaTest: false, 1, DepthStencilState.DepthRead, null, BlendState.AlphaBlend);
             TexturedBatch3D batch3 = m_primitivesRenderer3d.TexturedBatch(m_moonTextures[MoonPhase], useAlphaTest: false, 1, DepthStencilState.DepthRead, null, BlendState.AlphaBlend);
@@ -594,8 +594,8 @@ namespace Game
             {
                 return;
             }
-            float globalPrecipitationIntensity = m_subsystemWeather.GlobalPrecipitationIntensity;
-            float num = MathUtils.Lerp(0.03f, 1f, MathUtils.Sqr(SkyLightIntensity)) * MathUtils.Lerp(1f, 0.2f, globalPrecipitationIntensity);
+            float PrecipitationIntensity = m_subsystemWeather.PrecipitationIntensity;
+            float num = MathUtils.Lerp(0.03f, 1f, MathUtils.Sqr(SkyLightIntensity)) * MathUtils.Lerp(1f, 0.2f, PrecipitationIntensity);
             m_cloudsLayerColors[0] = Color.White * (num * 0.75f);
             m_cloudsLayerColors[1] = Color.White * (num * 0.66f);
             m_cloudsLayerColors[2] = ViewFogColor;

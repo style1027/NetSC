@@ -2,6 +2,7 @@ using Engine;
 using Engine.Audio;
 using GameEntitySystem;
 using System.Collections.Generic;
+using System.Linq;
 using TemplatesDatabase;
 
 namespace Game
@@ -30,15 +31,51 @@ namespace Game
 
 		public double m_precipitationEndTime;
 
-		public float m_lightningIntensity;
 
-		public const int m_rainSoundRadius = 5;
+        public float m_lightningIntensity;
 
-		public float m_rainVolumeFactor;
+        public const int m_rainSoundRadius = 7;//new 5->7
 
-		public Sound m_rainSound;
+        public float m_rainVolumeFactor;
 
-		public static int[] m_drawOrders = new int[1]
+        public Sound m_rainSound;
+
+        public float m_precipitationRampTime;//new↓
+
+        public double m_fogStartTime;
+
+        public double m_fogEndTime;
+
+        public float m_fogRampTime;
+
+        public int[] m_shuffledOrder;
+
+        public float PrecipitationIntensity { get;  set; }
+        public int FogSeed { get; set; }
+
+        public float FogProgress { get; set; }
+
+        public float FogIntensity { get; set; }
+        // 	天气参数:
+        // m_targetRainSoundVolume: 目标雨声音量。
+        // m_precipitationStartTime/m_precipitationEndTime: 降水开始和结束的时间。
+        // m_precipitationRampTime: 降水的渐变时间（从开始到完全降水的过渡时间）。
+        // m_lightningIntensity: 闪电强度。
+        // m_fogStartTime/m_fogEndTime: 雾气开始和结束的时间。
+        // m_fogRampTime: 雾气的渐变时间。
+        // 	雨声和渲染顺序:
+        // m_rainSoundRadius: 雨声的影响半径。
+        // m_rainVolumeFactor: 雨声的音量因子，用于计算音量。
+        // m_rainSound: 雨声的音效对象。
+        // m_shuffledOrder: 用于随机生成雪块的顺序。
+        // m_drawOrders: 渲染顺序，值为 50。
+
+        // PrecipitationIntensity: 降水强度（0 表示无降水，1 表示完全降水）。
+        // FogSeed: 雾气的随机种子。
+        // FogProgress: 雾气的进度（从生成到消散的过程）。
+        // FogIntensity: 雾气的强度。
+
+        public static int[] m_drawOrders = new int[1]
 		{
 			50
 		};
@@ -73,18 +110,43 @@ namespace Game
 			set;
 		}
 
-		public Color RainColor;
+		public Color RainColor;//和2.4不同，但由于有mod接口所以不改
 
 
 		public Color SnowColor;
 
-		public float GlobalPrecipitationIntensity
-		{
-			get;
-			set;
-		}
+        public bool IsPrecipitationStarted//new
+        {
+            // 		功能:
+            // 判断降水是否已经开始。
+            // 如果当前时间在降水开始和结束时间之间（减去渐变时间），返回 true。
+            get
+            {
+                if (m_subsystemGameInfo.TotalElapsedGameTime >= m_precipitationStartTime)
+                {
+                    return m_subsystemGameInfo.TotalElapsedGameTime < m_precipitationEndTime - (double)m_precipitationRampTime;
+                }
+                return false;
+            }
+        }
 
-		public int[] DrawOrders => m_drawOrders;
+        public bool IsFogStarted//new
+        {
+            // 		功能:
+            // 判断雾气是否已经开始。
+            // 逻辑与降水类似。
+            get
+            {
+                if (m_subsystemGameInfo.TotalElapsedGameTime >= m_fogStartTime)
+                {
+                    return m_subsystemGameInfo.TotalElapsedGameTime < m_fogEndTime - (double)m_fogRampTime;
+                }
+                return false;
+            }
+        }
+
+
+        public int[] DrawOrders => m_drawOrders;
 
 		public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -96,8 +158,8 @@ namespace Game
 			PrecipitationShaftInfo result;
 			if (IsPlaceFrozen(seasonalTemperature, num))
 			{
-				result = default;
-				result.Intensity = GlobalPrecipitationIntensity;
+				result = default(PrecipitationShaftInfo);//new 下方同理，2.4去掉了全球全局降水因素。
+				result.Intensity = PrecipitationIntensity;
 				result.Type = PrecipitationType.Snow;
 				result.YLimit = num + 1;
 				return result;
@@ -105,14 +167,14 @@ namespace Game
 			int seasonalHumidity = SubsystemTerrain.Terrain.GetSeasonalHumidity(shaftValue);
 			if (seasonalTemperature <= 8 || seasonalHumidity >= 8)
 			{
-				result = default;
-				result.Intensity = GlobalPrecipitationIntensity;
+				result = default(PrecipitationShaftInfo);
+                result.Intensity = PrecipitationIntensity;
 				result.Type = PrecipitationType.Rain;
 				result.YLimit = num + 1;
 				return result;
 			}
-			result = default;
-			result.Intensity = 0f;
+			result = default(PrecipitationShaftInfo);
+            result.Intensity = 0f;
 			result.Type = PrecipitationType.Rain;
 			result.YLimit = num + 1;
 			return result;
@@ -140,8 +202,34 @@ namespace Game
 				SubsystemSky.MakeLightningStrike(vector.Value);
 			}
 		}
+		//new↓
+        public void ManualPrecipitationStart()
+        {
+            m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime;
+            m_precipitationEndTime = double.PositiveInfinity;
+            m_precipitationRampTime = 1f;
+        }
 
-		public static int GetTemperatureAdjustmentAtHeight(int y)
+        public void ManualPrecipitationEnd()
+        {
+            m_precipitationRampTime = 1f;
+            m_precipitationEndTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)m_precipitationRampTime;
+        }
+
+        public void ManualFogStart()
+        {
+            m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime;
+            m_fogEndTime = double.PositiveInfinity;
+            m_fogRampTime = 3f;
+        }
+
+        public void ManualFogEnd()
+        {
+            m_fogRampTime = 3f;
+            m_fogEndTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)m_fogRampTime;
+        }
+		//↑new
+        public static int GetTemperatureAdjustmentAtHeight(int y)
 		{
 			return (int)MathUtils.Round((y > 64) ? (-0.0008f * MathUtils.Sqr(y - 64)) : (0.1f * (64 - y)));
 		}
@@ -238,8 +326,8 @@ namespace Game
 				}
 			}
 			float num = (float)MathUtils.Max(0.0, MathUtils.Min(m_subsystemGameInfo.TotalElapsedGameTime - m_precipitationStartTime, m_precipitationEndTime - m_subsystemGameInfo.TotalElapsedGameTime));
-			GlobalPrecipitationIntensity = m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled ? MathUtils.Saturate(num * 0.04f) : 0f;
-			if (GlobalPrecipitationIntensity == 1f && SubsystemTime.PeriodicGameTimeEvent(1.0, 0.0))
+			PrecipitationIntensity = m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled ? MathUtils.Saturate(num * 0.04f) : 0f;
+			if (PrecipitationIntensity == 1f && SubsystemTime.PeriodicGameTimeEvent(1.0, 0.0))
 			{
 				TerrainChunk[] allocatedChunks = SubsystemTerrain.Terrain.AllocatedChunks;
 				for (int i = 0; i < allocatedChunks.Length; i++)
@@ -273,7 +361,7 @@ namespace Game
 			if (Time.PeriodicEvent(0.5, 0.0))
 			{
 				float num4 = 0f;
-				if (GlobalPrecipitationIntensity > 0f)
+				if (PrecipitationIntensity > 0f)
 				{
 					float num5 = 0f;
 					foreach (Vector3 listenerPosition in m_subsystemAudio.ListenerPositions)
@@ -327,19 +415,28 @@ namespace Game
 			SubsystemTime = Project.FindSubsystem<SubsystemTime>(throwOnError: true);
 			m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
 			m_precipitationStartTime = valuesDictionary.GetValue<double>("WeatherStartTime");
-			m_precipitationEndTime = valuesDictionary.GetValue<double>("WeatherEndTime");
+            m_precipitationEndTime = valuesDictionary.GetValue<double>("WeatherEndTime");
 			m_lightningIntensity = valuesDictionary.GetValue<float>("LightningIntensity");
-			m_rainSound = m_subsystemAudio.CreateSound("Audio/Rain");
+
+            m_precipitationRampTime = valuesDictionary.GetValue("WeatherRampTime", 25f);//new2.4
+            m_fogStartTime = valuesDictionary.GetValue<double>("FogStartTime");
+            m_fogEndTime = valuesDictionary.GetValue<double>("FogEndTime");
+            m_fogRampTime = valuesDictionary.GetValue("FogRampTime", 25f);
+            FogIntensity = valuesDictionary.GetValue("FogIntensity", 0f);
+            FogProgress = valuesDictionary.GetValue("FogProgress", 0f);
+
+            m_rainSound = m_subsystemAudio.CreateSound("Audio/Rain");
 			m_rainSound.IsLooped = true;
 			m_rainSound.Volume = 0f;
 			RainSplashParticleSystem = new RainSplashParticleSystem();
 			m_subsystemParticles.AddParticleSystem(RainSplashParticleSystem);
 			SnowSplashParticleSystem = new SnowSplashParticleSystem();
 			m_subsystemParticles.AddParticleSystem(SnowSplashParticleSystem);
-			m_rainVolumeFactor = 0f;
-			for (int i = -5; i <= 5; i++)
+            PrecipitationIntensity = valuesDictionary.GetValue("PrecipitationIntensity", 0f);//new2.4
+            m_rainVolumeFactor = 0f;
+			for (int i = -7; i <= 7; i++)
 			{
-				for (int j = -5; j <= 5; j++)
+				for (int j = -7; j <= 7; j++)
 				{
 					float distance = MathUtils.Sqrt(i * i + j * j);
 					m_rainVolumeFactor += m_subsystemAudio.CalculateVolume(distance, 1.5f);
@@ -349,17 +446,32 @@ namespace Game
 			{
 				if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
 				{
-					FreezeThawAndDepositSnow(chunk);
+					FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, forceDepositSnow: false);//new,冻结方法有更新
 				}
 			};
-		}
+            SubsystemTerrain.TerrainUpdater.ChunkInitialized += delegate (TerrainChunk chunk)//new
+            {
+                if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
+                {
+                    FreezeThawAndDepositSnow(chunk, 1f, 1f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
+                    FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
+                }
+            };
+        }
 
 		public override void Save(ValuesDictionary valuesDictionary)
 		{
 			valuesDictionary.SetValue("WeatherStartTime", m_precipitationStartTime);
 			valuesDictionary.SetValue("WeatherEndTime", m_precipitationEndTime);
 			valuesDictionary.SetValue("LightningIntensity", m_lightningIntensity);
-		}
+            valuesDictionary.SetValue("WeatherIntensity", PrecipitationIntensity);//new
+            valuesDictionary.SetValue("WeatherRampTime", m_precipitationRampTime);
+            valuesDictionary.SetValue("FogStartTime", m_fogStartTime);
+            valuesDictionary.SetValue("FogEndTime", m_fogEndTime);
+            valuesDictionary.SetValue("FogRampTime", m_fogRampTime);
+            valuesDictionary.SetValue("FogIntensity", FogIntensity);
+            valuesDictionary.SetValue("FogProgress", FogProgress);
+        }
 
 		public Dictionary<Point2, PrecipitationShaftParticleSystem> GetActiveShafts(GameWidget gameWidget)
 		{
@@ -371,60 +483,86 @@ namespace Game
 			return value;
 		}
 
-		public void FreezeThawAndDepositSnow(TerrainChunk chunk)
-		{
-			Terrain terrain = SubsystemTerrain.Terrain;
-			for (int i = 0; i < 16; i++)
-			{
-				for (int j = 0; j < 16; j++)
-				{
-					if (m_random.Int() % 2 == 0)
-					{
-						continue;
-					}
-					int topHeightFast = chunk.GetTopHeightFast(i, j);
-					int cellValueFast = chunk.GetCellValueFast(i, topHeightFast, j);
-					int num = Terrain.ExtractContents(cellValueFast);
-					int num2 = chunk.Origin.X + i;
-					int num3 = topHeightFast;
-					int num4 = chunk.Origin.Y + j;
-					PrecipitationShaftInfo precipitationShaftInfo = GetPrecipitationShaftInfo(num2, num4);
-					if (precipitationShaftInfo.Type == PrecipitationType.Snow)
-					{
-						if (num == 18)
-						{
-							int cellContents = terrain.GetCellContents(num2 + 1, num3, num4);
-							int cellContents2 = terrain.GetCellContents(num2 - 1, num3, num4);
-							int cellContents3 = terrain.GetCellContents(num2, num3, num4 - 1);
-							int cellContents4 = terrain.GetCellContents(num2, num3, num4 + 1);
-							bool num5 = cellContents != 18 && cellContents != 0;
-							bool flag = cellContents2 != 18 && cellContents2 != 0;
-							bool flag2 = cellContents3 != 18 && cellContents3 != 0;
-							bool flag3 = cellContents4 != 18 && cellContents4 != 0;
-							if (num5 | flag | flag2 | flag3)
-							{
-								SubsystemTerrain.ChangeCell(num2, num3, num4, Terrain.MakeBlockValue(62));
-							}
-						}
-						else if (precipitationShaftInfo.Intensity > 0.5f && SubsystemSnowBlockBehavior.CanSupportSnow(cellValueFast) && (num != 62 || ShaftHasSnowOnIce(num2, num4)) && num3 + 1 < 255)
-						{
-							SubsystemTerrain.ChangeCell(num2, num3 + 1, num4, Terrain.MakeBlockValue(61));
-						}
-					}
-					else
-					{
-						switch (num)
-						{
-						case 61:
-							SubsystemTerrain.DestroyCell(0, num2, num3, num4, 0, noDrop: true, noParticleSystem: true);
-							break;
-						case 62:
-							SubsystemTerrain.DestroyCell(0, num2, num3, num4, 0, noDrop: false, noParticleSystem: true);
-							break;
-						}
-					}
-				}
-			}
-		}
-	}
+        public void FreezeThawAndDepositSnow(TerrainChunk chunk, float freezeProbability, float thawProbability, bool forceDepositSnow)
+        {
+            if (m_shuffledOrder == null)
+            {
+                m_shuffledOrder = Enumerable.Range(0, 256).ToArray();
+            }
+            m_shuffledOrder.RandomShuffle((int i) => m_random.Int(i));
+            Terrain terrain = SubsystemTerrain.Terrain;
+            for (int j = 0; j < m_shuffledOrder.Length; j++)
+            {
+                int num = m_shuffledOrder[j] & 0xF;
+                int num2 = m_shuffledOrder[j] >> 4;
+                int num3 = chunk.GetTopHeightFast(num, num2);
+                int cellValueFast = chunk.GetCellValueFast(num, num3, num2);
+                int num4 = Terrain.ExtractContents(cellValueFast);
+                int num5 = chunk.Origin.X + num;
+                int num6 = num3;
+                int num7 = chunk.Origin.Y + num2;
+                PrecipitationShaftInfo precipitationShaftInfo = GetPrecipitationShaftInfo(num5, num7);
+                if (precipitationShaftInfo.Type == PrecipitationType.Snow)
+                {
+                    if (!m_random.Bool(freezeProbability))
+                    {
+                        continue;
+                    }
+                    if (num4 == 18 && SubsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(num5, num7) > -35f)
+                    {
+                        int cellContents = terrain.GetCellContents(num5 + 1, num6, num7);
+                        int cellContents2 = terrain.GetCellContents(num5 - 1, num6, num7);
+                        int cellContents3 = terrain.GetCellContents(num5, num6, num7 - 1);
+                        int cellContents4 = terrain.GetCellContents(num5, num6, num7 + 1);
+                        bool num8 = BlocksManager.FluidBlocks[cellContents] == null && cellContents != 0;
+                        bool flag = BlocksManager.FluidBlocks[cellContents2] == null && cellContents2 != 0;
+                        bool flag2 = BlocksManager.FluidBlocks[cellContents3] == null && cellContents3 != 0;
+                        bool flag3 = BlocksManager.FluidBlocks[cellContents4] == null && cellContents4 != 0;
+                        if (num8 || flag || flag2 || flag3)
+                        {
+                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(62));
+                        }
+                    }
+                    else
+                    {
+                        if ((!forceDepositSnow && !(precipitationShaftInfo.Intensity > 0.5f)) || num6 + 1 >= 255)
+                        {
+                            continue;
+                        }
+                        if (SubsystemSnowBlockBehavior.CanSupportSnow(cellValueFast))
+                        {
+                            if (num4 != 62 || ShaftHasSnowOnIce(num5, num7))
+                            {
+                                SubsystemTerrain.ChangeCell(num5, num6 + 1, num7, Terrain.MakeBlockValue(61));
+                            }
+                        }
+                        else if (SubsystemSnowBlockBehavior.CanBeReplacedBySnow(cellValueFast))//new 新方法，关联到了落叶方块
+                        {
+                            SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(61));
+                        }
+                    }
+                }
+                else
+                {
+                    if (!m_random.Bool(thawProbability))
+                    {
+                        continue;
+                    }
+                    for (; num6 > 0; num3--, num6--, cellValueFast = chunk.GetCellValueFast(num, num3, num2), num4 = Terrain.ExtractContents(cellValueFast))
+                    {
+                        switch (num4)
+                        {
+                            case 61:
+                                SubsystemTerrain.DestroyCell(0, num5, num6, num7, 0, noDrop: true, noParticleSystem: true);
+                                continue;
+                            case 62:
+                                SubsystemTerrain.DestroyCell(0, num5, num6, num7, 0, noDrop: false, noParticleSystem: true);
+                                continue;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
 }

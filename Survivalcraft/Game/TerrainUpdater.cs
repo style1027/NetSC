@@ -90,7 +90,9 @@ namespace Game
 
 		public AutoResetEvent UpdateEvent => m_updateEvent;
 
-		public TerrainUpdater(SubsystemTerrain subsystemTerrain)
+        public event Action<TerrainChunk> ChunkInitialized;//new
+
+        public TerrainUpdater(SubsystemTerrain subsystemTerrain)
 		{
 			m_subsystemTerrain = subsystemTerrain;
 			m_subsystemSky = m_subsystemTerrain.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
@@ -1186,8 +1188,8 @@ namespace Game
 
 		private void NotifyBlockBehaviors(TerrainChunk chunk)
 		{
-			OnChunkInit?.Invoke(chunk);
-			foreach (SubsystemBlockBehavior blockBehavior in m_subsystemBlockBehaviors.BlockBehaviors)
+            this.ChunkInitialized?.Invoke(chunk);//new
+            foreach (SubsystemBlockBehavior blockBehavior in m_subsystemBlockBehaviors.BlockBehaviors)
 			{
 				blockBehavior.OnChunkInitialized(chunk);
 			}
