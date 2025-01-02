@@ -2,57 +2,70 @@ using System.Xml.Linq;
 
 namespace Game
 {
-	public class SpawnDialog : Dialog
-	{
-		public LabelWidget m_largeLabelWidget;
+    public class SpawnDialog : Dialog
+    {
+        public LabelWidget m_seasonLabelWidget;
 
-		public LabelWidget m_smallLabelWidget;
+        public LabelWidget m_largeLabelWidget;
 
-		public ValueBarWidget m_progressWidget;
+        public LabelWidget m_smallLabelWidget;
 
-		public string LargeMessage
-		{
-			get
-			{
-				return m_largeLabelWidget.Text;
-			}
-			set
-			{
-				m_largeLabelWidget.Text = value;
-			}
-		}
+        public ValueBarWidget m_progressWidget;
 
-		public string SmallMessage
-		{
-			get
-			{
-				return m_smallLabelWidget.Text;
-			}
-			set
-			{
-				m_smallLabelWidget.Text = value;
-			}
-		}
+        public string LargeMessage
+        {
+            get
+            {
+                return m_largeLabelWidget.Text;
+            }
+            set
+            {
+                m_largeLabelWidget.Text = value;
+            }
+        }
 
-		public float Progress
-		{
-			get
-			{
-				return m_progressWidget.Value;
-			}
-			set
-			{
-				m_progressWidget.Value = value;
-			}
-		}
+        public float TimeOfYear
+        {
+            set
+            {
+                m_seasonLabelWidget.Text = SubsystemSeasons.GetTimeOfYearName(value);
+                m_seasonLabelWidget.Color = SubsystemSeasons.GetTimeOfYearColor(value);
+                m_progressWidget.LitBarColor = SubsystemSeasons.GetTimeOfYearColor(value);
+            }
+        }
 
-		public SpawnDialog()
-		{
-			XElement node = ContentManager.Get<XElement>("Dialogs/SpawnDialog");
-			LoadContents(this, node);
-			m_largeLabelWidget = Children.Find<LabelWidget>("SpawnDialog.LargeLabel");
-			m_smallLabelWidget = Children.Find<LabelWidget>("SpawnDialog.SmallLabel");
-			m_progressWidget = Children.Find<ValueBarWidget>("SpawnDialog.Progress");
-		}
-	}
+        public string SmallMessage
+        {
+            get
+            {
+                return m_smallLabelWidget.Text;
+            }
+            set
+            {
+                m_smallLabelWidget.Text = value;
+            }
+        }
+
+        public float Progress
+        {
+            get
+            {
+                return m_progressWidget.Value;
+            }
+            set
+            {
+                m_progressWidget.Value = value;
+            }
+        }
+
+        public SpawnDialog()
+        {
+            XElement node = ContentManager.Get<XElement>("Dialogs/SpawnDialog");
+            LoadContents(this, node);
+            m_seasonLabelWidget = Children.Find<LabelWidget>("SpawnDialog.SeasonLabel");
+            m_largeLabelWidget = Children.Find<LabelWidget>("SpawnDialog.LargeLabel");
+            m_smallLabelWidget = Children.Find<LabelWidget>("SpawnDialog.SmallLabel");
+            m_progressWidget = Children.Find<ValueBarWidget>("SpawnDialog.Progress");
+        }
+    }
 }

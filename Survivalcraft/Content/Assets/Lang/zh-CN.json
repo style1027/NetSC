@@ -437,7 +437,10 @@
 		"91": "手柄控制",
 		"92": "更多选项",
 		"93": "男性",
-		"94": "女性"
+		"94": "女性",
+		"95": "",
+		"96": "一年的长度",
+		"97": "当前季节"
 	},
 	"BlocksManager": {
 		"1": "源码中找不到方块类{0}",
@@ -879,6 +882,7 @@
 		"0": "请制作石斧来代替",
 		"1": "请制作木耙来代替"
 	},
+	"SubsystemSeasons": [ "立夏", "盛夏", "末夏", "初秋", "桂秋", "深秋", "开冬", "仲冬", "腊冬", "新春", "春半", "暮春" ],
 	"Blocks": {
 		"AirBlock:0": {
 			"DisplayName": "空气",
@@ -2602,6 +2606,10 @@
 		"TimeOfDayMode.Night.Description": "一天的时间永远是午夜。太阳、月亮和星星将在天空中静止不动。",
 		"TimeOfDayMode.Sunrise.Description": "一天的时间永远是早晨。太阳、月亮和星星将在天空中静止不动。",
 		"TimeOfDayMode.Sunset.Description": "一天的时间永远是黄昏。太阳、月亮和星星将在天空中静止不动。",
+		"AreSeasonsChanging.False": "世界的季节将被锁定在所选季节。天气情况也不会改变。",
+		"AreSeasonsChanging.True": "四季将轮回，天气情况会随着季节缓慢变化。",
+		"YearDays.Description": "调整一年的天数。每个季节将持续此值的四分之一。",
+		"TimeOfYear.Description": "调整世界的当前季节。",
 		"TerrainGenerationMode.Continent.Name": "大陆",
 		"TerrainGenerationMode.Continent.Description": "在大陆模式中，环境看起来更像真实的世界，有森林、平原、沙漠、冰川、湖泊、山脉、丘陵、洞穴等各种地形。",
 		"TerrainGenerationMode.Island.Name": "岛屿",

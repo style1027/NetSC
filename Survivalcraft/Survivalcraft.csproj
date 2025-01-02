@@ -433,7 +433,9 @@
     <Compile Include="Game\DrawBlockMode.cs" />
     <Compile Include="Game\GameRestarter.cs" />
     <Compile Include="Game\GetMachineID.cs" />
+    <Compile Include="Game\IntervalUtils.cs" />
     <Compile Include="Game\PathRenderer.cs" />
+    <Compile Include="Game\Season.cs" />
     <Compile Include="Game\SkyPrimitiveRender.cs" />
     <Compile Include="Game\SkyShader.cs" />
     <Compile Include="Game\SpawnChunk.cs" />
@@ -570,6 +572,7 @@
     <Compile Include="Game\SpawnEntityData.cs" />
     <Compile Include="Subsystem\SubsystemBedrockBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemButtonBlockBehavior.cs" />
+    <Compile Include="Subsystem\SubsystemSeasons.cs" />
     <Compile Include="Subsystem\SubsystemSwitchBlockBehavior.cs" />
     <Compile Include="TerrainSerializer\TerrainContentsGenerator23.cs" />
     <Compile Include="TerrainSerializer\TerrainSerializer23.cs" />
@@ -1842,6 +1845,7 @@
     <Content Include="Content\Assets\Styles\ButtonStyle_TurnRight.xml" />
     <Content Include="Content\Assets\Styles\ButtonStyle_UpDirectory.xml" />
     <Content Include="Content\Assets\Styles\DialogArea.xml" />
+    <Content Include="Content\Assets\Styles\SliderStyle_Seasons.xml" />
     <Content Include="Content\Assets\Textures\Blocks.png" />
     <Content Include="Content\Assets\Textures\Boat.png" />
     <Content Include="Content\Assets\Textures\Clothing\CavalryBoots.png" />
@@ -2040,6 +2044,7 @@
     <Content Include="Content\Assets\Textures\Experience.png" />
     <Content Include="Content\Assets\Textures\FireParticle.png" />
     <Content Include="Content\Assets\Textures\FireworksParticle.png" />
+    <Content Include="Content\Assets\Textures\Gui\SeasonsSlider.png" />
     <Content Include="Content\Assets\Textures\Gui\Server_Black_Btn.png" />
     <Content Include="Content\Assets\Textures\Gui\Arrow.png" />
     <Content Include="Content\Assets\Textures\Gui\CandyRufusLogo.png" />

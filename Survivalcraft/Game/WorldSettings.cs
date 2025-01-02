@@ -4,131 +4,166 @@ using TemplatesDatabase;
 
 namespace Game
 {
-	public class WorldSettings
-	{
-		public string Name = string.Empty;
+    public class WorldSettings
+    {
+        public string Name = string.Empty;
 
-		public string OriginalSerializationVersion = string.Empty;
+        public string OriginalSerializationVersion = string.Empty;
 
-		public string Seed = string.Empty;
+        public string Seed = string.Empty;
 
         public GameMode GameMode = GameMode.Survival;
 
         public EnvironmentBehaviorMode EnvironmentBehaviorMode;
 
-		public TimeOfDayMode TimeOfDayMode;
+        public TimeOfDayMode TimeOfDayMode;
 
-		public ushort MaxOnlinePlayerCount = 20;
+        public bool AreSeasonsChanging = true;
 
-		public StartingPositionMode StartingPositionMode;
+        public float YearDays = 24f;
 
-		public bool AreWeatherEffectsEnabled = true;
+        public float TimeOfYear = SubsystemSeasons.MidSummer;
 
-		public bool IsAdventureRespawnAllowed = true;
+        public ushort MaxOnlinePlayerCount = 20;
 
-		public bool AreAdventureSurvivalMechanicsEnabled = true;
+        public StartingPositionMode StartingPositionMode;
 
-		public bool AreSupernaturalCreaturesEnabled = true;
+        public bool AreWeatherEffectsEnabled = true;
 
-		public bool IsFriendlyFireEnabled = true;
+        public bool IsAdventureRespawnAllowed = true;
 
-		public bool IsNeedCommunityLogin = true;
+        public bool AreAdventureSurvivalMechanicsEnabled = true;
 
-		public TerrainGenerationMode TerrainGenerationMode;
+        public bool AreSupernaturalCreaturesEnabled = true;
 
-		public Vector2 IslandSize = new Vector2(400f, 400f);
+        public bool IsFriendlyFireEnabled = true;
 
-		public float BiomeSize = 1f;
+        public bool IsNeedCommunityLogin = true;
 
-		public int TerrainLevel = 64;
+        public TerrainGenerationMode TerrainGenerationMode;
 
-		public float ShoreRoughness = 0.5f;
+        public Vector2 IslandSize = new Vector2(400f, 400f);
 
-		public int TerrainBlockIndex = 8;
+        public float BiomeSize = 1f;
 
-		public int TerrainOceanBlockIndex = 18;
+        public int TerrainLevel = 64;
 
-		public float TemperatureOffset;
+        public float ShoreRoughness = 0.5f;
 
-		public float HumidityOffset;
+        public int TerrainBlockIndex = 8;
 
-		public int SeaLevelOffset;
+        public int TerrainOceanBlockIndex = 18;
 
-		public string Password = string.Empty;
+        public float TemperatureOffset;
 
-		public string BlocksTextureName = string.Empty;
+        public float HumidityOffset;
 
-		public bool RunServer = false;
+        public int SeaLevelOffset;
 
-		public WorldPalette Palette = new WorldPalette();
+        public string Password = string.Empty;
 
-		public float DaySpeed;
+        public string BlocksTextureName = string.Empty;
 
-		public float RecoverFator;
+        public bool RunServer = false;
 
-		public string DisableBlocks = string.Empty;
+        public WorldPalette Palette = new WorldPalette();
 
-		public string KeywordBlocking = string.Empty;
+        public float DaySpeed;
 
-		public bool RandomSpawnPosition;
+        public float RecoverFator;
 
-		public void ResetOptionsForNonCreativeMode()
-		{
-			if (TerrainGenerationMode == TerrainGenerationMode.FlatContinent)
-			{
-				TerrainGenerationMode = TerrainGenerationMode.Continent;
-			}
-			if (TerrainGenerationMode == TerrainGenerationMode.FlatIsland)
-			{
-				TerrainGenerationMode = TerrainGenerationMode.Island;
-			}
-			EnvironmentBehaviorMode = EnvironmentBehaviorMode.Living;
-			TimeOfDayMode = TimeOfDayMode.Changing;
-			AreWeatherEffectsEnabled = true;
-			IsAdventureRespawnAllowed = true;
-			AreAdventureSurvivalMechanicsEnabled = true;
-			TerrainLevel = 64;
-			ShoreRoughness = 0.5f;
-			TerrainBlockIndex = 8;
-		}
+        public string DisableBlocks = string.Empty;
 
-		public void Load(ValuesDictionary valuesDictionary)
-		{
-			Name = valuesDictionary.GetValue<string>("WorldName");
-			OriginalSerializationVersion = valuesDictionary.GetValue("OriginalSerializationVersion", string.Empty);
-			Seed = valuesDictionary.GetValue("WorldSeedString", string.Empty);
-			GameMode = valuesDictionary.GetValue("GameMode", GameMode.Challenging);
-			EnvironmentBehaviorMode = valuesDictionary.GetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode.Living);
-			TimeOfDayMode = valuesDictionary.GetValue("TimeOfDayMode", TimeOfDayMode.Changing);
-			StartingPositionMode = valuesDictionary.GetValue("StartingPositionMode", StartingPositionMode.Easy);
-			AreWeatherEffectsEnabled = valuesDictionary.GetValue("AreWeatherEffectsEnabled", defaultValue: true);
-			IsAdventureRespawnAllowed = valuesDictionary.GetValue("IsAdventureRespawnAllowed", defaultValue: true);
-			AreAdventureSurvivalMechanicsEnabled = valuesDictionary.GetValue("AreAdventureSurvivalMechanicsEnabled", defaultValue: true);
-			AreSupernaturalCreaturesEnabled = valuesDictionary.GetValue("AreSupernaturalCreaturesEnabled", defaultValue: true);
-			IsFriendlyFireEnabled = valuesDictionary.GetValue("IsFriendlyFireEnabled", defaultValue: true);
-			TerrainGenerationMode = valuesDictionary.GetValue("TerrainGenerationMode", TerrainGenerationMode.Continent);
-			IslandSize = valuesDictionary.GetValue("IslandSize", new Vector2(200f, 200f));
-			TerrainLevel = valuesDictionary.GetValue("TerrainLevel", 64);
-			Password = valuesDictionary.GetValue("Password", string.Empty);
-			ShoreRoughness = valuesDictionary.GetValue("ShoreRoughness", 0f);
-			KeywordBlocking = valuesDictionary.GetValue("KeywordBlocking",string.Empty);
-			KeywordBlocking = XmlConvert.DecodeName(KeywordBlocking);
+        public string KeywordBlocking = string.Empty;
+
+        public bool RandomSpawnPosition;
+
+        public void ResetOptionsForNonCreativeMode()
+        {
+            if (TerrainGenerationMode == TerrainGenerationMode.FlatContinent)
+            {
+                TerrainGenerationMode = TerrainGenerationMode.Continent;
+            }
+            if (TerrainGenerationMode == TerrainGenerationMode.FlatIsland)
+            {
+                TerrainGenerationMode = TerrainGenerationMode.Island;
+            }
+            EnvironmentBehaviorMode = EnvironmentBehaviorMode.Living;
+            TimeOfDayMode = TimeOfDayMode.Changing;
+            AreWeatherEffectsEnabled = true;
+            IsAdventureRespawnAllowed = true;
+            AreAdventureSurvivalMechanicsEnabled = true;
+            TerrainLevel = 64;
+            ShoreRoughness = 0.5f;
+            TerrainBlockIndex = 8;
+        }
+
+        public void ResetOptionsForNonCreativeMode(WorldSettings originalWorldSettings)
+        {
+            if (TerrainGenerationMode == TerrainGenerationMode.FlatContinent)
+            {
+                TerrainGenerationMode = TerrainGenerationMode.Continent;
+            }
+            if (TerrainGenerationMode == TerrainGenerationMode.FlatIsland)
+            {
+                TerrainGenerationMode = TerrainGenerationMode.Island;
+            }
+            EnvironmentBehaviorMode = EnvironmentBehaviorMode.Living;
+            TimeOfDayMode = TimeOfDayMode.Changing;
+            AreWeatherEffectsEnabled = true;
+            IsAdventureRespawnAllowed = true;
+            AreAdventureSurvivalMechanicsEnabled = true;
+            TerrainLevel = 64;
+            ShoreRoughness = 0.5f;
+            TerrainBlockIndex = 8;
+            if (originalWorldSettings != null)
+            {
+                AreSeasonsChanging = originalWorldSettings.AreSeasonsChanging;
+                YearDays = originalWorldSettings.YearDays;
+                TimeOfYear = originalWorldSettings.TimeOfYear;
+            }
+        }
+
+        public void Load(ValuesDictionary valuesDictionary)
+        {
+            Name = valuesDictionary.GetValue<string>("WorldName");
+            OriginalSerializationVersion = valuesDictionary.GetValue("OriginalSerializationVersion", string.Empty);
+            Seed = valuesDictionary.GetValue("WorldSeedString", string.Empty);
+            GameMode = valuesDictionary.GetValue("GameMode", GameMode.Challenging);
+            EnvironmentBehaviorMode = valuesDictionary.GetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode.Living);
+            TimeOfDayMode = valuesDictionary.GetValue("TimeOfDayMode", TimeOfDayMode.Changing);
+            AreSeasonsChanging = valuesDictionary.GetValue("AreSeasonsChanging", defaultValue: true);
+            YearDays = valuesDictionary.GetValue("YearDays", 24f);
+            TimeOfYear = valuesDictionary.GetValue("TimeOfYear", SubsystemSeasons.MidSummer);
+            StartingPositionMode = valuesDictionary.GetValue("StartingPositionMode", StartingPositionMode.Easy);
+            AreWeatherEffectsEnabled = valuesDictionary.GetValue("AreWeatherEffectsEnabled", defaultValue: true);
+            IsAdventureRespawnAllowed = valuesDictionary.GetValue("IsAdventureRespawnAllowed", defaultValue: true);
+            AreAdventureSurvivalMechanicsEnabled = valuesDictionary.GetValue("AreAdventureSurvivalMechanicsEnabled", defaultValue: true);
+            AreSupernaturalCreaturesEnabled = valuesDictionary.GetValue("AreSupernaturalCreaturesEnabled", defaultValue: true);
+            IsFriendlyFireEnabled = valuesDictionary.GetValue("IsFriendlyFireEnabled", defaultValue: true);
+            TerrainGenerationMode = valuesDictionary.GetValue("TerrainGenerationMode", TerrainGenerationMode.Continent);
+            IslandSize = valuesDictionary.GetValue("IslandSize", new Vector2(200f, 200f));
+            TerrainLevel = valuesDictionary.GetValue("TerrainLevel", 64);
+            Password = valuesDictionary.GetValue("Password", string.Empty);
+            ShoreRoughness = valuesDictionary.GetValue("ShoreRoughness", 0f);
+            KeywordBlocking = valuesDictionary.GetValue("KeywordBlocking", string.Empty);
+            KeywordBlocking = XmlConvert.DecodeName(KeywordBlocking);
             DaySpeed = valuesDictionary.GetValue("DaySpeed", 1f);
             RecoverFator = valuesDictionary.GetValue("RecoverFator", 1f);
             TerrainBlockIndex = valuesDictionary.GetValue("TerrainBlockIndex", 8);
-			TerrainOceanBlockIndex = valuesDictionary.GetValue("TerrainOceanBlockIndex", 18);
-			TemperatureOffset = valuesDictionary.GetValue("TemperatureOffset", 0f);
-			HumidityOffset = valuesDictionary.GetValue("HumidityOffset", 0f);
-			SeaLevelOffset = valuesDictionary.GetValue("SeaLevelOffset", 0);
-			BiomeSize = valuesDictionary.GetValue("BiomeSize", 1f);
-			RunServer = valuesDictionary.GetValue("RunServer", false);
-			IsNeedCommunityLogin = valuesDictionary.GetValue("IsNeedCommunityLogin", true);
+            TerrainOceanBlockIndex = valuesDictionary.GetValue("TerrainOceanBlockIndex", 18);
+            TemperatureOffset = valuesDictionary.GetValue("TemperatureOffset", 0f);
+            HumidityOffset = valuesDictionary.GetValue("HumidityOffset", 0f);
+            SeaLevelOffset = valuesDictionary.GetValue("SeaLevelOffset", 0);
+            BiomeSize = valuesDictionary.GetValue("BiomeSize", 1f);
+            RunServer = valuesDictionary.GetValue("RunServer", false);
+            IsNeedCommunityLogin = valuesDictionary.GetValue("IsNeedCommunityLogin", true);
             MaxOnlinePlayerCount = valuesDictionary.GetValue("MaxOnlinePlayerCount", MaxOnlinePlayerCount);
             BlocksTextureName = valuesDictionary.GetValue("BlockTextureName", string.Empty);
-			DisableBlocks = valuesDictionary.GetValue("DisableBlocks", DisableBlocks);
-			Palette = new WorldPalette(valuesDictionary.GetValue("Palette", new ValuesDictionary()));
-			RandomSpawnPosition = valuesDictionary.GetValue("RandomSpawnPosition", RandomSpawnPosition);
-		}
+            DisableBlocks = valuesDictionary.GetValue("DisableBlocks", DisableBlocks);
+            Palette = new WorldPalette(valuesDictionary.GetValue("Palette", new ValuesDictionary()));
+            RandomSpawnPosition = valuesDictionary.GetValue("RandomSpawnPosition", RandomSpawnPosition);
+        }
         public bool IsBlockDiable(int v)
         {
             string[] arr = DisableBlocks.Split(new char[] { ';' });
@@ -149,43 +184,46 @@ namespace Game
             return false;
         }
         public void Save(ValuesDictionary valuesDictionary, bool liveModifiableParametersOnly)
-		{
-			valuesDictionary.SetValue("WorldName", Name);
-			valuesDictionary.SetValue("OriginalSerializationVersion", OriginalSerializationVersion);
-			valuesDictionary.SetValue("GameMode", GameMode);
-			valuesDictionary.SetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode);
-			valuesDictionary.SetValue("TimeOfDayMode", TimeOfDayMode);
+        {
+            valuesDictionary.SetValue("WorldName", Name);
+            valuesDictionary.SetValue("OriginalSerializationVersion", OriginalSerializationVersion);
+            valuesDictionary.SetValue("GameMode", GameMode);
+            valuesDictionary.SetValue("EnvironmentBehaviorMode", EnvironmentBehaviorMode);
+            valuesDictionary.SetValue("TimeOfDayMode", TimeOfDayMode);
+            valuesDictionary.SetValue("AreSeasonsChanging", AreSeasonsChanging);
+            valuesDictionary.SetValue("YearDays", YearDays);
+            valuesDictionary.SetValue("TimeOfYear", TimeOfYear);
             valuesDictionary.SetValue("RecoverFator", RecoverFator);
             valuesDictionary.SetValue("DaySpeed", DaySpeed);
             valuesDictionary.SetValue("AreWeatherEffectsEnabled", AreWeatherEffectsEnabled);
-			valuesDictionary.SetValue("IsAdventureRespawnAllowed", IsAdventureRespawnAllowed);
-			valuesDictionary.SetValue("AreAdventureSurvivalMechanicsEnabled", AreAdventureSurvivalMechanicsEnabled);
-			valuesDictionary.SetValue("AreSupernaturalCreaturesEnabled", AreSupernaturalCreaturesEnabled);
-			valuesDictionary.SetValue("IsFriendlyFireEnabled", IsFriendlyFireEnabled);
-			valuesDictionary.SetValue("Password",Password);
-			valuesDictionary.SetValue("RunServer",RunServer);
-			valuesDictionary.SetValue("KeywordBlocking",XmlConvert.EncodeName(KeywordBlocking));
-			valuesDictionary.SetValue("IsNeedCommunityLogin", IsNeedCommunityLogin);
-			if (!liveModifiableParametersOnly)
-			{
-				valuesDictionary.SetValue("WorldSeedString", Seed);
-				valuesDictionary.SetValue("TerrainGenerationMode", TerrainGenerationMode);
-				valuesDictionary.SetValue("IslandSize", IslandSize);
-				valuesDictionary.SetValue("TerrainLevel", TerrainLevel);
-				valuesDictionary.SetValue("ShoreRoughness", ShoreRoughness);
-				valuesDictionary.SetValue("TerrainBlockIndex", TerrainBlockIndex);
-				valuesDictionary.SetValue("TerrainOceanBlockIndex", TerrainOceanBlockIndex);
-				valuesDictionary.SetValue("TemperatureOffset", TemperatureOffset);
-				valuesDictionary.SetValue("HumidityOffset", HumidityOffset);
-				valuesDictionary.SetValue("SeaLevelOffset", SeaLevelOffset);
-				valuesDictionary.SetValue("BiomeSize", BiomeSize);
-				valuesDictionary.SetValue("StartingPositionMode", StartingPositionMode);
-			}
-			valuesDictionary.SetValue("BlockTextureName", BlocksTextureName);
-			valuesDictionary.SetValue("Palette", Palette.Save());
+            valuesDictionary.SetValue("IsAdventureRespawnAllowed", IsAdventureRespawnAllowed);
+            valuesDictionary.SetValue("AreAdventureSurvivalMechanicsEnabled", AreAdventureSurvivalMechanicsEnabled);
+            valuesDictionary.SetValue("AreSupernaturalCreaturesEnabled", AreSupernaturalCreaturesEnabled);
+            valuesDictionary.SetValue("IsFriendlyFireEnabled", IsFriendlyFireEnabled);
+            valuesDictionary.SetValue("Password", Password);
+            valuesDictionary.SetValue("RunServer", RunServer);
+            valuesDictionary.SetValue("KeywordBlocking", XmlConvert.EncodeName(KeywordBlocking));
+            valuesDictionary.SetValue("IsNeedCommunityLogin", IsNeedCommunityLogin);
+            if (!liveModifiableParametersOnly)
+            {
+                valuesDictionary.SetValue("WorldSeedString", Seed);
+                valuesDictionary.SetValue("TerrainGenerationMode", TerrainGenerationMode);
+                valuesDictionary.SetValue("IslandSize", IslandSize);
+                valuesDictionary.SetValue("TerrainLevel", TerrainLevel);
+                valuesDictionary.SetValue("ShoreRoughness", ShoreRoughness);
+                valuesDictionary.SetValue("TerrainBlockIndex", TerrainBlockIndex);
+                valuesDictionary.SetValue("TerrainOceanBlockIndex", TerrainOceanBlockIndex);
+                valuesDictionary.SetValue("TemperatureOffset", TemperatureOffset);
+                valuesDictionary.SetValue("HumidityOffset", HumidityOffset);
+                valuesDictionary.SetValue("SeaLevelOffset", SeaLevelOffset);
+                valuesDictionary.SetValue("BiomeSize", BiomeSize);
+                valuesDictionary.SetValue("StartingPositionMode", StartingPositionMode);
+            }
+            valuesDictionary.SetValue("BlockTextureName", BlocksTextureName);
+            valuesDictionary.SetValue("Palette", Palette.Save());
             valuesDictionary.SetValue("MaxOnlinePlayerCount", MaxOnlinePlayerCount);
-			valuesDictionary.SetValue("DisableBlocks", DisableBlocks);
-			valuesDictionary.SetValue("RandomSpawnPosition", RandomSpawnPosition);
+            valuesDictionary.SetValue("DisableBlocks", DisableBlocks);
+            valuesDictionary.SetValue("RandomSpawnPosition", RandomSpawnPosition);
         }
     }
 }

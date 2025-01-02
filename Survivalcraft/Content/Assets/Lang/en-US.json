@@ -436,7 +436,10 @@
 		"91": "Gamepad Controls",
 		"92": "More Actions",
 		"93": "Male",
-		"94": "Female"
+		"94": "Female",
+		"95": "",
+		"96": "Length Of Year",
+		"97": "Current Season"
 	},
 	"BlocksManager": {
 		"1": "Block with type {0} not found.",
@@ -859,6 +862,7 @@
 		"0": "Make a stone axe instead",
 		"1": "Make a wooden rake instead"
 	},
+	"SubsystemSeasons": [ "Early Summer", "Summer", "Late Summer", "Early Autumn", "Autumn", "Late Autumn", "Early Winter", "Winter", "Late Winter", "Early Spring", "Spring", "Late Spring" ],
 	"Blocks": {
 		"AirBlock:0": {
 			"DisplayName": "Air",
@@ -2517,6 +2521,10 @@
 		"TimeOfDayMode.Night.Description": "Time of day will always be midnight. Sun, moon and stars will stay stationary in the sky.",
 		"TimeOfDayMode.Sunrise.Description": "Time of day will always be morning. Sun, moon and stars will stay stationary in the sky.",
 		"TimeOfDayMode.Sunset.Description": "Time of day will always be evening. Sun, moon and stars will stay stationary in the sky.",
+		"AreSeasonsChanging.False": "World will be locked to the selected season. Weather conditions will not be changing.",
+		"AreSeasonsChanging.True": "Seasons will change periodically. Weather conditions will slowly vary as the seasons progress.",
+		"YearDays.Description": "Adjust how many days it will take for all the seasons to cycle. Each season will last a quarter of this value.",
+		"TimeOfYear.Description": "Adjust current season of the world.",
 		"TerrainGenerationMode.Continent.Name": "Continent",
 		"TerrainGenerationMode.Continent.Description": "In Continent mode the environment is made to look like the real world, full of forests, plains, deserts, glaciers, lakes, mountains, hills, caves and so on.",
 		"TerrainGenerationMode.Island.Name": "Island",
