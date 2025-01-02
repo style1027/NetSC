@@ -6,6 +6,7 @@ using TemplatesDatabase;
 
 namespace Game
 {
+    //≤‚ ‘◊¢ Õ—ßœ∞
     public class SubsystemSeasons : Subsystem, IUpdateable
     {
         public SubsystemGameInfo m_subsystemGameInfo;
