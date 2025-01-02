@@ -3717,6 +3717,10 @@
 					<Parameter Name="VoltagesByCell" Description="A list of electric elements voltages, by cell. Semicolon separated." Guid="3134e9c7-aa53-4598-b631-21c182d2a832" Value="" Type="string" />
 					<Parameter Name="Class" Guid="8b87d997-935b-45ee-8997-0c59c141c83e" Value="Game.SubsystemElectricity" Type="string" />
 				</SubsystemTemplate>
+				<SubsystemTemplate Name="Seasons" Description="Manages seasons" Guid="ea787ac6-0207-4bbf-af0f-3e81a30d58c1" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
+					<Parameter Name="Class" Guid="bda673cd-8ab3-45a6-90b0-b540a0f5c4d5" Value="Game.SubsystemSeasons" Type="string" />
+					<Parameter Name="Dependencies" Guid="ed544d03-1b4d-437a-9ac9-e5a734f51cdb" Value="GameInfo" Type="string" />
+				</SubsystemTemplate>
 				<SubsystemTemplate Name="BlockBehaviors" Description="Plays audio and manages audio congestion" Guid="ebfc88a1-2c29-441a-8a08-72f44daf0604" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
 					<Parameter Name="Class" Guid="4b656a0c-515b-4e6e-91ec-e3d07c2351f9" Value="Game.SubsystemBlockBehaviors" Type="string" />
 				</SubsystemTemplate>
