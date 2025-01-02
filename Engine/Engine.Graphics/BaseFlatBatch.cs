@@ -81,5 +81,57 @@ namespace Engine.Graphics
 				Clear();
 			}
 		}
-	}
+
+        public void TransformLines(Matrix matrix, int start = 0, int end = -1)
+        {
+            VertexPositionColor[] array = LineVertices.Array;
+            if (end < 0)
+            {
+                end = LineVertices.Count;
+            }
+            for (int i = start; i < end; i++)
+            {
+                Vector3.Transform(ref array[i].Position, ref matrix, out array[i].Position);
+            }
+        }
+
+        public void TransformLinesColors(Color color, int start = 0, int end = -1)
+        {
+            VertexPositionColor[] array = LineVertices.Array;
+            if (end < 0)
+            {
+                end = LineVertices.Count;
+            }
+            for (int i = start; i < end; i++)
+            {
+                array[i].Color *= color;
+            }
+        }
+
+        public void TransformTriangles(Matrix matrix, int start = 0, int end = -1)
+        {
+            VertexPositionColor[] array = TriangleVertices.Array;
+            if (end < 0)
+            {
+                end = TriangleVertices.Count;
+            }
+            for (int i = start; i < end; i++)
+            {
+                Vector3.Transform(ref array[i].Position, ref matrix, out array[i].Position);
+            }
+        }
+
+        public void TransformTrianglesColors(Color color, int start = 0, int end = -1)
+        {
+            VertexPositionColor[] array = TriangleVertices.Array;
+            if (end < 0)
+            {
+                end = TriangleVertices.Count;
+            }
+            for (int i = start; i < end; i++)
+            {
+                array[i].Color *= color;
+            }
+        }
+    }
 }

@@ -429,9 +429,11 @@
     <Compile Include="Dialog\BulletinDialog.cs" />
     <Compile Include="Dialog\EditVoltageLevelDialog.cs" />
     <Compile Include="Game\AutoEnterServer.cs" />
+    <Compile Include="Game\BevelledShapeRenderer.cs" />
     <Compile Include="Game\DrawBlockMode.cs" />
     <Compile Include="Game\GameRestarter.cs" />
     <Compile Include="Game\GetMachineID.cs" />
+    <Compile Include="Game\PathRenderer.cs" />
     <Compile Include="Game\SkyPrimitiveRender.cs" />
     <Compile Include="Game\SkyShader.cs" />
     <Compile Include="Game\SpawnChunk.cs" />
@@ -1824,6 +1826,7 @@
     <Content Include="Content\Assets\Shaders\Transparent.vsh" />
     <Content Include="Content\Assets\Shaders\Unlit.psh" />
     <Content Include="Content\Assets\Shaders\Unlit.vsh" />
+    <Content Include="Content\Assets\Styles\Area.xml" />
     <Content Include="Content\Assets\Styles\ButtonStyle_160x60.xml" />
     <Content Include="Content\Assets\Styles\ButtonStyle_310x60.xml" />
     <Content Include="Content\Assets\Styles\ButtonStyle_70x60.xml" />
@@ -1838,6 +1841,7 @@
     <Content Include="Content\Assets\Styles\ButtonStyle_TurnLeft.xml" />
     <Content Include="Content\Assets\Styles\ButtonStyle_TurnRight.xml" />
     <Content Include="Content\Assets\Styles\ButtonStyle_UpDirectory.xml" />
+    <Content Include="Content\Assets\Styles\DialogArea.xml" />
     <Content Include="Content\Assets\Textures\Blocks.png" />
     <Content Include="Content\Assets\Textures\Boat.png" />
     <Content Include="Content\Assets\Textures\Clothing\CavalryBoots.png" />

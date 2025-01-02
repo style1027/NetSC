@@ -24,6 +24,18 @@ namespace Game
 
         public Vector2? m_dragStartPoint;
 
+        public Color TextColor
+        {
+            get
+            {
+                return m_labelWidget.Color;
+            }
+            set
+            {
+                m_labelWidget.Color = value;
+            }
+        }
+
         public bool IsSliding
         {
             get;

@@ -13,19 +13,19 @@ namespace Engine.Graphics
 		public Texture2D Texture
 		{
 			get;
-			internal set;
+			set;
 		}
 
 		public bool UseAlphaTest
 		{
 			get;
-			internal set;
+			set;
 		}
 
 		public SamplerState SamplerState
 		{
 			get;
-			internal set;
+		    set;
 		}
 
 		internal BaseTexturedBatch()
@@ -86,5 +86,48 @@ namespace Engine.Graphics
 				Clear();
 			}
 		}
-	}
+
+        public void FlushWithDeviceState(Shader shader, bool clearAfterFlush = true)
+        {
+            int num = 0;
+            int num2 = TriangleIndices.Count;
+            while (num2 > 0)
+            {
+                int num3 = MathUtils.Min(num2, 196605);
+                Display.DrawUserIndexed(PrimitiveType.TriangleList, shader, VertexPositionColorTexture.VertexDeclaration, TriangleVertices.Array, 0, TriangleVertices.Count, TriangleIndices.Array, num, num3);
+                num += num3;
+                num2 -= num3;
+            }
+            if (clearAfterFlush)
+            {
+                Clear();
+            }
+        }
+
+        public void TransformTriangles(Matrix matrix, int start = 0, int end = -1)
+        {
+            VertexPositionColorTexture[] array = TriangleVertices.Array;
+            if (end < 0)
+            {
+                end = TriangleVertices.Count;
+            }
+            for (int i = start; i < end; i++)
+            {
+                Vector3.Transform(ref array[i].Position, ref matrix, out array[i].Position);
+            }
+        }
+
+        public void TransformTrianglesColors(Color color, int start = 0, int end = -1)
+        {
+            VertexPositionColorTexture[] array = TriangleVertices.Array;
+            if (end < 0)
+            {
+                end = TriangleVertices.Count;
+            }
+            for (int i = start; i < end; i++)
+            {
+                array[i].Color *= color;
+            }
+        }
+    }
 }
