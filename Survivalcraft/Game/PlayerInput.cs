@@ -61,5 +61,9 @@ namespace Game
 		public bool Drop;
 
 		public int? SelectInventorySlot;
-	}
+
+        public bool Precipitation;
+
+        public bool Fog;
+    }
 }
