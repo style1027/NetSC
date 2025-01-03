@@ -228,7 +228,7 @@ namespace Game
 					if (cell.Y >= 0 && (cell.X != 0 || cell.Y != 0 || cell.Z != 0))
 					{
 						int cellContents = SubsystemTerrain.Terrain.GetCellContents(cell.X + x, cell.Y + y, cell.Z + z);
-						if (cellContents != 0 && !(BlocksManager.Blocks[cellContents] is LeavesBlock))
+						if (cellContents != 0 && !(BlocksManager.Blocks[cellContents] is LeavesBlock24))
 						{
 							flag = false;
 							break;

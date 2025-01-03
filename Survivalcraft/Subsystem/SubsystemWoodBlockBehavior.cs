@@ -47,7 +47,7 @@ namespace Game
 					for (int k = num2; k <= num5; k++)
 					{
 						int num8 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(num7 + k));
-						if (num8 != 0 && BlocksManager.Blocks[num8] is LeavesBlock)
+						if (num8 != 0 && BlocksManager.Blocks[num8] is LeavesBlock24)
 						{
 							m_leavesToCheck.Add(new Point3(i, k, j));
 						}
@@ -116,7 +116,7 @@ namespace Game
 		public void DecayLeavesIfNeeded(Point3 p)
 		{
 			m_leavesToCheck.Remove(p);
-			if (!(BlocksManager.Blocks[SubsystemTerrain.Terrain.GetCellContents(p.X, p.Y, p.Z)] is LeavesBlock))
+			if (!(BlocksManager.Blocks[SubsystemTerrain.Terrain.GetCellContents(p.X, p.Y, p.Z)] is LeavesBlock24))
 			{
 				return;
 			}

@@ -862,6 +862,7 @@
 		"0": "Make a stone axe instead",
 		"1": "Make a wooden rake instead"
 	},
+	"DeciduousLeavesBlock": [ "Summer ", "Autumn ", "Winter ", "Spring " ],
 	"SubsystemSeasons": [ "Early Summer", "Summer", "Late Summer", "Early Autumn", "Autumn", "Late Autumn", "Early Winter", "Winter", "Late Winter", "Early Spring", "Spring", "Late Spring" ],
 	"Blocks": {
 		"AirBlock:0": {
@@ -2241,6 +2242,10 @@
 			"DisplayName": "Mimosa Sapling",
 			"CRDescription:0": "Cut saplings from mimosa leaves"
 		},
+		"SaplingBlock:5": {
+			"DisplayName": "Poplar Sapling",
+			"CRDescription:0": "Cut saplings from poplar leaves"
+		},
 		"SeedsBlock:1": {
 			"CRDescription:0": "Extract seeds from red flower"
 		},
@@ -2317,6 +2322,28 @@
 		},
 		"PistonBlock:452": {
 			"CRDescription:0": "Add copper hooks to piston to make a strict pulling piston"
+		},
+		"DirtStairsBlock:0": {
+			"DisplayName": "Dirt Stairs",
+			"Description": "Stairs make it easy to climb slopes. You no longer need to constantly jump and climb vertical faces, instead you move faster, saving time and energy. Stairs can be crafted from various materials. Stairs can also be placed upside-down on the ceilings. Can be painted.",
+			"CRDescription:0": "Make stairs to be able to climb heights quicker"
+		},
+		"DirtSlabBlock:0": {
+			"DisplayName": "Dirt Slab",
+			"Description": "Slabs are half-height blocks, which can be crafted from a variety of different materials. They can be used to cover floors at a cheaper cost than full size blocks. They can also be used to make long stairs, where each unit of length moves one up by a half unit of height. Slabs can also be affixed to the ceilings.",
+			"CRDescription:0": "Make slabs for decoration purposes"
+		},
+		"PoplarWoodBlock:0": {
+			"DisplayName": "Poplar Wood",
+			"Description": "Poplar wood grows in trunks of poplar trees, which grow in temperate areas. It can be crafted into planks, which are a versatile building and crafting material. It can also be used as a fuel in the furnace. To replant trees you need to obtain saplings from the leaves."
+		},
+		"PoplarLeavesBlock:0": {
+			"DisplayName": "Poplar Leaves",
+			"Description": "Poplar leaves grow on poplar trees and can be used to obtain poplar saplings. They will burn and can be used as a cheap fuel. When placed away from the trunk, they will decay."
+		},
+		"FallenLeavesBlock:0": {
+			"DisplayName": "Fallen Leaves",
+			"Description": "Leaves which fell from a tree in the autumn"
 		}
 	},
 	"Help": {

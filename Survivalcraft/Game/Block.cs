@@ -83,6 +83,8 @@ namespace Game
 
         public bool IsTransparent;
 
+        public bool GenerateFacesForSameNeighbors;
+
         public int DefaultShadowStrength;
 
         public int LightAttenuation;
@@ -172,6 +174,7 @@ namespace Game
         public bool DefaultExplosionIncendiary;
 
         public bool IsExplosionTransparent;
+        public bool ExplosionKeepsPickables;
 
         public float DefaultNutritionalValue;
 
@@ -413,6 +416,12 @@ namespace Game
         }
 
         public virtual bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain, int face, int value, int neighborValue)
+        {
+            int num = Terrain.ExtractContents(neighborValue);
+            return BlocksManager.Blocks[num].IsFaceTransparent(subsystemTerrain, CellFace.OppositeFace(face), neighborValue);
+        }
+
+        public virtual bool ShouldGenerateFace(SubsystemTerrain subsystemTerrain, int face, int value, int neighborValue, int x, int y, int z)
         {
             int num = Terrain.ExtractContents(neighborValue);
             return BlocksManager.Blocks[num].IsFaceTransparent(subsystemTerrain, CellFace.OppositeFace(face), neighborValue);

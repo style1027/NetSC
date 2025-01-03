@@ -198,7 +198,7 @@ namespace Game
 					int temperature38 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
 					int num98 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					int topHeight3 = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-					return (humidity26 > 8 && temperature38 > 4 && num97 > 30f && point.Y >= topHeight3 && (BlocksManager.Blocks[num98] is LeavesBlock || num98 == 18 || num98 == 8 || num98 == 2)) ? 2.5f : 0f;
+					return (humidity26 > 8 && temperature38 > 4 && num97 > 30f && point.Y >= topHeight3 && (BlocksManager.Blocks[num98] is LeavesBlock24 || num98 == 18 || num98 == 8 || num98 == 2)) ? 2.5f : 0f;
 				},
 				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Duck", point, 1).Count
 			});
@@ -211,7 +211,7 @@ namespace Game
 					int humidity25 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
 					int num96 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
 					int topHeight2 = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-					return ((humidity25 <= 8 || temperature37 <= 4) && num95 > 30f && point.Y >= topHeight2 && (BlocksManager.Blocks[num96] is LeavesBlock || num96 == 62 || num96 == 8 || num96 == 2 || num96 == 7)) ? 2.5f : 0f;
+					return ((humidity25 <= 8 || temperature37 <= 4) && num95 > 30f && point.Y >= topHeight2 && (BlocksManager.Blocks[num96] is LeavesBlock24 || num96 == 62 || num96 == 8 || num96 == 2 || num96 == 7)) ? 2.5f : 0f;
 				},
 				SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Raven", point, 1).Count
 			});
@@ -982,7 +982,7 @@ namespace Game
                     m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num96 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
                     int topHeight2 = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-                    return (temperature38 > 3 && num95 > 30f && point.Y >= topHeight2 && (BlocksManager.Blocks[num96] is LeavesBlock || num96 == 8 || num96 == 2 || num96 == 7)) ? 1.5f : 0f;
+                    return (temperature38 > 3 && num95 > 30f && point.Y >= topHeight2 && (BlocksManager.Blocks[num96] is LeavesBlock24 || num96 == 8 || num96 == 2 || num96 == 7)) ? 1.5f : 0f;
                 },
                 SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Pigeon", point, 1).Count
             });
@@ -995,7 +995,7 @@ namespace Game
                     m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num94 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
                     int topHeight = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-                    return (temperature37 > 3 && num93 > 20f && point.Y >= topHeight && (BlocksManager.Blocks[num94] is LeavesBlock || num94 == 8 || num94 == 2 || num94 == 7)) ? 2f : 0f;
+                    return (temperature37 > 3 && num93 > 20f && point.Y >= topHeight && (BlocksManager.Blocks[num94] is LeavesBlock24 || num94 == 8 || num94 == 2 || num94 == 7)) ? 2f : 0f;
                 },
                 SpawnFunction = delegate (CreatureType creatureType, Point3 point)
                 {

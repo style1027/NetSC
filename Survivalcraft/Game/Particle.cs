@@ -2,26 +2,30 @@ using Engine;
 
 namespace Game
 {
-	public class Particle
-	{
-		public bool IsActive;
+    public class Particle
+    {
+        public bool IsActive;
 
-		public Vector3 Position;
+        public Vector3 Position;
 
-		public Vector2 Size;
+        public Vector2 Size;
 
-		public float Rotation;
+        public Vector3 Right;
 
-		public Color Color;
+        public Vector3 Up;
 
-		public int TextureSlot;
+        public float Rotation;
 
-		public bool UseAdditiveBlending;
+        public Color Color;
 
-		public bool FlipX;
+        public int TextureSlot;
 
-		public bool FlipY;
+        public bool UseAdditiveBlending;
 
-		public ParticleBillboardingMode BillboardingMode;
-	}
+        public bool FlipX;
+
+        public bool FlipY;
+
+        public ParticleBillboardingMode BillboardingMode;
+    }
 }

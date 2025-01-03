@@ -3420,6 +3420,9 @@
 				<SubsystemTemplate Name="TruthTableCircuitBlockBehavior" Guid="0758eaf6-7242-44c6-958c-5d35471b0ac8" InheritanceParent="aea46453-65b5-463a-9e0b-45f80bc41285">
 					<Parameter Name="Class" Guid="a66d56a3-a8e1-4407-9a77-05ecdcb9766b" Value="Game.SubsystemTruthTableCircuitBlockBehavior" Type="string" />
 				</SubsystemTemplate>
+				<SubsystemTemplate Name="FallenLeavesBlockBehavior" Guid="0a4bc5f7-5c06-4f21-97ff-2a825bcb4f2d" InheritanceParent="fefb9590-4972-4893-b02a-76063611b745">
+					<Parameter Name="Class" Guid="acb9643b-ea94-490e-b69c-2d3d376987a9" Value="Game.SubsystemFallenLeavesBlockBehavior" Type="string" />
+				</SubsystemTemplate>
 				<SubsystemTemplate Name="TorchBlockBehavior" Guid="1815d2e9-776d-40e3-abde-c46d1cc8b301" InheritanceParent="fefb9590-4972-4893-b02a-76063611b745">
 					<Parameter Name="Class" Guid="5fb21b86-aa45-4991-97cf-0f78ce5ccde3" Value="Game.SubsystemTorchBlockBehavior" Type="string" />
 				</SubsystemTemplate>
@@ -3431,6 +3434,9 @@
 				</SubsystemTemplate>
 				<SubsystemTemplate Name="LadderBlockBehavior" Guid="1b7c2a2b-867b-4a4e-823d-752df647bf29" InheritanceParent="fefb9590-4972-4893-b02a-76063611b745">
 					<Parameter Name="Class" Guid="677d9c73-b3ff-4185-b4a6-4ca22cae8d84" Value="Game.SubsystemLadderBlockBehavior" Type="string" />
+				</SubsystemTemplate>
+				<SubsystemTemplate Name="DeciduousLeavesBlockBehavior" Guid="2090a18e-9015-4102-b5c5-df077eb6953e" InheritanceParent="fefb9590-4972-4893-b02a-76063611b745">
+					<Parameter Name="Class" Guid="ea363abf-49f7-4106-a487-1726304f8214" Value="Game.SubsystemDeciduousLeavesBlockBehavior" Type="string" />
 				</SubsystemTemplate>
 				<SubsystemTemplate Name="MatchBlockBehavior" Guid="2b55476c-d33b-4012-89f8-dae22283ca67" InheritanceParent="fefb9590-4972-4893-b02a-76063611b745">
 					<Parameter Name="Class" Guid="ec13fb0e-6ef8-405c-8501-3fd127bbbfdb" Value="Game.SubsystemMatchBlockBehavior" Type="string" />
@@ -3630,6 +3636,9 @@
 					<Parameter Name="NextPlayerIndex" Description="Next player index to use when adding a new player" Guid="bf962f77-766c-4d0a-b153-9eb1535606d5" Value="1" Type="int" />
 					<Parameter Name="GlobalSpawnPosition" Description="Global spawn position for all players, or 0,0,0 if not set yet" Guid="f220b69c-8627-41b4-b251-24c8ef83c5f4" Value="0,0,0" Type="Vector3" />
 					<Parameter Name="Dependencies" Guid="fb87c7e2-8011-4272-bfa3-b464a0a23d14" Value="GameInfo, Terrain" Type="string" />
+				</SubsystemTemplate>
+				<SubsystemTemplate Name="CellChangeQueue" Description="Queues cell updates and applies them periodically to avoid continuous chunk updates" Guid="36751293-aade-4618-9412-762e1de60fe2" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
+					<Parameter Name="Class" Guid="52623009-18a5-4fa4-9297-48a2600d07a1" Value="Game.SubsystemCellChangeQueue" Type="string" />
 				</SubsystemTemplate>
 				<SubsystemTemplate Name="Pathfinding" Description="Finds paths through terrain" Guid="36854096-5b71-4530-a68d-a8f8ae5422af" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
 					<Parameter Name="Class" Guid="897c7368-a123-483c-bb62-88743d3384d9" Value="Game.SubsystemPathfinding" Type="string" />
@@ -4279,6 +4288,7 @@
 				<MemberSubsystemTemplate Name="Postprocessor" Guid="12ea3147-b243-44c7-b3b3-29e76f72810c" InheritanceParent="7da47c66-2c8d-4b54-90ac-c270b42c333f" />
 				<MemberSubsystemTemplate Name="RakeBlockBehavior" Guid="14c832ee-b501-4f78-8246-c6cac079c3cc" InheritanceParent="349f7e10-7478-4ae9-ae17-278866421f39" />
 				<MemberSubsystemTemplate Name="Players" Guid="194f1d5a-9b95-40aa-8926-f9b373626a5f" InheritanceParent="30b8559d-fc03-42cb-b716-e985aaac96c0" />
+				<MemberSubsystemTemplate Name="FallenLeavesBlockBehavior" Guid="19c9c0b3-2467-4e96-983e-5e34d0305350" InheritanceParent="0a4bc5f7-5c06-4f21-97ff-2a825bcb4f2d" />
 				<MemberSubsystemTemplate Name="TruthTableCircuitBlockBehavior" Guid="1a251c4f-0276-411b-b78a-cbc1b053b566" InheritanceParent="0758eaf6-7242-44c6-958c-5d35471b0ac8" />
 				<MemberSubsystemTemplate Name="SaddleBlockBehavior" Guid="1ca8b755-b1b4-4738-8b6d-e213a3120ac7" InheritanceParent="bbc85044-ea2e-400f-80c9-0ee35df9e3ee" />
 				<MemberSubsystemTemplate Name="Spawn" Guid="1e3da1bc-96f7-4bad-ae5f-21d84f5e981c" InheritanceParent="6bae095b-8129-446e-8a8a-9e2184b442e0" />
@@ -4301,6 +4311,7 @@
 				<MemberSubsystemTemplate Name="Views" Guid="42d8175d-de32-42d0-97b3-8a2cd747528d" InheritanceParent="2e35e78b-680f-4eba-b8a4-fe7c186ae969" />
 				<MemberSubsystemTemplate Name="Pathfinding" Guid="4502e758-8845-4991-8aeb-06e173c3fd46" InheritanceParent="36854096-5b71-4530-a68d-a8f8ae5422af" />
 				<MemberSubsystemTemplate Name="PistonBlockBehavior" Guid="46c16e9b-9153-4e61-b8b1-09b66bcec451" InheritanceParent="9bbd943a-f452-42a1-b96a-7457d06ff34c" />
+				<MemberSubsystemTemplate Name="CellChangeQueue" Guid="47ddbfb6-83b0-4171-bc62-b5b6fd05e025" InheritanceParent="36751293-aade-4618-9412-762e1de60fe2" />
 				<MemberSubsystemTemplate Name="Shadows" Guid="49c1bd92-3a09-47bc-91d1-1867f12fbfce" InheritanceParent="f9bc658e-d0cc-4b74-8a20-b8f1c244de44" />
 				<MemberSubsystemTemplate Name="FireBlockBehavior" Guid="4a534ac6-1ff0-4be9-b819-27c412d0065f" InheritanceParent="1889526b-eecc-47f7-856b-e5a324ecbf9e" />
 				<MemberSubsystemTemplate Name="ExplosivesBlockBehavior" Guid="4bbba319-3aa2-4067-8c3e-fa86b06a17e2" InheritanceParent="ced0bc07-bf58-4116-b4c6-19b1499c6ae7" />
@@ -4328,6 +4339,7 @@
 				<MemberSubsystemTemplate Name="Drawing" Guid="7ef54900-f34d-42e5-92ba-b14ae143d3f1" InheritanceParent="9d9f5cfd-17e8-461b-91aa-78bf6fe0cfde" />
 				<MemberSubsystemTemplate Name="Explosions" Guid="831663af-e4ae-4acf-9917-842727c3a74c" InheritanceParent="f2149216-75c1-4a5d-b385-0038d60ba9fe" />
 				<MemberSubsystemTemplate Name="CactusBlockBehavior" Guid="87ca89c1-f95e-4a3c-85f2-2d99de0220f0" InheritanceParent="3858a400-2708-4e12-bccf-0495889fff79" />
+				<MemberSubsystemTemplate Name="Seasons" Guid="89222d4c-84ff-4f57-adaf-b3fd377f845f" InheritanceParent="ea787ac6-0207-4bbf-af0f-3e81a30d58c1" />
 				<MemberSubsystemTemplate Name="SignBlockBehavior" Guid="897fdf9a-574e-434f-aae3-89bf53a00fd7" InheritanceParent="039ea51e-c41d-4c93-99ae-a9b5a491c7aa" />
 				<MemberSubsystemTemplate Name="GraveBlockBehavior" Guid="8c3f5107-195a-4af1-83f1-cbfb4de5a76a" InheritanceParent="4d1886bf-8d73-4f73-8f25-3187c066c9d3" />
 				<MemberSubsystemTemplate Name="SpikesBehavior" Guid="91a3d2eb-1fa3-4d48-bc97-66a01f7c1d49" InheritanceParent="85671085-6307-4836-b6d8-b307b25c1449" />
@@ -4342,6 +4354,7 @@
 				<MemberSubsystemTemplate Name="EggBlockBehavior" Guid="a6e0c0e1-cf67-4075-8ccb-f983c8a68ba3" InheritanceParent="efa35e1b-09b2-4e92-a61e-0ae7dfc5beb1" />
 				<MemberSubsystemTemplate Name="ChestBehavior" Guid="a7a12f9d-951b-4254-8e57-20d7ed33055f" InheritanceParent="8723c7b1-fe0c-4003-b41b-db3f4d46ac03" />
 				<MemberSubsystemTemplate Name="ImpactExplosivesBlockBehavior" Guid="a88f438c-9e81-4914-a741-74545b2dc606" InheritanceParent="e1d4e2b6-3b31-4f67-9272-de4c00c89bcb" />
+				<MemberSubsystemTemplate Name="DeciduousLeavesBlockBehavior" Guid="a91b81c8-ed81-4482-abd4-6ecee79161f4" InheritanceParent="2090a18e-9015-4102-b5c5-df077eb6953e" />
 				<MemberSubsystemTemplate Name="ArrowBlockBehavior" Guid="acbf239e-3b99-41b5-90a7-1401de32e149" InheritanceParent="caa9e7c7-b031-458b-a834-c78efab295c7" />
 				<MemberSubsystemTemplate Name="GameInfo" Guid="adbbb66b-ea04-4399-b20c-6175b2eac060" InheritanceParent="af753bf7-a952-4222-8507-4289c3b7670b" />
 				<MemberSubsystemTemplate Name="BatteryBlockBehavior" Guid="aeaa8df3-39f9-4afe-94c4-2b550fcb3339" InheritanceParent="499ccd8e-0113-4f47-ada1-0e976cad1221" />
