@@ -3650,6 +3650,8 @@
 					<Parameter Name="WeatherStartTime" Description="Time when weather will end" Guid="74e5495f-682d-4cbf-9303-445f08b76aa6" Value="0" Type="double" />
 					<Parameter Name="WeatherEndTime" Description="Time when weather started or will start" Guid="af82c1dd-09b6-4aed-abfa-57eb773de683" Value="0" Type="double" />
 					<Parameter Name="Class" Guid="b4f7e5b0-df22-47ea-a1eb-df191df54f2e" Value="Game.SubsystemWeather" Type="string" />
+					<Parameter Name="FogStartTime" Description="Time when fog will end" Guid="bbf02b89-dfe3-4c93-8058-05fa040e0ee9" Value="0" Type="double" />
+					<Parameter Name="FogEndTime" Description="Time when fog started or will start" Guid="d23c9d31-e2d6-44a2-828f-23e1cb85df7e" Value="0" Type="double" />
 				</SubsystemTemplate>
 				<SubsystemTemplate Name="Time" Description="Manages non-persistent game time" Guid="73bbc39a-6cf8-470b-b008-fb9aef611caa" InheritanceParent="a3914c13-7801-46a6-b23a-9e2b36e9defb">
 					<Parameter Name="Class" Guid="54a4f6d5-98dd-4dc3-bf6d-04dfd972c6b7" Value="Game.SubsystemTime" Type="string" />
