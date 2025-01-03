@@ -89,7 +89,7 @@ namespace Game
 			TerrainChunk[] allocatedChunks = m_subsystemTerrain.Terrain.AllocatedChunks;
 			foreach (TerrainChunk terrainChunk in allocatedChunks)
 			{
-				if (!terrainChunk.FogEnds.ContainsKey(gameWidgetIndex)) terrainChunk.FogEnds.Add(gameWidgetIndex, 0);
+				if (!terrainChunk.HazeEnds.ContainsKey(gameWidgetIndex)) terrainChunk.HazeEnds.Add(gameWidgetIndex, 0);
 				if (terrainChunk.NewGeometryData)
 				{
 					lock (terrainChunk.Geometry)
@@ -112,7 +112,7 @@ namespace Game
 					{
 						continue;
 					}
-					float num2 = terrainChunk.FogEnds[gameWidgetIndex];
+					float num2 = terrainChunk.HazeEnds[gameWidgetIndex];
 					if (num2 != 3.40282347E+38f)
 					{
 						if (num2 == 0f)
@@ -127,7 +127,7 @@ namespace Game
 				}
 				else
 				{
-					terrainChunk.FogEnds[gameWidgetIndex] = 0f;
+					terrainChunk.HazeEnds[gameWidgetIndex] = 0f;
 				}
 			}
 			ChunksDrawn = 0;
@@ -150,15 +150,18 @@ namespace Game
 			OpaqueShader.GetParameter("u_samplerState", true).SetValue(SettingsManager.TerrainMipmapsEnabled ? m_samplerStateMips : m_samplerState);
 			OpaqueShader.GetParameter("u_fogYMultiplier", true).SetValue(m_subsystemSky.VisibilityRangeYMultiplier);
 			OpaqueShader.GetParameter("u_fogColor", true).SetValue(new Vector3(m_subsystemSky.ViewFogColor));
-			ShaderParameter parameter = OpaqueShader.GetParameter("u_fogStartInvLength", true);
+			//new
+            OpaqueShader.GetParameter("u_fogBottomTopDensity").SetValue(new Vector3(m_subsystemSky.ViewFogBottom, m_subsystemSky.ViewFogTop, m_subsystemSky.ViewFogDensity));
+
+            ShaderParameter parameter = OpaqueShader.GetParameter("u_fogStartInvLength", true);
 			ModsManager.HookAction("SetShaderParameter", (modLoader) => { modLoader.SetShaderParameter(OpaqueShader, camera); return true; });
 			Point2 point = Terrain.ToChunk(camera.ViewPosition.XZ);
 			var chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(point.X, point.Y);
 			for (int i = 0; i < m_chunksToDraw.Count; i++)
 			{
 				TerrainChunk terrainChunk = m_chunksToDraw[i];
-				float num = MathUtils.Min(terrainChunk.FogEnds[gameWidgetIndex], m_subsystemSky.ViewFogRange.Y);
-				float num2 = MathUtils.Min(m_subsystemSky.ViewFogRange.X, num - 1f);
+				float num = MathUtils.Min(terrainChunk.HazeEnds[gameWidgetIndex], m_subsystemSky.ViewHazeStart + 1f / m_subsystemSky.ViewHazeDensity);//雾气替换为haze参数，老版本雾气距离被移出
+                float num2 = MathUtils.Min(m_subsystemSky.ViewHazeStart, num - 1f);
 				parameter.SetValue(new Vector2(num2, 1f / (num - num2)));
 				int num3 = 16;
 				if (viewPosition.Z > terrainChunk.BoundingBox.Min.Z)
@@ -196,15 +199,17 @@ namespace Game
 			AlphatestedShader.GetParameter("u_viewPosition", true).SetValue(viewPosition);
 			AlphatestedShader.GetParameter("u_samplerState", true).SetValue(SettingsManager.TerrainMipmapsEnabled ? m_samplerStateMips : m_samplerState);
 			AlphatestedShader.GetParameter("u_fogYMultiplier", true).SetValue(m_subsystemSky.VisibilityRangeYMultiplier);
-			AlphatestedShader.GetParameter("u_fogColor", true).SetValue(new Vector3(m_subsystemSky.ViewFogColor));
+			//new
+            AlphatestedShader.GetParameter("u_fogBottomTopDensity").SetValue(new Vector3(m_subsystemSky.ViewFogBottom, m_subsystemSky.ViewFogTop, m_subsystemSky.ViewFogDensity));
+            AlphatestedShader.GetParameter("u_fogColor", true).SetValue(new Vector3(m_subsystemSky.ViewFogColor));
 			ShaderParameter parameter = AlphatestedShader.GetParameter("u_fogStartInvLength", true);
 			ModsManager.HookAction("SetShaderParameter", (modLoader) => { modLoader.SetShaderParameter(AlphatestedShader, camera); return true; });
 			for (int i = 0; i < m_chunksToDraw.Count; i++)
 			{
 				TerrainChunk terrainChunk = m_chunksToDraw[i];
-				float num = MathUtils.Min(terrainChunk.FogEnds[gameWidgetIndex], m_subsystemSky.ViewFogRange.Y);
-				float num2 = MathUtils.Min(m_subsystemSky.ViewFogRange.X, num - 1f);
-				parameter.SetValue(new Vector2(num2, 1f / (num - num2)));
+                float num = MathUtils.Min(terrainChunk.HazeEnds[gameWidgetIndex], m_subsystemSky.ViewHazeStart + 1f / m_subsystemSky.ViewHazeDensity);
+                float num2 = MathUtils.Min(m_subsystemSky.ViewHazeStart, num - 1f);
+                parameter.SetValue(new Vector2(num2, 1f / (num - num2)));
 				int subsetsMask = 32;
 				DrawTerrainChunkGeometrySubsets(AlphatestedShader, terrainChunk, subsetsMask);
 			}
@@ -225,14 +230,16 @@ namespace Game
 			TransparentShader.GetParameter("u_samplerState", true).SetValue(SettingsManager.TerrainMipmapsEnabled ? m_samplerStateMips : m_samplerState);
 			TransparentShader.GetParameter("u_fogYMultiplier", true).SetValue(m_subsystemSky.VisibilityRangeYMultiplier);
 			TransparentShader.GetParameter("u_fogColor", true).SetValue(new Vector3(m_subsystemSky.ViewFogColor));
-			ShaderParameter parameter = TransparentShader.GetParameter("u_fogStartInvLength", true);
+			//new
+            TransparentShader.GetParameter("u_fogBottomTopDensity").SetValue(new Vector3(m_subsystemSky.ViewFogBottom, m_subsystemSky.ViewFogTop, m_subsystemSky.ViewFogDensity));
+            ShaderParameter parameter = TransparentShader.GetParameter("u_fogStartInvLength", true);
 			ModsManager.HookAction("SetShaderParameter", (modLoader) => { modLoader.SetShaderParameter(TransparentShader, camera); return true; });
 			for (int i = 0; i < m_chunksToDraw.Count; i++)
 			{
 				TerrainChunk terrainChunk = m_chunksToDraw[i];
-				float num = MathUtils.Min(terrainChunk.FogEnds[gameWidgetIndex], m_subsystemSky.ViewFogRange.Y);
-				float num2 = MathUtils.Min(m_subsystemSky.ViewFogRange.X, num - 1f);
-				parameter.SetValue(new Vector2(num2, 1f / (num - num2)));
+                float num = MathUtils.Min(terrainChunk.HazeEnds[gameWidgetIndex], m_subsystemSky.ViewHazeStart + 1f / m_subsystemSky.ViewHazeDensity);
+                float num2 = MathUtils.Min(m_subsystemSky.ViewHazeStart, num - 1f);
+                parameter.SetValue(new Vector2(num2, 1f / (num - num2)));
 				int subsetsMask = 64;
 				DrawTerrainChunkGeometrySubsets(TransparentShader, terrainChunk, subsetsMask);
 			}
@@ -389,15 +396,15 @@ namespace Game
 			float x2 = Vector2.Distance(viewPosition.XZ, v2);
 			float x3 = Vector2.Distance(viewPosition.XZ, v3);
 			float x4 = Vector2.Distance(viewPosition.XZ, v4);
-			chunk.FogEnds[camera.GameWidget.GameWidgetIndex] = MathUtils.Max(MathUtils.Min(x, x2, x3, x4), 0.001f);
+			chunk.HazeEnds[camera.GameWidget.GameWidgetIndex] = MathUtils.Max(MathUtils.Min(x, x2, x3, x4), 0.001f);
 		}
 
 		public void RunChunkFadeIn(Camera camera, TerrainChunk chunk)
 		{
-			chunk.FogEnds[camera.GameWidget.GameWidgetIndex] += 32f * Time.FrameDuration;
-			if (chunk.FogEnds[camera.GameWidget.GameWidgetIndex] >= m_subsystemSky.ViewFogRange.Y)
+			chunk.HazeEnds[camera.GameWidget.GameWidgetIndex] += 32f * Time.FrameDuration;
+			if (chunk.HazeEnds[camera.GameWidget.GameWidgetIndex] >= m_subsystemSky.VisibilityRange)
 			{
-				chunk.FogEnds[camera.GameWidget.GameWidgetIndex] = 3.40282347E+38f;
+				chunk.HazeEnds[camera.GameWidget.GameWidgetIndex] = 3.40282347E+38f;
 			}
 		}
 
