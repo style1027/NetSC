@@ -143,7 +143,7 @@ namespace Game
 			int data = Terrain.ExtractData(value);
 			if (GetSeason(data) == Season.Autumn && GetTimeOfSeason(data) > 0.5f)
 			{
-				subsystemTerrain.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(new LeavesParticleSystem(subsystemTerrain, raycastResult.CellFace.Point, 8, fadeIn: false, createFallenLeaves: true, value));
+				//subsystemTerrain.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(new LeavesParticleSystem(subsystemTerrain, raycastResult.CellFace.Point, 8, fadeIn: false, createFallenLeaves: true, value));
 				BlockPlacementData result = default(BlockPlacementData);
 				result.Value = Terrain.ReplaceData(value, SetSeason(SetIsShaken(data, isManuallyCleared: true), Season.Winter));
 				result.CellFace = raycastResult.CellFace;

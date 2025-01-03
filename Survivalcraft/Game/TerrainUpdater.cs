@@ -39,8 +39,12 @@ namespace Game
 
 			public int Light;
 		}
+		//new
+        public FloatCurve TemperatureCurve = new FloatCurve(new Vector2(0f, 0f), new Vector2(0.125f, 0f), new Vector2(0.25f, 0f), new Vector2(0.375f, -4f), new Vector2(0.5f, -12f), new Vector2(0.625f, -24f), new Vector2(0.75f, -12f), new Vector2(0.875f, -4f), new Vector2(1f, 0f));
 
-		private SubsystemTerrain m_subsystemTerrain;
+        public FloatCurve HumidityCurve = new FloatCurve(new Vector2(0f, 0f), new Vector2(0.25f, 0f), new Vector2(0.5f, 0f), new Vector2(0.75f, 0f), new Vector2(1f, 0f));
+
+        private SubsystemTerrain m_subsystemTerrain;
 
 		public SubsystemSky m_subsystemSky;
 
@@ -91,11 +95,16 @@ namespace Game
 		public AutoResetEvent UpdateEvent => m_updateEvent;
 
         public event Action<TerrainChunk> ChunkInitialized;//new
-
+        public SubsystemGameInfo m_subsystemGameInfo;
+        public SubsystemSeasons m_subsystemSeasons;
         public TerrainUpdater(SubsystemTerrain subsystemTerrain)
 		{
 			m_subsystemTerrain = subsystemTerrain;
-			m_subsystemSky = m_subsystemTerrain.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			//new
+            m_subsystemGameInfo = m_subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+            m_subsystemSeasons = m_subsystemTerrain.Project.FindSubsystem<SubsystemSeasons>(throwOnError: true);
+
+            m_subsystemSky = m_subsystemTerrain.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
 			m_subsystemBlockBehaviors = m_subsystemTerrain.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
 			m_subsystemAnimatedTextures = m_subsystemTerrain.Project.FindSubsystem<SubsystemAnimatedTextures>(true);
 			m_terrain = subsystemTerrain.Terrain;
@@ -222,7 +231,17 @@ namespace Game
 				m_lastSkylightValue = m_subsystemSky.SkyLightValue;
 				DowngradeAllChunksState(TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);
 			}
-			if (!SettingsManager.MultithreadedTerrainUpdate)
+            int num = (int)MathUtils.Round(TemperatureCurve.Sample(m_subsystemGameInfo.WorldSettings.TimeOfYear));
+            int num2 = (int)MathUtils.Round(HumidityCurve.Sample(m_subsystemGameInfo.WorldSettings.TimeOfYear));
+			//¼¾½ÚÄ£¿é
+            if (num != m_terrain.SeasonTemperature || num2 != m_terrain.SeasonHumidity)
+            {
+                m_terrain.SeasonTemperature = num;
+                m_terrain.SeasonHumidity = num2;
+                DowngradeAllChunksState(TerrainChunkState.InvalidVertices1, forceGeometryRegeneration: false);
+            }
+			
+            if (!SettingsManager.MultithreadedTerrainUpdate)
 			{
 				if (m_task != null)
 				{
@@ -319,7 +338,7 @@ namespace Game
 			foreach (var item in waitChunkList)
 			{
 				List<Point2> toRemove = new List<Point2>();
-                List<Point2> toDeal = new List<Point2>();
+                List<Point2> toDeal = new List<Point2>();//
 				List<Point2> result = new List<Point2>();
                 if (Time.PeriodicEvent(1, 0.6))
                 {
@@ -1188,7 +1207,7 @@ namespace Game
 
 		private void NotifyBlockBehaviors(TerrainChunk chunk)
 		{
-            this.ChunkInitialized?.Invoke(chunk);//new
+            this.OnChunkInit?.Invoke(chunk);//new
             foreach (SubsystemBlockBehavior blockBehavior in m_subsystemBlockBehaviors.BlockBehaviors)
 			{
 				blockBehavior.OnChunkInitialized(chunk);

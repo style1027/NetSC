@@ -390,7 +390,8 @@ namespace Game
                     // m_viewFogRange.X = 0f;
                     //m_viewFogRange.Y = MathUtils.Lerp(4f, 10f, num * num2 * num3);
                     m_viewHazeStart = 0f;
-                    m_viewHazeDensity = MathUtils.Lerp(0.25f, 0.1f, num * num2 * num3);
+                    //m_viewHazeDensity = MathUtils.Lerp(0.25f, 0.1f, num * num2 * num3);
+                    m_viewHazeDensity = 0f;
                     m_viewFogDensity = 0f;
                     m_viewFogBottom = 0f;
                     m_viewFogTop = 1f;
@@ -491,7 +492,7 @@ namespace Game
             else
             {
                 DrawLightning(camera);
-                m_primitivesRenderer3d.Flush(camera.ViewProjectionMatrix);
+               m_primitivesRenderer3d.Flush(camera.ViewProjectionMatrix);
             }
         }
 
@@ -845,10 +846,10 @@ namespace Game
             for (int i = 0; i < 8; i++)
             {
                 float x = (float)Math.PI / 2f * MathUtils.Sqr((float)i / 7f);
-                for (int j = 0; j < 10; j++)
+                for (int j = 0; j < 16; j++)
                 {
-                    int num = j + i * 10;
-                    float x2 = (float)Math.PI * 2f * (float)j / 10f;
+                    int num = j + i * 16;
+                    float x2 = (float)Math.PI * 2f * (float)j / 16f;
                     float num2 = 1800f * MathUtils.Cos(x);
                     skyDome.Vertices[num].Position.X = num2 * MathUtils.Sin(x2);
                     skyDome.Vertices[num].Position.Z = num2 * MathUtils.Cos(x2);
