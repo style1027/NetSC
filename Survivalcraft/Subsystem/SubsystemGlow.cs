@@ -46,7 +46,7 @@ namespace Game
 					if (num > 0.01f)
 					{
 						float num2 = vector.Length();
-						if (num2 < m_subsystemSky.VisibilityRange)//原本雾气的距离变成了可视距离
+						if (num2 < m_subsystemSky.ViewFogRange.Y)
 						{
 							float num3 = key.Size;
 							if (key.FarDistance > 0f)

@@ -34,10 +34,7 @@ namespace Game
 
         public ShaderParameter m_fogColorParameter;
 
-        // public ShaderParameter m_fogStartInvLengthParameter; new¡ý
-        private ShaderParameter m_fogBottomTopDensityParameter;
-
-        private ShaderParameter m_hazeStartDensityParameter;
+        public ShaderParameter m_fogStartInvLengthParameter;
 
         public ShaderParameter m_fogYMultiplierParameter;
 
@@ -134,23 +131,15 @@ namespace Game
                 m_fogColorParameter.SetValue(value);
             }
         }
-        //new
-        public Vector3 FogBottomTopDensity
+
+        public Vector2 FogStartInvLength
         {
             set
             {
-                m_fogBottomTopDensityParameter.SetValue(value);
+                m_fogStartInvLengthParameter.SetValue(value);
             }
         }
 
-        public Vector2 HazeStartDensity
-        {
-            set
-            {
-                m_hazeStartDensityParameter.SetValue(value);
-            }
-        }
-        //
         public float FogYMultiplier
         {
             set
@@ -212,8 +201,7 @@ namespace Game
             m_diffuseLightColor2Parameter = GetParameter("u_diffuseLightColor2");
             m_directionToLight2Parameter = GetParameter("u_directionToLight2");
             m_fogColorParameter = GetParameter("u_fogColor");
-            m_fogBottomTopDensityParameter = GetParameter("u_fogBottomTopDensity");
-            m_hazeStartDensityParameter = GetParameter("u_hazeStartDensity");
+            m_fogStartInvLengthParameter = GetParameter("u_fogStartInvLength");
             m_fogYMultiplierParameter = GetParameter("u_fogYMultiplier");
             m_worldUpParameter = GetParameter("u_worldUp");
         }

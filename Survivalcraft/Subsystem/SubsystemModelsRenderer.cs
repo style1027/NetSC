@@ -227,9 +227,8 @@ namespace Game
             modelShader.LightDirection1 = -Vector3.TransformNormal(LightingManager.DirectionToLight1, camera.ViewMatrix);
             modelShader.LightDirection2 = -Vector3.TransformNormal(LightingManager.DirectionToLight2, camera.ViewMatrix);
             modelShader.FogColor = new Vector3(m_subsystemSky.ViewFogColor);
-            //new 老版本的fog被替换。
-            modelShader.FogBottomTopDensity = new Vector3(m_subsystemSky.ViewFogBottom - camera.ViewPosition.Y, m_subsystemSky.ViewFogTop - camera.ViewPosition.Y, m_subsystemSky.ViewFogDensity);
-            modelShader.HazeStartDensity = new Vector2(m_subsystemSky.ViewHazeStart, m_subsystemSky.ViewHazeDensity); modelShader.FogYMultiplier = m_subsystemSky.VisibilityRangeYMultiplier;
+            modelShader.FogStartInvLength = new Vector2(m_subsystemSky.ViewFogRange.X, 1f / (m_subsystemSky.ViewFogRange.Y - m_subsystemSky.ViewFogRange.X));
+            modelShader.FogYMultiplier = m_subsystemSky.VisibilityRangeYMultiplier;
             modelShader.WorldUp = Vector3.TransformNormal(Vector3.UnitY, camera.ViewMatrix);
             modelShader.Transforms.View = Matrix.Identity;
             modelShader.Transforms.Projection = camera.ProjectionMatrix;
@@ -345,7 +344,7 @@ namespace Game
             float timeOfDay = subsystemSky.m_subsystemTimeOfDay.TimeOfDay;
             float num = 2f * timeOfDay * (float)Math.PI;
             float x = num + (float)Math.PI;
-            float f = MathUtils.Max(subsystemSky.CalculateDawnGlowIntensity(timeOfDay), subsystemSky.CalculateDuskGlowIntensity(timeOfDay));
+            float f = MathUtils.Max(SubsystemSky.CalculateDawnGlowIntensity(timeOfDay), SubsystemSky.CalculateDuskGlowIntensity(timeOfDay));
             float s = MathUtils.Lerp(90f, 160f, f);
             Vector3 vector = new Vector3
             {
