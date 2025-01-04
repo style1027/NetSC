@@ -24,7 +24,7 @@ void main(
 #endif
 
 	// Fog
-	result = lerp(result, float4(u_fogColor, 1), v_fog);
+	result.rgb = lerp(result.rgb, u_fogColor * v_color.a, v_fog);
 	
 	// Return
 	svTarget = result;
@@ -61,7 +61,7 @@ void main()
 #endif
 
 	// Fog
-	result = mix(result, vec4(u_fogColor, 1), v_fog);
+	result.rgb = mix(result.rgb, u_fogColor * v_color.a, v_fog);
 	
 	// Return
 	gl_FragColor = result;

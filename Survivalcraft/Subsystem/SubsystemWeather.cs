@@ -31,6 +31,7 @@ namespace Game
 
 		public double m_precipitationEndTime;
 
+        public SubsystemSeasons m_subsystemSeasons;
 
         public float m_lightningIntensity;
 
@@ -227,8 +228,46 @@ namespace Game
         {
             m_fogRampTime = 3f;
             m_fogEndTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)m_fogRampTime;
+
+
         }
-		//↑new
+
+        public void UpdateFog(float dt)
+        {
+            if (m_subsystemGameInfo.TotalElapsedGameTime > m_fogEndTime)
+            {
+                float num = ((m_subsystemSeasons.Season == Season.Autumn || m_subsystemSeasons.Season == Season.Winter) ? 1.75f : 1f);
+                if (m_fogEndTime == 0.0 && m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
+                {
+                    m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(1f, 10f) / num);
+                }
+                else
+                {
+                    m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(10f, 40f) / num);
+                }
+                m_fogEndTime = m_fogStartTime + (double)(60f * m_random.Float(4f, 8f) * num);
+                m_fogRampTime = m_random.Float(20f, 40f);
+                FogProgress = 0f;
+            }
+            FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
+            if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
+            {
+                if (IsFogStarted)
+                {
+                    FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
+                    FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
+                }
+                else
+                {
+                    FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
+                }
+            }
+            else
+            {
+                FogIntensity = 0f;
+            }
+        }
+        //↑new
         public static int GetTemperatureAdjustmentAtHeight(int y)
 		{
 			return (int)MathUtils.Round((y > 64) ? (-0.0008f * MathUtils.Sqr(y - 64)) : (0.1f * (64 - y)));
@@ -298,7 +337,8 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (m_subsystemGameInfo.TotalElapsedGameTime > m_precipitationEndTime)
+            
+            if (m_subsystemGameInfo.TotalElapsedGameTime > m_precipitationEndTime)
 			{
 				//客户端禁用天气生成
 				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
@@ -403,7 +443,8 @@ namespace Game
 			{
 				m_rainSound.Pause();
 			}
-		}
+            UpdateFog(dt);
+        }
 
 		public override void Load(ValuesDictionary valuesDictionary)
 		{
@@ -417,7 +458,7 @@ namespace Game
 			m_precipitationStartTime = valuesDictionary.GetValue<double>("WeatherStartTime");
             m_precipitationEndTime = valuesDictionary.GetValue<double>("WeatherEndTime");
 			m_lightningIntensity = valuesDictionary.GetValue<float>("LightningIntensity");
-
+            m_subsystemSeasons = base.Project.FindSubsystem<SubsystemSeasons>(throwOnError: true);
             m_precipitationRampTime = valuesDictionary.GetValue("WeatherRampTime", 25f);//new2.4
             m_fogStartTime = valuesDictionary.GetValue<double>("FogStartTime");
             m_fogEndTime = valuesDictionary.GetValue<double>("FogEndTime");

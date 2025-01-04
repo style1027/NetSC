@@ -6,6 +6,7 @@ float3 u_viewPosition;
 float u_fogYMultiplier;
 float3 u_fogBottomTopDensity;
 float2 u_hazeStartDensity;
+float2 u_fogStartInvLength; // 保留的旧版本变量
 
 float fogIntegral(float y)
 {
@@ -45,6 +46,7 @@ void main(
 }
 
 #endif
+
 #ifdef GLSL
 
 // <Semantic Name='POSITION' Attribute='a_position' />
@@ -57,6 +59,7 @@ uniform vec3 u_viewPosition;
 uniform float u_fogYMultiplier;
 uniform vec3 u_fogBottomTopDensity;
 uniform vec2 u_hazeStartDensity;
+uniform vec2 u_fogStartInvLength; // 保留的旧版本变量
 
 attribute vec3 a_position;
 attribute vec4 a_color;
@@ -97,5 +100,6 @@ void main()
 	// Fix gl_Position
 	OPENGL_POSITION_FIX;
 }
+
 
 #endif

@@ -344,7 +344,7 @@ namespace Game
             float timeOfDay = subsystemSky.m_subsystemTimeOfDay.TimeOfDay;
             float num = 2f * timeOfDay * (float)Math.PI;
             float x = num + (float)Math.PI;
-            float f = MathUtils.Max(SubsystemSky.CalculateDawnGlowIntensity(timeOfDay), SubsystemSky.CalculateDuskGlowIntensity(timeOfDay));
+            float f = MathUtils.Max(subsystemSky.CalculateDawnGlowIntensity(timeOfDay), subsystemSky.CalculateDuskGlowIntensity(timeOfDay));
             float s = MathUtils.Lerp(90f, 160f, f);
             Vector3 vector = new Vector3
             {
