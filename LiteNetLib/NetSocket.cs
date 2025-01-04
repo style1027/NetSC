@@ -534,7 +534,6 @@ namespace LiteNetLib
 
             if (_threadv4 != null && _threadv4 != Thread.CurrentThread)
                 _threadv4.Join();
-            _threadv4 = null;
             if (_threadv6 != null && _threadv6 != Thread.CurrentThread)
                 _threadv6.Join();
             _threadv4 = null;
