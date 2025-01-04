@@ -6,7 +6,7 @@ using Engine.Serialization;
 namespace Game
 {
 
-	public struct FloatCurve
+	internal struct FloatCurve
 	{
 		// [HumanReadableConverter(new Type[] { typeof(FloatCurve) })]
 		private class HumanReadableConverter : IHumanReadableConverter
