@@ -280,7 +280,8 @@ namespace Game
 			m_subsystemTerrain = inventory?.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_componentPlayer = inventory is Component ? ((Component)inventory).Entity.FindComponent<ComponentPlayer>() : null;
             m_blockIconWidget.DrawBlockEnvironmentData.SubsystemTerrain = m_subsystemTerrain;
-		}
+            UpdateEnvironmentData(m_blockIconWidget.DrawBlockEnvironmentData);
+        }
 
 		public override void Update()
 		{
@@ -293,7 +294,8 @@ namespace Game
 			int slotValue = m_inventory.GetSlotValue(m_slotIndex);
 			int num = Terrain.ExtractContents(slotValue);
 			Block block = BlocksManager.Blocks[num];
-			if (m_componentPlayer != null)
+            UpdateEnvironmentData(m_blockIconWidget.DrawBlockEnvironmentData);
+            if (m_componentPlayer != null)
 			{
 				m_blockIconWidget.DrawBlockEnvironmentData.InWorldMatrix = m_componentPlayer.ComponentBody.Matrix;
 			}
@@ -382,7 +384,8 @@ namespace Game
 				containerWidget.Children.Find<LabelWidget>("InventoryDragWidget.Name").Text = block.GetDisplayName(subsystemTerrain, slotValue);
 				containerWidget.Children.Find<LabelWidget>("InventoryDragWidget.Count").Text = num3.ToString();
 				containerWidget.Children.Find<LabelWidget>("InventoryDragWidget.Count").IsVisible = !(m_inventory is ComponentCreativeInventory) && !(m_inventory is ComponentFurnitureInventory);
-				DragHostWidget.BeginDrag(containerWidget, new InventoryDragData
+                UpdateEnvironmentData(containerWidget.Children.Find<BlockIconWidget>("InventoryDragWidget.Icon").DrawBlockEnvironmentData);
+                DragHostWidget.BeginDrag(containerWidget, new InventoryDragData
 				{
 					Inventory = m_inventory,
 					SlotIndex = m_slotIndex,
@@ -678,6 +681,35 @@ namespace Game
 
         public void DragIn(Widget dragWidget, object data)
         {
+        }
+
+        private void UpdateEnvironmentData(DrawBlockEnvironmentData environmentData)
+        {
+            environmentData.SubsystemTerrain = m_subsystemTerrain;
+            if (!(m_inventory is Component))
+            {
+                return;
+            }
+            Component component = (Component)m_inventory;
+            ComponentFrame componentFrame = component.Entity.FindComponent<ComponentFrame>();
+            if (componentFrame != null)
+            {
+                Point3 point = Terrain.ToCell(componentFrame.Position);
+                environmentData.InWorldMatrix = componentFrame.Matrix;
+                environmentData.Temperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(point.X, point.Z);
+                environmentData.Humidity = m_subsystemTerrain.Terrain.GetSeasonalHumidity(point.X, point.Z);
+            }
+            else
+            {
+                ComponentBlockEntity componentBlockEntity = component.Entity.FindComponent<ComponentBlockEntity>();
+                if (componentBlockEntity != null)
+                {
+                    Point3 coordinates = componentBlockEntity.Coordinates;
+                    environmentData.InWorldMatrix = Matrix.Identity;
+                    environmentData.Temperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(coordinates.X, coordinates.Z);
+                    environmentData.Humidity = m_subsystemTerrain.Terrain.GetSeasonalHumidity(coordinates.X, coordinates.Z);
+                }
+            }
         }
     }
 }
