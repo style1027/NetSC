@@ -25,6 +25,8 @@ namespace Game
 
 		public SubsystemBlockBehaviors m_subsystemBlockBehaviors;
 
+        private ComponentHealth m_componentHealth;
+
 		public Random m_random = new Random();
 
 		public static Random s_random = new Random();
@@ -34,6 +36,8 @@ namespace Game
 		public float m_digProgress;
 
 		public double m_lastHitTime;
+
+        private double m_lastToolHintTime;
 
 		public static string fName = "ComponentMiner";
 
@@ -52,6 +56,12 @@ namespace Game
 			get;
 			set;
 		}
+
+        public float AutoInteractRate
+        {
+            get;
+            set;
+        }
 
 		public IInventory Inventory
 		{
@@ -189,6 +199,25 @@ namespace Game
                 return false;
             });
             if (!ComponentPlayer.PlayerData.IsMainPlayer) { flag2 = isEnd; m_digProgress += 0.2f; }
+            if ((m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Survival || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Harmless) && ComponentPlayer != null && num3 >= 3f && m_digProgress > 0.5f && (m_lastToolHintTime == 0.0 || Time.FrameStartTime - m_lastToolHintTime > 300.0))
+            {
+                bool flag3 = num3 == CalculateDigTime(cellValue, 0);
+                int num4 = FindBestInventoryToolForDigging(cellValue);
+                if (num4 == 0)
+                {
+                    if (num2 != 23 && flag3)
+                    {
+                        ComponentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, "11"), Color.White, blinking: true, playNotificationSound: true);
+                        m_lastToolHintTime = Time.FrameStartTime;
+                    }
+                }
+                else if (CalculateDigTime(cellValue, Terrain.ExtractContents(num4)) < 0.5f * num3 || flag)
+                {
+                    string displayName = BlocksManager.Blocks[Terrain.ExtractContents(num4)].GetDisplayName(m_subsystemTerrain, num4);
+                    ComponentPlayer.ComponentGui.DisplaySmallMessage("使用:" + displayName + "更快挖掘", Color.White, blinking: true, playNotificationSound: true);
+                    m_lastToolHintTime = Time.FrameStartTime;
+                }
+            }
 			if (flag2)
 			{
 				if (m_digProgress >= 1f)
@@ -788,6 +817,21 @@ namespace Game
 			{
 				DigCellFace = null;
 			}
+            if ((m_componentHealth != null && !(m_componentHealth.Health > 0f)) || !(AutoInteractRate > 0f) || !m_random.Bool(AutoInteractRate) || !m_subsystemTime.PeriodicGameTimeEvent(1.0, (float)(GetHashCode() % 100) / 100f))
+            {
+                return;
+            }
+            ComponentCreatureModel componentCreatureModel = ComponentCreature.ComponentCreatureModel;
+            Vector3 eyePosition = componentCreatureModel.EyePosition;
+            Vector3 forwardVector = componentCreatureModel.EyeRotation.GetForwardVector();
+            for (int i = 0; i < 10; i++)
+            {
+                TerrainRaycastResult? terrainRaycastResult = Raycast<TerrainRaycastResult>(new Ray3(eyePosition, forwardVector + m_random.Vector3(0.75f)), RaycastMode.Interaction);
+                if (terrainRaycastResult.HasValue && terrainRaycastResult.Value.Distance < 1.5f && Terrain.ExtractContents(terrainRaycastResult.Value.Value) != 57 && Interact(terrainRaycastResult.Value))
+                {
+                    break;
+                }
+            }
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
@@ -801,6 +845,7 @@ namespace Game
 			m_subsystemSoundMaterials = base.Project.FindSubsystem<SubsystemSoundMaterials>(throwOnError: true);
 			m_subsystemBlockBehaviors = base.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
 			ComponentCreature = base.Entity.FindComponent<ComponentCreature>(throwOnError: true);
+            m_componentHealth = base.Entity.FindComponent<ComponentHealth>();
 			ComponentPlayer = base.Entity.FindComponent<ComponentPlayer>();
 			if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative && ComponentPlayer != null)
 			{
@@ -811,6 +856,11 @@ namespace Game
 				Inventory = base.Entity.FindComponent<ComponentInventory>();
 			}
 			AttackPower = valuesDictionary.GetValue<float>("AttackPower");
+            AutoInteractRate = valuesDictionary.GetValue<float>("AutoInteractRate");
+            if (string.CompareOrdinal(m_subsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.4") < 0 || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Harmless || m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Survival)
+            {
+                AutoInteractRate = 0f;
+            }
 		}
 
 		public static bool IsBlockPlacingAllowed(ComponentBody componentBody)
@@ -907,5 +957,32 @@ namespace Game
 			}
 			return true;
 		}
+
+        private int FindBestInventoryToolForDigging(int digValue)
+        {
+            int result = 0;
+            float num = CalculateDigTime(digValue, 0);
+            foreach (IInventory item in base.Entity.FindComponents<IInventory>())
+            {
+                if (item is ComponentCreativeInventory)
+                {
+                    continue;
+                }
+                for (int i = 0; i < item.SlotsCount; i++)
+                {
+                    int slotValue = item.GetSlotValue(i);
+                    if (CanUseTool(slotValue))
+                    {
+                        float num2 = CalculateDigTime(digValue, Terrain.ExtractContents(slotValue));
+                        if (num2 < num)
+                        {
+                            num = num2;
+                            result = slotValue;
+                        }
+                    }
+                }
+            }
+            return result;
+        }
 	}
 }

@@ -32,7 +32,7 @@ namespace Game
 
 		public bool m_destinationChanged;
 
-		public const float m_minPathfindingPeriod = 8f;
+        public const float m_minPathfindingPeriod = 6f;
 
 		public const float m_pathfindingCongestionCapacity = 500f;
 
@@ -160,7 +160,11 @@ namespace Game
 				{
 					m_lastPathfindingDestination = Destination.Value;
 					m_lastPathfindingTime = m_subsystemTime.GameTime;
-					m_subsystemPathfinding.QueuePathSearch(m_componentCreature.ComponentBody.Position + new Vector3(0f, 0.01f, 0f), Destination.Value + new Vector3(0f, 0.01f, 0f), 1f, m_componentCreature.ComponentBody.BoxSize, MaxPathfindingPositions, m_pathfindingResult);
+                    Vector3 start = m_componentCreature.ComponentBody.Position + new Vector3(0f, 0.01f, 0f);
+                    Vector3 end = Destination.Value + new Vector3(0f, 0.01f, 0f);
+                    ComponentMiner componentMiner = base.Entity.FindComponent<ComponentMiner>();
+                    bool ignoreDoors = componentMiner != null && componentMiner.AutoInteractRate > 0f && m_random.Bool(0.5f);
+                    m_subsystemPathfinding.QueuePathSearch(start, end, 1f, m_componentCreature.ComponentBody.BoxSize, ignoreDoors, MaxPathfindingPositions, m_pathfindingResult);
 				}
 				else if (UseRandomMovements)
 				{

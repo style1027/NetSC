@@ -18,6 +18,8 @@ namespace Game
 
 			public float MinDistance;
 
+            public bool IgnoreDoors;
+
 			public Vector3 BoxSize;
 
 			public int MaxPositionsToCheck;
@@ -196,7 +198,7 @@ namespace Game
 								{
 									return true;
 								}
-								if (block.IsCollidable)
+                                if (block.IsCollidable && (!Request.IgnoreDoors || (!(block is DoorBlock) && !(block is TrapdoorBlock))))
 								{
 									var v = new Vector3(i, num8, j);
 									BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(SubsystemTerrain, cellValueFast);
@@ -225,7 +227,7 @@ namespace Game
 
 		public AStar<Vector3> m_astar = new AStar<Vector3>();
 
-		public void QueuePathSearch(Vector3 start, Vector3 end, float minDistance, Vector3 boxSize, int maxPositionsToCheck, PathfindingResult result)
+        public void QueuePathSearch(Vector3 start, Vector3 end, float minDistance, Vector3 boxSize, bool ignoreDoors, int maxPositionsToCheck, PathfindingResult result)
 		{
 			lock (m_requests)
 			{
@@ -239,6 +241,7 @@ namespace Game
 						End = end,
 						MinDistance = minDistance,
 						BoxSize = boxSize,
+                        IgnoreDoors = ignoreDoors,
 						MaxPositionsToCheck = maxPositionsToCheck,
 						PathfindingResult = result
 					});

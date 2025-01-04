@@ -1592,6 +1592,7 @@
 						</MemberComponentTemplate>
 						<MemberComponentTemplate Name="Miner" Guid="d47bf6eb-6d75-4b9f-9e37-5a97dc15d8fd" InheritanceParent="8acca888-ba39-464f-bcf5-6ae15e448c62">
 							<Parameter Name="AttackPower" Guid="cf608320-e57c-46be-9ffd-351aa10a9683" Value="3" Type="float" />
+							<Parameter Name="AutoInteractRate" Guid="d0c0e5cd-a92c-49be-8e39-93e29f43a3ec" Value="0.5" Type="float" />
 						</MemberComponentTemplate>
 						<MemberComponentTemplate Name="ChaseBehavior" Guid="d71acd48-f5d5-4b5e-8baf-9a4a1db39841" InheritanceParent="31894441-d90a-4549-9264-db9dbe20e234">
 							<Parameter Name="ChaseNonPlayerProbability" Guid="0dbdd746-b568-4001-bcda-c07580605ad8" Value="0.25" Type="float" />
@@ -4066,6 +4067,7 @@
 					<Parameter Name="Class" Guid="7ff0c501-812c-4376-94ae-f145de0cfd64" Value="Game.ComponentRider" Type="string" />
 				</ComponentTemplate>
 				<ComponentTemplate Name="Miner" Description="Handles digging, placement, interaction and hitting" Guid="8acca888-ba39-464f-bcf5-6ae15e448c62" InheritanceParent="b05700ed-7e4e-4679-98f5-b597f421496b">
+					<Parameter Name="AutoInteractRate" Description="How many times per second, on average, miner is automatically interacting with surrounding blocks" Guid="5c13f738-698a-44f9-ac48-3d2e084f750b" Value="0" Type="float" />
 					<Parameter Name="AttackPower" Description="Attack power when using no weapon" Guid="674e7380-0763-49f6-a5f1-5791055a1966" Value="1" Type="float" />
 					<Parameter Name="Class" Guid="9dc356e5-7dc8-45f6-8779-827ddee9966c" Value="Game.ComponentMiner" Type="string" />
 				</ComponentTemplate>
