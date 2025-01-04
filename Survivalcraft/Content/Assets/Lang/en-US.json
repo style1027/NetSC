@@ -449,6 +449,7 @@
 		"5": "Field \"{0}\" not found or not accessible when loading block data.",
 		"6": "Reference block \"{0}\" not found when loading block data.",
 		"Terrain": "Terrain",
+		"Minerals": "Minerals",
 		"Plants": "Plants",
 		"Construction": "Construction",
 		"Items": "Items",
@@ -2870,7 +2871,10 @@
 			"22": "Adventure Respawn:",
 			"23": "Adventure Survival Mechanics:",
 			"24": "Supernatural Creatures:",
-			"25": "Player-on-Player Attacks:"
+			"25": "Player-on-Player Attacks:",
+			"26": "Changing Seasons:",
+			"27": "Length Of Year:",
+			"28": "Season:"
 		},
 		"BestiaryItem": {
 			"1": "",
