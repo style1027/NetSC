@@ -37,14 +37,10 @@ namespace Game
 
             public int Z;
 
-            public int Light;
-        }
+			public int Light;
+		}
 
-        public FloatCurve TemperatureCurve = new FloatCurve(new Vector2(0f, 0f), new Vector2(0.125f, 0f), new Vector2(0.25f, 0f), new Vector2(0.375f, -4f), new Vector2(0.5f, -12f), new Vector2(0.625f, -24f), new Vector2(0.75f, -12f), new Vector2(0.875f, -4f), new Vector2(1f, 0f));
-
-        public FloatCurve HumidityCurve = new FloatCurve(new Vector2(0f, 0f), new Vector2(0.25f, 0f), new Vector2(0.5f, 0f), new Vector2(0.75f, 0f), new Vector2(1f, 0f));
-
-        private SubsystemTerrain m_subsystemTerrain;
+		private SubsystemTerrain m_subsystemTerrain;
 
         public SubsystemSky m_subsystemSky;
 
@@ -100,24 +96,22 @@ namespace Game
 
         public AutoResetEvent UpdateEvent => m_updateEvent;
 
-        public event Action<TerrainChunk> ChunkInitialized;
+        public event Action<TerrainChunk> ChunkInitialized;//new
 
         public TerrainUpdater(SubsystemTerrain subsystemTerrain)
-        {
-            m_subsystemTerrain = subsystemTerrain;
-            m_subsystemGameInfo = m_subsystemTerrain.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-            m_subsystemSky = m_subsystemTerrain.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
-            m_subsystemSeasons = m_subsystemTerrain.Project.FindSubsystem<SubsystemSeasons>(throwOnError: true);
-            m_subsystemBlockBehaviors = m_subsystemTerrain.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
-            m_subsystemAnimatedTextures = m_subsystemTerrain.Project.FindSubsystem<SubsystemAnimatedTextures>(true);
-            m_terrain = subsystemTerrain.Terrain;
-            m_updateParameters.Chunks = new TerrainChunk[0];
-            m_updateParameters.Locations = new Dictionary<int, UpdateLocation>();
-            m_threadUpdateParameters.Chunks = new TerrainChunk[0];
-            m_threadUpdateParameters.Locations = new Dictionary<int, UpdateLocation>();
-            SettingsManager.SettingChanged += SettingsManager_SettingChanged;
-            SetUpdateLocation(-1, Vector2.Zero, 4, 4);
-        }
+		{
+			m_subsystemTerrain = subsystemTerrain;
+			m_subsystemSky = m_subsystemTerrain.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
+			m_subsystemBlockBehaviors = m_subsystemTerrain.Project.FindSubsystem<SubsystemBlockBehaviors>(throwOnError: true);
+			m_subsystemAnimatedTextures = m_subsystemTerrain.Project.FindSubsystem<SubsystemAnimatedTextures>(true);
+			m_terrain = subsystemTerrain.Terrain;
+			m_updateParameters.Chunks = new TerrainChunk[0];
+			m_updateParameters.Locations = new Dictionary<int, UpdateLocation>();
+			m_threadUpdateParameters.Chunks = new TerrainChunk[0];
+			m_threadUpdateParameters.Locations = new Dictionary<int, UpdateLocation>();
+			SettingsManager.SettingChanged += SettingsManager_SettingChanged;
+			SetUpdateLocation(-1, Vector2.Zero, 4, 4);
+		}
 
         public void Dispose()
         {
@@ -227,120 +221,112 @@ namespace Game
             return 0f;
         }
 
-        public void Update()
-        {
-            if (m_subsystemSky.SkyLightValue != m_lastSkylightValue)
-            {
-                m_lastSkylightValue = m_subsystemSky.SkyLightValue;
-                DowngradeAllChunksState(TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);
-            }
-            int num = (int)MathUtils.Round(TemperatureCurve.Sample(m_subsystemGameInfo.WorldSettings.TimeOfYear));
-            int num2 = (int)MathUtils.Round(HumidityCurve.Sample(m_subsystemGameInfo.WorldSettings.TimeOfYear));
-            if (num != m_terrain.SeasonTemperature || num2 != m_terrain.SeasonHumidity)
-            {
-                m_terrain.SeasonTemperature = num;
-                m_terrain.SeasonHumidity = num2;
-                DowngradeAllChunksState(TerrainChunkState.InvalidVertices1, forceGeometryRegeneration: false);
-            }
-            if (!SettingsManager.MultithreadedTerrainUpdate)
-            {
-                if (m_task != null)
-                {
-                    m_quitUpdateThread = true;
-                    UnpauseUpdateThread();
-                    m_updateEvent.Set();
-                    m_task.Wait();
-                    m_task = null;
-                }
-                double realTime = Time.RealTime;
-                while (!SynchronousUpdateFunction() && Time.RealTime - realTime < 0.0099999997764825821)
-                {
-                }
-            }
-            else if (m_task == null)
-            {
-                m_quitUpdateThread = false;
-                m_task = Task.Run((Action)ThreadUpdateFunction);
-                UnpauseUpdateThread();
-                m_updateEvent.Set();
-            }
-            if (m_pendingLocations.Count > 0)
-            {
-                m_pauseEvent.Reset();
-                if (m_updateEvent.WaitOne())
-                {
-                    m_pauseEvent.Set();
-                    try
-                    {
-                        foreach (KeyValuePair<int, UpdateLocation?> pendingLocation in m_pendingLocations)
-                        {
-                            if (pendingLocation.Value.HasValue)
-                            {
-                                m_updateParameters.Locations[pendingLocation.Key] = pendingLocation.Value.Value;
-                            }
-                            else
-                            {
-                                m_updateParameters.Locations.Remove(pendingLocation.Key);
-                            }
-                        }
-                        if (AllocateAndFreeChunks(m_updateParameters.Locations.Values.ToArray()))
-                        {
-                            m_updateParameters.Chunks = m_terrain.AllocatedChunks;
-                        }
-                        m_pendingLocations.Clear();
-                    }
-                    finally
-                    {
-                        m_updateEvent.Set();
-                    }
-                }
-            }
-            else
-            {
-                lock (m_updateParametersLock)
-                {
-                    if (SendReceiveChunkStates())
-                    {
-                        UnpauseUpdateThread();
-                    }
-                }
-            }
-            foreach (TerrainChunk terrainChunk in m_terrain.AllocatedChunks)
-            {
-                if (CommonLib.WorkType == WorkType.Client)
-                {
-                    if (terrainChunk.ThreadState == TerrainChunkState.NotLoaded)
-                    {
-                        if (!terrainChunk.IsRequested)
-                        {
-                            terrainChunk.IsRequested = true;
-                            lock (RequestSyncChunkList)
-                            {
-                                RequestSyncChunkList.Add(terrainChunk.Coords);
-                            }
-                        }
-                    }
-                }
+		public void Update()
+		{
+			if (m_subsystemSky.SkyLightValue != m_lastSkylightValue)
+			{
+				m_lastSkylightValue = m_subsystemSky.SkyLightValue;
+				DowngradeAllChunksState(TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);
+			}
+			if (!SettingsManager.MultithreadedTerrainUpdate)
+			{
+				if (m_task != null)
+				{
+					m_quitUpdateThread = true;
+					UnpauseUpdateThread();
+					m_updateEvent.Set();
+					m_task.Wait();
+					m_task = null;
+				}
+				double realTime = Time.RealTime;
+				while (!SynchronousUpdateFunction() && Time.RealTime - realTime < 0.0099999997764825821)
+				{
+				}
+			}
+			else if (m_task == null)
+			{
+				m_quitUpdateThread = false;
+				m_task = Task.Run((Action)ThreadUpdateFunction);
+				UnpauseUpdateThread();
+				m_updateEvent.Set();
+			}
+			if (m_pendingLocations.Count > 0)
+			{
+				m_pauseEvent.Reset();
+				if (m_updateEvent.WaitOne())
+				{
+					m_pauseEvent.Set();
+					try
+					{
+						foreach (KeyValuePair<int, UpdateLocation?> pendingLocation in m_pendingLocations)
+						{
+							if (pendingLocation.Value.HasValue)
+							{
+								m_updateParameters.Locations[pendingLocation.Key] = pendingLocation.Value.Value;
+							}
+							else
+							{
+								m_updateParameters.Locations.Remove(pendingLocation.Key);
+							}
+						}
+						if (AllocateAndFreeChunks(m_updateParameters.Locations.Values.ToArray()))
+						{
+							m_updateParameters.Chunks = m_terrain.AllocatedChunks;
+						}
+						m_pendingLocations.Clear();
+					}
+					finally
+					{
+						m_updateEvent.Set();
+					}
+				}
+			}
+			else
+			{
+				lock (m_updateParametersLock)
+				{
+					if (SendReceiveChunkStates())
+					{
+						UnpauseUpdateThread();
+					}
+				}
+			}
+			foreach (TerrainChunk terrainChunk in m_terrain.AllocatedChunks)
+			{
+				if (CommonLib.WorkType == WorkType.Client)
+				{
+					if (terrainChunk.ThreadState == TerrainChunkState.NotLoaded)
+					{
+						if (!terrainChunk.IsRequested)
+						{
+							terrainChunk.IsRequested = true;
+							lock (RequestSyncChunkList)
+							{
+								RequestSyncChunkList.Add(terrainChunk.Coords);
+							}
+						}
+					}
+				}
 
-                if (terrainChunk.State >= TerrainChunkState.InvalidVertices1 && !terrainChunk.AreBehaviorsNotified)
-                {
-                    terrainChunk.AreBehaviorsNotified = true;
-                    NotifyBlockBehaviors(terrainChunk);
-                }
-            }
-            lock (RequestSyncChunkList)
-            {
-                if (RequestSyncChunkList.Count > 0 && Time.PeriodicEvent(0.5, 0.0))
-                {
-                    CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(RequestSyncChunkList));
-                    RequestSyncChunkList.Clear();
-                }
-            }
-            foreach (var item in waitChunkList)
-            {
-                List<Point2> toRemove = new List<Point2>();
+				if (terrainChunk.State >= TerrainChunkState.InvalidVertices1 && !terrainChunk.AreBehaviorsNotified)
+				{
+					terrainChunk.AreBehaviorsNotified = true;
+					NotifyBlockBehaviors(terrainChunk);
+				}
+			}
+			lock (RequestSyncChunkList)
+			{
+				if (RequestSyncChunkList.Count > 0 && Time.PeriodicEvent(0.5, 0.0))
+				{
+					CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(RequestSyncChunkList));
+					RequestSyncChunkList.Clear();
+				}
+			}
+			foreach (var item in waitChunkList)
+			{
+				List<Point2> toRemove = new List<Point2>();
                 List<Point2> toDeal = new List<Point2>();
-                List<Point2> result = new List<Point2>();
+				List<Point2> result = new List<Point2>();
                 if (Time.PeriodicEvent(1, 0.6))
                 {
                     List<TerrainChunk> toSendList = new List<TerrainChunk>();
@@ -1206,9 +1192,9 @@ namespace Game
             return num;
         }
 
-        private void NotifyBlockBehaviors(TerrainChunk chunk)
-        {
-            OnChunkInit?.Invoke(chunk);
+		private void NotifyBlockBehaviors(TerrainChunk chunk)
+		{
+            this.ChunkInitialized?.Invoke(chunk);//new
             foreach (SubsystemBlockBehavior blockBehavior in m_subsystemBlockBehaviors.BlockBehaviors)
             {
                 blockBehavior.OnChunkInitialized(chunk);

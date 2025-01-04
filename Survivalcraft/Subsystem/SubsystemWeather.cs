@@ -243,8 +243,44 @@ namespace Game
 		{
 			return MathUtils.Hash((uint)((x & 0xFFFF) | (z << 16))) > 429496729;
 		}
-
-		public void Draw(Camera camera, int drawOrder)
+        //new  
+        public SubsystemSeasons m_subsystemSeasons;
+        public void UpdateFog(float dt)
+        {
+            if (m_subsystemGameInfo.TotalElapsedGameTime > m_fogEndTime)
+            {
+                float num = ((m_subsystemSeasons.Season == Season.Autumn || m_subsystemSeasons.Season == Season.Winter) ? 1.75f : 1f);
+                if (m_fogEndTime == 0.0 && m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
+                {
+                    m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(1f, 10f) / num);
+                }
+                else
+                {
+                    m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(10f, 40f) / num);
+                }
+                m_fogEndTime = m_fogStartTime + (double)(60f * m_random.Float(4f, 7f) * num);
+                m_fogRampTime = m_random.Float(20f, 40f);
+                FogProgress = 0f;
+            }
+            FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
+            if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
+            {
+                if (IsFogStarted)
+                {
+                    FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
+                    FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
+                }
+                else
+                {
+                    FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
+                }
+            }
+            else
+            {
+                FogIntensity = 0f;
+            }
+        }
+        public void Draw(Camera camera, int drawOrder)
 		{
 			int num = (SettingsManager.VisibilityRange > 128) ? 9 : ((SettingsManager.VisibilityRange <= 64) ? 7 : 8);
 			int num2 = num * num;
@@ -298,7 +334,8 @@ namespace Game
 
 		public void Update(float dt)
 		{
-			if (m_subsystemGameInfo.TotalElapsedGameTime > m_precipitationEndTime)
+            UpdateFog(dt);
+            if (m_subsystemGameInfo.TotalElapsedGameTime > m_precipitationEndTime)
 			{
 				//客户端禁用天气生成
 				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
@@ -424,6 +461,7 @@ namespace Game
             m_fogRampTime = valuesDictionary.GetValue("FogRampTime", 25f);
             FogIntensity = valuesDictionary.GetValue("FogIntensity", 0f);
             FogProgress = valuesDictionary.GetValue("FogProgress", 0f);
+            m_subsystemSeasons = base.Project.FindSubsystem<SubsystemSeasons>(throwOnError: true);
 
             m_rainSound = m_subsystemAudio.CreateSound("Audio/Rain");
 			m_rainSound.IsLooped = true;
@@ -449,15 +487,15 @@ namespace Game
 					FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, forceDepositSnow: false);//new,冻结方法有更新
 				}
 			};
-            SubsystemTerrain.TerrainUpdater.ChunkInitialized += delegate (TerrainChunk chunk)//new
-            {
-                if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
-                {
-                    FreezeThawAndDepositSnow(chunk, 1f, 1f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
-                    FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
-                }
-            };
-        }
+			SubsystemTerrain.TerrainUpdater.ChunkInitialized += delegate (TerrainChunk chunk)//new
+			{
+				if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
+				{
+					FreezeThawAndDepositSnow(chunk, 1f, 1f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
+					FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled);
+				}
+			};
+		}
 
 		public override void Save(ValuesDictionary valuesDictionary)
 		{

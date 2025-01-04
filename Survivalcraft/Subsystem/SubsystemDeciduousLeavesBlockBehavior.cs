@@ -100,7 +100,7 @@ namespace Game
 						int num = Terrain.ExtractContents(cellValue);
 						if (BlocksManager.Blocks[num] is DeciduousLeavesBlock deciduousLeavesBlock && deciduousLeavesBlock.GetLeafDropProbability(cellValue) > 0f)
 						{
-							m_subsystemParticles.AddParticleSystem(new LeavesParticleSystem(m_subsystemTerrain, leafParticle.Position, m_random.Int(1, 2), fadeIn: true, createFallenLeaves: false, cellValue));
+							//m_subsystemParticles.AddParticleSystem(new LeavesParticleSystem(m_subsystemTerrain, leafParticle.Position, m_random.Int(1, 2), fadeIn: true, createFallenLeaves: false, cellValue));
 						}
 					}
 				}
