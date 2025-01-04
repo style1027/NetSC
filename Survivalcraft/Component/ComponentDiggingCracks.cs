@@ -99,7 +99,12 @@ namespace Game
 				m_shader.GetParameter("u_viewPosition").SetValue(camera.ViewPosition);
 				m_shader.GetParameter("u_samplerState").SetValue(SamplerState.PointWrap);
 				m_shader.GetParameter("u_fogColor").SetValue(new Vector3(m_subsystemSky.ViewFogColor));
-				m_shader.GetParameter("u_fogStartInvLength").SetValue(new Vector2(x, 1f / (y - x)));
+				//new
+                m_shader.GetParameter("u_fogYMultiplier").SetValue(this.m_subsystemSky.VisibilityRangeYMultiplier);
+                m_shader.GetParameter("u_fogBottomTopDensity").SetValue(new Vector3(m_subsystemSky.ViewFogBottom, m_subsystemSky.ViewFogTop, m_subsystemSky.ViewFogDensity));
+                m_shader.GetParameter("u_hazeStartDensity").SetValue(new Vector2(m_subsystemSky.ViewHazeStart, m_subsystemSky.ViewHazeDensity));
+                m_shader.GetParameter("u_alphaThreshold").SetValue(0.5f);
+               // m_shader.GetParameter("u_fogStartInvLength").SetValue(new Vector2(x, 1f / (y - x)));
 				for (int i = 0; i < Buffers.Count; i++)
 				{
 					m_shader.GetParameter("u_texture").SetValue(block.GetDiggingCrackingTexture(m_componentMiner, m_componentMiner.m_digProgress, cellValue, m_textures));
@@ -129,5 +134,58 @@ namespace Game
 				m_textures[i] = ContentManager.Get<Texture2D>($"Textures/Cracks{i + 1}");
 			}
 		}
-	}
+		//暂时用不到的1.8版本的新函数
+        public class Geometry : TerrainGeometry
+        {
+            public Geometry()
+            {
+                TerrainGeometrySubset terrainGeometrySubset = new TerrainGeometrySubset();
+                this.SubsetOpaque = terrainGeometrySubset;
+                this.SubsetAlphaTest = terrainGeometrySubset;
+                this.SubsetTransparent = terrainGeometrySubset;
+                this.OpaqueSubsetsByFace = new TerrainGeometrySubset[6]
+                {
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset
+                };
+                this.AlphaTestSubsetsByFace = new TerrainGeometrySubset[6]
+                {
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset
+                };
+                this.TransparentSubsetsByFace = new TerrainGeometrySubset[6]
+                {
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset,
+                    terrainGeometrySubset
+                };
+            }
+        }
+        private struct CracksVertex
+        {
+            public float X;
+            public float Y;
+            public float Z;
+            public float Tx;
+            public float Ty;
+            public Color Color;
+            public static readonly VertexDeclaration VertexDeclaration = new VertexDeclaration(new VertexElement[3]
+            {
+                new VertexElement(0, VertexElementFormat.Vector3, VertexElementSemantic.Position),
+                new VertexElement(12, VertexElementFormat.Vector2, VertexElementSemantic.TextureCoordinate),
+                new VertexElement(20, VertexElementFormat.NormalizedByte4, VertexElementSemantic.Color)
+            });
+        }
+    }
 }

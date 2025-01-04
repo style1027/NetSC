@@ -111,7 +111,9 @@ namespace Engine
 
 		public static event Action<Uri> HandleUri;
 
-		static Window()
+        public static event Action LowMemory;
+
+        static Window()
 		{
 			m_dpiScale = 1f;
 		}

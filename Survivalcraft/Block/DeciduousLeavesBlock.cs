@@ -7,43 +7,47 @@ namespace Game
 	public abstract class DeciduousLeavesBlock : LeavesBlock24
 	{
 
-		private readonly float SummerStart;
+        public Random m_random1 = new Random();
 
-		private readonly float AutumnStart;
+        public readonly float SummerStart;
 
-		private readonly float WinterStart;
+		public readonly float AutumnStart;
 
-		private readonly float SpringStart;
+		public readonly float WinterStart;
 
-		private readonly float SummerInterval;
+		public readonly float SpringStart;
 
-		private readonly float AutumnInterval;
+		public readonly float SummerInterval;
 
-		private readonly float WinterInterval;
+		public readonly float AutumnInterval;
 
-		private readonly float SpringInterval;
+		public readonly float WinterInterval;
 
-		private readonly float SummerIntervalInv;
+		public readonly float SpringInterval;
 
-		private readonly float AutumnIntervalInv;
+		public readonly float SummerIntervalInv;
 
-		private readonly float WinterIntervalInv;
+		public readonly float AutumnIntervalInv;
 
-		private readonly float SpringIntervalInv;
+		public readonly float WinterIntervalInv;
 
-		private readonly BlockColorsMap BlockColorsMap;
+		public readonly float SpringIntervalInv;
 
-		private readonly Color AutumnColor1;
+		public readonly BlockColorsMap BlockColorsMap;
 
-		private readonly Color AutumnColor2;
+		public readonly Color AutumnColor1;
 
-		private readonly float AutumnTransitionLightening;
+		public readonly Color AutumnColor2;
 
-		private readonly float AutumnSpeedupFactor;
+		public readonly float AutumnTransitionLightening;
 
-		private readonly Color SpringColor;
+		public readonly float AutumnSpeedupFactor;
 
-		protected DeciduousLeavesBlock(float summerStart, float autumnStart, float winterStart, float springStart, BlockColorsMap blockColorsMap, Color autumnColor1, Color autumnColor2, float autumnTransitionLightening)
+		public readonly Color SpringColor;
+
+        public const string fName = "DeciduousLeavesBlock";
+
+        protected DeciduousLeavesBlock(float summerStart, float autumnStart, float winterStart, float springStart, BlockColorsMap blockColorsMap, Color autumnColor1, Color autumnColor2, float autumnTransitionLightening)
 		{
 			SummerStart = summerStart;
 			AutumnStart = autumnStart;
@@ -331,7 +335,7 @@ namespace Game
 			return (data & -33) | (isManuallyCleared ? 32 : 0);
 		}
 
-		private static float Hat(float f)
+		public static float Hat(float f)
 		{
 			return 1f - 2f * MathUtils.Abs(f - 0.5f);
 		}

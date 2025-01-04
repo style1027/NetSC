@@ -33,8 +33,13 @@ namespace Game
         public ShaderParameter m_directionToLight2Parameter;
 
         public ShaderParameter m_fogColorParameter;
+        //new
 
-        public ShaderParameter m_fogStartInvLengthParameter;
+        private ShaderParameter m_fogBottomTopDensityParameter;
+
+        private ShaderParameter m_hazeStartDensityParameter;
+
+        public ShaderParameter m_fogStartInvLengthParameter;//·ÏÆú
 
         public ShaderParameter m_fogYMultiplierParameter;
 
@@ -131,7 +136,23 @@ namespace Game
                 m_fogColorParameter.SetValue(value);
             }
         }
+        //new
+        public Vector3 FogBottomTopDensity
+        {
+            set
+            {
+                m_fogBottomTopDensityParameter.SetValue(value);
+            }
+        }
 
+        public Vector2 HazeStartDensity
+        {
+            set
+            {
+                m_hazeStartDensityParameter.SetValue(value);
+            }
+        }
+        //
         public Vector2 FogStartInvLength
         {
             set
@@ -201,12 +222,14 @@ namespace Game
             m_diffuseLightColor2Parameter = GetParameter("u_diffuseLightColor2");
             m_directionToLight2Parameter = GetParameter("u_directionToLight2");
             m_fogColorParameter = GetParameter("u_fogColor");
-            m_fogStartInvLengthParameter = GetParameter("u_fogStartInvLength");
+            m_fogBottomTopDensityParameter = GetParameter("u_fogBottomTopDensity");
+            m_hazeStartDensityParameter = GetParameter("u_hazeStartDensity");
+            //m_fogStartInvLengthParameter = GetParameter("u_fogStartInvLength");
             m_fogYMultiplierParameter = GetParameter("u_fogYMultiplier");
             m_worldUpParameter = GetParameter("u_worldUp");
         }
 
-        protected override void PrepareForDrawingOverride()
+        public  override void PrepareForDrawingOverride()
         {
             Transforms.UpdateMatrices(m_instancesCount, worldView: false, viewProjection: false, worldViewProjection: true);
             m_worldViewProjectionMatrixParameter.SetValue(Transforms.WorldViewProjection, InstancesCount);

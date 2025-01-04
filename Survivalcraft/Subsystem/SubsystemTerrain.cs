@@ -17,6 +17,13 @@ namespace Game
         public static bool TerrainRenderingEnabled = true;
 #endif
 
+        public SubsystemSky m_subsystemsky;
+
+        public SubsystemTime m_subsystemTime;
+
+        public SubsystemTimeOfDay m_subsystemTimeOfDay;
+
+
         public Dictionary<Point3, bool> m_modifiedCells = new Dictionary<Point3, bool>();
 
         public DynamicArray<Point3> m_modifiedList = new DynamicArray<Point3>();

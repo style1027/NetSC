@@ -126,9 +126,9 @@ namespace Game
 
         public Texture2D[] m_moonTextures = new Texture2D[8];
 
-        public static UnlitShader m_shaderFlat = new UnlitShader(useVertexColor: true, useTexture: false, useAlphaThreshold: false);
+        public static UnlitShader m_shaderFlat = new UnlitShader(useVertexColor: true, useTexture: false, useAdditiveColor: true, useAlphaThreshold: false);
 
-        public static UnlitShader m_shaderTextured = new UnlitShader(useVertexColor: true, useTexture: true, useAlphaThreshold: false);
+        public static UnlitShader m_shaderTextured = new UnlitShader(useVertexColor: true, useTexture: true, useAdditiveColor: true, useAlphaThreshold: false);
 
         public VertexDeclaration m_skyVertexDeclaration = new VertexDeclaration(new VertexElement(0, VertexElementFormat.Vector3, VertexElementSemantic.Position), new VertexElement(12, VertexElementFormat.NormalizedByte4, VertexElementSemantic.Color));
 
@@ -406,7 +406,7 @@ namespace Game
                 }
                 else
                 {
-                    if (m_subsystemGameInfo.TotalElapsedGameTime >= m_subsystemWeather.m_fogStartTime &&m_subsystemGameInfo.TotalElapsedGameTime < m_subsystemWeather.m_fogEndTime - (double)m_subsystemWeather.m_fogRampTime)
+                    if (m_subsystemGameInfo.TotalElapsedGameTime >= m_subsystemWeather.m_fogStartTime && m_subsystemGameInfo.TotalElapsedGameTime < m_subsystemWeather.m_fogEndTime - (double)m_subsystemWeather.m_fogRampTime)
                     {
                         m_viewFogRange = new Vector2(100000f, 100000f);//重置雾气
                         m_fogSeedRandom.Seed(m_subsystemWeather.FogSeed);
@@ -443,7 +443,7 @@ namespace Game
                         m_viewFogBottom = 0f; // 重置为默认值
                         m_viewFogTop = 0f; // 重置为默认值
                         m_viewFogDensity = 0f; // 重置为默认值
-
+                        m_viewHazeStart = VisibilityRange ;
                         float num4 = 1024f;
                         float num5 = 128f;
                         int seasonalTemperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(Terrain.ToCell(viewPosition.X), Terrain.ToCell(viewPosition.Z));
@@ -456,9 +456,9 @@ namespace Game
                         VisibilityRangeYMultiplier = MathUtils.Lerp(VisibilityRange / num4, VisibilityRange / num5, MathUtils.Pow(m_subsystemWeather.PrecipitationIntensity, 4f));
                         m_viewIsSkyVisible = true;
                     }
-                   
 
-                   
+
+
                 }
                 if (!FogEnabled)
                 {
