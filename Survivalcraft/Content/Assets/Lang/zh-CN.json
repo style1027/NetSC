@@ -1661,7 +1661,8 @@
 		"EmptyBucketBlock:0": {
 			"DisplayName": "空桶",
 			"Description": "桶是用铜制成的容器，用于运送水，岩浆或牛奶等流体。桶可以在流体方块处装入流体，然后运输到其他位置，在该位置可以放置流体方块以增加一处新的流体。您无法从非流体方块源头中填充存储桶。",
-			"CRDescription:0": "做一个桶"
+			"CRDescription:0": "做一个桶",
+			"CRDescription:1": "把桶空出来"
 		},
 		"WaterBucketBlock:0": {
 			"DisplayName": "水桶",

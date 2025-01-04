@@ -1640,7 +1640,9 @@
 		"EmptyBucketBlock:0": {
 			"DisplayName": "Bucket",
 			"Description": "Bucket is a container made of copper and used to carry fluids, such as water, magma or milk. Bucket can be filled with the fluid at a source block and transported to a different location, where the source block can be placed to start a new body of fluid. You cannot fill the bucket from a non-source block.",
-			"CRDescription:0": "Make a copper tool"
+			"CRDescription:0": "Make a copper tool",
+			"CRDescription:1": "Empty the bucket"
+
 		},
 		"WaterBucketBlock:0": {
 			"DisplayName": "Water Bucket",
