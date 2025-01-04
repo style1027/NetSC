@@ -3303,7 +3303,8 @@
 		"SettingsGraphicsScreen": {
 			"1": "调整图像设置",
 			"2": "虚拟现实(VR技术)",
-			"3": "黑暗区域亮度"
+			"3": "黑暗区域亮度",
+			"4": "视距大小"
 		},
 		"SettingsPerformanceScreen": {
 			"1": "调整性能设置",

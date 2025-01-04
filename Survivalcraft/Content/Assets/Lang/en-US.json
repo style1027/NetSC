@@ -2797,7 +2797,8 @@
 		"SettingsGraphicsScreen": {
 			"1": "Adjust Graphics Settings",
 			"2": "Virtual Reality:",
-			"3": "Dark Areas Brightness:"
+			"3": "Dark Areas Brightness:",
+			"4": "View Angle:"
 		},
 		"SettingsPerformanceScreen": {
 			"1": "Adjust Performance Settings",

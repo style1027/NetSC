@@ -238,33 +238,24 @@ namespace Game
 
 		public Matrix CalculateBaseProjectionMatrix()
 		{
-			if (!Eye.HasValue)
+            if (!base.Eye.HasValue)
 			{
-				float num = 90f;
-				float num2 = 1f;
-				if (SettingsManager.ViewAngleMode == ViewAngleMode.Narrow)
+                float num = 80f * SettingsManager.ViewAngle;
+                ViewWidget viewWidget = base.GameWidget.ViewWidget;
+                float num2 = viewWidget.ActualSize.X / viewWidget.ActualSize.Y;
+                float num3 = MathUtils.Min(num * num2, num);
+                float num4 = num3 * num2;
+                if (num4 < 90f)
 				{
-					num2 = 0.8f;
+                    num3 *= 90f / num4;
 				}
-				else if (SettingsManager.ViewAngleMode == ViewAngleMode.Normal)
+                else if (num4 > 175f)
 				{
-					num2 = 0.9f;
+                    num3 *= 175f / num4;
 				}
-				ViewWidget viewWidget = GameWidget.ViewWidget;
-				float num3 = viewWidget.ActualSize.X / viewWidget.ActualSize.Y;
-				float num4 = MathUtils.Min(num * num3, num);
-				float num5 = num4 * num3;
-				if (num5 < 90f)
-				{
-					num4 *= 90f / num5;
+                return Matrix.CreatePerspectiveFieldOfView(MathUtils.DegToRad(num3), num2, 0.1f, 2048f);
 				}
-				else if (num5 > 175f)
-				{
-					num4 *= 175f / num5;
-				}
-				return Matrix.CreatePerspectiveFieldOfView(MathUtils.DegToRad(num4 * num2), num3, 0.1f, 2048f);
-			}
-			return VrManager.GetProjectionMatrix(Eye.Value, 0.1f, 2048f);
+            return VrManager.GetProjectionMatrix(base.Eye.Value, 0.1f, 2048f);
 		}
 	}
 }
