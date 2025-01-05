@@ -390,16 +390,42 @@ namespace Game
                     float num = MathUtils.Lerp(1f, 0.5f, (float)seasonalHumidity / 15f);
                     float num2 = MathUtils.Lerp(1f, 0.2f, MathUtils.Saturate(0.075f * (ViewUnderWaterDepth - 2f)));
                     float num3 = MathUtils.Lerp(0.33f, 1f, SkyLightIntensity);
-                    m_viewFogRange.X = 0f;
-                    m_viewFogRange.Y = MathUtils.Lerp(4f, 10f, num * num2 * num3);
+                    //m_viewFogRange.X = 100f;
+                    // m_viewFogRange.Y = MathUtils.Lerp(110f, 150f, num * num2 * num3);
+                    //m_viewFogRange.Y = m_random.Float(110, 150);
+                    //m_viewFogRange.X = 50f;
+                    //m_viewFogRange.Y = MathUtils.Lerp(50f, 200f, num * num2 * num3);
+                    if(temperature>=13)//温度决定视野范围。
+                    {
+                        m_viewHazeStart =1f;
+                    }
+                    else if(temperature>7)
+                    {
+                        m_viewHazeStart = m_random.Float(10, 15);
+                    }
+                    else
+                    {
+                        m_viewHazeStart = 50f;
+                    }
+                    //m_viewHazeStart = MathUtils.Lerp(1, 50f, num * num2 * num3);
+                    m_viewHazeDensity = MathUtils.Lerp(0.25f, 0.1f, num * num2 * num3);
+                    //m_viewHazeDensity = 0f;
+                    m_viewFogDensity = 0f;
+                    m_viewFogBottom = 0f;
+                    m_viewFogTop = 1f;
                     m_viewFogColor = Color.MultiplyColorOnly(c, 0.66f * num2 * num3);//在水中的视图雾颜色
                     VisibilityRangeYMultiplier = 1f;
                     m_viewIsSkyVisible = false;
                 }
                 else if (ViewUnderMagmaDepth > 0f)
                 {
-                    m_viewFogRange.X = 0f;
-                    m_viewFogRange.Y = 0.1f;
+                    //m_viewFogRange.X = 0f;
+                    //m_viewFogRange.Y = 0.1f;
+                    m_viewHazeStart = 0f;
+                    m_viewHazeDensity = 10f;
+                    m_viewFogDensity = 0f;
+                    m_viewFogBottom = 0f;
+                    m_viewFogTop = 1f;
                     m_viewFogColor = new Color(255, 80, 0);//在岩浆中的视图雾颜色
                     VisibilityRangeYMultiplier = 1f;
                     m_viewIsSkyVisible = false;

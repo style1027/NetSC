@@ -283,6 +283,65 @@ namespace Game
             CreateBrushes();
         }
 
+//        TGBiomeScaling: 可能用于控制生物群落的大小或扩展比例。生物群落（Biome）是地形生成中不同区域的类型（如森林、沙漠等）。
+
+//TGShoreFluctuations: 可能用于控制海岸线的波动或变化幅度。较大的值可能意味着更不规则的海岸线。
+
+//TGShoreFluctuationsScaling: 可能用于调整海岸线波动的比例或频率。
+
+//TGOceanSlope: 控制海洋区域的坡度，即海洋从浅到深的变化率。
+
+//TGOceanSlopeVariation: 控制海洋坡度的变化程度，可能用于增加海洋地形的多样性。
+
+//TGIslandsFrequency: 控制岛屿出现的频率。较高的值可能意味着更多的岛屿。
+
+//TGDensityBias: 可能用于调整地形密度的基准值，影响地形的整体密集程度。
+
+//TGHeightBias: 控制地形高度的偏移量，影响整体地形的平均高度。
+
+//TGRiversStrength: 控制河流在地形中的强度或影响范围，可能影响河流的深度或宽度。
+
+//TGMountainsStrength: 控制山脉的高度或显著性。
+
+//TGMountainRangeFreq: 控制山脉出现的频率或分布。
+
+//TGMountainsPercentage: 控制山脉占据的地形比例，可能影响山脉的宽度或覆盖范围。
+
+//TGMountainsDetailFreq: 控制山脉细节的频率，影响山脉的复杂性。
+
+//TGMountainsDetailOctaves: 控制山脉细节的层次或倍频程，影响山脉的纹理细节。
+
+//TGMountainsDetailPersistence: 控制山脉细节的持久性，影响细节的显著程度。
+
+//TGHillsPercentage: 控制丘陵占据地形的比例。
+
+//TGHillsStrength: 控制丘陵的高度或显著性。
+
+//TGHillsOctaves: 控制丘陵细节的层次或倍频程。
+
+//TGHillsFrequency: 控制丘陵细节的频率。
+
+//TGHillsPersistence: 控制丘陵细节的持久性。
+
+//TGTurbulenceStrength: 控制湍流（地形噪声）的强度。
+
+//TGTurbulenceFreq: 控制湍流的频率。
+
+//TGTurbulenceOctaves: 控制湍流的层次或倍频程。
+
+//TGTurbulencePersistence: 控制湍流的持久性。
+
+//TGMinTurbulence: 控制湍流的最小值。
+
+//TGTurbulenceZero: 可能用于定义湍流的零点或基准。
+
+//TGSurfaceMultiplier: 控制地形表面的倍增器，可能影响地形的起伏程度。
+
+//TGWater: 一个布尔值，指示是否生成水体。
+
+//TGExtras: 一个布尔值，可能用于控制是否生成额外的地形特征。
+
+//TGCavesAndPockets: 一个布尔值，指示是否生成洞穴和空洞。
         public TerrainContentsGenerator24(SubsystemTerrain subsystemTerrain)
         {
             m_subsystemTerrain = subsystemTerrain;
@@ -301,30 +360,30 @@ namespace Game
             TGBiomeScaling = ((m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island) ? 1f : 1.75f) * m_worldSettings.BiomeSize;
             TGShoreFluctuations = MathUtils.Clamp(2f * num, 0f, 150f);
             TGShoreFluctuationsScaling = MathUtils.Clamp(0.04f * num, 0.5f, 3f);
-            TGOceanSlope = 0.006f;
-            TGOceanSlopeVariation = 0.004f;
-            TGIslandsFrequency = 0.01f;
-            TGDensityBias = 55f;
-            TGHeightBias = 1f;
-            TGRiversStrength = 1f;
-            TGMountainsStrength = 220f;
-            TGMountainRangeFreq = 0.0006f;
-            TGMountainsPercentage = 0.11f;
-            TGMountainsDetailFreq = 0.003f;
-            TGMountainsDetailOctaves = 3;
-            TGMountainsDetailPersistence = 0.53f;
-            TGHillsPercentage = 0.28f;
-            TGHillsStrength = 32f;
-            TGHillsOctaves = 1;
-            TGHillsFrequency = 0.014f;
-            TGHillsPersistence = 0.5f;
-            TGTurbulenceStrength = 55f;
-            TGTurbulenceFreq = 0.03f;
-            TGTurbulenceOctaves = 1;
-            TGTurbulencePersistence = 0.5f;
-            TGMinTurbulence = 0.04f;
-            TGTurbulenceZero = 0.84f;
-            TGSurfaceMultiplier = 2f;
+            TGOceanSlope = 0.006f;////海洋坡度 0.006
+            TGOceanSlopeVariation = 0.004f; //海洋坡度变化 0.004
+            TGIslandsFrequency = 0.01f;//岛屿频率 0.01
+            this.TGDensityBias = 55f; //密度偏差 55
+            this.TGHeightBias = 1f;  //高度偏差 1
+            this.TGRiversStrength = 7f; //河流（高度）强度  原来数据1-------   
+            this.TGMountainsStrength = 250f; //山脉高度------原来220
+            this.TGMountainRangeFreq = 0.0006f;// 山脉频率 0.0006
+            this.TGMountainsPercentage = 0.13f;//山区百分比 0.15     这个是山体的宽度
+            TGMountainsDetailFreq = 0.003f;//山体明细频率 0.003
+            TGMountainsDetailOctaves = 4;//山脉细节 3 改为0 会导致全部变成地下世界。
+            TGMountainsDetailPersistence = 0.53f; //控制山脉细节的持久性，影响细节的显著程度。
+            TGHillsPercentage = 0.28f;//山丘百分比 0.32         0.15          
+            TGHillsStrength = 32f;//山体强度 32 
+            TGHillsOctaves = 1; //控制丘陵细节的层次或倍频程。
+            TGHillsFrequency = 0.014f;//山体频率  0.014
+            TGHillsPersistence = 0.5f;//山丘持久性 0.5
+            TGTurbulenceStrength = 55f;//湍流强度 55  
+            TGTurbulenceFreq = 0.03f;//湍流频率 0.03
+            TGTurbulenceOctaves = 1;//湍流倍频程 1
+            TGTurbulencePersistence = 0.5f;//湍流持续性 0.5
+            TGMinTurbulence = 0.04f;//最小湍流 0.04
+            TGTurbulenceZero = 0.84f;//湍流为零 0.84
+            TGSurfaceMultiplier = 2f;//曲面倍增器 2
             TGWater = true;
             TGExtras = true;
             TGCavesAndPockets = true;
