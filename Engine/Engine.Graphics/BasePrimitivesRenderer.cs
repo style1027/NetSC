@@ -15,12 +15,16 @@ namespace Engine.Graphics
         public LinkedList<T2> m_texturedBatches = new LinkedList<T2>();
 
         public LinkedList<T3> m_fontBatches = new LinkedList<T3>();
+        public IEnumerable<T1> FlatBatches => m_flatBatches;
 
-        internal BasePrimitivesRenderer()
+        public IEnumerable<T2> TexturedBatches => m_texturedBatches;
+
+        public IEnumerable<T3> FontBatches => m_fontBatches;
+        public BasePrimitivesRenderer()
         {
         }
 
-        protected T1 FindFlatBatch(int layer, DepthStencilState depthStencilState, RasterizerState rasterizerState, BlendState blendState)
+        public T1 FindFlatBatch(int layer, DepthStencilState depthStencilState, RasterizerState rasterizerState, BlendState blendState)
         {
             for (LinkedListNode<T1> linkedListNode = m_flatBatches.First; linkedListNode != null; linkedListNode = linkedListNode.Next)
             {
@@ -46,7 +50,7 @@ namespace Engine.Graphics
             return val;
         }
 
-        protected T2 FindTexturedBatch(Texture2D texture, bool useAlphaTest, int layer, DepthStencilState depthStencilState, RasterizerState rasterizerState, BlendState blendState, SamplerState samplerState)
+        public T2 FindTexturedBatch(Texture2D texture, bool useAlphaTest, int layer, DepthStencilState depthStencilState, RasterizerState rasterizerState, BlendState blendState, SamplerState samplerState)
         {
             if (texture == null)
             {
@@ -79,7 +83,7 @@ namespace Engine.Graphics
             return val;
         }
 
-        protected T3 FindFontBatch(BitmapFont font, int layer, DepthStencilState depthStencilState, RasterizerState rasterizerState, BlendState blendState, SamplerState samplerState)
+        public T3 FindFontBatch(BitmapFont font, int layer, DepthStencilState depthStencilState, RasterizerState rasterizerState, BlendState blendState, SamplerState samplerState)
         {
             if (font == null)
             {
@@ -113,6 +117,11 @@ namespace Engine.Graphics
 
         public void Flush(Matrix matrix, bool clearAfterFlush = true, int maxLayer = int.MaxValue)
         {
+            Flush(matrix, Vector4.One, clearAfterFlush, maxLayer);
+        }
+
+        public void Flush(Matrix matrix, Vector4 color, bool clearAfterFlush = true, int maxLayer = int.MaxValue)
+        {
             if (m_sortNeeded)
             {
                 m_sortNeeded = false;
@@ -133,7 +142,7 @@ namespace Engine.Graphics
                 }
                 if (!allBatch.IsEmpty())
                 {
-                    allBatch.Flush(matrix, clearAfterFlush);
+                    allBatch.Flush(matrix, color,clearAfterFlush);
                 }
             }
         }

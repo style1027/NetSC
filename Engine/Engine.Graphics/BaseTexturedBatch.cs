@@ -2,9 +2,9 @@ namespace Engine.Graphics
 {
 	public abstract class BaseTexturedBatch : BaseBatch
 	{
-		internal static UnlitShader m_shader = new UnlitShader(useVertexColor: true, useTexture: true, useAlphaThreshold: false);
+		public static UnlitShader m_shader = new UnlitShader(useVertexColor: true, useTexture: true, useAdditiveColor: false, useAlphaThreshold: false);
 
-		internal static UnlitShader m_shaderAlphaTest = new UnlitShader(useVertexColor: true, useTexture: true, useAlphaThreshold: true);
+		public static UnlitShader m_shaderAlphaTest = new UnlitShader(useVertexColor: true, useTexture: true, useAdditiveColor: false, useAlphaThreshold: true);
 
 		public readonly DynamicArray<VertexPositionColorTexture> TriangleVertices = new DynamicArray<VertexPositionColorTexture>();
 
@@ -28,7 +28,7 @@ namespace Engine.Graphics
 		    set;
 		}
 
-		internal BaseTexturedBatch()
+		public BaseTexturedBatch()
 		{
 		}
 
@@ -43,13 +43,18 @@ namespace Engine.Graphics
 			TriangleIndices.Clear();
 		}
 
-		public override void Flush(Matrix matrix, bool clearAfterFlush = true)
-		{
-			Display.DepthStencilState = base.DepthStencilState;
+		public  void Flush(Matrix matrix, bool clearAfterFlush = true)
+        {
+            Flush(matrix, Vector4.One, clearAfterFlush);
+        }
+
+        public override void Flush(Matrix matrix, Vector4 color, bool clearAfterFlush = true)
+        {
+            Display.DepthStencilState = base.DepthStencilState;
 			Display.RasterizerState = base.RasterizerState;
 			Display.BlendState = base.BlendState;
-			FlushWithCurrentState(UseAlphaTest, Texture, SamplerState, matrix, clearAfterFlush);
-		}
+            FlushWithDeviceState(UseAlphaTest, Texture, SamplerState, matrix, color, clearAfterFlush);
+        }
 
 		public void FlushWithCurrentState(bool useAlphaTest, Texture2D texture, SamplerState samplerState, Matrix matrix, bool clearAfterFlush = true)
 		{
@@ -86,7 +91,26 @@ namespace Engine.Graphics
 				Clear();
 			}
 		}
-
+        public void FlushWithDeviceState(bool useAlphaTest, Texture2D texture, SamplerState samplerState, Matrix matrix, Vector4 color, bool clearAfterFlush = true)
+        {
+            if (useAlphaTest)
+            {
+                m_shaderAlphaTest.Texture = texture;
+                m_shaderAlphaTest.SamplerState = samplerState;
+                m_shaderAlphaTest.Transforms.World[0] = matrix;
+                m_shaderAlphaTest.Color = color;
+                m_shaderAlphaTest.AlphaThreshold = 0f;
+                FlushWithDeviceState(m_shaderAlphaTest, clearAfterFlush);
+            }
+            else
+            {
+                m_shader.Texture = texture;
+                m_shader.SamplerState = samplerState;
+                m_shader.Transforms.World[0] = matrix;
+                m_shader.Color = color;
+                FlushWithDeviceState(m_shader, clearAfterFlush);
+            }
+        }
         public void FlushWithDeviceState(Shader shader, bool clearAfterFlush = true)
         {
             int num = 0;

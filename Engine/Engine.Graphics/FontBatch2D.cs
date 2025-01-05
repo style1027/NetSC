@@ -4,7 +4,33 @@ namespace Engine.Graphics
 {
 	public class FontBatch2D : BaseFontBatch
 	{
-		public void QueueText(string text, Vector2 position, float depth, Color color, TextAnchor anchor = TextAnchor.Default)
+        public FontBatch2D()
+        {
+            base.Font = BitmapFont.DebugFont;
+            base.DepthStencilState = DepthStencilState.None;
+            base.RasterizerState = RasterizerState.CullNoneScissor;
+            base.BlendState = BlendState.AlphaBlend;
+            base.SamplerState = SamplerState.LinearClamp;
+        }
+
+        public void QueueBatch(FontBatch2D batch, Matrix? matrix = null, Color? color = null)
+        {
+            int count = TriangleVertices.Count;
+            TriangleVertices.AddRange(batch.TriangleVertices);
+            for (int i = 0; i < batch.TriangleIndices.Count; i++)
+            {
+                TriangleIndices.Add((ushort)(batch.TriangleIndices[i] + count));
+            }
+            if (matrix.HasValue && matrix != Matrix.Identity)
+            {
+                TransformTriangles(matrix.Value, count);
+            }
+            if (color.HasValue && color != Color.White)
+            {
+                TransformTrianglesColors(color.Value, count);
+            }
+        }
+        public void QueueText(string text, Vector2 position, float depth, Color color, TextAnchor anchor = TextAnchor.Default)
 		{
 			QueueText(text, position, depth, color, anchor, Vector2.One, Vector2.Zero);
 		}
@@ -19,7 +45,7 @@ namespace Engine.Graphics
 				Vector2 vector = new Vector2(MathUtils.Cos(angle), MathUtils.Sin(angle));
 				v = vector;
 				v2 = new Vector2(0f - vector.Y, vector.X);
-				Vector2 vector2 = CalculateTextOffset(text, anchor, scale, spacing);
+				Vector2 vector2 = CalculateTextOffset(text, 0, text.Length, anchor, scale, spacing);
 				Vector2 v3 = v * vector2.X + v2 * vector2.Y;
 				v *= scale.X * base.Font.Scale;
 				v2 *= scale.Y * base.Font.Scale;
@@ -29,7 +55,7 @@ namespace Engine.Graphics
 			{
 				v = new Vector2(scale.X * base.Font.Scale, 0f);
 				v2 = new Vector2(0f, scale.Y * base.Font.Scale);
-				vector3 = position + CalculateTextOffset(text, anchor, scale, spacing);
+				vector3 = position + CalculateTextOffset(text, 0, text.Length, anchor, scale, spacing);
 			}
 			spacing += base.Font.Spacing;
 			vector3 += 0.5f * (v * spacing.X + v2 * spacing.Y);

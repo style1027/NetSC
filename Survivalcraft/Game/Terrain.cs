@@ -134,48 +134,8 @@ namespace Game
 				allocatedChunk.Dispose();
 			}
 		}
-		//new
-        public TerrainChunk LoopChunks(int startChunkX, int startChunkZ, bool skipStartChunk, out bool hasLooped)
-        {
-            hasLooped = false;
-            TerrainChunk terrainChunk = null;
-            if (!skipStartChunk)
-            {
-                terrainChunk = GetChunkAtCoords(startChunkX, startChunkZ);
-                if (terrainChunk != null)
-                {
-                    return terrainChunk;
-                }
-            }
-            TerrainChunk[] allocatedChunks = AllocatedChunks;
-            for (int i = 0; i < allocatedChunks.Length; i++)
-            {
-                if (ComparePoints(allocatedChunks[i].Coords, new Point2(startChunkX, startChunkZ)) > 0 && (terrainChunk == null || ComparePoints(allocatedChunks[i].Coords, terrainChunk.Coords) < 0))
-                {
-                    terrainChunk = allocatedChunks[i];
-                }
-            }
-            if (terrainChunk == null)
-            {
-                for (int j = 0; j < allocatedChunks.Length; j++)
-                {
-                    if (terrainChunk == null || ComparePoints(allocatedChunks[j].Coords, terrainChunk.Coords) < 0)
-                    {
-                        terrainChunk = allocatedChunks[j];
-                        hasLooped = true;
-                    }
-                }
-            }
-            return terrainChunk;
-        }
 
-        public TerrainChunk LoopChunks(int startChunkX, int startChunkZ, bool skipStartChunk)
-        {
-            bool hasLooped;
-            return LoopChunks(startChunkX, startChunkZ, skipStartChunk, out hasLooped);
-        }
-		
-        public TerrainChunk GetNextChunk(int chunkX, int chunkZ)
+		public TerrainChunk GetNextChunk(int chunkX, int chunkZ)
 		{
 			TerrainChunk terrainChunk = GetChunkAtCoords(chunkX, chunkZ);
 			if (terrainChunk != null)
@@ -495,24 +455,24 @@ namespace Game
 			return value ^ ((value ^ (temperature << 8)) & 0xF00);
 		}
 
-        public int GetSeasonalTemperature(int x, int z)
-        {
-            return MathUtils.Max(GetTemperature(x, z) + SeasonTemperature, 0);
-        }
+		public int GetSeasonalTemperature(int x, int z)
+		{
+			return GetTemperature(x, z) + SeasonTemperature;
+		}
 
-        public int GetSeasonalTemperature(int shaftValue)
-        {
-            return MathUtils.Max(ExtractTemperature(shaftValue) + SeasonTemperature, 0);
-        }
+		public int GetSeasonalTemperature(int shaftValue)
+		{
+			return ExtractTemperature(shaftValue) + SeasonTemperature;
+		}
 
-        public int GetSeasonalHumidity(int x, int z)
-        {
-            return MathUtils.Max(GetHumidity(x, z) + SeasonHumidity, 0);
-        }
+		public int GetSeasonalHumidity(int x, int z)
+		{
+			return GetHumidity(x, z) + SeasonHumidity;
+		}
 
-        public int GetSeasonalHumidity(int shaftValue)
-        {
-            return MathUtils.Max(ExtractHumidity(shaftValue) + SeasonHumidity, 0);
-        }
-    }
+		public int GetSeasonalHumidity(int shaftValue)
+		{
+			return ExtractHumidity(shaftValue) + SeasonHumidity;
+		}
+	}
 }

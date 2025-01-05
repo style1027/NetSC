@@ -33,11 +33,13 @@ namespace Game
         public ShaderParameter m_directionToLight2Parameter;
 
         public ShaderParameter m_fogColorParameter;
+        //new
 
-        // public ShaderParameter m_fogStartInvLengthParameter; new¡ý
         private ShaderParameter m_fogBottomTopDensityParameter;
 
         private ShaderParameter m_hazeStartDensityParameter;
+
+        public ShaderParameter m_fogStartInvLengthParameter;//·ÏÆú
 
         public ShaderParameter m_fogYMultiplierParameter;
 
@@ -151,6 +153,14 @@ namespace Game
             }
         }
         //
+        public Vector2 FogStartInvLength
+        {
+            set
+            {
+                m_fogStartInvLengthParameter.SetValue(value);
+            }
+        }
+
         public float FogYMultiplier
         {
             set
@@ -214,11 +224,12 @@ namespace Game
             m_fogColorParameter = GetParameter("u_fogColor");
             m_fogBottomTopDensityParameter = GetParameter("u_fogBottomTopDensity");
             m_hazeStartDensityParameter = GetParameter("u_hazeStartDensity");
+            //m_fogStartInvLengthParameter = GetParameter("u_fogStartInvLength");
             m_fogYMultiplierParameter = GetParameter("u_fogYMultiplier");
             m_worldUpParameter = GetParameter("u_worldUp");
         }
 
-        protected override void PrepareForDrawingOverride()
+        public  override void PrepareForDrawingOverride()
         {
             Transforms.UpdateMatrices(m_instancesCount, worldView: false, viewProjection: false, worldViewProjection: true);
             m_worldViewProjectionMatrixParameter.SetValue(Transforms.WorldViewProjection, InstancesCount);

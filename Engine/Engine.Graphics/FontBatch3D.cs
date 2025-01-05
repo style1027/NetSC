@@ -4,7 +4,15 @@ namespace Engine.Graphics
 {
 	public class FontBatch3D : BaseFontBatch
 	{
-		public void QueueText(string text, Vector3 position, Vector3 right, Vector3 down, Color color, TextAnchor anchor = TextAnchor.Default)
+        public FontBatch3D()
+        {
+            base.Font = BitmapFont.DebugFont;
+            base.DepthStencilState = DepthStencilState.Default;
+            base.RasterizerState = RasterizerState.CullNoneScissor;
+            base.BlendState = BlendState.AlphaBlend;
+            base.SamplerState = SamplerState.LinearClamp;
+        }
+        public void QueueText(string text, Vector3 position, Vector3 right, Vector3 down, Color color, TextAnchor anchor = TextAnchor.Default)
 		{
 			QueueText(text, position, right, down, color, anchor, Vector2.Zero);
 		}
@@ -12,7 +20,7 @@ namespace Engine.Graphics
 		public void QueueText(string text, Vector3 position, Vector3 right, Vector3 down, Color color, TextAnchor anchor, Vector2 spacing)
 		{
 			Vector2 scale = new Vector2(right.Length(), down.Length());
-			Vector2 vector = CalculateTextOffset(text, anchor, scale, spacing);
+			Vector2 vector = CalculateTextOffset(text, 0, text.Length, anchor, scale, spacing);
 			Vector3 vector2 = position + vector.X * Vector3.Normalize(right) + vector.Y * Vector3.Normalize(down);
 			Vector3 v = vector2;
 			right *= base.Font.Scale;

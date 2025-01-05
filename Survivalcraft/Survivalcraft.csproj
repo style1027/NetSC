@@ -436,6 +436,7 @@
     <Compile Include="Dialog\AlertDialog.cs" />
     <Compile Include="Dialog\BulletinDialog.cs" />
     <Compile Include="Dialog\EditVoltageLevelDialog.cs" />
+    <Compile Include="Game\ArrayCache.cs" />
     <Compile Include="Game\AutoEnterServer.cs" />
     <Compile Include="Game\BevelledShapeRenderer.cs" />
     <Compile Include="Game\DrawBlockMode.cs" />

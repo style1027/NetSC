@@ -3,7 +3,6 @@
 Texture2D u_texture;
 SamplerState u_samplerState;
 float3 u_fogColor;
-
 #ifdef ALPHATESTED
 float u_alphaThreshold;
 #endif

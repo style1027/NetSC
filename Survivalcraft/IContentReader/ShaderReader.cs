@@ -14,7 +14,16 @@ namespace Game.IContentReader
         public override string[] DefaultSuffix => new string[] { "vsh", "psh" };
         public override object Get(ContentInfo[] contents)
         {
-            return new Shader(new StreamReader(contents[0].Duplicate()).ReadToEnd(), new StreamReader(contents[1].Duplicate()).ReadToEnd(), new ShaderMacro[] { new ShaderMacro("empty") });
+            ShaderMacro[] shaderMacros;
+            if (contents[0].Filename.StartsWith("AlphaTested"))
+            {
+                shaderMacros = new ShaderMacro[] { new ShaderMacro("ALPHATESTED") };
+            }
+            else
+            {
+                shaderMacros = new ShaderMacro[0]; 
+            }
+            return new Shader(new StreamReader(contents[0].Duplicate()).ReadToEnd(), new StreamReader(contents[1].Duplicate()).ReadToEnd(), shaderMacros);
         }
     }
 }

@@ -5,35 +5,36 @@ namespace Engine.Graphics
 		public int Layer
 		{
 			get;
-			internal set;
+			 set;
 		}
 
 		public DepthStencilState DepthStencilState
 		{
 			get;
-			internal set;
+			 set;
 		}
 
 		public RasterizerState RasterizerState
 		{
 			get;
-			internal set;
+			 set;
 		}
 
 		public BlendState BlendState
 		{
 			get;
-			internal set;
+			 set;
 		}
 
-		internal BaseBatch()
+		public BaseBatch()
 		{
+
 		}
 
 		public abstract bool IsEmpty();
 
 		public abstract void Clear();
 
-		public abstract void Flush(Matrix matrix, bool clearAfterFlush = true);
+		public abstract void Flush(Matrix matrix, Vector4 color, bool clearAfterFlush = true);
 	}
 }

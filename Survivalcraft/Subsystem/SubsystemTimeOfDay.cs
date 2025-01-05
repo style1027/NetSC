@@ -23,8 +23,8 @@ namespace Game
         public float SunsetOffset = 0.75f;
 
         public float NightOffset = 1f;
-
-        public float DawnStart { get; private set; }//new
+        //new
+        public float DawnStart { get; private set; }
 
         public float DayStart { get; private set; }
 
@@ -47,7 +47,6 @@ namespace Game
         public float Midnight => IntervalUtils.Midpoint(NightStart, DawnStart);
 
         public float Middawn => IntervalUtils.Midpoint(DawnStart, DayStart);
-        //
         public float TimeOfDay
 		{
 			get
@@ -102,11 +101,16 @@ namespace Game
 			return (totalElapsedGameTime + (TimeOfDayOffset + OffsetFix) * DayDuration) / DayDuration;
 		}
 
-		public float CalculateTimeOfDay()//这里新版本有更改，但是保留意见，观察，日后再说。
+		public float CalculateTimeOfDay(double totalElapsedGameTime)
 		{
-            return (float)MathUtils.Remainder(m_subsystemGameInfo.TotalElapsedGameTime + (TimeOfDayOffset + OffsetFix) * DayDuration, DayDuration) / DayDuration;
+            double num = CalculateDay(totalElapsedGameTime);
+            return (float)(num - MathUtils.Floor(num));
+            // return (float)MathUtils.Remainder(m_subsystemGameInfo.TotalElapsedGameTime + (TimeOfDayOffset + OffsetFix) * DayDuration, DayDuration) / DayDuration;
         }
-
+        public float CalculateTimeOfDay()
+        {
+            return (float)MathUtils.Remainder(m_subsystemGameInfo.TotalElapsedGameTime + (TimeOfDayOffset + OffsetFix) * (double)DayDuration, DayDuration) / DayDuration;
+        }
         public SubsystemSeasons m_subsystemSeasons;
         public override void Load(ValuesDictionary valuesDictionary)
 		{
