@@ -59,12 +59,12 @@ namespace Engine.Graphics
 			//GL.GenerateMipmap(All.Texture2D);
 		}
 
-		internal override void HandleDeviceLost()
+		public override void HandleDeviceLost()
 		{
 			DeleteRenderTarget();
 		}
 
-		internal override void HandleDeviceReset()
+		public override void HandleDeviceReset()
 		{
 			AllocateRenderTarget();
 		}

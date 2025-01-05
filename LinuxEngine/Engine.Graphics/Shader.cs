@@ -1,5 +1,7 @@
-﻿using System;
+using OpenTK.Graphics.ES20;
+using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Xml.Linq;
 
 namespace Engine.Graphics
@@ -16,6 +18,8 @@ namespace Engine.Graphics
 		internal struct VertexAttributeData
 		{
 			public int Size;
+
+			public All Type;
 
 			public bool Normalize;
 
@@ -62,9 +66,7 @@ namespace Engine.Graphics
 		}
 
 		public ReadOnlyList<ShaderParameter> Parameters => new ReadOnlyList<ShaderParameter>(m_parameters);
-
-		public Shader(string vertexShaderCode, string pixelShaderCode, params ShaderMacro[] shaderMacros)
-		{
+		public void Construct(string vertexShaderCode, string pixelShaderCode, params ShaderMacro[] shaderMacros) {
 			try
 			{
 				InitializeShader(vertexShaderCode, pixelShaderCode, shaderMacros);
@@ -76,7 +78,10 @@ namespace Engine.Graphics
 				throw;
 			}
 		}
-
+		public Shader(string vertexShaderCode, string pixelShaderCode, params ShaderMacro[] shaderMacros) 
+		{
+			Construct(vertexShaderCode, pixelShaderCode, shaderMacros);
+		}
 		public override void Dispose()
 		{
 			base.Dispose();
@@ -135,7 +140,7 @@ namespace Engine.Graphics
 						text = text.Substring(2).TrimStart();
 						if (text.StartsWith("<") && text.EndsWith("/>"))
 						{
-							XElement xElement = XElement.Parse(text);
+							var xElement = XElement.Parse(text);
 							if (xElement.Name == "Semantic")
 							{
 								if (xElement.Attribute("Attribute") == null)
@@ -176,7 +181,19 @@ namespace Engine.Graphics
 
 		private string PrependShaderMacros(string shaderCode, ShaderMacro[] shaderMacros, bool isVertexShader)
 		{
-			string str = "#version 110" + Environment.NewLine;
+			string str = "";
+
+			if (!shaderCode.StartsWith("#version "))
+				str += "#version 110" + Environment.NewLine;
+			else
+			{
+				string versioncode = shaderCode.Split(new char[] { '\n' })[0];
+				string versionnum = versioncode.Split(new char[] { ' ' })[1];
+
+				str += $"#version {versionnum}" + Environment.NewLine;
+				shaderCode = "//" + shaderCode;
+			}
+
 			str = str + "#define GLSL" + Environment.NewLine;
 			if (isVertexShader)
 			{
@@ -191,30 +208,126 @@ namespace Engine.Graphics
 			return str + shaderCode;
 		}
 
-		internal override void HandleDeviceLost()
+		public override void HandleDeviceLost()
 		{
 			DeleteShaders();
 		}
 
-		internal override void HandleDeviceReset()
+		public override void HandleDeviceReset()
 		{
 			CompileShaders();
 		}
 
 		internal void CompileShaders()
 		{
+			/*
 			DeleteShaders();
-			Dictionary<string, string> dictionary = new Dictionary<string, string>();
-			Dictionary<string, string> dictionary2 = new Dictionary<string, string>();
+			var dictionary = new Dictionary<string, string>();
+			var dictionary2 = new Dictionary<string, string>();
 			ParseShaderMetadata(m_vertexShaderCode, dictionary, dictionary2);
 			ParseShaderMetadata(m_pixelShaderCode, dictionary, dictionary2);
-			m_parameters = new ShaderParameter[0];
-			m_parametersByName = new Dictionary<string, ShaderParameter>();
+			string @string = PrependShaderMacros(m_vertexShaderCode, m_shaderMacros, isVertexShader: true);
+			string string2 = PrependShaderMacros(m_pixelShaderCode, m_shaderMacros, isVertexShader: false);
+			m_vertexShader = GL.CreateShader(All.VertexShader);
+			GL.ShaderSource(m_vertexShader, @string);
+			GL.CompileShader(m_vertexShader);
+			GL.GetShader(m_vertexShader, OpenTK.Graphics.ES20.ShaderParameter.CompileStatus, out int @params);
+			if (@params != 1)
+			{
+				string shaderInfoLog = GL.GetShaderInfoLog(m_vertexShader);
+				throw new InvalidOperationException($"Error compiling vertex shader.\n{shaderInfoLog}");
+			}
+			m_pixelShader = GL.CreateShader(All.FragmentShader);
+			GL.ShaderSource(m_pixelShader, string2);
+			GL.CompileShader(m_pixelShader);
+			GL.GetShader(m_pixelShader, OpenTK.Graphics.ES20.ShaderParameter.CompileStatus, out int params2);
+			if (params2 != 1)
+			{
+				string shaderInfoLog2 = GL.GetShaderInfoLog(m_pixelShader);
+				throw new InvalidOperationException($"Error compiling pixel shader.\n{shaderInfoLog2}");
+			}
+			m_program = GL.CreateProgram();
+			GL.AttachShader(m_program, m_vertexShader);
+			GL.AttachShader(m_program, m_pixelShader);
+			GL.LinkProgram(m_program);
+			GL.GetProgram(m_program, ProgramParameter.LinkStatus, out int params3);
+			if (params3 != 1)
+			{
+				string programInfoLog = GL.GetProgramInfoLog(m_program);
+				throw new InvalidOperationException($"Error linking program.\n{programInfoLog}");
+			}
+			GL.GetProgram(m_program, ProgramParameter.ActiveAttributes, out int params4);
+			for (int i = 0; i < params4; i++)
+			{
+				var stringBuilder = new StringBuilder(256);
+				GL.GetActiveAttrib(m_program, i, stringBuilder.Capacity, out int _, out int _, out ActiveAttribType _, stringBuilder);
+				int attribLocation = GL.GetAttribLocation(m_program, stringBuilder.ToString());
+				if (!dictionary.TryGetValue(stringBuilder.ToString(), out string value))
+				{
+					throw new InvalidOperationException($"Attribute \"{stringBuilder.ToString()}\" has no semantic defined in shader metadata.");
+				}
+				m_shaderAttributeData.Add(new ShaderAttributeData
+				{
+					Location = attribLocation,
+					Semantic = value
+				});
+			}
+			GL.GetProgram(m_program, ProgramParameter.ActiveUniforms, out int params5);
+			var list = new List<ShaderParameter>();
+			var dictionary3 = new Dictionary<string, ShaderParameter>();
+			for (int j = 0; j < params5; j++)
+			{
+				var stringBuilder2 = new StringBuilder(256);
+				GL.GetActiveUniform(m_program, j, stringBuilder2.Capacity, out int _, out int size2, out ActiveUniformType type2, stringBuilder2);
+				int uniformLocation = GL.GetUniformLocation(m_program, stringBuilder2.ToString());
+				ShaderParameterType shaderParameterType = GLWrapper.TranslateActiveUniformType(type2);
+				int num = stringBuilder2.ToString().IndexOf('[');
+				if (num >= 0)
+				{
+					stringBuilder2.Remove(num, stringBuilder2.Length - num);
+				}
+				var shaderParameter = new ShaderParameter(this, stringBuilder2.ToString(), shaderParameterType, size2);
+				shaderParameter.Location = uniformLocation;
+				dictionary3.Add(shaderParameter.Name, shaderParameter);
+				list.Add(shaderParameter);
+				if (shaderParameterType == ShaderParameterType.Texture2D)
+				{
+					if (!dictionary2.TryGetValue(shaderParameter.Name, out string value2))
+					{
+						throw new InvalidOperationException($"Texture \"{shaderParameter.Name}\" has no sampler defined in shader metadata.");
+					}
+					var shaderParameter2 = new ShaderParameter(this, value2, ShaderParameterType.Sampler2D, 1);
+					shaderParameter2.Location = int.MaxValue;
+					dictionary3.Add(value2, shaderParameter2);
+					list.Add(shaderParameter2);
+				}
+			}
+			if (m_parameters != null)
+			{
+				foreach (KeyValuePair<string, ShaderParameter> item in dictionary3)
+				{
+					if (m_parametersByName.TryGetValue(item.Key, out ShaderParameter value3))
+					{
+						value3.Location = item.Value.Location;
+					}
+				}
+				ShaderParameter[] parameters = m_parameters;
+				for (int k = 0; k < parameters.Length; k++)
+				{
+					parameters[k].IsChanged = true;
+				}
+			}
+			else
+			{
+				m_parameters = list.ToArray();
+				m_parametersByName = dictionary3;
+			}
 			m_glymulParameter = GetParameter("u_glymul");
 			if (m_glymulParameter.Type != 0)
 			{
 				throw new InvalidOperationException("u_glymul parameter has invalid type.");
 			}
+			*/
 		}
 
 		internal void DeleteShaders()
@@ -223,40 +336,52 @@ namespace Engine.Graphics
 			{
 				if (m_vertexShader != 0)
 				{
+					GL.DetachShader(m_program, m_vertexShader);
 				}
 				if (m_pixelShader != 0)
 				{
+					GL.DetachShader(m_program, m_pixelShader);
 				}
 				GLWrapper.DeleteProgram(m_program);
 				m_program = 0;
 			}
 			if (m_vertexShader != 0)
 			{
+				GL.DeleteShader(m_vertexShader);
 				m_vertexShader = 0;
 			}
 			if (m_pixelShader != 0)
 			{
+				GL.DeleteShader(m_pixelShader);
 				m_pixelShader = 0;
 			}
 		}
 
 		public ShaderParameter GetParameter(string name, bool allowNull = false)
 		{
-			if (!m_parametersByName.TryGetValue(name, out ShaderParameter value))
+			/*
+			if (m_parametersByName.TryGetValue(name, out ShaderParameter value))
 			{
-				//Log.Error($"Parameter \"{name}\" not found.");
-				m_parametersByName[name] = new ShaderParameter();
-				return m_parametersByName[name];
+				return value;
 			}
-			return value;
-		}
+			else if (allowNull)
+			{
+				return new ShaderParameter();
+			}
+			else
+			{
+				throw new InvalidOperationException($"Parameter \"{name}\" not found.");
+			}
+			*/
+			return new ShaderParameter();
+        }
 
 		public override int GetGpuMemoryUsage()
 		{
 			return 16384;
 		}
 
-		protected virtual void PrepareForDrawingOverride()
+		public virtual void PrepareForDrawingOverride()
 		{
 		}
 
@@ -264,15 +389,15 @@ namespace Engine.Graphics
 		{
 			if (vertexShaderCode == null)
 			{
-				throw new ArgumentNullException("vertexShaderCode");
+				throw new ArgumentNullException(nameof(vertexShaderCode));
 			}
 			if (pixelShaderCode == null)
 			{
-				throw new ArgumentNullException("pixelShaderCode");
+				throw new ArgumentNullException(nameof(pixelShaderCode));
 			}
 			if (shaderMacros == null)
 			{
-				throw new ArgumentNullException("shaderMacros");
+				throw new ArgumentNullException(nameof(shaderMacros));
 			}
 			m_vertexShaderCode = vertexShaderCode;
 			m_pixelShaderCode = pixelShaderCode;

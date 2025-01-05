@@ -83,12 +83,12 @@ namespace Engine.Graphics
 			}
 		}
 
-		internal override void HandleDeviceLost()
+		public override void HandleDeviceLost()
 		{
 			DeleteTexture();
 		}
 
-		internal override void HandleDeviceReset()
+		public override void HandleDeviceReset()
 		{
 			AllocateTexture();
 		}
