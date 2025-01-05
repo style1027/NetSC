@@ -3798,6 +3798,7 @@
 					</ParameterSet>
 					<ParameterSet Name="ImpactSounds" Guid="4b685282-ddf5-472b-9499-89398a9afe65">
 						<Parameter Name="Sand" Guid="0e27eeaf-7fd4-485a-93a8-19609c48f029" Value="Audio/Impacts/Dirt" Type="string" />
+						<Parameter Name="Leaves" Guid="0f25fd81-23bd-424e-814e-13fb2e4cc636" Value="Audio/Impacts/Plant" Type="string" />
 						<Parameter Name="Soft" Guid="21c7a45c-9e98-441d-b02f-d6023a4bc169" Value="Audio/Impacts/Soft" Type="string" />
 						<Parameter Name="Plant" Guid="2ef04fca-2d5b-4c15-921f-7f653e6d1c07" Value="Audio/Impacts/Plant" Type="string" />
 						<Parameter Name="Wood" Guid="4f0a0039-08d1-4cb1-8196-5e6856657528" Value="Audio/Impacts/Wood" Type="string" />
