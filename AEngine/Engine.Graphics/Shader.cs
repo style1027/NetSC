@@ -89,7 +89,7 @@ namespace Engine.Graphics
             return 16384;
         }
 
-        protected virtual void PrepareForDrawingOverride()
+        public virtual void PrepareForDrawingOverride()
         {
         }
 
@@ -255,12 +255,12 @@ namespace Engine.Graphics
             return str + shaderCode;
         }
 
-        internal override void HandleDeviceLost()
+        public override void HandleDeviceLost()
         {
             DeleteShaders();
         }
 
-        internal override void HandleDeviceReset()
+        public override void HandleDeviceReset()
         {
             CompileShaders();
         }

@@ -88,17 +88,38 @@
     <Compile Include="..\Engine\Engine.Audio\StreamingSound.cs">
       <Link>Engine.Audio\StreamingSound.cs</Link>
     </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\BaseBatch.cs">
+      <Link>Engine.Graphics\BaseBatch.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine.Graphics\BaseFlatBatch.cs">
       <Link>Engine.Graphics\BaseFlatBatch.cs</Link>
     </Compile>
     <Compile Include="..\Engine\Engine.Graphics\BaseFontBatch.cs">
       <Link>Engine.Graphics\BaseFontBatch.cs</Link>
     </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\BasePrimitivesRenderer.cs">
+      <Link>Engine.Graphics\BasePrimitivesRenderer.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine.Graphics\BaseTexturedBatch.cs">
       <Link>Engine.Graphics\BaseTexturedBatch.cs</Link>
     </Compile>
     <Compile Include="..\Engine\Engine.Graphics\Display.cs">
       <Link>Engine.Graphics\Display.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\FlatBatch2D.cs">
+      <Link>Engine.Graphics\FlatBatch2D.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\FontBatch2D.cs">
+      <Link>Engine.Graphics\FontBatch2D.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\FontBatch3D.cs">
+      <Link>Engine.Graphics\FontBatch3D.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\GraphicsResource.cs">
+      <Link>Engine.Graphics\GraphicsResource.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\IndexBuffer.cs">
+      <Link>Engine.Graphics\IndexBuffer.cs</Link>
     </Compile>
     <Compile Include="..\Engine\Engine.Graphics\LitShader.cs">
       <Link>Engine.Graphics\LitShader.cs</Link>
@@ -127,8 +148,17 @@
     <Compile Include="..\Engine\Engine.Graphics\ShaderTransforms.cs">
       <Link>Engine.Graphics\ShaderTransforms.cs</Link>
     </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\TextAnchor.cs">
+      <Link>Engine.Graphics\TextAnchor.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\TexturedBatch2D.cs">
+      <Link>Engine.Graphics\TexturedBatch2D.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine.Graphics\UnlitShader.cs">
       <Link>Engine.Graphics\UnlitShader.cs</Link>
+    </Compile>
+    <Compile Include="..\Engine\Engine.Graphics\VertexBuffer.cs">
+      <Link>Engine.Graphics\VertexBuffer.cs</Link>
     </Compile>
     <Compile Include="..\Engine\Engine.Media\BitmapFont.cs">
       <Link>Engine.Media\BitmapFont.cs</Link>
@@ -475,6 +505,9 @@
     <Compile Include="..\Engine\Engine\ILogSink.cs">
       <Link>Engine\ILogSink.cs</Link>
     </Compile>
+    <Compile Include="..\Engine\Engine\Line2.cs">
+      <Link>Engine\Line2.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine\Log.cs">
       <Link>Engine\Log.cs</Link>
     </Compile>
@@ -545,8 +578,6 @@
       <Link>Engine\WindowMode.cs</Link>
     </Compile>
     <Compile Include="Engine.Audio\AudioTrackCache.cs" />
-    <Compile Include="Engine.Graphics\BaseBatch.cs" />
-    <Compile Include="Engine.Graphics\BasePrimitivesRenderer.cs" />
     <Compile Include="Engine.Graphics\Blend.cs" />
     <Compile Include="Engine.Graphics\BlendFunction.cs" />
     <Compile Include="Engine.Graphics\BlendState.cs" />
@@ -556,13 +587,8 @@
     <Compile Include="Engine.Graphics\DepthFormat.cs" />
     <Compile Include="Engine.Graphics\DepthStencilState.cs" />
     <Compile Include="Engine.Graphics\ExtensionMethods.cs" />
-    <Compile Include="Engine.Graphics\FlatBatch2D.cs" />
     <Compile Include="Engine.Graphics\FlatBatch3D.cs" />
-    <Compile Include="Engine.Graphics\FontBatch2D.cs" />
-    <Compile Include="Engine.Graphics\FontBatch3D.cs" />
     <Compile Include="Engine.Graphics\GLWrapper.cs" />
-    <Compile Include="Engine.Graphics\GraphicsResource.cs" />
-    <Compile Include="Engine.Graphics\IndexBuffer.cs" />
     <Compile Include="Engine.Graphics\IndexFormat.cs" />
     <Compile Include="Engine.Graphics\LockOnFirstUse.cs" />
     <Compile Include="Engine.Graphics\PrimitivesRenderer2D.cs" />
@@ -570,15 +596,12 @@
     <Compile Include="Engine.Graphics\PrimitiveType.cs" />
     <Compile Include="Engine.Graphics\RasterizerState.cs" />
     <Compile Include="Engine.Graphics\RenderTarget2D.cs" />
-    <Compile Include="Engine.Graphics\Shader.cs" />
     <Compile Include="Engine.Graphics\SamplerState.cs" />
-    <Compile Include="Engine.Graphics\TextAnchor.cs" />
+    <Compile Include="Engine.Graphics\Shader.cs" />
     <Compile Include="Engine.Graphics\Texture2D.cs" />
     <Compile Include="Engine.Graphics\TextureAddressMode.cs" />
-    <Compile Include="Engine.Graphics\TexturedBatch2D.cs" />
     <Compile Include="Engine.Graphics\TexturedBatch3D.cs" />
     <Compile Include="Engine.Graphics\TextureFilterMode.cs" />
-    <Compile Include="Engine.Graphics\VertexBuffer.cs" />
     <Compile Include="Engine.Graphics\VertexDeclaration.cs" />
     <Compile Include="Engine.Graphics\VertexElement.cs" />
     <Compile Include="Engine.Graphics\VertexElementFormat.cs" />
