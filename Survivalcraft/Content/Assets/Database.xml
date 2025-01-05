@@ -3794,6 +3794,7 @@
 						<Parameter Name="Glass" Guid="d3387cf6-9bec-4bfe-a430-5da3c133ce6a" Value="Audio/Footsteps/Stone" Type="string" />
 						<Parameter Name="Stone" Guid="ef374db8-4623-462a-be29-1311b7756618" Value="Audio/Footsteps/Stone" Type="string" />
 						<Parameter Name="Dirt" Guid="f38d3845-62af-4ca7-9a59-c832a43a429b" Value="Audio/Footsteps/Dirt" Type="string" />
+						<Parameter Name="Leaves" Guid="8c93f413-9343-430c-a975-6d4ffea58ac5" Value="Audio/Footsteps/Plant" Type="string" />
 					</ParameterSet>
 					<ParameterSet Name="ImpactSounds" Guid="4b685282-ddf5-472b-9499-89398a9afe65">
 						<Parameter Name="Sand" Guid="0e27eeaf-7fd4-485a-93a8-19609c48f029" Value="Audio/Impacts/Dirt" Type="string" />
