@@ -6,7 +6,7 @@ namespace Game
 
     public class TerrainContentsGenerator24 : ITerrainContentsGenerator
     {
-        private class CavePoint
+        public class CavePoint
         {
             public Vector3 Position;
 
@@ -19,13 +19,13 @@ namespace Game
             public int StepsTaken;
         }
 
-        private class Grid2d
+        public class Grid2d
         {
-            private int m_sizeX;
+            public int m_sizeX;
 
-            private int m_sizeY;
+            public int m_sizeY;
 
-            private float[] m_data;
+            public float[] m_data;
 
             public int SizeX => m_sizeX;
 
@@ -66,17 +66,17 @@ namespace Game
             }
         }
 
-        private class Grid3d
+        public class Grid3d
         {
-            private int m_sizeX;
+            public int m_sizeX;
 
-            private int m_sizeY;
+            public int m_sizeY;
 
-            private int m_sizeZ;
+            public int m_sizeZ;
 
-            private int m_sizeXY;
+            public int m_sizeXY;
 
-            private float[] m_data;
+            public float[] m_data;
 
             public int SizeX => m_sizeX;
 
@@ -145,59 +145,59 @@ namespace Game
             }
         }
 
-        private static List<TerrainBrush> m_coalBrushes;
+        public static List<TerrainBrush> m_coalBrushes;
 
-        private static List<TerrainBrush> m_ironBrushes;
+        public static List<TerrainBrush> m_ironBrushes;
 
-        private static List<TerrainBrush> m_copperBrushes;
+        public static List<TerrainBrush> m_copperBrushes;
 
-        private static List<TerrainBrush> m_saltpeterBrushes;
+        public static List<TerrainBrush> m_saltpeterBrushes;
 
-        private static List<TerrainBrush> m_sulphurBrushes;
+        public static List<TerrainBrush> m_sulphurBrushes;
 
-        private static List<TerrainBrush> m_diamondBrushes;
+        public static List<TerrainBrush> m_diamondBrushes;
 
-        private static List<TerrainBrush> m_germaniumBrushes;
+        public static List<TerrainBrush> m_germaniumBrushes;
 
-        private static List<TerrainBrush> m_dirtPocketBrushes;
+        public static List<TerrainBrush> m_dirtPocketBrushes;
 
-        private static List<TerrainBrush> m_gravelPocketBrushes;
+        public static List<TerrainBrush> m_gravelPocketBrushes;
 
-        private static List<TerrainBrush> m_limestonePocketBrushes;
+        public static List<TerrainBrush> m_limestonePocketBrushes;
 
-        private static List<TerrainBrush> m_sandPocketBrushes;
+        public static List<TerrainBrush> m_sandPocketBrushes;
 
-        private static List<TerrainBrush> m_basaltPocketBrushes;
+        public static List<TerrainBrush> m_basaltPocketBrushes;
 
-        private static List<TerrainBrush> m_granitePocketBrushes;
+        public static List<TerrainBrush> m_granitePocketBrushes;
 
-        private static List<TerrainBrush> m_clayPocketBrushes;
+        public static List<TerrainBrush> m_clayPocketBrushes;
 
-        private static List<TerrainBrush> m_waterPocketBrushes;
+        public static List<TerrainBrush> m_waterPocketBrushes;
 
-        private static List<TerrainBrush> m_magmaPocketBrushes;
+        public static List<TerrainBrush> m_magmaPocketBrushes;
 
-        private static List<List<TerrainBrush>> m_caveBrushesByType;
+        public static List<List<TerrainBrush>> m_caveBrushesByType;
 
         public SubsystemTerrain m_subsystemTerrain;
 
         public SubsystemBottomSuckerBlockBehavior m_subsystemBottomSuckerBlockBehavior;
 
-        private WorldSettings m_worldSettings;
+        public WorldSettings m_worldSettings;
 
-        private int m_seed;
+        public int m_seed;
 
-        private Vector2? m_islandSize;
+        public Vector2? m_islandSize;
 
-        private Vector2 m_oceanCorner;
+        public Vector2 m_oceanCorner;
 
-        private Vector2 m_temperatureOffset;
+        public Vector2 m_temperatureOffset;
 
-        private Vector2 m_humidityOffset;
+        public Vector2 m_humidityOffset;
 
-        private Vector2 m_mountainsOffset;
+        public Vector2 m_mountainsOffset;
 
-        private Vector2 m_riversOffset;
+        public Vector2 m_riversOffset;
 
         public float TGBiomeScaling;
 
@@ -231,11 +231,11 @@ namespace Game
 
         public float TGMountainsPercentage;
 
-        private static float TGMountainsDetailFreq;
+        public static float TGMountainsDetailFreq;
 
-        private static int TGMountainsDetailOctaves;
+        public static int TGMountainsDetailOctaves;
 
-        private static float TGMountainsDetailPersistence;
+        public static float TGMountainsDetailPersistence;
 
         public float TGRiversStrength;
 
@@ -247,11 +247,11 @@ namespace Game
 
         public float TGTurbulencePersistence;
 
-        private float TGMinTurbulence;
+        public float TGMinTurbulence;
 
-        private float TGTurbulenceZero;
+        public float TGTurbulenceZero;
 
-        private static float TGSurfaceMultiplier;
+        public static float TGSurfaceMultiplier;
 
         public bool TGWater;
 
@@ -481,29 +481,29 @@ namespace Game
             return MathUtils.Clamp((int)(MathUtils.Saturate(3f * SimplexNoise.OctavedNoise(x + m_humidityOffset.X, z + m_humidityOffset.Y, 0.0012f / TGBiomeScaling, 5, 2f, 0.6f) - 0.9f + m_worldSettings.HumidityOffset / 16f) * 16f), 0, 15);
         }
 
-        private static float Squish(float v, float zero, float one)
+        public static float Squish(float v, float zero, float one)
         {
             return MathUtils.Saturate((v - zero) / (one - zero));
         }
 
-        private float CalculateOceanShoreX(float z)
+        public float CalculateOceanShoreX(float z)
         {
             return m_oceanCorner.X + TGShoreFluctuations * SimplexNoise.OctavedNoise(z, 0f, 0.005f / TGShoreFluctuationsScaling, 4, 1.95f, 1f);
         }
 
-        private float CalculateOceanShoreZ(float x)
+        public float CalculateOceanShoreZ(float x)
         {
             return m_oceanCorner.Y + TGShoreFluctuations * SimplexNoise.OctavedNoise(0f, x, 0.005f / TGShoreFluctuationsScaling, 4, 1.95f, 1f);
         }
 
-        private float CalculateForestDensity(float x, float z)
+        public float CalculateForestDensity(float x, float z)
         {
             Point2 point = Terrain.ToChunk(new Vector2(x, z));
             bool flag = MathUtils.Hash((uint)(point.X + 1000 * point.Y)) % 1000 < 300;
             return MathUtils.Saturate((SimplexNoise.OctavedNoise(point.X, point.Y, 0.1f, 2, 2f, 0.5f) - 0.25f) / 0.2f + (flag ? 0.6f : 0f));
         }
 
-        private float ScoreSpawnPosition(int x, int z)
+        public float ScoreSpawnPosition(int x, int z)
         {
             int num = CalculateTemperature(x, z);
             int num2 = CalculateHumidity(x, z);
@@ -550,7 +550,7 @@ namespace Game
             }
         }
 
-        private static float DistanceFromRange(float x, float min, float max)
+        public static float DistanceFromRange(float x, float min, float max)
         {
             if (x < min)
             {
@@ -563,7 +563,7 @@ namespace Game
             return 0f;
         }
 
-        private void GenerateSurfaceParameters(TerrainChunk chunk, int x1, int z1, int x2, int z2)
+        public void GenerateSurfaceParameters(TerrainChunk chunk, int x1, int z1, int x2, int z2)
         {
             for (int i = x1; i < x2; i++)
             {
@@ -579,7 +579,7 @@ namespace Game
             }
         }
 
-        private void GenerateTerrain(TerrainChunk chunk, int x1, int z1, int x2, int z2)
+        public void GenerateTerrain(TerrainChunk chunk, int x1, int z1, int x2, int z2)
         {
             int num = x2 - x1;
             int num2 = z2 - z1;
@@ -687,7 +687,7 @@ namespace Game
             }
         }
 
-        private void GenerateSurface(TerrainChunk chunk)
+        public void GenerateSurface(TerrainChunk chunk)
         {
             Terrain terrain = m_subsystemTerrain.Terrain;
             Random random = new Random(m_seed + chunk.Coords.X + 101 * chunk.Coords.Y);
@@ -749,7 +749,7 @@ namespace Game
             }
         }
 
-        private void GenerateMinerals(TerrainChunk chunk)
+        public void GenerateMinerals(TerrainChunk chunk)
         {
             if (!TGCavesAndPockets)
             {
@@ -828,7 +828,7 @@ namespace Game
             }
         }
 
-        private void GeneratePockets(TerrainChunk chunk)
+        public void GeneratePockets(TerrainChunk chunk)
         {
             if (!TGCavesAndPockets)
             {
@@ -944,7 +944,7 @@ namespace Game
             }
         }
 
-        private void GenerateCaves(TerrainChunk chunk)
+        public void GenerateCaves(TerrainChunk chunk)
         {
             if (!TGCavesAndPockets)
             {
@@ -1064,7 +1064,7 @@ namespace Game
             }
         }
 
-        private void GenerateLogs(TerrainChunk chunk)
+        public void GenerateLogs(TerrainChunk chunk)
         {
             if (!TGExtras)
             {
@@ -1208,7 +1208,7 @@ namespace Game
             }
         }
 
-        private void GenerateTrees(TerrainChunk chunk)
+        public void GenerateTrees(TerrainChunk chunk)
         {
             if (!TGExtras)
             {
@@ -1265,7 +1265,7 @@ namespace Game
             }
         }
 
-        private void GenerateBedrockAndAir(TerrainChunk chunk)
+        public void GenerateBedrockAndAir(TerrainChunk chunk)
         {
             int value = Terrain.MakeBlockValue(1);
             for (int i = 0; i < 16; i++)
@@ -1284,7 +1284,7 @@ namespace Game
             }
         }
 
-        private void GenerateGrassAndPlants(TerrainChunk chunk)
+        public void GenerateGrassAndPlants(TerrainChunk chunk)
         {
             if (!TGExtras)
             {
@@ -1322,7 +1322,7 @@ namespace Game
             }
         }
 
-        private void GenerateBottomSuckers(TerrainChunk chunk)
+        public void GenerateBottomSuckers(TerrainChunk chunk)
         {
             if (!TGExtras)
             {
@@ -1412,7 +1412,7 @@ namespace Game
             }
         }
 
-        private void GenerateCacti(TerrainChunk chunk)
+        public void GenerateCacti(TerrainChunk chunk)
         {
             if (!TGExtras)
             {
@@ -1461,7 +1461,7 @@ namespace Game
             }
         }
 
-        private void GeneratePumpkins(TerrainChunk chunk)
+        public void GeneratePumpkins(TerrainChunk chunk)
         {
             if (!TGExtras)
             {
@@ -1505,7 +1505,7 @@ namespace Game
             }
         }
 
-        private void GenerateKelp(TerrainChunk chunk)
+        public void GenerateKelp(TerrainChunk chunk)
         {
             if (!TGExtras)
             {
@@ -1587,7 +1587,7 @@ namespace Game
             }
         }
 
-        private void GenerateSeagrass(TerrainChunk chunk)
+        public void GenerateSeagrass(TerrainChunk chunk)
         {
             if (!TGExtras)
             {
@@ -1641,7 +1641,7 @@ namespace Game
             }
         }
 
-        private void GenerateIvy(TerrainChunk chunk)
+        public void GenerateIvy(TerrainChunk chunk)
         {
             if (!TGExtras)
             {
@@ -1713,7 +1713,7 @@ namespace Game
             }
         }
 
-        private void GenerateTraps(TerrainChunk chunk)
+        public void GenerateTraps(TerrainChunk chunk)
         {
             if (!TGExtras)
             {
@@ -1791,7 +1791,7 @@ namespace Game
             }
         }
 
-        private void GenerateGraves(TerrainChunk chunk)
+        public void GenerateGraves(TerrainChunk chunk)
         {
             if (!TGExtras)
             {
@@ -1985,7 +1985,7 @@ namespace Game
             }
         }
 
-        private void GenerateCairns(TerrainChunk chunk)
+        public void GenerateCairns(TerrainChunk chunk)
         {
             int num = 190;
             Point2 point = default(Point2);
@@ -2015,7 +2015,7 @@ namespace Game
             }
         }
 
-        private void GenerateSnowAndIce(TerrainChunk chunk)
+        public void GenerateSnowAndIce(TerrainChunk chunk)
         {
             for (int i = 0; i < 16; i++)
             {
@@ -2070,7 +2070,7 @@ namespace Game
             }
         }
 
-        private void PropagateFluidsDownwards(TerrainChunk chunk)
+        public void PropagateFluidsDownwards(TerrainChunk chunk)
         {
             for (int i = 0; i < 16; i++)
             {
@@ -2095,7 +2095,7 @@ namespace Game
             }
         }
 
-        private void UpdateFluidIsTop(TerrainChunk chunk)
+        public void UpdateFluidIsTop(TerrainChunk chunk)
         {
             for (int i = 0; i < 16; i++)
             {
@@ -2121,7 +2121,7 @@ namespace Game
             }
         }
 
-        private static void CreateBrushes()
+        public static void CreateBrushes()
         {
             Random random = new Random(24);
             for (int i = 0; i < 16; i++)
