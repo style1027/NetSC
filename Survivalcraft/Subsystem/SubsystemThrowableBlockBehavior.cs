@@ -58,7 +58,8 @@ namespace Game
 							{
 								num2 *= 0.5f * (componentMiner.ComponentPlayer.ComponentLevel.StrengthFactor - 1f) + 1f;
 							}
-							if (m_subsystemProjectiles.FireProjectile(slotValue, vector, v * num2, m_random.Vector3(5f, 10f), componentMiner.ComponentCreature) != null)
+                            Vector3 velocity = componentMiner.ComponentCreature.ComponentBody.Velocity + v * num2;
+                            if (m_subsystemProjectiles.FireProjectile(slotValue, vector, velocity, m_random.Vector3(5f, 10f), componentMiner.ComponentCreature) != null)
 							{
 								if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 								{
