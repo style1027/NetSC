@@ -592,6 +592,7 @@
     <Compile Include="TerrainSerializer\TerrainContentsGenerator24.cs" />
     <Compile Include="TerrainSerializer\TerrainSerializer23.cs" />
     <Compile Include="VersionConvert\VersionConverter22To23.cs" />
+    <Compile Include="VersionConvert\VersionConverter23To24.cs" />
     <Compile Include="Widget\AutoCanvasWidget.cs" />
     <Compile Include="NetWork\AsyncDispatcher.cs" />
     <Compile Include="NetWork\Client.cs" />
