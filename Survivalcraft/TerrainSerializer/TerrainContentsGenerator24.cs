@@ -365,7 +365,7 @@ namespace Game
             TGIslandsFrequency = 0.01f;//岛屿频率 0.01
             this.TGDensityBias = 55f; //密度偏差 55
             this.TGHeightBias = 1f;  //高度偏差 1
-            this.TGRiversStrength = 7f; //河流（高度）强度  原来数据1-------   
+            this.TGRiversStrength = 5f; //河流（高度）强度  原来数据1-------   
             this.TGMountainsStrength = 250f; //山脉高度------原来220
             this.TGMountainRangeFreq = 0.0006f;// 山脉频率 0.0006
             this.TGMountainsPercentage = 0.13f;//山区百分比 0.15     这个是山体的宽度
@@ -453,10 +453,12 @@ namespace Game
         public void GenerateChunkContentsPass3(TerrainChunk chunk)
         {
             if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
+            GenerateSurface(chunk);
+            GenerateBasin(chunk);
             GenerateCaves(chunk);
             GeneratePockets(chunk);
             GenerateMinerals(chunk);
-            GenerateSurface(chunk);
+           
             PropagateFluidsDownwards(chunk);
         }
 
@@ -479,7 +481,80 @@ namespace Game
             GenerateBedrockAndAir(chunk);
             UpdateFluidIsTop(chunk);
         }
+        public void GenerateBasin(TerrainChunk chunk)//盆地
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                for (int j = 0; j < 16; j++)
+                {
+                    int num = i + chunk.Origin.X;
+                    int num2 = j + chunk.Origin.Y;
+                    float num3 = SimplexNoise.OctavedNoise(num + m_temperatureOffset.X, num2 + m_temperatureOffset.Y, 0.001f / TGBiomeScaling, 2, 2.9f, 2f);
+                    bool flag = num3 < 0.25;//代表着原本就是低洼地带
+                    if (flag)
+                    {
+                        float num4 = MathUtils.Pow((0.3f - num3 + 0.01f) * 125f, 2f) / 100f;
+                        bool flag2 = num4 > 1f;
+                        if (flag2)
+                        {
+                            num4 = 1f;
+                        }
+                        int num5 = (int)(num4 * 15f);//深度
+                        int num6 = 0;
+                        int num7 = 0;
+                        bool flag3 = false;
+                        for (int k = 245; k > 0; k--)
+                        {
+                            int cellContentsFast = chunk.GetCellContentsFast(i, k, j);
+                            bool flag4 = cellContentsFast != 0;
+                            if (flag4)
+                            {
+                                int l = 0;
+                                while (l < num5)
+                                {
+                                    bool flag5 = chunk.GetCellContentsFast(i, k, j) == 18 && !flag3;
+                                    if (flag5)
+                                    {
+                                        num7++;
+                                    }
+                                    else
+                                    {
+                                        bool flag6 = !flag3;
+                                        if (flag6)
+                                        {
+                                            flag3 = true;
+                                            num6 = chunk.GetCellContentsFast(i, k, j);
+                                        }
+                                    }
+                                    chunk.SetCellValueFast(i, k, j, 0);
+                                    l++;
+                                    k--;
+                                }
+                                bool flag7 = num7 > 1;
+                                if (flag7)
+                                {
+                                    int m = 0;
+                                    while (m < num7)
+                                    {
+                                        chunk.SetCellValueFast(i, k, j, 18);
+                                        m++;
+                                        k--;
+                                    }
+                                }
+                                bool flag8 = flag3;
+                                if (flag8)
+                                {
+                                    chunk.SetCellValueFast(i, k, j, num6);
+                                }
+                                //GenerateGraves(chunk);
 
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
         public float CalculateOceanShoreDistance(float x, float z)
         {
             if (m_islandSize.HasValue)
@@ -767,15 +842,56 @@ namespace Game
                             int temperature = terrain.GetTemperature(num, num2);
                             int humidity = terrain.GetHumidity(num, num2);
                             int num7;
-                            if (num5 == 4)
+                            //if (num5 == 4)
+                            //{
+                            //    num7 = ((temperature > 4 && temperature < 7) ? 6 : 7);
+                            //}
+                            //else
+                            //{
+                            //    int num8 = temperature / 4;
+                            //    int num9 = ((num4 + 1 < 255) ? chunk.GetCellContentsFast(i, num4 + 1, j) : 0);
+                            //    num7 = ((num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4)) ? 62 : (((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1) ? 66 : ((num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0) ? 2 : 72)));
+                            //}
+                            if (num5 == 4)//如果是砂岩
                             {
-                                num7 = ((temperature > 4 && temperature < 7) ? 6 : 7);
+                                if (temperature > 4 && temperature < 7)
+                                {
+                                    num7 = 6;//如果温度大于4小于7，则设置为沙砾
+                                }
+                                else
+                                {
+                                    num7 = 7;//否则，设置为沙子
+                                }
                             }
                             else
                             {
                                 int num8 = temperature / 4;
-                                int num9 = ((num4 + 1 < 255) ? chunk.GetCellContentsFast(i, num4 + 1, j) : 0);
-                                num7 = ((num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4)) ? 62 : (((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1) ? 66 : ((num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0) ? 2 : 72)));
+                                int num9;
+                                if (num4 + 1 < 255)
+                                {
+                                    num9 = chunk.GetCellContentsFast(i, num4 + 1, j);
+                                }
+                                else
+                                {
+                                    num9 = 0;
+                                }
+
+                                if (num4 > 170 && SubsystemWeather.IsPlaceFrozen(temperature, num4))//如果高度大于170且为冰封区
+                                {
+                                    num7 = 62;//设置为冰块
+                                }
+                                else if ((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1)
+                                {
+                                    num7 = 66;//石灰石
+                                }
+                                else if (num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0)
+                                {
+                                    num7 = 2;//泥土
+                                }
+                                else
+                                {
+                                    num7 = 72;//粘土
+                                }
                             }
                             int num10;
                             if (num7 == 62)
@@ -987,7 +1103,7 @@ namespace Game
                     if (random.Bool(0.06f + 0.05f * num4))
                     {
                         int num19 = num * 16;
-                        int num20 = random.Int(15, 42);
+                        int num20 = random.Int(15, 20);//岩浆池往下调整
                         int num21 = num2 * 16;
                         int num22 = random.Int(1, 2);
                         for (int num23 = 0; num23 < num22; num23++)
@@ -1054,6 +1170,10 @@ namespace Game
                         cavePoint.StepsTaken += 2;
                         float num9 = cavePoint.Position.X - (float)num6;
                         float num10 = cavePoint.Position.Z - (float)num7;
+                        // 15 degrees in radians
+                       float angle = MathUtils.PI / 12; // 15 degrees
+                       float sin15 = MathUtils.Sin(angle);
+                       float cos15 = MathUtils.Cos(angle);
                         if (random.Bool(0.5f))
                         {
                             Vector3 vector = Vector3.Normalize(random.Vector3(1f));
@@ -1068,53 +1188,107 @@ namespace Game
                             if ((cavePoint.Direction.Y < -0.5f && vector.Y < -10f) || (cavePoint.Direction.Y > 0.1f && vector.Y > 0f))
                             {
                                 vector.Y = 0f - vector.Y;
+                                //// Adjust Y direction to be 15 degrees up or down
+                                //float newY = cavePoint.Direction.Y > 0 ? sin15 : -sin15;
+                                //float horizontalMagnitude = MathUtils.Sqrt(cavePoint.Direction.X * cavePoint.Direction.X + cavePoint.Direction.Z * cavePoint.Direction.Z);
+                                //float scale = cos15 / horizontalMagnitude;
+                                //vector.Y = newY;
+                                //vector.X *= scale;
+                                //vector.Z *= scale;
+
                             }
                             cavePoint.Direction = Vector3.Normalize(cavePoint.Direction + 0.5f * vector);
                         }
-                        if (cavePoint.StepsTaken > 20 && random.Bool(0.06f))
+                        if (cavePoint.StepsTaken > 40 && random.Bool(0.06f))
                         {
                             cavePoint.Direction = Vector3.Normalize(random.Vector3(1f) * new Vector3(1f, 0.33f, 1f));
                         }
-                        if (cavePoint.StepsTaken > 20 && random.Bool(0.05f))
+                        if (cavePoint.StepsTaken > 40 && random.Bool(0.05f))
                         {
                             cavePoint.Direction.Y = 0f;
                             cavePoint.BrushType = MathUtils.Min(cavePoint.BrushType + 2, m_caveBrushesByType.Count - 1);
                         }
-                        if (cavePoint.StepsTaken > 30 && random.Bool(0.03f))
+                        if (cavePoint.StepsTaken > 50 && random.Bool(0.03f))
                         {
-                            cavePoint.Direction.X = 0f;
-                            cavePoint.Direction.Y = -1f;
-                            cavePoint.Direction.Z = 0f;
+                            //cavePoint.Direction.X = 0f;
+                            //cavePoint.Direction.Y = -1f;
+                            //cavePoint.Direction.Z = 0f;
+                            // Adjust direction to be 15 degrees downward
+                            float newY = -sin15; // Negative for downward
+                            float horizontalMagnitude = MathUtils.Sqrt(cavePoint.Direction.X * cavePoint.Direction.X + cavePoint.Direction.Z * cavePoint.Direction.Z);
+                            float scale = cos15 / horizontalMagnitude;
+                            cavePoint.Direction.Y = newY;
+                            cavePoint.Direction.X *= scale;
+                            cavePoint.Direction.Z *= scale;
+                            cavePoint.Direction = Vector3.Normalize(cavePoint.Direction); // Normalize to maintain unit vector
                         }
-                        if (cavePoint.StepsTaken > 30 && cavePoint.Position.Y < 30f && random.Bool(0.02f))
+                        if (cavePoint.StepsTaken > 50 && cavePoint.Position.Y < 20f && cavePoint.Position.Y > 15f)
                         {
-                            cavePoint.Direction.X = 0f;
-                            cavePoint.Direction.Y = 1f;
-                            cavePoint.Direction.Z = 0f;
+                            //cavePoint.Direction.X = 0f;
+                            //cavePoint.Direction.Y = 1f;
+                            //cavePoint.Direction.Z = 0f;
+                            // Adjust direction to be 15 degrees upward
+                            float newY = sin15; // Positive for upward
+                            float horizontalMagnitude = MathUtils.Sqrt(cavePoint.Direction.X * cavePoint.Direction.X + cavePoint.Direction.Z * cavePoint.Direction.Z);
+                            float scale = cos15 / horizontalMagnitude;
+                            cavePoint.Direction.Y = newY;
+                            cavePoint.Direction.X *= scale;
+                            cavePoint.Direction.Z *= scale;
+                            cavePoint.Direction = Vector3.Normalize(cavePoint.Direction); // Normalize to maintain unit vector
                         }
                         if (random.Bool(0.33f))
                         {
                             cavePoint.BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count);
                         }
-                        if (random.Bool(0.06f) && list.Count < 12 && cavePoint.StepsTaken > 20 && cavePoint.Position.Y < 58f)
+                        //if (random.Bool(0.06f) && list.Count < 12 && cavePoint.StepsTaken > 20 && cavePoint.Position.Y < 58f)//洞穴分支
+                        //{
+                        //    list.Add(new CavePoint
+                        //    {
+                        //        Position = cavePoint.Position,
+                        //        Direction = Vector3.Normalize(random.Vector3(1f, 1f) * new Vector3(1f, 0.33f, 1f)),
+                        //        BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count),
+                        //        Length = random.Int(40, 180)
+                        //    });
+                        //}
+                        if ( list.Count < 20 && cavePoint.StepsTaken > 40 && cavePoint.Position.Y > 15f && cavePoint.Position.Y < 58f &&random.Bool(0.1f))//洞穴分支修改
                         {
                             list.Add(new CavePoint
                             {
                                 Position = cavePoint.Position,
-                                Direction = Vector3.Normalize(random.Vector3(1f, 1f) * new Vector3(1f, 0.33f, 1f)),
+                                Direction = Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(-0.2f, 0.2f), random.Float(-1f, 1f))), // 更水平的方向 // Random new direction
                                 BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count),
                                 Length = random.Int(40, 180)
                             });
                         }
                         if (cavePoint.StepsTaken >= cavePoint.Length || MathUtils.Abs(num9) > 34f || MathUtils.Abs(num10) > 34f || cavePoint.Position.Y < 5f || cavePoint.Position.Y > 246f)
                         {
+                            if (list.Count < 20) // Ensure we do not exceed a reasonable number of cave points
+                            {
+                                list.Add(new CavePoint
+                                {
+                                    Position = cavePoint.Position, // Start at the end of the current path
+                                    Direction = Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(-0.2f, 0.2f), random.Float(-1f, 1f))), // 更水平的方向 // Random new direction
+                                    BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count),
+                                    Length = random.Int(40, 100) // Random length for the new cave path
+                                });
+                            }
                             num8++;
                         }
-                        else if (cavePoint.StepsTaken % 20 == 0)
+                        else if (cavePoint.StepsTaken % 40 == 0)
                         {
                             float num11 = CalculateHeight(cavePoint.Position.X, cavePoint.Position.Z);
                             if (cavePoint.Position.Y > num11 + 1f)
                             {
+                                if (list.Count < 20) // Ensure we do not exceed a reasonable number of cave points
+                                {
+                                    list.Add(new CavePoint
+                                    {
+                                        Position = cavePoint.Position, // Start at the end of the current path
+                                        Direction =  Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(-0.2f, 0.2f), random.Float(-1f, 1f))), // 更水平的方向// Random new direction
+                                        BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count),
+                                        Length = random.Int(40, 100) // Random length for the new cave path
+                                    });
+                                }
                                 num8++;
                             }
                         }
@@ -2491,7 +2665,9 @@ namespace Game
                     int max2 = 9 + num82;
                     for (int num85 = 0; num85 < num84; num85++)
                     {
-                        int num86 = random.Int(2, max);
+
+                        //int num86 = random.Int(2, max);
+                        int num86 = 2;
                         int num87 = random.Int(8, max2) - 2 * num86;
                         Vector3 vector17 = 0.5f * new Vector3(random.Float(-1f, 1f), random.Float(0f, 1f), random.Float(-1f, 1f));
                         Vector3 zero15 = Vector3.Zero;

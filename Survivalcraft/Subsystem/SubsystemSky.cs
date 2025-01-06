@@ -357,8 +357,26 @@ namespace Game
         {
             MoonPhase = ((int)MathUtils.Floor(m_subsystemTimeOfDay.Day - 0.5 + 5.0) % 8 + 8) % 8;
             UpdateLightAndViewParameters();
+           // UpdateBrightness(5f);//夜视调试//正式运作时请注释掉
         }
+        public void UpdateBrightness(float blockLight=5f)
+        {
+            float x = MathUtils.Lerp(0f, 0.1f, blockLight);
+            for (int i = 0; i < 16; i++)
+            {
+                LightingManager.LightIntensityByLightValue[i] = MathUtils.Saturate(MathUtils.Lerp(x, 1f, MathUtils.Pow(i / 15f, 1.25f)));
+            }
+            for (int j = 0; j < 6; j++)
+            {
+                float num = LightingManager.CalculateLighting(CellFace.FaceToVector3(j));
+                for (int k = 0; k < 16; k++)
+                {
+                    LightingManager.LightIntensityByLightValueAndFace[k + j * 16] = LightingManager.LightIntensityByLightValue[k] * num;
+                }
+            }
+            //m_subsystemTerrain.TerrainUpdater.DowngradeAllChunksState(TerrainChunkState.InvalidPropagatedLight, true);
 
+        }
         public void Draw(Camera camera, int drawOrder)
         {
             if (drawOrder == m_drawOrders[0])

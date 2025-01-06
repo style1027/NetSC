@@ -796,6 +796,7 @@ namespace Game
                 else if (num4 == num6)
                 {
                     m_subsystemTimeOfDay.TimeOfDayOffset += num4;
+                    m_subsystemTerrain.TerrainUpdater.DowngradeAllChunksState(TerrainChunkState.InvalidPropagatedLight, true);//正式运作时请注释掉
                     DisplaySmallMessage(LanguageControl.Get(fName, 17), Color.White, blinking: false, playNotificationSound: false);
                     type = 2;
                 }
