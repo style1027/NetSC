@@ -588,6 +588,7 @@ namespace Game
 
         public override void Load(ValuesDictionary valuesDictionary)
         {
+            m_subsystemSeasons = base.Project.FindSubsystem<SubsystemSeasons>(throwOnError: true);
             m_subsystemTimeOfDay = base.Project.FindSubsystem<SubsystemTimeOfDay>(throwOnError: true);
             m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
             m_subsystemGameInfo = base.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
@@ -657,15 +658,7 @@ namespace Game
             float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
             int seasonalTemperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z);
             bool flag = true;
-            if (value.LastUpdateTimeOfDay.HasValue && !(MathUtils.Abs(timeOfDay - value.LastUpdateTimeOfDay.Value) > 0.0005f) && value.LastUpdatePrecipitationIntensity.HasValue && !(MathUtils.Abs(PrecipitationIntensity - value.LastUpdatePrecipitationIntensity.Value) > 0.02f) && ((PrecipitationIntensity != 0f && PrecipitationIntensity != 1f) || value.LastUpdatePrecipitationIntensity.Value == PrecipitationIntensity) && m_lightningStrikeBrightness == value.LastUpdateLightningStrikeBrightness && value.LastUpdateTemperature.HasValue)
-            {
-                int? lastUpdateTemperature = value.LastUpdateTemperature;
-                if (seasonalTemperature == lastUpdateTemperature.GetValueOrDefault() && lastUpdateTemperature.HasValue && value.LastUpdateTemperature.HasValue && !(MathUtils.Abs(m_viewFogDensity - value.LastUpdateFogDensity.Value) > 0.002f))
-                {
-                    flag = false;
-                }
-            }
-            if(flag==true)
+            if (!value.LastUpdateTimeOfDay.HasValue || MathUtils.Abs(timeOfDay - value.LastUpdateTimeOfDay.Value) > 0.0005f || !value.LastUpdatePrecipitationIntensity.HasValue || MathUtils.Abs(PrecipitationIntensity - value.LastUpdatePrecipitationIntensity.Value) > 0.02f || ((PrecipitationIntensity == 0f || PrecipitationIntensity == 1f) && value.LastUpdatePrecipitationIntensity.Value != PrecipitationIntensity) || m_lightningStrikeBrightness != value.LastUpdateLightningStrikeBrightness || !value.LastUpdateTemperature.HasValue || seasonalTemperature != value.LastUpdateTemperature || !value.LastUpdateTemperature.HasValue || MathUtils.Abs(m_viewFogDensity - value.LastUpdateFogDensity.Value) > 0.002f)
             {
                 value.LastUpdateTimeOfDay = timeOfDay;
                 value.LastUpdatePrecipitationIntensity = PrecipitationIntensity;
@@ -1068,10 +1061,10 @@ namespace Game
                 Vector3 v2 = 900f * v;
                 Vector3 vector = Vector3.Normalize(Vector3.Cross((v.X > v.Y) ? Vector3.UnitY : Vector3.UnitX, v));
                 Vector3 v3 = Vector3.Normalize(Vector3.Cross(vector, v));
-                Vector3 position = v2 + (s * (-vector - v3));
-                Vector3 position2 = v2 + (s * (vector - v3));
-                Vector3 position3 = v2 + (s * (vector + v3));
-                Vector3 position4 = v2 + (s * (-vector + v3));
+                Vector3 position = v2 + s * (-vector - v3);
+                Vector3 position2 = v2 + s * (vector - v3);
+                Vector3 position3 = v2 + s * (vector + v3);
+                Vector3 position4 = v2 + s * (-vector + v3);
                 StarVertex starVertex = array[i * 4] = new StarVertex
                 {
                     Position = position,

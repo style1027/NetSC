@@ -311,10 +311,7 @@ namespace Game
 
 		public virtual bool OnFluidInteract(int interactValue, int x, int y, int z, int fluidValue)
 		{
-			if(y== -1)
-			{
-				return false;
-			}
+			
 			if (!BlocksManager.Blocks[Terrain.ExtractContents(interactValue)].IsFluidBlocker)
 			{
                 SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);

@@ -318,26 +318,29 @@ namespace Game
                     m_fogEndTime = m_fogStartTime + (double)(60f * m_random.Float(4f, 8f) * num);
                     m_fogRampTime = m_random.Float(20f, 40f);
                     FogProgress = 0f;
-                    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(m_fogStartTime, m_fogRampTime, m_fogEndTime,FogProgress));
-                }
+                   
+               
                 
-            }
-            FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
-            if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
-            {
-                if (IsFogStarted)
-                {
-                    FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
-                    FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
+           
+					FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
+					if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
+					{
+						if (IsFogStarted)
+						{
+							FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
+							FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
+						}
+						else
+						{
+							FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
+						}
+					}
+					else
+					{
+						FogIntensity = 0f;
+					}
+                    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(m_fogStartTime, m_fogRampTime, m_fogEndTime, FogProgress));
                 }
-                else
-                {
-                    FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
-                }
-            }
-            else
-            {
-                FogIntensity = 0f;
             }
         }
         //¡ünew
@@ -486,7 +489,7 @@ namespace Game
 				for (int j = -7; j <= 7; j++)
 				{
 					float distance = MathUtils.Sqrt(i * i + j * j);
-					m_rainVolumeFactor += m_subsystemAudio.CalculateVolume(distance, 1.5f);
+					m_rainVolumeFactor += m_subsystemAudio.CalculateVolume(distance, 1f);
 				}
 			}
 			m_subsystemBlocksScanner.ScanningChunkCompleted += delegate(TerrainChunk chunk)
