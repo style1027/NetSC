@@ -453,10 +453,11 @@ namespace Game
         public void GenerateChunkContentsPass3(TerrainChunk chunk)
         {
             if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
-            GenerateSurface(chunk);
-            GenerateBasin(chunk);
+           
+           // GenerateBasin(chunk);
             GenerateCaves(chunk);
             GeneratePockets(chunk);
+            GenerateSurface(chunk);
             GenerateMinerals(chunk);
            
             PropagateFluidsDownwards(chunk);
@@ -490,7 +491,7 @@ namespace Game
                     int num = i + chunk.Origin.X;
                     int num2 = j + chunk.Origin.Y;
                     float num3 = SimplexNoise.OctavedNoise(num + m_temperatureOffset.X, num2 + m_temperatureOffset.Y, 0.001f / TGBiomeScaling, 2, 2.9f, 2f);
-                    bool flag = num3 < 0.25;//代表着原本就是低洼地带
+                    bool flag = num3 < 0.29;//代表着原本就是低洼地带
                     if (flag)
                     {
                         float num4 = MathUtils.Pow((0.3f - num3 + 0.01f) * 125f, 2f) / 100f;

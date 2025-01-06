@@ -240,7 +240,7 @@ namespace Game
 				m_lastSkylightValue = m_subsystemSky.SkyLightValue;
 				DowngradeAllChunksState(TerrainChunkState.InvalidLight, forceGeometryRegeneration: false);
 			}
-            if (Time.PeriodicEvent(5, 0.0))
+            if (Time.PeriodicEvent(1, 0.0))
 			{
                 int num = (int)MathUtils.Round(TemperatureCurve.Sample(m_subsystemGameInfo.WorldSettings.TimeOfYear));
                 int num2 = (int)MathUtils.Round(HumidityCurve.Sample(m_subsystemGameInfo.WorldSettings.TimeOfYear));

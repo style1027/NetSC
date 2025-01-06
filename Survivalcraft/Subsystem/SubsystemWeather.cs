@@ -232,42 +232,7 @@ namespace Game
 
         }
 
-        public void UpdateFog(float dt)
-        {
-            if (m_subsystemGameInfo.TotalElapsedGameTime > m_fogEndTime)
-            {
-                float num = ((m_subsystemSeasons.Season == Season.Autumn || m_subsystemSeasons.Season == Season.Winter) ? 1.75f : 1f);
-                if (m_fogEndTime == 0.0 && m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
-                {
-                    m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(1f, 10f) / num);
-                }
-                else
-                {
-                    m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(10f, 40f) / num);
-                }
-                m_fogEndTime = m_fogStartTime + (double)(60f * m_random.Float(4f, 8f) * num);
-                m_fogRampTime = m_random.Float(20f, 40f);
-                FogProgress = 0f;
-            }
-            FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
-            if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
-            {
-                if (IsFogStarted)
-                {
-                    FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
-                    FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
-                }
-                else
-                {
-                    FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
-                }
-            }
-            else
-            {
-                FogIntensity = 0f;
-            }
-        }
-        //↑new
+       
         public static int GetTemperatureAdjustmentAtHeight(int y)
 		{
 			return (int)MathUtils.Round((y > 64) ? (-0.0008f * MathUtils.Sqr(y - 64)) : (0.1f * (64 - y)));
@@ -334,8 +299,49 @@ namespace Game
 				}
 			}
 		}
-
-		public void Update(float dt)
+        public void UpdateFog(float dt)
+        {
+            if (m_subsystemGameInfo.TotalElapsedGameTime > m_fogEndTime)
+            {
+				//客户端禁用天气生成
+				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+				{
+                    float num = ((m_subsystemSeasons.Season == Season.Autumn || m_subsystemSeasons.Season == Season.Winter) ? 1.75f : 1f);
+                    if (m_fogEndTime == 0.0 && m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
+                    {
+                        m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(1f, 10f) / num);
+                    }
+                    else
+                    {
+                        m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(10f, 40f) / num);
+                    }
+                    m_fogEndTime = m_fogStartTime + (double)(60f * m_random.Float(4f, 8f) * num);
+                    m_fogRampTime = m_random.Float(20f, 40f);
+                    FogProgress = 0f;
+                    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(m_fogStartTime, m_fogRampTime, m_fogEndTime,FogProgress));
+                }
+                
+            }
+            FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
+            if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
+            {
+                if (IsFogStarted)
+                {
+                    FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
+                    FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
+                }
+                else
+                {
+                    FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
+                }
+            }
+            else
+            {
+                FogIntensity = 0f;
+            }
+        }
+        //↑new
+        public void Update(float dt)
 		{
             
             if (m_subsystemGameInfo.TotalElapsedGameTime > m_precipitationEndTime)
