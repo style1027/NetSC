@@ -1,3 +1,4 @@
+using Engine;
 using GameEntitySystem;
 using System;
 using System.Collections.Generic;
@@ -42,9 +43,10 @@ namespace Game
 					KeyValuePair<int, IDrawable> keyValuePair = m_sortedDrawables[j];
 					keyValuePair.Value.Draw(camera, keyValuePair.Key);
 				}
-				catch (Exception)
+				catch (Exception e)
 				{
-				}
+                    Log.Error("Projectile draw error: " + e);
+                }
 			}
 #endif
 		}

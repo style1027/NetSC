@@ -100,6 +100,7 @@ namespace Game
                         {
                             m_modelsToPrepare.Add(value);
                         }
+                        
                     }
                 }
                 m_modelsToPrepare.Sort();

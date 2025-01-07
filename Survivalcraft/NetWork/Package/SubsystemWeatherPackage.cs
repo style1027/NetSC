@@ -24,6 +24,7 @@ namespace Game.NetWork.Packages
 
         public float m_fogRampTime;
         public float FogProgress;
+        public float m_intensity;
         public SubsystemWeatherPackage()
         {
 
@@ -31,6 +32,10 @@ namespace Game.NetWork.Packages
         public SubsystemWeatherPackage(int weatherType)
         {
             m_weatherType = weatherType;
+        }
+        public SubsystemWeatherPackage(float intensity)
+        {
+            m_intensity = intensity;
         }
         public SubsystemWeatherPackage(double start, double end, float light)
         {
@@ -57,6 +62,7 @@ namespace Game.NetWork.Packages
             writer.Write(m_fogRampTime);
             writer.Write(m_fogEndTime);
             writer.Write(FogProgress);
+            writer.Write(m_intensity);
         }
         public void ReadData(PackageStreamReader reader)
         {
@@ -69,6 +75,7 @@ namespace Game.NetWork.Packages
             m_fogRampTime = reader.Read();
             m_fogEndTime = reader.ReadDouble();
             FogProgress = reader.Read();
+            m_intensity = reader.Read();
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
@@ -100,6 +107,7 @@ namespace Game.NetWork.Packages
             weather.m_fogEndTime = m_fogEndTime;
             weather.m_fogRampTime = m_fogRampTime;
             weather.FogProgress = FogProgress;
+            weather.FogIntensity = m_intensity;
 
         }
     }

@@ -320,27 +320,32 @@ namespace Game
                     FogProgress = 0f;
                    
                
-                
-           
-					FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
-					if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
-					{
-						if (IsFogStarted)
-						{
-							FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
-							FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
-						}
-						else
-						{
-							FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
-						}
-					}
-					else
-					{
-						FogIntensity = 0f;
-					}
-                    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(m_fogStartTime, m_fogRampTime, m_fogEndTime, FogProgress));
                 }
+                
+
+                    
+                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(m_fogStartTime, m_fogRampTime, m_fogEndTime, FogProgress));
+            }
+            if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+            {
+                FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
+                if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
+                {
+                    if (IsFogStarted)
+                    {
+                        FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
+                        FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
+                    }
+                    else
+                    {
+                        FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
+                    }
+                }
+                else
+                {
+                    FogIntensity = 0f;
+                }
+                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(FogIntensity));
             }
         }
         //¡ünew
