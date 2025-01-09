@@ -18,6 +18,7 @@ namespace Game.NetWork.Packages
         public double m_precipitationEndTime;
         public float m_lightningIntensity;
         public int m_weatherType = 0;
+        public int FogType = 0;
         public double m_fogStartTime;
 
         public double m_fogEndTime;
@@ -52,6 +53,14 @@ namespace Game.NetWork.Packages
             m_fogEndTime = fogend;
             FogProgress = progress;
         }
+        public SubsystemWeatherPackage(double fogstart, float ramp, double fogend)
+        {
+
+            m_fogStartTime = fogstart;
+            m_fogRampTime = ramp;
+            m_fogEndTime = fogend;
+           // FogProgress = progress;
+        }
         public void WriteData(PackageStreamWriter writer)
         {
             writer.Write(m_precipitationStartTime);
@@ -61,8 +70,8 @@ namespace Game.NetWork.Packages
             writer.Write(m_fogStartTime);
             writer.Write(m_fogRampTime);
             writer.Write(m_fogEndTime);
-            writer.Write(FogProgress);
-           // writer.Write(m_intensity);
+           //writer.Write(FogProgress);
+          // writer.Write(m_intensity);
         }
         public void ReadData(PackageStreamReader reader)
         {
@@ -74,8 +83,8 @@ namespace Game.NetWork.Packages
             m_fogStartTime = reader.ReadDouble();
             m_fogRampTime = reader.Read();
             m_fogEndTime = reader.ReadDouble();
-            FogProgress = reader.Read();
-           // m_intensity = reader.Read();
+          // FogProgress = reader.Read();
+           //m_intensity = reader.Read();
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
@@ -103,10 +112,11 @@ namespace Game.NetWork.Packages
             weather.m_precipitationStartTime = m_precipitationStartTime;
             weather.m_precipitationEndTime = m_precipitationEndTime;
             weather.m_lightningIntensity = m_lightningIntensity;
+
             weather.m_fogStartTime = m_fogStartTime;
             weather.m_fogEndTime = m_fogEndTime;
             weather.m_fogRampTime = m_fogRampTime;
-            weather.FogProgress = FogProgress;
+           // weather.FogProgress = FogProgress;
            // weather.FogIntensity = m_intensity;
 
         }
