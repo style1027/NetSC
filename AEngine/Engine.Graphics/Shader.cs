@@ -255,12 +255,12 @@ namespace Engine.Graphics
             return str + shaderCode;
         }
 
-        public override void HandleDeviceLost()
+        internal override void HandleDeviceLost()
         {
             DeleteShaders();
         }
 
-        public override void HandleDeviceReset()
+        internal override void HandleDeviceReset()
         {
             CompileShaders();
         }

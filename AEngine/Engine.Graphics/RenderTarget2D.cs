@@ -114,12 +114,12 @@ namespace Engine.Graphics
 			GL.GenerateMipmap(All.Texture2D);
 		}
 
-		public override void HandleDeviceLost()
+		internal override void HandleDeviceLost()
 		{
 			DeleteRenderTarget();
 		}
 
-		public override void HandleDeviceReset()
+		internal override void HandleDeviceReset()
 		{
 			AllocateRenderTarget();
 		}

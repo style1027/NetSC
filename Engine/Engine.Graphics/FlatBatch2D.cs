@@ -5,7 +5,6 @@ namespace Engine.Graphics
 {
     public sealed class FlatBatch2D : BaseFlatBatch
     {
-
         public FlatBatch2D()
         {
             base.DepthStencilState = DepthStencilState.None;
