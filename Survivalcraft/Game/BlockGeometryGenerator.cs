@@ -398,7 +398,7 @@ namespace Game
                 indices4.Array[count8 + 5] = count7;
             }
             cellValueFast = chunkAtCell.GetCellValueFast(x & 0xF, y + 1, z & 0xF);
-            if ((block.ShouldGenerateFace(SubsystemTerrain, 4, value, cellValueFast)))
+            if ((block.ShouldGenerateFace(SubsystemTerrain, 4, value, cellValueFast)) || height11 < 1f || height12 < 1f || height21 < 1f || height22 < 1f)
             {
                 DynamicArray<TerrainVertex> vertices5 = subsetsByFace[4].Vertices;
                 var indices5 = subsetsByFace[4].Indices;

@@ -423,9 +423,11 @@ namespace Game
                     //}
                     //else
                     //{
-                        m_viewHazeStart = 50f;
+                    // m_viewHazeStart = 50f;
                     //}
+
                     //m_viewHazeStart = MathUtils.Lerp(1, 50f, num * num2 * num3);
+                    m_viewHazeStart = 0f;
                     m_viewHazeDensity = MathUtils.Lerp(0.25f, 0.1f, num * num2 * num3);
                     //m_viewHazeDensity = 0f;
                     m_viewFogDensity = 0f;
@@ -658,7 +660,15 @@ namespace Game
             float timeOfDay = m_subsystemTimeOfDay.TimeOfDay;
             int seasonalTemperature = m_subsystemTerrain.Terrain.GetSeasonalTemperature(x, z);
             bool flag = true;
-            if (!value.LastUpdateTimeOfDay.HasValue || MathUtils.Abs(timeOfDay - value.LastUpdateTimeOfDay.Value) > 0.0005f || !value.LastUpdatePrecipitationIntensity.HasValue || MathUtils.Abs(PrecipitationIntensity - value.LastUpdatePrecipitationIntensity.Value) > 0.02f || ((PrecipitationIntensity == 0f || PrecipitationIntensity == 1f) && value.LastUpdatePrecipitationIntensity.Value != PrecipitationIntensity) || m_lightningStrikeBrightness != value.LastUpdateLightningStrikeBrightness || !value.LastUpdateTemperature.HasValue || seasonalTemperature != value.LastUpdateTemperature || !value.LastUpdateTemperature.HasValue || MathUtils.Abs(m_viewFogDensity - value.LastUpdateFogDensity.Value) > 0.002f)
+            if (value.LastUpdateTimeOfDay.HasValue && !(MathUtils.Abs(timeOfDay - value.LastUpdateTimeOfDay.Value) > 0.0005f) && value.LastUpdatePrecipitationIntensity.HasValue && !(MathUtils.Abs(PrecipitationIntensity - value.LastUpdatePrecipitationIntensity.Value) > 0.02f) && ((PrecipitationIntensity != 0f && PrecipitationIntensity != 1f) || value.LastUpdatePrecipitationIntensity.Value == PrecipitationIntensity) && m_lightningStrikeBrightness == value.LastUpdateLightningStrikeBrightness && value.LastUpdateTemperature.HasValue)
+            {
+                int? lastUpdateTemperature = value.LastUpdateTemperature;
+                if (seasonalTemperature == lastUpdateTemperature.GetValueOrDefault() && lastUpdateTemperature.HasValue && value.LastUpdateTemperature.HasValue && !(MathUtils.Abs(m_viewFogDensity - value.LastUpdateFogDensity.Value) > 0.002f))
+                {
+                    flag = false;
+                }
+            }
+            if (flag)
             {
                 value.LastUpdateTimeOfDay = timeOfDay;
                 value.LastUpdatePrecipitationIntensity = PrecipitationIntensity;
@@ -1020,74 +1030,132 @@ namespace Game
 
         public void FillStarsBuffers()
         {
+            //Random random = new Random(10);
+            //StarVertex[] array = new StarVertex[1000];
+            //for (int i = 0; i < 250; i++)
+            //{
+            //    float x;
+            //    Color c;
+            //    Vector3 v;
+            //    switch (i)
+            //    {
+            //        case 0:
+            //            x = 1.05f;
+            //            c = new Color(1f, 1f, 1f);
+            //            v = new Vector3(0f, 0f, 1f);
+            //            break;
+            //        case 1:
+            //            x = 0.91f;
+            //            c = new Color(1f, 0.8f, 0.6f);
+            //            v = new Vector3(-0.007f, -0.05f, 1f);
+            //            break;
+            //        case 2:
+            //            x = 0.94f;
+            //            c = new Color(1f, 0.8f, 0.7f);
+            //            v = new Vector3(0f, -0.11f, 1f);
+            //            break;
+            //        default:
+            //            x = random.Float(0.7f, 1f);
+            //            c = new Color(random.Float(0.8f, 1f), 0.8f, random.Float(0.8f, 1f));
+            //            do
+            //            {
+            //                v = new Vector3(random.Float(-1f, 1f), random.Float(-1f, 1f), random.Float(-1f, 1f));
+            //            }
+            //            while (v.LengthSquared() > 1f);
+            //            break;
+            //    }
+            //    float num = 7.6500006f * MathUtils.Pow(x, 3f);
+            //    float s = MathUtils.Pow(x, 4f);
+            //    c = Color.MultiplyAlphaOnly(c, s);
+            //    v = Vector3.Normalize(v);
+            //    Vector3 v2 = 900f * v;
+            //    Vector3 vector = Vector3.Normalize(Vector3.Cross((v.X > v.Y) ? Vector3.UnitY : Vector3.UnitX, v));
+            //    Vector3 v3 = Vector3.Normalize(Vector3.Cross(vector, v));
+            //    Vector3 position = v2 + s * (-vector - v3);
+            //    Vector3 position2 = v2 + s * (vector - v3);
+            //    Vector3 position3 = v2 + s * (vector + v3);
+            //    Vector3 position4 = v2 + s * (-vector + v3);
+            //    StarVertex starVertex = array[i * 4] = new StarVertex
+            //    {
+            //        Position = position,
+            //        TextureCoordinate = new Vector2(0f, 0f),
+            //        Color = c
+            //    };
+            //    starVertex = array[(i * 4) + 1] = new StarVertex
+            //    {
+            //        Position = position2,
+            //        TextureCoordinate = new Vector2(1f, 0f),
+            //        Color = c
+            //    };
+            //    starVertex = array[(i * 4) + 2] = new StarVertex
+            //    {
+            //        Position = position3,
+            //        TextureCoordinate = new Vector2(1f, 1f),
+            //        Color = c
+            //    };
+            //    starVertex = array[(i * 4) + 3] = new StarVertex
+            //    {
+            //        Position = position4,
+            //        TextureCoordinate = new Vector2(0f, 1f),
+            //        Color = c
+            //    };
+            //}
+            //m_starsVertexBuffer.SetData(array, 0, array.Length);
+            //ushort[] array2 = new ushort[1500];
+            //for (int j = 0; j < 250; j++)
+            //{
+            //    array2[j * 6] = (ushort)(j * 4);
+            //    array2[j * 6 + 1] = (ushort)(j * 4 + 1);
+            //    array2[j * 6 + 2] = (ushort)(j * 4 + 2);
+            //    array2[j * 6 + 3] = (ushort)(j * 4 + 2);
+            //    array2[j * 6 + 4] = (ushort)(j * 4 + 3);
+            //    array2[j * 6 + 5] = (ushort)(j * 4);
+            //}
+            //m_starsIndexBuffer.SetData(array2, 0, array2.Length);
             Random random = new Random(10);
             StarVertex[] array = new StarVertex[1000];
             for (int i = 0; i < 250; i++)
             {
-                float x;
-                Color c;
                 Vector3 v;
-                switch (i)
+                do
                 {
-                    case 0:
-                        x = 1.05f;
-                        c = new Color(1f, 1f, 1f);
-                        v = new Vector3(0f, 0f, 1f);
-                        break;
-                    case 1:
-                        x = 0.91f;
-                        c = new Color(1f, 0.8f, 0.6f);
-                        v = new Vector3(-0.007f, -0.05f, 1f);
-                        break;
-                    case 2:
-                        x = 0.94f;
-                        c = new Color(1f, 0.8f, 0.7f);
-                        v = new Vector3(0f, -0.11f, 1f);
-                        break;
-                    default:
-                        x = random.Float(0.7f, 1f);
-                        c = new Color(random.Float(0.8f, 1f), 0.8f, random.Float(0.8f, 1f));
-                        do
-                        {
-                            v = new Vector3(random.Float(-1f, 1f), random.Float(-1f, 1f), random.Float(-1f, 1f));
-                        }
-                        while (v.LengthSquared() > 1f);
-                        break;
+                    v = new Vector3(random.Float(-1f, 1f), random.Float(-1f, 1f), random.Float(-1f, 1f));
                 }
-                float num = 7.6500006f * MathUtils.Pow(x, 3f);
-                float s = MathUtils.Pow(x, 4f);
-                c = Color.MultiplyAlphaOnly(c, s);
+                while (v.LengthSquared() > 1f);
                 v = Vector3.Normalize(v);
-                Vector3 v2 = 900f * v;
-                Vector3 vector = Vector3.Normalize(Vector3.Cross((v.X > v.Y) ? Vector3.UnitY : Vector3.UnitX, v));
-                Vector3 v3 = Vector3.Normalize(Vector3.Cross(vector, v));
-                Vector3 position = v2 + s * (-vector - v3);
-                Vector3 position2 = v2 + s * (vector - v3);
-                Vector3 position3 = v2 + s * (vector + v3);
-                Vector3 position4 = v2 + s * (-vector + v3);
-                StarVertex starVertex = array[i * 4] = new StarVertex
+                float num = 9f * random.NormalFloat(1f, 0.1f);
+                float w = MathUtils.Saturate(random.NormalFloat(0.6f, 0.4f));
+                Color color = new Color(new Vector4(random.Float(0.6f, 1f), 0.7f, random.Float(0.8f, 1f), w));
+                Vector3 vector = 900f * v;
+                Vector3 vector2 = Vector3.Normalize(Vector3.Cross((v.X > v.Y) ? Vector3.UnitY : Vector3.UnitX, v));
+                Vector3 vector3 = Vector3.Normalize(Vector3.Cross(vector2, v));
+                Vector3 position = vector + num * (-vector2 - vector3);
+                Vector3 position2 = vector + num * (vector2 - vector3);
+                Vector3 position3 = vector + num * (vector2 + vector3);
+                Vector3 position4 = vector + num * (-vector2 + vector3);
+                array[i * 4] = new StarVertex
                 {
                     Position = position,
                     TextureCoordinate = new Vector2(0f, 0f),
-                    Color = c
+                    Color = color
                 };
-                starVertex = array[(i * 4) + 1] = new StarVertex
+                array[i * 4 + 1] = new StarVertex
                 {
                     Position = position2,
                     TextureCoordinate = new Vector2(1f, 0f),
-                    Color = c
+                    Color = color
                 };
-                starVertex = array[(i * 4) + 2] = new StarVertex
+                array[i * 4 + 2] = new StarVertex
                 {
                     Position = position3,
                     TextureCoordinate = new Vector2(1f, 1f),
-                    Color = c
+                    Color = color
                 };
-                starVertex = array[(i * 4) + 3] = new StarVertex
+                array[i * 4 + 3] = new StarVertex
                 {
                     Position = position4,
                     TextureCoordinate = new Vector2(0f, 1f),
-                    Color = c
+                    Color = color
                 };
             }
             m_starsVertexBuffer.SetData(array, 0, array.Length);

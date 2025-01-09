@@ -62,7 +62,7 @@ namespace Game.NetWork.Packages
             writer.Write(m_fogRampTime);
             writer.Write(m_fogEndTime);
             writer.Write(FogProgress);
-            writer.Write(m_intensity);
+           // writer.Write(m_intensity);
         }
         public void ReadData(PackageStreamReader reader)
         {
@@ -75,7 +75,7 @@ namespace Game.NetWork.Packages
             m_fogRampTime = reader.Read();
             m_fogEndTime = reader.ReadDouble();
             FogProgress = reader.Read();
-            m_intensity = reader.Read();
+           // m_intensity = reader.Read();
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
@@ -107,7 +107,7 @@ namespace Game.NetWork.Packages
             weather.m_fogEndTime = m_fogEndTime;
             weather.m_fogRampTime = m_fogRampTime;
             weather.FogProgress = FogProgress;
-            weather.FogIntensity = m_intensity;
+           // weather.FogIntensity = m_intensity;
 
         }
     }

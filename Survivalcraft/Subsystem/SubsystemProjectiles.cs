@@ -215,8 +215,8 @@ namespace Game
 			double totalElapsedGameTime = m_subsystemGameInfo.TotalElapsedGameTime;
 			foreach (Projectile projectile in m_projectiles)
 			{
-				if (projectile.ToRemove)
-				{
+                if (projectile.ToRemove || float.IsNaN(projectile.Velocity.X) || float.IsNaN(projectile.Velocity.Y) || float.IsNaN(projectile.Velocity.Z))
+                {
 					m_projectilesToRemove.Add(projectile);
 				}
 				else

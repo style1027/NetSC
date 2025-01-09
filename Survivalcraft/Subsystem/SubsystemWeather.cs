@@ -326,8 +326,8 @@ namespace Game
                     
                 NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(m_fogStartTime, m_fogRampTime, m_fogEndTime, FogProgress));
             }
-            if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-            {
+            //if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+            //{
                 FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
                 if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
                 {
@@ -345,8 +345,8 @@ namespace Game
                 {
                     FogIntensity = 0f;
                 }
-                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(FogIntensity));
-            }
+               // NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(FogIntensity));
+            //}
         }
         //¡ünew
         public void Update(float dt)

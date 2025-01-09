@@ -123,9 +123,9 @@ namespace Game
             }
         }
 
-        public Vector3 StanceBoxSize => new Vector3(BoxSize.X, ((CrouchFactor >= 1f) ? 0.4f : 1f) * BoxSize.Y, BoxSize.Z);
+        public Vector3 StanceBoxSize => new Vector3(BoxSize.X, ((CrouchFactor >= 1f) ? 0.4f : 1f) * BoxSize.Y, BoxSize.Z);//参与运算的碰撞箱
 
-        public Vector3 BoxSize
+        public Vector3 BoxSize//原始碰撞箱
 		{
 			get;
 			set;
@@ -523,6 +523,9 @@ namespace Game
 			TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
 			if (chunkAtCell == null || chunkAtCell.State <= TerrainChunkState.InvalidContents4)
 			{
+			//                功能：
+			//检查当前实体所在的地形块是否有效。
+			//如果地形块无效（chunkAtCell == null 或 chunkAtCell.State <= TerrainChunkState.InvalidContents4），将速度设置为零并提前退出。
 				Velocity = Vector3.Zero;
 				return;
 			}
@@ -543,6 +546,13 @@ namespace Game
                         if (m_crushInjureTime >= 1f)
                         {
                             componentHealth.Injure(0.15f, null, ignoreInvulnerability: true, "Crushed");
+                            //componentHealth.Health -= 0.15f;
+							ComponentPlayer componentPlayer =Entity.FindComponent<ComponentPlayer>();
+							if(componentPlayer != null)
+							{
+                                componentPlayer.ComponentGui.DisplaySmallMessage("你卡住了", Color.White, true, true);
+                            }
+                            
                             m_crushInjureTime = 0f;
                         }
                         componentHealth.m_redScreenFactor = 1f;
@@ -922,8 +932,8 @@ namespace Game
 		{
 			Vector3 boxSize = StanceBoxSize;
 			m_collisionBoxes.Clear();
-			if (m_crouchFactor >= 1f && axis != 1)
-			{
+			if (ImmersionFactor <= 0f && m_crouchFactor >= 1f && axis != 1)//禁用玩家在水中蹲下的碰撞箱逻辑
+            {
 				FindSneakCollisionBoxes(position, new Vector2(boxSize.X - 0.08f, boxSize.Z - 0.08f), m_collisionBoxes);
 			}
 			Vector3 v;

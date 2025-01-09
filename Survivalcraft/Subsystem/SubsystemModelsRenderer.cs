@@ -44,9 +44,9 @@ namespace Game
 
         public static ModelShader ShaderAlphaTested;
 
-        private ModelShader m_shaderOpaque;
+        private ModelShader m_shaderOpaque ;
 
-        private ModelShader m_shaderAlphaTested;
+        private ModelShader m_shaderAlphaTested ;
 
         private Vector3 m_sunLightDirection;
 
@@ -228,6 +228,7 @@ namespace Game
             modelShader.LightDirection1 = -Vector3.TransformNormal(LightingManager.DirectionToLight1, camera.ViewMatrix);
             modelShader.LightDirection2 = -Vector3.TransformNormal(LightingManager.DirectionToLight2, camera.ViewMatrix);
             modelShader.FogColor = new Vector3(m_subsystemSky.ViewFogColor);
+           // modelShader.FogColor = (255,0,0);
             //modelShader.FogStartInvLength = new Vector2(m_subsystemSky.ViewFogRange.X, 1f / (m_subsystemSky.ViewFogRange.Y - m_subsystemSky.ViewFogRange.X));
             modelShader.FogBottomTopDensity = new Vector3(m_subsystemSky.ViewFogBottom - camera.ViewPosition.Y, m_subsystemSky.ViewFogTop - camera.ViewPosition.Y, m_subsystemSky.ViewFogDensity);
             modelShader.HazeStartDensity = new Vector2(m_subsystemSky.ViewHazeStart, m_subsystemSky.ViewHazeDensity);

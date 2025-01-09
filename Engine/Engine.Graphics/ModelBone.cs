@@ -4,20 +4,20 @@ namespace Engine.Graphics
 {
 	public class ModelBone
 	{
-		internal List<ModelBone> m_childBones = new List<ModelBone>();
+		public List<ModelBone> m_childBones = new List<ModelBone>();
 
-		internal Matrix m_transform;
+		public Matrix m_transform;
 
 		public Model Model
 		{
 			get;
-			internal set;
+			 set;
 		}
 
 		public int Index
 		{
 			get;
-			internal set;
+			 set;
 		}
 
 		public string Name
@@ -41,12 +41,12 @@ namespace Engine.Graphics
 		public ModelBone ParentBone
 		{
 			get;
-			internal set;
+			set;
 		}
 
 		public ReadOnlyList<ModelBone> ChildBones => new ReadOnlyList<ModelBone>(m_childBones);
 
-		internal ModelBone()
+		public ModelBone()
 		{
 		}
 	}

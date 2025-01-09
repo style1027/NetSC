@@ -47,7 +47,7 @@ namespace Game
 
         public int m_instancesCount;
 
-        public readonly ShaderTransforms Transforms;
+        public  ShaderTransforms Transforms;
 
         public Texture2D Texture
         {
@@ -227,6 +227,7 @@ namespace Game
             //m_fogStartInvLengthParameter = GetParameter("u_fogStartInvLength");
             m_fogYMultiplierParameter = GetParameter("u_fogYMultiplier");
             m_worldUpParameter = GetParameter("u_worldUp");
+          //  Transforms = new ShaderTransforms(maxInstancesCount);
         }
 
         public  override void PrepareForDrawingOverride()

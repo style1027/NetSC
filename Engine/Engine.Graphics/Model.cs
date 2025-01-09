@@ -7,11 +7,11 @@ namespace Engine.Graphics
 {
 	public class Model : IDisposable
 	{
-		internal ModelBone m_rootBone;
+		public ModelBone m_rootBone;
 
-		internal List<ModelBone> m_bones = new List<ModelBone>();
+		public List<ModelBone> m_bones = new List<ModelBone>();
 
-		internal List<ModelMesh> m_meshes = new List<ModelMesh>();
+		public List<ModelMesh> m_meshes = new List<ModelMesh>();
 
 		public ModelBone RootBone => m_rootBone;
 
@@ -160,8 +160,30 @@ namespace Engine.Graphics
 			}
 			return result;
 		}
-
-		public void Dispose()
+        public void CopyAbsoluteBoneTransformsTo(Matrix[] absoluteTransforms, Matrix matrix)
+        {
+            if (absoluteTransforms == null)
+            {
+                throw new ArgumentNullException("transforms");
+            }
+            if (absoluteTransforms.Length < m_bones.Count)
+            {
+                throw new ArgumentOutOfRangeException("transforms");
+            }
+            for (int i = 0; i < m_bones.Count; i++)
+            {
+                ModelBone modelBone = m_bones[i];
+                if (modelBone.ParentBone == null)
+                {
+                    Matrix.MultiplyRestricted(ref modelBone.m_transform, ref matrix, out absoluteTransforms[i]);
+                }
+                else
+                {
+                    Matrix.MultiplyRestricted(ref modelBone.m_transform, ref absoluteTransforms[modelBone.ParentBone.Index], out absoluteTransforms[i]);
+                }
+            }
+        }
+        public void Dispose()
 		{
 			InternalDispose();
 		}
@@ -183,7 +205,7 @@ namespace Engine.Graphics
 			return Load(ModelData.Load(fileName), keepSourceVertexDataInTags);
 		}
 
-		internal void Initialize(ModelData modelData, bool keepSourceVertexDataInTags)
+		public void Initialize(ModelData modelData, bool keepSourceVertexDataInTags)
 		{
 			if (modelData == null)
 			{
