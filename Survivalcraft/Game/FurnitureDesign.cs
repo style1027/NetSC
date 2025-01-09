@@ -1022,9 +1022,11 @@ namespace Game
                     for (int num2 = 0; num2 < list2.Count; num2++)
                     {
                         BoundingBox value = list2[num2];
-                        EnsureMinSize(ref value.Min.X, ref value.Max.X, minSize);
-                        EnsureMinSize(ref value.Min.Y, ref value.Max.Y, minSize);
-                        EnsureMinSize(ref value.Min.Z, ref value.Max.Z, minSize);
+                        float MinX = 0, MaxX = 0, MinY = 0, MaxY = 0, MinZ = 0, MaxZ = 0;
+                        EnsureMinSize(ref MinX, ref MaxX, minSize);
+                        EnsureMinSize(ref MinY, ref MaxY, minSize);
+                        EnsureMinSize(ref MinZ, ref MaxZ, minSize);
+                        value = new BoundingBox(MinX, MinY, MinZ, MaxX, MaxY, MaxZ);
                         list2[num2] = value;
                     }
                     m_interactionBoxesByRotation = new BoundingBox[4][];

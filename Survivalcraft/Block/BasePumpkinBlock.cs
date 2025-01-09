@@ -63,11 +63,19 @@ namespace Game
 				if (num3 < 0.8f)
 				{
 					float num4 = (0.8f - num3) / 2f;
-					boundingBox.Min.X -= num4;
-					boundingBox.Min.Z -= num4;
-					boundingBox.Max.X += num4;
-					boundingBox.Max.Y = 0.4f;
-					boundingBox.Max.Z += num4;
+                    boundingBox.Min = new Vector3()
+                    {
+                        X = num4,
+                        Y = boundingBox.Min.Y,
+                        Z = num4,
+                    };
+
+                    boundingBox.Max = new Vector3()
+                    {
+                        X = num4,
+                        Y = 0.4f,
+                        Z = num4,
+                    };
 				}
 				m_collisionBoxesBySize[j] = new BoundingBox[1]
 				{
