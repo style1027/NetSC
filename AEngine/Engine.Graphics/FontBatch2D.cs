@@ -29,7 +29,7 @@ namespace Engine.Graphics
 			{
 				v = new Vector2(scale.X * base.Font.Scale, 0f);
 				v2 = new Vector2(0f, scale.Y * base.Font.Scale);
-                vector3 = CalculateTextOffset(text, 0, text.Length, anchor, scale, spacing);
+                vector3 = position + CalculateTextOffset(text, 0, text.Length, anchor, scale, spacing);
             }
 			spacing += base.Font.Spacing;
 			vector3 += 0.5f * (v * spacing.X + v2 * spacing.Y);
