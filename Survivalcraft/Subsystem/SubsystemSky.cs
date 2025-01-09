@@ -427,7 +427,7 @@ namespace Game
                     //}
 
                     //m_viewHazeStart = MathUtils.Lerp(1, 50f, num * num2 * num3);
-                    m_viewHazeStart = 0f;
+                    m_viewHazeStart = 10f;
                     m_viewHazeDensity = MathUtils.Lerp(0.25f, 0.1f, num * num2 * num3);
                     //m_viewHazeDensity = 0f;
                     m_viewFogDensity = 0f;

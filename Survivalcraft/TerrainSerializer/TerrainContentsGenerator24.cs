@@ -484,6 +484,12 @@ namespace Game
         }
         public void GenerateBasin(TerrainChunk chunk)//盆地
         {
+            int x = chunk.Origin.X; 
+            int y = chunk.Origin.Y;
+            if(CalculateHeight(x, y) < 66)
+            {
+                return;
+            }
             for (int i = 0; i < 16; i++)
             {
                 for (int j = 0; j < 16; j++)
@@ -500,7 +506,7 @@ namespace Game
                         {
                             num4 = 1f;
                         }
-                        int num5 = (int)(num4 * 15f);//深度
+                        int num5 = (int)(num4 * 10f);//深度
                         int num6 = 0;
                         int num7 = 0;
                         bool flag3 = false;
