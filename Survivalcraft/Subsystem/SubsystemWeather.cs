@@ -219,6 +219,11 @@ namespace Game
 
         public void ManualFogStart()
         {
+            if (NetWork.CommonLib.WorkType == (NetWork.WorkType.Client))//如果是客户端，不执行开启天气
+            {
+				return;
+
+            }
             m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime;
             m_fogEndTime = double.PositiveInfinity;
             m_fogRampTime = 3f;
@@ -226,6 +231,11 @@ namespace Game
 
         public void ManualFogEnd()
         {
+            if (NetWork.CommonLib.WorkType == (NetWork.WorkType.Client))//如果是客户端，不执行开启天气
+            {
+                return;
+
+            }
             m_fogRampTime = 3f;
             m_fogEndTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)m_fogRampTime;
 

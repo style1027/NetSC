@@ -69,13 +69,24 @@ namespace Game
 				m_blockMeshes[i].TransformTextureCoordinates(Matrix.CreateTranslation(DefaultTextureSlot % 16 / 16f, DefaultTextureSlot / 16 / 16f, 0f));
 				m_coloredBlockMeshes[i].TransformTextureCoordinates(Matrix.CreateTranslation(m_coloredTextureSlot % 16 / 16f, m_coloredTextureSlot / 16 / 16f, 0f));
 				BoundingBox boundingBox = m_blockMeshes[i].CalculateBoundingBox();
-				boundingBox.Min.X = MathUtils.Saturate(boundingBox.Min.X);
-				boundingBox.Min.Y = MathUtils.Saturate(boundingBox.Min.Y);
-				boundingBox.Min.Z = MathUtils.Saturate(boundingBox.Min.Z);
-				boundingBox.Max.X = MathUtils.Saturate(boundingBox.Max.X);
-				boundingBox.Max.Y = MathUtils.Saturate(boundingBox.Max.Y);
-				boundingBox.Max.Z = MathUtils.Saturate(boundingBox.Max.Z);
-				m_collisionBoxes[i] = new BoundingBox[1]
+                Vector3 min = boundingBox.Min;
+                Vector3 max = boundingBox.Max;
+
+                // 调用 MathUtils.Saturate 对 Min 和 Max 的各分量进行修改
+                min.X = MathUtils.Saturate(min.X);
+                min.Y = MathUtils.Saturate(min.Y);
+                min.Z = MathUtils.Saturate(min.Z);
+
+                max.X = MathUtils.Saturate(max.X);
+                max.Y = MathUtils.Saturate(max.Y);
+                max.Z = MathUtils.Saturate(max.Z);
+
+                // 将修改后的值赋回 BoundingBox
+                boundingBox.Min = min;
+                boundingBox.Max = max;
+
+                // 设置碰撞箱
+                m_collisionBoxes[i] = new BoundingBox[1]
 				{
 					boundingBox
 				};

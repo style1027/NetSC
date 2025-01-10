@@ -960,8 +960,15 @@ namespace Game
 			if ((axis != 1) | isSmoothRising)
 			{
 				BoundingBox smoothRiseBox = boundingBox;
-				smoothRiseBox.Min.Y += MaxSmoothRiseHeight;
-				num = CalculateSmoothRisePushBack(boundingBox, smoothRiseBox, axis, m_collisionBoxes, out pushingCollisionBox);
+                // 提取 Min 的值到局部变量
+                Vector3 min = smoothRiseBox.Min;
+
+                // 修改 Min.Y 的值
+                min.Y += MaxSmoothRiseHeight;
+
+                // 将修改后的值重新赋值回 smoothRiseBox.Min
+                smoothRiseBox.Min = min;
+                num = CalculateSmoothRisePushBack(boundingBox, smoothRiseBox, axis, m_collisionBoxes, out pushingCollisionBox);
 			}
 			else
 			{

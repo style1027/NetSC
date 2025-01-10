@@ -55,11 +55,17 @@ namespace Game
 				var blockMesh = new BlockMesh();
 				blockMesh.AppendModelMeshPart(model.FindMesh("Post").MeshParts[0], boneAbsoluteTransform * m, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
 				BoundingBox item = blockMesh.CalculateBoundingBox();
-				item.Min.X -= 0.1f;
-				item.Min.Z -= 0.1f;
-				item.Max.X += 0.1f;
-				item.Max.Z += 0.1f;
-				list.Add(item);
+                Vector3 min = item.Min;
+                Vector3 max = item.Max;
+
+                min.X -= 0.1f;
+                min.Z -= 0.1f;
+                max.X += 0.1f;
+                max.Z += 0.1f;
+
+                item.Min = min;
+                item.Max = max;
+                list.Add(item);
 				var blockMesh2 = new BlockMesh();
 				if (num)
 				{

@@ -63,12 +63,22 @@ namespace Game
 				if (num3 < 0.8f)
 				{
 					float num4 = (0.8f - num3) / 2f;
-					boundingBox.Min.X -= num4;
-					boundingBox.Min.Z -= num4;
-					boundingBox.Max.X += num4;
-					boundingBox.Max.Y = 0.4f;
-					boundingBox.Max.Z += num4;
-				}
+                    // 获取 Min 和 Max 的值
+                    Vector3 min = boundingBox.Min;
+                    Vector3 max = boundingBox.Max;
+
+                    // 修改 Min 和 Max 的分量
+                    min.X -= num4;
+                    min.Z -= num4;
+
+                    max.X += num4;
+                    max.Y = 0.4f;
+                    max.Z += num4;
+
+                    // 将修改后的值赋回
+                    boundingBox.Min = min;
+                    boundingBox.Max = max;
+                }
 				m_collisionBoxesBySize[j] = new BoundingBox[1]
 				{
 					boundingBox
