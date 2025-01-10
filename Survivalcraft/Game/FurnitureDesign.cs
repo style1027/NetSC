@@ -1022,11 +1022,19 @@ namespace Game
                     for (int num2 = 0; num2 < list2.Count; num2++)
                     {
                         BoundingBox value = list2[num2];
-                        float MinX = 0, MaxX = 0, MinY = 0, MaxY = 0, MinZ = 0, MaxZ = 0;
-                        EnsureMinSize(ref MinX, ref MaxX, minSize);
-                        EnsureMinSize(ref MinY, ref MaxY, minSize);
-                        EnsureMinSize(ref MinZ, ref MaxZ, minSize);
-                        value = new BoundingBox(MinX, MinY, MinZ, MaxX, MaxY, MaxZ);
+                        // 提取 Min 和 Max
+                        Vector3 min = value.Min;
+                        Vector3 max = value.Max;
+                        // 确保每个轴的最小尺寸
+                        EnsureMinSize(ref min.X, ref max.X, minSize);
+                        EnsureMinSize(ref min.Y, ref max.Y, minSize);
+                        EnsureMinSize(ref min.Z, ref max.Z, minSize);
+
+                        // 重新赋值回 BoundingBox
+                        value.Min = min;
+                        value.Max = max;
+
+                        // 更新到列表
                         list2[num2] = value;
                     }
                     m_interactionBoxesByRotation = new BoundingBox[4][];

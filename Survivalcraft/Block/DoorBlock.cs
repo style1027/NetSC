@@ -39,12 +39,16 @@ namespace Game
 				identity *= Matrix.CreateTranslation(0f, 0f, 0.5f - m_pivotDistance) * Matrix.CreateRotationY(rotation * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
 				m_blockMeshesByData[i].AppendModelMeshPart(model.FindMesh("Door").MeshParts[0], boneAbsoluteTransform * identity, makeEmissive: false, !rightHanded, doubleSided: false, flipNormals: false, Color.White);
 				BoundingBox boundingBox = m_blockMeshesByData[i].CalculateBoundingBox();
-                boundingBox.Max = new Vector3()
-                {
-                    X = boundingBox.Max.X,
-                    Y = 1f,
-                    Z = boundingBox.Max.Z,
-                };
+                // 提取 Max 分量
+                Vector3 max = boundingBox.Max;
+
+                // 修改 Max.Y 的值
+                max.Y = 1f;
+
+                // 将修改后的值赋回 BoundingBox.Max
+                boundingBox.Max = max;
+
+                // 设置碰撞箱
                 m_collisionBoxesByData[i] = new BoundingBox[1]
 				{
 					boundingBox

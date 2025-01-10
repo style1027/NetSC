@@ -34,20 +34,19 @@ namespace Game
 					m_meshesByData[i].AppendModelMeshPart(model.FindMesh("Ashes").MeshParts[0], boneAbsoluteTransform2 * Matrix.CreateScale(scale) * Matrix.CreateRotationY(radians) * Matrix.CreateTranslation(0.5f, 0f, 0.5f), makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
 				}
 				BoundingBox boundingBox = m_meshesByData[i].CalculateBoundingBox();
-                boundingBox.Min = new Vector3()
-                {
-                    X = 0f,
-                    Y = boundingBox.Min.Y,
-                    Z = 0f,
-                };
+                // 修改 Min 和 Max 的分量
+                Vector3 min = boundingBox.Min;
+                min.X = MathUtils.Saturate(min.X);
+                min.Y = MathUtils.Saturate(min.Y);
+                min.Z = MathUtils.Saturate(min.Z);
+                boundingBox.Min = min;
 
-                boundingBox.Max = new Vector3()
-                {
-                    X = 1f,
-                    Y = boundingBox.Min.Y,
-                    Z = 1f,
-                }; 
-				m_collisionBoxesByData[i] = new BoundingBox[1]
+                Vector3 max = boundingBox.Max;
+                max.X = MathUtils.Saturate(max.X);
+                max.Y = MathUtils.Saturate(max.Y);
+                max.Z = MathUtils.Saturate(max.Z);
+                boundingBox.Max = max;
+                m_collisionBoxesByData[i] = new BoundingBox[1]
 				{
 					boundingBox
 				};
