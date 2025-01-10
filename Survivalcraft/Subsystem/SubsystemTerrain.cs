@@ -558,7 +558,7 @@ namespace Game
                 TerrainGenerationMode terrainGenerationMode2 = SubsystemGameInfo.WorldSettings.TerrainGenerationMode;
                 TerrainContentsGenerator = terrainGenerationMode2 == TerrainGenerationMode.FlatContinent || terrainGenerationMode2 == TerrainGenerationMode.FlatIsland || terrainGenerationMode2 == TerrainGenerationMode.Nihility
                     ? new TerrainContentsGeneratorFlat(this)
-                    : (ITerrainContentsGenerator)new TerrainContentsGenerator24(this);
+                    : (ITerrainContentsGenerator)new TerrainContentsGeneratorTest(this);
             }
         }
 
