@@ -249,8 +249,19 @@ namespace Game
                     Miner = miner
                 });
             }
+            ApplyBodiesShaking(new Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f), pressure);
         }
-
+        public virtual void ApplyBodiesShaking(Vector3 center, float pressure)
+        {
+            foreach (ComponentBody body in m_subsystemBodies.Bodies)
+            {
+                float num = Vector3.Distance(body.Position, center);
+                float num2 = 5f * MathUtils.Sqrt(pressure);
+                float num3 = 1f * MathUtils.Sqrt(pressure);
+                float strength = num2 / (num / num3 + 1f);
+                body.ApplyShaking(strength);
+            }
+        }
         public virtual void Update(float dt)
         {
             if (m_queuedExplosions.Count <= 0)

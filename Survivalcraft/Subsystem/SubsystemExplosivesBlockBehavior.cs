@@ -47,7 +47,7 @@ namespace Game
 			if (BlocksManager.Blocks[cellContents] is GunpowderKegBlock)
 			{
 				//—” ±±¨’®
-				AddExplosive(new Point3(x, y, z), m_random.Float(4f, 5f),miner);
+				AddExplosive(new Point3(x, y, z), m_random.Float(6f, 7f),miner);
 				return true;
 			}
 			if (BlocksManager.Blocks[cellContents] is DetonatorBlock)

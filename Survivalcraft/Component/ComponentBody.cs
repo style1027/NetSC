@@ -459,8 +459,12 @@ namespace Game
 		public NetPosition netPosition;
 		public NetRotation netRotation;
 		public NetVelocity netVelocity;
-
-		public void Update(float dt)
+        private float m_shakingStrength;
+        public void ApplyShaking(float strength)
+        {
+            m_shakingStrength += strength;
+        }
+        public void Update(float dt)
 		{
 			if (CommonLib.WorkType == WorkType.Client)
 			{
@@ -635,7 +639,20 @@ namespace Game
 				}
 			}
 			CollisionVelocityChange = m_velocity - velocity;
-			if (IsGroundDragEnabled && StandingOnValue.HasValue)
+            if (m_shakingStrength > 1f)
+            {
+                Vector3 vector4 = default(Vector3);
+                vector4.X = m_shakingStrength * MathUtils.Sin((float)MathUtils.Remainder(31.0 * m_subsystemTime.GameTime, Math.PI * 2.0));
+                vector4.Y = 0.4f * m_shakingStrength * MathUtils.Sin((float)MathUtils.Remainder(23.3 * m_subsystemTime.GameTime, Math.PI * 2.0));
+                vector4.Z = m_shakingStrength * MathUtils.Sin((float)MathUtils.Remainder(27.6 * m_subsystemTime.GameTime, Math.PI * 2.0));
+                Velocity += vector4 * dt;
+                m_shakingStrength *= MathUtils.Saturate(1f - 3.5f * dt);
+            }
+            else
+            {
+                m_shakingStrength = 0f;
+            }
+            if (IsGroundDragEnabled && StandingOnValue.HasValue)
 			{
 				m_velocity = Vector3.Lerp(m_velocity, StandingOnVelocity, 6f * dt);
 			}
@@ -927,8 +944,8 @@ namespace Game
 			}
 			return false;
 		}
-
-		public void HandleAxisCollision(int axis, float move, ref Vector3 position, bool isSmoothRising)
+       
+        public void HandleAxisCollision(int axis, float move, ref Vector3 position, bool isSmoothRising)
 		{
 			Vector3 boxSize = StanceBoxSize;
 			m_collisionBoxes.Clear();
