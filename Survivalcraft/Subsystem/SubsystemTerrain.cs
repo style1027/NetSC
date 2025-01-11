@@ -462,7 +462,7 @@ namespace Game
             int cellValue = Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             Block block = BlocksManager.Blocks[num];
-            if(!allowBlockBehavior && block is DoorBlock) //如果不允许方块行为且为门方块则不掉落物品，因为门为两格高的特殊方块，禁用行为后可以刷
+            if (!allowBlockBehavior && block is DoorBlock) //如果不允许方块行为且为门方块则不掉落物品，因为门为两格高的特殊方块，禁用行为后可以刷
             {
                 ChangeCell(x, y, z, newValue, true, miner);
                 return;
@@ -546,19 +546,51 @@ namespace Game
                 TerrainSerializer = new TerrainSerializerNet();
             }
             BlockGeometryGenerator = new BlockGeometryGenerator(Terrain, this, Project.FindSubsystem<SubsystemElectricity>(throwOnError: true), SubsystemFurnitureBlockBehavior, Project.FindSubsystem<SubsystemMetersBlockBehavior>(throwOnError: true), SubsystemPalette);
+            TerrainGenerationMode terrainGenerationMode = SubsystemGameInfo.WorldSettings.TerrainGenerationMode;
             if (string.CompareOrdinal(SubsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.1") <= 0)
             {
-                TerrainGenerationMode terrainGenerationMode = SubsystemGameInfo.WorldSettings.TerrainGenerationMode;
-                TerrainContentsGenerator = terrainGenerationMode == TerrainGenerationMode.FlatContinent || terrainGenerationMode == TerrainGenerationMode.FlatIsland
-                    ? new TerrainContentsGeneratorFlat(this)
-                    : (ITerrainContentsGenerator)new TerrainContentsGenerator21(this);
+                if (terrainGenerationMode == TerrainGenerationMode.FlatContinent || terrainGenerationMode == TerrainGenerationMode.FlatIsland)
+                {
+                    TerrainContentsGenerator = new TerrainContentsGeneratorFlat(this);
+                }
+                else
+                {
+                    TerrainContentsGenerator = new TerrainContentsGenerator21(this);
+                }
+            }
+            else if (string.CompareOrdinal(SubsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.2") == 0)
+            {
+                if (terrainGenerationMode == TerrainGenerationMode.FlatContinent || terrainGenerationMode == TerrainGenerationMode.FlatIsland)
+                {
+                    TerrainContentsGenerator = new TerrainContentsGeneratorFlat(this);
+                }
+                else
+                {
+                    TerrainContentsGenerator = new TerrainContentsGenerator22(this);
+                }
+            }
+            else if (string.CompareOrdinal(SubsystemGameInfo.WorldSettings.OriginalSerializationVersion, "2.3") == 0)
+            {
+                if (terrainGenerationMode == TerrainGenerationMode.FlatContinent || terrainGenerationMode == TerrainGenerationMode.FlatIsland)
+                {
+                    TerrainContentsGenerator = new TerrainContentsGeneratorFlat(this);
+                }
+                else
+                {
+                    TerrainContentsGenerator = new TerrainContentsGenerator23(this);
+                }
+            }
+            else if (terrainGenerationMode == TerrainGenerationMode.FlatContinent || terrainGenerationMode == TerrainGenerationMode.FlatIsland)
+            {
+                TerrainContentsGenerator = new TerrainContentsGeneratorFlat(this);
+            }
+            else if (terrainGenerationMode == TerrainGenerationMode.Better)
+            {
+                TerrainContentsGenerator = new TerrainContentsGeneratorBetter(this);
             }
             else
             {
-                TerrainGenerationMode terrainGenerationMode2 = SubsystemGameInfo.WorldSettings.TerrainGenerationMode;
-                TerrainContentsGenerator = terrainGenerationMode2 == TerrainGenerationMode.FlatContinent || terrainGenerationMode2 == TerrainGenerationMode.FlatIsland || terrainGenerationMode2 == TerrainGenerationMode.Nihility
-                    ? new TerrainContentsGeneratorFlat(this)
-                    : (ITerrainContentsGenerator)new TerrainContentsGeneratorTest(this);
+                TerrainContentsGenerator = new TerrainContentsGenerator24(this);
             }
         }
 

@@ -2872,6 +2872,9 @@
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGenerator23.cs">
       <Link>TerrainSerializer\TerrainContentsGenerator23.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorBetter.cs">
+      <Link>TerrainSerializer\TerrainContentsGeneratorBetter.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorFlat.cs">
       <Link>TerrainSerializer\TerrainContentsGeneratorFlat.cs</Link>
     </Compile>
@@ -3220,7 +3223,7 @@
     <Compile Include="SimpleJson\JsonObject.cs" />
     <Compile Include="SimpleJson\PocoJsonSerializerStrategy.cs" />
     <Compile Include="SimpleJson\SimpleJson.cs" />
-        <!--
+    <!--
     2.4新增文件
       -->
     <Compile Include="..\Survivalcraft\Block\DeciduousLeavesBlock.cs">

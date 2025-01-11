@@ -5,7 +5,7 @@ using Engine;
 namespace Game
 {
 
-    public class TerrainContentsGeneratorTest : ITerrainContentsGenerator
+    public class TerrainContentsGeneratorBetter : ITerrainContentsGenerator
     {
         public class CavePoint
         {
@@ -262,7 +262,7 @@ namespace Game
 
         public int OceanLevel => 64 + m_worldSettings.SeaLevelOffset;
 
-        static TerrainContentsGeneratorTest()
+        static TerrainContentsGeneratorBetter()
         {
             m_coalBrushes = new List<TerrainBrush>();
             m_ironBrushes = new List<TerrainBrush>();
@@ -343,7 +343,7 @@ namespace Game
 //TGExtras: 一个布尔值，可能用于控制是否生成额外的地形特征。
 
 //TGCavesAndPockets: 一个布尔值，指示是否生成洞穴和空洞。
-        public TerrainContentsGeneratorTest(SubsystemTerrain subsystemTerrain)
+        public TerrainContentsGeneratorBetter(SubsystemTerrain subsystemTerrain)
         {
             m_subsystemTerrain = subsystemTerrain;
             m_subsystemBottomSuckerBlockBehavior = subsystemTerrain.Project.FindSubsystem<SubsystemBottomSuckerBlockBehavior>(throwOnError: true);

@@ -2569,6 +2569,8 @@
 		"TerrainGenerationMode.FlatIsland.Description": "In Flat mode the terrain is completely flat, giving you the total freedom of creation. You can also change terrain level and type of block that fills it.",
 		"TerrainGenerationMode.Nihility.Name": "Nihility",
 		"TerrainGenerationMode.Nihility.Description": "No blocks.",
+		"TerrainGenerationMode.Better.Name": "Optimized Terrain",
+		"TerrainGenerationMode.Better.Description": "Add basins and large caves.",
 		"IslandSize.Description": "Adjust size of the island.",
 		"BiomeSize.Description": "Adjust size of the biomes.",
 		"FlatTerrainLevel.Description": "Adjust level of terrain above bedrock, only applicable in flat terrain mode. The lower you put it, the more space will be available above ground. The higher you put it, the more space will be available underground.",

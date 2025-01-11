@@ -6,6 +6,7 @@ namespace Game
 		Island,
 		FlatContinent,
 		FlatIsland,
-        Nihility //虚空
+        Nihility, //虚空
+		Better //更好地形
     }
 }
