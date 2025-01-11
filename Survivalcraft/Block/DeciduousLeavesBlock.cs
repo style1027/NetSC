@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Engine;
 
@@ -173,12 +174,9 @@ namespace Game
 			}
 			else
 			{
-				int data = Terrain.ExtractData(oldValue);
-				int data2 = SetTimeOfSeason(data, (GetSeason(data) == Season.Autumn) ? 0.999f : 0f);
-				int value = Terrain.MakeBlockValue(DefaultDropContent, 0, data2);
 				dropValues.Add(new BlockDropValue
 				{
-					Value = value,
+					Value = oldValue,
 					Count = 1
 				});
 				showDebris = true;
