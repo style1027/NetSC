@@ -1612,6 +1612,9 @@
     <Compile Include="..\Survivalcraft\Game\GameRestarter.cs">
       <Link>Game\GameRestarter.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Game\GameUpdateHelper.cs">
+      <Link>Game\GameUpdateHelper.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Game\GetMachineID.cs">
       <Link>Game\GetMachineID.cs</Link>
     </Compile>

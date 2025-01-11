@@ -614,7 +614,7 @@ namespace Game
             {
                 ModsManager.OnlineConnects.Clear();
                 LoadExternalServerList(SchubExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version);
-                LoadExternalServerList("http://serverlist.trk34.top:34340" + "/com/serverlist?version=" + ProjectNet.Server_Version);
+                LoadExternalServerList("http://schelper.trk34.top:34340" + "/com/serverlist?version=" + ProjectNet.Server_Version);
             }
         }
 

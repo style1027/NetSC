@@ -263,6 +263,7 @@ namespace Game
                     DialogsManager.Alert("音频系统加载失败，设备播放声音可能出现问题");
                 }
                 MusicManager.CurrentMix = MusicManager.Mix.Menu;
+                GameUpdateHelper.CheckGameUpdate();
 #endif
             });
         }

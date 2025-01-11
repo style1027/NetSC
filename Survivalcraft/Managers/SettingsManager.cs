@@ -580,6 +580,12 @@ namespace Game
             set;
         }
 
+        public static int RejectedUpdateCount
+        {
+            get;
+            set;
+        }
+
         public static void Initialize()
         {
             LiteNetLibLogLevel = "Error";//Warning,Error,Trace,Info
@@ -681,6 +687,7 @@ namespace Game
             WillEnterServerPwd = string.Empty;
             StartModServer = true;
             ModServerAddress = "";
+            RejectedUpdateCount = 0;
 
             LoadSettings();
             VersionsManager.CompareVersions(LastLaunchedVersion, "1.29");
