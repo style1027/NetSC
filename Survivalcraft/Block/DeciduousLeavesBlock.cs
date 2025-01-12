@@ -174,9 +174,19 @@ namespace Game
 			}
 			else
 			{
-				dropValues.Add(new BlockDropValue
+				// 获取季节信息
+                Season season = GetSeason(Terrain.ExtractData(oldValue));
+				// 获取方块的content信息
+				int blockContents = Terrain.ExtractContents(oldValue);
+                // 获取树叶的季节中的时间并位移
+                // 季节中时间被保存在方块的14~16位里 (所以树叶在一个季节里共有7个状态)
+                int timeOfSeason = (Terrain.ExtractData(oldValue) & 7) << 14;
+                // 将季节加进获取到的content信息里
+                // 季节信息被保存在方块的17~18位里
+                int dropVaule = ((int)season << 17) | blockContents | timeOfSeason;
+                dropValues.Add(new BlockDropValue
 				{
-					Value = oldValue,
+					Value = dropVaule,
 					Count = 1
 				});
 				showDebris = true;
