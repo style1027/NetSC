@@ -944,7 +944,13 @@ namespace Game
                 }
             }
         }
-
+        //int y2 = random.Int(5, 200); // 煤矿高度
+        //int y3 = random.Int(20, 65); // 铜矿
+        //int y4 = random.Int(2, 40);  // 铁矿
+        //int y5 = random.Int(50, 90); // 硝石
+        //int y6 = random.Int(2, 40);  // 硫磺
+        //int y7 = random.Int(2, 15);  // 钻石
+        //int y8 = random.Int(2, 50);  // 锗矿
         public void GenerateMinerals(TerrainChunk chunk)
         {
             if (!TGCavesAndPockets)
@@ -968,7 +974,7 @@ namespace Game
                     for (int l = 0; l < num3; l++)
                     {
                         int x2 = i * 16 + random.Int(0, 15);
-                        int y2 = random.Int(5, 200);
+                        int y2 = random.Int(5, 250);
                         int z = j * 16 + random.Int(0, 15);
                         m_coalBrushes[random.Int(0, m_coalBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z, 3);
                     }
@@ -1109,7 +1115,7 @@ namespace Game
                     if (random.Bool(0.02f + 0.01f * num4))
                     {
                         int num11 = num * 16;
-                        int num12 = random.Int(40, 60);
+                        int num12 = random.Int(25, 27);
                         int num13 = num2 * 16;
                         int num14 = random.Int(1, 3);
                         for (int num15 = 0; num15 < num14; num15++)
@@ -2472,14 +2478,14 @@ namespace Game
                 terrainBrush5.Compile();
                 m_sulphurBrushes.Add(terrainBrush5);
             }
-            for (int num20 = 0; num20 < 16; num20++)
+            for (int num20 = 0; num20 < 8; num20++)//钻石下调到8  16-8
             {
                 TerrainBrush terrainBrush6 = new TerrainBrush();
-                int num21 = random.Int(2, 6);
+                int num21 = random.Int(1, 4);//每个刷子由 num21 个子结构组成（即生成的钻石矿脉段数）。
                 for (int num22 = 0; num22 < num21; num22++)
                 {
                     Vector3 vector6 = 0.5f * Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(-1f, 1f), random.Float(-1f, 1f)));
-                    int num23 = random.Int(3, 6);
+                    int num23 = random.Int(1, 3);//钻石下调到1-3  每个子结构由 num23 个立方体组成（即矿脉的长度）。
                     Vector3 zero6 = Vector3.Zero;
                     for (int num24 = 0; num24 < num23; num24++)
                     {

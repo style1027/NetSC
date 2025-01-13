@@ -29,9 +29,11 @@ namespace Game
 
         public static readonly float MidSpring = IntervalUtils.Midpoint(SpringStart, SummerStart);
 
-        public Season Season { get; private set; }
+        public Season Season { get;  set; }
 
-        public float TimeOfSeason { get; private set; }
+        public int seasonindex;
+
+        public float TimeOfSeason { get;  set; }
 
         public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
@@ -74,9 +76,22 @@ namespace Game
 
         public void Update(float dt)
         {
+            if (NetWork.CommonLib.WorkType == (NetWork.WorkType.Client))//如果是客户端，不执行更新季节
+            {
+                return;
+
+            }
+
             TimeOfYearToSeason(m_subsystemGameInfo.WorldSettings.TimeOfYear, out var season, out var timeOfSeason);
             Season = season;
             TimeOfSeason = timeOfSeason;
+            seasonindex = (int)Season;
+            if (Time.PeriodicEvent(1, 0.0)&& NetWork.CommonLib.WorkType == NetWork.WorkType.Server)//服务器每秒更新一次传递给客户端季节信息
+            {
+           
+                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemSeasonPackage(seasonindex, TimeOfSeason));
+            }
+            
         }
 
         private static void TimeOfYearToSeason(float timeOfYear, out Season season, out float timeOfSeason)

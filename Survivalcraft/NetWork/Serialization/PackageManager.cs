@@ -49,7 +49,7 @@ namespace Game.NetWork
         Dispenser,
         EditableBlock,
         GroupManage,
-
+        SubsystemSeason,
 
 
         ModPackage = 255                   // 为后面的mod数据传输做保留

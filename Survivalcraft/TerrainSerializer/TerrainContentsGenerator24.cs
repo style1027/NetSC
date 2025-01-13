@@ -1177,10 +1177,6 @@ namespace Game
                         cavePoint.StepsTaken += 2;
                         float num9 = cavePoint.Position.X - (float)num6;
                         float num10 = cavePoint.Position.Z - (float)num7;
-                        // 15 degrees in radians
-                       float angle = MathUtils.PI / 12; // 15 degrees
-                       float sin15 = MathUtils.Sin(angle);
-                       float cos15 = MathUtils.Cos(angle);
                         if (random.Bool(0.5f))
                         {
                             Vector3 vector = Vector3.Normalize(random.Vector3(1f));
@@ -1195,107 +1191,53 @@ namespace Game
                             if ((cavePoint.Direction.Y < -0.5f && vector.Y < -10f) || (cavePoint.Direction.Y > 0.1f && vector.Y > 0f))
                             {
                                 vector.Y = 0f - vector.Y;
-                                //// Adjust Y direction to be 15 degrees up or down
-                                //float newY = cavePoint.Direction.Y > 0 ? sin15 : -sin15;
-                                //float horizontalMagnitude = MathUtils.Sqrt(cavePoint.Direction.X * cavePoint.Direction.X + cavePoint.Direction.Z * cavePoint.Direction.Z);
-                                //float scale = cos15 / horizontalMagnitude;
-                                //vector.Y = newY;
-                                //vector.X *= scale;
-                                //vector.Z *= scale;
-
                             }
                             cavePoint.Direction = Vector3.Normalize(cavePoint.Direction + 0.5f * vector);
                         }
-                        if (cavePoint.StepsTaken > 40 && random.Bool(0.06f))
+                        if (cavePoint.StepsTaken > 20 && random.Bool(0.06f))
                         {
                             cavePoint.Direction = Vector3.Normalize(random.Vector3(1f) * new Vector3(1f, 0.33f, 1f));
                         }
-                        if (cavePoint.StepsTaken > 40 && random.Bool(0.05f))
+                        if (cavePoint.StepsTaken > 20 && random.Bool(0.05f))
                         {
                             cavePoint.Direction.Y = 0f;
                             cavePoint.BrushType = MathUtils.Min(cavePoint.BrushType + 2, m_caveBrushesByType.Count - 1);
                         }
-                        if (cavePoint.StepsTaken > 50 && random.Bool(0.03f))
+                        if (cavePoint.StepsTaken > 30 && random.Bool(0.03f))
                         {
-                            //cavePoint.Direction.X = 0f;
-                            //cavePoint.Direction.Y = -1f;
-                            //cavePoint.Direction.Z = 0f;
-                            // Adjust direction to be 15 degrees downward
-                            float newY = -sin15; // Negative for downward
-                            float horizontalMagnitude = MathUtils.Sqrt(cavePoint.Direction.X * cavePoint.Direction.X + cavePoint.Direction.Z * cavePoint.Direction.Z);
-                            float scale = cos15 / horizontalMagnitude;
-                            cavePoint.Direction.Y = newY;
-                            cavePoint.Direction.X *= scale;
-                            cavePoint.Direction.Z *= scale;
-                            cavePoint.Direction = Vector3.Normalize(cavePoint.Direction); // Normalize to maintain unit vector
+                            cavePoint.Direction.X = 0f;
+                            cavePoint.Direction.Y = -1f;
+                            cavePoint.Direction.Z = 0f;
                         }
-                        if (cavePoint.StepsTaken > 50 && cavePoint.Position.Y < 20f && cavePoint.Position.Y > 15f)
+                        if (cavePoint.StepsTaken > 30 && cavePoint.Position.Y < 30f && random.Bool(0.02f))
                         {
-                            //cavePoint.Direction.X = 0f;
-                            //cavePoint.Direction.Y = 1f;
-                            //cavePoint.Direction.Z = 0f;
-                            // Adjust direction to be 15 degrees upward
-                            float newY = sin15; // Positive for upward
-                            float horizontalMagnitude = MathUtils.Sqrt(cavePoint.Direction.X * cavePoint.Direction.X + cavePoint.Direction.Z * cavePoint.Direction.Z);
-                            float scale = cos15 / horizontalMagnitude;
-                            cavePoint.Direction.Y = newY;
-                            cavePoint.Direction.X *= scale;
-                            cavePoint.Direction.Z *= scale;
-                            cavePoint.Direction = Vector3.Normalize(cavePoint.Direction); // Normalize to maintain unit vector
+                            cavePoint.Direction.X = 0f;
+                            cavePoint.Direction.Y = 1f;
+                            cavePoint.Direction.Z = 0f;
                         }
                         if (random.Bool(0.33f))
                         {
                             cavePoint.BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count);
                         }
-                        //if (random.Bool(0.06f) && list.Count < 12 && cavePoint.StepsTaken > 20 && cavePoint.Position.Y < 58f)//洞穴分支
-                        //{
-                        //    list.Add(new CavePoint
-                        //    {
-                        //        Position = cavePoint.Position,
-                        //        Direction = Vector3.Normalize(random.Vector3(1f, 1f) * new Vector3(1f, 0.33f, 1f)),
-                        //        BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count),
-                        //        Length = random.Int(40, 180)
-                        //    });
-                        //}
-                        if ( list.Count < 20 && cavePoint.StepsTaken > 40 && cavePoint.Position.Y > 15f && cavePoint.Position.Y < 58f &&random.Bool(0.1f))//洞穴分支修改
+                        if (random.Bool(0.06f) && list.Count < 12 && cavePoint.StepsTaken > 20 && cavePoint.Position.Y < 58f)
                         {
                             list.Add(new CavePoint
                             {
                                 Position = cavePoint.Position,
-                                Direction = Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(-0.2f, 0.2f), random.Float(-1f, 1f))), // 更水平的方向 // Random new direction
+                                Direction = Vector3.Normalize(random.Vector3(1f, 1f) * new Vector3(1f, 0.33f, 1f)),
                                 BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count),
                                 Length = random.Int(40, 180)
                             });
                         }
                         if (cavePoint.StepsTaken >= cavePoint.Length || MathUtils.Abs(num9) > 34f || MathUtils.Abs(num10) > 34f || cavePoint.Position.Y < 5f || cavePoint.Position.Y > 246f)
                         {
-                            if (list.Count < 20) // Ensure we do not exceed a reasonable number of cave points
-                            {
-                                list.Add(new CavePoint
-                                {
-                                    Position = cavePoint.Position, // Start at the end of the current path
-                                    Direction = Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(-0.2f, 0.2f), random.Float(-1f, 1f))), // 更水平的方向 // Random new direction
-                                    BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count),
-                                    Length = random.Int(40, 100) // Random length for the new cave path
-                                });
-                            }
                             num8++;
                         }
-                        else if (cavePoint.StepsTaken % 40 == 0)
+                        else if (cavePoint.StepsTaken % 20 == 0)
                         {
                             float num11 = CalculateHeight(cavePoint.Position.X, cavePoint.Position.Z);
                             if (cavePoint.Position.Y > num11 + 1f)
                             {
-                                if (list.Count < 20) // Ensure we do not exceed a reasonable number of cave points
-                                {
-                                    list.Add(new CavePoint
-                                    {
-                                        Position = cavePoint.Position, // Start at the end of the current path
-                                        Direction =  Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(-0.2f, 0.2f), random.Float(-1f, 1f))), // 更水平的方向// Random new direction
-                                        BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count),
-                                        Length = random.Int(40, 100) // Random length for the new cave path
-                                    });
-                                }
                                 num8++;
                             }
                         }
