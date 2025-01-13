@@ -65,6 +65,7 @@ namespace Game
             }
             m_categories.Clear();
             m_categories.Add("Terrain");
+            m_categories.Add("Minerals");
             m_categories.Add("Plants");
             m_categories.Add("Construction");
             m_categories.Add("Items");
@@ -211,12 +212,12 @@ namespace Game
             texturedBatch3D.QueueQuad(color: Color.MultiplyColorOnlyNotSaturated(color, LightingManager.CalculateLighting(matrix.Right)), p1: v2, p2: v4, p3: v8, p4: v6, texCoord1: new Vector2(vector4.X, vector4.W), texCoord2: new Vector2(vector4.X, vector4.Y), texCoord3: new Vector2(vector4.Z, vector4.Y), texCoord4: new Vector2(vector4.Z, vector4.W));
         }
 
-       
+
         public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer, int value, Vector3 size, ref Matrix matrix, Color color, Color topColor, DrawBlockEnvironmentData environmentData)
         {
             DrawCubeBlock(primitivesRenderer, value, size, ref matrix, color, topColor, environmentData, (environmentData.SubsystemTerrain != null) ? environmentData.SubsystemTerrain.SubsystemAnimatedTextures.AnimatedBlocksTexture : BlocksTexturesManager.DefaultBlocksTexture);
         }
-       
+
         public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer, int value, Vector3 size, ref Matrix matrix, Color color, Color topColor, DrawBlockEnvironmentData environmentData, Texture2D texture)
         {
             environmentData = (environmentData ?? m_defaultEnvironmentData);

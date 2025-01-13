@@ -329,7 +329,7 @@ namespace Game
 			{
 				return base.GetCategory(value);
 			}
-			return LanguageControl.Get("BlocksManager","Painted");
+			return "Painted";
 		}
 
 		public override void GetDropValues(SubsystemTerrain subsystemTerrain, int oldValue, int newValue, int toolLevel, List<BlockDropValue> dropValues, out bool showDebris)
@@ -355,12 +355,12 @@ namespace Game
 			return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, DestructionDebrisScale, Color.White, base.GetFaceTextureSlot(0, value));
 		}
 
-		public int? GetPaintColor(int value)
+		public virtual int? GetPaintColor(int value)
 		{
 			return GetColor(Terrain.ExtractData(value));
 		}
 
-		public int Paint(SubsystemTerrain terrain, int value, int? color)
+		public virtual int Paint(SubsystemTerrain terrain, int value, int? color)
 		{
 			return Terrain.MakeBlockValue(BlockIndex, 0, SetColor(Terrain.ExtractData(value), color));
 		}
