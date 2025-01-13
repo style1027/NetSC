@@ -591,6 +591,10 @@
     <Compile Include="Subsystem\SubsystemSwitchBlockBehavior.cs" />
     <Compile Include="TerrainSerializer\TerrainContentsGenerator23.cs" />
     <Compile Include="TerrainSerializer\TerrainContentsGenerator24.cs" />
+    <Compile Include="TerrainSerializer\TerrainContentsGeneratorDIY.cs" />
+    <Compile Include="TerrainSerializer\TerrainContentsGeneratorCave.cs" />
+    <Compile Include="TerrainSerializer\TerrainContentsGeneratorHuge.cs" />
+    <Compile Include="TerrainSerializer\TerrainContentsGeneratorWater.cs" />
     <Compile Include="TerrainSerializer\TerrainContentsGeneratorBetter.cs" />
     <Compile Include="TerrainSerializer\TerrainSerializer23.cs" />
     <Compile Include="VersionConvert\VersionConverter22To23.cs" />
