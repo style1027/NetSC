@@ -365,14 +365,14 @@ namespace Game
             TGIslandsFrequency = 0.01f;//岛屿频率 0.01
             this.TGDensityBias = 55f; //密度偏差 55
             this.TGHeightBias = 1f;  //高度偏差 1
-            this.TGRiversStrength = 5f; //河流（高度）强度  原来数据1-------   
+            this.TGRiversStrength = 1f; //河流（高度）强度  原来数据1-------   
             this.TGMountainsStrength = 250f; //山脉高度------原来220
             this.TGMountainRangeFreq = 0.0006f;// 山脉频率 0.0006
             this.TGMountainsPercentage = 0.13f;//山区百分比 0.15     这个是山体的宽度
             TGMountainsDetailFreq = 0.003f;//山体明细频率 0.003
             TGMountainsDetailOctaves = 4;//山脉细节 3 改为0 会导致全部变成地下世界。
             TGMountainsDetailPersistence = 0.53f; //控制山脉细节的持久性，影响细节的显著程度。
-            TGHillsPercentage = 0.28f;//山丘百分比 0.32         0.15          
+            TGHillsPercentage = 0.32f;//山丘百分比 0.32         0.15          
             TGHillsStrength = 32f;//山体强度 32 
             TGHillsOctaves = 1; //控制丘陵细节的层次或倍频程。
             TGHillsFrequency = 0.014f;//山体频率  0.014

@@ -7,6 +7,15 @@ namespace Game
 		FlatContinent,
 		FlatIsland,
         Nihility, //虚空
-		Better //更好地形
+		Better,//更好地形
+		Water,//水世界
+		Huge,//极巨化
+		Cave,//地下洞穴
+		af,
+		ag,
+		ah,
+        DIY,//自定义
+
+
     }
 }

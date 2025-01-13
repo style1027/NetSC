@@ -586,7 +586,23 @@ namespace Game
             }
             else if (terrainGenerationMode == TerrainGenerationMode.Better)
             {
-                TerrainContentsGenerator = new TerrainContentsGeneratorBetter(this);
+                TerrainContentsGenerator = new TerrainContentsGeneratorBetter(this);//优化
+            }
+            else if (terrainGenerationMode == TerrainGenerationMode.Water)//水世界
+            {
+                TerrainContentsGenerator = new TerrainContentsGeneratorWater(this);
+            }
+            else if (terrainGenerationMode == TerrainGenerationMode.Huge)//极巨化
+            {
+                TerrainContentsGenerator = new TerrainContentsGeneratorHuge(this);
+            }
+            else if (terrainGenerationMode == TerrainGenerationMode.Cave)//洞穴地下
+            {
+                TerrainContentsGenerator = new TerrainContentsGeneratorCave(this);
+            }
+            else if (terrainGenerationMode == TerrainGenerationMode.DIY)//自定义
+            {
+                TerrainContentsGenerator = new TerrainContentsGeneratorDIY(this);
             }
             else
             {

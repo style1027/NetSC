@@ -88,7 +88,8 @@ namespace Game
 			for (int i = 0; i < m_componentBodies.Count; i++)
 			{
 				ComponentBody componentBody = m_componentBodies.Array[i];
-				float? num2;
+                if (componentBody == null) continue;//跳过异常身体的判断
+                float? num2;
 				if (inflateAmount > 0f)
 				{
 					BoundingBox boundingBox = componentBody.BoundingBox;
