@@ -1,0 +1,37 @@
+一：Linux运行配置
+将文件下的
+TerminalEntry\bin\NOGUI
+文件复制到
+\TerminalEntry\Linux-Run-Server\world-servers\2-4_Template
+二：运行环境
+1.Ubuntu系统的
+
+chmod +x Ubuntu-install.sh
+./Ubuntu-install.sh
+
+回车
+2.Debian系统的
+chmod +x Debian-install.sh
+./Debian-install.sh
+
+回车
+三：启动
+sh start2.sh
+
+
+
+疑难杂症
+Node.js 默认 80 端口记得修改改成其他例如81
+如果占用会报错
+文件
+control-server/control-server.js
+
+依赖问题
+依赖
+cd /control-server
+安装依赖
+npm install
+
+默认管理员
+admin
+admin123

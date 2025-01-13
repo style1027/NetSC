@@ -442,6 +442,7 @@
     <Compile Include="Game\DrawBlockMode.cs" />
     <Compile Include="Game\FloatCurve.cs" />
     <Compile Include="Game\GameRestarter.cs" />
+    <Compile Include="Game\GameUpdateHelper.cs" />
     <Compile Include="Game\GetMachineID.cs" />
     <Compile Include="Game\IntervalUtils.cs" />
     <Compile Include="Game\LeavesParticleSystem.cs" />

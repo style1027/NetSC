@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Engine;
 
@@ -147,7 +148,7 @@ namespace Game
 			int data = Terrain.ExtractData(value);
 			if (GetSeason(data) == Season.Autumn && GetTimeOfSeason(data) > 0.5f)
 			{
-				//subsystemTerrain.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(new LeavesParticleSystem(subsystemTerrain, raycastResult.CellFace.Point, 8, fadeIn: false, createFallenLeaves: true, value));
+				subsystemTerrain.Project.FindSubsystem<SubsystemParticles>(throwOnError: true).AddParticleSystem(new LeavesParticleSystem(subsystemTerrain, raycastResult.CellFace.Point, 8, fadeIn: false, createFallenLeaves: true, value));
 				BlockPlacementData result = default(BlockPlacementData);
 				result.Value = Terrain.ReplaceData(value, SetSeason(SetIsShaken(data, isManuallyCleared: true), Season.Winter));
 				result.CellFace = raycastResult.CellFace;
@@ -173,12 +174,19 @@ namespace Game
 			}
 			else
 			{
-				int data = Terrain.ExtractData(oldValue);
-				int data2 = SetTimeOfSeason(data, (GetSeason(data) == Season.Autumn) ? 0.999f : 0f);
-				int value = Terrain.MakeBlockValue(DefaultDropContent, 0, data2);
-				dropValues.Add(new BlockDropValue
+				// 获取季节信息
+                Season season = GetSeason(Terrain.ExtractData(oldValue));
+				// 获取方块的content信息
+				int blockContents = Terrain.ExtractContents(oldValue);
+                // 获取树叶的季节中的时间并位移
+                // 季节中时间被保存在方块的14~16位里 (所以树叶在一个季节里共有7个状态)
+                int timeOfSeason = (Terrain.ExtractData(oldValue) & 7) << 14;
+                // 将季节加进获取到的content信息里
+                // 季节信息被保存在方块的17~18位里
+                int dropVaule = ((int)season << 17) | blockContents | timeOfSeason;
+                dropValues.Add(new BlockDropValue
 				{
-					Value = value,
+					Value = dropVaule,
 					Count = 1
 				});
 				showDebris = true;

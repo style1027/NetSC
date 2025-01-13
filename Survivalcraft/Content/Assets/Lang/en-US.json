@@ -3526,5 +3526,6 @@
 			"46": "A small bird which lives in temperate areas. Sometimes lays small, edible eggs. Not edible.",
 			"47": "A tiny bird which lives in temperate areas. Sometimes lays very small but edible eggs. Not edible."
 		}
-	}
+	},
+	"GameUpdateHelper": "The multiplayer version has been updated！"
 }

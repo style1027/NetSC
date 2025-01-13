@@ -1,0 +1,1 @@
+.width-gt-xs{flex-grow:1}@media (min-width:600px){.width-gt-xs{--width:568px;flex-grow:0;max-width:var(--width);min-width:var(--width)}}

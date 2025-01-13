@@ -116,18 +116,18 @@ namespace Game
             LoadContents(this, node);
             m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
             m_filter0Button = Children.Find<ButtonWidget>("TabPage");
-            m_filter0Button.Text = "收藏服列表";
+            m_filter0Button.Text = "社区服列表";
             m_filter0Button.Size = new Vector2(200, 60);
             m_filter1Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
-            m_filter1Button.Text = "本地服列表";
+            m_filter1Button.Text = "个人服列表";
             m_filter1Button.Size = new Vector2(200, 60);
             m_filter0Button.ParentWidget.AddChildren(m_filter1Button);
             m_filter2Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
-            m_filter2Button.Text = "社区服列表";
+            m_filter2Button.Text = "收藏服列表";
             m_filter2Button.Size = new Vector2(200, 60);
             m_filter0Button.ParentWidget.AddChildren(m_filter2Button);
             m_filter3Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
-            m_filter3Button.Text = "个人服列表";
+            m_filter3Button.Text = "本地服列表";
             m_filter3Button.Size = new Vector2(200, 60);
             m_filter0Button.ParentWidget.AddChildren(m_filter3Button);
             m_addButton = Children.Find<ButtonWidget>("Play");
@@ -614,7 +614,7 @@ namespace Game
             {
                 ModsManager.OnlineConnects.Clear();
                 LoadExternalServerList(SchubExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version);
-                LoadExternalServerList("http://serverlist.trk34.top:34340" + "/com/serverlist?version=" + ProjectNet.Server_Version);
+                LoadExternalServerList("http://schelper.trk34.top:34340" + "/com/serverlist?version=" + ProjectNet.Server_Version);
             }
         }
 
@@ -657,7 +657,7 @@ namespace Game
 
         public override void Enter(object[] parameters)
         {
-            m_filterType = FilterType.Collect;
+            m_filterType = FilterType.Community;
             //m_filterButton.Text = "自定义";
             RefreshConnects();
         }
@@ -690,80 +690,23 @@ namespace Game
                 }
                 m_refreshButton.IsEnabled = m_refreshTime > 1f;
                 m_refreshButton.Color = m_refreshButton.IsEnabled ? Color.Green : Color.LightGray;
-                switch (m_filterType)
+                m_filter0Button.Color = (m_filterType == FilterType.Community) ? Color.Green : Color.White;
+                m_filter1Button.Color = (m_filterType == FilterType.CommunityOther) ? Color.Green : Color.White;
+                m_filter2Button.Color = (m_filterType == FilterType.Collect) ? Color.Green : Color.White;
+                m_filter3Button.Color = (m_filterType == FilterType.Local) ? Color.Green : Color.White;
+
+                string loadingText = "加载中...";
+                m_filter0Button.Text = (m_filterType == FilterType.Community) ? loadingText : "社区服列表";
+                m_filter1Button.Text = (m_filterType == FilterType.CommunityOther) ? loadingText : "个人服列表";
+                m_filter2Button.Text = (m_filterType == FilterType.Collect) ? loadingText : "收藏服列表";
+                m_filter3Button.Text = (m_filterType == FilterType.Local) ? loadingText : "本地服列表";
+
+                if (!m_isLoadingList)
                 {
-                    case FilterType.Collect:
-                        m_filter0Button.Color = Color.Green;
-                        m_filter1Button.Color = Color.White;
-                        m_filter2Button.Color = Color.White;
-                        m_filter3Button.Color = Color.White;
-                        break;
-                    case FilterType.Local:
-                        m_filter0Button.Color = Color.White;
-                        m_filter1Button.Color = Color.Green;
-                        m_filter2Button.Color = Color.White;
-                        m_filter3Button.Color = Color.White;
-                        break;
-                    case FilterType.Community:
-                        m_filter0Button.Color = Color.White;
-                        m_filter1Button.Color = Color.White;
-                        m_filter2Button.Color = Color.Green;
-                        m_filter3Button.Color = Color.White;
-                        break;
-                    case FilterType.CommunityOther:
-                        m_filter0Button.Color = Color.White;
-                        m_filter1Button.Color = Color.White;
-                        m_filter2Button.Color = Color.White;
-                        m_filter3Button.Color = Color.Green;
-                        break;
-                }
-                if (m_isLoadingList)
-                {
-                    switch (m_filterType)
-                    {
-                        case FilterType.Collect:
-                            m_filter0Button.Text = "加载中...";
-                            m_filter1Button.Text = "本地服列表";
-                            m_filter2Button.Text = "社区服列表";
-                            m_filter3Button.Text = "个人服列表";
-                            break;
-                        case FilterType.Local:
-                            m_filter0Button.Text = "收藏服列表";
-                            m_filter1Button.Text = "加载中...";
-                            m_filter2Button.Text = "社区服列表";
-                            m_filter3Button.Text = "个人服列表";
-                            break;
-                        case FilterType.Community:
-                            m_filter0Button.Text = "收藏服列表";
-                            m_filter1Button.Text = "本地服列表";
-                            m_filter2Button.Text = "加载中...";
-                            m_filter3Button.Text = "个人服列表";
-                            break;
-                        case FilterType.CommunityOther:
-                            m_filter0Button.Text = "收藏服列表";
-                            m_filter1Button.Text = "本地服列表";
-                            m_filter2Button.Text = "社区服列表";
-                            m_filter3Button.Text = "加载中...";
-                            break;
-                    }
-                }
-                else
-                {
-                    switch (m_filterType)
-                    {
-                        case FilterType.Collect:
-                            m_filter0Button.Text = "收藏服列表";
-                            break;
-                        case FilterType.Local:
-                            m_filter1Button.Text = "本地服列表";
-                            break;
-                        case FilterType.Community:
-                            m_filter2Button.Text = "社区服列表";
-                            break;
-                        case FilterType.CommunityOther:
-                            m_filter3Button.Text = "个人服列表";
-                            break;
-                    }
+                    m_filter0Button.Text = (m_filterType == FilterType.Community) ? "社区服列表" : m_filter0Button.Text;
+                    m_filter1Button.Text = (m_filterType == FilterType.CommunityOther) ? "个人服列表" : m_filter1Button.Text;
+                    m_filter2Button.Text = (m_filterType == FilterType.Collect) ? "收藏服列表" : m_filter2Button.Text;
+                    m_filter3Button.Text = (m_filterType == FilterType.Local) ? "本地服列表" : m_filter3Button.Text;
                 }
                 if (m_addButton.IsClicked) //添加服务器
                 {
@@ -829,28 +772,28 @@ namespace Game
                     m_refreshTime = 0;
                     RefreshConnects();
                 }
-                if (m_filter0Button.IsClicked && m_filterType != FilterType.Collect) //收藏
-                {
-                    m_isLoadingList = true;
-                    m_filterType = FilterType.Collect;
-                    RefreshConnects();
-                }
-                if (m_filter1Button.IsClicked && m_filterType != FilterType.Local) //本地
-                {
-                    m_isLoadingList = true;
-                    m_filterType = FilterType.Local;
-                    RefreshConnects();
-                }
-                if (m_filter2Button.IsClicked && m_filterType != FilterType.Community) //社区服
+                if (m_filter0Button.IsClicked && m_filterType != FilterType.Community) //社区服
                 {
                     m_isLoadingList = true;
                     m_filterType = FilterType.Community;
                     RefreshConnects();
                 }
-                if (m_filter3Button.IsClicked && m_filterType != FilterType.CommunityOther) //个人服
+                if (m_filter1Button.IsClicked && m_filterType != FilterType.CommunityOther) //个人服
                 {
                     m_isLoadingList = true;
                     m_filterType = FilterType.CommunityOther;
+                    RefreshConnects();
+                }
+                if (m_filter2Button.IsClicked && m_filterType != FilterType.Collect) //收藏
+                {
+                    m_isLoadingList = true;
+                    m_filterType = FilterType.Collect;
+                    RefreshConnects();
+                }
+                if (m_filter3Button.IsClicked && m_filterType != FilterType.Local) //本地
+                {
+                    m_isLoadingList = true;
+                    m_filterType = FilterType.Local;
                     RefreshConnects();
                 }
                 if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)

@@ -81,8 +81,8 @@ namespace Game
 			int num = 0;
 			num += m_design.Geometry.SubsetOpaqueByFace.Sum((BlockMesh b) => (b != null) ? (b.Indices.Count / 3) : 0);
 			num += m_design.Geometry.SubsetAlphaTestByFace.Sum((BlockMesh b) => (b != null) ? (b.Indices.Count / 3) : 0);
-			m_isValid = num <= 65535;
-			m_statusLabel.Text = string.Format(LanguageControl.Get(fName, 1), num, 65535, m_isValid ? LanguageControl.Get(fName, 2) : LanguageControl.Get(fName, 3));
+            m_isValid = num <= FurnitureDesign.MaxTriangles;
+            m_statusLabel.Text = string.Format(LanguageControl.Get(fName, 1), num, FurnitureDesign.MaxTriangles, m_isValid ? LanguageControl.Get(fName, 2) : LanguageControl.Get(fName, 3));
 			m_designWidget2d.Design = m_design;
 			m_designWidget3d.Design = m_design;
 		}
@@ -131,7 +131,7 @@ namespace Game
 							}
 							catch (Exception ex3)
 							{
-								DialogsManager.Alert(ex3.Message);
+                                DialogsManager.ShowDialog(ParentWidget, new MessageDialog(LanguageControl.Error, ex3.Message, LanguageControl.Ok, null, null));
 							}
 						}));
 					}));
@@ -148,7 +148,7 @@ namespace Game
 							}
 							catch (Exception ex2)
 							{
-								DialogsManager.Alert(ex2.Message);
+                                DialogsManager.ShowDialog(ParentWidget, new MessageDialog(LanguageControl.Error, ex2.Message, LanguageControl.Ok, null, null));
 							}
 						}));
 					}));
@@ -168,7 +168,7 @@ namespace Game
 							}
 							catch (Exception ex)
 							{
-								DialogsManager.Alert(ex.Message);
+                                DialogsManager.ShowDialog(ParentWidget, new MessageDialog(LanguageControl.Error, ex.Message, LanguageControl.Ok, null, null));
 							}
 						}));
 					}));
@@ -287,7 +287,7 @@ namespace Game
 
 		public bool IsIncreaseResolutionPossible()
 		{
-			return m_design.Resolution < 16;
+            return m_design.Resolution < FurnitureDesign.maxDesign;
 		}
 
 		public void IncreaseResolution()
