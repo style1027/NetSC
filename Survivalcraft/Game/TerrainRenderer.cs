@@ -13,11 +13,11 @@ namespace Game
 
 		public SubsystemAnimatedTextures m_subsystemAnimatedTextures;
 
-		public static Shader OpaqueShader;
+        public static Shader m_opaqueShader;
 
-		public static Shader AlphatestedShader;
+        public static Shader m_alphaTestedShader;
 
-		public static Shader TransparentShader;
+        public static Shader m_transparentShader;
 
 		public SamplerState m_samplerState = new SamplerState
 		{
@@ -38,8 +38,6 @@ namespace Game
 		public DynamicArray<TerrainChunk> m_chunksToDraw = new DynamicArray<TerrainChunk>();
 
 		public static DynamicArray<int> m_tmpIndices = new DynamicArray<int>();
-
-        public static DynamicArray<TerrainVertex> m_tmpVertices = new DynamicArray<TerrainVertex>();
 
         public static bool DrawChunksMap;
 
@@ -75,9 +73,9 @@ namespace Game
 			m_subsystemTerrain = subsystemTerrain;
 			m_subsystemSky = subsystemTerrain.Project.FindSubsystem<SubsystemSky>(throwOnError: true);
 			m_subsystemAnimatedTextures = subsystemTerrain.SubsystemAnimatedTextures;
-			if (OpaqueShader == null) OpaqueShader = new Shader(ShaderCodeManager.GetFast("Shaders/Opaque.vsh"), ShaderCodeManager.GetFast("Shaders/Opaque.psh"), new ShaderMacro[] { new ShaderMacro("Opaque") });
-			if (AlphatestedShader == null) AlphatestedShader = new Shader(ShaderCodeManager.GetFast("Shaders/AlphaTested.vsh"), ShaderCodeManager.GetFast("Shaders/AlphaTested.psh"), new ShaderMacro[] { new ShaderMacro("ALPHATESTED") });
-			if (TransparentShader == null) TransparentShader = new Shader(ShaderCodeManager.GetFast("Shaders/Transparent.vsh"), ShaderCodeManager.GetFast("Shaders/Transparent.psh"), new ShaderMacro[] { new ShaderMacro("Transparent") });
+            if (m_opaqueShader == null) m_opaqueShader = new Shader(ShaderCodeManager.GetFast("Shaders/Opaque.vsh"), ShaderCodeManager.GetFast("Shaders/Opaque.psh"), new ShaderMacro[] { new ShaderMacro("Opaque") });
+            if (m_alphaTestedShader == null) m_alphaTestedShader = new Shader(ShaderCodeManager.GetFast("Shaders/AlphaTested.vsh"), ShaderCodeManager.GetFast("Shaders/AlphaTested.psh"), new ShaderMacro[] { new ShaderMacro("ALPHATESTED") });
+            if (m_transparentShader == null) m_transparentShader = new Shader(ShaderCodeManager.GetFast("Shaders/Transparent.vsh"), ShaderCodeManager.GetFast("Shaders/Transparent.psh"), new ShaderMacro[] { new ShaderMacro("Transparent") });
 			Display.DeviceReset += Display_DeviceReset;
 		}
 
@@ -91,11 +89,7 @@ namespace Game
 			TerrainChunk[] allocatedChunks = m_subsystemTerrain.Terrain.AllocatedChunks;
 			foreach (TerrainChunk terrainChunk in allocatedChunks)
 			{
-                //if (!terrainChunk.FogEnds.ContainsKey(gameWidgetIndex)) terrainChunk.FogEnds.Add(gameWidgetIndex, 0);
-                if (!terrainChunk.HazeEnds.ContainsKey(gameWidgetIndex))
-                {
-                    terrainChunk.HazeEnds.Add(gameWidgetIndex, 0f);
-                }
+                if (!terrainChunk.HazeEnds.ContainsKey(gameWidgetIndex)) terrainChunk.HazeEnds.Add(gameWidgetIndex, 0);
                 if (terrainChunk.NewGeometryData)
 				{
 					lock (terrainChunk.Geometry)
@@ -107,9 +101,8 @@ namespace Game
 						}
 					}
 				}
-                if (terrainChunk.Buffers.Count > 0 && (double)Vector2.DistanceSquared(xZ, terrainChunk.Center) <= (double)num)
-    //                terrainChunk.DrawDistanceSquared = Vector2.DistanceSquared(xZ, terrainChunk.Center);
-				//if (terrainChunk.DrawDistanceSquared <= num)
+                terrainChunk.DrawDistanceSquared = Vector2.DistanceSquared(xZ, terrainChunk.Center);
+                if (terrainChunk.DrawDistanceSquared <= num)
 				{
 					if (viewFrustum.Intersection(terrainChunk.BoundingBox))
 					{
@@ -145,23 +138,21 @@ namespace Game
 		public void DrawOpaque(Camera camera)
 		{
 			int gameWidgetIndex = camera.GameWidget.GameWidgetIndex;
-			Vector3 viewPosition = camera.InvertedViewMatrix.Translation;
+            Vector3 viewPosition = camera.ViewPosition;
             Vector3 v = new Vector3(MathUtils.Floor(viewPosition.X), 0f, MathUtils.Floor(viewPosition.Z));
 			Matrix value = Matrix.CreateTranslation(v - viewPosition) * camera.ViewMatrix.OrientationMatrix * camera.ProjectionMatrix;
 			Display.BlendState = BlendState.Opaque;
 			Display.DepthStencilState = DepthStencilState.Default;
 			Display.RasterizerState = RasterizerState.CullCounterClockwiseScissor;
-			OpaqueShader.GetParameter("u_origin", true).SetValue(v.XZ);
-			OpaqueShader.GetParameter("u_viewProjectionMatrix", true).SetValue(value);
-			OpaqueShader.GetParameter("u_viewPosition", true).SetValue(viewPosition);
-			OpaqueShader.GetParameter("u_samplerState", true).SetValue(SettingsManager.TerrainMipmapsEnabled ? m_samplerStateMips : m_samplerState);
-			OpaqueShader.GetParameter("u_fogYMultiplier", true).SetValue(m_subsystemSky.VisibilityRangeYMultiplier);
-			OpaqueShader.GetParameter("u_fogColor", true).SetValue(new Vector3(m_subsystemSky.ViewFogColor));
-			//new
-            OpaqueShader.GetParameter("u_fogBottomTopDensity").SetValue(new Vector3(m_subsystemSky.ViewFogBottom, m_subsystemSky.ViewFogTop, m_subsystemSky.ViewFogDensity));
-            ShaderParameter parameter = OpaqueShader.GetParameter("u_hazeStartDensity");
-            // ShaderParameter parameter = OpaqueShader.GetParameter("u_fogStartInvLength", true);
-            ModsManager.HookAction("SetShaderParameter", (modLoader) => { modLoader.SetShaderParameter(OpaqueShader, camera); return true; });
+            m_opaqueShader.GetParameter("u_origin", true).SetValue(v.XZ);
+            m_opaqueShader.GetParameter("u_viewProjectionMatrix", true).SetValue(value);
+            m_opaqueShader.GetParameter("u_viewPosition", true).SetValue(viewPosition);
+            m_opaqueShader.GetParameter("u_samplerState", true).SetValue(SettingsManager.TerrainMipmapsEnabled ? m_samplerStateMips : m_samplerState);
+            m_opaqueShader.GetParameter("u_fogYMultiplier", true).SetValue(m_subsystemSky.VisibilityRangeYMultiplier);
+            m_opaqueShader.GetParameter("u_fogColor", true).SetValue(new Vector3(m_subsystemSky.ViewFogColor));
+            m_opaqueShader.GetParameter("u_fogBottomTopDensity").SetValue(new Vector3(m_subsystemSky.ViewFogBottom, m_subsystemSky.ViewFogTop, m_subsystemSky.ViewFogDensity));
+            ShaderParameter parameter = m_opaqueShader.GetParameter("u_hazeStartDensity");
+            ModsManager.HookAction("SetShaderParameter", (modLoader) => { modLoader.SetShaderParameter(m_opaqueShader, camera); return true; });
 			Point2 point = Terrain.ToChunk(camera.ViewPosition.XZ);
 			var chunk = m_subsystemTerrain.Terrain.GetChunkAtCoords(point.X, point.Y);
 			for (int i = 0; i < m_chunksToDraw.Count; i++)
@@ -187,7 +178,7 @@ namespace Game
 				{
 					num3 |= 8;
 				}
-				DrawTerrainChunkGeometrySubsets(OpaqueShader, terrainChunk, num3);
+                DrawTerrainChunkGeometrySubsets(m_opaqueShader, terrainChunk, num3);
 				ChunksDrawn++;
 			}
 		}
@@ -195,57 +186,51 @@ namespace Game
 		public void DrawAlphaTested(Camera camera)
 		{
 			int gameWidgetIndex = camera.GameWidget.GameWidgetIndex;
-			Vector3 viewPosition = camera.InvertedViewMatrix.Translation;//new
+            Vector3 viewPosition = camera.ViewPosition;
             Vector3 v = new Vector3(MathUtils.Floor(viewPosition.X), 0f, MathUtils.Floor(viewPosition.Z));
 			Matrix value = Matrix.CreateTranslation(v - viewPosition) * camera.ViewMatrix.OrientationMatrix * camera.ProjectionMatrix;
 			Display.BlendState = BlendState.Opaque;
 			Display.DepthStencilState = DepthStencilState.Default;
 			Display.RasterizerState = RasterizerState.CullCounterClockwiseScissor;
-			AlphatestedShader.GetParameter("u_origin", true).SetValue(v.XZ);
-			AlphatestedShader.GetParameter("u_viewProjectionMatrix", true).SetValue(value);
-			AlphatestedShader.GetParameter("u_viewPosition", true).SetValue(viewPosition);
-			AlphatestedShader.GetParameter("u_samplerState", true).SetValue(SettingsManager.TerrainMipmapsEnabled ? m_samplerStateMips : m_samplerState);
-			AlphatestedShader.GetParameter("u_fogYMultiplier", true).SetValue(m_subsystemSky.VisibilityRangeYMultiplier);
-			AlphatestedShader.GetParameter("u_fogColor", true).SetValue(new Vector3(m_subsystemSky.ViewFogColor));
-            //new
-			AlphatestedShader.GetParameter("u_fogBottomTopDensity").SetValue(new Vector3(m_subsystemSky.ViewFogBottom, m_subsystemSky.ViewFogTop, m_subsystemSky.ViewFogDensity));
-            AlphatestedShader.GetParameter("u_alphaThreshold").SetValue(0.5f);
-            ShaderParameter parameter = AlphatestedShader.GetParameter("u_hazeStartDensity");
-
-            //ShaderParameter parameter = AlphatestedShader.GetParameter("u_fogStartInvLength", true);
-            ModsManager.HookAction("SetShaderParameter", (modLoader) => { modLoader.SetShaderParameter(AlphatestedShader, camera); return true; });
+            m_alphaTestedShader.GetParameter("u_origin", true).SetValue(v.XZ);
+            m_alphaTestedShader.GetParameter("u_viewProjectionMatrix", true).SetValue(value);
+            m_alphaTestedShader.GetParameter("u_viewPosition", true).SetValue(viewPosition);
+            m_alphaTestedShader.GetParameter("u_samplerState", true).SetValue(SettingsManager.TerrainMipmapsEnabled ? m_samplerStateMips : m_samplerState);
+            m_alphaTestedShader.GetParameter("u_fogYMultiplier", true).SetValue(m_subsystemSky.VisibilityRangeYMultiplier);
+            m_alphaTestedShader.GetParameter("u_fogColor", true).SetValue(new Vector3(m_subsystemSky.ViewFogColor));
+            m_alphaTestedShader.GetParameter("u_fogBottomTopDensity").SetValue(new Vector3(m_subsystemSky.ViewFogBottom, m_subsystemSky.ViewFogTop, m_subsystemSky.ViewFogDensity));
+            m_alphaTestedShader.GetParameter("u_alphaThreshold").SetValue(0.5f);
+            ShaderParameter parameter = m_alphaTestedShader.GetParameter("u_hazeStartDensity");
+            ModsManager.HookAction("SetShaderParameter", (modLoader) => { modLoader.SetShaderParameter(m_alphaTestedShader, camera); return true; });
 			for (int i = 0; i < m_chunksToDraw.Count; i++)
 			{
 				TerrainChunk terrainChunk = m_chunksToDraw[i];
                 float num = MathUtils.Min(terrainChunk.HazeEnds[gameWidgetIndex], m_subsystemSky.ViewHazeStart + 1f / m_subsystemSky.ViewHazeDensity);
-                float num2 = MathUtils.Min(m_subsystemSky.ViewHazeStart, num - 1f);
+                float num2 = MathUtils.Min(m_subsystemSky.ViewHazeStart, num - 1f); ;
                 parameter.SetValue(new Vector2(num2, 1f / (num - num2)));
 				int subsetsMask = 32;
-				DrawTerrainChunkGeometrySubsets(AlphatestedShader, terrainChunk, subsetsMask);
+                DrawTerrainChunkGeometrySubsets(m_alphaTestedShader, terrainChunk, subsetsMask);
 			}
 		}
 
 		public void DrawTransparent(Camera camera)
 		{
 			int gameWidgetIndex = camera.GameWidget.GameWidgetIndex;
-			Vector3 viewPosition = camera.InvertedViewMatrix.Translation;
+            Vector3 viewPosition = camera.ViewPosition;
             Vector3 v = new Vector3(MathUtils.Floor(viewPosition.X), 0f, MathUtils.Floor(viewPosition.Z));
 			Matrix value = Matrix.CreateTranslation(v - viewPosition) * camera.ViewMatrix.OrientationMatrix * camera.ProjectionMatrix;
 			Display.BlendState = BlendState.AlphaBlend;
 			Display.DepthStencilState = DepthStencilState.Default;
 			Display.RasterizerState = ((m_subsystemSky.ViewUnderWaterDepth > 0f) ? RasterizerState.CullClockwiseScissor : RasterizerState.CullCounterClockwiseScissor);
-			TransparentShader.GetParameter("u_origin", true).SetValue(v.XZ);
-			TransparentShader.GetParameter("u_viewProjectionMatrix", true).SetValue(value);
-			TransparentShader.GetParameter("u_viewPosition", true).SetValue(viewPosition);
-			TransparentShader.GetParameter("u_samplerState", true).SetValue(SettingsManager.TerrainMipmapsEnabled ? m_samplerStateMips : m_samplerState);
-			TransparentShader.GetParameter("u_fogYMultiplier", true).SetValue(m_subsystemSky.VisibilityRangeYMultiplier);
-			TransparentShader.GetParameter("u_fogColor", true).SetValue(new Vector3(m_subsystemSky.ViewFogColor));
-            //new
-            TransparentShader.GetParameter("u_fogBottomTopDensity").SetValue(new Vector3(m_subsystemSky.ViewFogBottom, m_subsystemSky.ViewFogTop, m_subsystemSky.ViewFogDensity));
-            ShaderParameter parameter = TransparentShader.GetParameter("u_hazeStartDensity");
-			//
-           // ShaderParameter parameter = TransparentShader.GetParameter("u_fogStartInvLength", true);
-			ModsManager.HookAction("SetShaderParameter", (modLoader) => { modLoader.SetShaderParameter(TransparentShader, camera); return true; });
+            m_transparentShader.GetParameter("u_origin", true).SetValue(v.XZ);
+            m_transparentShader.GetParameter("u_viewProjectionMatrix", true).SetValue(value);
+            m_transparentShader.GetParameter("u_viewPosition", true).SetValue(viewPosition);
+            m_transparentShader.GetParameter("u_samplerState", true).SetValue(SettingsManager.TerrainMipmapsEnabled ? m_samplerStateMips : m_samplerState);
+            m_transparentShader.GetParameter("u_fogYMultiplier", true).SetValue(m_subsystemSky.VisibilityRangeYMultiplier);
+            m_transparentShader.GetParameter("u_fogColor", true).SetValue(new Vector3(m_subsystemSky.ViewFogColor));
+            m_transparentShader.GetParameter("u_fogBottomTopDensity").SetValue(new Vector3(m_subsystemSky.ViewFogBottom, m_subsystemSky.ViewFogTop, m_subsystemSky.ViewFogDensity));
+            ShaderParameter parameter = m_transparentShader.GetParameter("u_hazeStartDensity");
+            ModsManager.HookAction("SetShaderParameter", (modLoader) => { modLoader.SetShaderParameter(m_transparentShader, camera); return true; });
 			for (int i = 0; i < m_chunksToDraw.Count; i++)
 			{
 				TerrainChunk terrainChunk = m_chunksToDraw[i];
@@ -253,7 +238,7 @@ namespace Game
 				float num2 = MathUtils.Min(m_subsystemSky.ViewHazeStart, num - 1f);
 				parameter.SetValue(new Vector2(num2, 1f / (num - num2)));
 				int subsetsMask = 64;
-				DrawTerrainChunkGeometrySubsets(TransparentShader, terrainChunk, subsetsMask);
+                DrawTerrainChunkGeometrySubsets(m_transparentShader, terrainChunk, subsetsMask);
 			}
 		}
 
