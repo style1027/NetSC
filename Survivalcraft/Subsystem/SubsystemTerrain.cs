@@ -604,6 +604,10 @@ namespace Game
             {
                 TerrainContentsGenerator = new TerrainContentsGeneratorDIY(this);
             }
+            else if (terrainGenerationMode == TerrainGenerationMode.KD)//×Ô¶¨Òå
+            {
+                TerrainContentsGenerator = new TerrainContentsGeneratorKD(this);
+            }
             else
             {
                 TerrainContentsGenerator = new TerrainContentsGenerator24(this);

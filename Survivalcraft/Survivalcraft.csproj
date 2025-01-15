@@ -595,6 +595,7 @@
     <Compile Include="TerrainSerializer\TerrainContentsGeneratorDIY.cs" />
     <Compile Include="TerrainSerializer\TerrainContentsGeneratorCave.cs" />
     <Compile Include="TerrainSerializer\TerrainContentsGeneratorHuge.cs" />
+    <Compile Include="TerrainSerializer\TerrainContentsGeneratorKD.cs" />
     <Compile Include="TerrainSerializer\TerrainContentsGeneratorWater.cs" />
     <Compile Include="TerrainSerializer\TerrainContentsGeneratorBetter.cs" />
     <Compile Include="TerrainSerializer\TerrainSerializer23.cs" />

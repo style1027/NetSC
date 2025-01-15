@@ -15,6 +15,7 @@ namespace Game
 		ag,
 		ah,
         DIY,//×Ô¶¨Òå
+        KD,//¿Õµº
 
 
     }

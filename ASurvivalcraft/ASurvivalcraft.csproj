@@ -2893,6 +2893,9 @@
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorHuge.cs">
       <Link>TerrainSerializer\TerrainContentsGeneratorHuge.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorKD.cs">
+      <Link>TerrainSerializer\TerrainContentsGeneratorKD.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorWater.cs">
       <Link>TerrainSerializer\TerrainContentsGeneratorWater.cs</Link>
     </Compile>
