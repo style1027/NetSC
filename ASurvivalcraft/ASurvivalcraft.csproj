@@ -2386,6 +2386,9 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemElectricityPackage.cs">
       <Link>NetWork\SubsystemElectricityPackage.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemSeasonPackage.cs">
+      <Link>NetWork\SubsystemSeasonPackage.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemSkyPackage.cs">
       <Link>NetWork\SubsystemSkyPackage.cs</Link>
     </Compile>
@@ -2878,8 +2881,20 @@
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorBetter.cs">
       <Link>TerrainSerializer\TerrainContentsGeneratorBetter.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorCave.cs">
+      <Link>TerrainSerializer\TerrainContentsGeneratorCave.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorDIY.cs">
+      <Link>TerrainSerializer\TerrainContentsGeneratorDIY.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorFlat.cs">
       <Link>TerrainSerializer\TerrainContentsGeneratorFlat.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorHuge.cs">
+      <Link>TerrainSerializer\TerrainContentsGeneratorHuge.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorWater.cs">
+      <Link>TerrainSerializer\TerrainContentsGeneratorWater.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainSerializer129.cs">
       <Link>TerrainSerializer\TerrainSerializer129.cs</Link>
