@@ -1,4 +1,4 @@
-using OpenTK.Graphics.ES20;
+//using OpenTK.Graphics.ES20;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,7 +19,7 @@ namespace Engine.Graphics
 		{
 			public int Size;
 
-			public All Type;
+			//public All Type;
 
 			public bool Normalize;
 
@@ -336,23 +336,23 @@ namespace Engine.Graphics
 			{
 				if (m_vertexShader != 0)
 				{
-					GL.DetachShader(m_program, m_vertexShader);
+					//GL.DetachShader(m_program, m_vertexShader);
 				}
 				if (m_pixelShader != 0)
 				{
-					GL.DetachShader(m_program, m_pixelShader);
+					//GL.DetachShader(m_program, m_pixelShader);
 				}
 				GLWrapper.DeleteProgram(m_program);
 				m_program = 0;
 			}
 			if (m_vertexShader != 0)
 			{
-				GL.DeleteShader(m_vertexShader);
+				//GL.DeleteShader(m_vertexShader);
 				m_vertexShader = 0;
 			}
 			if (m_pixelShader != 0)
 			{
-				GL.DeleteShader(m_pixelShader);
+				//GL.DeleteShader(m_pixelShader);
 				m_pixelShader = 0;
 			}
 		}
