@@ -11,7 +11,7 @@ namespace Game
 		Water,//水世界
 		Huge,//极巨化
 		Cave,//地下洞穴
-		af,
+		IceFlat,
 		ag,
 		ah,
         DIY,//自定义

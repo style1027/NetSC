@@ -322,7 +322,7 @@ namespace Game
 
             }
             m_wasStanding = m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null;
-			if ((position.Y < 0f || position.Y > 296f) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))
+			if ((position.Y < 0f ) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))
 			{//µô³öÊÀ½çÉËº¦
 				Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, 3));
 				m_componentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 4), Color.White, blinking: true, playNotificationSound: false);

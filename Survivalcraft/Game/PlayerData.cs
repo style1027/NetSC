@@ -794,6 +794,7 @@ namespace Game
             string value3 = "";
             string value4 = "";
             int value5 = 0;
+            int value6 = 0;
             if (spawnMode != SpawnMode.Respawn)
             {
                 if (PlayerClass == PlayerClass.Female)
@@ -856,6 +857,14 @@ namespace Game
                     value4 = MakeClothingValue(26, 6) + ";" + MakeClothingValue(29, 0);
                 }
                 value5 = ((m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival) ? 1 : 0);
+                if (m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival&&m_subsystemGameInfo.WorldSettings.TerrainGenerationMode== TerrainGenerationMode.Cave)
+                {
+                    value6 = 1;
+                }
+                else 
+                {
+                    value6 = 0;
+                }
             }
             var overrides = new ValuesDictionary
             {
@@ -922,10 +931,54 @@ namespace Game
                             "Slot1",
                             new ValuesDictionary
                             {
+
                                 { "Contents", 162 },
                                 { "Count", value5 }
                             }
-                        } }
+
+                        },
+                            {
+                            "Slot2",
+                            new ValuesDictionary
+                            {
+
+                                { "Contents", 114862 },//小麦种子
+                                { "Count", value6 }
+                            }
+
+                            },
+                            {
+                            "Slot3",
+                            new ValuesDictionary
+                            {
+
+                                { "Contents", 114861 },//南瓜
+                                { "Count", value6 }
+                            }
+
+                            },
+                            {
+                            "Slot4",
+                            new ValuesDictionary
+                            {
+
+                                { "Contents", 98477 },//棉花
+                                { "Count", value6 }
+                            }
+
+                            },
+                            {
+                            "Slot5",
+                            new ValuesDictionary
+                            {
+
+                                { "Contents", 119 },//橡树树苗
+                                { "Count", value6 }
+                            }
+
+                            },
+                            
+                        }
                     } }
                 }
             };
