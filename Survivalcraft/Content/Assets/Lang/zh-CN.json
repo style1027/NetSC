@@ -2666,7 +2666,9 @@
 		"TerrainGenerationMode.Cave.Description": "高原占领了整个世界！蛛网般的洞穴和溶洞贯穿天地。植物和泥土都是极稀缺资源，你能在荒芜的世界中活下来吗？",
 		"TerrainGenerationMode.DIY.Name": "（未上线）自定义世界",
 		"TerrainGenerationMode.DIY.Description": "轮到你了！现在你可以自己定义自己心仪的世界！你可以决定任何你想要的疯狂的地形！",
-		
+		"TerrainGenerationMode.KD.Name": "(奇思妙想) 空岛",
+		"TerrainGenerationMode.KD.Description": "空中岛屿模式!",
+
 		"IslandSize.Description": "调整岛的大小",
 		"BiomeSize.Description": "调整生物群落的大小。",
 		"FlatTerrainLevel.Description": "调整基岩上方的地形水平高度，仅适用于平坦地形模式。地面水平高度越低，地面上的可用空间就越大。地面水平高度越高，地下可用的空间越多。",
