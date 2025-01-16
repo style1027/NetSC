@@ -432,6 +432,7 @@
     <Compile Include="Block\WoodenTrapdoorBlock.cs" />
     <Compile Include="Block\XorGateBlock.cs" />
     <Compile Include="Compare\DoubleCompare.cs" />
+    <Compile Include="Dialog\ManipulateOfflineTokenDialog.cs" />
     <Compile Include="Dialog\SelectGameModeDialog.cs" />
     <Compile Include="Dialog\AlertDialog.cs" />
     <Compile Include="Dialog\BulletinDialog.cs" />
@@ -1301,6 +1302,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="Content\Assets\Lang\en-US.json" />
+    <None Include="Content\Assets\Lang\ru-RU.json" />
     <None Include="Content\Assets\Lang\zh-CN.json" />
     <None Include="Content\Assets\Models\Arrows.dae" />
     <None Include="Content\Assets\Models\Axe.dae" />
@@ -1787,6 +1789,7 @@
     <Content Include="Content\Assets\Dialogs\KeyboardHelpDialog.xml" />
     <Content Include="Content\Assets\Dialogs\LevelFactorDialog.xml" />
     <Content Include="Content\Assets\Dialogs\ListSelectionDialog.xml" />
+    <Content Include="Content\Assets\Dialogs\ManipulateOfflineTokenDialog.xml" />
     <Content Include="Content\Assets\Dialogs\MessageDialog.xml" />
     <Content Include="Content\Assets\Dialogs\MoreCommunityLinkDialog.xml" />
     <Content Include="Content\Assets\Dialogs\PublishCommunityLinkDialog.xml" />

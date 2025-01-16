@@ -1297,6 +1297,9 @@
     <Compile Include="..\Survivalcraft\Dialog\LoginDialog.cs">
       <Link>Dialog\LoginDialog.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\ManipulateOfflineTokenDialog.cs">
+      <Link>Dialog\ManipulateOfflineTokenDialog.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Dialog\MessageDialog.cs">
       <Link>Dialog\MessageDialog.cs</Link>
     </Compile>

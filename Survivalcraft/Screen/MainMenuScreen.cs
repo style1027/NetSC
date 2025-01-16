@@ -89,7 +89,11 @@ namespace Game
 			{
 				ScreensManager.SwitchScreen("NetPlay");
 			}
-			if ((Input.Back && !Keyboard.BackButtonQuitsApp) || Input.IsKeyDownOnce(Key.Escape))
+            if (Children.Find<ButtonWidget>("PlayerID").IsClicked)
+            {
+                DialogsManager.ShowDialog(null, new ManipulateOfflineTokenDialog());
+            }
+            if ((Input.Back && !Keyboard.BackButtonQuitsApp) || Input.IsKeyDownOnce(Key.Escape))
 			{
 				Window.Close();
 			}
