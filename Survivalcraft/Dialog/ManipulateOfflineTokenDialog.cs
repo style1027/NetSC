@@ -61,22 +61,28 @@ namespace Game
 			}
 		}
 
-		private bool IsOfflineToken(string text)
-		{
-			if (text.Length != 36 || text[8] != '-' || text[13] != '-' || text[18] != '-' || text[23] != '-')
-			{
-				return false;
-			}
-			int num = 0;
-			foreach (char c in text)
-			{
-				char[] value = new char[1] { c };
-				if ("0123456789ABCDEFabcdef".Contains(new string(value)))
-				{
-					num++;
-				}
-			}
-			return num == 32;
-		}
-	}
+        private bool IsOfflineToken(string text)
+        {
+            if (string.IsNullOrEmpty(text)) // 先检查是否为空或 null
+            {
+                return false;
+            }
+
+            if (text.Length != 36 || text[8] != '-' || text[13] != '-' || text[18] != '-' || text[23] != '-')
+            {
+                return false;
+            }
+
+            int num = 0;
+            foreach (char c in text)
+            {
+                if ("0123456789ABCDEFabcdef".Contains(c.ToString())) // 使用 c.ToString() 直接处理字符
+                {
+                    num++;
+                }
+            }
+
+            return num == 32; // 确保字符是有效的十六进制字符
+        }
+    }
 }
