@@ -162,7 +162,11 @@
 	"ComponentBody": [
 		"Crushed"
 	],
-	"PlayerWidget": [ "{0} Controlled by {1}", "In game for {0} days", "Never spawned yet" ],
+	"PlayerWidget": [
+		"{0} Controlled by {1}",
+		"In game for {0} days",
+		"Never spawned yet"
+	],
 	"CrossbowWidget": {
 		"0": "Pull",
 		"1": "Load bolt",
@@ -176,7 +180,6 @@
 		"0": "Load arrow",
 		"1": "Ready to fire"
 	},
-
 	"SubsystemBowBlockBehavior": {
 		"0": "Load an arrow first"
 	},
@@ -185,7 +188,6 @@
 		"1": "Need more heat to smelt this item, use better fuel",
 		"2": "You must be level {0} to craft this item",
 		"3": "You must be level {0} to smelt this item"
-
 	},
 	"SubsystemCrossbowBlockBehavior": {
 		"0": "Draw the crossbow first",
@@ -210,8 +212,10 @@
 		"10": "More than 1 player with PlayerIndex {0} added to world.",
 		"11": "No GameWidget found for player.",
 		"12": "Unknown",
-		"13": "Cause of death: {0}"
-
+		"13": "Cause of death: {0}",
+		"14": "Waiting for server response player entity",
+		"15": "Adventure respawn is not allowed.",
+		"16": "Confirm"
 	},
 	"GameLoadingScreen": {
 		"1": "Error loading world"
@@ -228,8 +232,8 @@
 		"9": "Furniture"
 	},
 	"BuildFurnitureDialog": {
-		"1": "Complexity {0}/{1}{2}",
-		"2": " (OK)",
+		"1": "Complexity {0}/{1} {2}",
+		"2": "(OK)",
 		"3": "(too complex)",
 		"4": "Side View",
 		"5": "Top View",
@@ -277,8 +281,19 @@
 		"6": "Upload succeeded",
 		"7": "Upload failed"
 	},
-	"FurnitureDesignWidget": [ "Front", "Side" ],
-	"FurnitureSetItemWidget": [ "Uncategorized", "{0} design(s)" ],
+	"AddServerDialog": {
+		"1": "Server Name:",
+		"2": "Server Address:",
+		"3": "Both name and address are required"
+	},
+	"FurnitureDesignWidget": [
+		"Front",
+		"Side"
+	],
+	"FurnitureSetItemWidget": [
+		"Uncategorized",
+		"{0} design(s)"
+	],
 	"FurnitureInventoryPanel": {
 		"1": "{0} design(s) added. ",
 		"2": "{0} design(s) were already present in the world and were skipped. ",
@@ -312,7 +327,7 @@
 	"ExternalContentScreen": {
 		"1": "Enter",
 		"2": "Download",
-		"3": "Contents Of ",
+		"3": "{0}",
 		"4": "Not logged in",
 		"5": "Logout",
 		"6": "Login",
@@ -468,15 +483,15 @@
 	"BestiaryDescriptionScreen": {
 		"1": "Can Be Ridden:\n",
 		"2": "({0}% of time)",
-		"resilience": "resilience:\n",
-		"attack": "attack:\n",
-		"herding": "herding:\n",
-		"speed": "speed:\n",
-		"jump height": "jump height:\n",
+		"resilience": "Resilience:\n",
+		"attack": "Attack Power:\n",
+		"herding": "Herding Behavior:\n",
+		"speed": "Speed:\n",
+		"jump height": "Jump Height:\n",
 		"length unit": "meters\n",
 		"speed unit": "km/h\n",
 		"weight unit": "kg\n",
-		"weight": "weight:\n",
+		"weight": "Weight:\n",
 		"range": "{0} to {1}"
 	},
 	"CommunityContentScreen": {
@@ -603,7 +618,7 @@
 		"2": "User"
 	},
 	"SettingsControlsScreen": [
-		"{0}blocks",
+		"{0} blocks",
 		"Pix",
 		"Primary",
 		"API"
@@ -647,7 +662,7 @@
 		"Insulation",
 		"Movement Speed",
 		"Yes (up to {0})",
-		"{0} days"
+		"{0} day(s)"
 	],
 	"ComponentVitalStats": {
 		"1": "You feel too sick to eat this",
@@ -1661,7 +1676,8 @@
 		"PaintBucketBlock:0": {
 			"DisplayName": "Paint Bucket",
 			"Description": "A bucket full of paint. Can be used to paint surfaces for decorative purposes. Different colors of paint are obtained by dissolving colored ingredients, such as malachite or purple flowers into white paint.",
-			"CRDescription:0": "Dissolve white pigment in water to make white paint"
+			"CRDescription:0": "Dissolve white pigment in water to make white paint",
+			"CRDescription": "Make {0} Paint"
 		},
 		"MatchBlock:0": {
 			"DisplayName": "Match",
@@ -1759,12 +1775,12 @@
 			"CRDescription:0": "Make a musket from iron and planks"
 		},
 		"ArrowBlock:0": {
-			"DisplayName": "Arrow",
+			"DisplayName": "Wooden Tip Arrow",
 			"Description": "Arrows and bolts are fired from projectile weapons.",
 			"CRDescription:0": "Make wooden-tipped arrow from stick and feathers"
 		},
 		"BulletBlock:0": {
-			"DisplayName": "Bullet",
+			"DisplayName": "Musket Ball",
 			"Description": "Bullets are fired from firearms.",
 			"CRDescription:0": "Make musket balls from iron rods"
 		},
@@ -1780,7 +1796,8 @@
 		},
 		"FireworksBlock:0": {
 			"DisplayName": "Fireworks",
-			"Description": "Fireworks burst in the sky creating beautiful patterns. They can be launched by hand, but it's better to launch them en masse using the dispenser. And better still to wire multiple dispensers with electricity and create a beautiful, programmed fireworks display. Fireworks come in 8 colors, 8 shapes, 2 altitude modes (low and high). Additionally each firework can be made to flicker. Color and shape of the head determines color and shape of the burst. Thick shafts burst high, narrow shafts burst low. Red stabilizers indicate flickering."
+			"Description": "Fireworks burst in the sky creating beautiful patterns. They can be launched by hand, but it's better to launch them en masse using the dispenser. And better still to wire multiple dispensers with electricity and create a beautiful, programmed fireworks display. Fireworks come in 8 colors, 8 shapes, 2 altitude modes (low and high). Additionally each firework can be made to flicker. Color and shape of the head determines color and shape of the burst. Thick shafts burst high, narrow shafts burst low. Red stabilizers indicate flickering.",
+			"CRDescription": "Make fireworks"
 		},
 		"FlourBlock:0": {
 			"DisplayName": "Flour",
@@ -1858,7 +1875,8 @@
 		},
 		"PumpkinSoupBucketBlock:0": {
 			"DisplayName": "Pumpkin Soup",
-			"Description": "Pumpkin soup, tasty and nutritious. Can be made by cooking raw pumpkin in a bucket of water."
+			"Description": "Pumpkin soup, tasty and nutritious. Can be made by cooking raw pumpkin in a bucket of water.",
+			"CRDescription": "Cook pumpkin soup"
 		},
 		"RottenPumpkinSoupBucketBlock:0": {
 			"DisplayName": "Rotten Pumpkin Soup",
@@ -1975,7 +1993,7 @@
 			"CRDescription:0": "Craft electric buttons from copper and planks"
 		},
 		"PressurePlateBlock:0": {
-			"DisplayName": "Pressure Plate",
+			"DisplayName": "Wooden Pressure Plate",
 			"Description": "Electric pressure plate. The pressure plate generates a signal when it is pressed, for example by something heavy resting on it, or by a projectile striking it. The voltage generated depends on the weight of item and is between 0.8V (lightest) and 1.5V (heaviest), therefore the pressure plate can be used as a weight. As soon as the pressure is removed, the output signal returns to 0V. The plate has outputs on all sides for easy connection. It can be placed on any surface.",
 			"CRDescription:0": "Craft electric pressure plates from copper and planks"
 		},
@@ -1990,7 +2008,7 @@
 		},
 		"PistonHeadBlock:0": {
 			"DisplayName": "Piston Head",
-			"Description": ""
+			"Description": "Pistons can be used to push and pull blocks. The extension of piston is controlled by voltage applied to it. 0.8V will make piston extend to one block, 0.9V to two etc. 1.5V will extend a piston to a maximum of 8 blocks. Pistons can also be edited to limit the maximum extension to lower values. If the piston is a pull piston, it will also pull blocks back when retracting. If the piston is a strict pull piston, it will not retract unless it is pulling back enough blocks. Number of pulled blocks can be adjusted by editing up to a maximum of 8."
 		},
 		"WireThroughPlanksBlock:0": {
 			"DisplayName": "Wire Through Planks",
@@ -2685,7 +2703,7 @@
 			"8": " Check ",
 			"9": "kaalus.wordpress.com",
 			"10": " for more information.",
-			"11": " id."
+			"11": " Player ID"
 		},
 		"ManageContentScreen": {
 			"1": "Manage Content",
@@ -2770,8 +2788,15 @@
 		"RecipaediaDescriptionScreen": {
 			"1": "Block Description"
 		},
-		"RecipaediaRecipesScreen": [ "Block Recipes", "(recipe #{0})" ],
-		"RecipaediaScreen": [ "Recipaedia", "Description", "Recipes" ],
+		"RecipaediaRecipesScreen": [
+			"Block Recipes",
+			"(recipe #{0})"
+		],
+		"RecipaediaScreen": [
+			"Recipaedia",
+			"Description",
+			"Recipes"
+		],
 		"RespawningScreen": {
 			"1": "Respawning...",
 			"2": "Your items will stay for a short time at the place of death."
@@ -3051,6 +3076,16 @@
 			"Save",
 			"Cancel"
 		],
+		"ManipulateOfflineTokenDialog": {
+			"1": "Player ID",
+			"2": "Can be copied for future progress transfer.",
+			"3": "Player ID:",
+			"4": "Create",
+			"5": "Copy",
+			"6": "Paste",
+			"7": "Save",
+			"8": "Cancel"
+		},
 		"BuildFurnitureDialog": {
 			"1": "...",
 			"2": "Build",
@@ -3346,8 +3381,8 @@
 			"7": "Purple"
 		},
 		"Other": {
-			"1": "{0}{1}{2}{3} Fireworks",
-			"2": "Flickering",
+			"1": "Fireworks {0} {1}{2} ({3})",
+			"2": "Flickering ",
 			"3": "Low",
 			"4": "High"
 		}
@@ -3477,9 +3512,9 @@
 			"98": "Male Player",
 			"99": "",
 			"100": "Pigeon",
-			"101": "Pigeon Spawner",
+			"101": "Pigeon Egg",
 			"102": "Sparrow",
-			"103": "Sparrow Spawner"
+			"103": "Sparrow Egg"
 		},
 		"Description": {
 			"1": "A large grass-eating mammal. Not normally aggressive but does not like anyone who approaches too close. Very protective towards the cows. Dangerous when enraged. Delicious to eat.",
