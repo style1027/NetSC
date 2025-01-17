@@ -319,7 +319,6 @@ namespace Game
                             block.Value = Terrain.ExtractContents(id2);
                             AddChildren(block);
                             break;
-                            /*
                         case "p":
                             labelWidget2 = new LabelWidget() { Text = $"*位置*", Margin = new Vector2(0, -5), Color = Color.SkyBlue, FontScale = 1f, WordWrap = true };
                             var clickWidget = new ClickableWidget();
@@ -332,7 +331,6 @@ namespace Game
                             });
                             AddChildren(c);
                             break;
-                            */
                         default:
                             labelWidget2 = new LabelWidget() { Text = item2.Content, Margin = new Vector2(0, -5), Color = Color.White, FontScale = 1f, WordWrap = true };
                             AddChildren(labelWidget2);
