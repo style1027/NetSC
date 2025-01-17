@@ -10,76 +10,46 @@ namespace Game
 
         public bool m_textureLinearFilter;
 
-        public float m_roundingRadius;
+        private float m_roundingRadius;
 
-        public int m_roundingCount;
+        private int m_roundingCount;
 
-        public float m_bevelSize;
+        private float m_bevelSize;
 
-        public float m_ambientLight;
+        private float m_ambientLight;
 
-        public float m_directionalLight;
+        private float m_directionalLight;
 
-        public Color m_centerColor;
+        private Color m_centerColor;
 
-        public Color m_bevelColor;
+        private Color m_bevelColor;
 
-        public Color m_shadowColor;
+        private Color m_shadowColor;
 
-        public float m_shadowSize;
+        private float m_shadowSize;
 
-        public FlatBatch2D m_flatBatch;
+        private FlatBatch2D m_flatBatch;
 
-        public TexturedBatch2D m_texturedBatch;
+        private TexturedBatch2D m_texturedBatch;
 
-        public BevelledShapeRenderer.Point[] m_points = new BevelledShapeRenderer.Point[4];
+        private BevelledShapeRenderer.Point[] m_points = new BevelledShapeRenderer.Point[4];
 
-        public FlatBatch2D m_cachedShadowBatch = new FlatBatch2D();
+        private FlatBatch2D m_cachedShadowBatch = new FlatBatch2D();
 
-        public FlatBatch2D m_cachedFlatBatch = new FlatBatch2D();
+        private FlatBatch2D m_cachedFlatBatch = new FlatBatch2D();
 
-        public TexturedBatch2D m_cachedTexturedBatch = new TexturedBatch2D();
+        private TexturedBatch2D m_cachedTexturedBatch = new TexturedBatch2D();
 
-        public bool m_cachedBatchesValid;
+        private bool m_cachedBatchesValid;
 
-        public float m_cachedPixelsPerUnit;
+        private float m_cachedPixelsPerUnit;
 
-        public Vector2 m_cachedTextureScale;
+        private Vector2 m_cachedTextureScale;
 
-        public Vector2 Size { get; set; }
-
-        public float BevelSize { get; set; }
-
-        public float DirectionalLight
+        public Vector2 Size
         {
-            get
-            {
-                return m_directionalLight;
-            }
-            set
-            {
-                if (value != m_directionalLight)
-                {
-                    m_directionalLight = value;
-                    m_cachedBatchesValid = false;
-                }
-            }
-        }
-
-        public float AmbientLight
-        {
-            get
-            {
-                return m_ambientLight;
-            }
-            set
-            {
-                if (value != m_ambientLight)
-                {
-                    m_ambientLight = value;
-                    m_cachedBatchesValid = false;
-                }
-            }
+            get;
+            set;
         }
 
         public float RoundingRadius
@@ -114,6 +84,54 @@ namespace Game
             }
         }
 
+        public float BevelSize
+        {
+            get
+            {
+                return m_bevelSize;
+            }
+            set
+            {
+                if (value != m_bevelSize)
+                {
+                    m_bevelSize = value;
+                    m_cachedBatchesValid = false;
+                }
+            }
+        }
+
+        public float DirectionalLight
+        {
+            get
+            {
+                return m_directionalLight;
+            }
+            set
+            {
+                if (value != m_directionalLight)
+                {
+                    m_directionalLight = value;
+                    m_cachedBatchesValid = false;
+                }
+            }
+        }
+
+        public float AmbientLight
+        {
+            get
+            {
+                return m_ambientLight;
+            }
+            set
+            {
+                if (value != m_ambientLight)
+                {
+                    m_ambientLight = value;
+                    m_cachedBatchesValid = false;
+                }
+            }
+        }
+
         public Texture2D Texture
         {
             get
@@ -129,7 +147,11 @@ namespace Game
             }
         }
 
-        public float TextureScale { get; set; }
+        public float TextureScale
+        {
+            get;
+            set;
+        }
 
         public bool TextureLinearFilter
         {
@@ -215,13 +237,13 @@ namespace Game
         public BevelledRectangleWidget()
         {
             Size = new Vector2(float.PositiveInfinity);
+            TextureLinearFilter = false;
+            TextureScale = 1f;
             RoundingRadius = 6f;
             RoundingCount = 3;
             BevelSize = 2f;
             AmbientLight = 0.6f;
             DirectionalLight = 0.4f;
-            TextureScale = 1f;
-            TextureLinearFilter = false;
             CenterColor = new Color(181, 172, 154);
             BevelColor = new Color(181, 172, 154);
             ShadowColor = new Color(0, 0, 0, 32);
@@ -258,9 +280,28 @@ namespace Game
                     m_cachedTexturedBatch.Texture = Texture;
                     if (flag)
                     {
-                        BevelledShapeRenderer.QueueShapeShadow(m_cachedShadowBatch, m_points, globalScale, ShadowSize, shadowColor);
+                        BevelledShapeRenderer.QueueShapeShadow(
+                            m_cachedShadowBatch,
+                            m_points,
+                            globalScale,
+                            ShadowSize,
+                            shadowColor
+                        );
                     }
-                    BevelledShapeRenderer.QueueShape(m_cachedTexturedBatch, m_points, vector, TextureOffset, globalScale, antialiasSize, BevelSize, flatShading, centerColor, bevelColor, DirectionalLight, AmbientLight);
+                    BevelledShapeRenderer.QueueShape(
+                        m_cachedTexturedBatch,
+                        m_points,
+                        vector,
+                        TextureOffset,
+                        globalScale,
+                        antialiasSize,
+                        BevelSize,
+                        flatShading,
+                        centerColor,
+                        bevelColor,
+                        DirectionalLight,
+                        AmbientLight
+                    );
                     m_cachedBatchesValid = true;
                 }
                 if (flag)
@@ -273,7 +314,15 @@ namespace Game
                 }
                 if (m_texturedBatch == null)
                 {
-                    m_texturedBatch = dc.PrimitivesRenderer2D.TexturedBatch(Texture, useAlphaTest: false, 1, null, null, null, TextureLinearFilter ? SamplerState.LinearWrap : SamplerState.PointWrap);
+                    m_texturedBatch = dc.PrimitivesRenderer2D.TexturedBatch(
+                        Texture,
+                        useAlphaTest: false,
+                        1,
+                        null,
+                        null,
+                        null,
+                        TextureLinearFilter ? SamplerState.LinearWrap : SamplerState.PointWrap
+                    );
                 }
                 m_texturedBatch.QueueBatch(m_cachedTexturedBatch, base.GlobalTransform, base.GlobalColorTransform);
                 return;
@@ -285,9 +334,26 @@ namespace Game
                 m_cachedFlatBatch.Clear();
                 if (flag)
                 {
-                    BevelledShapeRenderer.QueueShapeShadow(m_cachedShadowBatch, m_points, globalScale, ShadowSize, shadowColor);
+                    BevelledShapeRenderer.QueueShapeShadow(
+                        m_cachedShadowBatch,
+                        m_points,
+                        globalScale,
+                        ShadowSize,
+                        shadowColor
+                    );
                 }
-                BevelledShapeRenderer.QueueShape(m_cachedFlatBatch, m_points, globalScale, antialiasSize, BevelSize, flatShading2, centerColor, bevelColor, DirectionalLight, AmbientLight);
+                BevelledShapeRenderer.QueueShape(
+                    m_cachedFlatBatch,
+                    m_points,
+                    globalScale,
+                    antialiasSize,
+                    BevelSize,
+                    flatShading2,
+                    centerColor,
+                    bevelColor,
+                    DirectionalLight,
+                    AmbientLight
+                );
                 m_cachedBatchesValid = true;
             }
             if (m_flatBatch == null)
@@ -361,11 +427,11 @@ namespace Game
             float y3 = vector3.Y;
             float y4 = vector4.Y;
             float y5 = vector5.Y;
-            float num2 = MathUtils.Saturate(((bevelSize > 0f) ? 1f : (-0.75f)) * directionalLight + ambientLight);
-            float num3 = MathUtils.Saturate(((bevelSize > 0f) ? (-0.75f) : 1f) * directionalLight + ambientLight);
-            float num4 = MathUtils.Saturate(((bevelSize > 0f) ? (-0.375f) : 0.5f) * directionalLight + ambientLight);
-            float num5 = MathUtils.Saturate(((bevelSize > 0f) ? 0.5f : (-0.375f)) * directionalLight + ambientLight);
-            float num6 = MathUtils.Saturate(0f * directionalLight + ambientLight);
+            float num2 = MathUtils.Saturate((((bevelSize > 0f) ? 1f : (-0.75f)) * directionalLight) + ambientLight);
+            float num3 = MathUtils.Saturate((((bevelSize > 0f) ? (-0.75f) : 1f) * directionalLight) + ambientLight);
+            float num4 = MathUtils.Saturate((((bevelSize > 0f) ? (-0.375f) : 0.5f) * directionalLight) + ambientLight);
+            float num5 = MathUtils.Saturate((((bevelSize > 0f) ? 0.5f : (-0.375f)) * directionalLight) + ambientLight);
+            float num6 = MathUtils.Saturate((0f * directionalLight) + ambientLight);
             var color2 = new Color((byte)(num4 * bevelColor.R), (byte)(num4 * bevelColor.G), (byte)(num4 * bevelColor.B), bevelColor.A);
             var color3 = new Color((byte)(num5 * bevelColor.R), (byte)(num5 * bevelColor.G), (byte)(num5 * bevelColor.B), bevelColor.A);
             var color4 = new Color((byte)(num2 * bevelColor.R), (byte)(num2 * bevelColor.G), (byte)(num2 * bevelColor.B), bevelColor.A);
@@ -378,13 +444,13 @@ namespace Game
                 float num9 = x * num7;
                 float num10 = y * num8;
                 float x6 = num9;
-                float x7 = (x2 - x) * num7 + num9;
-                float x8 = (x3 - x) * num7 + num9;
-                float x9 = (x4 - x) * num7 + num9;
+                float x7 = ((x2 - x) * num7) + num9;
+                float x8 = ((x3 - x) * num7) + num9;
+                float x9 = ((x4 - x) * num7) + num9;
                 float y6 = num10;
-                float y7 = (y2 - y) * num8 + num10;
-                float y8 = (y3 - y) * num8 + num10;
-                float y9 = (y4 - y) * num8 + num10;
+                float y7 = ((y2 - y) * num8) + num10;
+                float y8 = ((y3 - y) * num8) + num10;
+                float y9 = ((y4 - y) * num8) + num10;
                 if (bevelColor.A > 0)
                 {
                     texturedBatch.QueueQuad(new Vector2(x, y), new Vector2(x2, y2), new Vector2(x3, y2), new Vector2(x4, y), depth, new Vector2(x6, y6), new Vector2(x7, y7), new Vector2(x8, y7), new Vector2(x9, y6), color4);
