@@ -1129,7 +1129,7 @@ namespace Game
 			Point3 point = Terrain.ToCell(box.Min);
 			Point3 point2 = Terrain.ToCell(box.Max);
 			point.Y = MathUtils.Max(point.Y, 0);
-			point2.Y = MathUtils.Min(point2.Y, 255);
+			point2.Y = MathUtils.Min(point2.Y, 511);
 			if (point.Y > point2.Y)
 			{
 				return;

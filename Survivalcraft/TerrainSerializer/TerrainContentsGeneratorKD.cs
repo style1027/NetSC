@@ -335,11 +335,11 @@ namespace Game
 
         public Vector3 FindCoarseSpawnPosition()
         {
-            Vector2 zero = Vector2.Zero;
+            Vector2 vector = Vector2.Zero;
             float num = float.MinValue;
-            for (int i = 0; i < 1000; i += 5)
+            for (int i = 0; i < 1500; i += 5)
             {
-                for (int j = 0; j <= 12; j += 4)
+                for (int j = 0; j <= 10; j += 5)
                 {
                     for (int k = 0; k < 2; k++)
                     {
@@ -355,18 +355,16 @@ namespace Game
                             x = m_oceanCorner.X + (float)i;
                             num2 = CalculateOceanShoreZ(x) + (float)j;
                         }
-
                         float num3 = ScoreSpawnPosition(Terrain.ToCell(x), Terrain.ToCell(num2));
                         if (num3 > num)
                         {
-                            zero = new Vector2(x, num2);
+                            vector = new Vector2(x, num2);
                             num = num3;
                         }
                     }
                 }
             }
-
-            return new Vector3(startpoint.X, startpoint.Y + 1f, startpoint.Z);
+            return new Vector3(vector.X, CalculateHeight(vector.X, vector.Y), vector.Y);
         }
 
         public void GenerateChunkContentsPass1(TerrainChunk chunk)
@@ -404,7 +402,7 @@ namespace Game
             GenerateCairns(chunk);
             GenerateSnowAndIce(chunk);
             UpdateFluidIsTop(chunk);
-            StartPoint();
+           // StartPoint();
         }
 
         public void StartPoint()

@@ -194,10 +194,6 @@
       <Project>{2b5cfe67-d78b-4ccd-a6bb-616bf772c094}</Project>
       <Name>AEngine</Name>
     </ProjectReference>
-    <ProjectReference Include="..\ASurvivalcraft\ASurvivalcraft.csproj">
-      <Project>{8f0cb2a0-6f8c-4bb2-bdd2-ebaebbc122b8}</Project>
-      <Name>ASurvivalcraft</Name>
-    </ProjectReference>
     <ProjectReference Include="..\LiteNetLib\LiteNetLib.csproj">
       <Project>{84a5886c-e5fe-4aba-8bc8-8ac661778dec}</Project>
       <Name>LiteNetLib</Name>
@@ -206,7 +202,7 @@
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />
   <ProjectExtensions>
     <VisualStudio>
-      <UserProperties TriggeredFromHotReload="False" XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" />
+      <UserProperties XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" TriggeredFromHotReload="False" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Xamarin.Android.Support.Annotations.28.0.0.3\build\monoandroid90\Xamarin.Android.Support.Annotations.targets" Condition="Exists('..\packages\Xamarin.Android.Support.Annotations.28.0.0.3\build\monoandroid90\Xamarin.Android.Support.Annotations.targets')" />

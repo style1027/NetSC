@@ -818,7 +818,9 @@ namespace Game
 					}
 				case TerrainChunkState.InvalidVertices1:
 					{
-						lock (chunk.Geometry)
+
+                        CalculateChunkSliceContentsHash(chunk);
+                        lock (chunk.Geometry)
 						{
 							chunk.NewGeometryData = false;
                             GenerateChunkVertices(chunk, even: true);
@@ -850,10 +852,10 @@ namespace Game
 				for (int j = 0; j < 16; j++)
 				{
 					int num = 0;
-					int num2 = 255;
+					int num2 = 511;
 					int num3 = 0;
-					int num4 = 255;
-					int num5 = TerrainChunk.CalculateCellIndex(i, 255, j);
+					int num4 = 511;
+					int num5 = TerrainChunk.CalculateCellIndex(i, 511, j);
 					while (num4 >= 0)
 					{
 						int cellValueFast = chunk.GetCellValueFast(num5);
@@ -950,10 +952,10 @@ namespace Game
 					int z3 = num2 - 1 - chunkAtCell3.Origin.Y;
 					int x4 = num - chunkAtCell4.Origin.X;
 					int z4 = num2 + 1 - chunkAtCell4.Origin.Y;
-					int shaftValueFast = chunkAtCell.GetShaftValueFast(x, z);
-					int shaftValueFast2 = chunkAtCell2.GetShaftValueFast(x2, z2);
-					int shaftValueFast3 = chunkAtCell3.GetShaftValueFast(x3, z3);
-					int shaftValueFast4 = chunkAtCell4.GetShaftValueFast(x4, z4);
+					long shaftValueFast = chunkAtCell.GetShaftValueFast(x, z);
+					long shaftValueFast2 = chunkAtCell2.GetShaftValueFast(x2, z2);
+                    long shaftValueFast3 = chunkAtCell3.GetShaftValueFast(x3, z3);
+                    long shaftValueFast4 = chunkAtCell4.GetShaftValueFast(x4, z4);
 					int x5 = Terrain.ExtractSunlightHeight(shaftValueFast);
 					int x6 = Terrain.ExtractSunlightHeight(shaftValueFast2);
 					int x7 = Terrain.ExtractSunlightHeight(shaftValueFast3);
@@ -1038,7 +1040,7 @@ namespace Game
 					{
 						PropagateLightSource(lightSource.X, lightSource.Y - 1, lightSource.Z, light);
 					}
-					if (lightSource.Y < 255)
+					if (lightSource.Y < 511)
 					{
 						PropagateLightSource(lightSource.X, lightSource.Y + 1, lightSource.Z, light);
 					}
@@ -1047,8 +1049,8 @@ namespace Game
 				}
 			}
 		}
-
-		public void GenerateChunkVertices(TerrainChunk chunk, bool even)
+        
+        public void GenerateChunkVertices(TerrainChunk chunk, bool even)
 		{
 #if NOGUI
 			return;
@@ -1056,8 +1058,8 @@ namespace Game
 			m_subsystemTerrain.BlockGeometryGenerator.ResetCache();
 			if (!chunk.Draws.TryGetValue(m_subsystemAnimatedTextures.AnimatedBlocksTexture, out var terrainGeometry))
 			{
-				terrainGeometry = new TerrainGeometry[16];
-				for (int i = 0; i < 16; i++) { var t = new TerrainGeometry(chunk.Draws, i); terrainGeometry[i] = t; }
+				terrainGeometry = new TerrainGeometry[32];
+				for (int i = 0; i < 32; i++) { var t = new TerrainGeometry(chunk.Draws, i); terrainGeometry[i] = t; }
 				chunk.Draws.Add(m_subsystemAnimatedTextures.AnimatedBlocksTexture, terrainGeometry);
 			}
 			TerrainChunk chunkAtCoords = m_terrain.GetChunkAtCoords(chunk.Coords.X - 1, chunk.Coords.Y - 1);
@@ -1088,8 +1090,13 @@ namespace Game
 			{
 				num4--;
 			}
-			for (int i = 0; i < 16; i++)
+			bool flagis512 = false;
+			for (int i = 0; i < 32; i++)
 			{
+				if(i>=17)
+				{
+                    flagis512 = true;
+                }
 				if (i % 2 == 0 != even)
 				{
 					continue;
@@ -1134,7 +1141,7 @@ namespace Game
 						int x = MathUtils.Min(bottomHeightFast - 1, MathUtils.Min(bottomHeight, bottomHeight2, bottomHeight3, bottomHeight4));
 						int x2 = chunk.GetTopHeightFast(k, l) + 1;
 						int num7 = MathUtils.Max(16 * i, x, 1);
-						int num8 = MathUtils.Min(16 * (i + 1), x2, 255);
+						int num8 = MathUtils.Min(16 * (i + 1), x2, 511);
 						int num9 = TerrainChunk.CalculateCellIndex(k, 0, l);
 						for (int m = num7; m < num8; m++)
 						{
@@ -1170,8 +1177,7 @@ namespace Game
 				}
 			}
 		}
-
-		private int CalculateChunkSliceContentsHash(TerrainChunk chunk, int sliceIndex)
+		private int CalculateChunkSliceContentsHash(TerrainChunk chunk , int sliceIndex)
 		{
 			int num = 1;
 			int num2 = chunk.Origin.X - 1;
@@ -1179,8 +1185,9 @@ namespace Game
 			int num4 = chunk.Origin.Y - 1;
 			int num5 = chunk.Origin.Y + 16 + 1;
 			int x = MathUtils.Max(16 * sliceIndex - 1, 0);
-			int x2 = MathUtils.Min(16 * (sliceIndex + 1) + 1, 256);
-			for (int i = num2; i < num3; i++)
+			int x2 = MathUtils.Min(16 * (sliceIndex + 1) + 1, 512);
+            Console.WriteLine($"SliceIndex: {sliceIndex}, HeightRange: [{x}, {x2}]");
+            for (int i = num2; i < num3; i++)
 			{
 				for (int j = num4; j < num5; j++)
 				{
@@ -1189,7 +1196,7 @@ namespace Game
 					{
 						int x3 = i & 0xF;
 						int z = j & 0xF;
-						int shaftValueFast = chunkAtCell.GetShaftValueFast(x3, z);
+						long shaftValueFast = chunkAtCell.GetShaftValueFast(x3, z);
 						int num6 = Terrain.ExtractBottomHeight(shaftValueFast);
 						int num7 = Terrain.ExtractTopHeight(shaftValueFast);
 						int num8 = MathUtils.Max(x, num6 - 1);
@@ -1216,6 +1223,72 @@ namespace Game
 			num *= 31;
 			return num;
 		}
+        private void CalculateChunkSliceContentsHash(TerrainChunk chunk)
+		{
+           
+            double realTime = Time.RealTime;
+            int num = 1;
+            num += m_terrain.SeasonTemperature;
+            num *= 31;
+            num += m_terrain.SeasonHumidity;
+            num *= 31;
+            for (int i = 0; i < 32; i++)
+            {
+                chunk.SliceContentsHashes[i] = num;
+            }
+            int num2 = chunk.Origin.X - 1;
+            int num3 = chunk.Origin.X + 16 + 1;
+            int num4 = chunk.Origin.Y - 1;
+            int num5 = chunk.Origin.Y + 16 + 1;
+            for (int j = num2; j < num3; j++)
+            {
+                for (int k = num4; k < num5; k++)
+                {
+                    TerrainChunk chunkAtCell = m_terrain.GetChunkAtCell(j, k);
+                    if (chunkAtCell != null)
+                    {
+                        int num6 = j & 15;
+                        int num7 = k & 15;
+                        long shaftValueFast = chunkAtCell.GetShaftValueFast(num6, num7);
+                        int num8 = Terrain.ExtractTopHeight(shaftValueFast);
+                        int num9 = Terrain.ExtractBottomHeight(shaftValueFast);
+                        int num10 = ((num6 > 0) ? chunkAtCell.GetBottomHeightFast(num6 - 1, num7) : m_terrain.GetBottomHeight(j - 1, k));
+                        int num11 = ((num7 > 0) ? chunkAtCell.GetBottomHeightFast(num6, num7 - 1) : m_terrain.GetBottomHeight(j, k - 1));
+                        int num12 = ((num6 < 15) ? chunkAtCell.GetBottomHeightFast(num6 + 1, num7) : m_terrain.GetBottomHeight(j + 1, k));
+                        int num13 = ((num7 < 15) ? chunkAtCell.GetBottomHeightFast(num6, num7 + 1) : m_terrain.GetBottomHeight(j, k + 1));
+                        int num14 = MathUtils.Min(MathUtils.Min(num10, num11, num12, num13), num9 - 1);
+                        int num15 = num8 + 2;
+                        num14 = MathUtils.Max(num14, 0);
+                        num15 = MathUtils.Min(num15, 512);
+                        int num16 = MathUtils.Max((num14 - 1) / 16, 0);
+                        int num17 = MathUtils.Min((num15 + 1) / 16, 31);
+                        int num18 = 1;
+                        num18 += Terrain.ExtractTemperature(shaftValueFast);
+                        num18 *= 31;
+                        num18 += Terrain.ExtractHumidity(shaftValueFast);
+                        num18 *= 31;
+                        for (int l = num16; l <= num17; l++)
+                        {
+                            int num19 = num18;
+                            int num20 = MathUtils.Max(l * 16 - 1, num14);
+                            int num21 = MathUtils.Min(l * 16 + 16 + 1, num15);
+                            int m = TerrainChunk.CalculateCellIndex(num6, num20, num7);
+                            int num22 = m + num21 - num20;
+                            while (m < num22)
+                            {
+                                num19 += chunkAtCell.GetCellValueFast(m++);
+                                num19 *= 31;
+                            }
+                            num19 += num20;
+                            num19 *= 31;
+                            chunk.SliceContentsHashes[l] += num19;
+                        }
+                    }
+                }
+            }
+            double realTime2 = Time.RealTime;
+           
+        }
 
 		private void NotifyBlockBehaviors(TerrainChunk chunk)
 		{
@@ -1233,7 +1306,7 @@ namespace Game
 					int z = j + chunk.Origin.Y;
 					int num = TerrainChunk.CalculateCellIndex(i, 0, j);
 					int num2 = 0;
-					while (num2 < 255)
+					while (num2 < 511)
 					{
 						int cellValueFast = chunk.GetCellValueFast(num);
 						int num3 = Terrain.ExtractContents(cellValueFast);

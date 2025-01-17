@@ -241,7 +241,7 @@ namespace Game
                         {
                             for (int l = 0; l < 16; l++)
                             {
-                                *ptr4 = chunk.GetShaftValueFast(k, l);
+                               // *ptr4 = chunk.GetShaftValueFast(k, l);
                                 ptr4++;
                             }
                         }

@@ -20,17 +20,17 @@ namespace Game
 
 		public const int Size = 16;
 
-		public const int HeightBits = 8;
+		public const int HeightBits = 9;
 
-		public const int Height = 256;
+		public const int Height = 512;
 
 		public const int SizeMinusOne = 15;
 
-		public const int HeightMinusOne = 255;
+		public const int HeightMinusOne = 511;
 
 		public const int SliceHeight = 16;
 
-		public const int SlicesCount = 16;
+		public const int SlicesCount = 32;
 
 		public Terrain Terrain;
 
@@ -64,9 +64,11 @@ namespace Game
 
 		public int ModificationCounter;
 
-		public int[] SliceContentsHashes = new int[16];
+		public int[] SliceContentsHashes = new int[32];
 
-		public bool AreBehaviorsNotified;
+        public TerrainGeometry[] ChunkSliceGeometries = new TerrainGeometry[32];
+
+        public bool AreBehaviorsNotified;
 
 		public bool IsLoaded;
 
@@ -74,13 +76,13 @@ namespace Game
 
 		public volatile bool NewGeometryData;
 
-		public int[] Cells = new int[65536];
+		public int[] Cells = new int[131072];
 
-		public int[] Shafts = new int[256];
+		public long[] Shafts = new long[512];
 
 		public long StartTime;
 
-		public int[] GeneratedSliceContentsHashes = new int[16];
+		public int[] GeneratedSliceContentsHashes = new int[32];
 
         public Dictionary<int, float> HazeEnds = new Dictionary<int, float>();
 
@@ -100,7 +102,7 @@ namespace Game
 			Terrain = terrain;
 			Coords = new Point2(x, z);
 			Origin = new Point2(x * 16, z * 16);
-			BoundingBox = new BoundingBox(new Vector3(Origin.X, 0f, Origin.Y), new Vector3(Origin.X + 16, 256f, Origin.Y + 16));
+			BoundingBox = new BoundingBox(new Vector3(Origin.X, 0f, Origin.Y), new Vector3(Origin.X + 16, 512f, Origin.Y + 16));
 			Center = new Vector2(Origin.X + 8f, Origin.Y + 8f);
 		}
 
@@ -142,7 +144,7 @@ namespace Game
 
 		public static bool IsCellValid(int x, int y, int z)
 		{
-			if (x >= 0 && x < 16 && y >= 0 && y < 256 && z >= 0)
+			if (x >= 0 && x < 16 && y >= 0 && y < 512 && z >= 0)
 			{
 				return z < 16;
 			}
@@ -160,13 +162,13 @@ namespace Game
 
 		public static int CalculateCellIndex(int x, int y, int z)
 		{
-			return y + x * 256 + z * 256 * 16;
+			return y + x * 512 + z * 512 * 16;
 		}
 
 		public int CalculateTopmostCellHeight(int x, int z)
 		{
-			int num = CalculateCellIndex(x, 255, z);
-			int num2 = 255;
+			int num = CalculateCellIndex(x, 511, z);
+			int num2 = 511;
 			while (num2 >= 0)
 			{
 				if (Terrain.ExtractContents(GetCellValueFast(num)) != 0)
@@ -186,12 +188,12 @@ namespace Game
 
 		public int GetCellValueFast(int x, int y, int z)
 		{
-			return Cells[y + x * 256 + z * 256 * 16];
+			return Cells[y + x * 512 + z * 512 * 16];
 		}
 
 		public void SetCellValueFast(int x, int y, int z, int value)
 		{
-			Cells[y + x * 256 + z * 256 * 16] = value;
+			Cells[y + x * 512 + z * 512 * 16] = value;
 		}
 
 		public void SetCellValueFast(int index, int value)
@@ -209,14 +211,15 @@ namespace Game
 			return Terrain.ExtractLight(GetCellValueFast(x, y, z));
 		}
 
-		public int GetShaftValueFast(int x, int z)
+		public long GetShaftValueFast(int x, int z)
 		{
 			return Shafts[x + z * 16];
 		}
 
-		public void SetShaftValueFast(int x, int z, int value)
+		public void SetShaftValueFast(int x, int z, long value)
 		{
 			Shafts[x + z * 16] = value;
+
 		}
 
 		public int GetTemperatureFast(int x, int z)

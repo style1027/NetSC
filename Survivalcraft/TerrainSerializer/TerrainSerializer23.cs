@@ -260,7 +260,7 @@ namespace Game
 						using (BinaryWriter binaryWriter = new BinaryWriter(value, Encoding.UTF8, leaveOpen: true))
 						{
 							binaryWriter.Write(RegionMagic);
-							WriteDirectoryEntries(binaryWriter, new DirectoryEntry[256]);
+							WriteDirectoryEntries(binaryWriter, new DirectoryEntry[512]);
 						}
 					}
 					else
@@ -311,8 +311,8 @@ namespace Game
 			private static DirectoryEntry[] ReadDirectoryEntries(BinaryReader reader)
 			{
 				reader.BaseStream.Position = 4L;
-				DirectoryEntry[] array = new DirectoryEntry[256];
-				for (int i = 0; i < 256; i++)
+				DirectoryEntry[] array = new DirectoryEntry[512];
+				for (int i = 0; i < 512; i++)
 				{
 					array[i] = ReadDirectoryEntry(reader);
 				}
@@ -342,7 +342,7 @@ namespace Game
 			private static void WriteDirectoryEntries(BinaryWriter writer, DirectoryEntry[] entries)
 			{
 				writer.BaseStream.Position = 4L;
-				for (int i = 0; i < 256; i++)
+				for (int i = 0; i < 512; i++)
 				{
 					WriteDirectoryEntry(writer, entries[i]);
 				}
@@ -500,13 +500,13 @@ namespace Game
 			{
 				for (int j = 0; j < 16; j++)
 				{
-					int shaftValueFast = chunk.GetShaftValueFast(i, j);
+					long shaftValueFast = chunk.GetShaftValueFast(i, j);
 					m_compressBuffer[num++] = (byte)((Terrain.ExtractTemperature(shaftValueFast) << 4) | Terrain.ExtractHumidity(shaftValueFast));
 				}
 			}
 			int num2 = 0;
 			int num3 = -1;
-			for (int k = 0; k < 256; k++)
+			for (int k = 0; k < 512; k++)
 			{
 				for (int l = 0; l < 16; l++)
 				{
@@ -565,7 +565,7 @@ namespace Game
 				for (int j = 0; j < 16; j++)
 				{
 					byte b = m_compressBuffer[num++];
-					int value = Terrain.ReplaceTemperature(Terrain.ReplaceHumidity(0, b & 0xF), b >> 4);
+					long value = Terrain.ReplaceTemperature(Terrain.ReplaceHumidity(0, b & 0xF), b >> 4);
 					chunk.SetShaftValueFast(i, j, value);
 				}
 			}
@@ -591,7 +591,7 @@ namespace Game
 					}
 				}
 			}
-			if (num2 != 0 || num3 != 256 || num4 != 0)
+			if (num2 != 0 || num3 != 512 || num4 != 0)
 			{
 				throw new InvalidOperationException("Corrupt chunk data.");
 			}

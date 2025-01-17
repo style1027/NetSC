@@ -229,7 +229,7 @@ namespace Game
             }
             if (m_flatTerrainLevelSlider.IsSliding && !m_isExistingWorld)
             {
-                m_worldSettings.TerrainLevel = MathUtils.Clamp((int)m_flatTerrainLevelSlider.Value / (int)m_flatTerrainLevelSlider.Granularity * (int)m_flatTerrainLevelSlider.Granularity, 2, 252);
+                m_worldSettings.TerrainLevel = MathUtils.Clamp((int)m_flatTerrainLevelSlider.Value / (int)m_flatTerrainLevelSlider.Granularity * (int)m_flatTerrainLevelSlider.Granularity, 2, 504);
                 m_descriptionLabel.Text = StringsManager.GetString("FlatTerrainLevel.Description");
             }
             if (m_flatTerrainShoreRoughnessSlider.IsSliding && !m_isExistingWorld)
