@@ -31,7 +31,7 @@ namespace Game
 
         public Season Season { get;  set; }
 
-        public int seasonindex;
+        public int seasonIndex;
 
         public float TimeOfSeason { get;  set; }
 
@@ -79,19 +79,16 @@ namespace Game
             if (NetWork.CommonLib.WorkType == (NetWork.WorkType.Client))//如果是客户端，不执行更新季节
             {
                 return;
-
             }
 
             TimeOfYearToSeason(m_subsystemGameInfo.WorldSettings.TimeOfYear, out var season, out var timeOfSeason);
             Season = season;
             TimeOfSeason = timeOfSeason;
-            seasonindex = (int)Season;
-            if (Time.PeriodicEvent(1, 0.0)&& NetWork.CommonLib.WorkType == NetWork.WorkType.Server)//服务器每秒更新一次传递给客户端季节信息
+            seasonIndex = (int)Season;
+            if (Time.PeriodicEvent(10, 0.0)&& NetWork.CommonLib.WorkType == NetWork.WorkType.Server)//服务器每十秒更新一次传递给客户端季节信息
             {
-           
-                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemSeasonPackage(seasonindex, TimeOfSeason));
+                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemSeasonPackage(seasonIndex, TimeOfSeason));
             }
-            
         }
 
         private static void TimeOfYearToSeason(float timeOfYear, out Season season, out float timeOfSeason)
