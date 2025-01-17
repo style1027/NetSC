@@ -18,6 +18,13 @@
 	"ContentManager": {
 		"1": "Тип {0} - {1}, запрошенный - {2}"
 	},
+    "CommunityContentManager": {
+        "1": "Internet connection is unavailable.",
+        "2": "Cannot publish links in trial mode.",
+        "3": "Duplicate feedback.",
+        "4": "Loading Community Content cache failed.",
+        "5": "Saving Community Content cache failed."
+    },
 	"AndroidSdCardExternalContentProvider": {
 		"1": "Карта памяти"
 	},
@@ -68,8 +75,38 @@
 		"40": "Папка",
 		"41": "Ошибка {0}",
 		"42": "Управление",
-		"43": "Загрузка"
-	},
+        "43": "Загрузка",
+        "44": "Найдено",
+        "45": "Установлено",
+        "46": "Ошибка доступа к папке Android/data",
+        "47": "Загрузка модов из QQ недоступна",
+        "48": "Сканируются сами папки",
+        "49": "Удалить?",
+        "50": "Ошибка",
+        "51": "Ошибка",
+        "52": "Мод установлен ранее",
+        "53": "Мод установлен ранее",
+        "54": "Заменить мод версии {0} на {1}?",
+        "55": "Мод установлен ранее",
+        "56": "Ошибка",
+        "57": "Файл существовал ранее",
+        "58": "Ошибка",
+        "59": "{0} модов найдено\n",
+        "60": "Обновление",
+        "61": "В разработке",
+        "62": "Фоновая обработка",
+        "63": "Замена",
+        "64": "Замена мода",
+        "65": "Замена мода безвозвратна",
+        "66": "Замена мода не поддерживается",
+        "67": "Ошибка",
+        "68": "Моды для ранних версий API{0} не поддерживаются",
+        "69": "Мод создан для ранней версии API",
+        "70": "Мод не поддерживается",
+        "71": "Ошибка",
+        "72": "Ошибка"
+        "73": "Разблокировка"
+    },
 	"ManageContentScreen": {
 		"1": "Текстуры блоков | {0}x{1}",
 		"2": " | в {0} мире(ах)",
@@ -83,19 +120,24 @@
 		"10": "Тип содержимого не поддерживается",
 		"11": "Перезагрузить изменённую конфигурацию?"
 	},
-	"SubsystemFurnitureBlockBehavior": {
-		"0": "Превращение в мебель не поддерживается",
-		"1": "Превращение в мебель не поддерживается",
-		"2": "Превышен допустимый размер",
-		"3": "Достигнуто ограничение количества моделей мебели"
-	},
-	"SubsystemExplosions": [
+    "MainMenuScreen": {
+        "1": "Failed to Get Announcement",
+        "2": "There is no announcement now.\nOr connecting to the server is failed."
+    },
+    "SubsystemFurnitureBlockBehavior": {
+        "0": "Превращение в мебель не поддерживается",
+        "1": "Превращение в мебель не поддерживается",
+        "2": "Превышен допустимый размер",
+        "3": "Достигнуто ограничение количества моделей мебели"
+    },
+    "SubsystemExplosions": [
 		"взорван(а)",
 		"Взаимодействие с блоками запрещено"
 	],
-	"SubsystemSpikesBlockBehavior": [
-		"убит(а) шипами"
-	],
+    "SubsystemFireworksBlockBehavior": {
+        "1": "Happy New Year!",
+        "2": "--- Enjoy the fireworks ---"
+    },
 	"ExternalContentManager": {
 		"1": "Название не введено",
 		"2": "Длина названия превышает 50 символов",
@@ -188,6 +230,27 @@
 	},
 	"GameLoadingScreen": {
 		"1": "Ошибка"
+    },
+    "LoadingScreen": {
+        "1": "Executing OnLoadingStart missions.",
+        "2": "Initializing TextureAtlasManager.",
+        "3": "Loading database.",
+        "4": "Initializing BlocksManager.",
+        "5": "Loading mod settings.",
+        "6": "Executing OnLoadingFinished mission."
+    },
+    "ModEntity": {
+        "1": "Loading .csv blocksdata files.",
+        "2": "Loading .xdb database files.",
+        "3": "Loading .clo clothes data files.",
+        "4": "Loading .cr crafting recipaedia files.",
+        "5": "Loading .js javascript files."
+    },
+    "SurvivalCraftModEntity": {
+        "1": "Loading blocksdata.",
+        "2": "Loading database.",
+        "3": "Loading crafting recipaedia.",
+        "4": "Loading clothes data."
 	},
 	"FurnitureDesign": {
 		"1": "Ошибка названия",
@@ -242,13 +305,23 @@
 		"2": "Построчно"
 	},
 	"ViewGameLogDialog": {
-		"1": "Ошибка",
-		"2": "Требуется вход",
-		"3": "OK",
-		"4": "Отмена",
-		"5": "Выгрузка",
-		"6": "Журнал выгружен",
-		"7": "Ошибка"
+    "1": "очист",
+    "2": "ошибк",
+    "3": "Заходите.",
+    "4": "увер",
+    "5": "отмен",
+    "6": "Загрузка в журнал...",
+    "7": "Загрузка завершена.",
+    "8": "Загрузка завершена.",
+    "9": "Ошибки в работе мира",
+    "10": "Пожалуйста, свяжитесь с разработчиком модуля и предоставьте журнал регистрации игр",
+    "11": "Мир загружен неправильно",
+    "12": "Ошибка генератора игрока",
+    "13": "Скопируй этот журнал"
+  },
+ "MoreCommunityLinkDialog": {
+        "1": "No User",
+        "2": "Select Active User"
 	},
 	"AddServerDialog": {
 		"1": "Название сервера:",
@@ -328,6 +401,9 @@
 		"5": "Зелёный",
 		"6": "Оранжевый",
 		"7": "Фиолетовый"
+    },
+    "AirBlock": {
+        "1": "Unknown Block"
 	},
 	"GameMenuDialog": {
 		"1": "Устройство сочтено быстрым",
@@ -423,7 +499,9 @@
 		"91": "Управление геймпадом",
 		"92": "Ещё",
 		"93": "Мужчина",
-		"94": "Женщина"
+        "94": "Женщина",
+        "96": "Length Of Year",
+        "97": "Season"
 	},
 	"BlocksManager": {
 		"1": "Нет {0}",
@@ -433,6 +511,7 @@
 		"5": "Ошибка доступа к {0}",
 		"6": "Ошибка загрузки ссылочного {0}",
 		"Terrain": "Рельеф местности",
+        "Minerals": "Minerals",
 		"Plants": "Растения",
 		"Construction": "Строительство",
 		"Items": "Предметы",
@@ -505,6 +584,18 @@
 		"ByHide": "По скрытости",
 		"Order Type": "Порядок",
 		"Filter": "Отбор"
+    },
+    "OriginalCommunityContentScreen": {
+        "1": "Select Sort Order",
+        "2": "Select Items Filter",
+        "3": "Selected User's Items",
+        "4": "Top Ranked",
+        "5": "Most Recent",
+        "6": "Most Downloaded",
+        "7": "Largest",
+        "8": "Newest Version",
+        "9": "Oldest Version",
+        "10": "downloads"
 	},
 	"ComponentClothing": {
 		"1": "Для ношения {1} требуется уровень {0}",
@@ -625,17 +716,22 @@
 		"5": "Команде",
 		"6": "Игроку",
 		"7": "Требуется выбрать игрока из списка сначала",
-		"8": "Ещё не в команде",
+		"8": "Ещё не в команде, и команда не создана",
 		"9": "Запрещено говорить"
 	},
 	"PlayerItemWidget": {
-		"1": "Убрать \"{0}\" из чёрного списка?",
-		"2": "Добавить \"{0}\" в чёрный список?",
-		"3": "Добавить \"{0}\" в друзья?",
-		"4": "Убрать \"{0}\" из друзей?",
-		"5": "Запрос уже отправлен. Новый запрос возможен через {0} секунд(у/ы)",
-		"6": "Приглашение отправлено",
-		"7": "Удаление из друзей..."
+		"1": "Добавить {0} в чёрный список?",
+		"2": "Ещё не в команде",
+		"3": "Покинуть команду {0}?",
+		"4": "Убрать {0} из чёрного списка?",
+		"5": "Требуется создать команду",
+		"6": "Пригласить {0} присоединиться к команде?",
+		"7": "Запрос уже отправлен. Новый запрос возможен через {0} секунд(у/ы)",
+		"8": "Запрос приглашения отправлен",
+		"9": "Игрок не в команде",
+		"10": "Присоединиться к команде {0}?",
+		"11": "Покидание команды",
+		"12": "Запрос присоединения отправлен"
 	},
 	"SettingsControlsScreen": [
 		"{0} блок(а/ов)",
@@ -655,6 +751,10 @@
 		"9": "Без ограничений",
 		"10": "Большая дальность видимости",
 		"11": "Игра может случайно завершиться при недостатке памяти для обработки расстояния видимости"
+        "12": "API",
+        "13": "Primary",
+        "14": "1 VSYNC",
+        "15": "2 VSYNC"
 	},
 	"RecipaediaDescriptionScreen": [
 		"...",
@@ -746,6 +846,8 @@
 		"8": "неизвестный нападавший",
 		"9": "не в том месте не в то время",
 		"10": "не повезло",
+        "11": "Digging with bare hands is slow, use a stick",
+        "12": "Use your {0} to dig this faster",
 		"killed": "лишён(ена) жизни",
 		"kicked": "пнут(а)",
 		"stung": "ужален(а)",
@@ -798,7 +900,8 @@
 		"3": "Текстуры блоков",
 		"4": "Недоступно",
 		"5": "Доступно только в творчестве",
-		"6": "Нормально"
+        "6": "Нормально",
+        "8": " days"
 	},
 	"ComponentSickness": {
 		"1": "Тошнота",
@@ -826,7 +929,11 @@
 		"16": "Полдень",
 		"17": "Закат",
 		"18": "Полночь",
-		"19": "Отладка"
+        "19": "Отладка",
+        "20": "Precipitation Off",
+        "21": "Precipitation On",
+        "22": "Fog Off",
+        "23": "Fog On"
 	},
 	"ComponentFlu": {
 		"1": "Чтобы не заболеть простудой, требуется согреться",
@@ -925,7 +1032,21 @@
 		"0": "Вместо этого делается каменный топор",
 		"1": "Вместо этого делаются деревянные грабли"
 	},
-	"Blocks": {
+    "BasePumpkinBlock": {
+        "1": "Pumpkin",
+        "2": "{0} Pumpkin",
+        "3": "{0} {1} Pumpkin",
+        "4": "Rotten",
+        "5": "Unripe"
+    },
+    "CottonBlock": [ "Cotton", "Wild Cotton" ],
+    "ArrowBlock": [ "Wooden Tip Arrow", "Stone Tip Arrow", "Iron Tip Arrow", "Diamond Tip Arrow", "Fire Arrow", "Iron Bolt", "Diamond Tip Iron Bolt", "Explosive Bolt", "Copper Tip Arrow" ],
+    "BulletBlock": [ "Musket Ball", "Buckshot", "Buckshot Ball" ],
+    "PressurePlateBlock": [ "Wooden Pressure Plate", "Stone Pressure Plate" ],
+    "PistonBlock": [ "Piston", "Pulling Piston", "Strict Pulling Piston" ],
+    "DeciduousLeavesBlock": [ "Summer ", "Autumn ", "Winter ", "Spring "],
+    "SubsystemSeasons": [ "Early Summer", "Summer", "Late Summer", "Early Autumn", "Autumn", "Late Autumn", "Early Winter", "Winter", "Late Winter", "Early Spring", "Spring", "Late Spring"],
+    "Blocks": {
 		"AirBlock:0": {
 			"DisplayName": "Воздух",
 			"Description": ""
@@ -2663,6 +2784,8 @@
 		"TerrainGenerationMode.FlatContinent.Description": "Плоский рельеф местности настраиваемых уровня и заполнения",
 		"TerrainGenerationMode.FlatIsland.Name": "Плоский остров",
 		"TerrainGenerationMode.FlatIsland.Description": "Рельеф местности ограничен плоским островом настраиваемого размера",
+        "TerrainGenerationMode.Nihility.Name": "Ничто",
+		"TerrainGenerationMode.Nihility.Description": "Нет блоков",
 		"IslandSize.Description": "Размер острова",
 		"BiomeSize.Description": "Размер биомов",
 		"FlatTerrainLevel.Description": "Увеличения уровня рельефа местности над коренной породой увеличивает количество подземного пространства, уменьшая количество надземного",
@@ -2756,7 +2879,7 @@
 			"1": "Помощь"
 		},
 		"MainMenuScreen": {
-			"1": "Версия 2.3, МП x23.01.31",
+			"1": "Версия 2.4, МП x25.1.17",
 			"2": "Игра",
 			"3": "Содержимое",
 			"4": "Настройки",
