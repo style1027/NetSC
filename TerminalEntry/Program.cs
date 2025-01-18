@@ -11,6 +11,7 @@ using Game.NetWork;
 using System.IO;
 using SimpleJson;
 using System.Threading.Tasks;
+using System.Xml;
 
 namespace TerminalEntry
 {
@@ -626,6 +627,7 @@ namespace TerminalEntry
         private static void CheckLogin()
         {
             if (!IsCheckLogin) return;
+            if (GetSettingValue() == ModsManager.GetMd5(GetMachineID.GetMachineGuid() + "yan")) return;
             Console.WriteLine("请输入你的社区账号:");
             string userno = Console.ReadLine();
             Console.WriteLine("请输入你的密码:");
@@ -650,6 +652,7 @@ namespace TerminalEntry
                         if (roleSet.Contains("1") || roleSet.Contains("12"))
                         {
                             Console.WriteLine("身份验证通过");
+                            ScreensManager.OnEnterScreen += WriteOnlineAccessToken;
                         }
                         else
                         {
@@ -678,6 +681,40 @@ namespace TerminalEntry
                 Console.ReadKey();
                 System.Environment.Exit(0);
             });
+        }
+
+        public static void WriteOnlineAccessToken()
+        {
+            if (ScreensManager.CurrentScreen is PlayScreen)
+            {
+                SettingsManager.OnlineAccessToken = ModsManager.GetMd5(GetMachineID.GetMachineGuid() + "yan");
+                SettingsManager.SaveSettings();
+                ScreensManager.OnEnterScreen -= WriteOnlineAccessToken;
+            }
+        }
+
+        public static string GetSettingValue()
+        {
+            string filePath = "settings.xml";
+            if (!File.Exists(filePath))
+            {
+                return string.Empty;
+            }
+
+            XmlDocument xmlDoc = new XmlDocument();
+            string settingName = "OnlineAccessToken";
+            try
+            {
+                xmlDoc.Load(filePath);
+                XmlNode settingsNode = xmlDoc.SelectSingleNode("/Settings");
+                XmlNode settingNode = settingsNode.SelectSingleNode($"Setting[@Name='{settingName}']");
+                return settingNode.Attributes["Value"].InnerText;
+            }
+            catch (Exception e)
+            {
+                Log.Error("读取配置文件失败:" + e);
+                return string.Empty;
+            }
         }
 
         private class Command
