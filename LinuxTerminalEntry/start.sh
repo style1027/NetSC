@@ -5,4 +5,4 @@ echo "$(basename "$0")" in $DIR
 read -n 1 -s -r -p "Make sure Mono is installed. Press any key to continue…"
 echo
 #start
-mono "$DIR/Survivalcraft.exe"
+mono "$DIR/LinuxTerminalEntry.exe"
