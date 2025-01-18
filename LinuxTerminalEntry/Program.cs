@@ -76,47 +76,30 @@ namespace TerminalEntry
 
         private static void OnEnterScreen()
         {
-            term.DropTask(last_ls);
-            last_ls = term.TriggerCmd("ls", 20);
-            if (ScreensManager.CurrentScreen is PlayScreen && param.Count > 0)
-            {
-                foreach (var item in param)
-                {
-                    string[] arr = item.Split(new char[] { '=' });
-                    if (arr[0] == "world")
-                    {
-                        int position = 0;
-                        int.TryParse(arr[1], out position);
-                        position -= 1;
-                        var screen = ScreensManager.FindScreen<PlayScreen>("Play");
-                        WorldsManager.UpdateWorldsList();
-                        if (position < WorldsManager.WorldInfos.Count) screen.Play(WorldsManager.WorldInfos[position]);
-                        else Log.Information("不存在的存档坐标" + position);
-                    }
-                }
-                param.Clear();
-            }
+            // 尝试清理控制台输出
+            Console.Clear();
 
-            // 启动自动输入流程
-            if (!hasStartedAutoInput)
+            // 重置上一个任务
+            term.DropTask(last_ls);
+
+            // 检查当前屏幕是否为NetPlayScreen
+            if (ScreensManager.CurrentScreen is NetPlayScreen)
             {
-                hasStartedAutoInput = true; // 设置标志，确保只启动一次自动输入
-                Task.Run(async () => await StartAutoInput());
+                Console.WriteLine("无法连接到服务器。");
+                Window.Close();
+                return;
             }
-        }
-        private static bool isAutoInputActive = false;
-        private static List<string> autoInputSequence = new List<string> { "1", "2", "0" };
-        private static bool hasStartedAutoInput = false; // 添加一个标志，确保只启动一次自动输入
-        private static async Task StartAutoInput()
-        {
-            foreach (var input in autoInputSequence)
+            // 触发命令'ls'，列出当前屏幕的选项
+            last_ls = term.TriggerCmd("ls", 20);
+
+            // 检查当前屏幕是否为PlayScreen，并且是否存在AutorunWorldDirectory.txt文件
+            if (ScreensManager.CurrentScreen is PlayScreen playScreen && File.Exists("AutorunWorldDirectory.txt"))
             {
-                await Task.Delay(5000); // 等待5秒
-                ProcessLine(input); // 处理自动输入的命令
-                Console.WriteLine($"自动输入：{input}"); // 输出自动输入的命令，方便观察
+                // 读取文件内容，获取存档路径
+                string worldPath = File.ReadAllText("AutorunWorldDirectory.txt").Trim();
+                // 加载指定的存档
+                playScreen.Play(WorldsManager.GetWorldInfo(worldPath));
             }
-            hasStartedAutoInput = false; // 重置标志，以便下次可以再次启动自动输入
-            isAutoInputActive = false; // 重置自动输入状态
         }
 
         private static void ProcessLine(string line)
