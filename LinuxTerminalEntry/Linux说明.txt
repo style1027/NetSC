@@ -1,2 +1,0 @@
-
-LinuxTerminalEntry\bin\NOGUI
