@@ -97,10 +97,12 @@
     <Compile Include="..\TerminalEntry\DropOutList.cs">
       <Link>DropOutList.cs</Link>
     </Compile>
+    <Compile Include="..\TerminalEntry\Program.cs">
+      <Link>Program.cs</Link>
+    </Compile>
     <Compile Include="..\TerminalEntry\TerminalLogSink.cs">
       <Link>TerminalLogSink.cs</Link>
     </Compile>
-    <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

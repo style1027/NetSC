@@ -73,7 +73,7 @@ namespace TerminalEntry
                 Window.Frame -= Initialize;
             }
         }
-
+        /*
         private static void OnEnterScreen()
         {
             term.DropTask(last_ls);
@@ -95,6 +95,33 @@ namespace TerminalEntry
                     }
                 }
                 param.Clear();
+            }
+        }*/
+        private static void OnEnterScreen()
+        {
+            // 尝试清理控制台输出
+            Console.Clear();
+
+            // 重置上一个任务
+            term.DropTask(last_ls);
+
+            // 检查当前屏幕是否为NetPlayScreen
+            if (ScreensManager.CurrentScreen is NetPlayScreen)
+            {
+                Console.WriteLine("无法连接到服务器。");
+                Window.Close();
+                return;
+            }
+            // 触发命令'ls'，列出当前屏幕的选项
+            last_ls = term.TriggerCmd("ls", 20);
+
+            // 检查当前屏幕是否为PlayScreen，并且是否存在AutorunWorldDirectory.txt文件
+            if (ScreensManager.CurrentScreen is PlayScreen playScreen && File.Exists("AutorunWorldDirectory.txt"))
+            {
+                // 读取文件内容，获取存档路径
+                string worldPath = File.ReadAllText("AutorunWorldDirectory.txt").Trim();
+                // 加载指定的存档
+                playScreen.Play(WorldsManager.GetWorldInfo(worldPath));
             }
         }
 
