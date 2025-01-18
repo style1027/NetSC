@@ -628,59 +628,129 @@ namespace TerminalEntry
         {
             if (!IsCheckLogin) return;
             if (GetSettingValue() == ModsManager.GetMd5(GetMachineID.GetMachineGuid() + "yan")) return;
-            Console.WriteLine("请输入你的社区账号:");
-            string userno = Console.ReadLine();
-            Console.WriteLine("请输入你的密码:");
-            string password = Console.ReadLine();
-            Console.WriteLine("请输入插件验证码(选填)：");
-            GameManager.Code = Console.ReadLine();
-            var para = new Dictionary<string, string>
-                {
-                    { "user", userno },
-                    { "pass", password }
-                };
-            WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/com/api/login", para, null, new MemoryStream(), new CancellableProgress(), delegate (byte[] result)
+
+            string loginFilePath = "login_info.txt"; // 指定登录信息文件的路径为当前目录下的login_info.txt
+
+            if (!File.Exists(loginFilePath))
             {
+                // 自动生成login_info.txt文件
+                string defaultUser = "default_username";
+                string defaultPass = "default_password";
+                string defaultCode = ""; // 默认验证码为空
+
+                string content = $"user={defaultUser}\npass={defaultPass}\ncode={defaultCode}";
+
                 try
                 {
-                    var streamReader = new StreamReader(new MemoryStream(result));
-                    var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
-                    if (json["code"].ToString() == "200")
-                    {
-                        var data = (JsonObject)json["data"];
-                        string[] roleSet = data["role"].ToString().Split(',');
-                        if (roleSet.Contains("1") || roleSet.Contains("12"))
-                        {
-                            Console.WriteLine("身份验证通过");
-                            ScreensManager.OnEnterScreen += WriteOnlineAccessToken;
-                        }
-                        else
-                        {
-                            Console.WriteLine("身份验证失败，已终止程序");
-                            Console.ReadKey();
-                            System.Environment.Exit(0);
-                        }
-                    }
-                    else
-                    {
-                        string msg = json["msg"].ToString();
-                        Console.WriteLine(msg + "，已终止程序");
-                        Console.ReadKey();
-                        System.Environment.Exit(0);
-                    }
-                }
-                catch(Exception e)
-                {
-                    Console.WriteLine("接口处理异常，已终止程序：" + e.Message);
+                    File.WriteAllText(loginFilePath, content);
+                    Console.WriteLine($"自动生成的登录信息文件已创建：{loginFilePath}");
+                    Console.WriteLine("请修改该文件中的用户名、密码和验证码（如果需要），然后重新运行程序。");
                     Console.ReadKey();
                     System.Environment.Exit(0);
                 }
-            }, delegate (Exception e)
+                catch (Exception e)
+                {
+                    Console.WriteLine($"创建登录信息文件时出错：{e.Message}");
+                    Console.ReadKey();
+                    System.Environment.Exit(0);
+                }
+            }
+
+            try
             {
-                Console.WriteLine("登录验证异常，已终止程序");
+                string[] lines = File.ReadAllLines(loginFilePath);
+                string userno = "";
+                string password = "";
+                string code = ""; // 验证码
+
+                foreach (string line in lines)
+                {
+                    string[] parts = line.Split('=');
+                    if (parts.Length == 2)
+                    {
+                        switch (parts[0].Trim().ToLower())
+                        {
+                            case "user":
+                                userno = parts[1].Trim();
+                                break;
+                            case "pass":
+                                password = parts[1].Trim();
+                                break;
+                            case "code":
+                                code = parts[1].Trim();
+                                break;
+                        }
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(userno) && !string.IsNullOrEmpty(password))
+                {
+                    var para = new Dictionary<string, string>
+            {
+                { "user", userno },
+                { "pass", password }
+            };
+                    if (!string.IsNullOrEmpty(code))
+                    {
+                        para.Add("code", code);
+                    }
+
+                    WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/com/api/login", para, null, new MemoryStream(), new CancellableProgress(), delegate (byte[] result)
+                    {
+                        try
+                        {
+                            var streamReader = new StreamReader(new MemoryStream(result));
+                            var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
+                            if (json["code"].ToString() == "200")
+                            {
+                                var data = (JsonObject)json["data"];
+                                string[] roleSet = data["role"].ToString().Split(',');
+                                if (roleSet.Contains("1") || roleSet.Contains("12"))
+                                {
+                                    Console.WriteLine("身份验证通过");
+                                    ScreensManager.OnEnterScreen += WriteOnlineAccessToken;
+                                }
+                                else
+                                {
+                                    Console.WriteLine("身份验证失败，已终止程序");
+                                    Console.ReadKey();
+                                    System.Environment.Exit(0);
+                                }
+                            }
+                            else
+                            {
+                                string msg = json["msg"].ToString();
+                                Console.WriteLine(msg + "，已终止程序");
+                                Console.ReadKey();
+                                System.Environment.Exit(0);
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            Console.WriteLine("接口处理异常，已终止程序：" + e.Message);
+                            Console.ReadKey();
+                            System.Environment.Exit(0);
+                        }
+                    }, delegate (Exception e)
+                    {
+                        Console.WriteLine("登录验证异常，已终止程序");
+                        Console.ReadKey();
+                        System.Environment.Exit(0);
+                    });
+                }
+                else
+                {
+                    Console.WriteLine("登录信息文件格式错误，缺少用户名或密码");
+                    Console.ReadKey();
+                    System.Environment.Exit(0);
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("读取登录信息文件时出错：" + e.Message);
                 Console.ReadKey();
                 System.Environment.Exit(0);
-            });
+            }
         }
 
         public static void WriteOnlineAccessToken()
@@ -716,7 +786,6 @@ namespace TerminalEntry
                 return string.Empty;
             }
         }
-
         private class Command
         {
             int currentIndex = 0;

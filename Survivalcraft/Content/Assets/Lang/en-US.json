@@ -100,6 +100,7 @@
 		"70": "This mod is an old API version mod, which does not take effect here and is recommended to be removed",
 		"71": "Directory into the failure",
 		"72": "Your device can't access "
+		"73": "Unlock"
 	},
 	"ManageContentScreen": {
 		"1": "Blocks Texture | {0}x{1}",
@@ -176,6 +177,11 @@
 		"0": "Load gunpowder first",
 		"1": "No bullet, blind shot fired"
 	},
+  "SubsystemBucketBlockBehavior": {
+    "1": "Empty inventory space for fluid bucket is needed",
+    "2": "Empty inventory space for milk bucket is needed",
+    "3": "Empty inventory space for empty bucket is needed"
+  },
 	"BowWidget": {
 		"0": "Load arrow",
 		"1": "Ready to fire"
@@ -219,6 +225,27 @@
 	},
 	"GameLoadingScreen": {
 		"1": "Error loading world"
+  },
+  "LoadingScreen": {
+    "1": "Executing OnLoadingStart missions.",
+    "2": "Initializing TextureAtlasManager.",
+    "3": "Loading database.",
+    "4": "Initializing BlocksManager.",
+    "5": "Loading mod settings.",
+    "6": "Executing OnLoadingFinished mission."
+  },
+  "ModEntity": {
+    "1": "Loading .csv blocksdata files.",
+    "2": "Loading .xdb database files.",
+    "3": "Loading .clo clothes data files.",
+    "4": "Loading .cr crafting recipaedia files.",
+    "5": "Loading .js javascript files."
+  },
+  "SurvivalCraftModEntity": {
+    "1": "Loading blocksdata.",
+    "2": "Loading database.",
+    "3": "Loading crafting recipaedia.",
+    "4": "Loading clothes data."
 	},
 	"FurnitureDesign": {
 		"1": "Invalid name.",
@@ -273,13 +300,19 @@
 		"2": "Linear"
 	},
 	"ViewGameLogDialog": {
-		"1": "Error",
-		"2": "Please log in and submit the log",
-		"3": "OK",
-		"4": "Cancel",
-		"5": "Uploading log",
-		"6": "Upload succeeded",
-		"7": "Upload failed"
+    "1": "Clear",
+    "2": "Error",
+    "3": "Please log in and submit the log",
+    "4": "OK",
+    "5": "Cancel",
+    "6": "Uploading log",
+    "7": "Upload succeeded",
+    "8": "Upload failed",
+    "9": "World Running Error",
+    "10": "Contact mod developers with Log file to Solve the problem.",
+    "11": "Error loading world",
+    "12": "Error Spawning Player",
+    "13": "Copy This log"
 	},
 	"AddServerDialog": {
 		"1": "Server Name:",
@@ -327,7 +360,7 @@
 	"ExternalContentScreen": {
 		"1": "Enter",
 		"2": "Download",
-		"3": "{0}",
+   		"3": "Contents Of ",
 		"4": "Not logged in",
 		"5": "Logout",
 		"6": "Login",
@@ -336,7 +369,12 @@
 		"9": "Retrieving Directory",
 		"10": "Downloading",
 		"11": " | (downloaded)",
-		"12": "Importing"
+   		"12": "Importing",
+   		"13": "Failed to open file",
+		"14": "File type is not supported: "
+	},
+	"SevenSegmentDisplayBlock": {
+		"1": "Make 7-segment displays from copper, glass and paint"
 	},
 	"FourLedBlock": {
 		"1": "Make colored 4-LEDs from copper, glass and paint"
@@ -355,7 +393,15 @@
 		"4": "Yellow",
 		"5": "Green",
 		"6": "Orange",
-		"7": "Purple"
+    		"7": "Purple",
+    		"Format": "{0} {1}",
+    		"CRDescription": "Make colored leds from copper, glass and paint"
+  },
+  "AirBlock": {
+    "1": "Unknown Block"
+  },
+  "SevenSegmentDisplayBlock": {
+    "1": "Make 7-segment displays from copper, glass and paint"
 	},
 	"GameMenuDialog": {
 		"1": "Your device is fast",
@@ -452,7 +498,7 @@
 		"92": "More Actions",
 		"93": "Male",
 		"94": "Female",
-		"95": "",
+    		"95": "Run Javascript",
 		"96": "Length Of Year",
 		"97": "Current Season"
 	},
@@ -508,6 +554,28 @@
 		"11": "Top Ranked",
 		"12": "Recently Added",
 		"13": "Invalid order.",
+    		"14": "Star",
+    		"15": "Add to Boutique",
+    		"16": "Remove from Boutique",
+    		"17": "Operation",
+    		"18": "Please enter rating, the default value is 5.",
+    		"19": "Add to Boutique Successfully:",
+    		"20": "Operation Done",
+    		"21": "Confirm Removing from Boutique?",
+    		"22": "Remove from Boutique Successfully:",
+    		"23": "Delete",
+    		"24": "Publish",
+    		"25": "Hide",
+    		"26": "Confirm Deleting",
+    		"27": "Delete Successfully:",
+    		"28": "Publish Successfully:",
+    		"29": "Hide Successfully:",
+    		"30": "Not published",
+    		"31": "ByRank",
+    		"32": "ByTime",
+    		"33": "ByBoutique",
+    		"34": "ByHide",
+    		"35": "Load more",
 		"Unknown": "Unknown",
 		"Directory": "Directory",
 		"World": "World",
@@ -518,6 +586,18 @@
 		"ByTime": "ByTime",
 		"Order Type": "Order Type",
 		"Filter": "Filter"
+  		},
+  		"OriginalCommunityContentScreen": {
+   		"1": "Select Sort Order",
+   		"2": "Select Items Filter",
+  		"3": "Selected User's Items",
+    		"4": "Top Ranked",
+    		"5": "Most Recent",
+    		"6": "Most Downloaded",
+    		"7": "Largest",
+    		"8": "Newest Version",
+    		"9": "Oldest Version",
+    		"10": "downloads"
 	},
 	"ComponentClothing": {
 		"1": "Must be level {0} to wear {1}",
@@ -604,9 +684,9 @@
 		"Adventure": "Adventure",
 		"Cruel": "Cruel"
 	},
-	"ComponentLocomotion": [
-		"Running barefoot is slow, wear shoes"
-	],
+  	"ComponentLocomotion": {
+    	"1": "Running barefoot is slow, wear shoes"
+ 	 },
 	"EggBlock": {
 		"1": "Cooked",
 		"2": "Laid",
@@ -634,36 +714,40 @@
 		"8": "{0} vsync",
 		"9": "Unlimited",
 		"10": "Large Visibility Range",
-		"11": "The game may crash randomly if your device does not have enough memory to handle the visibility range you selected."
+    		"11": "The game may crash randomly if your device does not have enough memory to handle the visibility range you selected.",
+    		"12": "API",
+    		"13": "Primary",
+    		"14": "1 VSYNC",
+    		"15": "2 VSYNC"
 	},
-	"RecipaediaDescriptionScreen": [
-		"...",
-		"Luminosity",
-		"Fuel Value",
-		"Is Stackable",
-		"Is Flammable",
-		"Nutrition",
-		"Max Storage Time",
-		"Digging Method",
-		"Digging Resilience",
-		"Explosion Resilience",
-		"Explosive Power",
-		"Melee Power",
-		"Melee Hit Ratio",
-		"Projectile Power",
-		"Shoveling",
-		"Hacking",
-		"Quarrying",
-		"Durability",
-		"Experience Orbs",
-		"Can Be Dyed",
-		"Armor Protection",
-		"Armor Durability",
-		"Insulation",
-		"Movement Speed",
-		"Yes (up to {0})",
-		"{0} day(s)"
-	],
+  "RecipaediaDescriptionScreen": {
+    "Luminosity": "Luminosity",
+    "Fuel Value": "Fuel Value",
+    "Is Stackable": "Is Stackable",
+    "Is Flammable": "Is Flammable",
+    "Nutrition": "Nutrition",
+    "Max Storage Time": "Max Storage Time",
+    "Digging Method": "Digging Method",
+    "Digging Resilience": "Digging Resilience",
+    "Explosion Resilience": "Explosion Resilience",
+    "Explosive Power": "Explosive Power",
+    "Melee Power": "Melee Power",
+    "Melee Hit Ratio": "Melee Hit Ratio",
+    "Projectile Power": "Projectile Power",
+    "Shoveling": "Shoveling",
+    "Hacking": "Hacking",
+    "Quarrying": "Quarrying",
+    "Durability": "Durability",
+    "Experience Orbs": "Experience Orbs",
+    "Can Be Dyed": "Can Be Dyed",
+    "Armor Protection": "Armor Protection",
+    "Armor Durability": "Armor Durability",
+    "Insulation": "Insulation",
+    "Movement Speed": "Movement Speed",
+    "Dynamic Index": "Dynamic Index",
+    "1": "Yes (up to {0})",
+    "2": "{0} days"
+  },
 	"ComponentVitalStats": {
 		"1": "You feel too sick to eat this",
 		"2": "You are full, no more food!",
@@ -727,6 +811,7 @@
 		"9": "wrong place wrong time",
 		"10": "unlucky",
 		"11": "Digging with bare hands is slow, use a stick",
+    "12": "Use your {0} to dig this faster",
 		"killed": "killed",
 		"kicked": "kicked",
 		"stung": "stung",
@@ -779,7 +864,9 @@
 		"3": "Select Blocks Texture",
 		"4": "Unavailable",
 		"5": "Flat terrain is only available in Creative Mode",
-		"6": "Normal"
+    "6": "Normal",
+    "7": "Time Of Day:",
+    "8": " days"
 	},
 	"ComponentSickness": {
 		"1": "Sickness",
@@ -823,6 +910,16 @@
 	"SubsystemBoatBlockBehavior": {
 		"1": "Too many boats"
 	},
+	"SubsystemEggBlockBehavior": {
+		"1": "Too many creatures"
+	},
+	"SubsystemBedrockBlockBehavior": {
+		"1": "Range display",
+		"2": "Block interactions",
+		"3": "Team access",
+		"4": "There are other players' territories within the range. Activation failed!",
+		"5": "You need to be at level {0} or higher to craft Territory Stone. Current level: {1}"
+	},
 	"Block": {
 		"1": "Block {0} has ToolDurability < -1 or > 65535."
 	},
@@ -855,7 +952,24 @@
 		"1": "Are you sure?",
 		"2": "The world will be irrecoverably deleted.",
 		"3": "Abandon changes?",
-		"4": "You changed some of the world properties, but they were not applied yet."
+    "4": "You changed some of the world properties, but they were not applied yet.",
+    "5": "Enter \"yes\" to continue"
+  },
+	"NetPlayScreen": {
+		"1": "Delete",
+		"2": "Add",
+		"3": "Refresh",
+		"4": "Community Login Required",
+		"5": "Display Expiration Time",
+		"6": "Players",
+		"7": "Game Mode",
+		"8": "Checking Connection...",
+		"9": "Unavailable",
+		"10": "Log in to the community to continue",
+		"11": "Server Password",
+		"12": "Failed to connect to the server",
+		"13": "Server List",
+		"14": "Scanning Local Servers..."
 	},
 	"Usual": {
 		"unknown": "Unknown",
@@ -877,12 +991,27 @@
 		"not allowed": "Not Allowed",
 		"success": "Success",
 		"Unavailable": "Unavailable",
-		"delete": "Delete"
+    "delete": "Delete",
+    "gameName": "Survivalcraft",
+    "debug": "DEBUG",
+    "api": "API"
 	},
 	"CRMessage": {
 		"0": "Make a stone axe instead",
 		"1": "Make a wooden rake instead"
 	},
+  "BasePumpkinBlock": {
+    "1": "Pumpkin",
+    "2": "{0} Pumpkin",
+    "3": "{0} {1} Pumpkin",
+    "4": "Rotten",
+    "5": "Unripe"
+  },
+  "CottonBlock": [ "Cotton", "Wild Cotton" ],
+  "ArrowBlock": [ "Wooden Tip Arrow", "Stone Tip Arrow", "Iron Tip Arrow", "Diamond Tip Arrow", "Fire Arrow", "Iron Bolt", "Diamond Tip Iron Bolt", "Explosive Bolt", "Copper Tip Arrow" ],
+  "BulletBlock": [ "Musket Ball", "Buckshot", "Buckshot Ball" ],
+  "PressurePlateBlock": [ "Wooden Pressure Plate", "Stone Pressure Plate" ],
+  "PistonBlock": [ "Piston", "Pulling Piston", "Strict Pulling Piston" ],
 	"DeciduousLeavesBlock": [ "Summer ", "Autumn ", "Winter ", "Spring " ],
 	"SubsystemSeasons": [ "Early Summer", "Summer", "Late Summer", "Early Autumn", "Autumn", "Late Autumn", "Early Winter", "Winter", "Late Winter", "Early Spring", "Spring", "Late Spring" ],
 	"Blocks": {
@@ -893,6 +1022,10 @@
 		"BedrockBlock:0": {
 			"DisplayName": "Bedrock",
 			"Description": ""
+		},
+		"BedrockBlock:1": {
+			"DisplayName": "Territory Stone",
+			"Description": "Placed Territory Stone allows you to limit the interaction of other players with blocks within a 2x2 chunks (32x32 blocks) area. Each player can only have one Territory Stone. If multiple stones are placed, the last one placed will take effect."
 		},
 		"DirtBlock:0": {
 			"DisplayName": "Dirt",
@@ -1107,20 +1240,32 @@
 			"Description": "Ivy is a plant that grows and clings to vertical surfaces. It does not require much light to stay alive, but needs a humid and warm climate."
 		},
 		"PumpkinBlock:0": {
+			"DisplayName": "Unripe Pumpkin",
+			"Description": "Pumpkins are large, orange vegetables that grow in groups of 5 to 10 plants. When collected, they can be eaten, cooked into pumpkin soup or crafted into Jack O'Lanterns."
+		},
+		"PumpkinBlock:1": {
 			"DisplayName": "Pumpkin",
 			"Description": "Pumpkins are large, orange vegetables that grow in groups of 5 to 10 plants. When collected, they can be eaten, cooked into pumpkin soup or crafted into Jack O'Lanterns."
 		},
 		"RottenPumpkinBlock:0": {
+			"DisplayName": "Rotten Unripe Pumpkin",
+			"Description": "Rotten pumpkin, do not eat."
+		},
+		"RottenPumpkinBlock:1": {
 			"DisplayName": "Rotten Pumpkin",
 			"Description": "Rotten pumpkin, do not eat."
 		},
 		"SeedsBlock:0": {
-			"DisplayName": "",
+      "DisplayName": "Tall Grass Seeds",
 			"Description": "Seeds are used to plant various types of plants, such as grass, flowers and rye. Some plants need well tilled, moist and fertilized soil to grow properly. Otherwise their growth will be stunted and they will not reach full size.",
 			"CRDescription:0": "Extract seeds from tall grass"
 		},
 		"CottonBlock:0": {
 			"DisplayName": "Cotton",
+			"Description": "Cotton is a plant that grows in warm areas. When harvested, provides a number of cotton wads which can be further processed into cotton products."
+		},
+		"CottonBlock:1": {
+			"DisplayName": "Wild Cotton",
 			"Description": "Cotton is a plant that grows in warm areas. When harvested, provides a number of cotton wads which can be further processed into cotton products."
 		},
 		"CottonWadBlock:0": {
@@ -2254,18 +2399,22 @@
 		},
 		"SaplingBlock:1": {
 			"DisplayName": "Birch Sapling",
+			"Description": "Saplings are used to plant trees. You can obtain them by crafting from the leaves of trees. When planting, be careful to place the saplings in a well lit place, full of moisture and of correct temperature. Use hygrometer and thermometer to measure these quantities. Oaks like it warm, birches moderately cool and spruces cold. All trees need a lot of humidity. If you plant a sapling in a wrong spot, it will wilt into a dry bush.",
 			"CRDescription:0": "Cut saplings from birch leaves"
 		},
 		"SaplingBlock:2": {
 			"DisplayName": "Spruce Sapling",
+			"Description": "Saplings are used to plant trees. You can obtain them by crafting from the leaves of trees. When planting, be careful to place the saplings in a well lit place, full of moisture and of correct temperature. Use hygrometer and thermometer to measure these quantities. Oaks like it warm, birches moderately cool and spruces cold. All trees need a lot of humidity. If you plant a sapling in a wrong spot, it will wilt into a dry bush.",
 			"CRDescription:0": "Cut saplings from spruce leaves"
 		},
 		"SaplingBlock:3": {
 			"DisplayName": "Tall Spruce Sapling",
+			"Description": "Saplings are used to plant trees. You can obtain them by crafting from the leaves of trees. When planting, be careful to place the saplings in a well lit place, full of moisture and of correct temperature. Use hygrometer and thermometer to measure these quantities. Oaks like it warm, birches moderately cool and spruces cold. All trees need a lot of humidity. If you plant a sapling in a wrong spot, it will wilt into a dry bush.",
 			"CRDescription:0": "Cut saplings from tall spruce leaves"
 		},
 		"SaplingBlock:4": {
 			"DisplayName": "Mimosa Sapling",
+			"Description": "Saplings are used to plant trees. You can obtain them by crafting from the leaves of trees. When planting, be careful to place the saplings in a well lit place, full of moisture and of correct temperature. Use hygrometer and thermometer to measure these quantities. Oaks like it warm, birches moderately cool and spruces cold. All trees need a lot of humidity. If you plant a sapling in a wrong spot, it will wilt into a dry bush.",
 			"CRDescription:0": "Cut saplings from mimosa leaves"
 		},
 		"SaplingBlock:5": {
@@ -2273,47 +2422,87 @@
 			"CRDescription:0": "Cut saplings from poplar leaves"
 		},
 		"SeedsBlock:1": {
+			"DisplayName": "Red Flower Seeds",
+			"Description": "Seeds are used to plant various types of plants, such as grass, flowers and rye. Some plants need well tilled, moist and fertilized soil to grow properly. Otherwise their growth will be stunted and they will not reach full size.",
 			"CRDescription:0": "Extract seeds from red flower"
 		},
 		"SeedsBlock:2": {
+			"DisplayName": "Purple Flower Seeds",
+			"Description": "Seeds are used to plant various types of plants, such as grass, flowers and rye. Some plants need well tilled, moist and fertilized soil to grow properly. Otherwise their growth will be stunted and they will not reach full size.",
 			"CRDescription:0": "Extract seeds from purple flower"
 		},
 		"SeedsBlock:3": {
+			"DisplayName": "White Flower Seeds",
+			"Description": "Seeds are used to plant various types of plants, such as grass, flowers and rye. Some plants need well tilled, moist and fertilized soil to grow properly. Otherwise their growth will be stunted and they will not reach full size.",
 			"CRDescription:0": "Extract seeds from white flower"
 		},
+		"SeedsBlock:4": {
+			"DisplayName": "Wild Rye Seeds",
+			"Description": "Seeds are used to plant various types of plants, such as grass, flowers and rye. Some plants need well tilled, moist and fertilized soil to grow properly. Otherwise their growth will be stunted and they will not reach full size."
+		},
+		"SeedsBlock:5": {
+			"DisplayName": "Rye Seeds",
+			"Description": "Seeds are used to plant various types of plants, such as grass, flowers and rye. Some plants need well tilled, moist and fertilized soil to grow properly. Otherwise their growth will be stunted and they will not reach full size."
+		},
+		"SeedsBlock:6": {
+			"DisplayName": "Cotton Seeds",
+			"Description": "Seeds are used to plant various types of plants, such as grass, flowers and rye. Some plants need well tilled, moist and fertilized soil to grow properly. Otherwise their growth will be stunted and they will not reach full size."
+		},
 		"SeedsBlock:7": {
+			"DisplayName": "Pumpkin Seeds",
+			"Description": "Seeds are used to plant various types of plants, such as grass, flowers and rye. Some plants need well tilled, moist and fertilized soil to grow properly. Otherwise their growth will be stunted and they will not reach full size.",
 			"CRDescription:0": "Extract seeds from a fully grown pumpkin",
 			"CRDescription:1": "Extract seeds from a fully grown pumpkin"
 		},
 		"ArrowBlock:1": {
+			"DisplayName": "Stone Tip Arrow",
+			"Description": "Arrows and bolts are fired from projectile weapons.",
 			"CRDescription:0": "Make stone-tipped arrow from stick, feathers and stone"
 		},
 		"ArrowBlock:2": {
+			"DisplayName": "Iron Tip Arrow",
+			"Description": "Arrows and bolts are fired from projectile weapons.",
 			"CRDescription:0": "Make iron-tipped arrow from stick, feathers and iron"
 		},
 		"ArrowBlock:3": {
+			"DisplayName": "Diamond Tip Arrow",
+			"Description": "Arrows and bolts are fired from projectile weapons.",
 			"CRDescription:0": "Make diamond-tipped arrow from iron arrow and a diamond"
 		},
 		"ArrowBlock:4": {
+			"DisplayName": "Fire Arrow",
+			"Description": "Arrows and bolts are fired from projectile weapons.",
 			"CRDescription:0": "Make fire arrow from wooden arrow and sulphur"
 		},
 		"ArrowBlock:5": {
+			"DisplayName": "Iron Bolt",
+			"Description": "Arrows and bolts are fired from projectile weapons.",
 			"CRDescription:0": "Make iron bolt from rod and feather"
 		},
 		"ArrowBlock:6": {
+			"DisplayName": "Diamond Tip Iron Bolt",
+			"Description": "Arrows and bolts are fired from projectile weapons.",
 			"CRDescription:0": "Make diamond-tipped bolt from iron bolt and a diamond"
 		},
 		"ArrowBlock:7": {
+			"DisplayName": "Explosive Bolt",
+			"Description": "Arrows and bolts are fired from projectile weapons.",
 			"CRDescription:0": "Make explosive bolt from iron bolt and gunpowder"
 		},
 		"ArrowBlock:8": {
+			"DisplayName": "Copper Tip Arrow",
+			"Description": "Arrows and bolts are fired from projectile weapons.",
 			"CRDescription:0": "Make copper-tipped arrow from stick, feathers and copper"
 		},
 		"BulletBlock:1": {
+			"DisplayName": "Buckshot",
+			"Description": "Bullets are fired from firearms.",
 			"CRDescription:0": "Make buckshot from musket balls",
 			"CRDescription:1": "Make buckshot from buckshot balls"
 		},
 		"BulletBlock:2": {
+			"DisplayName": "Buckshot Ball",
+			"Description": "Bullets are fired from firearms.",
 			"CRDescription:0": "Extract buckshot balls from buckshot"
 		},
 		"GravestoneBlock:1": {
@@ -2338,18 +2527,24 @@
 			"CRDescription:0": "Craft gravestone from granite"
 		},
 		"PressurePlateBlock:1": {
+			"DisplayName": "Stone Pressure Plate",
+			"Description": "Electric pressure plate. The pressure plate generates a signal when it is pressed, for example by something heavy resting on it, or by a projectile striking it. The voltage generated depends on the weight of item and is between 0.8V (lightest) and 1.5V (heaviest), therefore the pressure plate can be used as a weight. As soon as the pressure is removed, the output signal returns to 0V. The plate has outputs on all sides for easy connection. It can be placed on any surface.",
 			"CRDescription:0": "Craft electric pressure plates from copper and stone"
 		},
 		"PistonBlock:448": {
+			"DisplayName": "Piston",
+			"Description": "Pistons can be used to push and pull blocks. The extension of piston is controlled by voltage applied to it. 0.8V will make piston extend to one block, 0.9V to two etc. 1.5V will extend a piston to a maximum of 8 blocks. Pistons can also be edited to limit the maximum extension to lower values. If the piston is a pull piston, it will also pull blocks back when retracting. If the piston is a strict pull piston, it will not retract unless it is pulling back enough blocks. Number of pulled blocks can be adjusted by editing up to a maximum of 8.",
 			"CRDescription:0": "Use planks, semiconductor and copper to make a piston"
 		},
 		"PistonBlock:450": {
+			"DisplayName": "Pulling Piston",
+			"Description": "Pistons can be used to push and pull blocks. The extension of piston is controlled by voltage applied to it. 0.8V will make piston extend to one block, 0.9V to two etc. 1.5V will extend a piston to a maximum of 8 blocks. Pistons can also be edited to limit the maximum extension to lower values. If the piston is a pull piston, it will also pull blocks back when retracting. If the piston is a strict pull piston, it will not retract unless it is pulling back enough blocks. Number of pulled blocks can be adjusted by editing up to a maximum of 8.",
 			"CRDescription:0": "Add iron hooks to piston to make a pulling piston"
 		},
 		"PistonBlock:452": {
+			"DisplayName": "Strict Pulling Piston",
+			"Description": "Pistons can be used to push and pull blocks. The extension of piston is controlled by voltage applied to it. 0.8V will make piston extend to one block, 0.9V to two etc. 1.5V will extend a piston to a maximum of 8 blocks. Pistons can also be edited to limit the maximum extension to lower values. If the piston is a pull piston, it will also pull blocks back when retracting. If the piston is a strict pull piston, it will not retract unless it is pulling back enough blocks. Number of pulled blocks can be adjusted by editing up to a maximum of 8.",
 			"CRDescription:0": "Add copper hooks to piston to make a strict pulling piston"
-		},
-		"DirtStairsBlock:0": {
 			"DisplayName": "Dirt Stairs",
 			"Description": "Stairs make it easy to climb slopes. You no longer need to constantly jump and climb vertical faces, instead you move faster, saving time and energy. Stairs can be crafted from various materials. Stairs can also be placed upside-down on the ceilings. Can be painted.",
 			"CRDescription:0": "Make stairs to be able to climb heights quicker"
@@ -2662,6 +2857,15 @@
 			"9": "Input Keywords",
 			"10": "Search"
 		},
+    "OriginalCommunityContentScreen": {
+      "1": "Original Community Content",
+      "2": "-",
+      "3": "...",
+      "4": "Download",
+      "5": "Delete",
+      "6": "Search",
+      "7": "x"
+    },
 		"ContentScreen": {
 			"1": "Choose Content Type",
 			"2": "Access content previously uploaded to one of your public storage spaces",
@@ -2672,6 +2876,8 @@
 			"7": "From Link",
 			"8": "Manage downloaded content",
 			"9": "Manage"
+      "10": "Access content created by other Original community members and registered for public access",
+      "11": "Original Community"
 		},
 		"ExternalContentScreen": {
 			"1": "",
@@ -2687,7 +2893,8 @@
 		"HelpScreen": {
 			"1": "Help Topics",
 			"2": "Bestiary",
-			"3": "Recipaedia"
+      "3": "Recipaedia",
+      "4": "Report API Bug"
 		},
 		"HelpTopicScreen": {
 			"1": "Help Topics"
@@ -2712,28 +2919,28 @@
 			"4": "Upload",
 			"5": "..."
 		},
-		"ModifyWorldScreen": [
-			"Modify World",
-			"Rename World:",
-			"World Seed:",
-			"Game Mode:",
-			"Change World Options:",
-			"Options...",
-			"Invalid world name",
-			"Delete",
-			"Upload",
-			"Apply Changes",
-			"Create Server",
-			"Room Password",
-			"Max Online Players",
-			"Need Login Community",
-			"TimeOfDaySpeed",
-			"KeywordBlocking",
-			"KeywordBlocking(split by ;)",
-			"Room Password",
-			"Max Online Player Count",
-			"KeywordBlocking(split by ;)"
-		],
+    "ModifyWorldScreen": {
+      "1": "Modify World",
+      "2": "Rename World:",
+      "3": "World Seed:",
+      "4": "Game Mode:",
+      "5": "Change World Options:",
+      "6": "Options...",
+      "7": "Invalid world name",
+      "8": "Delete",
+      "9": "Upload",
+      "10": "Apply Changes"
+    },
+    "NagScreen": {
+      "1": "Thank you for trying ",
+      "2": "Survivalcraft 2",
+      "3": "!",
+      "4": "Do you want to buy the game?",
+      "5": "Buy",
+      "6": "Quit",
+      "7": "Press Back button again to quit.",
+      "8": "Press Start or Esc to quit."
+    },
 		"NewWorldScreen": [
 			"Start A New World",
 			"Enter World Name:",
@@ -2806,18 +3013,18 @@
 			"2": "Sounds Volume:",
 			"3": "Music Volume:"
 		},
-		"SettingsCompatibilityScreen": [
-			"Enable Mod(Debug)",
-			"Adjust Device Compatibility",
-			"Use these settings only if you experience issues with the game.",
-			"Singlethreaded Terrain Update:",
-			"Use AudioTrack Caching:",
-			"Use Reduced Z-Range:",
-			"View Game Log:",
-			"...",
-			"Reset To Defaults:",
-			"Reset"
-		],
+    "SettingsCompatibilityScreen": {
+      "1": "Adjust Device Compatibility",
+      "2": "Use these settings only if you experience issues with the game.",
+      "3": "Singlethreaded Terrain Update:",
+      "4": "Use AudioTrack Caching:",
+      "5": "Use Reduced Z-Range:",
+      "6": "View Game Log:",
+      "7": "...",
+      "8": "Reset To Defaults:",
+      "9": "Reset",
+      "10": "Report Bug"
+    },
 		"SettingsControlsScreen": [
 			"Adjust Controls Settings",
 			"Touchscreen Move Control:",
@@ -2835,7 +3042,12 @@
 			"Minimum Hold Duration:",
 			"Minimum Drag Distance:",
 			"Introduction:",
-			"MemoryBank Style:"
+      "MemoryBank Style:",
+      "Creative Mode Drag Max Stack Of Blocks:",
+      "Drag Half Stack Of Blocks In Split:",
+      "Touch Screen Joystick Offset",
+      "Touch Screen Joystick Offset X",
+      "Touch Screen Joystick Offset Y"
 		],
 		"SettingsGraphicsScreen": {
 			"1": "Adjust Graphics Settings",
@@ -2853,7 +3065,9 @@
 			"7": "Object Shadows:",
 			"8": "Framerate Limit:",
 			"9": "Display FPS Counter:",
-			"10": "Display FPS Ribbon:"
+      "10": "Display FPS Ribbon:",
+      "11": "Limit Game Run In Low FPS:",
+      "12": "Time Acceleration Method During Sleep:"
 		},
 		"SettingsScreen": {
 			"1": "Choose Settings Category",
@@ -2874,8 +3088,10 @@
 			"Show UI in screenshots:",
 			"Show logo in screenshots:",
 			"Screenshot resolution:",
-			"Community Content:",
-			"Show loading log:"
+      "Chinese Community Content:",
+      "Show loading log:",
+      "Input \"yes\" to delete world:",
+      "Original Community Content"
 		],
 		"TrialEndedScreen": {
 			"1": "The day has ended",
@@ -3095,7 +3311,8 @@
 			"1": "Adjust Voltage"
 		},
 		"CancellableBusyDialog": {
-			"1": "Cancel"
+			"1": "Cancel",
+			"2": "Hide"
 		},
 		"DownloadContentFromLinkDialog": {
 			"1": "Enter Link To A File",
@@ -3262,7 +3479,7 @@
 			"12": "P",
 			"13": "T",
 			"14": "L",
-			"15": "1 to 6",
+      "15": "0 to 9",
 			"16": "2xSpace or F",
 			"17": "Space\/Shift",
 			"18": "Left Mouse Click",
@@ -3298,7 +3515,11 @@
 			"48": "scroll, change inventory slot",
 			"49": "show game menu",
 			"50": "OK",
-			"51": "Help"
+      "51": "Help",
+      "52": "J",
+      "53": "K",
+      "54": "toggle fog (creative)",
+      "55": "toggle rain/snow (creative)"
 		},
 		"LevelFactorDialog": {
 			"1": "Current multipliers:",
@@ -3343,10 +3564,33 @@
 			"1": "OK",
 			"2": "Cancel"
 		},
-		"ViewGameLogDialog": {
-			"1": "Copy",
-			"2": "Close",
-			"3": "Upload"
+    "ViewGameLogDialog": [
+      "Clear",
+      "Copy",
+      "Close",
+      "Upload"
+    ],
+    "RunJsDialog": {
+      "1": "Run",
+      "2": "Close",
+      "3": "Run Javascript",
+      "4": "Input:",
+      "5": "Output:",
+      "6": "Costed time:",
+      "7": "Remote Control"
+    },
+    "RemoteControlDialog": {
+      "1": "Javascript Remote Control",
+      "2": "Use the HTTP protocol POST method to send a request to the following address. The request header needs to include the \"Password\". The request body needs to contain the JavaScript code to be run. Return the output and the time costed.",
+      "3": "Server Status:",
+      "4": "Running",
+      "5": "Not Running",
+      "6": "On/Off",
+      "7": "Address: ",
+      "8": "Change Port",
+      "9": "Password: ",
+      "10": "Change Password",
+      "11": "Close"
 		}
 	},
 	"FireworksBlock": {
@@ -3380,11 +3624,11 @@
 			"6": "Orange",
 			"7": "Purple"
 		},
-		"Other": {
-			"1": "Fireworks {0} {1}{2} ({3})",
-			"2": "Flickering ",
-			"3": "Low",
-			"4": "High"
+    "Other": {
+      "1": "Fireworks {0}{1} {2} {3}",
+      "2": " Flickering",
+      "3": "(Low)",
+      "4": "(High)"
 		}
 	},
 	"WorldPalette": {

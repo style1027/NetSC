@@ -1,0 +1,18 @@
+将AutorunWorldDirectory.txt
+install.sh
+start.sh
+3个文件复制到服务端程序文件夹
+然后把一个存档放word文件夹
+然后在login_info.txt文件下填写你的社区账号和密码
+然后在Linux上
+首先运行install.sh
+下载依赖
+然后运行start.sh
+程序就会自动选择第一个存档进行开服
+
+推荐使用宝塔面板
+使用计划任务
+脚本内容
+/opt/sc-server2.4替换你所在服务端的目录
+
+cd /opt/sc-server2.4 && ./start.sh
