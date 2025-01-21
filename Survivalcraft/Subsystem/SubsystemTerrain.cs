@@ -584,9 +584,9 @@ namespace Game
             {
                 TerrainContentsGenerator = new TerrainContentsGeneratorFlat(this);
             }
-            else if (terrainGenerationMode == TerrainGenerationMode.Better)
+            else if (terrainGenerationMode == TerrainGenerationMode.Better)//优化
             {
-                TerrainContentsGenerator = new TerrainContentsGeneratorBetter(this);//优化
+                TerrainContentsGenerator = new TerrainContentsGeneratorBetter(this);
             }
             else if (terrainGenerationMode == TerrainGenerationMode.Water)//水世界
             {
@@ -604,7 +604,7 @@ namespace Game
             {
                 TerrainContentsGenerator = new TerrainContentsGeneratorDIY(this);
             }
-            else if (terrainGenerationMode == TerrainGenerationMode.KD)//自定义
+            else if (terrainGenerationMode == TerrainGenerationMode.KD)//空岛
             {
                 TerrainContentsGenerator = new TerrainContentsGeneratorKD(this);
             }
