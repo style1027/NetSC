@@ -193,7 +193,7 @@ namespace Game.NetWork.Packages
         {
             var p = reader.ReadPoint2();
             TerrainChunk chunk = new TerrainChunk(null, p.X, p.Y);
-            for (int i = 0; i < 65536; i++)
+            for (int i = 0; i < 131072; i++)
             {
                 chunk.Cells[i] = reader.ReadInt32();
             }

@@ -1186,7 +1186,7 @@ namespace Game
 			int num5 = chunk.Origin.Y + 16 + 1;
 			int x = MathUtils.Max(16 * sliceIndex - 1, 0);
 			int x2 = MathUtils.Min(16 * (sliceIndex + 1) + 1, 512);
-            Console.WriteLine($"SliceIndex: {sliceIndex}, HeightRange: [{x}, {x2}]");
+           // Console.WriteLine($"SliceIndex: {sliceIndex}, HeightRange: [{x}, {x2}]");
             for (int i = num2; i < num3; i++)
 			{
 				for (int j = num4; j < num5; j++)
