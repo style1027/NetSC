@@ -1,7 +1,7 @@
 <Screen xmlns="runtime-namespace:Game">
 
   <PanoramaWidget />
-	<BitmapButtonWidget Name="LanguageButton" HorizontalAlignment="Near" VerticalAlignment="Near" Size="64, 64" NormalSubtexture="{Textures/Gui/Earth}"/>
+	
   <StackPanelWidget Direction="Vertical">
 
     <CanvasWidget Size="0, Infinity" />
@@ -52,5 +52,5 @@
 
     </StackPanelWidget>
   </StackPanelWidget>
-
+	<BitmapButtonWidget Name="LanguageButton" Size="36, 36" NormalSubtexture="{Textures/Gui/Earth}" ClickedSubtexture="{Textures/Gui/Earth}" Margin="24, 24" IsAutoCheckingEnabled="false" VerticalAlignment="Far" HorizontalAlignment="Near"/>
 </Screen>
