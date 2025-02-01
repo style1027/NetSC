@@ -1,8 +1,11 @@
+using System;
+
 namespace Game
 {
 	public class ClickableWidget : Widget
 	{
-		public string SoundName { get; set; }
+        public event Action ClickAction;
+        public string SoundName { get; set; }
 
 		public bool IsPressed { get; set; }
 

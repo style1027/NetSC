@@ -36,6 +36,8 @@ namespace Game
 
         public static int BroadcastPort { get; set; }
 
+
+        public static bool DeleteWorldNeedToText { get; set; }
         public static float SoundsVolume
         {
             get
@@ -623,6 +625,7 @@ namespace Game
             MoveControlMode = MoveControlMode.Pad;
             HideMoveLookPads = false;
             AllowInitialIntro = true;
+            DeleteWorldNeedToText = false;
             BlocksTextureFileName = string.Empty;
             LookControlMode = LookControlMode.EntireScreen;
             FlipVerticalAxis = false;
