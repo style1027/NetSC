@@ -149,7 +149,7 @@ namespace Game
 				int num13 = num10 + z;
 				Terrain terrain = SubsystemTerrain.Terrain;
 				TerrainChunk chunkAtCell = terrain.GetChunkAtCell(num11, num13);
-				if (chunkAtCell == null || num12 < 0 || num12 >= 256)
+				if (chunkAtCell == null || num12 < 0 || num12 >= 512)
 				{
 					continue;
 				}
@@ -240,7 +240,7 @@ namespace Game
 						int x3 = (x + k) & 0xF;
 						int num33 = y + m;
 						int z3 = (z + l) & 0xF;
-						if (num33 >= 0 && num33 < 256)
+						if (num33 >= 0 && num33 < 512)
 						{
 							float heat2 = GetHeat(chunkAtCell2.GetCellValueFast(x3, num33, z3));
 							if (heat2 > 0f && !SubsystemTerrain.Raycast(new Vector3(x, y, z) + new Vector3(0.5f, 0.75f, 0.5f), new Vector3(x + k, y + m, z + l) + new Vector3(0.5f, 0.75f, 0.5f), useInteractionBoxes: false, skipAirBlocks: true, delegate(int raycastValue, float d)

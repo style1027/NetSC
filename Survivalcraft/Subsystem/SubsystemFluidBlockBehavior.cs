@@ -41,7 +41,7 @@ namespace Game
 		public void UpdateIsTop(int value, int x, int y, int z)
 		{
 			Terrain terrain = SubsystemTerrain.Terrain;
-			if (y < 255)
+			if (y < 511)
 			{
 				TerrainChunk chunkAtCell = terrain.GetChunkAtCell(x, z);
 				if (chunkAtCell != null)
@@ -88,13 +88,13 @@ namespace Game
 
 		public float? GetSurfaceHeight(int x, int y, int z, out FluidBlock surfaceFluidBlock)
 		{
-			if (y >= 0 && y < 255)
+			if (y >= 0 && y < 511)
 			{
 				TerrainChunk chunkAtCell = SubsystemTerrain.Terrain.GetChunkAtCell(x, z);
 				if (chunkAtCell != null)
 				{
 					int num = TerrainChunk.CalculateCellIndex(x & 0xF, 0, z & 0xF);
-					while (y < 255)
+					while (y < 511)
 					{
 						int num2 = Terrain.ExtractContents(chunkAtCell.GetCellValueFast(num + y + 1));
 						if (BlocksManager.FluidBlocks[num2] == null)
@@ -327,8 +327,8 @@ namespace Game
 			Terrain terrain = SubsystemTerrain.Terrain;
 			int num2 = Terrain.ToCell(p.X) - radius;
 			int num3 = Terrain.ToCell(p.X) + radius;
-			int num4 = MathUtils.Clamp(Terrain.ToCell(p.Y) - radius, 0, 254);
-			int num5 = MathUtils.Clamp(Terrain.ToCell(p.Y) + radius, 0, 254);
+			int num4 = MathUtils.Clamp(Terrain.ToCell(p.Y) - radius, 0, 510);
+			int num5 = MathUtils.Clamp(Terrain.ToCell(p.Y) + radius, 0, 510);
 			int num6 = Terrain.ToCell(p.Z) - radius;
 			int num7 = Terrain.ToCell(p.Z) + radius;
 			for (int i = num6; i <= num7; i++)

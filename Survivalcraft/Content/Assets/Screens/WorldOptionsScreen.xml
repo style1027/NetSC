@@ -43,7 +43,7 @@
 
 									<UniformSpacingPanelWidget Direction="Horizontal" Margin="0, 3">
 										<LabelWidget Text="[WorldOptionsScreen:6]"  Color="128, 128, 128" HorizontalAlignment="Far" VerticalAlignment="Center" Margin="20, 0" />
-										<SliderWidget Name="FlatTerrainLevel" Size="Infinity, 60" VerticalAlignment="Center" Margin="20, 0" Granularity="16" MinValue="0" MaxValue="256" />
+										<SliderWidget Name="FlatTerrainLevel" Size="Infinity, 60" VerticalAlignment="Center" Margin="20, 0" Granularity="16" MinValue="0" MaxValue="504" />
 									</UniformSpacingPanelWidget>
 
 									<UniformSpacingPanelWidget Direction="Horizontal" Margin="0, 3">

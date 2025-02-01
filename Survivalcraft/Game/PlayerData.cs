@@ -719,7 +719,7 @@ namespace Game
         public float ScoreNoIntroSpawnPosition(Vector3 desiredSpawnPosition, int x, int y, int z)
         {
             float num = -0.01f * Vector3.Distance(new Vector3(x, y, z), desiredSpawnPosition);
-            if (y < 1 || y >= 255)
+            if (y < 1 || y >= 511)
             {
                 num -= 100f;
             }
@@ -927,7 +927,7 @@ namespace Game
                     {
                         "Slots",
                         new ValuesDictionary {
-                        {
+                            {
                             "Slot1",
                             new ValuesDictionary
                             {
@@ -936,7 +936,8 @@ namespace Game
                                 { "Count", value5 }
                             }
 
-                        },
+                            },
+
                             {
                             "Slot2",
                             new ValuesDictionary
@@ -947,6 +948,7 @@ namespace Game
                             }
 
                             },
+
                             {
                             "Slot3",
                             new ValuesDictionary
@@ -957,6 +959,7 @@ namespace Game
                             }
 
                             },
+
                             {
                             "Slot4",
                             new ValuesDictionary
@@ -967,6 +970,7 @@ namespace Game
                             }
 
                             },
+
                             {
                             "Slot5",
                             new ValuesDictionary

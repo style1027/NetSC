@@ -153,7 +153,7 @@ namespace Game
 
 		public PrecipitationShaftInfo GetPrecipitationShaftInfo(int x, int z)
 		{
-			int shaftValue = SubsystemTerrain.Terrain.GetShaftValue(x, z);
+			long shaftValue = SubsystemTerrain.Terrain.GetShaftValue(x, z);
 			int seasonalTemperature = SubsystemTerrain.Terrain.GetSeasonalTemperature(shaftValue);
 			int num = Terrain.ExtractTopHeight(shaftValue);
 			PrecipitationShaftInfo result;

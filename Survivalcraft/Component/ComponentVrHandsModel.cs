@@ -111,7 +111,7 @@ namespace Game
 			}
 			else
 			{
-				if (num >= 0 && num <= 255)
+				if (num >= 0 && num <= 511)
 				{
 					TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(x, z);
 					if (chunkAtCell != null && chunkAtCell.State >= TerrainChunkState.InvalidVertices1)
