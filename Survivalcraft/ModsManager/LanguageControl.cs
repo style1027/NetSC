@@ -3,6 +3,7 @@ using SimpleJson;
 using System.Collections.Generic;
 using System.IO;
 using System;
+
 namespace Game
 {
     public static class LanguageControl
@@ -29,6 +30,7 @@ namespace Game
         public static string Success = default;
         public static string Delete = default;
         public static List<string> LanguageTypes = new List<string>();
+        
 
         public static void Initialize(string languageType)
         {
@@ -55,14 +57,24 @@ namespace Game
             KeyWords.Clear();
             ModsManager.SetConfig("Language", languageType);
         }
-        public static void loadJson(Stream stream)
+        //// 新的 loadJson 方法，接受语言类型参数
+        public static void loadJson(Stream stream, string id)
         {
             string txt = new StreamReader(stream).ReadToEnd();
             if (txt.Length > 0)
-            {//加载原版语言包
-                var obj = SimpleJson.SimpleJson.DeserializeObject(txt);
-                loadJsonLogic(KeyWords, obj);
+            {
+                // 加载原版语言包
+                var newJsonObject = SimpleJson.SimpleJson.DeserializeObject(txt) as JsonObject;
+                if (KeyWords == null)
+                {
+                    KeyWords = newJsonObject;
+                }
+                else
+                {
+                    MergeJsonObject(KeyWords, newJsonObject);
+                }
             }
+           
             if (Ok == default) Ok = Get("Usual", "ok");
             if (Cancel == default) Cancel = Get("Usual", "cancel");
             if (None == default) None = Get("Usual", "none");
@@ -83,8 +95,56 @@ namespace Game
             if (Exists == default) Exists = Get("Usual", "exist");
             if (Success == default) Success = Get("Usual", "success");
             if (Delete == default) Success = Get("Usual", "delete");
-        }
+        }//
+        private static void MergeJsonObject(JsonObject oldObject, JsonObject newObject)
+        {
+            if (oldObject == null || newObject == null)
+            {
+                return;
+            }
 
+            foreach (var newChild in newObject)
+            {
+                if (oldObject.ContainsKey(newChild.Key))
+                {
+                    var oldChild = oldObject[newChild.Key];
+                    if (oldChild is JsonObject oldJsonObject && newChild.Value is JsonObject newJsonObject)
+                    {
+                        MergeJsonObject(oldJsonObject, newJsonObject);
+                    }
+                    else if (oldChild is JsonArray oldJsonArray && newChild.Value is JsonArray newJsonArray)
+                    {
+                        MergeJsonArray(oldJsonArray, newJsonArray);
+                    }
+                    else
+                    {
+                        oldObject[newChild.Key] = newChild.Value;
+                    }
+                }
+                else
+                {
+                    oldObject.Add(newChild.Key, newChild.Value);
+                }
+            }
+        }//
+        private static void MergeJsonArray(JsonArray oldArray, JsonArray newArray)
+        {
+            if (newArray.Count >= oldArray.Count)
+            {
+                oldArray.Clear();
+                foreach (var item in newArray)
+                {
+                    oldArray.Add(item);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < newArray.Count; i++)
+                {
+                    oldArray[i] = newArray[i];
+                }
+            }
+        }
         public static void loadJsonLogic(JsonObject node, object obj) {
             if (obj is JsonObject)
             {
@@ -133,6 +193,7 @@ namespace Game
                 }
             }
         }
+        // 获取当前语言的标识符
         public static string LName()
         {
             return ModsManager.Configs["Language"];

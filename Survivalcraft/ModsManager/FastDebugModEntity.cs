@@ -95,9 +95,34 @@ namespace Game
 
         public override void LoadLauguage()
         {
-            foreach (string c in Storage.ListFileNames(ModsManager.ModsPath))
+            // 定义语言文件所在的目录路径
+            string path = Storage.CombinePaths(ModsManager.ModsPath, "Assets/Lang");
+
+            // 检查目录是否存在
+            if (Storage.DirectoryExists(path))
             {
-                if (c == ModsManager.Configs["Language"] + ".json") LanguageControl.loadJson(Storage.OpenFile(Storage.CombinePaths(ModsManager.ModsPath, c), OpenFileMode.Read));
+                // 遍历指定目录下的所有文件名
+                foreach (string c in Storage.ListFileNames(path))
+                {
+                    // 获取目标语言文件名
+                    string fn = ModsManager.Configs["Language"] + ".json";
+
+                    // 检查文件名是否匹配
+                    if (c == fn)
+                    {
+                        // 拼接完整的文件路径
+                        string fpn = Storage.CombinePaths(path, c);
+
+                        // 检查文件是否存在
+                        if (Storage.FileExists(fpn))
+                        {
+                            // 加载语言文件
+                            // LanguageControl.loadJson(Storage.OpenFile(fpn, OpenFileMode.Read));
+                            // 加载语言文件，并传递语言代码作为第二个参数
+                            LanguageControl.loadJson(Storage.OpenFile(fpn, OpenFileMode.Read), ModsManager.Configs["Language"]);
+                        }
+                    }
+                }
             }
         }
 
