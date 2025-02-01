@@ -16,7 +16,7 @@ namespace Game
         public StackPanelWidget m_bulletinStackPanel;
 
         public LabelWidget m_copyrightLabel;
-        public BitmapButtonWidget m_language_switchButton;
+        public BitmapButtonWidget m_languageSwitchButton;
 
         public MainMenuScreen()
         {
@@ -25,10 +25,10 @@ namespace Game
             m_showBulletinButton = Children.Find<ButtonWidget>("BulletinButton");
             m_bulletinStackPanel = Children.Find<StackPanelWidget>("BulletinStackPanel");
             m_copyrightLabel = Children.Find<LabelWidget>("CopyrightLabel");
-            m_language_switchButton = Children.Find<BitmapButtonWidget>("LanguageButton");
+            m_languageSwitchButton = Children.Find<BitmapButtonWidget>("LanguageButton");
 
             // 绑定语言切换按钮的点击事件
-            m_language_switchButton.m_clickableWidget.ClickAction += OnLanguageButtonClick;
+            m_languageSwitchButton.m_clickableWidget.ClickAction += OnLanguageButtonClick;
 
             // 初始化语言相关 UI 状态
             string languageType = (!ModsManager.Configs.ContainsKey("Language")) ? "zh-CN" : ModsManager.Configs["Language"];
