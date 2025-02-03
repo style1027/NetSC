@@ -678,7 +678,8 @@ public class ModsManageContentScreen : Screen
             }
             else
             {
-                ScreensManager.SwitchScreen("Content");
+                //ScreensManager.SwitchScreen("Content");
+                ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
             }
         }
     }
