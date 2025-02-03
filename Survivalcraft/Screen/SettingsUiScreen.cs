@@ -130,10 +130,7 @@ namespace Game
                 ChangeLanguage((string)item);
             }));
         }
-        public void OpenLanguageButtonDialog()
-        {
-           
-        }
+       
         public static void ChangeLanguage(string languageType)
         {
             // ≥ı ºªØ”Ô—‘

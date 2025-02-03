@@ -103,9 +103,12 @@ namespace Game
             }
             if (Children.Find<ButtonWidget>("LanguageButton").IsClicked)
             {
-                ScreensManager.m_screens.TryGetValue("Content", out Screen screen);
-                ContentScreen contentScreen = screen as ContentScreen;
-                contentScreen.OpenManageSelectDialog();
+                // 显示语言选择对话框
+                DialogsManager.ShowDialog(null, new ListSelectionDialog(null, LanguageControl.LanguageTypes, 70f, (object item) => (string)item, delegate (object item)
+                {
+                    // 用户选择语言后调用 ChangeLanguage 方法
+                    SettingsUiScreen.ChangeLanguage((string)item);
+                }));
 
             }
             if (Children.Find<BevelledButtonWidget>("Manage").IsClicked)
