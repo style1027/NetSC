@@ -60,42 +60,51 @@ namespace Game
         //// 新的 loadJson 方法，接受语言类型参数
         public static void loadJson(Stream stream, string id)
         {
-            string txt = new StreamReader(stream).ReadToEnd();
-            if (txt.Length > 0)
+            try
             {
-                // 加载原版语言包
-                var newJsonObject = SimpleJson.SimpleJson.DeserializeObject(txt) as JsonObject;
-                if (KeyWords == null)
+                string txt = new StreamReader(stream).ReadToEnd();
+                if (txt.Length > 0)
                 {
-                    KeyWords = newJsonObject;
-                }
-                else
-                {
-                    MergeJsonObject(KeyWords, newJsonObject);
+                    var newJsonObject = SimpleJson.SimpleJson.DeserializeObject(txt) as JsonObject;
+                    if (KeyWords == null)
+                    {
+                        KeyWords = newJsonObject;
+                    }
+                    else
+                    {
+                        MergeJsonObject(KeyWords, newJsonObject);
+                    }
                 }
             }
-           
-            if (Ok == default) Ok = Get("Usual", "ok");
-            if (Cancel == default) Cancel = Get("Usual", "cancel");
-            if (None == default) None = Get("Usual", "none");
-            if (Nothing == default) Nothing = Get("Usual", "nothing");
-            if (Error == default) Error = Get("Usual", "error");
-            if (On == default) On = Get("Usual", "on");
-            if (Off == default) Off = Get("Usual", "off");
-            if (Disable == default) Disable = Get("Usual", "disable");
-            if (Enable == default) Enable = Get("Usual", "enable");
-            if (Warning == default) Warning = Get("Usual", "warning");
-            if (Back == default) Back = Get("Usual", "back");
-            if (Allowed == default) Allowed = Get("Usual", "allowed");
-            if (NAllowed == default) NAllowed = Get("Usual", "not allowed");
-            if (Unknown == default) Unknown = Get("Usual", "unknown");
-            if (Yes == default) Yes = Get("Usual", "yes");
-            if (No == default) No = Get("Usual", "no");
-            if (Unavailable == default) Unavailable = Get("Usual", "Unavailable");
-            if (Exists == default) Exists = Get("Usual", "exist");
-            if (Success == default) Success = Get("Usual", "success");
-            if (Delete == default) Success = Get("Usual", "delete");
-        }//
+            catch (Exception ex)
+            {
+                Log.Error($"加载语言文件时出错: {ex.Message}");
+            }
+            finally
+            {
+
+                if (Ok == default) Ok = Get("Usual", "ok");
+                if (Cancel == default) Cancel = Get("Usual", "cancel");
+                if (None == default) None = Get("Usual", "none");
+                if (Nothing == default) Nothing = Get("Usual", "nothing");
+                if (Error == default) Error = Get("Usual", "error");
+                if (On == default) On = Get("Usual", "on");
+                if (Off == default) Off = Get("Usual", "off");
+                if (Disable == default) Disable = Get("Usual", "disable");
+                if (Enable == default) Enable = Get("Usual", "enable");
+                if (Warning == default) Warning = Get("Usual", "warning");
+                if (Back == default) Back = Get("Usual", "back");
+                if (Allowed == default) Allowed = Get("Usual", "allowed");
+                if (NAllowed == default) NAllowed = Get("Usual", "not allowed");
+                if (Unknown == default) Unknown = Get("Usual", "unknown");
+                if (Yes == default) Yes = Get("Usual", "yes");
+                if (No == default) No = Get("Usual", "no");
+                if (Unavailable == default) Unavailable = Get("Usual", "Unavailable");
+                if (Exists == default) Exists = Get("Usual", "exist");
+                if (Success == default) Success = Get("Usual", "success");
+                if (Delete == default) Success = Get("Usual", "delete");
+            }
+        }
         private static void MergeJsonObject(JsonObject oldObject, JsonObject newObject)
         {
             if (oldObject == null || newObject == null)

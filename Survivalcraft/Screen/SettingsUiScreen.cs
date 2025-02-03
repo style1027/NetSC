@@ -130,33 +130,45 @@ namespace Game
                 ChangeLanguage((string)item);
             }));
         }
-       
+
         public static void ChangeLanguage(string languageType)
         {
+            // 确保语言类型有效
+            if (string.IsNullOrEmpty(languageType))
+            {
+                Console.WriteLine("无效的语言类型: " + languageType);
+                return;
+            }
+
             // 初始化语言
             LanguageControl.Initialize(languageType);
 
             // 加载所有插件的语言
-            foreach (var c in ModsManager.ModList)
+            foreach (var mod in ModsManager.ModList)
             {
-                c.LoadLauguage();
+                mod.LoadLauguage();
             }
 
-            // 创建一个字典来存储重新实例化的屏幕对象
+            // 重新实例化屏幕对象
             Dictionary<string, object> objs = new Dictionary<string, object>();
-
-            // 遍历 ScreensManager.m_screens 并重新实例化屏幕对象
-            foreach (var c in ScreensManager.m_screens)
+            foreach (var screen in ScreensManager.m_screens)
             {
-                Type type = c.Value.GetType();
-                object obj = Activator.CreateInstance(type);
-                objs.Add(c.Key, obj);
+                Type type = screen.Value.GetType();
+                try
+                {
+                    object obj = Activator.CreateInstance(type);
+                    objs.Add(screen.Key, obj);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"无法实例化屏幕对象,语言文件错误 {type.FullName}: {ex.Message}");
+                }
             }
 
             // 将重新实例化的屏幕对象赋值回 ScreensManager.m_screens
-            foreach (var c in objs)
+            foreach (var obj in objs)
             {
-                ScreensManager.m_screens[c.Key] = c.Value as Screen;
+                ScreensManager.m_screens[obj.Key] = obj.Value as Screen;
             }
 
             // 初始化配方管理器
