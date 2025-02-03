@@ -25,7 +25,7 @@ namespace Game
             XElement node = ContentManager.Get<XElement>("Screens/SettingsUiScreen");
             LoadContents(this, node);
             m_windowModeContainer = Children.Find<ContainerWidget>("WindowModeContainer");
-            m_languageButton = Children.Find<ButtonWidget>("LanguageButton");
+            m_languageButton = Children.Find<BevelledButtonWidget>("LanguageButton");
             m_displayLogButton = Children.Find<ButtonWidget>("DisplayLogButton");
             m_windowModeButton = Children.Find<ButtonWidget>("WindowModeButton");
             m_uiScaleSlider = Children.Find<SliderWidget>("UIScaleSlider");
@@ -130,7 +130,10 @@ namespace Game
                 ChangeLanguage((string)item);
             }));
         }
-
+        public void OpenLanguageButtonDialog()
+        {
+           
+        }
         public static void ChangeLanguage(string languageType)
         {
             // ≥ı ºªØ”Ô—‘

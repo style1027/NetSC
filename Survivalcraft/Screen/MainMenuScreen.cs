@@ -1,6 +1,7 @@
 using Engine;
 using Engine.Input;
 using Game.NetWork;
+using System.Diagnostics;
 using System.Xml.Linq;
 
 namespace Game
@@ -99,6 +100,13 @@ namespace Game
             if (Children.Find<ButtonWidget>("Settings").IsClicked)
             {
                 ScreensManager.SwitchScreen("Settings");
+            }
+            if (Children.Find<ButtonWidget>("LanguageButton").IsClicked)
+            {
+                ScreensManager.m_screens.TryGetValue("Content", out Screen screen);
+                ContentScreen contentScreen = screen as ContentScreen;
+                contentScreen.OpenManageSelectDialog();
+
             }
             if (Children.Find<BevelledButtonWidget>("Manage").IsClicked)
             {
