@@ -24,7 +24,7 @@ namespace Game
             m_externalContentButton = Children.Find<ButtonWidget>("External");
             m_communityContentButton = Children.Find<ButtonWidget>("Community");
             m_linkButton = Children.Find<ButtonWidget>("Link");
-            m_manageButton = Children.Find<ButtonWidget>("Manage");
+            m_manageButton = Children.Find<BevelledButtonWidget>("Manage");
         }
 
         public override void Enter(object[] parameters)
@@ -36,46 +36,79 @@ namespace Game
             }, delegate (Exception e) {
             });
         }
-
-        public override void Update()
+        public void OpenManageSelectDialog()
         {
-            m_communityContentButton.IsEnabled = (SettingsManager.CommunityContentMode != CommunityContentMode.Disabled);
-            if (m_externalContentButton.IsClicked)
+            List<string> list = new List<string>
+    {
+        LanguageControl.Get(fName, 1),
+        LanguageControl.Get(fName, 2)
+    };
+
+            if (m_isAdmin)
             {
-                ScreensManager.SwitchScreen("ExternalContent");
+                list.Add("用户管理");
             }
-            if (m_communityContentButton.IsClicked)
+
+            DialogsManager.ShowDialog(null, new ListSelectionDialog(null, list, 70f, (object item) => (string)item, delegate (object item)
             {
-                ScreensManager.SwitchScreen("CommunityContent");
-            }
-            if (m_linkButton.IsClicked)
-            {
-                DialogsManager.ShowDialog(null, new DownloadContentFromLinkDialog());
-            }
-            if (m_manageButton.IsClicked)
-            {
-                List<string> list = new List<string> { "Mod管理", "资源管理"};
-                if (m_isAdmin)
+                string selectionResult = (string)item;
+                if (selectionResult == LanguageControl.Get(fName, 1))
                 {
-                    list = new List<string> { "Mod管理","资源管理", "用户管理" };
+                    ScreensManager.SwitchScreen("ModsManageContent");
                 }
-                DialogsManager.ShowDialog(null, new ListSelectionDialog(null, list, 70f, (object item) => (string)item, delegate (object item)
+                else if (selectionResult == LanguageControl.Get(fName, 2))
                 {
-                    string selectionResult = (string)item;
-                    if (selectionResult == "Mod管理")
-                    {
-                        ScreensManager.SwitchScreen("ModsManageContent");
-                    }
-                    else if (selectionResult == "资源管理")
-                    {
-                        ScreensManager.SwitchScreen("ManageContent");
-                    }
-                    else if (selectionResult == "用户管理")
-                    {
-                        ScreensManager.SwitchScreen("ManageUser");
-                    }
-                }));
-            }
+                    ScreensManager.SwitchScreen("ManageContent");
+                }
+                else
+                {
+                    ScreensManager.SwitchScreen("ManageUser");
+                }
+            }));
+        }
+
+         public override void Update()
+         {
+             m_communityContentButton.IsEnabled = (SettingsManager.CommunityContentMode != CommunityContentMode.Disabled);
+             if (m_externalContentButton.IsClicked)
+             {
+                 ScreensManager.SwitchScreen("ExternalContent");
+             }
+             if (m_communityContentButton.IsClicked)
+             {
+                 ScreensManager.SwitchScreen("CommunityContent");
+             }
+             if (m_linkButton.IsClicked)
+             {
+                 DialogsManager.ShowDialog(null, new DownloadContentFromLinkDialog());
+             }
+             if (m_manageButton.IsClicked)
+             {
+                 OpenManageSelectDialog();
+                /*
+
+                 List<string> list = new List<string> { "Mod管理", "资源管理"};
+                 if (m_isAdmin)
+                 {
+                     list = new List<string> { "Mod管理","资源管理", "用户管理" };
+                 }
+                 DialogsManager.ShowDialog(null, new ListSelectionDialog(null, list, 70f, (object item) => (string)item, delegate (object item)
+                 {
+                     string selectionResult = (string)item;
+                     if (selectionResult == "Mod管理")
+                     {
+                         ScreensManager.SwitchScreen("ModsManageContent");
+                     }
+                     else if (selectionResult == "资源管理")
+                     {
+                         ScreensManager.SwitchScreen("ManageContent");
+                     }
+                     else if (selectionResult == "用户管理")
+                     {
+                         ScreensManager.SwitchScreen("ManageUser");
+                     }
+                 }));*/
+        }
             if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
             {
                 ScreensManager.SwitchScreen("MainMenu");
