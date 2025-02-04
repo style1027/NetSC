@@ -789,12 +789,15 @@ namespace Game
                 m_project.AddEntity(entity);
                 position.Y += entity.FindComponent<ComponentBody>(throwOnError: true).BoxSize.Y;
             }
+
             string value = "";
             string value2 = "";
             string value3 = "";
             string value4 = "";
             int value5 = 0;
             int value6 = 0;
+            int value7 = 0; // 新增变量，用于控制泥土块的数量
+
             if (spawnMode != SpawnMode.Respawn)
             {
                 if (PlayerClass == PlayerClass.Female)
@@ -856,136 +859,89 @@ namespace Game
                     value3 = MakeClothingValue(0, 12);
                     value4 = MakeClothingValue(26, 6) + ";" + MakeClothingValue(29, 0);
                 }
-                value5 = ((m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival) ? 1 : 0);
-                if (m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival&&m_subsystemGameInfo.WorldSettings.TerrainGenerationMode== TerrainGenerationMode.Cave)
+
+                value5 = (m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival) ? 1 : 0;
+                value6 = (m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival && m_subsystemGameInfo.WorldSettings.TerrainGenerationMode == TerrainGenerationMode.Cave) ? 1 : 0;
+
+                // 新增逻辑：在 TerrainContentsGeneratorKD 模式下为玩家添加泥土块
+                if (m_subsystemGameInfo.WorldSettings.TerrainGenerationMode == TerrainGenerationMode.KD)
                 {
-                    value6 = 1;
-                }
-                else 
-                {
-                    value6 = 0;
+                    value6 = 1;  //调用极寒物品
+                    value7 = 20;  // 在 TerrainContentsGeneratorKD 模式下，泥土块的数量为 
                 }
             }
+
             var overrides = new ValuesDictionary
+    {
+        {
+            "Player",
+            new ValuesDictionary
+            {
+                { "PlayerIndex", PlayerIndex },
+                { "PlayerGuid", PlayerGUID }
+            }
+        },
+        {
+            "Intro",
+            new ValuesDictionary
+            {
+                { "PlayIntro", spawnMode == SpawnMode.InitialIntro }
+            }
+        },
+        {
+            "Clothing",
+            new ValuesDictionary
             {
                 {
-                    "Player",
+                    "Clothes",
+                    new ValuesDictionary
+                    {
+                        { "Feet", value4 },
+                        { "Legs", value3 },
+                        { "Torso", value2 },
+                        { "Head", value }
+                    }
+                }
+            }
+        },
+        {
+            "Inventory",
+            new ValuesDictionary
+            {
+                {
+                    "Slots",
                     new ValuesDictionary
                     {
                         {
-                            "PlayerIndex",
-                            PlayerIndex
+                            "Slot1",
+                            new ValuesDictionary { { "Contents", 162 }, { "Count", value5 } } //鱼
                         },
                         {
-                        "PlayerGuid",
-                            PlayerGUID
-                        }
-                    }
-                },
-                {
-                    "Intro",
-                    new ValuesDictionary
-                    {
-                        {
-                            "PlayIntro",
-                            spawnMode == SpawnMode.InitialIntro
-                        }
-                    }
-                },
-                {
-                    "Clothing",
-                    new ValuesDictionary
-                    {
-                        {
-                            "Clothes",
-                            new ValuesDictionary
-                            {
-                                {
-                                    "Feet",
-                                    value4
-                                },
-                                {
-                                    "Legs",
-                                    value3
-                                },
-                                {
-                                    "Torso",
-                                    value2
-                                },
-                                {
-                                    "Head",
-                                    value
-                                }
-                            }
-                        }
-                    }
-
-                },
-                {
-                    "Inventory",
-                    new ValuesDictionary {
-                    {
-                        "Slots",
-                        new ValuesDictionary {
-                            {
-                            "Slot1",
-                            new ValuesDictionary
-                            {
-
-                                { "Contents", 162 },
-                                { "Count", value5 }
-                            }
-
-                            },
-
-                            {
                             "Slot2",
-                            new ValuesDictionary
-                            {
-
-                                { "Contents", 114862 },//小麦种子
-                                { "Count", value6 }
-                            }
-
-                            },
-
-                            {
+                            new ValuesDictionary { { "Contents", 114862 }, { "Count", value6 } } // 小麦种子
+                        },
+                        {
                             "Slot3",
-                            new ValuesDictionary
-                            {
-
-                                { "Contents", 114861 },//南瓜
-                                { "Count", value6 }
-                            }
-
-                            },
-
-                            {
+                            new ValuesDictionary { { "Contents", 114861 }, { "Count", value6 } } // 南瓜
+                        },
+                        {
                             "Slot4",
-                            new ValuesDictionary
-                            {
-
-                                { "Contents", 98477 },//棉花
-                                { "Count", value6 }
-                            }
-
-                            },
-
-                            {
+                            new ValuesDictionary { { "Contents", 98477 }, { "Count", value6 } } // 棉花
+                        },
+                        {
                             "Slot5",
-                            new ValuesDictionary
-                            {
-
-                                { "Contents", 119 },//橡树树苗
-                                { "Count", value6 }
-                            }
-
-                            },
-                            
+                            new ValuesDictionary { { "Contents", 119 }, { "Count", value6 } } // 橡树树苗
+                        },
+                        {
+                            "Slot6", // 新增泥土块的槽位
+                            new ValuesDictionary { { "Contents", 2 }, { "Count", value7 } } // 泥土块
                         }
-                    } }
+                    }
                 }
-            };
+            }
+        }
+    };
+
             Vector2 v = ComponentIntro.FindOceanDirection(m_subsystemTerrain.TerrainContentsGenerator, position.XZ);
             string entityTemplateName = (PlayerClass == PlayerClass.Male) ? "MalePlayer" : "FemalePlayer";
             Entity entity2 = DatabaseManager.CreateEntity(m_project, entityTemplateName, overrides, throwIfNotFound: true);
@@ -1003,11 +959,12 @@ namespace Game
                 entity2.FindComponent<ComponentRider>(throwOnError: true).StartMounting(componentMount);
             }
             LastSpawnTime = m_subsystemGameInfo.TotalElapsedGameTime;
-            ModsManager.HookAction("OnPlayerSpawned", modLoader => {
+            ModsManager.HookAction("OnPlayerSpawned", modLoader =>
+            {
                 return modLoader.OnPlayerSpawned(spawnMode, entity2.FindComponent<ComponentPlayer>(), position);
             });
 #if NOGUI
-            Game.Server.Event.CreatureSpawnEventManager.OnPlayerSpawned(this, entity2, position);
+    Game.Server.Event.CreatureSpawnEventManager.OnPlayerSpawned(this, entity2, position);
 #endif
         }
 

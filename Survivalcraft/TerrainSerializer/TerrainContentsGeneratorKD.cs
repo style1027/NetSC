@@ -388,9 +388,9 @@ namespace Game
             TGMinTurbulence = 0.04f;//最小湍流 0.04
             TGTurbulenceZero = 0.84f;//湍流为零 0.84
             TGSurfaceMultiplier = 2f;//曲面倍增器 2
-            TGWater = false;
-            TGExtras = true;
-            TGCavesAndPockets = true;
+            TGWater = false; //大海
+            TGExtras = true; //植物、树木、草、石头
+            TGCavesAndPockets = true; //洞穴和空洞
         }
 
         public Vector3 FindCoarseSpawnPosition()
