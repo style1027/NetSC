@@ -796,7 +796,8 @@ namespace Game
             string value4 = "";
             int value5 = 0;
             int value6 = 0;
-            int value7 = 0; // 新增变量，用于控制泥土块的数量
+            int dirtCount = 0; // 泥土块的数量
+            int stoneCount = 0; // 石头的数量
 
             if (spawnMode != SpawnMode.Respawn)
             {
@@ -867,7 +868,8 @@ namespace Game
                 if (m_subsystemGameInfo.WorldSettings.TerrainGenerationMode == TerrainGenerationMode.KD)
                 {
                     value6 = 1;  //调用极寒物品
-                    value7 = 20;  // 在 TerrainContentsGeneratorKD 模式下，泥土块的数量为 
+                    dirtCount = 40;  // 泥土块的数量
+                    stoneCount = 40; // 石头的数量
                 }
             }
 
@@ -933,8 +935,12 @@ namespace Game
                             new ValuesDictionary { { "Contents", 119 }, { "Count", value6 } } // 橡树树苗
                         },
                         {
-                            "Slot6", // 新增泥土块的槽位
-                            new ValuesDictionary { { "Contents", 2 }, { "Count", value7 } } // 泥土块
+                            "Slot6",
+                            new ValuesDictionary { { "Contents", 2 }, { "Count", dirtCount } } // 泥土块
+                        },
+                        {
+                            "Slot12",
+                            new ValuesDictionary { { "Contents", 5 }, { "Count", stoneCount } } // 石头
                         }
                     }
                 }
