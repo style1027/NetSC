@@ -306,24 +306,24 @@ namespace Game
             TGShoreFluctuationsScaling = MathUtils.Clamp(0.04f * num, 0.5f, 3f);
             TGOceanSlope = 0.006f;
             TGOceanSlopeVariation = 0.004f;
-            TGIslandsFrequency = 0.01f;
+            TGIslandsFrequency = 0.01f / 6; // 岛屿间隔扩大6倍
             TGDensityBias = 96f;
             TGHeightBias = 1f;
             TGRiversStrength = 1f;
             TGMountainsStrength = 220f;
             TGMountainRangeFreq = 0.009f;
             TGMountainsPercentage = 60f;
-            TGMountainsDetailFreq = 0.01f;
+            TGMountainsDetailFreq = 0.03f; // 提高细节频率
             TGMountainsDetailOctaves = 3;
             TGMountainsDetailPersistence = 0.83f;
             TGHillsPercentage = 0.5f;
             TGHillsStrength = 32f;
-            TGHillsOctaves = 1;
-            TGHillsFrequency = 0.014f;
-            TGHillsPersistence = 0.5f;
+            TGHillsOctaves = 3;
+            TGHillsFrequency = 0.025f;     // 增加细节频率
+            TGHillsPersistence = 0.7f;
             TGTurbulenceStrength = 55f;
             TGTurbulenceFreq = 0.03f;
-            TGTurbulenceOctaves = 1;
+            TGTurbulenceOctaves = 3;
             TGTurbulencePersistence = 0.5f;
             TGMinTurbulence = 0.04f;
             TGTurbulenceZero = 0.84f;
@@ -515,37 +515,51 @@ namespace Game
             GenerateTerrain(chunk, 0, 0, 16, 8);
             GenerateIsland(chunk); // 在早期阶段生成空岛
         }
-        private void GenerateIsland(TerrainChunk chunk)
-        {
-            Random random = new Random(m_seed + chunk.Coords.X + 3943 * chunk.Coords.Y);
-            int islandCount = random.Int(1, 3); // 随机生成1到2个空岛
-            for (int i = 0; i < islandCount; i++)
-            {
-                int centerX = random.Int(0, 15);
-                int centerZ = random.Int(0, 15);
-                int islandRadius = random.Int(3, 5); // 空岛半径
-                int islandHeight = random.Int(60, 80); // 空岛高度
+        public void GenerateIsland(TerrainChunk chunk)
+{
+    Random random = new Random(m_seed + chunk.Coords.X + 119 * chunk.Coords.Y);
+    int islandCount = random.Int(0, 3); // 增加岛屿数量的随机性
+    for (int i = 0; i < islandCount; i++)
+    {
+        int centerX = random.Int(0, 15);
+        int centerZ = random.Int(0, 15);
+        int islandRadius = random.Int(5, 10); // 增加岛屿半径的随机性
+        int islandHeight = random.Int(60, 100); // 增加岛屿高度的随机性
+
+        float noiseScale = 0.1f; // 噪声缩放因子
+        float noiseHeight = 10f; // 噪声高度影响
 
                 for (int x = 0; x < 16; x++)
                 {
                     for (int z = 0; z < 16; z++)
                     {
-                        float distance = (float)Math.Sqrt((x - centerX) * (x - centerX) + (z - centerZ) * (z - centerZ));
-                        if (distance <= islandRadius)
+                        // 使用曼哈顿距离获得更自然过渡
+                        float dx = (x - centerX) / (float)islandRadius;
+                        float dz = (z - centerZ) / (float)islandRadius;
+                        float distanceFactor = 1 - MathUtils.Clamp(dx * dx + dz * dz, 0, 1);
+
+                        // 多层噪声叠加
+                        float noise =
+                            SimplexNoise.OctavedNoise(x * 0.1f, z * 0.1f, 0.5f, 2, 1.8f, 0.6f) * 0.7f +
+                            SimplexNoise.OctavedNoise(x * 0.3f, z * 0.3f, 0.2f, 3, 2.2f, 0.7f) * 0.3f;
+
+                        float heightFactor = MathUtils.Saturate(distanceFactor * noise * 2f);
+
+                        if (heightFactor > 0.3f)
                         {
-                            for (int y = 0; y < islandHeight; y++)
-                            {
-                                int cellIndex = TerrainChunk.CalculateCellIndex(x, y, z);
-                                chunk.SetCellValueFast(cellIndex, Terrain.MakeBlockValue(2)); // 设置为泥土
-                            }
-                            int topIndex = TerrainChunk.CalculateCellIndex(x, islandHeight, z);
-                            chunk.SetCellValueFast(topIndex, Terrain.MakeBlockValue(8)); // 设置为草地
-                        }
+                            int height = islandHeight + (int)(heightFactor * noiseHeight);
+                            for (int y = 0; y < height; y++)
+                    {
+                        int cellIndex = TerrainChunk.CalculateCellIndex(x, y, z);
+                        chunk.SetCellValueFast(cellIndex, Terrain.MakeBlockValue(2)); // 设置为泥土
                     }
+                    int topIndex = TerrainChunk.CalculateCellIndex(x, height, z);
+                    chunk.SetCellValueFast(topIndex, Terrain.MakeBlockValue(8)); // 设置为草地
                 }
             }
         }
-
+    }
+}
         public void GenerateChunkContentsPass2(TerrainChunk chunk)
         {
             GenerateSurfaceParameters(chunk, 0, 8, 16, 16);
