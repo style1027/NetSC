@@ -38,6 +38,24 @@ namespace Game
 
 
         public static bool DeleteWorldNeedToText { get; set; }
+
+        // 添加字段记录上次修改时间
+        private static DateTime LastAccessTokenChangeTime = DateTime.MinValue;
+
+        // 添加一个方法来设置 OnlineAccessToken，包含冷却时间检查
+        public static void SetOnlineAccessToken(string newToken)
+        {
+            if (LastAccessTokenChangeTime == DateTime.MinValue || (DateTime.Now - LastAccessTokenChangeTime).TotalMinutes >= 10)
+            {
+                OnlineAccessToken = newToken;
+                LastAccessTokenChangeTime = DateTime.Now; // 更新上次修改时间
+            }
+            else
+            {
+                throw new InvalidOperationException("您需要等待10分钟后才能再次修改ID。");
+            }
+        }
+
         public static float SoundsVolume
         {
             get

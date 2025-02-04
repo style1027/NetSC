@@ -30,36 +30,44 @@ namespace Game
 			m_tokenTextBoxWidget.Text = SettingsManager.OnlineAccessToken;
 		}
 
-		public override void Update()
-		{
-			string text = m_tokenTextBoxWidget.Text;
-			string clipboardString = ClipboardManager.ClipboardString;
-			ButtonWidget copyButtonWidget = m_copyButtonWidget;
-			bool isEnabled = (m_saveButtonWidget.IsEnabled = IsOfflineToken(text));
-			copyButtonWidget.IsEnabled = isEnabled;
-			m_pasteButtonWidget.IsEnabled = IsOfflineToken(clipboardString);
-			if (m_createButtonWidget.IsClicked)
-			{
-				m_tokenTextBoxWidget.Text = Guid.NewGuid().ToString();
-			}
-			if (m_copyButtonWidget.IsClicked)
-			{
-				ClipboardManager.ClipboardString = text;
-			}
-			if (m_pasteButtonWidget.IsClicked)
-			{
-				m_tokenTextBoxWidget.Text = clipboardString;
-			}
-			if (m_saveButtonWidget.IsClicked)
-			{
-				SettingsManager.OnlineAccessToken = text;
-				DialogsManager.HideDialog(this);
-			}
-			if (base.Input.Cancel || m_cancelButtonWidget.IsClicked)
-			{
-				DialogsManager.HideDialog(this);
-			}
-		}
+        public override void Update()
+        {
+            string text = m_tokenTextBoxWidget.Text;
+            string clipboardString = ClipboardManager.ClipboardString;
+            ButtonWidget copyButtonWidget = m_copyButtonWidget;
+            bool isEnabled = (m_saveButtonWidget.IsEnabled = IsOfflineToken(text));
+            copyButtonWidget.IsEnabled = isEnabled;
+            m_pasteButtonWidget.IsEnabled = IsOfflineToken(clipboardString);
+            if (m_createButtonWidget.IsClicked)
+            {
+                m_tokenTextBoxWidget.Text = Guid.NewGuid().ToString();
+            }
+            if (m_copyButtonWidget.IsClicked)
+            {
+                ClipboardManager.ClipboardString = text;
+            }
+            if (m_pasteButtonWidget.IsClicked)
+            {
+                m_tokenTextBoxWidget.Text = clipboardString;
+            }
+            if (m_saveButtonWidget.IsClicked)
+            {
+                try
+                {
+                    // 调用 SetOnlineAccessToken 方法设置新的 OnlineAccessToken
+                    SettingsManager.SetOnlineAccessToken(text);
+                    DialogsManager.HideDialog(this);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    DialogsManager.Alert("Error", ex.Message); // 显示错误提示
+                }
+            }
+            if (base.Input.Cancel || m_cancelButtonWidget.IsClicked)
+            {
+                DialogsManager.HideDialog(this);
+            }
+        }
 
         private bool IsOfflineToken(string text)
         {
