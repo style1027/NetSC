@@ -297,7 +297,7 @@ namespace Game
             Random random = new Random(m_seed);
             float num = (m_islandSize.HasValue ? MathUtils.Min(m_islandSize.Value.X, m_islandSize.Value.Y) : float.MaxValue);
             m_oceanCorner = new Vector2(-200f, -200f);
-            m_temperatureOffset = new Vector2(random.Float(-3000f, 3000f), random.Float(-3000f, 3000f));
+            m_temperatureOffset = new Vector2(random.Float(-1000f, 1000f), random.Float(-1000f, 1000f));
             m_humidityOffset = new Vector2(random.Float(-3000f, 3000f), random.Float(-3000f, 3000f));
             m_mountainsOffset = new Vector2(random.Float(-3000f, 3000f), random.Float(-3000f, 3000f));
             m_riversOffset = new Vector2(random.Float(-10f, 10f), random.Float(-10f, 10f));
@@ -335,11 +335,14 @@ namespace Game
 
         public Vector3 FindCoarseSpawnPosition()
         {
-            Vector2 vector = Vector2.Zero;
+            Vector2 zero = Vector2.Zero;
             float num = float.MinValue;
-            for (int i = 0; i < 1500; i += 5)
+            int searchRange = 1000; // 进一步扩大搜索范围
+            int cellX, cellY, cellZ; // 在循环外部声明变量
+
+            for (int i = 0; i < searchRange; i += 5)
             {
-                for (int j = 0; j <= 10; j += 5)
+                for (int j = 0; j < searchRange; j += 5)
                 {
                     for (int k = 0; k < 2; k++)
                     {
@@ -355,22 +358,192 @@ namespace Game
                             x = m_oceanCorner.X + (float)i;
                             num2 = CalculateOceanShoreZ(x) + (float)j;
                         }
+
                         float num3 = ScoreSpawnPosition(Terrain.ToCell(x), Terrain.ToCell(num2));
-                        if (num3 > num)
+                        if (num3 > num && IsLandTerrain(x, num2) && IsSuitableTerrain(x, num2, CalculateHeight(x, num2)))
                         {
-                            vector = new Vector2(x, num2);
+                            zero = new Vector2(x, num2);
                             num = num3;
                         }
                     }
                 }
             }
-            return new Vector3(vector.X, CalculateHeight(vector.X, vector.Y), vector.Y);
-        }
 
+            float height = CalculateHeight(zero.X, zero.Y);
+            height = MathUtils.Clamp(height, OceanLevel + 5, 254f); // 确保出生点高度至少在海平面以上5格
+
+            if (!IsSuitableTerrain(zero.X, zero.Y, height))
+            {
+                return FindAlternativeSpawnPosition(height);
+            }
+
+            // 检查是否需要生成小岛
+            if (height <= OceanLevel)
+            {
+                GenerateIslandAt(zero.X, zero.Y);
+            }
+
+            // 设置玩家出生点周围为草地
+            int grassBlockValue = Terrain.MakeBlockValue(2); // 假设草地的方块值为2
+            int radius = 5; // 玩家周围5个方块
+            for (int i = -radius; i <= radius; i++)
+            {
+                for (int j = -radius; j <= radius; j++)
+                {
+                    cellX = Terrain.ToCell(zero.X + i); // 在循环内部赋值
+                    cellZ = Terrain.ToCell(zero.Y + j);
+                    cellY = Terrain.ToCell(height);
+                    m_subsystemTerrain.Terrain.SetCellValueFast(cellX, cellY, cellZ, grassBlockValue);
+                }
+            }
+
+            // 在玩家脚下生成水，水下是泥土
+            int waterBlockValue = Terrain.MakeBlockValue(18); // 水的方块值
+            int dirtBlockValue = Terrain.MakeBlockValue(2); // 泥土的方块值
+
+            // 使用之前声明的变量
+            cellX = Terrain.ToCell(zero.X);
+            cellY = Terrain.ToCell(height);
+            cellZ = Terrain.ToCell(zero.Y);
+
+            // 设置水
+            m_subsystemTerrain.Terrain.SetCellValueFast(cellX, cellY - 1, cellZ, waterBlockValue);
+            // 设置泥土
+            m_subsystemTerrain.Terrain.SetCellValueFast(cellX, cellY - 2, cellZ, dirtBlockValue);
+
+            return new Vector3(zero.X, height, zero.Y);
+        }
+        private void GenerateIslandAt(float x, float z)
+        {
+            int islandSize = 10; // 小岛的半径
+            int islandHeight = 5; // 小岛的高度
+            int grassBlockValue = Terrain.MakeBlockValue(2); // 草地的方块值
+            int dirtBlockValue = Terrain.MakeBlockValue(1); // 土地的方块值
+
+            for (int i = -islandSize; i <= islandSize; i++)
+            {
+                for (int j = -islandSize; j <= islandSize; j++)
+                {
+                    float distance = (float)Math.Sqrt(i * i + j * j);
+                    if (distance <= islandSize)
+                    {
+                        int cellX = Terrain.ToCell(x + i);
+                        int cellZ = Terrain.ToCell(z + j);
+                        for (int k = 0; k < islandHeight; k++)
+                        {
+                            int cellY = Terrain.ToCell(OceanLevel + k);
+                            if (k == islandHeight - 1)
+                            {
+                                // 最顶层是草地
+                                m_subsystemTerrain.Terrain.SetCellValueFast(cellX, cellY, cellZ, grassBlockValue);
+                            }
+                            else
+                            {
+                                // 其他层是土地
+                                m_subsystemTerrain.Terrain.SetCellValueFast(cellX, cellY, cellZ, dirtBlockValue);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        private bool IsSuitableTerrain(float x, float z, float height)
+        {
+            int radius = 5; // 检查范围为5个方块
+            int grassBlockValue = Terrain.MakeBlockValue(2); // 假设草地的方块值为2
+
+            for (int i = -radius; i <= radius; i++)
+            {
+                for (int j = -radius; j <= radius; j++)
+                {
+                    int cellX = Terrain.ToCell(x + i);
+                    int cellZ = Terrain.ToCell(z + j);
+                    int cellY = Terrain.ToCell(height);
+
+                    int cellContents = m_subsystemTerrain.Terrain.GetCellContentsFast(cellX, cellY, cellZ);
+                    if (cellContents != grassBlockValue)
+                    {
+                        return false; // 如果任何一个方块不是草地，则返回false
+                    }
+                }
+            }
+
+            return true; // 如果所有方块都是草地，则返回true
+        }
+        private Vector3 FindAlternativeSpawnPosition(float baseHeight)
+        {
+            Vector3 safeSpawn = new Vector3(
+                m_oceanCorner.X + (m_islandSize.HasValue ? m_islandSize.Value.X / 2 : 0),
+                OceanLevel + 5,
+                m_oceanCorner.Y + (m_islandSize.HasValue ? m_islandSize.Value.Y / 2 : 0)
+            );
+
+            int platformRadius = 10; // 增加平台半径
+            for (int i = -platformRadius; i <= platformRadius; i++)
+            {
+                for (int j = -platformRadius; j <= platformRadius; j++)
+                {
+                    for (int k = -2; k <= 2; k++)
+                    {
+                        int cellX = Terrain.ToCell(safeSpawn.X + i);
+                        int cellY = Terrain.ToCell(safeSpawn.Y + k);
+                        int cellZ = Terrain.ToCell(safeSpawn.Z + j);
+
+                        m_subsystemTerrain.Terrain.SetCellValueFast(
+                            cellX, cellY, cellZ, Terrain.MakeBlockValue(1));
+                    }
+                }
+            }
+
+            for (int i = -platformRadius; i <= platformRadius; i++)
+            {
+                for (int j = -platformRadius; j <= platformRadius; j++)
+                {
+                    int cellX = Terrain.ToCell(safeSpawn.X + i);
+                    int cellY = Terrain.ToCell(safeSpawn.Y + 1);
+                    int cellZ = Terrain.ToCell(safeSpawn.Z + j);
+                    m_subsystemTerrain.Terrain.SetCellValueFast(
+                        cellX, cellY, cellZ, Terrain.MakeBlockValue(2));
+                }
+            }
+
+            return safeSpawn;
+        }
         public void GenerateChunkContentsPass1(TerrainChunk chunk)
         {
             GenerateSurfaceParameters(chunk, 0, 0, 16, 8);
             GenerateTerrain(chunk, 0, 0, 16, 8);
+            GenerateIsland(chunk); // 在早期阶段生成空岛
+        }
+        private void GenerateIsland(TerrainChunk chunk)
+        {
+            Random random = new Random(m_seed + chunk.Coords.X + 3943 * chunk.Coords.Y);
+            int islandCount = random.Int(1, 3); // 随机生成1到2个空岛
+            for (int i = 0; i < islandCount; i++)
+            {
+                int centerX = random.Int(0, 15);
+                int centerZ = random.Int(0, 15);
+                int islandRadius = random.Int(3, 5); // 空岛半径
+                int islandHeight = random.Int(60, 80); // 空岛高度
+
+                for (int x = 0; x < 16; x++)
+                {
+                    for (int z = 0; z < 16; z++)
+                    {
+                        float distance = (float)Math.Sqrt((x - centerX) * (x - centerX) + (z - centerZ) * (z - centerZ));
+                        if (distance <= islandRadius)
+                        {
+                            for (int y = 0; y < islandHeight; y++)
+                            {
+                                int cellIndex = TerrainChunk.CalculateCellIndex(x, y, z);
+                                chunk.SetCellValueFast(cellIndex, Terrain.MakeBlockValue(2)); // 设置为泥土
+                            }
+                            int topIndex = TerrainChunk.CalculateCellIndex(x, islandHeight, z);
+                            chunk.SetCellValueFast(topIndex, Terrain.MakeBlockValue(8)); // 设置为草地
+                        }
+                    }
+                }
+            }
         }
 
         public void GenerateChunkContentsPass2(TerrainChunk chunk)
@@ -404,11 +577,11 @@ namespace Game
             UpdateFluidIsTop(chunk);
            // StartPoint();
         }
-
+        /*
         public void StartPoint()
         {
             m_subsystemTerrain.Terrain.SetCellValueFast((int)startpoint.X, (int)startpoint.Y, (int)startpoint.Z, Terrain.MakeBlockValue(520));
-        }
+        }*/
 
         public float CalculateOceanShoreDistance(float x, float z)
         {
@@ -485,7 +658,11 @@ namespace Game
         {
             return m_oceanCorner.Y + TGShoreFluctuations * SimplexNoise.OctavedNoise(0f, x, 0.005f / TGShoreFluctuationsScaling, 4, 1.95f, 1f);
         }
-
+        private bool IsLandTerrain(float x, float z)
+        {
+            float height = CalculateHeight(x, z);
+            return height > OceanLevel + 5; // 确保地形高度在海平面以上5格
+        }
         public float ScoreSpawnPosition(int x, int z)
         {
             int num = CalculateTemperature(x, z);
@@ -505,7 +682,7 @@ namespace Game
                 num8 -= 0.25f;
             }
 
-            if (num4 < 65f)
+            if (num4 < 65f || !IsLandTerrain(x, z))
             {
                 num8 -= 1f;
             }
