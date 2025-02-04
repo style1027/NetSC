@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Engine;
+using Engine.Graphics;
 
 namespace Game
 {
@@ -260,7 +261,7 @@ namespace Game
 
         public bool TGCavesAndPockets;
 
-        public Vector3 startpoint = new Vector3(-433f, 63f, 280f);
+        //public Vector3 startpoint = new Vector3(-433f, 63f, 280f);
 
         public int OceanLevel => 64 + m_worldSettings.SeaLevelOffset;
 
@@ -286,6 +287,65 @@ namespace Game
             CreateBrushes();
         }
 
+//        TGBiomeScaling: 可能用于控制生物群落的大小或扩展比例。生物群落（Biome）是地形生成中不同区域的类型（如森林、沙漠等）。
+
+//TGShoreFluctuations: 可能用于控制海岸线的波动或变化幅度。较大的值可能意味着更不规则的海岸线。
+
+//TGShoreFluctuationsScaling: 可能用于调整海岸线波动的比例或频率。
+
+//TGOceanSlope: 控制海洋区域的坡度，即海洋从浅到深的变化率。
+
+//TGOceanSlopeVariation: 控制海洋坡度的变化程度，可能用于增加海洋地形的多样性。
+
+//TGIslandsFrequency: 控制岛屿出现的频率。较高的值可能意味着更多的岛屿。
+
+//TGDensityBias: 可能用于调整地形密度的基准值，影响地形的整体密集程度。
+
+//TGHeightBias: 控制地形高度的偏移量，影响整体地形的平均高度。
+
+//TGRiversStrength: 控制河流在地形中的强度或影响范围，可能影响河流的深度或宽度。
+
+//TGMountainsStrength: 控制山脉的高度或显著性。
+
+//TGMountainRangeFreq: 控制山脉出现的频率或分布。
+
+//TGMountainsPercentage: 控制山脉占据的地形比例，可能影响山脉的宽度或覆盖范围。
+
+//TGMountainsDetailFreq: 控制山脉细节的频率，影响山脉的复杂性。
+
+//TGMountainsDetailOctaves: 控制山脉细节的层次或倍频程，影响山脉的纹理细节。
+
+//TGMountainsDetailPersistence: 控制山脉细节的持久性，影响细节的显著程度。
+
+//TGHillsPercentage: 控制丘陵占据地形的比例。
+
+//TGHillsStrength: 控制丘陵的高度或显著性。
+
+//TGHillsOctaves: 控制丘陵细节的层次或倍频程。
+
+//TGHillsFrequency: 控制丘陵细节的频率。
+
+//TGHillsPersistence: 控制丘陵细节的持久性。
+
+//TGTurbulenceStrength: 控制湍流（地形噪声）的强度。
+
+//TGTurbulenceFreq: 控制湍流的频率。
+
+//TGTurbulenceOctaves: 控制湍流的层次或倍频程。
+
+//TGTurbulencePersistence: 控制湍流的持久性。
+
+//TGMinTurbulence: 控制湍流的最小值。
+
+//TGTurbulenceZero: 可能用于定义湍流的零点或基准。
+
+//TGSurfaceMultiplier: 控制地形表面的倍增器，可能影响地形的起伏程度。
+
+//TGWater: 一个布尔值，指示是否生成水体。
+
+//TGExtras: 一个布尔值，可能用于控制是否生成额外的地形特征。
+
+//TGCavesAndPockets: 一个布尔值，指示是否生成洞穴和空洞。
         public TerrainContentsGeneratorKD(SubsystemTerrain subsystemTerrain)
         {
             m_subsystemTerrain = subsystemTerrain;
@@ -297,37 +357,37 @@ namespace Game
             Random random = new Random(m_seed);
             float num = (m_islandSize.HasValue ? MathUtils.Min(m_islandSize.Value.X, m_islandSize.Value.Y) : float.MaxValue);
             m_oceanCorner = new Vector2(-200f, -200f);
-            m_temperatureOffset = new Vector2(random.Float(-1000f, 1000f), random.Float(-1000f, 1000f));
+            m_temperatureOffset = new Vector2(random.Float(-3000f, 3000f), random.Float(-3000f, 3000f));
             m_humidityOffset = new Vector2(random.Float(-3000f, 3000f), random.Float(-3000f, 3000f));
             m_mountainsOffset = new Vector2(random.Float(-3000f, 3000f), random.Float(-3000f, 3000f));
             m_riversOffset = new Vector2(random.Float(-10f, 10f), random.Float(-10f, 10f));
             TGBiomeScaling = ((m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island) ? 1f : 1.75f) * m_worldSettings.BiomeSize;
             TGShoreFluctuations = MathUtils.Clamp(2f * num, 0f, 150f);
             TGShoreFluctuationsScaling = MathUtils.Clamp(0.04f * num, 0.5f, 3f);
-            TGOceanSlope = 0.006f;
-            TGOceanSlopeVariation = 0.004f;
-            TGIslandsFrequency = 0.01f / 6; // 岛屿间隔扩大6倍
-            TGDensityBias = 96f;
-            TGHeightBias = 1f;
-            TGRiversStrength = 1f;
-            TGMountainsStrength = 220f;
-            TGMountainRangeFreq = 0.009f;
-            TGMountainsPercentage = 60f;
-            TGMountainsDetailFreq = 0.03f; // 提高细节频率
-            TGMountainsDetailOctaves = 3;
-            TGMountainsDetailPersistence = 0.83f;
-            TGHillsPercentage = 0.5f;
-            TGHillsStrength = 32f;
-            TGHillsOctaves = 3;
-            TGHillsFrequency = 0.025f;     // 增加细节频率
-            TGHillsPersistence = 0.7f;
-            TGTurbulenceStrength = 55f;
-            TGTurbulenceFreq = 0.03f;
-            TGTurbulenceOctaves = 3;
-            TGTurbulencePersistence = 0.5f;
-            TGMinTurbulence = 0.04f;
-            TGTurbulenceZero = 0.84f;
-            TGSurfaceMultiplier = 2f;
+            TGOceanSlope = 0.006f; //海洋坡度
+            TGOceanSlopeVariation = 0.004f; //海洋坡度变化
+            TGIslandsFrequency = 0.01f; //岛屿频率
+            this.TGDensityBias = 96f; //密度偏差
+            this.TGHeightBias = 1f; //高度偏差
+            this.TGRiversStrength = 1f; //河流（高度）强度
+            this.TGMountainsStrength = 220f; //山脉高度
+            this.TGMountainRangeFreq = 0.009f; // 山脉频率
+            this.TGMountainsPercentage = 60f; //山区百分比
+            TGMountainsDetailFreq = 0.01f; //山体明细频率
+            TGMountainsDetailOctaves = 3; //山脉细节
+            TGMountainsDetailPersistence = 0.83f; //控制山脉细节的持久性，影响细节的显著程度
+            TGHillsPercentage = 0.5f; //山丘百分比
+            TGHillsStrength = 32f;//山体强度 32 
+            TGHillsOctaves = 1; //控制丘陵细节的层次或倍频程。
+            TGHillsFrequency = 0.014f;//山体频率  0.014
+            TGHillsPersistence = 0.5f;//山丘持久性 0.5
+            TGTurbulenceStrength = 55f;//湍流强度 55  
+            TGTurbulenceFreq = 0.03f;//湍流频率 0.03
+            TGTurbulenceOctaves = 1;//湍流倍频程 1
+            TGTurbulencePersistence = 0.5f;//湍流持续性 0.5
+            TGMinTurbulence = 0.04f;//最小湍流 0.04
+            TGTurbulenceZero = 0.84f;//湍流为零 0.84
+            TGSurfaceMultiplier = 2f;//曲面倍增器 2
             TGWater = false;
             TGExtras = true;
             TGCavesAndPockets = true;
@@ -335,14 +395,11 @@ namespace Game
 
         public Vector3 FindCoarseSpawnPosition()
         {
-            Vector2 zero = Vector2.Zero;
+            Vector2 vector = Vector2.Zero;
             float num = float.MinValue;
-            int searchRange = 1000; // 进一步扩大搜索范围
-            int cellX, cellY, cellZ; // 在循环外部声明变量
-
-            for (int i = 0; i < searchRange; i += 5)
+            for (int i = 0; i < 1500; i += 5)
             {
-                for (int j = 0; j < searchRange; j += 5)
+                for (int j = 0; j <= 10; j += 5)
                 {
                     for (int k = 0; k < 2; k++)
                     {
@@ -358,216 +415,52 @@ namespace Game
                             x = m_oceanCorner.X + (float)i;
                             num2 = CalculateOceanShoreZ(x) + (float)j;
                         }
-
                         float num3 = ScoreSpawnPosition(Terrain.ToCell(x), Terrain.ToCell(num2));
-                        if (num3 > num && IsLandTerrain(x, num2) && IsSuitableTerrain(x, num2, CalculateHeight(x, num2)))
+                        if (num3 > num)
                         {
-                            zero = new Vector2(x, num2);
+                            vector = new Vector2(x, num2);
                             num = num3;
                         }
                     }
                 }
             }
-
-            float height = CalculateHeight(zero.X, zero.Y);
-            height = MathUtils.Clamp(height, OceanLevel + 5, 254f); // 确保出生点高度至少在海平面以上5格
-
-            if (!IsSuitableTerrain(zero.X, zero.Y, height))
-            {
-                return FindAlternativeSpawnPosition(height);
-            }
-
-            // 检查是否需要生成小岛
-            if (height <= OceanLevel)
-            {
-                GenerateIslandAt(zero.X, zero.Y);
-            }
-
-            // 设置玩家出生点周围为草地
-            int grassBlockValue = Terrain.MakeBlockValue(2); // 假设草地的方块值为2
-            int radius = 5; // 玩家周围5个方块
-            for (int i = -radius; i <= radius; i++)
-            {
-                for (int j = -radius; j <= radius; j++)
-                {
-                    cellX = Terrain.ToCell(zero.X + i); // 在循环内部赋值
-                    cellZ = Terrain.ToCell(zero.Y + j);
-                    cellY = Terrain.ToCell(height);
-                    m_subsystemTerrain.Terrain.SetCellValueFast(cellX, cellY, cellZ, grassBlockValue);
-                }
-            }
-
-            // 在玩家脚下生成水，水下是泥土
-            int waterBlockValue = Terrain.MakeBlockValue(18); // 水的方块值
-            int dirtBlockValue = Terrain.MakeBlockValue(2); // 泥土的方块值
-
-            // 使用之前声明的变量
-            cellX = Terrain.ToCell(zero.X);
-            cellY = Terrain.ToCell(height);
-            cellZ = Terrain.ToCell(zero.Y);
-
-            // 设置水
-            m_subsystemTerrain.Terrain.SetCellValueFast(cellX, cellY - 1, cellZ, waterBlockValue);
-            // 设置泥土
-            m_subsystemTerrain.Terrain.SetCellValueFast(cellX, cellY - 2, cellZ, dirtBlockValue);
-
-            return new Vector3(zero.X, height, zero.Y);
+            return new Vector3(vector.X, ANTICalculateHeight(vector.X, vector.Y), vector.Y);
         }
-        private void GenerateIslandAt(float x, float z)
-        {
-            int islandSize = 10; // 小岛的半径
-            int islandHeight = 5; // 小岛的高度
-            int grassBlockValue = Terrain.MakeBlockValue(2); // 草地的方块值
-            int dirtBlockValue = Terrain.MakeBlockValue(1); // 土地的方块值
 
-            for (int i = -islandSize; i <= islandSize; i++)
-            {
-                for (int j = -islandSize; j <= islandSize; j++)
-                {
-                    float distance = (float)Math.Sqrt(i * i + j * j);
-                    if (distance <= islandSize)
-                    {
-                        int cellX = Terrain.ToCell(x + i);
-                        int cellZ = Terrain.ToCell(z + j);
-                        for (int k = 0; k < islandHeight; k++)
-                        {
-                            int cellY = Terrain.ToCell(OceanLevel + k);
-                            if (k == islandHeight - 1)
-                            {
-                                // 最顶层是草地
-                                m_subsystemTerrain.Terrain.SetCellValueFast(cellX, cellY, cellZ, grassBlockValue);
-                            }
-                            else
-                            {
-                                // 其他层是土地
-                                m_subsystemTerrain.Terrain.SetCellValueFast(cellX, cellY, cellZ, dirtBlockValue);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        private bool IsSuitableTerrain(float x, float z, float height)
-        {
-            int radius = 5; // 检查范围为5个方块
-            int grassBlockValue = Terrain.MakeBlockValue(2); // 假设草地的方块值为2
-
-            for (int i = -radius; i <= radius; i++)
-            {
-                for (int j = -radius; j <= radius; j++)
-                {
-                    int cellX = Terrain.ToCell(x + i);
-                    int cellZ = Terrain.ToCell(z + j);
-                    int cellY = Terrain.ToCell(height);
-
-                    int cellContents = m_subsystemTerrain.Terrain.GetCellContentsFast(cellX, cellY, cellZ);
-                    if (cellContents != grassBlockValue)
-                    {
-                        return false; // 如果任何一个方块不是草地，则返回false
-                    }
-                }
-            }
-
-            return true; // 如果所有方块都是草地，则返回true
-        }
-        private Vector3 FindAlternativeSpawnPosition(float baseHeight)
-        {
-            Vector3 safeSpawn = new Vector3(
-                m_oceanCorner.X + (m_islandSize.HasValue ? m_islandSize.Value.X / 2 : 0),
-                OceanLevel + 5,
-                m_oceanCorner.Y + (m_islandSize.HasValue ? m_islandSize.Value.Y / 2 : 0)
-            );
-
-            int platformRadius = 10; // 增加平台半径
-            for (int i = -platformRadius; i <= platformRadius; i++)
-            {
-                for (int j = -platformRadius; j <= platformRadius; j++)
-                {
-                    for (int k = -2; k <= 2; k++)
-                    {
-                        int cellX = Terrain.ToCell(safeSpawn.X + i);
-                        int cellY = Terrain.ToCell(safeSpawn.Y + k);
-                        int cellZ = Terrain.ToCell(safeSpawn.Z + j);
-
-                        m_subsystemTerrain.Terrain.SetCellValueFast(
-                            cellX, cellY, cellZ, Terrain.MakeBlockValue(1));
-                    }
-                }
-            }
-
-            for (int i = -platformRadius; i <= platformRadius; i++)
-            {
-                for (int j = -platformRadius; j <= platformRadius; j++)
-                {
-                    int cellX = Terrain.ToCell(safeSpawn.X + i);
-                    int cellY = Terrain.ToCell(safeSpawn.Y + 1);
-                    int cellZ = Terrain.ToCell(safeSpawn.Z + j);
-                    m_subsystemTerrain.Terrain.SetCellValueFast(
-                        cellX, cellY, cellZ, Terrain.MakeBlockValue(2));
-                }
-            }
-
-            return safeSpawn;
-        }
         public void GenerateChunkContentsPass1(TerrainChunk chunk)
         {
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility)//虚空模式
+            {
+                for (int i = 0; i < 16; i++)
+                {
+                    for (int j = 0; j < 16; j++)
+                    {
+                        int num = i + chunk.Origin.X;
+                        int num2 = j + chunk.Origin.Y;
+                        chunk.SetTemperatureFast(i, j, CalculateTemperature(num, num2));
+                        chunk.SetHumidityFast(i, j, CalculateHumidity(num, num2));
+                    }
+                }
+                return;
+            }
             GenerateSurfaceParameters(chunk, 0, 0, 16, 8);
             GenerateTerrain(chunk, 0, 0, 16, 8);
-            GenerateIsland(chunk); // 在早期阶段生成空岛
         }
-        public void GenerateIsland(TerrainChunk chunk)
-{
-    Random random = new Random(m_seed + chunk.Coords.X + 119 * chunk.Coords.Y);
-    int islandCount = random.Int(0, 3); // 增加岛屿数量的随机性
-    for (int i = 0; i < islandCount; i++)
-    {
-        int centerX = random.Int(0, 15);
-        int centerZ = random.Int(0, 15);
-        int islandRadius = random.Int(5, 10); // 增加岛屿半径的随机性
-        int islandHeight = random.Int(60, 100); // 增加岛屿高度的随机性
 
-        float noiseScale = 0.1f; // 噪声缩放因子
-        float noiseHeight = 10f; // 噪声高度影响
-
-                for (int x = 0; x < 16; x++)
-                {
-                    for (int z = 0; z < 16; z++)
-                    {
-                        // 使用曼哈顿距离获得更自然过渡
-                        float dx = (x - centerX) / (float)islandRadius;
-                        float dz = (z - centerZ) / (float)islandRadius;
-                        float distanceFactor = 1 - MathUtils.Clamp(dx * dx + dz * dz, 0, 1);
-
-                        // 多层噪声叠加
-                        float noise =
-                            SimplexNoise.OctavedNoise(x * 0.1f, z * 0.1f, 0.5f, 2, 1.8f, 0.6f) * 0.7f +
-                            SimplexNoise.OctavedNoise(x * 0.3f, z * 0.3f, 0.2f, 3, 2.2f, 0.7f) * 0.3f;
-
-                        float heightFactor = MathUtils.Saturate(distanceFactor * noise * 2f);
-
-                        if (heightFactor > 0.3f)
-                        {
-                            int height = islandHeight + (int)(heightFactor * noiseHeight);
-                            for (int y = 0; y < height; y++)
-                    {
-                        int cellIndex = TerrainChunk.CalculateCellIndex(x, y, z);
-                        chunk.SetCellValueFast(cellIndex, Terrain.MakeBlockValue(2)); // 设置为泥土
-                    }
-                    int topIndex = TerrainChunk.CalculateCellIndex(x, height, z);
-                    chunk.SetCellValueFast(topIndex, Terrain.MakeBlockValue(8)); // 设置为草地
-                }
-            }
-        }
-    }
-}
         public void GenerateChunkContentsPass2(TerrainChunk chunk)
         {
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
             GenerateSurfaceParameters(chunk, 0, 8, 16, 16);
             GenerateTerrain(chunk, 0, 8, 16, 16);
         }
 
         public void GenerateChunkContentsPass3(TerrainChunk chunk)
         {
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
+           
+           
+            GenerateCaves(chunk);
+            GeneratePockets(chunk);
             GenerateSurface(chunk);
             GenerateMinerals(chunk);
             PropagateFluidsDownwards(chunk);
@@ -575,8 +468,9 @@ namespace Game
 
         public void GenerateChunkContentsPass4(TerrainChunk chunk)
         {
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
             GenerateGrassAndPlants(chunk);
-            GenerateWaterPool(chunk);
+           
             GenerateLogs(chunk);
             GenerateTrees(chunk);
             GenerateCacti(chunk);
@@ -584,18 +478,17 @@ namespace Game
             GenerateKelp(chunk);
             GenerateSeagrass(chunk);
             GenerateBottomSuckers(chunk);
+            GenerateTraps(chunk);
             GenerateIvy(chunk);
             GenerateGraves(chunk);
             GenerateCairns(chunk);
             GenerateSnowAndIce(chunk);
+            GenerateBedrockAndAir(chunk);
             UpdateFluidIsTop(chunk);
-           // StartPoint();
+            
         }
-        /*
-        public void StartPoint()
-        {
-            m_subsystemTerrain.Terrain.SetCellValueFast((int)startpoint.X, (int)startpoint.Y, (int)startpoint.Z, Terrain.MakeBlockValue(520));
-        }*/
+
+       
 
         public float CalculateOceanShoreDistance(float x, float z)
         {
@@ -647,7 +540,41 @@ namespace Game
             float num19 = MathUtils.Min(MathUtils.Lerp(num18, x2, f3), num18);
             return MathUtils.Clamp(64f + num19, 10f, 254f);
         }
-
+        public float  ANTICalculateHeight(float x, float z)
+        {
+            float num = TGOceanSlope + TGOceanSlopeVariation * MathUtils.PowSign(2f * SimplexNoise.OctavedNoise(x + m_mountainsOffset.X, z + m_mountainsOffset.Y, 0.01f, 1, 2f, 0.5f) - 1f, 0.5f);
+            float num2 = CalculateOceanShoreDistance(x, z);
+            float num3 = MathUtils.Saturate(2f - 0.05f * MathUtils.Abs(num2));
+            float num4 = MathUtils.Saturate(MathUtils.Sin(TGIslandsFrequency * num2));
+            float num5 = MathUtils.Saturate(MathUtils.Saturate((0f - num) * num2) - 0.85f * num4);
+            float num6 = MathUtils.Saturate(MathUtils.Saturate(0.05f * (0f - num2 - 10f)) - num4);
+            float v = CalculateMountainRangeFactor(x, z);
+            float f = (1f - num3) * SimplexNoise.OctavedNoise(x, z, 0.001f / TGBiomeScaling, 2, 2f, 0.5f);
+            float f2 = (1f - num3) * SimplexNoise.OctavedNoise(x, z, 0.0017f / TGBiomeScaling, 2, 4f, 0.7f);
+            float num7 = (1f - num6) * (1f - num3) * Squish(v, 1f - TGHillsPercentage, 1f - TGMountainsPercentage);
+            float num8 = (1f - num6) * Squish(v, 1f - TGMountainsPercentage, 1f);
+            float num9 = 1f * SimplexNoise.OctavedNoise(x, z, TGHillsFrequency, TGHillsOctaves, 1.93f, TGHillsPersistence);
+            float amplitudeStep = MathUtils.Lerp(0.75f * TGMountainsDetailPersistence, 1.33f * TGMountainsDetailPersistence, f);
+            float num10 = 1.5f * SimplexNoise.OctavedNoise(x, z, TGMountainsDetailFreq, TGMountainsDetailOctaves, 1.98f, amplitudeStep) - 0.5f;
+            float num11 = MathUtils.Lerp(80f, 35f, MathUtils.Saturate(1f * num8 + 0.5f * num7 + MathUtils.Saturate(1f - num2 / 30f)));
+            float x2 = MathUtils.Lerp(-2f, -4f, MathUtils.Saturate(num8 + 0.5f * num7));
+            float num12 = MathUtils.Saturate(1.5f - num11 * MathUtils.Abs(2f * SimplexNoise.OctavedNoise(x + m_riversOffset.X, z + m_riversOffset.Y, 0.001f, 4, 2f, 0.5f) - 1f));
+            float num13 = -50f * num5 + TGHeightBias;
+            float num14 = MathUtils.Lerp(0f, 8f, f);
+            float num15 = MathUtils.Lerp(0f, -6f, f2);
+            float num16 = TGHillsStrength * num7 * num9;
+            float num17 = TGMountainsStrength * num8 * num10;
+            float f3 = TGRiversStrength * num12;
+            float num18 = num13 + num14 + num15 + num17 + num16;
+            float num19 = MathUtils.Min(MathUtils.Lerp(num18, x2, f3), num18);
+            float num100 = MathUtils.Clamp(64f + num19, 10f, 251f);
+            float invertedHeight = 220f - num100; // 倒置高度
+            if(invertedHeight < 0)
+            {
+                invertedHeight = 0;
+            }
+            return invertedHeight;
+        }
         public int CalculateTemperature(float x, float z)
         {
             return MathUtils.Clamp((int)(MathUtils.Saturate(3f * SimplexNoise.OctavedNoise(x + m_temperatureOffset.X, z + m_temperatureOffset.Y, 0.0015f / TGBiomeScaling, 5, 2f, 0.6f) - 1.1f + m_worldSettings.TemperatureOffset / 16f) * 16f), 0, 15);
@@ -672,10 +599,12 @@ namespace Game
         {
             return m_oceanCorner.Y + TGShoreFluctuations * SimplexNoise.OctavedNoise(0f, x, 0.005f / TGShoreFluctuationsScaling, 4, 1.95f, 1f);
         }
-        private bool IsLandTerrain(float x, float z)
+
+        public float CalculateForestDensity(float x, float z)
         {
-            float height = CalculateHeight(x, z);
-            return height > OceanLevel + 5; // 确保地形高度在海平面以上5格
+            Point2 point = Terrain.ToChunk(new Vector2(x, z));
+            bool flag = MathUtils.Hash((uint)(point.X + 1000 * point.Y)) % 1000 < 300;
+            return MathUtils.Saturate((SimplexNoise.OctavedNoise(point.X, point.Y, 0.1f, 2, 2f, 0.5f) - 0.25f) / 0.2f + (flag ? 0.6f : 0f));
         }
         public float ScoreSpawnPosition(int x, int z)
         {
@@ -696,7 +625,7 @@ namespace Game
                 num8 -= 0.25f;
             }
 
-            if (num4 < 65f || !IsLandTerrain(x, z))
+            if (num4 < 65f)
             {
                 num8 -= 1f;
             }
@@ -840,6 +769,13 @@ namespace Game
             }
         }
 
+
+        //GenerateTerrain 是一个基础地形生成方法，生成地形的过程分为以下几个主要步骤：
+
+        //初始化网格数据：通过 Grid2d 和 Grid3d 计算地形的辅助参数（如海岸距离、山脉因子等）。
+        //计算地形高度：调用 ANTICalculateHeight 方法（倒置高度计算）来确定每个(x, z) 坐标的地形高度。
+        //生成密度网格：通过噪声函数和其他参数生成地形的密度值（用于确定实心或空气方块）。
+        //填充区块：根据密度值填充区块中的方块类型（如岩石、空气、水等）
         public void GenerateTerrain(TerrainChunk chunk, int x1, int z1, int x2, int z2)
         {
             int num = x2 - x1;
@@ -847,8 +783,13 @@ namespace Game
             _ = m_subsystemTerrain.Terrain;
             int num3 = chunk.Origin.X + x1;
             int num4 = chunk.Origin.Y + z1;
+            //  num 和 num2：当前生成区域的宽度和深度（x2 - x1 和 z2 -z1）。
+            //chunk.Origin.X 和 chunk.Origin.Y：区块的起始坐标（全局坐标）。
+            //num3 和 num4：当前生成区域的全局起始坐标。
             Grid2d grid2d = new Grid2d(num, num2);
             Grid2d grid2d2 = new Grid2d(num, num2);
+            // grid2d：用于存储每个(x, z) 坐标的海岸距离。
+            //grid2d2：用于存储每个(x, z) 坐标的山脉因子。
             for (int i = 0; i < num2; i++)
             {
                 for (int j = 0; j < num; j++)
@@ -857,8 +798,17 @@ namespace Game
                     grid2d2.Set(j, i, CalculateMountainRangeFactor(j + num3, i + num4));
                 }
             }
+//            外层循环 i 和内层循环 j 遍历当前生成区域的所有(x, z) 坐标。
+//CalculateOceanShoreDistance：
+//计算当前点到最近海岸线的距离，结果存储在 grid2d。
+//CalculateMountainRangeFactor：
+//计算当前点的山脉因子（0 ~1 的浮点值），结果存储在 grid2d2。
 
             Grid3d grid3d = new Grid3d(num / 4 + 1, 33, num2 / 4 + 1);
+            //            grid3d：三维密度网格，用于存储地形的密度值。
+            //SizeX = num / 4 + 1：X 方向的大小。
+            //SizeY = 33：Y 方向的大小（每层高度为 8，共 33 * 8 = 264，略大于 256）。
+            //SizeZ = num2 / 4 + 1：Z 方向的大小。
             for (int k = 0; k < grid3d.SizeX; k++)
             {
                 for (int l = 0; l < grid3d.SizeZ; l++)
@@ -879,7 +829,20 @@ namespace Game
                     }
                 }
             }
-
+            //            外层循环 k 和内层循环 l 遍历 Grid3d 的 X 和 Z 方向。
+            //num5 和 num6：当前点的全局坐标。
+            //num7：调用 ANTICalculateHeight 计算倒置地形的高度。
+            //v：当前点的山脉因子。
+            //num8：通过山脉因子计算湍流强度，用于地形的随机性。
+            //            内层循环 m 遍历 Grid3d 的 Y 方向（高度方向）。
+            //num9 = m * 8：当前层的起始高度。
+            //num10：
+            //湍流偏移量，用于增加地形的随机性。
+            //SimplexNoise 生成的噪声值决定了湍流的幅度。
+            //num11：当前层的高度偏移。
+            //num12：计算当前点的密度值。
+            //如果密度值大于 0，则为实心（岩石）；如果小于 0，则为空气。
+            //grid3d.Set(k, m, l, num12)：将密度值存储到 Grid3d。
             int oceanLevel = OceanLevel;
             for (int n = 0; n < grid3d.SizeX - 1; n++)
             {
@@ -887,45 +850,108 @@ namespace Game
                 {
                     for (int num14 = 0; num14 < grid3d.SizeY - 28; num14++)
                     {
+                    //   外层循环 n、num13 遍历 Grid3d 的 X 和 Z 方向。
+                    //内层循环 num14 遍历 Grid3d 的 Y 方向。
+                    //grid3d.Get8：获取当前点和相邻 7 个点的密度值，用于插值计算。
                         grid3d.Get8(n, num14, num13, out var v2, out var v3, out var v4, out var v5, out var v6, out var v7, out var v8, out var v9);
-                        float num15 = (v3 - v2) / 4f;
-                        float num16 = (v5 - v4) / 4f;
-                        float num17 = (v7 - v6) / 4f;
-                        float num18 = (v9 - v8) / 4f;
-                        float num19 = v2;
-                        float num20 = v4;
-                        float num21 = v6;
-                        float num22 = v8;
-                        for (int num23 = 0; num23 < 4; num23++)
+                        //获取当前点(n, num14, num13) 及其相邻 7 个点的密度值。
+                        //返回的 8 个值分别是：
+                        //v2, v3：X 方向相邻点的密度值。
+                        //v4, v5：Y 方向相邻点的密度值。
+                        //v6, v7：Z 方向相邻点的密度值。
+                        //v8, v9：对角线方向的密度值。
+                        float num15 = (v3 - v2) / 4f; // X 方向密度插值步长
+                        float num16 = (v5 - v4) / 4f; // Y 方向密度插值步长
+                        float num17 = (v7 - v6) / 4f;// Z 方向密度插值步长
+                        float num18 = (v9 - v8) / 4f;// 对角线方向密度插值步长
+                        //  计算当前点与相邻点之间的密度变化率（插值步长）。
+                        //每个方向插值为 4 步（将低分辨率的网格细化为高分辨率的网格）。
+
+                        //                        假设值：
+
+                        //v2 = 0.8, v3 = 0.4：X 方向的密度值。
+                        //v4 = 0.6, v5 = 0.2：Y 方向的密度值。
+                        //num15 = (0.4 - 0.8) / 4 = -0.1：X 方向密度每步减少 0.1。
+
+                        float num19 = v2;// 当前点的初始密度值（X 方向）
+                        float num20 = v4;// 当前点的初始密度值（Y 方向）
+                        float num21 = v6;// 当前点的初始密度值（Z 方向）
+                        float num22 = v8;// 当前点的初始密度值（对角线方向）
+                       // num19 = 0.8, num20 = 0.6, num21 = 0.4, num22 = 0.3。
+
+                        for (int num23 = 0; num23 < 4; num23++)// 第一层X 方向插值
                         {
-                            float num24 = (num21 - num19) / 4f;
-                            float num25 = (num22 - num20) / 4f;
-                            float num26 = num19;
-                            float num27 = num20;
-                            for (int num28 = 0; num28 < 4; num28++)
+                            float num24 = (num21 - num19) / 4f;// Y 方向插值步长
+                            float num25 = (num22 - num20) / 4f;// Z 方向插值步长
+                            float num26 = num19;// 当前点的密度值（X 方向）
+                            float num27 = num20; // 当前点的密度值（Y 方向）
+                                                 //  在 X 方向上细化密度值。
+                                                 //num24 和 num25：分别表示 Y 和 Z 方向的插值步长。
+                            //                            假设值：
+
+                            //num24 = (0.4 - 0.8) / 4 = -0.1，每次减少 0.1。
+                            //num25 = (0.3 - 0.6) / 4 = -0.075。
+                            for (int num28 = 0; num28 < 4; num28++) //第二层插值（Z 方向）
                             {
-                                float num29 = (num27 - num26) / 8f;
-                                float num30 = num26;
+                                float num29 = (num27 - num26) / 8f;// 当前点的密度插值步长（Z 方向）
+                                float num30 = num26; // 当前点的密度值（Z 方向）
+                                // 作用：
+
+                                //在 Z 方向上细化密度值。
+                                //num29：当前点的密度值变化率（Z 方向）。
+                                //                                假设值：
+
+                                //num29 = (0.6 - 0.8) / 8 = -0.025，每次减少 0.025
                                 int num31 = num23 + n * 4;
                                 int num32 = num28 + num13 * 4;
-                                int x3 = x1 + num31;
-                                int z3 = z1 + num32;
-                                float x4 = grid2d.Get(num31, num32);
-                                float num33 = grid2d2.Get(num31, num32);
+                                int x3 = x1 + num31;  // 当前点的全局 X 坐标
+                                int z3 = z1 + num32;// 当前点的全局 Z 坐标
+                                float x4 = grid2d.Get(num31, num32);// 海岸距离
+                                float num33 = grid2d2.Get(num31, num32);// 山脉因子
                                 int temperatureFast = chunk.GetTemperatureFast(x3, z3);
                                 int humidityFast = chunk.GetHumidityFast(x3, z3);
                                 float f = num33 - 0.01f * (float)humidityFast;
-                                float num34 = MathUtils.Lerp(100f, 0f, f);
-                                float num35 = MathUtils.Lerp(300f, 30f, f);
+                                //   num33 是山脉因子（通过 grid2d2.Get 获取）。
+                                //humidityFast 是当前点的湿度。
+
+                                float num34 = MathUtils.Lerp(100f, 0f, f);// 湿度影响
+
+                                float num35 = MathUtils.Lerp(300f, 30f, f);// 湿度影响
                                 bool flag = (temperatureFast > 8 && humidityFast < 8 && num33 < 0.97f) || (MathUtils.Abs(x4) < 16f && num33 < 0.97f);
+                                // 如果温度较高（temperatureFast > 8），湿度较低（humidityFast < 8），且山脉因子较小（num33 < 0.97），flag = true。
+                                //这种情况可能对应沙漠或干旱区域。
+
+                                //  条件 2：MathUtils.Abs(x4) < 16f && num33 < 0.97f
+                                //如果当前点距离海岸线较近（MathUtils.Abs(x4) < 16f），且山脉因子较小（num33 < 0.97），flag = true。
+                                //这种情况可能对应沿海区域。
+                                //总结 flag 的作用
+                                //flag 表示当前点是否属于特殊地形（如沙漠、沿海等）。
+                                //如果 flag = true，生成砂岩（value = 4）的概率更高。
+                                //如果 flag = false，生成普通地形（如石头、泥土）的概率更高。
+
+                                //判断当前点是否为特殊地形（如沙漠、岩石等）。
                                 int num36 = TerrainChunk.CalculateCellIndex(x3, 0, z3);
                                 for (int num37 = 24; num37 < 32; num37++)
                                 {
-                                    int num38 = num37 + num14 * 8;
+                                // 内层循环 num37 遍历当前高度层的 8 个子层。
+                                //num38：当前子层的全局高度。
+                                //value：
+                                //根据密度值和其他条件决定方块类型：
+                                //18：水。
+                                //67：石头。
+                                //3：泥土。
+                                //4：砂岩。
+                                //chunk.SetCellValueFast：将方块类型填充到区块中。
+                                    int num38 = num37 + num14 * 8; // 当前高度
                                     int value = 0;
                                     if (!(num30 < 0f))
                                     {
                                         value = (flag ? ((num30 < num34) ? 4 : ((num30 < num35) ? 3 : 0)) : ((num30 < num35) ? 3 : 0));
+
+                                        //if (num38 >= 170)
+                                        //{
+                                        //    value = 18;
+                                        //}
                                     }
 
                                     chunk.SetCellValueFast(num36 + num38, value);
@@ -968,7 +994,17 @@ namespace Game
                             int temperature = terrain.GetTemperature(num, num2);
                             int humidity = terrain.GetHumidity(num, num2);
                             int num7;
-                            if (num5 == 4)
+                            //if (num5 == 4)
+                            //{
+                            //    num7 = ((temperature > 4 && temperature < 7) ? 6 : 7);
+                            //}
+                            //else
+                            //{
+                            //    int num8 = temperature / 4;
+                            //    int num9 = ((num4 + 1 < 255) ? chunk.GetCellContentsFast(i, num4 + 1, j) : 0);
+                            //    num7 = ((num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4)) ? 62 : (((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1) ? 66 : ((num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0) ? 2 : 72)));
+                            //}
+                            if (num5 == 4)//如果是砂岩
                             {
                                 num7 = ((temperature > 4 && temperature < 7) ? 6 : 7);
                             }
@@ -1821,7 +1857,7 @@ namespace Game
                             case 0:
                                 continue;
                         }
-
+/*
                         break;
                     }
                 }
@@ -1863,7 +1899,7 @@ namespace Game
                             case 0:
                                 continue;
                         }
-
+*/
                         break;
                     }
                 }
