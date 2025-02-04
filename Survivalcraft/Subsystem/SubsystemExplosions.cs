@@ -249,7 +249,7 @@ namespace Game
                     Miner = miner
                 });
             }
-            ApplyBodiesShaking(new Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f), pressure);
+            //ApplyBodiesShaking(new Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f), pressure);
         }
         public virtual void ApplyBodiesShaking(Vector3 center, float pressure)
         {

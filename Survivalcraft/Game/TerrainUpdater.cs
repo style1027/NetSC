@@ -386,12 +386,16 @@ namespace Game
                     {
 #if DEBUG
 						Log.Information($"本次处理{toSendList.Count}个Chunk");
+                     
 #endif
-						CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(toSendList) { To = item.Key });
+                        CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(toSendList) { To = item.Key });
+                        Log.Information("区块处理执行成功1");
                     }
                     if (result.Count > 0)
                     {
+                        Log.Information("区块result处理");
                         CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(result, 0) { To = item.Key });
+                        Log.Information("区块处理执行成功2");
                     }
                 }
                 foreach (var item2 in toRemove)

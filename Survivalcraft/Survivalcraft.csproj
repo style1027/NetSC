@@ -752,261 +752,91 @@
     <Compile Include="Subsystem\SubsystemWeather.cs" />
     <Compile Include="Subsystem\SubsystemWhistleBlockBehavior.cs" />
     <Compile Include="Subsystem\SubsystemWoodBlockBehavior.cs" />
-    <Compile Include="Component\ComponentAimingSights.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentAutoJump.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentAvoidFireBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentAvoidPlayerBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentBehaviorSelector.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentBirdModel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentBlockEntity.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentBlockHighlight.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentBoat.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentBody.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentCattleDriveBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentCetaceanBreatheBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentChaseBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentChest.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentClothing.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentCraftingTable.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentCreativeInventory.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentCreature.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentCreatureModel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentCreatureSounds.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentDamage.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentDiggingCracks.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentDigInMudBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentDispenser.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentDumpRiderBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentEatPickableBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFindPlayerBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFirstPersonModel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFishModel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFishOutOfWaterBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFlightlessBirdModel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFlu.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFlyAroundBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFlyAwayBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFourLeggedModel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFrame.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFurnace.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentFurnitureInventory.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentGlowingEyes.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentGui.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentHealth.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentHerdBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentHowlBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentHumanModel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentInput.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentIntro.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentIntroShip.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentInventory.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentInventoryBase.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentLayEggBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentLevel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentLocomotion.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentLookAroundBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentLoot.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentMiner.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentModel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentMount.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentMoveAwayBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentName.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentOnFire.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentOuterClothingModel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentPathfinding.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentPilot.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentPlayer.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentRandomFeedBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentRandomPeckBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentRider.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentRunAwayBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentScreenOverlays.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentShapeshifter.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentSickness.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentSimpleModel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentSleep.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentSpawn.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentStareBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentSteedBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentStubbornSteedBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentSummonBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentSwimAroundBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentSwimAwayBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentUdder.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentVitalStats.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentVrHandsModel.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Component\ComponentWalkAroundBehavior.cs">
-      <SubType>Component</SubType>
-    </Compile>
+    <Compile Include="Component\ComponentAimingSights.cs" />
+    <Compile Include="Component\ComponentAutoJump.cs" />
+    <Compile Include="Component\ComponentAvoidFireBehavior.cs" />
+    <Compile Include="Component\ComponentAvoidPlayerBehavior.cs" />
+    <Compile Include="Component\ComponentBehavior.cs" />
+    <Compile Include="Component\ComponentBehaviorSelector.cs" />
+    <Compile Include="Component\ComponentBirdModel.cs" />
+    <Compile Include="Component\ComponentBlockEntity.cs" />
+    <Compile Include="Component\ComponentBlockHighlight.cs" />
+    <Compile Include="Component\ComponentBoat.cs" />
+    <Compile Include="Component\ComponentBody.cs" />
+    <Compile Include="Component\ComponentCattleDriveBehavior.cs" />
+    <Compile Include="Component\ComponentCetaceanBreatheBehavior.cs" />
+    <Compile Include="Component\ComponentChaseBehavior.cs" />
+    <Compile Include="Component\ComponentChest.cs" />
+    <Compile Include="Component\ComponentClothing.cs" />
+    <Compile Include="Component\ComponentCraftingTable.cs" />
+    <Compile Include="Component\ComponentCreativeInventory.cs" />
+    <Compile Include="Component\ComponentCreature.cs" />
+    <Compile Include="Component\ComponentCreatureModel.cs" />
+    <Compile Include="Component\ComponentCreatureSounds.cs" />
+    <Compile Include="Component\ComponentDamage.cs" />
+    <Compile Include="Component\ComponentDiggingCracks.cs" />
+    <Compile Include="Component\ComponentDigInMudBehavior.cs" />
+    <Compile Include="Component\ComponentDispenser.cs" />
+    <Compile Include="Component\ComponentDumpRiderBehavior.cs" />
+    <Compile Include="Component\ComponentEatPickableBehavior.cs" />
+    <Compile Include="Component\ComponentFindPlayerBehavior.cs" />
+    <Compile Include="Component\ComponentFirstPersonModel.cs" />
+    <Compile Include="Component\ComponentFishModel.cs" />
+    <Compile Include="Component\ComponentFishOutOfWaterBehavior.cs" />
+    <Compile Include="Component\ComponentFlightlessBirdModel.cs" />
+    <Compile Include="Component\ComponentFlu.cs" />
+    <Compile Include="Component\ComponentFlyAroundBehavior.cs" />
+    <Compile Include="Component\ComponentFlyAwayBehavior.cs" />
+    <Compile Include="Component\ComponentFourLeggedModel.cs" />
+    <Compile Include="Component\ComponentFrame.cs" />
+    <Compile Include="Component\ComponentFurnace.cs" />
+    <Compile Include="Component\ComponentFurnitureInventory.cs" />
+    <Compile Include="Component\ComponentGlowingEyes.cs" />
+    <Compile Include="Component\ComponentGui.cs" />
+    <Compile Include="Component\ComponentHealth.cs" />
+    <Compile Include="Component\ComponentHerdBehavior.cs" />
+    <Compile Include="Component\ComponentHowlBehavior.cs" />
+    <Compile Include="Component\ComponentHumanModel.cs" />
+    <Compile Include="Component\ComponentInput.cs" />
+    <Compile Include="Component\ComponentIntro.cs" />
+    <Compile Include="Component\ComponentIntroShip.cs" />
+    <Compile Include="Component\ComponentInventory.cs" />
+    <Compile Include="Component\ComponentInventoryBase.cs" />
+    <Compile Include="Component\ComponentLayEggBehavior.cs" />
+    <Compile Include="Component\ComponentLevel.cs" />
+    <Compile Include="Component\ComponentLocomotion.cs" />
+    <Compile Include="Component\ComponentLookAroundBehavior.cs" />
+    <Compile Include="Component\ComponentLoot.cs" />
+    <Compile Include="Component\ComponentMiner.cs" />
+    <Compile Include="Component\ComponentModel.cs" />
+    <Compile Include="Component\ComponentMount.cs" />
+    <Compile Include="Component\ComponentMoveAwayBehavior.cs" />
+    <Compile Include="Component\ComponentName.cs" />
+    <Compile Include="Component\ComponentOnFire.cs" />
+    <Compile Include="Component\ComponentOuterClothingModel.cs" />
+    <Compile Include="Component\ComponentPathfinding.cs" />
+    <Compile Include="Component\ComponentPilot.cs" />
+    <Compile Include="Component\ComponentPlayer.cs" />
+    <Compile Include="Component\ComponentRandomFeedBehavior.cs" />
+    <Compile Include="Component\ComponentRandomPeckBehavior.cs" />
+    <Compile Include="Component\ComponentRider.cs" />
+    <Compile Include="Component\ComponentRunAwayBehavior.cs" />
+    <Compile Include="Component\ComponentScreenOverlays.cs" />
+    <Compile Include="Component\ComponentShapeshifter.cs" />
+    <Compile Include="Component\ComponentSickness.cs" />
+    <Compile Include="Component\ComponentSimpleModel.cs" />
+    <Compile Include="Component\ComponentSleep.cs" />
+    <Compile Include="Component\ComponentSpawn.cs" />
+    <Compile Include="Component\ComponentStareBehavior.cs" />
+    <Compile Include="Component\ComponentSteedBehavior.cs" />
+    <Compile Include="Component\ComponentStubbornSteedBehavior.cs" />
+    <Compile Include="Component\ComponentSummonBehavior.cs" />
+    <Compile Include="Component\ComponentSwimAroundBehavior.cs" />
+    <Compile Include="Component\ComponentSwimAwayBehavior.cs" />
+    <Compile Include="Component\ComponentUdder.cs" />
+    <Compile Include="Component\ComponentVitalStats.cs" />
+    <Compile Include="Component\ComponentVrHandsModel.cs" />
+    <Compile Include="Component\ComponentWalkAroundBehavior.cs" />
     <Compile Include="ContentProvider\SchubExternalContentProvider.cs" />
     <Compile Include="Game\ActiveExternalContentInfo.cs" />
     <Compile Include="Game\AdjustableDelayGateElectricElement.cs" />

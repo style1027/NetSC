@@ -121,8 +121,8 @@ namespace Game
 			m_sky = Project.FindSubsystem<SubsystemSky>();
 			defaultTexture = Project.FindSubsystem<SubsystemAnimatedTextures>().AnimatedBlocksTexture;
 			DrawItem = new Dictionary<Texture2D, TerrainGeometry[]>();
-			var list = new TerrainGeometry[16];
-			for (int i = 0; i < 16; i++) { var t = new TerrainGeometry(); list[i] = t; }
+			var list = new TerrainGeometry[32];
+			for (int i = 0; i < 32; i++) { var t = new TerrainGeometry(); list[i] = t; }
 			DrawItem.Add(defaultTexture, list);
 			m_subsystemTerrain = base.Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
 			m_subsystemSky = base.Project.FindSubsystem<SubsystemSky>(throwOnError: true);

@@ -189,7 +189,7 @@ public class AndroidSdCardExternalContentProvider : IExternalContentProvider, ID
 	private void InitializeFilesystemAccess()
 	{
         Java.IO.File externalFilesDir = ((Context)Window.Activity).GetExternalFilesDir((string)null);
-		m_rootDirectory = "android:SurvivalCraft2.3_Net/files";
+		m_rootDirectory = "android:SurvivalCraft2.4_Net/files";
 		if (!Storage.DirectoryExists(m_rootDirectory)) { Storage.CreateDirectory(m_rootDirectory); }
 	}
 }

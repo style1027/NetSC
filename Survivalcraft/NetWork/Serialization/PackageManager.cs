@@ -155,8 +155,9 @@ namespace Game.NetWork
                     }
                 }
             }
-            catch
+            catch(Exception e)
             {
+                Log.Error(e.ToString());
                 Log.Information("接收到不规范的数据包" + packageID);
             }
             return packages;

@@ -63,6 +63,10 @@ namespace Game
 							int num2 = 0;
 							while (num2 <= topHeightFast)
 							{
+								if(num<0 ||num>131072)
+								{
+									bool flagtest = true;
+                                }
 								int cellValueFast = nextChunk.GetCellValueFast(num);
 								int num3 = Terrain.ExtractContents(cellValueFast);
 								if (num3 != 0)

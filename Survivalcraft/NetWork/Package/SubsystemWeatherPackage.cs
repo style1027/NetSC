@@ -81,7 +81,7 @@ namespace Game.NetWork.Packages
             m_weatherType = reader.ReadInt32();
             
             m_fogStartTime = reader.ReadDouble();
-            m_fogRampTime = reader.Read();
+            m_fogRampTime = reader.ReadSingle();
             m_fogEndTime = reader.ReadDouble();
           // FogProgress = reader.Read();
            //m_intensity = reader.Read();

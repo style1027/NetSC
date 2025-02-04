@@ -320,13 +320,15 @@ namespace Game
 							BoundingBox boundingBox = ComponentCreature.ComponentBody.BoundingBox;
 							boundingBox.Min += new Vector3(0.2f);
 							boundingBox.Max -= new Vector3(0.2f);
-							BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, placementData.Value);
+                          //  Log.Information($"Player BoundingBox: Min={boundingBox.Min}, Max={boundingBox.Max}");
+                            BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, placementData.Value);
 							for (int i = 0; i < customCollisionBoxes.Length; i++)
 							{
 								BoundingBox box = customCollisionBoxes[i];
 								box.Min += new Vector3(num2, num3, num4);
 								box.Max += new Vector3(num2, num3, num4);
-								if (boundingBox.Intersection(box))
+                               // Log.Information($"Block CollisionBox: Min={box.Min}, Max={box.Max}");
+                                if (boundingBox.Intersection(box))
 								{
 									flag = true;
 									break;

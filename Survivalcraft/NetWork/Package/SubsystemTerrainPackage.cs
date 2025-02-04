@@ -199,7 +199,7 @@ namespace Game.NetWork.Packages
             }
             for (int i = 0; i < 512; i++)
             {
-                chunk.Shafts[i] = reader.ReadInt32();
+                chunk.Shafts[i] = reader.ReadInt64();
             }
             Chunks.Add(chunk);
         }
