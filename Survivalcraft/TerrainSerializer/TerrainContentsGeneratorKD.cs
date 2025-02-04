@@ -1232,20 +1232,60 @@ namespace Game
                     if (random.Bool(0.06f + 0.05f * num4))
                     {
                         int num18 = num * 16;
-                        int num19 = random.Int(15, 42);
+                        int num19 = random.Int(15, 42); // 随机高度
                         int num20 = num2 * 16;
-                        int num21 = random.Int(1, 2);
+                        int num21 = random.Int(1, 2); // 随机生成数量
                         for (int num22 = 0; num22 < num21; num22++)
                         {
-                            Vector2 vector2 = random.Vector2(7f);
-                            int num23 = 8 + (int)MathUtils.Round(vector2.X);
-                            int num24 = random.Int(0, 1);
-                            int num25 = 8 + (int)MathUtils.Round(vector2.Y);
-                            m_magmaPocketBrushes[random.Int(0, m_magmaPocketBrushes.Count - 1)].PaintFast(chunk, num18 + num23, num19 + num24, num20 + num25);
+                            Vector2 vector2 = random.Vector2(7f); // 随机偏移
+                            int num23 = 8 + (int)MathUtils.Round(vector2.X); // X 偏移
+                            int num24 = random.Int(0, 1); // Y 偏移
+                            int num25 = 8 + (int)MathUtils.Round(vector2.Y); // Z 偏移
+
+                            // 随机决定当前生成的部分是岩浆还是泥土
+                            if (random.Float(0f, 1f) < 0.75f) // 75% 的概率生成泥土
+                            {
+                                // 创建一个泥土的 TerrainBrush
+                                TerrainBrush terrainBrush = new TerrainBrush();
+                                int num26 = random.Int(4, 8); // 随机生成的泥土块数量
+                                for (int num27 = 0; num27 < num26; num27++)
+                                {
+                                    Vector3 vector3 = 0.5f * Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(-1f, 1f), random.Float(-1f, 1f)));
+                                    int num28 = random.Int(3, 6); // 每块泥土的大小
+                                    Vector3 zero = Vector3.Zero;
+                                    for (int num29 = 0; num29 < num28; num29++)
+                                    {
+                                        terrainBrush.AddBox((int)MathUtils.Floor(zero.X), (int)MathUtils.Floor(zero.Y), (int)MathUtils.Floor(zero.Z), 1, 1, 1, 2); // 使用泥土ID (2)
+                                        zero += vector3;
+                                    }
+                                }
+                                terrainBrush.Compile();
+                                terrainBrush.PaintFast(chunk, num18 + num23, num19 + num24, num20 + num25); // 将泥土口袋绘制到区块中
+                            }
+                            else // 25% 的概率生成岩浆
+                            {
+                                // 创建一个岩浆的 TerrainBrush
+                                TerrainBrush terrainBrush = new TerrainBrush();
+                                int num26 = random.Int(4, 8); // 随机生成的岩浆块数量
+                                for (int num27 = 0; num27 < num26; num27++)
+                                {
+                                    Vector3 vector3 = 0.5f * Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(-1f, 1f), random.Float(-1f, 1f)));
+                                    int num28 = random.Int(3, 6); // 每块岩浆的大小
+                                    Vector3 zero = Vector3.Zero;
+                                    for (int num29 = 0; num29 < num28; num29++)
+                                    {
+                                        terrainBrush.AddBox((int)MathUtils.Floor(zero.X), (int)MathUtils.Floor(zero.Y), (int)MathUtils.Floor(zero.Z), 1, 1, 1, 92); // 使用岩浆ID (92)
+                                        zero += vector3;
+                                    }
+                                }
+                                terrainBrush.Compile();
+                                terrainBrush.PaintFast(chunk, num18 + num23, num19 + num24, num20 + num25); // 将岩浆口袋绘制到区块中
+                            }
                         }
                     }
+                   
                 }
-            }
+             }
         }
 
         public void GenerateCaves(TerrainChunk chunk)
