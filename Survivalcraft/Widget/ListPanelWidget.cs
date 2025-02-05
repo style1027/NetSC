@@ -171,9 +171,22 @@ namespace Game
 
         public void ClearItems()
         {
-            m_items.Clear();
-            m_widgetsByIndex.Clear();
+            // 检查 m_items 是否为 null
+            if (m_items != null)
+            {
+                m_items.Clear();
+            }
+
+            // 检查 m_widgetsByIndex 是否为 null
+            if (m_widgetsByIndex != null)
+            {
+                m_widgetsByIndex.Clear();
+            }
+
+            // 设置标志位，表示需要重新布局或更新
             m_widgetsDirty = true;
+
+            // 清空选中项
             SelectedIndex = null;
         }
 
