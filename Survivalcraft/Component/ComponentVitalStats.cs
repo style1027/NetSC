@@ -549,7 +549,13 @@ namespace Game
 		{
 			float gameTimeDelta = m_subsystemTime.GameTimeDelta;
 			bool flag = m_subsystemTime.PeriodicGameTimeEvent(300.0, 17.0);
+//            gameTimeDelta：当前帧的时间增量，用于控制温度变化的速度。
+//flag：一个周期性事件标志，每隔 300 秒触发一次，用于控制某些逻辑的执行（如提示信息）。
 			float num = m_componentPlayer.ComponentClothing.Insulation * MathUtils.Lerp(1f, 0.05f, MathUtils.Saturate(4f * Wetness));
+//            m_componentPlayer.ComponentClothing.Insulation：玩家当前穿戴的衣物提供的绝缘值。
+//Wetness：湿度，范围为[0, 1]，表示衣物的潮湿程度。
+//MathUtils.Lerp(1f, 0.05f, MathUtils.Saturate(4f * Wetness))：根据湿度动态调整绝缘值，当湿度越高时，绝缘值会降低。
+//如果当前游戏模式是生存模式（Survival），则额外提高绝缘值。
             if (m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival)
             {
                 num = num * 1.5f + 1f;
@@ -570,6 +576,8 @@ namespace Game
 					arg = LanguageControl.Get(fName, 44);
 					break;
 			}
+//            m_componentPlayer.ComponentClothing.LeastInsulatedSlot：获取玩家当前衣物中绝缘性最差的部位。
+//根据部位（如头部、躯干、腿部）获取相应的提示信息（arg）。
 			if (m_subsystemTime.PeriodicGameTimeEvent(2.0, 2.0 * GetHashCode() % 1000.0 / 1000.0))
 			{
 				int x = Terrain.ToCell(m_componentPlayer.ComponentBody.Position.X);
@@ -577,48 +585,102 @@ namespace Game
 				int z = Terrain.ToCell(m_componentPlayer.ComponentBody.Position.Z);
 				m_subsystemMetersBlockBehavior.CalculateTemperature(x, y, z, 12f, num, out m_environmentTemperature, out m_environmentTemperatureFlux);
 			}
+//            每隔 2 秒，计算玩家当前位置的环境温度和温度波动值。
+//CalculateTemperature 方法的参数：
+//(x, y, z)：玩家的当前位置。
+//12f：基础温度。
+//num：衣物绝缘值。
+//输出参数 m_environmentTemperature 和 m_environmentTemperatureFlux 分别表示环境温度和温度波动值。
 			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
-				float num2 = m_environmentTemperature - Temperature;
-				float num3 = 0.01f + 0.005f * m_environmentTemperatureFlux;
-				Temperature += MathUtils.Saturate(num3 * gameTimeDelta) * num2;
+				float num2 = m_environmentTemperature - Temperature;// 环境温度与玩家体温的差值
+                float num3 = 0.01f + 0.005f * m_environmentTemperatureFlux;// 基础体温流逝速度
+                                                                           // 根据玩家的保温值调整体温流逝速度
+			    float numOrigin = m_componentPlayer.ComponentClothing.Insulation;
+                if (num2<0)//如果是低温环境
+				{
+                    if (numOrigin >= 6f) // 保温值大于6，极大减缓体温流逝
+                    {
+                        num3 *= 0.1f; // 原版速度的1/10
+                    }
+                    else if (numOrigin > 4f) // 保温值大于4，显著减缓体温流逝
+                    {
+                        num3 *= 0.25f; // 原版速度的1/4
+                    }
+                }
+                
+                Temperature += MathUtils.Saturate(num3 * gameTimeDelta) * num2;
 			}
 			else
 			{
 				Temperature = 12f;
 			}
+//            如果当前游戏模式不是创造模式，并且启用了生存机制：
+//计算环境温度与玩家体温的差值 num2。
+//根据环境温度波动值 m_environmentTemperatureFlux 和时间增量 gameTimeDelta，逐步调整玩家体温，使其逐渐接近环境温度。
+//如果是创造模式，则直接将玩家体温设为默认值 12f。
 			if (Temperature <= 0f)
 			{
-				m_componentPlayer.ComponentHealth.Injure(1f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 25));
-			}
+				m_componentPlayer.ComponentHealth.Injure(1f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 25));//如果0度，你被冻死了
+            }
 			else if (Temperature < 3f)
 			{
+//                当体温低于 3 时：
+//每隔 10 秒对玩家造成轻微伤害（0.05f）。
+//根据湿度和绝缘值，显示不同的提示信息。
 				if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))
 				{
-					m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 26));
-					string text = (Wetness > 0f) ? string.Format(LanguageControl.Get(fName, 27), arg) : ((!(num < 1f)) ? string.Format(LanguageControl.Get(fName, 28), arg) : string.Format(LanguageControl.Get(fName, 29), arg));
-					m_componentPlayer.ComponentGui.DisplaySmallMessage(text, Color.White, blinking: true, playNotificationSound: false);
+					m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 26));//体温过低
+                    string text;
+
+                    if (Wetness > 0f)
+                    {
+                        text = string.Format(LanguageControl.Get(fName, 27), arg);//"你的{0}冻僵了,弄干你的衣服",
+                    }
+                    else if (num >= 1f) // 等价于 !(num < 1f) 有衣服，但依然受冻的时候
+                    {
+                        text = string.Format(LanguageControl.Get(fName, 28), arg);// "你的{0}冻僵了,寻找庇护所",
+                    }
+                    else
+                    {
+                        text = string.Format(LanguageControl.Get(fName, 29), arg);//"你的{0}冻僵了,快穿上衣服",
+                    }
+                    m_componentPlayer.ComponentGui.DisplaySmallMessage(text, Color.White, blinking: true, playNotificationSound: false);
 					m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 				}
 			}
-			else if (Temperature < 6f && ((m_lastTemperature >= 6f) | flag))
-			{
-				string text2 = (Wetness > 0f) ? string.Format(LanguageControl.Get(fName, 30), arg) : ((!(num < 1f)) ? string.Format(LanguageControl.Get(fName, 31), arg) : string.Format(LanguageControl.Get(fName, 32), arg));
-				m_componentPlayer.ComponentGui.DisplaySmallMessage(text2, Color.White, blinking: true, playNotificationSound: true);
+			else if (Temperature < 6f && ((m_lastTemperature >= 6f) | flag))//当体温低于 6 时：
+            {
+                string text2;
+
+                if (Wetness > 0f)
+                {
+                    text2 = string.Format(LanguageControl.Get(fName, 30), arg);// "你的{0}有点冷,弄干你的衣服",
+                }
+                else if (num >= 1f) // 等价于 !(num < 1f)
+                {
+                    text2 = string.Format(LanguageControl.Get(fName, 31), arg);//"你的{0}有点冷,寻找庇护所",
+                }
+                else
+                {
+                    text2 = string.Format(LanguageControl.Get(fName, 32), arg);//"你的{0}有点冷,快穿上衣服",
+                }
+                m_componentPlayer.ComponentGui.DisplaySmallMessage(text2, Color.White, blinking: true, playNotificationSound: true);
 				m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 			}
-			else if (Temperature < 8f && ((m_lastTemperature >= 8f) | flag))
-			{
+			else if (Temperature < 8f && ((m_lastTemperature >= 8f) | flag))//当体温低于 8 时："33": "你觉得有点冷",
+            {
+
 				m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 33), Color.White, blinking: true, playNotificationSound: false);
 				m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 			}
-			if (Temperature >= 24f)
+			if (Temperature >= 24f)//体温大于24
 			{
 				if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))
 				{
-					m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 34), Color.White, blinking: true, playNotificationSound: false);
-					m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 35));
-					m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
+					m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 34), Color.White, blinking: true, playNotificationSound: false);//"34": "这里非常热，快离开这里",
+                    m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 35));//被热死了
+                    m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 				}
 				if (m_subsystemTime.PeriodicGameTimeEvent(8.0, 0.0))
 				{
@@ -626,10 +688,10 @@ namespace Game
 					m_componentPlayer.ComponentCreatureSounds.PlayMoanSound();
 				}
 			}
-			else if (Temperature > 20f && m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))
+			else if (Temperature > 20f && m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))//温度大于20
 			{
-				m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 36), Color.White, blinking: true, playNotificationSound: false);
-				m_temperatureBlackoutDuration = MathUtils.Max(m_temperatureBlackoutDuration, 3f);
+				m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 36), Color.White, blinking: true, playNotificationSound: false);//"36": "你觉得热",
+                m_temperatureBlackoutDuration = MathUtils.Max(m_temperatureBlackoutDuration, 3f);
 				m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 				m_componentPlayer.ComponentCreatureSounds.PlayMoanSound();
 			}

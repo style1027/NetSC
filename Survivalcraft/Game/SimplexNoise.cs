@@ -885,5 +885,30 @@ namespace Game
 			}
 			return 1f - MathUtils.Abs(2f * num / num2 - 1f);
 		}
-	}
+
+        public static float NewOctavedNoise(float x, float y, float z, float frequency, int octaves, float frequencyStep, float amplitudeStep, bool ridged = false)
+        {
+            float num = 0f;
+            float num2 = 0f;
+            float num3 = 1f;
+            for (int i = 0; i < octaves; i++)
+            {
+                float num4 = SimplexNoise.Noise(x * frequency, y * frequency, z * frequency);
+                if (i == octaves - 1)
+                {
+                    num4 = (float)Math.Pow((double)num4, 3.0);//最后一层八度乘以3次方
+                }
+                num += num3 * num4;
+                num2 += num3;
+                frequency *= frequencyStep;
+                num3 *= amplitudeStep;
+            }
+            float num5 = num / num2;
+            if (ridged)
+            {
+                num5 = 1f - MathUtils.Abs(2f * num5 - 1f);
+            }
+            return num5;
+        }
+    }
 }

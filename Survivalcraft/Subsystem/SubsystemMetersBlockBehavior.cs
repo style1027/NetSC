@@ -118,7 +118,11 @@ namespace Game
             m_thermometersByPoint.TryGetValue(new Point3(x, y, z), out int value);
             return value;
 		}
-
+//        x, y, z: 温度计所在的坐标。
+//meterTemperature: 温度计本身的温度。
+//meterInsulation: 温度计的绝缘系数。
+//temperature: 计算出的温度（通过 out 返回）。
+//temperatureFlux: 温度波动值（通过 out 返回）。
 		public void CalculateTemperature(int x, int y, int z, float meterTemperature, float meterInsulation, out float temperature, out float temperatureFlux)
 		{
 			m_toVisit.Clear();
@@ -126,13 +130,22 @@ namespace Game
 			{
 				m_visited[i] = 0;
 			}
-			float num = 0f;
-			float num2 = 0f;
-			float num3 = 0f;
-			float num4 = 0f;
-			float num5 = 0f;
-			float num6 = 0f;
-			m_toVisit.Add(133152);
+//            m_toVisit 是一个动态数组，用于存储需要访问的坐标。
+//m_visited 是一个布尔数组，用于标记哪些坐标已经访问过，避免重复计算。
+
+			float num = 0f;float num2 = 0f;//num 和 num2: 累积热阻块的温度和权重。
+            float num3 = 0f;float num4 = 0f;//num3 和 num4: 累积外部环境（天空）的温度和权重。
+            float num5 = 0f;float num6 = 0f;//num5 和 num6: 累积热源块的温度和权重。
+                                            //            这些变量用于累积不同来源的温度和权重：
+
+
+            m_toVisit.Add(133152);
+
+//            133152 是一个编码形式的起始坐标(0, 0, 0)，表示相对于温度计的偏移量。编码规则如下：
+//x 偏移量占最低 6 位。
+//y 偏移量占中间 6 位。
+//z 偏移量占最高 6 位。
+//例如：x = 0, y = 0, z = 0，编码为 0x000000。
 			for (int j = 0; j < m_toVisit.Count; j++)
 			{
 				int num7 = m_toVisit.Array[j];
@@ -141,16 +154,24 @@ namespace Game
 					continue;
 				}
 				m_visited[num7 / 32] |= 1 << num7;
+//                遍历 m_toVisit 数组，取出当前偏移量 num7。
+//检查当前偏移量是否已经访问过。如果访问过，则跳过。
+//标记当前偏移量为已访问。
+
 				int num8 = (num7 & 0x3F) - 32;
 				int num9 = ((num7 >> 6) & 0x3F) - 32;
 				int num10 = ((num7 >> 12) & 0x3F) - 32;
+                //通过位运算解码 num7，分别计算 x, y, z 的偏移量，并减去 32 以恢复原始值。
 				int num11 = num8 + x;
 				int num12 = num9 + y;
 				int num13 = num10 + z;
+               // 将偏移量加到温度计的基准坐标(x, y, z) 上，得到当前需要检查的绝对坐标(num11, num12, num13)。
+
 				Terrain terrain = SubsystemTerrain.Terrain;
 				TerrainChunk chunkAtCell = terrain.GetChunkAtCell(num11, num13);
 				if (chunkAtCell == null || num12 < 0 || num12 >= 512)
 				{
+                   // 获取当前坐标所在的地形块。如果地形块不存在（如超出世界范围）或 y 坐标超出有效范围[0, 512)，则跳过。
 					continue;
 				}
 				int x2 = num11 & 0xF;
@@ -159,7 +180,11 @@ namespace Game
 				int cellValueFast = chunkAtCell.GetCellValueFast(x2, y2, z2);
 				int num14 = Terrain.ExtractContents(cellValueFast);
 				Block block = BlocksManager.Blocks[num14];
-				float heat = GetHeat(cellValueFast);
+//                计算当前坐标在地形块中的局部坐标(x2, y2, z2)。
+//获取该坐标处的块值 cellValueFast。
+//提取块的内容 ID num14，并获取对应的块对象 block。
+
+                float heat = GetHeat(cellValueFast);
 				if (heat > 0f)
 				{
 					int num15 = MathUtils.Abs(num8) + MathUtils.Abs(num9) + MathUtils.Abs(num10);
@@ -168,7 +193,11 @@ namespace Game
 					num5 += num17 * 36f * heat;
 					num6 += num17;
 				}
-				else if (block.IsHeatBlocker(cellValueFast))
+//                如果当前块是热源块（heat > 0），计算其对温度的贡献。
+//根据与温度计的曼哈顿距离 num15，计算权重 num17。
+//累积热源块的温度贡献到 num5 和权重到 num6。
+
+                else if (block.IsHeatBlocker(cellValueFast))
 				{
 					int num18 = MathUtils.Abs(num8) + MathUtils.Abs(num9) + MathUtils.Abs(num10);
 					int num19 = (num18 <= 0) ? 1 : (4 * num18 * num18 + 2);
@@ -179,8 +208,11 @@ namespace Game
 					num += num20 * num23;
 					num2 += num20;
 				}
-				else if (y >= chunkAtCell.GetTopHeightFast(x2, z2))
-				{
+//                如果当前块是热阻块，计算其对温度的贡献。
+//考虑季节温度(num21)、高度调整温度(num22) 和块类型（如水块、冰块）的特殊处理。
+
+                else if (y >= chunkAtCell.GetTopHeightFast(x2, z2))
+				{//外部环境
 					int num24 = MathUtils.Abs(num8) + MathUtils.Abs(num9) + MathUtils.Abs(num10);
 					int num25 = (num24 <= 0) ? 1 : (4 * num24 * num24 + 2);
 					float num26 = 1f / num25;
@@ -192,7 +224,10 @@ namespace Game
 					num3 += num26 * (chunkAtCell.GetTemperatureFast(x2, z2) + num27 + num28 + num29 + num30);
 					num4 += num26;
 				}
-				else if (m_toVisit.Count < 4090)
+//                如果当前坐标位于地形顶部以上，计算外部环境的温度贡献。
+//考虑季节温度、降水强度、光照强度等因素。
+
+                else if (m_toVisit.Count < 4090)
 				{
 					if (num8 > -30)
 					{
@@ -219,9 +254,12 @@ namespace Game
 						m_toVisit.Add(num7 + 4096);
 					}
 				}
+               // 如果当前坐标不是热源块、热阻块或外部环境，并且 m_toVisit 未超出容量限制，向队列中添加邻居坐标。
+
 			}
-			float num31 = 0f;
-			for (int k = -7; k <= 7; k++)
+            float num31 = 0f;
+            //局部热源处理
+            for (int k = -7; k <= 7; k++)
 			{
 				for (int l = -7; l <= 7; l++)
 				{
@@ -255,8 +293,11 @@ namespace Game
 					}
 				}
 			}
+//            计算局部范围内热源块的贡献，范围为以温度计为中心的 7 格立方体。
+//使用射线检测（Raycast）确保热源块对温度计的影响没有被障碍物遮挡。
 			float num34 = 0f;
 			float num35 = 0f;
+
 			if (num31 > 0f)
 			{
 				float num36 = 3f * num31;
@@ -286,7 +327,11 @@ namespace Game
 				num34 += meterTemperature * meterInsulation;
 				num35 += meterInsulation;
 			}
+//            根据累积的温度和权重，计算加权平均温度 num34 和总权重 num35。
+//对不同来源的温度（局部热源、热阻块、外部环境等）赋予不同的权重。
 			temperature = (num35 > 0f) ? (num34 / num35) : meterTemperature;
+//            如果总权重 num35 > 0，计算最终温度为加权平均值；否则，使用温度计本身的温度。
+//计算温度波动值 temperatureFlux，表示总权重减去绝缘系数。
 			temperatureFlux = num35 - meterInsulation;
 		}
 

@@ -366,14 +366,14 @@ namespace Game
             this.TGDensityBias = 55f; //密度偏差 55
             this.TGHeightBias = 1f;  //高度偏差 1
             this.TGRiversStrength = 5f; //河流（高度）强度  原来数据1-------   
-            this.TGMountainsStrength = 500f; //山脉高度------原来220
+            this.TGMountainsStrength = 380f; //山脉高度------原来220
             this.TGMountainRangeFreq = 0.0006f;// 山脉频率 0.0006
-            this.TGMountainsPercentage = 0.13f;//山区百分比 0.15     这个是山体的宽度
-            TGMountainsDetailFreq = 0.003f;//山体明细频率 0.003
-            TGMountainsDetailOctaves = 1;//山脉细节 3 改为0 会导致全部变成地下世界。
-            TGMountainsDetailPersistence = 0.53f; //控制山脉细节的持久性，影响细节的显著程度。
-            TGHillsPercentage = 0.28f;//山丘百分比 0.32         0.15          
-            TGHillsStrength = 32f;//山体强度 32 
+            this.TGMountainsPercentage = 0.2f;//山区百分比 0.15     这个是山体的宽度
+            TGMountainsDetailFreq = 0.0015f;//山体明细频率 0.003
+            TGMountainsDetailOctaves = 1;//山脉细节 3 改为0 会导致全部变成地下世界。  值越高，山体越喀斯特
+            TGMountainsDetailPersistence = 0.28f; //控制山脉细节的持久性，影响细节的显著程度。
+            TGHillsPercentage = 0.2f;//山丘百分比 0.32         0.15          
+            TGHillsStrength = 20f;//山体强度 32 
             TGHillsOctaves = 1; //控制丘陵细节的层次或倍频程。
             TGHillsFrequency = 0.014f;//山体频率  0.014
             TGHillsPersistence = 0.5f;//山丘持久性 0.5
@@ -583,7 +583,17 @@ namespace Game
 
         public float CalculateMountainRangeFactor(float x, float z)
         {
-            return SimplexNoise.OctavedNoise(x + m_mountainsOffset.X, z + m_mountainsOffset.Y, TGMountainRangeFreq / TGBiomeScaling, 3, 1.91f, 0.75f, ridged: true);
+            float baseNoise = SimplexNoise.OctavedNoise(
+         x + m_mountainsOffset.X,
+         z + m_mountainsOffset.Y,
+         TGMountainRangeFreq / TGBiomeScaling,
+         3,
+         1.91f,
+         0.75f,
+         ridged: true
+     );
+            // 添加平滑函数
+            return MathUtils.SmoothStep(0.0f, 1.0f, baseNoise);
         }
 
         public float CalculateHeight(float x, float z)
@@ -597,11 +607,14 @@ namespace Game
             float v = CalculateMountainRangeFactor(x, z);
             float f = (1f - num3) * SimplexNoise.OctavedNoise(x, z, 0.001f / TGBiomeScaling, 2, 2f, 0.5f);
             float f2 = (1f - num3) * SimplexNoise.OctavedNoise(x, z, 0.0017f / TGBiomeScaling, 2, 4f, 0.7f);
-            float num7 = (1f - num6) * (1f - num3) * Squish(v, 1f - TGHillsPercentage, 1f - TGMountainsPercentage);
-            float num8 = (1f - num6) * Squish(v, 1f - TGMountainsPercentage, 1f);
+            float num7 = (1f - num6) * (1f - num3) * Squish(v, 1f - TGHillsPercentage, 1f - TGMountainsPercentage*0.8f);//new
+            float num8 = (1f - num6) * Squish(v, 1f - TGMountainsPercentage*0.8f, 1f);
             float num9 = 1f * SimplexNoise.OctavedNoise(x, z, TGHillsFrequency, TGHillsOctaves, 1.93f, TGHillsPersistence);
             float amplitudeStep = MathUtils.Lerp(0.75f * TGMountainsDetailPersistence, 1.33f * TGMountainsDetailPersistence, f);
+
             float num10 = 1.5f * SimplexNoise.OctavedNoise(x, z, TGMountainsDetailFreq, TGMountainsDetailOctaves, 1.98f, amplitudeStep) - 0.5f;
+            //num10 = MathUtils.SmoothStep(-1f,1f, num10); // 平滑处理
+
             float num11 = MathUtils.Lerp(80f, 35f, MathUtils.Saturate(1f * num8 + 0.5f * num7 + MathUtils.Saturate(1f - num2 / 30f)));
             float x2 = MathUtils.Lerp(-2f, -4f, MathUtils.Saturate(num8 + 0.5f * num7));
             float num12 = MathUtils.Saturate(1.5f - num11 * MathUtils.Abs(2f * SimplexNoise.OctavedNoise(x + m_riversOffset.X, z + m_riversOffset.Y, 0.001f, 4, 2f, 0.5f) - 1f));
@@ -754,9 +767,12 @@ namespace Game
                     for (int m = 0; m < grid3d.SizeY; m++)
                     {
                         int num9 = m * 8;
-                        float num10 = TGTurbulenceStrength * num8 * MathUtils.Saturate(num7 - (float)num9) * (2f * SimplexNoise.OctavedNoise(num5, num9, num6, TGTurbulenceFreq, TGTurbulenceOctaves, 4f, TGTurbulencePersistence) - 1f);
+                        float num10 = TGTurbulenceStrength * num8 * MathUtils.Saturate(num7 - (float)num9) * (2f * SimplexNoise.NewOctavedNoise(num5, num9, num6, TGTurbulenceFreq, TGTurbulenceOctaves, 4f, TGTurbulencePersistence) - 1f);
                         float num11 = (float)num9 + num10;
                         float num12 = num7 - num11;
+                        num12 = MathUtils.Lerp(num12, MathUtils.SmoothStep(0f, 1f, num12), 0.5f); // 添加平滑过渡
+                        float baseWidth = MathUtils.Lerp(0.5f, 1.0f, Squish(v, 0.8f, 1.0f));
+                        num12 += baseWidth; // 增加基底宽度
                         num12 += MathUtils.Max(4f * (TGDensityBias - (float)num9), 0f);
                         grid3d.Set(k, m, l, num12);
                     }
@@ -891,10 +907,20 @@ namespace Game
                                 {
                                     num7 = 62;//设置为冰块
                                 }
-                                else if ((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1)
+                               
+                                //else if (num9 != 18 || humidity >= 2 ||num4<=300)
+                                //{
+                                //    if(num4>200)
+                                //    {
+                                //        int a = 0;
+                                //    }
+                                //    num7 = 2;//泥土
+                                //}
+                                else if ((num4 < 400 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1)
                                 {
                                     num7 = 66;//石灰石
                                 }
+
                                 else if (num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0)
                                 {
                                     num7 = 2;//泥土
@@ -903,6 +929,14 @@ namespace Game
                                 {
                                     num7 = 72;//粘土
                                 }
+                                //if (num9 != 18 || num4 <= 300&&num4>=118)
+                                //{
+                                //    if (num4 > 200)
+                                //    {
+                                //        int a = 0;
+                                //    }
+                                //    num7 = 2;//泥土
+                                //}
                             }
                             int num10;
                             if (num7 == 62)
@@ -1271,7 +1305,7 @@ namespace Game
                                 Length = random.Int(40, 180)
                             });
                         }
-                        if (cavePoint.StepsTaken >= cavePoint.Length ||  cavePoint.Position.Y < 5f || cavePoint.Position.Y > 500f)
+                        if (cavePoint.StepsTaken >= cavePoint.Length || MathUtils.Abs(num9) > 100f || MathUtils.Abs(num10) > 100f || cavePoint.Position.Y < 5f || cavePoint.Position.Y > 500f)
                         {
                             if (list.Count < 20) // Ensure we do not exceed a reasonable number of cave points MathUtils.Abs(num9) > 34f || MathUtils.Abs(num10) > 34f ||
                             {
@@ -1555,6 +1589,10 @@ namespace Game
                                     chunk.SetCellValueFast(i, num + 1, j, num3);
                                 }
                                 if (num2 == 2)
+                                {
+                                    chunk.SetCellValueFast(i, num, j, Terrain.MakeBlockValue(8, 0, 0));
+                                }
+                                if (num2 == 3&&num>118&&num<301)
                                 {
                                     chunk.SetCellValueFast(i, num, j, Terrain.MakeBlockValue(8, 0, 0));
                                 }
@@ -2267,7 +2305,7 @@ namespace Game
                 {
                     int num = i + chunk.Origin.X;
                     int num2 = j + chunk.Origin.Y;
-                    for (int num3 = 254; num3 >= 0; num3--)
+                    for (int num3 = 510; num3 >= 0; num3--)
                     {
                         int cellValueFast = chunk.GetCellValueFast(i, num3, j);
                         int num4 = Terrain.ExtractContents(cellValueFast);
