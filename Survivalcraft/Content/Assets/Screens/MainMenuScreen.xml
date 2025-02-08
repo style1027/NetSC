@@ -21,14 +21,14 @@
     <StackPanelWidget HorizontalAlignment="Center" Direction="Vertical" Margin="0, 0">
       <StackPanelWidget HorizontalAlignment="Center" >
         <BevelledButtonWidget Name="Play" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:2]" />
-        <BevelledButtonWidget Name="Content" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:3]" />
+        <BevelledButtonWidget Name="Online" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:3]" />
       </StackPanelWidget>
       <StackPanelWidget HorizontalAlignment="Center">
         <BevelledButtonWidget Name="Settings" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:4]" />
         <BevelledButtonWidget Name="Manage" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:5]" />
       </StackPanelWidget>
       <StackPanelWidget HorizontalAlignment="Center">
-        <BevelledButtonWidget Name="Online" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="连接服务器" />
+        <BevelledButtonWidget Name="Content" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:12]" />
 		  <BevelledButtonWidget Name="PlayerID" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:11]" />
       </StackPanelWidget>
 

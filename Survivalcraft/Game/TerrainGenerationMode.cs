@@ -2,10 +2,10 @@ namespace Game
 {
 	public enum TerrainGenerationMode
 	{
-		Continent,
-		Island,
-		FlatContinent,
-		FlatIsland,
+		Continent,//大陆
+        Island, //岛屿
+        FlatContinent,//平坦
+        FlatIsland,//平坦岛屿
         Nihility, //虚空
 		Better,//更好地形
 		Water,//水世界
@@ -14,9 +14,5 @@ namespace Game
 		IceFlat,
 		CaveHuge,
 		ah,
-        DIY,//自定义
-        KD,//空岛
-
-
     }
 }

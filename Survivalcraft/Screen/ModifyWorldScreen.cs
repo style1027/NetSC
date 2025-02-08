@@ -41,6 +41,10 @@ namespace Game
         public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox, DisableBlocks, RecoverySpeed, KeywordBlocking;
 
         public bool m_changingGameModeAllowed;
+		//其他模式能否改残酷模式
+        public bool m_cruelAllowed = true;
+        // 新增一个布尔变量，用于控制是否允许在残酷模式下更改游戏模式
+        public bool allowGameModeChangeInCruelMode = false; // 默认值为 false
         public ModifyWorldScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/ModifyWorldScreen");
@@ -97,8 +101,9 @@ namespace Game
 				RecoverySpeed.Text = m_worldSettings.RecoverFator.ToString();
 				DisableBlocks.Text = m_worldSettings.DisableBlocks;
                 m_worldSettings.Save(m_originalWorldSettingsData, true);
-                m_changingGameModeAllowed = m_worldSettings.GameMode != GameMode.Cruel;
-				KeywordBlocking.Text = m_worldSettings.KeywordBlocking;
+                // 修改逻辑：根据 allowGameModeChangeInCruelMode 的值来决定是否允许更改游戏模式
+                m_changingGameModeAllowed = allowGameModeChangeInCruelMode || m_worldSettings.GameMode != GameMode.Cruel;
+                KeywordBlocking.Text = m_worldSettings.KeywordBlocking;
             }
         }
 
@@ -136,7 +141,7 @@ namespace Game
                     m_worldSettings.GameMode = (GameMode)item;
                 }));
 #else
-				 DialogsManager.ShowDialog(null, new SelectGameModeDialog(string.Empty, allowAdventure: true, delegate (GameMode gameMode)
+				 DialogsManager.ShowDialog(null, new SelectGameModeDialog(string.Empty, allowAdventure: m_cruelAllowed, delegate (GameMode gameMode)
                 {
                     m_worldSettings.GameMode = gameMode;
                 }));
