@@ -13,6 +13,7 @@ namespace Game
 		Cave,//极地高原
 		IceFlat,
 		CaveHuge,
-		ah,
+		KD,
+		DIY,
     }
 }
