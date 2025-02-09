@@ -10,8 +10,7 @@
 	"DiskExternalContentProvider": {
 		"DisplayName": "disk",
 		"Description": "No login required; Save to disk"
-
-	},
+},
 	"MemoryBankBlockBehavior": {
 		"1": "Select Editor Type",
 		"2": "original",
@@ -899,8 +898,7 @@
 		"21": "Precipitation On",
 		"22": "Fog Off",
 		"23": "Fog On"
-
-	},
+},
 	"ComponentFlu": {
 		"1": "Get warm, you will get flu!",
 		"2": "Get to warmth, you have flu!",
