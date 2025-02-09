@@ -113,12 +113,12 @@ namespace Game.NetWork
         }
         public Point3 ReadBlockPoint()
         {
-            return new Point3(ReadInt32(), ReadByte(), ReadInt32());
+            return new Point3(ReadInt32(), ReadInt32(), ReadInt32());
         }
         public CellFace ReadCellFace()
         {
             Point3 point = ReadBlockPoint();
-            return new CellFace(point.X, point.Y, point.Z, ReadByte());
+            return new CellFace(point.X, point.Y, point.Z, ReadInt32());
         }
         public TerrainRaycastResult ReadTerrainRaycastResult()
         {

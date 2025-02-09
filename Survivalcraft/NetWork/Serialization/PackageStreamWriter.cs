@@ -150,13 +150,13 @@ namespace Game.NetWork
         public void WriteBlockPoint(Point3 point)
         {
             Write(point.X);
-            Write((byte)point.Y);
+            Write(point.Y);
             Write(point.Z);
         }
         public void Write(CellFace cellFace)
         {
             WriteBlockPoint(cellFace.Point);
-            Write((byte)cellFace.Face);
+            Write(cellFace.Face);
         }
         public void Write(TerrainRaycastResult raycastResult)
         {
