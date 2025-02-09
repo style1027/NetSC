@@ -793,7 +793,9 @@
     <Compile Include="Component\ComponentFurnitureInventory.cs" />
     <Compile Include="Component\ComponentGlowingEyes.cs" />
     <Compile Include="Component\ComponentGui.cs" />
-    <Compile Include="Component\ComponentHealth.cs" />
+    <Compile Include="Component\ComponentHealth.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Component\ComponentHerdBehavior.cs" />
     <Compile Include="Component\ComponentHowlBehavior.cs" />
     <Compile Include="Component\ComponentHumanModel.cs" />
@@ -807,7 +809,9 @@
     <Compile Include="Component\ComponentLocomotion.cs" />
     <Compile Include="Component\ComponentLookAroundBehavior.cs" />
     <Compile Include="Component\ComponentLoot.cs" />
-    <Compile Include="Component\ComponentMiner.cs" />
+    <Compile Include="Component\ComponentMiner.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Component\ComponentModel.cs" />
     <Compile Include="Component\ComponentMount.cs" />
     <Compile Include="Component\ComponentMoveAwayBehavior.cs" />

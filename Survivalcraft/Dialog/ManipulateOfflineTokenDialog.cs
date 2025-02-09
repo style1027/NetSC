@@ -3,63 +3,71 @@ using System.Xml.Linq;
 
 namespace Game
 {
-	public class ManipulateOfflineTokenDialog : Dialog
-	{
-		public TextBoxWidget m_tokenTextBoxWidget;
+    public class ManipulateOfflineTokenDialog : Dialog
+    {
+        public TextBoxWidget m_tokenTextBoxWidget;
 
-		public ButtonWidget m_createButtonWidget;
+        public ButtonWidget m_createButtonWidget;
 
-		public ButtonWidget m_copyButtonWidget;
+        public ButtonWidget m_copyButtonWidget;
 
-		public ButtonWidget m_pasteButtonWidget;
+        public ButtonWidget m_pasteButtonWidget;
 
-		public ButtonWidget m_saveButtonWidget;
+        public ButtonWidget m_saveButtonWidget;
 
-		public ButtonWidget m_cancelButtonWidget;
+        public ButtonWidget m_cancelButtonWidget;
 
-		public ManipulateOfflineTokenDialog()
-		{
-			XElement node = ContentManager.Get<XElement>("Dialogs/ManipulateOfflineTokenDialog");
-			LoadContents(this, node);
-			m_tokenTextBoxWidget = Children.Find<TextBoxWidget>("ManipulateOfflineTokenDialog.Token");
-			m_createButtonWidget = Children.Find<ButtonWidget>("ManipulateOfflineTokenDialog.Create");
-			m_copyButtonWidget = Children.Find<ButtonWidget>("ManipulateOfflineTokenDialog.Copy");
-			m_pasteButtonWidget = Children.Find<ButtonWidget>("ManipulateOfflineTokenDialog.Paste");
-			m_saveButtonWidget = Children.Find<ButtonWidget>("ManipulateOfflineTokenDialog.Save");
-			m_cancelButtonWidget = Children.Find<ButtonWidget>("ManipulateOfflineTokenDialog.Cancel");
-			m_tokenTextBoxWidget.Text = SettingsManager.OnlineAccessToken;
-		}
+        public ManipulateOfflineTokenDialog()
+        {
+            XElement node = ContentManager.Get<XElement>("Dialogs/ManipulateOfflineTokenDialog");
+            LoadContents(this, node);
+            m_tokenTextBoxWidget = Children.Find<TextBoxWidget>("ManipulateOfflineTokenDialog.Token");
+            m_createButtonWidget = Children.Find<ButtonWidget>("ManipulateOfflineTokenDialog.Create");
+            m_copyButtonWidget = Children.Find<ButtonWidget>("ManipulateOfflineTokenDialog.Copy");
+            m_pasteButtonWidget = Children.Find<ButtonWidget>("ManipulateOfflineTokenDialog.Paste");
+            m_saveButtonWidget = Children.Find<ButtonWidget>("ManipulateOfflineTokenDialog.Save");
+            m_cancelButtonWidget = Children.Find<ButtonWidget>("ManipulateOfflineTokenDialog.Cancel");
+            m_tokenTextBoxWidget.Text = SettingsManager.OnlineAccessToken;
+        }
 
-		public override void Update()
-		{
-			string text = m_tokenTextBoxWidget.Text;
-			string clipboardString = ClipboardManager.ClipboardString;
-			ButtonWidget copyButtonWidget = m_copyButtonWidget;
-			bool isEnabled = (m_saveButtonWidget.IsEnabled = IsOfflineToken(text));
-			copyButtonWidget.IsEnabled = isEnabled;
-			m_pasteButtonWidget.IsEnabled = IsOfflineToken(clipboardString);
-			if (m_createButtonWidget.IsClicked)
-			{
-				m_tokenTextBoxWidget.Text = Guid.NewGuid().ToString();
-			}
-			if (m_copyButtonWidget.IsClicked)
-			{
-				ClipboardManager.ClipboardString = text;
-			}
-			if (m_pasteButtonWidget.IsClicked)
-			{
-				m_tokenTextBoxWidget.Text = clipboardString;
-			}
-			if (m_saveButtonWidget.IsClicked)
-			{
-				SettingsManager.OnlineAccessToken = text;
-				DialogsManager.HideDialog(this);
-			}
-			if (base.Input.Cancel || m_cancelButtonWidget.IsClicked)
-			{
-				DialogsManager.HideDialog(this);
-			}
-		}
+        public override void Update()
+        {
+            string text = m_tokenTextBoxWidget.Text;
+            string clipboardString = ClipboardManager.ClipboardString;
+            ButtonWidget copyButtonWidget = m_copyButtonWidget;
+            bool isEnabled = (m_saveButtonWidget.IsEnabled = IsOfflineToken(text));
+            copyButtonWidget.IsEnabled = isEnabled;
+            m_pasteButtonWidget.IsEnabled = IsOfflineToken(clipboardString);
+            if (m_createButtonWidget.IsClicked)
+            {
+                m_tokenTextBoxWidget.Text = Guid.NewGuid().ToString();
+            }
+            if (m_copyButtonWidget.IsClicked)
+            {
+                ClipboardManager.ClipboardString = text;
+            }
+            if (m_pasteButtonWidget.IsClicked)
+            {
+                m_tokenTextBoxWidget.Text = clipboardString;
+            }
+            if (m_saveButtonWidget.IsClicked)
+            {
+                try
+                {
+                    // 调用 SetOnlineAccessToken 方法设置新的 OnlineAccessToken
+                    SettingsManager.SetOnlineAccessToken(text);
+                    DialogsManager.HideDialog(this);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    DialogsManager.Alert("Error", ex.Message); // 显示错误提示
+                }
+            }
+            if (base.Input.Cancel || m_cancelButtonWidget.IsClicked)
+            {
+                DialogsManager.HideDialog(this);
+            }
+        }
 
         private bool IsOfflineToken(string text)
         {

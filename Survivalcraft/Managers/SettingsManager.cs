@@ -31,10 +31,34 @@ namespace Game
         public static bool UsePrimaryMemoryBank { get; set; }
 
         public static bool AllowInitialIntro { get; set; }
-        
+
         public static int ServerPort { get; set; }
 
         public static int BroadcastPort { get; set; }
+
+
+        public static bool DeleteWorldNeedToText { get; set; }
+
+        // 添加字段记录上次修改时间
+        private static DateTime LastAccessTokenChangeTime = DateTime.MinValue;
+
+        // 添加字段用于保存冷却时间到配置文件
+        private const string LastAccessTokenChangeTimeKey = "LastAccessTokenChangeTime";
+
+        // 添加一个方法来设置 OnlineAccessToken，包含冷却时间检查
+        public static void SetOnlineAccessToken(string newToken)
+        {
+            if (LastAccessTokenChangeTime == DateTime.MinValue || (DateTime.Now - LastAccessTokenChangeTime).TotalMinutes >= 10)
+            {
+                OnlineAccessToken = newToken;
+                LastAccessTokenChangeTime = DateTime.Now; // 更新上次修改时间
+                SaveSettings(); // 保存设置到文件
+            }
+            else
+            {
+                throw new InvalidOperationException("您需要等待10分钟后才能再次修改ID。");
+            }
+        }
 
         public static float SoundsVolume
         {
@@ -556,7 +580,7 @@ namespace Game
 
         public static event Action<string> SettingChanged;
 
-        public static string WillEnterServer 
+        public static string WillEnterServer
         {
             get;
             set;
@@ -574,7 +598,7 @@ namespace Game
             set;
         }
 
-        public static string ModServerAddress 
+        public static string ModServerAddress
         {
             get;
             set;
@@ -623,6 +647,7 @@ namespace Game
             MoveControlMode = MoveControlMode.Pad;
             HideMoveLookPads = false;
             AllowInitialIntro = true;
+            DeleteWorldNeedToText = false;
             BlocksTextureFileName = string.Empty;
             LookControlMode = LookControlMode.EntireScreen;
             FlipVerticalAxis = false;
@@ -725,9 +750,19 @@ namespace Game
                 {
                     using (Stream stream = Storage.OpenFile(ModsManager.SettingPath, OpenFileMode.Read))
                     {
-                        ModsManager.DisabledMods.Clear();
                         XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
                         ModsManager.LoadSettings(xElement);
+
+                        // 加载 LastAccessTokenChangeTime
+                        var lastChangeTimeElement = xElement.Element(LastAccessTokenChangeTimeKey);
+                        if (lastChangeTimeElement != null)
+                        {
+                            if (DateTime.TryParse(lastChangeTimeElement.Value, out DateTime lastChangeTime))
+                            {
+                                LastAccessTokenChangeTime = lastChangeTime;
+                            }
+                        }
+
                         foreach (XElement item in xElement.Elements())
                         {
                             string name = "<unknown>";
@@ -745,7 +780,6 @@ namespace Game
                                         object value = HumanReadableConverter.ConvertFromString(propertyInfo.PropertyType, attributeValue);
                                         propertyInfo.SetValue(null, value, null);
                                     }
-
                                 }
                                 else if (item.Name.LocalName == "DisableMods")
                                 {
@@ -762,16 +796,15 @@ namespace Game
                             {
                                 Log.Warning(string.Format("Setting \"{0}\" could not be loaded. Reason: {1}", new object[2]
                                 {
-                                    name,
-                                    ex.Message
+                                name,
+                                ex.Message
                                 }));
                             }
                         }
-
                     }
                     Log.Information("Loaded settings.");
                 }
-                else 
+                else
                 {
                     SaveSettings();
                 }
@@ -787,6 +820,10 @@ namespace Game
             try
             {
                 var xElement = new XElement("Settings");
+
+                // 保存 LastAccessTokenChangeTime
+                XmlUtils.AddElement(xElement, LastAccessTokenChangeTimeKey).Value = LastAccessTokenChangeTime.ToString();
+
                 foreach (PropertyInfo item in from pi in typeof(SettingsManager).GetRuntimeProperties()
                                               where pi.GetMethod.IsStatic && pi.GetMethod.IsPublic && pi.SetMethod.IsPublic
                                               select pi)
@@ -802,11 +839,12 @@ namespace Game
                     {
                         Log.Warning(string.Format("Setting \"{0}\" could not be saved. Reason: {1}", new object[2]
                         {
-                            item.Name,
-                            ex.Message
+                        item.Name,
+                        ex.Message
                         }));
                     }
                 }
+
                 var xElement1 = new XElement("DisableMods");
                 var xElement2 = new XElement("ModSettings");
                 foreach (ModEntity modEntity in ModsManager.ModListAll)
@@ -822,14 +860,17 @@ namespace Game
                 xElement.Add(xElement1);
                 ModsManager.SaveSettings(xElement);
                 ModsManager.SaveModSettings(xElement2);
+
                 using (Stream stream = Storage.OpenFile(ModsManager.SettingPath, OpenFileMode.Create))
                 {
                     XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
                 }
+
                 using (Stream stream = Storage.OpenFile(ModsManager.ModsSetPath, OpenFileMode.Create))
                 {
                     XmlUtils.SaveXmlToStream(xElement2, stream, null, throwOnError: true);
                 }
+
                 Log.Information("Saved settings");
             }
             catch (Exception e)
