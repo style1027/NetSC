@@ -315,6 +315,19 @@ namespace Game
             {
                 return;
             }
+            // 遍历所有列表项，确保 m_widgetsByIndex 包含所有控件
+            for (int i = 0; i < m_items.Count; i++)
+            {
+                object obj = m_items[i];
+
+                // 如果控件尚未创建，则动态创建控件并添加到 m_widgetsByIndex
+                if (!m_widgetsByIndex.TryGetValue(i, out Widget widget))
+                {
+                    widget = ItemWidgetFactory(obj);
+                    widget.Tag = obj;
+                    m_widgetsByIndex.Add(i, widget);
+                }
+            }
             int x = (int)MathUtils.Floor(ScrollPosition / ItemSize);
             int x2 = (int)MathUtils.Floor((ScrollPosition + size) / ItemSize);
             m_firstVisibleIndex = MathUtils.Max(x, 0);
@@ -329,6 +342,14 @@ namespace Game
                     m_widgetsByIndex.Add(i, value);
                 }
                 Children.Add(value);
+            }
+            // 添加前 30 个控件到 Children（如果不在当前可见范围内）
+            for (int i = 0; i < Math.Min(m_items.Count, 30); i++)
+            {
+                if (!Children.Contains(m_widgetsByIndex[i]))
+                {
+                    Children.Add(m_widgetsByIndex[i]);
+                }
             }
         }
     }

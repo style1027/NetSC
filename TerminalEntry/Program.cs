@@ -176,6 +176,10 @@ namespace TerminalEntry
                     break;
                 case "click":
                     int first;
+                    for (int i = 0; i < interactives.Count; i++)
+                    {
+                        Console.WriteLine($"[{i}] {FindAllText(interactives[i])}");
+                    }
                     if (cmd.ReadArg(out first))
                     {
                         if (first < 0 || first >= interactives.Count)
@@ -184,10 +188,40 @@ namespace TerminalEntry
                         }
                         else
                         {
+                            //var widget = interactives[first];
+                            //term.QueueEvent(() => Click(widget));
+                            //Console.WriteLine("success");
+                            //last_ls = term.TriggerCmd("ls", 6);
                             var widget = interactives[first];
-                            term.QueueEvent(() => Click(widget));
-                            Console.WriteLine("success");
-                            last_ls = term.TriggerCmd("ls", 6);
+
+                            // 如果控件是 ListPanelWidget 的子控件，滚动到目标位置
+                            if (widget.ParentWidget is ListPanelWidget listPanel)
+                            {
+                                // 计算目标控件的索引
+                                int targetIndex = listPanel.m_widgetsByIndex.FirstOrDefault(kvp => kvp.Value == widget).Key;
+
+                                // 滚动到目标控件的位置
+                                if (targetIndex >= 0)
+                                {
+                                    listPanel.ScrollPosition = targetIndex * listPanel.ItemSize;
+                                    listPanel.CreateListWidgets(listPanel.ActualSize.Y); // 更新可见控件
+                                }
+                            }
+
+                            // 确保控件现在在屏幕上可见
+                            if (widget.IsVisible)
+                            {
+                                term.QueueEvent(() => Click(widget));
+                                Console.WriteLine("success");
+                                last_ls = term.TriggerCmd("ls", 6);
+                            }
+                            else
+                            {
+                                Console.WriteLine("Widget is not visible and cannot be clicked.");
+                                Console.WriteLine("fail");
+                                last_ls = term.TriggerCmd("ls", 6);
+                            }
+
                         }
                     }
                     break;
@@ -536,6 +570,8 @@ namespace TerminalEntry
             interactives.Clear();
             foreach (var b in AllChildern(children))
             {
+                //b.IsVisible = true; // 强制显示所有控件
+                //Console.WriteLine($"Widget: {b.Name}, Type: {b.GetType().Name}, IsEnabled: {b.IsEnabled}, IsVisible: {b.IsVisible}");
                 if (!b.IsEnabled || !b.IsVisible) continue;
                 if (b is ButtonWidget)
                 {
@@ -558,12 +594,25 @@ namespace TerminalEntry
                 else if (b is ListPanelWidget)
                 {
                     Console.WriteLine($"{b.Name} : ListPanel");
+                    Console.WriteLine($"ListPanelWidget: {b.Name}, Children Count: {((ListPanelWidget)b).m_widgetsByIndex.Count}");
                     var list = b as ListPanelWidget;
-                    int i = 0;
-                    foreach (var c in list.m_widgetsByIndex)
+                    for (int i = 0; i < list.m_items.Count; i++)
                     {
-                        Console.WriteLine($"[{interactives.Count}]:\n{FindAllText(c.Value)}");
-                        if (list.SelectedIndex == c.Key)
+                        // 获取当前列表项
+                        object item = list.m_items[i];
+
+                        // 动态创建控件（确保所有项都被处理）
+                        Widget widget = list.ItemWidgetFactory(item);
+
+                        // 如果控件已经存在于 m_widgetsByIndex，则优先使用已存在的控件
+                        if (list.m_widgetsByIndex.TryGetValue(i, out Widget existingWidget))
+                        {
+                            widget = existingWidget;
+                        }
+
+                        // 输出控件信息
+                        Console.WriteLine($"[{i}]:\n{FindAllText(widget)}");
+                        if (list.SelectedIndex == i)
                         {
                             Console.WriteLine("  [√]");
                         }
@@ -571,9 +620,15 @@ namespace TerminalEntry
                         {
                             Console.WriteLine("  [ ]");
                         }
-                        i++;
-                        interactives.Add(c.Value);
+
+                        // 避免重复添加控件到 interactives
+                        if (!interactives.Contains(widget))
+                        {
+                            interactives.Add(widget);
+                        }
+                       
                     }
+                    int ab = 0;
                 }
                 else if (b is TextBoxWidget)
                 {
