@@ -35,7 +35,7 @@ namespace Game.NetWork.Packages
         public int[] Shafts;
 
         public int m_X;
-        public byte m_Y;
+        public int m_Y;
         public int m_Z;
         public int m_value;
 
@@ -78,7 +78,7 @@ namespace Game.NetWork.Packages
         {
             m_type = request ? DataType.RequestChangeCell : DataType.ChangeCell;
             m_X = x;
-            m_Y = (byte)y;
+            m_Y = y;
             m_Z = z;
             m_value = v;
         }
@@ -120,7 +120,7 @@ namespace Game.NetWork.Packages
                     foreach (CellChange cellChange in cellChanges)
                     {
                         writer.Write(cellChange.X);
-                        writer.Write((byte)cellChange.Y);
+                        writer.Write(cellChange.Y);
                         writer.Write(cellChange.Z);
                         writer.Write(cellChange.Value);
                     }
@@ -148,7 +148,7 @@ namespace Game.NetWork.Packages
                 case DataType.RequestChangeCell:
                 case DataType.ChangeCell:
                     m_X = reader.ReadInt32();
-                    m_Y = reader.ReadByte();
+                    m_Y = reader.ReadInt32();
                     m_Z = reader.ReadInt32();
                     m_value = reader.ReadInt32();
                     break;
@@ -166,7 +166,7 @@ namespace Game.NetWork.Packages
                     {
                         CellChange cellChange = new CellChange();
                         cellChange.X = reader.ReadInt32();
-                        cellChange.Y = reader.ReadByte();
+                        cellChange.Y = reader.ReadInt32();
                         cellChange.Z = reader.ReadInt32();
                         cellChange.Value = reader.ReadInt32();
                         cellChanges.Add(cellChange);

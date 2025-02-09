@@ -982,37 +982,38 @@ namespace Game
                 for (int j = y - 1; j <= y + 1; j++)
                 {
                     Random random = new Random(m_seed + i + 119 * j);
-                    int num = random.Int(0, 10);
-                    for (int k = 0; k < num; k++)
-                    {
-                        random.Int(0, 1);
-                    }
+                    
                     float num2 = CalculateMountainRangeFactor(i * 16, j * 16);
-                    int num3 = (int)(5f + 3f * num2 * SimplexNoise.OctavedNoise(i, j, 0.33f, 1, 1f, 1f));
+                    int num3 = (int)(20f + 3f * num2 * SimplexNoise.OctavedNoise(i, j, 0.33f, 1, 1f, 1f));
                     for (int l = 0; l < num3; l++)
                     {
                         int x2 = i * 16 + random.Int(0, 15);
                         int y2 = random.Int(5, 500);
                         int z = j * 16 + random.Int(0, 15);
                         m_coalBrushes[random.Int(0, m_coalBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z, 3);
+                        m_coalBrushes[random.Int(0, m_coalBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z, 67);
                     }
-                    int num4 = (int)(6f + 2f * num2 * SimplexNoise.OctavedNoise(i + 1211, j + 396, 0.33f, 1, 1f, 1f));
+                    int num4 = (int)(16f + 2f * num2 * SimplexNoise.OctavedNoise(i + 1211, j + 396, 0.33f, 1, 1f, 1f));
                     for (int m = 0; m < num4; m++)
                     {
                         int x3 = i * 16 + random.Int(0, 15);
                         int y3 = random.Int(20, 400);
                         int z2 = j * 16 + random.Int(0, 15);
                         m_copperBrushes[random.Int(0, m_copperBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z2, 3);
+                        m_copperBrushes[random.Int(0, m_copperBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z2, 67);
+
+
                     }
-                    int num5 = (int)(5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 713, j + 211, 0.33f, 1, 1f, 1f));
+                    int num5 = (int)(15f + 2f * num2 * SimplexNoise.OctavedNoise(i + 713, j + 211, 0.33f, 1, 1f, 1f));
                     for (int n = 0; n < num5; n++)
                     {
                         int x4 = i * 16 + random.Int(0, 15);
                         int y4 = random.Int(2, 400);
                         int z3 = j * 16 + random.Int(0, 15);
                         m_ironBrushes[random.Int(0, m_ironBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z3, 67);
+                        m_ironBrushes[random.Int(0, m_ironBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z3, 3);
                     }
-                    int num6 = (int)(3f + 3f * num2 * SimplexNoise.OctavedNoise(i + 915, j + 272, 0.33f, 1, 1f, 1f));
+                    int num6 = (int)(13f + 3f * num2 * SimplexNoise.OctavedNoise(i + 915, j + 272, 0.33f, 1, 1f, 1f));
                     for (int num7 = 0; num7 < num6; num7++)
                     {
                         int x5 = i * 16 + random.Int(0, 15);
@@ -1020,15 +1021,16 @@ namespace Game
                         int z4 = j * 16 + random.Int(0, 15);
                         m_saltpeterBrushes[random.Int(0, m_saltpeterBrushes.Count - 1)].PaintFastSelective(chunk, x5, y5, z4, 4);
                     }
-                    int num8 = (int)(3f + 2f * num2 * SimplexNoise.OctavedNoise(i + 711, j + 1194, 0.33f, 1, 1f, 1f));
+                    int num8 = (int)(13f + 2f * num2 * SimplexNoise.OctavedNoise(i + 711, j + 1194, 0.33f, 1, 1f, 1f));
                     for (int num9 = 0; num9 < num8; num9++)
                     {
                         int x6 = i * 16 + random.Int(0, 15);
                         int y6 = random.Int(2, 400);
                         int z5 = j * 16 + random.Int(0, 15);
                         m_sulphurBrushes[random.Int(0, m_sulphurBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z5, 67);
+                        m_sulphurBrushes[random.Int(0, m_sulphurBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z5, 63);
                     }
-                    int num10 = (int)(0.5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 432, j + 907, 0.33f, 1, 1f, 1f));
+                    int num10 = (int)(1.5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 432, j + 907, 0.33f, 1, 1f, 1f));
                     for (int num11 = 0; num11 < num10; num11++)
                     {
                         int x7 = i * 16 + random.Int(0, 15);
@@ -1036,13 +1038,14 @@ namespace Game
                         int z6 = j * 16 + random.Int(0, 15);
                         m_diamondBrushes[random.Int(0, m_diamondBrushes.Count - 1)].PaintFastSelective(chunk, x7, y7, z6, 67);
                     }
-                    int num12 = (int)(3f + 2f * num2 * SimplexNoise.OctavedNoise(i + 799, j + 131, 0.33f, 1, 1f, 1f));
+                    int num12 = (int)(13f + 2f * num2 * SimplexNoise.OctavedNoise(i + 799, j + 131, 0.33f, 1, 1f, 1f));
                     for (int num13 = 0; num13 < num12; num13++)
                     {
                         int x8 = i * 16 + random.Int(0, 15);
                         int y8 = random.Int(2, 400);
                         int z7 = j * 16 + random.Int(0, 15);
                         m_germaniumBrushes[random.Int(0, m_germaniumBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z7, 67);
+                        m_germaniumBrushes[random.Int(0, m_germaniumBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z7, 3);
                     }
                 }
             }

@@ -37,7 +37,7 @@ namespace Game
 			Vector3 position = target.ComponentBody.Position;
 			foreach (ComponentCreature creature in m_subsystemCreatureSpawn.Creatures)
 			{
-				if (Vector3.DistanceSquared(position, creature.ComponentBody.Position) < 256f)
+				if (Vector3.DistanceSquared(position, creature.ComponentBody.Position) < 512f)
 				{
 					ComponentHerdBehavior componentHerdBehavior = creature.Entity.FindComponent<ComponentHerdBehavior>();
 					if (componentHerdBehavior != null && componentHerdBehavior.HerdName == HerdName && componentHerdBehavior.m_autoNearbyCreaturesHelp)
