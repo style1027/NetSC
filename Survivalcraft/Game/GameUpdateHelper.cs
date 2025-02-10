@@ -37,6 +37,14 @@ namespace Game
                     response.EnsureSuccessStatusCode();
                     string responseBody = await response.Content.ReadAsStringAsync();
                     UpdateInformation result = JsonConvert.DeserializeObject<UpdateInformation>(responseBody);
+                    if (result.NoRelease)
+                    {
+                        DialogsManager.ShowDialog(null, new MessageDialog("错误", "本版本未开放", LanguageControl.Ok, null, delegate (MessageDialogButton button)
+                        {
+                            Environment.Exit(0);
+                        }));
+                        return;
+                    }
                     if (result.NeedUpdate)
                     {
                         string fName = "GameUpdateHelper";
@@ -71,6 +79,7 @@ namespace Game
     public class UpdateInformation
     {
         public bool NeedUpdate { get; set; }
+        public bool NoRelease { get; set; }
         public string UpdateMessage { get; set; }
         public string UpdateUrl { get; set; }
     }
