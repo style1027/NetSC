@@ -474,6 +474,7 @@ namespace Game
             GeneratePumpkins(chunk);
             GenerateKelp(chunk);
             GenerateSeagrass(chunk);
+            //GenerateUnderwaterCoal(chunk);
             GenerateBottomSuckers(chunk);
             GenerateTraps(chunk);
             GenerateIvy(chunk);
@@ -1925,7 +1926,66 @@ namespace Game
                 }
             }
         }
+        public void GenerateUnderwaterCoal(TerrainChunk chunk)
+        {
+            
 
+            int x = chunk.Coords.X;
+            int y = chunk.Coords.Y;
+            Random random = new Random(m_seed + x + 11111 * y);
+
+            for (int i = 0; i < 4; i++) // 每个区块生成 4 个煤炭群
+            {
+                int num = random.Int(1, 14);
+                int num2 = random.Int(1, 14);
+                int num3 = chunk.Origin.X + num;
+                int num4 = chunk.Origin.Y + num2;
+
+               // bool nearShore = CalculateOceanShoreDistance(num3, num4) < 10f;
+                int clusterSize = random.Int(2, 5); // 每个煤炭群包含 2 到 5 个方块
+
+                for (int j = 0; j < clusterSize; j++)
+                {
+                    int x2 = num + random.Int(-1, 1);
+                    int z = num2 + random.Int(-1, 1);
+                    int waterDepth = 0;
+
+                    for (int yLevel = 254; yLevel >= 0; yLevel--)
+                    {
+                        int blockId = Terrain.ExtractContents(chunk.GetCellValueFast(x2, yLevel, z));
+
+                        switch (blockId)
+                        {
+                            case 18: // 水体
+                                waterDepth++;
+                                if (waterDepth > 32)
+                                {
+                                    break;
+                                }
+                                continue;
+
+                            default:
+                                // 如果水体下方是泥土、沙子或花岗岩，则生成煤炭
+                                if (waterDepth > 9 && (blockId == 2 || blockId == 7 || blockId == 3))
+                                {
+                                    int coalCount = random.Int(1, MathUtils.Min(waterDepth, 5)); // 煤炭数量
+                                    for (int k = 0; k < coalCount; k++)
+                                    {
+                                        chunk.SetCellValueFast(x2, yLevel -2 + k, z, Terrain.MakeBlockValue(16)); // 煤炭方块
+                                        //m_coalBrushes[random.Int(0, m_coalBrushes.Count - 1)].PaintFastSelective(chunk, x2, yLevel, z, 3);
+                                        //m_coalBrushes[random.Int(0, m_coalBrushes.Count - 1)].PaintFastSelective(chunk, x2, yLevel, z, 2);
+                                    }
+                                }
+                                break;
+
+                            case 0: // 空气
+                                continue;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
         public void GenerateIvy(TerrainChunk chunk)
         {
             if (!TGExtras)
