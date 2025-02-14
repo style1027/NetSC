@@ -113,16 +113,16 @@ public class ManageUserScreen : Screen
                 LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("BlocksTextureItem.Details");
                 rectangleWidget.Subtexture = listItem.ImgTexture == null ? ContentManager.Get<Subtexture>("Textures/headimg") : new Subtexture(listItem.ImgTexture, Vector2.Zero, Vector2.One);
                 rectangleWidget.TextureLinearFilter = true;
-                labelWidget.Text = $"{listItem.Name}   ID:{listItem.Id}   ÕËºÅ:{listItem.UserNo}";
+                labelWidget.Text = $"{listItem.Name}   ID:{listItem.Id}   è´¦å·:{listItem.UserNo}";
                 if (listItem.IsLock == 1)
                 {
-                    labelWidget2.Text = "Ëø¶¨Ê±³¤: " + (float)((int)(listItem.LockDuration / 8.64f)) / 10000f + "Ìì";
-                    labelWidget2.Text += "  ½âËøÊ±¼ä: " + GetMsg(listItem.UnlockTime);
-                    labelWidget2.Text += "  Ëø¶¨Ô­Òò:" + GetMsg(listItem.LockReason);
+                    labelWidget2.Text = "é”å®šæ—¶é•¿: " + (float)((int)(listItem.LockDuration / 8.64f)) / 10000f + "å¤©";
+                    labelWidget2.Text += "  è§£é”æ—¶é—´: " + GetMsg(listItem.UnlockTime);
+                    labelWidget2.Text += "  é”å®šåŸå› :" + GetMsg(listItem.LockReason);
                 }
                 else
                 {
-                    labelWidget2.Text = $"¾­Ñé:{GetMsg(listItem.Money)}  ÓÊÏä:{GetMsg(listItem.Email)} IPµØÖ·:{GetMsg(listItem.LoginIP)}";
+                    labelWidget2.Text = $"ç»éªŒ:{GetMsg(listItem.Money)}  é‚®ç®±:{GetMsg(listItem.Email)} IPåœ°å€:{GetMsg(listItem.LoginIP)}";
                 }
                 labelWidget.Color = Color.White;
                 if (listItem.IsLock == 1)
@@ -157,15 +157,15 @@ public class ManageUserScreen : Screen
             var listItem = obj as ComUserInfo;
             if (listItem != null && m_contentList.SelectedItem == listItem)
             {
-                string msg = $"ÓÃ»§ID: {listItem.Id}\nÓÃ»§Ãû: {GetMsg(listItem.UserNo)}\nêÇ³Æ: {GetMsg(listItem.Name)}\nÓÊÏä{GetMsg(listItem.Email)}\nIP:{GetMsg(listItem.LoginIP)}";
-                msg += $"\nÓÃ»§Token: {GetMsg(listItem.Token)}\n×´Ì¬: " + (listItem.IsLock == 1 ? "Ëø¶¨" : (listItem.Status == 0 ? "Î´¼¤»î" : (listItem.Die == 1 ? "ËÀÓã" : "Õı³£")));
-                msg += $"\nÊÇ·ñÎª¹ÜÀí: " + (listItem.IsAdmin == 1 ? "ÊÇ" : "·ñ") + "  " + "È¨ÏŞµÈ¼¶: " + listItem.Authority;
-                msg += $"\nÕÒ»ØÃÜÂëToken: {GetMsg(listItem.PawToken)}\n³ÆºÅ×é: {GetMsg(listItem.MGroup)}\n×¢²áÊ±¼ä: {GetMsg(listItem.RegTime)}\n×îºóµÇÂ¼Ê±¼ä: {GetMsg(listItem.LastLoginTime)}";
-                msg += $"\nµ±Ìì·¢ËÍÓÊ¼ş´ÎÊı: {GetMsg(listItem.EmailCount)}\nÓÊÏäËø¶¨Ê±¼ä: {GetMsg(listItem.EmailTime)}";
-                msg += $"\nÊÖ»úºÅ: {GetMsg(listItem.Moblie)}\nÇøºÅ: {GetMsg(listItem.AreaCode)}";
-                msg += $"\nÉÏ´ÎËø¶¨Ê±¼ä: " + GetMsg(listItem.LockTime) + "\nËø¶¨Ô­Òò: " + GetMsg(listItem.LockReason);
-                msg += $"\nËø¶¨Ê±³¤: " + (float)((int)(listItem.LockDuration / 8.64f)) / 10000f + "Ìì\n½âËøÊ±¼ä: " + GetMsg(listItem.UnlockTime);
-                var messageDialog = new MessageDialog("ÏêÏ¸ĞÅÏ¢:" + listItem.Name, msg, LanguageControl.Ok, null, null);
+                string msg = $"ç”¨æˆ·ID: {listItem.Id}\nç”¨æˆ·å: {GetMsg(listItem.UserNo)}\næ˜µç§°: {GetMsg(listItem.Name)}\né‚®ç®±{GetMsg(listItem.Email)}\nIP:{GetMsg(listItem.LoginIP)}";
+                msg += $"\nç”¨æˆ·Token: {GetMsg(listItem.Token)}\nçŠ¶æ€: " + (listItem.IsLock == 1 ? "é”å®š" : (listItem.Status == 0 ? "æœªæ¿€æ´»" : (listItem.Die == 1 ? "æ­»é±¼" : "æ­£å¸¸")));
+                msg += $"\næ˜¯å¦ä¸ºç®¡ç†: " + (listItem.IsAdmin == 1 ? "æ˜¯" : "å¦") + "  " + "æƒé™ç­‰çº§: " + listItem.Authority;
+                msg += $"\næ‰¾å›å¯†ç Token: {GetMsg(listItem.PawToken)}\nç§°å·ç»„: {GetMsg(listItem.MGroup)}\næ³¨å†Œæ—¶é—´: {GetMsg(listItem.RegTime)}\næœ€åç™»å½•æ—¶é—´: {GetMsg(listItem.LastLoginTime)}";
+                msg += $"\nå½“å¤©å‘é€é‚®ä»¶æ¬¡æ•°: {GetMsg(listItem.EmailCount)}\né‚®ç®±é”å®šæ—¶é—´: {GetMsg(listItem.EmailTime)}";
+                msg += $"\næ‰‹æœºå·: {GetMsg(listItem.Moblie)}\nåŒºå·: {GetMsg(listItem.AreaCode)}";
+                msg += $"\nä¸Šæ¬¡é”å®šæ—¶é—´: " + GetMsg(listItem.LockTime) + "\né”å®šåŸå› : " + GetMsg(listItem.LockReason);
+                msg += $"\né”å®šæ—¶é•¿: " + (float)((int)(listItem.LockDuration / 8.64f)) / 10000f + "å¤©\nè§£é”æ—¶é—´: " + GetMsg(listItem.UnlockTime);
+                var messageDialog = new MessageDialog("è¯¦ç»†ä¿¡æ¯:" + listItem.Name, msg, LanguageControl.Ok, null, null);
                 DialogsManager.ShowDialog(null, messageDialog);
             }
         };
@@ -194,7 +194,7 @@ public class ManageUserScreen : Screen
                 m_lockButton.IsEnabled = true;
                 m_resetButton.IsEnabled = true;
             }
-            m_lockButton.Text = (item.IsLock == 1) ? "½âËø" : "Ëø¶¨";
+            m_lockButton.Text = (item.IsLock == 1) ? "è§£é”" : "é”å®š";
         }
         else
         {
@@ -209,7 +209,7 @@ public class ManageUserScreen : Screen
             {
                 filters.Add(item);
             }
-            DialogsManager.ShowDialog(null, new ListSelectionDialog("ÇëÑ¡Ôñ", filters, 60f, (object item) => GetFilterDisplayName((Filter)item), delegate (object result)
+            DialogsManager.ShowDialog(null, new ListSelectionDialog("è¯·é€‰æ‹©", filters, 60f, (object item) => GetFilterDisplayName((Filter)item), delegate (object result)
             {
                 m_filter = (Filter)result;
                 UpdateList(null);
@@ -223,7 +223,7 @@ public class ManageUserScreen : Screen
             {
                 searchTypes.Add(item);
             }
-            DialogsManager.ShowDialog(null, new ListSelectionDialog("ÇëÑ¡Ôñ", searchTypes, 60f, (object item) => GetSearchTypeName((SearchType)item), delegate (object result)
+            DialogsManager.ShowDialog(null, new ListSelectionDialog("è¯·é€‰æ‹©", searchTypes, 60f, (object item) => GetSearchTypeName((SearchType)item), delegate (object result)
             {
                 m_searchType = (SearchType)result;
             }));
@@ -237,13 +237,13 @@ public class ManageUserScreen : Screen
             ComUserInfo item = (ComUserInfo)m_contentList.SelectedItem;
             if (item.IsLock == 0)
             {
-                DialogsManager.ShowDialog(null, new TextBoxDialog("ÇëÊäÈëËø¶¨Ô­Òò", item.LockReason, 1024, delegate (string reason)
+                DialogsManager.ShowDialog(null, new TextBoxDialog("è¯·è¾“å…¥é”å®šåŸå› ", item.LockReason, 1024, delegate (string reason)
                 {
-                    DialogsManager.ShowDialog(null, new TextBoxDialog("ÇëÊäÈëËø¶¨Ê±³¤£¬µ¥Î»ÎªÌì", "1", 1024, delegate (string duration)
+                    DialogsManager.ShowDialog(null, new TextBoxDialog("è¯·è¾“å…¥é”å®šæ—¶é•¿ï¼Œå•ä½ä¸ºå¤©", "1", 1024, delegate (string duration)
                     {
                         if (!string.IsNullOrEmpty(reason) && !string.IsNullOrEmpty(duration))
                         {
-                            var busyDialog = new CancellableBusyDialog("²Ù×÷µÈ´ıÖĞ", autoHideOnCancel: false);
+                            var busyDialog = new CancellableBusyDialog("æ“ä½œç­‰å¾…ä¸­", autoHideOnCancel: false);
                             DialogsManager.ShowDialog(null, busyDialog);
                             int s_duration = (int)(double.Parse(duration) * 86400);
                             CommunityContentManager.UpdateLockState(item.Id, 1, reason, s_duration, busyDialog.Progress, delegate (byte[] data)
@@ -251,8 +251,8 @@ public class ManageUserScreen : Screen
                                 DialogsManager.HideDialog(busyDialog);
                                 UpdateList(null);
                                 var result = (JsonObject)WebManager.JsonFromBytes(data);
-                                string msg = result[0].ToString() == "200" ? "³É¹¦Ëø¶¨£º" + item.Name : result[1].ToString();
-                                DialogsManager.ShowDialog(null, new MessageDialog("²Ù×÷³É¹¦", msg, LanguageControl.Ok, null, null));
+                                string msg = result[0].ToString() == "200" ? "æˆåŠŸé”å®šï¼š" + item.Name : result[1].ToString();
+                                DialogsManager.ShowDialog(null, new MessageDialog("æ“ä½œæˆåŠŸ", msg, LanguageControl.Ok, null, null));
                             }, delegate (Exception e) {
                                 DialogsManager.HideDialog(busyDialog);
                                 DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null, null));
@@ -263,19 +263,19 @@ public class ManageUserScreen : Screen
             }
             else
             {
-                DialogsManager.ShowDialog(null, new MessageDialog("È·ÈÏ½âËø£¿", item.Name, LanguageControl.Ok, LanguageControl.Cancel, delegate (MessageDialogButton button)
+                DialogsManager.ShowDialog(null, new MessageDialog("ç¡®è®¤è§£é”ï¼Ÿ", item.Name, LanguageControl.Ok, LanguageControl.Cancel, delegate (MessageDialogButton button)
                 {
                     if (button == MessageDialogButton.Button1)
                     {
-                        var busyDialog = new CancellableBusyDialog("²Ù×÷µÈ´ıÖĞ", autoHideOnCancel: false);
+                        var busyDialog = new CancellableBusyDialog("æ“ä½œç­‰å¾…ä¸­", autoHideOnCancel: false);
                         DialogsManager.ShowDialog(null, busyDialog);
                         CommunityContentManager.UpdateLockState(item.Id, 0, "", 0, busyDialog.Progress, delegate (byte[] data)
                         {
                             DialogsManager.HideDialog(busyDialog);
                             UpdateList(null);
                             var result = (JsonObject)WebManager.JsonFromBytes(data);
-                            string msg = result[0].ToString() == "200" ? "³É¹¦½âËø£º" + item.Name : result[1].ToString();
-                            DialogsManager.ShowDialog(null, new MessageDialog("²Ù×÷³É¹¦", msg, LanguageControl.Ok, null, null));
+                            string msg = result[0].ToString() == "200" ? "æˆåŠŸè§£é”ï¼š" + item.Name : result[1].ToString();
+                            DialogsManager.ShowDialog(null, new MessageDialog("æ“ä½œæˆåŠŸ", msg, LanguageControl.Ok, null, null));
                         }, delegate (Exception e) {
                             DialogsManager.HideDialog(busyDialog);
                             DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null, null));
@@ -287,18 +287,18 @@ public class ManageUserScreen : Screen
         if (m_resetButton.IsClicked && m_contentList.SelectedItem != null && m_contentList.SelectedItem is ComUserInfo)
         {
             ComUserInfo item = (ComUserInfo)m_contentList.SelectedItem;
-            DialogsManager.ShowDialog(null, new MessageDialog("È·ÈÏÖØÖÃÃÜÂë£¿", item.Name, LanguageControl.Ok, LanguageControl.Cancel, delegate (MessageDialogButton button)
+            DialogsManager.ShowDialog(null, new MessageDialog("ç¡®è®¤é‡ç½®å¯†ç ï¼Ÿ", item.Name, LanguageControl.Ok, LanguageControl.Cancel, delegate (MessageDialogButton button)
             {
                 if (button == MessageDialogButton.Button1)
                 {
-                    var busyDialog = new CancellableBusyDialog("²Ù×÷µÈ´ıÖĞ", autoHideOnCancel: false);
+                    var busyDialog = new CancellableBusyDialog("æ“ä½œç­‰å¾…ä¸­", autoHideOnCancel: false);
                     DialogsManager.ShowDialog(null, busyDialog);
                     CommunityContentManager.ResetPassword(item.Id, busyDialog.Progress, delegate (byte[] data)
                     {
                         DialogsManager.HideDialog(busyDialog);
                         var result = (JsonObject)WebManager.JsonFromBytes(data);
-                        string msg = result[0].ToString() == "200" ? "³É¹¦ÖØÖÃÃÜÂë£¬ÃÜÂëÎª123456" : result[1].ToString();
-                        DialogsManager.ShowDialog(null, new MessageDialog("²Ù×÷³É¹¦", msg, LanguageControl.Ok, null, null));
+                        string msg = result[0].ToString() == "200" ? "æˆåŠŸé‡ç½®å¯†ç ï¼Œå¯†ç ä¸º123456" : result[1].ToString();
+                        DialogsManager.ShowDialog(null, new MessageDialog("æ“ä½œæˆåŠŸ", msg, LanguageControl.Ok, null, null));
                     }, delegate (Exception e) {
                         DialogsManager.HideDialog(busyDialog);
                         DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null, null));
@@ -369,11 +369,11 @@ public class ManageUserScreen : Screen
     {
         switch (filter)
         {
-            case Filter.All: return "È«²¿Ãûµ¥";
-            case Filter.Admin: return "¹ÜÀíÔ±Ãûµ¥";
-            case Filter.Blacklisted: return "·â½ûÃûµ¥";
-            case Filter.Inactive: return "Î´¼¤»îÃûµ¥";
-            case Filter.Die: return "ËÀÓãÃûµ¥";
+            case Filter.All: return "å…¨éƒ¨åå•";
+            case Filter.Admin: return "ç®¡ç†å‘˜åå•";
+            case Filter.Blacklisted: return "å°ç¦åå•";
+            case Filter.Inactive: return "æœªæ¿€æ´»åå•";
+            case Filter.Die: return "æ­»é±¼åå•";
         }
         return "";
     }
@@ -382,13 +382,13 @@ public class ManageUserScreen : Screen
     {
         switch (searchType)
         {
-            case SearchType.ByName: return "êÇ³Æ";
-            case SearchType.ByEmail: return "ÓÊÏä";
-            case SearchType.ByUserId: return "ÓÃ»§ID";
-            case SearchType.ByUserNo: return "ÓÃ»§Ãû";
+            case SearchType.ByName: return "æ˜µç§°";
+            case SearchType.ByEmail: return "é‚®ç®±";
+            case SearchType.ByUserId: return "ç”¨æˆ·ID";
+            case SearchType.ByUserNo: return "ç”¨æˆ·å";
             case SearchType.ByToken: return "Token";
-            case SearchType.ByLoginIP: return "µÇÂ¼IP";
-            case SearchType.ByLockReason: return "Ëø¶¨Ô­Òò";
+            case SearchType.ByLoginIP: return "ç™»å½•IP";
+            case SearchType.ByLockReason: return "é”å®šåŸå› ";
         }
         return "";
     }

@@ -123,9 +123,9 @@ namespace Game
             }
         }
 
-        public Vector3 StanceBoxSize => new Vector3(BoxSize.X, ((CrouchFactor >= 1f) ? 0.4f : 1f) * BoxSize.Y, BoxSize.Z);//²ÎÓëÔËËãµÄÅö×²Ïä
+        public Vector3 StanceBoxSize => new Vector3(BoxSize.X, ((CrouchFactor >= 1f) ? 0.4f : 1f) * BoxSize.Y, BoxSize.Z);//å‚ä¸è¿ç®—çš„ç¢°æ’ç®±
 
-        public Vector3 BoxSize//Ô­Ê¼Åö×²Ïä
+        public Vector3 BoxSize//åŸå§‹ç¢°æ’ç®±
 		{
 			get;
 			set;
@@ -527,9 +527,9 @@ namespace Game
 			TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(Terrain.ToCell(position.X), Terrain.ToCell(position.Z));
 			if (chunkAtCell == null || chunkAtCell.State <= TerrainChunkState.InvalidContents4)
 			{
-			//                ¹¦ÄÜ£º
-			//¼ì²éµ±Ç°ÊµÌåËùÔÚµÄµØĞÎ¿éÊÇ·ñÓĞĞ§¡£
-			//Èç¹ûµØĞÎ¿éÎŞĞ§£¨chunkAtCell == null »ò chunkAtCell.State <= TerrainChunkState.InvalidContents4£©£¬½«ËÙ¶ÈÉèÖÃÎªÁã²¢ÌáÇ°ÍË³ö¡£
+			//                åŠŸèƒ½ï¼š
+			//æ£€æŸ¥å½“å‰å®ä½“æ‰€åœ¨çš„åœ°å½¢å—æ˜¯å¦æœ‰æ•ˆã€‚
+			//å¦‚æœåœ°å½¢å—æ— æ•ˆï¼ˆchunkAtCell == null æˆ– chunkAtCell.State <= TerrainChunkState.InvalidContents4ï¼‰ï¼Œå°†é€Ÿåº¦è®¾ç½®ä¸ºé›¶å¹¶æå‰é€€å‡ºã€‚
 				Velocity = Vector3.Zero;
 				return;
 			}
@@ -537,7 +537,7 @@ namespace Game
 			FindBodiesCollisionBoxes(position, m_bodiesCollisionBoxes);
 			m_movingBlocksCollisionBoxes.Clear();
 			FindMovingBlocksCollisionBoxes(position, m_movingBlocksCollisionBoxes);
-			//¿¨×¡µØĞÎÖĞÊÜÉË
+			//å¡ä½åœ°å½¢ä¸­å—ä¼¤
 			if (!MoveToFreeSpace(0.6f))
 			{
                 m_crouchFactor = CanCrouch ? 1f : 0f;
@@ -554,7 +554,7 @@ namespace Game
 							ComponentPlayer componentPlayer =Entity.FindComponent<ComponentPlayer>();
 							if(componentPlayer != null)
 							{
-                                componentPlayer.ComponentGui.DisplaySmallMessage("Äã¿¨×¡ÁË", Color.White, true, true);
+                                componentPlayer.ComponentGui.DisplaySmallMessage("ä½ å¡ä½äº†", Color.White, true, true);
                             }
                             
                             m_crushInjureTime = 0f;
@@ -658,7 +658,7 @@ namespace Game
 			}
             if (!StandingOnValue.HasValue && dt != 0)
             {
-				//Ô­°æ´Ó¸ß´¦µôÂä»á±äÕ¾Á¢×´Ì¬£¬ÕâÀï¸ÄÎª²»»á
+				//åŸç‰ˆä»é«˜å¤„æ‰è½ä¼šå˜ç«™ç«‹çŠ¶æ€ï¼Œè¿™é‡Œæ”¹ä¸ºä¸ä¼š
                 //TargetCrouchFactor = 0f;
             }
             UpdateImmersionData();
@@ -908,8 +908,8 @@ namespace Game
 			return false;
 		}
 		/**
-		 * Æï³ËÎ»ÖÃ¿ØÖÆ
-		 * ÏÂÂäÎ»ÖÃ¿ØÖÆ
+		 * éª‘ä¹˜ä½ç½®æ§åˆ¶
+		 * ä¸‹è½ä½ç½®æ§åˆ¶
 		 * */
 		public void MoveWithCollision(float dt, Vector3 move)
 		{
@@ -949,7 +949,7 @@ namespace Game
 		{
 			Vector3 boxSize = StanceBoxSize;
 			m_collisionBoxes.Clear();
-			if (ImmersionFactor <= 0f && m_crouchFactor >= 1f && axis != 1)//½ûÓÃÍæ¼ÒÔÚË®ÖĞ¶×ÏÂµÄÅö×²ÏäÂß¼­
+			if (ImmersionFactor <= 0f && m_crouchFactor >= 1f && axis != 1)//ç¦ç”¨ç©å®¶åœ¨æ°´ä¸­è¹²ä¸‹çš„ç¢°æ’ç®±é€»è¾‘
             {
 				FindSneakCollisionBoxes(position, new Vector2(boxSize.X - 0.08f, boxSize.Z - 0.08f), m_collisionBoxes);
 			}
@@ -977,13 +977,13 @@ namespace Game
 			if ((axis != 1) | isSmoothRising)
 			{
 				BoundingBox smoothRiseBox = boundingBox;
-                // ÌáÈ¡ Min µÄÖµµ½¾Ö²¿±äÁ¿
+                // æå– Min çš„å€¼åˆ°å±€éƒ¨å˜é‡
                 Vector3 min = smoothRiseBox.Min;
 
-                // ĞŞ¸Ä Min.Y µÄÖµ
+                // ä¿®æ”¹ Min.Y çš„å€¼
                 min.Y += MaxSmoothRiseHeight;
 
-                // ½«ĞŞ¸ÄºóµÄÖµÖØĞÂ¸³Öµ»Ø smoothRiseBox.Min
+                // å°†ä¿®æ”¹åçš„å€¼é‡æ–°èµ‹å€¼å› smoothRiseBox.Min
                 smoothRiseBox.Min = min;
                 num = CalculateSmoothRisePushBack(boundingBox, smoothRiseBox, axis, m_collisionBoxes, out pushingCollisionBox);
 			}
@@ -993,7 +993,7 @@ namespace Game
 			}
 			BoundingBox box = new BoundingBox(position - new Vector3(boxSize.X / 2f, 0f, boxSize.Z / 2f) + v, position + new Vector3(boxSize.X / 2f, boxSize.Y, boxSize.Z / 2f) - v);
 			CollisionBox pushingCollisionBox2;
-			//¿Í»§¶Ënum2Îª0
+			//å®¢æˆ·ç«¯num2ä¸º0
 			float num2 = CalculatePushBack(box, axis, m_bodiesCollisionBoxes, out pushingCollisionBox2);
             if (MathUtils.Abs(num) > MathUtils.Abs(num2))
 			{
@@ -1040,7 +1040,7 @@ namespace Game
 				{
 					return;
 				}
-                //Åö×²¶Ô·½£¬Ê¹¶Ô·½·¢ÉúÒÆ¶¯
+                //ç¢°æ’å¯¹æ–¹ï¼Œä½¿å¯¹æ–¹å‘ç”Ÿç§»åŠ¨
                 ComponentBody componentBody = pushingCollisionBox2.ComponentBody;
                 switch (axis)
                 {
@@ -1197,7 +1197,7 @@ namespace Game
 		{
 			if (Player != null)
 			{
-				//È¥µô´«ËÍ³öÁìµØÊ¯
+				//å»æ‰ä¼ é€å‡ºé¢†åœ°çŸ³
 				//if (m_subsystemTime.PeriodicGameTimeEvent(1f, 5f))
 				//{
 				//	if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriyInnerCircle((int)Position.X, (int)Position.Z, out Territoriy territoriy2))
@@ -1206,7 +1206,7 @@ namespace Game
 				//		{
 				//			if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(Player, territoriy2))
 				//			{
-				//				Player.ComponentGui.DisplaySmallMessage("Äã½øÈëÁË±ğÈËµÄÁìµØ£¬ÒÑ±»Ëæ»úËÍ³ö", Color.Yellow, false, true);
+				//				Player.ComponentGui.DisplaySmallMessage("ä½ è¿›å…¥äº†åˆ«äººçš„é¢†åœ°ï¼Œå·²è¢«éšæœºé€å‡º", Color.Yellow, false, true);
 				//				Point3 point = new Point3(Position);
 				//				int count = 0;
 				//				do
@@ -1237,7 +1237,7 @@ namespace Game
 						{
 							if (m_subsystemTime.PeriodicGameTimeEvent(1f, 0))
 							{
-								Player.ComponentGui.DisplaySmallMessage("ÄãÃ»ÓĞÍ¨¹ı¸ÃÁìµØµÄÈ¨ÏŞ", Color.Yellow, false, true);
+								Player.ComponentGui.DisplaySmallMessage("ä½ æ²¡æœ‰é€šè¿‡è¯¥é¢†åœ°çš„æƒé™", Color.Yellow, false, true);
 							};
 							return false;
 						}

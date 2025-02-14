@@ -54,13 +54,13 @@ namespace Game
             {
                 try
                 {
-                    // 调用 SetOnlineAccessToken 方法设置新的 OnlineAccessToken
+                    // 璋冪敤 SetOnlineAccessToken 鏂规硶璁剧疆鏂扮殑 OnlineAccessToken
                     SettingsManager.SetOnlineAccessToken(text);
                     DialogsManager.HideDialog(this);
                 }
                 catch (InvalidOperationException ex)
                 {
-                    DialogsManager.Alert("Error", ex.Message); // 显示错误提示
+                    DialogsManager.Alert("Error", ex.Message); // 鏄剧ず閿欒鎻愮ず
                 }
             }
             if (base.Input.Cancel || m_cancelButtonWidget.IsClicked)
@@ -71,7 +71,7 @@ namespace Game
 
         private bool IsOfflineToken(string text)
         {
-            if (string.IsNullOrEmpty(text)) // 先检查是否为空或 null
+            if (string.IsNullOrEmpty(text)) // 鍏堟鏌ユ槸鍚︿负绌烘垨 null
             {
                 return false;
             }
@@ -84,13 +84,13 @@ namespace Game
             int num = 0;
             foreach (char c in text)
             {
-                if ("0123456789ABCDEFabcdef".Contains(c.ToString())) // 使用 c.ToString() 直接处理字符
+                if ("0123456789ABCDEFabcdef".Contains(c.ToString())) // 浣跨敤 c.ToString() 鐩存帴澶勭悊瀛楃
                 {
                     num++;
                 }
             }
 
-            return num == 32; // 确保字符是有效的十六进制字符
+            return num == 32; // 纭繚瀛楃鏄湁鏁堢殑鍗佸叚杩涘埗瀛楃
         }
     }
 }

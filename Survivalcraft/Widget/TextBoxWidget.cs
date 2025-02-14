@@ -108,7 +108,7 @@ namespace Game
 #if DESKTOP
                         if (m_hasFocus && Text == string.Empty)
                         {
-                            //Çå¿ÕÖ®Ç°µÄÊäÈë
+                            //æ¸…ç©ºä¹‹å‰çš„è¾“å…¥
                             KeyboardInput.GetInput();
                         }
 #endif
@@ -280,7 +280,7 @@ namespace Game
                     }
                 }
 #else
-                //´¦ÀíÎÄ×ÖÉ¾³ı
+                //å¤„ç†æ–‡å­—åˆ é™¤
                 if (KeyboardInput.DeletePressed)
                 {
                     if (CaretPosition != 0)
@@ -303,7 +303,7 @@ namespace Game
                         m_scroll = MathUtils.Max(0, m_scroll);
                     }
                 }
-                //´¦ÀíÎÄ×ÖÊäÈë
+                //å¤„ç†æ–‡å­—è¾“å…¥
                 string inputString = KeyboardInput.GetInput();
                 if (JustOpened)
                 {
@@ -318,11 +318,11 @@ namespace Game
             }
             if (Input.Click.HasValue)
             {
-                //´¦ÀíµçÄÔ¼üÅÌÊäÈëÊ±»á´¦Àí³ÉÓÎÏ·ÊäÈë
+                //å¤„ç†ç”µè„‘é”®ç›˜è¾“å…¥æ—¶ä¼šå¤„ç†æˆæ¸¸æˆè¾“å…¥
                 HasFocus = HitTestGlobal(Input.Click.Value.Start) == this && HitTestGlobal(Input.Click.Value.End) == this;
             }
             if (HasFocus)
-            { //´¦Àí¸´ÖÆÕ³ÌùÊÂ¼ş
+            { //å¤„ç†å¤åˆ¶ç²˜è´´äº‹ä»¶
                 if (Input.IsKeyDown(Key.Control))
                 {
                     if (Input.IsKeyDownOnce(Key.V))

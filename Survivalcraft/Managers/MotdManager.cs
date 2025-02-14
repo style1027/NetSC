@@ -149,7 +149,7 @@ namespace Game
                     {
                         if (result.ContainsKey("msg") && result["msg"].ToString() == "Bomb")
                         {
-                            Log.Warning("µ±Ç°°æ±¾ÒÑ¹ıÆÚ£¬ÇëµÈ´ıĞÂ°æ±¾");
+                            Log.Warning("å½“å‰ç‰ˆæœ¬å·²è¿‡æœŸï¼Œè¯·ç­‰å¾…æ–°ç‰ˆæœ¬");
                             Environment.Exit(0);
                         }
                     }
@@ -175,7 +175,7 @@ namespace Game
             //}
             //}
 
-            //Database·ÀĞŞ¸Ä¼ì²â
+            //Databaseé˜²ä¿®æ”¹æ£€æµ‹
             if (Time.PeriodicEvent(60, 15)) DatabaseManager.CheckDataBaseValid();
 
             if (!forceChecked && Time.PeriodicEvent(30, 15)) ClientCheck();
@@ -348,16 +348,16 @@ namespace Game
             try
             {
                 string time = m_bulletin.Time.Contains("$") ? m_bulletin.Time.Split(new char[] { '$' }, StringSplitOptions.RemoveEmptyEntries)[1] : string.Empty;
-                if (!string.IsNullOrEmpty(time)) time = (IsCNLanguageType() ? "¹«¸æ·¢²¼Ê±¼ä: " : "Time: ") + time;
+                if (!string.IsNullOrEmpty(time)) time = (IsCNLanguageType() ? "å…¬å‘Šå‘å¸ƒæ—¶é—´: " : "Time: ") + time;
                 string title = IsCNLanguageType() ? m_bulletin.Title : m_bulletin.EnTitle;
                 string content = IsCNLanguageType() ? m_bulletin.Content : m_bulletin.EnContent;
                 BulletinDialog bulletinDialog = new BulletinDialog(title, content, time, delegate
                 {
                     SettingsManager.BulletinTime = m_bulletin.Time;
                 }, delegate (LabelWidget titleLabel, LabelWidget contentLabel) {
-                    DialogsManager.ShowDialog(null, new TextBoxDialog("ÇëÊäÈë±êÌâ", titleLabel.Text, 1024, delegate (string inputTitle)
+                    DialogsManager.ShowDialog(null, new TextBoxDialog("è¯·è¾“å…¥æ ‡é¢˜", titleLabel.Text, 1024, delegate (string inputTitle)
                     {
-                        DialogsManager.ShowDialog(null, new TextBoxDialog("ÇëÊäÈëÄÚÈİ", contentLabel.Text.Replace("\n", "[n]"), 8192, delegate (string inputContent)
+                        DialogsManager.ShowDialog(null, new TextBoxDialog("è¯·è¾“å…¥å†…å®¹", contentLabel.Text.Replace("\n", "[n]"), 8192, delegate (string inputContent)
                         {
                             if (!string.IsNullOrEmpty(inputTitle) && !string.IsNullOrEmpty(inputContent))
                             {
@@ -407,17 +407,17 @@ namespace Game
                     string newDownloadedData = SettingsManager.MotdLastDownloadedData.Substring(0, num);
                     newDownloadedData += xElement.ToString();
                     newDownloadedData += SettingsManager.MotdLastDownloadedData.Substring(num2);
-                    var busyDialog = new CancellableBusyDialog("²Ù×÷µÈ´ıÖĞ", autoHideOnCancel: false);
+                    var busyDialog = new CancellableBusyDialog("æ“ä½œç­‰å¾…ä¸­", autoHideOnCancel: false);
                     DialogsManager.ShowDialog(null, busyDialog);
                     SaveBulletin(newDownloadedData, busyDialog.Progress, delegate (byte[] data) {
                         DialogsManager.HideDialog(busyDialog);
                         var result = (JsonObject)WebManager.JsonFromBytes(data);
-                        string msg = result[0].ToString() == "200" ? "¹«¸æÒÑ¸üĞÂ,½¨ÒéÖØÆôÓÎÏ·¼ì²éĞ§¹û" : result[1].ToString();
+                        string msg = result[0].ToString() == "200" ? "å…¬å‘Šå·²æ›´æ–°,å»ºè®®é‡å¯æ¸¸æˆæ£€æŸ¥æ•ˆæœ" : result[1].ToString();
                         if (result[0].ToString() == "200")
                         {
                             SettingsManager.MotdLastDownloadedData = newDownloadedData;
                         }
-                        DialogsManager.ShowDialog(null, new MessageDialog("²Ù×÷³É¹¦", msg, LanguageControl.Ok, null, null));
+                        DialogsManager.ShowDialog(null, new MessageDialog("æ“ä½œæˆåŠŸ", msg, LanguageControl.Ok, null, null));
                     }, delegate (Exception e) {
                         DialogsManager.HideDialog(busyDialog);
                         Log.Error("SaveBulletin:" + e.Message);

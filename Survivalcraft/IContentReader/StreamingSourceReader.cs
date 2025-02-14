@@ -1,4 +1,4 @@
-﻿using Engine.Media;
+using Engine.Media;
 using System.IO;
 namespace Game.IContentReader
 {

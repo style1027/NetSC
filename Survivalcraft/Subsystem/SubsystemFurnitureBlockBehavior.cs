@@ -69,7 +69,7 @@ namespace Game
 
 		public FurnitureDesign TryAddDesign(FurnitureDesign design)
 		{
-			//Ñ°ÕÒÒÑ¾­´æÔÚµÄ¼Ò¾ß
+			//å¯»æ‰¾å·²ç»å­˜åœ¨çš„å®¶å…·
 			for (int i = 0; i < m_furnitureDesigns.Length; i++)
 			{
 				if (m_furnitureDesigns[i] != null && m_furnitureDesigns[i].Compare(design))
@@ -77,7 +77,7 @@ namespace Game
 					return m_furnitureDesigns[i];
 				}
 			}
-			//½«¼Ò¾ß²åÈëµ½ÎªnullµÄÎ»ÖÃ
+			//å°†å®¶å…·æ’å…¥åˆ°ä¸ºnullçš„ä½ç½®
 			for (int j = 0; j < m_furnitureDesigns.Length; j++)
 			{
 				if (m_furnitureDesigns[j] == null)
@@ -266,7 +266,7 @@ namespace Game
 			{
 				componentMiner.ComponentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 3), Color.White, blinking: true, playNotificationSound: false);
 #if DEBUG
-				Log.Information("´´½¨¼Ò¾ßÊ§°Ü");
+				Log.Information("åˆ›å»ºå®¶å…·å¤±è´¥");
 #endif
 			}
 			else
@@ -291,7 +291,7 @@ namespace Game
 					componentMiner.ComponentCreature.PlayerStats.FurnitureItemsMade += num3;
 				}
 #if DEBUG
-				Log.Information("´´½¨¼Ò¾ß£ºIndex" + design.Index);
+				Log.Information("åˆ›å»ºå®¶å…·ï¼šIndex" + design.Index);
 #endif
 			}
 			return design;
@@ -356,7 +356,7 @@ namespace Game
 		}
 
 		/// <summary>
-		/// ±éÀú±³°ü·½¿é£¬Èç¹û²»´æÔÚ£¬ÔòÈÃËüÎªnull
+		/// éå†èƒŒåŒ…æ–¹å—ï¼Œå¦‚æœä¸å­˜åœ¨ï¼Œåˆ™è®©å®ƒä¸ºnull
 		/// </summary>
 		public void GarbageCollectDesigns()
 		{

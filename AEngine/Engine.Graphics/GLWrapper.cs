@@ -1,6 +1,6 @@
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°OpenTK¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œOpenTKâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 using OpenTK.Graphics.ES20;
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°OpenTK¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œOpenTKâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -53,37 +53,37 @@ namespace Engine.Graphics
 
 		public static All m_blendEquationColor;
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All m_blendEquationAlpha;
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All m_blendFuncSource;
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All m_blendFuncSourceColor;
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All m_blendFuncSourceAlpha;
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All m_blendFuncDestination;
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All m_blendFuncDestinationColor;
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All m_blendFuncDestinationAlpha;
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static Dictionary<All, bool> m_enableDisableStates;
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 
 		public static bool?[] m_vertexAttribArray;
 
@@ -174,9 +174,9 @@ namespace Engine.Graphics
 			m_scissorRectangle = null;
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static bool Enable(All state)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (!m_enableDisableStates.TryGetValue(state, out bool value) || !value)
 			{
@@ -187,9 +187,9 @@ namespace Engine.Graphics
 			return false;
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static bool Disable(All state)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (!m_enableDisableStates.TryGetValue(state, out bool value) | value)
 			{
@@ -200,9 +200,9 @@ namespace Engine.Graphics
 			return false;
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static bool IsEnabled(All state)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (!m_enableDisableStates.TryGetValue(state, out bool value))
 			{
@@ -241,9 +241,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void CullFace(All cullFace)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (cullFace != m_cullFace)
 			{
@@ -252,9 +252,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void FrontFace(All frontFace)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (frontFace != m_frontFace)
 			{
@@ -263,9 +263,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void DepthFunc(All depthFunction)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (depthFunction != m_depthFunction)
 			{
@@ -314,9 +314,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void BlendEquation(All blendEquation)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (blendEquation != m_blendEquation)
 			{
@@ -327,11 +327,11 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void BlendEquationSeparate(All blendEquationColor, All blendEquationAlpha)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (blendEquationColor != m_blendEquationColor || blendEquationAlpha != m_blendEquationAlpha)
 			{
@@ -342,11 +342,11 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void BlendFunc(All blendFuncSource, All blendFuncDestination)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (blendFuncSource != m_blendFuncSource || blendFuncDestination != m_blendFuncDestination)
 			{
@@ -360,15 +360,15 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void BlendFuncSeparate(All blendFuncSourceColor, All blendFuncDestinationColor, All blendFuncSourceAlpha, All blendFuncDestinationAlpha)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (blendFuncSourceColor != m_blendFuncSourceColor || blendFuncDestinationColor != m_blendFuncDestinationColor || blendFuncSourceAlpha != m_blendFuncSourceAlpha || blendFuncDestinationAlpha != m_blendFuncDestinationAlpha)
 			{
@@ -396,9 +396,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void BindTexture(All target, int texture, bool forceBind)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (target == All.Texture2D)
 			{
@@ -418,9 +418,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void ActiveTexture(All textureUnit)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (textureUnit != m_activeTextureUnit)
 			{
@@ -429,9 +429,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void BindBuffer(All target, int buffer)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			switch (target)
 			{
@@ -508,9 +508,9 @@ namespace Engine.Graphics
 			GL.DeleteFramebuffers(1, ref framebuffer);
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void DeleteBuffer(All target, int buffer)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			if (target == All.ArrayBuffer)
 			{
@@ -846,9 +846,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static void TranslateVertexElementFormat(VertexElementFormat vertexElementFormat, out All type, out bool normalize)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			switch (vertexElementFormat)
 			{
@@ -925,9 +925,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All TranslatePrimitiveType(PrimitiveType primitiveType)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			switch (primitiveType)
 			{
@@ -944,9 +944,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All TranslateTextureFilterModeMin(TextureFilterMode filterMode, bool isMipmapped)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			switch (filterMode)
 			{
@@ -1009,9 +1009,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All TranslateTextureFilterModeMag(TextureFilterMode filterMode)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			switch (filterMode)
 			{
@@ -1038,9 +1038,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All TranslateTextureAddressMode(TextureAddressMode addressMode)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			switch (addressMode)
 			{
@@ -1053,9 +1053,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All TranslateCompareFunction(CompareFunction compareFunction)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			switch (compareFunction)
 			{
@@ -1080,9 +1080,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All TranslateBlendFunction(BlendFunction blendFunction)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			switch (blendFunction)
 			{
@@ -1097,9 +1097,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All TranslateBlend(Blend blend)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			switch (blend)
 			{
@@ -1134,9 +1134,9 @@ namespace Engine.Graphics
 			}
 		}
 
-#pragma warning disable CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning disable CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		public static All TranslateDepthFormat(DepthFormat depthFormat)
-#pragma warning restore CS0246 // Î´ÄÜÕÒµ½ÀàĞÍ»òÃüÃû¿Õ¼äÃû¡°All¡±(ÊÇ·ñÈ±ÉÙ using Ö¸Áî»ò³ÌĞò¼¯ÒıÓÃ?)
+#pragma warning restore CS0246 // æœªèƒ½æ‰¾åˆ°ç±»å‹æˆ–å‘½åç©ºé—´åâ€œAllâ€(æ˜¯å¦ç¼ºå°‘ using æŒ‡ä»¤æˆ–ç¨‹åºé›†å¼•ç”¨?)
 		{
 			switch (depthFormat)
 			{

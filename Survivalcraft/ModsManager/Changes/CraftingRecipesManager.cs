@@ -172,7 +172,7 @@ namespace Game
 				{
                     if (componentPlayer != null)
                     {
-                        componentPlayer.ComponentGui.DisplaySmallMessage("´ËÎïÆ·ÒÑ±»½ûÓÃ", Color.Red, false, true);
+                        componentPlayer.ComponentGui.DisplaySmallMessage("æ­¤ç‰©å“å·²è¢«ç¦ç”¨", Color.Red, false, true);
                     }
                     return null;
                 }

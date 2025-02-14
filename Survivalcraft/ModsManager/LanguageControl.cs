@@ -1,4 +1,4 @@
-﻿using Engine;
+using Engine;
 using SimpleJson;
 using System.Collections.Generic;
 using System.IO;

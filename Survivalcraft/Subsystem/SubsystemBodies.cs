@@ -88,7 +88,7 @@ namespace Game
 			for (int i = 0; i < m_componentBodies.Count; i++)
 			{
 				ComponentBody componentBody = m_componentBodies.Array[i];
-                if (componentBody == null) continue;//Ìø¹ıÒì³£ÉíÌåµÄÅĞ¶Ï
+                if (componentBody == null) continue;//è·³è¿‡å¼‚å¸¸èº«ä½“çš„åˆ¤æ–­
                 float? num2;
 				if (inflateAmount > 0f)
 				{
@@ -187,7 +187,7 @@ namespace Game
                             CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemBodyPackage(item.Value) { To = item.Key });
                         }
                     }
-                    //ÔÚÕâÀïÖØÖÃ±êÖ¾
+                    //åœ¨è¿™é‡Œé‡ç½®æ ‡å¿—
                     foreach (var item in ToSendList)
                     {
                         foreach (var body in item.Value)

@@ -94,7 +94,7 @@ namespace Game
                     {
                         if(!SubsystemBedrockBlockBehavior.AllowPlayerAction(componentPlayer, territoriy))
 						{
-							componentPlayer.ComponentGui.DisplaySmallMessage("ÁìµØÄÚµÄÔØ¾ß²»¿É³ËÆï", Color.Yellow, false, false);
+							componentPlayer.ComponentGui.DisplaySmallMessage("é¢†åœ°å†…çš„è½½å…·ä¸å¯ä¹˜éª‘", Color.Yellow, false, false);
                             return;
 						}
                     }
@@ -192,7 +192,7 @@ namespace Game
 				ComponentHealth componentHealth = mount.Entity.FindComponent<ComponentHealth>();
 				if (m_outOfMountTime > 0.1f || (componentHealth != null && componentHealth.Health <= 0f) || ComponentCreature.ComponentHealth.Health <= 0f)
 				{
-                    //·şÎñÆ÷ºÍ¿Í»§¶Ë¶¼ÓÉ×Ô¼º¿ØÖÆÏÂÂí
+                    //æœåŠ¡å™¨å’Œå®¢æˆ·ç«¯éƒ½ç”±è‡ªå·±æ§åˆ¶ä¸‹é©¬
                     if (CommonLib.WorkType != WorkType.Local && ComponentCreature.ComponentBody.Player != null && !ComponentCreature.ComponentBody.Player.PlayerData.IsMainPlayer)
                     {
 

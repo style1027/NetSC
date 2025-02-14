@@ -101,10 +101,10 @@ namespace Engine.Media
 			}
 		}
 		/// <summary>
-		/// ÎÆÀíÍ¼
+		/// çº¹ç†å›¾
 		/// </summary>
-		/// <param name="texture">Í¼Æ¬ÎÄ¼şµÄÊäÈëÁ÷</param>
-		/// <param name="glyphs">Î»Í¼Êı¾İµÄÊäÈëÁ÷</param>
+		/// <param name="texture">å›¾ç‰‡æ–‡ä»¶çš„è¾“å…¥æµ</param>
+		/// <param name="glyphs">ä½å›¾æ•°æ®çš„è¾“å…¥æµ</param>
 		public static BitmapFont Initialize(Stream TextureStream, Stream GlyphsStream, Vector2? customGlyphOffset = null)
         {
 			try

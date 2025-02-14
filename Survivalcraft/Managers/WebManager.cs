@@ -1,4 +1,4 @@
-﻿#if DESKTOP
+#if DESKTOP
 using Engine;
 using System;
 using System.Collections.Generic;

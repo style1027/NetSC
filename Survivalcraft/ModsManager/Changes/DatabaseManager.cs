@@ -95,7 +95,7 @@ namespace Game
             return null;
         }
         /// <summary>
-        /// 检查Database数据是否被修改器修改
+        /// 妫�鏌atabase鏁版嵁鏄惁琚慨鏀瑰櫒淇敼
         /// </summary>
         public static void CheckDataBaseValid()
         {
@@ -114,13 +114,13 @@ namespace Game
                     }
                 }
 #if DEBUG
-                Log.Information($"本次检测Database数据耗时：{useTime:0.000}s");
+                Log.Information($"鏈妫�娴婦atabase鏁版嵁鑰楁椂锛歿useTime:0.000}s");
 #endif
             });
         }
         public static List<DatabaseObject> GetParameterTypeList(GameDatabase database)
         {
-            var playerEntityGuid = new Guid("4be6c1c5-d65d-4537-8a8b-a391969e6dc2");//玩家的EntityTemplate的Guid
+            var playerEntityGuid = new Guid("4be6c1c5-d65d-4537-8a8b-a391969e6dc2");//鐜╁鐨凟ntityTemplate鐨凣uid
             var djBase = database.Database.FindDatabaseObject(playerEntityGuid, database.EntityTemplateType, true);
             var pp = djBase.GetExplicitNestingChildren(database.MemberComponentTemplateType, true);
             List<DatabaseObject> Parameters = new List<DatabaseObject>();

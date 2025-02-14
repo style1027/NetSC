@@ -35,21 +35,21 @@ namespace Game
 			switch (Terrain.ExtractData(value))
 			{
 			case 0:
-				return "高草种子";
+				return "楂樿崏绉嶅瓙";
 			case 1:
-				return "红花种子";
+				return "绾㈣姳绉嶅瓙";
 			case 2:
-				return "紫花";
+				return "绱姳";
 			case 3:
-				return "白花种子";
+				return "鐧借姳绉嶅瓙";
 			case 4:
-				return "野生小麦种子";
+				return "閲庣敓灏忛害绉嶅瓙";
 			case 5:
-				return "小麦种子";
+				return "灏忛害绉嶅瓙";
 			case 6:
-				return "棉花种子";
+				return "妫夎姳绉嶅瓙";
 			case 7:
-				return "南瓜种子";
+				return "鍗楃摐绉嶅瓙";
 			default:
 				return string.Empty;
 			}

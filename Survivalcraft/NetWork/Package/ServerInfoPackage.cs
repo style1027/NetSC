@@ -1,4 +1,4 @@
-﻿using Engine;
+using Engine;
 using System;
 using System.Net;
 using static Game.NetPlayScreen;

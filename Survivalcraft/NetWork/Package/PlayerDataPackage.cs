@@ -1,4 +1,4 @@
-﻿using Engine;
+using Engine;
 using System;
 using GameEntitySystem;
 using TemplatesDatabase;

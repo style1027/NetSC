@@ -174,15 +174,15 @@ namespace Game
 			}
 			else
 			{
-				// »ñÈ¡¼¾½ÚĞÅÏ¢
+				// è·å–å­£èŠ‚ä¿¡æ¯
                 Season season = GetSeason(Terrain.ExtractData(oldValue));
-				// »ñÈ¡·½¿éµÄcontentĞÅÏ¢
+				// è·å–æ–¹å—çš„contentä¿¡æ¯
 				int blockContents = Terrain.ExtractContents(oldValue);
-                // »ñÈ¡Ê÷Ò¶µÄ¼¾½ÚÖĞµÄÊ±¼ä²¢Î»ÒÆ
-                // ¼¾½ÚÖĞÊ±¼ä±»±£´æÔÚ·½¿éµÄ14~16Î»Àï (ËùÒÔÊ÷Ò¶ÔÚÒ»¸ö¼¾½ÚÀï¹²ÓĞ7¸ö×´Ì¬)
+                // è·å–æ ‘å¶çš„å­£èŠ‚ä¸­çš„æ—¶é—´å¹¶ä½ç§»
+                // å­£èŠ‚ä¸­æ—¶é—´è¢«ä¿å­˜åœ¨æ–¹å—çš„14~16ä½é‡Œ (æ‰€ä»¥æ ‘å¶åœ¨ä¸€ä¸ªå­£èŠ‚é‡Œå…±æœ‰7ä¸ªçŠ¶æ€)
                 int timeOfSeason = (Terrain.ExtractData(oldValue) & 7) << 14;
-                // ½«¼¾½Ú¼Ó½ø»ñÈ¡µ½µÄcontentĞÅÏ¢Àï
-                // ¼¾½ÚĞÅÏ¢±»±£´æÔÚ·½¿éµÄ17~18Î»Àï
+                // å°†å­£èŠ‚åŠ è¿›è·å–åˆ°çš„contentä¿¡æ¯é‡Œ
+                // å­£èŠ‚ä¿¡æ¯è¢«ä¿å­˜åœ¨æ–¹å—çš„17~18ä½é‡Œ
                 int dropVaule = ((int)season << 17) | blockContents | timeOfSeason;
                 dropValues.Add(new BlockDropValue
 				{

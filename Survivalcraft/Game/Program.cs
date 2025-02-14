@@ -38,7 +38,7 @@ namespace Game
 
         public static event Action<HandleUriItem> HandleUri;
 
-        public static Action<string, string> RamDataChangeException;//ÄÚ´æÊıÖµ±»ĞŞ¸ÄÊÂ¼ş
+        public static Action<string, string> RamDataChangeException;//å†…å­˜æ•°å€¼è¢«ä¿®æ”¹äº‹ä»¶
 
         public const string Scheme = "com.candy.survivalcraft";
         private class LiteNetLog : INetLogger
@@ -102,7 +102,7 @@ namespace Game
                         ComponentPlayer player = GameManager.Project.FindSubsystem<SubsystemPlayers>().MainPlayer;
                         if (player != null)
                         {
-                            player.ComponentHealth.Injure(1.0f, null, true, "³¢ÊÔ×÷±×±»ÉóÅĞËÀÉñ´ø×ß");
+                            player.ComponentHealth.Injure(1.0f, null, true, "å°è¯•ä½œå¼Šè¢«å®¡åˆ¤æ­»ç¥å¸¦èµ°");
                         }
                     }
                 }
@@ -114,18 +114,18 @@ namespace Game
             Display.DeviceReset += ContentManager.Display_DeviceReset;
 			Window.UnhandledException += delegate (UnhandledExceptionInfo e)
 			{
-				DialogsManager.Alert("Î´´¦ÀíµÄÒì³£" + e.Exception.Message, e.Exception.StackTrace);
+				DialogsManager.Alert("æœªå¤„ç†çš„å¼‚å¸¸" + e.Exception.Message, e.Exception.StackTrace);
 				Log.Error(e.Exception.Message);
 				e.IsHandled = true;
 			};
             ScreensManager.OnEnterScreen += AutoEnterServer.EnterServer;
             
 #if DEBUG
-            Window.Run(480, 320, WindowMode.Resizable, "[Debug]Éú´æÕ½Õù2.4Áª»ú" + ProjectNet.Server_Version);
+            Window.Run(480, 320, WindowMode.Resizable, "[Debug]ç”Ÿå­˜æˆ˜äº‰2.4è”æœº" + ProjectNet.Server_Version);
 #elif NOGUI
-            Window.Run(600, 1400, WindowMode.Resizable, "[NOGUI]Éú´æÕ½Õù2.4Áª»ú" + ProjectNet.Server_Version);
+            Window.Run(600, 1400, WindowMode.Resizable, "[NOGUI]ç”Ÿå­˜æˆ˜äº‰2.4è”æœº" + ProjectNet.Server_Version);
 #else
-			Window.Run(1440, 960, WindowMode.Resizable, "Éú´æÕ½Õù2.4Áª»ú" + ProjectNet.Server_Version);
+			Window.Run(1440, 960, WindowMode.Resizable, "ç”Ÿå­˜æˆ˜äº‰2.4è”æœº" + ProjectNet.Server_Version);
 #endif
         }
 

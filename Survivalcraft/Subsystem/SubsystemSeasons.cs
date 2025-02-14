@@ -6,7 +6,7 @@ using TemplatesDatabase;
 
 namespace Game
 {
-    //²âÊÔ×¢ÊÍÑ§Ï°
+    //æµ‹è¯•æ³¨é‡Šå­¦ä¹ 
     public class SubsystemSeasons : Subsystem, IUpdateable
     {
         public SubsystemGameInfo m_subsystemGameInfo;
@@ -76,7 +76,7 @@ namespace Game
 
         public void Update(float dt)
         {
-            if (NetWork.CommonLib.WorkType == (NetWork.WorkType.Client))//Èç¹ûÊÇ¿Í»§¶Ë£¬²»Ö´ĞĞ¸üĞÂ¼¾½Ú
+            if (NetWork.CommonLib.WorkType == (NetWork.WorkType.Client))//å¦‚æœæ˜¯å®¢æˆ·ç«¯ï¼Œä¸æ‰§è¡Œæ›´æ–°å­£èŠ‚
             {
                 return;
             }
@@ -85,7 +85,7 @@ namespace Game
             Season = season;
             TimeOfSeason = timeOfSeason;
             seasonIndex = (int)Season;
-            if (Time.PeriodicEvent(10, 0.0)&& NetWork.CommonLib.WorkType == NetWork.WorkType.Server)//·şÎñÆ÷Ã¿Ê®Ãë¸üĞÂÒ»´Î´«µİ¸ø¿Í»§¶Ë¼¾½ÚĞÅÏ¢
+            if (Time.PeriodicEvent(10, 0.0)&& NetWork.CommonLib.WorkType == NetWork.WorkType.Server)//æœåŠ¡å™¨æ¯åç§’æ›´æ–°ä¸€æ¬¡ä¼ é€’ç»™å®¢æˆ·ç«¯å­£èŠ‚ä¿¡æ¯
             {
                 NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemSeasonPackage(seasonIndex, TimeOfSeason));
             }

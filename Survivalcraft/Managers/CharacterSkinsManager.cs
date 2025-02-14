@@ -33,7 +33,7 @@ namespace Game
 			Storage.CreateDirectory(ModsManager.CharacterSkinsDirectoryName);
 		}
 		/// <summary>
-		/// ÊÇ·ñÎªPak×ÊÔ´
+		/// æ˜¯å¦ä¸ºPakèµ„æº
 		/// </summary>
 		/// <param name="name"></param>
 		/// <returns></returns>
@@ -42,7 +42,7 @@ namespace Game
 			return name.StartsWith("$");
 		}
 		/// <summary>
-		/// ÊÇ·ñ¾ßÓĞÆ¤·ô×ÊÔ´
+		/// æ˜¯å¦å…·æœ‰çš®è‚¤èµ„æº
 		/// </summary>
 		/// <param name="name"></param>
 		/// <returns></returns>
@@ -53,7 +53,7 @@ namespace Game
 			return false;
 		}
 		/// <summary>
-		/// ±£´æbytesÆ¤·ôÊı¾İÎªÎÄ¼ş
+		/// ä¿å­˜bytesçš®è‚¤æ•°æ®ä¸ºæ–‡ä»¶
 		/// </summary>
 		/// <param name="name"></param>
 		/// <param name="skinData"></param>
@@ -80,11 +80,11 @@ namespace Game
 			return null;
 		}
 		/// <summary>
-		/// »ñÈ¡StorageÖĞµÄÆ¤·ôÎÄ¼şÂ·¾¶
+		/// è·å–Storageä¸­çš„çš®è‚¤æ–‡ä»¶è·¯å¾„
 		/// </summary>
 		/// <param name="name"></param>
 		/// <param name="filename"></param>
-		/// <returns>Æ¤·ôÎÄ¼şµÄ¾ø¶ÔÂ·¾¶</returns>
+		/// <returns>çš®è‚¤æ–‡ä»¶çš„ç»å¯¹è·¯å¾„</returns>
 		public static bool GetFileName(string name, out string filename)
 		{
 			filename = null;
@@ -153,7 +153,7 @@ namespace Game
 			return new DateTime(2000, 1, 1);
 		}
 		/// <summary>
-		/// ¸ù¾İÃû³Æ·µ»ØÆ¤·ôµÄImage×ÊÔ´
+		/// æ ¹æ®åç§°è¿”å›çš®è‚¤çš„Imageèµ„æº
 		/// </summary>
 		/// <param name="name"></param>
 		/// <param name="image"></param>
@@ -164,7 +164,7 @@ namespace Game
 			try
 			{
 				if (GetFileName(name, out string fileName))
-				{//ÔÚStorageÀïÃæ
+				{//åœ¨Storageé‡Œé¢
 					if (Storage.FileExists(fileName))
 					{
 						using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read))
@@ -177,7 +177,7 @@ namespace Game
 					else return false;
 				}
 				else
-				{//ÔÚPakÀïÃæ
+				{//åœ¨Paké‡Œé¢
 					image = ContentManager.Get<Texture2D>("Textures/Creatures/Human" + name.Substring(1).Replace(" ", ""));
 				}
 				return true;

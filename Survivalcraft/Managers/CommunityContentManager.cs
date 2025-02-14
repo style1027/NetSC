@@ -497,7 +497,7 @@ namespace Game
                 {
                     //if (result != null)
                     //{
-                    //    using (FileStream fileStream = new FileStream(Storage.GetSystemPath(ModsManager.ModCachePath) + "/123²âÊÔ.txt", FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite))
+                    //    using (FileStream fileStream = new FileStream(Storage.GetSystemPath(ModsManager.ModCachePath) + "/123â‰¤â€šÂ â€˜.txt", FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite))
                     //    {
                     //        fileStream.Write(result, 0, result.Length);
                     //        fileStream.Flush();

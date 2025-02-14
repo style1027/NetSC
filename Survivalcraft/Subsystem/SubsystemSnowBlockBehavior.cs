@@ -18,7 +18,7 @@ namespace Game
         public static bool CanBeReplacedBySnow(int value)
         {
             int num = Terrain.ExtractContents(value);
-            return BlocksManager.Blocks[num] is FallenLeavesBlock;//new ĞÂÔöÂäÒ¶·½¿é
+            return BlocksManager.Blocks[num] is FallenLeavesBlock;//new ÃÃ‚Ã”Ã¶Ã‚Ã¤Ã’Â¶Â·Â½Â¿Ã©
 
         }
 

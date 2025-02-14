@@ -326,18 +326,18 @@ namespace Game
             {
                 if (CommonLib.WorkType != WorkType.Client)
                 {
-                    //·þÎñÆ÷¹ã²¥Íæ¼ÒÊý¾Ý
+                    //æœåŠ¡å™¨å¹¿æ’­çŽ©å®¶æ•°æ®
                     CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.BodyUpdate) { Except = PlayerData.Client });
                 }
                 else if (PlayerData.IsMainPlayer)
                 {
-                    //¿Í»§¶Ë¹ã²¥×Ô¼ºµÄÊý¾Ý
+                    //å®¢æˆ·ç«¯å¹¿æ’­è‡ªå·±çš„æ•°æ®
                     CommonLib.Net.QueuePackage(new ComponentPlayerPackage(this, ComponentPlayerPackage.PlayerAction.BodyUpdate));
                 }
             }
 
 
-            #region ·þÎñÆ÷´¦ÀíInteract£¬Aim£¬DigÊÂ¼þ
+            #region æœåŠ¡å™¨å¤„ç†Interactï¼ŒAimï¼ŒDigäº‹ä»¶
             if (CommonLib.WorkType != WorkType.Local && !PlayerData.IsMainPlayer)
 			{
 				if (digEvents.Count > 0)
@@ -422,7 +422,7 @@ namespace Game
 			}
 			#endregion
 
-			#region ±¾µØ´¦ÀíInteract£¬Aim£¬DigÊÂ¼þ
+			#region æœ¬åœ°å¤„ç†Interactï¼ŒAimï¼ŒDigäº‹ä»¶
 			if (CommonLib.WorkType == WorkType.Local || (CommonLib.WorkType != WorkType.Local && PlayerData.IsMainPlayer))
 			{
 				digEvent = default;
@@ -538,7 +538,7 @@ namespace Game
 				}
 				if (last_digEvent.digEvent == DigEvent.Start && digEvent.digEvent == DigEvent.None) digEvent.digEvent = DigEvent.Cancel;
 
-				#region Íæ¼Ò¹¥»÷ÊÂ¼þ
+				#region çŽ©å®¶æ”»å‡»äº‹ä»¶
 				if (playerInput.Hit.HasValue && !flag && m_subsystemTime.GameTime - m_lastActionTime > 0.33000001311302185)
 				{
 					BodyRaycastResult? bodyRaycastResult = ComponentMiner.Raycast<BodyRaycastResult>(playerInput.Hit.Value, RaycastMode.Interaction);

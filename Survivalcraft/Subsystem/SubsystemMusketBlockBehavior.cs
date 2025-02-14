@@ -204,7 +204,7 @@ namespace Game
 						}
 						else
 						{
-							//·ÀÖ¹¿Í»§¶ËÉùÒôÖØ¸´
+							//âˆ‘Â¿Ã·Ï€Ã¸Ã•ÂªÃŸâˆ‚Ã€â€¦Ë˜â€œÃ™Ã·Ã¿âˆÂ¥
 							if (num2 != slotValue)
 							{
 								inventory.RemoveNetSlotItems(activeSlotIndex, 1);

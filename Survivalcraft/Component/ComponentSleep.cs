@@ -136,7 +136,7 @@ namespace Game
 		{
 			if (IsSleeping && m_componentPlayer.ComponentHealth.Health > 0f)
 			{
-				//¿ª·şºó£¬Ë¯¾õ»Ö¸´ËÙ¶È¼Ó¿ì5±¶
+				//å¼€æœåï¼Œç¡è§‰æ¢å¤é€Ÿåº¦åŠ å¿«5å€
 				float amount = 0.33f * Time.FrameDuration;
 				if (CommonLib.WorkType == WorkType.Server && m_componentPlayer.ComponentSleep.m_subsystemUpdate.UpdatesPerFrame == 1 && m_componentPlayer.ComponentSleep.IsSleeping) amount *= m_subsystemGameInfo.WorldSettings.RecoverFator;
                 m_sleepFactor = MathUtils.Min(m_sleepFactor + amount, 1f);

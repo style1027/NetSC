@@ -550,7 +550,7 @@ namespace Game
                 if (sourceInventory is Component component)
                 {
                     var player = component.Entity.FindComponent<ComponentPlayer>();
-                    if (player != null) player.ComponentGui.DisplaySmallMessage("´ËÎïÆ·ÒÑ±»½ûÓÃ", Color.Red, false, true);
+                    if (player != null) player.ComponentGui.DisplaySmallMessage("æ­¤ç‰©å“å·²è¢«ç¦ç”¨", Color.Red, false, true);
                 }
                 return false;
             }
@@ -569,7 +569,7 @@ namespace Game
             {
                 IPackage package = new ComponentInventoryPackage(sourceInventorySlot, targetInventorySlot, ComponentInventoryPackage.EventType.HandleMoveItem);
                 CommonLib.Net.QueuePackage(package);
-                //return false; // ÕâÑù¸ãµÄ»°¿Í»§¶ËÌ«ÄÑÊÜÁË
+                //return false; // è¿™æ ·æçš„è¯å®¢æˆ·ç«¯å¤ªéš¾å—äº†
             }
 
 
@@ -590,7 +590,7 @@ namespace Game
 			return false;
 		}
 
-		// ÍÏ×§ÎïÆ·
+		// æ‹–æ‹½ç‰©å“
 		public static bool HandleDragDrop(IInventory sourceInventory, int sourceSlotIndex, DragMode dragMode, IInventory targetInventory, int targetSlotIndex, bool processingOnly, ComponentPlayer componentPlayer = null)
 		{
             int sourceValue = sourceInventory.GetSlotValue(sourceSlotIndex);
@@ -606,7 +606,7 @@ namespace Game
                 if (sourceInventory is Component component)
                 {
                     var player = component.Entity.FindComponent<ComponentPlayer>();
-                    if (player != null) player.ComponentGui.DisplaySmallMessage("´ËÎïÆ·ÒÑ±»½ûÓÃ", Color.Red, false, true);
+                    if (player != null) player.ComponentGui.DisplaySmallMessage("æ­¤ç‰©å“å·²è¢«ç¦ç”¨", Color.Red, false, true);
                 }
                 return false;
             }
@@ -625,7 +625,7 @@ namespace Game
                 package.m_dragMode = dragMode;
                 package.m_processingOnly = processingOnly;
                 CommonLib.Net.QueuePackage(package);
-                // return false; // ÕâÑù¸ãµÄ»°¿Í»§¶ËÌ«ÄÑÊÜÁË
+                // return false; // è¿™æ ·æçš„è¯å®¢æˆ·ç«¯å¤ªéš¾å—äº†
             }
 
 
@@ -636,7 +636,7 @@ namespace Game
 			bool flag = false;
 			if (slotProcessCapacity > 0)
 			{
-				// Õâ¸ö¿ÉÄÜ¾ÍÊÇÍÏ×§ÒÂ·şµ½½ÇÉ«ÉíÉÏ£¬»¹ÓĞÍÏ×§¼ıµ½¹­ÉÏµÄÊµÏÖ
+				// è¿™ä¸ªå¯èƒ½å°±æ˜¯æ‹–æ‹½è¡£æœåˆ°è§’è‰²èº«ä¸Šï¼Œè¿˜æœ‰æ‹–æ‹½ç®­åˆ°å¼“ä¸Šçš„å®ç°
 				int num6 = MathUtils.Min(sourceCount, slotProcessCapacity);
                 int processCount = sourceInventory.RemoveSlotItems(sourceSlotIndex, num6);
 				targetInventory.ProcessSlotItems(sourceInventory, sourceSlotIndex, targetSlotIndex, sourceValue, sourceCount, processCount, out int processedValue, out int processedCount);
@@ -649,7 +649,7 @@ namespace Game
 			}
 			else if (!processingOnly && (targetCount == 0 || sourceValue == targetValue) && targetCount < slotCapacity)
 			{
-				// Õâ¸öÓ¦¸Ã¸úÉÏÃæµÄÒÆ¶¯Ò»Ñù°É
+				// è¿™ä¸ªåº”è¯¥è·Ÿä¸Šé¢çš„ç§»åŠ¨ä¸€æ ·å§
 				int num2 = MathUtils.Min(slotCapacity - targetCount, sourceCount);
 				if (num2 > 0)
 				{
@@ -660,7 +660,7 @@ namespace Game
 			}
 			else if (!processingOnly && targetInventory.GetSlotCapacity(targetSlotIndex, sourceValue) >= sourceCount && sourceInventory.GetSlotCapacity(sourceSlotIndex, targetValue) >= targetCount && sourceInventory.GetSlotCount(sourceSlotIndex) == sourceCount)
 			{
-				// Õâ¸öÊÇÌæ»»2¸öÎïÆ·µÄÎ»ÖÃ£¿£¿£¿£¿
+				// è¿™ä¸ªæ˜¯æ›¿æ¢2ä¸ªç‰©å“çš„ä½ç½®ï¼Ÿï¼Ÿï¼Ÿï¼Ÿ
 				int count3 = targetInventory.RemoveSlotItems(targetSlotIndex, targetCount);
 				int count4 = sourceInventory.RemoveSlotItems(sourceSlotIndex, sourceCount);
 				targetInventory.AddSlotItems(targetSlotIndex, sourceValue, count4);
@@ -668,7 +668,7 @@ namespace Game
                 flag = true;
 			}
 
-			if (flag && componentPlayer != null && componentPlayer.PlayerData.IsMainPlayer) // Ò»¶ÑÈËÒÆ¶¯ÎïÆ·µÄ»°£¬»áµ¼ÖÂ·¿Ö÷³öÏÖÒ»¶ÑÔÓÒô£¬Ã»·¨±ÈÖ»ºÃ·¿Ö÷Ã»ÓĞÉùÒôÁË
+			if (flag && componentPlayer != null && componentPlayer.PlayerData.IsMainPlayer) // ä¸€å †äººç§»åŠ¨ç‰©å“çš„è¯ï¼Œä¼šå¯¼è‡´æˆ¿ä¸»å‡ºç°ä¸€å †æ‚éŸ³ï¼Œæ²¡æ³•æ¯”åªå¥½æˆ¿ä¸»æ²¡æœ‰å£°éŸ³äº†
 			{
 				AudioManager.PlaySound("Audio/UI/ItemMoved", 1f, 0f, 0f);
 			}

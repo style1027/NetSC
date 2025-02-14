@@ -47,7 +47,7 @@ namespace Game
 			get;
 			set;
 		}
-        //¼òµ¥·ÀÄÚ´æĞŞ¸Ä
+        //ç®€å•é˜²å†…å­˜ä¿®æ”¹
         private SafeFloat m_health = new SafeFloat();
         public float Health
         {
@@ -90,7 +90,7 @@ namespace Game
 			get;
 			set;
 		}
-        //¼òµ¥·ÀÄÚ´æĞŞ¸Ä
+        //ç®€å•é˜²å†…å­˜ä¿®æ”¹
         private SafeFloat m_attackResilice = new SafeFloat();
         private SafeFloat m_fallResilience = new SafeFloat();
         private SafeFloat m_fireResilience = new SafeFloat();
@@ -129,7 +129,7 @@ namespace Game
 		public void Heal(float amount)
 		{
 			if (CommonLib.WorkType == WorkType.Client) return;
-            //¿ª·şºó£¬Ë¯¾õ»Ö¸´ËÙ¶È¼Ó¿ì5±¶
+            //å¼€æœåï¼Œç¡è§‰æ¢å¤é€Ÿåº¦åŠ å¿«5å€
             if (CommonLib.WorkType == WorkType.Server && m_componentPlayer != null && m_componentPlayer.ComponentSleep.m_subsystemUpdate.UpdatesPerFrame == 1 && m_componentPlayer.ComponentSleep.IsSleeping) amount *= m_subsystemGameInfo.WorldSettings.RecoverFator;
 #if NOGUI
             if (!Game.Server.Event.CreatureHealthEventManager.Heal(this, amount))
@@ -195,7 +195,7 @@ namespace Game
                         ComponentPlayer player2 = attacker.Entity.FindComponent<ComponentPlayer>();
 						if(player != null && player2 != null)
 						{
-							CauseOfDeath = $" ±» {player2.PlayerData.Name}({player2.PlayerData.Client.CommunityAccountId}) ¸ÁÁË";
+							CauseOfDeath = $" è¢« {player2.PlayerData.Name}({player2.PlayerData.Client.CommunityAccountId}) å™¶äº†";
                         }
                     }
                     if (m_componentCreature.PlayerStats != null)
@@ -287,7 +287,7 @@ namespace Game
 				Air = m_componentCreature.ComponentBody.ImmersionFactor > 0.25f ? 1f : MathUtils.Saturate(Air - dt / AirCapacity);
             }
 			if (m_componentCreature.ComponentBody.ImmersionFactor > 0f && m_componentCreature.ComponentBody.ImmersionFluidBlock is MagmaBlock)
-			{//ÑÒ½¬ÉËº¦
+			{//å²©æµ†ä¼¤å®³
 				string cause = LanguageControl.Get(fName, 1);
 				Injure(2f * m_componentCreature.ComponentBody.ImmersionFactor * dt, null, ignoreInvulnerability: false, cause);
 				float num2 = 1.1f + 0.1f * (float)MathUtils.Sin(12.0 * m_subsystemTime.GameTime);
@@ -295,7 +295,7 @@ namespace Game
 			}
 			float num3 = MathUtils.Abs(m_componentCreature.ComponentBody.CollisionVelocityChange.Y);
 			if (!m_wasStanding && num3 > FallResilience)
-			{//µôÂäÉËº¦£¬ÕâÀïĞèÒª¿Í»§¶Ë¼ÆËãÉËº¦Í¬²½µ½·şÎñÆ÷
+			{//æ‰è½ä¼¤å®³ï¼Œè¿™é‡Œéœ€è¦å®¢æˆ·ç«¯è®¡ç®—ä¼¤å®³åŒæ­¥åˆ°æœåŠ¡å™¨
 				float num4 = MathUtils.Sqr(MathUtils.Max(num3 - FallResilience, 0f)) / 15f;
 				if (m_componentPlayer != null)
 				{
@@ -311,19 +311,19 @@ namespace Game
                 }
                 if (CommonLib.WorkType == WorkType.Server)
                 {
-                    //ÊÇ(Ö÷Íæ¼Ò¡¢Ö÷Íæ¼ÒÆï³ËµÄÉúÎï¡¢Ã»ÓĞ±»Íæ¼ÒÆï³ËµÄÉúÎï)¼ÆËãÉËº¦
+                    //æ˜¯(ä¸»ç©å®¶ã€ä¸»ç©å®¶éª‘ä¹˜çš„ç”Ÿç‰©ã€æ²¡æœ‰è¢«ç©å®¶éª‘ä¹˜çš„ç”Ÿç‰©)è®¡ç®—ä¼¤å®³
                     if (flagMainPlayer || flagMainRider || flagNoRider) Injure(num4, null, false, cuase);
                 }
                 else
                 {
-                    //ÊÇ(Ö÷Íæ¼Ò¡¢±»Ö÷Íæ¼ÒÆï³ËµÄÉúÎï)¼ÆËãÉËº¦£¬ÇëÇó¸ø·şÎñÆ÷
+                    //æ˜¯(ä¸»ç©å®¶ã€è¢«ä¸»ç©å®¶éª‘ä¹˜çš„ç”Ÿç‰©)è®¡ç®—ä¼¤å®³ï¼Œè¯·æ±‚ç»™æœåŠ¡å™¨
                     if (flagMainPlayer || flagMainRider) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num4, cuase, false, true, NetWork.Packages.ComponentHealthPackage.RequestInjureType.Fall));
                 }
 
             }
             m_wasStanding = m_componentCreature.ComponentBody.StandingOnValue.HasValue || m_componentCreature.ComponentBody.StandingOnBody != null;
 			if ((position.Y < 0f ) && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0))
-			{//µô³öÊÀ½çÉËº¦
+			{//æ‰å‡ºä¸–ç•Œä¼¤å®³
 				Injure(0.1f, null, ignoreInvulnerability: true, LanguageControl.Get(fName, 3));
 				m_componentPlayer?.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 4), Color.White, blinking: true, playNotificationSound: false);
 			}
@@ -335,7 +335,7 @@ namespace Game
 				{
 					num6 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
-				//ÖÏÏ¢ÉËº¦
+				//çª’æ¯ä¼¤å®³
 				Injure(num6, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 7));
 			}
 			if (num5 && (m_componentOnFire.IsOnFire || m_componentOnFire.TouchesFire))
@@ -349,7 +349,7 @@ namespace Game
 					num7 /= m_componentPlayer.ComponentLevel.ResilienceFactor;
 				}
 				string cuase = LanguageControl.Get(fName, 5);
-				//Íæ¼Ò TouchesFire ÉËº¦ÓÉ¿Í»§¶Ë¼ÆËã
+				//ç©å®¶ TouchesFire ä¼¤å®³ç”±å®¢æˆ·ç«¯è®¡ç®—
 				if (CommonLib.WorkType == WorkType.Client)
 				{
                     if (flagMainPlayer || flagMainRider) CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentHealthPackage(this, null, num7, cuase, false, true, NetWork.Packages.ComponentHealthPackage.RequestInjureType.Fire));
@@ -364,7 +364,7 @@ namespace Game
 				}
 			}
 			if (num5 && CanStrand && m_componentCreature.ComponentBody.ImmersionFactor < 0.25f && (m_componentCreature.ComponentBody.StandingOnValue != 0 || m_componentCreature.ComponentBody.StandingOnBody != null))
-			{//¸éÇ³ÉËº¦
+			{//ææµ…ä¼¤å®³
 				Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 6));
 			}
 			HealthChange = Health - m_lastHealth;

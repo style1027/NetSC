@@ -1,4 +1,4 @@
-﻿using Android.Media;
+using Android.Media;
 using System;
 using System.Collections.Generic;
 

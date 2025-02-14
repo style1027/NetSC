@@ -427,7 +427,7 @@ namespace Engine
 
 		public static IEnumerable<string> ListFileNames(string path)
 		{
-            // Í³Ò»Ê¹ÓÃÉýÐòÅÅÐò
+            // ç»Ÿä¸€ä½¿ç”¨å‡åºæŽ’åº
             return from s in Directory.EnumerateFiles(ProcessPath(path, writeAccess: false, failIfApp: true)).OrderBy(file => file)
                                            select Path.GetFileName(s);
 		}

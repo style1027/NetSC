@@ -196,7 +196,7 @@ namespace Game
         public bool isSetStatus = false;
 
         /// <summary>
-        /// ÊÇ·ñÎª·şÖ÷
+        /// æ˜¯å¦ä¸ºæœä¸»
         /// </summary>
         public bool ServerMaster
         {
@@ -233,7 +233,7 @@ namespace Game
             InputDevice = WidgetInputDevice.None;
             m_stateMachine.AddState("FirstUpdate", null, delegate
             {
-                //ËµÃ÷£ºÃ»ÓĞÔÚÏßµÄÍæ¼ÒÈÃÆäÀëÏß
+                //è¯´æ˜ï¼šæ²¡æœ‰åœ¨çº¿çš„ç©å®¶è®©å…¶ç¦»çº¿
                 if ((CommonLib.WorkType != WorkType.Local && CommonLib.Net.GetClientByGUID(PlayerGUID) == null) || (CommonLib.WorkType == WorkType.Local && !IsMainPlayer))
                 {
                     m_stateMachine.TransitionTo("MakePlayerOffline");
@@ -246,7 +246,7 @@ namespace Game
                 else
                 {
 #if DEBUG
-					Log.Debug($"×¼±¸Éú³ÉÍæ¼Ò ID: {PlayerGUID}");
+					Log.Debug($"å‡†å¤‡ç”Ÿæˆç©å®¶ ID: {PlayerGUID}");
 #endif
                     m_stateMachine.TransitionTo("PrepareSpawn");
                 }
@@ -269,7 +269,7 @@ namespace Game
                         {
                             SpawnPosition = m_subsystemTerrain.TerrainContentsGenerator.FindCoarseSpawnPosition();
 #if DEBUG
-                            Log.Information($"Éú³É³öÉúµã{SpawnPosition}");
+                            Log.Information($"ç”Ÿæˆå‡ºç”Ÿç‚¹{SpawnPosition}");
 #endif
                             m_spawnMode = CommonLib.WorkType == WorkType.Server ? SpawnMode.InitialNoIntro : SpawnMode.InitialIntro;
                         }
@@ -288,13 +288,13 @@ namespace Game
                 if (m_spawnMode == SpawnMode.Respawn)
                 {
                     if (CommonLib.WorkType != WorkType.Client) UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 2), Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
-                    else UpdateSpawnDialog(string.Format("Á¬½Ó{0}µÄÊÀ½çÖĞ (µÈ¼¶ {1})", Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
+                    else UpdateSpawnDialog(string.Format("è¿æ¥{0}çš„ä¸–ç•Œä¸­ (ç­‰çº§ {1})", Name, MathUtils.Floor(Level)), LanguageControl.Get(fName, 3), 0f, resetProgress: true);
                 }
                 else
                 {
                     UpdateSpawnDialog(string.Format(LanguageControl.Get(fName, 4), Name, MathUtils.Floor(Level)), null, 0f, resetProgress: true);
                 }
-                //ËµÃ÷£¬¿Í»§¶Ë·ÇÖ÷Íæ¼Ò²»Ö´ĞĞupdateLocation
+                //è¯´æ˜ï¼Œå®¢æˆ·ç«¯éä¸»ç©å®¶ä¸æ‰§è¡ŒupdateLocation
                 if (!(CommonLib.WorkType == WorkType.Client && !IsMainPlayer))
                 {
                     m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, SpawnPosition.XZ, 0f, 64f);
@@ -335,7 +335,7 @@ namespace Game
                     center = ClientCachePosition.Value.XZ;
                     ClientCachePosition = null;
                 }
-                //ËµÃ÷£¬¿Í»§¶Ë·ÇÖ÷Íæ¼Ò²»Ö´ĞĞUpdateLocation
+                //è¯´æ˜ï¼Œå®¢æˆ·ç«¯éä¸»ç©å®¶ä¸æ‰§è¡ŒUpdateLocation
                 if (!(CommonLib.WorkType == WorkType.Client && !IsMainPlayer)) m_subsystemTerrain.TerrainUpdater.SetUpdateLocation(PlayerIndex, center, MathUtils.Min(SettingsManager.VisibilityRange, 32f), 0f);
             }, delegate
             {
@@ -361,10 +361,10 @@ namespace Game
                     }
                 }
             }, null);
-            //µÈ´ı·şÎñÆ÷·µ»ØÍæ¼ÒÊı¾İ
+            //ç­‰å¾…æœåŠ¡å™¨è¿”å›ç©å®¶æ•°æ®
             m_stateMachine.AddState("WaitForPlayerEntity", null, delegate
             {
-                UpdateSpawnDialog("µÈ´ı·şÎñÆ÷ÏìÓ¦Íæ¼ÒÊµÌå", null, 0f, false);
+                UpdateSpawnDialog("ç­‰å¾…æœåŠ¡å™¨å“åº”ç©å®¶å®ä½“", null, 0f, false);
                 if (Time.PeriodicEvent(0.1, 0.0))
                 {
                     if (ComponentPlayer != null)
@@ -394,7 +394,7 @@ namespace Game
                 {
                     m_playerDeathTime = Time.RealTime;
                 }
-                //·şÎñÆ÷¸üĞÂ¿Í»§¶ËÍæ¼ÒµÄÇøÓò
+                //æœåŠ¡å™¨æ›´æ–°å®¢æˆ·ç«¯ç©å®¶çš„åŒºåŸŸ
                 if (!IsMainPlayer && CommonLib.WorkType != WorkType.Client)
                 {
                     if (!isSetStatus)
@@ -420,7 +420,7 @@ namespace Game
                 });
             }, delegate
             {
-                //ËÀµôºóÒ²¼ÌĞø¸üĞÂ
+                //æ­»æ‰åä¹Ÿç»§ç»­æ›´æ–°
                 if (CommonLib.WorkType != WorkType.Client && !IsMainPlayer)
                 {
                     Vector2 center = (ComponentPlayer != null) ? ComponentPlayer.ComponentBody.Position.XZ : SpawnPosition.XZ;
@@ -456,18 +456,18 @@ namespace Game
         {
             if (m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
             {
-                //½ûÓÃ¸üĞÂ£¬·ÀÖ¹Ò»Ö±³öÏÖdialog
+                //ç¦ç”¨æ›´æ–°ï¼Œé˜²æ­¢ä¸€ç›´å‡ºç°dialog
                 m_stateMachine.TransitionTo(null);
-                DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new MessageDialog("ÌáÊ¾", "ÄãÒÑÔÚ²Ğ¿áÄ£Ê½ËÀÍö£¬²»¿É¸´»î£¡", LanguageControl.Yes, LanguageControl.No, btn =>
+                DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new MessageDialog("æç¤º", "ä½ å·²åœ¨æ®‹é…·æ¨¡å¼æ­»äº¡ï¼Œä¸å¯å¤æ´»ï¼", LanguageControl.Yes, LanguageControl.No, btn =>
                 {
                     CommonLib.Net.StopImmediate();
                 }));
             }
             else if (!m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed)
             {
-                //½ûÓÃ¸üĞÂ£¬·ÀÖ¹Ò»Ö±³öÏÖdialog
+                //ç¦ç”¨æ›´æ–°ï¼Œé˜²æ­¢ä¸€ç›´å‡ºç°dialog
                 m_stateMachine.TransitionTo(null);
-                DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new MessageDialog("ÌáÊ¾", "·şÎñÆ÷½ûÖ¹ÁËÍæ¼ÒÖØÉú£¡", LanguageControl.Yes, LanguageControl.No, btn =>
+                DialogsManager.ShowDialog(ComponentPlayer.GuiWidget, new MessageDialog("æç¤º", "æœåŠ¡å™¨ç¦æ­¢äº†ç©å®¶é‡ç”Ÿï¼", LanguageControl.Yes, LanguageControl.No, btn =>
                 {
                     CommonLib.Net.StopImmediate();
                 }));
@@ -590,7 +590,7 @@ namespace Game
             ComponentPlayer componentPlayer = entity.FindComponent<ComponentPlayer>();
             if (componentPlayer != null && componentPlayer.PlayerData == this)
             {
-                //ÔİÊ±È¥µô
+                //æš‚æ—¶å»æ‰
                 //if (ComponentPlayer != null)
                 //{
                 //    throw new InvalidOperationException(string.Format(LanguageControl.Get(fName, 10), PlayerGUID));
@@ -604,7 +604,7 @@ namespace Game
                 }
                 if (CommonLib.WorkType == WorkType.Client && IsMainPlayer && m_stateMachine.CurrentState == "PrepareSpawn")
                 {
-                    //Èç¹û¿Í»§¶Ë½ÓÊÕµ½ÊµÌå£¬ÔòÁ¢¼´½øÈëWaitForTerrain£¬·ÀÖ¹¿¨×¡
+                    //å¦‚æœå®¢æˆ·ç«¯æ¥æ”¶åˆ°å®ä½“ï¼Œåˆ™ç«‹å³è¿›å…¥WaitForTerrainï¼Œé˜²æ­¢å¡ä½
                     ClientCachePosition = ComponentPlayer.ComponentBody.Position;
                     m_stateMachine.TransitionTo("WaitForTerrain");
                 }
@@ -796,8 +796,8 @@ namespace Game
             string value4 = "";
             int value5 = 0;
             int value6 = 0;
-            int dirtCount = 0; // ÄàÍÁ¿éµÄÊıÁ¿
-            int stoneCount = 0; // Ê¯Í·µÄÊıÁ¿
+            int dirtCount = 0; // æ³¥åœŸå—çš„æ•°é‡
+            int stoneCount = 0; // çŸ³å¤´çš„æ•°é‡
 
             if (spawnMode != SpawnMode.Respawn)
             {
@@ -864,12 +864,12 @@ namespace Game
                 value5 = (m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival) ? 1 : 0;
                 value6 = (m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival && m_subsystemGameInfo.WorldSettings.TerrainGenerationMode == TerrainGenerationMode.Cave) ? 1 : 0;
 
-                // ĞÂÔöÂß¼­£ºÔÚ TerrainContentsGeneratorKD Ä£Ê½ÏÂÎªÍæ¼ÒÌí¼ÓÄàÍÁ¿é
+                // æ–°å¢é€»è¾‘ï¼šåœ¨ TerrainContentsGeneratorKD æ¨¡å¼ä¸‹ä¸ºç©å®¶æ·»åŠ æ³¥åœŸå—
                 if (m_subsystemGameInfo.WorldSettings.TerrainGenerationMode == TerrainGenerationMode.KD)
                 {
-                    value6 = 1;  //µ÷ÓÃ¼«º®ÎïÆ·
-                    dirtCount = 40;  // ÄàÍÁ¿éµÄÊıÁ¿
-                    stoneCount = 40; // Ê¯Í·µÄÊıÁ¿
+                    value6 = 1;  //è°ƒç”¨æå¯’ç‰©å“
+                    dirtCount = 40;  // æ³¥åœŸå—çš„æ•°é‡
+                    stoneCount = 40; // çŸ³å¤´çš„æ•°é‡
                 }
             }
 
@@ -916,31 +916,31 @@ namespace Game
                     {
                         {
                             "Slot1",
-                            new ValuesDictionary { { "Contents", 162 }, { "Count", value5 } } //Óã
+                            new ValuesDictionary { { "Contents", 162 }, { "Count", value5 } } //é±¼
                         },
                         {
                             "Slot2",
-                            new ValuesDictionary { { "Contents", 114862 }, { "Count", value6 } } // Ğ¡ÂóÖÖ×Ó
+                            new ValuesDictionary { { "Contents", 114862 }, { "Count", value6 } } // å°éº¦ç§å­
                         },
                         {
                             "Slot3",
-                            new ValuesDictionary { { "Contents", 114861 }, { "Count", value6 } } // ÄÏ¹Ï
+                            new ValuesDictionary { { "Contents", 114861 }, { "Count", value6 } } // å—ç“œ
                         },
                         {
                             "Slot4",
-                            new ValuesDictionary { { "Contents", 98477 }, { "Count", value6 } } // ÃŞ»¨
+                            new ValuesDictionary { { "Contents", 98477 }, { "Count", value6 } } // æ£‰èŠ±
                         },
                         {
                             "Slot5",
-                            new ValuesDictionary { { "Contents", 119 }, { "Count", value6 } } // ÏğÊ÷Ê÷Ãç
+                            new ValuesDictionary { { "Contents", 119 }, { "Count", value6 } } // æ©¡æ ‘æ ‘è‹—
                         },
                         {
                             "Slot6",
-                            new ValuesDictionary { { "Contents", 2 }, { "Count", dirtCount } } // ÄàÍÁ¿é
+                            new ValuesDictionary { { "Contents", 2 }, { "Count", dirtCount } } // æ³¥åœŸå—
                         },
                         {
                             "Slot12",
-                            new ValuesDictionary { { "Contents", 5 }, { "Count", stoneCount } } // Ê¯Í·
+                            new ValuesDictionary { { "Contents", 5 }, { "Count", stoneCount } } // çŸ³å¤´
                         }
                     }
                 }

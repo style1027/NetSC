@@ -68,7 +68,7 @@ namespace Game
 
         public Subtexture ClickedSubtexture { get; set; }
         /// <summary>
-        /// �ı���ɫ
+        /// ÎÄ±¾ÑÕÉ«
         /// </summary>
         public override Color Color { get; set; }
 

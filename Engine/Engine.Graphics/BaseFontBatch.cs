@@ -38,7 +38,7 @@ namespace Engine.Graphics
             TriangleIndices.Clear();
         }
 
-        public void Flush(Matrix matrix, bool clearAfterFlush = true)//»¹ĞèÒªÍ¬²½
+        public void Flush(Matrix matrix, bool clearAfterFlush = true)//è¿˜éœ€è¦åŒæ­¥
         {
             Flush(matrix, Vector4.One, clearAfterFlush);
         }

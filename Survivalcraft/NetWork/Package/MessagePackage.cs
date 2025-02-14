@@ -1,4 +1,4 @@
-﻿namespace Game.NetWork.Packages
+namespace Game.NetWork.Packages
 {
     public class MessagePackage : IPackage
     {

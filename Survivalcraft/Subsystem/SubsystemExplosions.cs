@@ -304,7 +304,7 @@ namespace Game
             if (CommonLib.WorkType != WorkType.Client)
             {
                 CommonLib.Net.QueuePackage(new ExplosionsPackage(m_explosionCells));
-                //Çå¿Õ±¬Õ¨µã
+                //Â«Ã‚Ã¸â€™Â±Â¨â€™Â®Âµâ€ž
                 m_explosionCells.Clear();
             }
         }
@@ -437,7 +437,7 @@ namespace Game
                     float probability = (num6 > 5f) ? 0.95f : 0.75f;
                     if (m_random.Bool(probability))
                     {
-                        //±¬Õ¨·½¿é
+                        //Â±Â¨â€™Â®âˆ‘Î©Ã¸Ãˆ
                         flag = TryNetExplodeBlock(x, y, z, cellValue);
                     }
                     if (!flag)
@@ -560,7 +560,7 @@ namespace Game
                 }
                 float probability = item2.Value.IsIncendiary ? 0.5f : 0.2f;
                 Block block = BlocksManager.Blocks[num6];
-                //·½¿éÈ¼ÉÕ
+                //âˆ‘Î©Ã¸ÃˆÂ»Âºâ€¦â€™
                 if (block.FireDuration > 0f && item2.Value.Pressure / block.ExplosionResilience > 0.2f && m_random.Bool(probability))
                 {
                     float f = item2.Value.IsIncendiary ? 1f : 0.3f;
@@ -573,7 +573,7 @@ namespace Game
                 impulse *= m_random.Float(0.5f, 1.5f);
                 damage *= m_random.Float(0.5f, 1.5f);
                 body.ApplyImpulse(impulse);
-                //ÉúÎïÈ¼ÉÕ
+                //â€¦Ë™Å’Ã”Â»Âºâ€¦â€™
                 body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, LanguageControl.Get(GetType().Name, 0));
                 body.Entity.FindComponent<ComponentDamage>()?.Damage(damage);
                 ComponentOnFire componentOnFire = body.Entity.FindComponent<ComponentOnFire>();

@@ -19,9 +19,9 @@ namespace Game
 		{
 			if (!GetIsWild(Terrain.ExtractData(value)))
 			{
-				return "�޻�";
+				return "ÃÞ»¨";
 			}
-			return "Ұ���޻�";
+			return "Ò°ÉúÃÞ»¨";
 		}
 
 		public override void GetDropValues(SubsystemTerrain subsystemTerrain, int oldValue, int newValue, int toolLevel, List<BlockDropValue> dropValues, out bool showDebris)

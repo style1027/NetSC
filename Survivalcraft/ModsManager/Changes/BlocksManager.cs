@@ -113,7 +113,7 @@ namespace Game
                 }
                 catch (Exception e)
                 {
-                    LoadingScreen.Warning($"加载方块{block.GetType().FullName}错误:{e.Message}");
+                    LoadingScreen.Warning($"鍔犺浇鏂瑰潡{block.GetType().FullName}閿欒:{e.Message}");
                 }
                 foreach (int value in block.GetCreativeValues())
                 {
@@ -159,7 +159,7 @@ namespace Game
             return blocks.ToArray();
         }
 
-        //new 新增高度渲染cube
+        //new 鏂板楂樺害娓叉煋cube
         public static void DrawCubeBlock(PrimitivesRenderer3D primitivesRenderer, int value, Vector3 size, float height, ref Matrix matrix, Color color, Color topColor, DrawBlockEnvironmentData environmentData)
         {
             environmentData = environmentData ?? m_defaultEnvironmentData;

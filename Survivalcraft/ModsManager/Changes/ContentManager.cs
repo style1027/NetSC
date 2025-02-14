@@ -102,8 +102,8 @@ namespace Game
                         }
                     }
                     if (contents.Count == 0)
-                    {//û���ҵ���Ӧ��Դ?
-                        throw new Exception("δ���ҵ���Դ[" + name + "][" + type.FullName + "]");
+                    {//没有找到对应资源?
+                        throw new Exception("未能找到资源[" + name + "][" + type.FullName + "]");
                     }
                     obj = reader.Get(contents.ToArray());
                 }
@@ -145,7 +145,7 @@ namespace Game
             }
         }
         /// <summary>
-        /// ������Ҫ�����ļ���׺������ȡ����+��ȡ�ĺ�׺
+        /// 可能需要带上文件后缀，即获取名字+获取的后缀
         /// </summary>
         /// <param name="name"></param>
         public static void Dispose(string name)

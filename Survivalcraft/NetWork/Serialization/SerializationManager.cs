@@ -1,4 +1,4 @@
-﻿using Engine;
+using Engine;
 using LiteNetLib.Utils;
 using System;
 using System.Collections.Generic;

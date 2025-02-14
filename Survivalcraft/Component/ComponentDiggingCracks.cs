@@ -88,7 +88,7 @@ namespace Game
 			Matrix value = Matrix.CreateTranslation(v - viewPosition) * camera.ViewMatrix.OrientationMatrix * camera.ProjectionMatrix;
 			float x = m_subsystemSky.ViewFogRange.X;
 			float y = m_subsystemSky.ViewFogRange.Y;
-			//根据外置材质生成破坏纹理
+			//鏍规嵁澶栫疆鏉愯川鐢熸垚鐮村潖绾圭悊
 			try
 			{
 				Display.BlendState = BlendState.NonPremultiplied;
@@ -134,7 +134,7 @@ namespace Game
 				m_textures[i] = ContentManager.Get<Texture2D>($"Textures/Cracks{i + 1}");
 			}
 		}
-		//暂时用不到的1.8版本的新函数
+		//鏆傛椂鐢ㄤ笉鍒扮殑1.8鐗堟湰鐨勬柊鍑芥暟
         public class Geometry : TerrainGeometry
         {
             public Geometry()

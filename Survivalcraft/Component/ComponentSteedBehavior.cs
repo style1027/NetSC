@@ -161,7 +161,7 @@ namespace Game
 			{
 				if (m_componentCreature.ComponentBody.ChildBodies.Count > 0)
 				{
-					//±»Æï³Ë
+					//Â±Â»Ã†Ã¯Â³Ã‹
 					var body = m_componentCreature.ComponentBody.ChildBodies[0];
 					if (body.Player != null && !body.Player.PlayerData.IsMainPlayer)
 					{

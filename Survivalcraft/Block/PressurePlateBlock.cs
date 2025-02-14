@@ -17,8 +17,8 @@ namespace Game
 
 		public string[] m_displayNamesByMaterial = new string[2]
 		{
-			"Ä¾ÖÊÑ¹Á¦°å",
-			"Ê¯ÖÊÑ¹Á¦°å"
+			"æœ¨è´¨å‹åŠ›æ¿",
+			"çŸ³è´¨å‹åŠ›æ¿"
 		};
 
 		public int[] m_creativeValuesByMaterial = new int[2]

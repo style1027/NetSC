@@ -191,7 +191,7 @@ namespace Game
                 m_rowLeft = RowLeftOrder;
                 m_rowRight = RowRightOrder;
             }
-			//±£³ÖÒ»¶ÎÊ±¼ä
+			//ä¿æŒä¸€æ®µæ—¶é—´
             else if (Time.PeriodicEvent(1.0, 0.9)) hasData = false;
 
             if ((m_rowLeft || m_rowRight) && componentMount != null && componentMount.ComponentBody.ImmersionFactor > 0f && MathUtils.Floor(1.1000000238418579 * m_subsystemTime.GameTime) != MathUtils.Floor(1.1000000238418579 * (m_subsystemTime.GameTime - m_subsystemTime.GameTimeDelta)))

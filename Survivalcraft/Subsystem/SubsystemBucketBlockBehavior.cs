@@ -26,7 +26,7 @@ namespace Game
 
 		public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
 		{
-			//ĞŞ¸´¿Í»§¶ËºÍ·şÎñÆ÷Í¬Ê±Ö´ĞĞÁËOnUseÎïÆ·Í¬²½µÄ³åÍ»
+			//ä¿®å¤å®¢æˆ·ç«¯å’ŒæœåŠ¡å™¨åŒæ—¶æ‰§è¡Œäº†OnUseç‰©å“åŒæ­¥çš„å†²çª
 			IInventory inventory = componentMiner.Inventory;
 			int activeBlockValue = componentMiner.ActiveBlockValue;
 			int num = Terrain.ExtractContents(activeBlockValue);

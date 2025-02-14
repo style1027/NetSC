@@ -171,22 +171,22 @@ namespace Game
 
         public void ClearItems()
         {
-            // ¼ì²é m_items ÊÇ·ñÎª null
+            // æ£€æŸ¥ m_items æ˜¯å¦ä¸º null
             if (m_items != null)
             {
                 m_items.Clear();
             }
 
-            // ¼ì²é m_widgetsByIndex ÊÇ·ñÎª null
+            // æ£€æŸ¥ m_widgetsByIndex æ˜¯å¦ä¸º null
             if (m_widgetsByIndex != null)
             {
                 m_widgetsByIndex.Clear();
             }
 
-            // ÉèÖÃ±êÖ¾Î»£¬±íÊ¾ĞèÒªÖØĞÂ²¼¾Ö»ò¸üĞÂ
+            // è®¾ç½®æ ‡å¿—ä½ï¼Œè¡¨ç¤ºéœ€è¦é‡æ–°å¸ƒå±€æˆ–æ›´æ–°
             m_widgetsDirty = true;
 
-            // Çå¿ÕÑ¡ÖĞÏî
+            // æ¸…ç©ºé€‰ä¸­é¡¹
             SelectedIndex = null;
         }
 
@@ -315,12 +315,12 @@ namespace Game
             {
                 return;
             }
-            // ±éÀúËùÓĞÁĞ±íÏî£¬È·±£ m_widgetsByIndex °üº¬ËùÓĞ¿Ø¼ş
+            // éå†æ‰€æœ‰åˆ—è¡¨é¡¹ï¼Œç¡®ä¿ m_widgetsByIndex åŒ…å«æ‰€æœ‰æ§ä»¶
             for (int i = 0; i < m_items.Count; i++)
             {
                 object obj = m_items[i];
 
-                // Èç¹û¿Ø¼şÉĞÎ´´´½¨£¬Ôò¶¯Ì¬´´½¨¿Ø¼ş²¢Ìí¼Óµ½ m_widgetsByIndex
+                // å¦‚æœæ§ä»¶å°šæœªåˆ›å»ºï¼Œåˆ™åŠ¨æ€åˆ›å»ºæ§ä»¶å¹¶æ·»åŠ åˆ° m_widgetsByIndex
                 if (!m_widgetsByIndex.TryGetValue(i, out Widget widget))
                 {
                     widget = ItemWidgetFactory(obj);
@@ -343,7 +343,7 @@ namespace Game
                 }
                 Children.Add(value);
             }
-            // Ìí¼ÓÇ° 30 ¸ö¿Ø¼şµ½ Children£¨Èç¹û²»ÔÚµ±Ç°¿É¼û·¶Î§ÄÚ£©
+            // æ·»åŠ å‰ 30 ä¸ªæ§ä»¶åˆ° Childrenï¼ˆå¦‚æœä¸åœ¨å½“å‰å¯è§èŒƒå›´å†…ï¼‰
             for (int i = 0; i < Math.Min(m_items.Count, 30); i++)
             {
                 if (!Children.Contains(m_widgetsByIndex[i]))

@@ -32,7 +32,7 @@ namespace Game
                 }
                 else
 				{
-					((worldItem as Projectile)?.Owner as ComponentPlayer)?.ComponentGui.DisplaySmallMessage("Ì«¶àÉúÎïÁË", Color.White, blinking: true, playNotificationSound: false);
+					((worldItem as Projectile)?.Owner as ComponentPlayer)?.ComponentGui.DisplaySmallMessage("å¤ªå¤šç”Ÿç‰©äº†", Color.White, blinking: true, playNotificationSound: false);
 				}
 			}
 			return true;
