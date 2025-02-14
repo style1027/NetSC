@@ -150,7 +150,7 @@ namespace Game
                 }
                 else
                 {
-                    // 如果不支持系yZ言，英Z是最佳x
+                    // 如果不支持系統語言，英語是最佳選擇
                     LanguageControl.Initialize("zh-CN");
                 }
                 ModsManager.ModListAllDo((modEntity) => { modEntity.LoadLauguage(); });

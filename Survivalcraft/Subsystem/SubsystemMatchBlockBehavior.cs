@@ -34,14 +34,14 @@ namespace Game
                 }
 
 #endif
-                //±¬Õ¨
+                //爆炸
                 if (m_subsystemExplosivesBlockBehavior.IgniteFuse(cellFace.X, cellFace.Y, cellFace.Z,componentMiner.ComponentPlayer.PlayerData))
 				{
 					m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);
 					componentMiner.RemoveActiveTool(1);
 					return true;
 				}
-				//·½¿é×Å»ð
+				//方块着火
 				if (m_subsystemFireBlockBehavior.SetCellOnFire(cellFace.X, cellFace.Y, cellFace.Z, 1f,componentMiner))
 				{
 					m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);

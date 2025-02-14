@@ -57,7 +57,7 @@ namespace Game
 
 				if (CommonLib.WorkType != WorkType.Client)
 				{
-					//¿Í»§¶Ë½ûÖ¹µôÂä
+					//客户端禁止掉落
 					foreach (Loot item in num ? m_lootOnFireList : m_lootList)
 					{
 						if (m_random.Float(0f, 1f) < item.Probability)

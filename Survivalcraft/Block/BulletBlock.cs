@@ -17,9 +17,9 @@ namespace Game
 
 		public static string[] m_displayNames = new string[3]
 		{
-			"Ç¹µ¯",
-			"Ç¦µ¯",
-			"Ç¦µ¯Çò"
+			"枪弹",
+			"铅弹",
+			"铅弹球"
 		};
 
 		public static float[] m_sizes = new float[3]

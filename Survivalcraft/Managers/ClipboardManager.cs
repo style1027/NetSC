@@ -19,7 +19,7 @@ namespace Game
                 }
                 catch (Exception e)
                 {
-                    DialogsManager.Alert("¸´ÖÆÎÄ±¾Ê§°Ü£º" + e.Message);
+                    DialogsManager.Alert("复制文本失败：" + e.Message);
                 }
             }
         }

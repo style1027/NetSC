@@ -46,13 +46,13 @@ namespace Game
             int cellContents = m_subsystemTerrain.Terrain.GetCellContents(x, y, z);
 			if (BlocksManager.Blocks[cellContents] is GunpowderKegBlock)
 			{
-				//ÑÓÊ±±¬Õ¨
+				//延时爆炸
 				AddExplosive(new Point3(x, y, z), m_random.Float(6f, 7f),miner);
 				return true;
 			}
 			if (BlocksManager.Blocks[cellContents] is DetonatorBlock)
 			{
-				//ÑÓÊ±±¬Õ¨
+				//延时爆炸
 				AddExplosive(new Point3(x, y, z), m_random.Float(0.8f, 1.2f),miner);
 				return true;
 			}

@@ -204,7 +204,7 @@ namespace Game
 						}
 						else
 						{
-							//∑¿÷πøÕªß∂À…˘“Ù÷ÿ∏¥
+							//防止客户端声音重复
 							if (num2 != slotValue)
 							{
 								inventory.RemoveNetSlotItems(activeSlotIndex, 1);

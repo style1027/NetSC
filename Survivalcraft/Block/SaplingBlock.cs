@@ -11,17 +11,17 @@ namespace Game
 			switch (Terrain.ExtractData(value))
 			{
 			case 0:
-				return "ÏðÊ÷Ê÷Ãç";
+				return "橡树树苗";
 			case 1:
-				return "°×èëÊ÷Ãç";
+				return "白桦树苗";
 			case 2:
-				return "ÔÆÉ¼Ê÷Ãç";
+				return "云杉树苗";
 			case 3:
-				return "¸ßÔÆÉ¼Ê÷Ãç";
+				return "高云杉树苗";
 			case 4:
-				return "ºÏ½ð»¶Ê÷Ó×Ãç";
+				return "合金欢树幼苗";
 			default:
-				return "Ê÷Ãç";
+				return "树苗";
 			}
 		}
 

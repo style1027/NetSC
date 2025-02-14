@@ -103,7 +103,7 @@ namespace Game
 
 		public void Update(float dt)
 		{
-            //¿Í»§¶ËÂß¼­
+            //客户端逻辑
             if (CommonLib.WorkType == WorkType.Client)
             {
                 m_componentCreatureModel.AttackOrder = IsAttack;

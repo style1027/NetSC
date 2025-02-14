@@ -116,7 +116,7 @@ namespace Game
 						m_componentCreature.ComponentLocomotion.LookOrder = new Vector2(0f, 0.25f * (float)MathUtils.Sin(20.0 * m_subsystemTime.GameTime) + m_layTime / 3f) - m_componentCreature.ComponentLocomotion.LookAngles;
 						if (m_layTime >= 3f)
 						{
-							//¿Í»§¶Ë½ûÖ¹ÏÂµ°
+							//客户端禁止下蛋
 							if (CommonLib.WorkType != WorkType.Client)
 							{
 								m_importanceLevel = 0f;

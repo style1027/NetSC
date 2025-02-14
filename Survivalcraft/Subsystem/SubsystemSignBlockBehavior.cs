@@ -106,7 +106,7 @@ namespace Game
         public int[] DrawOrders => m_drawOrders;
         public SignData GetSignData(Point3 point)
         {
-            //¹Ø¼ü´ÊÆÁ±Î
+            //关键词屏蔽
             var arr = Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.KeywordBlocking.Split(new char[] { ';' }, System.StringSplitOptions.None);
             if (m_textsByPoint.TryGetValue(point, out TextData value))
             {
