@@ -309,7 +309,7 @@ namespace Game
 }
 #endif
 #if ANDROID
-﻿using Android.Net;
+ï»¿using Android.Net;
 using Engine;
 using SimpleJson;
 using System;

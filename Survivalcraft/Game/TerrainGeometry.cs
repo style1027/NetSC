@@ -29,7 +29,7 @@ namespace Game
 		public TerrainGeometry()
 		{
 			InitSubsets();
-           // Draws = new Dictionary<Texture2D, TerrainGeometry[]>(); // ³õÊ¼»¯ Draws
+           // Draws = new Dictionary<Texture2D, TerrainGeometry[]>(); // åˆå§‹åŒ– Draws
         }
 
 		public void InitSubsets()
@@ -70,19 +70,19 @@ namespace Game
 
 		public TerrainGeometry GetGeometry(Texture2D texture)
 		{
-            // ÅĞ¶Ï Draws ÊÇ·ñÎª null
+            // åˆ¤æ–­ Draws æ˜¯å¦ä¸º null
             if (Draws == null)
             {
-                // ¼ÇÂ¼ÈÕÖ¾»òÊä³ö´íÎóĞÅÏ¢£¨¿ÉÑ¡£©
+                // è®°å½•æ—¥å¿—æˆ–è¾“å‡ºé”™è¯¯ä¿¡æ¯ï¼ˆå¯é€‰ï¼‰
                 Console.WriteLine("Error: Draws is null.");
-                return CreateDefaultGeometry(); // ·µ»ØÒ»¸öÄ¬ÈÏµÄ TerrainGeometry£¬±ÜÃâ·µ»Ø null
+                return CreateDefaultGeometry(); // è¿”å›ä¸€ä¸ªé»˜è®¤çš„ TerrainGeometryï¼Œé¿å…è¿”å› null
             }
 
-            // ¼ì²é texture ÊÇ·ñÎª null
+            // æ£€æŸ¥ texture æ˜¯å¦ä¸º null
             if (texture == null)
             {
                 Console.WriteLine("Error: texture is null.");
-                return CreateDefaultGeometry(); // ·µ»ØÒ»¸öÄ¬ÈÏµÄ TerrainGeometry
+                return CreateDefaultGeometry(); // è¿”å›ä¸€ä¸ªé»˜è®¤çš„ TerrainGeometry
             }
             if (!Draws.TryGetValue(texture, out var geometries))
             {
@@ -104,10 +104,10 @@ namespace Game
             Draws = null;
         }
 
-        // ´´½¨Ò»¸öÄ¬ÈÏµÄ TerrainGeometry£¨¿ÉÑ¡£©
+        // åˆ›å»ºä¸€ä¸ªé»˜è®¤çš„ TerrainGeometryï¼ˆå¯é€‰ï¼‰
         private TerrainGeometry CreateDefaultGeometry()
         {
-            // ·µ»ØÒ»¸ö¿ÕµÄ»òÄ¬ÈÏ³õÊ¼»¯µÄ TerrainGeometry
+            // è¿”å›ä¸€ä¸ªç©ºçš„æˆ–é»˜è®¤åˆå§‹åŒ–çš„ TerrainGeometry
             return new TerrainGeometry();
         }
     }
