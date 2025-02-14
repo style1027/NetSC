@@ -1,4 +1,4 @@
-#if DESKTOP
+﻿#if DESKTOP
 using Engine;
 using System;
 using System.Collections.Generic;
@@ -309,7 +309,7 @@ namespace Game
 }
 #endif
 #if ANDROID
-ï»¿using Android.Net;
+using Android.Net;
 using Engine;
 using SimpleJson;
 using System;
