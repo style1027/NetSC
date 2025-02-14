@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 
 namespace Engine
 {
@@ -13,6 +14,13 @@ namespace Engine
 
         public void Log(LogType logType, string message)
         {
+            var originalOut = Console.Out;
+            var utf8Output = new StreamWriter(Console.OpenStandardOutput(), Encoding.UTF8)
+            {
+                AutoFlush = true
+            };
+            Console.SetOut(utf8Output);
+
             if (logType >= MinimumLogType)
             {
                 string value;
@@ -49,6 +57,7 @@ namespace Engine
                 textWriter.Write(value);
                 textWriter.WriteLine(message);
             }
+            Console.SetOut(originalOut);
         }
 
         public void Dispose()
