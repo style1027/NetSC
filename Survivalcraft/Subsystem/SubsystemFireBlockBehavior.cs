@@ -90,12 +90,12 @@ namespace Game
 
 		public bool SetCellOnFire(int x, int y, int z, float fireExpandability, ComponentMiner miner = null)
 		{
-            //ÔÚÁìµØ·¶Î§
+            //åœ¨é¢†åœ°èŒƒå›´
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
             {
                 if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
                 {
-                    miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("ÁìµØ·¶Î§ÄÚ²»¿Éµã»ğ", Color.Yellow, false, true);
+                    miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("é¢†åœ°èŒƒå›´å†…ä¸å¯ç‚¹ç«", Color.Yellow, false, true);
                     return false;
                 }
             }

@@ -259,7 +259,7 @@ namespace Game
                 InstancedModelData instancedModelData = InstancedModelsManager.GetInstancedModelData(componentModel.Model, componentModel.MeshDrawOrders);
                 Display.DrawIndexed(PrimitiveType.TriangleList, modelShader, instancedModelData.VertexBuffer, instancedModelData.IndexBuffer, 0, instancedModelData.IndexBuffer.IndicesCount);
                 ModelsDrawn++;
-                //»­Ãû³Æ
+                //ç”»åç§°
                 ModsManager.HookAction("OnModelRendererDrawExtra", modLoader => {
                     modLoader.OnModelRendererDrawExtra(this, componentModel, camera, alphaThreshold);
                     return false;
@@ -342,7 +342,7 @@ namespace Game
             return LightingManager.CalculateSmoothLight(m_subsystemTerrain, p);
         }
 
-        //Ì«ÑôÏòÁ¿
+        //å¤ªé˜³å‘é‡
         public Vector3 SunVector(SubsystemSky subsystemSky)
         {
             float timeOfDay = subsystemSky.m_subsystemTimeOfDay.TimeOfDay;
@@ -362,7 +362,7 @@ namespace Game
             return Vector3.Normalize(v2);
         }
 
-        //ÒõÓ°»æÖÆ
+        //é˜´å½±ç»˜åˆ¶
         public void ShadowDraw(SubsystemShadows subsystemShadows, Camera camera, Vector3 shadowPosition, float shadowDiameter, float alpha)
         {
             if (!SettingsManager.ObjectsShadowsEnabled)
@@ -376,7 +376,7 @@ namespace Game
             }
             float num2 = MathUtils.Sqrt(num);
             float num3 = MathUtils.Saturate(4f * (1f - num2 / 32f));
-            float num4 = shadowDiameter / 2f;  //ÒõÓ°Ö±¾¶/2
+            float num4 = shadowDiameter / 2f;  //é˜´å½±ç›´å¾„/2
             int num5 = Terrain.ToCell(shadowPosition.X - num4);
             int num6 = Terrain.ToCell(shadowPosition.Z - num4);
             int num7 = Terrain.ToCell(shadowPosition.X + num4);

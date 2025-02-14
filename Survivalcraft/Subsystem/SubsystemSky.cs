@@ -66,7 +66,7 @@ namespace Game
 
 
         //
-        //new »ùÓÚ2.3¿ò¼ÜÖØĞÂÉè¼ÆÒ»¸öÎíº££¬Å×Æú2.4Ëã·¨¡£
+        //new åŸºäº2.3æ¡†æ¶é‡æ–°è®¾è®¡ä¸€ä¸ªé›¾æµ·ï¼ŒæŠ›å¼ƒ2.4ç®—æ³•ã€‚
 
         public float m_viewFogBottom;
 
@@ -357,7 +357,7 @@ namespace Game
         {
             MoonPhase = ((int)MathUtils.Floor(m_subsystemTimeOfDay.Day - 0.5 + 5.0) % 8 + 8) % 8;
             UpdateLightAndViewParameters();
-           // UpdateBrightness(5f);//Ò¹ÊÓµ÷ÊÔ//ÕıÊ½ÔË×÷Ê±Çë×¢ÊÍµô
+           // UpdateBrightness(5f);//å¤œè§†è°ƒè¯•//æ­£å¼è¿ä½œæ—¶è¯·æ³¨é‡Šæ‰
         }
         public void UpdateBrightness(float blockLight=5f)
         {
@@ -413,7 +413,7 @@ namespace Game
                     //m_viewFogRange.Y = m_random.Float(110, 150);
                     //m_viewFogRange.X = 50f;
                     //m_viewFogRange.Y = MathUtils.Lerp(50f, 200f, num * num2 * num3);
-                    //if(temperature>=13)//ÎÂ¶È¾ö¶¨ÊÓÒ°·¶Î§¡£
+                    //if(temperature>=13)//æ¸©åº¦å†³å®šè§†é‡èŒƒå›´ã€‚
                     //{
                     //    m_viewHazeStart =1f;
                     //}
@@ -433,7 +433,7 @@ namespace Game
                     m_viewFogDensity = 0f;
                     m_viewFogBottom = 0f;
                     m_viewFogTop = 1f;
-                    m_viewFogColor = Color.MultiplyColorOnly(c, 0.66f * num2 * num3);//ÔÚË®ÖĞµÄÊÓÍ¼ÎíÑÕÉ«
+                    m_viewFogColor = Color.MultiplyColorOnly(c, 0.66f * num2 * num3);//åœ¨æ°´ä¸­çš„è§†å›¾é›¾é¢œè‰²
                     VisibilityRangeYMultiplier = 1f;
                     m_viewIsSkyVisible = false;
                 }
@@ -446,7 +446,7 @@ namespace Game
                     m_viewFogDensity = 0f;
                     m_viewFogBottom = 0f;
                     m_viewFogTop = 1f;
-                    m_viewFogColor = new Color(255, 80, 0);//ÔÚÑÒ½¬ÖĞµÄÊÓÍ¼ÎíÑÕÉ«
+                    m_viewFogColor = new Color(255, 80, 0);//åœ¨å²©æµ†ä¸­çš„è§†å›¾é›¾é¢œè‰²
                     VisibilityRangeYMultiplier = 1f;
                     m_viewIsSkyVisible = false;
                 }
@@ -454,7 +454,7 @@ namespace Game
                 {
                     //if (m_subsystemGameInfo.TotalElapsedGameTime >= m_subsystemWeather.m_fogStartTime && m_subsystemGameInfo.TotalElapsedGameTime < m_subsystemWeather.m_fogEndTime - (double)m_subsystemWeather.m_fogRampTime)
                     //{
-                    //    //m_viewFogRange = new Vector2(100000f, 100000f);//ÖØÖÃÎíÆø
+                    //    //m_viewFogRange = new Vector2(100000f, 100000f);//é‡ç½®é›¾æ°”
                     //    m_fogSeedRandom.Seed(m_subsystemWeather.FogSeed);
                     //    float num4 = (m_fogSeedRandom.Bool(0.66f) ? m_fogSeedRandom.Float(62f, 82f) : m_fogSeedRandom.Float(62f, 180f));
                     //    float x2 = MathUtils.Clamp(num4 + m_fogSeedRandom.Float(-20f, 20f), 62f, 180f);
@@ -473,7 +473,7 @@ namespace Game
                     //    float num9 = MathUtils.Lerp(1f, 0.8f, f);
                     //    m_viewHazeStart = VisibilityRange * num8;
                     //    m_viewHazeDensity = 1f / ((num9 - num8) * VisibilityRange);
-                    //    Color color = CalculateSkyColor(new Vector3(1f, 0f, 0f), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);//Óë2.4Ïà±È±£ÁôÁË½µË®Ğ§¹û£¬µ«ÊÇ½µË®ÒòËØ²»ÔÙ²ÎÓëÌì¿ÕÑÕÉ«¼ÆËã£¬´Ë´¦±£ÁôÊÇÎªÁËºÍmodmanager¼æÈİ
+                    //    Color color = CalculateSkyColor(new Vector3(1f, 0f, 0f), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);//ä¸2.4ç›¸æ¯”ä¿ç•™äº†é™æ°´æ•ˆæœï¼Œä½†æ˜¯é™æ°´å› ç´ ä¸å†å‚ä¸å¤©ç©ºé¢œè‰²è®¡ç®—ï¼Œæ­¤å¤„ä¿ç•™æ˜¯ä¸ºäº†å’Œmodmanagerå…¼å®¹
                     //    Color color2 = CalculateSkyColor(new Vector3(0f, 0f, 1f), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);
                     //    Color color3 = CalculateSkyColor(new Vector3(-1f, 0f, 0f), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);
                     //    Color color4 = CalculateSkyColor(new Vector3(0f, 0f, -1f), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);
@@ -485,10 +485,10 @@ namespace Game
                     //}
                     //else
                     //{
-                    //    // ÖØÖÃĞÂ°æ±¾Ïà¹ØµÄÎíÆø²ÎÊı
-                    //    m_viewFogBottom = 0f; // ÖØÖÃÎªÄ¬ÈÏÖµ
-                    //    m_viewFogTop = 0f; // ÖØÖÃÎªÄ¬ÈÏÖµ
-                    //    m_viewFogDensity = 0f; // ÖØÖÃÎªÄ¬ÈÏÖµ
+                    //    // é‡ç½®æ–°ç‰ˆæœ¬ç›¸å…³çš„é›¾æ°”å‚æ•°
+                    //    m_viewFogBottom = 0f; // é‡ç½®ä¸ºé»˜è®¤å€¼
+                    //    m_viewFogTop = 0f; // é‡ç½®ä¸ºé»˜è®¤å€¼
+                    //    m_viewFogDensity = 0f; // é‡ç½®ä¸ºé»˜è®¤å€¼
                     //    m_viewHazeStart = VisibilityRange ;
                     //    float num4 = 1024f;
                     //    float num5 = 128f;
@@ -497,7 +497,7 @@ namespace Game
                     //    float num7 = MathUtils.Lerp(1f, 0.8f, m_subsystemWeather.PrecipitationIntensity);
                     //    m_viewFogRange.X = VisibilityRange * num6;
                     //    m_viewFogRange.Y = VisibilityRange * num7;
-                    //    //ÔÚÕı³£Çé¿öÏÂ£¨¿ÕÆøÖĞ£©ÊÓÍ¼Îí
+                    //    //åœ¨æ­£å¸¸æƒ…å†µä¸‹ï¼ˆç©ºæ°”ä¸­ï¼‰è§†å›¾é›¾
                     //    m_viewFogColor = CalculateSkyColor(new Vector3(camera.ViewDirection.X, 0f, camera.ViewDirection.Z), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);
                     //    VisibilityRangeYMultiplier = MathUtils.Lerp(VisibilityRange / num4, VisibilityRange / num5, MathUtils.Pow(m_subsystemWeather.PrecipitationIntensity, 4f));
                     //    m_viewIsSkyVisible = true;
@@ -520,7 +520,7 @@ namespace Game
                     float num9 = MathUtils.Lerp(1f, 0.8f, f);
                     m_viewHazeStart = VisibilityRange * num8;
                     m_viewHazeDensity = 1f / ((num9 - num8) * VisibilityRange);
-                    Color color = CalculateSkyColor(new Vector3(1f, 0f, 0f), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);//Óë2.4Ïà±È±£ÁôÁË½µË®Ğ§¹û£¬µ«ÊÇ½µË®ÒòËØ²»ÔÙ²ÎÓëÌì¿ÕÑÕÉ«¼ÆËã£¬´Ë´¦±£ÁôÊÇÎªÁËºÍmodmanager¼æÈİ
+                    Color color = CalculateSkyColor(new Vector3(1f, 0f, 0f), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);//ä¸2.4ç›¸æ¯”ä¿ç•™äº†é™æ°´æ•ˆæœï¼Œä½†æ˜¯é™æ°´å› ç´ ä¸å†å‚ä¸å¤©ç©ºé¢œè‰²è®¡ç®—ï¼Œæ­¤å¤„ä¿ç•™æ˜¯ä¸ºäº†å’Œmodmanagerå…¼å®¹
                     Color color2 = CalculateSkyColor(new Vector3(0f, 0f, 1f), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);
                     Color color3 = CalculateSkyColor(new Vector3(-1f, 0f, 0f), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);
                     Color color4 = CalculateSkyColor(new Vector3(0f, 0f, -1f), m_subsystemTimeOfDay.TimeOfDay, m_subsystemWeather.PrecipitationIntensity, seasonalTemperature);
@@ -799,7 +799,7 @@ namespace Game
             {
                 return;
             }
-            float f = CalculateHazeFactor();//new ´ó²¿·ÖÔ­À´µÄ½µË®²ÎÊı¶¼±»Ìæ»»³ÉÁËÎíÆøÒòËØ
+            float f = CalculateHazeFactor();//new å¤§éƒ¨åˆ†åŸæ¥çš„é™æ°´å‚æ•°éƒ½è¢«æ›¿æ¢æˆäº†é›¾æ°”å› ç´ 
 
             float PrecipitationIntensity = m_subsystemWeather.PrecipitationIntensity;
             float num = MathUtils.Lerp(0.03f, 1f, MathUtils.Sqr(SkyLightIntensity)) * MathUtils.Lerp(1f, 0.2f, f);
@@ -868,7 +868,7 @@ namespace Game
 
         public void QueueCelestialBody(TexturedBatch3D batch, Vector3 viewPosition, Color color, float distance, float radius, float angle)
         {
-            color *= 1f - CalculateSkyFog(viewPosition);//new ÕâÀï·½·¨Ã²ËÆÓĞ´ó·ù¶È¸Ä¶¯£¬½¨ÒéÏÈ½øÓÎÏ·²âÊÔÔÙËµ¡£Ä¿Ç°ÔİÊ±²»¶ÔÏÂÃæµÄäÖÈ¾·½·¨½øĞĞ¸Ä¶¯
+            color *= 1f - CalculateSkyFog(viewPosition);//new è¿™é‡Œæ–¹æ³•è²Œä¼¼æœ‰å¤§å¹…åº¦æ”¹åŠ¨ï¼Œå»ºè®®å…ˆè¿›æ¸¸æˆæµ‹è¯•å†è¯´ã€‚ç›®å‰æš‚æ—¶ä¸å¯¹ä¸‹é¢çš„æ¸²æŸ“æ–¹æ³•è¿›è¡Œæ”¹åŠ¨
 
             if (color.A > 0)
             {
@@ -950,7 +950,7 @@ namespace Game
 
         public Color CalculateSkyColor(Vector3 direction, float timeOfDay, float precipitationIntensity, int temperature)
         {
-            //½µË®ÒòËØ²»ÔÙ²ÎÓëÌì¿ÕÑÕÉ«¼ÆËã
+            //é™æ°´å› ç´ ä¸å†å‚ä¸å¤©ç©ºé¢œè‰²è®¡ç®—
             float f0 = CalculateHazeFactor();
             direction = Vector3.Normalize(direction);
             Vector2 vector = Vector2.Normalize(new Vector2(direction.X, direction.Z));
@@ -1181,7 +1181,7 @@ namespace Game
         //{
         //    return MathUtils.Max(1f - MathUtils.Abs(timeOfDay - 0.75f) / 0.100000024f * 2f, 0f);
         //}
-        //»¹ÓĞÁ´½ÓµÄÎÊÌâĞèÒªÍ¬²½
+        //è¿˜æœ‰é“¾æ¥çš„é—®é¢˜éœ€è¦åŒæ­¥
         public float CalculateDawnGlowIntensity(float timeOfDay)
         {
             float num = MathUtils.Lerp(0.1f, 0.75f, MathUtils.LinearStep(-0.05f, 0.15f, CalculateWinterDistance()));

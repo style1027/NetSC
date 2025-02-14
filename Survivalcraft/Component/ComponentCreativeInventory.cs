@@ -97,7 +97,7 @@ namespace Game
 				m_slots.Add(0);
 			}
 
-			// ֻ�д���ģʽ���д�����Ʒ���ã���ֹ���ҵ�ʹ�ô���ģʽ��Ʒ
+			// 只有创造模式才有创造物品可用，防止开挂的使用创造模式物品
 			if(Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.GameMode == GameMode.Creative)
 			{
                 foreach (Block item in BlocksManager.Blocks.OrderBy((Block b) => b.DisplayOrder))

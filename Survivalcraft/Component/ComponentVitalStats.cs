@@ -221,7 +221,7 @@ namespace Game
 				UpdateWetness();
 				if (CommonLib.WorkType == WorkType.Client)
 				{
-					//±¾µØ¼ÆËãÄÍÁ¦Í¬²½µ½·şÎñÆ÷
+					//æœ¬åœ°è®¡ç®—è€åŠ›åŒæ­¥åˆ°æœåŠ¡å™¨
 					if (Time.PeriodicEvent(1.0, 0.5))
 					{
 						CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentVitalStatPackage(this));
@@ -323,7 +323,7 @@ namespace Game
 			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
 				float hungerFactor = m_componentPlayer.ComponentLevel.HungerFactor;
-				//¿ª·şºó£¬Ë¯¾õ¼¢¶öËÙ¶È¼Ó¿ì5±¶
+				//å¼€æœåï¼Œç¡è§‰é¥¥é¥¿é€Ÿåº¦åŠ å¿«5å€
 				if (CommonLib.WorkType == WorkType.Server && m_componentPlayer.ComponentSleep.m_subsystemUpdate.UpdatesPerFrame == 1 && m_componentPlayer.ComponentSleep.IsSleeping) hungerFactor *= m_subsystemGameInfo.WorldSettings.RecoverFator;
 				Food -= hungerFactor * gameTimeDelta / 2880f;
 				if (flag2 | flag)
@@ -549,13 +549,13 @@ namespace Game
 		{
 			float gameTimeDelta = m_subsystemTime.GameTimeDelta;
 			bool flag = m_subsystemTime.PeriodicGameTimeEvent(300.0, 17.0);
-//            gameTimeDelta£ºµ±Ç°Ö¡µÄÊ±¼äÔöÁ¿£¬ÓÃÓÚ¿ØÖÆÎÂ¶È±ä»¯µÄËÙ¶È¡£
-//flag£ºÒ»¸öÖÜÆÚĞÔÊÂ¼ş±êÖ¾£¬Ã¿¸ô 300 Ãë´¥·¢Ò»´Î£¬ÓÃÓÚ¿ØÖÆÄ³Ğ©Âß¼­µÄÖ´ĞĞ£¨ÈçÌáÊ¾ĞÅÏ¢£©¡£
+//            gameTimeDeltaï¼šå½“å‰å¸§çš„æ—¶é—´å¢é‡ï¼Œç”¨äºæ§åˆ¶æ¸©åº¦å˜åŒ–çš„é€Ÿåº¦ã€‚
+//flagï¼šä¸€ä¸ªå‘¨æœŸæ€§äº‹ä»¶æ ‡å¿—ï¼Œæ¯éš” 300 ç§’è§¦å‘ä¸€æ¬¡ï¼Œç”¨äºæ§åˆ¶æŸäº›é€»è¾‘çš„æ‰§è¡Œï¼ˆå¦‚æç¤ºä¿¡æ¯ï¼‰ã€‚
 			float num = m_componentPlayer.ComponentClothing.Insulation * MathUtils.Lerp(1f, 0.05f, MathUtils.Saturate(4f * Wetness));
-//            m_componentPlayer.ComponentClothing.Insulation£ºÍæ¼Òµ±Ç°´©´÷µÄÒÂÎïÌá¹©µÄ¾øÔµÖµ¡£
-//Wetness£ºÊª¶È£¬·¶Î§Îª[0, 1]£¬±íÊ¾ÒÂÎïµÄ³±Êª³Ì¶È¡£
-//MathUtils.Lerp(1f, 0.05f, MathUtils.Saturate(4f * Wetness))£º¸ù¾İÊª¶È¶¯Ì¬µ÷Õû¾øÔµÖµ£¬µ±Êª¶ÈÔ½¸ßÊ±£¬¾øÔµÖµ»á½µµÍ¡£
-//Èç¹ûµ±Ç°ÓÎÏ·Ä£Ê½ÊÇÉú´æÄ£Ê½£¨Survival£©£¬Ôò¶îÍâÌá¸ß¾øÔµÖµ¡£
+//            m_componentPlayer.ComponentClothing.Insulationï¼šç©å®¶å½“å‰ç©¿æˆ´çš„è¡£ç‰©æä¾›çš„ç»ç¼˜å€¼ã€‚
+//Wetnessï¼šæ¹¿åº¦ï¼ŒèŒƒå›´ä¸º[0, 1]ï¼Œè¡¨ç¤ºè¡£ç‰©çš„æ½®æ¹¿ç¨‹åº¦ã€‚
+//MathUtils.Lerp(1f, 0.05f, MathUtils.Saturate(4f * Wetness))ï¼šæ ¹æ®æ¹¿åº¦åŠ¨æ€è°ƒæ•´ç»ç¼˜å€¼ï¼Œå½“æ¹¿åº¦è¶Šé«˜æ—¶ï¼Œç»ç¼˜å€¼ä¼šé™ä½ã€‚
+//å¦‚æœå½“å‰æ¸¸æˆæ¨¡å¼æ˜¯ç”Ÿå­˜æ¨¡å¼ï¼ˆSurvivalï¼‰ï¼Œåˆ™é¢å¤–æé«˜ç»ç¼˜å€¼ã€‚
             if (m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival)
             {
                 num = num * 1.5f + 1f;
@@ -576,8 +576,8 @@ namespace Game
 					arg = LanguageControl.Get(fName, 44);
 					break;
 			}
-//            m_componentPlayer.ComponentClothing.LeastInsulatedSlot£º»ñÈ¡Íæ¼Òµ±Ç°ÒÂÎïÖĞ¾øÔµĞÔ×î²îµÄ²¿Î»¡£
-//¸ù¾İ²¿Î»£¨ÈçÍ·²¿¡¢Çû¸É¡¢ÍÈ²¿£©»ñÈ¡ÏàÓ¦µÄÌáÊ¾ĞÅÏ¢£¨arg£©¡£
+//            m_componentPlayer.ComponentClothing.LeastInsulatedSlotï¼šè·å–ç©å®¶å½“å‰è¡£ç‰©ä¸­ç»ç¼˜æ€§æœ€å·®çš„éƒ¨ä½ã€‚
+//æ ¹æ®éƒ¨ä½ï¼ˆå¦‚å¤´éƒ¨ã€èº¯å¹²ã€è…¿éƒ¨ï¼‰è·å–ç›¸åº”çš„æç¤ºä¿¡æ¯ï¼ˆargï¼‰ã€‚
 			if (m_subsystemTime.PeriodicGameTimeEvent(2.0, 2.0 * GetHashCode() % 1000.0 / 1000.0))
 			{
 				int x = Terrain.ToCell(m_componentPlayer.ComponentBody.Position.X);
@@ -585,27 +585,27 @@ namespace Game
 				int z = Terrain.ToCell(m_componentPlayer.ComponentBody.Position.Z);
 				m_subsystemMetersBlockBehavior.CalculateTemperature(x, y, z, 12f, num, out m_environmentTemperature, out m_environmentTemperatureFlux);
 			}
-//            Ã¿¸ô 2 Ãë£¬¼ÆËãÍæ¼Òµ±Ç°Î»ÖÃµÄ»·¾³ÎÂ¶ÈºÍÎÂ¶È²¨¶¯Öµ¡£
-//CalculateTemperature ·½·¨µÄ²ÎÊı£º
-//(x, y, z)£ºÍæ¼ÒµÄµ±Ç°Î»ÖÃ¡£
-//12f£º»ù´¡ÎÂ¶È¡£
-//num£ºÒÂÎï¾øÔµÖµ¡£
-//Êä³ö²ÎÊı m_environmentTemperature ºÍ m_environmentTemperatureFlux ·Ö±ğ±íÊ¾»·¾³ÎÂ¶ÈºÍÎÂ¶È²¨¶¯Öµ¡£
+//            æ¯éš” 2 ç§’ï¼Œè®¡ç®—ç©å®¶å½“å‰ä½ç½®çš„ç¯å¢ƒæ¸©åº¦å’Œæ¸©åº¦æ³¢åŠ¨å€¼ã€‚
+//CalculateTemperature æ–¹æ³•çš„å‚æ•°ï¼š
+//(x, y, z)ï¼šç©å®¶çš„å½“å‰ä½ç½®ã€‚
+//12fï¼šåŸºç¡€æ¸©åº¦ã€‚
+//numï¼šè¡£ç‰©ç»ç¼˜å€¼ã€‚
+//è¾“å‡ºå‚æ•° m_environmentTemperature å’Œ m_environmentTemperatureFlux åˆ†åˆ«è¡¨ç¤ºç¯å¢ƒæ¸©åº¦å’Œæ¸©åº¦æ³¢åŠ¨å€¼ã€‚
 			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled)
 			{
-				float num2 = m_environmentTemperature - Temperature;// »·¾³ÎÂ¶ÈÓëÍæ¼ÒÌåÎÂµÄ²îÖµ
-                float num3 = 0.01f + 0.005f * m_environmentTemperatureFlux;// »ù´¡ÌåÎÂÁ÷ÊÅËÙ¶È
-                                                                           // ¸ù¾İÍæ¼ÒµÄ±£ÎÂÖµµ÷ÕûÌåÎÂÁ÷ÊÅËÙ¶È
+				float num2 = m_environmentTemperature - Temperature;// ç¯å¢ƒæ¸©åº¦ä¸ç©å®¶ä½“æ¸©çš„å·®å€¼
+                float num3 = 0.01f + 0.005f * m_environmentTemperatureFlux;// åŸºç¡€ä½“æ¸©æµé€é€Ÿåº¦
+                                                                           // æ ¹æ®ç©å®¶çš„ä¿æ¸©å€¼è°ƒæ•´ä½“æ¸©æµé€é€Ÿåº¦
 			    float numOrigin = m_componentPlayer.ComponentClothing.Insulation;
-                if (num2<0)//Èç¹ûÊÇµÍÎÂ»·¾³
+                if (num2<0)//å¦‚æœæ˜¯ä½æ¸©ç¯å¢ƒ
 				{
-                    if (numOrigin >= 6f) // ±£ÎÂÖµ´óÓÚ6£¬¼«´ó¼õ»ºÌåÎÂÁ÷ÊÅ
+                    if (numOrigin >= 6f) // ä¿æ¸©å€¼å¤§äº6ï¼Œæå¤§å‡ç¼“ä½“æ¸©æµé€
                     {
-                        num3 *= 0.1f; // Ô­°æËÙ¶ÈµÄ1/10
+                        num3 *= 0.1f; // åŸç‰ˆé€Ÿåº¦çš„1/10
                     }
-                    else if (numOrigin > 4f) // ±£ÎÂÖµ´óÓÚ4£¬ÏÔÖø¼õ»ºÌåÎÂÁ÷ÊÅ
+                    else if (numOrigin > 4f) // ä¿æ¸©å€¼å¤§äº4ï¼Œæ˜¾è‘—å‡ç¼“ä½“æ¸©æµé€
                     {
-                        num3 *= 0.25f; // Ô­°æËÙ¶ÈµÄ1/4
+                        num3 *= 0.25f; // åŸç‰ˆé€Ÿåº¦çš„1/4
                     }
                 }
                 
@@ -615,71 +615,71 @@ namespace Game
 			{
 				Temperature = 12f;
 			}
-//            Èç¹ûµ±Ç°ÓÎÏ·Ä£Ê½²»ÊÇ´´ÔìÄ£Ê½£¬²¢ÇÒÆôÓÃÁËÉú´æ»úÖÆ£º
-//¼ÆËã»·¾³ÎÂ¶ÈÓëÍæ¼ÒÌåÎÂµÄ²îÖµ num2¡£
-//¸ù¾İ»·¾³ÎÂ¶È²¨¶¯Öµ m_environmentTemperatureFlux ºÍÊ±¼äÔöÁ¿ gameTimeDelta£¬Öğ²½µ÷ÕûÍæ¼ÒÌåÎÂ£¬Ê¹ÆäÖğ½¥½Ó½ü»·¾³ÎÂ¶È¡£
-//Èç¹ûÊÇ´´ÔìÄ£Ê½£¬ÔòÖ±½Ó½«Íæ¼ÒÌåÎÂÉèÎªÄ¬ÈÏÖµ 12f¡£
+//            å¦‚æœå½“å‰æ¸¸æˆæ¨¡å¼ä¸æ˜¯åˆ›é€ æ¨¡å¼ï¼Œå¹¶ä¸”å¯ç”¨äº†ç”Ÿå­˜æœºåˆ¶ï¼š
+//è®¡ç®—ç¯å¢ƒæ¸©åº¦ä¸ç©å®¶ä½“æ¸©çš„å·®å€¼ num2ã€‚
+//æ ¹æ®ç¯å¢ƒæ¸©åº¦æ³¢åŠ¨å€¼ m_environmentTemperatureFlux å’Œæ—¶é—´å¢é‡ gameTimeDeltaï¼Œé€æ­¥è°ƒæ•´ç©å®¶ä½“æ¸©ï¼Œä½¿å…¶é€æ¸æ¥è¿‘ç¯å¢ƒæ¸©åº¦ã€‚
+//å¦‚æœæ˜¯åˆ›é€ æ¨¡å¼ï¼Œåˆ™ç›´æ¥å°†ç©å®¶ä½“æ¸©è®¾ä¸ºé»˜è®¤å€¼ 12fã€‚
 			if (Temperature <= 0f)
 			{
-				m_componentPlayer.ComponentHealth.Injure(1f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 25));//Èç¹û0¶È£¬Äã±»¶³ËÀÁË
+				m_componentPlayer.ComponentHealth.Injure(1f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 25));//å¦‚æœ0åº¦ï¼Œä½ è¢«å†»æ­»äº†
             }
 			else if (Temperature < 3f)
 			{
-//                µ±ÌåÎÂµÍÓÚ 3 Ê±£º
-//Ã¿¸ô 10 Ãë¶ÔÍæ¼ÒÔì³ÉÇáÎ¢ÉËº¦£¨0.05f£©¡£
-//¸ù¾İÊª¶ÈºÍ¾øÔµÖµ£¬ÏÔÊ¾²»Í¬µÄÌáÊ¾ĞÅÏ¢¡£
+//                å½“ä½“æ¸©ä½äº 3 æ—¶ï¼š
+//æ¯éš” 10 ç§’å¯¹ç©å®¶é€ æˆè½»å¾®ä¼¤å®³ï¼ˆ0.05fï¼‰ã€‚
+//æ ¹æ®æ¹¿åº¦å’Œç»ç¼˜å€¼ï¼Œæ˜¾ç¤ºä¸åŒçš„æç¤ºä¿¡æ¯ã€‚
 				if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))
 				{
-					m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 26));//ÌåÎÂ¹ıµÍ
+					m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 26));//ä½“æ¸©è¿‡ä½
                     string text;
 
                     if (Wetness > 0f)
                     {
-                        text = string.Format(LanguageControl.Get(fName, 27), arg);//"ÄãµÄ{0}¶³½©ÁË,Åª¸ÉÄãµÄÒÂ·ş",
+                        text = string.Format(LanguageControl.Get(fName, 27), arg);//"ä½ çš„{0}å†»åƒµäº†,å¼„å¹²ä½ çš„è¡£æœ",
                     }
-                    else if (num >= 1f) // µÈ¼ÛÓÚ !(num < 1f) ÓĞÒÂ·ş£¬µ«ÒÀÈ»ÊÜ¶³µÄÊ±ºò
+                    else if (num >= 1f) // ç­‰ä»·äº !(num < 1f) æœ‰è¡£æœï¼Œä½†ä¾ç„¶å—å†»çš„æ—¶å€™
                     {
-                        text = string.Format(LanguageControl.Get(fName, 28), arg);// "ÄãµÄ{0}¶³½©ÁË,Ñ°ÕÒ±Ó»¤Ëù",
+                        text = string.Format(LanguageControl.Get(fName, 28), arg);// "ä½ çš„{0}å†»åƒµäº†,å¯»æ‰¾åº‡æŠ¤æ‰€",
                     }
                     else
                     {
-                        text = string.Format(LanguageControl.Get(fName, 29), arg);//"ÄãµÄ{0}¶³½©ÁË,¿ì´©ÉÏÒÂ·ş",
+                        text = string.Format(LanguageControl.Get(fName, 29), arg);//"ä½ çš„{0}å†»åƒµäº†,å¿«ç©¿ä¸Šè¡£æœ",
                     }
                     m_componentPlayer.ComponentGui.DisplaySmallMessage(text, Color.White, blinking: true, playNotificationSound: false);
 					m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 				}
 			}
-			else if (Temperature < 6f && ((m_lastTemperature >= 6f) | flag))//µ±ÌåÎÂµÍÓÚ 6 Ê±£º
+			else if (Temperature < 6f && ((m_lastTemperature >= 6f) | flag))//å½“ä½“æ¸©ä½äº 6 æ—¶ï¼š
             {
                 string text2;
 
                 if (Wetness > 0f)
                 {
-                    text2 = string.Format(LanguageControl.Get(fName, 30), arg);// "ÄãµÄ{0}ÓĞµãÀä,Åª¸ÉÄãµÄÒÂ·ş",
+                    text2 = string.Format(LanguageControl.Get(fName, 30), arg);// "ä½ çš„{0}æœ‰ç‚¹å†·,å¼„å¹²ä½ çš„è¡£æœ",
                 }
-                else if (num >= 1f) // µÈ¼ÛÓÚ !(num < 1f)
+                else if (num >= 1f) // ç­‰ä»·äº !(num < 1f)
                 {
-                    text2 = string.Format(LanguageControl.Get(fName, 31), arg);//"ÄãµÄ{0}ÓĞµãÀä,Ñ°ÕÒ±Ó»¤Ëù",
+                    text2 = string.Format(LanguageControl.Get(fName, 31), arg);//"ä½ çš„{0}æœ‰ç‚¹å†·,å¯»æ‰¾åº‡æŠ¤æ‰€",
                 }
                 else
                 {
-                    text2 = string.Format(LanguageControl.Get(fName, 32), arg);//"ÄãµÄ{0}ÓĞµãÀä,¿ì´©ÉÏÒÂ·ş",
+                    text2 = string.Format(LanguageControl.Get(fName, 32), arg);//"ä½ çš„{0}æœ‰ç‚¹å†·,å¿«ç©¿ä¸Šè¡£æœ",
                 }
                 m_componentPlayer.ComponentGui.DisplaySmallMessage(text2, Color.White, blinking: true, playNotificationSound: true);
 				m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 			}
-			else if (Temperature < 8f && ((m_lastTemperature >= 8f) | flag))//µ±ÌåÎÂµÍÓÚ 8 Ê±£º"33": "Äã¾õµÃÓĞµãÀä",
+			else if (Temperature < 8f && ((m_lastTemperature >= 8f) | flag))//å½“ä½“æ¸©ä½äº 8 æ—¶ï¼š"33": "ä½ è§‰å¾—æœ‰ç‚¹å†·",
             {
 
 				m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 33), Color.White, blinking: true, playNotificationSound: false);
 				m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 			}
-			if (Temperature >= 24f)//ÌåÎÂ´óÓÚ24
+			if (Temperature >= 24f)//ä½“æ¸©å¤§äº24
 			{
 				if (m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))
 				{
-					m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 34), Color.White, blinking: true, playNotificationSound: false);//"34": "ÕâÀï·Ç³£ÈÈ£¬¿ìÀë¿ªÕâÀï",
-                    m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 35));//±»ÈÈËÀÁË
+					m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 34), Color.White, blinking: true, playNotificationSound: false);//"34": "è¿™é‡Œéå¸¸çƒ­ï¼Œå¿«ç¦»å¼€è¿™é‡Œ",
+                    m_componentPlayer.ComponentHealth.Injure(0.05f, null, ignoreInvulnerability: false, LanguageControl.Get(fName, 35));//è¢«çƒ­æ­»äº†
                     m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 				}
 				if (m_subsystemTime.PeriodicGameTimeEvent(8.0, 0.0))
@@ -688,9 +688,9 @@ namespace Game
 					m_componentPlayer.ComponentCreatureSounds.PlayMoanSound();
 				}
 			}
-			else if (Temperature > 20f && m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))//ÎÂ¶È´óÓÚ20
+			else if (Temperature > 20f && m_subsystemTime.PeriodicGameTimeEvent(10.0, 0.0))//æ¸©åº¦å¤§äº20
 			{
-				m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 36), Color.White, blinking: true, playNotificationSound: false);//"36": "Äã¾õµÃÈÈ",
+				m_componentPlayer.ComponentGui.DisplaySmallMessage(LanguageControl.Get(fName, 36), Color.White, blinking: true, playNotificationSound: false);//"36": "ä½ è§‰å¾—çƒ­",
                 m_temperatureBlackoutDuration = MathUtils.Max(m_temperatureBlackoutDuration, 3f);
 				m_componentPlayer.ComponentGui.TemperatureBarWidget.Flash(10);
 				m_componentPlayer.ComponentCreatureSounds.PlayMoanSound();

@@ -142,11 +142,11 @@ namespace Game
 			m_subsystemViews = Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
             m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
             TerrainGenerationMode terrainGenerationMode = m_subsystemGameInfo.WorldSettings.TerrainGenerationMode;
-            if (terrainGenerationMode == TerrainGenerationMode.Cave)//¶´Ñ¨µØÏÂ
+            if (terrainGenerationMode == TerrainGenerationMode.Cave)//æ´ç©´åœ°ä¸‹
             {
 				InitializeCreatureTypesCave();
             }
-            else if (terrainGenerationMode == TerrainGenerationMode.Huge)//Æ½Ì¹µØÃæ
+            else if (terrainGenerationMode == TerrainGenerationMode.Huge)//å¹³å¦åœ°é¢
             {
                 InitializeCreatureTypesHuge();
             }
@@ -1026,7 +1026,7 @@ namespace Game
         public void SpawnRandomCreature()
 		{
 			if (GetSpawnFactorByPlayerCount() == 0) return;
-			//ÅĞ¶ÏÈ«Çø¿éÉúÎï×ÜÊıÏŞÖÆ
+			//åˆ¤æ–­å…¨åŒºå—ç”Ÿç‰©æ€»æ•°é™åˆ¶
 			if (CountCreatures(constantSpawn: false) < m_totalLimit)
 			{
 				foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
@@ -1061,13 +1061,13 @@ namespace Game
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="chunk">Çø¿é</param>
-        /// <param name="maxAttempts">×î´ó³¢ÊÔ´ÎÊı</param>
-        /// <param name="constantSpawn">true ÊÇĞÂÉú³É false ÊÇ¾ÉÉú³É(ÉÏ´ÎÉú³ÉÓÉÓÚÊıÁ¿ÏŞÖÆµÈÔ­Òòµ¼ÖÂÃ»ÓĞÉú³É)</param>
+        /// <param name="chunk">åŒºå—</param>
+        /// <param name="maxAttempts">æœ€å¤§å°è¯•æ¬¡æ•°</param>
+        /// <param name="constantSpawn">true æ˜¯æ–°ç”Ÿæˆ false æ˜¯æ—§ç”Ÿæˆ(ä¸Šæ¬¡ç”Ÿæˆç”±äºæ•°é‡é™åˆ¶ç­‰åŸå› å¯¼è‡´æ²¡æœ‰ç”Ÿæˆ)</param>
         public void SpawnChunkCreatures(SpawnChunk chunk, int maxAttempts, bool constantSpawn)
 		{
             if (GetSpawnFactorByPlayerCount() == 0) return;
-            //ÅĞ¶ÏÕâ¸öÇø¿éµÄÉúÎïÊıÁ¿ÏŞÖÆ
+            //åˆ¤æ–­è¿™ä¸ªåŒºå—çš„ç”Ÿç‰©æ•°é‡é™åˆ¶
             int num = constantSpawn ? m_totalLimitConstant : m_totalLimit;
 			int num2 = constantSpawn ? m_areaLimitConstant : m_areaLimit;
 			float v = constantSpawn ? m_areaRadiusConstant : m_areaRadius;
@@ -1077,11 +1077,11 @@ namespace Game
 			int num4 = CountCreaturesInArea(c2, c3, constantSpawn);
 			for (int i = 0; i < maxAttempts; i++)
 			{
-				if (num3 >= num)//×ÜÊı³¬³ö£¬²»Éú³É
+				if (num3 >= num)//æ€»æ•°è¶…å‡ºï¼Œä¸ç”Ÿæˆ
 				{
 					break;
 				}
-				if (num4 >= num2)//Çø¿é³¬³ö£¬²»Éú³É
+				if (num4 >= num2)//åŒºå—è¶…å‡ºï¼Œä¸ç”Ÿæˆ
 				{
 					break;
 				}
@@ -1379,7 +1379,7 @@ namespace Game
                     int temperature38 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num98 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
                     int topHeight3 = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-                    if (point.Y > 119 && temperature38 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature38 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1396,7 +1396,7 @@ namespace Game
                     int humidity25 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num96 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
                     int topHeight2 = m_subsystemTerrain.Terrain.GetTopHeight(point.X, point.Z);
-                    if (point.Y > 119 && temperature37 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature37 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1423,13 +1423,13 @@ namespace Game
                     int humidity24 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int temperature38 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num92 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature38 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature38 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
                     return (num91 > 20f && humidity24 > 8 && point.Y < 80 && (num92 == 8 || num92 == 2)) ? 0.25f : 0f;
                 },
-                SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wildboar", point, m_random.Int(3, 5)).Count//Ò°ÖíÊıÁ¿
+                SpawnFunction = (CreatureType creatureType, Point3 point) => SpawnCreatures(creatureType, "Wildboar", point, m_random.Int(3, 5)).Count//é‡çŒªæ•°é‡
             });
             m_creatureTypes.Add(new CreatureType("Brown Cattle", SpawnLocationType.Surface, randomSpawn: false, constantSpawn: false)
             {
@@ -1439,7 +1439,7 @@ namespace Game
                     int humidity23 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int temperature36 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num90 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature36 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature36 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1461,7 +1461,7 @@ namespace Game
                     int humidity22 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int temperature35 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num86 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature35 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature35 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1483,7 +1483,7 @@ namespace Game
                     int humidity21 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int temperature34 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num82 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature34 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature34 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.2f;
                     }
@@ -1499,7 +1499,7 @@ namespace Game
                     int humidity20 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int temperature35 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num80 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature35 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature35 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1515,7 +1515,7 @@ namespace Game
                     int humidity19 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int temperature33 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num78 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature33 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature33 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1531,7 +1531,7 @@ namespace Game
                     int temperature32 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int humidity18 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num76 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature32 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature32 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1547,7 +1547,7 @@ namespace Game
                     int temperature31 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int humidity17 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num74 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature31 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature31 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1562,7 +1562,7 @@ namespace Game
                     float num71 = m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z);
                     int temperature30 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num72 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature30<= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature30<= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1578,7 +1578,7 @@ namespace Game
                     int temperature29 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int humidity16 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num70 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature29 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature29 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1619,7 +1619,7 @@ namespace Game
                     int temperature27 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int humidity15 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num67 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature27 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature27 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1634,7 +1634,7 @@ namespace Game
                     float num64 = m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z);
                     int temperature26 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num65 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature26 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature26 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1650,7 +1650,7 @@ namespace Game
                     int temperature25 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int humidity14 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num63 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature25 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature25 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1666,7 +1666,7 @@ namespace Game
                     int temperature24 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int humidity13 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num61 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature24 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature24 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1682,7 +1682,7 @@ namespace Game
                     int humidity12 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int temperature35 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num59 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature35 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature35 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1698,7 +1698,7 @@ namespace Game
                     int temperature23 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num57 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature23 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature23 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1714,7 +1714,7 @@ namespace Game
                     float num54 = m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z);
                     int temperature22 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num55 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature22 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature22 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1730,7 +1730,7 @@ namespace Game
                     int temperature21 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int humidity11 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num53 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature21 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature21 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1746,7 +1746,7 @@ namespace Game
                     int temperature20 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num51 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature20 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature20 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1762,7 +1762,7 @@ namespace Game
                     int temperature19 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int humidity10 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num49 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature19 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature19 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1777,7 +1777,7 @@ namespace Game
                     float num46 = m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z);
                     int temperature18 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num47 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature18 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature18 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1791,7 +1791,7 @@ namespace Game
                 {
                     int temperature17 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num45 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature17 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature17 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1805,7 +1805,7 @@ namespace Game
                 {
                     int temperature16 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num44 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature16 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature16 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1820,7 +1820,7 @@ namespace Game
                     int temperature15 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int humidity9 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num43 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature15 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature15 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1836,7 +1836,7 @@ namespace Game
                     int temperature14 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int humidity8 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num42 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature14 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature14 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1852,7 +1852,7 @@ namespace Game
                     int temperature13 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int humidity7 = m_subsystemTerrain.Terrain.GetHumidity(point.X, point.Z);
                     int num40 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature13 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature13 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }
@@ -1867,7 +1867,7 @@ namespace Game
                     float num37 = m_subsystemTerrain.TerrainContentsGenerator.CalculateOceanShoreDistance(point.X, point.Z);
                     int temperature12 = m_subsystemTerrain.Terrain.GetTemperature(point.X, point.Z);
                     int num38 = Terrain.ExtractContents(m_subsystemTerrain.Terrain.GetCellValueFast(point.X, point.Y - 1, point.Z));
-                    if (point.Y > 119 && temperature12 <= 1)//Èç¹ûÊÇ120ÒÔÉÏ£¬Ö±½Ó·ûºÏ
+                    if (point.Y > 119 && temperature12 <= 1)//å¦‚æœæ˜¯120ä»¥ä¸Šï¼Œç›´æ¥ç¬¦åˆ
                     {
                         return 0.8f;
                     }

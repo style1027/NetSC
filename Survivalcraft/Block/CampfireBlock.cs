@@ -34,7 +34,7 @@ namespace Game
 					m_meshesByData[i].AppendModelMeshPart(model.FindMesh("Ashes").MeshParts[0], boneAbsoluteTransform2 * Matrix.CreateScale(scale) * Matrix.CreateRotationY(radians) * Matrix.CreateTranslation(0.5f, 0f, 0.5f), makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
 				}
 				BoundingBox boundingBox = m_meshesByData[i].CalculateBoundingBox();
-                // ĞŞ¸Ä Min ºÍ Max µÄ·ÖÁ¿
+                // ä¿®æ”¹ Min å’Œ Max çš„åˆ†é‡
                 Vector3 min = boundingBox.Min;
                 min.X = MathUtils.Saturate(min.X);
                 min.Y = MathUtils.Saturate(min.Y);

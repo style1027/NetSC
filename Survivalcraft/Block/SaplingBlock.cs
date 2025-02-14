@@ -11,17 +11,17 @@ namespace Game
 			switch (Terrain.ExtractData(value))
 			{
 			case 0:
-				return "ÏğÊ÷Ê÷Ãç";
+				return "æ©¡æ ‘æ ‘è‹—";
 			case 1:
-				return "°×èëÊ÷Ãç";
+				return "ç™½æ¡¦æ ‘è‹—";
 			case 2:
-				return "ÔÆÉ¼Ê÷Ãç";
+				return "äº‘æ‰æ ‘è‹—";
 			case 3:
-				return "¸ßÔÆÉ¼Ê÷Ãç";
+				return "é«˜äº‘æ‰æ ‘è‹—";
 			case 4:
-				return "ºÏ½ğ»¶Ê÷Ó×Ãç";
+				return "åˆé‡‘æ¬¢æ ‘å¹¼è‹—";
 			default:
-				return "Ê÷Ãç";
+				return "æ ‘è‹—";
 			}
 		}
 

@@ -51,7 +51,7 @@ namespace Game
 			AutoDespawn = valuesDictionary.GetValue<bool>("AutoDespawn");
 			double value = valuesDictionary.GetValue<double>("SpawnTime");
 			double value2 = valuesDictionary.GetValue<double>("DespawnTime");
-			//½â¾ö¿Í»§¶Ë¶¯ÎïÒşĞÎÎÊÌâ
+			//è§£å†³å®¢æˆ·ç«¯åŠ¨ç‰©éšå½¢é—®é¢˜
 			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) SpawnDuration = 0f;
 			else SpawnDuration = 2f;
 			DespawnDuration = 2f;

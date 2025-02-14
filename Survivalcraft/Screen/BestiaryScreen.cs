@@ -96,11 +96,11 @@ namespace Game
 #if DEBUG
 							if (bestiaryCreatureInfo.TextureOverride == "")
 							{
-								Console.WriteLine($"{bestiaryCreatureInfo.DisplayName}µÄÄ£ĞÍÎÆÀíÌùÍ¼Îª¿Õ");
+								Console.WriteLine($"{bestiaryCreatureInfo.DisplayName}çš„æ¨¡å‹çº¹ç†è´´å›¾ä¸ºç©º");
 							}
 							if (bestiaryCreatureInfo.ModelName == "")
 							{
-								Console.WriteLine($"{bestiaryCreatureInfo.DisplayName}µÄÄ£ĞÍÎª¿Õ");
+								Console.WriteLine($"{bestiaryCreatureInfo.DisplayName}çš„æ¨¡å‹ä¸ºç©º");
 							}
 
 #endif

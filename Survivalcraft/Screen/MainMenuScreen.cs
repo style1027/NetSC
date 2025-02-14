@@ -28,35 +28,35 @@ namespace Game
             m_copyrightLabel = Children.Find<LabelWidget>("CopyrightLabel");
             m_languageSwitchButton = Children.Find<BitmapButtonWidget>("LanguageButton");
 
-            // °ó¶¨ÓïÑÔÇĞ»»°´Å¥µÄµã»÷ÊÂ¼ş
+            // ç»‘å®šè¯­è¨€åˆ‡æ¢æŒ‰é’®çš„ç‚¹å‡»äº‹ä»¶
             m_languageSwitchButton.m_clickableWidget.ClickAction += OnLanguageButtonClick;
 
-            // ³õÊ¼»¯ÓïÑÔÏà¹Ø UI ×´Ì¬
+            // åˆå§‹åŒ–è¯­è¨€ç›¸å…³ UI çŠ¶æ€
             string languageType = (!ModsManager.Configs.ContainsKey("Language")) ? "zh-CN" : ModsManager.Configs["Language"];
             m_bulletinStackPanel.IsVisible = (languageType == "zh-CN");
             m_copyrightLabel.IsVisible = (languageType != "zh-CN");
 
-            // ÉèÖÃ°æ±¾×Ö·û´®
+            // è®¾ç½®ç‰ˆæœ¬å­—ç¬¦ä¸²
             m_versionString = $"Version 2.4  Net_{ProjectNet.Server_Version}";
         }
 
         public override void Enter(object[] parameters)
 		{
 			Children.Find<MotdWidget>().Restart();
-            // ¼ì²éÊÇ·ñĞèÒªÇ¨ÒÆÊı¾İ
+            // æ£€æŸ¥æ˜¯å¦éœ€è¦è¿ç§»æ•°æ®
             if (SettingsManager.IsolatedStorageMigrationCounter < 3)
             {
                 SettingsManager.IsolatedStorageMigrationCounter++;
                 VersionConverter126To127.MigrateDataFromIsolatedStorageWithDialog();
             }
 
-            // Èç¹ûµ±Ç°ÒÑÁ¬½ÓÍøÂç£¬ÔòÍ£Ö¹Á¬½Ó
+            // å¦‚æœå½“å‰å·²è¿æ¥ç½‘ç»œï¼Œåˆ™åœæ­¢è¿æ¥
             if (CommonLib.Net.CurrentStage == NetNode.Stage.Connected)
             {
                 CommonLib.Net.Stop();
             }
 #if !NOGUI
-            // ÏÔÊ¾¹«¸æ£¨Èç¹ûÔÊĞí£©
+            // æ˜¾ç¤ºå…¬å‘Šï¼ˆå¦‚æœå…è®¸ï¼‰
             if (MotdManager.CanShowBulletin) MotdManager.ShowBulletin();
 #endif
 		}
@@ -67,24 +67,24 @@ namespace Game
 		}
         public static void OnLanguageButtonClick()
         {
-            // ÏÔÊ¾ÓïÑÔÑ¡Ôñ¶Ô»°¿ò
+            // æ˜¾ç¤ºè¯­è¨€é€‰æ‹©å¯¹è¯æ¡†
             DialogsManager.ShowDialog(null, new ListSelectionDialog(null, LanguageControl.LanguageTypes, 70f, (object item) => (string)item, delegate (object item)
             {
-                // ÓÃ»§Ñ¡ÔñÓïÑÔºóµ÷ÓÃ ChangeLanguage ·½·¨
+                // ç”¨æˆ·é€‰æ‹©è¯­è¨€åè°ƒç”¨ ChangeLanguage æ–¹æ³•
                 SettingsUiScreen.ChangeLanguage((string)item);
             }));
         }
         public override void Update()
         {
-            // ¸üĞÂ°æ±¾ºÅÏÔÊ¾
+            // æ›´æ–°ç‰ˆæœ¬å·æ˜¾ç¤º
             Children.Find<LabelWidget>("Version").Text = m_versionString;
 
-            // ¶¯Ì¬µ÷Õû Logo ´óĞ¡
+            // åŠ¨æ€è°ƒæ•´ Logo å¤§å°
             RectangleWidget rectangleWidget = Children.Find<RectangleWidget>("Logo");
             float scale = 1f + 0.02f * MathUtils.Sin(1.5f * (float)MathUtils.Remainder(Time.FrameStartTime, 10000.0));
             rectangleWidget.RenderTransform = Matrix.CreateTranslation((0f - rectangleWidget.ActualSize.X) / 2f, (0f - rectangleWidget.ActualSize.Y) / 2f, 0f) * Matrix.CreateScale(scale, scale, 1f) * Matrix.CreateTranslation(rectangleWidget.ActualSize.X / 2f, rectangleWidget.ActualSize.Y / 2f, 0f);
 
-            // ´¦Àí°´Å¥µã»÷ÊÂ¼ş
+            // å¤„ç†æŒ‰é’®ç‚¹å‡»äº‹ä»¶
             if (Children.Find<ButtonWidget>("Play").IsClicked)
             {
                 ScreensManager.SwitchScreen("Play");
@@ -103,10 +103,10 @@ namespace Game
             }
             if (Children.Find<ButtonWidget>("LanguageButton").IsClicked)
             {
-                // ÏÔÊ¾ÓïÑÔÑ¡Ôñ¶Ô»°¿ò
+                // æ˜¾ç¤ºè¯­è¨€é€‰æ‹©å¯¹è¯æ¡†
                 DialogsManager.ShowDialog(null, new ListSelectionDialog(null, LanguageControl.LanguageTypes, 70f, (object item) => (string)item, delegate (object item)
                 {
-                    // ÓÃ»§Ñ¡ÔñÓïÑÔºóµ÷ÓÃ ChangeLanguage ·½·¨
+                    // ç”¨æˆ·é€‰æ‹©è¯­è¨€åè°ƒç”¨ ChangeLanguage æ–¹æ³•
                     SettingsUiScreen.ChangeLanguage((string)item);
                 }));
 
@@ -125,7 +125,7 @@ namespace Game
                 }
                 else
                 {
-                    DialogsManager.ShowDialog(null, new MessageDialog("¹«¸æ»ñÈ¡Ê§°Ü", "µ±Ç°ÔİÎŞ·¢²¼¹«¸æ£¬\n»òÕßÃ»ÓĞÁªÍø»ñÈ¡¹«¸æĞÅÏ¢", LanguageControl.Ok, null, null));
+                    DialogsManager.ShowDialog(null, new MessageDialog("å…¬å‘Šè·å–å¤±è´¥", "å½“å‰æš‚æ— å‘å¸ƒå…¬å‘Šï¼Œ\næˆ–è€…æ²¡æœ‰è”ç½‘è·å–å…¬å‘Šä¿¡æ¯", LanguageControl.Ok, null, null));
                 }
             }
             if (Children.Find<ButtonWidget>("Online").IsClicked)
@@ -137,7 +137,7 @@ namespace Game
                 DialogsManager.ShowDialog(null, new ManipulateOfflineTokenDialog());
             }
 
-            // ´¦Àí·µ»Ø¼ü»ò ESC ¼ü
+            // å¤„ç†è¿”å›é”®æˆ– ESC é”®
             if ((Input.Back && !Keyboard.BackButtonQuitsApp) || Input.IsKeyDownOnce(Key.Escape))
             {
                 Window.Close();

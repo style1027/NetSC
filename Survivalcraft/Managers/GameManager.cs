@@ -93,7 +93,7 @@ namespace Game
                     m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
                 }
             }
-            if (m_project == null) throw new Exception("Î´ÄÜ¼ÓÔØProject");
+            if (m_project == null) throw new Exception("æœªèƒ½åŠ è½½Project");
             m_worldInfo = worldInfo;
             Log.Information("Loaded world, GameMode={0}, StartingPosition={1}, WorldName={2}, VisibilityRange={3}, Resolution={4}", worldInfo.WorldSettings.GameMode, worldInfo.WorldSettings.StartingPositionMode, worldInfo.WorldSettings.Name, SettingsManager.VisibilityRange.ToString(), SettingsManager.ResolutionMode.ToString());
             GC.Collect();
@@ -117,7 +117,7 @@ namespace Game
             else m_project = new Project(DatabaseManager.GameDatabase, projectData);
             m_subsystemUpdate = m_project.FindSubsystem<SubsystemUpdate>(throwOnError: true);
             m_worldInfo = new WorldInfo();
-            Log.Information("¼ÓÔØNetProject");
+            Log.Information("åŠ è½½NetProject");
             GC.Collect();
         }
 
@@ -137,7 +137,7 @@ namespace Game
 					{
                         if(subsystemGameInfo.DirectoryName == "NetWorld")
                         {
-                            Log.Error("±£´æÊ§°Ü£¬´æµµÂ·¾¶ÓĞÎó£¬Path£º" + subsystemGameInfo.DirectoryName);
+                            Log.Error("ä¿å­˜å¤±è´¥ï¼Œå­˜æ¡£è·¯å¾„æœ‰è¯¯ï¼ŒPathï¼š" + subsystemGameInfo.DirectoryName);
                             return;
                         }
 						if (!string.IsNullOrEmpty(subsystemGameInfo.DirectoryName))
@@ -147,8 +147,8 @@ namespace Game
                             projectData.Save(rootNode);
                             Storage.CreateDirectory(subsystemGameInfo.DirectoryName);
                             string path1 = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.json");
-                            string path2 = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.temp"); //ÉÏ´Î±£´æ
-                            string path3 = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.bak"); //±¸·İÎÄ¼ş
+                            string path2 = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.temp"); //ä¸Šæ¬¡ä¿å­˜
+                            string path3 = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.bak"); //å¤‡ä»½æ–‡ä»¶
                             if (Storage.FileExists(path1)) Storage.CopyFile(path1, path2);
                             //using (Stream stream = Storage.OpenFile(Storage.CombinePaths(subsystemGameInfo.DirectoryName, "Project.mpk"), OpenFileMode.Create))
                             //{
@@ -177,7 +177,7 @@ namespace Game
 								Log.Error(e);
                                 if(m_project != null && CommonLib.WorkType != WorkType.Client)
                                 {
-                                    DialogsManager.ShowDialog(null, new MessageDialog("±£´æ´æµµÊ§°Ü", "Çë¼°Ê±×ö´æµµ»¹Ô­²Ù×÷£¬´æµµ±¸·İÎÄ¼şÎª\nProject.bakºÍProject.temp\n" + e.Message, "OK", null, null));
+                                    DialogsManager.ShowDialog(null, new MessageDialog("ä¿å­˜å­˜æ¡£å¤±è´¥", "è¯·åŠæ—¶åšå­˜æ¡£è¿˜åŸæ“ä½œï¼Œå­˜æ¡£å¤‡ä»½æ–‡ä»¶ä¸º\nProject.bakå’ŒProject.temp\n" + e.Message, "OK", null, null));
                                 }
                             });
 						}

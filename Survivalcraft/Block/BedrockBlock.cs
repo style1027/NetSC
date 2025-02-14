@@ -55,7 +55,7 @@ namespace Game
                 {
                     if (userLevel < needLevel)
                     {
-                        player.ComponentGui.DisplaySmallMessage($"ÐèÒªµÈ¼¶´óÓÚ»òµÈÓÚ{needLevel}¼¶²ÅÄÜÖÆ×÷ÁìµØÊ¯£¬µ±Ç°µÈ¼¶{userLevel}¼¶", Color.Red, false, true);
+                        player.ComponentGui.DisplaySmallMessage($"éœ€è¦ç­‰çº§å¤§äºŽæˆ–ç­‰äºŽ{needLevel}çº§æ‰èƒ½åˆ¶ä½œé¢†åœ°çŸ³ï¼Œå½“å‰ç­‰çº§{userLevel}çº§", Color.Red, false, true);
                         return null;
                     }
                     else
@@ -106,7 +106,7 @@ namespace Game
             int id = Terrain.ExtractData(value);
             switch (id)
             {
-                case 1: { return "ÁìµØÊ¯"; }
+                case 1: { return "é¢†åœ°çŸ³"; }
                 default: return base.GetDisplayName(subsystemTerrain, value);
             }
         }
@@ -134,7 +134,7 @@ namespace Game
             int id = Terrain.ExtractData(value);
             switch (id)
             {
-                case 1: { return "·ÅÖÃºó¿ÉÓµÓÐ¸Ã·½¿éÖÜÎ§1x1Çø¿éµÄÍÚ¾ò·ÅÖÃÈ¨ÏÞ£¬Ã¿¸öÍæ¼Ò½öÄÜÓµÓÐÒ»¸öÁìµØÊ¯£¬Èô·ÅÖÃ¶à¸ö£¬ÒÔ×îºó·ÅÖÃµÄÎª×¼."; }
+                case 1: { return "æ”¾ç½®åŽå¯æ‹¥æœ‰è¯¥æ–¹å—å‘¨å›´1x1åŒºå—çš„æŒ–æŽ˜æ”¾ç½®æƒé™ï¼Œæ¯ä¸ªçŽ©å®¶ä»…èƒ½æ‹¥æœ‰ä¸€ä¸ªé¢†åœ°çŸ³ï¼Œè‹¥æ”¾ç½®å¤šä¸ªï¼Œä»¥æœ€åŽæ”¾ç½®çš„ä¸ºå‡†."; }
                 default: return base.GetDescription(value);
             }
         }

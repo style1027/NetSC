@@ -41,10 +41,10 @@ namespace Game
         public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox, DisableBlocks, RecoverySpeed, KeywordBlocking;
 
         public bool m_changingGameModeAllowed;
-		//ÆäËûÄ£Ê½ÄÜ·ñ¸Ä²Ğ¿áÄ£Ê½
+		//å…¶ä»–æ¨¡å¼èƒ½å¦æ”¹æ®‹é…·æ¨¡å¼
         public bool m_cruelAllowed = true;
-        // ĞÂÔöÒ»¸ö²¼¶û±äÁ¿£¬ÓÃÓÚ¿ØÖÆÊÇ·ñÔÊĞíÔÚ²Ğ¿áÄ£Ê½ÏÂ¸ü¸ÄÓÎÏ·Ä£Ê½
-        public bool allowGameModeChangeInCruelMode = false; // Ä¬ÈÏÖµÎª false
+        // æ–°å¢ä¸€ä¸ªå¸ƒå°”å˜é‡ï¼Œç”¨äºæ§åˆ¶æ˜¯å¦å…è®¸åœ¨æ®‹é…·æ¨¡å¼ä¸‹æ›´æ”¹æ¸¸æˆæ¨¡å¼
+        public bool allowGameModeChangeInCruelMode = false; // é»˜è®¤å€¼ä¸º false
         public ModifyWorldScreen()
 		{
 			XElement node = ContentManager.Get<XElement>("Screens/ModifyWorldScreen");
@@ -101,7 +101,7 @@ namespace Game
 				RecoverySpeed.Text = m_worldSettings.RecoverFator.ToString();
 				DisableBlocks.Text = m_worldSettings.DisableBlocks;
                 m_worldSettings.Save(m_originalWorldSettingsData, true);
-                // ĞŞ¸ÄÂß¼­£º¸ù¾İ allowGameModeChangeInCruelMode µÄÖµÀ´¾ö¶¨ÊÇ·ñÔÊĞí¸ü¸ÄÓÎÏ·Ä£Ê½
+                // ä¿®æ”¹é€»è¾‘ï¼šæ ¹æ® allowGameModeChangeInCruelMode çš„å€¼æ¥å†³å®šæ˜¯å¦å…è®¸æ›´æ”¹æ¸¸æˆæ¨¡å¼
                 m_changingGameModeAllowed = allowGameModeChangeInCruelMode || m_worldSettings.GameMode != GameMode.Cruel;
                 KeywordBlocking.Text = m_worldSettings.KeywordBlocking;
             }

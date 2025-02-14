@@ -39,16 +39,16 @@ namespace Game
 				identity *= Matrix.CreateTranslation(0f, 0f, 0.5f - m_pivotDistance) * Matrix.CreateRotationY(rotation * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
 				m_blockMeshesByData[i].AppendModelMeshPart(model.FindMesh("Door").MeshParts[0], boneAbsoluteTransform * identity, makeEmissive: false, !rightHanded, doubleSided: false, flipNormals: false, Color.White);
 				BoundingBox boundingBox = m_blockMeshesByData[i].CalculateBoundingBox();
-                // ÌáÈ¡ Max ·ÖÁ¿
+                // æå– Max åˆ†é‡
                 Vector3 max = boundingBox.Max;
 
-                // ĞŞ¸Ä Max.Y µÄÖµ
+                // ä¿®æ”¹ Max.Y çš„å€¼
                 max.Y = 1f;
 
-                // ½«ĞŞ¸ÄºóµÄÖµ¸³»Ø BoundingBox.Max
+                // å°†ä¿®æ”¹åçš„å€¼èµ‹å› BoundingBox.Max
                 boundingBox.Max = max;
 
-                // ÉèÖÃÅö×²Ïä
+                // è®¾ç½®ç¢°æ’ç®±
                 m_collisionBoxesByData[i] = new BoundingBox[1]
 				{
 					boundingBox

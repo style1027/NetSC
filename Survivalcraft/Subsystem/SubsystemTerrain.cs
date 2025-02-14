@@ -406,7 +406,7 @@ namespace Game
                 {
                     if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
                     {
-                        miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("ÄãÔÚÕâÀïÃ»ÓĞ·½¿éĞĞÎªÈ¨ÏŞ", Color.Yellow, false, true);
+                        miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("ä½ åœ¨è¿™é‡Œæ²¡æœ‰æ–¹å—è¡Œä¸ºæƒé™", Color.Yellow, false, true);
                         return;
                     }
                 }
@@ -418,7 +418,7 @@ namespace Game
                         {
                             if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
                             {
-                                miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("ÄãÔÚÕâÀïÃ»ÓĞ·½¿éĞĞÎªÈ¨ÏŞ", Color.Yellow, false, true);
+                                miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("ä½ åœ¨è¿™é‡Œæ²¡æœ‰æ–¹å—è¡Œä¸ºæƒé™", Color.Yellow, false, true);
                                 return;
                             }
                         }
@@ -440,7 +440,7 @@ namespace Game
                     allowBlockBehavior = false;
                     if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
                     {
-                        miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("ÄãÔÚÕâÀïÃ»ÓĞ·½¿éĞĞÎªÈ¨ÏŞ", Color.Yellow, false, true);
+                        miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("ä½ åœ¨è¿™é‡Œæ²¡æœ‰æ–¹å—è¡Œä¸ºæƒé™", Color.Yellow, false, true);
                         return;
                     }
                 }
@@ -452,7 +452,7 @@ namespace Game
                         {
                             if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
                             {
-                                miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("ÄãÔÚÕâÀïÃ»ÓĞ·½¿éĞĞÎªÈ¨ÏŞ", Color.Yellow, false, true);
+                                miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("ä½ åœ¨è¿™é‡Œæ²¡æœ‰æ–¹å—è¡Œä¸ºæƒé™", Color.Yellow, false, true);
                                 return;
                             }
                         }
@@ -462,7 +462,7 @@ namespace Game
             int cellValue = Terrain.GetCellValue(x, y, z);
             int num = Terrain.ExtractContents(cellValue);
             Block block = BlocksManager.Blocks[num];
-            if (!allowBlockBehavior && block is DoorBlock) //Èç¹û²»ÔÊĞí·½¿éĞĞÎªÇÒÎªÃÅ·½¿éÔò²»µôÂäÎïÆ·£¬ÒòÎªÃÅÎªÁ½¸ñ¸ßµÄÌØÊâ·½¿é£¬½ûÓÃĞĞÎªºó¿ÉÒÔË¢
+            if (!allowBlockBehavior && block is DoorBlock) //å¦‚æœä¸å…è®¸æ–¹å—è¡Œä¸ºä¸”ä¸ºé—¨æ–¹å—åˆ™ä¸æ‰è½ç‰©å“ï¼Œå› ä¸ºé—¨ä¸ºä¸¤æ ¼é«˜çš„ç‰¹æ®Šæ–¹å—ï¼Œç¦ç”¨è¡Œä¸ºåå¯ä»¥åˆ·
             {
                 ChangeCell(x, y, z, newValue, true, miner);
                 return;
@@ -584,27 +584,27 @@ namespace Game
             {
                 TerrainContentsGenerator = new TerrainContentsGeneratorFlat(this);
             }
-            else if (terrainGenerationMode == TerrainGenerationMode.Better)//ÓÅ»¯
+            else if (terrainGenerationMode == TerrainGenerationMode.Better)//ä¼˜åŒ–
             {
                 TerrainContentsGenerator = new TerrainContentsGeneratorBetter(this);
             }
-            else if (terrainGenerationMode == TerrainGenerationMode.Water)//Ë®ÊÀ½ç
+            else if (terrainGenerationMode == TerrainGenerationMode.Water)//æ°´ä¸–ç•Œ
             {
                 TerrainContentsGenerator = new TerrainContentsGeneratorWater(this);
             }
-            else if (terrainGenerationMode == TerrainGenerationMode.Huge)//¼«¾Ş»¯
+            else if (terrainGenerationMode == TerrainGenerationMode.Huge)//æå·¨åŒ–
             {
                 TerrainContentsGenerator = new TerrainContentsGeneratorHuge(this);
             }
-            else if (terrainGenerationMode == TerrainGenerationMode.Cave)//¶´Ñ¨µØÏÂ
+            else if (terrainGenerationMode == TerrainGenerationMode.Cave)//æ´ç©´åœ°ä¸‹
             {
                 TerrainContentsGenerator = new TerrainContentsGeneratorCave(this);
             }
-            else if (terrainGenerationMode == TerrainGenerationMode.DIY)//×Ô¶¨Òå
+            else if (terrainGenerationMode == TerrainGenerationMode.DIY)//è‡ªå®šä¹‰
             {
                 TerrainContentsGenerator = new TerrainContentsGeneratorDIY(this);
             }
-            else if (terrainGenerationMode == TerrainGenerationMode.KD)//¿Õµº
+            else if (terrainGenerationMode == TerrainGenerationMode.KD)//ç©ºå²›
             {
                 TerrainContentsGenerator = new TerrainContentsGeneratorKD(this);
             }

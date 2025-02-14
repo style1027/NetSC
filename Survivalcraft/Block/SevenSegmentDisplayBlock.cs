@@ -47,7 +47,7 @@ namespace Game
 					RemainsCount = 1,
 					RemainsValue = Terrain.MakeBlockValue(90),
 					RequiredHeatLevel = 0f,
-					Description = "用铜玻璃和颜料来制作7段显示器"
+					Description = "鐢ㄩ摐鐜荤拑鍜岄鏂欐潵鍒朵綔7娈垫樉绀哄櫒"
 				};
 				craftingRecipe.Ingredients[0] = "glass";
 				craftingRecipe.Ingredients[2] = "glass";

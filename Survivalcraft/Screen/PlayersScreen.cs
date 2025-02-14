@@ -29,7 +29,7 @@ namespace Game
 		public override void Enter(object[] parameters)
 		{
 			m_subsystemPlayers = (SubsystemPlayers)parameters[0];
-			//m_subsystemPlayers.PlayerAdded += PlayersChanged; //²»ĞèÒªÊµÊ±ÏÔÊ¾ÁË
+			//m_subsystemPlayers.PlayerAdded += PlayersChanged; //ä¸éœ€è¦å®æ—¶æ˜¾ç¤ºäº†
 			//m_subsystemPlayers.PlayerRemoved += PlayersChanged;
 			UpdatePlayersPanel();
 			m_addPlayerButton.IsVisible = CommonLib.WorkType == WorkType.Local;
@@ -55,22 +55,22 @@ namespace Game
 			{
 				if (CommonLib.WorkType != WorkType.Local)
 				{
-					DialogsManager.Alert("²»¿É½øĞĞ²Ù×÷");
+					DialogsManager.Alert("ä¸å¯è¿›è¡Œæ“ä½œ");
 				}
 				else
 				{
 					SubsystemGameInfo subsystemGameInfo = m_subsystemPlayers.Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
 					if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
 					{
-						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, "²»¿ÉÔÚ²Î¿¼Ä£Ê½Ìí¼ÓÍæ¼Ò", LanguageControl.Ok, null, null));
+						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, "ä¸å¯åœ¨å‚è€ƒæ¨¡å¼æ·»åŠ ç©å®¶", LanguageControl.Ok, null, null));
 					}
 					else if (subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure)
 					{
-						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, "²»¿ÉÔÚÃ°ÏÕÄ£Ê½Ìí¼ÓÍæ¼Ò", LanguageControl.Ok, null, null));
+						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, "ä¸å¯åœ¨å†’é™©æ¨¡å¼æ·»åŠ ç©å®¶", LanguageControl.Ok, null, null));
 					}
 					else if (m_subsystemPlayers.PlayersData.Count >= ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount)
 					{
-						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, $"³¬³ö×î´óÍæ¼ÒÊıÁ¿{ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount}", LanguageControl.Ok, null, null));
+						DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Unavailable, $"è¶…å‡ºæœ€å¤§ç©å®¶æ•°é‡{ProjectNet.subsystemGameInfo.WorldSettings.MaxOnlinePlayerCount}", LanguageControl.Ok, null, null));
 					}
 					else
 					{

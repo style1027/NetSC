@@ -158,7 +158,7 @@ namespace Game
 		{
 			contentDistance = MathUtils.Max(contentDistance, visibilityDistance);
 			m_updateParameters.Locations.TryGetValue(locationIndex, out UpdateLocation value);
-			//如果这里一直执行会阻塞地形更新
+			//濡傛灉杩欓噷涓�鐩存墽琛屼細闃诲鍦板舰鏇存柊
 			if (contentDistance != value.ContentDistance || visibilityDistance != value.VisibilityDistance || !value.LastChunksUpdateCenter.HasValue || Vector2.DistanceSquared(center, value.LastChunksUpdateCenter.Value) > 64f)
 			{
 				value.Center = center;
@@ -369,14 +369,14 @@ namespace Game
                             }
                             else
                             {
-                                //回复客户端加载失败，让客户端重新请求
+                                //鍥炲瀹㈡埛绔姞杞藉け璐ワ紝璁╁鎴风閲嶆柊璇锋眰
                                 result.Add(new Point2(coord.X, coord.Y));
                                 toRemove.Add(coord);
                             }
                         }
                         else
                         {
-                            //回复客户端加载失败，让客户端重新请求
+                            //鍥炲瀹㈡埛绔姞杞藉け璐ワ紝璁╁鎴风閲嶆柊璇锋眰
                             result.Add(new Point2(coord.X, coord.Y));
                             toRemove.Add(coord);
                         }
@@ -385,17 +385,17 @@ namespace Game
                     if (toSendList.Count > 0)
                     {
 #if DEBUG
-						Log.Information($"本次处理{toSendList.Count}个Chunk");
+						Log.Information($"鏈澶勭悊{toSendList.Count}涓狢hunk");
                      
 #endif
                         CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(toSendList) { To = item.Key });
-                        Log.Information("区块处理执行成功1");
+                        Log.Information("鍖哄潡澶勭悊鎵ц鎴愬姛1");
                     }
                     if (result.Count > 0)
                     {
-                        Log.Information("区块result处理");
+                        Log.Information("鍖哄潡result澶勭悊");
                         CommonLib.Net.QueuePackage(new SubsystemTerrainPackage(result, 0) { To = item.Key });
-                        Log.Information("区块处理执行成功2");
+                        Log.Information("鍖哄潡澶勭悊鎵ц鎴愬姛2");
                     }
                 }
                 foreach (var item2 in toRemove)

@@ -80,7 +80,7 @@ namespace Game
 				return Inventory.GetSlotValue(Inventory.ActiveSlotIndex);
 			}
 		}
-        //¼òµ¥·ÀÖ¹ÄÚ´æĞŞ¸Ä
+        //ç®€å•é˜²æ­¢å†…å­˜ä¿®æ”¹
         private SafeFloat m_attackPower = new SafeFloat();
         public float AttackPower
         {
@@ -142,12 +142,12 @@ namespace Game
 
 		public bool Dig(TerrainRaycastResult raycastResult, bool isEnd = false)
 		{
-            //ÔÚÁìµØ·¶Î§
+            //åœ¨é¢†åœ°èŒƒå›´
             if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(raycastResult.CellFace.X, raycastResult.CellFace.Z, out Territoriy territoriy))
             {
                 if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(ComponentPlayer, territoriy))
                 {
-                    if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("ÄãÔÚÕâÀïÃ»ÓĞ·½¿éÍÚ¾òÈ¨ÏŞ", Color.Yellow, false, false);
+                    if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("ä½ åœ¨è¿™é‡Œæ²¡æœ‰æ–¹å—æŒ–æ˜æƒé™", Color.Yellow, false, false);
                     return false;
                 }
             }
@@ -158,13 +158,13 @@ namespace Game
 			int cellValue = m_subsystemTerrain.Terrain.GetCellValue(cellFace.X, cellFace.Y, cellFace.Z);
 			if (cellValue == Terrain.MakeBlockValue(BedrockBlock.Index, 0, 1))
 			{
-				//²»ÊÇ¹ÜÀíÔ±
+				//ä¸æ˜¯ç®¡ç†å‘˜
 				if (!ComponentPlayer.PlayerData.ServerManager && territoriy != null)
 				{
-					//²»ÊÇËùÓĞÕß
+					//ä¸æ˜¯æ‰€æœ‰è€…
 					if (ComponentPlayer.PlayerData.PlayerGUID != territoriy.OwnerGuid)
 					{
-						ComponentPlayer.ComponentGui.DisplaySmallMessage("Ö»ÓĞÁìµØÓµÓĞÕß²Å¿ÉÍÚ¾ò", Color.Yellow, false, true);
+						ComponentPlayer.ComponentGui.DisplaySmallMessage("åªæœ‰é¢†åœ°æ‹¥æœ‰è€…æ‰å¯æŒ–æ˜", Color.Yellow, false, true);
 						return false;
 					}
 				}
@@ -214,7 +214,7 @@ namespace Game
                 else if (CalculateDigTime(cellValue, Terrain.ExtractContents(num4)) < 0.5f * num3 || flag)
                 {
                     string displayName = BlocksManager.Blocks[Terrain.ExtractContents(num4)].GetDisplayName(m_subsystemTerrain, num4);
-                    ComponentPlayer.ComponentGui.DisplaySmallMessage("Ê¹ÓÃ:" + displayName + "¸ü¿ìÍÚ¾ò", Color.White, blinking: true, playNotificationSound: true);
+                    ComponentPlayer.ComponentGui.DisplaySmallMessage("ä½¿ç”¨:" + displayName + "æ›´å¿«æŒ–æ˜", Color.White, blinking: true, playNotificationSound: true);
                     m_lastToolHintTime = Time.FrameStartTime;
                 }
             }
@@ -230,7 +230,7 @@ namespace Game
 					BlockPlacementData digValue = block.GetDigValue(m_subsystemTerrain, this, cellValue, activeBlockValue, raycastResult);
 
 #if NOGUI
-					// Íæ¼ÒÆÆ»µ·½¿éĞĞÎª²¶×½
+					// ç©å®¶ç ´åæ–¹å—è¡Œä¸ºæ•æ‰
 					if (Game.Server.PlayerEvent.PlayerBreakAndPlaceBlockEventManager.PlayerBreakEvent(this.ComponentPlayer, new Point3(digValue.CellFace.X, digValue.CellFace.Y, digValue.CellFace.Z), cellValue, block2.ToolLevel) == false)
                     {
                         return false;
@@ -263,13 +263,13 @@ namespace Game
 			{
 				if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(ComponentPlayer, territoriy))
 				{
-                    if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("ÄãÔÚÕâÀïÃ»ÓĞ·½¿é·ÅÖÃÈ¨ÏŞ", Color.Yellow, false, false);
+                    if (Time.PeriodicEvent(1.0, 0.0)) ComponentPlayer.ComponentGui.DisplaySmallMessage("ä½ åœ¨è¿™é‡Œæ²¡æœ‰æ–¹å—æ”¾ç½®æƒé™", Color.Yellow, false, false);
                     return false;
                 }
             }
             if (SubsystemBedrockBlockBehavior.Territories.ContainsKey(ComponentPlayer.PlayerGuid) && ActiveBlockValue == Terrain.MakeBlockValue(BedrockBlock.Index, 0, 1))
             {
-                ComponentPlayer.ComponentGui.DisplaySmallMessage("ÄãĞèÒªÍÚµôÔ­À´µÄÁìµØÊ¯²ÅÄÜ·ÅÖÃĞÂµÄ", Color.Red, false, true);
+                ComponentPlayer.ComponentGui.DisplaySmallMessage("ä½ éœ€è¦æŒ–æ‰åŸæ¥çš„é¢†åœ°çŸ³æ‰èƒ½æ”¾ç½®æ–°çš„", Color.Red, false, true);
                 return false;
             }
             if (Place(raycastResult, ActiveBlockValue))
@@ -288,7 +288,7 @@ namespace Game
 			int num = Terrain.ExtractContents(value);
             if (m_subsystemGameInfo.WorldSettings.IsBlockDiable(value))
             {
-                ComponentPlayer.ComponentGui.DisplaySmallMessage("´ËÎïÆ·ÒÑ±»½ûÓÃ", Color.Red, false, true);
+                ComponentPlayer.ComponentGui.DisplaySmallMessage("æ­¤ç‰©å“å·²è¢«ç¦ç”¨", Color.Red, false, true);
                 return false;
             }
             if (BlocksManager.Blocks[num].IsPlaceable)
@@ -311,7 +311,7 @@ namespace Game
                     if (placed) return true;
 					int oldBlockId = m_subsystemTerrain.Terrain.GetCellContents(num2, num3, num4);
                     if (oldBlockId == 1) return false;
-					if((oldBlockId == 233 || oldBlockId == 232 || oldBlockId == 229 || oldBlockId == 226) && num == 1) return false; //º£µ×·½¿éÍÌÁìµØÊ¯
+					if((oldBlockId == 233 || oldBlockId == 232 || oldBlockId == 229 || oldBlockId == 226) && num == 1) return false; //æµ·åº•æ–¹å—åé¢†åœ°çŸ³
                     if (num3 > 0 && num3 < 511 && (IsBlockPlacingAllowed(ComponentCreature.ComponentBody) || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival))
 					{
 						bool flag = false;
@@ -338,7 +338,7 @@ namespace Game
 						if (!flag)
 						{
 #if NOGUI
-                            // Íæ¼Ò·ÅÖÃ·½¿éĞĞÎª²¶×½
+                            // ç©å®¶æ”¾ç½®æ–¹å—è¡Œä¸ºæ•æ‰
                             if (Game.Server.PlayerEvent.PlayerBreakAndPlaceBlockEventManager.PlayerPlaceEvent(this.ComponentPlayer, new Point3(num2, num3, num4), placementData.Value) == false)
                             {
                                 return false;
@@ -376,7 +376,7 @@ namespace Game
                 {
                     if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(ComponentPlayer, territoriy))
                     {
-                        ComponentPlayer?.ComponentGui.DisplaySmallMessage("ÄãÔÚÕâÀïÃ»ÓĞ·½¿éÊ¹ÓÃÈ¨ÏŞ", Color.Yellow, false, false);
+                        ComponentPlayer?.ComponentGui.DisplaySmallMessage("ä½ åœ¨è¿™é‡Œæ²¡æœ‰æ–¹å—ä½¿ç”¨æƒé™", Color.Yellow, false, false);
                         return false;
                     }
                 }
@@ -385,7 +385,7 @@ namespace Game
 			Block block = BlocksManager.Blocks[num];
 
 #if NOGUI
-            // Íæ¼ÒÊ¹ÓÃĞĞÎª²¶×½
+            // ç©å®¶ä½¿ç”¨è¡Œä¸ºæ•æ‰
 			if(this.ComponentPlayer != null)
 			{
                 if (!Game.Server.PlayerEvent.PlayerInteractEventManager.Use(this.ComponentPlayer, obj, ActiveBlockValue))
@@ -419,12 +419,12 @@ namespace Game
             {
                 if (!SubsystemBedrockBlockBehavior.AllowPlayerAction(ComponentPlayer, territoriy))
                 {
-                    ComponentPlayer?.ComponentGui.DisplaySmallMessage("ÄãÔÚÕâÀïÃ»ÓĞ·½¿é½»»¥È¨ÏŞ", Color.Yellow, false, false);
+                    ComponentPlayer?.ComponentGui.DisplaySmallMessage("ä½ åœ¨è¿™é‡Œæ²¡æœ‰æ–¹å—äº¤äº’æƒé™", Color.Yellow, false, false);
                     return false;
                 }
             }
 #if NOGUI
-            // Íæ¼Ò½»»¥ĞĞÎª²¶×½
+            // ç©å®¶äº¤äº’è¡Œä¸ºæ•æ‰
 			if(this.ComponentPlayer != null)
 			{
                 if (!Game.Server.PlayerEvent.PlayerInteractEventManager.Interact(this.ComponentPlayer, raycastResult.CellFace))
@@ -464,9 +464,9 @@ namespace Game
 				Poke(forceRestart: false);
 				return;
 			}
-            float num = 0f;//ÉËº¦
-            float num2 = 1f;//Íæ¼ÒÃüÖĞÂÊ
-            float num3 = 1f;//ÉúÎïÃüÖĞÂÊ
+            float num = 0f;//ä¼¤å®³
+            float num2 = 1f;//ç©å®¶å‘½ä¸­ç‡
+            float num3 = 1f;//ç”Ÿç‰©å‘½ä¸­ç‡
             if (ActiveBlockValue != 0)
 			{
 				num = block.GetMeleePower(ActiveBlockValue) * AttackPower * m_random.Float(0.8f, 1.2f);
@@ -484,7 +484,7 @@ namespace Game
                 return Hitted;
             });
 #if NOGUI
-            // Íæ¼Ò»÷´òĞĞÎª²¶×½
+            // ç©å®¶å‡»æ‰“è¡Œä¸ºæ•æ‰
             if (this.ComponentPlayer != null)
             {
                 if (!Game.Server.PlayerEvent.PlayerInteractEventManager.Hit(this.ComponentPlayer, componentBody, hitPoint, hitDirection))
@@ -541,7 +541,7 @@ namespace Game
 			int num = Terrain.ExtractContents(ActiveBlockValue);
 			Block block = BlocksManager.Blocks[num];
 #if NOGUI
-            // Íæ¼ÒÃé×¼ĞĞÎª²¶×½
+            // ç©å®¶ç„å‡†è¡Œä¸ºæ•æ‰
             if (this.ComponentPlayer != null)
             {
                 if (!Game.Server.PlayerEvent.PlayerInteractEventManager.Aim(this.ComponentPlayer, ActiveBlockValue, aim, state))

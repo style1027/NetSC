@@ -305,7 +305,7 @@ namespace Game
             }
             catch (Exception ex)
             {
-                Log.Error($"未能生成实体 \"{data.TemplateName}\". 原因: {ex.Message}");
+                Log.Error($"鏈兘鐢熸垚瀹炰綋 \"{data.TemplateName}\". 鍘熷洜: {ex.Message}");
             }
         }
         public void LoadSpawnsData(string data, List<SpawnEntityData> creaturesData)

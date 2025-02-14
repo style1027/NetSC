@@ -33,7 +33,7 @@ namespace Game
 		void OnSlotChange(int slotIndex);
 
 		/// <summary>
-		/// »ñÈ¡Ä³¸öÎïÆ·µÄÈİÁ¿
+		/// è·å–æŸä¸ªç‰©å“çš„å®¹é‡
 		/// </summary>
 		/// <param name="slotIndex"></param>
 		/// <param name="value"></param>
@@ -41,7 +41,7 @@ namespace Game
 		int GetSlotCapacity(int slotIndex, int value);
 
 		/// <summary>
-		/// »ñÈ¡µ±Ä³¸öÎïÆ·ÍÏÏòÁíÒ»¸öÎïÆ·µÄÈİÁ¿
+		/// è·å–å½“æŸä¸ªç‰©å“æ‹–å‘å¦ä¸€ä¸ªç‰©å“çš„å®¹é‡
 		/// </summary>
 		/// <param name="slotIndex"></param>
 		/// <param name="value"></param>
@@ -53,13 +53,13 @@ namespace Game
 		bool AddNetSlotItems(int slotIndex, int value, int count);
 
 		/// <summary>
-		/// µ±Ä³¸öÎïÆ·ÍÏÏòÁíÒ»¸öÎïÆ·Ê±Ö´ĞĞ
+		/// å½“æŸä¸ªç‰©å“æ‹–å‘å¦ä¸€ä¸ªç‰©å“æ—¶æ‰§è¡Œ
 		/// </summary>
-		/// <param name="sourceInventory">Ô´Inventory</param>
-		/// <param name="sourceSlotIndex">Ô´slotIndex</param>
-		/// <param name="slotIndex">Ä¿±êslotIndex</param>
-		/// <param name="value">Ô´·½¿éÖµ</param>
-		/// <param name="count">Ô´·½¿éÊıÁ¿</param>
+		/// <param name="sourceInventory">æºInventory</param>
+		/// <param name="sourceSlotIndex">æºslotIndex</param>
+		/// <param name="slotIndex">ç›®æ ‡slotIndex</param>
+		/// <param name="value">æºæ–¹å—å€¼</param>
+		/// <param name="count">æºæ–¹å—æ•°é‡</param>
 		/// <param name="processCount"></param>
 		/// <param name="processedValue"></param>
 		/// <param name="processedCount"></param>

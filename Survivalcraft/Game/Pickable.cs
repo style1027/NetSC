@@ -9,7 +9,7 @@ namespace Game
 		public Matrix? StuckMatrix;
 		public bool SplashGenerated = true;
 		public bool PlayPickupSound = false;
-		//联机增加参数
+		//鑱旀満澧炲姞鍙傛暟
 		public ushort Id = 0;
 		public Vector3? LastPosition;
 		public byte? GetPickPlayer;

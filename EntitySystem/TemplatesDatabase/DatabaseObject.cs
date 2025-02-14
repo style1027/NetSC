@@ -356,7 +356,7 @@ namespace TemplatesDatabase
 			return true;
 		}
 		/// <summary>
-		/// ��ȡ�ӽڵ�(�������ӽڵ�̳еĽڵ�)
+		/// 获取子节点(不包括子节点继承的节点)
 		/// </summary>
 		/// <param name="type"></param>
 		/// <param name="directChildrenOnly"></param>
@@ -437,7 +437,7 @@ namespace TemplatesDatabase
 			return false;
 		}
 		/// <summary>
-		/// ��ȡ�ӽڵ�����ӽڵ�̳еĽڵ�
+		/// 获取子节点包括子节点继承的节点
 		/// </summary>
 		/// <param name="type"></param>
 		/// <param name="directChildrenOnly"></param>

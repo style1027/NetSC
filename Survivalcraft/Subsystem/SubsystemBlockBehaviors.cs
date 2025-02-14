@@ -24,7 +24,7 @@ namespace Game
                     {
                         if (!territoriy.AllowBlockBehavior)
 						{
-							miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("你在这里没有方块行为权限", Color.Yellow, false, true);
+							miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("浣犲湪杩欓噷娌℃湁鏂瑰潡琛屼负鏉冮檺", Color.Yellow, false, true);
 							return new SubsystemBlockBehavior[0];
 						}
 					}

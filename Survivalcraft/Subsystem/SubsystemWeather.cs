@@ -41,7 +41,7 @@ namespace Game
 
         public Sound m_rainSound;
 
-        public float m_precipitationRampTime;//new¡ı
+        public float m_precipitationRampTime;//newâ†“
 
         public double m_fogStartTime;
 
@@ -57,24 +57,24 @@ namespace Game
         public float FogProgress { get; set; }
 
         public float FogIntensity { get; set; }
-        // 	ÌìÆø²ÎÊı:
-        // m_targetRainSoundVolume: Ä¿±êÓêÉùÒôÁ¿¡£
-        // m_precipitationStartTime/m_precipitationEndTime: ½µË®¿ªÊ¼ºÍ½áÊøµÄÊ±¼ä¡£
-        // m_precipitationRampTime: ½µË®µÄ½¥±äÊ±¼ä£¨´Ó¿ªÊ¼µ½ÍêÈ«½µË®µÄ¹ı¶ÉÊ±¼ä£©¡£
-        // m_lightningIntensity: ÉÁµçÇ¿¶È¡£
-        // m_fogStartTime/m_fogEndTime: ÎíÆø¿ªÊ¼ºÍ½áÊøµÄÊ±¼ä¡£
-        // m_fogRampTime: ÎíÆøµÄ½¥±äÊ±¼ä¡£
-        // 	ÓêÉùºÍäÖÈ¾Ë³Ğò:
-        // m_rainSoundRadius: ÓêÉùµÄÓ°Ïì°ë¾¶¡£
-        // m_rainVolumeFactor: ÓêÉùµÄÒôÁ¿Òò×Ó£¬ÓÃÓÚ¼ÆËãÒôÁ¿¡£
-        // m_rainSound: ÓêÉùµÄÒôĞ§¶ÔÏó¡£
-        // m_shuffledOrder: ÓÃÓÚËæ»úÉú³ÉÑ©¿éµÄË³Ğò¡£
-        // m_drawOrders: äÖÈ¾Ë³Ğò£¬ÖµÎª 50¡£
+        // 	å¤©æ°”å‚æ•°:
+        // m_targetRainSoundVolume: ç›®æ ‡é›¨å£°éŸ³é‡ã€‚
+        // m_precipitationStartTime/m_precipitationEndTime: é™æ°´å¼€å§‹å’Œç»“æŸçš„æ—¶é—´ã€‚
+        // m_precipitationRampTime: é™æ°´çš„æ¸å˜æ—¶é—´ï¼ˆä»å¼€å§‹åˆ°å®Œå…¨é™æ°´çš„è¿‡æ¸¡æ—¶é—´ï¼‰ã€‚
+        // m_lightningIntensity: é—ªç”µå¼ºåº¦ã€‚
+        // m_fogStartTime/m_fogEndTime: é›¾æ°”å¼€å§‹å’Œç»“æŸçš„æ—¶é—´ã€‚
+        // m_fogRampTime: é›¾æ°”çš„æ¸å˜æ—¶é—´ã€‚
+        // 	é›¨å£°å’Œæ¸²æŸ“é¡ºåº:
+        // m_rainSoundRadius: é›¨å£°çš„å½±å“åŠå¾„ã€‚
+        // m_rainVolumeFactor: é›¨å£°çš„éŸ³é‡å› å­ï¼Œç”¨äºè®¡ç®—éŸ³é‡ã€‚
+        // m_rainSound: é›¨å£°çš„éŸ³æ•ˆå¯¹è±¡ã€‚
+        // m_shuffledOrder: ç”¨äºéšæœºç”Ÿæˆé›ªå—çš„é¡ºåºã€‚
+        // m_drawOrders: æ¸²æŸ“é¡ºåºï¼Œå€¼ä¸º 50ã€‚
 
-        // PrecipitationIntensity: ½µË®Ç¿¶È£¨0 ±íÊ¾ÎŞ½µË®£¬1 ±íÊ¾ÍêÈ«½µË®£©¡£
-        // FogSeed: ÎíÆøµÄËæ»úÖÖ×Ó¡£
-        // FogProgress: ÎíÆøµÄ½ø¶È£¨´ÓÉú³Éµ½ÏûÉ¢µÄ¹ı³Ì£©¡£
-        // FogIntensity: ÎíÆøµÄÇ¿¶È¡£
+        // PrecipitationIntensity: é™æ°´å¼ºåº¦ï¼ˆ0 è¡¨ç¤ºæ— é™æ°´ï¼Œ1 è¡¨ç¤ºå®Œå…¨é™æ°´ï¼‰ã€‚
+        // FogSeed: é›¾æ°”çš„éšæœºç§å­ã€‚
+        // FogProgress: é›¾æ°”çš„è¿›åº¦ï¼ˆä»ç”Ÿæˆåˆ°æ¶ˆæ•£çš„è¿‡ç¨‹ï¼‰ã€‚
+        // FogIntensity: é›¾æ°”çš„å¼ºåº¦ã€‚
 
         public static int[] m_drawOrders = new int[1]
 		{
@@ -111,16 +111,16 @@ namespace Game
 			set;
 		}
 
-		public Color RainColor;//ºÍ2.4²»Í¬£¬µ«ÓÉÓÚÓĞmod½Ó¿ÚËùÒÔ²»¸Ä
+		public Color RainColor;//å’Œ2.4ä¸åŒï¼Œä½†ç”±äºæœ‰modæ¥å£æ‰€ä»¥ä¸æ”¹
 
 
 		public Color SnowColor;
 
         public bool IsPrecipitationStarted//new
         {
-            // 		¹¦ÄÜ:
-            // ÅĞ¶Ï½µË®ÊÇ·ñÒÑ¾­¿ªÊ¼¡£
-            // Èç¹ûµ±Ç°Ê±¼äÔÚ½µË®¿ªÊ¼ºÍ½áÊøÊ±¼äÖ®¼ä£¨¼õÈ¥½¥±äÊ±¼ä£©£¬·µ»Ø true¡£
+            // 		åŠŸèƒ½:
+            // åˆ¤æ–­é™æ°´æ˜¯å¦å·²ç»å¼€å§‹ã€‚
+            // å¦‚æœå½“å‰æ—¶é—´åœ¨é™æ°´å¼€å§‹å’Œç»“æŸæ—¶é—´ä¹‹é—´ï¼ˆå‡å»æ¸å˜æ—¶é—´ï¼‰ï¼Œè¿”å› trueã€‚
             get
             {
                 if (m_subsystemGameInfo.TotalElapsedGameTime >= m_precipitationStartTime)
@@ -133,9 +133,9 @@ namespace Game
 
         public bool IsFogStarted//new
         {
-            // 		¹¦ÄÜ:
-            // ÅĞ¶ÏÎíÆøÊÇ·ñÒÑ¾­¿ªÊ¼¡£
-            // Âß¼­Óë½µË®ÀàËÆ¡£
+            // 		åŠŸèƒ½:
+            // åˆ¤æ–­é›¾æ°”æ˜¯å¦å·²ç»å¼€å§‹ã€‚
+            // é€»è¾‘ä¸é™æ°´ç±»ä¼¼ã€‚
             get
             {
                 if (m_subsystemGameInfo.TotalElapsedGameTime >= m_fogStartTime)
@@ -159,7 +159,7 @@ namespace Game
 			PrecipitationShaftInfo result;
 			if (IsPlaceFrozen(seasonalTemperature, num))
 			{
-				result = default(PrecipitationShaftInfo);//new ÏÂ·½Í¬Àí£¬2.4È¥µôÁËÈ«ÇòÈ«¾Ö½µË®ÒòËØ¡£
+				result = default(PrecipitationShaftInfo);//new ä¸‹æ–¹åŒç†ï¼Œ2.4å»æ‰äº†å…¨çƒå…¨å±€é™æ°´å› ç´ ã€‚
 				result.Intensity = PrecipitationIntensity;
 				result.Type = PrecipitationType.Snow;
 				result.YLimit = num + 1;
@@ -203,7 +203,7 @@ namespace Game
 				SubsystemSky.MakeLightningStrike(vector.Value);
 			}
 		}
-		//new¡ı
+		//newâ†“
         public void ManualPrecipitationStart()
         {
             m_precipitationStartTime = m_subsystemGameInfo.TotalElapsedGameTime;
@@ -307,9 +307,9 @@ namespace Game
             
             if (m_subsystemGameInfo.TotalElapsedGameTime > m_fogEndTime)
             {
-                //¿Í»§¶Ë½ûÓÃÌìÆøÉú³É
-                //¿Í»§¶Ë½ûÓÃÌìÆøÉú³É
-                if (NetWork.CommonLib.WorkType != (NetWork.WorkType.Client))//Èç¹ûÊÇ¿Í»§¶Ë£¬²»Ö´ĞĞ¿ªÆôÌìÆø
+                //å®¢æˆ·ç«¯ç¦ç”¨å¤©æ°”ç”Ÿæˆ
+                //å®¢æˆ·ç«¯ç¦ç”¨å¤©æ°”ç”Ÿæˆ
+                if (NetWork.CommonLib.WorkType != (NetWork.WorkType.Client))//å¦‚æœæ˜¯å®¢æˆ·ç«¯ï¼Œä¸æ‰§è¡Œå¼€å¯å¤©æ°”
 				{
                     float num = ((m_subsystemSeasons.Season == Season.Autumn || m_subsystemSeasons.Season == Season.Winter) ? 1.75f : 1f);
                     if (m_fogEndTime == 0.0 && m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
@@ -324,7 +324,7 @@ namespace Game
                     m_fogRampTime = m_random.Float(20f, 40f);
                     FogProgress = 0f;
 
-                    Log.Information($"ÎíÆøĞÅÏ¢: ¿ªÊ¼Ê±¼ä={m_fogStartTime}, ½áÊø={m_fogEndTime},µ±Ç°Ê±¼ä={m_subsystemGameInfo.TotalElapsedGameTime}");
+                    Log.Information($"é›¾æ°”ä¿¡æ¯: å¼€å§‹æ—¶é—´={m_fogStartTime}, ç»“æŸ={m_fogEndTime},å½“å‰æ—¶é—´={m_subsystemGameInfo.TotalElapsedGameTime}");
 
                     NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(m_fogStartTime, m_fogRampTime, m_fogEndTime));
                 }
@@ -332,7 +332,7 @@ namespace Game
             }
 			if(Time.PeriodicEvent(20.0,0.0))
 			{
-                Log.Information($"¿Í»§¶ËÎíÆøÔ¤±¨: µ±Ç°Ê±¼ä={m_subsystemGameInfo.TotalElapsedGameTime}");
+                Log.Information($"å®¢æˆ·ç«¯é›¾æ°”é¢„æŠ¥: å½“å‰æ—¶é—´={m_subsystemGameInfo.TotalElapsedGameTime}");
             }
            
             FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
@@ -355,13 +355,13 @@ namespace Game
 				//NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(FogIntensity,FogProgress));
 			
 		}
-        //¡ünew
+        //â†‘new
         public void Update(float dt)
 		{
             
             if (m_subsystemGameInfo.TotalElapsedGameTime > m_precipitationEndTime)
 			{
-				//¿Í»§¶Ë½ûÓÃÌìÆøÉú³É
+				//å®¢æˆ·ç«¯ç¦ç”¨å¤©æ°”ç”Ÿæˆ
 				if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
 				{
 					if (m_precipitationEndTime == 0.0)
@@ -511,7 +511,7 @@ namespace Game
 			{
 				if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
 				{
-					FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, forceDepositSnow: false);//new,¶³½á·½·¨ÓĞ¸üĞÂ
+					FreezeThawAndDepositSnow(chunk, 0.66f, 0.66f, forceDepositSnow: false);//new,å†»ç»“æ–¹æ³•æœ‰æ›´æ–°
 				}
 			};
             SubsystemTerrain.TerrainUpdater.ChunkInitialized += delegate (TerrainChunk chunk)//new
@@ -601,7 +601,7 @@ namespace Game
                                 SubsystemTerrain.ChangeCell(num5, num6 + 1, num7, Terrain.MakeBlockValue(61));
                             }
                         }
-                        else if (SubsystemSnowBlockBehavior.CanBeReplacedBySnow(cellValueFast))//new ĞÂ·½·¨£¬¹ØÁªµ½ÁËÂäÒ¶·½¿é
+                        else if (SubsystemSnowBlockBehavior.CanBeReplacedBySnow(cellValueFast))//new æ–°æ–¹æ³•ï¼Œå…³è”åˆ°äº†è½å¶æ–¹å—
                         {
                             SubsystemTerrain.ChangeCell(num5, num6, num7, Terrain.MakeBlockValue(61));
                         }

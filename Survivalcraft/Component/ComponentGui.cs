@@ -248,7 +248,7 @@ namespace Game
 
         public bool IsGameMenuDialogVisible()
         {
-            //½øÈë²Ëµ¥²»ÔİÍ£ÓÎÏ·
+            //è¿›å…¥èœå•ä¸æš‚åœæ¸¸æˆ
             //foreach (Dialog dialog in DialogsManager.Dialogs)
             //{
             //	if (dialog.ParentWidget == m_componentPlayer.GuiWidget && dialog is GameMenuDialog)
@@ -264,7 +264,7 @@ namespace Game
             if (CloseTime > 0)
             {
                 CloseTimeLable.IsVisible = true;
-                CloseTimeLable.Text = "¾àÀë·şÎñÆ÷¹Ø±Õ»¹ÓĞ" + CloseTime + "Ãë";
+                CloseTimeLable.Text = "è·ç¦»æœåŠ¡å™¨å…³é—­è¿˜æœ‰" + CloseTime + "ç§’";
             }
             if (Time.PeriodicEvent(1.0, 0.9)) CloseTime--;
             if (CloseTimeLable.IsVisible && CloseTime == 0)
@@ -796,7 +796,7 @@ namespace Game
                 else if (num4 == num6)
                 {
                     m_subsystemTimeOfDay.TimeOfDayOffset += num4;
-                    m_subsystemTerrain.TerrainUpdater.DowngradeAllChunksState(TerrainChunkState.InvalidPropagatedLight, true);//ÕıÊ½ÔË×÷Ê±Çë×¢ÊÍµô
+                    m_subsystemTerrain.TerrainUpdater.DowngradeAllChunksState(TerrainChunkState.InvalidPropagatedLight, true);//æ­£å¼è¿ä½œæ—¶è¯·æ³¨é‡Šæ‰
                     DisplaySmallMessage(LanguageControl.Get(fName, 17), Color.White, blinking: false, playNotificationSound: false);
                     type = 2;
                 }

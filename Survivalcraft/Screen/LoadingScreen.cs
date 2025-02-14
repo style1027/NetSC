@@ -116,15 +116,15 @@ namespace Game
         {
             AddLoadAction(delegate
             {
-                //½«ËùÓĞµÄÓĞĞ§µÄscmod¶ÁÈ¡ÎªModEntity£¬²¢×Ô¶¯Ìí¼ÓSurvivalCraftModEntity
+                //å°†æ‰€æœ‰çš„æœ‰æ•ˆçš„scmodè¯»å–ä¸ºModEntityï¼Œå¹¶è‡ªåŠ¨æ·»åŠ SurvivalCraftModEntity
                 ContentManager.Initialize();
                 ModsManager.Initialize();
             });
             AddLoadAction(ContentLoaded);
 
             AddLoadAction(delegate
-            {//¼ì²éËùÓĞModÒÀÀµÏî 
-                //¸ù¾İ¼ÓÔØË³ĞòÅÅĞòºóµÄ½á¹û
+            {//æ£€æŸ¥æ‰€æœ‰Modä¾èµ–é¡¹ 
+                //æ ¹æ®åŠ è½½é¡ºåºæ’åºåçš„ç»“æœ
                 ModsManager.ModList.Clear();
                 foreach (var item in ModsManager.ModListAll)
                 {
@@ -134,8 +134,8 @@ namespace Game
                 foreach (var item in ModsManager.ModListAll) item.IsDependencyChecked = false;
             });
             AddLoadAction(delegate
-            { //³õÊ¼»¯ËùÓĞModEntityµÄÓïÑÔ°ü
-                //>>>³õÊ¼»¯ÓïÑÔÁĞ±í
+            { //åˆå§‹åŒ–æ‰€æœ‰ModEntityçš„è¯­è¨€åŒ…
+                //>>>åˆå§‹åŒ–è¯­è¨€åˆ—è¡¨
                 ReadOnlyList<ContentInfo> axa = ContentManager.List("Lang");
                 LanguageControl.LanguageTypes.Clear();
                 foreach (ContentInfo contentInfo in axa)
@@ -143,14 +143,14 @@ namespace Game
                     string px = System.IO.Path.GetFileNameWithoutExtension(contentInfo.Filename);
                     if (!LanguageControl.LanguageTypes.Contains(px)) LanguageControl.LanguageTypes.Add(px);
                 }
-                //<<<½áÊø
+                //<<<ç»“æŸ
                 if (ModsManager.Configs.ContainsKey("Language") && LanguageControl.LanguageTypes.Contains(ModsManager.Configs["Language"]))
                 {
                     LanguageControl.Initialize(ModsManager.Configs["Language"]);
                 }
                 else
                 {
-                    // Èç¹û²»Ö§³ÖÏµ½yÕZÑÔ£¬Ó¢ÕZÊÇ×î¼Ñßx“ñ
+                    // å¦‚æœä¸æ”¯æŒç³»çµ±èªè¨€ï¼Œè‹±èªæ˜¯æœ€ä½³é¸æ“‡
                     LanguageControl.Initialize("zh-CN");
                 }
                 ModsManager.ModListAllDo((modEntity) => { modEntity.LoadLauguage(); });
@@ -160,12 +160,12 @@ namespace Game
                 PackageManager.Initialize();
             });
             AddLoadAction(delegate
-            { //¶ÁÈ¡ËùÓĞµÄModEntityµÄdll£¬²¢·ÖÀë³öModLoader£¬±£´æBlocks
+            { //è¯»å–æ‰€æœ‰çš„ModEntityçš„dllï¼Œå¹¶åˆ†ç¦»å‡ºModLoaderï¼Œä¿å­˜Blocks
                 ModsManager.ModListAllDo((modEntity) => { modEntity.LoadDll(); });
             });
             AddLoadAction(delegate
             {
-                Info("Ö´ĞĞ³õÊ¼»¯ÈÎÎñ");
+                Info("æ‰§è¡Œåˆå§‹åŒ–ä»»åŠ¡");
                 List<Action> actions = new List<Action>();
                 ModsManager.ModListAllDo((modEntity) =>
                 {
@@ -177,12 +177,12 @@ namespace Game
                 }
             });
             AddLoadAction(delegate
-            {//³õÊ¼»¯TextureAtlas
-                Info("³õÊ¼»¯ÎÆÀíµØÍ¼");
+            {//åˆå§‹åŒ–TextureAtlas
+                Info("åˆå§‹åŒ–çº¹ç†åœ°å›¾");
                 TextureAtlasManager.Initialize();
             });
             AddLoadAction(delegate
-            { //³õÊ¼»¯Database
+            { //åˆå§‹åŒ–Database
                 try
                 {
                     DatabaseManager.Initialize();
@@ -195,7 +195,7 @@ namespace Game
             });
             AddLoadAction(delegate
             {
-                Info("¶ÁÈ¡Êı¾İ¿â");
+                Info("è¯»å–æ•°æ®åº“");
                 try
                 {
                     DatabaseManager.LoadDataBaseFromXml(DatabaseManager.DatabaseNode);
@@ -207,12 +207,12 @@ namespace Game
                 }
             });
             AddLoadAction(delegate
-            { //³õÊ¼»¯·½¿é¹ÜÀíÆ÷
-                Info("³õÊ¼»¯·½¿é¹ÜÀíÆ÷");
+            { //åˆå§‹åŒ–æ–¹å—ç®¡ç†å™¨
+                Info("åˆå§‹åŒ–æ–¹å—ç®¡ç†å™¨");
                 BlocksManager.Initialize();
             });
             AddLoadAction(delegate
-            { //³õÊ¼»¯ºÏ³ÉÆ×
+            { //åˆå§‹åŒ–åˆæˆè°±
                 CraftingRecipesManager.Initialize();
             });
             InitScreens();
@@ -230,7 +230,7 @@ namespace Game
             });
             AddLoadAction(delegate
             {
-                Info("³õÊ¼»¯ModÉèÖÃ²ÎÊı");
+                Info("åˆå§‹åŒ–Modè®¾ç½®å‚æ•°");
                 if (Storage.FileExists(ModsManager.ModsSetPath))
                 {
                     using (System.IO.Stream stream = Storage.OpenFile(ModsManager.ModsSetPath, OpenFileMode.Read))
@@ -249,7 +249,7 @@ namespace Game
             });
             AddLoadAction(delegate
             {
-                ModsManager.ModListAllDo((modEntity) => { Info("µÈ´ıÊ£ÏÂµÄÈÎÎñÍê³É:" + modEntity.modInfo?.PackageName); modEntity.Loader?.OnLoadingFinished(ModLoadingActoins); });
+                ModsManager.ModListAllDo((modEntity) => { Info("ç­‰å¾…å‰©ä¸‹çš„ä»»åŠ¡å®Œæˆ:" + modEntity.modInfo?.PackageName); modEntity.Loader?.OnLoadingFinished(ModLoadingActoins); });
             });
             AddLoadAction(delegate
             {
@@ -257,10 +257,10 @@ namespace Game
             ScreensManager.SwitchScreen("Play");
 #else
                 ScreensManager.SwitchScreen("MainMenu");
-                //Èç¹ûÒôÆµ¿â¼ÓÔØÊ§°Ü£¬Ôò½ûÖ¹ÉùÒô²¥·Å
+                //å¦‚æœéŸ³é¢‘åº“åŠ è½½å¤±è´¥ï¼Œåˆ™ç¦æ­¢å£°éŸ³æ’­æ”¾
                 if (!Mixer.IsAudioInitilized)
                 {
-                    DialogsManager.Alert("ÒôÆµÏµÍ³¼ÓÔØÊ§°Ü£¬Éè±¸²¥·ÅÉùÒô¿ÉÄÜ³öÏÖÎÊÌâ");
+                    DialogsManager.Alert("éŸ³é¢‘ç³»ç»ŸåŠ è½½å¤±è´¥ï¼Œè®¾å¤‡æ’­æ”¾å£°éŸ³å¯èƒ½å‡ºç°é—®é¢˜");
                 }
                 MusicManager.CurrentMix = MusicManager.Mix.Menu;
                 GameUpdateHelper.CheckGameUpdate();

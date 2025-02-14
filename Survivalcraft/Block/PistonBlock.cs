@@ -117,11 +117,11 @@ namespace Game
 			switch (GetMode(Terrain.ExtractData(value)))
 			{
 			case PistonMode.Pulling:
-				return "Õ³ĞÔ»îÈû";
+				return "ç²˜æ€§æ´»å¡";
 			case PistonMode.StrictPulling:
-				return "ÑÏ¸ñÕ³ĞÔ»îÈû";
+				return "ä¸¥æ ¼ç²˜æ€§æ´»å¡";
 			default:
-				return "»îÈû";
+				return "æ´»å¡";
 			}
 		}
 

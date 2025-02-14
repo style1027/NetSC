@@ -61,7 +61,7 @@ namespace Game
 
             if (m_languageButton.IsClicked)
             {
-                OnLanguageButtonClick(); // µ÷ÓÃĞÂµÄÓïÑÔÑ¡Ôñ¹¦ÄÜ
+                OnLanguageButtonClick(); // è°ƒç”¨æ–°çš„è¯­è¨€é€‰æ‹©åŠŸèƒ½
             }
 
             if (m_displayLogButton.IsClicked)
@@ -106,7 +106,7 @@ namespace Game
                 SettingsManager.CommunityContentMode = (CommunityContentMode)((int)(SettingsManager.CommunityContentMode + 1) % EnumUtils.GetEnumValues(typeof(CommunityContentMode)).Count);
             }
 
-            // ¸üĞÂ°´Å¥ÎÄ±¾
+            // æ›´æ–°æŒ‰é’®æ–‡æœ¬
             m_windowModeButton.Text = LanguageControl.Get("WindowMode", SettingsManager.WindowMode.ToString());
             m_languageButton.Text = LanguageControl.Get("Language", "Name");
             m_displayLogButton.Text = SettingsManager.DisplayLog ? LanguageControl.Yes : LanguageControl.No;
@@ -133,23 +133,23 @@ namespace Game
 
         public static void ChangeLanguage(string languageType)
         {
-            // È·±£ÓïÑÔÀàĞÍÓĞĞ§
+            // ç¡®ä¿è¯­è¨€ç±»å‹æœ‰æ•ˆ
             if (string.IsNullOrEmpty(languageType))
             {
-                Console.WriteLine("ÎŞĞ§µÄÓïÑÔÀàĞÍ: " + languageType);
+                Console.WriteLine("æ— æ•ˆçš„è¯­è¨€ç±»å‹: " + languageType);
                 return;
             }
 
-            // ³õÊ¼»¯ÓïÑÔ
+            // åˆå§‹åŒ–è¯­è¨€
             LanguageControl.Initialize(languageType);
 
-            // ¼ÓÔØËùÓĞ²å¼şµÄÓïÑÔ
+            // åŠ è½½æ‰€æœ‰æ’ä»¶çš„è¯­è¨€
             foreach (var mod in ModsManager.ModList)
             {
                 mod.LoadLauguage();
             }
 
-            // ÖØĞÂÊµÀı»¯ÆÁÄ»¶ÔÏó
+            // é‡æ–°å®ä¾‹åŒ–å±å¹•å¯¹è±¡
             Dictionary<string, object> objs = new Dictionary<string, object>();
             foreach (var screen in ScreensManager.m_screens)
             {
@@ -161,20 +161,20 @@ namespace Game
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"ÎŞ·¨ÊµÀı»¯ÆÁÄ»¶ÔÏó,ÓïÑÔÎÄ¼ş´íÎó {type.FullName}: {ex.Message}");
+                    Console.WriteLine($"æ— æ³•å®ä¾‹åŒ–å±å¹•å¯¹è±¡,è¯­è¨€æ–‡ä»¶é”™è¯¯ {type.FullName}: {ex.Message}");
                 }
             }
 
-            // ½«ÖØĞÂÊµÀı»¯µÄÆÁÄ»¶ÔÏó¸³Öµ»Ø ScreensManager.m_screens
+            // å°†é‡æ–°å®ä¾‹åŒ–çš„å±å¹•å¯¹è±¡èµ‹å€¼å› ScreensManager.m_screens
             foreach (var obj in objs)
             {
                 ScreensManager.m_screens[obj.Key] = obj.Value as Screen;
             }
 
-            // ³õÊ¼»¯Åä·½¹ÜÀíÆ÷
+            // åˆå§‹åŒ–é…æ–¹ç®¡ç†å™¨
             CraftingRecipesManager.Initialize();
 
-            // ÇĞ»»µ½Ö÷²Ëµ¥
+            // åˆ‡æ¢åˆ°ä¸»èœå•
             ScreensManager.SwitchScreen("MainMenu");
         }
     }

@@ -21,7 +21,7 @@ namespace Game
 			XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
 			LoadContents(this, node);
 			m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
-			Children.Find<BevelledButtonWidget>("Play").Text="´´½¨·şÎñÆ÷";
+			Children.Find<BevelledButtonWidget>("Play").Text="åˆ›å»ºæœåŠ¡å™¨";
 			ListPanelWidget worldsListWidget = m_worldsListWidget;
 			worldsListWidget.ItemWidgetFactory = (Func<object, Widget>)Delegate.Combine(worldsListWidget.ItemWidgetFactory, (Func<object, Widget>)delegate (object item)
 			{
@@ -31,7 +31,7 @@ namespace Game
 				LabelWidget labelWidget = containerWidget.Children.Find<LabelWidget>("WorldItem.Name");
 				LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("WorldItem.Details");
 				containerWidget.Tag = worldInfo;
-				labelWidget.Text = (worldInfo.WorldSettings.RunServer ? worldInfo.WorldSettings.Name + "[Áª»úµµ]" : worldInfo.WorldSettings.Name);
+				labelWidget.Text = (worldInfo.WorldSettings.RunServer ? worldInfo.WorldSettings.Name + "[è”æœºæ¡£]" : worldInfo.WorldSettings.Name);
 				labelWidget2.Text = string.Format("{0} | {1:dd MMM yyyy HH:mm} | {2} | {3} | {4}", DataSizeFormatter.Format(worldInfo.Size),
 					worldInfo.LastSaveTime.ToLocalTime(),
 					(worldInfo.PlayerInfos.Count > 1) ? string.Format(LanguageControl.GetContentWidgets(fName, 9), worldInfo.PlayerInfos.Count) : string.Format(LanguageControl.GetContentWidgets(fName, 10), 1),
@@ -93,9 +93,9 @@ namespace Game
 			{
 #if NOGUI
 
-				var alertDialog = new AlertDialog("ÌáÊ¾", "ÊÇ·ñ´´½¨·şÎñÆ÷\n\n·şÎñÆ÷µØÖ· " + CommonLib.GetInnerIp() + ":" + SettingsManager.ServerPort, "ÊÇ", "·ñ", () => {
+				var alertDialog = new AlertDialog("æç¤º", "æ˜¯å¦åˆ›å»ºæœåŠ¡å™¨\n\næœåŠ¡å™¨åœ°å€ " + CommonLib.GetInnerIp() + ":" + SettingsManager.ServerPort, "æ˜¯", "å¦", () => {
 #else
-				var alertDialog = new AlertDialog("ÌáÊ¾","ÊÇ·ñ´´½¨·şÎñÆ÷","ÊÇ","·ñ",()=> {
+				var alertDialog = new AlertDialog("æç¤º","æ˜¯å¦åˆ›å»ºæœåŠ¡å™¨","æ˜¯","å¦",()=> {
 #endif
 					var info = (WorldInfo)(m_worldsListWidget.SelectedItem);
 					info.WorldSettings.RunServer = true;
@@ -144,7 +144,7 @@ namespace Game
                 }
                 else
                 {
-                    DialogsManager.ShowDialog(this, new MessageDialog("ÌáÊ¾", "´´½¨·şÎñÆ÷Ê§°Ü£º¶Ë¿Ú±»Õ¼ÓÃ", "È·¶¨", null, (txt) => { CommonLib.Net.StopImmediate(); DialogsManager.HideAllDialogs(); }));
+                    DialogsManager.ShowDialog(this, new MessageDialog("æç¤º", "åˆ›å»ºæœåŠ¡å™¨å¤±è´¥ï¼šç«¯å£è¢«å ç”¨", "ç¡®å®š", null, (txt) => { CommonLib.Net.StopImmediate(); DialogsManager.HideAllDialogs(); }));
                 }
             }
             else

@@ -39,24 +39,24 @@ namespace Game
 
         public static bool DeleteWorldNeedToText { get; set; }
 
-        // Ìí¼Ó×Ö¶Î¼ÇÂ¼ÉÏ´ÎĞŞ¸ÄÊ±¼ä
+        // æ·»åŠ å­—æ®µè®°å½•ä¸Šæ¬¡ä¿®æ”¹æ—¶é—´
         private static DateTime LastAccessTokenChangeTime = DateTime.MinValue;
 
-        // Ìí¼Ó×Ö¶ÎÓÃÓÚ±£´æÀäÈ´Ê±¼äµ½ÅäÖÃÎÄ¼ş
+        // æ·»åŠ å­—æ®µç”¨äºä¿å­˜å†·å´æ—¶é—´åˆ°é…ç½®æ–‡ä»¶
         private const string LastAccessTokenChangeTimeKey = "LastAccessTokenChangeTime";
 
-        // Ìí¼ÓÒ»¸ö·½·¨À´ÉèÖÃ OnlineAccessToken£¬°üº¬ÀäÈ´Ê±¼ä¼ì²é
+        // æ·»åŠ ä¸€ä¸ªæ–¹æ³•æ¥è®¾ç½® OnlineAccessTokenï¼ŒåŒ…å«å†·å´æ—¶é—´æ£€æŸ¥
         public static void SetOnlineAccessToken(string newToken)
         {
             if (LastAccessTokenChangeTime == DateTime.MinValue || (DateTime.Now - LastAccessTokenChangeTime).TotalMinutes >= 10)
             {
                 OnlineAccessToken = newToken;
-                LastAccessTokenChangeTime = DateTime.Now; // ¸üĞÂÉÏ´ÎĞŞ¸ÄÊ±¼ä
-                SaveSettings(); // ±£´æÉèÖÃµ½ÎÄ¼ş
+                LastAccessTokenChangeTime = DateTime.Now; // æ›´æ–°ä¸Šæ¬¡ä¿®æ”¹æ—¶é—´
+                SaveSettings(); // ä¿å­˜è®¾ç½®åˆ°æ–‡ä»¶
             }
             else
             {
-                throw new InvalidOperationException("ÄúĞèÒªµÈ´ı10·ÖÖÓºó²ÅÄÜÔÙ´ÎĞŞ¸ÄID¡£");
+                throw new InvalidOperationException("æ‚¨éœ€è¦ç­‰å¾…10åˆ†é’Ÿåæ‰èƒ½å†æ¬¡ä¿®æ”¹IDã€‚");
             }
         }
 
@@ -491,7 +491,7 @@ namespace Game
             get;
             set;
         }
-        /** ÉúÎïÊıÁ¿ÅäÖÃ **/
+        /** ç”Ÿç‰©æ•°é‡é…ç½® **/
         public static int Creature_TotalLimit
         {
             get;
@@ -559,7 +559,7 @@ namespace Game
             set;
         }
         /// <summary>
-        /// ¸æÊ¾ÅÆÍ¨µçÊÇ·ñ¹ã²¥ËùÓĞÍæ¼Ò
+        /// å‘Šç¤ºç‰Œé€šç”µæ˜¯å¦å¹¿æ’­æ‰€æœ‰ç©å®¶
         /// </summary>
         public static bool GlobalSignBlockAlert
         {
@@ -753,7 +753,7 @@ namespace Game
                         XElement xElement = XmlUtils.LoadXmlFromStream(stream, null, throwOnError: true);
                         ModsManager.LoadSettings(xElement);
 
-                        // ¼ÓÔØ LastAccessTokenChangeTime
+                        // åŠ è½½ LastAccessTokenChangeTime
                         var lastChangeTimeElement = xElement.Element(LastAccessTokenChangeTimeKey);
                         if (lastChangeTimeElement != null)
                         {
@@ -821,7 +821,7 @@ namespace Game
             {
                 var xElement = new XElement("Settings");
 
-                // ±£´æ LastAccessTokenChangeTime
+                // ä¿å­˜ LastAccessTokenChangeTime
                 XmlUtils.AddElement(xElement, LastAccessTokenChangeTimeKey).Value = LastAccessTokenChangeTime.ToString();
 
                 foreach (PropertyInfo item in from pi in typeof(SettingsManager).GetRuntimeProperties()
