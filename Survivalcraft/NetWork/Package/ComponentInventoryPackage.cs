@@ -57,20 +57,20 @@ namespace Game.NetWork.Packages
         public ComponentInventoryPackage()
         {
         }
-        public ComponentInventoryPackage(IInventory inventory, int activeSlot)
+        public ComponentInventoryPackage(IInventory inventory, int activeSlot)//ActiveSlotIndex
         {
             m_inventory_id = inventory.Id;
             m_activeSlot = activeSlot;
             m_eventType = EventType.ActiveSlotChange;
         }
 
-        public ComponentInventoryPackage(int inventory_id, EventType eventType)
+        public ComponentInventoryPackage(int inventory_id, EventType eventType)//.QueryErrorInventoryInfo
         {
             m_inventory_id = inventory_id;
             m_eventType = eventType;
         }
 
-        public ComponentInventoryPackage(InventorySlot sourceInventorySlot, InventorySlot targetInventorySlot, EventType type)
+        public ComponentInventoryPackage(InventorySlot sourceInventorySlot, InventorySlot targetInventorySlot, EventType type)//HandleDragDrop
         {
             m_sourceInventorySlot = sourceInventorySlot;
             m_targetInventorySlot = targetInventorySlot;

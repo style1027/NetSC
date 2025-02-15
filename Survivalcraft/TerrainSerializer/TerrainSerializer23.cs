@@ -294,7 +294,7 @@ namespace Game
 				DirectoryEntry result = default(DirectoryEntry);
 				result.Offset = reader.ReadInt32();
 				result.Size = reader.ReadInt32();
-				if (result.Size < 0 || result.Size > 1048576)
+				if (result.Size < 0 || result.Size > 2097152)
 				{
 					throw new InvalidOperationException("Region file entry size out of bounds, likely corrupt region file.");
 				}
@@ -408,7 +408,7 @@ namespace Game
         }
 
 
-		private const int WorstCaseChunkDataSize = 262400;
+		private const int WorstCaseChunkDataSize = 524800;
 
 		private object m_lock = new object();
 
