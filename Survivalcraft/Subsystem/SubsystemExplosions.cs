@@ -249,19 +249,8 @@ namespace Game
                     Miner = miner
                 });
             }
-            //ApplyBodiesShaking(new Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f), pressure);
         }
-        public virtual void ApplyBodiesShaking(Vector3 center, float pressure)
-        {
-            foreach (ComponentBody body in m_subsystemBodies.Bodies)
-            {
-                float num = Vector3.Distance(body.Position, center);
-                float num2 = 5f * MathUtils.Sqrt(pressure);
-                float num3 = 1f * MathUtils.Sqrt(pressure);
-                float strength = num2 / (num / num3 + 1f);
-                body.ApplyShaking(strength);
-            }
-        }
+
         public virtual void Update(float dt)
         {
             if (m_queuedExplosions.Count <= 0)
@@ -304,7 +293,7 @@ namespace Game
             if (CommonLib.WorkType != WorkType.Client)
             {
                 CommonLib.Net.QueuePackage(new ExplosionsPackage(m_explosionCells));
-                //«Âø’±¨’®µ„
+                //Ê∏ÖÁ©∫ÁàÜÁÇ∏ÁÇπ
                 m_explosionCells.Clear();
             }
         }
@@ -437,7 +426,7 @@ namespace Game
                     float probability = (num6 > 5f) ? 0.95f : 0.75f;
                     if (m_random.Bool(probability))
                     {
-                        //±¨’®∑ΩøÈ
+                        //ÁàÜÁÇ∏ÊñπÂùó
                         flag = TryNetExplodeBlock(x, y, z, cellValue);
                     }
                     if (!flag)
@@ -462,21 +451,18 @@ namespace Game
                             Block block2 = BlocksManager.Blocks[num7];
                             if (!(BlocksManager.Blocks[num7] is FluidBlock))
                             {
-                                continue;
-                            }
-                            float num8 = (m_projectilesCount < 40 || block2.ExplosionKeepsPickables) ? 1f : ((m_projectilesCount < 60) ? 0.5f : ((m_projectilesCount >= 80) ? 0.125f : 0.25f));
-                            if (!(m_random.Float(0f, 1f) < num8))
+                                float num8 = (m_projectilesCount < 40 || block2.IsExplosionTransparent) ? 1f : ((m_projectilesCount < 60) ? 0.5f : ((m_projectilesCount >= 80) ? 0.125f : 0.25f));
+                                if (m_random.Float(0f, 1f) < num8)
                             {
-                                continue;
-                            }
                             Vector3 velocity = impulse + m_random.Vector3(0.05f * impulse.Length());
                             if (m_projectilesCount >= 1)
                             {
                                 velocity *= m_random.Float(0.5f, 1f);
                                 velocity += m_random.Vector3(0.2f * velocity.Length());
                             }
-                            float num9 = flag2 ? 0f : (block2.ExplosionKeepsPickables ? 1f : MathUtils.Lerp(1f, 0f, (float)m_projectilesCount / 25f));
-                            Projectile projectile = m_subsystemProjectiles.AddProjectile(item.Value, new Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f), velocity, m_random.Vector3(0f, 20f), null);
+                                    float num9 = flag2 ? 0f : (block2.IsExplosionTransparent ? 1f : MathUtils.Lerp(1f, 0f, (float)m_projectilesCount / 25f));
+                                    //Ê∑ªÂä†ÊäõÂ∞ÑÁâ©
+                                    Projectile projectile = m_subsystemProjectiles.AddProjectile(item.Value, new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), velocity, m_random.Vector3(0f, 20f), null);
                             projectile.ProjectileStoppedAction = (!(m_random.Float(0f, 1f) < num9)) ? ProjectileStoppedAction.Disappear : ProjectileStoppedAction.TurnIntoPickable;
                             if (m_random.Float(0f, 1f) < 0.5f && m_projectilesCount < 35)
                             {
@@ -491,6 +477,8 @@ namespace Game
                             m_generatedProjectiles.Add(projectile, value: true);
                             m_projectilesCount++;
                         }
+                    }
+                }
                     }
                 }
                 else
@@ -560,7 +548,7 @@ namespace Game
                 }
                 float probability = item2.Value.IsIncendiary ? 0.5f : 0.2f;
                 Block block = BlocksManager.Blocks[num6];
-                //∑ΩøÈ»º…’
+                //ÊñπÂùóÁáÉÁÉß
                 if (block.FireDuration > 0f && item2.Value.Pressure / block.ExplosionResilience > 0.2f && m_random.Bool(probability))
                 {
                     float f = item2.Value.IsIncendiary ? 1f : 0.3f;
@@ -573,7 +561,7 @@ namespace Game
                 impulse *= m_random.Float(0.5f, 1.5f);
                 damage *= m_random.Float(0.5f, 1.5f);
                 body.ApplyImpulse(impulse);
-                //…˙ŒÔ»º…’
+                //ÁîüÁâ©ÁáÉÁÉß
                 body.Entity.FindComponent<ComponentHealth>()?.Injure(damage, null, ignoreInvulnerability: false, LanguageControl.Get(GetType().Name, 0));
                 body.Entity.FindComponent<ComponentDamage>()?.Damage(damage);
                 ComponentOnFire componentOnFire = body.Entity.FindComponent<ComponentOnFire>();
@@ -632,6 +620,7 @@ namespace Game
 
         public virtual void PlayExplosionSound(Vector3 position, float level, float delay, bool playExplosionSound)
         {
+
             if (level > 1000000f)
             {
                 if (playExplosionSound)
@@ -680,6 +669,7 @@ namespace Game
                 }
                 m_subsystemNoise.MakeNoise(position, 1f, 30f);
             }
+
         }
 
         public virtual void CalculateImpulseAndDamage(ComponentBody componentBody, float? obstaclePressure, out Vector3 impulse, out float damage)

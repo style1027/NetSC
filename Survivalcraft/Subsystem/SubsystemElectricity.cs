@@ -480,7 +480,7 @@ namespace Game
 				FrameStartCircuitStep = CircuitStep;
 				while (m_remainingSimulationTime >= 0.01f)
 				{
-                    //更新元件信息
+                    //鏇存柊鍏冧欢淇℃伅
                     UpdateElectricElements();
                     m_nextStepSimulateList = null;
 					if (list.Count > 0 && CircuitStep <= list[0].StartStep)

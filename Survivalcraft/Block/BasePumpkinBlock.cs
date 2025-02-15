@@ -63,11 +63,11 @@ namespace Game
 				if (num3 < 0.8f)
 				{
 					float num4 = (0.8f - num3) / 2f;
-                    // »ñÈ¡ Min ºÍ Max µÄÖµ
+                    // è·å– Min å’Œ Max çš„å€¼
                     Vector3 min = boundingBox.Min;
                     Vector3 max = boundingBox.Max;
 
-                    // ĞŞ¸Ä Min ºÍ Max µÄ·ÖÁ¿
+                    // ä¿®æ”¹ Min å’Œ Max çš„åˆ†é‡
                     min.X -= num4;
                     min.Z -= num4;
 
@@ -75,7 +75,7 @@ namespace Game
                     max.Y = 0.4f;
                     max.Z += num4;
 
-                    // ½«ĞŞ¸ÄºóµÄÖµ¸³»Ø
+                    // å°†ä¿®æ”¹åçš„å€¼èµ‹å›
                     boundingBox.Min = min;
                     boundingBox.Max = max;
                 }
@@ -162,15 +162,15 @@ namespace Game
 			{
 				if (size >= 7)
 				{
-					return "¸¯ÀÃµÄÄÏ¹Ï";
+					return "è…çƒ‚çš„å—ç“œ";
 				}
-				return "¸¯ÀÃÎ´³ÉÊìµÄÄÏ¹Ï";
+				return "è…çƒ‚æœªæˆç†Ÿçš„å—ç“œ";
 			}
 			if (size >= 7)
 			{
-				return "ÄÏ¹Ï";
+				return "å—ç“œ";
 			}
-			return "Î´³ÉÊìµÄÄÏ¹Ï";
+			return "æœªæˆç†Ÿçš„å—ç“œ";
 		}
 
 		public override IEnumerable<int> GetCreativeValues()

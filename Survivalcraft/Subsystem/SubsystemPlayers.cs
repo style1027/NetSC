@@ -16,10 +16,10 @@ namespace Game
     {
         public class Group
         {
-            public List<Guid> members = new List<Guid>();//¶ÓÎé³ÉÔ±
-            public string Name;//¶ÓÎéÃû³Æ
+            public List<Guid> members = new List<Guid>();//é˜Ÿä¼æˆå‘˜
+            public string Name;//é˜Ÿä¼åç§°
         }
-        public int MaxGroup = 100;//×î´ó¶ÓÎéÊıÁ¿
+        public int MaxGroup = 100;//æœ€å¤§é˜Ÿä¼æ•°é‡
         public Dictionary<string, Group> ServerGroups = new Dictionary<string, Group>();
         public SubsystemTime m_subsystemTime;
         public List<PlayerData> m_playersData = new List<PlayerData>();
@@ -116,7 +116,7 @@ namespace Game
             PlayerAdded?.Invoke(playerData);
 
 #if DEBUG
-            Log.Information($"×¢²áPlayerIndex::{playerData.PlayerIndex}");
+            Log.Information($"æ³¨å†ŒPlayerIndex::{playerData.PlayerIndex}");
 #endif
             if (playerData.m_stateMachine.CurrentState == null)
             {
@@ -135,7 +135,7 @@ namespace Game
                 Game.Server.PlayerEvent.PlayerEnterGameEventManager.PlayerEnter(playerData);
 #endif
 
-                Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(playerData.Name + " ¼ÓÈëÓÎÏ·");
+                Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(playerData.Name + " åŠ å…¥æ¸¸æˆ");
             }
             if (SettingsManager.AutoGarbageCollect) GC.Collect();
             m_subsystemTerrain.TerrainUpdater.SetLastChunksUpdateCenter(-1, null);
@@ -173,7 +173,7 @@ namespace Game
 #endif            
             foreach (PlayerData playersDatum in m_playersData)
             {
-                //¶Ï¿ªÁ¬½ÓÀëÏß
+                //æ–­å¼€è¿æ¥ç¦»çº¿
                 if (CommonLib.WorkType == WorkType.Server && playersDatum.Client == null)
                 {
                     toRemove.Add(playersDatum);
@@ -309,7 +309,7 @@ namespace Game
                 int dd = 0;
                 foreach (var obj2 in obj.Value.members) ml.SetValue(dd++.ToString(), obj2);
             }
-            //Í¬²½ProjectÇé¿öÏÂ²»±£´æm_offlinePlayerEntitiesÊı¾İ
+            //åŒæ­¥Projectæƒ…å†µä¸‹ä¸ä¿å­˜m_offlinePlayerEntitiesæ•°æ®
             if (Project is ProjectNet net && net.SendToClientMode) return;
         }
 
@@ -344,10 +344,10 @@ namespace Game
         }
 
         /// <summary>
-        /// ½«ÊµÀı±£´æÎªÀëÏßÊı¾İ
+        /// å°†å®ä¾‹ä¿å­˜ä¸ºç¦»çº¿æ•°æ®
         /// </summary>
         /// <param name="playerData"></param>
-        /// <param name="showMsg">ÊÇ·ñ¹ã²¥ÍË³öÏûÏ¢</param>
+        /// <param name="showMsg">æ˜¯å¦å¹¿æ’­é€€å‡ºæ¶ˆæ¯</param>
         public void MakePlayerOffline(Guid playerGuid, bool showMsg = true)
         {
             var pd = m_playersData.Find(p => p.PlayerGUID == playerGuid);
@@ -372,7 +372,7 @@ namespace Game
                     Project.RemoveEntity(componentPlayer.Entity, true);
                     if (showMsg && CommonLib.WorkType == WorkType.Server)
                     {
-                        Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(pd.Name + " ÍË³öÓÎÏ·");
+                        Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(pd.Name + " é€€å‡ºæ¸¸æˆ");
                     }
                     if (CommonLib.WorkType == WorkType.Server)
                     {
@@ -423,11 +423,11 @@ namespace Game
             return Storage.FileExists(entityFilePath);
         }
         /// <summary>
-        /// ¶ÁÈ¡ÀëÏßÊı¾İµ½ÊµÀı£¬´Ë²½Öè»á½«PlayerDataÌí¼Óµ½ÔÚÏßÁĞ±íÖĞ£¬µ«×´Ì¬ÊÇµÈ´ıÍæ¼ÒÊµÌå
+        /// è¯»å–ç¦»çº¿æ•°æ®åˆ°å®ä¾‹ï¼Œæ­¤æ­¥éª¤ä¼šå°†PlayerDataæ·»åŠ åˆ°åœ¨çº¿åˆ—è¡¨ä¸­ï¼Œä½†çŠ¶æ€æ˜¯ç­‰å¾…ç©å®¶å®ä½“
         /// </summary>
-        /// <param name="playerGuid">¿Í»§¶ËGUID</param>
-        /// <param name="playerData">¶ÔÓ¦µÄÍæ¼ÒÊı¾İ</param>
-        /// <param name="entity">¶ÔÓ¦µÄÍæ¼ÒÊµÌåÊı¾İ</param>
+        /// <param name="playerGuid">å®¢æˆ·ç«¯GUID</param>
+        /// <param name="playerData">å¯¹åº”çš„ç©å®¶æ•°æ®</param>
+        /// <param name="entity">å¯¹åº”çš„ç©å®¶å®ä½“æ•°æ®</param>
         /// <returns></returns>
         public bool MakePlayerOnline(Guid playerGuid, out PlayerData playerData, out Entity entity)
         {
@@ -456,7 +456,7 @@ namespace Game
                 playerData.Load(dict.GetValue<ValuesDictionary>("Data"));
                 AddPlayerData(playerData);
                 playerData.WaitEntityAdded();
-                //Èç¹û¶ÓÎé²»´æÔÚÁË×Ô¶¯ÍË³ö×é¶Ó
+                //å¦‚æœé˜Ÿä¼ä¸å­˜åœ¨äº†è‡ªåŠ¨é€€å‡ºç»„é˜Ÿ
                 if (!ServerGroups.ContainsKey(playerData.GroupKey)) playerData.GroupKey = string.Empty;
                 var list = new EntityDataList
                 {
@@ -468,7 +468,7 @@ namespace Game
                 {
                     entity = elist[0];
                     entity.EntityId = 0;
-                    if (entity.FindComponent<ComponentPlayer>().PlayerData.PlayerGUID != playerGuid) throw new Exception("»º´æPlayerDataÓëÊµ¼ÊPlayerData²»¶ÔÓ¦?");
+                    if (entity.FindComponent<ComponentPlayer>().PlayerData.PlayerGUID != playerGuid) throw new Exception("ç¼“å­˜PlayerDataä¸å®é™…PlayerDataä¸å¯¹åº”?");
                 }
                 else
                 {
@@ -490,8 +490,8 @@ namespace Game
             if (!NoMsgPlayerGuidList.Contains(guid))
             {
                 NoMsgPlayerGuidList.Add(guid);
-                DialogsManager.Alert($"ÒÑ³É¹¦½«{playerData.Name}½ûÑÔ");
-                CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(null, "ÄãÒÑ±»¹ÜÀíÔ±½ûÑÔ", 0, new List<byte>() { playerData.ClientId.Value }));
+                DialogsManager.Alert($"å·²æˆåŠŸå°†{playerData.Name}ç¦è¨€");
+                CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(null, "ä½ å·²è¢«ç®¡ç†å‘˜ç¦è¨€", 0, new List<byte>() { playerData.ClientId.Value }));
                 CommonLib.Net.QueuePackage(new NetWork.Packages.PlayerDataPackage(playerData.PlayerGUID, true));
             }
         }
@@ -502,8 +502,8 @@ namespace Game
             if (NoMsgPlayerGuidList.Contains(guid))
             {
                 NoMsgPlayerGuidList.Remove(guid);
-                DialogsManager.Alert($"ÒÑ³É¹¦½«{playerData.Name}½â³ı½ûÑÔ");
-                CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(null, "ÄãÒÑ±»¹ÜÀíÔ±½â³ı½ûÑÔ", 0, new List<byte>() { playerData.ClientId.Value }));
+                DialogsManager.Alert($"å·²æˆåŠŸå°†{playerData.Name}è§£é™¤ç¦è¨€");
+                CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(null, "ä½ å·²è¢«ç®¡ç†å‘˜è§£é™¤ç¦è¨€", 0, new List<byte>() { playerData.ClientId.Value }));
                 CommonLib.Net.QueuePackage(new NetWork.Packages.PlayerDataPackage(playerData.PlayerGUID, false));
             }
         }
@@ -514,8 +514,8 @@ namespace Game
             if (!BlackPlayerGuidList.ContainsKey(guid))
             {
                 BlackPlayerGuidList.Add(guid, playerData.Name);
-                if (playerData.Client != null) CommonLib.Net.RemoveClientImmediate(playerData.Client, "·şÎñÆ÷¹ÜÀíÒÑ½«ÄãÀ­ÈëºÚÃûµ¥");
-                DialogsManager.Alert($"ÒÑ³É¹¦½«{playerData.Name}À­ÈëºÚÃûµ¥");
+                if (playerData.Client != null) CommonLib.Net.RemoveClientImmediate(playerData.Client, "æœåŠ¡å™¨ç®¡ç†å·²å°†ä½ æ‹‰å…¥é»‘åå•");
+                DialogsManager.Alert($"å·²æˆåŠŸå°†{playerData.Name}æ‹‰å…¥é»‘åå•");
             }
         }
 

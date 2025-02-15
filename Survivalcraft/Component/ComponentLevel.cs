@@ -39,7 +39,7 @@ namespace Game
 		public const float FemaleSpeedFactor = 1.03f;
 
 		public const float FemaleHungerFactor = 0.7f;
-		//简单防内存修改
+		//绠�鍗曢槻鍐呭瓨淇敼
 		private SafeFloat sx = new SafeFloat();
         private SafeFloat sy = new SafeFloat();
         private SafeFloat sz = new SafeFloat();
@@ -462,7 +462,7 @@ namespace Game
 			ResilienceFactor = CalculateResilienceFactor(null);
 			if (!m_lastLevelTextValue.HasValue || m_lastLevelTextValue.Value != MathUtils.Floor(m_componentPlayer.PlayerData.Level))
 			{
-				m_componentPlayer.ComponentGui.LevelLabelWidget.Text = "等级 " + MathUtils.Floor(m_componentPlayer.PlayerData.Level).ToString();
+				m_componentPlayer.ComponentGui.LevelLabelWidget.Text = "绛夌骇 " + MathUtils.Floor(m_componentPlayer.PlayerData.Level).ToString();
 				m_lastLevelTextValue = MathUtils.Floor(m_componentPlayer.PlayerData.Level);
 			}
 			m_componentPlayer.PlayerStats.HighestLevel = MathUtils.Max(m_componentPlayer.PlayerStats.HighestLevel, m_componentPlayer.PlayerData.Level);

@@ -896,7 +896,7 @@ namespace Game
                 float num4 = SimplexNoise.Noise(x * frequency, y * frequency, z * frequency);
                 if (i == octaves - 1)
                 {
-                    num4 = (float)Math.Pow((double)num4, 3.0);//×îºóÒ»²ã°Ë¶È³ËÒÔ3´Î·½
+                    num4 = (float)Math.Pow((double)num4, 3.0);//æœ€åä¸€å±‚å…«åº¦ä¹˜ä»¥3æ¬¡æ–¹
                 }
                 num += num3 * num4;
                 num2 += num3;

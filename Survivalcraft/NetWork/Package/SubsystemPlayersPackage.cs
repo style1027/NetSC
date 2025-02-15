@@ -1,4 +1,4 @@
-﻿using Game.NetWork.Packages;
+using Game.NetWork.Packages;
 using System;
 using System.Collections.Generic;
 using System.Linq;

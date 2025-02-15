@@ -62,7 +62,7 @@ namespace Game
 					{
 						var craftingRecipe = new CraftingRecipe
 						{
-							Description = $"ÖÆ×÷ {SubsystemPalette.GetName(null, num, null)} ÑÕÁÏ",
+							Description = $"åˆ¶ä½œ {SubsystemPalette.GetName(null, num, null)} é¢œæ–™",
 							ResultValue = Terrain.MakeBlockValue(129, 0, num),
 							ResultCount = 1,
 							RequiredHeatLevel = 1f
@@ -81,7 +81,7 @@ namespace Game
 		public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value)
 		{
 			int color = GetColor(Terrain.ExtractData(value));
-			return SubsystemPalette.GetName(subsystemTerrain, color, "ÑÕÁÏÍ°");
+			return SubsystemPalette.GetName(subsystemTerrain, color, "é¢œæ–™æ¡¶");
 		}
 
 		public override int GetDamageDestructionValue(int value)

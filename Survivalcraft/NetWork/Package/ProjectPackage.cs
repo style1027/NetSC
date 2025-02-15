@@ -1,4 +1,4 @@
-﻿namespace Game.NetWork.Packages
+namespace Game.NetWork.Packages
 {
     /// <summary>
     /// 基础包模板复制

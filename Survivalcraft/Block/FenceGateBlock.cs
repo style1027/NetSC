@@ -72,7 +72,7 @@ namespace Game
                 Vector3 min = boundingBox.Min;
                 Vector3 max = boundingBox.Max;
 
-                // µ÷ÓÃ MathUtils.Saturate ¶Ô Min ºÍ Max µÄ¸÷·ÖÁ¿½øĞĞĞŞ¸Ä
+                // è°ƒç”¨ MathUtils.Saturate å¯¹ Min å’Œ Max çš„å„åˆ†é‡è¿›è¡Œä¿®æ”¹
                 min.X = MathUtils.Saturate(min.X);
                 min.Y = MathUtils.Saturate(min.Y);
                 min.Z = MathUtils.Saturate(min.Z);
@@ -81,11 +81,11 @@ namespace Game
                 max.Y = MathUtils.Saturate(max.Y);
                 max.Z = MathUtils.Saturate(max.Z);
 
-                // ½«ĞŞ¸ÄºóµÄÖµ¸³»Ø BoundingBox
+                // å°†ä¿®æ”¹åçš„å€¼èµ‹å› BoundingBox
                 boundingBox.Min = min;
                 boundingBox.Max = max;
 
-                // ÉèÖÃÅö×²Ïä
+                // è®¾ç½®ç¢°æ’ç®±
                 m_collisionBoxes[i] = new BoundingBox[1]
 				{
 					boundingBox

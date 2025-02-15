@@ -15,7 +15,7 @@ namespace Game
         private bool m_cachedMatrixValid;
 
         private Matrix m_cachedMatrix;
-		//¼òÒ×ÄÚ´æĞŞ¸Ä¼ì²â
+		//ç®€æ˜“å†…å­˜ä¿®æ”¹æ£€æµ‹
         private SafeFloat m_px = new SafeFloat();
         private SafeFloat m_py = new SafeFloat();
         private SafeFloat m_pz = new SafeFloat();
@@ -23,7 +23,7 @@ namespace Game
 		{
 			get
 			{
-                //¸³ÖµÇ°½øĞĞÒ»±éÊıÖµ¼ì²é£¬Èç¹û²»¶Ô£¬¾Í?
+                //èµ‹å€¼å‰è¿›è¡Œä¸€éæ•°å€¼æ£€æŸ¥ï¼Œå¦‚æœä¸å¯¹ï¼Œå°±?
                 if (m_position.X != m_px.Get() || m_position.Y != m_py.Get() || m_position.Z != m_pz.Get())
                 {
                     Program.RamDataChangeException(GetType().FullName, "Position");

@@ -2,18 +2,18 @@ namespace Game
 {
 	public enum TerrainGenerationMode
 	{
-		Continent,//´óÂ½
-        Island, //µºÓì
-        FlatContinent,//Æ½Ì¹
-        FlatIsland,//Æ½Ì¹µºÓì
-        Nihility, //Ğé¿Õ
-		Better,//¸üºÃµØĞÎ
-        Huge,//¼«¾Ş»¯256
-		Cave,//¼«µØ¸ßÔ­256
-        KD,//»ùÑÒ´óÂ½
-        CaveHuge,//¼«¶³¸ßÔ­¼«¾Ş»¯
-        Water,//ÃğÊÀË®ÔÖ
-        DIY,//×Ô¶¨ÒåÊÀ½ç
-        IceFlat,//×Ô¶¨ÒåÊÀ½ç2
+		Continent,//å¤§é™†
+        Island, //å²›å±¿
+        FlatContinent,//å¹³å¦
+        FlatIsland,//å¹³å¦å²›å±¿
+        Nihility, //è™šç©º
+		Better,//æ›´å¥½åœ°å½¢
+        Huge,//æå·¨åŒ–256
+		Cave,//æåœ°é«˜åŸ256
+        KD,//åŸºå²©å¤§é™†
+        CaveHuge,//æå†»é«˜åŸæå·¨åŒ–
+        Water,//ç­ä¸–æ°´ç¾
+        DIY,//è‡ªå®šä¹‰ä¸–ç•Œ
+        IceFlat,//è‡ªå®šä¹‰ä¸–ç•Œ2
     }
 }

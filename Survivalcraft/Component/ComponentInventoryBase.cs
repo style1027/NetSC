@@ -12,7 +12,7 @@ namespace Game
 	{
         public sealed class Slot
         {
-            //ËµÃ÷ ¼òµ¥·ÀÖ¹ÄÚ´æĞŞ¸Ä×÷±×
+            //è¯´æ˜ ç®€å•é˜²æ­¢å†…å­˜ä¿®æ”¹ä½œå¼Š
             private SafeInt EncodeValue = new SafeInt();
             private SafeInt EncodeCount = new SafeInt();
 
@@ -267,7 +267,7 @@ namespace Game
 
 		public virtual void OnSlotChange(int slotIndex)
 		{
-			// Ö»ÓĞ·şÎñÆ÷ÄÜ¹»·¢Í¬²½£¬½ûÖ¹¿Í»§¶ËµÄÊı¾İÀ´Í¬²½·şÎñÆ÷
+			// åªæœ‰æœåŠ¡å™¨èƒ½å¤Ÿå‘åŒæ­¥ï¼Œç¦æ­¢å®¢æˆ·ç«¯çš„æ•°æ®æ¥åŒæ­¥æœåŠ¡å™¨
 			if (CommonLib.WorkType == WorkType.Server)
 			{
                 SubsystemInventories.pushSyncItem(this, slotIndex);
@@ -305,7 +305,7 @@ namespace Game
 
 		public virtual void DropAllItems(Vector3 position)
 		{
-			// ÕâÊÇ±³°üÆÆ»µºóµÄÎïÆ·µ÷³ö£¬ÀıÈç²ğµôÏä×Ó
+			// è¿™æ˜¯èƒŒåŒ…ç ´ååçš„ç‰©å“è°ƒå‡ºï¼Œä¾‹å¦‚æ‹†æ‰ç®±å­
 			for (int i = 0; i < SlotsCount; i++)
 			{
 				DropSlotItems(i, position, m_random.Float(5f, 10f) * Vector3.Normalize(new Vector3(m_random.Float(-1f, 1f), m_random.Float(1f, 2f), m_random.Float(-1f, 1f))));

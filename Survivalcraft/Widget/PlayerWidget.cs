@@ -35,7 +35,7 @@ namespace Game
 			m_playerModel.PlayerClass = m_playerData.PlayerClass;
 			m_playerModel.CharacterSkinName = m_playerData.CharacterSkinName;
 			m_nameLabel.Text = m_playerData.Name;
-			m_detailsLabel.Text = $"{m_playerData.Name}ÒÑÔÚÓÎÏ·Éú´æ{(subsystemGameInfo.TotalElapsedGameTime - m_playerData.LastSpawnTime) / 1200.0:N1}Ìì";
+			m_detailsLabel.Text = $"{m_playerData.Name}å·²åœ¨æ¸¸æˆç”Ÿå­˜{(subsystemGameInfo.TotalElapsedGameTime - m_playerData.LastSpawnTime) / 1200.0:N1}å¤©";
 			if (m_playerData.IsMainPlayer)
 			{
 				m_nameLabel.Color = Engine.Color.Green;
@@ -45,7 +45,7 @@ namespace Game
 			{
 				if (CommonLib.WorkType == WorkType.Local && !m_playerData.IsMainPlayer)
 				{
-					DialogsManager.ShowDialog(this, new MessageDialog("ÌáÊ¾", "Ö»ÄÜ¶Ô×Ô¼º½øÐÐ²Ù×÷", "È·¶¨", "È¡Ïû", (a) =>
+					DialogsManager.ShowDialog(this, new MessageDialog("æç¤º", "åªèƒ½å¯¹è‡ªå·±è¿›è¡Œæ“ä½œ", "ç¡®å®š", "å–æ¶ˆ", (a) =>
 					{
 						DialogsManager.HideAllDialogs();
 					}));

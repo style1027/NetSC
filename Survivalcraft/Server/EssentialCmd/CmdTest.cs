@@ -1,4 +1,4 @@
-﻿#if NOGUI
+#if NOGUI
 
 using Game.NetWork.Packages;
 using Game.NetWork;

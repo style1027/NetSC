@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 namespace Game.NetWork
 {
     //说明 简单防止内存修改作弊

@@ -46,7 +46,7 @@ namespace Game
 
             if (m_isAdmin)
             {
-                list.Add("用户管理");
+                list.Add("鐢ㄦ埛绠＄悊");
             }
 
             DialogsManager.ShowDialog(null, new ListSelectionDialog(null, list, 70f, (object item) => (string)item, delegate (object item)
@@ -87,23 +87,23 @@ namespace Game
                  OpenManageSelectDialog();
                 /*
 
-                 List<string> list = new List<string> { "Mod管理", "资源管理"};
+                 List<string> list = new List<string> { "Mod绠＄悊", "璧勬簮绠＄悊"};
                  if (m_isAdmin)
                  {
-                     list = new List<string> { "Mod管理","资源管理", "用户管理" };
+                     list = new List<string> { "Mod绠＄悊","璧勬簮绠＄悊", "鐢ㄦ埛绠＄悊" };
                  }
                  DialogsManager.ShowDialog(null, new ListSelectionDialog(null, list, 70f, (object item) => (string)item, delegate (object item)
                  {
                      string selectionResult = (string)item;
-                     if (selectionResult == "Mod管理")
+                     if (selectionResult == "Mod绠＄悊")
                      {
                          ScreensManager.SwitchScreen("ModsManageContent");
                      }
-                     else if (selectionResult == "资源管理")
+                     else if (selectionResult == "璧勬簮绠＄悊")
                      {
                          ScreensManager.SwitchScreen("ManageContent");
                      }
-                     else if (selectionResult == "用户管理")
+                     else if (selectionResult == "鐢ㄦ埛绠＄悊")
                      {
                          ScreensManager.SwitchScreen("ManageUser");
                      }

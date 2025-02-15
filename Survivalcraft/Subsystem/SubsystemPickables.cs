@@ -65,7 +65,7 @@ namespace Game
 		public Pickable AddPickable(int value, int count, Vector3 position, Vector3? velocity, Matrix? stuckMatrix)
 		{
 			if (CommonLib.WorkType == WorkType.Client) return null;
-			//服务器广播pickable
+			//鏈嶅姟鍣ㄥ箍鎾璸ickable
 			var pickable = CreatePickable(null, value, count, position, velocity, stuckMatrix);
 			pickable.Net_ToRemove = true;
 			CommonLib.Net.QueuePackage(new PickablePackage(pickable, PickablePackage.PickType.Create));
@@ -260,7 +260,7 @@ namespace Game
 								float num6 = (v - pickable.Position).LengthSquared();
 								if (num6 < 3.0625f)
 								{
-									//玩家获取到Pickable
+									//鐜╁鑾峰彇鍒癙ickable
 									pickable.GetPickPlayer = tmpPlayer.PlayerData.ClientId;
 									pickable.PostionFix = v;
 									pickable.distance = num6;
@@ -430,7 +430,7 @@ namespace Game
 					m_pickables.Remove(item);
 					PickableRemoved?.Invoke(item);
 					useMaps.Remove(item.Id);
-					//服务器广播pickable
+					//鏈嶅姟鍣ㄥ箍鎾璸ickable
 					CommonLib.Net.QueuePackage(new PickablePackage(item, PickablePackage.PickType.Delete));
 				}
 				m_pickablesToRemove.Clear();

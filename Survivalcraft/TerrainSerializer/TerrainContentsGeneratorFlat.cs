@@ -60,7 +60,7 @@ namespace Game
 
 		public void GenerateChunkContentsPass1(TerrainChunk chunk)
 		{
-			if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility)//虚空模式
+			if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility)//铏氱┖妯″紡
 			{
 				for (int i = 0; i < 16; i++)
 				{
@@ -122,7 +122,7 @@ namespace Game
 
 		public void GenerateChunkContentsPass2(TerrainChunk chunk)
 		{
-            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //铏氱┖妯″紡
             UpdateFluidIsTop(chunk);
 		}
 

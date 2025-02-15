@@ -26,11 +26,11 @@ namespace Game
 
         public const int MinResolution = 2;
 
-        public const int maxDesign = 4096;//¼Ò¾ßÉÏÏŞÊıÁ¿
+        public const int maxDesign = 4096;//å®¶å…·ä¸Šé™æ•°é‡
 
-        public const int MaxResolution = 256;//¼Ò¾ß¸ñ·Ö±æÂÊ
+        public const int MaxResolution = 256;//å®¶å…·æ ¼åˆ†è¾¨ç‡
 
-        public const int MaxTriangles = 65536; //¼Ò¾ß¸´ÔÓ¶È
+        public const int MaxTriangles = 65536; //å®¶å…·å¤æ‚åº¦
 
         public const int MaxNameLength = 100;
 
@@ -1022,19 +1022,19 @@ namespace Game
                     for (int num2 = 0; num2 < list2.Count; num2++)
                     {
                         BoundingBox value = list2[num2];
-                        // ÌáÈ¡ Min ºÍ Max
+                        // æå– Min å’Œ Max
                         Vector3 min = value.Min;
                         Vector3 max = value.Max;
-                        // È·±£Ã¿¸öÖáµÄ×îĞ¡³ß´ç
+                        // ç¡®ä¿æ¯ä¸ªè½´çš„æœ€å°å°ºå¯¸
                         EnsureMinSize(ref min.X, ref max.X, minSize);
                         EnsureMinSize(ref min.Y, ref max.Y, minSize);
                         EnsureMinSize(ref min.Z, ref max.Z, minSize);
 
-                        // ÖØĞÂ¸³Öµ»Ø BoundingBox
+                        // é‡æ–°èµ‹å€¼å› BoundingBox
                         value.Min = min;
                         value.Max = max;
 
-                        // ¸üĞÂµ½ÁĞ±í
+                        // æ›´æ–°åˆ°åˆ—è¡¨
                         list2[num2] = value;
                     }
                     m_interactionBoxesByRotation = new BoundingBox[4][];

@@ -40,13 +40,13 @@ namespace Game
                 {
                     if (string.IsNullOrEmpty(m_worldSnapshotName))
                     {
-                        SetSpwanDialogMessage("Á¬½Ó·şÎñÆ÷", 0.2f);
+                        SetSpwanDialogMessage("è¿æ¥æœåŠ¡å™¨", 0.2f);
                         if (m_serverEndPoint != null)
                         {
                             CommonLib.Net.ConnectServer(m_serverEndPoint, m_password);
                             DialogsManager.ShowDialog(this, spawnDialog);
                             m_stateMachine.TransitionTo("WaitServerReply");
-                            //¿Í»§¶Ë¿ªÆô°ü´¦Àí
+                            //å®¢æˆ·ç«¯å¼€å¯åŒ…å¤„ç†
                             CommonLib.Net.OnRecieve += Hanlde;
                         }
                         else
@@ -64,13 +64,13 @@ namespace Game
             m_stateMachine.AddState("WaitServerReply", delegate {
                 timer = Stopwatch.StartNew();
             }, delegate {
-                SetSpwanDialogMessage("µÈ´ı·şÎñÆ÷ÏìÓ¦", 0.25f);
-                //Fix me::¿Í»§¶ËÖĞ¶ÏÁ¬½Ó¿ÚÔÙ´ÎÁ¬½Ó»á¿¨×¡
+                SetSpwanDialogMessage("ç­‰å¾…æœåŠ¡å™¨å“åº”", 0.25f);
+                //Fix me::å®¢æˆ·ç«¯ä¸­æ–­è¿æ¥å£å†æ¬¡è¿æ¥ä¼šå¡ä½
                 if (CommonLib.Net.CurrentStage == Stage.WaitForClientList)
                 {
                     if (timer.ElapsedMilliseconds >= CommonLib.DISCONNECT_TIMEOUT)
                     {
-                        CommonLib.Net.Stop("Á¬½Ó³¬Ê±");
+                        CommonLib.Net.Stop("è¿æ¥è¶…æ—¶");
                     }
                 }
                 else if (CommonLib.Net.CurrentStage == Stage.Connected)
@@ -79,7 +79,7 @@ namespace Game
                 }
                 else
                 {
-                    CommonLib.Net.Stop("Á¬½Ó¶Ï¿ª");
+                    CommonLib.Net.Stop("è¿æ¥æ–­å¼€");
                 }
             }, delegate {
                 if (CommonLib.Net.CurrentStage == Stage.Connected)
@@ -92,14 +92,14 @@ namespace Game
             {
                 if (m_serverEndPoint != null)
                 {
-                    SetSpwanDialogMessage("µÈ´ıProjectºÍ²ÄÖÊ", 0.4f);
+                    SetSpwanDialogMessage("ç­‰å¾…Projectå’Œæè´¨", 0.4f);
                     if (IsServerReply)
                     {
                         m_stateMachine.TransitionTo("LoadServerReply");
                     }
                     if (!CommonLib.Net.IsConnected)
                     {
-                        CommonLib.Net.Stop("Óë·şÎñÆ÷Á¬½Ó¶Ï¿ª");
+                        CommonLib.Net.Stop("ä¸æœåŠ¡å™¨è¿æ¥æ–­å¼€");
                     }
                 }
                 else
@@ -117,7 +117,7 @@ namespace Game
             });
             m_stateMachine.AddState("LoadServerReply", null, delegate
             {
-                SetSpwanDialogMessage("¼ÓÔØ·şÎñÆ÷Project", 0.6f);
+                SetSpwanDialogMessage("åŠ è½½æœåŠ¡å™¨Project", 0.6f);
                 if (CommonLib.Net.CurrentStage == Stage.Connected)
                 {
                     GameManager.LoadProject(m_projectXmlData, ScreensManager.FindScreen<GameScreen>("Game").Children.Find<ContainerWidget>("GamesWidget"));
@@ -155,7 +155,7 @@ namespace Game
                 }
                 else
                 {
-                    //ÎŞ·¨´¦ÀíµÄ°üÔÚProject¼ÓÔØºó½øĞĞ´¦Àí
+                    //æ— æ³•å¤„ç†çš„åŒ…åœ¨ProjectåŠ è½½åè¿›è¡Œå¤„ç†
                     CommonLib.Net.AddPendingHanldePackage(p);
                 }
             }

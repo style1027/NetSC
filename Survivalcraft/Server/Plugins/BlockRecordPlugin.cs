@@ -1,4 +1,4 @@
-﻿/* 写成外部插件
+/* 写成外部插件
 #if NOGUI
 
 using Game.NetWork.Packages;

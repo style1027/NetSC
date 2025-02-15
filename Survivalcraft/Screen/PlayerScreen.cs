@@ -64,7 +64,7 @@ namespace Game
 			WidgetInputDevice.GamePad4
 		};
 
-		private BusyDialog m_fetchingPlayerDialog = new BusyDialog("ÏÂÔØÍæ¼Ò...", null);
+		private BusyDialog m_fetchingPlayerDialog = new BusyDialog("ä¸‹è½½ç©å®¶...", null);
 
 		public PlayerScreen()
 		{
@@ -145,8 +145,8 @@ namespace Game
             }
             if (Engine.Time.RealTime - EnterTime > 120 && CommonLib.WorkType==WorkType.Client && CommonLib.Net.netManager.IsRunning)
             {
-				//¿Í»§¶Ë¿¨ÔÚĞÂÔöÍæ¼Ò½çÃæÁ½·ÖÖÓ×Ô¶¯ÖĞ¶ÏÁ¬½Ó
-				CommonLib.Net.Stop("¿Í»§¶ËÖ÷¶¯¹Ø±ÕÁ¬½Ó");
+				//å®¢æˆ·ç«¯å¡åœ¨æ–°å¢ç©å®¶ç•Œé¢ä¸¤åˆ†é’Ÿè‡ªåŠ¨ä¸­æ–­è¿æ¥
+				CommonLib.Net.Stop("å®¢æˆ·ç«¯ä¸»åŠ¨å…³é—­è¿æ¥");
             }
 
             if (DialogsManager.Dialogs.Contains(m_fetchingPlayerDialog))
@@ -244,7 +244,7 @@ namespace Game
 			{
 				if (CommonLib.WorkType > 0)
 				{
-					DialogsManager.Alert("²»¿É½øĞĞ²Ù×÷");
+					DialogsManager.Alert("ä¸å¯è¿›è¡Œæ“ä½œ");
 				}
 				else
 				{
@@ -256,7 +256,7 @@ namespace Game
 			{
 				if (CommonLib.WorkType == WorkType.Server)
 				{
-					DialogsManager.Confirm("ÄãÈ·¶¨ÒªÌß³öÕâ¸öÍæ¼ÒÂğ", btn => {
+					DialogsManager.Confirm("ä½ ç¡®å®šè¦è¸¢å‡ºè¿™ä¸ªç©å®¶å—", btn => {
 						var client = CommonLib.Net.GetClientByGUID(m_playerData.PlayerGUID);
 						if (btn == MessageDialogButton.Button1) CommonLib.Net.RemoveClient(client);
 						else DialogsManager.HideAllDialogs();
@@ -264,7 +264,7 @@ namespace Game
 				}
 				else if (CommonLib.WorkType == WorkType.Client)
 				{
-					DialogsManager.Alert("²»¿É½øĞĞ²Ù×÷");
+					DialogsManager.Alert("ä¸å¯è¿›è¡Œæ“ä½œ");
 				}
 				else
 				{

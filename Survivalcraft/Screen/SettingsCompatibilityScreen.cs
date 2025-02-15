@@ -87,7 +87,7 @@ namespace Game
 
             if (m_useAudioTrackCachingButton.IsClicked)
             {
-                m_descriptionLabel.Text = "¸ü»»ÒôÆµÒýÇæÐèÒªÖØÆôÓÎÏ·ÉúÐ§";
+                m_descriptionLabel.Text = "æ›´æ¢éŸ³é¢‘å¼•æ“Žéœ€è¦é‡å¯æ¸¸æˆç”Ÿæ•ˆ";
                 DialogsManager.Confirm(m_descriptionLabel.Text, (r) => {
                     SettingsManager.UseAudioCrack = !SettingsManager.UseAudioCrack;
                     SettingsManager.SaveSettings();

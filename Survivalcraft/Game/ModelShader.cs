@@ -39,7 +39,7 @@ namespace Game
 
         private ShaderParameter m_hazeStartDensityParameter;
 
-        public ShaderParameter m_fogStartInvLengthParameter;//·ÏÆú
+        public ShaderParameter m_fogStartInvLengthParameter;//åºŸå¼ƒ
 
         public ShaderParameter m_fogYMultiplierParameter;
 

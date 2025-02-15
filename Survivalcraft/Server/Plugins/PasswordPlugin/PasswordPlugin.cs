@@ -1,4 +1,4 @@
-﻿/*改用外部插件实现
+/*改用外部插件实现
 #if NOGUI
 
 using System;

@@ -1,4 +1,4 @@
-﻿#if NOGUI
+#if NOGUI
 
 using System;
 using System.Collections.Generic;

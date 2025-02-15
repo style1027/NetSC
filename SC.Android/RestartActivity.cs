@@ -6,7 +6,7 @@ using Android.Widget;
 
 namespace SC
 {
-    [Activity(Process = ":RestartActivity", Label = "Éú´æÕ½Õù2.4Áª»ú°æ", Exported = true, Icon = "@mipmap/icon", Theme = "@style/MainTheme", ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize)]
+    [Activity(Process = ":RestartActivity", Label = "ç”Ÿå­˜æˆ˜äº‰2.4è”æœºç‰ˆ", Exported = true, Icon = "@mipmap/icon", Theme = "@style/MainTheme", ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize)]
     [IntentFilter(new string[] { "android.intent.action.VIEW" }, DataScheme = "com.candy.survivalcraft", Categories = new string[] { "android.intent.category.DEFAULT", "android.intent.category.BROWSABLE" })]
     public class RestartActivity : Activity
     {

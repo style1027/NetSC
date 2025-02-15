@@ -334,7 +334,7 @@ namespace Game
 
 		public virtual void Update(float dt)
 		{
-			//¼ÆËãµÈ¼¶ĞèÇó
+			//è®¡ç®—ç­‰çº§éœ€æ±‚
 			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled && m_subsystemTime.PeriodicGameTimeEvent(0.5, 0.0))
 			{
 				foreach (int enumValue in EnumUtils.GetEnumValues(typeof(ClothingSlot)))
@@ -368,7 +368,7 @@ namespace Game
 					}
 				}
 			}
-			//¼ÆËãÄÍ¾ÃËğºÄ
+			//è®¡ç®—è€ä¹…æŸè€—
 			if (m_subsystemGameInfo.WorldSettings.GameMode != GameMode.Creative && m_subsystemGameInfo.WorldSettings.AreAdventureSurvivalMechanicsEnabled && m_subsystemTime.PeriodicGameTimeEvent(2.0, 0.0) && ((m_componentLocomotion.LastWalkOrder.HasValue && m_componentLocomotion.LastWalkOrder.Value != Vector2.Zero) || (m_componentLocomotion.LastSwimOrder.HasValue && m_componentLocomotion.LastSwimOrder.Value != Vector3.Zero) || m_componentLocomotion.LastJumpOrder != 0f))
 			{
 				if (m_lastTotalElapsedGameTime.HasValue)
@@ -404,7 +404,7 @@ namespace Game
 								num4++;
 							}
 						}
-						//·şÎñÆ÷¼ÆËãÄÍ¾Ã
+						//æœåŠ¡å™¨è®¡ç®—è€ä¹…
 						if (flag2 && CommonLib.WorkType != WorkType.Client)
 						{
 							var slot = (ClothingSlot)enumValue2;

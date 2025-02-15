@@ -1,4 +1,4 @@
-﻿namespace Game.NetWork
+namespace Game.NetWork
 {
     public interface IPackage
     {

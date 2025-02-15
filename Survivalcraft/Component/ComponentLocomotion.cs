@@ -312,16 +312,16 @@ namespace Game
 		{
 			if (CommonLib.WorkType == WorkType.Client)
 			{
-				//·ÇÍæ¼Ò
+				//éç©å®¶
 				if (componentPlayer == null)
 				{
-					//Ã»ÓĞ±»Æï³Ë
+					//æ²¡æœ‰è¢«éª‘ä¹˜
 					if (m_componentCreature.ComponentBody.ChildBodies.Count == 0) { LookAngles = NetLookAngles.Get(dt); return; }
-					//±»Æï³Ë
+					//è¢«éª‘ä¹˜
 					else
 					{
 						var pb = m_componentCreature.ComponentBody.ChildBodies[0];
-						//Æï³ËÕß²»ÊÇÖ÷Íæ¼Ò
+						//éª‘ä¹˜è€…ä¸æ˜¯ä¸»ç©å®¶
 						if (pb.Player != null && !pb.Player.PlayerData.IsMainPlayer)
 						{
 							LookAngles = NetLookAngles.Get(dt);
@@ -333,14 +333,14 @@ namespace Game
 			}
 			else if (CommonLib.WorkType == WorkType.Server)
 			{
-				//·ÇÍæ¼Ò
+				//éç©å®¶
 				if (componentPlayer == null)
 				{
-					//±»Æï³Ë
+					//è¢«éª‘ä¹˜
 					if (m_componentCreature.ComponentBody.ChildBodies.Count > 0)
 					{
 						var pb = m_componentCreature.ComponentBody.ChildBodies[0];
-						//Æï³ËÕß²»ÊÇÖ÷Íæ¼Ò
+						//éª‘ä¹˜è€…ä¸æ˜¯ä¸»ç©å®¶
 						if (pb.Player != null && !pb.Player.PlayerData.IsMainPlayer)
 						{
 							LookAngles = NetLookAngles.Get(dt);
@@ -348,7 +348,7 @@ namespace Game
 						}
 					}
 				}
-				//Íæ¼ÒÇÒ²»ÊÇÖ÷Íæ¼Ò
+				//ç©å®¶ä¸”ä¸æ˜¯ä¸»ç©å®¶
 				if (componentPlayer != null && !componentPlayer.PlayerData.IsMainPlayer) { LookAngles = NetLookAngles.Get(dt); NormalMovement(dt); return; }
 
 			}

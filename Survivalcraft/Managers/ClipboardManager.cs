@@ -19,7 +19,7 @@ namespace Game
                 }
                 catch (Exception e)
                 {
-                    DialogsManager.Alert("¸´ÖÆÎÄ±¾Ê§°Ü£º" + e.Message);
+                    DialogsManager.Alert("å¤åˆ¶æ–‡æœ¬å¤±è´¥ï¼š" + e.Message);
                 }
             }
         }

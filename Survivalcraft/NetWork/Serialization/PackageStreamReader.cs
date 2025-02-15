@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using Engine;
 using System;
 using System.Xml.Linq;

@@ -64,7 +64,7 @@ namespace Game
 		{
 			base.Load(valuesDictionary, idToEntityMap);
 			m_componentCreature = Entity.FindComponent<ComponentCreature>(throwOnError: true);
-			//¿Í»§¶ËÄ¬ÈÏ½ûÓÃ×é¼şĞĞÎª
+			//å®¢æˆ·ç«¯é»˜è®¤ç¦ç”¨ç»„ä»¶è¡Œä¸º
 			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) IsDisableBehavior = true;
             foreach (ComponentBehavior item in Entity.FindComponents<ComponentBehavior>())
 			{

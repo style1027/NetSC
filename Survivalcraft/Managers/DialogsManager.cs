@@ -114,13 +114,13 @@ namespace Game
 
         public static void Alert(string msg)
 		{
-			Alert("提示",msg);
+			Alert("鎻愮ず",msg);
 		}
 
 		public static void Confirm(string msg, Action<MessageDialogButton> clickEvent)
 		{
 			MessageDialog dialog = null;
-			dialog = new MessageDialog("提示", msg, LanguageControl.Yes, LanguageControl.No, e => { HideDialog(dialog); clickEvent(e); });
+			dialog = new MessageDialog("鎻愮ず", msg, LanguageControl.Yes, LanguageControl.No, e => { HideDialog(dialog); clickEvent(e); });
 			ShowDialog(null, dialog);
 		}
 
