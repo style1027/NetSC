@@ -2404,7 +2404,6 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\SubsystemWeatherPackage.cs">
       <Link>NetWork\SubsystemWeatherPackage.cs</Link>
     </Compile>
-   
     <Compile Include="..\Survivalcraft\NetWork\Package\TerritoriyPackage.cs">
       <Link>NetWork\TerritoriyPackage.cs</Link>
     </Compile>
@@ -2900,11 +2899,9 @@
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorFlat.cs">
       <Link>TerrainSerializer\TerrainContentsGeneratorFlat.cs</Link>
     </Compile>
-    
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainContentsGeneratorKD.cs">
       <Link>TerrainSerializer\TerrainContentsGeneratorKD.cs</Link>
     </Compile>
-   
     <Compile Include="..\Survivalcraft\TerrainSerializer\TerrainSerializer129.cs">
       <Link>TerrainSerializer\TerrainSerializer129.cs</Link>
     </Compile>
